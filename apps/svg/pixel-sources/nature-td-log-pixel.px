@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-td-log-pixel
+name: Fallen log
+tags: log, bark, sawn, timber, branch, moss
+category: nature
+view: top-down
+grid: 32x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  B = wood
+  b = wood.light
+  D = dusk
+  G = leaf
+pixels
+........................KK......
+......................KKBbK.....
+.....................KBbbBK.....
+....................KBBBBBK.....
+...................KBBBBBKKK....
+....KKKKKKKKKKKKKKKKBBBBBBBBKK..
+...KBbbbbbbbbGGGbbbbbBBBBBBBBBK.
+...KbbBBbbBBBBGGGBBBBBBBBBBBBK..
+..KbBBbbbBBBBBBBDDBBBBBBBBBBBKK.
+..KbBbBBbBDDDDDDBBBBBBBBBBBBBBBK
+..KbBbbDbBBBBBBBBBBBBBBBBBBBBBK.
+..KbBBbbbBBBBBBBBBBBBBBBBBBBBBK.
+...KbbBBbBBBBBBBBBDDDDDDDDBBBBK.
+....KbbbbBBDDDDDDBBBBBBBBBBBKK..
+....KBBBBBBBBBBBBBBBBBBBBBBK....
+.....KKKKKKKKKKKKKKKKKKKKKK.....

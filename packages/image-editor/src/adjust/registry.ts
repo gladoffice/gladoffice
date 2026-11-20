@@ -35,6 +35,13 @@ export interface AdjustDialogProps extends DialogProps {
   session: AdjustSession
 }
 
+/** a slider of the shared dialog: the value's key (also its label) and its range */
+interface Slider {
+  key: Key
+  min: number
+  max: number
+}
+
 export interface AdjustmentDef<V extends Values = Values> {
   /** its id, also the Image menu command's id */
   id: string
@@ -51,7 +58,13 @@ export interface AdjustmentDef<V extends Values = Values> {
   /** its dialog, loaded when first opened; without one it acts at once with its defaults */
   dialog?: () => Promise<{ default: Component<AdjustDialogProps, DialogExports> }>
   /** for the shared slider dialog (`Sliders.svelte`): a slider a value */
-  sliders?: readonly { key: Key; min: number; max: number }[]
+  sliders?: readonly Slider[]
+  /** … an on/off box a boolean value */
+  toggles?: readonly Key[]
+  /** … a colour picker a `#rrggbb` value */
+  colors?: readonly { key: string; label: Key }[]
+  /** … a choice of part (`values[option]`, an object), each part with the same sliders */
+  parts?: { label: Key; options: readonly Key[]; sliders: readonly Slider[] }
   /** the PSD adjustment layer it is (ag-psd's `adjustment`); without it a PSD keeps its result as pixels */
   psd?: { type: string; read(adjustment: Record<string, unknown>): V; write(values: V): { type: string } }
 }

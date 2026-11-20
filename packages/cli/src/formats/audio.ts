@@ -1,34 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
-import { basename } from 'node:path'
-import {
-  AudioDoc,
-  isWav,
-  mix,
-  readWav,
-  remap,
-  resample,
-  writeWav,
-  type Channels,
-} from '@gladoffice/audio-core'
-import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { basename, extname } from 'node:path'
+import { AudioDoc, isWav, mix, readWav, remap, resample, type Channels } from '@gladoffice/audio-core'
+import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { labelParts } from '@gladoffice/audio-core/label-parts'
+import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { VOICES } from '@gladoffice/tts'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  FIELD_NOTATION,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
 import { mp3WasmPath } from '../resources'
+import { findBrowser } from './diagrams'
 import { CliError, EXIT } from '../result'
 
 /**
  * Sound files for the CLI and MCP (docs/spec/audio.md, AI): the Audio editor's document,
- * op catalogue, inspection and writers (packages/audio-core, DOM-free). Node has none of
- * the browser's decoders, so WAV and FLAC open here and other formats say so.
+ * op catalogue, inspection and writers (packages/audio-core, DOM-free). WAV and FLAC open
+ * in Node; every other sound file is decoded by the editor's decoder in the local browser
+ * (formats/audio-decode.ts, loaded on first use).
  */
 
-export type AudioFileFormat = 'wav' | 'flac'
+/** wav, flac, or the extension of a file the browser decoded (mp3, m4a, ogg…) */
+export type AudioFileFormat = string
 
 export interface OpenedAudio {
   doc: AudioDoc
@@ -40,41 +43,59 @@ export interface OpenedAudio {
 const isFlac = (bytes: Uint8Array) =>
   bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
 
-/** The samples of a WAV or FLAC file; other formats are refused with the reason. */
-function decodeAudioFile(
+/** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
+async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
-): { channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat } {
-  const bad = (why: string) =>
-    new CliError(EXIT.file, `${basename(file)}: ${why}`, undefined, {
-      reason: 'unsupported',
-      suggestion:
-        'the command line reads WAV and FLAC; convert other sound files to one of them first, or edit them in the GladOffice app',
-    })
-  if (!isWav(bytes) && !isFlac(bytes))
-    throw bad('not a WAV or FLAC file (MP3, M4A, Ogg and others need a browser decoder)')
-  try {
-    const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
-    return {
-      channels: decoded.channels,
-      sampleRate: decoded.sampleRate,
-      bits: decoded.bits > 16 ? 24 : 16,
-      format: isWav(bytes) ? 'wav' : 'flac',
+  env?: NodeJS.ProcessEnv,
+): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
+  if (isWav(bytes) || isFlac(bytes)) {
+    try {
+      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
+      return {
+        channels: decoded.channels,
+        sampleRate: decoded.sampleRate,
+        bits: decoded.bits > 16 ? 24 : 16,
+        format: isWav(bytes) ? 'wav' : 'flac',
+      }
+    } catch (err) {
+      // a WAV in an encoding our reader does not know (ADPCM, µ-law): the browser may
+      if (!isWav(bytes))
+        throw new CliError(
+          EXIT.file,
+          `${basename(file)}: cannot be read (${err instanceof Error ? err.message : String(err)})`,
+          undefined,
+          { reason: 'unsupported', suggestion: 'check the file, or save it again as WAV' },
+        )
     }
-  } catch (err) {
-    throw bad(`cannot be read (${err instanceof Error ? err.message : String(err)})`)
   }
+  const { decodeInBrowser } = await import('./audio-decode')
+  const decoded = await decodeInBrowser(bytes, file, () => findBrowser(env))
+  const ext = extname(file).slice(1).toLowerCase()
+  return { ...decoded, format: isWav(bytes) ? 'wav' : ext || 'mp3' }
 }
 
-export function openAudio(bytes: Uint8Array, file: string): OpenedAudio {
-  const { channels, sampleRate, bits, format } = decodeAudioFile(bytes, file)
-  const doc = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+export async function openAudio(
+  bytes: Uint8Array,
+  file: string,
+  env?: NodeJS.ProcessEnv,
+): Promise<OpenedAudio> {
+  const { channels, sampleRate, bits, format } = await decodeAudioFile(bytes, file, env)
+  const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+  // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
+  const labels = isWav(bytes) ? readWavLabels(bytes) : []
+  const doc = labels.length ? new AudioDoc(sampleRate, channels.length, one.tracks, labels) : one
   return { doc, format, bits }
 }
 
 /** a file `join` or `addTrack` names, at the document's rate and channel count */
-export function loadForDoc(doc: AudioDoc, bytes: Uint8Array, file: string): Channels {
-  const decoded = decodeAudioFile(bytes, file)
+export async function loadForDoc(
+  doc: AudioDoc,
+  bytes: Uint8Array,
+  file: string,
+  env?: NodeJS.ProcessEnv,
+): Promise<Channels> {
+  const decoded = await decodeAudioFile(bytes, file, env)
   return remap(resample(decoded.channels, decoded.sampleRate, doc.sampleRate), doc.channelCount)
 }
 
@@ -94,13 +115,13 @@ export function audioOpCatalog(): OpCatalog {
 }
 
 const AUDIO_GUIDE_INTRO = [
-  'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is atomic: one rejected op changes nothing.',
-  'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track, or on the range a select op chose earlier in the batch.',
-  'join and addTrack take a WAV or FLAC path in file, resampled to the document. The file saves as the mix of its tracks.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+  'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
+  'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
+  'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document. The file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out.',
+  FIELD_NOTATION,
 ]
 
-/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
+/** The guide prints each op's typed fields: the MCP tools advertise no op names. */
 export function audioGuideText(group?: string): string {
   const catalog = audioOpCatalog()
   const typed = {
@@ -109,14 +130,11 @@ export function audioGuideText(group?: string): string {
       e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
     ),
   }
-  const examples = catalog.ops
-    .filter((e) => (!group || e.group === group) && e.examples?.length)
-    .flatMap((e) => e.examples!)
   return [
     ...AUDIO_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
-    ...(examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []),
+    ...groupExamples(catalog, group),
     '',
     '`gladoffice audio check` lists clipping, loudness, silence at the ends and DC offset; `gladoffice audio render --out sound.mp3` writes the mix.',
   ].join('\n')
@@ -153,7 +171,7 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 
 /**
  * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder.
+ * with the editor's encoder. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -161,21 +179,51 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
 ): Promise<Uint8Array> {
-  const channels = mix(doc)
-  if (format === 'wav') return writeWav(channels, doc.sampleRate, bits)
-  if (format === 'flac') return encodeFlacFile(channels, doc.sampleRate, bits)
+  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
+  return format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+}
+
+/** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
+export async function encodeLabelParts(
+  doc: AudioDoc,
+  format: AudioRenderFormat,
+  bits: 16 | 24,
+  kbps?: number,
+): Promise<{ name: string; bytes: Uint8Array }[]> {
+  const parts = []
+  for (const part of labelParts(doc))
+    parts.push({
+      name: part.name,
+      bytes: await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+    })
+  return parts
+}
+
+/**
+ * audio-core's encodeAudio with the MP3 encoder read from disk (the editor fetches the same
+ * file); an MP3 encoder failure is a conversion error
+ */
+export async function encodeSound(
+  channels: Channels,
+  rate: number,
+  format: AudioRenderFormat,
+  options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
+): Promise<Uint8Array> {
+  if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
+  const wasm = options.wasm ?? mp3Wasm()
+  try {
+    return await encodeAudio(channels, rate, format, { ...options, wasm })
+  } catch (error) {
+    throw new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+  }
+}
+
+function mp3Wasm(): BufferSource {
   const path = mp3WasmPath()
   if (!path)
     throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
       reason: 'file_not_found',
       suggestion: 'render WAV or FLAC, or reinstall gladoffice',
     })
-  // the MPEG-1 layer III rates; others are resampled to 48 kHz, as the editor does
-  const rate = [32000, 44100, 48000].includes(doc.sampleRate) ? doc.sampleRate : 48000
-  const [left, right] = resample(remap(channels, 2), doc.sampleRate, rate) as [
-    Float32Array,
-    Float32Array,
-  ]
-  const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
-  return encodeMp3({ left, right, sampleRate: rate }, readFileSync(path), kbps)
+  return readFileSync(path)
 }

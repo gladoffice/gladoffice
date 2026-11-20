@@ -22,11 +22,11 @@ import {
   type McpContext,
   type Outcome,
 } from './run'
-import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
-import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
+import { API_VERSION, features, installedLibraries, type Libraries } from '../api-version'
+import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 
 // the 3D parts of the instructions, only with the 3D switch on (docs/spec/scene3d.md, Feature switch)
 const ABOUT_3D = ' 3D scenes .glb,'
@@ -40,11 +40,11 @@ const WORKFLOW_SVG =
 
 const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D}${ABOUT_SVG} sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [
-  'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
-  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
+  'Editing: read the file with the *_read tool; guide(<domain>) lists the ops of the *_apply tools by group; read guide(<domain>, <group>) for the fields of a group before its first op (also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage, and every rejection of a batch comes in one answer; fix them and resend, or pass mode "best-effort" to apply the valid ops and get back only the rejected ones (ops_file reads the ops from a file).',
+  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is music_create (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
-  'Sound (.wav, .flac): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
+  'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
@@ -59,17 +59,10 @@ const DESIGN = [
 const REVIEW =
   "Review what you built as the design guide's section 11 says: copy the file, render it with grid (one contact sheet of every page) and look, and run design_check (slides_audit for a .pptx) with brief, the user's words (for an edit, with the file's text from before). Write the one Review line in your answer, fix in one batch only what the review names, check once more, and keep the copy if the measures (badness) or the look got worse. If you cannot see pictures, have a model that can look at the sheet, or keep to the text checks. Two rounds at most."
 
-/** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
-interface Libraries {
-  templates: boolean
-  music: boolean
-  pictures: boolean
-}
-
 /** The tools that only work with a library, by the library they need. */
-const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
-  templates: ['template_search'],
-  pictures: ['picture_search'],
+const LIBRARY_TOOLS: Partial<Record<keyof Libraries, readonly string[]>> = {
+  templates: ['design_templates'],
+  pictures: ['design_pictures'],
   music: ['music_library_search', 'music_library_open'],
 }
 
@@ -79,18 +72,15 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.templates
       ? []
       : [
-          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file's own design.",
+          "This installation has no template library: there is no design_templates, and design_create, design_apply_template and design_write take a template .json file path, not a library id; design_write without a template lays the content out with the file's own design.",
         ]),
     ...(libraries.pictures
       ? []
-      : [
-          // the tool is not named: the app's own assistant has one of that name
-          "This installation has no picture library: pictures come from the user's own files.",
-        ]),
+      : ["This installation has no picture library: pictures come from the user's own files."]),
     ...(libraries.music
       ? []
       : [
-          'This installation has no music library: there is no music_library_search or music_library_open; start a song with create_music.',
+          'This installation has no music library: there is no music_library_search or music_library_open; start a song with music_create.',
         ]),
   ]
 }
@@ -127,7 +117,7 @@ function design(libraries: Libraries): string[] {
   return libraries.pictures
     ? [
         ...DESIGN.slice(0, -1),
-        'For a picture, use picture_search for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
+        'For a picture, use design_pictures for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
         ...DESIGN.slice(-1),
       ]
     : DESIGN
@@ -212,13 +202,25 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     uri: 'gladoffice://guide/audio',
     name: 'Audio ops reference',
     argv: ['guide', 'audio'],
-    description: 'every audio_apply op for .wav and .flac files with its fields',
+    description: 'every audio_apply op for sound files with its fields',
   },
   {
     uri: 'gladoffice://guide/image',
     name: 'Picture ops reference',
     argv: ['guide', 'image'],
     description: 'every image_apply op for pictures with its fields',
+  },
+  {
+    uri: 'gladoffice://guide/pdf',
+    name: 'PDF ops reference',
+    argv: ['guide', 'pdf'],
+    description: 'every pdf_apply op for PDF forms and pages with its fields',
+  },
+  {
+    uri: 'gladoffice://guide/export',
+    name: 'Export routes',
+    argv: ['guide', 'export'],
+    description: 'what each file becomes and the tool that makes it; the batch categories',
   },
   {
     uri: 'gladoffice://guide/slides/design',
@@ -274,9 +276,11 @@ interface ServerOptions {
   with3d?: boolean
   /** the SVG switch (default: the build's; docs/spec/svg-editor.md, Feature switch) */
   withSvg?: boolean
+  /** the Beta formats switch (default: the build's; docs/spec/architecture.md, Feature switches) */
+  withBetaFormats?: boolean
   registry?: CommandRegistry
   /** which libraries are installed (default: looked up on disk) */
-  libraries?: Libraries
+  libraries?: Partial<Libraries>
 }
 
 let typedSchemas: Promise<TypedSchemas> | undefined
@@ -288,29 +292,37 @@ export async function createMcpServer(
   const with3d = opts.with3d ?? FEATURE_3D
   const withSvg = opts.withSvg ?? FEATURE_SVG
   const parts = { with3d, withSvg }
-  const registry = opts.registry ?? defaultRegistry(with3d, withSvg)
+  const withBeta = opts.withBetaFormats ?? FEATURE_BETA_FORMATS
+  const registry = opts.registry ?? defaultRegistry(with3d, withSvg, withBeta)
   const remote = ctx.mode === 'http'
   const typed = await (typedSchemas ??= loadTypedSchemas())
-  const libraries = opts.libraries ?? {
-    templates: templatesDir() !== null,
-    music: musicLibraryDir(ctx.env) !== null,
-    pictures: pictureLibrary() !== null,
-  }
+  const libraries = { ...installedLibraries(ctx.env), ...opts.libraries }
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },
     {
       instructions: remote
         ? remoteInstructions(ctx.baseUrl ?? '', libraries, parts)
         : localInstructions(libraries, parts),
+      // the API version and what this installation has (agent-connector.md, API version and features)
+      capabilities: {
+        experimental: {
+          gladoffice: {
+            api: API_VERSION,
+            features: { ...features(ctx.env, { with3d, withSvg, libraries }) },
+          },
+        },
+      },
     },
   )
 
   const absent = new Set(
     (Object.keys(LIBRARY_TOOLS) as (keyof Libraries)[]).flatMap((library) =>
-      libraries[library] ? [] : LIBRARY_TOOLS[library],
+      libraries[library] ? [] : (LIBRARY_TOOLS[library] ?? []),
     ),
   )
-  const tools = resolveTools(registry, with3d, withSvg).filter((tool) => !absent.has(tool.name))
+  const tools = resolveTools(registry, with3d, withSvg, withBeta).filter(
+    (tool) => !absent.has(tool.name),
+  )
   for (const tool of tools) {
     const shape = toolShape(tool, ctx.mode, typed)
     // there is no GladOffice window in front of a remote client
@@ -326,10 +338,13 @@ export async function createMcpServer(
       },
       async (args) => {
         const refused =
-          unknownParameters(tool.name, args, Object.keys(shape)) ?? rivalParameters(tool, args)
-        if (refused) return toResult({ error: refused }, { ctx, tools })
+          unknownParameters(tool.name, args, Object.keys(shape)) ??
+          rivalParameters(tool, args) ??
+          opsFileRefusal(tool, args)
+        if (refused) return toResult({ error: refused }, { name: tool.name, ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, {
+          name: tool.name,
           images: tool.images,
           plainText: tool.plainText,
           ctx,
@@ -350,8 +365,9 @@ export async function createMcpServer(
       },
       async (args) => {
         const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
-        if (unknown) return toResult({ error: unknown }, { ctx, tools })
+        if (unknown) return toResult({ error: unknown }, { name: tool.name, ctx, tools })
         return toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), {
+          name: tool.name,
           ctx,
           tools,
         })
@@ -396,9 +412,16 @@ async function runTool(
   return runWithInline(argv, inline, ctx)
 }
 
+/**
+ * A tool's answer (docs/spec/agent-connector.md, Results and errors): the envelope, with
+ * `tool` the MCP tool's name, is the first content block and the result's
+ * `structuredContent`; prose, links and pictures follow it.
+ */
 async function toResult(
   outcome: Outcome,
   opts: {
+    /** the MCP tool's name, the envelope's `tool` */
+    name: string
     images?: boolean
     plainText?: boolean
     ctx: McpContext
@@ -408,18 +431,22 @@ async function toResult(
   },
 ): Promise<CallToolResult> {
   if (outcome.error) {
-    const worded = mcpEnvelope(outcome.error, opts.tools)
+    const worded = mcpEnvelope({ ...outcome.error, tool: opts.name }, opts.tools)
     const error = opts.tool ? mcpErrorTerms(worded, opts.tool, opts.ctx.scratchDir) : worded
-    return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
+    return {
+      isError: true,
+      content: [{ type: 'text', text: JSON.stringify(error) }],
+      structuredContent: { ...error },
+    }
   }
   // downloads (they add their URLs to the result) and images come first, from the
   // result's own paths; then the wording
   const raw = outcome.ok
   const outputs = opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx) : []
-  const ok = mcpEnvelope(raw, opts.tools)
+  const ok = mcpEnvelope({ ...raw, tool: opts.name }, opts.tools)
   const content: CallToolResult['content'] = [
-    ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
+    ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     ...outputs,
   ]
   if (opts.images) {
@@ -436,17 +463,17 @@ async function toResult(
         text: `${omitted} more page(s) written to disk but not attached; render them one at a time`,
       })
   }
-  return { content }
+  return { content, structuredContent: { ...ok } }
 }
 
-/** A partial batch is not an error, so the model needs the lost ops spelled out ahead of the envelope. */
+/** A partial batch is not an error, so the model reads the lost ops spelled out after the envelope. */
 function partialSummary(ok: JsonOk): string {
   const batch = ok.detail?.batch as BatchCounts | undefined
   const failures = (ok.detail?.failures as OpFailure[] | undefined) ?? []
   const head = batch
     ? `partial: ${batch.applied} of ${batch.total} ops applied, ${batch.failed} failed${batch.skipped ? `, ${batch.skipped} skipped` : ''}`
     : `partial: ${ok.summary}`
-  const lines = failures.map((f) => `  op ${f.index} (${f.op}): ${f.error}`)
+  const lines = failures.map((f) => `  op ${f.index} (${f.op}): ${f.message}`)
   return [head, ...lines].join('\n')
 }
 

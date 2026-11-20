@@ -5,10 +5,12 @@
  */
 import type { LibraryCatalog } from './catalog'
 import { LENGTH_BANDS, TEMPO_BANDS, styleMap, valuesOf } from './facets'
+import { MOOD_TAGS, canonicalMood } from './moods'
+import { TAGS } from './tags'
 import { LIBRARY_SORTS, type LibrarySort } from './sort'
 
 /** The listed facets, in the address's order; each a list of values. */
-const LISTS = ['mood', 'use', 'instrument', 'place', 'author', 'tempo', 'length'] as const
+const LISTS = ['mood', 'use', 'tag', 'instrument', 'place', 'author', 'tempo', 'length'] as const
 type ListFacet = (typeof LISTS)[number]
 
 export interface LibraryView extends Record<ListFacet, string[]> {
@@ -25,6 +27,7 @@ export const DEFAULT_VIEW: Readonly<LibraryView> = Object.freeze({
   style: null,
   mood: [],
   use: [],
+  tag: [],
   instrument: [],
   place: [],
   author: [],
@@ -43,6 +46,8 @@ export function libraryValues(catalog: LibraryCatalog): LibraryValues {
     style: new Set(catalog.styles.flatMap((s) => [s.id, s.group, ...(s.region ? [s.region] : [])])),
     mood: new Set(),
     use: new Set(),
+    // the tags are in search.json, which loads later: the vocabulary's are known
+    tag: new Set(TAGS.keys()),
     instrument: new Set(),
     place: new Set(),
     author: new Set(),
@@ -78,7 +83,8 @@ export function encodeLibraryView(view: Readonly<LibraryView>): string {
 
 /**
  * A view from the parameters after `?`. Unknown parameters and values are ignored; with
- * `known`, so are styles and values the catalogue does not have.
+ * `known`, so are styles and values the catalogue does not have. An old mood word names
+ * its mood, or its tag (Moods), so an old address keeps its filter.
  */
 export function decodeLibraryView(params: string, known?: LibraryValues): LibraryView {
   const view: LibraryView = {
@@ -101,14 +107,25 @@ export function decodeLibraryView(params: string, known?: LibraryValues): Librar
     else if (name === 'sort') {
       if ((LIBRARY_SORTS as readonly string[]).includes(raw)) view.sort = raw as LibrarySort
     } else if ((LISTS as readonly string[]).includes(name)) {
-      const facet = name as ListFacet
-      const allowed = fixed[facet] ?? (known ? known[facet as keyof LibraryValues] : undefined)
-      const values = raw
+      const words = raw
         .split(',')
         .map(decode)
         .filter((value): value is string => !!value)
-        .filter((value) => !allowed || allowed.has(value))
-      view[facet] = [...new Set(values)].sort()
+      const add = (facet: ListFacet, values: string[]) => {
+        const allowed = fixed[facet] ?? (known ? known[facet as keyof LibraryValues] : undefined)
+        const kept = values.filter((value) => !allowed || allowed.has(value))
+        view[facet] = [...new Set([...view[facet], ...kept])].sort()
+      }
+      if (name === 'mood') {
+        add(
+          'mood',
+          words.filter((word) => !MOOD_TAGS[word]).map((w) => canonicalMood(w) ?? w),
+        )
+        add(
+          'tag',
+          words.flatMap((word) => MOOD_TAGS[word] ?? []),
+        )
+      } else add(name as ListFacet, words)
     }
   }
   return view

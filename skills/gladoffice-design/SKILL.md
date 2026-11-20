@@ -3,7 +3,7 @@ name: gladoffice-design
 description: The GladOffice design guide for making a new visual piece look made for its subject instead of generated: slide decks, posters, flyers, social posts, cards, websites, app screens, documents, résumés and logos, in GladOffice or any other tool (HTML, PowerPoint, SVG, image models). Covers the brief, colour, type, composition, pictures, copy, banned AI tells, each kind of piece, a style prompt from GladOffice Styles, picture sources, and a review loop of render, look, fix and keep the better version. Use when asked to design, lay out or restyle something new; not for small edits to an existing design.
 license: Apache-2.0
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -19,7 +19,7 @@ The GladOffice design guide, the one the GladOffice app's own AI designs with. I
 2. **Style.** When the user names a GladOffice style (its id is the page name on GladOffice Styles, `https://gladoffice.com/styles/<id>`, such as `risograph`), get its prompt first and follow it for colour, type, detail and pictures: `gladoffice guide style <id> --prompt [--kind deck|poster|site|doc|social|card]` (MCP: `style_prompt`), or the Prompt box on the style's page, which the user can copy (it already ends with this guide). The guide still decides the brief, composition, copy and review.
 3. **Pictures**, in this order:
    - the user's own pictures;
-   - the GladOffice picture library, for a topic in any language: `gladoffice design pictures <topic> [--orientation landscape|portrait|square] [--previews]` (MCP: `picture_search`; in a checkout of the GladOffice repository after `bun run assets:fetch`); put a hit in with its path (`slides apply` `addPicture`, or an image `src` in `design apply`);
+   - the GladOffice picture library, for a topic in any language: `gladoffice design pictures <topic> [--orientation landscape|portrait|square] [--previews]` (MCP: `design_pictures`; where the picture library is installed); put a hit in with its path (`slides apply` `addPicture`, or an image `src` in `design apply`);
    - a generated picture, when you have an image tool: with the style's picture pattern, replace `{subject}` with one plain sentence naming what must appear; otherwise follow the guide's section 5;
    - none of these: draw the subject's object, or carry the page with type, colour fields or a pattern, and give the user the picture prompts in your answer.
 

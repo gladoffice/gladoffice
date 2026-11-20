@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-adam-o-holy-night",
+  "name": "O Holy Night (Cantique de Noël)",
+  "popularity": 86,
+  "work": "Cantique de Noël O Holy Night",
+  "composer": "Adolphe Adam",
+  "description": "A solo piano version of Adam's Christmas carol moves at a bright, flowing pace in C major. It suits holiday slideshows and seasonal gatherings.",
+  "sourceNote": "Cantique de Noël O Holy Night. voice piano; complete individual piece. From Ed. Léon Grus; Mutopia Mutopia-2005/12/09-640; Voice and Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-3-2": "Voice"
+  },
+  "from": "top200/adam-o-holy-night.gladmusic"
+}

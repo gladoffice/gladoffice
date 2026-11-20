@@ -3,6 +3,7 @@
  * What the pages read (docs/spec/styles-site.md): the site data `scripts/data.ts` gathered, and
  * the addresses of this build (build-time variables, production defaults).
  */
+import { withFontSites } from '@gladoffice/fonts/sites'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -83,13 +84,19 @@ const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
 export const absolute = (path: string) => new URL(path, SITE_URL).href
 const PICTURE_SITES = env(
   'GLADOFFICE_IMAGES_URL',
-  'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
+  'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
 )
   .split(',')
   .map((s) => slash(s.trim()))
-const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
-/** the font site as a prompt names it: absolute (Style page, Prompt) */
-export const PROMPT_FONTS_URL = absolute(FONTS_URL)
+/** the font sites, in order: a family's slug gives its site (`fontSite`) */
+const FONT_SITES = env(
+  'GLADOFFICE_FONTS_URL',
+  'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+)
+  .split(',')
+  .map((s) => slash(s.trim()))
+/** the font sites as a prompt names them: absolute (Style page, Prompt) */
+export const PROMPT_FONT_SITES = FONT_SITES.map((site) => absolute(site))
 /** the preview site (Build and hosting), or none: the site's own `preview/` */
 const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
 /** the thumbnail site, or the site's own folder */
@@ -169,7 +176,7 @@ let prompts: Record<SiteLang, Record<string, string>> | undefined
 /** a style's prompt in a language (Style page, Prompt) */
 export function promptOf(lang: SiteLang, id: string): string {
   prompts ??= JSON.parse(readFileSync(join(process.cwd(), '.cache', 'prompts.json'), 'utf8'))
-  return (prompts![lang][id] ?? '').replaceAll(FONTS_TOKEN, PROMPT_FONTS_URL)
+  return withFontSites(prompts![lang][id] ?? '', FONTS_TOKEN, PROMPT_FONT_SITES)
 }
 
 let buckets: Record<string, Record<string, unknown>> | undefined
@@ -190,7 +197,7 @@ export const fontStack = (family: string) =>
   data.fonts[family]?.stack ?? `${JSON.stringify(family)}, system-ui, sans-serif`
 export const FONT_FAMILIES = Object.keys(data.fonts)
 export const fontFaceCss = (family: string) =>
-  (data.fonts[family]?.css ?? '').replaceAll('{FONTS}', FONTS_URL)
+  withFontSites(data.fonts[family]?.css ?? '', FONTS_TOKEN, FONT_SITES)
 
 /** The app's links for a template, in the page's language (shell.md, Deep links): same origin. */
 export const useLink = (id: string, lang: SiteLang) =>

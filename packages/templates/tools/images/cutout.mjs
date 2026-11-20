@@ -29,6 +29,7 @@ import {
   placeObject,
   trimBox,
 } from './cutout-core.mjs'
+import { newPictureName } from '../../scripts/picture-sites.mjs'
 import { assertNewName, encodeWebp, insertManifestRecords, parseArgs, today } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -51,7 +52,7 @@ const manifest = JSON.parse(readFileSync(join(ASSETS_ROOT, 'manifest.json'), 'ut
 const meta = manifest[original]
 if (!meta) throw new Error(`"${original}" is not in assets/manifest.json`)
 if (meta.method === 'cutout') throw new Error(`"${original}" is already a cut-out`)
-const name = `${a.name ?? original.replace(/\.[a-z]+$/, '-cut')}.webp`
+const name = newPictureName(`${a.name ?? original.replace(/\.[a-z]+$/, '-cut')}.webp`)
 if (!a['dry-run']) assertNewName(name, { force: !!a.force })
 const margin = Number(a.margin ?? 0.02)
 

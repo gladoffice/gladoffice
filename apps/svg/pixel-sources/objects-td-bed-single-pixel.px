@@ -1,0 +1,54 @@
+# Original art for GladOffice. SPDX-License-Identifier: CC0-1.0
+id: objects-td-bed-single-pixel
+name: Single bed
+tags: bed, pillow, bedroom, blanket, furniture
+category: objects
+view: top-down
+grid: 16x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  s = stone.light
+  S = stone
+  w = wood
+  t = wood.light
+  P = paper
+  W = water
+  l = water.light
+  b = water.shade
+
+pixels
+....KKKKKKKK....
+..KKttttttttKK..
+.KtttwwwwwwwtwK.
+.KtwwsssssswwwK.
+.KtsSPPPPPPsswK.
+.KtsPPPPPPPPswK.
+.KtsPPPPPPPPswK.
+.KtsPPPPPPPsswK.
+.KtsSPPPPsssSwK.
+.KtssSSSSSSSswK.
+.KtsssssssssswK.
+.KPPPPPPPPPPssK.
+.KPPPPPPPPssssK.
+.KssPPPPssssWbK.
+.KWWssssssWWWbK.
+.KWWWWWWWWWWWbK.
+.KWWWWlWWWWWWbK.
+.KWWWllWWWWWWbK.
+.KWWllWWWWWWWbK.
+.KWWlWWWWWWWWbK.
+.KWWWWWWWWWWWbK.
+.KWWWWWWWWWWWbK.
+.KWWWWWWWWWWWbK.
+.KWWWWWWWWWbbbK.
+.KWWWWWWWbbbWbK.
+.KWWWWWWbbWWWbK.
+.KbbWWWWWWWbbbK.
+.KtwbbbbbbbbtwK.
+.KtttttttttttwK.
+.KwwwwwwwwwwwwK.
+.KtwKKKKKKKKwwK.
+..KK........KK..

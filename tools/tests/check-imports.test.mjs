@@ -253,6 +253,25 @@ test('a cycle through known edges only is known, one with a new edge is not', ()
   assert.equal(isKnownCycle('a -> b -> c -> a', known), false)
 })
 
+test("the CLI reaches the spreadsheet engine's generated module and the system OCR through package exports", () => {
+  // parity audit 2026-11-18: these relative imports were allow-listed; the real list refuses them
+  const { violations } = check({
+    'packages/xlsx-wasm/package.json': JSON.stringify({ name: '@x/xlsx-wasm' }),
+    'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm.js': 'export default 1\n',
+    'packages/pdf2docx/package.json': JSON.stringify({ name: '@x/pdf2docx' }),
+    'packages/pdf2docx/src/ocr-vision.ts': 'export const a = 1\n',
+    'packages/cli/package.json': JSON.stringify({ name: '@x/cli' }),
+    'packages/cli/src/formats/engine.ts': [
+      "import init from '../../../xlsx-wasm/generated/gladoffice_xlsx_wasm.js'",
+      "import { a } from '../../../pdf2docx/src/ocr-vision'",
+    ].join('\n'),
+  })
+  assert.deepEqual(
+    violations.map((v) => v.target),
+    ['packages/xlsx-wasm/generated/gladoffice_xlsx_wasm.js', 'packages/pdf2docx/src/ocr-vision'],
+  )
+})
+
 test('an allow-listed folder covers an import of the folder itself', () => {
   const { violations } = check(
     { 'apps/site/src/page.ts': "import x from '../../../packages/core/src'\n" },

@@ -41,7 +41,7 @@ export const liveCommand: CommandDef = {
     ...SUBCOMMANDS.map(([name, args, what]) => `  live ${name}${args ? ` ${args}` : ''}: ${what}`),
     'JSON arguments may be @file to read them from a file.',
   ].join('\n'),
-  usage: `${USAGE} [--app <kind|pid>] [--page <pageId>]`,
+  usage: `${USAGE} [--app <kind|pid>] [--page-id <id>]`,
   options: [
     {
       name: 'app',
@@ -50,8 +50,8 @@ export const liveCommand: CommandDef = {
         'which app: web, desktop or a process id from `live status` (default: the newest)',
     },
     {
-      name: 'page',
-      value: 'pageId',
+      name: 'page-id',
+      value: 'id',
       description: 'which GladOffice tab, a page id from `live status` (default: the last focused)',
     },
     {
@@ -90,7 +90,7 @@ export const liveCommand: CommandDef = {
         })
     }
     need({ tools: 0, tabs: 0, open: 1, save: 2, export: 3, inspect: 1, run: 3, call: 2 }[sub]!)
-    const page = flagString(args, 'page')
+    const page = flagString(args, 'page-id')
     const session = await LiveSession.start(ctx.env, {
       ...(app ? { app } : {}),
       ...(page ? { pageId: page } : {}),
@@ -173,3 +173,6 @@ function output(value: unknown, args: ParsedArgs): CommandResult {
   if (flagBool(args, 'json')) return { summary: 'ok', detail: value as Record<string, unknown> }
   return { summary: JSON.stringify(value, null, 2) }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const LIVE_WARNING_CODES = ['not_marked_saved', 'save_notice'] as const

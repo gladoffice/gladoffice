@@ -11,13 +11,20 @@ import {
   imageSize,
   svgProblems,
 } from '../../scripts/assets-core.mjs'
+import { NEW_PICTURE_SITE, pictureSite } from '../../scripts/picture-sites.mjs'
 import { withBrowser } from '../lib/browser.mjs'
 
 export function assertNewName(name, { force = false, root = ASSETS_ROOT } = {}) {
   if (!ASSET_NAME_RE.test(name))
     throw new Error(`bad asset name "${name}" (lowercase-slug.webp|svg|png|jpg)`)
-  if (!force && existsSync(join(root, 'img', name)))
-    throw new Error(`asset "${name}" exists — pick a new name or pass --force`)
+  const exists = existsSync(join(root, 'img', name))
+  if (!force && exists) throw new Error(`asset "${name}" exists — pick a new name or pass --force`)
+  // a new picture goes on the open picture site (docs/spec/architecture.md, Pictures site);
+  // replacing one keeps its name and site
+  if (!exists && pictureSite(name) < NEW_PICTURE_SITE)
+    throw new Error(
+      `picture site img${pictureSite(name)} takes no new pictures: name it img${NEW_PICTURE_SITE}-… (newPictureName)`,
+    )
 }
 
 /** code-art sources live in assets/src; never clobber one that belongs to another asset */

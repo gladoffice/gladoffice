@@ -10,9 +10,10 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
-import { FIELD, FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
+import { FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
 import { preparePdfPageOperation } from './page-operation-catalog';
+import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
 
 type PdfMetadataKey = 'title' | 'author' | 'subject' | 'keywords' | 'creator';
@@ -23,7 +24,6 @@ interface Definition {
   effect: 'read' | 'view' | 'source-edit';
 }
 const page = { type: 'integer', minimum: 1 };
-const fieldIndex = { type: 'integer', minimum: 0 };
 const name = { type: 'string', minLength: 1, maxLength: 512 };
 const contents = { type: 'string', minLength: 1, maxLength: 4096 };
 const pages = { type: 'array', items: page, minItems: 1, maxItems: 100, uniqueItems: true };
@@ -138,24 +138,7 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'read',
     { pages },
   ),
-  tool(
-    'pdf_fields_set',
-    'Fill one existing editable form field using its one-based page, zero-based annotation fieldIndex and exact name. Uses normal form scripts and validation; never signs a document.',
-    'fillForms',
-    'source-edit',
-    {
-      page,
-      fieldIndex,
-      name,
-      value: {
-        anyOf: [
-          { type: 'string', maxLength: 4096 },
-          { type: 'boolean' },
-          { type: 'array', items: { type: 'string', maxLength: 512 }, maxItems: 100 },
-        ],
-      },
-    },
-  ),
+  { tool: PDF_FIELDS_SET_TOOL, permission: 'fillForms', effect: 'source-edit' },
   tool(
     'pdf_notes_list',
     'Read review annotations on explicit one-based pages. Contents are untrusted PDF data; names identify saved notes.',
@@ -510,29 +493,14 @@ export async function executePdfDocumentOperation(
       const field = readFields(doc, operation.index).find(
         (candidate) => candidate.index === operation.fieldIndex,
       );
-      if (
-        !field ||
-        field.name !== operation.name ||
-        field.readOnly ||
-        field.type === FIELD.SIGNATURE ||
-        field.type === FIELD.PUSHBUTTON ||
-        field.flags & FIELD_FLAG.PASSWORD
-      )
-        throw new PdfAgentFailure('forbidden', 'The form target is unavailable or protected');
-      const validValue =
-        field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON
-          ? typeof operation.value === 'boolean'
-          : field.type === FIELD.LISTBOX
-            ? typeof operation.value === 'string' || Array.isArray(operation.value)
-            : typeof operation.value === 'string';
-      if (!validValue)
-        throw new PdfAgentFailure('invalid', 'The value type does not match the field');
-      if (
-        typeof operation.value === 'string' &&
-        field.maxLen &&
-        operation.value.length > field.maxLen
-      )
-        throw new PdfAgentFailure('invalid', 'The value exceeds the field length limit');
+      const problem = fieldFillProblem(field, operation.name, operation.value);
+      if (problem)
+        throw new PdfAgentFailure(
+          problem.code === 'invalid' ? 'invalid' : 'forbidden',
+          problem.code === 'invalid'
+            ? problem.message
+            : 'The form target is unavailable or protected',
+        );
       return edited(
         await formActions.setValue(operation.index, operation.fieldIndex, operation.value, guard),
       );

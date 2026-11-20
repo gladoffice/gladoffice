@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-nocturne-op9-2",
+  "name": "Nocturne in E-flat, Op. 9 No. 2",
+  "popularity": 93,
+  "work": "Nocturne in E-flat, Op.9 No.2",
+  "composer": "Frédéric Chopin",
+  "description": "This piano nocturne in E-flat major has a gentle 12/8 lilt. Its unhurried pace and bright tone make a calm backdrop for study or an evening slideshow.",
+  "sourceNote": "Nocturne in E-flat, Op.9 No.2. piano; whole source movement/piece: measure ordinals 1-35 of 35; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2208476; Nocturne No. 2 Opus 9 (Chopin); original archive mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl; source measure ordinals 1-35 of 35 (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-nocturne-op9-2.gladmusic"
+}

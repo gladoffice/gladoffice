@@ -14,11 +14,15 @@ import { BLEND_MODES } from '../pixels'
 import {
   didYouMean,
   OpError,
+  rejectedOp,
+  unknownFieldMessage,
   signatureOf,
   type JsonSchema,
   type OpCatalogBody,
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
+import { RETOUCH_OPS } from './retouch'
+import { LAYER_STYLE_OP } from './layer-style'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -32,7 +36,17 @@ type FieldType =
   | { type: 'object'; fields: Record<string, Field> }
 export type Field = FieldType & { required?: boolean; description?: string }
 
-const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'] as const
+const GROUPS = [
+  'adjust',
+  'filter',
+  'size',
+  'select',
+  'layer',
+  'paint',
+  'retouch',
+  'picture',
+  'frames',
+] as const
 export type Group = (typeof GROUPS)[number]
 
 /**
@@ -50,15 +64,21 @@ export interface OpDef {
   fields: Record<string, Field>
   needs?: Need
   examples?: string[]
+  /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
+  fieldAliases?: Record<string, string>
 }
 
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'every adjustment of the Image menu, on the active layer or as an adjustment layer',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
-  size: 'crop, image size, flip, rotate',
-  select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
-  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
+  size: 'crop, image size, canvas size, flip, rotate',
+  select:
+    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
+  layer:
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
+  retouch:
+    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes',
   picture: 'remove background, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
@@ -75,50 +95,159 @@ const num = (min?: number, max?: number, description?: string, integer = false):
 })
 const int = (min?: number, max?: number, description?: string) => num(min, max, description, true)
 const req = (field: Field): Field => ({ ...field, required: true })
-const LAYER = int(0, undefined, 'layer index from image_read (0 is the bottom); default the active layer')
+const LAYER = int(
+  0,
+  undefined,
+  'layer index from image_read (0 is the bottom); default the active layer',
+)
 const MODE: Field = {
   type: 'enum',
   values: ['replace', 'add', 'subtract'],
   description: 'with the current selection (default replace)',
 }
 const BOX = {
-  x: req(num(undefined, undefined, 'left, picture pixels')),
-  y: req(num(undefined, undefined, 'top, picture pixels')),
-  width: req(num(1)),
-  height: req(num(1)),
+  x: req(num(undefined, undefined, 'left, picture px, any (clipped to the picture)')),
+  y: req(num(undefined, undefined, 'top, picture px, any (clipped to the picture)')),
+  width: req(num(1, undefined, 'px')),
+  height: req(num(1, undefined, 'px')),
 }
-const POINT: Field = { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: '[x, y] in picture pixels' }
+/** a picture coordinate; `where` says its range */
+const COORD = (where = 'any'): Field => num(undefined, undefined, `picture px, ${where}`)
+const POINT: Field = {
+  type: 'array',
+  items: COORD(),
+  minItems: 2,
+  maxItems: 2,
+  description: '[x, y] in picture pixels',
+}
 const FRAME = int(1, undefined, 'frame number from image_read (1 plays first)')
-const FRAMES: Field = { type: 'array', items: FRAME, minItems: 1, description: 'frame numbers; default every frame' }
-const COLOR = (description?: string): Field => ({ type: 'color', named: true, ...(description ? { description } : {}) })
+const FRAMES: Field = {
+  type: 'array',
+  items: FRAME,
+  minItems: 1,
+  description: 'frame numbers; default every frame',
+}
+/** canvasSize's anchors, row by row from the top left (src/size/canvas.ts, 0–8) */
+export const ANCHORS = [
+  'top-left',
+  'top',
+  'top-right',
+  'left',
+  'center',
+  'right',
+  'bottom-left',
+  'bottom',
+  'bottom-right',
+] as const
+const COLOR = (description?: string): Field => ({
+  type: 'color',
+  named: true,
+  ...(description ? { description } : {}),
+})
 
 // ── the adjustments and filters, from their registries ─────────────
 
 /** ranges and choices the registry's slider list does not give, by adjustment and path (`*` an item) */
+/** a tone level of an 8-bit channel */
+const LEVEL = '8-bit level units'
+const SLIDER = 'slider units, 0 unchanged'
+const BW = (colour: string) => ({
+  min: -200,
+  max: 300,
+  description: `percent: how light ${colour} turn`,
+})
 const HINTS: Record<string, Partial<Field>> = {
-  'levels.channels': { description: 'RGB, then red, green and blue: given items change those channels' },
-  'levels.channels.*.black': { min: 0, max: 255, integer: true },
-  'levels.channels.*.white': { min: 0, max: 255, integer: true },
-  'levels.channels.*.gamma': { min: 0.1, max: 9.99 },
-  'levels.channels.*.low': { min: 0, max: 255, integer: true },
-  'levels.channels.*.high': { min: 0, max: 255, integer: true },
-  'curves.curves': { description: 'RGB, then red, green and blue: each a list of [input, output] points, 0-255' },
-  'curves.curves.*.*.*': { min: 0, max: 255 },
-  'colorBalance.shadows': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
-  'colorBalance.midtones': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
-  'colorBalance.highlights': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
-  'colorBalance.shadows.*': { min: -100, max: 100 },
-  'colorBalance.midtones.*': { min: -100, max: 100 },
-  'colorBalance.highlights.*': { min: -100, max: 100 },
-  'blackAndWhite.reds': { min: -200, max: 300 },
-  'blackAndWhite.yellows': { min: -200, max: 300 },
-  'blackAndWhite.greens': { min: -200, max: 300 },
-  'blackAndWhite.cyans': { min: -200, max: 300 },
-  'blackAndWhite.blues': { min: -200, max: 300 },
-  'blackAndWhite.magentas': { min: -200, max: 300 },
-  'threshold.level': { min: 1, max: 255, integer: true },
+  'brightnessContrast.brightness': { description: SLIDER },
+  'brightnessContrast.contrast': { description: SLIDER },
+  'hueSaturation.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
+  'hueSaturation.saturation': { description: 'percent, 0 unchanged' },
+  'hueSaturation.lightness': { description: 'percent, 0 unchanged' },
+  'hslRanges.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
+  'hslRanges.saturation': { description: 'percent, 0 unchanged' },
+  'hslRanges.lightness': { description: 'percent, 0 unchanged' },
+  'photoFilter.density': { description: 'percent of the filter colour' },
+  'temperatureTint.temperature': { description: 'percent toward warm (+) or cool (-), 0 unchanged' },
+  'temperatureTint.tint': { description: 'percent toward magenta (+) or green (-), 0 unchanged' },
+  'channelMixer.red': { description: 'percent of the source red channel' },
+  'channelMixer.green': { description: 'percent of the source green channel' },
+  'channelMixer.blue': { description: 'percent of the source blue channel' },
+  'channelMixer.constant': { description: 'percent of white added' },
+  'selectiveColor.cyan': { description: 'percent of cyan ink, 0 unchanged' },
+  'selectiveColor.magenta': { description: 'percent of magenta ink, 0 unchanged' },
+  'selectiveColor.yellow': { description: 'percent of yellow ink, 0 unchanged' },
+  'selectiveColor.black': { description: 'percent of black ink, 0 unchanged' },
+  'emboss.angle': { description: 'degrees, the light direction' },
+  'emboss.amount': { description: 'percent strength' },
+  'motionBlur.angle': { description: 'degrees, the direction of the motion' },
+  'levels.channels': {
+    description:
+      'RGB, then red, green and blue: given items change those channels; default {black:0,gamma:1,white:255,low:0,high:255}',
+  },
+  'levels.channels.*.black': {
+    min: 0,
+    max: 255,
+    integer: true,
+    description: `input black point, ${LEVEL}`,
+  },
+  'levels.channels.*.white': {
+    min: 0,
+    max: 255,
+    integer: true,
+    description: `input white point, ${LEVEL}`,
+  },
+  'levels.channels.*.gamma': {
+    min: 0.1,
+    max: 9.99,
+    description: 'midtone gamma, a factor: 1 unchanged, > 1 lighter',
+  },
+  'levels.channels.*.low': {
+    min: 0,
+    max: 255,
+    integer: true,
+    description: `output black, ${LEVEL}`,
+  },
+  'levels.channels.*.high': {
+    min: 0,
+    max: 255,
+    integer: true,
+    description: `output white, ${LEVEL}`,
+  },
+  'curves.curves': {
+    description:
+      'RGB, then red, green and blue: given items change those channels; each a list of [input, output] points',
+  },
+  'curves.curves.*.*.*': { min: 0, max: 255, description: LEVEL },
+  'colorBalance.shadows': { description: '[cyan-red, magenta-green, yellow-blue]' },
+  'colorBalance.midtones': { description: '[cyan-red, magenta-green, yellow-blue]' },
+  'colorBalance.highlights': { description: '[cyan-red, magenta-green, yellow-blue]' },
+  'colorBalance.shadows.*': { min: -100, max: 100, description: SLIDER },
+  'colorBalance.midtones.*': { min: -100, max: 100, description: SLIDER },
+  'colorBalance.highlights.*': { min: -100, max: 100, description: SLIDER },
+  'blackAndWhite.reds': BW('reds'),
+  'blackAndWhite.yellows': BW('yellows'),
+  'blackAndWhite.greens': BW('greens'),
+  'blackAndWhite.cyans': BW('cyans'),
+  'blackAndWhite.blues': BW('blues'),
+  'blackAndWhite.magentas': BW('magentas'),
+  'threshold.level': {
+    min: 1,
+    max: 255,
+    integer: true,
+    description: `${LEVEL}: pixels whose luma reaches it turn white`,
+  },
   'gradientMap.colors': { values: ['foregroundToBackground', 'twoColors'] },
+  // the filters' fields that are not distances in px
+  'addNoise.amount': { description: 'percent' },
+  'reduceNoise.strength': {
+    description: 'steps: how different a colour may be and still count as similar',
+  },
+  'reduceNoise.preserveDetails': { description: 'percent' },
+  'unsharpMask.amount': { description: 'percent' },
+  'unsharpMask.threshold': { description: `${LEVEL}: the least difference sharpened` },
 }
+
+/** a slider's field with the hints for its path (its unit) */
+const hinted = (field: Field, path: string): Field => ({ ...field, ...HINTS[path] }) as Field
 
 /** the field a default value stands for (its type from the value, its range from the hints) */
 function fieldOf(value: unknown, path: string): Field {
@@ -126,7 +255,11 @@ function fieldOf(value: unknown, path: string): Field {
   if (typeof value === 'number') return { type: 'number', ...hint } as Field
   if (typeof value === 'boolean') return { type: 'boolean', ...hint } as Field
   if (typeof value === 'string')
-    return (/^#[0-9a-f]{6}$/i.test(value) ? { type: 'color', ...hint } : { type: 'enum', values: [value], ...hint }) as Field
+    return (
+      /^#[0-9a-f]{6}$/i.test(value)
+        ? { type: 'color', ...hint }
+        : { type: 'enum', values: [value], ...hint }
+    ) as Field
   if (Array.isArray(value)) {
     const first: unknown = value[0] ?? 0
     // numbers make a tuple of that length; a list of [x, y] points may be longer
@@ -143,7 +276,10 @@ function fieldOf(value: unknown, path: string): Field {
   return {
     type: 'object',
     fields: Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, fieldOf(v, `${path}.${k}`)]),
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [
+        k,
+        fieldOf(v, `${path}.${k}`),
+      ]),
     ),
     ...hint,
   } as Field
@@ -153,9 +289,20 @@ function adjustOp(def: AdjustmentDef): OpDef {
   const defaults = def.defaults() as Record<string, unknown>
   const ranges = new Map(def.sliders?.map((s) => [s.key as string, s]) ?? [])
   const fields: Record<string, Field> = {}
+  const parts = new Set<string>(def.parts?.options ?? [])
   for (const [key, value] of Object.entries(defaults)) {
     const slider = ranges.get(key)
-    fields[key] = slider ? num(slider.min, slider.max) : fieldOf(value, `${def.id}.${key}`)
+    fields[key] = slider
+      ? hinted(num(slider.min, slider.max), `${def.id}.${key}`)
+      : parts.has(key)
+        ? {
+            type: 'object',
+            fields: Object.fromEntries(def.parts!.sliders.map((s) => [
+                s.key,
+                hinted(num(s.min, s.max), `${def.id}.${s.key}`),
+              ])),
+          }
+        : fieldOf(value, `${def.id}.${key}`)
   }
   return {
     op: def.id,
@@ -164,9 +311,13 @@ function adjustOp(def: AdjustmentDef): OpDef {
     note: `${Object.keys(fields).length ? 'values left out keep their defaults; ' : ''}on the active layer inside the selection, or asLayer: an adjustment layer above it`,
     fields: {
       ...fields,
-      asLayer: { type: 'boolean', description: 'add an adjustment layer instead of changing pixels' },
+      asLayer: {
+        type: 'boolean',
+        description: 'add an adjustment layer instead of changing pixels',
+      },
       layer: LAYER,
     },
+    ...(ADJUST_EXAMPLES[def.id] ? { examples: ADJUST_EXAMPLES[def.id] } : {}),
   }
 }
 
@@ -179,12 +330,23 @@ export const FILTERS: readonly FilterDef[] = Object.values(found)
   .map((m) => m.default)
   .filter((def) => typeof def?.render === 'function')
 
+/** examples by op: the adjustments and filters come from the registries */
+const ADJUST_EXAMPLES: Record<string, string[]> = {
+  brightnessContrast: ['{"op":"brightnessContrast","brightness":15,"contrast":10}'],
+  levels: ['{"op":"levels","channels":[{"black":12,"gamma":1.2,"white":240}]}'],
+  curves: ['{"op":"curves","curves":[[[0,0],[64,48],[192,208],[255,255]]]}'],
+}
+const FILTER_EXAMPLES: Record<string, string[]> = {
+  gaussianBlur: ['{"op":"gaussianBlur","radius":4}'],
+  unsharpMask: ['{"op":"unsharpMask","amount":120,"radius":1.5,"threshold":3}'],
+}
+
 function filterOp(def: FilterDef): OpDef {
   const fields: Record<string, Field> = {}
   for (const f of def.fields)
     fields[f.key] =
       f.kind === 'range'
-        ? num(f.min, f.max)
+        ? hinted(num(f.min, f.max, f.px ? 'px' : undefined), `${def.name}.${f.key}`)
         : f.kind === 'choice'
           ? { type: 'enum', values: f.options }
           : { type: 'boolean' }
@@ -194,6 +356,7 @@ function filterOp(def: FilterDef): OpDef {
     name: def.name,
     note: `defaults ${JSON.stringify(def.defaults())}; on the active layer inside the selection`,
     fields: { ...fields, layer: LAYER },
+    ...(FILTER_EXAMPLES[def.name] ? { examples: FILTER_EXAMPLES[def.name] } : {}),
   }
 }
 
@@ -213,7 +376,29 @@ const OTHER: OpDef[] = [
     group: 'size',
     name: 'imageSize',
     note: 'resamples every layer; one of width or height keeps the proportions; at most 4096 px a side',
-    fields: { width: int(1, 4096), height: int(1, 4096), percent: num(1, 1000) },
+    fields: {
+      width: int(1, 4096, 'px; default: from height, keeping the proportions'),
+      height: int(1, 4096, 'px; default: from width, keeping the proportions'),
+      percent: num(1, 1000, 'percent of the current size, both sides'),
+    },
+    examples: ['{"op":"imageSize","width":800}'],
+  },
+  {
+    op: 'canvasSize',
+    group: 'size',
+    name: 'canvasSize',
+    note: 'cuts or extends the canvas about an anchor, nothing scaled; the new area is transparent, or fill colours it on the bottom pixel layer',
+    fields: {
+      width: int(1, 4096, 'px; default the current width'),
+      height: int(1, 4096, 'px; default the current height'),
+      anchor: {
+        type: 'enum',
+        values: ANCHORS,
+        description: 'where the picture stays (default center)',
+      },
+      fill: COLOR('the new area of the bottom pixel layer; default transparent'),
+    },
+    examples: ['{"op":"canvasSize","width":1200,"height":1200,"anchor":"center","fill":"#ffffff"}'],
   },
   {
     op: 'flip',
@@ -230,19 +415,43 @@ const OTHER: OpDef[] = [
     fields: { direction: req({ type: 'enum', values: ['left', 'right'] }) },
   },
   { op: 'selectAll', group: 'select', name: 'selectAll', note: 'the whole picture', fields: {} },
-  { op: 'selectNone', group: 'select', name: 'deselect', note: 'no selection (everything is edited)', fields: {} },
+  {
+    op: 'selectNone',
+    group: 'select',
+    name: 'deselect',
+    note: 'no selection (everything is edited)',
+    fields: {},
+  },
   { op: 'selectInvert', group: 'select', name: 'invert', note: 'what is not selected', fields: {} },
-  { op: 'feather', group: 'select', name: 'feather', note: 'softens the selection edge', fields: { radius: req(num(1, 200)) } },
-  { op: 'selectRect', group: 'select', name: 'selectRect', note: 'a rectangle', fields: { ...BOX, mode: MODE } },
-  { op: 'selectEllipse', group: 'select', name: 'selectEllipse', note: 'the ellipse in the box', fields: { ...BOX, mode: MODE } },
+  {
+    op: 'feather',
+    group: 'select',
+    name: 'feather',
+    note: 'softens the selection edge',
+    fields: { radius: req(num(1, 200, 'px')) },
+  },
+  {
+    op: 'selectRect',
+    group: 'select',
+    name: 'selectRect',
+    note: 'a rectangle',
+    fields: { ...BOX, mode: MODE },
+  },
+  {
+    op: 'selectEllipse',
+    group: 'select',
+    name: 'selectEllipse',
+    note: 'the ellipse in the box',
+    fields: { ...BOX, mode: MODE },
+  },
   {
     op: 'selectColor',
     group: 'select',
     name: 'selectColor',
     note: 'pixels of the active layer near the colour at a point (contiguous: only those connected to it) or near a colour',
     fields: {
-      point: POINT,
-      color: { type: 'color', description: '#rrggbb, instead of a point' },
+      point: { ...POINT, items: COORD('≥ 0, inside the picture') },
+      color: { type: 'color', description: 'instead of a point' },
       tolerance: num(0, 100, 'percent, default 32'),
       contiguous: { type: 'boolean', description: 'with a point; default true' },
       mode: MODE,
@@ -261,9 +470,15 @@ const OTHER: OpDef[] = [
     op: 'selectDescription',
     group: 'select',
     name: 'selectSubject',
-    note: 'the thing you saw in the preview (image_read section preview): a box or points around it seed Select subject there',
+    note: 'the thing you saw in the preview (image_read section "preview"; its coordinates times the scale it states are picture pixels): a box or points around it seed Select subject there',
     fields: {
-      box: { type: 'array', items: { type: 'number' }, minItems: 4, maxItems: 4, description: '[x0, y0, x1, y1] picture pixels' },
+      box: {
+        type: 'array',
+        items: COORD(),
+        minItems: 4,
+        maxItems: 4,
+        description: '[x0, y0, x1, y1] picture pixels',
+      },
       points: { type: 'array', items: POINT, minItems: 1, maxItems: 32 },
       mode: MODE,
     },
@@ -276,8 +491,20 @@ const OTHER: OpDef[] = [
     note: 'a new layer above the active one, transparent or filled; it becomes active',
     fields: { name: { type: 'string', maxLength: 255 }, fill: COLOR('fills the layer') },
   },
-  { op: 'duplicateLayer', group: 'layer', name: 'duplicateLayer', note: 'a copy above it, active', fields: { layer: LAYER } },
-  { op: 'deleteLayer', group: 'layer', name: 'deleteLayer', note: 'a group goes with its layers; the last layer stays', fields: { layer: LAYER } },
+  {
+    op: 'duplicateLayer',
+    group: 'layer',
+    name: 'duplicateLayer',
+    note: 'a copy above it, active',
+    fields: { layer: LAYER },
+  },
+  {
+    op: 'deleteLayer',
+    group: 'layer',
+    name: 'deleteLayer',
+    note: 'a group goes with its layers; the last layer stays',
+    fields: { layer: LAYER },
+  },
   {
     op: 'renameLayer',
     group: 'layer',
@@ -290,7 +517,37 @@ const OTHER: OpDef[] = [
     group: 'layer',
     name: 'stepMoveLayer',
     note: 'up (by > 0) or down one place at a time, into and out of groups at their edges',
-    fields: { layer: LAYER, by: req(int(-100, 100)) },
+    fields: { layer: LAYER, by: req(int(-100, 100, 'steps up the stack (negative: down)')) },
+  },
+  {
+    op: 'move',
+    group: 'layer',
+    name: 'move',
+    note: "moves the selection's pixels, or the whole layer, by dx and dy (the Move tool); what leaves the picture is cut off; moveLayer changes the stacking order instead",
+    fields: {
+      dx: num(-4096, 4096, 'px to the right (negative: left); default 0'),
+      dy: num(-4096, 4096, 'px down (negative: up); default 0'),
+      layer: LAYER,
+    },
+    examples: ['{"op":"move","dx":120,"dy":-40}'],
+  },
+  {
+    op: 'transform',
+    group: 'layer',
+    name: 'freeTransform',
+    note: "scales and rotates the selection's pixels, or the layer's opaque pixels, about center (the free transform); the selection follows",
+    fields: {
+      scaleX: num(1, 1000, 'percent of the width; default 100, or scaleY when only that is given'),
+      scaleY: num(1, 1000, 'percent of the height; default scaleX (proportional)'),
+      angle: num(-360, 360, 'degrees clockwise; default 0'),
+      center: {
+        ...POINT,
+        description:
+          "[x, y] picture px to scale and turn about; default the middle of the selection's box or of the layer's opaque pixels",
+      },
+      layer: LAYER,
+    },
+    examples: ['{"op":"transform","scaleX":50,"angle":15}'],
   },
   {
     op: 'setLayer',
@@ -300,9 +557,11 @@ const OTHER: OpDef[] = [
     fields: {
       layer: LAYER,
       visible: { type: 'boolean' },
-      opacity: num(0, 100),
+      opacity: num(0, 100, 'percent'),
       blend: { type: 'enum', values: [...BLEND_MODES, 'passThrough'] },
     },
+    // hidden as the other editors spell it
+    fieldAliases: { hidden: '!visible' },
   },
   {
     op: 'groupLayer',
@@ -315,21 +574,23 @@ const OTHER: OpDef[] = [
     op: 'addMask',
     group: 'layer',
     name: 'addMask',
-    note: "a mask from the selection (white where selected, black hides; all white without a selection); the layer keeps its pixels. Shape the selection first (selectSubject, selectColor, selectRect, feather, selectInvert), then addMask; a layer has one mask: change it with editMask (fill, gradient and shape paint pixels, never the mask)",
+    note: 'a mask from the selection (white where selected, black hides; all white without a selection); the layer keeps its pixels. Shape the selection first (selectSubject, selectColor, selectRect, feather, selectInvert), then addMask; a layer has one mask: change it with editMask (fill, gradient and shape paint pixels, never the mask)',
     fields: { layer: LAYER },
   },
   {
     op: 'editMask',
     group: 'layer',
     name: 'editMask',
-    note: "changes the layer's mask inside the selection (all of it without one): fill paints a grey (100 shows the layer, 0 hides it; a soft selection blends), invert inverts it there, enabled turns the mask off or on; the layer's pixels stay. Shape the selection first. Give at least one of fill, invert, enabled",
+    note: 'changes the layer\'s mask inside the selection (all of it without one): fill paints a grey (100 shows the layer, 0 hides it; a soft selection blends), invert inverts it inside the selection only (the whole mask after selectNone; the result warns when a selection limited it), enabled turns the mask off or on; the layer\'s pixels stay. Shape the selection first. A vignette: addLayer {fill:"#000000"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled',
     fields: {
       layer: LAYER,
       fill: num(0, 100, 'grey to paint: 100 shows the layer, 0 hides it'),
       invert: { type: 'boolean' },
       enabled: { type: 'boolean' },
     },
-    examples: ['{"op":"editMask","fill":0}'],
+    examples: [
+      '[{"op":"addMask"},{"op":"selectRect","x":0,"y":0,"width":640,"height":960},{"op":"editMask","fill":0}]',
+    ],
   },
   {
     op: 'deleteMask',
@@ -338,12 +599,18 @@ const OTHER: OpDef[] = [
     note: "removes the layer's mask; with apply, the mask is first multiplied into the layer's alpha (what it hid becomes transparent)",
     fields: { layer: LAYER, apply: { type: 'boolean' } },
   },
-  { op: 'mergeDown', group: 'layer', name: 'mergeDown', note: 'into the pixel layer below it', fields: { layer: LAYER } },
+  {
+    op: 'mergeDown',
+    group: 'layer',
+    name: 'mergeDown',
+    note: 'into the pixel layer below it',
+    fields: { layer: LAYER },
+  },
   {
     op: 'activeLayer',
     group: 'layer',
     name: 'layers',
-    note: 'the layer the next ops change',
+    note: 'the layer the next ops change (image_read marks it with *); a PSD keeps it as its selected layer, so a reopened PSD starts on it',
     fields: { layer: req(LAYER) },
   },
   {
@@ -358,21 +625,33 @@ const OTHER: OpDef[] = [
     op: 'gradient',
     group: 'paint',
     name: 'gradient',
-    note: "paints the layer's pixels from one point to another, inside the selection, never the layer's mask; colours default to foreground to background",
+    note: "paints the layer's pixels from one point to another, inside the selection, never the layer's mask; two opaque colours, default foreground to background",
     fields: {
       from: req(POINT),
       to: req(POINT),
       type: { type: 'enum', values: ['linear', 'radial'] },
-      colors: { type: 'array', items: COLOR(), minItems: 2, maxItems: 2 },
+      colors: {
+        type: 'array',
+        items: COLOR(),
+        minItems: 2,
+        maxItems: 2,
+        description: 'exactly 2 opaque colours: [start, end]',
+      },
       layer: LAYER,
     },
+    examples: ['{"op":"gradient","from":[0,0],"to":[1280,0],"colors":["#1d3557","#f1faee"]}'],
   },
   {
     op: 'shape',
     group: 'paint',
     name: 'shapes',
     note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask",
-    fields: { shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }), ...BOX, color: COLOR('default foreground'), layer: LAYER },
+    fields: {
+      shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }),
+      ...BOX,
+      color: COLOR('default foreground'),
+      layer: LAYER,
+    },
   },
   {
     op: 'text',
@@ -381,14 +660,14 @@ const OTHER: OpDef[] = [
     note: 'a new text layer; (x, y) is the top-left corner of the text',
     fields: {
       text: req({ type: 'string', maxLength: 2000 }),
-      x: req(num()),
-      y: req(num()),
+      x: req(COORD()),
+      y: req(COORD()),
       size: num(4, 1000, 'px, default 48'),
       color: COLOR('default foreground'),
       font: { type: 'string', maxLength: 100, description: 'a font family, default sans-serif' },
       bold: { type: 'boolean' },
       vertical: { type: 'boolean' },
-      strokeWidth: num(0, 50),
+      strokeWidth: num(0, 50, 'px'),
       strokeColor: { type: 'color' },
       shadow: { type: 'boolean' },
     },
@@ -431,7 +710,12 @@ const OTHER: OpDef[] = [
     name: 'stepReorderFrames',
     note: 'the frames in a new play order',
     fields: {
-      order: req({ type: 'array', items: int(1), minItems: 1, description: 'every frame number once, in the new order' }),
+      order: req({
+        type: 'array',
+        items: int(1),
+        minItems: 1,
+        description: 'every frame number once, in the new order',
+      }),
     },
     examples: ['{"op":"reorderFrames","order":[3,1,2]}'],
   },
@@ -442,7 +726,13 @@ const OTHER: OpDef[] = [
     note: 'a copy of the frame (with its delay) right after it; it becomes the active layer, so paint ops change it next',
     fields: { after: req(int(1, undefined, 'frame number, duplicated')) },
   },
-  { op: 'deleteFrame', group: 'frames', name: 'deleteFrame', note: 'the last frame stays', fields: { frame: req(FRAME) } },
+  {
+    op: 'deleteFrame',
+    group: 'frames',
+    name: 'deleteFrame',
+    note: 'the last frame stays',
+    fields: { frame: req(FRAME) },
+  },
   {
     op: 'setLoop',
     group: 'frames',
@@ -462,9 +752,13 @@ const OTHER: OpDef[] = [
 let ops: OpDef[] | undefined
 /** every op, in group order */
 export function imageOps(): OpDef[] {
-  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER].sort(
-    (a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group),
-  )
+  ops ??= [
+    ...ADJUSTMENTS.map(adjustOp),
+    ...FILTERS.map(filterOp),
+    ...OTHER,
+    LAYER_STYLE_OP,
+    ...RETOUCH_OPS,
+  ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
 const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)
@@ -566,6 +860,7 @@ export function imageOpCatalogBody(): OpCatalogBody {
         ...(note ? { note } : {}),
         schema,
         ...(def.examples ? { examples: def.examples } : {}),
+        ...(def.fieldAliases ? { fieldAliases: def.fieldAliases } : {}),
       }
     }),
   }
@@ -583,7 +878,10 @@ function check(field: Field, value: unknown, path: string): string | null {
     case 'number': {
       if (typeof value !== 'number' || !Number.isFinite(value)) return `${path}: expected a number`
       if (field.integer && !Number.isInteger(value)) return `${path}: expected a whole number`
-      if ((field.min !== undefined && value < field.min) || (field.max !== undefined && value > field.max))
+      if (
+        (field.min !== undefined && value < field.min) ||
+        (field.max !== undefined && value > field.max)
+      )
         return `${path}: ${value} is out of range (${field.min ?? '-∞'} to ${field.max ?? '∞'})`
       return null
     }
@@ -591,20 +889,25 @@ function check(field: Field, value: unknown, path: string): string | null {
       return typeof value === 'boolean' ? null : `${path}: expected true or false`
     case 'string':
       if (typeof value !== 'string') return `${path}: expected text`
-      return field.maxLength && value.length > field.maxLength ? `${path}: at most ${field.maxLength} characters` : null
+      return field.maxLength && value.length > field.maxLength
+        ? `${path}: at most ${field.maxLength} characters`
+        : null
     case 'enum':
       return field.values.includes(value as string)
         ? null
         : `${path}: expected one of ${field.values.join(', ')}${typeof value === 'string' && didYouMean(value, field.values) ? ` (did you mean "${didYouMean(value, field.values)}"?)` : ''}`
     case 'color':
       return typeof value === 'string' &&
-        (/^#[0-9a-f]{6}$/i.test(value) || (field.named && (value === 'foreground' || value === 'background')))
+        (/^#[0-9a-f]{6}$/i.test(value) ||
+          (field.named && (value === 'foreground' || value === 'background')))
         ? null
         : `${path}: expected a colour as #rrggbb${field.named ? ', foreground or background' : ''}`
     case 'array': {
       if (!Array.isArray(value)) return `${path}: expected a list`
-      if (field.minItems !== undefined && value.length < field.minItems) return `${path}: at least ${field.minItems} items`
-      if (field.maxItems !== undefined && value.length > field.maxItems) return `${path}: at most ${field.maxItems} items`
+      if (field.minItems !== undefined && value.length < field.minItems)
+        return `${path}: at least ${field.minItems} items`
+      if (field.maxItems !== undefined && value.length > field.maxItems)
+        return `${path}: at most ${field.maxItems} items`
       for (let i = 0; i < value.length; i++) {
         const why = check(field.items, value[i], `${path}[${i}]`)
         if (why) return why
@@ -612,19 +915,21 @@ function check(field: Field, value: unknown, path: string): string | null {
       return null
     }
     case 'object':
-      if (!value || typeof value !== 'object' || Array.isArray(value)) return `${path}: expected an object`
+      if (!value || typeof value !== 'object' || Array.isArray(value))
+        return `${path}: expected an object`
       return checkFields(field.fields, value as Record<string, unknown>, `${path}.`)
   }
 }
 
-function checkFields(fields: Record<string, Field>, value: Record<string, unknown>, prefix: string): string | null {
+function checkFields(
+  fields: Record<string, Field>,
+  value: Record<string, unknown>,
+  prefix: string,
+): string | null {
   for (const key of Object.keys(value)) {
     if (prefix === '' && key === 'op') continue
     const field = fields[key]
-    if (!field) {
-      const guess = didYouMean(key, Object.keys(fields))
-      return `${prefix}${key}: unknown field${guess ? ` (did you mean "${guess}"?)` : ''}; fields: ${Object.keys(fields).join(', ') || 'none'}`
-    }
+    if (!field) return unknownFieldMessage(key, Object.keys(fields), prefix.replace(/\.$/, ''))
     if (value[key] === undefined) continue
     const why = check(field, value[key], `${prefix}${key}`)
     if (why) return why
@@ -646,8 +951,9 @@ export function validateOp(raw: unknown): OpDef {
       ...(guess ? { did_you_mean: guess } : {}),
     })
   }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new OpError('an op is an object', 'op_rejected', { usage: usageOf(def) })
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+    throw new OpError('an op is an object', 'op_rejected', { usage: usageOf(def) })
   const why = checkFields(def.fields, raw as Record<string, unknown>, '')
-  if (why) throw new OpError(why, 'op_rejected', { usage: usageOf(def) })
+  if (why) throw rejectedOp(why, { usage: usageOf(def) })
   return def
 }

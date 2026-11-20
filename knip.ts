@@ -195,6 +195,8 @@ const config: KnipConfig = {
         // Bundled by design-page.mjs and diagram-page.mjs into the CLI's browser pages.
         'src/design-page.ts',
         'src/diagram-page.ts',
+        // Bundled by office-page.mjs with the Docs and Sheets editors' mounts.
+        'src/office-page.ts',
       ],
     },
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.

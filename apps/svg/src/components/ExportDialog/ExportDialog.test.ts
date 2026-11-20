@@ -147,6 +147,7 @@ describe('ExportDialog', () => {
     expect(tabs).toEqual([
       'Static SVG',
       'PNG',
+      'PDF',
       'Animated SVG',
       'Lottie',
       'dotLottie',
@@ -318,6 +319,45 @@ describe('ExportDialog', () => {
     SLOW,
   )
 
+  it(
+    'the PDF tab saves a PDF through the shell',
+    async () => {
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('PDF'))
+      expect(dialog.filename()).toBe('Logo.pdf')
+      // no Copy for a binary file
+      expect(dialog.button('Copy to clipboard')).toBeUndefined()
+      await fireEvent.click(
+        dialog.container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!,
+      )
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      const [file] = dialog.exportFile.mock.calls[0] as unknown as [
+        { name: string; mimeType: string; bytes: Uint8Array },
+      ]
+      expect(file.name).toBe('Logo.pdf')
+      expect(file.mimeType).toBe('application/pdf')
+      expect(new TextDecoder().decode(file.bytes.subarray(0, 5))).toBe('%PDF-')
+    },
+    SLOW,
+  )
+
+  it(
+    'the PDF tab shows the size of the PDF it saves',
+    async () => {
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('PDF'))
+      const size = () => dialog.container.querySelector('.export-file-meta output')!.textContent
+      await vi.waitFor(() => expect(size()).not.toBe('Preparing…'), WAIT)
+      await fireEvent.click(
+        dialog.container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!,
+      )
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      const [file] = dialog.exportFile.mock.calls[0] as unknown as [{ bytes: Uint8Array }]
+      expect(size()).toBe(`${(file.bytes.length / 1024).toFixed(1)} KB`)
+    },
+    SLOW,
+  )
+
   it('saves an export through the shell', async () => {
     const exportFile = vi.fn(async () => true)
     const editor = new Editor({
@@ -376,7 +416,10 @@ describe('ExportDialog', () => {
       await fireEvent.input(fps, { target: { value: '12' } })
       await fireEvent.click(dialog.button('Download')!)
       await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
-      expect(fakes.calls[0]).toMatchObject({ kind: 'frames', options: { fps: 12, scale: 2 } })
+      expect(fakes.calls[0]).toMatchObject({
+        kind: 'frames',
+        options: { fps: 12, scale: 2, name: 'Logo' },
+      })
       fakes.settle!('done')
       await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
       expect(dialog.exportFile.mock.calls[0]).toEqual([
@@ -477,8 +520,8 @@ describe('ExportDialog layout', () => {
     const dialog = declarations('.gladoffice-svg .export-dialog')
     expect(dialog['max-height']).toContain('calc(100dvh - 32px)')
     expect(dialog['min-height']).toBeUndefined()
-    // header, tabs, the body takes what is left and scrolls, the footer keeps its height
-    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) auto')
+    // header, tabs (one row or more), the body takes what is left and scrolls, the footer keeps its height
+    expect(dialog['grid-template-rows']).toBe('auto auto minmax(0, 1fr) auto')
     expect(declarations('.gladoffice-svg .export-dialog-body').overflow).toBe('auto')
   })
 })

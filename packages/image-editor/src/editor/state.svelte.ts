@@ -258,7 +258,7 @@ export class EditorState {
   activeLayer = $derived.by(() => {
     void this.version
     const layer = this.doc.layers[this.doc.active]
-    return { blend: layer?.blend, group: layer?.kind === 'group', mask: Boolean(layer?.mask) }
+    return { blend: layer?.blend, group: layer?.kind === 'group', adjustment: layer?.kind === 'adjustment', mask: Boolean(layer?.mask) }
   })
   activeOpacity = $derived.by(() => {
     void this.version

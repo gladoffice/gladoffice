@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-grass-slope-up-gentle-pixel
+name: Grass gentle slope, up
+tags: grass, slope, ramp, soil, turf, platformer
+category: tiles
+view: side
+grid: 32x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = grass.light
+  G = grass
+  V = grass.shade
+  S = soil
+  P = soil.light
+  D = soil.shade
+pixels
+..............................LL
+............................LLGG
+..........................LLGGGG
+........................LLGGGGVV
+......................LLGGGGVVSS
+....................LLGGGGVVSSSS
+..................LLGGGGVVSSSSSS
+................LLGGGGVVSSSSSDDS
+..............LLGGGGVVSSSSSSDDSD
+............LLGGGGVVSSSPPSSSSSSS
+..........LLGGGGVVSSSSSPSSSSSSSS
+........LLGGGGVVSSSSSSSSSSSSSSSS
+......LLGGGGVVSSSSSSSSSSSSSSSSSS
+....LLGGGGVVSSSSSSSSSSSSSSDDSSSS
+..LLGGGGVVSSSSPPSSSSSSSSSDDSSSSS
+LLGGGGVVSSSSSPPSSSSSSSSSSSSSSSSD

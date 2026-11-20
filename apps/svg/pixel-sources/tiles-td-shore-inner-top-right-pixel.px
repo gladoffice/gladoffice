@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-shore-inner-top-right-pixel
+name: Water and shore, inner top right
+tags: water, shore, pond, sand, corner
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-shore piece inner-top-right
+fps: 2
+clip: waves = wave-1 wave-2
+author: GPT-6.2 Astra xhigh
+legend:
+  G = leaf
+  S = sand
+  s = wood.light
+  W = water
+  r = water.shade
+  f = water.light
+frame wave-1
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWWfSSGGGG
+WWWWWWWWWfSSSGGG
+WWWWWWWWWWWssSSS
+WWWWWWWWWWWWfSSS
+WWWWWWWWWWWWWfff
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWrrWW
+WWWWWWWWWWWWWrrW
+WWWWWWWWWWWWWWWW
+WWWWffWWWWWWWWWW
+WWffWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+frame wave-2
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWWWSSGGGG
+WWWWWWWWWWSSSGGG
+WWWWWWWWWWfssSSS
+WWWWWWWWWWfffSSS
+WWWWWWWWWWWWWfff
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWrrWW
+WWWWWWWWWWWWWrrW
+WWWWWWWWWWWWWWWW
+WWWWWWffWWWWWWWW
+WWWWffWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW

@@ -17,7 +17,6 @@ import {
   type Issue,
   type IssueCode,
   type MusicDoc,
-  type StereoBuffer,
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
@@ -30,9 +29,17 @@ import type {
   LibraryResult,
 } from '@gladoffice/music-library'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
-import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
-import { CliError, EXIT } from '../result'
+import {
+  groupExamples,
+  FIELD_NOTATION,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
+import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
+import { CliError, EXIT, unavailable } from '../result'
+import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
@@ -55,7 +62,7 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
         `${file}: not a GladOffice music file (${err.message})`,
         undefined,
         {
-          reason: 'invalid_argument',
+          reason: 'invalid_file',
           suggestion:
             'pass a .gladmusic file; MusicXML and MIDI convert with `gladoffice convert --to gladmusic`',
         },
@@ -93,14 +100,15 @@ export function musicOpCatalog(): OpCatalog {
 }
 
 const MUSIC_GUIDE_INTRO = [
-  'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is atomic.',
+  'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
-  'Pitches are MIDI numbers or names ("F#5"; a paste clip\'s events take MIDI numbers and {base, dots?} durations); durations "1" "2" "4" "8" "16" "32" "64" with "." or ".." for dots. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice music read <file>` shows the section ids, tracks and notes.',
-  'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with create_music (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
+  'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
+  'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track ("G4/4 B4/4 D5/2 | C5/2. r/4": | between bars, r a rest, C4+E4 a chord, ~ a tie, (D5)/8 a grace note, marks such as dyn=p after a note); a short bar is filled with rests, an overfull one is refused with the beats still free.',
+  `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
+  'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
-/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
+/** The guide prints each op's typed fields: the MCP tools advertise no op names. */
 export function musicGuideText(group?: string): string {
   const catalog = musicOpCatalog()
   const typed = {
@@ -109,14 +117,11 @@ export function musicGuideText(group?: string): string {
       e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
     ),
   }
-  const examples = catalog.ops
-    .filter((e) => (!group || e.group === group) && e.examples?.length)
-    .flatMap((e) => e.examples!)
   const text = [
     ...MUSIC_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
-    ...(examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []),
+    ...groupExamples(catalog, group),
     '',
     '`gladoffice music check` lists what is still wrong; `gladoffice music render --out song.wav` lets you hear it.',
   ].join('\n')
@@ -341,7 +346,7 @@ async function loadMusicData(doc: MusicDoc): Promise<void> {
         undefined,
         {
           reason: 'file_not_found',
-          suggestion: 'reinstall gladoffice (dist/music-models) or run from a GladOffice checkout',
+          suggestion: 'install the gladoffice package again',
         },
       )
     setDataSource(async (file) => {
@@ -356,6 +361,8 @@ async function loadMusicData(doc: MusicDoc): Promise<void> {
 
 interface RenderOptions {
   bits?: 16 | 24
+  /** MP3: the constant bitrate, kbit/s (default 192) */
+  kbps?: number
   start?: number
   end?: number
 }
@@ -388,12 +395,14 @@ export async function renderMusic(
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
         ? encodeFlacAudio(buffer, bits)
-        : await encodeMp3(buffer)
+        : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
+            kbps: options.kbps,
+          })
   return {
     bytes,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: 192 } : { bits }),
+      ...(format === 'mp3' ? { bitrate: options.kbps ?? 192 } : { bits }),
       seconds: Math.round((frames / buffer.sampleRate) * 1000) / 1000,
       sampleRate: buffer.sampleRate,
       peakDb: dbfs(peak),
@@ -553,47 +562,6 @@ function measureCss(css: string, text: string, times: TimesFaces) {
   }
 }
 
-type Mp3Codec = WebAssembly.Exports & {
-  memory: WebAssembly.Memory
-  alloc_pcm: (samples: number) => number
-  free_pcm: (ptr: number, samples: number) => void
-  encode_mp3: (ptr: number, samples: number, rate: number) => number
-  mp3_ptr: (handle: number) => number
-  mp3_len: (handle: number) => number
-  free_mp3: (handle: number) => void
-}
-
-/**
- * The editor's MP3 export (packages/audio-core/src/encoders/mp3.ts: rusty_mp3 1.0.5, Apache-2.0, with
- * our PCM-sanitizing wrapper), the WASM read from disk instead of fetched.
- */
-async function encodeMp3(buffer: StereoBuffer): Promise<Uint8Array> {
-  const path = mp3WasmPath()
-  if (!path)
-    throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
-      reason: 'file_not_found',
-      suggestion: 'render WAV, or reinstall gladoffice',
-    })
-  const { instance } = await WebAssembly.instantiate(readFileSync(path))
-  const codec = instance.exports as Mp3Codec
-  const count = buffer.left.length * 2
-  const pcm = codec.alloc_pcm(count)
-  let output = 0
-  try {
-    const samples = new Float32Array(codec.memory.buffer, pcm, count)
-    for (let i = 0; i < buffer.left.length; i++) {
-      samples[i * 2] = buffer.left[i]!
-      samples[i * 2 + 1] = buffer.right[i]!
-    }
-    output = codec.encode_mp3(pcm, count, buffer.sampleRate)
-    if (!output) throw new CliError(EXIT.conversion, 'MP3 encoding failed; render WAV instead')
-    return new Uint8Array(codec.memory.buffer, codec.mp3_ptr(output), codec.mp3_len(output)).slice()
-  } finally {
-    if (output) codec.free_mp3(output)
-    codec.free_pcm(pcm, count)
-  }
-}
-
 // ── library ────────────────────────────────────────────────────────────
 
 const PIECE_ID = /^[a-z0-9][a-z0-9-]*$/
@@ -601,10 +569,10 @@ const PIECE_ID = /^[a-z0-9][a-z0-9-]*$/
 function libraryDir(env: NodeJS.ProcessEnv): string {
   const dir = musicLibraryDir(env)
   if (!dir)
-    throw new CliError(EXIT.file, 'the music library is not part of the npm package', undefined, {
-      reason: 'file_not_found',
-      suggestion:
-        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/), or run from a GladOffice checkout',
+    throw unavailable('this installation has no music library', 'library:music', {
+      suggestion: 'start a song with `gladoffice music create`',
+      install_hint:
+        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/)',
     })
   return resolve(dir)
 }

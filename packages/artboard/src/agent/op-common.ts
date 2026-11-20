@@ -19,12 +19,28 @@ export const color = z
   .describe('a CSS color (#rrggbb, rgba(), transparent)')
 const gradient = z.object({
   type: z.enum(['linear', 'radial']),
-  angle: z.number(),
-  stops: z.array(z.object({ color, offset: z.number() })).min(2),
+  angle: z.number().describe('degrees, any (0 = to top), linear only'),
+  stops: z
+    .array(z.object({ color, offset: z.number().describe('0-1 fraction along the axis') }))
+    .min(2),
 })
 export const fill = z
   .union([color, gradient])
   .describe('a CSS color (#rrggbb, rgba(), transparent) or a gradient')
+/** a new element's place on the page: page px, the top-left corner */
+export const boxFields = {
+  x: z.number().optional().describe('page px, any'),
+  y: z.number().optional().describe('page px, any'),
+  width: z.number().positive().optional().describe('px'),
+  height: z.number().positive().optional().describe('px'),
+}
+/** where a new element goes in its page's stack */
+export const stackIndex = z
+  .number()
+  .int()
+  .min(0)
+  .optional()
+  .describe('0-based stacking index (default: on top)')
 export const elementId = z.string().describe('element id from `design read`')
 export const elementIds = z.array(elementId).min(1).describe('element ids from `design read`')
 export const styleValue = z
@@ -46,14 +62,14 @@ const textRun = z
   .object({
     text: z.string(),
     fontFamily: styleValue.optional(),
-    fontSize: z.number().min(2).max(800).optional(),
-    fontWeight: z.number().min(1).max(1000).optional(),
+    fontSize: z.number().min(2).max(800).optional().describe('px'),
+    fontWeight: z.number().min(1).max(1000).optional().describe('CSS weight units'),
     fontStretch: fontStretch.optional(),
     italic: z.boolean().optional(),
     underline: z.boolean().optional(),
     strike: z.boolean().optional(),
     color: color.optional(),
-    letterSpacing: z.number().min(-0.5).max(0.8).optional(),
+    letterSpacing: z.number().min(-0.5).max(0.8).optional().describe('em'),
   })
   .strict()
 export const paragraphs = z
@@ -82,7 +98,7 @@ export const picture = z
       .min(0)
       .max(1)
       .optional()
-      .describe('0 (opaque) to 1 (fully transparent)'),
+      .describe('0-1 fraction: 0 opaque, 1 fully transparent'),
   })
   .strict()
 

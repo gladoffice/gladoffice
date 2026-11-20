@@ -168,13 +168,17 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         scoreIssues: checkScore(doc),
         deviations: doc.meta.source.deviations,
       }
+      const sourceNote = `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`
       const meta: ClassicalMeta = {
         id,
         popularity: existing.get(id)?.popularity,
         name: existing.get(id)?.name ?? titleOf(row.work),
         work: row.work,
         composer,
-        description: `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`,
+        // the listener's description is curated (Classical pieces, Descriptions); the
+        // source note keeps the scoring, selection and edition
+        description: existing.get(id)?.description ?? sourceNote,
+        sourceNote,
         style,
         // No mood tags in the source lists: derive broad browsing moods from their main
         // tempo and mode (the corrected key when the meta has one).

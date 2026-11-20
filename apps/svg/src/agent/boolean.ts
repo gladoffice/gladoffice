@@ -6,7 +6,7 @@
  * polygons. The result is one path at the first shape's place with its style.
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { pathDataToCubicPaths } from '../engine/path'
+import { flattenPathData } from '../engine/flatten'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
@@ -26,7 +26,7 @@ export { BOOLEAN_MODES, type BooleanMode }
 type Pair = [number, number]
 type Ring = Pair[]
 type Polygon = Ring[]
-type MultiPolygon = Polygon[]
+export type MultiPolygon = Polygon[]
 type Geom = Polygon | MultiPolygon
 /** The functions of `polygon-clipping` the ops use. */
 export interface Clipper {
@@ -50,9 +50,6 @@ export function loadClipper(): Promise<Clipper> {
   return loading
 }
 
-/** How far a flattened outline may stray from the curve, in artboard px. */
-export const FLATTEN_TOLERANCE = 0.1
-
 /** Why a node cannot take part in a boolean op (`model/boolean.ts`), or null when it can. */
 export function booleanRefusal(node: SceneNode): string | null {
   if (isCombinable(node)) return null
@@ -70,83 +67,6 @@ export function booleanRefusal(node: SceneNode): string | null {
   }
 }
 
-const flatEnough = (p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2, tolerance: number): boolean => {
-  // the control points' distance from the chord bounds the curve's
-  const dx = p3.x - p0.x
-  const dy = p3.y - p0.y
-  const length = Math.hypot(dx, dy)
-  const distance = (p: Vec2) =>
-    length < 1e-12
-      ? Math.hypot(p.x - p0.x, p.y - p0.y)
-      : Math.abs((p.x - p0.x) * dy - (p.y - p0.y) * dx) / length
-  return Math.max(distance(p1), distance(p2)) <= tolerance
-}
-
-const mid = (a: Vec2, b: Vec2): Vec2 => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
-
-/** A cubic from p0 to p3, flattened into points after p0 (p3 last). */
-function flattenCubic(
-  p0: Vec2,
-  p1: Vec2,
-  p2: Vec2,
-  p3: Vec2,
-  tolerance: number,
-  out: Vec2[],
-  depth = 0,
-): void {
-  if (depth >= 16 || flatEnough(p0, p1, p2, p3, tolerance)) {
-    out.push(p3)
-    return
-  }
-  const a = mid(p0, p1)
-  const b = mid(p1, p2)
-  const c = mid(p2, p3)
-  const d = mid(a, b)
-  const e = mid(b, c)
-  const m = mid(d, e)
-  flattenCubic(p0, a, d, m, tolerance, out, depth + 1)
-  flattenCubic(m, e, c, p3, tolerance, out, depth + 1)
-}
-
-/** Path data in a space `matrix` maps to artboard px, as closed rings within the tolerance. */
-export function flattenPathData(
-  d: string,
-  matrix: Matrix,
-  tolerance = FLATTEN_TOLERANCE,
-): Vec2[][] | null {
-  const paths = pathDataToCubicPaths(d)
-  if (!paths) return null
-  const rings: Vec2[][] = []
-  for (const path of paths) {
-    const count = path.vertices.length
-    if (count === 0) continue
-    const at = (point: Vec2) => applyMatrix(matrix, point)
-    const vertex = (i: number) => at(path.vertices[i]!)
-    const outHandle = (i: number) =>
-      at({
-        x: path.vertices[i]!.x + path.outTangents[i]!.x,
-        y: path.vertices[i]!.y + path.outTangents[i]!.y,
-      })
-    const inHandle = (i: number) =>
-      at({
-        x: path.vertices[i]!.x + path.inTangents[i]!.x,
-        y: path.vertices[i]!.y + path.inTangents[i]!.y,
-      })
-    const ring: Vec2[] = [vertex(0)]
-    const segments = path.closed ? count : count - 1
-    for (let i = 0; i < segments; i++) {
-      const next = (i + 1) % count
-      flattenCubic(vertex(i), outHandle(i), inHandle(next), vertex(next), tolerance, ring)
-    }
-    // a fill closes an open subpath with a straight line; the clipper closes rings itself
-    if (ring.length > 1 && samePoint(ring[0]!, ring.at(-1)!)) ring.pop()
-    if (ring.length >= 3) rings.push(ring)
-  }
-  return rings
-}
-
-const samePoint = (a: Vec2, b: Vec2) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9
-
 function signedArea(ring: Vec2[]): number {
   let sum = 0
   for (let i = 0; i < ring.length; i++) {
@@ -162,10 +82,27 @@ const asPolygon = (ring: Vec2[]): Polygon => [ring.map((p): Pair => [p.x, p.y])]
 /** The outline of a node in artboard px, as one region (its fill rule applied). */
 function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPolygon {
   const d = node.type === 'path' ? node.d : isConvertibleToPath(node) ? shapeToPathData(node) : ''
-  const rings = flattenPathData(d, getNodeWorldMatrix(project, node.id))
-  if (!rings) throw new OpError(`the path data of "${node.id}" cannot be read`)
+  const region = pathRegion(
+    d,
+    getNodeWorldMatrix(project, node.id),
+    node.attrs?.['fill-rule'],
+    clip,
+  )
+  if (!region) throw new OpError(`the path data of "${node.id}" cannot be read`)
+  return region
+}
+
+/** Path data in the space `matrix` maps from, as one region (its fill rule applied); null when unreadable. */
+export function pathRegion(
+  d: string,
+  matrix: Matrix,
+  fillRule: string | undefined,
+  clip: Clipper,
+): MultiPolygon | null {
+  const rings = flattenPathData(d, matrix)
+  if (!rings) return null
   if (rings.length === 0) return []
-  if (node.attrs?.['fill-rule'] === 'evenodd') {
+  if (fillRule === 'evenodd') {
     const [first, ...rest] = rings.map(asPolygon)
     return clip.xor(first!, ...rest)
   }
@@ -187,7 +124,7 @@ const round = (value: number) => {
 }
 
 /** Path data for a region: one subpath per ring, holes kept. */
-function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
+export function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
   const parts: string[] = []
   for (const polygon of region)
     for (const ring of polygon) {
@@ -207,10 +144,19 @@ function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
 
 const samePair = (a: Pair, b: Pair) => a[0] === b[0] && a[1] === b[1]
 
-/** A gradient's points moved from the shape's own space into its parent's. */
+/** A gradient's points (and a radial one's radius) moved from the shape's own space into its parent's. */
 function paintInParent(paint: Paint, matrix: Matrix): Paint {
-  if (paint.kind !== 'linear-gradient') return paint
-  return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
+  if (paint.kind === 'linear-gradient')
+    return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
+  if (paint.kind !== 'radial-gradient') return paint
+  // the radius scales with the matrix's area (a non-uniform scale keeps a circle)
+  const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
+  return {
+    ...paint,
+    center: applyMatrix(matrix, paint.center),
+    radius: paint.radius * scale,
+    ...(paint.focal ? { focal: applyMatrix(matrix, paint.focal) } : {}),
+  }
 }
 
 /**

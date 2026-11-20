@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 24" width="656" height="984" shape-rendering="crispEdges">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"people-pf-botanist-pixel","name":"Botanist in sun hat, side view","tags":["botanist","person","scientist","hat","platformer","walk"],"category":"people","style":"pixel","view":"side","rig":"frames","ground":24,"size":null,"swatches":[{"id":"ink","color":"#2A1F33"},{"id":"cloud","color":"#F6F8FB"},{"id":"grass","color":"#43A84B","tones":{"shade":"#26763C"}},{"id":"soil","color":"#9C5E36","tones":{"shade":"#6C3C25"}},{"id":"brick","color":"#C2553D","tones":{"shade":"#8A332A"}},{"id":"gold","color":"#F2C24A","tones":{"light":"#FFE591","shade":"#C7882E"}},{"id":"skin","color":"#F2B48C","tones":{"shade":"#C97F5E"}}],"bones":{"sprite":{"parent":null,"pivot":[8,24]}},"poses":{},"author":"Opus 5.5 (golden sample)","pixel":{"grid":[16,24],"zoom":41,"palette":"meadow-24","frames":{"fps":8,"clips":{"idle":["idle-1","idle-2"],"walk":["walk-1","walk-2","walk-3","walk-4"],"run":["run-1","run-2"],"jump":["jump","fall"],"hurt":["hurt"],"climb":["climb"]}}}}</gladoffice:asset></metadata>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="idle-1">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM5 4h1v2h-1zM11 4h1v2h-1zM2 5h3v1h-3zM12 5h3v1h-3zM1 6h1v1h-1zM15 6h1v1h-1zM2 7h2v1h-2zM11 7h4v1h-4zM4 8h1v2h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM6 11h2v1h-2zM10 11h1v1h-1zM4 12h1v6h-1zM7 12h1v4h-1zM9 12h1v4h-1zM11 12h1v10h-1zM8 16h1v1h-1zM5 18h1v6h-1zM8 18h1v6h-1zM12 22h1v2h-1zM6 23h2v1h-2zM9 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M6 12h1v1h-1zM8 12h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 5h1v1h-1zM5 12h1v3h-1zM10 12h1v4h-1zM6 13h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h6v1h-6zM7 18h1v1h-1zM9 18h2v4h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 7h2v1h-2zM5 8h1v2h-1zM6 10h1v1h-1zM6 18h1v4h-1zM7 19h1v3h-1z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M6 22h2v1h-2zM9 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h3v1h-3zM9 16h2v1h-2z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 3h3v2h-3zM6 4h1v1h-1zM10 4h1v1h-1zM2 6h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 5h2v1h-2zM9 5h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 7h5v1h-5zM6 8h3v2h-3zM10 8h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM7 10h2v1h-2zM8 11h2v1h-2zM8 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 10h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="idle-2" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 3h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM5 5h1v2h-1zM11 5h1v2h-1zM2 6h3v1h-3zM12 6h3v1h-3zM1 7h1v1h-1zM15 7h1v1h-1zM2 8h2v1h-2zM11 8h4v1h-4zM4 9h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 10h1v1h-1zM5 11h1v1h-1zM11 11h1v11h-1zM4 12h1v6h-1zM6 12h2v1h-2zM10 12h1v1h-1zM7 13h1v4h-1zM9 13h1v4h-1zM8 17h1v7h-1zM5 18h1v6h-1zM12 22h1v2h-1zM6 23h2v1h-2zM9 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M8 13h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 6h1v1h-1zM5 12h1v3h-1zM6 13h1v3h-1zM10 13h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h3v1h-3zM9 17h2v5h-2zM7 18h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 8h2v1h-2zM5 9h1v2h-1zM6 11h1v1h-1zM6 18h1v4h-1zM7 19h1v3h-1z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M6 22h2v1h-2zM9 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h2v1h-2zM10 16h1v1h-1z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 4h3v2h-3zM6 5h1v1h-1zM10 5h1v1h-1zM2 7h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 6h2v1h-2zM9 6h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 8h5v1h-5zM6 9h3v2h-3zM10 9h1v2h-1zM9 10h1v1h-1zM11 10h1v1h-1zM7 11h2v1h-2zM8 12h2v1h-2zM8 16h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 11h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="walk-1" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 3h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM5 5h1v2h-1zM11 5h1v2h-1zM2 6h3v1h-3zM12 6h3v1h-3zM1 7h1v1h-1zM15 7h1v1h-1zM2 8h2v1h-2zM11 8h4v1h-4zM4 9h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 10h1v1h-1zM5 11h1v1h-1zM11 11h1v1h-1zM6 12h2v1h-2zM10 12h1v1h-1zM4 13h1v6h-1zM6 13h1v1h-1zM8 13h1v2h-1zM11 13h1v6h-1zM5 14h1v1h-1zM7 15h1v1h-1zM5 16h1v1h-1zM3 19h1v2h-1zM6 19h1v2h-1zM9 19h1v2h-1zM12 19h1v2h-1zM2 21h1v3h-1zM5 21h1v3h-1zM10 21h1v3h-1zM13 21h1v1h-1zM14 22h1v2h-1zM3 23h2v1h-2zM11 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M7 13h1v2h-1zM6 14h1v2h-1zM8 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 6h1v1h-1zM5 13h1v1h-1zM9 13h2v4h-2zM6 16h3v1h-3z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 18h6v1h-6zM10 19h2v2h-2zM11 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 8h2v1h-2zM5 9h1v2h-1zM6 11h1v1h-1zM4 19h2v2h-2zM3 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M3 22h2v1h-2zM11 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 17h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 4h3v2h-3zM6 5h1v1h-1zM10 5h1v1h-1zM2 7h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 6h2v1h-2zM9 6h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 8h5v1h-5zM6 9h3v2h-3zM10 9h1v2h-1zM9 10h1v1h-1zM11 10h1v1h-1zM7 11h2v1h-2zM8 12h2v1h-2zM5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 11h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="walk-2" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM5 4h1v2h-1zM11 4h1v2h-1zM2 5h3v1h-3zM12 5h3v1h-3zM1 6h1v1h-1zM15 6h1v1h-1zM2 7h2v1h-2zM11 7h4v1h-4zM4 8h1v2h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM6 11h2v1h-2zM10 11h1v1h-1zM4 12h1v6h-1zM7 12h1v4h-1zM9 12h1v4h-1zM11 12h1v7h-1zM8 16h1v1h-1zM5 18h1v6h-1zM8 18h1v4h-1zM12 19h1v2h-1zM9 20h1v1h-1zM10 21h1v2h-1zM14 21h1v1h-1zM9 22h1v2h-1zM11 22h3v1h-3zM6 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M6 12h1v1h-1zM8 12h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 5h1v1h-1zM5 12h1v3h-1zM10 12h1v4h-1zM6 13h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h6v1h-6zM9 18h2v2h-2zM11 19h1v2h-1zM10 20h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 7h2v1h-2zM5 8h1v2h-1zM6 10h1v1h-1zM6 18h2v4h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M11 21h3v1h-3zM6 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h3v1h-3zM9 16h2v1h-2z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 3h3v2h-3zM6 4h1v1h-1zM10 4h1v1h-1zM2 6h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 5h2v1h-2zM9 5h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 7h5v1h-5zM6 8h3v2h-3zM10 8h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM7 10h2v1h-2zM8 11h2v1h-2zM8 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 10h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="walk-3" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 3h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM5 5h1v2h-1zM11 5h1v2h-1zM2 6h3v1h-3zM12 6h3v1h-3zM1 7h1v1h-1zM15 7h1v1h-1zM2 8h2v1h-2zM11 8h4v1h-4zM4 9h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 10h1v1h-1zM5 11h1v1h-1zM11 11h1v1h-1zM6 12h2v1h-2zM10 12h1v1h-1zM4 13h1v6h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v2h-1zM8 14h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM10 16h2v1h-2zM11 17h1v2h-1zM3 19h1v2h-1zM6 19h1v2h-1zM9 19h1v2h-1zM12 19h1v2h-1zM2 21h1v3h-1zM5 21h1v3h-1zM10 21h1v3h-1zM13 21h1v1h-1zM14 22h1v2h-1zM3 23h2v1h-2zM11 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M6 13h1v1h-1zM8 13h1v1h-1zM7 14h1v1h-1zM9 14h2v1h-2zM8 15h1v1h-1zM10 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 6h1v1h-1zM5 13h1v3h-1zM10 13h1v1h-1zM6 14h1v3h-1zM7 15h1v2h-1zM8 16h2v1h-2z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 16h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 18h6v1h-6zM10 19h2v2h-2zM11 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 8h2v1h-2zM5 9h1v2h-1zM6 11h1v1h-1zM4 19h2v2h-2zM3 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M3 22h2v1h-2zM11 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 17h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 4h3v2h-3zM6 5h1v1h-1zM10 5h1v1h-1zM2 7h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 6h2v1h-2zM9 6h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 8h5v1h-5zM6 9h3v2h-3zM10 9h1v2h-1zM9 10h1v1h-1zM11 10h1v1h-1zM7 11h2v1h-2zM8 12h2v1h-2zM11 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 11h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="walk-4" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM5 4h1v2h-1zM11 4h1v2h-1zM2 5h3v1h-3zM12 5h3v1h-3zM1 6h1v1h-1zM15 6h1v1h-1zM2 7h2v1h-2zM11 7h4v1h-4zM4 8h1v2h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM6 11h2v1h-2zM10 11h1v1h-1zM4 12h1v6h-1zM7 12h1v4h-1zM9 12h1v4h-1zM11 12h1v7h-1zM8 16h1v1h-1zM5 18h1v6h-1zM8 18h1v4h-1zM12 19h1v2h-1zM9 20h1v1h-1zM10 21h1v2h-1zM14 21h1v1h-1zM9 22h1v2h-1zM11 22h3v1h-3zM6 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M6 12h1v1h-1zM8 12h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 5h1v1h-1zM5 12h1v3h-1zM10 12h1v4h-1zM6 13h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h6v1h-6zM9 18h2v2h-2zM11 19h1v2h-1zM10 20h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 7h2v1h-2zM5 8h1v2h-1zM6 10h1v1h-1zM6 18h2v4h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M11 21h3v1h-3zM6 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h3v1h-3zM9 16h2v1h-2z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 3h3v2h-3zM6 4h1v1h-1zM10 4h1v1h-1zM2 6h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 5h2v1h-2zM9 5h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 7h5v1h-5zM6 8h3v2h-3zM10 8h1v2h-1zM9 9h1v1h-1zM11 9h1v1h-1zM7 10h2v1h-2zM8 11h2v1h-2zM8 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M9 10h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="run-1" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M8 3h3v1h-3zM7 4h1v1h-1zM11 4h1v1h-1zM6 5h1v2h-1zM12 5h1v2h-1zM3 6h3v1h-3zM13 6h3v1h-3zM2 7h1v1h-1zM3 8h2v1h-2zM12 8h4v1h-4zM5 9h1v2h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 10h1v1h-1zM6 11h1v1h-1zM12 11h1v1h-1zM7 12h2v1h-2zM11 12h1v1h-1zM5 13h1v6h-1zM8 13h1v1h-1zM10 13h1v1h-1zM12 13h1v2h-1zM9 14h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM11 16h2v1h-2zM12 17h1v2h-1zM4 19h1v1h-1zM7 19h2v1h-2zM13 19h1v2h-1zM3 20h1v1h-1zM6 20h1v1h-1zM10 20h1v2h-1zM2 21h1v1h-1zM5 21h1v1h-1zM14 21h1v2h-1zM1 22h1v2h-1zM4 22h1v1h-1zM11 22h3v1h-3zM2 23h2v1h-2z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M7 13h1v1h-1zM9 13h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM9 15h1v1h-1zM11 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M9 6h1v1h-1zM6 13h1v3h-1zM11 13h1v1h-1zM7 14h1v3h-1zM8 15h1v2h-1zM9 16h2v1h-2z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M6 16h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M6 18h6v1h-6zM9 19h4v1h-4zM11 20h2v1h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M5 8h2v1h-2zM6 9h1v2h-1zM7 11h1v1h-1zM5 19h2v1h-2zM4 20h2v1h-2zM3 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M11 21h3v1h-3zM2 22h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M6 17h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M8 4h3v2h-3zM7 5h1v1h-1zM11 5h1v1h-1zM3 7h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M7 6h2v1h-2zM10 6h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M7 8h5v1h-5zM7 9h3v2h-3zM11 9h1v2h-1zM10 10h1v1h-1zM12 10h1v1h-1zM8 11h2v1h-2zM9 12h2v1h-2zM12 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M10 11h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="run-2" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M8 2h3v1h-3zM7 3h1v1h-1zM11 3h1v1h-1zM6 4h1v2h-1zM12 4h1v2h-1zM3 5h3v1h-3zM13 5h3v1h-3zM2 6h1v1h-1zM3 7h2v1h-2zM12 7h4v1h-4zM5 8h1v2h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 9h1v1h-1zM6 10h1v1h-1zM12 10h1v1h-1zM7 11h2v1h-2zM11 11h1v1h-1zM5 12h1v7h-1zM7 12h1v1h-1zM9 12h1v2h-1zM12 12h1v6h-1zM6 13h1v1h-1zM8 14h1v1h-1zM6 15h1v1h-1zM10 18h1v6h-1zM13 18h1v4h-1zM6 19h2v1h-2zM7 20h1v2h-1zM8 21h2v1h-2zM14 22h1v2h-1zM11 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M8 12h1v2h-1zM7 13h1v2h-1zM9 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M9 5h1v1h-1zM6 12h1v1h-1zM10 12h2v4h-2zM7 15h3v1h-3z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M6 17h6v1h-6zM11 18h2v4h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M5 7h2v1h-2zM6 8h1v2h-1zM7 10h1v1h-1zM6 18h4v1h-4zM8 19h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M8 20h2v1h-2zM11 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M6 16h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M8 3h3v2h-3zM7 4h1v1h-1zM11 4h1v1h-1zM3 6h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M7 5h2v1h-2zM10 5h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M7 7h5v1h-5zM7 8h3v2h-3zM11 8h1v2h-1zM10 9h1v1h-1zM12 9h1v1h-1zM8 10h2v1h-2zM9 11h2v1h-2zM6 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="skin.shade" fill="#C97F5E" d="M10 10h2v1h-2z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="jump" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 1h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM5 3h1v2h-1zM11 3h1v2h-1zM2 4h3v1h-3zM12 4h3v1h-3zM1 5h1v1h-1zM15 5h1v1h-1zM2 6h2v1h-2zM11 6h4v1h-4zM4 7h1v2h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM5 9h1v1h-1zM8 9h1v2h-1zM10 9h2v1h-2zM6 10h2v1h-2zM10 10h1v1h-1zM4 11h1v8h-1zM7 11h1v2h-1zM9 11h1v2h-1zM11 11h1v6h-1zM13 17h1v4h-1zM7 18h3v1h-3zM5 19h1v2h-1zM8 19h2v2h-2zM6 20h2v1h-2zM10 20h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M9 10h1v1h-1zM6 11h1v1h-1zM8 11h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 4h1v1h-1zM5 11h1v3h-1zM10 11h1v4h-1zM6 12h1v3h-1zM7 13h1v2h-1zM9 13h1v2h-1zM8 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 16h6v1h-6zM9 17h4v1h-4zM10 18h3v1h-3z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 6h2v1h-2zM5 7h1v2h-1zM6 9h1v1h-1zM5 17h4v1h-4zM5 18h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M6 19h2v1h-2zM10 19h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 15h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 2h3v2h-3zM6 3h1v1h-1zM10 3h1v1h-1zM2 5h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 4h2v1h-2zM9 4h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 6h5v1h-5zM6 7h3v2h-3zM10 7h1v2h-1zM9 8h1v2h-1zM11 8h1v1h-1zM7 9h1v1h-1z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="fall" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 0h3v1h-3zM6 1h1v1h-1zM10 1h1v1h-1zM5 2h1v2h-1zM11 2h1v2h-1zM2 3h3v1h-3zM12 3h3v1h-3zM1 4h1v1h-1zM15 4h1v1h-1zM2 5h2v1h-2zM11 5h4v1h-4zM4 6h1v2h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM8 8h1v2h-1zM10 8h2v1h-2zM6 9h2v1h-2zM10 9h1v1h-1zM4 10h1v6h-1zM7 10h1v2h-1zM9 10h1v2h-1zM11 10h1v11h-1zM5 16h1v5h-1zM8 16h1v5h-1zM6 20h2v1h-2zM9 20h2v1h-2z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M9 9h1v1h-1zM6 10h1v1h-1zM8 10h1v3h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M8 3h1v1h-1zM5 10h1v3h-1zM10 10h1v4h-1zM6 11h1v3h-1zM7 12h1v2h-1zM9 12h1v2h-1zM8 13h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 13h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 15h6v1h-6zM9 16h2v3h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M4 5h2v1h-2zM5 6h1v2h-1zM6 8h1v1h-1zM6 16h2v3h-2z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M6 19h2v1h-2zM9 19h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 14h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 1h3v2h-3zM6 2h1v1h-1zM10 2h1v1h-1zM2 4h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 3h2v1h-2zM9 3h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M6 5h5v1h-5zM6 6h3v2h-3zM10 6h1v2h-1zM9 7h1v2h-1zM11 7h1v1h-1zM7 8h1v1h-1z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="hurt" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v3h-1zM4 4h1v2h-1zM1 5h3v1h-3zM11 5h2v1h-2zM0 6h1v1h-1zM13 6h1v1h-1zM1 7h2v1h-2zM10 7h3v1h-3zM3 8h1v2h-1zM7 8h1v1h-1zM9 8h1v1h-1zM11 8h1v2h-1zM4 10h1v2h-1zM8 10h3v1h-3zM2 11h1v1h-1zM5 11h2v1h-2zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM4 13h1v5h-1zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h1v9h-1zM5 18h1v6h-1zM8 18h1v6h-1zM12 22h1v2h-1zM6 23h2v1h-2zM9 23h3v1h-3z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M4 12h1v1h-1zM6 12h3v1h-3zM11 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM10 13h1v1h-1zM8 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M7 5h1v1h-1zM9 12h1v1h-1zM5 14h3v1h-3zM9 14h2v2h-2zM6 15h3v1h-3z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h6v1h-6zM7 18h1v1h-1zM9 18h2v4h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M3 7h2v1h-2zM4 8h1v2h-1zM5 10h1v1h-1zM6 18h1v4h-1zM7 19h1v3h-1z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M6 22h2v1h-2zM9 22h3v1h-3z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 3h3v2h-3zM5 4h2v1h-2zM1 6h12v1h-12z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M5 5h2v1h-2zM8 5h2v1h-2z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M5 7h5v1h-5zM5 8h2v2h-2zM8 8h1v2h-1zM10 8h1v2h-1zM7 9h1v3h-1zM9 9h1v1h-1zM6 10h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1z"/>
+</g>
+<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite" data-gladoffice-skin="climb" opacity="0">
+  <path data-gladoffice-swatch="ink" fill="#2A1F33" d="M7 2h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM5 4h1v2h-1zM11 4h1v2h-1zM2 5h3v1h-3zM12 5h3v1h-3zM1 6h1v1h-1zM15 6h1v1h-1zM2 7h3v1h-3zM11 7h3v1h-3zM4 8h1v2h-1zM11 8h1v2h-1zM5 10h1v4h-1zM10 10h1v4h-1zM3 11h1v3h-1zM6 11h4v1h-4zM12 11h1v3h-1zM4 14h1v8h-1zM6 14h1v1h-1zM9 14h1v1h-1zM11 14h1v5h-1zM7 18h2v1h-2zM7 19h1v3h-1zM9 19h1v4h-1zM12 19h1v4h-1zM5 21h2v1h-2zM10 22h2v1h-2z"/>
+  <path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M4 12h1v2h-1zM11 12h1v2h-1zM5 14h1v1h-1zM10 14h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass" fill="#43A84B" d="M6 12h4v2h-4zM7 14h2v2h-2zM6 15h1v1h-1zM9 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="grass.shade" fill="#26763C" d="M5 15h1v1h-1zM10 15h1v1h-1z"/>
+  <path data-gladoffice-swatch="soil" fill="#9C5E36" d="M5 17h6v1h-6zM5 18h2v2h-2zM9 18h2v1h-2zM10 19h2v2h-2z"/>
+  <path data-gladoffice-swatch="soil.shade" fill="#6C3C25" d="M5 7h6v3h-6zM6 10h4v1h-4z"/>
+  <path data-gladoffice-swatch="brick" fill="#C2553D" d="M5 20h2v1h-2zM10 21h2v1h-2z"/>
+  <path data-gladoffice-swatch="brick.shade" fill="#8A332A" d="M5 16h6v1h-6z"/>
+  <path data-gladoffice-swatch="gold.light" fill="#FFE591" d="M7 3h3v2h-3zM6 4h1v1h-1zM10 4h1v1h-1zM2 6h13v1h-13z"/>
+  <path data-gladoffice-swatch="gold.shade" fill="#C7882E" d="M6 5h5v1h-5z"/>
+  <path data-gladoffice-swatch="skin" fill="#F2B48C" d="M4 11h1v1h-1zM11 11h1v1h-1z"/>
+</g>
+</svg>

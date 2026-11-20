@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: Apache-2.0
+// Word and Excel to PDF from the CLI and MCP (docs/spec/conversions.md, Word and Excel to
+// PDF): the Docs and Sheets editors' own Export PDF, run in a local browser. The tests that
+// need the browser skip without one, as tests/render.test.ts does.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { findBrowser } from '../src/formats/diagrams'
+import { createContext, disposeContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { officePdf } from '../src/exports/office'
+import { CliError, EXIT } from '../src/result'
+import { makeWorkbook, run, tempDir } from './helpers'
+
+const browser = !!findBrowser()
+/** the editor loads and lays the file out: well over the default 5 s */
+const SLOW = 180_000
+
+/** A Word document of a heading and enough paragraphs for more than one page. */
+async function makeReport(dir: string): Promise<string> {
+  const md = join(dir, 'report.md')
+  const para =
+    'Revenue grew in every region this quarter, driven by the northern sales team and steady costs.'
+  writeFileSync(
+    md,
+    `# Quarterly report\n\n${Array.from({ length: 70 }, (_, i) => `Paragraph ${i + 1}: ${para}`).join('\n\n')}\n`,
+  )
+  const out = join(dir, 'report.docx')
+  const r = await run(['create', '--type', 'docx', '--from', md, '--out', out])
+  if (r.code !== 0) throw new Error(`create docx failed: ${r.stderr}`)
+  return out
+}
+
+/** The paper size of the document's last section, in points. */
+async function docxPaper(path: string): Promise<{ width: number; height: number }> {
+  const xml = await (await JSZip.loadAsync(readFileSync(path)))
+    .file('word/document.xml')!
+    .async('string')
+  const size = [...xml.matchAll(/<w:pgSz\b[^>]*>/g)].pop()![0]
+  const twips = (name: string) => Number(new RegExp(`w:${name}="(\\d+)"`).exec(size)![1])
+  return { width: twips('w') / 20, height: twips('h') / 20 }
+}
+
+/** `pdf read` of every page: its count, sizes and text */
+async function readPdf(path: string) {
+  const r = await run(['pdf', 'read', path, '--full', '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  const detail = r.json().detail as {
+    pages: number
+    pages_read: { page: number; width_pt: number; height_pt: number; text: string }[]
+  }
+  return { pageCount: detail.pages, pages: detail.pages_read }
+}
+
+describe('Word and Excel to PDF', () => {
+  it.skipIf(!browser)(
+    "convert docx→pdf writes the Docs editor's PDF with its pages and text",
+    async () => {
+      const dir = tempDir()
+      const docx = await makeReport(dir)
+      const out = join(dir, 'report.pdf')
+      const r = await run(['convert', docx, '--to', 'pdf', '--out', out, '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const detail = r.json().detail
+      expect(detail.via).toBe('browser')
+      const pdf = await readPdf(out)
+      expect(pdf.pageCount).toBeGreaterThan(1)
+      expect(detail.pages).toBe(pdf.pageCount)
+      const paper = await docxPaper(docx)
+      expect(pdf.pages[0]!.width_pt).toBeCloseTo(paper.width, 0)
+      expect(pdf.pages[0]!.height_pt).toBeCloseTo(paper.height, 0)
+      expect(detail.pageSizes).toEqual([
+        { width: Math.round(paper.width), height: Math.round(paper.height) },
+      ])
+      expect(pdf.pages[0]!.text).toContain('Quarterly report')
+      expect(pdf.pages.at(-1)!.text).toContain('Paragraph 70:')
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    "convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells",
+    async () => {
+      const dir = tempDir()
+      const book = await makeWorkbook(dir)
+      const out = join(dir, 'book.pdf')
+      const r = await run(['convert', book, '--to', 'pdf', '--out', out, '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const pdf = await readPdf(out)
+      expect(pdf.pageCount).toBe(1)
+      expect(r.json().detail.pages).toBe(1)
+      // a new workbook prints on A4 portrait
+      expect(pdf.pages[0]!.width_pt).toBeCloseTo(595.3, 0)
+      expect(pdf.pages[0]!.height_pt).toBeCloseTo(841.9, 0)
+      // the active sheet's cells, the formula's value included
+      for (const text of ['item', 'Apple', 'Pear', 'total', '8'])
+        expect(pdf.pages[0]!.text).toContain(text)
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'render draws a Word and an Excel file through their PDF',
+    async () => {
+      const dir = tempDir()
+      const docx = await makeReport(dir)
+      const book = await makeWorkbook(dir)
+      const shots = join(dir, 'shots')
+      const word = await run(['render', docx, '--out', shots, '--page', '1', '--json'])
+      expect(word.code, word.stdout + word.stderr).toBe(0)
+      expect(word.json().detail.via).toBe('browser')
+      const paper = await docxPaper(docx)
+      expect(word.json().detail.files).toEqual([
+        {
+          page: 1,
+          path: join(shots, 'report-01.png'),
+          width: Math.round(paper.width),
+          height: Math.round(paper.height),
+        },
+      ])
+      const excel = await run(['render', book, '--out', shots, '--json'])
+      expect(excel.code, excel.stdout + excel.stderr).toBe(0)
+      expect(excel.json().detail.files.map((f: { path: string }) => f.path)).toEqual([
+        join(shots, 'book-01.png'),
+      ])
+      expect(Array.from(readFileSync(join(shots, 'book-01.png')).subarray(0, 4))).toEqual([
+        0x89, 0x50, 0x4e, 0x47,
+      ])
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'the MCP convert tool writes a PDF from a Word file',
+    async () => {
+      const dir = tempDir()
+      const docx = await makeReport(dir)
+      const ctx = createContext({
+        cwd: dir,
+        env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+        log: () => {},
+      })
+      const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+      const [a, b] = InMemoryTransport.createLinkedPair()
+      await server.connect(a)
+      const client = new Client({ name: 'office-export', version: '0' })
+      await client.connect(b)
+      try {
+        const r = await client.callTool({
+          name: 'convert',
+          arguments: { file: 'report.docx', to: 'pdf' },
+        })
+        const text = (r.content as { type: string; text?: string }[])[0]!.text!
+        expect(r.isError, text).not.toBe(true)
+        expect(text).toContain('report.pdf')
+        const pdf = await readPdf(join(dir, 'report.pdf'))
+        expect(pdf.pages[0]!.text).toContain('Quarterly report')
+      } finally {
+        await client.close()
+        disposeContext(ctx)
+      }
+    },
+    SLOW,
+  )
+
+  it('docx→pdf without a browser answers unavailable, needing a browser, naming Chrome', async () => {
+    const dir = tempDir()
+    const docx = join(dir, 'report.docx')
+    writeFileSync(docx, 'x')
+    const err = await officePdf(docx, { cwd: dir, env: process.env }, {}, () => null).catch(
+      (e: unknown) => e,
+    )
+    expect(err).toBeInstanceOf(CliError)
+    const refusal = err as CliError
+    expect(refusal.exitCode).toBe(EXIT.unavailable)
+    expect(refusal.message).toContain('Chrome, Chromium or Edge')
+    expect(refusal.code).toBe('unavailable')
+    expect(refusal.detail).toMatchObject({ needs: 'browser' })
+    expect(refusal.suggestion).toContain('CHROME_PATH')
+  })
+})

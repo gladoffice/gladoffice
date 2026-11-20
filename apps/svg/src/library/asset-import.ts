@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening a library asset rigged (docs/spec/svg-asset-library.md, 11): the bones from its
-// metadata in the setup pose, the bone groups attached, the standard rig's IK, the swatches.
+// metadata in the setup pose, the bone groups attached, the standard rig's IK, the swatches,
+// a pixel asset's clips (section 15).
 // Pure: the import has already made one group node per bone group (`boneId` set).
 import { addBone, addIk } from '../bones/edit'
-import { readSwatches } from '../io/project-file'
-import type { AssetInfo, Project, Swatch, Vec2 } from '../model/types'
+import { readAssetFrames, readSwatches } from '../io/project-file'
+import type { AssetFrames, AssetInfo, Project, Swatch, Vec2 } from '../model/types'
 import { RIGS, type PoseValues } from './index'
 
 type Point = [number, number]
@@ -24,6 +25,8 @@ export interface AssetMetadata {
   bones: Record<string, AssetBone>
   swatches: Swatch[]
   poses?: Record<string, PoseValues>
+  /** a pixel `frames` asset's clips (section 15) */
+  frames?: AssetFrames
 }
 
 const isPoint = (value: unknown): value is Point =>
@@ -62,6 +65,7 @@ export function readAssetMetadata(json: string): AssetMetadata | null {
       if (numbers.length) poses[id] = Object.fromEntries(numbers)
     }
   }
+  const frames = readAssetFrames(isObject(value.pixel) ? value.pixel.frames : undefined)
   return {
     id: typeof value.id === 'string' ? value.id : '',
     name: typeof value.name === 'string' ? value.name : '',
@@ -70,6 +74,7 @@ export function readAssetMetadata(json: string): AssetMetadata | null {
     bones,
     swatches: readSwatches(value.swatches),
     ...(Object.keys(poses).length ? { poses } : {}),
+    ...(frames ? { frames } : {}),
   }
 }
 
@@ -160,6 +165,7 @@ export function rigAsset(
     rig: meta.rig,
     view: meta.view,
     ...(meta.poses ? { poses: meta.poses } : {}),
+    ...(meta.frames ? { frames: meta.frames } : {}),
   }
   return {
     ...next,

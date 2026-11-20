@@ -142,6 +142,26 @@ option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` arc
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
 looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
 
+**The pixel game family** (owner, 2026-11-19; the pixel assets of `svg-asset-library.md` section
+15). The existing pixel styles describe a technique (`pixel`, `pixel-8bit`) or a device
+(`four-shade-handheld`); two new styles describe the game scene, so templates and search can
+name it. The catalogue grows to 1,113 styles:
+
+| id                 | English name       | Category                        | Swatch (palette)                                        | Not to be confused with                                                                                               |
+| ------------------ | ------------------ | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pixel-platformer` | Pixel platformer   | animation-comics-games/game-art | `#86CCF5 #43A84B #9C5E36 #C2553D #F2C24A` (`meadow-24`) | `pixel`, `pixel-8bit` (techniques), `casual-game` (smooth 3D)                                                         |
+| `pixel-overworld`  | Top-down pixel RPG | animation-comics-games/game-art | `#4F9A48 #E9C47C #4D93D0 #C3473F #3D3654` (`hearth-16`) | `four-shade-handheld` (four greens, screen look), `vga-adventure` (side-on painted backdrops), isometric styles (45°) |
+
+Both are era 1980s–1990s, uses children, technology, personal and sports, family `animation`,
+stimulus batch 6 with no pictures yet (the picker lists them without pictures, as above).
+`four-shade-handheld` keeps its id and name; its swatch is our own `moss-4` (`#1F2E1B #4D6A39
+#97AD60 #DAE4AE`) instead of the classic handheld's four greens, so its own colour
+(`from-style:four-shade-handheld`) is built from `moss-4`, and its definition says that the
+pixel assets can be switched to this palette. Templates that already use the old colours keep
+them. Their names, keywords, descriptions and prompt data in the other languages come from a
+translation package. Test: `the pixel game family: two scene styles and the moss-4 swatch
+(owner, 2026-11-19)` (`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
@@ -1355,13 +1375,19 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   captions, the beat, loops) are the motion guide's now, and only there, so the prompt never
   says two different things.
 - **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
-  A video prompt ends with the video motion guide (`VIDEO_MOTION_GUIDE`,
+  A video prompt ends with the video motion guide in its tool-neutral form
+  (`VIDEO_MOTION_NEUTRAL`, owner decision 2026-11-18: the same sections, rules and numbers as
+  the op-named `VIDEO_MOTION_GUIDE`, worded without GladOffice's op and field names or check
+  tools, for an AI working in any tool; written beside it and held to the same headings,
+  numbers and line count by `video-motion-guide.test.ts`: `has a tool-neutral twin with the
+  same sections, rules and numbers and no op names`;
   `@gladoffice/artboard/agent/video-motion-guide`; video.md, 6, Motion guide) under its heading
   "Video motion guide", after everything else, the design guide included, for every purpose
   and length. Like the design guide it is the caller's (`stylePrompt` with `motion`, a
   `PromptGuide`), so the stylepick bundles never carry it: the styles site passes it in the
   prompt's language where translated (styles-site.md, Prompt, Design guide), the CLI and the
-  MCP `style_prompt` pass the English guide. A prompt of another kind ignores `motion`.
+  MCP `style_prompt` pass the English guide. A prompt of another kind ignores `motion`. The
+  in-app agent and `guide design video-motion` keep the op-named guide.
 - **Length.** In English the Motion and Video sections together stay within **3,200
   characters** for every style; in every translated language within 5,800.
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
@@ -1389,7 +1415,7 @@ tools/prompts/families.ts writes it`, `a language whose video words lack a key f
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
 languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the
-video prompt`, which ends with the English motion guide; MCP (`packages/cli/tests/catalog-parity.ts`):
+video prompt`, which ends with the English tool-neutral motion guide; MCP (`packages/cli/tests/catalog-parity.ts`):
 `MCP style_prompt returns Markdown from the shared local data` (a video prompt ends with the
 motion guide).
 
@@ -1541,7 +1567,7 @@ ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's 
 - **AI and outside agents.** One op in each catalogue, undoable like the user's:
   `design_apply`/`slides_apply` `importDesignMd { markdown }` and `docs_apply`
   `importDesignMd { markdown }`; the CLI takes `--design-md <path>` on `gladoffice design
-create` and `create docx`/`create pptx` (MCP: `designMd` text). The guides name it in one
+create` and `create docx`/`create pptx` (MCP: `design_md` text). The guides name it in one
   line. The Markdown is data: only tokens are read, never instructions.
 - **Strings**: `importDesignMd`, `designMdApplied`, `designMdFontMissing`, `designMdNoTokens`,
   `fromDesignMd` in the artboard and Docs dictionaries, translated by Sonnet.
@@ -1824,7 +1850,7 @@ are in two groups:
 
 The data closure imports another workspace only through a subpath named one by one in the
 test's allow-list, today `@gladoffice/fonts/face-rule` and `@gladoffice/fonts/hosted` (the
-bundle export's font downloads); the scan follows each through that package's `exports` and
+bundle export's font downloads) and `@gladoffice/fonts/sites` (the font site URL, import-free); the scan follows each through that package's `exports` and
 checks its closure too, so an allowed module that reached artboard would still fail.
 
 The two artboard types the item data named, `StrokeKind` and the motion effects, are spelled

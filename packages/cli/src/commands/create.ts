@@ -22,7 +22,7 @@ export const createCommand: CommandDef = {
       name: 'spec',
       value: 'file',
       description:
-        'pptx: a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas) built into one slide per page, or a directory of one-page spec files taken in name order; "-" reads stdin. See `gladoffice guide slides spec` and `gladoffice guide slides design`.',
+        'pptx: a deck spec (pages of px-positioned text, shapes, images and native charts and tables on a 1280x720 canvas) built into one slide per page, or a directory of one-page spec files taken in name order; "-" reads stdin. See `gladoffice guide slides spec` and `gladoffice guide slides design`.',
     },
     {
       name: 'outline',

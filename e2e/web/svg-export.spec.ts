@@ -175,10 +175,55 @@ test('an animation exports to MP4, WebM, GIF and a frame sequence with the plann
 
   const frames = await exportAs(page, dialog, 'Frame sequence (ZIP)', testInfo)
   expect(frames.name).toBe('rig.zip')
-  expect(zipEntryCount(frames.bytes)).toBe(planned)
-  expect(frames.bytes.includes(Buffer.from(`frame-${String(planned).padStart(4, '0')}.png`))).toBe(
-    true,
+  // the frames, and the same frames as one sprite sheet with its atlas JSON
+  expect(zipEntryCount(frames.bytes)).toBe(planned + 2)
+  const zipped = unzipSync(new Uint8Array(frames.bytes))
+  expect(Object.keys(zipped).filter((name) => name.startsWith('frame-'))).toHaveLength(planned)
+  expect(zipped[`frame-${String(planned).padStart(4, '0')}.png`]).toBeDefined()
+  // 10 frames of 120 x 80: 4 columns, 3 rows, 2 px apart
+  const sheet = Buffer.from(zipped['rig.png']!)
+  expect([sheet.readUInt32BE(16), sheet.readUInt32BE(20)]).toEqual([486, 244])
+  const atlas = JSON.parse(strFromU8(zipped['rig.json']!)) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>
+    animations: Record<string, string[]>
+    meta: Record<string, unknown>
+  }
+  expect(Object.keys(atlas.frames)).toHaveLength(planned)
+  expect(atlas.frames['rig-0006']!.frame).toEqual({ x: 122, y: 82, w: 120, h: 80 })
+  expect(atlas.animations.rig).toHaveLength(planned)
+  expect(atlas.meta).toMatchObject({ image: 'rig.png', size: { w: 486, h: 244 }, fps: 10 })
+  // the sheet's cell is the frame's picture (canvas round trips may move a channel by one)
+  const differing = await page.evaluate(
+    async ({ sheetBase64, frameBase64, x, y }) => {
+      const pixels = async (base64: string, sx: number, sy: number) => {
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+        const canvas = document.createElement('canvas')
+        canvas.width = bitmap.width
+        canvas.height = bitmap.height
+        const context = canvas.getContext('2d')!
+        context.drawImage(bitmap, 0, 0)
+        return context.getImageData(sx, sy, 120, 80).data
+      }
+      const cell = await pixels(sheetBase64, x, y)
+      const frame = await pixels(frameBase64, 0, 0)
+      let count = 0
+      let opaque = 0
+      for (let i = 0; i < frame.length; i++) {
+        if (Math.abs(cell[i]! - frame[i]!) > 2) count += 1
+        if (i % 4 === 3 && frame[i]! > 0) opaque += 1
+      }
+      return { count, opaque }
+    },
+    {
+      sheetBase64: sheet.toString('base64'),
+      frameBase64: Buffer.from(zipped['frame-0006.png']!).toString('base64'),
+      x: 122,
+      y: 82,
+    },
   )
+  expect(differing.opaque).toBeGreaterThan(100)
+  expect(differing.count).toBe(0)
 
   // Playwright's WebKit has no video encoder; the dialog says so (docs/spec/svg-editor.md)
   if (browserName === 'webkit') return

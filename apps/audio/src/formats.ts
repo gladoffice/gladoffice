@@ -136,7 +136,7 @@ export async function encode(
   }
   if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate, chunk)
   if (id === 'ogg') {
-    const { stereo } = await import('./encode/stereo')
+    const { stereo } = await import('@gladoffice/audio-core/encoders/encode')
     const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
     return encodeOpus(stereo(channels, rate, [48000]), chunk, kbps && kbps * 1000)
   }

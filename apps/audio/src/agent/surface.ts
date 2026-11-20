@@ -12,6 +12,7 @@ import { VOICES } from '@gladoffice/tts'
 import {
   applyAudioOpsSync,
   audioOpCatalogBody,
+  LAZY_EFFECT_NAMES,
   type AudioSelection,
 } from '@gladoffice/audio-core/ops'
 import type {
@@ -36,7 +37,7 @@ import { text, uiLang } from '../i18n'
 const AUDIO_SYSTEM_PROMPT = [
   'You edit one sound open in the GladOffice Audio editor: tracks of clips on a timeline, mixed with each track’s volume, mute, solo and ducking.',
   'Read with audio_read before editing (tracks with ids, clip positions, the selection, loudness in LUFS, peaks, the quiet stretches and the sections: consecutive parts with their level, clicks marked; never the samples), then edit with audio_apply. Before the first op of a group, read its fields with guide {topic}.',
-  'Times are seconds. An op without track, from and to acts on the selection, else on the whole selected track. A batch is atomic and one undo step: one rejected op changes nothing. audio_check lists clipping, DC offset, silence at the ends and loudness against a target.',
+  "Times are seconds. An op without track, from and to acts on the selection (the editor's, or the range the last select op set; no other op changes it), else on the whole selected track (loudnessMatch: on the mix). A batch is atomic and one undo step: one rejected op changes nothing. audio_check lists clipping, DC offset, silence at the ends and loudness against a target.",
   'A sound file the user attached is "attachment:<index>" (0-based) in the file field of join and addTrack.',
   'insertSound puts one of the 22 built-in sound effects (whoosh, applause, chime, click…; the ids are in guide edit) in as a clip at a time on a track.',
   'tts speaks text offline (Chinese and English; the voices are in guide edit) and inserts it as a clip; its summary gives the word times.',
@@ -114,7 +115,7 @@ function deletedSeconds(
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   const { doc } = controller
-  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks)
+  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
   const same = (c: Channels) => c
   const silent = () => [new Float32Array(0)]
   const files = new Map(
@@ -134,6 +135,7 @@ function deletedSeconds(
       pitch: same,
       sfx: { renderSfx: () => new Float32Array(0), SFX_IDS, sfxInfo },
       speech: () => ({ audio: new Float32Array(0), sampleRate: doc.sampleRate, words: [] }),
+      effects: Object.fromEntries(LAZY_EFFECT_NAMES.map((name) => [name, same])),
       files,
     },
   )

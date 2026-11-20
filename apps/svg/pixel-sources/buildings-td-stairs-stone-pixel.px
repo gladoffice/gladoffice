@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-stairs-stone-pixel
+name: Stone stairs
+tags: stone, stairs, steps, tread, riser
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  A = stone.light
+  T = stone
+pixels
+AAAAADAAAAAAAAAA
+AAAAAADAAAAAAAAA
+TTTTTTTTTTTTTTTT
+DDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAADDAAA
+TTTTTTTTTTDTTTTT
+DDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+TTTDTTTTTTTTTTTT
+DDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+TTTTTTTTTTTTTTTT
+DDDDDDDDDDDDDDDD

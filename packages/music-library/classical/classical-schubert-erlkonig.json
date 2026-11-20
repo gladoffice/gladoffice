@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-erlkonig",
+  "name": "Erlkönig, D. 328",
+  "popularity": 70,
+  "work": "Erlkönig, D.328",
+  "composer": "Franz Schubert",
+  "description": "A clarinet carries the melody over piano in this fast G minor song arrangement. Its urgent pace gives a trailer or animated scene a sense of momentum.",
+  "sourceNote": "Erlkönig, D.328. voice piano; source measure ordinals 1-148 of 148; retained measure XML verified unchanged. From OpenScore Lieder; scores/Schubert,_Franz/_/Der_Erlkönig,_D.328/lc29062370.mxl; source measure ordinals 1-148 of 148 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-erlkonig.gladmusic",
+  "key": "G minor"
+}

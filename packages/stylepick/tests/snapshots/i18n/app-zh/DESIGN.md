@@ -1,25 +1,25 @@
 ---
-name: "Photocopy zine"
+name: "Deep space"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#8BA361"
-  secondary: "#8CA265"
-  ground: "#12150B"
-  panel: "#1F2319"
-  text: "#E9EDE2"
-  text-secondary: "#7F827A"
+  primary: "#E0764F"
+  secondary: "#C68670"
+  ground: "#1C110D"
+  panel: "#2A1F1A"
+  text: "#F5E8E4"
+  text-secondary: "#887F7C"
 typography:
   display:
-    fontFamily: "Zilla Slab, serif"
+    fontFamily: "Schibsted Grotesk, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Photocopy zine
+# Design System: Deep space
 
 ## Overview
 
-**Creative North Star: "Photocopy zine"**
+**Creative North Star: "Deep space"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#8BA361): main accent.
-- **Secondary** (#8CA265): second accent.
-- **Ground** (#12150B) and **Panel** (#1F2319): surfaces. **Text** (#E9EDE2), **Secondary text** (#7F827A).
-- Dark mode: ground #12150B, text #E9EDE2, primary #8BA361.
+- **Primary** (#E0764F): main accent.
+- **Secondary** (#C68670): second accent.
+- **Ground** (#1C110D) and **Panel** (#2A1F1A): surfaces. **Text** (#F5E8E4), **Secondary text** (#887F7C).
+- Dark mode: ground #1C110D, text #F5E8E4, primary #E0764F.
 
 ## Typography
 
-**Display Font:** Zilla Slab
-**Body Font:** Source Sans 3
+**Display Font:** Schibsted Grotesk
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout masonry, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 

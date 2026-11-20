@@ -206,6 +206,7 @@
                 'mono-line': t('svgAssetsStyleMonoLine'),
                 'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
                 'shaded-game': t('svgAssetsStyleShadedGame'),
+                pixel: t('svgAssetsStylePixel'),
               },
               categories: {
                 people: t('svgAssetsCategoryPeople'),
@@ -215,6 +216,7 @@
                 buildings: t('svgAssetsCategoryBuildings'),
                 nature: t('svgAssetsCategoryNature'),
                 symbols: t('svgAssetsCategorySymbols'),
+                tiles: t('svgAssetsCategoryTiles'),
               },
             }}
             onpick={(asset: SvgAsset) => choose(asset.id, choices['svg-assets'](asset))}

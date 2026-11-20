@@ -30,7 +30,8 @@
     "bin",
     "dist",
     "!dist/build-meta.json",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -63,6 +64,7 @@
     "@gladoffice/music-core": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/ooxml-repair": "*",
+    "@gladoffice/pdf": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/pipelines": "*",
@@ -84,6 +86,7 @@
     "@gladoffice/viewer-notebook": "*",
     "@gladoffice/viewer-paged": "*",
     "@gladoffice/xlsx-gateway": "*",
+    "@gladoffice/xlsx-wasm": "*",
     "@gladoffice/zip-gate": "*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@tiptap/core": "3.31.0",

@@ -56,6 +56,7 @@ import {
   fontsInSiteErrors,
   fontStylesheetErrors,
   hostLimitErrors,
+  nearLimitWarnings,
   picturesInSiteErrors,
   rasterFormatErrors,
   siteFiles,
@@ -122,6 +123,7 @@ export {
 } from './check-web-build/viewers.mjs'
 export {
   hostLimitErrors,
+  nearLimitWarnings,
   headerFileErrors,
   workerSiteErrors,
   CONVERTER_PIECE_BYTES,
@@ -262,6 +264,9 @@ async function main() {
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
   const distFiles = siteFiles(dist)
   const pictureSites = report.pictureSites ?? []
+  // the font sites, in order (a report from before 2026-11-19 names one, fontSite)
+  const fontSites = report.fontSites ?? (report.fontSite ? [report.fontSite] : [])
+  const fontSiteName = (n) => (n ? `dist-font${n}` : 'dist-font')
   const ownSites = /** @type {string[]} */ (
     [
       !report.templateSite && 'templates/',
@@ -271,7 +276,7 @@ async function main() {
   )
   // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
   const workers = readSiteWorkers(root)
-  const counts = {}
+  const counts = /** @type {Record<string, number>} */ ({})
   for (const host of workers) {
     const name = host.directory
     const folder = host.site === 'app' ? dist : resolve(dist, '..', name)
@@ -304,17 +309,13 @@ async function main() {
   // files per site, as a deploy splits them (the Workers' folders counted above)
   for (const name of [
     'dist-tmpl',
-    'dist-font',
+    ...fontSites.map((_, n) => fontSiteName(n)),
     ...pictureSites.map((_, n) => (n ? `dist-img${n}` : 'dist-img')),
     'dist-styles-thumb',
     'dist-styles-preview',
   ]) {
     const site = resolve(dist, '..', name)
-    if (
-      (name !== 'dist-tmpl' || report.templateSite) &&
-      (name !== 'dist-font' || report.fontSite) &&
-      existsSync(site)
-    )
+    if ((name !== 'dist-tmpl' || report.templateSite) && existsSync(site))
       counts[name] = siteFiles(site).length
   }
   // the asset sites built beside dist (the Workers' folders were checked above)
@@ -365,14 +366,20 @@ async function main() {
         .map(({ path }) => ({ path, text: readFileSync(resolve(dist, path), 'utf8') })),
     ),
   )
-  if (report.fontSite) {
-    const site = resolve(dist, '..', 'dist-font')
-    if (!existsSync(resolve(site, '_headers'))) errors.push('Missing font site dist-font/_headers')
-    else
-      errors.push(
-        ...hostLimitErrors('dist-font', siteFiles(site)),
-        ...fontStylesheetErrors('dist-font', site, report.fontSite),
-      )
+  if (fontSites.length) {
+    // each font site on its own (docs/spec/architecture.md, Fonts site): its families, by slug
+    const catalogue = resolve(dist, '..', 'dist-font', 'manifest.json')
+    fontSites.forEach((base, n) => {
+      const name = fontSiteName(n)
+      const site = resolve(dist, '..', name)
+      if (!existsSync(resolve(site, '_headers'))) errors.push(`Missing font site ${name}/_headers`)
+      else if (!existsSync(catalogue)) errors.push('Missing font site dist-font/manifest.json')
+      else
+        errors.push(
+          ...hostLimitErrors(name, siteFiles(site)),
+          ...fontStylesheetErrors(name, site, base, { manifest: catalogue, number: n }),
+        )
+    })
     const hosted = new Set(
       siteFiles(resolve(root, 'packages/fonts/hosted'))
         .map((file) => file.path.split('/').pop())
@@ -496,6 +503,11 @@ async function main() {
   if (!worker.includes("'gladoffice-templates'"))
     errors.push('Service worker has no template cache')
   if (!worker.includes("'gladoffice-fonts'")) errors.push('Service worker has no font cache')
+  const warnings = nearLimitWarnings(
+    counts,
+    workers.map((host) => host.directory),
+  )
+  if (warnings.length) console.warn(warnings.join('\n'))
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

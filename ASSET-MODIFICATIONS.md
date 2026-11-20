@@ -150,6 +150,13 @@ license records as its TrueType file.
 | LiberationSerif-Regular    |        393,576 |                     146,548 |
 | **All 20**                 |  **7,350,056** | **2,537,408** (65.5 % less) |
 
+The gladoffice CLI package (agent Alpha pack, 2026-11-18) ships only these WOFF2 files for
+its Word and Excel to PDF pages (`packages/cli/dist/office-files/`); when the PDF writer
+asks for a `.ttf`, the CLI decodes the WOFF2 back to TrueType in memory
+(`@gladoffice/fonts/woff2`) and nothing is written to disk. The decoded file is the same
+font data (the lossless encoding above), so no further change is made; the OFL text ships
+as `office-fonts-LICENSE.txt` and Caladea's licence as `LICENSE-APACHE`.
+
 ## Self-hosted design fonts
 
 `packages/fonts/hosted/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL
@@ -346,6 +353,30 @@ way (`pack: PX2`), from the 10 PX2 delivery zips, each checked against the deliv
 list. Of the 421 delivered, 6 were left out after the visual review (two generator sparkle
 marks in a corner, a shadow falling the wrong way, ghost smudges on an abstract field, a
 "kraft paper" that reads as felt, an injera that reads as perforated mesh).
+
+The 507 typical pictures of Dot's package PX3 (2026-11-18, imported 2026-11-19 on picture
+site 2) were made and are recorded the same way (`pack: PX3`), from the 11 PX3 delivery zips,
+each checked against the delivery's SHA-256 list. Of the 511 delivered, 4 were left out after
+the visual review (headphones with a glitched ear cushion, a surfboard with a faded
+pseudo-logo, a typewriter seen from behind that could not work, a spiral staircase with
+broken geometry). Two descriptions were corrected before the import: dish-051 shows four
+chicken thighs, not three; family-life-001 shows a grandfather and his granddaughter.
+
+### Slot pictures (template frames)
+
+The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
+Slot pictures) were generated for GladOffice by Dot with its own image tool (`image_gen`,
+model not reported), from text prompts only: no reference picture, stock photo or
+third-party asset (the stand-ins and page renders in the package were for looking at only).
+They are copied unchanged, byte for byte, as `assets/img/img2-<template suffix>-<element>.webp`
+and replace the stand-in library pictures in their template frames. Licence CC0-1.0,
+recorded per picture in `assets/manifest.json` with its generator, prompt and `pack: TP1`.
+Source: the 6 TP1 delivery zips (B01 to B03 in their r2 version), each checked against the
+delivery's SHA-256 list and every picture against its sidecar's SHA-256 by the import tool
+(`tools/images/import-slot-pictures.mjs`). Of the 239 delivered, 9 were left out after the
+visual review of each picture and of each template rendered before and after (one wrong
+object, two anatomy faults, six that render too small or too pale in their frames); their
+frames keep the stand-ins.
 
 ## SVG asset library (apps/svg/library)
 

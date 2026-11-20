@@ -58,6 +58,7 @@ import { musicLibrary } from '../../src/lib/music-library.svelte'
 import { createTab, openFile, openFiles, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
+import { libraries } from '../../src/lib/libraries.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 const pieceCount = JSON.parse(catalogue).pieces.length as number
@@ -329,7 +330,15 @@ it('the svg card counts assets', async () => {
     })
     expect(link.textContent).toBe('1,284 assets')
     expect(link.title).toBe('Open the SVG assets')
+    // a click opens the SVG assets library at its own address, with no new tab
+    expect(link.getAttribute('href')).toBe('#/svg-assets')
+    expect(fireEvent.click(link)).toBe(false)
+    flushSync()
+    expect(libraries.view?.library).toBe('svg-assets')
+    expect(location.hash).toBe('#/svg-assets')
+    expect(createTab).not.toHaveBeenCalled()
   } finally {
+    libraries.view = undefined
     svgAssets.SVG_ASSET_COUNT = 0
   }
 })

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-liebestraum-3",
+  "name": "Liebestraum No. 3, S. 541",
+  "popularity": 88,
+  "work": "Liebesträume, S.541 — No.3",
+  "composer": "Franz Liszt",
+  "description": "The third of Liszt's Liebesträume is a Romantic piano solo in A-flat major. Its bright tone and sweeping 6/4 rhythm bring energy to an event or slideshow.",
+  "sourceNote": "Liebesträume, S.541 — No.3. piano; whole source movement/piece: measure ordinals 1-88 of 88; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1578986; Liebesträume No. 3; original archive mxl/0/10/QmaAG3NLLT2ifXM5xTxJDTZYrzF7ZMUnxkuUikVLLb6VyR.mxl; source measure ordinals 1-88 of 88 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/liszt-liebestraum-3.gladmusic"
+}

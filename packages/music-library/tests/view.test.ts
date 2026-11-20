@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseMusicFile } from '@gladoffice/music-core'
 import MusicLibrary from '../src/MusicLibrary.svelte'
-import type { LibraryCatalog } from '../src/catalog'
+import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
@@ -21,6 +21,9 @@ const files = () =>
   )
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
 const total = catalog.pieces.length.toLocaleString('en')
+/** the pieces' own tags, which search.json holds (Served files) */
+const { tags } = JSON.parse(readFileSync(join(root, 'search.json'), 'utf8')) as LibrarySearchData
+const tagged = (tag: string) => catalog.pieces.filter((p) => tags?.[p.id]?.includes(tag)).length
 const popular = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
 
 afterEach(cleanup)
@@ -228,6 +231,31 @@ describe('library view', () => {
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${catalog.pieces.length.toLocaleString('en')} of`)),
     )
+  })
+
+  it('the Games filter lists game scenes and genres and filters every style by them', async () => {
+    const { onParamsChange } = await mount()
+    await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="tag"]')!)
+    const chips = [...document.querySelectorAll<HTMLElement>('.ml-popover button.ml-chip')].map(
+      (chip) => chip.textContent!.replace(/\s*[\d,]+$/, ''),
+    )
+    // scenes first, in the vocabulary's order; no occasion or topic
+    expect(chips.indexOf('Battle')).toBeLessThan(chips.indexOf('Pixel and 8-bit'))
+    expect(chips).not.toContain('Business')
+    await fireEvent.click(button(/^Pixel and 8-bit \d/))
+    const pixel = tagged('pixel')
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${pixel} of`)))
+    expect(onParamsChange).toHaveBeenLastCalledWith('tag=pixel')
+    expect(document.querySelector('[aria-label="Remove filter: Pixel and 8-bit"]')).toBeTruthy()
+  })
+
+  it('an address with a tag loads the tags and filters by them', async () => {
+    // no style carries `wedding`: only search.json's tags find these pieces
+    const wedding = tagged('wedding')
+    expect(wedding).toBeGreaterThan(0)
+    const { onParamsChange } = await mount(vi.fn(), 'tag=wedding')
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${wedding} of`)))
+    expect(onParamsChange).not.toHaveBeenCalled()
   })
 
   it('a style on the left limits the list', async () => {

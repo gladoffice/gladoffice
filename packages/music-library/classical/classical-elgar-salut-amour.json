@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-elgar-salut-amour",
+  "name": "Salut d'amour, Op. 12",
+  "popularity": 82,
+  "work": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing)",
+  "composer": "Edward Elgar",
+  "description": "This solo piano version of Elgar's piece for violin and piano has a gentle two-beat lilt. Its warm E major sound suits a reception or a slideshow.",
+  "sourceNote": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing). violin piano; Whole source section, measure ordinals 1-100 of 100; retained note XML unchanged; inherited attributes copied at the section boundary only.. From piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing); PDMX v9 / MuseScore 5008111; Salut d'amour Edward Elgar Love's Greeting; archive mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl; source measure ordinals 1-100 of 100 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/elgar-salut-amour.gladmusic"
+}

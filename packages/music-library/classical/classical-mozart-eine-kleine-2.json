@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-eine-kleine-2",
+  "name": "Eine kleine Nachtmusik, K. 525, II Romanze",
+  "popularity": 60,
+  "work": "Eine kleine Nachtmusik, K.525 — II Romanze",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A gentle romance for violins, viola and cello moves at an easy pace in C major. It brings a little warmth to a slideshow or provides quiet background music for study.",
+  "sourceNote": "Eine kleine Nachtmusik, K.525 — II Romanze. strings; MozartWA-KV525-mov-02.mid. From Breitkopf & Härtel, 1883; Mutopia Mutopia-2018/08/04-2230; Orchestra: Violins, Viola, Cello; MIDI member MozartWA-KV525-mov-02.mid; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-eine-kleine-2.gladmusic"
+}

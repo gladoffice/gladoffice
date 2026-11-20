@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-symphony-3-3",
+  "name": "Symphony No. 3, Op. 90, III Poco allegretto",
+  "popularity": 74,
+  "work": "Symphony No.3, Op.90 — III Poco allegretto",
+  "composer": "Johannes Brahms",
+  "description": "Flute, clarinet, horn and strings give voice to the third movement of Brahms's Third Symphony. Its lilting 3/8 pulse and reflective C minor mood suit a video's closing scene.",
+  "sourceNote": "Symphony No.3, Op.90 — III Poco allegretto. orchestra; Complete named movement, intact note/rest/rhythm/tempo XML; all lyric and staff-word text excluded to separate the CC0 score from CC-BY-SA analysis.. From OpenScore Orchestra / Hauptstimme; Brahms_Op.90_3.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/brahms-symphony-3-3.gladmusic",
+  "key": "C minor"
+}

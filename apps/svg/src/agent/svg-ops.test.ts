@@ -14,6 +14,7 @@ import {
   svgOpCatalogBody,
   type SvgOpsResult,
 } from './svg-ops'
+import { describeSvgObject } from './describe'
 
 const blank = (): Project => createBlankProject()
 
@@ -64,7 +65,8 @@ describe('svg op catalog', () => {
       failure: expect.objectContaining({
         index: 1,
         op: 'addRect',
-        reason: 'op_rejected',
+        reason: 'unknown_field',
+        field: 'widht',
         did_you_mean: 'width',
         usage: expect.stringMatching(/^Usage: addRect \{.*width.*\} \(fields: guide shapes\)$/),
       }),
@@ -183,6 +185,206 @@ describe('svg op catalog', () => {
     expect(
       run(project, [{ op: 'setStyle', ids: ['r'], stroke: 'none' }]).nodes.r!.stroke,
     ).toBeNull()
+  })
+
+  it('setStyle takes a radial gradient fill and svg_read shows it', () => {
+    const stops = [
+      { offset: 1, color: '#FF6600' },
+      { offset: 0, color: '#ffffff', opacity: 0.5 },
+    ]
+    const project = run(blank(), [
+      { op: 'addEllipse', id: 'sun', cx: 100, cy: 100, rx: 40, ry: 40 },
+      {
+        op: 'setStyle',
+        ids: ['sun'],
+        fill: { type: 'radial', center: { x: 0, y: 0 }, radius: 40, stops },
+        stroke: {
+          paint: {
+            type: 'radial',
+            center: { x: 0, y: 0 },
+            radius: 44,
+            focal: { x: -10, y: -10 },
+            stops,
+          },
+          width: 4,
+        },
+      },
+    ])
+    const sortedStops = [
+      { offset: 0, color: '#ffffff', opacity: 0.5 },
+      { offset: 1, color: '#ff6600', opacity: 1 },
+    ]
+    expect(project.nodes.sun!.fill).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 0, y: 0 },
+      radius: 40,
+      stops: sortedStops,
+    })
+    expect(project.nodes.sun!.stroke?.paint).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 0, y: 0 },
+      radius: 44,
+      focal: { x: -10, y: -10 },
+      stops: sortedStops,
+    })
+    const read = describeSvgObject(project) as { layers: Array<Record<string, unknown>> }
+    const sun = read.layers.find((layer) => layer.id === 'sun')!
+    expect(sun.fill).toEqual({
+      type: 'radial',
+      center: { x: 0, y: 0 },
+      radius: 40,
+      stops: [
+        { offset: 0, color: '#ffffff', opacity: 0.5 },
+        { offset: 1, color: '#ff6600' },
+      ],
+    })
+    expect((sun.stroke as { paint: unknown }).paint).toMatchObject({
+      type: 'radial',
+      focal: { x: -10, y: -10 },
+    })
+    // the catalog example runs
+    const example = svgOpCatalogBody()
+      .ops.find((entry) => entry.op === 'setStyle')!
+      .examples!.map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((op) => JSON.stringify(op).includes('radial'))!
+    expect(example).toBeDefined()
+    run(run(blank(), [{ op: 'addEllipse', id: 'sun', cx: 0, cy: 0, rx: 9, ry: 9 }]), [
+      { ...example, ids: ['sun'] },
+    ])
+  })
+
+  it('a radial gradient with radius 0 is refused', () => {
+    const project = run(blank(), [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 }])
+    const stops = [
+      { offset: 0, color: '#000000' },
+      { offset: 1, color: '#ffffff' },
+    ]
+    const zero = applySvgOpsWith(project, [
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'radial', center: { x: 0, y: 0 }, radius: 0, stops },
+      },
+    ])
+    expect('failure' in zero && zero.failure.error).toMatch(/radius/)
+    // a radial field misspelt is named against the radial form, not the linear one
+    const misspelt = applySvgOpsWith(project, [
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'radial', centre: { x: 0, y: 0 }, radius: 5, stops },
+      },
+    ])
+    expect('failure' in misspelt && misspelt.failure.error).toMatch(/did you mean "fill.center"/)
+  })
+
+  it('a linear gradient may carry type linear', () => {
+    const stops = [
+      { offset: 0, color: '#000000' },
+      { offset: 1, color: '#ffffff' },
+    ]
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'linear', from: { x: 0, y: 0 }, to: { x: 10, y: 0 }, stops },
+      },
+    ])
+    expect(project.nodes.r!.fill).toMatchObject({ kind: 'linear-gradient', to: { x: 10, y: 0 } })
+    // svg_read keeps the linear form as it was, without a type
+    const read = describeSvgObject(project) as { layers: Array<Record<string, unknown>> }
+    expect(read.layers.find((layer) => layer.id === 'r')!.fill).not.toHaveProperty('type')
+  })
+
+  it('setStyle sets and removes blur and shadow', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blur: 3, shadow: { y: 6, color: '#FF0000' } },
+      { op: 'setStyle', ids: ['r'], shadow: { opacity: 0.5 } },
+    ])
+    expect(project.nodes.r).toMatchObject({
+      blur: 3,
+      shadow: { x: 0, y: 6, blur: 4, color: '#ff0000', opacity: 0.5 },
+    })
+    const cleared = run(project, [{ op: 'setStyle', ids: ['r'], blur: 0, shadow: 'none' }])
+    expect(cleared.nodes.r!.blur).toBeUndefined()
+    expect(cleared.nodes.r!.shadow).toBeUndefined()
+    const rejected = applySvgOpsWith(project, [{ op: 'setStyle', ids: ['r'], blur: 500 }])
+    expect('failure' in rejected).toBe(true)
+  })
+
+  it('path operations reverse, simplify, break, join and offset paths', async () => {
+    const project = run(blank(), [
+      { op: 'addPath', id: 'p', d: 'M0 0 L10 0.1 L20 0 L20 20' },
+      { op: 'reversePath', ids: ['p'] },
+    ])
+    expect((project.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L10 0.1 L0 0')
+    const simple = run(project, [{ op: 'simplifyPath', ids: ['p'] }])
+    expect((simple.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L0 0')
+    const broken = run(simple, [{ op: 'breakPath', id: 'p', subpath: 0, index: 1 }])
+    expect((broken.nodes.p as { d: string }).d).toBe('M20 20 L20 0 M20 0 L0 0')
+    const joined = run(broken, [
+      { op: 'joinPath', id: 'p', from: { subpath: 0, index: 0 }, to: { subpath: 1, index: 1 } },
+    ])
+    expect((joined.nodes.p as { d: string }).d).toBe('M20 0 L20 20 L0 0 L20 0')
+    const circle = ok(
+      await applySvgOps(blank(), [
+        { op: 'addEllipse', id: 'c', cx: 50, cy: 50, rx: 20, ry: 20 },
+        { op: 'toPath', ids: ['c'] },
+        { op: 'offsetPath', ids: ['c'], distance: 5 },
+      ]),
+    )
+    const box = getNodeWorldBBox(circle, 'c')
+    expect(box.width).toBeCloseTo(50, 0)
+    const refused = applySvgOpsWith(project, [{ op: 'breakPath', id: 'p', subpath: 0, index: 0 }])
+    expect(JSON.stringify(refused)).toMatch(/inner anchor/)
+  })
+
+  it('setStyle sets markers on lines and paths and refuses other layers', () => {
+    const project = run(blank(), [
+      { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 50, y2: 0 },
+      { op: 'setStyle', ids: ['l'], markerEnd: 'arrow', markerStart: 'bar' },
+    ])
+    expect(project.nodes.l).toMatchObject({ markerEnd: 'arrow', markerStart: 'bar' })
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['l'], markerEnd: 'none' }]).nodes.l!.markerEnd,
+    ).toBeUndefined()
+    const refused = applySvgOpsWith(
+      run(blank(), [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 5, height: 5 }]),
+      [{ op: 'setStyle', ids: ['r'], markerEnd: 'arrow' }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/markers go on lines/)
+  })
+
+  it('setStyle sets and removes the blend mode', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blend: 'multiply' },
+    ])
+    expect(project.nodes.r!.blend).toBe('multiply')
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['r'], blend: 'normal' }]).nodes.r!.blend,
+    ).toBeUndefined()
+  })
+
+  it('clip and releaseClip make and release a clipping group', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'photo', x: 0, y: 0, width: 100, height: 80 },
+      { op: 'addEllipse', id: 'lens', cx: 50, cy: 40, rx: 30, ry: 30 },
+      { op: 'clip', ids: ['photo', 'lens'], id: 'frame' },
+    ])
+    expect(project.nodes.frame).toMatchObject({ clip: true, children: ['photo', 'lens'] })
+    const released = run(project, [{ op: 'releaseClip', id: 'frame' }])
+    expect(released.nodes.frame).not.toHaveProperty('clip')
+    const refused = applySvgOpsWith(
+      run(blank(), [
+        { op: 'addRect', id: 'a', x: 0, y: 0, width: 1, height: 1 },
+        { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 5, y2: 5 },
+      ]),
+      [{ op: 'clip', ids: ['a', 'l'] }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/clipping shape/)
   })
 
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
@@ -319,6 +521,16 @@ describe('svg op catalog', () => {
       expect.objectContaining({ id: 'reach', boneIds: ['arm', 'hand'], targetId: 'goal' }),
     ])
     expect(project.ik![0]!.bend).toBe(-run(project, [{ op: 'flipBend', id: 'reach' }]).ik![0]!.bend)
+    // an IK id where a bone belongs names the constraint's target bone
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setKeys', bone: 'reach', property: 'x', keys: [{ time: 0, value: 1 }] },
+      ]),
+    ).toEqual({
+      failure: expect.objectContaining({
+        error: 'no bone "reach": "reach" is an IK constraint; its target bone is "goal"',
+      }),
+    })
     expect(applySvgOpsWith(project, [{ op: 'reparentBone', id: 'hip', parent: 'hand' }])).toEqual({
       failure: expect.objectContaining({ error: expect.stringContaining('under itself') }),
     })
@@ -331,6 +543,81 @@ describe('svg op catalog', () => {
     expect(project.bones!.hand!.parentId).toBe('hip')
     expect(project.nodes.sleeve!.boneId).toBeUndefined()
     expect(poseAt(project, 0).goal).toBeDefined()
+  })
+
+  it('transform of a keyed property is rejected, naming setKeys', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'box', x: 10, y: 10, width: 20, height: 20 },
+      {
+        op: 'setKeys',
+        node: 'box',
+        property: 'scaleX',
+        keys: [
+          { time: 0, value: 1 },
+          { time: 500, value: 2 },
+        ],
+      },
+    ])
+    const result = applySvgOpsWith(project, [{ op: 'transform', ids: ['box'], scaleX: 2 }])
+    expect(result).toEqual({
+      failure: expect.objectContaining({
+        index: 0,
+        op: 'transform',
+        error: expect.stringMatching(/"box" has scaleX keys.*setKeys/),
+      }),
+    })
+    // a property without keys still changes
+    expect(
+      run(project, [{ op: 'transform', ids: ['box'], scaleY: 2 }]).nodes.box!.transform.scaleY,
+    ).toBe(2)
+  })
+
+  it('addIk warns about the rotation keys its chain ignores', () => {
+    const rig = [
+      { op: 'addBone', id: 'thigh', from: { x: 100, y: 100 }, to: { x: 100, y: 150 } },
+      {
+        op: 'addBone',
+        id: 'shin',
+        parent: 'thigh',
+        from: { x: 100, y: 150 },
+        to: { x: 100, y: 200 },
+      },
+    ]
+    const keyed = {
+      op: 'setKeys',
+      bone: 'thigh',
+      property: 'rotation',
+      keys: [
+        { time: 0, value: 0 },
+        { time: 500, value: 30 },
+      ],
+    }
+    const result = applySvgOpsWith(blank(), [
+      ...rig,
+      keyed,
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' },
+    ])
+    if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+    expect(result.records.at(-1)!.warnings).toEqual([
+      expect.objectContaining({
+        code: 'ik_ignores_keys',
+        message: expect.stringMatching(/thigh rotation/),
+      }),
+    ])
+    // the keys stay: removing the IK brings them back
+    expect(
+      result.project.tracks.some((t) => t.boneId === 'thigh' && t.property === 'rotation'),
+    ).toBe(true)
+    // no keys, no warning
+    const clean = applySvgOpsWith(blank(), [
+      ...rig,
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' },
+    ])
+    expect('records' in clean && clean.records.at(-1)!.warnings).toBeFalsy()
+    // the guide shows the target field
+    expect(readGuide(svgGuide(), { topic: 'bones' }).output).toContain(
+      '{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}',
+    )
   })
 
   it('document: sets the artboard size and background', () => {

@@ -3,8 +3,14 @@
   // The music library (docs/spec/music-library.md, Library view): a modal list with search,
   // filters, styles on the left, previews and Open.
   import { onDestroy, onMount, untrack } from 'svelte'
-  import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
-  import { STYLE_GROUPS } from './catalog'
+  import type {
+    LibraryCatalog,
+    LibraryPiece,
+    LibrarySearchData,
+    LibraryStyle,
+    LibraryTerms,
+  } from './catalog'
+  import { STYLE_GROUPS, withSearchTags } from './catalog'
   import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
   import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
@@ -12,6 +18,7 @@
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
   import { sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
+  import { TAGS, isGameTag } from './tags'
   import {
     DEFAULT_VIEW,
     decodeLibraryView,
@@ -60,18 +67,26 @@
   const PAGE = 60
 
   let dialog = $state<HTMLDialogElement>()
-  let catalog = $state.raw<LibraryCatalog | null>(null)
+  /** `catalog.json` as served, without the pieces' tags */
+  let plain = $state.raw<LibraryCatalog | null>(null)
+  /** `search.json`: descriptions and tags (Served files) */
+  let searchData = $state.raw<LibrarySearchData | null>(null)
+  /** the catalogue, its pieces with their tags once `search.json` is in */
+  const catalog = $derived(plain && searchData ? withSearchTags(plain, searchData) : plain)
+  const descriptions = $derived(searchData?.descriptions ?? null)
   let failure = $state<string | null>(null)
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
-  let descriptions = $state.raw<Record<string, string> | null>(null)
   let composers = $state.raw<ComposerNames | null>(null)
+  /** search words and tag labels: English's, then the interface language's */
+  let terms = $state.raw<(LibraryTerms | null)[]>([])
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
   const initial = untrack(() => decodeLibraryView(params))
   let query = $state(initial.q)
   let selection = $state<Record<Exclude<Facet, 'style' | 'collection'>, string[]>>({
     mood: initial.mood,
     use: initial.use,
+    tag: initial.tag,
     instrument: initial.instrument,
     place: initial.place,
     tempo: initial.tempo,
@@ -96,7 +111,7 @@
     failure = null
     files
       .catalog()
-      .then((loaded) => (catalog = loaded))
+      .then((loaded) => (plain = loaded))
       .catch((error: unknown) => (failure = error instanceof Error ? error.message : String(error)))
   }
 
@@ -119,7 +134,7 @@
   })
   $effect(() => {
     const current = lang
-    const langs = catalog?.nameLangs
+    const langs = plain?.nameLangs
     if (!langs) return
     names = null
     void files
@@ -138,12 +153,21 @@
       })
       .catch(() => undefined)
   })
-  // descriptions load with the first search
+  // search words and tag labels (small; the Games filter shows the labels)
   $effect(() => {
-    if (!query.trim() || descriptions) return
+    const current = lang
+    void Promise.all([...new Set(['en', current])].map((code) => files.terms(code))).then(
+      (loaded) => {
+        if (current === lang) terms = loaded
+      },
+    )
+  })
+  // descriptions and tags load with the first search, the Games filter or a chosen tag
+  $effect(() => {
+    if (searchData || !(query.trim() || openFacet === 'tag' || selection.tag.length)) return
     void files
       .search()
-      .then((data) => (descriptions = data.descriptions))
+      .then((data) => (searchData = data))
       .catch(() => undefined)
   })
 
@@ -163,6 +187,9 @@
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
     if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
+    // a tag's label is the first word of its terms, the interface language's first
+    if (facet === 'tag')
+      return [...terms].reverse().find((file) => file?.[`tag_${value}`])?.[`tag_${value}`]?.[0] ?? value
     return label(strings, `${facet}_${value}`, value)
   }
 
@@ -173,6 +200,7 @@
           ...(descriptions ? { descriptions } : {}),
           ...(names ? { names } : {}),
           composers,
+          terms,
         })
       : null,
   )
@@ -248,12 +276,17 @@
   ): { value: string; count: number }[] {
     if (!catalog) return []
     const counts = facetCounts(catalog, chosen, facet, searched)
+    // the Games filter lists game scenes and genres; other tags come from searches and links
+    if (facet === 'tag') for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
+    const order = [...TAGS.keys()]
     return [...counts]
       .map(([value, count]) => ({ value, count }))
-      .sort(
-        (a, b) =>
-          b.count - a.count || valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
+      .sort((a, b) =>
+        facet === 'tag'
+          ? order.indexOf(a.value) - order.indexOf(b.value)
+          : b.count - a.count ||
+            valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
   }
   function toggle(facet: Exclude<Facet, 'style' | 'collection'>, value: string): void {
@@ -272,6 +305,7 @@
     style: scope,
     mood: selection.mood,
     use: selection.use,
+    tag: selection.tag,
     instrument: selection.instrument,
     place: selection.place,
     author: selection.author,
@@ -281,13 +315,14 @@
     sort,
   })
   const address = $derived(encodeLibraryView(view))
-  const known = $derived(catalog ? libraryValues(catalog) : undefined)
+  const known = $derived(plain ? libraryValues(plain) : undefined)
   function applyView(next: LibraryView): void {
     query = next.q
     scope = next.style
     for (const facet of [
       'mood',
       'use',
+      'tag',
       'instrument',
       'place',
       'author',
@@ -367,7 +402,8 @@
 
   // a new search, filter or style starts the list from the top
   $effect(() => {
-    void [query, chosen, sort]
+    // the view's own choices, not the catalogue (its tags arriving keeps the place)
+    void [query, scope, sort, ...Object.values(selection)]
     untrack(() => {
       visible = PAGE
       list?.scrollTo?.({ top: 0 })

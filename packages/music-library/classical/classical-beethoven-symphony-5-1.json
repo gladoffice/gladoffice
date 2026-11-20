@@ -1,0 +1,29 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-symphony-5-1",
+  "name": "Symphony No. 5, Op. 67, I",
+  "popularity": 99,
+  "work": "Symphony No.5, Op.67 — I",
+  "composer": "Ludwig van Beethoven",
+  "description": "Strings, woodwinds, horn and timpani drive this symphonic opening in C minor. Its fast two-beat pulse gives a trailer momentum or an event a dramatic start.",
+  "sourceNote": "Symphony No.5, Op.67 — I. orchestra; complete individual piece. From Breitkopf and Härtel (1862-1865); Mutopia Mutopia-2017/11/05-941; Orchestra (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-1": "Flute",
+    "midi-3-2": "Oboe",
+    "midi-4-3": "Clarinet",
+    "midi-5-4": "Bassoon",
+    "midi-6-5": "Horn I",
+    "midi-7-6": "Horn II",
+    "midi-8-7": "Timpani",
+    "midi-9-8": "Violin I",
+    "midi-10-9": "Violin II",
+    "midi-11-11": "Viola",
+    "midi-12-12": "Cello",
+    "midi-13-13": "Basso"
+  },
+  "from": "top200/beethoven-symphony-5-1.gladmusic"
+}

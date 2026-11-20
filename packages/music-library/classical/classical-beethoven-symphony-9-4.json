@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-symphony-9-4",
+  "name": "Ode to Joy — Symphony No. 9, Op. 125, IV",
+  "popularity": 98,
+  "work": "Symphony No.9, Op.125 — IV Ode to Joy section",
+  "composer": "Ludwig van Beethoven",
+  "description": "Choir and orchestra come together in the full finale of Beethoven's Ninth Symphony, including the Ode to Joy. Its energy and breadth suit a closing sequence or a large event.",
+  "sourceNote": "Symphony No.9, Op.125 — IV Ode to Joy section. soloists choir orchestra; Complete named movement, intact note/rest/rhythm/tempo XML; all lyric and staff-word text excluded to separate the CC0 score from CC-BY-SA analysis. Full IV rather than a newly assembled theme excerpt.. From OpenScore Orchestra / Hauptstimme; Beethoven_Op.125_4.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track23": "Bass drum"
+  },
+  "from": "top200/beethoven-symphony-9-4.gladmusic",
+  "key": "D minor"
+}

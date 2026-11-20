@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { namesFiles, PACKAGE, sourceHash } from '../scripts/names'
+import { nameHash, namesFiles, PACKAGE, sourceHash } from '../scripts/names'
 import { entryProblems } from '../scripts/translations'
 
 let root: string | undefined
@@ -36,6 +36,28 @@ describe('translations', () => {
     expect([...files.keys()]).toEqual(['zh', 'zh-TW'])
     expect(files.get('zh')!.pieces).toEqual({ a: ['铜色庭院', '温暖的乐曲。'] })
     expect(files.get('zh-TW')!.pieces).toEqual({ a: ['銅色庭院', '溫暖的樂曲。'] })
+  })
+
+  it('a translated name is still served when only its description changed', () => {
+    root = mkdtempSync(join(tmpdir(), 'music-library-'))
+    mkdirSync(join(root, 'translations'))
+    const stale = (name: string) => ({
+      name: '小赋格',
+      description: '旧说明。',
+      source: sourceHash(name, 'From PDMX.'),
+      nameSource: nameHash(name),
+    })
+    writeFileSync(
+      join(root, 'translations', 'zh.json'),
+      JSON.stringify({ license: 'Apache-2.0', pieces: { a: stale('Little Fugue'), b: stale('Old') } }),
+    )
+    const english = new Map([
+      ['a', { name: 'Little Fugue', description: 'A fugue for organ.' }],
+      ['b', { name: 'Renamed', description: 'A fugue for organ.' }],
+    ])
+    expect(namesFiles(english, root).get('zh')!.pieces).toEqual({
+      a: ['小赋格', 'A fugue for organ.'],
+    })
   })
 
   it('a finished batch entry is checked before it is applied', () => {

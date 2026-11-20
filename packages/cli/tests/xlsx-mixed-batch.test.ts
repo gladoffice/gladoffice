@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
@@ -104,7 +106,7 @@ describe('sheet apply: structural and content ops in one batch', () => {
       { op: 'set_cell', sheet: 'Archive', address: 'B1', value: 'old' },
     ])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('op_rejected')
+    expect(r.json().code).toBe('op_rejected')
     expect(r.json().message).toContain(
       'add_sheet "table" reuses the file name of the sheet renamed to "Archive" while ops[2] (set_cell)',
     )
@@ -305,7 +307,7 @@ describe('sheet apply: structural and content ops in one batch', () => {
       { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
     ])
     expect(early.code).toBe(1)
-    expect(early.json().error).toBe('op_rejected')
+    expect(early.json().code).toBe('op_rejected')
     expect(early.json().message).toContain(
       'ops[0] (add_conditional_format) addresses table before ops[1] (insert_rows)',
     )

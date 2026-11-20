@@ -28358,24 +28358,24 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#ECF1E2",
-    "surface": "#DFE5D3",
-    "text": "#0F380F",
-    "muted": "#6B876A",
-    "primary": "#306230",
-    "accent": "#8BAC0F",
-    "accent2": "#6B8600",
-    "line": "#C5CCB6"
+    "ground": "#DAE4AE",
+    "surface": "#CED8A4",
+    "text": "#1F2E1B",
+    "muted": "#647C5E",
+    "primary": "#4D6A39",
+    "accent": "#97AD60",
+    "accent2": "#738448",
+    "line": "#B7BF8F"
    },
    "dark": {
-    "ground": "#0F380F",
-    "surface": "#264724",
-    "text": "#E7F2E6",
-    "muted": "#81997F",
-    "primary": "#528551",
-    "accent": "#8BAC0F",
-    "accent2": "#6B8600",
-    "line": "#345633"
+    "ground": "#1F2E1B",
+    "surface": "#2F3D2C",
+    "text": "#E8F2E5",
+    "muted": "#869383",
+    "primary": "#5E7C4A",
+    "accent": "#97AD60",
+    "accent2": "#738448",
+    "line": "#3E4D3A"
    }
   }
  },
@@ -33326,6 +33326,66 @@
     "accent": "#D9932B",
     "accent2": "#278080",
     "line": "#713B29"
+   }
+  }
+ },
+ {
+  "id": "from-style:pixel-platformer",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F2C24A",
+    "surface": "#E9BB45",
+    "text": "#7D4117",
+    "muted": "#A45723",
+    "primary": "#007C1D",
+    "accent": "#43A84B",
+    "accent2": "#C2553D",
+    "line": "#D8AC3B"
+   },
+   "dark": {
+    "ground": "#003908",
+    "surface": "#1B481E",
+    "text": "#E7F2E6",
+    "muted": "#7E9A7C",
+    "primary": "#258E32",
+    "accent": "#43A84B",
+    "accent2": "#C95B43",
+    "line": "#2D582F"
+   }
+  }
+ },
+ {
+  "id": "from-style:pixel-overworld",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#E9C47C",
+    "surface": "#DFBB76",
+    "text": "#3D3654",
+    "muted": "#6E6393",
+    "primary": "#BC4139",
+    "accent": "#C3473F",
+    "accent2": "#4F9A48",
+    "line": "#CAA969"
+   },
+   "dark": {
+    "ground": "#3D3654",
+    "surface": "#4D4761",
+    "text": "#EFECFB",
+    "muted": "#9A95AC",
+    "primary": "#DF6156",
+    "accent": "#DF6056",
+    "accent2": "#4F9A48",
+    "line": "#5A5370"
    }
   }
  }

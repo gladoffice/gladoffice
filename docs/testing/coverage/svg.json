@@ -352,6 +352,50 @@
       "status": "covered"
     },
     {
+      "id": "menu.edit.makeClip",
+      "label": "Make Clipping Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases a clipping mask",
+        "apps/svg/src/io/svg-clip.test.ts › make clipping mask groups the layers and clips them with the top shape",
+        "e2e/web/svg-effects.spec.ts › make clipping mask from the Edit menu cuts the canvas and the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.releaseClip",
+      "label": "Release Clipping Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases a clipping mask",
+        "apps/svg/src/io/svg-clip.test.ts › release clipping mask draws the shape again as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.reversePath",
+      "label": "Reverse Path Direction",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Reverse Path Direction and Simplify Path edit the selected paths as undo steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.simplifyPath",
+      "label": "Simplify Path",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Reverse Path Direction and Simplify Path edit the selected paths as undo steps",
+        "e2e/web/svg-effects.spec.ts › Simplify Path from the Edit menu removes the straight run's extra points"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.view.designMode",
       "label": "Design mode",
       "surface": "menu",
@@ -1797,11 +1841,12 @@
     },
     {
       "id": "color.paintType",
-      "label": "Paint type (solid / gradient / none)",
+      "label": "Paint type (solid / gradient / radial / none)",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
       "tests": [
-        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none"
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none",
+        "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › Radial in the Fill picker centres a gradient in the shape's box"
       ],
       "status": "covered",
       "manual": true
@@ -1825,6 +1870,18 @@
       "tests": [
         "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › the gradient has an Angle field with presets in place of From and To",
         "apps/svg/src/components/ColorPicker/color.test.ts › a gradient angle preset turns the line"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "color.radialGradient",
+      "label": "Radial gradient centre X, centre Y and radius",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
+      "tests": [
+        "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › the radial centre and radius fields edit the gradient",
+        "apps/svg/src/components/ColorPicker/color.test.ts › Radial in the Fill picker centres a gradient in the shape's box"
       ],
       "status": "covered",
       "manual": true
@@ -2140,6 +2197,17 @@
       "tests": [
         "apps/svg/src/io/svg-export.test.ts › static SVG and PNG export the pose at the playhead",
         "apps/svg/src/io/png-export.test.ts › rasterizes the drawing at the playhead and the scaled size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.pdf",
+      "label": "PDF",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "apps/svg/src/io/pdf-export.test.ts › shapes are vector paths with their fill and stroke",
+        "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › the PDF tab saves a PDF through the shell"
       ],
       "status": "covered"
     },
@@ -2624,7 +2692,8 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › style: sets fill, gradient, stroke and opacity"
+        "apps/svg/src/agent/svg-ops.test.ts › style: sets fill, gradient, stroke and opacity",
+        "apps/svg/src/agent/svg-ops.test.ts › setStyle takes a radial gradient fill and svg_read shows it"
       ],
       "status": "covered"
     },
@@ -2634,7 +2703,8 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › arrange: moves, turns, aligns and distributes"
+        "apps/svg/src/agent/svg-ops.test.ts › arrange: moves, turns, aligns and distributes",
+        "apps/svg/src/agent/svg-ops.test.ts › transform of a keyed property is rejected, naming setKeys"
       ],
       "status": "covered"
     },
@@ -2806,7 +2876,9 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › bones: adds, changes, reparents and removes bones, attaches parts and edits IK"
+        "apps/svg/src/agent/svg-ops.test.ts › bones: adds, changes, reparents and removes bones, attaches parts and edits IK",
+        "apps/svg/src/agent/svg-ops.test.ts › addIk warns about the rotation keys its chain ignores",
+        "packages/cli/tests/svg.test.ts › svg apply warns when addIk ignores rotation keys of its chain"
       ],
       "status": "covered"
     },
@@ -2837,6 +2909,76 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › document: sets the artboard size and background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.clip",
+      "label": "clip",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.releaseClip",
+      "label": "releaseClip",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.reversePath",
+      "label": "reversePath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.simplifyPath",
+      "label": "simplifyPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.breakPath",
+      "label": "breakPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.joinPath",
+      "label": "joinPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.offsetPath",
+      "label": "offsetPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
       ],
       "status": "covered"
     }

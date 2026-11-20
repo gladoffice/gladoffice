@@ -3,7 +3,7 @@
  * The service worker the build writes to dist/sw.js (docs/spec/architecture.md, Service
  * worker), generated from the exact build graph. `templates` is where the build serves
  * template files: the template site, or `templates/` under the worker's scope; `fonts`
- * likewise for the font files (the font site, or `fonts/`); `pictures` the picture
+ * likewise for the font files (the font sites, or `fonts/`); `pictures` the picture
  * sites, when the template pictures are not with the template files, and the music
  * library's own origin, when it has one: they share the template cache. `onUse` names the
  * heavy files kept on first use (Heavy files on use): the converter's module folders
@@ -16,7 +16,7 @@ export function serviceWorkerSource(
   shellFiles: string[],
   assets: string[],
   templates = '',
-  fonts = '',
+  fonts: string[] = [],
   pictures: string[] = [],
   onUse: {
     converter: string[]
@@ -47,8 +47,8 @@ const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templ
 // the picture sites, when the pictures are not with the template files: they share the
 // template cache, so a template opened once opens again offline with its pictures
 const PICTURES = ${JSON.stringify(pictures)}.map(site => new URL(site, SCOPE).href);
-// the font site, or the build's own fonts/ folder
-const FONTS = ${JSON.stringify(fonts)} && new URL(${JSON.stringify(fonts)}, SCOPE).href;
+// the font sites, or the build's own fonts/ folder
+const FONTS = ${JSON.stringify(fonts)}.map(site => new URL(site, SCOPE).href);
 // the converter (convert/) and this release's modules in it; the OCR language files
 // (pdf/tessdata/) and this release's folder of them
 const CONVERT = new URL('convert/', SCOPE).href;
@@ -203,7 +203,7 @@ self.addEventListener('fetch', event => {
     fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
     return;
   }
-  if (FONTS && request.method === 'GET' && !url.search && url.href.startsWith(FONTS)) {
+  if (request.method === 'GET' && !url.search && FONTS.some(site => url.href.startsWith(site))) {
     fromFileSite(event, FONT_CACHE, url.pathname.endsWith('.woff2') ? 'cache-first' : 'network-first');
     return;
   }

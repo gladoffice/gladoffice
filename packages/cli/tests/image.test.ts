@@ -56,6 +56,48 @@ const pixel = (path: string, x: number, y: number) => {
 }
 
 describe('image command', () => {
+  it('image read and apply scale a picture over 4096 px down as the app does', async () => {
+    const dir = tempDir()
+    // 5000 × 10: red left half, blue right half
+    const wide = new PNG({ width: 5000, height: 10 })
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 5000; x++) wide.data.set(x < 2500 ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * 5000 + x) * 4)
+    writeFileSync(join(dir, 'wide.png'), PNG.sync.write(wide))
+    const r = await cli(['image', 'read', join(dir, 'wide.png')], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const body = JSON.parse(r.stdout)
+    expect(body.detail).toMatchObject({ width: 4096, height: 8 })
+    expect(body.warnings.map((w: { code: string }) => w.code)).toContain('scaled_down')
+    expect(JSON.stringify(body.warnings)).toMatch(/5000 × 10.*4096 × 8/)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
+    const applied = await cli(['image', 'apply', join(dir, 'wide.png'), '--ops', ops, '--out', 'small.png'], dir)
+    expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+    const out = PNG.sync.read(readFileSync(join(dir, 'small.png')))
+    expect([out.width, out.height]).toEqual([4096, 8])
+    expect(pixel(join(dir, 'small.png'), 0, 4)).toEqual([0, 0, 255, 255])
+    expect(pixel(join(dir, 'small.png'), 4095, 4)).toEqual([255, 0, 0, 255])
+    // a layered PSD: every layer scaled together
+    const big = solid(4100, 20, [255, 255, 255, 255])
+    const dot = solid(4100, 20, [0, 0, 0, 0])
+    dot.data.set([0, 0, 0, 255], 0)
+    writeFileSync(
+      join(dir, 'big.psd'),
+      encodePsd(
+        [
+          { name: 'Paper', visible: true, opacity: 1, pixels: big },
+          { name: 'Ink', visible: true, opacity: 1, pixels: dot },
+        ],
+        4100,
+        20,
+        big,
+      ),
+    )
+    const layered = await cli(['image', 'read', join(dir, 'big.psd')], dir)
+    expect(layered.code, layered.stdout + layered.stderr).toBe(0)
+    expect(JSON.parse(layered.stdout).detail).toMatchObject({ width: 4096, height: 20, layers: 2 })
+  })
+
   it('image read prints the layers of a PSD', async () => {
     const dir = tempDir()
     const r = await run(['image', 'read', psd(dir)], { cwd: dir, env })
@@ -64,7 +106,7 @@ describe('image command', () => {
     expect(r.stdout).toMatch(/#1 "Ink", pixels, multiply, opacity 50%/)
     expect(r.stdout).toMatch(/#0 \* "Paper", pixels/)
     expect(r.stdout).toContain('selection: none')
-    const colours = await cli(['image', 'read', join(dir, 'layers.psd'), '--section', 'pixels'], dir)
+    const colours = await cli(['image', 'read', join(dir, 'layers.psd'), '--part', 'pixels'], dir)
     expect(JSON.parse(colours.stdout).detail.text).toMatch(/main colours: #ffffff/)
   })
 
@@ -95,11 +137,37 @@ describe('image command', () => {
       ['Background', 100],
       ['Notes', 25],
     ])
-    // a JPEG is refused, naming the formats that work
+    // a broken JPEG is refused: not readable with a browser, unsupported without one
     writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))
-    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg')], dir)
+    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg'), '--preview', join(dir, 'p.png')], dir)
     expect(jpeg.code).not.toBe(0)
-    expect(jpeg.stdout + jpeg.stderr).toMatch(/cannot read JPEG pictures here.*PNG, PSD, TIFF and TGA/)
+    expect(JSON.parse(jpeg.stdout).code).toMatch(/^(invalid_file|unsupported)$/)
+  })
+
+  it('image apply heals a spot and clones in a PNG on disk', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    // a black spot in the red half
+    const spotted = PNG.sync.read(readFileSync(path))
+    for (let y = 13; y < 17; y++) for (let x = 8; x < 12; x++) spotted.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    writeFileSync(path, PNG.sync.write(spotted))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'spotHeal', points: [[10, 15]], size: 8 },
+        { op: 'cloneStamp', source: [5, 5], points: [[30, 25]], size: 4, hardness: 100 },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    // healed from the red round it (the fill mixes in a trace of the blue half it also searches)
+    const healed = pixel(path, 10, 15)
+    expect(healed[0]).toBeGreaterThan(240)
+    expect(healed[2]).toBeLessThan(15)
+    // the blue half took the red of the source under the stamp
+    expect(pixel(path, 30, 25)).toEqual([255, 0, 0, 255])
+    expect(pixel(path, 35, 5)).toEqual([0, 0, 255, 255])
   })
 
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {
@@ -120,7 +188,66 @@ describe('image command', () => {
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(pixel(path, 5, 5)[3]).toBe(0)
+    // an invert limited by a selection comes back as a warning
+    writeFileSync(ops, JSON.stringify([{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', invert: true }]))
+    const limited = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(JSON.parse(limited.stdout).warnings).toEqual([expect.objectContaining({ code: 'mask_invert_in_selection' })])
     expect(pixel(path, 30, 5)).toEqual([0, 0, 255, 255])
+  })
+
+  it('a PSD reopened keeps its masks, blend modes and adjustment layers in the composite', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    // a grey multiply layer, a black layer hidden by its mask on the right, an invert layer
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addLayer', name: 'Grey', fill: '#808080' },
+        { op: 'setLayer', blend: 'multiply' },
+        { op: 'addLayer', name: 'Shade', fill: '#000000' },
+        { op: 'selectRect', x: 0, y: 0, width: 10, height: 30 },
+        { op: 'addMask' },
+        { op: 'selectNone' },
+        { op: 'invertColors', asLayer: true },
+      ]),
+    )
+    const direct = await cli(['image', 'apply', path, '--ops', ops, '--out', 'direct.png'], dir)
+    expect(direct.code, direct.stdout + direct.stderr).toBe(0)
+    const layered = await cli(['image', 'apply', path, '--ops', ops, '--out', 'layered.psd'], dir)
+    expect(layered.code, layered.stdout + layered.stderr).toBe(0)
+    // reopened and exported with an op that changes nothing
+    writeFileSync(ops, JSON.stringify([{ op: 'selectNone' }]))
+    const back = await cli(['image', 'apply', join(dir, 'layered.psd'), '--ops', ops, '--out', 'back.png'], dir)
+    expect(back.code, back.stdout + back.stderr).toBe(0)
+    for (const [x, y] of [[5, 5], [15, 5], [25, 5], [35, 20]] as const)
+      expect(pixel(join(dir, 'back.png'), x, y), `${x},${y}`).toEqual(pixel(join(dir, 'direct.png'), x, y))
+    // the black shows on the left only (the mask), the grey multiplies the blue, the invert layer turns both
+    expect(pixel(join(dir, 'direct.png'), 5, 5)).toEqual([255, 255, 255, 255])
+    expect(pixel(join(dir, 'direct.png'), 25, 5)).toEqual([255, 255, 127, 255])
+  })
+
+  it('a PSD keeps its active layer, so the next batch changes the same layer', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addLayer', name: 'Top' }, { op: 'addLayer', name: 'Vignette' }, { op: 'activeLayer', layer: 1 }]))
+    const saved = await cli(['image', 'apply', path, '--ops', ops, '--out', 'active.psd'], dir)
+    expect(saved.code, saved.stdout + saved.stderr).toBe(0)
+    const psdPath = join(dir, 'active.psd')
+    const read = await run(['image', 'read', psdPath, '--part', 'layers'], { cwd: dir, env })
+    expect(read.stdout).toMatch(/#1 \* "Top"/)
+    // a batch without layer paints the active layer
+    writeFileSync(ops, JSON.stringify([{ op: 'fill', color: '#00ff00' }]))
+    const filled = await cli(['image', 'apply', psdPath, '--ops', ops], dir)
+    expect(filled.code, filled.stdout + filled.stderr).toBe(0)
+    expect(JSON.parse(filled.stdout).detail.records[0]).toMatch(/#1/)
+    const back = decodePsd(new Uint8Array(readFileSync(psdPath)))
+    expect(back.layers.map((l) => [l.name, l.pixels.data[3]])).toEqual([
+      ['Background', 255],
+      ['Top', 255],
+      ['Vignette', 0],
+    ])
   })
 
   it('a rejected op names its index and usage, and the file is not written', async () => {
@@ -132,22 +259,23 @@ describe('image command', () => {
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
     expect(r.code).not.toBe(0)
     const error = JSON.parse(r.stdout || r.stderr)
-    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'gaussianBlur', reason: 'op_rejected' })
+    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'gaussianBlur', code: 'op_rejected' })
     expect(error.detail.failures[0].usage).toMatch(/^Usage: gaussianBlur/)
     expect(readFileSync(path).equals(before)).toBe(true)
   })
 
-  it('image apply refuses the frames ops: the command line opens and saves no animation', async () => {
+  it('image apply answers unavailable for the frames ops: the command line opens and saves no animation', async () => {
     const dir = tempDir()
     const path = png(dir)
     const before = readFileSync(path)
     const ops = join(dir, 'frames.json')
     writeFileSync(ops, JSON.stringify([{ op: 'invertColors' }, { op: 'makeAnimation' }]))
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
-    expect(r.code).not.toBe(0)
+    expect(r.code).toBe(4)
     const error = JSON.parse(r.stdout || r.stderr)
-    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'makeAnimation', reason: 'op_rejected' })
-    expect(error.detail.failures[0].error).toMatch(/^makeAnimation: the command line opens and saves no animation.*live_connect/)
+    expect(error).toMatchObject({ code: 'unavailable', exit_code: 4 })
+    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'makeAnimation', code: 'unavailable', needs: 'app', run_in: 'live_tab_execute' })
+    expect(error.detail.failures[0].message).toMatch(/^makeAnimation: the command line opens and saves no animation.*live_connect/)
     expect(readFileSync(path).equals(before)).toBe(true)
     const guide = await run(['guide', 'image', 'frames'], { cwd: dir, env })
     expect(guide.stdout).toMatch(/^ {2}setFrameDelay — not available headless: the command line opens and saves no animation/m)
@@ -160,8 +288,8 @@ describe('image command', () => {
     for (const group of ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'])
       expect(r.stdout).toMatch(new RegExp(`^ {2}${group}: `, 'm'))
     const filter = await run(['guide', 'image', 'filter'], { cwd: dir, env })
-    expect(filter.stdout).toMatch(/gaussianBlur \{radius\?: n, layer\?: n\}/)
-    expect(filter.stdout).toContain('radius: 0.1 to 250')
+    expect(filter.stdout).toMatch(/gaussianBlur \{radius\?: n\(0\.1\.\.250 px\), layer\?: n\(≥0\)\}/)
+    expect(filter.stdout).toContain('radius: px; 0.1 to 250')
   })
 })
 

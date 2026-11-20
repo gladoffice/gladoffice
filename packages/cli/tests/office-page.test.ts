@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// The page modules of Word and Excel to PDF (docs/spec/conversions.md, Word and Excel to
+// PDF): what office-page.mjs bundles and what the CLI serves the page. No browser needed.
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadFontkit } from '@gladoffice/pdf-text/faces'
+import { officeAssets } from '../src/exports/office'
+
+interface PageFile {
+  path?: string
+  text?: string
+}
+
+const here = join(import.meta.dirname, '..')
+const fontsDir = join(
+  createRequire(import.meta.url).resolve('@gladoffice/ui/fonts/Carlito-Regular.woff2'),
+  '..',
+)
+
+let files: Map<string, PageFile>
+let inputs: string[]
+
+beforeAll(async () => {
+  const { bundleOfficePages } = (await import(join(here, 'office-page.mjs'))) as {
+    bundleOfficePages(): Promise<{
+      files: Map<string, PageFile>
+      metafile: { inputs: Record<string, unknown> }
+    }>
+  }
+  const bundled = await bundleOfficePages()
+  files = bundled.files
+  inputs = Object.keys(bundled.metafile.inputs)
+}, 300_000)
+
+const bytesOf = (file: PageFile) =>
+  file.text !== undefined ? Buffer.byteLength(file.text) : statSync(file.path!).size
+
+describe('office page modules', () => {
+  it('office pages are one ES module per editor importing shared chunks', () => {
+    for (const kind of ['docs', 'sheets']) {
+      const entry = files.get(`office-page-${kind}.js`)?.text
+      expect(entry, kind).toBeDefined()
+      const imported = [...entry!.matchAll(/from\s*"\.\/([\w.-]+)"/g)].map((m) => m[1]!)
+      expect(imported.length, kind).toBeGreaterThan(0)
+      for (const name of imported) expect(files.has(name), name).toBe(true)
+    }
+  })
+
+  it("office pages leave out pdf.js, other languages' hyphenation and the Markdown worker", () => {
+    // pdf.js only as the stand-in that refuses (office-page.mjs)
+    expect(inputs.filter((p) => /node_modules[\\/]pdfjs-dist/.test(p))).toEqual([])
+    expect(inputs.filter((p) => /markdown-docx[\\/]src[\\/]markup-worker/.test(p))).toEqual([])
+    // Univer's patterns are lib/es/<lang>-<hash>.js beside its index.js; English stays
+    expect(
+      inputs.filter((p) =>
+        /@univerjs[\\/]engine-render[\\/]lib[\\/]es[\\/](?!index\.js|en-)/.test(p),
+      ),
+    ).toEqual([])
+    expect([...files.keys()].filter((name) => /pdf\.worker|markup-worker/.test(name))).toEqual([])
+  })
+
+  it('office pages ship each metric-compatible face once, as WOFF2', () => {
+    const names = [...files.keys()]
+    expect(names.filter((name) => name.endsWith('.ttf'))).toEqual([])
+    for (const face of [
+      'Carlito-Regular',
+      'Carlito-BoldItalic',
+      'LiberationSans-Bold',
+      'LiberationSerif-Italic',
+      'LiberationMono-Regular',
+      'Caladea-Regular',
+    ])
+      expect(names, face).toContain(`${face}.woff2`)
+  })
+
+  it('a TrueType face the PDF asks for is unpacked from its WOFF2', async () => {
+    const asset = await officeAssets((name) => {
+      const path = join(fontsDir, name)
+      return name.endsWith('.woff2') && existsSync(path) ? readFileSync(path) : undefined
+    })
+    const fontkit = await loadFontkit()
+    for (const face of ['Carlito-Bold', 'LiberationMono-Italic', 'Caladea-Regular']) {
+      const sfnt = asset(`${face}.ttf`)
+      expect(sfnt, face).toBeDefined()
+      expect(new DataView(sfnt!.buffer, sfnt!.byteOffset).getUint32(0), face).toBe(0x00010000)
+      const unpacked = fontkit.create(Buffer.from(sfnt!)) as unknown as {
+        numGlyphs: number
+        postscriptName: string
+      }
+      const shipped = fontkit.create(readFileSync(join(fontsDir, `${face}.ttf`))) as unknown as {
+        numGlyphs: number
+        postscriptName: string
+      }
+      expect(unpacked.numGlyphs, face).toBe(shipped.numGlyphs)
+      expect(unpacked.postscriptName, face).toBe(shipped.postscriptName)
+      // the same bytes on the next ask
+      expect(asset(`${face}.ttf`), face).toBe(sfnt)
+    }
+    expect(asset('Missing.ttf')).toBeUndefined()
+  })
+
+  it('office pages stay within 21 MB', () => {
+    // the files dist/ already ships beside the bundle are not copied (build.mjs)
+    const shared = new Set(['gladoffice_xlsx_wasm_bg.wasm', 'pdfium.wasm', 'harfbuzz-subset.wasm'])
+    let total = 0
+    for (const [name, file] of files) if (!shared.has(name)) total += bytesOf(file)
+    expect(total).toBeLessThan(21_000_000)
+  })
+})

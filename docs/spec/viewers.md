@@ -294,7 +294,7 @@ file and may run the viewer's Save As conversions; it never changes the file.
   content the way the existing readers do (ai.md), and a viewer never follows links or
   fetches anything for the agent.
 - **CLI and MCP** (`packages/cli`, [ai.md](ai.md), Outside agents): `ebook_read`,
-  `email_read`, `notebook_read`, `calendar_read`, `archive_list` and `font_info`, each on a
+  `email_read`, `notebook_read`, `calendar_read`, `archive_read` and `font_read`, each on a
   file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
   e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
   spine, chapter text), FB2 and FBZ; MOBI/AZW3 are read where foliate-js's MOBI module runs
@@ -305,12 +305,13 @@ file and may run the viewer's Save As conversions; it never changes the file.
   the tools.
   Video and 3D have no CLI tool in Alpha.
   As built (2026-11-12): the commands are `gladoffice ebook read`, `email read`,
-  `notebook read`, `calendar read`, `archive list` and `font info`, each with `--part`,
+  `notebook read`, `calendar read`, `archive read` and `font read` (`archive list` and
+  `font info` are still taken, 2026-11-19), each with `--part`,
   `--offset` and `--limit` (MCP `part`, `offset`, `limit`); without a part a tool gives the
   description and the first page of its main part (an email's body, a notebook's cells,
   the entries of a calendar or an archive). Chapters are numbered from 1; a chapter reads
   as Markdown (the CLI's headless editor). foliate-js's MOBI module needs `DOMParser`,
-  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
+  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unavailable` (`detail.needs: "app"`). An
   archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
   offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
   export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is
@@ -329,9 +330,10 @@ attachment list has names and sizes, never bytes`; archive: `an oversized entry 
 unpacked for the agent`; notebook: `cells read with their text outputs`)
 - `packages/cli/tests/viewers.test.ts`: `ebook_read gives the contents and a chapter of an
 EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read gives
-the cells`, `calendar_read gives events and contacts`, `archive_list lists a zip and a
-tar.gz`, `font_info gives the names and the glyph count`, `convert makes an AZW3 from an
-EPUB`, `the viewers guide lists every viewer tool`
+the cells`, `calendar_read gives events and contacts`, `archive_read lists a zip and a
+tar.gz`, `font_read gives the names and the glyph count`, `convert makes an AZW3 from an
+EPUB`, `the viewers guide lists every viewer tool`, `every viewer reads with read;
+archive list and font info stay as the same reads`
 - E2E (`e2e/web/viewers-ai.spec.ts`): `the dock is hidden in a viewer until AI is
 configured`, `a viewer answers viewer_read over the browser bridge`.
 
@@ -727,6 +729,10 @@ decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewe
 and saves as STL`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)
+
+The CLI's `paged read` and the MCP `paged_read` exist only with `FEATURE_BETA_FORMATS` on
+([architecture.md](architecture.md#feature-switches), Beta formats); so do `cad read`,
+`cad_read` and `convert` DXF → SVG.
 
 One viewer, **DjVu & XPS**, for the two page formats that are not PDF: `djvu`, `djv`
 (`image/vnd.djvu`) and `xps`, `oxps` (`application/vnd.ms-xpsdocument`, `application/oxps`).

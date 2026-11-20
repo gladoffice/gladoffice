@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-wall-stone-pixel
+name: Stone wall
+tags: stone, wall, ashlar, mortar, building
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  A = stone.light
+  T = stone
+pixels
+DDDDDDDDDDDDDDDD
+DAAAAAADAAAAAAAD
+DATTTTTDATTTTTTD
+DATTTTTDATTTAATD
+DATTTDTDATTTTTTD
+DATTDTTDATTTTTTD
+DATTTTTDATTTTTTD
+DDDDDDDDDDDDDDDD
+DAADAAAAAAADAAAD
+DATDATTTTTTDATTD
+DADDATTTTTTDATTD
+DATDATTTTTTDATTD
+DATDATTTAATDATTD
+DATDATTTTTTDATDD
+DATDATTTTTTDATTD
+DDDDDDDDDDDDDDDD

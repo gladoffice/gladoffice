@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"people-barbarian-shaded-game","name":"Barbarian","tags":["barbarian","person","fantasy","game","hero","warrior","walk"],"category":"people","style":"shaded-game","view":"side","rig":"humanoid-v1","ground":940,"size":{"class":"person-adult","height":1900},"swatches":[{"id":"skin","color":"#BD8666","tones":{"shade":"#78503F","light":"#E8B78B","rim":"#F5D1A4"}},{"id":"hair","color":"#6D3D2D","tones":{"shade":"#352C30","light":"#AC7950","rim":"#D3A274"}},{"id":"fur","color":"#D6C8A7","tones":{"shade":"#938A78","light":"#FFF0CA","rim":"#FFF7DD"}},{"id":"leather","color":"#715344","tones":{"shade":"#3B3333","light":"#AE8561","rim":"#D4AD7C"}},{"id":"metal","color":"#8C9EAF","tones":{"shade":"#43566B","light":"#D6E3EF","rim":"#EFF5FA"}},{"id":"wood","color":"#79604D","tones":{"shade":"#443E39","light":"#BA9270","rim":"#DAB590"}}],"bones":{"root":{"pivot":[500,940]},"hips":{"pivot":[500,510]},"spine":{"pivot":[500,421.8]},"chest":{"pivot":[500,310.5]},"neck":{"pivot":[527,222]},"head":{"pivot":[534,189.4],"tip":[534,72.1]},"upper-arm-l":{"pivot":[481,252]},"forearm-l":{"pivot":[467,406]},"hand-l":{"pivot":[478,538],"tip":[486,603]},"upper-arm-r":{"pivot":[514,252]},"forearm-r":{"pivot":[500,406]},"hand-r":{"pivot":[511,538],"tip":[519,603]},"thigh-l":{"pivot":[482,510]},"shin-l":{"pivot":[477,726]},"foot-l":{"pivot":[482,910],"tip":[538,931]},"thigh-r":{"pivot":[515,510]},"shin-r":{"pivot":[510,726]},"foot-r":{"pivot":[515,910],"tip":[571,931]},"x-hair":{"parent":"head","pivot":[488.1,117.2],"tip":[459.2,328]},"x-axe":{"parent":"chest","pivot":[404,344],"tip":[355,720]}},"poses":{"walk-contact":{"thigh-r":-26.5},"walk-passing":{}},"author":"GPT-6 Astra xhigh"}</gladoffice:asset></metadata>
+<defs>
+<linearGradient id="axe-handle" gradientUnits="userSpaceOnUse" x1="348" y1="220" x2="438" y2="731"><stop offset="0" stop-color="#BA9270" data-gladoffice-swatch="wood.light"/><stop offset="0.55" stop-color="#79604D" data-gladoffice-swatch="wood"/><stop offset="1" stop-color="#443E39" data-gladoffice-swatch="wood.shade"/></linearGradient>
+<linearGradient id="axe-wraps" gradientUnits="userSpaceOnUse" x1="394" y1="302" x2="427" y2="397"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="axe-socket" gradientUnits="userSpaceOnUse" x1="405" y1="251" x2="431" y2="251"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.08" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.9" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="axe-blade" gradientUnits="userSpaceOnUse" x1="333" y1="193" x2="421" y2="193"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="axe-poll" gradientUnits="userSpaceOnUse" x1="416" y1="245" x2="469" y2="245"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="axe-ferrule" gradientUnits="userSpaceOnUse" x1="348" y1="698" x2="369" y2="698"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="fist-l" gradientUnits="userSpaceOnUse" x1="455" y1="533.1" x2="516" y2="603"><stop offset="0" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="forearm-l" gradientUnits="userSpaceOnUse" x1="432" y1="379.4" x2="522" y2="559.3"><stop offset="0" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="bracer-l" gradientUnits="userSpaceOnUse" x1="446" y1="465.4" x2="512" y2="524.7"><stop offset="0" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="bracer-bands-l" gradientUnits="userSpaceOnUse" x1="449" y1="480.4" x2="510" y2="480.4"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="biceps-l" gradientUnits="userSpaceOnUse" x1="434" y1="210.7" x2="516" y2="442.2"><stop offset="0" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="boot-foot-l" gradientUnits="userSpaceOnUse" x1="451" y1="882" x2="545" y2="939"><stop offset="0" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="boot-toe-l" gradientUnits="userSpaceOnUse" x1="521" y1="922" x2="543" y2="922"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="calf-l" gradientUnits="userSpaceOnUse" x1="443" y1="699" x2="524" y2="934"><stop offset="0" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="boot-shaft-l" gradientUnits="userSpaceOnUse" x1="452" y1="811" x2="513" y2="930"><stop offset="0" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="boot-fur-l" gradientUnits="userSpaceOnUse" x1="449" y1="792" x2="515" y2="831"><stop offset="0" stop-color="#D6C8A7" data-gladoffice-swatch="fur"/><stop offset="0.55" stop-color="#D6C8A7" data-gladoffice-swatch="fur"/><stop offset="1" stop-color="#938A78" data-gladoffice-swatch="fur.shade"/></linearGradient>
+<linearGradient id="thigh-l" gradientUnits="userSpaceOnUse" x1="432" y1="467" x2="530" y2="761"><stop offset="0" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="skirt-l" gradientUnits="userSpaceOnUse" x1="428" y1="501" x2="535" y2="615"><stop offset="0" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="boot-foot-r" gradientUnits="userSpaceOnUse" x1="484" y1="882" x2="578" y2="939"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="boot-toe-r" gradientUnits="userSpaceOnUse" x1="554" y1="922" x2="576" y2="922"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="calf-r" gradientUnits="userSpaceOnUse" x1="476" y1="699" x2="557" y2="934"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="boot-shaft-r" gradientUnits="userSpaceOnUse" x1="485" y1="811" x2="546" y2="930"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="boot-fur-r" gradientUnits="userSpaceOnUse" x1="482" y1="792" x2="548" y2="831"><stop offset="0" stop-color="#FFF0CA" data-gladoffice-swatch="fur.light"/><stop offset="0.55" stop-color="#D6C8A7" data-gladoffice-swatch="fur"/><stop offset="1" stop-color="#938A78" data-gladoffice-swatch="fur.shade"/></linearGradient>
+<linearGradient id="thigh-r" gradientUnits="userSpaceOnUse" x1="465" y1="467" x2="563" y2="761"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="skirt-r" gradientUnits="userSpaceOnUse" x1="461" y1="501" x2="568" y2="615"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="hips" gradientUnits="userSpaceOnUse" x1="425" y1="468" x2="569" y2="558"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="waist-fur" gradientUnits="userSpaceOnUse" x1="426" y1="472" x2="571" y2="515"><stop offset="0" stop-color="#FFF0CA" data-gladoffice-swatch="fur.light"/><stop offset="0.55" stop-color="#D6C8A7" data-gladoffice-swatch="fur"/><stop offset="1" stop-color="#938A78" data-gladoffice-swatch="fur.shade"/></linearGradient>
+<linearGradient id="belt-buckle" gradientUnits="userSpaceOnUse" x1="510" y1="512" x2="551" y2="512"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="body" gradientUnits="userSpaceOnUse" x1="409" y1="208.8" x2="603" y2="489.7"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="axe-sling" gradientUnits="userSpaceOnUse" x1="467" y1="210.9" x2="571" y2="479.1"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="sling-buckle" gradientUnits="userSpaceOnUse" x1="513" y1="320.1" x2="543" y2="320.1"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="neck" gradientUnits="userSpaceOnUse" x1="503" y1="190" x2="555" y2="236"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="face" gradientUnits="userSpaceOnUse" x1="484.7" y1="75.5" x2="596" y2="210.7"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="temple" gradientUnits="userSpaceOnUse" x1="481.3" y1="101" x2="509.4" y2="165.6"><stop offset="0" stop-color="#AC7950" data-gladoffice-swatch="hair.light"/><stop offset="0.55" stop-color="#6D3D2D" data-gladoffice-swatch="hair"/><stop offset="1" stop-color="#352C30" data-gladoffice-swatch="hair.shade"/></linearGradient>
+<linearGradient id="beard" gradientUnits="userSpaceOnUse" x1="532.3" y1="191.1" x2="575.6" y2="214.9"><stop offset="0" stop-color="#AC7950" data-gladoffice-swatch="hair.light"/><stop offset="0.55" stop-color="#6D3D2D" data-gladoffice-swatch="hair"/><stop offset="1" stop-color="#352C30" data-gladoffice-swatch="hair.shade"/></linearGradient>
+<linearGradient id="crest" gradientUnits="userSpaceOnUse" x1="477" y1="39" x2="571.4" y2="119.8"><stop offset="0" stop-color="#AC7950" data-gladoffice-swatch="hair.light"/><stop offset="0.55" stop-color="#6D3D2D" data-gladoffice-swatch="hair"/><stop offset="1" stop-color="#352C30" data-gladoffice-swatch="hair.shade"/></linearGradient>
+<linearGradient id="braid" gradientUnits="userSpaceOnUse" x1="448.1" y1="104.5" x2="494.9" y2="333.9"><stop offset="0" stop-color="#AC7950" data-gladoffice-swatch="hair.light"/><stop offset="0.55" stop-color="#6D3D2D" data-gladoffice-swatch="hair"/><stop offset="1" stop-color="#352C30" data-gladoffice-swatch="hair.shade"/></linearGradient>
+<linearGradient id="hair-bands" gradientUnits="userSpaceOnUse" x1="452.4" y1="130.8" x2="486.4" y2="130.8"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="fist-r" gradientUnits="userSpaceOnUse" x1="488" y1="533.1" x2="549" y2="603"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="forearm-r" gradientUnits="userSpaceOnUse" x1="465" y1="379.4" x2="555" y2="559.3"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="bracer-r" gradientUnits="userSpaceOnUse" x1="479" y1="465.4" x2="545" y2="524.7"><stop offset="0" stop-color="#AE8561" data-gladoffice-swatch="leather.light"/><stop offset="0.55" stop-color="#715344" data-gladoffice-swatch="leather"/><stop offset="1" stop-color="#3B3333" data-gladoffice-swatch="leather.shade"/></linearGradient>
+<linearGradient id="bracer-bands-r" gradientUnits="userSpaceOnUse" x1="482" y1="480.4" x2="543" y2="480.4"><stop offset="0" stop-color="#D6E3EF" data-gladoffice-swatch="metal.light"/><stop offset="0.1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.76" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="0.79" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.86" stop-color="#43566B" data-gladoffice-swatch="metal.shade"/><stop offset="0.89" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/><stop offset="1" stop-color="#8C9EAF" data-gladoffice-swatch="metal"/></linearGradient>
+<linearGradient id="biceps-r" gradientUnits="userSpaceOnUse" x1="467" y1="210.7" x2="549" y2="442.2"><stop offset="0" stop-color="#E8B78B" data-gladoffice-swatch="skin.light"/><stop offset="0.55" stop-color="#BD8666" data-gladoffice-swatch="skin"/><stop offset="1" stop-color="#78503F" data-gladoffice-swatch="skin.shade"/></linearGradient>
+<linearGradient id="shoulder-fur" gradientUnits="userSpaceOnUse" x1="467" y1="205.5" x2="584" y2="305.7"><stop offset="0" stop-color="#FFF0CA" data-gladoffice-swatch="fur.light"/><stop offset="0.55" stop-color="#D6C8A7" data-gladoffice-swatch="fur"/><stop offset="1" stop-color="#938A78" data-gladoffice-swatch="fur.shade"/></linearGradient>
+</defs>
+<g data-gladoffice-bone="x-axe">
+<path d="M 420 220 L 438 223 L 365 723 Q 356 735 348 723 Z" fill="url(#axe-handle)" data-gladoffice-swatch="wood"/>
+<path d="M 423 239 L 429 240 L 359 719 L 354 722 Z" fill="#BA9270" data-gladoffice-swatch="wood.light"/>
+<path d="M 409 302 L 427 305 L 422 340 L 404 337 Z M 400 356 L 419 360 L 413 397 L 394 394 Z" fill="url(#axe-wraps)" data-gladoffice-swatch="leather"/>
+<path d="M 409 309 L 424 321 L 423 328 L 408 317 Z M 401 366 L 415 378 L 414 386 L 399 373 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 407 251 L 430 255 L 431 276 L 405 272 Z" fill="url(#axe-socket)" data-gladoffice-swatch="metal"/>
+<path d="M 420 250 L 399 244 Q 371 226 365 193 Q 336 224 332 265 Q 330 307 359 341 Q 368 297 398 281 L 415 278 Z" fill="url(#axe-blade)" data-gladoffice-swatch="metal"/>
+<path d="M 365 193 Q 336 224 332 265 Q 330 307 359 341 L 360 331 Q 336 301 338 265 Q 341 230 366 201 Z" fill="#D6E3EF" data-gladoffice-swatch="metal.light"/>
+<path d="M 367 220 Q 351 242 350 267 Q 348 291 360 315 L 364 304 Q 356 286 357 267 Q 359 243 373 229 Z" fill="#43566B" data-gladoffice-swatch="metal.shade"/>
+<path d="M 414 250 L 447 245 L 468 257 L 443 271 L 415 278 Z" fill="url(#axe-poll)" data-gladoffice-swatch="metal"/>
+<path d="M 447 245 L 468 257 L 455 259 L 443 253 Z" fill="#EFF5FA" data-gladoffice-swatch="metal.rim"/>
+<path d="M 351 698 L 370 701 L 366 724 Q 356 735 348 723 Z" fill="url(#axe-ferrule)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="hand-l">
+<path d="M 456 538 Q 455 566.2 465 585.8 L 479 603 L 492 600.5 L 503 589.5 L 499 569.9 L 493 551.5 Q 510 566.2 515 562.5 Q 520 556.4 509 542.9 L 500 538 C 500 509.4 456 509.4 456 538 Z" fill="url(#fist-l)" data-gladoffice-swatch="skin"/>
+<path d="M 481 573.6 L 491 593.2 L 496 585.8 L 487 568.7 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 467 566.2 L 475 578.5 L 483 580.9 L 481 587.1 L 471 583.4 Z" fill="#BD8666" data-gladoffice-swatch="skin"/>
+</g>
+<g data-gladoffice-bone="forearm-l">
+<path d="M 432 406 C 433 374.1 502 374.1 502 406 Q 515 457.4 502 538 Q 501 560.1 478 560.1 Q 452 559.3 452 538 Q 431 467.1 432 406 Z" fill="url(#forearm-l)" data-gladoffice-swatch="skin"/>
+<path d="M 443 418.4 Q 446 453.8 465 503.4 L 476 503.4 Q 463 453 457 417.5 Z" fill="#BD8666" data-gladoffice-swatch="skin"/>
+<path d="M 446 465.4 L 512 466.2 L 507 523.8 L 450 523.8 Z" fill="url(#bracer-l)" data-gladoffice-swatch="leather"/>
+<path d="M 453 469.8 L 462 470.7 L 462 518.5 L 454 518.5 Z" fill="#715344" data-gladoffice-swatch="leather"/>
+<path d="M 449 480.4 L 510 483.1 L 509 491 L 449 488.4 Z M 451 507 L 508 509.7 L 507 517.6 L 451 515 Z" fill="url(#bracer-bands-l)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="upper-arm-l">
+<path d="M 434 252 C 434 202.4 530 202.4 531 252 Q 536 318.1 502 406 Q 501 443.2 467 443.2 Q 431 443.2 431 406 Q 432 328.5 434 252 Z" fill="url(#biceps-l)" data-gladoffice-swatch="skin"/>
+<path d="M 451 259.2 Q 451 313 445 383.3 L 457 391.5 Q 467 316.1 468 260.3 Z" fill="#BD8666" data-gladoffice-swatch="skin" opacity="0.75"/>
+<path d="M 514 276.8 Q 521 330.6 490 392.6 L 479 400.8 Q 506 332.6 501 287.1 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 524 275.8 Q 528 329.5 496 381.2 L 493 384.3 Q 521 327.4 520 279.9 Z" fill="#F5D1A4" data-gladoffice-swatch="skin.rim"/>
+</g>
+<g data-gladoffice-bone="foot-l">
+<path d="M 452 911 Q 453 881 482 880 Q 510 881 512 908 L 533 918 Q 545 921 547 929 L 543 937 L 527 940 L 452 940 L 447 931 Z" fill="url(#boot-foot-l)" data-gladoffice-swatch="leather"/>
+<path d="M 448 931 L 547 929 L 543 937 L 527 940 L 452 940 Z" fill="#3B3333" data-gladoffice-swatch="leather.shade"/>
+<path d="M 505 910 L 525 919 L 521 927 L 501 922 Z" fill="#715344" data-gladoffice-swatch="leather"/>
+<path d="M 529 922 L 541 925 L 543 930 L 533 933 L 521 932 Z" fill="url(#boot-toe-l)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="shin-l">
+<path d="M 443 726 C 443 691 511 691 512 726 Q 523 785 508 910 Q 507 935 482 935 Q 456 934 455 910 Q 451 805 443 726 Z" fill="url(#calf-l)" data-gladoffice-swatch="skin"/>
+<path d="M 454 757 Q 451 798 466 860 L 477 868 Q 472 804 465 755 Z" fill="#BD8666" data-gladoffice-swatch="skin"/>
+<path d="M 503 753 Q 513 796 502 858 L 494 865 Q 507 803 495 755 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 452 814 L 513 808 L 511 906 Q 508 931 482 933 Q 455 932 455 908 Z" fill="url(#boot-shaft-l)" data-gladoffice-swatch="leather"/>
+<path d="M 449 794 L 461 799 L 472 792 L 483 800 L 494 793 L 504 798 L 515 792 L 514 820 L 504 828 L 494 823 L 483 831 L 471 824 L 460 830 L 449 821 Z" fill="url(#boot-fur-l)" data-gladoffice-swatch="fur"/>
+<path d="M 460 849 L 504 866 L 503 874 L 460 858 Z M 460 876 L 504 849 L 504 858 L 460 886 Z" fill="#715344" data-gladoffice-swatch="leather"/>
+<path d="M 507 838 L 510 837 L 504 901 L 500 907 Z" fill="#D4AD7C" data-gladoffice-swatch="leather.rim"/>
+</g>
+<g data-gladoffice-bone="thigh-l">
+<path d="M 432 510 C 432 460 534 459 535 510 Q 540 590 512 726 Q 510 762 477 762 Q 441 761 441 726 Q 433 600 432 510 Z" fill="url(#thigh-l)" data-gladoffice-swatch="skin"/>
+<path d="M 447 569 Q 450 626 454 705 L 466 716 Q 464 629 461 565 Z" fill="#BD8666" data-gladoffice-swatch="skin"/>
+<path d="M 519 569 Q 526 628 502 704 L 490 716 Q 512 627 508 573 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 428 501 L 533 505 L 534 592 L 516 606 L 506 596 L 492 612 L 478 603 L 461 615 L 448 602 L 430 608 Z" fill="url(#skirt-l)" data-gladoffice-swatch="leather"/>
+<path d="M 447 521 L 455 521 L 457 589 L 449 597 Z M 473 520 L 481 521 L 483 592 L 475 602 Z M 500 521 L 508 522 L 510 587 L 502 598 Z" fill="#715344" data-gladoffice-swatch="leather"/>
+<path d="M 521 622 Q 521 664 507 699 L 504 705 Q 516 657 517 624 Z" fill="#F5D1A4" data-gladoffice-swatch="skin.rim"/>
+</g>
+<g data-gladoffice-bone="foot-r">
+<path d="M 485 911 Q 486 881 515 880 Q 543 881 545 908 L 566 918 Q 578 921 580 929 L 576 937 L 560 940 L 485 940 L 480 931 Z" fill="url(#boot-foot-r)" data-gladoffice-swatch="leather"/>
+<path d="M 481 931 L 580 929 L 576 937 L 560 940 L 485 940 Z" fill="#3B3333" data-gladoffice-swatch="leather.shade"/>
+<path d="M 538 910 L 558 919 L 554 927 L 534 922 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 562 922 L 574 925 L 576 930 L 566 933 L 554 932 Z" fill="url(#boot-toe-r)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="shin-r">
+<path d="M 476 726 C 476 691 544 691 545 726 Q 556 785 541 910 Q 540 935 515 935 Q 489 934 488 910 Q 484 805 476 726 Z" fill="url(#calf-r)" data-gladoffice-swatch="skin"/>
+<path d="M 487 757 Q 484 798 499 860 L 510 868 Q 505 804 498 755 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light"/>
+<path d="M 536 753 Q 546 796 535 858 L 527 865 Q 540 803 528 755 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 485 814 L 546 808 L 544 906 Q 541 931 515 933 Q 488 932 488 908 Z" fill="url(#boot-shaft-r)" data-gladoffice-swatch="leather"/>
+<path d="M 482 794 L 494 799 L 505 792 L 516 800 L 527 793 L 537 798 L 548 792 L 547 820 L 537 828 L 527 823 L 516 831 L 504 824 L 493 830 L 482 821 Z" fill="url(#boot-fur-r)" data-gladoffice-swatch="fur"/>
+<path d="M 493 849 L 537 866 L 536 874 L 493 858 Z M 493 876 L 537 849 L 537 858 L 493 886 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 540 838 L 543 837 L 537 901 L 533 907 Z" fill="#D4AD7C" data-gladoffice-swatch="leather.rim"/>
+</g>
+<g data-gladoffice-bone="thigh-r">
+<path d="M 465 510 C 465 460 567 459 568 510 Q 573 590 545 726 Q 543 762 510 762 Q 474 761 474 726 Q 466 600 465 510 Z" fill="url(#thigh-r)" data-gladoffice-swatch="skin"/>
+<path d="M 480 569 Q 483 626 487 705 L 499 716 Q 497 629 494 565 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light"/>
+<path d="M 552 569 Q 559 628 535 704 L 523 716 Q 545 627 541 573 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 461 501 L 566 505 L 567 592 L 549 606 L 539 596 L 525 612 L 511 603 L 494 615 L 481 602 L 463 608 Z" fill="url(#skirt-r)" data-gladoffice-swatch="leather"/>
+<path d="M 480 521 L 488 521 L 490 589 L 482 597 Z M 506 520 L 514 521 L 516 592 L 508 602 Z M 533 521 L 541 522 L 543 587 L 535 598 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 554 622 Q 554 664 540 699 L 537 705 Q 549 657 550 624 Z" fill="#F5D1A4" data-gladoffice-swatch="skin.rim"/>
+</g>
+<g data-gladoffice-bone="hips">
+<path d="M 432 472 Q 500 452 565 473 L 572 509 L 559 549 Q 499 570 432 546 L 421 510 Z" fill="url(#hips)" data-gladoffice-swatch="leather"/>
+<path d="M 427 478 L 443 480 L 450 471 L 463 480 L 474 471 L 487 481 L 500 471 L 514 480 L 527 471 L 540 480 L 552 472 L 566 478 L 571 501 L 560 512 L 547 503 L 533 514 L 519 505 L 505 515 L 492 504 L 478 514 L 464 505 L 450 515 L 437 506 L 426 511 Z" fill="url(#waist-fur)" data-gladoffice-swatch="fur"/>
+<path d="M 429 515 Q 501 534 569 511 L 568 536 Q 500 558 429 538 Z" fill="#3B3333" data-gladoffice-swatch="leather.shade"/>
+<path d="M 510 517 L 545 512 L 551 533 L 539 550 L 515 545 Z" fill="url(#belt-buckle)" data-gladoffice-swatch="metal"/>
+<path d="M 520 522 L 538 519 L 541 532 L 535 541 L 522 537 Z" fill="#3B3333" data-gladoffice-swatch="leather.shade"/>
+</g>
+<g data-gladoffice-bone="chest">
+<path d="M 466 213 Q 506 190.7 550 213 Q 597 236.3 603 291.4 Q 609 344.4 577 401.7 L 566 478 Q 497 503.4 430 478 L 426 414.4 Q 397 350.8 410 281.9 Q 424 233.1 466 213 Z" fill="url(#body)" data-gladoffice-swatch="skin"/>
+<path d="M 449 253.3 Q 432 284 435 315.8 Q 466 332.8 495 319 L 501 293.6 L 486 255.4 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light" opacity="0.6"/>
+<path d="M 521 251.2 Q 562 238.4 578 271.3 L 578 308.4 Q 550 326.4 519 309.5 L 511 279.8 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light" opacity="0.45"/>
+<path d="M 440 322.2 Q 469 338.1 494 323.2 L 499 338.1 Q 466 350.8 440 332.8 Z M 519 321.1 Q 550 334.9 578 317.9 L 573 332.8 Q 545 347.6 520 333.8 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 493 355 L 499 354 L 500 451.5 L 491 458.9 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 457 367.8 Q 472 359.3 486 367.8 L 486 392.1 L 464 395.3 Z M 461 408 L 485 403.8 L 485 432.4 L 467 437.7 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light"/>
+<path d="M 510 361.4 Q 534 360.3 548 370.9 L 541 395.3 L 511 392.1 Z M 511 405.9 L 538 411.2 L 535 438.8 L 510 431.4 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 467 217.2 L 484 209.8 L 573 434.5 L 568 470.6 L 552 480.1 L 537 430.3 Z" fill="url(#axe-sling)" data-gladoffice-swatch="leather"/>
+<path d="M 474 222.5 L 480 219.4 L 561 429.2 L 558 452.6 L 548 425 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 513 328.5 L 533 320.1 L 543 343.4 L 523 352.9 Z" fill="url(#sling-buckle)" data-gladoffice-swatch="metal"/>
+<path d="M 521 332.8 L 529 329.6 L 534 341.3 L 527 344.4 Z" fill="#3B3333" data-gladoffice-swatch="leather.shade"/>
+</g>
+<g data-gladoffice-bone="neck">
+<path d="M 504 190 L 554 189 L 556 226 Q 534 244 503 224 Z" fill="url(#neck)" data-gladoffice-swatch="skin"/>
+<path d="M 505 196 L 553 200 L 531 218 L 505 214 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+</g>
+<g data-gladoffice-bone="head">
+<path d="M 492.4 84.9 Q 517 66.2 546.8 75.5 Q 573.1 84.9 577.4 109.5 L 576.5 135 L 595.2 153.7 Q 602 163.1 584.1 165.6 L 582.4 186 Q 576.5 203.9 559.5 211.5 L 534.9 208.1 Q 509.4 197.9 496.6 180.1 Q 485.5 162.2 484.7 135 Q 482.1 106.2 492.4 84.9 Z" fill="url(#face)" data-gladoffice-swatch="skin"/>
+<path d="M 548.4 81.5 Q 568 92.5 567.1 113 L 562.9 136.8 L 581.6 157.1 L 576.5 169 L 576.5 184.3 L 560.4 201.3 L 545.9 208.1 L 560.4 211.5 Q 577.4 203 582.4 186 L 584.1 165.6 Q 602 163.1 595.2 153.7 L 576.5 135 L 577.4 109.5 Q 573.1 84.9 548.4 81.5 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 496.6 161.4 Q 480.4 151.2 480.4 129.1 L 483 105.3 L 498.3 97.7 L 508.5 105.3 L 507.6 140.1 L 502.5 165.6 Z" fill="url(#temple)" data-gladoffice-swatch="hair"/>
+<ellipse cx="512.8" cy="159.7" rx="12.8" ry="18.7" fill="#BD8666" data-gladoffice-swatch="skin"/>
+<path d="M 508.5 151.2 Q 522.1 149.5 519.5 163.1 L 513.6 172.4 L 509.4 167.3 L 514.4 159.7 L 509.4 158 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 545.9 127.4 L 563.8 119.8 L 576.5 126.5 L 575.6 133.3 L 551 135.9 Z" fill="#352C30" data-gladoffice-swatch="hair.shade"/>
+<path d="M 560.4 142.7 L 575.6 140.1 L 574.8 146.1 L 563.8 150.3 Z" fill="#352C30" data-gladoffice-swatch="hair.shade"/>
+<path d="M 551 186.9 Q 563.8 190.3 582.4 179.2 L 579.9 188.6 L 562.9 194.5 Z" fill="#352C30" data-gladoffice-swatch="hair.shade"/>
+<path d="M 532.3 191.1 L 545.9 197.9 L 562 197.1 L 575.6 191.1 L 572.2 204.7 L 558.6 214.9 L 539.1 206.4 Z" fill="url(#beard)" data-gladoffice-swatch="hair"/>
+<path d="M 544.2 202.2 L 555.2 204.7 L 562.9 202.2 L 561.2 209 L 552.7 210.7 Z" fill="#AC7950" data-gladoffice-swatch="hair.light"/>
+<path d="M 541.6 145.2 L 545.9 148.6 L 544.2 168.2 L 539.9 163.9 Z" fill="#F5D1A4" data-gladoffice-swatch="skin.rim"/>
+</g>
+<g data-gladoffice-bone="x-hair">
+<path d="M 485.5 119.8 Q 471.1 107.8 479.6 85.8 Q 483.9 69 504.2 63 L 508.5 43 L 520.4 31.9 L 532.3 49 L 546.8 45 L 548.4 61.9 L 561.2 69 L 571.4 85.8 L 562 100.2 L 545 98.5 L 536.5 91.7 L 518.7 99.3 L 505.9 118 Z" fill="url(#crest)" data-gladoffice-swatch="hair"/>
+<path d="M 496.6 80.7 L 511 73 L 517.9 49 L 522.1 45 L 527.2 65 L 538.2 63 L 535.7 76.4 L 551 80.7 L 556.9 90.8 L 541.6 88.3 L 530.6 83.2 L 514.4 93.4 L 501.7 103.6 L 489.8 103.6 Z" fill="#AC7950" data-gladoffice-swatch="hair.light"/>
+<path d="M 485.5 101.9 Q 463.4 108.7 460.9 134.2 L 462.6 162.2 L 455.8 180.9 L 460.9 201.3 L 454.1 220 L 459.2 240.4 L 451.5 259.1 L 455.8 280.4 L 449 299.1 L 452.4 316.9 L 444.8 333.1 L 460.9 326.3 L 472.8 333.9 L 470.2 315.2 L 477.9 296.5 L 473.6 276.1 L 481.3 255.7 L 476.2 235.3 L 483.9 214.9 L 478.8 194.5 L 486.4 174.1 L 481.3 154.6 L 487.2 134.2 L 497.4 118.9 Z" fill="url(#braid)" data-gladoffice-swatch="hair"/>
+<path d="M 468.5 143.5 L 482.1 157.1 L 477 168.2 L 464.3 156.3 Z M 466 180.9 L 478.8 194.5 L 474.5 205.6 L 461.8 193.7 Z M 462.6 220 L 476.2 234.5 L 471.1 245.5 L 459.2 232.8 Z M 460 259.1 L 472.8 273.6 L 468.5 285.5 L 455.8 272.8 Z M 455.8 297.4 L 469.4 310.1 L 464.3 322 L 453.2 309.3 Z" fill="#AC7950" data-gladoffice-swatch="hair.light"/>
+<path d="M 477.9 168.2 L 485.5 174.1 L 477.9 191.1 L 468.5 187.7 Z M 472.8 207.3 L 483 214.9 L 476.2 231.1 L 466 226 Z M 469.4 246.4 L 479.6 254 L 473.6 269.3 L 463.4 264.2 Z M 466 285.5 L 475.4 294.8 L 469.4 307.6 L 460.9 301.6 Z" fill="#352C30" data-gladoffice-swatch="hair.shade"/>
+<path d="M 460 130.8 L 486.4 136.8 L 483.9 146.1 L 460.9 141 Z M 452.4 310.1 L 471.9 316.1 L 470.2 324.6 L 453.2 320.3 Z" fill="url(#hair-bands)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="hand-r">
+<path d="M 489 538 Q 488 566.2 498 585.8 L 512 603 L 525 600.5 L 536 589.5 L 532 569.9 L 526 551.5 Q 543 566.2 548 562.5 Q 553 556.4 542 542.9 L 533 538 C 533 509.4 489 509.4 489 538 Z" fill="url(#fist-r)" data-gladoffice-swatch="skin"/>
+<path d="M 514 573.6 L 524 593.2 L 529 585.8 L 520 568.7 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 500 566.2 L 508 578.5 L 516 580.9 L 514 587.1 L 504 583.4 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light"/>
+</g>
+<g data-gladoffice-bone="forearm-r">
+<path d="M 465 406 C 466 374.1 535 374.1 535 406 Q 548 457.4 535 538 Q 534 560.1 511 560.1 Q 485 559.3 485 538 Q 464 467.1 465 406 Z" fill="url(#forearm-r)" data-gladoffice-swatch="skin"/>
+<path d="M 476 418.4 Q 479 453.8 498 503.4 L 509 503.4 Q 496 453 490 417.5 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light"/>
+<path d="M 479 465.4 L 545 466.2 L 540 523.8 L 483 523.8 Z" fill="url(#bracer-r)" data-gladoffice-swatch="leather"/>
+<path d="M 486 469.8 L 495 470.7 L 495 518.5 L 487 518.5 Z" fill="#AE8561" data-gladoffice-swatch="leather.light"/>
+<path d="M 482 480.4 L 543 483.1 L 542 491 L 482 488.4 Z M 484 507 L 541 509.7 L 540 517.6 L 484 515 Z" fill="url(#bracer-bands-r)" data-gladoffice-swatch="metal"/>
+</g>
+<g data-gladoffice-bone="upper-arm-r">
+<path d="M 467 252 C 467 202.4 563 202.4 564 252 Q 569 318.1 535 406 Q 534 443.2 500 443.2 Q 464 443.2 464 406 Q 465 328.5 467 252 Z" fill="url(#biceps-r)" data-gladoffice-swatch="skin"/>
+<path d="M 484 259.2 Q 484 313 478 383.3 L 490 391.5 Q 500 316.1 501 260.3 Z" fill="#E8B78B" data-gladoffice-swatch="skin.light" opacity="0.75"/>
+<path d="M 547 276.8 Q 554 330.6 523 392.6 L 512 400.8 Q 539 332.6 534 287.1 Z" fill="#78503F" data-gladoffice-swatch="skin.shade"/>
+<path d="M 557 275.8 Q 561 329.5 529 381.2 L 526 384.3 Q 554 327.4 553 279.9 Z" fill="#F5D1A4" data-gladoffice-swatch="skin.rim"/>
+</g>
+<g data-gladoffice-bone="upper-arm-r">
+<path d="M 476 221 L 486 209.6 L 499 214.8 L 509 203.4 L 524 212.7 L 536 203.4 L 546 214.8 L 560 210.7 L 568 227.2 L 579 230.3 L 575 246.8 L 584 262.3 L 575 274.7 L 577 288.2 L 562 290.2 L 556 304.7 L 541 297.5 L 530 306.8 L 516 295.4 L 503 302.6 L 494 289.2 L 481 289.2 L 479 273.7 L 467 265.4 L 473 247.9 L 467 235.5 Z" fill="url(#shoulder-fur)" data-gladoffice-swatch="fur"/>
+<path d="M 482 230.3 L 497 222 L 507 231.3 L 517 222 L 531 231.3 L 541 221 L 555 228.2 L 558 240.6 L 543 236.5 L 531 247.9 L 518 237.5 L 505 247.9 L 493 238.6 L 482 247.9 Z" fill="#FFF0CA" data-gladoffice-swatch="fur.light"/>
+<path d="M 482 260.3 L 494 271.6 L 502 264.4 L 514 280.9 L 526 272.7 L 540 286.1 L 553 273.7 L 566 272.7 L 565 285.1 L 554 298.5 L 541 292.3 L 530 301.6 L 518 290.2 L 504 296.4 L 494 284 L 484 284 Z" fill="#938A78" data-gladoffice-swatch="fur.shade"/>
+<path d="M 564 236.5 L 574 238.6 L 570 252 L 578 262.3 L 571 271.6 L 566 267.5 L 570 257.2 Z" fill="#FFF7DD" data-gladoffice-swatch="fur.rim"/>
+</g>
+</svg>

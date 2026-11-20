@@ -18,25 +18,58 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert files (app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
-      { key: 'file', description: 'path of the source document', optional: true },
+      { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
     options: [
-      'to',
+      {
+        key: 'to',
+        // every route is in export and guide("export"), not here (the MCP size budget)
+        description:
+          'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
+      },
       'out',
       'force',
       'password',
       'sheet',
+      // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
+      { key: 'scale', description: '1-3 (2)' },
+      {
+        key: 'html_format',
+        option: 'html-format',
+        choices: ['folder', 'single'],
+        description: 'html',
+      },
       // glad→mp4 (docs/spec/video.md, 6)
-      { key: 'fps', kind: 'integer', description: 'mp4 (default 30)' },
-      { key: 'resolution', description: 'mp4: short side (1080) or page' },
-      { key: 'quality', choices: ['medium', 'high', 'very-high'], description: 'mp4' },
+      { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
+      { key: 'resolution', description: 'mp4: short side or page' },
+      {
+        key: 'quality',
+        kind: 'integer',
+        min: 1,
+        max: 100,
+        description: 'jpg/webp (90; .glad/.pptx jpg 92)',
+      },
+      {
+        key: 'video_quality',
+        option: 'quality',
+        choices: ['medium', 'high', 'very-high'],
+        description: 'mp4',
+      },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
-      { key: 'srt', kind: 'boolean', description: 'mp4: also the captions as .srt' },
+      { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
     ],
+  },
+  {
+    name: 'export',
+    command: 'export',
+    description:
+      'Lists what a file can become and the tool that makes each format; with to, makes it.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'to', description: 'format to make; omit to list' }, 'out', 'force'],
   },
   {
     name: 'create_docx',
@@ -59,14 +92,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       { key: 'from', description: 'path of an existing .md or .html file to build from' },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
           "a project's DESIGN.md text: its tokens (colours, fonts, corners, heading sizes) become the theme",
       },
-      { key: 'out', description: 'output .docx path (required)', required: true },
+      { key: 'out', description: 'output .docx path', required: true },
       'force',
     ],
   },
@@ -89,7 +122,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'from', description: 'path of a .csv or .json file to build from' },
       'header',
       'decimal',
-      { key: 'out', description: 'output .xlsx path (required)', required: true },
+      { key: 'out', description: 'output .xlsx path', required: true },
       'force',
     ],
   },
@@ -98,7 +131,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas; guide slides spec). For a short deck (up to about 5 slides) or concrete content without a design brief; then slides_audit (or audit=true). Longer or design-sensitive decks: deck_start. Give exactly one of ops or spec.',
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -120,15 +153,15 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'path of a directory of one-page spec files taken in name order (the deck_* tools write one)',
       },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
           "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
-      'outline',
-      { key: 'out', description: 'output .pptx path (required)', required: true },
+      { key: 'outline_file', option: 'outline' },
+      { key: 'out', description: 'output .pptx path', required: true },
       'force',
       {
         key: 'audit',
@@ -164,9 +197,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
+      'Edit a .docx with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: a rejected op writes nothing. dry_run validates without writing.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -174,14 +207,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'docs-ops',
         description:
-          'JSON array of ops, every entry with "op"; target is { "blockIndexes": [n] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image"|"table", "headingLevel"? }',
+          'JSON array of ops, every entry with "op"; target is { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
         required: true,
       },
       'track',
       'author',
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -199,7 +230,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object and write out (nested objects flatten to dotted keys; a whole-cell xlsx placeholder takes the value type). Lists used_keys, unused_keys and unresolved_placeholders with location and reason (no_key, split_placeholder, unreachable_nested); strict makes an unresolved one an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location and reason (no_key, split_placeholder, unreachable_nested); on_missing "error" makes an unresolved placeholder an error instead of keeping it.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -209,9 +240,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'the values as a JSON object, e.g. { "name": "Ada", "amount": 12 }',
         required: true,
       },
-      { key: 'out', description: 'output path (required)', required: true },
+      { key: 'out', description: 'output path', required: true },
       'force',
-      { key: 'strict', kind: 'boolean', description: 'fail when a placeholder has no value' },
+      { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
     ],
   },
   {
@@ -220,9 +251,30 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default (the result says how to get the rest): page or range narrows, full reads all. Scanned pages have empty text (convert to docx runs OCR).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
-    options: ['page', 'range', 'password', 'full', 'max-chars'],
+    options: [{ key: 'page', min: 1 }, 'range', 'password', 'full', 'max-chars'],
+  },
+  {
+    name: 'pdf_apply',
+    command: 'pdf',
+    verb: 'apply',
+    description:
+      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Fill and flatten form fields (pdf_read lists them), merge another PDF, rotate, delete, reorder, extract and split pages.',
+    positionals: [{ key: 'file', description: 'path of the .pdf' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'pdf-ops',
+        description: 'JSON array of pdf ops, every entry with "op"',
+        required: true,
+      },
+      'password',
+      'dry-run',
+      'out',
+      'force',
+    ],
   },
   {
     name: 'sheet_read',
@@ -239,7 +291,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed by name: read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
+      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -259,8 +311,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of workbook DSL ops',
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -280,7 +330,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. slides_apply ops target these ids; edited or created elements get new ids, so read again before a second batch. layouts lists the master layouts for addSlideWithLayout.',
+      'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. The ids are what slides_apply ops target and return (created). layouts lists the master layouts for addSlideWithLayout.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: ['slide', 'full', 'layouts', 'max-chars', { key: 'units', choices: READ_UNITS }],
   },
@@ -289,9 +339,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'apply',
     description:
-      'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
+      'Edit a .pptx with a batch of ops, listed in guide("slides"): read guide("slides", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
@@ -302,9 +352,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
-      'isolation',
       'out',
       'force',
     ],
@@ -334,7 +381,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it for files written by other means.',
     positionals: [{ key: 'file', description: 'path of outline.json or a page .json' }],
-    options: ['outline', 'page'],
+    options: [{ key: 'outline_file', option: 'outline' }, 'page'],
   },
   {
     name: 'slides_replace',
@@ -345,8 +392,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },
-      { key: 'spec', description: 'path of the one-page spec file', required: true },
-      'outline',
+      {
+        key: 'spec_file',
+        option: 'spec',
+        description: 'path of the one-page spec file',
+        required: true,
+      },
+      { key: 'outline_file', option: 'outline' },
+      'dry-run',
       'out',
       'force',
     ],
@@ -354,13 +407,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
   {
     name: 'render',
     command: 'render',
-    readOnly: true,
     images: true,
     description:
-      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx or .glad drawn by the editor in a local Chrome, Chromium or Edge. Not Word or Excel. page: one page; time, every, around: .glad frames.',
-    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
+      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time, every, around: .glad frames; grid: a contact sheet of every page.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
-      { key: 'out', description: 'directory for the PNGs (required)', required: true },
+      { key: 'out', description: 'directory for the PNGs', required: true },
       'page',
       {
         key: 'time',

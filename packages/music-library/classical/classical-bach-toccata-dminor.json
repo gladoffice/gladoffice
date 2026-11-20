@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-toccata-dminor",
+  "name": "Toccata and Fugue in D minor, BWV 565 — Toccata",
+  "popularity": 93,
+  "work": "Toccata and Fugue in D minor, BWV 565 — Toccata",
+  "composer": "Johann Sebastian Bach",
+  "description": "This opening toccata for solo organ moves at a deliberate pace in D minor. Its reflective mood sets the tone for a game introduction or trailer.",
+  "sourceNote": "Toccata and Fugue in D minor, BWV 565 — Toccata. organ; whole source movement/piece: measure ordinals 1-29 of 143; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5640206; J S Bach Toccata and Fugue in D Minor BWV 565; original archive mxl/0/30/QmaLUdodH3JBhTCD8xKUGwsJ4QKEfDYb5oo4iUahe4m23Z.mxl; source measure ordinals 1-29 of 143 (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-toccata-dminor.gladmusic",
+  "key": "D minor"
+}

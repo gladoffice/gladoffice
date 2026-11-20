@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liliuokalani-aloha",
+  "name": "Aloha ʻOe",
+  "popularity": 74,
+  "work": "Aloha ʻOe",
+  "composer": "Queen Liliʻuokalani",
+  "description": "A flowing song for choir and piano in A-flat major. Its bright tone and easy pace suit closing slides or a video outro lasting about a minute.",
+  "sourceNote": "Aloha ʻOe. voice, piano; complete historical song setting. From scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/liliuokalani-aloha.gladmusic"
+}

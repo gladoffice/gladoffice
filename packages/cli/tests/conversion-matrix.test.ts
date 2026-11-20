@@ -4,14 +4,21 @@
 // says how each was made) and the output is checked on its own terms: the zip and every XML
 // part parse, the EPUB's OPF and spine resolve, the key content (a heading, a table cell, a
 // picture, the counts) survived. The routes the CLI refuses name the command that does work.
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ROUTES } from '../src/commands/convert'
+import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
-import { run, tempDir } from './helpers'
+import { deckAs, run, tempDir } from './helpers'
+
+// every route, the Beta formats' too (docs/spec/architecture.md, Feature switches)
+vi.mock(import('@gladoffice/platform/features'), async (original) => ({
+  ...(await original()),
+  FEATURE_BETA_FORMATS: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
@@ -164,10 +171,24 @@ interface Row {
   to: string
   /** the route draws in a local browser: skipped where none is installed */
   browser?: true
+  /** `alias` is a PowerPoint form: the source is that real form of the deck (helpers deckAs) */
+  deckForm?: true
   check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
 }
 
 const MORNING = repo('fixtures/music/morning-light.gladmusic')
+const DECK = repo('packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+
+/** a PDF's pages and text, read by PDFium (`pdf read`) */
+async function pdfText(path: string) {
+  const r = await run(['pdf', 'read', path, '--full', '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  const { pages, pages_read } = r.json().detail
+  return { pages, text: pages_read.map((p: { text: string }) => p.text).join(' ') }
+}
+
+const isJpeg = (path: string) =>
+  expect([...readFileSync(path).subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
 
 const ROWS: Row[] = [
@@ -272,7 +293,8 @@ const ROWS: Row[] = [
     check: (out) => {
       const html = text(out)
       expect(html).toContain('Inline Pictures')
-      expect((html.match(/<img [^>]*src="data:image\//g) ?? []).length).toBe(3)
+      // the 3 pictures of their own and the 3 sharing a paragraph with text (test/depth-cli)
+      expect((html.match(/<img [^>]*src="data:image\//g) ?? []).length).toBe(6)
       expect(html).toContain('<table')
     },
   },
@@ -282,7 +304,7 @@ const ROWS: Row[] = [
     check: (out) => {
       const e = epub(out)
       expect(e.text).toContain('Inline Pictures')
-      expect(e.pictures).toBe(3)
+      expect(e.pictures).toBe(6)
     },
   },
   {
@@ -503,16 +525,108 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'mp4', video_codec: expect.stringMatching(/^avc/) })
     },
   },
+  // the Export dialog's exports in the local browser (conversions.md, Headless exports)
+  {
+    source: fx('matrix.glad'),
+    to: 'pdf',
+    browser: true,
+    check: async (out) => {
+      const pdf = await pdfText(out)
+      expect(pdf.pages).toBe(1)
+      expect(pdf.text).toContain('Conversion Matrix')
+    },
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'png',
+    browser: true,
+    check: (out, detail) => {
+      expect(readFileSync(out).subarray(1, 4).toString('latin1')).toBe('PNG')
+      expect(detail).toMatchObject({ pages: 1, scale: 2 })
+    },
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'jpg',
+    browser: true,
+    check: (out) => isJpeg(out),
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'pptx',
+    browser: true,
+    check: (out) => {
+      const deck = pptx(out)
+      expect(deck.slides).toBe(1)
+      expect(deck.text).toContain('Conversion Matrix')
+    },
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'html',
+    browser: true,
+    check: (out) => {
+      const html = text(out)
+      expect(html.slice(0, 15).toLowerCase()).toBe('<!doctype html>')
+      expect(html).toContain('Conversion Matrix')
+    },
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'hyperframes',
+    browser: true,
+    check: (out) => {
+      // the default name is the dialog's: <name>-hyperframes.zip
+      const html = strFromU8(zip(out.replace(/\.hyperframes$/, '-hyperframes.zip'))['index.html']!)
+      expect(html).toContain('data-composition-id')
+    },
+  },
   {
     source: fx('matrix.glad'),
     to: 'zip',
     browser: true,
-    check: (out) => {
+    check: (out, detail) => {
       const html = strFromU8(zip(out)['index.html']!)
       expect(html).toContain('data-composition-id')
       expect(html).toContain('Conversion Matrix')
+      expect(detail.format).toContain('video composition')
     },
   },
+  {
+    source: DECK,
+    to: 'pdf',
+    browser: true,
+    check: async (out) => expect((await pdfText(out)).pages).toBe(5),
+  },
+  {
+    source: DECK,
+    to: 'png',
+    browser: true,
+    check: (out, detail) => {
+      // several pages: <stem>-NN.png beside the output
+      expect(detail.pages).toBe(5)
+      expect(existsSync(out.replace(/\.png$/, '-05.png'))).toBe(true)
+    },
+  },
+  {
+    source: DECK,
+    to: 'jpg',
+    browser: true,
+    check: (out) => isJpeg(out.replace(/\.jpg$/, '-01.jpg')),
+  },
+  // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
+  ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map(
+    (form): Row => ({
+      source: DECK,
+      ...(form === 'pptx' ? {} : { alias: form, deckForm: true as const }),
+      to: 'glad',
+      check: (out, detail) => {
+        const doc = JSON.parse(text(out)) as { kind: string; pages: unknown[] }
+        expect([doc.kind, doc.pages.length]).toEqual(['deck', 5])
+        expect(detail).toMatchObject({ format: 'glad', pages: 5 })
+      },
+    }),
+  ),
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -528,7 +642,9 @@ beforeAll(async () => {
 
 describe('conversion matrix (gladoffice convert)', () => {
   it('every ROUTES pair has a row', () => {
-    const all = Object.entries(ROUTES).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`))
+    const all = [ROUTES, DESIGN_EXPORTS.routes].flatMap((table) =>
+      Object.entries(table).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`)),
+    )
     expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
   })
 
@@ -537,7 +653,9 @@ describe('conversion matrix (gladoffice convert)', () => {
     async (route, row) => {
       if (row.browser && !findBrowser()) return
       let source = row.source
-      if (row.alias) {
+      if (row.deckForm)
+        source = deckAs(row.alias as Parameters<typeof deckAs>[0], dir, route.replace('→', '-to-'))
+      else if (row.alias) {
         source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)
         copyFileSync(row.source, source)
       }
@@ -554,35 +672,35 @@ describe('conversion matrix (gladoffice convert)', () => {
     const refused = async (source: string, to: string) => {
       const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       return r.json().suggestion as string
     }
     expect(await refused(fx('matrix.html'), 'docx')).toContain(
       'gladoffice create --type docx --from matrix.html',
     )
-    for (const to of ['wav', 'mp3', 'pdf'])
-      expect(await refused(MORNING, to)).toContain(
-        'gladoffice music render morning-light.gladmusic',
-      )
-    expect(await refused(fx('matrix.docx'), 'pdf')).toContain('GladOffice app')
+    // a dedicated command that makes the target (exports/dedicated.ts)
+    expect(await refused(fx('matrix.pdf'), 'png')).toContain('gladoffice render matrix.pdf')
+    // docx and xlsx write PDF headless (exports/office.ts); other sources point to the app
+    expect(await refused(fx('matrix.ods'), 'pdf')).toContain('GladOffice app')
+    expect(await refused(fx('matrix.md'), 'pdf')).toContain(
+      'gladoffice convert matrix.md --to docx',
+    )
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
   })
 
-  it('the CLI offers no design PDF of its own', async () => {
-    // editors/design.md, PDF and print page size: the app's export is the one page-size rule
+  it("the CLI's design PDF is the app's own export", () => {
+    // editors/design.md, PDF and print page size: the app's export is the one page-size rule,
+    // so a design's or deck's PDF is never an in-process route of the CLI's own
     expect(ROUTES.glad).not.toContain('pdf')
     expect(ROUTES.pptx ?? []).not.toContain('pdf')
-    const r = await run(['convert', fx('matrix.glad'), '--to', 'pdf', '--json'], { cwd: dir })
-    expect(r.code).toBe(1)
-    expect(r.json().error).toBe('unsupported')
-    expect(r.json().suggestion).toMatch(/GladOffice app|#\/convert\?to=pdf/)
+    expect(DESIGN_EXPORTS.routes.glad).toContain('pdf')
+    expect(DESIGN_EXPORTS.routes.pptx).toContain('pdf')
   })
 
   it("an app-only dialog export points to the app's Batch convert", async () => {
     // conversions.md 10.7: drawn pages and video are app-only
     for (const [source, to] of [
       ['matrix.glad', 'webm'],
-      ['matrix.glad', 'jpg'],
       ['matrix.pdf', 'jpg'],
     ] as const) {
       const r = await run(['convert', fx(source), '--to', to, '--json'], { cwd: dir })

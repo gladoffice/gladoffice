@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word op catalog for the CLI and the MCP server (docx.ts).
+import { camelCase } from '@gladoffice/platform/op-catalog'
 import {
   signatureFromSchema,
   withFingerprint,
@@ -36,14 +37,33 @@ const CONTENT_OPS = [
   'delete_comment',
 ] as const
 
-const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
+type ContentTool = (typeof CONTENT_OPS)[number]
+
+/**
+ * The content ops are the in-app tools, named in camelCase like the block ops
+ * (docs/spec/agent-editors.md, Op aliases): `insertContent` runs the tool `insert_content`,
+ * and the tool's own name stays accepted.
+ */
+const CONTENT_BY_OP = new Map<string, ContentTool>(
+  CONTENT_OPS.map((tool) => [camelCase(tool), tool]),
+)
+
+/** The in-app tool a docs op runs: a content op's tool name, else the name itself. */
+export const docsToolName = (op: string): string => CONTENT_BY_OP.get(op) ?? op
+
+/** defineStyle's paragraph takes setParagraphFormat's spelling too */
+const CONTENT_FIELD_ALIASES: Partial<Record<ContentTool, Record<string, string>>> = {
+  define_style: { 'paragraph.indentFirstLine': 'firstLineIndent' },
+}
+
+const CONTENT_NOTES: Record<ContentTool, string> = {
   insert_content: 'new blocks after an index (-1 = start of document; omitted = end of document)',
   replace_blocks:
     "rewrite a block range; the new blocks inherit the replaced blocks' paragraph and text formatting",
   insert_image:
     'url is a local path (absolute, or relative to the current directory then to the ops file), a data: URL or an http(s) URL; png/jpg/gif (webp becomes png or jpg); scaled down to maxWidthPx; appended when afterBlockIndex is omitted',
   insert_picture:
-    'sized / floating variant of insert_image (same url forms); width/height/float offsets take "2.54cm", "1in", "72pt", "96px" or points; float.anchor paragraph|page|margin, float.wrap square|tight|topAndBottom|behind|inFront',
+    'sized / floating variant of insertImage (same url forms); width/height/float offsets take "2.54cm", "1in", "72pt", "96px" or points; float.anchor paragraph|page|margin, float.wrap square|tight|topAndBottom|behind|inFront',
   insert_text_box:
     'floating text box anchored after a block; x/y/width/height in cm/in/pt/px; anchor paragraph (default) or page; wrap topAndBottom (text resumes below) or none',
   set_watermark:
@@ -59,7 +79,7 @@ const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
   set_page_setup:
     'paper (A3/A4/A5/B5/Letter/Legal/Tabloid) or width/height, orientation, margins {top,right,bottom,left,header,footer,gutter}, columns {count,spacing}, titlePg, pageNumberStart/pageNumberFormat; lengths as "2.54cm" / "1in" / "72pt" or twips; section or blockIndex picks one section, neither = all; `gladoffice docs read --sections` lists them',
   insert_section_break:
-    'the blocks after afterBlockIndex become a new section (a copy of the current setup, then change it with set_page_setup section: N); type nextPage (default) / continuous / evenPage / oddPage',
+    'the blocks after afterBlockIndex become a new section (a copy of the current setup, then change it with setPageSetup section: N); type nextPage (default) / continuous / evenPage / oddPage',
   add_comment:
     'new thread on a block, or on an exact text span inside it (occurrence picks one of several matches); the document text is untouched; author defaults to "AI Assistant"',
   reply_comment: 'ids from `gladoffice docs read --comments`; replies attach to the thread root',
@@ -67,10 +87,10 @@ const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
   accept_changes:
     'selector: all: true, ids from `gladoffice docs read --revisions` (positional, re-read after every edit), or author / type / blockIndex / blockRange / before; insertions become plain text, deleted text goes',
   reject_changes:
-    'same selector as accept_changes; inserted text goes, deleted text comes back, formatting reverts',
+    'same selector as acceptChanges; inserted text goes, deleted text comes back, formatting reverts',
   insert_footnote:
     'a superscript reference mark goes into blockIndex (right after afterText, else at the block end) and the note text prints at the page bottom; `gladoffice docs read --notes` lists notes',
-  insert_endnote: 'like insert_footnote, but the note text collects at the end of the document',
+  insert_endnote: 'like insertFootnote, but the note text collects at the end of the document',
   edit_note:
     'findReplace inside one footnote or endnote (id from `gladoffice docs read --notes`; kind only when a footnote and an endnote share the id): every occurrence of find becomes replace, the note keeps its id, reference mark and formatting; matchCase defaults to true',
   delete_note:
@@ -79,8 +99,24 @@ const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
     'removes the comment and its anchor; a thread root with replies needs withReplies: true, a reply id removes just that reply',
 }
 
+/** Worked examples per op (docs/spec/agent-editors.md, Guide completeness), shown in the guide. */
+const EXAMPLES: Record<string, string[]> = {
+  setParagraphFormat: [
+    '{"op":"setParagraphFormat","target":{"blockIndexes":[1]},"spaceAfter":"12pt","lineSpacing":1.15,"indentFirstLine":"0.5cm"}',
+  ],
+  setFont: ['{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}'],
+  insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
+  insert_content: [
+    '{"op":"insertContent","html":"<p>A closing paragraph.</p>","afterBlockIndex":0}',
+  ],
+  set_page_setup: [
+    '{"op":"setPageSetup","paper":"A4","margins":{"top":"2.5cm","bottom":"2.5cm","left":"1in","right":"1in"}}',
+  ],
+  insert_picture: ['{"op":"insertPicture","url":"photo.png","width":"4cm","afterBlockIndex":1}'],
+}
+
 const AFTER_BLOCK_INDEX =
-  'insert after this block index; -1 = start of document; omitted = end of document'
+  'insert after this block index (0-based); -1 = start of document; omitted = end of document'
 
 const INSERT_IMAGE_SCHEMA: JsonSchema = {
   type: 'object',
@@ -90,8 +126,8 @@ const INSERT_IMAGE_SCHEMA: JsonSchema = {
       description:
         'local path, data: URL or http(s) URL of a png/jpg/gif (webp becomes png or jpg)',
     },
-    maxWidthPx: { type: 'integer', description: 'maximum width in px, default 480' },
-    afterBlockIndex: { type: 'integer', description: AFTER_BLOCK_INDEX },
+    maxWidthPx: { type: 'integer', minimum: 1, description: 'maximum width in px, default 480' },
+    afterBlockIndex: { type: 'integer', minimum: -1, description: AFTER_BLOCK_INDEX },
   },
   required: ['url'],
 }
@@ -140,6 +176,8 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     ...splitSignature(d.signature),
     target: d.target,
     keys: [...d.keys],
+    ...(EXAMPLES[d.name] ? { examples: EXAMPLES[d.name] } : {}),
+    ...(d.fieldAliases ? { fieldAliases: d.fieldAliases } : {}),
   }))
   const tools = new Map(mods.tools.AGENT_TOOLS.map((t) => [t.name, t]))
   const content: OpEntry[] = CONTENT_OPS.map((op) => {
@@ -155,12 +193,15 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
             : op === 'reply_comment'
               ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
               : cliToolSchema(tool!.inputSchema as JsonSchema)
+    const fieldAliases = CONTENT_FIELD_ALIASES[op]
     return {
-      op,
+      op: camelCase(op),
       group: 'content',
       signature: signatureFromSchema(schema, []),
       note: CONTENT_NOTES[op],
       schema,
+      ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
+      ...(fieldAliases ? { fieldAliases } : {}),
     }
   })
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1)
@@ -189,11 +230,27 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       name: 'content',
       summary:
         'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
-      ops: [...CONTENT_OPS, 'importDesignMd'],
+      ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd'],
     },
   ]
   return {
-    catalog: withFingerprint({ domain: 'docs', groups, ops: [...block, ...content] }),
-    htmlRules: mods.protocol.HTML_RULES,
+    catalog: withFingerprint(
+      opNames({ domain: 'docs' as const, groups, ops: [...block, ...content] }),
+    ),
+    htmlRules: opNames(mods.protocol.HTML_RULES),
   }
+}
+
+const CONTENT_TOOL = new RegExp(`\\b(${CONTENT_OPS.join('|')})\\b`, 'g')
+
+/**
+ * The texts shared with the in-app agent name its tools (`define_style`); the guide names
+ * the ops a batch takes (`defineStyle`), every string of the catalog included.
+ */
+function opNames<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(CONTENT_TOOL, camelCase) as T
+  if (Array.isArray(value)) return value.map(opNames) as T
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, opNames(v)])) as T
+  return value
 }

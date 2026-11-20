@@ -16,8 +16,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 | `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                                                                  |
 | `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                                                      |
 | `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                                                             |
-| `create_music`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`) |
-| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM, stereo CBR 192 kbit/s), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF                                |
+| `music_create`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`) |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM through audio-core's `encodeAudio`, the encode path the app's export uses; stereo CBR 192 kbit/s, or `kbps` where `renderMusic` is given one), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF                                |
 | `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                                                          |
 | `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                                                             |
 | `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                                                    |
@@ -26,11 +26,11 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 
 - `info` on a `.gladmusic` gives the `music read` summary (title, tempo, key, meter,
   sections, bars, tracks, issues), as for the other formats (2026-10-28).
-- `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
-  fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
+- `music_apply` advertises `ops` without the op names, as `design_apply` does (2026-11-19); the
+  ops and their fields are in `guide music [group]` and the resource `gladoffice://guide/music`.
   `GuideDomain` lists `music`.
 - The MCP server's instructions name music and its loop: `music_read`, `guide("music",
-<group>)`, `music_apply`, `music_check`, `music_render`; a new song is `create_music`
+<group>)`, `music_apply`, `music_check`, `music_render`; a new song is `music_create`
   or `music_library_search` + `music_library_open`.
 - **Render formats.** Ogg Opus needs WebCodecs `AudioEncoder`, which Node does not
   have: `--format ogg` answers `unsupported` with the reason and points to MP3 or WAV.
@@ -53,7 +53,7 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   `import.meta.env` so the library's labels fall back to English there.
 - **ABC notation** (`interchange/abc.ts`): `convert` takes `.abc` both ways (the first
   tune; its title, else the file name), and `music create --abc <file.abc>` (MCP
-  `create_music` with `abc`, the notation inline) makes the new song from it instead of
+  `music_create` with `abc`, the notation inline) makes the new song from it instead of
   the starter, a handy way for agents to write melodies. With `--abc` only `--title`
   applies; `--key`, `--bpm`, `--meter`, `--chords` and `--style` are refused (the ABC
   header sets them). The import report is `detail.report` and a `music_deviations`
@@ -77,6 +77,7 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music apply rejects an op with its index, reason and usage and writes nothing`
 - `music check lists the checker findings`
 - `music render writes a non-silent WAV and an MP3`
+- `music render MP3 takes the given bitrate` (`renderMusic(doc, 'mp3', { kbps: 128 })` writes 128 kbit/s frames)
 - `music render refuses ogg with the reason`
 - `music render writes FLAC, a PDF score and an SVG score`
 - `music render draws a PNG score in a local browser or says it needs one`
@@ -232,6 +233,16 @@ Decided by the owner, not built yet:
 - `music clipboard cut is a copy and a delete in one undoable batch`
 - `music clipboard payload is versioned JSON and rejects other payloads`
 - `music clipboard writes and reads a MusicXML fragment`
+- `music ops set_bar_notes writes a melody across bars from compact text`
+- `music ops set_bar_notes writes one voice and keeps the others`
+- `music ops set_bar_notes pads a short bar with rests`
+- `music ops set_bar_notes refuses an overfull bar and says how many beats are free`
+- `music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got`
+- `music ops set_bar_notes refuses text past the section's end`
+- `music score text round-trips through set_bar_notes over the test fixtures`
+- `music ops paste takes note names and duration strings in a clip`
+- `music ops paste refuses a bad note name in a clip with field, expected and got`
+- `music_apply set_bar_notes round-trips the library pieces' bars` (packages/cli/tests/music-notes.test.ts)
 - `music ops move_notes moves pitches diatonically and chromatically, spelled in the key`
 - `music ops move_notes moves an onset within the bar`
 - `music ops delete_note with a pitch removes one pitch of a chord`

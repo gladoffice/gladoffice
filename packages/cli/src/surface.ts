@@ -82,14 +82,23 @@ const IN_APP: [string, Wording][] = [
   ['needs a web_search in this conversation', 'needs figures from a web search you ran'],
   [' (both come from the comments pane data)', ''],
   ['`read_slide`', { cli: '`gladoffice slides read`', mcp: 'slides_read' }],
-  // the Docs assistant's readers, named by the shared docs op schemas
+  // the Docs assistant's readers, named by the shared docs op schemas and tool outputs
+  ['get_document_context (or read_blocks)', { cli: '`gladoffice docs read`', mcp: 'docs_read' }],
+  ['get_document_context', { cli: '`gladoffice docs read`', mcp: 'docs_read' }],
   [
     'read_revisions',
     { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },
   ],
   ['read_notes', { cli: '`gladoffice docs read --notes`', mcp: 'docs_read with notes' }],
+  // the picture editor's library search (its op notes name the app's tool)
+  ['picture_search', { cli: '`gladoffice design pictures`', mcp: 'design_pictures' }],
   // the design critic's guide: measuring needs the browser's fonts, which only the app has
   [' (measure_text first)', ''],
+  // the design critic's colour advice: the app's restyle_design is no tool outside it
+  [
+    'restyle_design maps a design onto a palette',
+    'the applyTheme op maps the theme colours onto a new palette',
+  ],
 ]
 
 /** The slides op reference with the app's own tools replaced by what this surface offers. */

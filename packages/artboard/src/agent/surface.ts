@@ -84,7 +84,7 @@ import {
   templateQuestion,
 } from './templates'
 import { artboardGuideTopics, artboardTools } from './tools'
-import { destructiveDesignCall } from './destructive'
+import { canonicalDesignInput, destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
 import { importDesignMdDocument, noTokens } from '../restyle/designmd'
@@ -251,20 +251,6 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     unplaced: [],
     split: 0,
     fonts: fitScriptFonts(deck.pages),
-  }
-}
-
-/**
- * A website's fixed page grows to hold what is placed below its end (a page laid out
- * automatically grows by itself): there is no op to set a page's height, so a site built
- * element by element on a blank page ran off its 1024 px.
- */
-function growSitePages(doc: ArtboardDocument): void {
-  if (resolveKind(doc) !== 'site') return
-  for (const page of doc.pages) {
-    if (page.autoLayout || !page.elements.length) continue
-    const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
-    if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
   }
 }
 
@@ -722,7 +708,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
-      const input = call.input
+      const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: unknown, summary: string): ToolExecution => ({
         output: json(withEmptyPages(output)),
         summary,
@@ -1095,7 +1081,6 @@ export function createArtboardAgentSurface(
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
-              growSitePages(draft as ArtboardDocument)
             })
           } catch (value) {
             if (value !== REJECTED) throw value

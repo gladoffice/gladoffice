@@ -739,6 +739,8 @@
 "pixacao":["Pixação", "pixacao", "pichação", "pichacao"],
 "pixel":["16-bitars pixelkonst", "16 bit", "pixelgrafik", "pixel art", "pixelspel", "pixelspelsstil"],
 "pixel-8bit":["8-bitars pixelkonst", "8 bit", "8-bitarsgrafik", "8-bit pixel art"],
+"pixel-overworld":["Pixelrollspel sett ovanifrån", "rollspel i pixelgrafik", "rollspel i fågelperspektiv", "JRPG-pixelgrafik"],
+"pixel-platformer":["Plattformsspel i pixelgrafik", "pixelplattformare", "sidoscrollare", "2D-plattformsspel"],
 "plakatstil":["Plakatstil", "sachplakat", "tysk affischstil"],
 "plotter-art":["Pennplotterritning", "plotterkonst", "pennplotter", "plotterritning"],
 "plush":["Gosedjur i plysch", "mjukisdjur", "gosedjur", "plyschleksak"],

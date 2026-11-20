@@ -46,7 +46,7 @@ const HIGHLIGHTS = [
 ]
 
 const LENGTH_DESC =
-  'a length like "0.5in", "1.27cm", "12pt" (bare numbers are points), or null to clear'
+  'a length like "0.5in", "1.27cm", "12pt" (bare numbers are points, any), or null to clear'
 
 export const DEFINE_STYLE_TOOL: AgentToolDef = {
   name: 'define_style',
@@ -91,6 +91,7 @@ export const DEFINE_STYLE_TOOL: AgentToolDef = {
           },
           lineSpacing: {
             type: ['number', 'null'],
+            exclusiveMinimum: 0,
             description: 'line spacing as a multiple of single (1, 1.15, 1.5, 2)',
           },
           indentLeft: { type: ['number', 'string', 'null'], description: LENGTH_DESC },
@@ -124,7 +125,7 @@ export const DEFINE_STYLE_TOOL: AgentToolDef = {
             type: ['string', 'null'],
             description: `highlight color name (${HIGHLIGHTS.slice(0, 6).join(', ')}, ...) or null`,
           },
-          fontSize: { type: ['number', 'null'], description: 'points' },
+          fontSize: { type: ['number', 'null'], exclusiveMinimum: 0, description: 'points' },
           fontFamily: { type: ['string', 'null'], description: 'Latin font face' },
           eastAsiaFontFamily: { type: ['string', 'null'], description: 'CJK font face' },
         },

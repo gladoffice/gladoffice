@@ -19,4 +19,5 @@ export default {
   category_people: 'أشخاص',
   category_music: 'موسيقى',
   category_cartoon: 'كرتون',
+  category_ambience: 'أصوات محيطة',
 } satisfies Record<keyof typeof en, string>

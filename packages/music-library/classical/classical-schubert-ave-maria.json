@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-ave-maria",
+  "name": "Ave Maria — Ellens Gesang III, D. 839",
+  "popularity": 93,
+  "work": "Ellens Gesang III Ave Maria, D.839",
+  "composer": "Franz Schubert",
+  "description": "Choir and piano give this B-flat major Ave Maria a calm, luminous sound. Its slow pulse leaves room for reflection at an event or during meditation.",
+  "sourceNote": "Ellens Gesang III Ave Maria, D.839. voice piano; source measure ordinals 1-17 of 17; retained measure XML verified unchanged. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl; source measure ordinals 1-17 of 17 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-ave-maria.gladmusic"
+}

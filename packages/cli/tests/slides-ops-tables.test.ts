@@ -3,8 +3,8 @@
 // (docs/testing/coverage/ai-design.json, slides-op.*). Slide 3 of the business deck holds a
 // 3x3 table (Region | Q3 | YoY).
 import { describe, expect, it } from 'vitest'
-import type { TableElement } from '@gladoffice/pptx-engine'
-import { applyOk, applyOps, businessDeck, model, named, part } from './slides-ops-helpers'
+import type { ChartElement, TableElement } from '@gladoffice/pptx-engine'
+import { applyOk, applyOps, businessDeck, model, named, part, readDeck } from './slides-ops-helpers'
 
 const T = 60_000
 const target = { slide: 3, el: 'e_3' }
@@ -147,6 +147,106 @@ describe('slides table ops', () => {
       expect(cells[1]).toMatch(/<a:tcPr[^>]*\banchor="ctr"/)
       expect(cells[8]).toMatch(/<a:tcPr[^>]*\banchor="b"/)
       expect(cells[0]).not.toMatch(/<a:tcPr[^>]*\banchor=/)
+    },
+    T,
+  )
+})
+
+// docs/spec/agent-editors.md, Slides charts and tables for outside agents
+describe('slides chart ops: legend, labels, text and durable ids', () => {
+  const chartOf = async (file: string) =>
+    (await model(file)).slides[4]!.elements.find((e) => e.type === 'chart') as ChartElement
+  const addChart = {
+    op: 'addChart',
+    target: { slide: 4 },
+    kind: 'bar',
+    categories: ['Q1', 'Q2', 'Q3'],
+    series: [{ name: 'Installs', values: [40, 85, 150] }],
+    offset: { x: '80px', y: '160px', cx: '720px', cy: '400px' },
+    legend: 'none',
+    dataLabels: true,
+    fontSize: 18,
+    color: '#16302B',
+  }
+
+  it(
+    'addChart sets legend, data labels and font size',
+    async () => {
+      const { file } = businessDeck()
+      await applyOk(file, [addChart])
+      const c = await chartOf(file)
+      expect(c.chart.legendPos ?? null).toBeNull()
+      expect(c.chart.dataLabels || c.chart.series[0]!.dataLabels).toBeTruthy()
+      expect(c.chart.defaultTextPt).toBe(18)
+      expect(c.chart.defaultTextColor?.toUpperCase()).toBe('#16302B')
+      const bad = await applyOps(file, [{ ...addChart, fontSize: 200 }])
+      expect(bad.code).not.toBe(0)
+      expect(bad.stdout).toContain('pt')
+      const legend = await applyOps(file, [{ ...addChart, legend: 'b' }])
+      expect(legend.stdout).toContain('none, bottom, top, right, left')
+    },
+    T,
+  )
+
+  it(
+    'created returns the durable id slides read shows',
+    async () => {
+      const { file } = businessDeck()
+      const detail = await applyOk(file, [addChart])
+      const created = detail.records[0].created[0] as string
+      expect(created).toMatch(/^e_/)
+      const ids = (await readDeck(file)).pages[4].elements.map((e: { id: string }) => e.id)
+      expect(ids).toContain(created)
+    },
+    T,
+  )
+
+  it(
+    'setChart takes the documented patch and keeps the font size',
+    async () => {
+      const { file } = businessDeck()
+      const id = (await applyOk(file, [addChart])).records[0].created[0]
+      await applyOk(file, [
+        {
+          op: 'setChart',
+          target: { slide: 4, el: id },
+          patch: {
+            categories: ['Q1', 'Q2', 'Q3', 'Q4'],
+            series: [{ name: 'Installs', values: [40, 85, 150, 260] }],
+            legend: 'bottom',
+            dataLabels: false,
+          },
+        },
+      ])
+      const c = await chartOf(file)
+      expect(c.chart.categories).toEqual(['Q1', 'Q2', 'Q3', 'Q4'])
+      expect(c.chart.legendPos).toBe('b')
+      expect(c.chart.defaultTextPt).toBe(18)
+      expect(c.chart.defaultTextColor?.toUpperCase()).toBe('#16302B')
+    },
+    T,
+  )
+
+  it(
+    'setChart refuses a patch field it does not know',
+    async () => {
+      const { file } = businessDeck()
+      const id = (await applyOk(file, [addChart])).records[0].created[0]
+      const r = await applyOps(file, [
+        { op: 'setChart', target: { slide: 4, el: id }, patch: { legendPos: 'b' } },
+      ])
+      expect(r.code).not.toBe(0)
+      expect(r.json.message).toContain('unknown field "legendPos"')
+      expect(r.stdout).toContain('legend')
+      expect(r.stdout).not.toContain('edit_chart')
+      const short = await applyOps(file, [
+        {
+          op: 'setChart',
+          target: { slide: 4, el: id },
+          patch: { categories: ['A', 'B'], series: [{ name: 'x', values: [1] }] },
+        },
+      ])
+      expect(short.stdout).toContain('1 values for 2 categories')
     },
     T,
   )

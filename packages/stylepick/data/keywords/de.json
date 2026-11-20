@@ -11323,6 +11323,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "RPG-Karte in Draufsicht",
+        "Oberweltkarte",
+        "Karte aus 16-Pixel-Kacheln",
+        "orthogonale Draufsicht",
+        "Dorf-Kachelset",
+        "rote Ziegeldächer",
+        "Gras und Sandwege",
+        "Uferkacheln",
+        "Bäume und Zäune",
+        "winzige Rasterfiguren",
+        "9-Slice-Dialogfenster",
+        "Palette mit sechzehn Farben",
+        "Kachelabenteuer",
+        "Rollenspielkarte"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "Jump-’n’-Run-Level",
+        "seitlich scrollendes Level",
+        "16-Pixel-Kachelraster",
+        "Bodenkacheln mit Grasdecke",
+        "Ziegelblöcke",
+        "schwebende Plattformen",
+        "Münzen und Truhen",
+        "Parallax-Hügel",
+        "Parallax-Wolken",
+        "heller Taghimmel",
+        "dunkle 1-Pixel-Kontur",
+        "ganzzahlige Vergrößerung",
+        "Jump-’n’-Run-Grafik",
+        "Level-Kachelset"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "Plakatstil",

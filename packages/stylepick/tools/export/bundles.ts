@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { DATA } from '../../src/core/data'
 import { stylePrompt, type PromptExample } from '../../src/prompt'
-import { FONT_SITE } from '../../src/prompt/style-prompt'
+import { fontFolderUrl } from '../../src/prompt/style-prompt'
 import { designTokens, tokensCss, tokensJson } from '../../src/tokens'
 import { ROOT, readJson } from '../lib/data'
 import { promptData } from '../prompts/data'
@@ -25,7 +25,11 @@ export interface BundleSites {
 }
 const SITES: BundleSites = {
   site: 'https://gladoffice.com/',
-  pictures: ['https://img0.gladoffice.com/', 'https://img1.gladoffice.com/'],
+  pictures: [
+    'https://img0.gladoffice.com/',
+    'https://img1.gladoffice.com/',
+    'https://img2.gladoffice.com/',
+  ],
 }
 const DEFAULT_OUT = join(ROOT, '..', '..', 'dist-style-bundles')
 export const BUNDLE_FILES = ['DESIGN.md', 'tokens.css', 'tokens.json', 'links.json'] as const
@@ -82,7 +86,7 @@ export async function styleBundle(
     fonts: (data.fonts.faces ?? []).map((f) => ({
       family: f.family,
       roles: f.roles,
-      css: `${FONT_SITE}${f.slug}/font.css`,
+      css: `${fontFolderUrl(f.slug)}font.css`,
     })),
   }
   const examples: PromptExample[] = pictures.map((p) => ({ kind: 'picture', url: p.url }))

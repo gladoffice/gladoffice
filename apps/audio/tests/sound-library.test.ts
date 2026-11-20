@@ -4,7 +4,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { readWav } from '@gladoffice/audio-core'
-import { SFX } from '@gladoffice/music-core/sfx-ids'
+import { SFX, SFX_CATEGORIES, type SfxCategory } from '@gladoffice/music-core/sfx-ids'
+import { en } from '../src/sound-library/locales/en'
 import SoundBrowser from '../src/sound-library/SoundBrowser.svelte'
 import { soundFile } from '../src/sound-library/sound-file'
 import { open, setup, sources, ui } from './harness'
@@ -50,22 +51,27 @@ const rail = () => [
   ...host.querySelectorAll<HTMLElement>('[data-gallery-frame] nav .category-link'),
 ]
 const entry = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim()
+/** the ids of a category, or of the sounds whose tags hold `tag`, sorted */
+const idsOf = (category: SfxCategory) =>
+  SFX.filter((s) => s.category === category)
+    .map((s) => s.id)
+    .sort()
+const tagged = (tag: string) =>
+  SFX.filter((s) => (s.tags as readonly string[]).includes(tag))
+    .map((s) => s.id)
+    .sort()
 
 describe('the sound effects library', () => {
   it('the sound library rail lists the categories with their counts', async () => {
     await browser()
+    // every sound, then each category in the rail's order (Ambience last)
     expect(rail().map(entry)).toEqual([
-      'All 22',
-      'Interface 5',
-      'Transitions 4',
-      'Nature 2',
-      'Objects 4',
-      'People 1',
-      'Music 2',
-      'Cartoon 4',
+      `All ${SFX.length}`,
+      ...SFX_CATEGORIES.map((c) => `${en[`category_${c}`]} ${idsOf(c).length}`),
     ])
+    expect(rail().map(entry).at(-1)).toBe('Ambience 5')
     expect($('h1')!.textContent).toBe('Sound effects library')
-    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe('22 sounds')
+    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(`${SFX.length} sounds`)
     // every card: its name and its length, sorted by name
     expect(shown()).toHaveLength(SFX.length)
     expect($('[data-sound="arrow"]')!.textContent).toContain('Arrow')
@@ -75,10 +81,11 @@ describe('the sound effects library', () => {
     box.value = 'money'
     box.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
-    expect(shown().sort()).toEqual(['cash-register', 'coin'])
+    const money = tagged('money')
+    expect(money).toEqual(expect.arrayContaining(['cash-register', 'coin']))
+    expect(shown().sort()).toEqual(money)
+    expect(rail().map(entry)).toContain(`All ${money.length}`)
     expect(rail().map(entry)).toContain('Interface 1')
-    expect(rail().map(entry)).toContain('Objects 1')
-    expect(rail().map(entry)).toContain('All 2')
   })
 
   it('choosing a category keeps its sounds', async () => {
@@ -90,7 +97,8 @@ describe('the sound effects library', () => {
     expect(rail()[3]!.getAttribute('href')).toBe('#/sounds?category=nature')
     rail()[3]!.click()
     flushSync()
-    expect(shown()).toEqual(['breeze', 'wind'])
+    expect(shown().sort()).toEqual(idsOf('nature'))
+    expect(shown()).toContain('breeze')
     expect($('h1')!.textContent).toBe('Nature')
     expect(onView).toHaveBeenLastCalledWith({ category: 'nature', query: '' })
   })
@@ -102,11 +110,12 @@ describe('the sound effects library', () => {
     state.category = 'people'
     state.query = ''
     flushSync()
-    expect(shown()).toEqual(['applause'])
+    expect(shown().sort()).toEqual(idsOf('people'))
+    expect(shown()).toContain('applause')
     // an unknown category is All
     state.category = 'nonsense'
     flushSync()
-    expect(shown()).toHaveLength(22)
+    expect(shown()).toHaveLength(SFX.length)
   })
 
   it('a card plays its sound and Enter chooses it', async () => {

@@ -29,6 +29,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 </svg>
 ```
 
+- **Pixel assets** (`style: "pixel"`) follow section 15 where it differs (a viewBox in art
+  pixels, frames, palettes, tiles).
 - **Root:** `xmlns="http://www.w3.org/2000/svg"`, `viewBox="0 0 W H"` with `width="W"`
   and `height="H"`; W and H whole numbers, the longer side exactly 1000, the shorter 250–1000.
   No other root attribute.
@@ -130,8 +132,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   Names and tags are translated later by Codex `gpt-6.1-sol` at xhigh (Sonnet only if Codex
   refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
-  `symbols` (section 5). `style`: `flat-cut`, `mono-line`, `rounded-cartoon`,
-  `shaded-game` (section 4).
+  `symbols` (section 5), and `tiles` for pixel assets only. `style`: `flat-cut`,
+  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), or `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
   perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
@@ -198,7 +200,7 @@ draws correctly anywhere without any tooling.
 
 ## 4. Styles
 
-Four styles; one asset is in exactly one. Every style follows the drawing craft of
+Four styles, and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
@@ -537,7 +539,13 @@ setup. The standard poses are in the rig files (`poses`); an asset's `poses` ent
 the ones it ships and overrides single values when its build needs it. The checker's
 `--pose <id>` writes the posed drawing for review, standing on its lowest foot or paw as
 the motion library plants it (forward kinematics, then the whole pose moved so the lowest
-foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
+foot touches the ground; P1 review: previews no longer float). A pose is only for the
+views its rig entry lists (`views`; the walk keys and `sit` are side and three-quarter):
+`--pose` refuses one whose views leave out the asset's view with a clear error, and
+review tooling poses an asset only in the poses it ships for its view (`posesFor` in
+`tools/svg-assets/lib/pose.mjs`), never in a default it does not declare (a front view
+posed with side-view walk keys shows false crossed legs; joint audit, owner, 2026-11-19).
+**Feet on the ground in
 every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
 ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
 figure) goes more than 3 units below it, in each walk key and in its mirror (`-l` and `-r`
@@ -637,7 +645,7 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   always). A motion that takes it off the ground is declared in the hint of the bone it
   moves, by one of the words `retract` (`retracts`), `take-off` (`takeoff`), `flight` or
   `lift off` (`lift-off`, a rocket): `"scaleY 1..0.1 (retract)"`, `"rotate 0..90 retract
-  into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the declaration,
+into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the declaration,
   in the asset's own metadata. In a part position that moves such a bone, the wheels and
   gear are exempt from ground contact: `ground` and `vehicle-view`'s one ground line are
   not checked there (`--part-position --moved <bone>`, section 9), and a bone moved by a
@@ -672,6 +680,50 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   | wrist (hand)         | ±35         | tail, each link       | ±30        |
   | spine, chest         | ±10         |                       |            |
   | neck, head           | ±30         |                       |            |
+
+- **The joint audit's static rules** (owner, 2026-11-19; the strict screen of every rigged
+  library drawing in the editor's own motions, `tmp/svg-assets-lib/joint-audit`). Measured
+  on the geometry of the setup, a shipped pose or one test bend, never by rendering
+  (`lib/joint-audit.mjs`):
+  - **A held prop hangs from the hand** (`held-prop-on-body`): an extra bone whose paint
+    shares at least 24 units² with a hand's paint in the setup (within 2 units) is held, and
+    it hangs from that hand, its forearm or upper arm; hung from a body bone, every motion
+    that moves the arm leaves it behind (a warning), and when a shipped pose already takes
+    the hand off it, an error. Worn pieces are not held, whatever touches them: an extra bone
+    named for a cape, cloak, scarf, bag, backpack, satchel, purse, apron, hair, belt, quiver,
+    sheath, hat, helmet, hood, robe, coat, strap, glasses, mask, towel, sash, shawl, poncho,
+    tabard, pouch, vest and the like, and a weapon, coil or instrument (sword, dagger, axe,
+    rope, whip, bow, shield, guitar, lute, horn) hung on the torso (root, hips, spine, chest,
+    neck): a sheathed sword, a rope on the belt, a slung guitar.
+  - **No knee drawn bent backward** (`knee-bent-backward`, error; humanoid side and
+    three-quarter views): the editor keeps a drawn bend unless the leg is straight, the knee
+    within 2 % of the leg off the hip–ankle line (`asset-import.ts`, `isStraight`), so a knee
+    drawn even 3° backward bends backward in every motion and the IK grows it (13° in idle).
+    Draw the knee on the line or ahead of it. Bends over 10° stay with `bend-side`.
+  - **No ring at a bent joint** (`wide-joint-disc`, `hem-on-joint`, warnings; the humanoid
+    elbow, knee and ankle, the quadruped's lower legs and paws): the child is turned about
+    its pivot to test bends within its range (elbow −30, −60, −90°; knee 30, 60, 90°; ankle
+    −30, +20°; a quadruped's lower leg 30, 60°, paw −30, +26°), and the audit's ring is
+    measured round the pivot: the 10° bins, 13–39 units out, where the topmost paint is the
+    joint's outline (a stroke, or a fill in the `outline` swatch, of the child or the parent).
+    A bend past 320° rings the joint when it is 40° more than the setup, or when the setup
+    already reaches 320° (a ring made by fills, which the stroke-only `joint` rule does not
+    count). Calibrated on the audit: Fable's references stay at 310° or less, and a joint at
+    exactly 320° bent was cleared by it (person surprised). When an
+    `outline`-swatch disc sits on the pivot wider than the limb's half-width, it is
+    `wide-joint-disc` (shrink the disc to the half-width); otherwise `hem-on-joint`: a
+    sleeve or trouser hem, a cuff or a boot top on the joint (move it 0.2 × the segment from
+    the pivot, or draw the end open).
+  - **Hair under the hat** (`hair-above-hat`, error; humanoid): with a worn hat (an extra
+    bone named hat, cap, helmet, hood, beanie, turban, bandana, beret, cowl or hard hat whose
+    fill overlaps the top half of the face: the head's `skin` fills), hair that is the
+    topmost fill above the hat's crown (the top of its fills, column by column, every 2
+    units) covers at most 100 units². Hair is a fill in the `hair` swatch, a hair, bun,
+    ponytail, braid, pigtail, fringe or locks bone, or another head fill that reaches above
+    the face. A hat held in the hand or worn low is not judged.
+  - No exceptions: every asset that fails `knee-bent-backward` or `hair-above-hat` fails the
+    check. The twelve library drawings that failed them when the rules came in (the
+    pending-redraw list of 2026-11-19) are clean since the Fable redraws (batch F2).
 
 - Later, for review: joint width, round ends, the side-view draw order, the sole against
   the motion engine, seam bands, gradient axes, the value plan, subpaths near a joint, the
@@ -717,7 +769,8 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 checks each asset against sections 1–6 and prints one short report per asset: `PASS`,
 `PASS with warnings` or `FAIL`, then the problems, each with the rule and where. The exit
 code is 1 when any asset fails. `--pose` writes the asset in a standard pose (its
-overrides applied) for review in a browser.
+overrides applied) for review in a browser; a pose that is not for the asset's view
+(section 6, Poses) is refused with exit code 2 and no file written.
 
 Part positions (section 2) of a `parts` asset:
 
@@ -754,7 +807,9 @@ exposed joint caps (section 6, 300° or more), parts below the ground in a shipp
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
 (`bend-side`), an uncovered shoulder, elbow, hip or knee (`joint-disc`), a gradient shared
-by two bones (`gradient-scope`); a `start` field that is not `"empty"`, not on a `parts`
+by two bones (`gradient-scope`); from the joint audit (section 6, Construction): a held prop
+that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent backward
+(`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
@@ -764,7 +819,8 @@ way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child dra
 its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
 (`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
-pose (`rom-sweep`).
+pose (`rom-sweep`); from the joint audit: a held prop hung from a body bone
+(`held-prop-on-body`), a ring at a bent joint (`wide-joint-disc`, `hem-on-joint`).
 
 Severities were set on the P1 delivery, the fixtures and Fable's references
 (calibration of 2026-11-17): a rule that failed a good
@@ -816,7 +872,8 @@ with the SVG Vector editor, never in an initial bundle.
   half a duration later with every `-l` and `-r` swapped (bones and contacts).
 - `travel: true`: the character moves forward (the rig's root bone along +x) at the speed
   its planted feet give, measured with this character's own leg lengths, so feet do not
-  slide; otherwise it stays in place.
+  slide; otherwise it stays in place. The sprite sheet of the Frame sequence export draws
+  it in place with the speed in its JSON (svg-editor.md, Export).
 
 The motions (view lists; a motion is offered only for the asset's view):
 
@@ -843,11 +900,24 @@ document opened from an asset (section 11):
 - The keys are sampled once per frame (the document's fps) with forward kinematics on
   this character's own bones: rotations added to the setup pose, lifts and shifts times
   its leg length (the rig's root pivot is on the ground).
-- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose: the toe
-  under its tip and the heel behind its ankle by 0.3 of the ankle-to-tip distance. While
-  planted, whichever of heel and toe is lower stays where the foot landed (a heel strike
-  rolls over the heel, a push-off over the toe). Between plants the correction fades from
-  one to the next, and no foot or paw (its sole or tip) goes below the ground.
+- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose, taken
+  from its drawing (the shapes attached to the foot or paw bone): the heel and the toe are
+  the back-most and front-most points of the drawn bottom edge, so a shoe that reaches past
+  the bone's tip rolls over its own toe (joint audit, 2026-11-19: drawn toes went 10–20
+  units below the ground at toe-off). A foot with nothing drawn on it has its toe under its
+  tip and its heel behind its ankle by 0.3 of the ankle-to-tip distance. While planted,
+  whichever of heel and toe is lower stays where the foot landed (a heel strike rolls over
+  the heel, a push-off over the toe). Between plants the correction fades from one to the
+  next, and no point of a foot's or paw's drawing (or, with nothing drawn, its sole or tip)
+  goes below the ground, or below its own sole where the setup draws it lower.
+- **The body comes down to its legs.** Where a planted leg cannot reach its foot (a
+  straight leg swung forward, a trot key that lifts the body), the bone the legs hang from
+  (`hips`, `body`) goes down until every planted leg reaches its foot at 99 % of its length
+  at most; the drop eases in and out over 15 % of the cycle around such frames. A planted
+  paw never floats under a stretched leg, and the knee does not snap straight.
+- **A loop closes.** A loop is worked out with one cycle before and one after the span it
+  writes, so a plant or a fade that crosses the cycle's seam continues across it: the last
+  frame of each cycle meets the first of the next, moved on by the travel.
 - **IK.** A limb with IK (the standard rig's are made on opening) is moved through its
   target: the target is keyed at the limb's tip as forward kinematics puts it with this
   character's bone lengths (a planted foot's corrected), so the solved limb matches the
@@ -857,7 +927,7 @@ document opened from an asset (section 11):
   other way from its constraint (a wave in the front view), the constraint's bend is
   flipped in the same step.
 - Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
-  lifted bones, `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
+  lifted bones (and of the bone the legs hang from when it comes down), `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
   extra bones (`x-…`) are left alone. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
   units are dropped. Linear easing between the kept keys.
@@ -1025,8 +1095,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   git; optional, as the model library's, until its first pack is published):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
-  2026-11-17), so the folder holds at most 7 × 4 bundles, the index and the 21 translation
-  files (50 files), however many assets it has; the template site's file cap
+  2026-11-17), so the folder holds at most 7 × 4 bundles, the pixel style's 8 (section 15),
+  the index and the 21 translation files (58 files), however many assets it has; the template site's file cap
   (`tools/check-web-build.mjs`) never grows with the library.
 - **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
 "<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
@@ -1093,15 +1163,16 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
   the names or tags, the reader's language or English).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and
-  **Category** (All categories and the seven categories), shown only when library assets are present, filtering
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Pixel
+  art, section 15) and **Category** (All categories and the eight categories, Tiles
+  included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the eleven option names (four styles, seven categories),
+  inflect "all" by the noun) and the thirteen option names (five styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
@@ -1111,18 +1182,18 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   assets; the first-open budgets of every editor are unchanged
   (`tools/check-web-build.mjs`).
 - **Where an asset is used** (owner, 2026-11-18): `node tools/svg-assets/usage.mjs <id>
-  [--json] [--templates <dir>] [--gen <dir>]` lists every template in
+[--json] [--templates <dir>] [--gen <dir>]` lists every template in
   `packages/templates/templates` with an element whose `assetId` is `<id>` (section 13),
   one line each: template id, English title and how many elements carry it. `--gen <dir>`
   also lists the template generators under `<dir>` (any `gen*.mjs`, at any depth) whose
   text calls `asset('<id>'` (either quote); generators live outside the repository, so it is an option and
   never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
-  [path] }`. It only reads; a template made before provenance existed carries no
+[path] }`. It only reads; a template made before provenance existed carries no
   `assetId` and is not listed.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
-bundles`, `the library adds at most 50 files, whatever its size`, `import refuses an asset with checker
+bundles`, `the library adds at most 58 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
@@ -1139,6 +1210,133 @@ opens` (check-web-build), `a library asset inserts natively and opens rigged` (E
   `tools/model-library/tests/translate.test.mjs`: `--svg-library exports, merges and checks
 the library's names and tags like the samples'`; `tools/tests/zh-tw.test.mjs`: `the SVG
 library names get zh-TW once translated, git-ignored`.
+
+## 15. Pixel assets (owner, 2026-11-19)
+
+A family of pixel-game assets in a fifth style, `pixel`: side-view platformer pieces (`pf`
+in the id: `tiles-pf-grass-top-pixel`), top-down RPG pieces (`td`), and shared UI (`ui`) and
+effects (`fx`), about 400 assets (owner, 2026-11-19: the whole list, no cut). Pixel art does
+not survive rotation, smooth scaling or the 1000-unit box, so this section replaces
+sections 1–6 for `style: "pixel"` where it says so; everything it does not mention holds.
+
+- **Drawn as text, built by the converter.** The drawer writes a `.px` text grid (one
+  palette letter per art pixel; the format is `tools/svg-assets/pixel/README.md`) and
+  `tools/svg-assets/pixel/build.mjs` makes the SVG. A pixel asset's SVG is **exactly what
+  the converter makes of its pixels**, byte for byte; the checker reads the pixels back from
+  the SVG, rebuilds it and fails anything else (`pixel-source`), so every rule of the `.px`
+  format holds for the SVG too. The `.px` sources are kept in git,
+  `apps/svg/pixel-sources/<id>.px` (CC0 1.0 like the assets; text, a few KB each), and the
+  import tool copies each one there (section 14).
+- **Root** (replaces section 1, Root): `viewBox="0 0 W H"` in art pixels (W × H is the
+  grid, 1–256 each), `width` and `height` the grid times `k`, the largest whole number that
+  keeps the longer side at most 1000 (16 → 62, 24 → 41, 48 → 20, 128 → 7), and
+  `shape-rendering="crispEdges"`. Elements: `svg`, `metadata`, `gladoffice:asset`, `g`
+  (frames only) and `path`; each path is one colour, `fill` and `data-gladoffice-swatch`,
+  its `d` whole-pixel rectangles (`M x y h w v h h -w z`). No stroke, gradient, curve or
+  transparency (a frame group's `opacity="0"` aside).
+- **Metadata** (section 2): the usual fields with `style: "pixel"`; `category` adds
+  **`tiles`** (terrain and other pieces that fit together; pixel only); `view` is `side`,
+  **`top-down`** (pixel only: the ground seen from above, standing things showing their
+  front) or `icon`; `rig` is **`frames`** (pixel only) or `none`; `size` is `null` (one art
+  pixel is the same size in every pixel asset, a 16-pixel cell about one metre, so pixel
+  assets fit together without the scale chart); `ground` is the row under the lowest painted
+  pixel of the first frame for a side-view person, animal or vehicle, else `null`; the
+  swatches are the palette's swatches the asset uses (any number; section 3's four to six
+  does not apply); `bones` is `{}`, or `{ "sprite": { "parent": null, "pivot": [W/2,
+ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pixel and
+  only for pixel: `pixel: { grid: [W, H], zoom: k, palette, tile?, frames? }`, `tile` being
+  `{ kind, set?, piece? }` and `frames` `{ fps, clips: { <clip>: [<frame>…] } }`.
+- **Palettes** (`tools/svg-assets/pixel/palettes/`): `meadow-24` (platformer), `hearth-16`
+  (RPG) and the four-shade `moss-4`, our own values (CC0 1.0). Every colour of an asset is a
+  colour of its palette (`pixel-palette`). The four-shade version of any asset is a swatch
+  swap by lightness (`shadeOf`, `px-core.mjs`), never drawn apart; `pixel-moss` warns when
+  two touching materials fall to one shade.
+- **Compose** (`tools/svg-assets/pixel/compose.mjs`): a `.pxmap` of assets becomes ONE
+  picture, a crisp SVG in art pixels (one path per colour) or a PNG scaled by a whole number
+  with nearest-neighbour pixels, at one frame (default the first) and optionally in a
+  four-shade palette. Templates and pictures place a composed map rather than many single
+  tiles, so no hairline seams appear at fractional zoom. Acceptance
+  (`tools/svg-assets/pixel/tests/pixel.test.mjs`): `compose draws a map as one crisp SVG and a
+  whole-scale PNG, optionally in moss-4`.
+- **Pictures** (`tools/svg-assets/pixel/check-picture.mjs`): a pixel-art picture (a composed
+  map, or an image post-processed to the grid) passes only when every scale × scale block is
+  one colour, every colour belongs to the declared palettes, its size divides by the scale and
+  it is at most 400 KB. Acceptance: `check-picture passes a composed whole-scale picture and
+  fails blur and foreign colours`.
+- **Frames** (the swappable parts of section 8, used now): an animated asset has one
+  `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
+data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one
+  `opacity="0"`, so a browser, a thumbnail and a plain insert show the first frame. Clips
+  name frames in play order at the asset's `fps`. Pixel art moves by frames, never by
+  rotating parts; a character faces right and hosts mirror it.
+- **Tiles**: `tile.kind` is `fill` (repeats both ways), `wrap-x` (sideways: parallax
+  layers), `strip-y`, `slice9` (pieces `top-left`, `top`, `top-right`, `left`, `fill`,
+  `right`, `bottom-left`, `bottom`, `bottom-right`, inner corners), `slice3` (`left`,
+  `middle`, `right`) or `edge13` (the 9 pieces of `slice9` plus four inner corners). Where
+  two pieces of one `set` can sit side by side, the facing edges are the same pixels: A's
+  right column is B's left column, A's bottom row is B's top row, a repeating piece's
+  left column its right column (`tile-seam`, checked across the assets checked together;
+  inner corners are judged on the review map). A lone `fill` or `wrap-x` tile whose
+  opposite edges differ warns (`tile-seam`).
+- **Checker** (section 9): for pixel, the rules of sections 1–6 that need vector drawing
+  (the 1000 box, decimals, swatch counts, scale, padding, rigs, poses, strokes, craft) do
+  not apply. Errors: `pixel-source` (the root, the elements, a path that is not whole
+  rectangles, or a file that is not what the converter makes of its pixels), the `.px`
+  format's rules on the pixels read back (`header`, `palette`, `rows`, `frames`, `clip`,
+  `fps`, `size`), the `pixel` field, `tile-seam` between pieces of a set. Warnings:
+  `ground` (a grounded frame whose feet leave the first frame's ground line), `clip` (a
+  frame in no clip), `size` (over 24 KB; 40 KB fails), `pixel-moss`, `tile-seam` on a lone
+  `fill` or `wrap-x` tile.
+- **Library** (section 14): pixel assets go into `<category>--pixel.json` bundles like any
+  style; `tiles` exists only in pixel, so the library holds at most 7 × 5 + 1 bundles, the
+  index and the translations: 58 files. The import tool also requires `<id>.px` beside
+  `<id>.svg`, refuses an SVG that is not the build of that `.px`, and copies the `.px` to
+  `apps/svg/pixel-sources/`.
+- **Hosts.** No new control anywhere (owner, 2026-11-19); a pixel asset is placed at whole
+  multiples of its grid so every art pixel stays square:
+  - **Picker** (section 14): the Style select gains **Pixel art** and the Category select
+    **Tiles** (two new strings in every host's picker strings; translated as interface
+    strings, English until then). A pixel tile is drawn at the largest whole scale that
+    fits the tile, `max(1, floor(min(tile width / W, tile height / H)))` (the index's
+    `width` and `height` are the grid), centred, `image-rendering: pixelated`; never 7.5×.
+  - **Native insert** (section 13): a pixel asset is placed at 4× its grid (a 16 × 24
+    character is 64 × 96), sized from the grid, not the viewBox's 1000; into a placeholder
+    at the largest whole multiple of the grid that fits its box (at least 1×). Its paths
+    are shapes as usual. A `frames` asset becomes one part group per frame, named after
+    the frame and recording it (`assetFrame: "<frame>"`), the first shown, the others at
+    opacity 0 (what every still view and export shows); the asset group records
+    `assetFrames: { fps, clips }`. It plays its first clip, looping, as Custom motion
+    steps of hold opacity keyframes: one `loop` step on each frame group the clip names
+    and on the first frame, the clip's slots long at the asset's fps (`slots × 1000 /
+fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eased
+    `steps(1)` and the step `steps(<slots>)` (a sampled effect eased `steps(n)` is stepped
+    at its n frames exactly, as `on-twos` is at 12 fps), the last slot held to the end. On a frame group a step's opacity is the
+    frame's opacity itself, not a factor of its rest opacity (its compiled `base` is 1;
+    the video export captures it at full opacity), so a hold key can show a frame that
+    rests hidden. The user changes or removes the steps with the existing motion controls.
+  - **SVG Vector editor** (section 11): a `frames` asset opens with one group per frame
+    named after it, the first frame shown and the others at opacity 0, the clips and fps
+    kept in the project's `asset` (`frames: { fps, clips }`), and the Bones panel's Motion
+    menu lists the asset's clips (each by its id, as the asset names it: asset data, like
+    the frame names); choosing one writes hold opacity keyframes for the frame groups at
+    the playhead, the clip repeated to the document's end (at least once; the document
+    grows to fit), one undo step, and shows Animate mode, as a standard rig's motion does.
+    The animated SVG, Lottie and video exports play them as they play hold keys.
+- **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
+  HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
+  Dot package and in each list row's `not_like`).
+- **Acceptance** (`tools/svg-assets/tests/pixel.test.mjs`, `node --test`): `a pixel asset
+built by the converter passes the checker`, `a pixel SVG that is not the converter's
+build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
+set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
+differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
+and the tiles category raise the library to 58 files`, `import requires the .px beside a
+pixel SVG, refuses a mismatch and copies the .px to the sources`;
+  (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
+  round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
+  `an animated pixel asset plays its first clip as hold opacity keyframes`, `a frames asset
+opens in the SVG Vector editor with its clips in the Motion menu`, `the picker draws a
+pixel tile at a whole scale`.
 
 ## Acceptance
 
@@ -1164,6 +1362,8 @@ library names get zh-TW once translated, git-ignored`.
 - `an outline that rings a limb joint fails as an exposed joint cap`
 - `in a shipped pose nothing but a foot goes below the ground`
 - `a posed preview stands on its lowest foot`
+- `a pose whose views leave out the asset view is refused`
+- `posing helpers use only the poses an asset declares for its view`
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns unless it points down in setup and the walk poses`
@@ -1201,6 +1401,18 @@ library names get zh-TW once translated, git-ignored`.
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
+
+`tools/svg-assets/tests/joint-audit.test.mjs` (`node --test`; fixtures in
+`tests/fixtures/joint-audit/`: library drawings before and after the 2026-11-19 joint fixes,
+a current library drawing and Fable's redraws):
+
+- `a prop the hand holds but a body bone carries warns, and fails when a shipped pose takes the hand off it (held-prop-on-body)`
+- `worn pieces and props slung on the torso are not held props (held-prop-on-body)`
+- `a knee drawn a few degrees backward fails, the same knee on the hip–ankle line passes (knee-bent-backward)`
+- `an outline disc wider than the limb that rings the bent elbow warns, the shrunk disc passes (wide-joint-disc)`
+- `a shoe top on the ankle that rings it warns (hem-on-joint)`
+- `hair above the crown of a worn hat fails, the redraw with the hair under the hat passes (hair-above-hat)`
+- `the joint-recipe references pass the joint-audit rules`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
 

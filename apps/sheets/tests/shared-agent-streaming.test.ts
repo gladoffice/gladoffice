@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
-import initXlsxWasm, {
-  XlsxEngine,
-} from '../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
+import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { value, workbookFixture } from './shared-agent-fixture'
 

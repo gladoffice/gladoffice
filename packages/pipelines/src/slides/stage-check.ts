@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Cross-checks between the deck-flow files: a page spec against its outline
  * entry, and a page's colors against the style sheet's palette. The builder
@@ -8,11 +9,16 @@
 import type { OutlineIssue, OutlinePage } from './outline'
 import { PLACEHOLDER } from './outline'
 import type { PageSpec } from './page-spec'
+import { nativeColors, nativeText } from './page-spec-native'
 
 export function pageText(spec: PageSpec): string {
   const parts: string[] = []
   for (const el of spec.elements) {
     if (el.type === 'image') continue
+    if (el.type === 'chart' || el.type === 'table') {
+      parts.push(...nativeText(el))
+      continue
+    }
     for (const p of el.paragraphs ?? []) for (const r of p.runs) parts.push(r.text)
   }
   return parts.join('\n')
@@ -27,6 +33,10 @@ export function pageColors(spec: PageSpec): string[] {
   add(spec.background)
   for (const el of spec.elements) {
     if (el.type === 'image') continue
+    if (el.type === 'chart' || el.type === 'table') {
+      for (const c of nativeColors(el)) add(c)
+      continue
+    }
     if (el.type === 'shape') {
       add(el.fill)
       add(el.stroke?.color)

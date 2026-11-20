@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   /** facets chosen from a list in a popover; tempo, length and loops are inline chips */
-  export const LISTED = ['mood', 'use', 'instrument', 'place', 'author'] as const
+  export const LISTED = ['mood', 'use', 'tag', 'instrument', 'place', 'author'] as const
   export type Listed = (typeof LISTED)[number]
 </script>
 
@@ -14,6 +14,9 @@
   import type { LibraryKey } from './strings'
 
   type Value = Exclude<Facet, 'style' | 'collection'>
+  /** the tag facet's button is Games: it lists the game scenes and genres */
+  const facetKey = (facet: Listed): LibraryKey =>
+    facet === 'tag' ? 'group_game' : `facet_${facet}`
   let {
     t,
     number,
@@ -98,13 +101,13 @@
         aria-haspopup="true"
         aria-pressed={count > 0}
         onclick={() => (openFacet = openFacet === facet ? null : facet)}
-        >{t(`facet_${facet}`)}{#if count}<span class="ml-badge">{number.format(count)}</span
+        >{t(facetKey(facet))}{#if count}<span class="ml-badge">{number.format(count)}</span
           >{/if}<svg class="ml-caret" viewBox="0 0 16 16" aria-hidden="true"
           ><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
         ></button
       >
       {#if openFacet === facet}
-        <div class="ml-popover" role="group" aria-label={t(`facet_${facet}`)}>
+        <div class="ml-popover" role="group" aria-label={t(facetKey(facet))}>
           <div class="ml-popover-chips">
             {#each facetValues(facet) as { value, count: n } (value)}
               <button

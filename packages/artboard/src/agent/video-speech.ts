@@ -25,7 +25,7 @@ export const SPEECH_SCHEMAS = {
         .min(1)
         .optional()
         .describe('a voice id (default: the first of the language)'),
-      speed: z.number().min(0.5).max(2).optional().describe('1 is normal'),
+      speed: z.number().min(0.5).max(2).optional().describe('times normal speed, 1 is normal'),
       lang: z
         .enum(['zh', 'en'])
         .optional()

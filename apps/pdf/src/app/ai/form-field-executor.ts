@@ -12,15 +12,9 @@ import {
 import type { Rect } from '@/engine/pdfium/links';
 import { edited, opTool, pageIndex, schema, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
+import { FIELD_TYPES, PDF_FIELDS_FLATTEN_TOOL, PDF_FIELDS_RESET_TOOL } from './form-fill';
 
-const TYPES = {
-  text: FIELD.TEXTFIELD,
-  checkbox: FIELD.CHECKBOX,
-  radio: FIELD.RADIOBUTTON,
-  dropdown: FIELD.COMBOBOX,
-  list: FIELD.LISTBOX,
-  signature: FIELD.SIGNATURE,
-} as const;
+const TYPES = FIELD_TYPES;
 const name = { type: 'string', minLength: 1, maxLength: 256 };
 const options = {
   type: 'array',
@@ -228,11 +222,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_fields_reset',
-      'Clear every form field (text empty, boxes unchecked), like the Reset form command.',
-      {},
-    ),
+    tool: PDF_FIELDS_RESET_TOOL,
     needs: ['fillForms'],
     effect: 'source-edit',
     async execute(_input, context) {
@@ -240,11 +230,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_fields_flatten',
-      'Flatten the form like the Flatten command: fields and all other annotations become fixed page content and can no longer be edited.',
-      {},
-    ),
+    tool: PDF_FIELDS_FLATTEN_TOOL,
     needs: ['modify'],
     effect: 'source-edit',
     async execute(_input, context) {

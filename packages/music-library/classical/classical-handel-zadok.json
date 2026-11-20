@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-zadok",
+  "name": "Zadok the Priest, HWV 258",
+  "popularity": 79,
+  "work": "Zadok the Priest, HWV 258",
+  "composer": "George Frideric Handel",
+  "description": "A flowing D major anthem for choir and orchestra, with trumpet and timpani lending weight to the bright choral sound. It suits an event opening or a video introduction.",
+  "sourceNote": "Zadok the Priest, HWV 258. chorus, orchestra; complete anthem. From PDMX per-score 1248731 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/handel-zadok.gladmusic"
+}

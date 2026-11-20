@@ -1,0 +1,385 @@
+{
+ "mood_bright": [
+  "Bercahaya",
+  "Berseri",
+  "Cerah ceria"
+ ],
+ "mood_calm": [
+  "Damai",
+  "Teduh",
+  "Tenteram",
+  "Sabar",
+  "Tak tergesa"
+ ],
+ "mood_confident": [
+  "Berani",
+  "Tegas"
+ ],
+ "mood_cool": [
+  "Halus",
+  "Apik"
+ ],
+ "mood_determined": [
+  "Teguh"
+ ],
+ "mood_dreamy": [
+  "Melayang",
+  "Lapang",
+  "Magis",
+  "Penuh takjub"
+ ],
+ "mood_elegant": [
+  "Anggun",
+  "Tenang berwibawa",
+  "Berkelas"
+ ],
+ "mood_energetic": [
+  "Seru"
+ ],
+ "mood_epic": [
+  "Heroik",
+  "Penuh kemenangan",
+  "Penuh petualangan"
+ ],
+ "mood_flowing": [
+  "Liris"
+ ],
+ "mood_focused": [
+  "Jernih",
+  "Teratur"
+ ],
+ "mood_gentle": [
+  "Hening"
+ ],
+ "mood_happy": [
+  "Ceria",
+  "Gembira"
+ ],
+ "mood_hopeful": [
+  "Terbuka"
+ ],
+ "mood_light": [
+  "Ringan mengawang",
+  "Segar"
+ ],
+ "mood_lively": [
+  "Riang",
+  "Gesit",
+  "Lincah",
+  "Bersemangat",
+  "Supel"
+ ],
+ "mood_mysterious": [
+  "Mengundang penasaran"
+ ],
+ "mood_playful": [
+  "Menyenangkan",
+  "Riang lincah",
+  "Menawan"
+ ],
+ "mood_quirky": [
+  "Jahil"
+ ],
+ "mood_reflective": [
+  "Penuh renungan"
+ ],
+ "mood_relaxed": [
+  "Syahdu",
+  "Santai"
+ ],
+ "mood_steady": [
+  "Membumi"
+ ],
+ "mood_tender": [
+  "Intim"
+ ],
+ "mood_tense": [
+  "Waspada",
+  "Gelisah",
+  "Dramatis"
+ ],
+ "mood_uplifting": [
+  "Melambung"
+ ],
+ "mood_warm": [
+  "Bersahabat",
+  "Ramah",
+  "Puas",
+  "Puas hati",
+  "Penuh perasaan"
+ ],
+ "mood_wistful": [
+  "Manis getir"
+ ],
+ "style_documentary": [
+  "musik dokumenter",
+  "musik dokumenter alam",
+  "musik film sains"
+ ],
+ "style_game-dungeon": [
+  "musik penjelajahan dungeon",
+  "tema gua dalam gim"
+ ],
+ "style_game-racing": [
+  "musik gim balap",
+  "balap arkade",
+  "balap gokar"
+ ],
+ "style_game-romance": [
+  "musik gim otome",
+  "tema cinta",
+  "musik adegan romantis"
+ ],
+ "style_game-space": [
+  "musik gim tembak pesawat",
+  "tema pertempuran antariksa",
+  "musik level antariksa"
+ ],
+ "style_game-town": [
+  "tema desa",
+  "musik kedai",
+  "tema toko",
+  "musik kota fantasi"
+ ],
+ "style_inspirational": [
+  "musik penyemangat",
+  "musik penganugerahan"
+ ],
+ "style_presentation-underscore": [
+  "musik latar webinar",
+  "iringan narasi",
+  "musik pengiring ceramah"
+ ],
+ "style_upbeat-pop": [
+  "pop riang",
+  "pop bersemangat",
+  "pop bernuansa cerah"
+ ],
+ "tag_arcade": [
+  "Arkade",
+  "mesin permainan"
+ ],
+ "tag_autumn": [
+  "Musim gugur",
+  "gugur"
+ ],
+ "tag_birthday": [
+  "Ulang tahun",
+  "selamat ulang tahun"
+ ],
+ "tag_business": [
+  "Bisnis",
+  "usaha",
+  "korporat"
+ ],
+ "tag_christmas": [
+  "Natal",
+  "hari natal",
+  "perayaan natal",
+  "nuansa natal",
+  "natalan"
+ ],
+ "tag_city": [
+  "Kota"
+ ],
+ "tag_cute": [
+  "Lucu",
+  "imut",
+  "menggemaskan",
+  "gemas",
+  "manis"
+ ],
+ "tag_documentary": [
+  "Dokumenter",
+  "film dokumenter"
+ ],
+ "tag_easter": [
+  "Paskah",
+  "hari paskah"
+ ],
+ "tag_fantasy": [
+  "Fantasi",
+  "dunia fantasi",
+  "khayalan",
+  "ajaib",
+  "sihir",
+  "dongeng"
+ ],
+ "tag_farming": [
+  "Bertani",
+  "pertanian"
+ ],
+ "tag_fashion": [
+  "Busana",
+  "mode",
+  "fesyen",
+  "pakaian",
+  "baju"
+ ],
+ "tag_food": [
+  "Makanan",
+  "kuliner",
+  "masakan",
+  "hidangan"
+ ],
+ "tag_funny": [
+  "Lucu",
+  "kocak",
+  "lawak",
+  "jenaka"
+ ],
+ "tag_game-festival": [
+  "Perayaan"
+ ],
+ "tag_game-puzzle": [
+  "Teka-teki",
+  "puzzle"
+ ],
+ "tag_game-town": [
+  "Desa",
+  "kampung"
+ ],
+ "tag_graduation": [
+  "Kelulusan",
+  "wisuda"
+ ],
+ "tag_halloween": [
+  "Malam halloween",
+  "hari halloween"
+ ],
+ "tag_horror": [
+  "Horor",
+  "menakutkan",
+  "mengerikan",
+  "menyeramkan",
+  "bikin takut"
+ ],
+ "tag_inspiring": [
+  "Motivasi",
+  "penyemangat"
+ ],
+ "tag_lunar-new-year": [
+  "Tahun baru imlek",
+  "imlek"
+ ],
+ "tag_morning": [
+  "Pagi",
+  "pagi hari"
+ ],
+ "tag_nature": [
+  "Alam",
+  "alam bebas"
+ ],
+ "tag_new-year": [
+  "Tahun baru",
+  "malam tahun baru"
+ ],
+ "tag_news": [
+  "Berita",
+  "kabar"
+ ],
+ "tag_night": [
+  "Malam",
+  "waktu malam",
+  "Bernuansa malam"
+ ],
+ "tag_ocean": [
+  "Samudra",
+  "lautan"
+ ],
+ "tag_party": [
+  "Pesta"
+ ],
+ "tag_pixel": [
+  "Piksel",
+  "pixel art",
+  "seni piksel",
+  "gambar piksel",
+  "berpiksel"
+ ],
+ "tag_racing": [
+  "Balapan"
+ ],
+ "tag_rain": [
+  "Hujan",
+  "musim hujan"
+ ],
+ "tag_romantic": [
+  "Romantis",
+  "asmara",
+  "mesra",
+  "penuh cinta",
+  "kasmaran"
+ ],
+ "tag_rpg": [
+  "Jrpg"
+ ],
+ "tag_sad": [
+  "Melankolis",
+  "sendu",
+  "sedih",
+  "pilu",
+  "murung"
+ ],
+ "tag_sleep": [
+  "Tidur",
+  "istirahat"
+ ],
+ "tag_space": [
+  "Antariksa",
+  "luar angkasa"
+ ],
+ "tag_sports": [
+  "Olahraga"
+ ],
+ "tag_spring": [
+  "Musim semi"
+ ],
+ "tag_summer": [
+  "Musim panas"
+ ],
+ "tag_technology": [
+  "Teknologi",
+  "tekno",
+  "teknologis",
+  "teknik",
+  "bidang teknologi"
+ ],
+ "tag_thanksgiving": [
+  "Hari thanksgiving",
+  "syukuran panen amerika"
+ ],
+ "tag_travel": [
+  "Wisata",
+  "perjalanan",
+  "pariwisata",
+  "liburan",
+  "jalan-jalan"
+ ],
+ "tag_tutorial": [
+  "Panduan",
+  "petunjuk"
+ ],
+ "tag_valentines": [
+  "Hari valentine"
+ ],
+ "tag_visual-novel": [
+  "Visual novel",
+  "novel visual"
+ ],
+ "tag_wedding": [
+  "Pernikahan",
+  "resepsi",
+  "pesta pernikahan",
+  "pengantin",
+  "nikahan"
+ ],
+ "tag_winter": [
+  "Musim dingin",
+  "dingin"
+ ],
+ "tag_workout": [
+  "Latihan",
+  "olahraga"
+ ]
+}

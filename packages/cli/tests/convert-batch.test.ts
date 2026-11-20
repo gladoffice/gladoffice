@@ -81,13 +81,16 @@ describe('convert on several files', () => {
     )
     expect(s.code, s.stdout).toBe(0)
     expect(s.json().detail.skipped).toEqual([
-      expect.objectContaining({ reason: 'no --to for its category calendar' }),
+      expect.objectContaining({
+        code: 'unsupported',
+        message: 'no --to for its category calendar',
+      }),
     ])
     const bad = await run(['convert', 'a.md', '--to', 'novel=pdf', '--out', 'x', '--json'], {
       cwd: dir,
     })
     expect(bad.code).toBe(1)
-    expect(bad.json().error).toBe('invalid_argument')
+    expect(bad.json().code).toBe('invalid_argument')
   }, 180_000)
 
   it('a file with no route is skipped with its reason and the others convert', async () => {
@@ -102,9 +105,9 @@ describe('convert on several files', () => {
     const { detail, warnings } = r.json()
     expect(detail.converted).toHaveLength(1)
     const reasons = Object.fromEntries(
-      detail.skipped.map((s: { input: string; reason: string }) => [
+      detail.skipped.map((s: { input: string; message: string }) => [
         s.input.split(/[\\/]/).pop(),
-        s.reason,
+        s.message,
       ]),
     )
     expect(reasons['b.txt']).toBe('cannot convert .txt to .html')
@@ -118,11 +121,11 @@ describe('convert on several files', () => {
       { cwd: dir },
     )
     expect(none.code).toBe(1)
-    expect(none.json().error).toBe('unsupported')
+    expect(none.json().code).toBe('unsupported')
     // several files need an --out folder
     const noOut = await run(['convert', 'a.md', 'b.txt', '--to', 'html', '--json'], { cwd: dir })
     expect(noOut.code).toBe(1)
-    expect(noOut.json().error).toBe('missing_argument')
+    expect(noOut.json().code).toBe('missing_argument')
   }, 180_000)
 
   it('one input keeps the single-file behaviour', async () => {

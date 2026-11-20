@@ -292,7 +292,9 @@ test('a shader background plays live in present mode', async ({ page }) => {
     y: 0,
     width: 1280,
     height: 720,
-    animation: fx('shader-bg', { trigger: 'loop', duration: 4000 }),
+    // a 20 s period: a shown page bounds its loops to the periods that fit in 5 s (at least
+    // one), so a 4 s loop rested before a loaded machine took the two pictures
+    animation: fx('shader-bg', { trigger: 'loop', duration: 20000 }),
   })
   doc.pages[0]!.elements = [sky]
   const frame = await openDoc(page, doc)

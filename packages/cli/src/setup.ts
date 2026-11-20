@@ -38,7 +38,7 @@ import {
   type BundledSkill,
   type SkillLedger,
 } from './agent-skills'
-import { launcherPath, mcpLaunchFor, type McpLaunch } from './launch'
+import { launcherPath, mcpLaunchFor, npxPackage, type McpLaunch } from './launch'
 import {
   hostLauncherPath,
   hostLauncherScript,
@@ -388,7 +388,7 @@ interface CommandShim {
  * The `gladoffice` command a packaging puts on the PATH when nothing else does
  * (docs/spec/agent-connector.md#setup, Command): the desktop app's runs its sidecar; the
  * npm package's, for a run from the npx cache (the Alpha install command), runs
- * `npx -y gladoffice`. The standalone connector's installer puts it on the PATH itself.
+ * `npx -y gladoffice@<major>` (npxPackage). The standalone connector's installer puts it on the PATH itself.
  */
 export function commandShim(
   packaging: Packaging,
@@ -396,17 +396,19 @@ export function commandShim(
   env: NodeJS.ProcessEnv,
   home: string,
   program = '',
+  version?: string,
 ): CommandShim | null {
   if (packaging === 'standalone') return null
+  const npx = `npx -y ${npxPackage(version)}`
   if (platform === 'win32') {
     const local = env.LOCALAPPDATA || path.win32.join(home, 'AppData', 'Local')
-    const run = packaging === 'desktop' ? `"${program}"` : 'npx -y gladoffice'
+    const run = packaging === 'desktop' ? `"${program}"` : npx
     return {
       path: path.win32.join(local, 'GladOffice', 'bin', 'gladoffice.cmd'),
       text: `@echo off\r\nrem ${SHIM_MARK}\r\n${run} %*\r\n`,
     }
   }
-  const run = packaging === 'desktop' ? shellQuote(program) : 'npx -y gladoffice'
+  const run = packaging === 'desktop' ? shellQuote(program) : npx
   return {
     path: path.posix.join(home, '.local', 'bin', 'gladoffice'),
     text: `#!/bin/sh\n# ${SHIM_MARK}\nexec ${run} "$@"\n`,
@@ -501,3 +503,6 @@ export function runSetup(o: SetupOptions): {
     warnings,
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SETUP_WARNING_CODES = ['command_not_on_path', 'temporary_install'] as const

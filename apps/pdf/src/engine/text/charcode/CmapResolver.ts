@@ -5,8 +5,8 @@ import type {
   CharcodeResolver,
   CharcodeResolveResult,
   ResolverContext,
-} from '@/engine/text/charcode/CharcodeStrategy';
-import { sha256Hex } from '@/engine/text/util/sha256';
+} from './CharcodeStrategy';
+import { sha256Hex } from '../util/sha256';
 
 /** Strategy 1: parse the embedded font's cmap table. */
 

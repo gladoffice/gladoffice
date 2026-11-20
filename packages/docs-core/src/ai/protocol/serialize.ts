@@ -44,11 +44,15 @@ function inlineAtomToHtml(node: PmNode): string {
   if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
   if (node.type === 'docNoteRef' && noteRefMarkup)
     return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
+  if (node.type === 'docInlineImage' && inlineImageMarkup)
+    return inlineImageMarkup(node.attrs ?? {})
   return ''
 }
 
 /** set for one serializeRangeToHtml call that asked for note reference marks */
 let noteRefMarkup: ((kind: string, id: string) => string) | null = null
+/** set for one serializeRangeToHtml call that asked for in-line pictures (an export) */
+let inlineImageMarkup: ((attrs: Record<string, unknown>) => string) | null = null
 
 /** Character offsets (relative to the block's content start) of the user's selection inside this block */
 export interface InlineSelection {
@@ -152,6 +156,20 @@ function isQuoteParagraph(node: PmNode): boolean {
   return node.attrs?.borders === QUOTE_BLOCK_PRESET.borders && Number(node.attrs?.indentLeft) > 0
 }
 
+/**
+ * The node with del-marked text dropped: a pending tracked deletion is not current
+ * content, in table cells as in paragraphs (the accepted view, docs/spec/conversions.md).
+ */
+function withoutDeletions(node: PmNode): PmNode {
+  if (!node.content) return node
+  return {
+    ...node,
+    content: node.content
+      .filter((child) => !(child.marks ?? []).some((m: PmMark) => m.type === 'del'))
+      .map(withoutDeletions),
+  }
+}
+
 /** table block -> restricted <table> HTML so the model can read and rewrite it */
 function tableToHtml(table: TableModel): string {
   const headerRow =
@@ -179,13 +197,17 @@ export function serializeRangeToHtml(
   opts: {
     /** markup for a footnote / endnote reference mark (an export); the model sees none */
     noteRef?: (kind: string, id: string) => string
+    /** markup for a picture inside a paragraph (an export); the model sees none */
+    inlineImage?: (attrs: Record<string, unknown>) => string
   } = {},
 ): string {
   noteRefMarkup = opts.noteRef ?? null
+  inlineImageMarkup = opts.inlineImage ?? null
   try {
     return serializeRange(editor, startIndex, endIndex, sel)
   } finally {
     noteRefMarkup = null
+    inlineImageMarkup = null
   }
 }
 
@@ -271,7 +293,7 @@ function serializeRange(
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(tableToHtml(pmTableToModel(node)))
+      parts.push(tableToHtml(pmTableToModel(withoutDeletions(node))))
     } else {
       flushList()
       const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null

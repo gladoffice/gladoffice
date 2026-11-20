@@ -2,40 +2,40 @@
 
 ## Direction
 
-Bibliothèque publique, avec une touche de Compagnie aérienne ; Couleur engagée ; Sans grotesque ; Image d’abord (mise en page), Équilibré (densité) ; Net ; dans l’ensemble lumineux, artificiel.
+Symbolisme, avec une touche de Poésie symboliste ; Neutres et un accent ; Serif très contrasté ; Image d’abord (mise en page), Équilibré (densité) ; Papier ; dans l’ensemble nostalgique, mûr.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Lumineux** (+1.5) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Artificiel** (+1.25) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Nostalgique** (-1.75) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Mûr** (-1.42) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Bibliothèque publique
+### Symbolisme
 
-**Technique.** Montrez le bâtiment comme une salle publique et gratuite : lumière du jour, longues tables, rayonnages en contreplaqué ou en bouleau, affaires laissées sur les tables. Donnez une couleur à chaque espace (jeunesse, étude, musique et films) et suivez-la sur les panneaux, les joues de rayonnage et le programme. Composez en sans clair aux chiffres tabulaires ; cotes et grilles de dates de retour font de bons détails. Pages claires, une seule encre sombre pour le texte.
+**Technique.** Placez le sujet dans un crépuscule immobile d’indigo, de violet, de vert sourd et d’or éteint, éclairé par une lumière sans source visible. Entourez l’objet principal d’un halo pâle et doux ou de bandes de lumière concentriques, et disposez autour, comme un ornement, des lys, pavots ou iris stylisés. Peignez lisse, avec des formes un peu plates et rêveuses, sans heure précise. Gardez l’essentiel de l’image sombre et calme, avec un seul point focal pâle.
 
-**En appoint.** N’empruntez qu’une étiquette de cote ou la grille de tampons de retour.
+**En appoint.** N’empruntez qu’une lumière focale pâle au milieu d’un champ violet sombre.
 
-**À éviter.** Vieux livres reliés cuir avec lunettes de lecture, chouettes, bois sombre poussiéreux, livre ouvert d’où jaillit la lumière.
+**À éviter.** La lumière du plein jour, l’action agitée, le réalisme quotidien net, les auréoles religieuses sur des figures, l’imagerie d’horreur.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Style visuel bibliothèque publique montrant {subject} : salle de lecture baignée de lumière du jour avec de longues tables et des rayonnages en contreplaqué, étiquettes de dos vierges, tiroirs de fichier de catalogue avec des porte-étiquettes vides, grilles réglées vides pour les dates de retour, panneaux de zones codés par couleur. Pas de texte, pas de lettrage, pas de logo, pas de visage.`
+`Peinture symboliste de {subject} : palette onirique de crépuscule en indigo, violet et or sourd, immobilité mystérieuse, un doux halo décoratif de lumière pâle autour du sujet, lis et pavots stylisés, formes lisses et plates. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`
 
-### Style d’appoint : Compagnie aérienne
+### Style d’appoint : Poésie symboliste
 
-N’empruntez au style d’appoint que ceci : N’empruntez que la silhouette recadrée de la dérive ou la grille de champs de la carte d’embarquement.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’un objet emblématique, lys ou miroir, qui se dissout dans la brume violette.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Couleur engagée.** Choisissez où vit la couleur, un bandeau d’ouverture, une colonne latérale ou une section entière, et peignez cette zone pleinement dans la couleur principale. Tout le reste reste neutre et calme. Le texte sur le champ coloré utilise une teinte foncée ou claire de la même couleur, jamais un gris ou un noir générique. À éviter : Étaler la couleur en petits accents partout, des dégradés sur le champ coloré, des seconds champs d’une autre couleur qui rivalisent.
+**Neutres et un accent.** Construisez la page avec des neutres teintés : fond, panneaux et texte dans une même famille calme. Réservez l’unique accent à la chose la plus importante de chaque vue, comme le bouton principal, un chiffre clé ou un détail d’illustration. Gardez l’accent identique partout pour qu’il devienne un signal. À éviter : Un second accent qui s’invite, l’accent employé comme décor, de grands fonds d’accent, un gris sans aucune température.
 
 **Clair.** Utilisez des couleurs claires et aériennes pour les grandes zones et des versions un peu plus profondes pour les accents et boutons. Gardez le texte foncé pour le contraste. La palette convient aux scènes de jour et aux interfaces amicales ; associez-la à une typographie nette et à des ombres douces. À éviter : Des tons moyens boueux, des accents très foncés qui alourdissent, trop de couleurs à la fois.
 
@@ -45,31 +45,31 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F1F8FF` | `oklch(0.976 0.012 248)` | 60% |
-| Panneau | `#DFEBF7` | `oklch(0.935 0.021 248)` | 20% |
-| Texte | `#101C28` | `oklch(0.221 0.029 249)` | — |
-| Texte secondaire | `#606B77` | `oklch(0.523 0.023 251)` | — |
-| Accent | `#5E93CA` | `oklch(0.649 0.1 250)` | 10% |
-| Second accent | `#5581AE` | `oklch(0.59 0.085 250)` | 5% |
+| Fond | `#F0FAF2` | `oklch(0.975 0.015 152)` | 60% |
+| Panneau | `#E0EEE2` | `oklch(0.935 0.022 150)` | 20% |
+| Texte | `#101F13` | `oklch(0.221 0.031 150)` | — |
+| Texte secondaire | `#606E62` | `oklch(0.523 0.025 149)` | — |
+| Accent | `#5A9E6A` | `oklch(0.64 0.104 150)` | 10% |
+| Second accent | `#4E594F` | `oklch(0.451 0.021 148)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
-| Panneau | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
-| Texte | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
-| Texte secondaire | `#7C8288` | `oklch(0.604 0.012 248)` | — |
-| Accent | `#679DD4` | `oklch(0.681 0.1 250)` | 10% |
-| Second accent | `#6F9CCB` | `oklch(0.679 0.085 250)` | 5% |
+| Fond | `#0D160F` | `oklch(0.189 0.019 151)` | 60% |
+| Panneau | `#1B241D` | `oklch(0.249 0.018 152)` | 20% |
+| Texte | `#E4EEE6` | `oklch(0.939 0.015 152)` | — |
+| Texte secondaire | `#7C837D` | `oklch(0.602 0.012 150)` | — |
+| Accent | `#66AB76` | `oklch(0.681 0.105 150)` | 10% |
+| Second accent | `#909C91` | `oklch(0.68 0.021 148)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.09 | 15.44 |
-| ink / panel | 14.25 | 13.47 |
-| ink2 / ground | 5.07 | 4.74 |
-| accent / ground | 3.02 | 6.44 |
-| accent2 / ground | 3.82 | 6.39 |
+| ink / ground | 16.02 | 15.52 |
+| ink / panel | 14.26 | 13.42 |
+| ink2 / ground | 5.04 | 4.74 |
+| accent / ground | 3.01 | 6.72 |
+| accent2 / ground | 6.86 | 6.45 |
 
 ### Couleurs d’état
 
@@ -80,22 +80,22 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#386CA0` `#B893D4` `#994E5B` `#CD995B` `#557433` `#4AB9B3`
-- Séquentielles: `#DAEAFC` `#B0CAE7` `#87ABD3` `#5E8DBE` `#346FA9` `#005190` `#003663`
-- Divergentes: `#134A7B` `#4175AA` `#89A8CA` `#E3E8EE` `#BD9F7C` `#966626` `#653E00`
+- Catégorielles: `#357948` `#43B6C9` `#5265A5` `#CA8CC4` `#9C4F44` `#BEA252`
+- Séquentielles: `#DAEEDE` `#B1D1B7` `#88B591` `#60996C` `#347D48` `#00612A` `#00421A`
+- Divergentes: `#0A5727` `#3F8250` `#89B090` `#E3EAE4` `#BC97B7` `#945A8E` `#663062`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Sans grotesque.** Composez les titres en Schibsted Grotesk et le texte en Hanken Grotesk, avec Source Han Sans Heavy pour les titres chinois. De grands titres serrés en graisse forte lui donnent de la présence ; le texte courant reste régulier et confortable. Il convient aux marques éditoriales, culturelles et assurées. À éviter : Un interlettrage très large sur les titres, des graisses fines pour le titrage, des scripts décoratifs à côté.
+**Serif très contrasté.** Utilisez Gloock pour le titrage en grande taille seulement et Newsreader pour le texte, avec Source Han Serif Heavy pour les titres chinois. Les déliés ont besoin de taille et d’un bon contraste pour survivre, gardez donc un titrage grand et sur des fonds calmes. À éviter : Le didone en petit corps, sur des images chargées ou des fonds peu contrastés, comme texte courant.
 
-- Titrage: Schibsted Grotesk
-- Texte: Hanken Grotesk
-- Association chinoise: Source Han Sans SC Heavy / Source Han Sans SC
+- Titrage: Gloock
+- Texte: Newsreader
+- Association chinoise: Source Han Serif SC Heavy / Source Han Serif SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
+Une touche de Arrondi peut apparaître dans un rôle secondaire.
 
 Échelle typographique (base 16 px, rapport 1.367) :
 
@@ -107,13 +107,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 6/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 7/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Net.** Utilisez un rayon nul sur les cartes, boutons et champs, des bordures d’un pixel dans la couleur du texte et aucune ombre. La séparation vient des traits et de l’espacement. L’aspect est précis, éditorial et architectural. Les états de focus utilisent un contour plein de deux pixels dans l’accent, et des filets remplacent les cartes là où l’espacement ne suffit pas à grouper. À éviter : Mélanger des boutons arrondis, des ombres douces, des bordures épaisses.
+**Papier.** Donnez aux cartes un rayon de 4 px, une bordure fine légèrement irrégulière (un filtre de turbulence SVG) et une ombre très légère. Superposez une discrète texture de grain de papier sur les panneaux. Le résultat paraît fait main et tactile sans être brouillon. À éviter : Des textures lourdes qui gênent la lecture, des bordures numériques parfaitement nettes, des reflets brillants.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -137,8 +137,9 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
-- Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
-- Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
+- Phrases courtes ou moyennes, tout en suggestion, à une première personne qui parle à peine d’elle-même. Préférez les correspondances entre les sens, le son et la couleur, et taisez le sens. Rythme lent et musical, voyelles qui se répondent. Évitez l’explication et l’affirmation plate. Exemple : La cloche du soir s’enfonce dans l’étang, et les lys en prennent la couleur.
+- Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
+- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
 
 ## Règles de base
 
@@ -256,10 +257,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/photo-architecture--scene.webp` https://byeskills.com/design/stimuli/img/photo-architecture--scene.webp: Photographie d’architecture (scene)
-- `refs/paint-program--scene.webp` https://byeskills.com/design/stimuli/img/paint-program--scene.webp: Dessin sur les premiers logiciels de peinture (scene)
-- `refs/terrazzo--still.webp` https://byeskills.com/design/stimuli/img/terrazzo--still.webp: Terrazzo (still)
-- `refs/photo-studio--still.webp` https://byeskills.com/design/stimuli/img/photo-studio--still.webp: Photo de studio sur fond coloré (still)
+- `refs/pinscreen--scene.webp` https://byeskills.com/design/stimuli/img/pinscreen--scene.webp: Écran d’épingles (scene)
+- `refs/crt-screen--scene.webp` https://byeskills.com/design/stimuli/img/crt-screen--scene.webp: Écran cathodique (scene)
+- `refs/symbolism--still.webp` https://byeskills.com/design/stimuli/img/symbolism--still.webp: Symbolisme (still)
+- `refs/shadow-puppet--still.webp` https://byeskills.com/design/stimuli/img/shadow-puppet--still.webp: Théâtre d’ombres (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

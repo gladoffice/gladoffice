@@ -12,7 +12,7 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
-import type { AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
@@ -1225,7 +1225,7 @@ export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   endCapSize?: { length: number; width: number }
 }
 
-export interface GroupElement extends ElementBase, AssetProvenance {
+export interface GroupElement extends ElementBase, AssetGroup {
   type: 'group'
   children: CanvasElement[]
   /** lays out its children in a row or column (docs/spec/auto-layout.md) */

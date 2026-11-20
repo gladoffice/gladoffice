@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-roof-blue-pixel
+name: Blue slate roof
+tags: roof, slate, blue, tile, building
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  D = dusk
+  W = water
+  B = water.shade
+  L = water.light
+pixels
+DDDDDDDDDDDDDDDD
+WWDLLWWWDWWWWDWW
+BBDWBBBBDWBBBDWB
+BBDWBBBBDWBBBDWB
+BBDWBBBBDWBBBDWB
+DDDDDDDDDDDDDDDD
+DWWWWDLLWWWDWWWD
+DWBBBDWBBBBDWBBD
+DWBBBDWBBBBDWBBD
+DWBBBDWBBBBDWBBD
+DDDDDDDDDDDDDDDD
+WWWDWWWWWDLLWWDW
+WBBDWBBBBDWBBBDW
+WBBDWBBBBDWBBBDW
+WBBDWBBBBDWBBBDW
+DDDDDDDDDDDDDDDD

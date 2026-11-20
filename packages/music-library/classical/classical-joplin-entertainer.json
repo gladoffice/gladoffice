@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-entertainer",
+  "name": "The Entertainer",
+  "popularity": 94,
+  "work": "The Entertainer",
+  "composer": "Scott Joplin",
+  "description": "With a lilting two-beat rhythm, this C major piano solo moves along at an easy pace. Its bright character suits children's videos and animation.",
+  "sourceNote": "The Entertainer. piano; whole source movement/piece: measure ordinals 1-92 of 92; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1341366; The Entertainer; original archive mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl; source measure ordinals 1-92 of 92 (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/joplin-entertainer.gladmusic"
+}

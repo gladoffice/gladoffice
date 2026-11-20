@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-k545-andante",
+  "name": "Sonata facile — Piano Sonata No. 16, K. 545, II Andante",
+  "popularity": 47,
+  "work": "Piano Sonata No.16, K.545 — II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The second movement of this piano sonata is a gentle Andante in G major. Its slow three-beat sway sits comfortably under podcast narration or a slideshow.",
+  "sourceNote": "Piano Sonata No.16, K.545 — II Andante. piano; II Andante. From PDMX per-score 5959617 (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/mozart-k545-andante.gladmusic"
+}

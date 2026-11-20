@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-6",
+  "name": "Prelude in D minor — The Well-Tempered Clavier I, BWV 851",
+  "popularity": 27,
+  "work": "Well-Tempered Clavier I — Prelude in D minor, BWV 851",
+  "composer": "Johann Sebastian Bach",
+  "description": "Bach's short D minor prelude for solo piano moves at an unhurried pace. Its calm, reflective mood suits study or a quiet scene in an animation.",
+  "sourceNote": "Well-Tempered Clavier I — Prelude in D minor, BWV 851. keyboard; complete individual piece. From Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-538; Harpsichord, Piano (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-wtc1-prelude-6.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-la-campanella",
+  "name": "La campanella — Grandes études de Paganini, S. 141, III",
+  "popularity": 84,
+  "work": "Grandes études de Paganini, S.141 — III La campanella",
+  "composer": "Franz Liszt",
+  "description": "A flowing étude for solo piano, the third in Liszt's Paganini set. Its lilting 6/8 rhythm and reflective G-sharp minor mood suit animation or a quiet game scene.",
+  "sourceNote": "Grandes études de Paganini, S.141 — III La campanella. piano; whole source movement/piece: measure ordinals 1-144 of 144; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 6225893; Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella; original archive mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl; source measure ordinals 1-144 of 144 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/liszt-la-campanella.gladmusic",
+  "key": "G# minor"
+}

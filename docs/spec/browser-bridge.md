@@ -258,7 +258,7 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 ## CLI (W2b)
 
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
-  `live_tab_execute`, …), plus `live_pages` and `live_connect`. The mirrored ones are
+  `live_tab_execute`, …), plus `live_status` and `live_connect`. The mirrored ones are
   listed only from the live catalog (`list_tools`), never copied into the CLI, with the
   control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
   Their MCP annotations: `readOnlyHint` for a read tool, `destructiveHint` for a tool
@@ -268,10 +268,10 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
   (`MCP live tools connect on request and mirror the live catalog`).
   Nothing connects when the MCP server starts (that would ask the user in every
   GladOffice tab whenever a harness starts):
-  - `live_pages { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
+  - `live_status { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
     with their GladOffice tabs (`pages`, answered without `hello`, so without asking
     the user) and the current connection.
-  - `live_connect { app?, pageId? }` is the endpoint and page selection: it sends
+  - `live_connect { app?, page_id? }` is the endpoint and page selection: it sends
     `hello` (the user approves), then `list_tools`, registers one `live_<tool>` per
     control tool and notifies the client (`notifications/tools/list_changed`). Its
     answer names the app, the page and the tools. Connecting to another endpoint or
@@ -314,13 +314,14 @@ the page is still loading`).
   `document_save_as` with `--format`), `live export <tab> <format> <path>`,
   `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`
   (any control tool, its input as JSON; `@file` reads the JSON from a file); options
-  `--app <kind|pid>` and `--page <pageId>`. They print the control's answer (with
+  `--app <kind|pid>` and `--page-id <id>`. They print the control's answer (with
   `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
   is one session named `gladoffice CLI` (asked once per page load) that ends with
   `bye { reason: 'disconnect' }`, so each `live run` is its own AI run, undone with
-  `tab_undo_run` or the editor's Undo. A refused call exits with the control's code under
-  `detail.code` (error `live_refused`); no endpoint, a declined `hello` or a lost
-  connection is `live_unavailable`.
+  `tab_undo_run` or the editor's Undo. A refused call exits 1 with the control's own code under
+  `detail.app_code` (code `live_refused`); no endpoint, a declined `hello` or a lost
+  connection is `live_unavailable` (exit 4, `detail.needs: "app"`). The MCP `live_*` tools
+  answer the same error envelope (agent-connector.md, Results and errors).
 - **`gladoffice bridge-host`**: the native messaging relay (host-only: the browser
   starts it). It ensures the endpoint directory, removes stale endpoints, listens on
   `endpointAddress(dir, 'web', pid)`, publishes its manifest, assigns each socket client

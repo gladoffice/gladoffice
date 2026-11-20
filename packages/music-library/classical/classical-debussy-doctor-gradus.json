@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-doctor-gradus",
+  "name": "Doctor Gradus ad Parnassum — Children's Corner, I",
+  "popularity": 49,
+  "work": "Children's Corner — I Doctor Gradus ad Parnassum",
+  "composer": "Claude Debussy",
+  "description": "This solo piano movement opens Children's Corner in C major. Its bright, flowing four-beat rhythm fits a children's game or an animated video.",
+  "sourceNote": "Children's Corner — I Doctor Gradus ad Parnassum. piano; I Doctor Gradus ad Parnassum. From PDMX per-score 29514 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/debussy-doctor-gradus.gladmusic"
+}

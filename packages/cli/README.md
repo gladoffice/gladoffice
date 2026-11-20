@@ -40,9 +40,20 @@ gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
-gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
+gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
+gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
+gladoffice convert deck.pptx --to glad                       # Slides' project file, in Node (also .pptm, .ppsx, .potx)
+gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
+gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
+gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
+gladoffice export report.docx                               # every format the file can become, with the command that makes each
+gladoffice export deck.pdf --to png                         # makes it: convert, or render / music render / audio render / svg export
+gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
@@ -72,15 +83,15 @@ gladoffice docs check report.docx --json
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
-gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
+gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (with the template library) or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
-gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (checkout after assets:fetch)
+gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (with the template library)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the picture library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 
@@ -92,39 +103,48 @@ gladoffice music check song.gladmusic --json
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30]
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
-gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
-gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
-gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
+gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
+gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (with the music library: GLADOFFICE_MUSIC_LIBRARY)
+gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
+gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
+gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
+gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
-gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV or FLAC)
+gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), word times in detail.words
+gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
+gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
+gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
+gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
-gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
+gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
+gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
-gladoffice archive list bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
-gladoffice font info Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
-gladoffice paged read scan.djvu [--part page:2]             # .djvu .djv .xps .oxps: pages and sizes, a page's text
-gladoffice cad read plan.dxf [--part texts]                 # version, units, extent, counts; layers; texts with positions
+gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg, srt↔vtt
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
-gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
+gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
+gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
+gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times
@@ -138,20 +158,44 @@ gladoffice mcp install all                                  # or one agent: clau
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-The Alpha build has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
-with `GLADOFFICE_FEATURE_3D=on` (docs/spec/scene3d.md, Feature switch; `gladoffice help`
-lists what a build has).
+This release has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
+with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+
+### Results and errors
 
 Every command prints a short human summary, or one JSON object with `--json`:
-`{ status, command, summary, output_path?, warnings?, detail? }`. Errors are
-`{ status: "error", code, error, message, suggestion?, detail? }`: `error` is a
-stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
-`sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
-`did you mean …?` for one-typo mistakes), and the facts needed to retry
-(valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
-`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
-atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
-write what applied and answer `status: "partial"`.
+`{ status, tool, summary, output_path?, warnings?, detail? }`, where `status` is `ok` or
+`partial` and `tool` is the command path (`slides apply`; over MCP the tool's name). Errors
+are `{ status: "error", tool, code, exit_code, message, suggestion?, detail? }`: `code` is
+a stable string (`unknown_op`, `unknown_field`, `target_not_found`, `out_of_range`,
+`unsupported`, `unavailable`, …), `suggestion` the next step (with `did you mean …?` for
+one-typo mistakes), and the facts needed to retry are fields in `detail`: each rejected op
+is an entry of `detail.failures` (`{ index, op, code, message, usage?, did_you_mean?,
+field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
+
+| Exit | Codes                                                                                                                                                                                                                                                                                                                                                       |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | ok, `partial` included                                                                                                                                                                                                                                                                                                                                      |
+| `1`  | usage and rejected ops: `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| `2`  | files: `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                                         |
+| `3`  | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                                                     |
+| `4`  | not available in this installation: `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                       |
+
+`unavailable` says what is missing in `detail.needs`: `browser` (a local Chrome, Chromium
+or Edge), `app` (only the GladOffice app does it; `detail.run_in: "live_tab_execute"` when
+the open app can), `model`, or `library:<templates|pictures|music|styles|models>`, with
+`detail.install_hint` where there is one. `unsupported` is for what is never possible here
+(a wrong file type, a route that does not exist). Checkers (`check`, `slides audit`) exit
+0 with their findings and `detail.counts`. A prose next step is `detail.hint`;
+`detail.next` is only ever a number, the offset of the rest of a capped read.
+
+Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)
+and reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
+what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
+and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
+(`ops`) or from a file (`ops_file`). An op name in the other casing (`setCell` for
+`set_cell`) or an alias is accepted; the answer lists it in `detail.aliased` with the
+canonical name.
 
 ### Music (`.gladmusic`)
 
@@ -160,27 +204,34 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch; `music render` writes WAV, MP3 or FLAC with the editor's
+one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text
+`music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
+`C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
+one is refused with the beats left), and `paste` clips take note names and `"4"`-style
+durations; `music render` writes WAV, MP3 or FLAC with the editor's
 synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
 take ABC notation. The library (`music search`, `music open`) is read
-from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` accepts
+where it is installed (`GLADOFFICE_MUSIC_LIBRARY`); without it those commands say so. `music search --sort` accepts
 `default` (category order or search relevance), `popularity` (high to low), `name`
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
 editorial popularity scores from 0 to 100; generated originals have 0.
 
-### Sound (`.wav`, `.flac`)
+### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
 
-`audio read|apply|check|render` work on WAV and FLAC files with the Audio editor's
-document and ops (`guide audio`: edit, level, repair, time, tracks; times in
-seconds). `audio read` lists the tracks with their loudness, peak and quiet
-stretches, never the samples; `audio apply` runs one atomic batch and writes the
-mix back (`--out` with `.wav` or `.flac`); `audio check` reports clipping,
+`audio read|apply|check|render` work on sound files with the Audio editor's
+document and ops (`guide audio`: edit, level, repair, time, space, channels,
+labels, tracks; times in seconds). `audio read` lists the tracks with their loudness, peak and quiet
+stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
+mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
-writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). Other formats need the browser's decoders:
-open them in the app. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
+writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192), or with
+`--labels` one file per range label. A WAV keeps the labels as cue points. WAV and FLAC
+open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
+local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
+first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
 
 #### Music with Claude Code or Codex
 
@@ -189,7 +240,7 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp   # or: gla
 ```
 
 Then ask, for example: _"Write a calm waltz in D for my video, 16 bars, and
-give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
+give me an MP3."_ The agent calls `music_create` (`key: "D major"`,
 `meter: "3/4"`, `style: "ballad"`, `chords`), `music_read` for the section ids,
 `guide("music", "notes")` for the fields, `music_apply` with the melody
 (`paste` a notes clip, `set_lyrics`, `harmonize`), `music_check`, and
@@ -200,7 +251,7 @@ give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
 ```bash
 gladoffice music create --out waltz.gladmusic --key "D major" --meter 3/4 --style ballad
 gladoffice guide music notes
-echo '[{"op":"paste","section":"a","bar":1,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":78,"dur":{"base":2}},{"pitch":76,"dur":{"base":4}}]}}]' \
+echo '[{"op":"set_bar_notes","section":"a","bar":1,"notes":"F#5/2 E5/4 | D5/2."}]' \
   | gladoffice music apply waltz.gladmusic --ops - --json
 gladoffice music check waltz.gladmusic --json
 gladoffice music render waltz.gladmusic --out waltz.mp3
@@ -214,7 +265,7 @@ undoable step per batch.
 
 `.glad` is the JSON project the GladOffice Design, Website & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
-copy of the document (atomic):
+copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -237,15 +288,14 @@ with their fields.
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
 `duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `design check` runs
-`validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
-validator the template library runs in CI (a font that is not a GladOffice font,
+the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
 pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
-colour, type, composition, pictures, copy, review). Template ids resolve inside
-a checkout of the GladOffice repository; the npm package does not carry the
-library (about 80 MB), so pass a template `.json` path elsewhere.
+colour, type, composition, pictures, copy, review). Template ids need the template
+library, which the npm package does not carry (about 80 MB): there, pass a template
+`.json` path, or start from `--blank`.
 
 `design read` includes styled `paragraphs`. `setText` replaces them with text in
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
@@ -268,11 +318,22 @@ binary and UTF-16 files are refused.
 
 ### Not available outside the app
 
-PDF output (`convert --to pdf`), pictures of Word and Excel pages, and HTML→Word
-need the GladOffice app's layout engine. They answer `unsupported` with the routes
-that exist. `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides
-and GladOffice design pages with the editor's own renderer in a local Chrome,
-Chromium or Edge (with the machine's fonts).
+HTML→Word, and PDF output from sources other than Word, Excel, designs, decks and SVG
+drawings, need the GladOffice app's layout engine. They answer `unsupported` with the
+routes that exist (`gladoffice guide export`). A design's or deck's PDF, pictures,
+PowerPoint and website are the app's own exports run in a local Chrome, Chromium or Edge
+(`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
+GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
+(with the machine's fonts). A route that needs the browser and finds none answers
+`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one).
+
+### Word and Excel to PDF
+
+`convert report.docx --to pdf` and `convert book.xlsx --to pdf` open the file in the
+GladOffice Docs or Sheets editor in a local Chrome, Chromium or Edge and write that
+editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of a .docx
+or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
+editor's files and the GladOffice fonts come from the package.
 
 ## MCP server
 
@@ -288,36 +349,44 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp
 
 `gladoffice mcp install <agent|all> [--dir <path>] [--force]` writes that entry
 for you: the absolute `bin/gladoffice` of this installation (through `node` on
-Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice mcp`
-when it runs from the npx cache. Config files: `~/.claude.json` (Claude Code;
+Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice@1 mcp`
+when it runs from the npx cache (the major is pinned; a prerelease such as
+`1.0.0-alpha.1` pins its exact version, which a major's range leaves out). Config files: `~/.claude.json` (Claude Code;
 `CLAUDE_CONFIG_DIR` honoured), `~/.codex/config.toml` (`CODEX_HOME`),
 `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`,
 `~/.config/opencode/opencode.json` and `~/.codeium/windsurf/mcp_config.json`.
 Only the `gladoffice` key is touched; an entry of that name starting another
 program is reported as `occupied` and left alone unless `--force`.
 
-The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
-`docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `music_apply`, `text_apply`,
-`convert`, …), each parameter taken from the command's own option list. Ops,
-cell lists, specs and Markdown are passed inline. The apply tools list their
-ops by name only and the model reads a group's fields with the `guide` tool
-before its first op (`guide <domain> --json` has each op's JSON schema), so the
-list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
-schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
-the tool does not have is refused with `unknown_parameter` and the closest name, and
-nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
-`html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
-which carries no library, `template_search`, `picture_search` and the `music_library_*`
-tools are not listed and the server's instructions say so. `picture_search` finds real
-pictures of the GladOffice picture library (a checkout after `bun run assets:fetch`) with
-their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
-which also takes a path or a picture id and embeds the file. The op
-references are also resources (`gladoffice://guide/docs`, `…/sheets`,
-`…/slides`, `…/design`, `…/music`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
-deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
-are the template tools: write a presentation as content by role and lay it out
-with a template from the catalogue (`docs/spec/ai.md`).
+There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs_apply`,
+`sheet_apply`, `slides_audit`, `design_apply`, `design_templates`, `music_create`,
+`text_apply`, `archive_read`, …), plus `info`, `convert`, `export`, `merge`, `render`,
+`guide`, `style_prompt`, `create_docx` / `create_xlsx` / `create_pptx` (`create --type`),
+the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
+own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
+name no op (`guide <domain>` lists them by group) and the model reads a group's fields
+with the `guide` tool before its first op, so the tool list stays small: 62 tools and about
+71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
+template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
+library its tools (`design_templates`, `design_pictures`, `music_library_search`,
+`music_library_open`) are not listed and the server's instructions say so;
+`features.libraries` tells which are installed (Stability, below). Every tool's schema is
+closed (`additionalProperties: false`): a parameter the tool does not have is refused
+with `unknown_parameter` and the closest name, and nothing runs. Two parameters that give
+the same content (`create_docx` `markdown` and `html`; `create_pptx` `ops` and `spec`)
+are refused together. `design_pictures` finds real pictures of the GladOffice picture
+library with their local paths, for `slides_apply` `addPicture` or an image `src` in
+`design_apply`, which also takes a path or a picture id and embeds the file.
+
+Each result is the JSON envelope as the first content block and as `structuredContent`
+(a partial batch's summary, download links and pictures follow it). The op references
+are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
+`…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
+`…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
+`…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
+and `design_write` are the template tools: write a presentation as content by role and
+lay it out with a template from the catalogue.
 
 `gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the same
 tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
@@ -347,18 +416,18 @@ gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
-gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page 1234
+gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page-id 1234
 gladoffice bridge-host                                  # started by the browser, not by you
 ```
 
 Answers are JSON (`--json` wraps them in the usual envelope under `detail`); JSON
-arguments may be `@file`. A refused call exits with error `live_refused` and the
-control's code in `detail.code`; no running app, a declined connection or a closed
-tab is `live_unavailable`. Each command is one connection, so each `live run` is its
+arguments may be `@file`. A refused call exits 1 with code `live_refused` and the
+app's own code in `detail.app_code`; no running app, a declined connection or a closed
+tab is `live_unavailable` (exit 4). The MCP `live_*` tools answer the same envelope. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
 
-Over MCP, `live_pages` lists the apps and tabs without asking the user and
-`live_connect [app] [pageId]` connects, then adds one `live_<tool>` per control tool
+Over MCP, `live_status` lists the apps and tabs without asking the user and
+`live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
@@ -412,49 +481,36 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
   folder (the one `GLADOFFICE_CONFIG_DIR` overrides; rotated at 2 MB); `GLADOFFICE_AUDIT_LOG=<path>` moves it, `GLADOFFICE_AUDIT_LOG=off`
   disables it.
 
-## Building from the repository
+## Stability
 
-```bash
-bun install
-bun run build:wasm                 # the spreadsheet engine (Rust → WASM), once
-node packages/cli/bin/gladoffice info file.docx   # builds dist/ on first run and when sources change
-bun run --filter gladoffice build     # or build explicitly
-bun run --filter gladoffice test
-cd packages/cli && bun pm pack --dry-run
-```
+- **API version.** `api` is an integer, separate from the package version: 1 since
+  2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
+  error and issue codes or result shapes listed below.
+- **Before 1.0.0** (the `1.0.0-alpha` and `-beta` prereleases) a breaking change is
+  allowed, but only with an `api` bump and a "Breaking" line in `CHANGELOG.md`.
+- **From 1.0.0** changes are additive only. A rename goes through an alias: the old name
+  keeps working and answers a `deprecated` warning for at least one release before it
+  goes.
+- **Inputs are closed, outputs are open.** An unknown parameter, option, op or field is
+  refused (a typo never runs silently); a client must ignore result fields, warning codes,
+  issue codes and error codes it does not know.
+- **Promised in `detail`:** `failures`, `batch`, `retry`, `issues`, `counts`, `created`,
+  `aliased`, `truncated` / `next`, `needs` / `install_hint` / `run_in`, and the envelope's
+  `output_path`. Every other `detail` field is information that may change.
+- **Breaking:** removing or renaming a tool, parameter, command, option, op, field, enum
+  value, or error or issue code; changing a type, an index base or a unit; making an
+  optional input required; changing a default so that something else is written; removing
+  a promised result field.
+- **Not breaking:** a new tool, command, optional parameter or field, a new input enum
+  value, a new result field, a new warning code, a new alias, wording.
+- **Reading it.** MCP `initialize` answers
+  `capabilities.experimental.gladoffice = { api, features }`; `gladoffice --version
+--json` gives `{ status, version, api, features }`; `guide` without arguments starts
+  with the same facts (`detail.api` and `detail.features` with `--json`). `features` is
+  `{ svg, model3d, video, browser, libraries: { templates, pictures, music, styles },
+addons }`: the parts this build has, whether a local browser was found, the installed
+  libraries and add-ons. A client built for a newer `api` checks it first: an older
+  server refuses what it does not know.
 
-`build.mjs` bundles the CLI and every workspace engine it uses
-(`docx-engine`, `pptx-engine`, `pptx-ops`, `xlsx-gateway`, `pdf2docx`,
-`pipelines`, the docs editor's Tiptap modules, the artboard document model)
-into ES module chunks in `dist/` and copies the runtime assets beside them. The entry
-`dist/gladoffice.mjs` starts `--version`, `bridge-host`, `live`, `skill` and the MCP server's
-tool list without loading an engine; every other command loads its engine chunks on first
-use, and `dist/mcp-schemas.json` holds the MCP tools' op schemas computed at build time.
-The assets are `pdfium.wasm`,
-the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
-validator's catalog (`design-catalog.json`), the licenses and
-`THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
-runtime dependency. Mermaid and WaveDrom fences in Markdown become pictures in Word
-(SVG with a PNG fallback): Mermaid needs a browser's text layout and the PNG a canvas, so
-they are drawn by `dist/diagram-page.js` in a local Chrome, Chromium or Edge, started
-headless over its DevTools pipe with every request sent to a dead proxy (`CHROME_PATH`
-picks the browser). Without one they stay code blocks and the result carries the
-`diagrams_kept_as_code` warning. `GLADOFFICE_PDFIUM_WASM` and `GLADOFFICE_XLSX_WASM` point at
-other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
-`packages/pdf2docx/ocr-helper` for scanned PDFs.
-
-## Layout
-
-- `src/cli.ts` — argv parsing, dispatch, output; `runCli()` is embeddable.
-- `src/registry.ts` — the `CommandDef` table every entry point (CLI, MCP) dispatches through.
-- `src/commands/` — one module per command.
-- `src/formats/` — adapters over the engines: `docx.ts` (the docs editor under
-  jsdom), `xlsx*.ts` (`@gladoffice/xlsx-gateway` plus the in-process WASM engine in
-  `xlsx-engine.ts`), `pptx.ts` / `slide-spec.ts`, `pdf.ts`, `markdown.ts`,
-  `design.ts`, `text.ts`.
-- `src/mcp/` — the MCP server, tool table, parameter schemas and HTTP transport;
-  `live.ts` the `live_*` tools.
-- `src/live/` — the browser bridge: `relay.ts` (`bridge-host`), `client.ts` (endpoint
-  discovery and protocol v1 over the local socket), `ops.ts` (what `live` and
-  `live_*` share). `src/native-host.ts` registers the native messaging host.
-- `src/resources.ts` — finds the WASM binaries and the skill beside the bundle or in the checkout.
+Changes are listed in `CHANGELOG.md`. Building and testing the CLI from the GladOffice
+repository is described in `packages/cli/DEVELOPING.md` there.

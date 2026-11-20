@@ -561,6 +561,7 @@
                     'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
                     'rounded-cartoon': t('ribbonSvgAssetsStyleRoundedCartoon'),
                     'shaded-game': t('ribbonSvgAssetsStyleShadedGame'),
+                    pixel: t('ribbonSvgAssetsStylePixel'),
                   },
                   categories: {
                     people: t('ribbonSvgAssetsCategoryPeople'),
@@ -570,6 +571,7 @@
                     buildings: t('ribbonSvgAssetsCategoryBuildings'),
                     nature: t('ribbonSvgAssetsCategoryNature'),
                     symbols: t('ribbonSvgAssetsCategorySymbols'),
+                    tiles: t('ribbonSvgAssetsCategoryTiles'),
                   },
                 }}
                 busy={assetBusy}

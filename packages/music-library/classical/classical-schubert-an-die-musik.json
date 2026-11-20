@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-an-die-musik",
+  "name": "An die Musik, D. 547",
+  "popularity": 51,
+  "work": "An die Musik, D.547",
+  "composer": "Franz Schubert",
+  "description": "The clarinet takes the vocal line in this D major song, with piano accompaniment. Its bright, easy flow makes a gentle backdrop for a slideshow.",
+  "sourceNote": "An die Musik, D.547. voice, piano; complete song, second version (published1827). From C.F. Peters (Band I); Mutopia-2007/09/07-1001; published Peters song version, not the 1817 holograph (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "key": "D major",
+  "trackNames": {
+    "midi-2-2": "Voice"
+  },
+  "from": "top500/schubert-an-die-musik.gladmusic"
+}

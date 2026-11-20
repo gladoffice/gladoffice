@@ -50,13 +50,11 @@ export const slidesCommand: CommandDef = {
       description:
         'check <page.json> / replace: the outline the page is checked against (default: outline.json beside the page file or one folder up)',
     },
-    { name: 'dry-run', description: 'apply: validate and print the plan without writing' },
-    ...BATCH_OPTIONS,
     {
-      name: 'isolation',
-      value: 'mode',
-      description: 'apply: atomic (default) or per_op (same as --best-effort)',
+      name: 'dry-run',
+      description: 'apply, replace: validate and print the plan without writing',
     },
+    ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',

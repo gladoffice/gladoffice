@@ -1,25 +1,25 @@
 ---
-name: "Soft 3D"
-description: "Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light."
+name: "Beirut vintage signage"
+description: "Beirut vintage signage, with a little Asmara modernist architecture; Three-ink overprint; Retro display; Dense layout, medium density; Neo-brutal; overall light, nostalgic."
 colors:
-  primary: "#009AD4"
-  secondary: "#EC008C"
+  primary: "#FB4BA5"
+  secondary: "#3657A8"
   ground: "#FAFAF7"
   panel: "#EDEDEA"
-  text: "#231F20"
-  text-secondary: "#716D6E"
+  text: "#3657A8"
+  text-secondary: "#5370B2"
 typography:
   display:
-    fontFamily: "Zilla Slab, serif"
-    fontSize: "76.4px"
+    fontFamily: "Shrikhand, serif"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Soft 3D
+# Design System: Beirut vintage signage
 
 ## Overview
 
-**Creative North Star: "Soft 3D"**
+**Creative North Star: "Beirut vintage signage"**
 
-Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light.
+Beirut vintage signage, with a little Asmara modernist architecture; Three-ink overprint; Retro display; Dense layout, medium density; Neo-brutal; overall light, nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#009AD4): main accent.
-- **Secondary** (#EC008C): second accent.
-- **Ground** (#FAFAF7) and **Panel** (#EDEDEA): surfaces. **Text** (#231F20), **Secondary text** (#716D6E).
-- Dark mode: ground #0B151B, text #E2EDF4, primary #1FA4DF.
+- **Primary** (#FB4BA5): main accent.
+- **Secondary** (#3657A8): second accent.
+- **Ground** (#FAFAF7) and **Panel** (#EDEDEA): surfaces. **Text** (#3657A8), **Secondary text** (#5370B2).
+- Dark mode: ground #1B1014, text #F4E7EC, primary #FB4BA5.
 
 ## Typography
 
-**Display Font:** Zilla Slab
-**Body Font:** Source Sans 3
+**Display Font:** Shrikhand
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

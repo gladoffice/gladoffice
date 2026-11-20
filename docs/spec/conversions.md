@@ -23,7 +23,7 @@ is the gap that section filled.
 |                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                             | 7                                                             |
 |                | PDF → PowerPoint                                                                                                                                               | have (PDF Export)                                             |
 | Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                  | have                                                          |
-|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (image-editor.md, Formats)                                |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (image-editor.md, Formats)                                  |
 |                | batch convert, resize, compress                                                                                                                                | 4                                                             |
 | Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus (Audio Save As); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with)                                    | have (audio.md, viewers.md)                                   |
 | E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                | have (viewers.md, E-book)                                     |
@@ -559,7 +559,9 @@ and `blob:` URLs are embedded (a picture before any text is the cover), others a
 with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
 `data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
 (the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
-in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
+in a line and in table cells are embedded like block pictures. From the File menu the title is the file name without its extension;
+a conversion without a dialog (10.7, the CLI and MCP `convert`) takes the first heading's text, else the
+file name (`firstHeading` in `@gladoffice/ebook/html-epub`; audit U19, 2026-11-18). The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
 
@@ -657,7 +659,7 @@ nobody keeps a second copy.
   ```
 
 - A format written only through a dialog no `EditorHandle` exposes is a target with `via:
-  'ui'`, so the Knowledge site's diagrams show everything each kind writes; the batch skips it,
+'ui'`, so the Knowledge site's diagrams show everything each kind writes; the batch skips it,
   and `targetsFor` gives one only where no kind writes that extension otherwise, after the
   others. Since 2026-11-17 every former dialog-only export has a headless entry and is an
   `export` target with an option group (10.7); only the PDF editor's Combine files is left. A per-source limit is a
@@ -674,12 +676,12 @@ nobody keeps a second copy.
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
 - Acceptance (`apps/web/tests/conversions-sync.test.ts`): `the conversion table matches the
-  shell registry` (every kind and opened extension, feature switches),
+shell registry` (every kind and opened extension, feature switches),
   `the conversion table matches every editor's Save As and Export lists` (generated again
   in the test and compared with the checked-in JSON), `every target extension has a Save as
-  type label`; (`packages/platform/tests/conversions.test.ts`): `targetsFor finds a file's
-  targets through its kind and its Open with choices`, `a Markdown file reaches PDF through
-  Docs`, `allTargetExtensions lists each extension once`.
+type label`; (`packages/platform/tests/conversions.test.ts`): `targetsFor finds a file's
+targets through its kind and its Open with choices`, `a Markdown file reaches PDF through
+Docs`, `allTargetExtensions lists each extension once`.
 
 ### 10.2 The page
 
@@ -750,12 +752,12 @@ nobody keeps a second copy.
   and whose `files`, `settings` and `autosave` write nothing (settings are still read).
   API: `openHidden(file, kind, { lang, signal?, pageEditor?, mountTimeoutMs?, idleMs? })` →
   `{ save(format, settings?), exportAs(format, onProgress?), saveFormats(), exportFormats(),
-  notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` with the
+notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` with the
   editor's own message), an abort an `AbortError`; `dispose()` settles once the frame or
   container is gone. An island's Save As goes as the `serialize` message with `agent: true`
   and `settings`; exports go through the workspace control's `exportAs` for both.
 - The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
-  settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
+settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
   `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
   (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
   editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
@@ -780,7 +782,7 @@ nobody keeps a second copy.
   `settings.bitrate`; Slides and Design exports through the workspace control never open
   the missing-fonts choice: they export with fallback fonts and say so in the result's
   notices. `EditorSaveOptions.settings` (`@gladoffice/platform` types): `{ quality?: number;
-  bitrate?: number }`, the values a Save As dialog would ask for.
+bitrate?: number }`, the values a Save As dialog would ask for.
 - Memory: the E2E records the JS heap (Chromium `performance.memory`) before the batch and
   after each file; after the last file the hidden frames and containers are gone and the
   heap is back within 50 MB of where it started (measured values in TODO.md).
@@ -800,29 +802,29 @@ The main site redirects the exact path `/convert` to `/#/convert` with its query
 ### 10.5 Acceptance
 
 - Unit (`apps/web/tests/convert-plan.test.ts`): `each type starts at its most useful common
-  target`.
+target`.
 - Unit (`apps/web/tests/convert-runner.test.ts`): `files convert one at a time with "3 of 20"
-  progress`, `a file no kind opens is skipped with its reason`, `Cancel stops after the
-  current file and exports nothing`, `a single result is exported as itself and several as
-  converted.zip`, `output names are unique`, `each file's hidden host is removed before
-  the next one opens`, `a Save As target calls save with agent and the chosen settings`,
+progress`, `a file no kind opens is skipped with its reason`, `Cancel stops after the
+current file and exports nothing`, `a single result is exported as itself and several as
+converted.zip`, `output names are unique`, `each file's hidden host is removed before
+the next one opens`, `a Save As target calls save with agent and the chosen settings`,
   `an Export target calls exportAs`, `pictures go to the picture batch with quality and
-  resize`.
+resize`.
 - Unit (`apps/web/tests/hidden-editor.test.ts`): `a page kind mounts out of sight and its
-  dialogs are recorded, not shown`, `an island kind mounts in a hidden frame and talks only
-  to its caller`; `convertOfficeToPdf` keeps its tests (`office-pdf.test.ts`).
+dialogs are recorded, not shown`, `an island kind mounts in a hidden frame and talks only
+to its caller`; `convertOfficeToPdf` keeps its tests (`office-pdf.test.ts`).
 - Component (`apps/web/tests/components/convert-page.test.ts`): `one format for all marks
-  the files that cannot be written in it`, `a format per type offers only each category's
-  real targets`, `options show only for chosen targets that have them`, `the route's to and
-  from preselect the target and the accepted types`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
+the files that cannot be written in it`, `a format per type offers only each category's
+real targets`, `options show only for chosen targets that have them`, `the route's to and
+from preselect the target and the accepted types`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
 - Editors: `Save As CSV with agent asks nothing` (Sheets), `Save As MP3 takes the given
-  bitrate` (Audio), `an export through the workspace control never asks about missing
-  fonts` (artboard).
+bitrate` (Audio), `an export through the workspace control never asks about missing
+fonts` (artboard).
 - E2E (`e2e/web/batch-convert.spec.ts`): `Batch convert turns a DOCX, an XLSX, a PNG and an
-  MP3 into one ZIP and reports a skipped file` (DOCX → PDF, XLSX → CSV, PNG → WebP, or PNG
+MP3 into one ZIP and reports a skipped file` (DOCX → PDF, XLSX → CSV, PNG → WebP, or PNG
   where the browser does not write WebP, MP3 → WAV; a `.bin` file is listed as skipped with
   its reason; selectors are the page's data attributes), `the Home card opens Batch convert
-  at #/convert`, `#/convert?to=pdf preselects PDF for all`.
+at #/convert`, `#/convert?to=pdf preselects PDF for all`.
 
 ### 10.6 Budgets
 
@@ -864,11 +866,13 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   - `images`: Quality 1–100 (start **92**), Scale 1×, **2×** or 3× (1× = the page's own size in
     CSS px, a PDF page at 72 dpi);
   - `epub`: Table of contents **on** or off.
-  A value that is not one of the choices (or outside 1–100) takes the start value.
+    A value that is not one of the choices (or outside 1–100) takes the start value.
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
-- The headless EPUB (Docs, Code & Text) takes its title from the first heading, else the
-  file name; the menus keep the file name. Table of contents off leaves the book's
+- The headless EPUB (Docs, Code & Text, and the CLI and MCP `convert` from Markdown and Word)
+  takes its title from the first heading, else the file name; the menus keep the file name
+  (`packages/cli/tests/viewers.test.ts`: `convert md→epub titles the book with the first
+  heading, else the file name`). Table of contents off leaves the book's
   navigation listing only its chapters (an EPUB always has one).
 - The headless video's Resolution is the output height and the GIF's Width the output width
   (the dialog's size number is the frame's short side); seconds per page (5), sound and
@@ -930,33 +934,35 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   here draws pages (the artboard renderer, PDFium, the SVG editor's player) or encodes video
   in a browser and stays app-only: the CLI's refusal for them points to the app's Batch
   convert (`#/convert?to=<ext>`) (`packages/cli/tests/conversion-matrix.test.ts`: `an app-only
-  dialog export points to the app's Batch convert`). Except `.glad` → MP4 (2026-11-18): the
-  CLI runs the app's video export in its local Chrome (video.md, 6, MP4 from the CLI and MCP).
+dialog export points to the app's Batch convert`). Except `.glad` → MP4 (2026-11-18): the
+  CLI runs the app's video export in its local Chrome (video.md, 6, MP4 from the CLI and MCP),
+  and Slides' Project file (`.pptx` → `.glad`, 2026-11-18, parity audit), which needs no
+  browser (Headless exports, Designs and decks).
 
 Acceptance:
 
 - Unit (`packages/platform/tests/export-settings.test.ts`): `each option group has start
-  values among its choices`, `exportSettingsFor keeps given choices and replaces the rest`.
+values among its choices`, `exportSettingsFor keeps given choices and replaces the rest`.
 - Unit (`apps/web/tests/conversions-sync.test.ts`): the existing sync tests, and `only the
-  PDF editor's Combine files is still a dialog-only target`, `every dialog export names its
-  option group`.
+PDF editor's Combine files is still a dialog-only target`, `every dialog export names its
+option group`.
 - Unit (`apps/web/tests/convert-runner.test.ts`): `an Export target passes the chosen
-  settings and reports the export's progress`, `a video target is skipped where the browser
-  has no video encoder`, `a page-image zip keeps its .zip name`.
+settings and reports the export's progress`, `a video target is skipped where the browser
+has no video encoder`, `a page-image zip keeps its .zip name`.
 - Unit (`apps/web/tests/hidden-editor.test.ts`): `exportAs passes settings to the editor`.
 - Component (`apps/web/tests/components/convert-page.test.ts`): `Settings is collapsed and
-  shows only for targets with options`, `Settings starts at each group's defaults and passes
-  the chosen values to the run`.
+shows only for targets with options`, `Settings starts at each group's defaults and passes
+the chosen values to the run`.
 - Editors (each test in the editor's package): `the artboard exports every page as JPEG in
-  one zip without its dialog`, `the artboard exports SVG, HTML, video, GIF and a project file
-  without its dialog`, `a headless video export uses the given resolution and frame rate`
+one zip without its dialog`, `the artboard exports SVG, HTML, video, GIF and a project file
+without its dialog`, `a headless video export uses the given resolution and frame rate`
   (artboard); `the SVG editor exports Lottie, dotLottie, video and GIF without its dialog`
   (svg); `Docs exports EPUB without its dialog, with a table of contents and the first heading
-  as title` (docs); `Code & Text exports Word and EPUB without a dialog` (code); `the PDF
-  editor exports every page as JPEG in one zip without its dialog` (pdf).
+as title` (docs); `Code & Text exports Word and EPUB without a dialog` (code); `the PDF
+editor exports every page as JPEG in one zip without its dialog` (pdf).
 - E2E (`e2e/web/batch-convert-dialog-exports.spec.ts`, Chromium): one file per new target
   through Batch convert (`Batch convert writes <kind> to <format>`), and `Batch convert's
-  Settings shows the defaults of the chosen targets`.
+Settings shows the defaults of the chosen targets`.
 
 ### 10.8 "Which formats are supported?" map (owner, 2026-11-17, Alpha)
 
@@ -1036,58 +1042,280 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 Acceptance:
 
 - Unit (`packages/platform/tests/format-categories.test.ts`): `categoryOf maps other
-  spellings to their format's category` (with the placements above), `mapGroups puts each
-  format once in its category's box in category order`.
+spellings to their format's category` (with the placements above), `mapGroups puts each
+format once in its category's box in category order`.
 - Unit (`packages/ui/tests/convert-map-core.test.ts`): `choosing a format marks it and its
-  targets and choosing it again clears`, `an arrow goes to each target in another box and a
-  two-way target gets a head at both ends`, `a target that is not visible gets no arrow` (one
+targets and choosing it again clears`, `an arrow goes to each target in another box and a
+two-way target gets a head at both ends`, `a target that is not visible gets no arrow` (one
   in the closed "More categories"), `a target too close for a readable arrow gets no arrow`,
   `a narrow screen draws no arrows`, `a click the host picks does not choose`.
 - Unit (`packages/ui/tests/convert-map-route.test.ts`): `one arrow goes to each target box
-  but the chosen one, around the chips between`, `a route shorter than the minimum length is
-  not drawn`.
+but the chosen one, around the chips between`, `a route shorter than the minimum length is
+not drawn`.
 - Unit (`apps/web/tests/convert-map-data.test.ts`): `the map's pairs are the table's real
-  targets with other spellings merged`, `listed files limit the map to their formats and
-  targets`.
+targets with other spellings merged`, `listed files limit the map to their formats and
+targets`.
 - Component (`apps/web/tests/components/convert-page.test.ts`): `the formats map is
-  collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
-  target in either mode`, `with no files listed, a highlighted target is chosen like any other
-  format`, `choosing a format opens the folded categories that hold its
-  targets until reset`.
+collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
+target in either mode`, `with no files listed, a highlighted target is chosen like any other
+format`, `choosing a format opens the folded categories that hold its
+targets until reset`.
 - Unit (`apps/styles-site/tests/knowledge.test.ts`): the existing map tests, and `the map
-  script is the shared core followed by the Knowledge part`.
+script is the shared core followed by the Knowledge part`.
 - Unit (`tools/tests/zh-tw.test.mjs`): `a presentation and a slide get Taiwan's two words`
   checks `convertMapCat_presentation` takes the glossary's word for a presentation.
 - E2E (`e2e/web/batch-convert-map.spec.ts`, Chromium): `the formats map expands and a format
-  lights its targets`, `choosing a format opens More categories for its targets and reset
-  folds it again` (one arrow per target box, each at least 48 px long, none across another
+lights its targets`, `choosing a format opens More categories for its targets and reset
+folds it again` (one arrow per target box, each at least 48 px long, none across another
   box's chips), `with no files, a highlighted target is chosen by click or Enter`, `a target
-  click sets the converter's target`, `the map shows only the added
-  files' formats`, `on a phone the map lists the targets instead of arrows`; the Knowledge
+click sets the converter's target`, `the map shows only the added
+files' formats`, `on a phone the map lists the targets instead of arrows`; the Knowledge
   site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged, and its page list is
   unchanged by the category moves.
 
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
-(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included) on the files in
+(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included, and the headless
+exports' tables below) on the files in
 `e2e/fixtures/conversion-matrix/` and checks the output without the CLI's own readers (zip
 and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music file back as
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. A route the CLI refuses names
+with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
+Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
+counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
+2026-11-18). A route the CLI refuses names
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
-`.gladmusic` → WAV, MP3, FLAC, PDF, SVG or PNG is `music render`; other PDF targets point to
-the app.
+PDF → PNG pages is `render` (any dedicated command, Export front door below); other PDF
+targets point to the app. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
+2026-11-18 (Export front door). An encrypted PDF converted without `--password` answers
+`missing_argument` with the suggestion to pass it, and a wrong one `invalid_argument`, as
+`pdf read` does (`convert of an encrypted PDF asks for the password as pdf read does`,
+`packages/cli/tests/pdf-read.test.ts`).
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
 the Markdown file and warns about one it cannot read`, `convert md→epub writes the language
-of the text, else English` (`packages/cli/tests/viewers.test.ts`). The subtitle rows run on
+of the text, else English` (`packages/cli/tests/viewers.test.ts`);
+`keeps a picture that shares its paragraph with text in HTML and EPUB, and says Markdown drops
+it` (`packages/cli/tests/docx.test.ts`). The subtitle rows run on
 `matrix.srt` and `matrix.vtt` and expect the text Code & Text's Save As writes (section 5).
 The `--to` help lists the routes with sources of the same targets together
 (`csv/xls/xlsb/ods→xlsx`).
+
+### CSV to a workbook in the CLI (parity audit, 2026-11-18)
+
+`gladoffice convert data.csv --to xlsx` writes the workbook Sheets opens a CSV as, with the
+app's code: the text decoded as the app decodes it (`decodeCsvBuffer`), then the
+spreadsheet engine's `open_csv` (`packages/xlsx-wasm`, the CLI runs it in-process) on the
+blank one-sheet package (`blankXlsxBuffer`), in English (`en`, the CLI's locale throughout),
+with no short date format, as `apps/sheets/src/web/bridge.ts` opens it; the CLI's Office
+repair is the last step, as the app's save. The CLI's own TypeScript conversion
+(`csvToXlsxBuffer`) is no longer used. On the comparison set (numbers with exponents, signs
+and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF inside
+quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
+where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
+refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
+XFD are left out with a `csv_truncated` warning (they were refused).
+
+`gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
+writes only what the command adds on top of a plain open, as cell edits: an ISO date or
+date-time becomes a date with a `yyyy-mm-dd` format, a cell starting with `=` a formula, and
+with `--decimal ,` comma decimals (`1.234,5` is 1234.5, and a dot number such as `3.5` stays
+text). The rows split as the open splits them (its delimiter rules, the prose guard
+included: a single-column note whose lines hold semicolons stays one column, where `create`
+used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
+
+Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets
+opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
+--from csv splits the rows as Sheets opens them and adds its dates and formulas`; the
+existing `types ISO dates, honours sep= and --decimal, and --header freezes and filters`
+keeps passing (`xlsx.test.ts`).
+
+### Headless exports (owner, 2026-11-18, Alpha)
+
+`convert` (and the MCP `convert`) also writes finished work with the app's own exporters,
+run where the app runs them. Each area keeps its routes in
+`packages/cli/src/exports/<area>-routes.ts` (data only) and its producer in
+`exports/<area>.ts` (loaded on first use); `convert` lists them with its in-process routes
+and dispatches to them first. The areas are designs and decks (`design-routes.ts`), Word and
+Excel (`office-routes.ts`), SVG drawings (`svg-routes.ts`) and pictures (`image-routes.ts`); the sound and score
+routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated commands' code
+(Export front door below):
+
+| Route                                                                                   | Writes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Options                                                                                                                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.glad`, `.pptx` → `pdf`                                                                | the Export dialog's PDF: one PDF page per page, the page picture with its uncovered text as real, selectable text in the faces it uses; links stay clickable. Text in a family with no bytes stays in the picture and warns `fonts_in_picture` naming the families                                                                                                                                                                                                                                                                                                                                                                                      | `--scale 1\|2\|3` (picture density, × 144 dpi; default 2)                                                                                        |
+| `.glad`, `.pptx` → `png`, `jpg`                                                         | the dialog's page pictures (`pagesZip`): one file per page. One page: the output file itself (default `<stem>.png`). Several: `<stem>-NN.<ext>` (NN 1-based, as the dialog's ZIP numbers them) beside it. An `--out` folder (existing, or ending in `/`) is the batch's: the pictures go into it, like `render`; a new `--out` without a picture extension is made a folder                                                                                                                                                                                                                                                                             | `--scale 1\|2\|3` (default 2); `jpg`: `--quality 1-100` (default 92)                                                                        |
+| `.pptx`, `.pptm`, `.ppsx`, `.potx` → `glad`                                             | the deck as Slides' Project file, in Node (Designs and decks below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |                                                                                                                                                  |
+| `.glad` → `pptx`                                                                        | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts elements PowerPoint cannot hold. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                                                                                                                                                                                                                                                                                                       |                                                                                                                                                  |
+| `.glad` → `html`                                                                        | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file** | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed) |
+| `.glad` → `hyperframes` (alias `zip`)                                                   | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                  |
+| `.docx`, `.xlsx` → `pdf`                                                                | the Docs or Sheets editor's Export PDF (the Docs pagination, the Sheets print layout); `detail.pages` and `detail.pageSizes` (Word and Excel to PDF below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                  |
+| `.svg` → `pdf`, `png`                                                                   | the SVG Vector editor's vector PDF (run in Node, no browser) or its PNG frame, of the drawing at one moment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--time <ms>` (default 0)                                                                                                                        |
+| `.svg` → `gif`, `mp4`, `webm`, `zip`                                                    | the drawing's animation through the editor's media exporters; `zip` is the PNG frame sequence as the Export dialog's ZIP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `--fps` (1-120, default the drawing's), `--resolution <px\|page>` (output height)                                                                |
+| `.svg` → `lottie`                                                                       | the editor's dotLottie (`.lottie`) export, no browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                                                                  |
+| pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tga`, `.bmp`) → each other | the picture editor's codecs and Save As options (image-editor.md, AI, CLI and MCP); JPEG, lossy WebP and BMP input need a local browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `--quality 1-100` (JPEG, lossy WebP; default 90), `--lossless`, `--colors`, `--dither`                                                           |
+
+One quality option (lead decision, 2026-11-18): every JPEG and lossy WebP target takes the
+shared `--quality 1-100` (MCP `quality`); the default follows the format's own dialog: pages
+of a `.glad` or `.pptx` as `jpg` 92 (the Export dialog), picture conversions 90 (Save As). An
+`mp4` takes `--quality medium|high|very-high`. There is no `--jpeg-quality`.
+
+How they run. A route that needs a DOM runs the app's code on a page of a local Chrome,
+Chromium or Edge: the CLI's design page (`src/design-page.ts`, bundled by `design-page.mjs`:
+designs, decks and the SVG editor's media exports) or an editor's page (`src/office-page.ts`,
+bundled per editor by `office-page.mjs`: Docs and Sheets). Nothing is re-implemented in the
+CLI. The page opens at the secure address the CLI answers itself (`DiagramBrowser.launch`
+with `secure`, `packages/cli/src/formats/diagrams.ts`), so it has a secure context and
+fetches nothing from the network: the CLI answers only the local files the route gives the
+page (`files`, read by `localFile`, never outside their folder); any other address is
+refused. `packages/cli/src/formats/headless-export.ts` runs the export:
+`runPageExport(browser, call, opts)` calls the page's export function on a page already
+open, passes its progress on, fails an export with no progress for 120 s
+(`conversion_failed`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
+fn, args, opts)` opens the design page with the document and its fonts first and closes it
+after. Without a browser a route that needs one answers `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome,
+Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` and `lottie` need none.
+
+#### Designs and decks (`exports/design-routes.ts`)
+
+A `.glad` design and a `.pptx` deck (opened through the Slides import, as `render` opens
+it) are exported by the Export dialog's own functions (`packages/artboard/src/export/`:
+`exportPdf`, `pagesZip`, `htmlExport`, the PowerPoint writer of `export/pptx-file.ts`, the
+HyperFrames writer) through `headlessExport`. The design page is given two kinds of local
+file: the GladOffice fonts (`/hosted/<family>/<file>` from `packages/fonts/hosted` or
+`GLADOFFICE_FONTS_DIR`), so the PDF embeds real text and the website carries its fonts as
+the app's do, and the font subsetter (`harfbuzz-subset.wasm`, copied beside the published
+bundle).
+
+**A deck as a project file** (2026-11-18, parity audit). `.pptx`, `.pptm`, `.ppsx` and
+`.potx` → `glad` writes what Slides' Export › Project file (`exportAs('glad')` of a deck
+opened from PowerPoint) writes, in Node with no browser: the deck through the same Slides
+import (`importPptx`, named after the file), the same decoration inference the editor runs
+on opening (`fillDeco`), and the same writer (`serializeDoc`). Two steps of the app's import
+need a browser and are not run: a WMF, EMF or TIFF picture is not turned into a PNG, so it
+stays an empty picture (as in the app when that step fails), and the deck's embedded fonts
+are not decoded (they are never part of the .glad). Such pictures warn
+`pictures_not_converted` with their count (the import report's `picture.metafile` and
+`fill.picture` items) and suggest opening the deck in the GladOffice app and saving it as a
+project file there; `detail` gives `pages` and `kind` (`deck`).
+
+Acceptance (`packages/cli/tests/design-glad.test.ts`): `convert pptx→glad writes the deck the
+Slides import makes, with its decorations inferred`, `convert pptm, ppsx and potx→glad open
+as a pptx`, `convert pptx→glad warns about a metafile picture it cannot convert`; a row per
+route in `conversion-matrix.test.ts`.
+
+Decision (2026-11-18): the website is `html`, as in the Export dialog and Batch convert, and
+a site's default is the folder the dialog writes, so the zip it makes is named as the
+dialog names it (`<name>-html.zip`); `zip` keeps meaning the HyperFrames composition it has
+meant since 2026-11-13, now also reachable as `hyperframes` (the dialog's id), and the `--to` help, the route
+table's notes and its result's `detail.format` say it is a video composition. A site's colour
+schemes are the document's own (`colorScheme`); the app's design service, which can derive
+a second scheme when a document records none, is not in the CLI. Every route reports the
+families it drew in `detail.fonts` (as `render`) and warns `font_missing` the same way.
+
+Acceptance (`packages/cli/tests/design-exports.test.ts`, skipped without a local browser):
+`convert glad→pdf writes the app's PDF with a page per page and real text`, `convert
+pptx→pdf writes a page per slide`, `convert glad→png writes one file for one page`,
+`convert pptx→png and glad→jpg write numbered pages into a folder`, `convert glad→jpg takes
+--quality`, `convert glad→pptx writes a slide per page`, `convert glad→pptx refuses a
+website`, `convert glad→html writes the website folder with @media, the computed-result
+script, its title and language`, `convert glad→html --html-format single writes one file`,
+`convert glad→hyperframes is the video composition and zip stays its alias`, `the MCP
+convert tool exports a design to PDF and PNG`, `every design export without a browser names
+Chrome`; (`conversion-matrix.test.ts`) a row per route.
+
+#### Word and Excel to PDF (`exports/office-routes.ts`; agent Alpha pack, 2026-11-18)
+
+`gladoffice convert report.docx --to pdf` and `convert book.xlsx --to pdf` (and the MCP
+`convert` tool) write the PDF the app's Export PDF writes, with the app's own code: the file
+opens in its editor (Docs or Sheets, `mountEditor` of `apps/docs/src/web` or
+`apps/sheets/src/web`) on a page of the CLI's local Chrome, Chromium or Edge, and that
+editor's `exportAs('pdf')` (the agent RPC export behind File › Export PDF and the app's
+Batch convert, shell.md, Office files to PDF) makes the bytes. Docs: the pagination
+preview's pages and its PDF writer (docs-pdf-export.md); Sheets: the print layout and its
+pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
+
+- The routes are `docx → pdf` and `xlsx → pdf` (`packages/cli/src/exports/office-routes.ts`,
+  producer `exports/office.ts`, loaded on first use). The page modules (`src/office-page.ts`
+  with each editor's mount, bundled by `office-page.mjs` as one ES module per editor,
+  `office-page-docs.js` and `office-page-sheets.js`, split into chunks both editors share
+  and chunks an editor imports only when it needs them, all in `dist/office-files/` with
+  the files they fetch) are loaded only by these routes and `render`; the CLI's entry chunk
+  does not change. The page imports its editor's module from the CLI (`/asset/<name>`);
+  a chunk no file needs is never read.
+- The pages stay small (agent Alpha pack, 2026-11-18: about 20 MB in `dist/office-files/`,
+  against 36 MB as single scripts) while running the editors' own code:
+  - English only: the other interface languages' dictionaries and Univer's hyphenation
+    patterns for other languages (English is built in) are empty modules.
+  - No pdf.js: Docs uses it only for page pictures (Export images); the CLI rasterizes the
+    PDF with PDFium (`render`). An import of it on the page fails.
+  - No Markdown parse worker: Markdown paste and files never run in an export, and
+    `markdown-docx`'s jobs run on the page when the worker cannot load.
+  - One copy of each metric-compatible face (Carlito, Liberation Sans, Serif and Mono,
+    Caladea): the WOFF2 ships, and when the PDF writer asks for the `.ttf` the CLI unpacks
+    the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
+  - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
+    the font subsetter) are not copied again.
+  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters, the
+    picture editor) stay separate chunks, read only for a document that needs them. The
+    ribbon stays: it is part of the editor's mount the export runs.
+- The CLI answers the page's requests from disk: the input file, the editor's own files
+  (workers, WebAssembly, the metric-compatible TrueType faces the PDF embeds, the
+  subsetter) and the GladOffice fonts (`/fonts/<family>/<file>` from
+  `packages/fonts/hosted`, or `GLADOFFICE_FONTS_DIR`). The editor runs in English with
+  the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
+  settings, recovery copy or file); an alert the editor shows comes back as an
+  `editor_notice` warning.
+- The editor's progress (pages) is the export's progress. `detail` gives `pages`,
+  `pageSizes` (distinct sizes in points, rounded) and `via: "browser"`.
+- An editor that cannot open the file or export it answers `conversion_failed` with the
+  editor's message.
+- `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
+  pages with PDFium as for a PDF (agent-editors.md, Render).
+- Other sources that reach PDF in the app (Markdown, HTML, OpenDocument, legacy Office)
+  stay refused by the CLI; the refusal names the routes that write PDF.
+
+Acceptance (`packages/cli/tests/office-export.test.ts`; each skips without a local
+browser): `convert docx→pdf writes the Docs editor's PDF with its pages and text`,
+`convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells`,
+`render draws a Word and an Excel file through their PDF`, `the MCP convert tool writes
+a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
+unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
+module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
+hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
+WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
+within 21 MB`.
+
+#### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
+
+Each `.svg` route is the same code as `gladoffice svg export` with its defaults
+(svg-editor.md, Samples, (f), where the formats, sizes, fallbacks and refusals are
+specified): the vector PDF and dotLottie in Node, the PNG frame in the local browser, and
+GIF, MP4, WebM and the frame ZIP by the editor's exporters on the design page through
+`runPageExport`. WebP and Lottie JSON stay `svg export` formats, so the MCP `convert` tool's
+`to` list stays short. The MCP has no `svg_export` tool: `convert` is the one export door
+(decision in svg-editor.md). Acceptance: svg-editor.md, Samples, (f), and a row per route in
+`conversion-matrix.test.ts`.
+
+### Tracked changes in Word → Markdown and HTML (2026-11-18)
+
+Markdown and HTML have one view of the text, so a Word document with pending tracked
+changes exports as the current view with every change accepted: inserted text is kept,
+deleted text is dropped, in body paragraphs and in table cells alike (a cell with
+1,450 → 1,470 exports as "1,470", never "1,4701,450"). The command line
+(`packages/cli/src/formats/docx-html.ts` through the shared restricted-HTML serializer
+`packages/docs-core/src/ai/protocol/serialize.ts`) and the app (the Save As Markdown
+writer skips `del`-marked text; the HTML export skips `.doc-del`) give the same view.
+Exporting the markup itself (`<ins>`/`<del>`) is not offered; accept or reject the
+changes first to choose another view.
+
+Acceptance: `exports a tracked change in a table cell as the accepted text, never both
+texts` (`packages/cli/tests/docx-export-revisions.test.ts`).
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 
@@ -1097,9 +1325,9 @@ once per category (the categories of `@gladoffice/platform/conversions`, section
 as `docs=pdf`, `sheets=csv`, `music=mid`; a comma list in one `--to` works too), and `--out
 <dir>` (required with more than one input; created when missing). Each input is converted by
 the single-file route above (`ROUTES`), one at a time; an input with no route to its target
-is skipped with the refusal's reason and suggestion. The result lists `converted` (input and
-output paths) and `skipped` (input and reason), and the exit code is 0 when at least one file
-converted, else the usual refusal code. One input without `--out` or with a file `--out`
+is skipped with the refusal's code, message and suggestion. The result lists `converted` (input and
+output paths) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file
+converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
@@ -1110,6 +1338,61 @@ globs into an out folder`, `--to per category picks each file's target`, `a file
 route is skipped with its reason and the others convert`, `one input keeps the single-file
 behaviour`; (`packages/cli/tests/mcp.test.ts`) `the convert tool converts a batch` and the
 existing size budget.
+
+### Export front door (agent Alpha pack, 2026-11-18)
+
+One place where an agent asks "what can this file become, and how": `gladoffice export
+<file> [--to <format>] [--out <path>]` and the MCP tool `export`. Everything it says is built
+from tables, never from a second list: the in-process routes (`ROUTES`), every area's headless
+export routes (`EXPORT_AREAS` in `packages/cli/src/exports/routes.ts`, so routes merged later
+show up by themselves) and the table of dedicated commands (`exports/dedicated.ts`: `render`
+for page PNGs, `music render`, `audio render`, `svg export`, each with its sources, targets,
+MCP tool and the options it passes through).
+
+- **Listing.** Without `--to`, `detail.formats` is an array with one entry per target format
+  of that file's extension: `{ format, command, tool, run }` (`command` the CLI command that
+  makes it, `tool` the MCP tool, `run` a command line to copy), plus `also` when a dedicated
+  command makes it too and `note` for a dedicated command's output (render: a folder of PNGs).
+  A `convert` route is listed as `convert`; a dedicated command is listed for the formats no
+  route makes. A file nothing exports answers `unsupported` with `gladoffice guide export`
+  as the next step.
+- **Running.** With `--to`, it runs `convert` when a route makes the format, else the
+  dedicated command with `--out` defaulting to beside the file (render: the folder
+  `<stem>-pages`), with the options passed through. It is a thin dispatcher: the command's
+  own result comes back. A format nothing makes is refused with `detail.supported` (the
+  formats of that file).
+- **Audio and music routes.** `convert` writes sound files and scores with the code of the
+  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3` through `audio render`
+  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `flac`,
+  `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
+  `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
+  sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
+  in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in
+  the local browser (`formats/audio-decode.ts`; without one, `unavailable` with `detail.needs: "browser"`, naming WAV and
+  FLAC); a new decoder adds its extension there and the routes follow.
+- **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
+  source extension (empty when none), and its suggestion names the dedicated command when
+  one makes the target (`pdf` → `png`: `render`; `svg` → `webp`: `svg export`).
+- **Batch status.** A batch `convert` that skipped some files and converted others answers
+  `status: "partial"` (exit 0), as a best-effort apply does.
+- **Guide.** `gladoffice guide export` (MCP `guide("export")` and the resource
+  `gladoffice://guide/export`) prints the table "source → targets → command" from the same
+  tables, the areas' notes, and the categories `convert --to <category>=<format>` takes with
+  the extensions in each (`@gladoffice/platform/conversions`). `gladoffice guide` names it in
+  its domain list and `convert --help` points to it.
+- **MCP budget.** The `export` tool fits the MCP size budget (`packages/cli/tests/mcp.test.ts`)
+  because the MCP `convert` tool's `to` no longer lists every route: it points to `export`
+  and `guide("export")`, which list them per file and in full, so a route added later costs
+  the tool list nothing (2026-11-18: 78,042 bytes with the 3D switch off, 82,611 on).
+
+Acceptance (`packages/cli/tests/export-front.test.ts`): `export lists a file's formats with
+the command that makes each`, `the listing reflects an export area added later`, `export
+--to runs convert or the dedicated command`, `convert writes MP3 from WAV through audio
+render`, `convert writes WAV from an MP3 the CLI renders, decoded in the browser` (skipped
+without a browser), `convert writes a PDF score from gladmusic through music render`, `convert refuses
+an option of the other area`, `a refusal lists the source's targets as an array and names
+the dedicated command`, `a batch with skipped files is partial`, `guide export lists every
+route and the categories`, `the MCP export tool lists and converts`.
 
 ## Budgets
 

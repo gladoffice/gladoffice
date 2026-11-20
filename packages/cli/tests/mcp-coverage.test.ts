@@ -9,6 +9,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PNG } from 'pngjs'
 import { defaultRegistry } from '../src/cli'
+import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { findBrowser } from '../src/formats/diagrams'
 import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
@@ -22,6 +23,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const REPO = resolve(__dirname, '../../..')
@@ -34,6 +36,7 @@ const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-englis
 const COVERED: Record<string, string> = {
   info: 'mcp.test.ts',
   convert: 'mcp-workflows-docs.test.ts',
+  export: 'export-front.test.ts',
   create_docx: 'mcp-workflows-docs.test.ts',
   create_xlsx: 'mcp-workflows-office.test.ts',
   create_pptx: 'mcp-workflows-office.test.ts',
@@ -56,18 +59,19 @@ const COVERED: Record<string, string> = {
   design_check: 'mcp-workflows-office.test.ts',
   design_create: 'mcp-workflows-office.test.ts',
   style_prompt: 'catalog-parity.ts',
-  template_search: 'mcp-workflows-office.test.ts',
-  picture_search: 'mcp-workflows-office.test.ts',
-  apply_template: 'mcp-workflows-office.test.ts',
-  write_content: 'mcp-workflows-office.test.ts',
+  design_templates: 'mcp-workflows-office.test.ts',
+  design_pictures: 'mcp-workflows-office.test.ts',
+  design_apply_template: 'mcp-workflows-office.test.ts',
+  design_write: 'mcp-workflows-office.test.ts',
   text_read: 'mcp-coverage.test.ts',
   text_apply: 'mcp-coverage.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
   music_apply: 'mcp-workflows-music.test.ts',
   image_read: 'image.test.ts',
   image_apply: 'image.test.ts',
+  pdf_apply: 'pdf-apply.test.ts',
   music_check: 'mcp-workflows-music.test.ts',
-  create_music: 'mcp-workflows-music.test.ts',
+  music_create: 'mcp-workflows-music.test.ts',
   music_render: 'mcp-workflows-music.test.ts',
   music_harmonize: 'mcp-workflows-music.test.ts',
   music_library_search: 'mcp-workflows-music.test.ts',
@@ -90,14 +94,14 @@ const COVERED: Record<string, string> = {
   deck_page: 'mcp-workflows-office.test.ts',
   deck_build: 'mcp-workflows-office.test.ts',
   deck_replace: 'mcp.test.ts',
-  live_pages: 'live.test.ts',
+  live_status: 'live.test.ts',
   live_connect: 'live.test.ts',
   ebook_read: 'viewers.test.ts',
   email_read: 'viewers.test.ts',
   notebook_read: 'viewers.test.ts',
   calendar_read: 'viewers.test.ts',
-  archive_list: 'viewers.test.ts',
-  font_info: 'viewers.test.ts',
+  archive_read: 'viewers.test.ts',
+  font_read: 'viewers.test.ts',
   paged_read: 'viewers.test.ts',
   cad_read: 'viewers.test.ts',
 }
@@ -164,8 +168,13 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    // the picture library comes with `bun run assets:fetch`: without it there is no picture_search
-    const expected = Object.keys(COVERED).filter((t) => t !== 'picture_search' || pictureLibrary())
+    // the picture library comes with `bun run assets:fetch`: without it there is no design_pictures
+    // the Beta formats' read tools only with that switch on (tests/beta-formats.test.ts)
+    const expected = Object.keys(COVERED).filter(
+      (t) =>
+        (t !== 'design_pictures' || pictureLibrary()) &&
+        (FEATURE_BETA_FORMATS || !['paged_read', 'cad_read'].includes(t)),
+    )
     expect(registered).toEqual(expected.sort())
     for (const [tool, file] of Object.entries(COVERED))
       expect(calledIn(file, tool), `${tool} is not called in ${file}`).toBe(true)
@@ -208,7 +217,7 @@ describe('tools first covered here', () => {
       file: template,
       data: { name: 'Ada' },
       out: join(dir, 'strict.docx'),
-      strict: true,
+      on_missing: 'error',
     })
     expect(strict.isError).toBe(true)
     expect(strict.text).toContain('amount')
@@ -218,16 +227,21 @@ describe('tools first covered here', () => {
     writeFileSync(join(dir, 'batch-a.md'), '# A\n')
     writeFileSync(join(dir, 'batch-b.txt'), 'no route')
     const out = join(dir, 'batch')
-    const r = await ok('convert', {
+    const batch = await call('convert', {
       files: [join(dir, 'batch-*.md'), join(dir, 'batch-b.txt')],
       to: 'html',
       out,
     })
+    // a skipped file makes the batch partial: the envelope first, then its summary
+    expect(batch.isError, batch.text).toBe(false)
+    expect(batch.content[1]!.text).toMatch(/^partial: converted 1 file/)
+    const r = batch.json()
+    expect(r.status).toBe('partial')
     expect(r.detail.converted).toEqual([
       { input: join(dir, 'batch-a.md'), output: join(out, 'batch-a.html') },
     ])
     expect(r.detail.skipped).toEqual([
-      expect.objectContaining({ reason: 'cannot convert .txt to .html', error: 'unsupported' }),
+      expect.objectContaining({ message: 'cannot convert .txt to .html', code: 'unsupported' }),
     ])
     // nothing converted: the refusal
     const none = await call('convert', { files: [join(dir, 'batch-b.txt')], to: 'html', out })
@@ -307,8 +321,8 @@ describe('tools first covered here', () => {
     const replaced = await ok('slides_replace', {
       file: pptx,
       slide: 1,
-      spec,
-      outline: join(deck, 'outline.json'),
+      spec_file: spec,
+      outline_file: join(deck, 'outline.json'),
       force: true,
     })
     const after = (await ok('slides_read', { file: pptx })).detail.pages
@@ -316,7 +330,7 @@ describe('tools first covered here', () => {
     expect(after[0].id).toBe(before[0].id)
     expect(after[1].id).toBe(replaced.detail.id)
     expect(JSON.stringify(after[1])).toContain('Thank you, bakers')
-    const out = await call('slides_replace', { file: pptx, slide: 9, spec, force: true })
+    const out = await call('slides_replace', { file: pptx, slide: 9, spec_file: spec, force: true })
     expect(out.isError).toBe(true)
   }, 60_000)
 
@@ -359,7 +373,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       },
       unknown: { op: 'findReplac', find: 'a', replace: 'b' },
       unknownGuess: 'findReplace',
-      misspelt: { op: 'set_watermark', text: 'DRAFT', colour: 'red' },
+      misspelt: { op: 'setWatermark', text: 'DRAFT', colour: 'red' },
       misspeltGuess: 'color',
     },
     {
@@ -425,7 +439,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       tool: 'music_apply',
       setup: async () => {
         const f = join(dir, 'bad.gladmusic')
-        await ok('create_music', { out: f, title: 'Bad', chords: 'C G' })
+        await ok('music_create', { out: f, title: 'Bad', chords: 'C G' })
         return f
       },
       unknown: { op: 'set_chrd', section: 'a', bar: 1, beat: 1, symbol: 'F' },
@@ -461,9 +475,10 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       expect(r.text, where).not.toContain('Input validation error')
       const failure = r.json().detail?.failures?.[0]
       expect(failure, where).toMatchObject({ index: 1, op: op.op })
-      expect(failure.reason ?? failure.error, where).toBeTruthy()
+      expect(failure.code, where).toBeTruthy()
+      expect(failure.message, where).toBeTruthy()
       expect(
-        `${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.error ?? ''}`,
+        `${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.message ?? ''}`,
         where,
       ).toContain(guess)
       expect(readFileSync(file).equals(original), `${c.tool} wrote the file`).toBe(true)
@@ -480,7 +495,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       expect(r.isError, r.text).toBe(true)
       const failure = r.json().detail.failures[0]
       expect(failure).toMatchObject({ index: 1, op: op.op })
-      expect(`${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.error}`).toContain(
+      expect(`${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.message}`).toContain(
         guess,
       )
       expect(existsSync(out)).toBe(false)
@@ -490,7 +505,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
   function goodOp(tool: string): Record<string, unknown> {
     switch (tool) {
       case 'docs_apply':
-        return { op: 'set_watermark', text: 'DRAFT' }
+        return { op: 'setWatermark', text: 'DRAFT' }
       case 'sheet_apply':
         return { op: 'format_range', range: 'A1', format: { bold: true } }
       case 'slides_apply':
@@ -571,7 +586,7 @@ describe('render outputs through MCP', () => {
 
   it('music_render writes WAV, MP3, FLAC, PDF, SVG and PNG with their own headers', async () => {
     const song = join(dir, 'render.gladmusic')
-    await ok('create_music', { out: song, title: 'Render', bpm: 120, chords: 'C G' })
+    await ok('music_create', { out: song, title: 'Render', bpm: 120, chords: 'C G' })
     const out = (ext: string) => join(dir, `render.${ext}`)
 
     // 2 s of 44.1 kHz stereo 16-bit: the data chunk says how long it is
@@ -641,10 +656,10 @@ describe('live tools over MCP', () => {
     }
   }
 
-  it('live_pages and live_connect say clearly that no app is running', async () => {
+  it('live_status and live_connect say clearly that no app is running', async () => {
     const { client: c, close } = await liveClient(liveEnv(shortHome()))
     try {
-      const pages = await call('live_pages', {}, c)
+      const pages = await call('live_status', {}, c)
       expect(pages.isError, pages.text).toBe(false)
       expect(pages.json()).toMatchObject({ endpoints: [], connected: null })
       const connect = await call('live_connect', {}, c)
@@ -698,7 +713,14 @@ describe('live tools over MCP', () => {
         c,
       )
       expect(stale.isError).toBe(true)
-      expect(stale.json()).toEqual({ code: 'stale', message: 'Not the latest revision.' })
+      expect(stale.json()).toEqual({
+        status: 'error',
+        tool: 'live_document_mark_saved',
+        code: 'live_refused',
+        exit_code: 1,
+        message: 'Not the latest revision.',
+        detail: { app_code: 'stale' },
+      })
     } finally {
       await close()
       await app.close()

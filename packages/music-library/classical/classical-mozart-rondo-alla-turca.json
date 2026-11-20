@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-rondo-alla-turca",
+  "name": "Rondo alla turca — Piano Sonata No. 11, K. 331, III",
+  "popularity": 96,
+  "work": "Piano Sonata No.11, K.331 — III Rondo alla turca",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A returning theme gives shape to this Turkish-style piano rondo in A minor. The steady, unhurried two-beat pulse suits study or a quiet game sequence.",
+  "sourceNote": "Piano Sonata No.11, K.331 — III Rondo alla turca. piano; complete individual piece. From IMSLP; Mutopia Mutopia-2015/08/13-108; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-1": "Right hand",
+    "midi-3-2": "Left hand"
+  },
+  "from": "top200/mozart-rondo-alla-turca.gladmusic"
+}

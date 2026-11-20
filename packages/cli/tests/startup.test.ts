@@ -199,7 +199,7 @@ describe('startup', () => {
     expect(tools.length).toBeGreaterThan(20)
     // the typed op schemas come from dist/mcp-schemas.json
     const docsApply = tools.find((t) => t.name === 'docs_apply')
-    expect(JSON.stringify(docsApply?.inputSchema)).toContain('"enum"')
+    expect(JSON.stringify(docsApply?.inputSchema)).toContain('"required":["op"]')
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
@@ -243,7 +243,7 @@ describe('startup', () => {
     const envelope = JSON.parse(reply!.result!.content![0]!.text!)
     expect(envelope).toMatchObject({
       status: 'ok',
-      command: 'info',
+      tool: 'info',
       detail: { format: 'csv', rows: 3, columns: 2, delimiter: ',' },
     })
   })
@@ -270,10 +270,20 @@ describe('startup', () => {
       },
     )
     expect(s.code, s.stdout).toBe(0)
-    expect(JSON.parse(s.stdout).command).toBe('setup')
+    expect(JSON.parse(s.stdout).tool).toBe('setup')
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
+  })
+
+  it('the build imports every command module by its fixed name', () => {
+    // the command definitions may sit in a shared chunk: look at every file the build wrote
+    const code = [...engineChunk.keys()].map((f) => readFileSync(join(dist, f), 'utf8')).join('\n')
+    const lazy = new Set([...code.matchAll(/import\("\.\/(lazy-[^"]+)"\)/g)].map((m) => m[1]!))
+    const entries = [...engineChunk.keys()].filter((f) => f.startsWith('lazy-'))
+    expect(entries).toContain('lazy-commands-audio-run.mjs')
+    expect(entries).toContain('lazy-mcp-server.mjs')
+    for (const name of entries) expect(lazy.has(name), name).toBe(true)
   })
 
   it('an engine command loads its engine chunk on first use', async () => {
@@ -297,7 +307,7 @@ describe('startup', () => {
     )
     if (!on) {
       const off = await start(['model3d', 'read', 'x.glb', '--json'])
-      expect(JSON.parse(off.stdout).error).toBe('unknown_command')
+      expect(JSON.parse(off.stdout).code).toBe('unknown_command')
       return
     }
     const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')

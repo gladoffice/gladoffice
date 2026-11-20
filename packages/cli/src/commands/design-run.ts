@@ -40,14 +40,17 @@ import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { opSuggestion } from '../op-errors'
+import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
+import { outsideApp } from '../surface'
+import { designFieldFailure } from '../formats/design-batch'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -150,89 +153,12 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOpsArray(text, source)
-  let ops: unknown[]
-  try {
-    // an image src may name a picture file or a library picture: embedded here
-    ops = inlinePictureSources(parsed, ctx, pictureLibrary())
-  } catch (err) {
-    if (!(err instanceof PictureSourceError)) throw err
-    const total = parsed.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (${err.op}) rejected: ${err.message}`,
-      {
-        failures: [{ index: err.index, op: err.op, error: err.message, reason: 'file_not_found' }],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      {
-        reason: 'file_not_found',
-        suggestion: 'give the path of an image file, or an id from `gladoffice design pictures`',
-      },
-    )
-  }
-  try {
-    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
-    ops = readSubtitleFiles(ops, ctx)
-  } catch (err) {
-    if (!(err instanceof SubtitleSourceError)) throw err
-    const total = ops.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (setCaptions) rejected: ${err.message}`,
-      {
-        failures: [
-          { index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' },
-        ],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      { reason: 'file_not_found', suggestion: 'give the path of an .srt or .vtt file, or cues' },
-    )
-  }
-  let audio
-  try {
-    // a video's audio files and library pieces, read before the batch runs
-    audio = await readAudioSources(ops, ctx)
-  } catch (err) {
-    if (!(err instanceof AudioSourceError)) throw err
-    const total = ops.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (addAudioClip) rejected: ${err.message}`,
-      {
-        failures: [
-          { index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' },
-        ],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      {
-        reason: 'file_not_found',
-        suggestion:
-          'give the path of an audio file, a piece id from `gladoffice music search`, or a built-in sound',
-      },
-    )
-  }
-  // a video's narration, spoken before the batch runs (docs/spec/tts.md, 9)
-  const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
-    ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
-    : undefined
-  const result = applyDesignOps(doc, ops, {
-    audio,
-    designMd: designMdDesign,
-    ...(speech ? { speech } : {}),
-  })
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'design') },
-    )
-  }
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'design')
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(args, ops, (some) => attemptDesignOps(doc, some, ctx), designSuggestion)
   const issues = checkDesign(result.doc)
   const errors = issues.filter((i) => i.level === 'error')
   const check = {
@@ -240,9 +166,9 @@ async function apply(
     warnings: issues.length - errors.length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => i.message) } : {}),
   }
-  const detail = { ops: ops.length, records: result.records, check }
+  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.records, check }
   if (flagBool(args, 'dry-run')) {
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }
   // the ops must not make the design invalid; errors it already had may stay
   const before = checkDesign(doc).flatMap((i) => (i.level === 'error' ? [i.message] : []))
@@ -267,11 +193,55 @@ async function apply(
     fresh: out !== undefined,
   })
   await writeChecked(output, serializeDesign(result.doc))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
-    detail: { ...detail, next: 'run `gladoffice design read` to confirm the result' },
+    detail: { ...detail, hint: 'run `gladoffice design read` to confirm the result' },
+  })
+}
+
+/**
+ * One run of the design ops over `ops`: picture, subtitle and audio files read into their
+ * ops first (a missing one rejects that op), then the shared executor.
+ */
+async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: CommandContext) {
+  const missing = (index: number, op: string, error: string) => ({
+    failure: { index, op, code: 'file_not_found' as const, message: error },
+  })
+  try {
+    // an image src may name a picture file or a library picture: embedded here
+    ops = inlinePictureSources(ops, ctx, pictureLibrary())
+    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
+    ops = readSubtitleFiles(ops, ctx)
+    // a video's audio files and library pieces, read before the batch runs
+    const audio = await readAudioSources(ops, ctx)
+    // a field the op's schema does not name is refused, not dropped
+    const unknownField = designFieldFailure(ops)
+    if (unknownField) return { failure: unknownField }
+    // a video's narration, spoken before the batch runs (docs/spec/tts.md, 9)
+    const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
+      ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
+      : undefined
+    const r = applyDesignOps(doc, ops, {
+      audio,
+      designMd: designMdDesign,
+      ...(speech ? { speech } : {}),
+    })
+    return 'failure' in r ? { failure: r.failure } : { ok: r }
+  } catch (err) {
+    if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
+    if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
+    if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    throw err
   }
+}
+
+function designSuggestion(f: OpFailure): string {
+  if (f.code !== 'file_not_found') return opSuggestion(f, 'design')
+  if (f.op === 'setCaptions') return `give the path of an .srt or .vtt file, or cues, ${RESEND}`
+  if (f.op === 'addAudioClip')
+    return `give the path of an audio file, a piece id from \`gladoffice music search\`, or a built-in sound, ${RESEND}`
+  return `give the path of an image file, or an id from \`gladoffice design pictures\`, ${RESEND}`
 }
 
 async function check(
@@ -317,7 +287,8 @@ async function check(
       mark: i.n,
       ids: i.ids,
       box: i.box,
-      fix: i.fix,
+      // the critic is shared with the app, whose tools its advice may name
+      fix: i.fix && outsideApp(i.fix, 'cli'),
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
@@ -439,7 +410,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       pages: s.pageCount,
       elements: s.elementCount,
       fields: s.fields,
-      next: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
+      hint: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
     },
   }
 }
@@ -456,7 +427,7 @@ function templateFlag(args: ParsedArgs, ctx: CommandContext) {
       )
 }
 
-/** write the changed design in place or to --out */
+/** write the changed design in place or to --out; with --dry-run nothing is written */
 async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
@@ -465,8 +436,20 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
     fresh: out !== undefined,
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
-  await writeChecked(output, serializeDesign(doc))
-  return { output, errors: errors.length, check: checkReport(errors) }
+  const dry = flagBool(args, 'dry-run')
+  if (!dry) await writeChecked(output, serializeDesign(doc))
+  return { output, dry, errors: errors.length, check: checkReport(errors) }
+}
+
+/** a template tool's answer under --dry-run: the same report, nothing written */
+function dryRun(result: CommandResult, dry: boolean): CommandResult {
+  if (!dry) return result
+  const { outputPath: _written, ...rest } = result
+  return {
+    ...rest,
+    summary: `dry run: ${result.summary}, nothing written`,
+    detail: { ...result.detail, dry_run: true },
+  }
 }
 
 /** The written file's check errors: a template tool whose result does not validate is partial, not ok. */
@@ -475,7 +458,7 @@ function checkReport(errors: { message: string }[]) {
     ? {
         errors: errors.length,
         issues: errors.slice(0, 10).map((e) => e.message),
-        next: 'run `gladoffice design check` for every issue, then fix them with design apply',
+        hint: 'run `gladoffice design check` for every issue, then fix them with design apply',
       }
     : { errors: 0 }
 }
@@ -531,8 +514,8 @@ async function search(
       : 'no template matched: try fewer or other words',
     detail: {
       hits,
-      ...(hint ? { hint } : {}),
-      next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
+      // the one-page steer comes first: it is why the hits may not fit
+      hint: `${hint ? `${hint}; otherwise ` : ''}apply one with \`gladoffice design apply-template\`, or lay out content with \`gladoffice design write --template <id>\``,
     },
   }
 }
@@ -540,12 +523,9 @@ async function search(
 function pictures(query: string, args: ParsedArgs): CommandResult {
   const files = pictureLibrary()
   if (!files)
-    throw new CliError(
-      EXIT.usage,
-      'this installation has no picture library (it ships in a checkout of the GladOffice repository, after `bun run assets:fetch`)',
-      undefined,
-      { reason: 'unsupported', suggestion: "use the user's own picture files" },
-    )
+    throw unavailable('this installation has no picture library', 'library:pictures', {
+      suggestion: "use the user's own picture files",
+    })
   if (!query.trim())
     throw new CliError(EXIT.usage, 'give a topic to search pictures for', undefined, {
       reason: 'missing_argument',
@@ -597,7 +577,7 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
     detail: {
       pictures,
       ...(flagBool(args, 'previews') ? { previews } : {}),
-      next: "put one in with its path: slides addPicture's bytes, or a design image's src in `gladoffice design apply` (the id works there too)",
+      hint: "put one in with its path: slides addPicture's bytes, or a design image's src in `gladoffice design apply` (the id works there too)",
     },
   }
 }
@@ -640,14 +620,17 @@ async function applyTemplate(
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
-  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
-  return {
-    status: outcome.status,
-    summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
-    outputPath: output,
-    detail: { template: template.id, ...result.detail, check },
-  }
+  return dryRun(
+    {
+      status: outcome.status,
+      summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
+      outputPath: output,
+      detail: { template: template.id, ...result.detail, check },
+    },
+    dry,
+  )
 }
 
 async function write(
@@ -669,20 +652,23 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   const deck = typeof result.detail.slides === 'number'
   const count = deck ? result.detail.slides : result.detail.pages
-  return {
-    status: outcome.status,
-    summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
-    outputPath: output,
-    detail: {
-      ...result.detail,
-      check,
-      next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+  return dryRun(
+    {
+      status: outcome.status,
+      summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
+      outputPath: output,
+      detail: {
+        ...result.detail,
+        check,
+        hint: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+      },
     },
-  }
+    dry,
+  )
 }
 
 /** A finding of a font that cannot draw a script names the families that can (set fontFamily). */
@@ -692,3 +678,6 @@ function withFontHint(suggestion: string, messages: readonly string[]): string {
     ? `set fontFamily on those texts to a family that draws the script; ${hint}`
     : suggestion
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_RUN_CODES = ['images_missing', 'music_missing', 'parse'] as const

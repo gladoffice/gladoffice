@@ -11320,6 +11320,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "mapa RPG při pohledu shora",
+        "mapa herního světa",
+        "mapa z 16pixelových dlaždic",
+        "kolmý pohled shora",
+        "sada dlaždic vesnice",
+        "červené taškové střechy",
+        "tráva a písečné cesty",
+        "pobřežní dlaždice",
+        "stromy a ploty",
+        "drobné postavy na dlaždicích",
+        "dialogové okno z 9 dílů",
+        "šestnáctibarevná paleta",
+        "dobrodružství na dlaždicích",
+        "mapa hry na hrdiny"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "úroveň plošinovky",
+        "úroveň s bočním posuvem",
+        "mřížka 16pixelových dlaždic",
+        "dlaždice země s trávou",
+        "cihlové bloky",
+        "plovoucí plošiny",
+        "mince a truhly",
+        "kopce s paralaxou",
+        "mraky s paralaxou",
+        "jasná denní obloha",
+        "tmavý obrys o šířce 1 pixelu",
+        "celočíselné zvětšení",
+        "grafika skákaček",
+        "sada dlaždic úrovně"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakátový styl",

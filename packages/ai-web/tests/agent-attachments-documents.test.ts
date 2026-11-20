@@ -21,7 +21,7 @@ import {
 } from '../src/agent-attachments-extract'
 import { extractOfficeText } from '../src/agent-attachments-office'
 import { attachmentAssetUrls } from '../src/agent-attachments-assets'
-import { initSync, XlsxEngine } from '../../xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
+import { initSync, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 
 const repo = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
 const bytesOf = (path: string) => Uint8Array.from(readFileSync(repo(path)))

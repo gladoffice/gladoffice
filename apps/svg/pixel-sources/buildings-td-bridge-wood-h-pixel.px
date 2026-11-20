@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-bridge-wood-h-pixel
+name: Wooden bridge, horizontal
+tags: bridge, horizontal, deck, timber, crossing
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  K = ink
+  D = dusk
+  l = wood.light
+  w = wood
+  n = stone
+pixels
+KKKKKKlllKKKKKKK
+lllllKlllKllllll
+wwwwwKwwwKwwwwww
+DlwwwDlwwwDlwwwD
+DlnwwDlwwwDlwwwD
+DlwwwDlwwwDlnwwD
+DlwwwDlwwwDlwwwD
+DlwwwDlwwwDlwwwD
+DlwwwDlwwwDlwwwD
+DlwwwDlwwwDlwwwD
+DlwwwDlwwwDlwwwD
+DlwwwDlwnwDlwwwD
+DlwwwDlwwwDlwwwD
+lllllKlllKllllll
+wwwwwKlllKwwwwww
+KKKKKKwwwKKKKKKK

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-1",
+  "name": "Two-part Invention No. 1 in C, BWV 772",
+  "popularity": 55,
+  "work": "Two-part Invention No.1 in C, BWV 772",
+  "composer": "Johann Sebastian Bach",
+  "description": "Two flowing lines intertwine in this short C major invention for harpsichord. Its bright, even pulse suits a brief animation or slideshow.",
+  "sourceNote": "Two-part Invention No.1 in C, BWV 772. keyboard; whole source movement/piece: measure ordinals 1-22 of 22; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5390729; Johann Sebastian Bach - Invención n.º 1; original archive mxl/8/13/QmQcwH92jceTmK4gKB3RigzBUh3mzz8vyVdH9jb36sC4Ko.mxl; source measure ordinals 1-22 of 22 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-invention-1.gladmusic"
+}

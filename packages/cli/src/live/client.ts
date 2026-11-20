@@ -40,10 +40,15 @@ export const CONTROL_UNAVAILABLE = 'control-unavailable'
 
 /** No app to talk to, a declined connection or a lost one. */
 function unavailable(message: string, suggestion?: string): CliError {
-  return new CliError(EXIT.file, message, undefined, {
-    reason: 'live_unavailable',
-    ...(suggestion ? { suggestion } : {}),
-  })
+  return new CliError(
+    EXIT.unavailable,
+    message,
+    { needs: 'app' },
+    {
+      reason: 'live_unavailable',
+      ...(suggestion ? { suggestion } : {}),
+    },
+  )
 }
 
 const NO_APP_HINT =

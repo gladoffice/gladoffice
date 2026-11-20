@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rossini-william-tell",
+  "name": "William Tell Overture — Finale",
+  "popularity": 95,
+  "work": "Guillaume Tell — Overture finale",
+  "composer": "Gioachino Rossini",
+  "description": "This orchestral overture finale races along in two, with trumpets, strings and timpani in the ensemble. Its bright E major drive suits action in a game or trailer.",
+  "sourceNote": "Guillaume Tell — Overture finale. orchestra; whole source movement/piece: measure ordinals 226-453 of 453; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2522981; William Tell Overture; original archive mxl/12/6/QmU7w88CbWwWirfa2fBPmK4AvtWUp7YxE4ZQdDvyME6o43.mxl; source measure ordinals 226-453 of 453 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/rossini-william-tell.gladmusic"
+}

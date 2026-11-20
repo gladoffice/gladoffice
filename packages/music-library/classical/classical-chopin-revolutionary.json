@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-revolutionary",
+  "name": "Revolutionary Étude — Op. 10 No. 12",
+  "popularity": 76,
+  "work": "Étude Revolutionary, Op.10 No.12",
+  "composer": "Frédéric Chopin",
+  "description": "A fast four-beat pulse drives this solo piano étude in C minor. Its energy and serious tone suit a game sequence or a dramatic trailer.",
+  "sourceNote": "Étude Revolutionary, Op.10 No.12. piano; complete individual piece. From Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2018/05/15-743; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-revolutionary.gladmusic"
+}

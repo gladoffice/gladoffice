@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The fonts of an SVG drawing's text in the CLI's exports (docs/spec/svg-editor.md, Samples,
+ * (f)): the GladOffice fonts the text layers name (and the script fallbacks their text
+ * needs), from the hosted fonts folder, as the export's own font code takes them: font
+ * files for the PDF's outlines (`textOutlines`) and data-URL @font-face rules for the
+ * frames of a video, GIF or frame sequence.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { EmbeddedFont } from '@gladoffice/artboard/export-fonts'
+import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
+import type { Project, TextNode } from '@gladoffice/svg/model/types'
+import { hostedFontsDir } from '../resources'
+import { codePoints, hostedFaceRules, parseRanges } from './design-fonts'
+
+const textLayers = (project: Project): TextNode[] =>
+  Object.values(project.nodes).filter((node): node is TextNode => node.type === 'text')
+
+/** The families the text layers draw in, fallbacks for their scripts included. */
+async function familiesOf(nodes: TextNode[]): Promise<string[]> {
+  const { fallbackRuns } = await import('@gladoffice/fonts/fallback')
+  const first = (stack: string) =>
+    (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2')
+  const families = new Set<string>()
+  for (const node of nodes)
+    for (const run of fallbackRuns(first(node.fontFamily), node.text)) families.add(run.family)
+  return [...families]
+}
+
+/** The text's GladOffice font files, only the slices its characters need. */
+function fontFiles(dir: string, families: string[], chars: Set<number>): EmbeddedFont[] {
+  const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as {
+    families: Record<string, HostedFamily>
+  }
+  const files: EmbeddedFont[] = []
+  for (const family of families) {
+    const info = manifest.families[family]
+    const facesPath = info && join(dir, info.slug, 'faces.json')
+    if (!facesPath || !existsSync(facesPath)) continue
+    const faces = JSON.parse(readFileSync(facesPath, 'utf8')) as HostedFaces
+    for (const face of faces.faces) {
+      const range = face.r === undefined ? undefined : faces.ranges[face.r]
+      if (
+        range &&
+        !parseRanges(range).some(([lo, hi]) => [...chars].some((c) => c >= lo && c <= hi))
+      )
+        continue
+      const file = join(dir, info.slug, face.file)
+      if (!existsSync(file)) continue
+      files.push({
+        family,
+        path: face.file,
+        weight: face.weight,
+        ...(face.italic ? { italic: true } : {}),
+        ...(face.stretch ? { stretch: face.stretch } : {}),
+        ...(range ? { range } : {}),
+        mime: 'font/woff2',
+        bytes: new Uint8Array(readFileSync(file)),
+      })
+    }
+  }
+  return files
+}
+
+/** Outlines of the text layers a GladOffice font draws (the PDF export's `text`). */
+export async function svgTextOutlines(
+  project: Project,
+  env: NodeJS.ProcessEnv,
+): Promise<{ outlines?: Map<string, string> }> {
+  const nodes = textLayers(project)
+  const dir = hostedFontsDir(env)
+  if (!nodes.length || !dir) return {}
+  const fonts = fontFiles(
+    dir,
+    await familiesOf(nodes),
+    codePoints(nodes.map((n) => n.text).join('')),
+  )
+  if (!fonts.length) return {}
+  const { textOutlines } = await import('@gladoffice/svg/io/text-outlines')
+  const { outlines } = await textOutlines(nodes, fonts)
+  return { outlines }
+}
+
+/** The @font-face rules the frames embed (empty without text or hosted fonts). */
+export async function svgFontCss(project: Project, env: NodeJS.ProcessEnv): Promise<string> {
+  const nodes = textLayers(project)
+  const dir = hostedFontsDir(env)
+  if (!nodes.length || !dir) return ''
+  return hostedFaceRules(
+    dir,
+    await familiesOf(nodes),
+    codePoints(nodes.map((n) => n.text).join('')),
+  ).css
+}

@@ -12,7 +12,7 @@ import {
   langName,
   pickerLabels,
   pictureUrl,
-  PROMPT_FONTS_URL,
+  PROMPT_FONT_SITES,
   previewUrl,
   promptOf,
   thumbUrl,
@@ -54,7 +54,7 @@ const text = await withExamples(plain, lang, examples.any)
         text={text}
         base={site('prompt/')}
         examples={examples}
-        fontBase={PROMPT_FONTS_URL}
+        fontBase={PROMPT_FONT_SITES}
         langNames={Object.fromEntries(SITE_LANGS.map((l) => [l, langName(l)]))}
         strings={{
           copy: pickerLabels(lang)['Copy prompt'],

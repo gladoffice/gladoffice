@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-path-edge-top-right-pixel
+name: Path edge on grass, top right
+tags: path, dirt, grass, round, corner
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-path piece top-right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  A = wood.light
+  w = wood
+  s = sand
+  G = leaf
+  d = leaf.shade
+  h = leaf.light
+pixels
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGhGhGGGGGG
+GGGGGGGGhGGGGGGG
+GGGGGGGGGGGGGGGG
+wwwwGGGGGGGGGGGG
+AAsAwwGGGGGGGGGG
+AAAAAAwGGGGGGGGG
+AAAAAAAwGGGGGGGG
+AAAAAAAAwGGGGGGd
+AAAAAAAAAwGGGGGG
+AAswAAAAAwGGhGGG
+AAAwAAAAAAwhhGGG
+AAAAAAAAAswddGGG
+AAAAAAAAAAwGGGGG
+AAAAAAAAAAwGGGGG

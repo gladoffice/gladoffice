@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-sarabande",
+  "name": "Sarabande — Keyboard Suite in D minor, HWV 437",
+  "popularity": 83,
+  "work": "Keyboard Suite in D minor, HWV 437 — Sarabande",
+  "composer": "George Frideric Handel",
+  "description": "A solo harpsichord carries this D minor sarabande in a flowing three-beat rhythm. Its reflective mood suits a quiet game scene or an extended stretch of study.",
+  "sourceNote": "Keyboard Suite in D minor, HWV 437 — Sarabande. harpsichord; whole source movement/piece: measure ordinals 1-48 of 48; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 94144; SARABAND - Georg Friedrich Händel; original archive mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl; source measure ordinals 1-48 of 48 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/handel-sarabande.gladmusic",
+  "key": "D minor"
+}

@@ -45,8 +45,9 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   sounds, a motion engine with auto-animate, responsive websites and apps, a Svelte PDF
   editor, the browser bridge and extension, a style engine (`packages/stylepick`) and
   about 8,700 templates.
-- **Sites and deploy order.** Fonts (`font0`), pictures (`img0`, then `img1`;
-  `GLADOFFICE_IMAGES_URL` lists them in that order), templates (`tmpl0`), then the main
+- **Sites and deploy order.** Fonts (`font0`, then `font1`; `GLADOFFICE_FONTS_URL` lists them
+  in that order), pictures (`img0`, `img1`, then `img2`, where new pictures go since
+  2026-11-19; `GLADOFFICE_IMAGES_URL` lists them in that order), templates (`tmpl0`), then the main
   site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
   (`../convert-release-2026-10-15/convert` until it is
   a release asset). Details: `docs/spec/architecture.md` → Build and hosting.

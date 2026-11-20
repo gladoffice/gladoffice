@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 import { flagBool, flagString } from '../args'
 import {
-  applyOps,
   describeDeck,
   PREVIEW_CHARS,
   inlineLocalFiles,
@@ -25,13 +24,13 @@ import {
   stageContext,
 } from '../formats/slide-spec'
 import { parseOutline } from '@gladoffice/pipelines/slides'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import { slideDurableId, type TxnResult } from '@gladoffice/pptx-ops'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { txnDetail, txnFailure } from './txn'
-import { batchCounts, batchMode, batchResult, failedBatch } from '../batch'
-import type { OpFailure } from '../op-errors'
+import { classifiedFailures, runEach, slidesFieldErrors, txnDetail, txnFailure } from './txn'
+import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
+import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -148,37 +147,30 @@ async function apply(
   const path = resolveInput(file, ctx, 'pptx')
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = inlineLocalFiles(parseOps(text, source), ctx)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  // unknown fields are refused, not dropped: checked on the ops as written
+  const fieldErrors = await slidesFieldErrors(parsed)
+  const ops = inlineLocalFiles(parsed, ctx)
   const opened = await openDeck(readInput(path))
   const dryRun = flagBool(args, 'dry-run')
-  // One transaction per op, as `create` does: the executor validates a batch
-  // against the pre-transaction deck, so a slide added by op 0 would not exist
-  // for op 1 in a single transaction. Atomic still means nothing is written
-  // unless every op applied; the other modes keep what applied and report the rest.
-  const records: NonNullable<TxnResult['records']> = []
-  const failures: NonNullable<TxnResult['failures']> = []
-  // dry-run plan lines keep the caller's op index, so they line up with failures
-  const plan: string[] = []
-  let applied = 0
-  for (const [index, op] of ops.entries()) {
-    // the op's own isolation mode, so a per_op failure is not worded as an atomic rollback
-    const r = applyOps(opened, [op], { isolation: mode === 'atomic' ? 'atomic' : 'per_op' })
-    if (r.applied) {
-      applied++
-      records.push(...(r.records ?? []))
-      const slide = r.records?.[0]?.slideId
-      plan.push(`${index}: ${op.op}${slide ? ` on ${slide}` : ''}`)
-      continue
-    }
-    if (mode === 'atomic') throw failedBatch(txnFailure(r, index), ops.length)
-    failures.push(...(r.failures ?? []).map((f) => ({ ...f, index })))
-    if (mode === 'stop_on_error') break
-  }
+  // One transaction per op (runEach), in the executor's own isolation, so a best-effort
+  // failure is not worded as a rollback. Strict goes on against the in-memory deck so every
+  // rejection is found; it writes nothing.
+  const { records, failures, plan, applied } = runEach(opened, ops, fieldErrors, {
+    isolation: mode === 'strict' ? 'atomic' : 'per_op',
+  })
   const r: TxnResult = { applied: records.length > 0, records, failures }
+  if (mode === 'strict' && failures.length)
+    throw rejectedBatch(classifiedFailures(failures), ops.length, (f) => opSuggestion(f, 'slides'))
   const counts = batchCounts(ops.length, applied, failures.length)
   const finish = (base: CommandResult): CommandResult => {
     const { failures: classified, ...detail } = txnDetail(r)
-    return batchResult({ ...base, detail }, counts, (classified as OpFailure[] | undefined) ?? [])
+    return batchResult(
+      { ...base, detail: { ...aliasedDetail(aliased), ...detail } },
+      counts,
+      (classified as OpFailure[] | undefined) ?? [],
+      dryRun,
+    )
   }
   if (!applied) throw failedBatch(txnFailure(r), ops.length)
   if (dryRun) {
@@ -244,8 +236,8 @@ async function audit(
 
 /**
  * Findings for one deck-flow artifact: an outline (core hook + page plan) or a
- * single page spec, told apart by their shape. Errors exit 1 so a script can
- * gate on them; warnings are advice.
+ * single page spec, told apart by their shape. Like every checker it exits 0 with
+ * its findings; `detail.counts.error` is what a script gates on.
  */
 async function check(
   file: string | undefined,
@@ -262,26 +254,22 @@ async function check(
         reason: 'invalid_argument',
       })
     }
-    const errors = r.issues.filter((i) => i.level === 'error')
+    const errors = r.issues.filter((i) => i.level === 'error').length
     const style = findStageFiles(dir, ctx).style
     const detail = {
       kind: 'outline',
       pages: r.outline.pages.length,
       issues: r.issues,
+      counts: { error: errors, warning: r.issues.length - errors },
       notes: style
         ? []
         : ['no style.md beside the outline: write the style sheet before the pages'],
-      next: 'write pages/01.json … one file per outline page, running `gladoffice slides check <page.json>` on each',
-    }
-    if (errors.length) {
-      throw new CliError(
-        EXIT.usage,
-        `${basename(path)}: ${errors.length} error(s) in the outline`,
-        detail,
-      )
+      hint: 'write pages/01.json … one file per outline page, running `gladoffice slides check <page.json>` on each',
     }
     return {
-      summary: `${basename(path)}: ${r.outline.pages.length} pages, ${r.issues.length ? `${r.issues.length} warning(s)` : 'no findings'}`,
+      summary: errors
+        ? `${basename(path)}: ${errors} error(s) in the outline`
+        : `${basename(path)}: ${r.outline.pages.length} pages, ${r.issues.length ? `${r.issues.length} warning(s)` : 'no findings'}`,
       detail,
     }
   }
@@ -314,19 +302,14 @@ async function check(
     notes: stage.notes,
     metrics: 'heuristic glyph widths; overflow figures are approximate',
   }
-  const errors = outline.filter((o) => o.level === 'error')
-  if (errors.length) {
-    throw new CliError(
-      EXIT.usage,
-      `${basename(path)}: ${errors.length} error(s) against ${basename(stage.outline!.file)} pages[${page}]`,
-      detail,
-    )
-  }
+  const errors = outline.filter((o) => o.level === 'error').length
   return {
-    summary: count
-      ? `${basename(path)}: ${count} finding(s)`
-      : `${basename(path)}: page builds clean`,
-    detail,
+    summary: errors
+      ? `${basename(path)}: ${errors} error(s) against ${basename(stage.outline!.file)} pages[${page}]`
+      : count
+        ? `${basename(path)}: ${count} finding(s)`
+        : `${basename(path)}: page builds clean`,
+    detail: { ...detail, counts: { error: errors, warning: count - errors } },
   }
 }
 
@@ -392,11 +375,15 @@ async function replace(
     force: flagBool(args, 'force'),
     fresh: flagString(args, 'out') !== undefined,
   })
-  await writeChecked(output, await saveDeck(opened))
+  const dry = flagBool(args, 'dry-run')
+  if (!dry) await writeChecked(output, await saveDeck(opened))
   return {
-    summary: `replaced slide ${index} of ${basename(output)} from ${basename(specPath)}`,
-    outputPath: output,
+    summary: dry
+      ? `dry run: slide ${index} of ${basename(output)} would be rebuilt from ${basename(specPath)}, nothing written`
+      : `replaced slide ${index} of ${basename(output)} from ${basename(specPath)}`,
+    ...(dry ? {} : { outputPath: output }),
     detail: {
+      ...(dry ? { dry_run: true } : {}),
       slide: index,
       // the slide is a new part: its id changes, the other slides keep theirs
       id: slideDurableId(opened.deck.slides[index]!),
@@ -408,7 +395,7 @@ async function replace(
         : null,
       offPalette: r.stage?.offPalette ?? [],
       notes: stage.notes,
-      next: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
+      hint: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
     },
   }
 }

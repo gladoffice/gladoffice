@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-winter-wind",
+  "name": "Winter Wind Étude — Op. 25 No. 11",
+  "popularity": 67,
+  "work": "Étude Winter Wind, Op.25 No.11",
+  "composer": "Frédéric Chopin",
+  "description": "This A minor piano étude has a driving pulse in two. Its brisk pace can give a trailer momentum while its darker tone suits a reflective game scene.",
+  "sourceNote": "Étude Winter Wind, Op.25 No.11. piano; whole source movement/piece: measure ordinals 1-96 of 96; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 6033733; Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind; original archive mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl; source measure ordinals 1-96 of 96 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-winter-wind.gladmusic",
+  "key": "A minor"
+}

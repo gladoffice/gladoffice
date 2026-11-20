@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-td-bush-berry-pixel
+name: Berry bush
+tags: shrub, berries, foliage, fruit, garden
+category: nature
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  G = leaf
+  E = leaf.shade
+  g = leaf.light
+  c = clay
+  R = roof
+pixels
+................
+................
+................
+................
+................
+................
+....KKK.KK......
+...KGGKKGGKKK...
+..KGcRgGgggGEK..
+..KggggGGcRGEEK.
+.KGGGGcRGggGEEK.
+.KGcREGGGGGGEEK.
+.KGGGGGGEEcREEK.
+.KEEEEcREEEEEEK.
+..KEEEEEEEEEEK..
+..KKKKKKKKKKKK..

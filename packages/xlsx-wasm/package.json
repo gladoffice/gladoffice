@@ -7,7 +7,8 @@
   "description": "Dedicated-worker, byte-only WebAssembly build of the Apache-2.0 XLSX engine",
   "exports": {
     ".": "./src/index.ts",
-    "./worker": "./src/worker.ts"
+    "./worker": "./src/worker.ts",
+    "./engine": "./generated/gladoffice_xlsx_wasm.js"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

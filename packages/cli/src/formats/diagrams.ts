@@ -5,12 +5,13 @@
 // DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
 // the result says why. The page loads nothing: the network goes to a dead proxy.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, isAbsolute, join, relative } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import type { DiagramBlock, DiagramRenderer } from '@gladoffice/markdown-docx'
 import type { NewImage } from '@gladoffice/docx-engine'
+import { browserCandidates, findBrowser } from '../browser-path'
 import { diagramPageScript } from '../resources'
 
 const LAUNCH_TIMEOUT_MS = 20_000
@@ -21,45 +22,42 @@ const DIAGRAM_TIMEOUT_MS = 30_000
  */
 const SECURE_PAGE = 'https://page.gladoffice.invalid/'
 
-/** Where Chrome, Chromium and Edge usually live; `CHROME_PATH` comes first. */
-export function browserCandidates(
-  env: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform,
-): string[] {
-  const own = env.CHROME_PATH ? [env.CHROME_PATH] : []
-  if (platform === 'darwin')
-    return [
-      ...own,
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      '/Applications/Chromium.app/Contents/MacOS/Chromium',
-      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    ]
-  if (platform === 'win32') {
-    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(
-      (root): root is string => !!root,
-    )
-    return [
-      ...own,
-      ...roots.flatMap((root) => [
-        join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-        join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-      ]),
-    ]
-  }
-  return [
-    ...own,
-    ...[
-      'google-chrome',
-      'google-chrome-stable',
-      'chromium',
-      'chromium-browser',
-      'microsoft-edge',
-    ].flatMap((name) => [`/usr/bin/${name}`, `/usr/local/bin/${name}`, `/snap/bin/${name}`]),
-  ]
+// the browser lookup is light: --version and MCP initialize report it (api-version.ts)
+export { browserCandidates, findBrowser }
+
+/** a file a secure page fetches: its media type and bytes */
+export interface PageFile {
+  type: string
+  bytes: Uint8Array
 }
 
-export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null {
-  return browserCandidates(env).find((path) => existsSync(path)) ?? null
+/** a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing */
+export type PageFiles = (path: string) => PageFile | undefined
+
+const FILE_TYPES: Record<string, string> = {
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+}
+
+/** The media type a secure page is given for a file named `name`. */
+export function fileType(name: string): string {
+  return FILE_TYPES[extname(name).toLowerCase()] ?? 'application/octet-stream'
+}
+
+/** The file `rel` inside `dir` for a secure page; nothing outside `dir` or not a file. */
+export function localFile(dir: string | null, rel: string): PageFile | undefined {
+  if (!dir) return undefined
+  const file = join(dir, rel)
+  const inside = relative(dir, file)
+  if (!inside || inside.startsWith('..') || isAbsolute(inside)) return undefined
+  if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return undefined
+  return { type: fileType(file), bytes: readFileSync(file) }
 }
 
 interface CdpReply {
@@ -85,6 +83,7 @@ export class DiagramBrowser {
     private readonly profile: string,
     private readonly script: () => Promise<string>,
     private readonly secure = false,
+    private readonly files?: PageFiles,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -107,11 +106,17 @@ export class DiagramBrowser {
   /**
    * `secure`: the page opens at an https address this process answers (SECURE_PAGE), not
    * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
+   * `files`: what a secure page may fetch from this process (local files, by their path).
+   * `viewport`: the page's size in CSS px.
    */
   static async launch(
     executable: string,
     script: () => Promise<string> = diagramPageScript,
-    { secure = false }: { secure?: boolean } = {},
+    {
+      secure = false,
+      files,
+      viewport,
+    }: { secure?: boolean; files?: PageFiles; viewport?: { width: number; height: number } } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -135,13 +140,21 @@ export class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile, script, secure)
+    const browser = new DiagramBrowser(child, profile, script, secure, files)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
         child.once('spawn', resolve)
       })
       await browser.withTimeout(browser.open(), LAUNCH_TIMEOUT_MS)
+      if (viewport) {
+        const sized = await browser.send(
+          'Emulation.setDeviceMetricsOverride',
+          { ...viewport, deviceScaleFactor: 1, mobile: false },
+          true,
+        )
+        if (sized.error) throw new Error(sized.error.message)
+      }
       return browser
     } catch (error) {
       await browser.close()
@@ -202,20 +215,30 @@ export class DiagramBrowser {
     await this.evaluate(`${await this.script()};0`)
   }
 
-  /** a request of a secure page: the empty page itself, every other address refused */
+  /**
+   * a request of a secure page: the empty page itself, a file `files` gives for its path,
+   * every other address refused
+   */
   private answer(params: Record<string, unknown>): void {
     const url = String((params.request as { url?: string } | undefined)?.url ?? '')
     const requestId = params.requestId
-    if (url === SECURE_PAGE)
+    const file =
+      url === SECURE_PAGE
+        ? {
+            type: 'text/html; charset=utf-8',
+            bytes: Buffer.from('<!doctype html><meta charset="utf-8"><title>GladOffice</title>'),
+          }
+        : url.startsWith(SECURE_PAGE)
+          ? this.files?.(decodeURIComponent(new URL(url).pathname))
+          : undefined
+    if (file)
       void this.send(
         'Fetch.fulfillRequest',
         {
           requestId,
           responseCode: 200,
-          responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
-          body: Buffer.from(
-            '<!doctype html><meta charset="utf-8"><title>GladOffice</title>',
-          ).toString('base64'),
+          responseHeaders: [{ name: 'Content-Type', value: file.type }],
+          body: Buffer.from(file.bytes).toString('base64'),
         },
         true,
       )

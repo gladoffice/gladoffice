@@ -60,7 +60,7 @@ describe('create --audit', () => {
     writeFileSync(png, Buffer.from([0x89, 0x50, 0x4e, 0x47]))
     const { images, omitted } = await imageBlocks({
       status: 'ok',
-      command: 'create',
+      tool: 'create',
       summary: 'created deck',
       // spec-directory builds list page file names in detail.files; only the
       // object entries with a path (detail.previews) are PNGs to attach

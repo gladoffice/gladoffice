@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-grass-top-pixel
+name: Grass-topped soil tile, top
+tags: grass, soil, turf, bank, ground, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-grass piece top
+author: GPT-6.2 Astra xhigh
+legend:
+  L = grass.light
+  G = grass
+  V = grass.shade
+  S = soil
+  P = soil.light
+  D = soil.shade
+pixels
+LLLGGLLLLLLLGGLL
+GLLGGGGGGLLLLGGG
+GGGGGVVGGGGGGGVG
+VVGGVVVVVGGGVVVV
+SSSSSSSSSSSSSSSS
+SSSPPSSSSSSDDSSS
+SSPPSSSSSSDDSSSS
+SSSSSSSSSDDSSSSS
+DSSSSSSSSSSSSDDD
+SDDSSSSSSSSSSSSS
+SSSSSSPPSSSSSSSS
+SSSSSSPSSSSSSSSS
+SSSSSSSSSSSPPSSS
+SSSSSSSSSSSPSSSS
+SSDDSSSSSSSSSSSS
+DDSSSSSSSSSSSSSD

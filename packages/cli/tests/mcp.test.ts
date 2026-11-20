@@ -34,7 +34,7 @@ const registry = defaultRegistry()
 
 describe('mcp tool table', () => {
   it('names every command option it exposes and builds a schema for each tool', () => {
-    const tools = resolveTools(defaultRegistry(true), true)
+    const tools = resolveTools(defaultRegistry(true, true, true), true, true, true)
     expect(tools.length).toBe(TOOLS.length)
     const names = [...tools.map((t) => t.name), ...DECK_TOOLS.map((t) => t.name)]
     expect(new Set(names).size).toBe(names.length)
@@ -49,7 +49,10 @@ describe('mcp tool table', () => {
   it('tool list excludes model3d_* and the 3D guide domain when off', () => {
     const tools = resolveTools(defaultRegistry(false), false)
     expect(tools.filter((t) => t.name.startsWith('model3d_'))).toEqual([])
-    expect(tools.length).toBe(TOOLS.filter((t) => t.command !== 'model3d').length)
+    // nor the Beta formats' read tools (tests/beta-formats.test.ts)
+    expect(tools.length).toBe(
+      TOOLS.filter((t) => t.command !== 'model3d' && !['paged', 'cad'].includes(t.command)).length,
+    )
     expect(JSON.stringify(tools)).not.toMatch(/model3d|\b3d\b|\.glb/)
     // the build's switch, off under Vitest
     expect(resolveTools(registry).map((t) => t.name)).toEqual(tools.map((t) => t.name))
@@ -160,20 +163,17 @@ describe('mcp tool table', () => {
     const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
     for (const name of ['docs_apply', 'sheet_apply', 'slides_apply']) {
       const keys = tools.get(name)!.params.map((p) => p.key)
-      expect(keys).toEqual(expect.arrayContaining(['best_effort', 'stop_on_error']))
+      expect(keys).toEqual(expect.arrayContaining(['mode', 'ops_file']))
     }
     const best = buildArgv(tools.get('slides_apply')!, {
       file: 'd.pptx',
       ops: [],
-      best_effort: true,
+      mode: 'best-effort',
     })
-    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--best-effort'])
-    const stop = buildArgv(tools.get('slides_apply')!, {
-      file: 'd.pptx',
-      ops: [],
-      stop_on_error: true,
-    })
-    expect(stop.argv).toEqual(['slides', 'apply', 'd.pptx', '--stop-on-error'])
+    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--mode', 'best-effort'])
+    const fromFile = buildArgv(tools.get('slides_apply')!, { file: 'd.pptx', ops_file: 'ops.json' })
+    expect(fromFile.argv).toEqual(['slides', 'apply', 'd.pptx', '--ops', 'ops.json'])
+    expect(fromFile.inline).toEqual([])
   })
 
   it('registers no tool that needs the desktop app', () => {
@@ -285,21 +285,21 @@ describe('mcp server without the libraries (the npm package)', () => {
     try {
       const names = (await client.listTools()).tools.map((t) => t.name)
       for (const hidden of [
-        'template_search',
-        'picture_search',
+        'design_templates',
+        'design_pictures',
         'music_library_search',
         'music_library_open',
       ])
         expect(names).not.toContain(hidden)
       expect(names).toEqual(
-        expect.arrayContaining(['apply_template', 'write_content', 'create_music']),
+        expect.arrayContaining(['design_apply_template', 'design_write', 'music_create']),
       )
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain('no template library')
       expect(instructions).toContain('no music library')
       expect(instructions).toContain('no picture library')
       expect(instructions).not.toContain('music_library_search +')
-      expect(instructions).not.toContain('use picture_search')
+      expect(instructions).not.toContain('use design_pictures')
     } finally {
       await client.close()
       disposeContext(ctx)
@@ -321,9 +321,9 @@ describe('mcp server without the libraries (the npm package)', () => {
     const client = new Client({ name: 'test', version: '0' })
     await client.connect(b)
     try {
-      expect((await client.listTools()).tools.map((t) => t.name)).toContain('picture_search')
+      expect((await client.listTools()).tools.map((t) => t.name)).toContain('design_pictures')
       const lines = (client.getInstructions() ?? '').split('\n')
-      expect(lines.filter((line) => line.includes('use picture_search'))).toHaveLength(1)
+      expect(lines.filter((line) => line.includes('use design_pictures'))).toHaveLength(1)
       expect(client.getInstructions()).not.toContain('no picture library')
     } finally {
       await client.close()
@@ -384,18 +384,20 @@ describe('mcp server', () => {
     expect(names).not.toContain('mcp')
     expect(names).not.toContain('install')
     const render = tools.find((t) => t.name === 'render')!
-    expect(render.annotations?.readOnlyHint).toBe(true)
+    // render writes PNGs into out: not read-only (agent-editors.md, Tool and parameter names)
+    expect(render.annotations?.readOnlyHint).toBe(false)
     expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>
-    expect(slidesProps.best_effort?.type).toBe('boolean')
-    expect(slidesProps.stop_on_error?.type).toBe('boolean')
+    expect(slidesProps.mode).toMatchObject({ enum: ['strict', 'best-effort'] })
+    expect(slidesProps.ops_file?.type).toBe('string')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const props = apply.inputSchema.properties as Record<
       string,
       { type?: unknown; anyOf?: unknown }
     >
-    expect(apply.inputSchema.required).toEqual(expect.arrayContaining(['file', 'ops']))
+    // the ops come inline or as ops_file
+    expect(apply.inputSchema.required).toEqual(['file'])
     expect(props.dry_run?.type).toBe('boolean')
     expect(props.ops?.type).toBe('array')
     expect(apply.annotations?.readOnlyHint).toBe(false)
@@ -422,6 +424,7 @@ describe('mcp server', () => {
     svg_apply: 'svg',
     audio_apply: 'audio',
     image_apply: 'image',
+    pdf_apply: 'pdf',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -432,7 +435,7 @@ describe('mcp server', () => {
     return props.ops!
   }
 
-  it('ops are advertised by name and their fields are in the guide', async () => {
+  it('ops are advertised without their names and the guide lists them', async () => {
     for (const [tool, domain] of Object.entries(OPS_TOOLS)) {
       const ops = await opsParam(tool)
       expect(ops.type).toBe('array')
@@ -440,7 +443,7 @@ describe('mcp server', () => {
       const guide = await runJson(['guide', domain, '--json'], ctx)
       const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
       const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
-      expect(ops.items!.properties!.op!.enum).toEqual(callable)
+      expect(ops.items!.properties!.op).toEqual({ type: 'string' })
       expect(callable).toEqual(
         (await loadCatalog(domain)).ops.filter((o) => o.available !== false).map((o) => o.op),
       )
@@ -480,7 +483,7 @@ describe('mcp server', () => {
       await fullClient.connect(b)
       const list = await fullClient.listTools().finally(() => fullClient.close())
       expect(list.tools.map((t) => t.name)).toEqual(
-        expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
+        expect.arrayContaining(['design_templates', 'design_pictures', 'music_library_search']),
       )
       for (const tool of list.tools) {
         const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
@@ -495,14 +498,14 @@ describe('mcp server', () => {
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
-    // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
+    // design_pictures, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
     // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB); the 3D library search, keys and
     // animation about 1.3 KB (2026-11-12: 62.6 KB); the three SVG tools about 3 KB (2026-11-12:
     // 68.6 KB with the template, picture and music libraries, 66.4 KB without the first two);
     // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
-    // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
+    // 5.1 KB (2026-11-12: 66.0 KB without design_pictures, about 67.3 KB with it); image_read and
     // image_apply 2.2 KB (2026-11-12); beta's 3D and SVG tools beside next's audio, viewer and
-    // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
+    // picture tools (2026-11-12: 78.0 KB without design_pictures; measured 80,208 bytes with
     // the template, picture and music libraries). Measured here with every library present
     // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
     // and the apply tools share one shorter wording (an atomic batch writes nothing). With
@@ -511,10 +514,29 @@ describe('mcp server', () => {
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
     // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
-    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide; render every, around,
-    // step and span with the brief, merge and render texts trimmed: 76,413 off, 80,894 on
-    // (2026-11-18). The tts tool (about 1 KB) with the deck, read, audit and force texts
-    // trimmed: 80,841 on (2026-11-19).
+    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide (2026-11-18). convert's
+    // design and deck exports (scale, quality, html_format; the routes grouped by
+    // target in `to`) with convert's texts trimmed: 76,414 off, 80,895 on (2026-11-18). The
+    // Word, Excel and SVG export routes in `to` with convert's texts trimmed again: 76,410
+    // off, 80,891 on (2026-11-18).
+    // ops_file and mode on every *_apply, their "atomic" sentences dropped from the tool
+    // texts (agent-editors.md, Op batches), and pdf_apply with the form fields in pdf_read's
+    // text (2026-11-18; the 3D tools are off in Alpha). With the export slices merged:
+    // 77,903 off, 82,472 on (2026-11-18).
+    // The export tool, with convert's `to` naming export and guide("export") instead of every
+    // route, so new export routes cost no bytes here (conversions.md, Export front door):
+    // 78,042 off, 82,611 on (2026-11-18). Both merged, with the export slices' convert
+    // options: 78,215 off, 82,784 on; with the shorter audio_* texts 78,173 off, 82,742 on
+    // (2026-11-18).
+    // One quality option (no jpeg_quality) and mode strict|best-effort: 77,926 off, 82,479 on
+    // (2026-11-18).
+    // The apply tools' `ops` without the op names (`{op: string}`; guide(<domain>) lists them,
+    // owner decision 2026-11-19; mcp-op-names.test.ts): 70,023 off, 74,205 on on next; with the
+    // agent pack (pdf_apply's ops too): 71,441 off, 75,695 on (2026-11-19), back under the 79 KiB cap.
+    // With fix/audit-bugs (setChart documented, image_apply's refusal line shorter): 71,425
+    // off, 75,679 on (2026-11-19).
+    // With batch32's render every, around, step and span, batch33's tts op and the API
+    // renames (api/alpha-int): measured on the merge.
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -548,7 +570,7 @@ describe('mcp server', () => {
     expect(typo.json().detail.failures[0]).toMatchObject({
       index: 0,
       op: 'setTxt',
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'setText',
     })
 
@@ -560,7 +582,7 @@ describe('mcp server', () => {
     expect(wrongType.json().detail.failures[0]).toMatchObject({
       index: 0,
       op: 'setText',
-      reason: 'op_rejected',
+      code: 'op_rejected',
       usage: expect.stringContaining('setText {paragraphs:'),
     })
 
@@ -572,7 +594,7 @@ describe('mcp server', () => {
     })
     expect(docsTypo.isError).toBe(true)
     expect(docsTypo.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'findReplace',
     })
   })
@@ -591,13 +613,13 @@ describe('mcp server', () => {
   it('runs a read-only command and returns the JSON envelope', async () => {
     const r = await call('info', { file: DOCX })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'info', detail: { format: 'docx' } })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'info', detail: { format: 'docx' } })
   })
 
   it('returns command errors as isError with the machine-readable reason', async () => {
     const r = await call('info', { file: join(dir, 'missing.docx') })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ status: 'error', code: 2, error: 'file_not_found' })
+    expect(r.json()).toMatchObject({ status: 'error', exit_code: 2, code: 'file_not_found' })
   })
 
   it('advertises every tool with additionalProperties false', async () => {
@@ -619,17 +641,17 @@ describe('mcp server', () => {
       expect(r.isError).toBe(true)
       expect(r.json()).toMatchObject({
         status: 'error',
-        error: 'unknown_parameter',
+        code: 'unknown_parameter',
         detail: { unknown: [typo] },
       })
       expect(r.json().suggestion).toContain('`dry_run`')
     }
     expect(readFileSync(copy).equals(before)).toBe(true)
     const deck = await call('deck_build', { dir: join(dir, 'nodeck'), outt: 'x.pptx' })
-    expect(deck.json()).toMatchObject({ error: 'unknown_parameter' })
+    expect(deck.json()).toMatchObject({ code: 'unknown_parameter' })
     expect(deck.json().suggestion).toContain('`out`')
-    const live = await call('live_pages', { ap: 'web' })
-    expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
+    const live = await call('live_status', { ap: 'web' })
+    expect(live.json()).toMatchObject({ code: 'unknown_parameter' })
   })
 
   it('refuses two ways of giving the same content, and an output of another type', async () => {
@@ -639,7 +661,7 @@ describe('mcp server', () => {
       out: join(dir, 'both.docx'),
     })
     expect(both.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       detail: { given: ['markdown', 'html'] },
     })
     expect(existsSync(join(dir, 'both.docx'))).toBe(false)
@@ -648,10 +670,10 @@ describe('mcp server', () => {
       spec: { pages: [] },
       out: join(dir, 'both.pptx'),
     })
-    expect(deck.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(deck.json()).toMatchObject({ code: 'invalid_argument' })
     expect(deck.json().message).toContain('not both')
     const txt = await call('create_docx', { markdown: '# a', out: join(dir, 'a.txt') })
-    expect(txt.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(txt.json()).toMatchObject({ code: 'invalid_argument' })
     expect(txt.json().message).toContain('writes a .docx file')
     expect(existsSync(join(dir, 'a.txt'))).toBe(false)
   })
@@ -681,12 +703,12 @@ describe('mcp server', () => {
       ops: [{ op: 'findReplace', find: first, replace: 'GLADOFFICE' }],
     })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'docs', output_path: copy })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'docs_apply', output_path: copy })
     const after = await call('docs_read', { file: copy, range: '0', full: true })
     expect(after.json().detail.items[0].text).toContain('GLADOFFICE')
   })
 
-  it('spells out the lost ops ahead of a partial batch envelope, without isError', async () => {
+  it('puts the envelope first and spells out the lost ops after it, without isError', async () => {
     const textbox = (slide: number, text: string) => ({
       op: 'addElement',
       target: { slide },
@@ -700,32 +722,33 @@ describe('mcp server', () => {
     const r = await call('slides_apply', {
       file: pptx,
       ops: [textbox(0, 'one'), textbox(7, 'nope'), textbox(0, 'three')],
-      best_effort: true,
+      mode: 'best-effort',
     })
     expect(r.isError).toBe(false)
     expect(r.content).toHaveLength(2)
     const [first, second] = r.content as { text: string }[]
-    expect(first!.text.split('\n')[0]).toBe('partial: 2 of 3 ops applied, 1 failed')
-    expect(first!.text).toMatch(/\n {2}op 1 \(addElement\): .+/)
-    const envelope = JSON.parse(second!.text)
-    expect(envelope).toMatchObject({ status: 'partial', command: 'slides' })
+    expect(second!.text.split('\n')[0]).toBe('partial: 2 of 3 ops applied, 1 failed')
+    expect(second!.text).toMatch(/\n {2}op 1 \(addElement\): .+/)
+    const envelope = JSON.parse(first!.text)
+    expect(envelope).toMatchObject({ status: 'partial', tool: 'slides_apply' })
     expect(envelope.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(envelope.detail.failures[0].index).toBe(1)
-
-    const stopped = await call('slides_apply', {
-      file: pptx,
-      ops: [textbox(0, 'four'), textbox(7, 'nope'), textbox(0, 'six')],
-      stop_on_error: true,
-    })
-    expect(stopped.isError).toBe(false)
-    expect((stopped.content[0] as { text: string }).text.split('\n')[0]).toBe(
-      'partial: 1 of 3 ops applied, 1 failed, 1 skipped',
-    )
 
     const clean = await call('slides_apply', { file: pptx, ops: [textbox(0, 'seven')] })
     expect(clean.isError).toBe(false)
     expect(clean.content).toHaveLength(1)
   })
+
+  it('the MCP convert tool exports an SVG to PDF', async () => {
+    const svg = join(dir, 'mcp-drawing.svg')
+    writeFileSync(
+      svg,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><circle cx="50" cy="50" r="40" fill="#ff8800"/></svg>',
+    )
+    const r = await call('convert', { file: svg, to: 'pdf', out: join(dir, 'mcp-drawing.pdf') })
+    expect(r.isError, r.text).toBe(false)
+    expect(readFileSync(join(dir, 'mcp-drawing.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
+  }, 120_000)
 
   it('the convert tool converts a batch', async () => {
     const batch = join(dir, 'batch-in')
@@ -746,10 +769,12 @@ describe('mcp server', () => {
       out,
     })
     expect(r.isError, r.text).toBe(false)
+    // a skipped file makes the batch partial: the envelope first, then its summary
+    expect((r.content as { text: string }[])[1]!.text).toMatch(/^partial: /)
     const { detail } = r.json()
     expect(detail.converted).toHaveLength(2)
     expect(detail.skipped).toEqual([
-      expect.objectContaining({ reason: 'no --to for its category sheets' }),
+      expect.objectContaining({ message: 'no --to for its category sheets' }),
     ])
     expect(readFileSync(join(out, 'b.html'), 'utf8')).toContain('<h1')
   }, 120_000)
@@ -764,7 +789,7 @@ describe('mcp server', () => {
       'music_read',
       'music_apply',
       'music_check',
-      'create_music',
+      'music_create',
       'music_render',
       'music_harmonize',
       'music_library_search',
@@ -772,14 +797,14 @@ describe('mcp server', () => {
     ])
       expect(tools.map((t) => t.name)).toContain(name)
     const song = join(dir, 'mcp-song.gladmusic')
-    const created = await call('create_music', {
+    const created = await call('music_create', {
       out: song,
       key: 'G major',
       bpm: 90,
       style: 'ballad',
     })
     expect(created.isError, created.text).toBe(false)
-    const fromAbc = await call('create_music', {
+    const fromAbc = await call('music_create', {
       out: join(dir, 'mcp-abc.gladmusic'),
       abc: 'X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |\n',
     })
@@ -806,7 +831,7 @@ describe('mcp server', () => {
     expect(applied.json().detail.check.errors).toBe(0)
     const rejected = await call('music_apply', { file: song, ops: [{ op: 'set_tempo', bpm: 3 }] })
     expect(rejected.isError).toBe(true)
-    expect(rejected.json()).toMatchObject({ error: 'unknown_op' })
+    expect(rejected.json()).toMatchObject({ code: 'unknown_op' })
     expect(rejected.json().message).toMatch(/^op 0 \(set_tempo\) rejected/)
     const check = await call('music_check', { file: song })
     expect(check.json().detail.counts.error).toBe(0)
@@ -960,7 +985,7 @@ describe('mcp server', () => {
     })
     expect(p0.isError).toBe(false)
     expect(p0.json().detail.missing_pages).toEqual([1])
-    expect(p0.json().detail.next).toContain('page 1')
+    expect(p0.json().detail.hint).toContain('page 1')
     expect(p0.json().summary).toContain('01.json')
     expect(p0.json().summary).not.toContain('pending')
 
@@ -979,12 +1004,12 @@ describe('mcp server', () => {
       },
     })
     expect(offPalette.isError).toBe(false)
-    expect(offPalette.json().detail.next).toMatch(/^fix the 1 finding/)
-    expect(offPalette.json().detail.next).toContain('index 0')
+    expect(offPalette.json().detail.hint).toMatch(/^fix the 1 finding/)
+    expect(offPalette.json().detail.hint).toContain('index 0')
 
     const bad = await call('deck_page', { dir: deck, index: 5, page: { elements: [text('x')] } })
     expect(bad.isError).toBe(true)
-    expect(bad.json().error).toBe('out_of_range')
+    expect(bad.json().code).toBe('out_of_range')
 
     const p1 = await call('deck_page', {
       dir: deck,
@@ -992,7 +1017,7 @@ describe('mcp server', () => {
       page: { title: 'Close', type: 'closing', layout: 'closing_cta', elements: [text('Close')] },
     })
     expect(p1.isError).toBe(false)
-    expect(p1.json().detail.next).toContain('deck_build')
+    expect(p1.json().detail.hint).toContain('deck_build')
 
     const built = await call('deck_build', { dir: deck })
     expect(built.isError).toBe(false)
@@ -1048,7 +1073,7 @@ describe('mcp server', () => {
       })
       expect(r.isError).toBe(true)
       const text = (r.content as { text: string }[])[0]!.text
-      expect(JSON.parse(text).error).toBe('outside_allowed_roots')
+      expect(JSON.parse(text).code).toBe('outside_allowed_roots')
       expect(existsSync(join(dir, 'outside'))).toBe(false)
     } finally {
       await client2.close()

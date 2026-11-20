@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-intermezzo-op118-2",
+  "name": "Intermezzo in A, Op. 118 No. 2",
+  "popularity": 57,
+  "work": "Intermezzo in A, Op.118 No.2",
+  "composer": "Johannes Brahms",
+  "description": "An unhurried piano intermezzo in A major sways gently in triple time. Its bright, flowing character makes it an easy backdrop for study or slides.",
+  "sourceNote": "Intermezzo in A, Op.118 No.2. piano; complete individual piece. From N. Simrock, 1892; Mutopia Mutopia-2013/03/23-535; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/brahms-intermezzo-op118-2.gladmusic"
+}

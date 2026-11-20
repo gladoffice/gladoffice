@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
@@ -128,7 +130,7 @@ describe('sheet check', () => {
     expect(codes).toContain('formula_not_evaluated')
     expect(codes).toContain('defined_name_broken')
     expect(codes).toContain('number_overflow')
-    expect(codes).toContain('placeholder_left')
+    expect(codes).toContain('unresolved_placeholder')
     const missingSheets = issues.filter((i) => i.code === 'missing_sheet_ref').map((i) => i.message)
     expect(missingSheets).toHaveLength(3)
     expect(missingSheets.some((m) => m.endsWith("'Also Gone'"))).toBe(true)
@@ -190,7 +192,7 @@ describe('docs check', () => {
     const codes = issues.map((i) => i.code)
     expect(codes).toContain('field_not_evaluated')
     expect(codes).toContain('heading_skip')
-    expect(codes).toContain('placeholder_left')
+    expect(codes).toContain('unresolved_placeholder')
     expect(codes).toContain('broken_ref')
     expect(codes).not.toContain('toc_stale')
     expect(issues.find((i) => i.code === 'broken_ref')).toMatchObject({

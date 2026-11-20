@@ -45,15 +45,21 @@ const r = (value: number) => {
 function paintOut(paint: Paint): unknown {
   if (paint.kind === 'none') return 'none'
   if (paint.kind === 'solid') return paint.color
-  return {
-    from: { x: r(paint.from.x), y: r(paint.from.y) },
-    to: { x: r(paint.to.x), y: r(paint.to.y) },
-    stops: paint.stops.map((stop) => ({
-      offset: r(stop.offset),
-      color: stop.color,
-      ...(stop.opacity === 1 ? {} : { opacity: r(stop.opacity) }),
-    })),
-  }
+  const point = (p: { x: number; y: number }) => ({ x: r(p.x), y: r(p.y) })
+  const stops = paint.stops.map((stop) => ({
+    offset: r(stop.offset),
+    color: stop.color,
+    ...(stop.opacity === 1 ? {} : { opacity: r(stop.opacity) }),
+  }))
+  if (paint.kind === 'radial-gradient')
+    return {
+      type: 'radial',
+      center: point(paint.center),
+      radius: r(paint.radius),
+      ...(paint.focal ? { focal: point(paint.focal) } : {}),
+      stops,
+    }
+  return { from: point(paint.from), to: point(paint.to), stops }
 }
 
 function strokeOut(stroke: Stroke): Json {
@@ -64,6 +70,33 @@ function strokeOut(stroke: Stroke): Json {
     ...(stroke.join === 'miter' ? {} : { join: stroke.join }),
     ...(stroke.dash.length ? { dash: stroke.dash.map(r) } : {}),
     ...(stroke.dashOffset ? { dashOffset: r(stroke.dashOffset) } : {}),
+  }
+}
+
+/** Kept attributes that change how a layer draws, which the model does not hold. */
+const KEPT_ATTRIBUTES = ['filter', 'clip-path', 'mask']
+
+/** Blur and shadow (docs/spec/svg-effects.md), and the kept filter, clip and mask. */
+function effectsOut(node: SceneNode): Json {
+  const kept = KEPT_ATTRIBUTES.filter((name) => node.attrs?.[name] !== undefined)
+  const shadow = node.shadow
+  return {
+    ...(node.blur ? { blur: r(node.blur) } : {}),
+    ...(shadow
+      ? {
+          shadow: {
+            x: r(shadow.x),
+            y: r(shadow.y),
+            blur: r(shadow.blur),
+            color: shadow.color,
+            opacity: r(shadow.opacity),
+          },
+        }
+      : {}),
+    ...(node.blend ? { blend: node.blend } : {}),
+    ...(node.markerStart ? { markerStart: node.markerStart } : {}),
+    ...(node.markerEnd ? { markerEnd: node.markerEnd } : {}),
+    ...(kept.length ? { kept } : {}),
   }
 }
 
@@ -189,6 +222,8 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
     ...(node.visible ? {} : { hidden: true }),
     ...(node.locked ? { locked: true } : {}),
     ...(node.boneId ? { bone: node.boneId } : {}),
+    ...effectsOut(node),
+    ...(node.type === 'group' && node.clip ? { clip: true } : {}),
   }
   if (node.type === 'group') {
     const children = node.children

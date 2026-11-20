@@ -69,7 +69,7 @@ describe('design template tools', () => {
     const zh = await run(['design', 'search', '年度报告', '--category', 'presentation', '--json'])
     expect(zh.json().detail.hits.length).toBeGreaterThan(0)
     const none = await run(['design', 'search', '--json'])
-    expect(none.json().error).toBe('missing_argument')
+    expect(none.json().code).toBe('missing_argument')
   })
 
   // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
@@ -78,7 +78,7 @@ describe('design template tools', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.hint).toMatch(/one page.*--blank/)
     const plain = await run(['design', 'search', 'SaaS website', '--kind', 'site', '--json'])
-    expect(plain.json().detail.hint).toBeUndefined()
+    expect(plain.json().detail.hint).not.toMatch(/one page/)
   })
 
   it('design write fills a template with content by role', async () => {
@@ -151,7 +151,7 @@ describe('design template tools', () => {
       ]),
     )
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
-    // design items chosen for the old design (docs/spec/ai.md, apply_template)
+    // design items chosen for the old design (docs/spec/ai.md, design_apply_template)
     const withItems = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
     writeFileSync(
       file,
@@ -317,7 +317,7 @@ describe('design template tools', () => {
   it('the template tools are MCP tools with typed content', async () => {
     const names = TOOLS.map((t) => t.name)
     expect(names).toEqual(
-      expect.arrayContaining(['template_search', 'apply_template', 'write_content']),
+      expect.arrayContaining(['design_templates', 'design_apply_template', 'design_write']),
     )
     const typed = await loadTypedSchemas()
     expect(typed['content-pages']).toMatchObject({ type: 'array' })

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-snow-inner-corner-right-pixel
+name: Snow-topped soil, inner corner right
+tags: snow, frost, soil, terrain, corner
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-snow piece inner-corner-right
+author: GPT-6.2 Astra xhigh
+legend:
+  W = cloud
+  B = sky.light
+  S = soil
+  D = soil.shade
+pixels
+WDSSSSSSSSSSSSSD
+WWSSSSSSSSSSSSSS
+WWBSSSSSSSSSSSSS
+BBSSSSSSBBSSSSSS
+SSSSSSSSSBSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+DDDSSSSSSSSSSSSS
+SSDSSSSSSSSSSSSS
+SSSSSSSSSSSSSSBB
+SSSSSSSSSSSSSSSB
+SSSSSBBSSSSSSSSS
+SSSSSSSSSSDDSSSS
+SSSSSSSSSSSSSSSS
+DDSSSSSSSSSSSSSD

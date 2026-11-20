@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: CC0-1.0
+id: vehicles-pf-minecart-pixel
+name: Mine cart
+tags: cart, mine, ore, wheel, wagon
+category: vehicles
+view: side
+grid: 16x16
+palette: meadow-24
+fps: 8
+clip: roll = roll-1 roll-2 roll-3 roll-4
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  S = stone
+  s = stone.light
+  D = stone.shade
+  d = soil.shade
+  G = gold
+  g = gold.light
+  H = gold.shade
+frame roll-1
+.......KKK......
+...KK.KgGGK.....
+..KggKggGHHK.KK.
+.KGHHGGGGHHKKgGK
+KKKKKKKKKKKKKKKK
+KsssssSSSSSSSSsK
+.KSSSSSSSSSSDDK.
+.KdsdddddddsddK.
+..KSSSSSSSSDDK..
+..KDDSSSSSSDDK..
+...KKKKKKKKKK...
+..KssK....KssK..
+.KDSSDK..KDSSDK.
+.KDSSDK..KDSSDK.
+..KSSK....KSSK..
+...KK......KK...
+frame roll-2
+.......KKK......
+...KK.KgGGK.....
+..KggKggGHHK.KK.
+.KGHHGGGGHHKKgGK
+KKKKKKKKKKKKKKKK
+KsssssSSSSSSSSsK
+.KSSSSSSSSSSDDK.
+.KdsdddddddsddK.
+..KSSSSSSSSDDK..
+..KDDSSSSSSDDK..
+...KKKKKKKKKK...
+..KDsK....KDsK..
+.KDSSsK..KDSSsK.
+.KSSSDK..KSSSDK.
+..KSDK....KSDK..
+...KK......KK...
+frame roll-3
+.......KKK......
+...KK.KgGGK.....
+..KggKggGHHK.KK.
+.KGHHGGGGHHKKgGK
+KKKKKKKKKKKKKKKK
+KsssssSSSSSSSSsK
+.KSSSSSSSSSSDDK.
+.KdsdddddddsddK.
+..KSSSSSSSSDDK..
+..KDDSSSSSSDDK..
+...KKKKKKKKKK...
+..KDDK....KDDK..
+.KsSSSK..KsSSSK.
+.KsSSSK..KsSSSK.
+..KDDK....KDDK..
+...KK......KK...
+frame roll-4
+.......KKK......
+...KK.KgGGK.....
+..KggKggGHHK.KK.
+.KGHHGGGGHHKKgGK
+KKKKKKKKKKKKKKKK
+KsssssSSSSSSSSsK
+.KSSSSSSSSSSDDK.
+.KdsdddddddsddK.
+..KSSSSSSSSDDK..
+..KDDSSSSSSDDK..
+...KKKKKKKKKK...
+..KsDK....KsDK..
+.KsSSDK..KsSSDK.
+.KDSSSK..KDSSSK.
+..KDSK....KDSK..
+...KK......KK...

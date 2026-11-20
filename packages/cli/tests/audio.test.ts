@@ -9,8 +9,12 @@ import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { AUDIO_OP_NAMES } from '@gladoffice/audio-core/ops'
 import { defaultRegistry } from '../src/cli'
+import { decodeInBrowser } from '../src/formats/audio-decode'
+import { encodeSound } from '../src/formats/audio'
+import { findBrowser } from '../src/formats/diagrams'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { CliError, EXIT } from '../src/result'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -80,11 +84,11 @@ describe('audio command', () => {
     expect(mcp.isError, mcp.text).toBe(false)
     expect(mcp.json().detail.tracks[0].id).toBe(detail.tracks[0].id)
     expect(mcp.text.length).toBeLessThan(3000)
-    // a format Node cannot decode says so
+    // a damaged MP3 says so: the browser cannot decode it, or there is no browser
     writeFileSync(join(dir, 'song.mp3'), new Uint8Array([0xff, 0xfb, 0x90, 0, 0, 0]))
     const mp3 = await cli(['audio', 'read', join(dir, 'song.mp3')], dir)
     expect(mp3.code).not.toBe(0)
-    expect(mp3.json().message).toContain('WAV or FLAC')
+    expect(mp3.json().message).toContain(findBrowser() ? 'damaged' : 'WAV and FLAC')
   })
 
   it('audio_apply trims and normalizes a WAV', async () => {
@@ -120,6 +124,58 @@ describe('audio command', () => {
     expect(codes).not.toContain('leading-silence')
   })
 
+  it('audio_apply compresses and limits a WAV', async () => {
+    const path = voice(dir, 'dynamics.wav')
+    const out = join(dir, 'limited.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'compressor', thresholdDb: -24, ratio: 4, makeupDb: 6 },
+        { op: 'limiter', gainDb: 12, ceilingDb: -2 },
+      ],
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const level = peak(readWav(readFileSync(out)).channels)
+    expect(level).toBeLessThanOrEqual(10 ** (-2 / 20) + 1e-4)
+    expect(level).toBeGreaterThan(0.7)
+  })
+
+  it('audio_apply adds labels a WAV keeps, and audio_render writes a file per label range', async () => {
+    const path = voice(dir, 'labelled.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'addLabel', text: 'Lead-in', at: 0, to: 0.5 },
+        { op: 'addLabel', text: 'Tone', at: 0.5, to: 2.5 },
+        { op: 'addLabel', text: 'Mark', at: 1 },
+      ],
+    })
+    expect(r.isError, r.text).toBe(false)
+    const read = await call('audio_read', { file: path })
+    expect(read.json().detail.labels).toEqual(
+      [
+        { id: 'l1', from: 0, to: 0.5, text: 'Lead-in' },
+        { id: 'l3', from: 1, to: 1, text: 'Mark' },
+        { id: 'l2', from: 0.5, to: 2.5, text: 'Tone' },
+      ]
+        .sort((a, b) => a.from - b.from)
+        .map((l, i) => ({ ...l, id: `l${i + 1}` })),
+    )
+    const parts = await call('audio_render', {
+      file: path,
+      out: join(dir, 'parts', 'take.flac'),
+      labels: true,
+    })
+    expect(parts.isError, parts.text).toBe(false)
+    const files = parts.json().detail.files as string[]
+    expect(files.map((f) => f.split(/[\\/]/).pop())).toEqual([
+      'take 01 Lead-in.flac',
+      'take 02 Tone.flac',
+    ])
+    expect(readFlac(readFileSync(files[1]!)).channels[0]!.length).toBe(2 * RATE)
+  })
+
   it('audio_apply inserts a built-in sound effect', async () => {
     const path = voice(dir, 'sfx.wav')
     const out = join(dir, 'with-sfx.wav')
@@ -139,6 +195,15 @@ describe('audio command', () => {
     })
     expect(bad.isError).toBe(true)
     expect(bad.text).toContain('coin')
+  })
+
+  it('an MP3 encoder failure exits with the conversion code', async () => {
+    const silence = [new Float32Array(1152), new Float32Array(1152)]
+    const error = await encodeSound(silence, 44100, 'mp3', {
+      wasm: Uint8Array.of(0, 1, 2, 3),
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(CliError)
+    expect(error).toMatchObject({ exitCode: EXIT.conversion, reason: 'conversion_failed' })
   })
 
   it('audio_render writes FLAC and MP3', async () => {
@@ -194,5 +259,88 @@ describe('audio command', () => {
     expect(group.isError).toBe(false)
     expect(group.text).toContain('normalize')
     expect(group.text).not.toContain('noiseReduction')
+  })
+})
+
+/** two seconds of a 440 Hz tone at 44.1 kHz, stereo, at -12 dBFS peak */
+function tone(dir: string, name: string) {
+  const rate = 44100
+  const left = new Float32Array(2 * rate)
+  for (let i = 0; i < left.length; i++) left[i] = 0.25 * Math.sin((2 * Math.PI * 440 * i) / rate)
+  const path = join(dir, name)
+  writeFileSync(path, writeWav([left, left.slice()], rate))
+  return path
+}
+
+describe('audio files the browser decodes', () => {
+  it.skipIf(!findBrowser())(
+    "audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
+    async () => {
+      const wav = tone(dir, 'tone.wav')
+      const mp3 = join(dir, 'tone.mp3')
+      expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+      const before = (await cli(['audio', 'read', wav], dir)).json().detail
+      const r = await cli(['audio', 'read', mp3], dir)
+      expect(r.code, r.stdout).toBe(0)
+      const after = r.json().detail
+      expect(after).toMatchObject({ format: 'mp3', sampleRate: 44100, channels: 2 })
+      expect(Math.abs(after.seconds - before.seconds)).toBeLessThan(0.03)
+      expect(Math.abs(after.tracks[0].loudness - before.tracks[0].loudness)).toBeLessThan(0.5)
+      // MCP reads it the same way; an edit of an MP3 goes back in place as MP3 or --out
+      const mcp = await call('audio_read', { file: mp3 })
+      expect(mcp.isError, mcp.text).toBe(false)
+      const out = join(dir, 'tone-cut.wav')
+      const cut = await call('audio_apply', {
+        file: mp3,
+        ops: [{ op: 'trim', from: 0.5, to: 1.5 }],
+        out,
+      })
+      expect(cut.isError, cut.text).toBe(false)
+      expect(readWav(readFileSync(out)).channels[0]!.length).toBe(44100)
+      const ops = join(dir, 'gain.json')
+      writeFileSync(ops, JSON.stringify([{ op: 'gain', db: -6 }]))
+      const inPlace = await cli(['audio', 'apply', mp3, '--ops', ops], dir)
+      expect(inPlace.code, inPlace.stdout).toBe(0)
+      const again = (await cli(['audio', 'read', mp3], dir)).json().detail
+      expect(again.format).toBe('mp3')
+      expect(again.tracks[0].loudness).toBeLessThan(after.tracks[0].loudness - 5)
+    },
+    120_000,
+  )
+
+  it('an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step', async () => {
+    const err = (await decodeInBrowser(
+      new Uint8Array([0xff, 0xfb, 0x90, 0]),
+      'song.mp3',
+      () => null,
+    ).then(
+      () => undefined,
+      (e: unknown) => e,
+    )) as { message: string; code: string; suggestion: string }
+    expect(err.code).toBe('unavailable')
+    expect(err.message).toContain('WAV and FLAC')
+    expect(err.suggestion).toContain('Chrome')
+    expect(err.suggestion).toContain('WAV or FLAC')
+  })
+
+  it('info describes sound files from their headers', async () => {
+    const wav = tone(dir, 'info.wav')
+    const r = await cli(['info', wav], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      format: 'wav',
+      seconds: 2,
+      sample_rate: 44100,
+      channels: 2,
+    })
+    const flac = join(dir, 'info.flac')
+    expect((await cli(['audio', 'render', wav, '--out', flac], dir)).code).toBe(0)
+    expect((await cli(['info', flac], dir)).json().detail).toMatchObject({ seconds: 2 })
+    const mp3 = join(dir, 'info.mp3')
+    expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+    const m = await cli(['info', mp3], dir)
+    expect(m.code, m.stdout).toBe(0)
+    expect(m.json().detail).toMatchObject({ format: 'mp3', sample_rate: 44100 })
+    expect(m.json().summary).toContain('audio read')
   })
 })

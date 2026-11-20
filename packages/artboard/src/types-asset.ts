@@ -27,6 +27,12 @@ export interface AssetRig {
   bones: Record<string, AssetBone>
 }
 
+/** a pixel `frames` asset's clips: frame names in play order, at `fps` (svg-asset-library.md, 15) */
+export interface AssetFrames {
+  fps: number
+  clips: Record<string, string[]>
+}
+
 /**
  * where an asset came from (svg-asset-library.md, 13 Provenance): its library or sample id,
  * and the library pack it was read from (only for a library asset chosen from the source)
@@ -34,4 +40,14 @@ export interface AssetRig {
 export interface AssetProvenance {
   assetId?: string
   assetPack?: string
+}
+
+/**
+ * an asset group's own fields: its provenance and, for a pixel `frames` asset
+ * (svg-asset-library.md, 15 Hosts), the asset group's clips and a frame group's frame, whose
+ * step opacity is its own, not a factor of its rest opacity
+ */
+export interface AssetGroup extends AssetProvenance {
+  assetFrames?: AssetFrames
+  assetFrame?: string
 }

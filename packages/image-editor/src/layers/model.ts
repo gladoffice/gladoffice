@@ -6,7 +6,7 @@
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
 import type { Step } from '../history'
 import type { Key } from '../i18n'
-import { blank, clone, type BlendMode, type Layer, type Pixels } from '../pixels'
+import { blank, clone, type BlendMode, type Layer, type LayerStyle, type Pixels } from '../pixels'
 import { composite, mergeInto } from './composite'
 
 /** a layer's own fields, to put a structural step back */
@@ -223,6 +223,17 @@ export function ungroup(doc: PictureDoc): void {
     doc.layers.splice(at, 1)
     doc.active = Math.max(0, layer === group ? at - 1 : doc.layers.indexOf(layer))
     doc.target = 'pixels'
+  })
+}
+
+/** a pixel layer's new style (or none), one step named Layer style; nothing when it is the same */
+export function setStyle(doc: PictureDoc, i: number, style: LayerStyle | undefined): void {
+  const layer = doc.layers[i]!
+  const empty = (s: LayerStyle | undefined) => !s || !Object.values(s).some(Boolean)
+  if (layer.kind || JSON.stringify(empty(layer.style) ? {} : layer.style) === JSON.stringify(empty(style) ? {} : style)) return
+  restructure(doc, 'layerStyle', () => {
+    if (style === undefined || empty(style)) delete layer.style
+    else layer.style = style
   })
 }
 

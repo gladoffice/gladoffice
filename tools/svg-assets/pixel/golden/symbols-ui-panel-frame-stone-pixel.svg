@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="984" height="984" shape-rendering="crispEdges">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"symbols-ui-panel-frame-stone-pixel","name":"Stone panel frame (9-slice sheet)","tags":["panel","frame","ui","stone","dialog","window"],"category":"symbols","style":"pixel","view":"icon","rig":"none","ground":null,"size":null,"swatches":[{"id":"ink","color":"#2A1F33"},{"id":"cloud","color":"#F6F8FB"},{"id":"stone","color":"#8E91A3","tones":{"light":"#BCC0CC","shade":"#5F6274"}}],"bones":{},"poses":{},"author":"Opus 5.5 (golden sample)","pixel":{"grid":[24,24],"zoom":41,"palette":"meadow-24","tile":{"kind":"slice9","set":"ui-panel-stone","piece":"sheet"}}}</gladoffice:asset></metadata>
+<path data-gladoffice-swatch="ink" fill="#2A1F33" d="M1 0h22v1h-22zM0 1h1v22h-1zM23 1h1v22h-1zM3 3h18v1h-18zM3 4h1v17h-1zM20 4h1v17h-1zM4 20h16v1h-16zM1 23h22v1h-22z"/>
+<path data-gladoffice-swatch="cloud" fill="#F6F8FB" d="M4 4h16v16h-16z"/>
+<path data-gladoffice-swatch="stone" fill="#8E91A3" d="M22 1h1v1h-1zM3 2h18v1h-18zM2 3h1v18h-1zM21 3h1v18h-1zM3 21h18v1h-18zM1 22h1v1h-1z"/>
+<path data-gladoffice-swatch="stone.light" fill="#BCC0CC" d="M1 1h21v1h-21zM1 2h2v1h-2zM21 2h1v1h-1zM1 3h1v19h-1zM2 21h1v1h-1zM21 21h1v1h-1z"/>
+<path data-gladoffice-swatch="stone.shade" fill="#5F6274" d="M22 2h1v21h-1zM2 22h20v1h-20z"/>
+</svg>

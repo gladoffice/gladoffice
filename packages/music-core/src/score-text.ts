@@ -17,7 +17,10 @@ import { parseKey, pitchName } from './theory'
 
 const DURATION = (e: NoteEvent) => `${e.dur.base}${'.'.repeat(e.dur.dots ?? 0)}`
 
-/** One bar's events as `F#5/4 r/8 D5/2~` (~ is a tie). */
+/**
+ * One bar's events as `F#5/4 r/8 D5/2~` (~ is a tie); `parseBarsText` (score-text-parse.ts)
+ * reads it back.
+ */
 function eventsText(events: NoteEvent[], key: ReturnType<typeof parseKey>): string {
   return events
     .map((e) => {
@@ -50,7 +53,9 @@ function eventsText(events: NoteEvent[], key: ReturnType<typeof parseKey>): stri
         e.tech ? `tech=${e.tech}` : '',
         e.ottava ? `ottava=${e.ottava}` : '',
         e.words?.length ? `words=${e.words.map((w) => JSON.stringify(w)).join(',')}` : '',
-        e.rehearsal !== undefined ? `rehearsal=${e.rehearsal}` : '',
+        e.rehearsal !== undefined
+          ? `rehearsal=${/[\s"|]/.test(e.rehearsal) ? JSON.stringify(e.rehearsal) : e.rehearsal}`
+          : '',
         // schema 4: a syllable per verse; "-" when a hyphen follows it, "_" for a melisma
         ...(e.lyric ?? []).map(
           (l) =>
@@ -90,7 +95,11 @@ export function scoreText(doc: MusicDoc, only?: string): string {
       lines.push(
         `  mix in this section: ${Object.entries(s.mix)
           .map(([track, m]) =>
-            [track, m.mute ? 'muted' : '', m.gainDb ? `${m.gainDb > 0 ? '+' : ''}${m.gainDb} dB` : '']
+            [
+              track,
+              m.mute ? 'muted' : '',
+              m.gainDb ? `${m.gainDb > 0 ? '+' : ''}${m.gainDb} dB` : '',
+            ]
               .filter(Boolean)
               .join(' '),
           )

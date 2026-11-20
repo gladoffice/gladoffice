@@ -1,0 +1,412 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The .px editor page (README.md in this folder, "The editor"). editor.mjs fills in the
+     format code and the palettes; open the page it writes, or let it serve this one. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pixel editor</title>
+    <style>
+      :root {
+        --bg: #ecebe6;
+        --panel: #fbfaf7;
+        --ink: #23212b;
+        --muted: #6b6878;
+        --line: #d6d3cb;
+        --accent: #2f6fd0;
+        --error: #c23b30;
+        --warn: #b3552e;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1e1d24;
+          --panel: #2a2932;
+          --ink: #ecebf2;
+          --muted: #a09eae;
+          --line: #3c3a46;
+          --accent: #7aa7ff;
+          --error: #ff7a6e;
+          --warn: #f0a070;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      header .name {
+        font-weight: 600;
+        margin-right: 8px;
+      }
+      header .sep {
+        width: 1px;
+        height: 20px;
+        background: var(--line);
+        margin: 0 4px;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 3px 8px;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      label {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        cursor: pointer;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr) 300px;
+        gap: 12px;
+        padding: 12px;
+        align-items: start;
+      }
+      @media (max-width: 1000px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .list {
+        max-height: 260px;
+        overflow: auto;
+      }
+      .list button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        padding: 2px 4px;
+        border-radius: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .list button[aria-current='true'] {
+        background: var(--bg);
+        font-weight: 600;
+      }
+      .chip {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+        border: 1px solid transparent;
+        padding: 2px 4px;
+      }
+      .chip .sw {
+        width: 18px;
+        height: 18px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        flex: none;
+        background-clip: padding-box;
+      }
+      .chip .sw.none {
+        background: repeating-conic-gradient(#0000 0 25%, #8884 0 50%) 0 0 / 8px 8px;
+      }
+      .chip code {
+        font-weight: 700;
+        width: 1.2em;
+      }
+      .chips-add {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 6px;
+      }
+      .chips-add button {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border-radius: 3px;
+      }
+      .stage {
+        overflow: auto;
+        max-height: calc(100vh - 140px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      .checker {
+        background: repeating-conic-gradient(#0000 0 25%, #8883 0 50%) 0 0 / 16px 16px;
+      }
+      #canvas {
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .status {
+        margin-top: 6px;
+        color: var(--muted);
+        min-height: 1.4em;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: flex-end;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .frames {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .frames button {
+        padding: 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 11px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 260px;
+        font:
+          12px/1.25 ui-monospace,
+          monospace;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 6px;
+        white-space: pre;
+      }
+      #mapText {
+        min-height: 120px;
+      }
+      .problems div {
+        padding: 1px 0;
+      }
+      .problems .error {
+        color: var(--error);
+      }
+      .problems .warning {
+        color: var(--warn);
+      }
+      .problems .ok {
+        color: var(--muted);
+      }
+      .bottom {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 1000px) {
+        .bottom {
+          grid-template-columns: 1fr;
+        }
+      }
+      .hidden {
+        display: none !important;
+      }
+      kbd {
+        font:
+          11px ui-monospace,
+          monospace;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="name" id="fileName">untitled.px</span>
+      <button type="button" id="new">New</button>
+      <button type="button" id="open">Open…</button>
+      <input type="file" id="openInput" accept=".px,.pxmap,text/plain" multiple class="hidden" />
+      <button type="button" id="save" title="Ctrl+S">Save</button>
+      <button type="button" id="saveSvg">Download SVG</button>
+      <span class="sep"></span>
+      <button type="button" data-tool="pencil" title="Pencil (B); right button erases">
+        Pencil
+      </button>
+      <button type="button" data-tool="erase" title="Eraser (E)">Erase</button>
+      <button type="button" data-tool="fill" title="Fill (F)">Fill</button>
+      <button type="button" data-tool="pick" title="Pick a colour (I, or Alt+click)">Pick</button>
+      <span class="sep"></span>
+      <button type="button" id="undo" title="Ctrl+Z">Undo</button>
+      <button type="button" id="redo" title="Ctrl+Y">Redo</button>
+      <span class="sep"></span>
+      <label title="Show the previous frame (and the next, fainter) under this one (O)"
+        ><input type="checkbox" id="onion" checked /> Onion skin</label
+      >
+      <label title="Grid lines (G)"><input type="checkbox" id="grid" checked /> Grid</label>
+      <label title="The ground line (the first frame's lowest row) and the anchor column"
+        ><input type="checkbox" id="guides" checked /> Ground and anchor</label
+      >
+      <label
+        >View
+        <select id="view"></select
+      ></label>
+      <label
+        >Zoom
+        <select id="zoom"></select
+      ></label>
+    </header>
+    <main>
+      <div>
+        <section id="filesPanel" class="hidden">
+          <h2>Files</h2>
+          <input
+            type="search"
+            id="filter"
+            placeholder="Filter"
+            style="width: 100%; margin-bottom: 6px"
+          />
+          <div class="list" id="files"></div>
+        </section>
+        <section>
+          <h2>Colours</h2>
+          <div id="legend"></div>
+          <div class="muted" style="margin-top: 6px">Add a palette colour:</div>
+          <div class="chips-add" id="paletteAdd"></div>
+        </section>
+        <section>
+          <h2>Locked edges</h2>
+          <div class="muted" style="margin-bottom: 4px">
+            Locked rows and columns cannot be painted (on for tiles).
+          </div>
+          <label><input type="checkbox" data-lock="top" /> Top</label>
+          <label><input type="checkbox" data-lock="right" /> Right</label>
+          <label><input type="checkbox" data-lock="bottom" /> Bottom</label>
+          <label><input type="checkbox" data-lock="left" /> Left</label>
+        </section>
+      </div>
+      <div>
+        <div class="stage"><canvas id="canvas" class="checker"></canvas></div>
+        <div class="status" id="status"></div>
+        <section style="margin-top: 12px">
+          <h2>Frames</h2>
+          <div class="frames" id="frames"></div>
+          <div class="row" style="margin-top: 6px">
+            <button type="button" id="addFrame" title="Copy this frame after it">
+              Duplicate frame
+            </button>
+            <button type="button" id="renameFrame">Rename</button>
+            <button type="button" id="deleteFrame">Delete</button>
+            <span class="muted"><kbd>[</kbd> <kbd>]</kbd> previous / next frame</span>
+          </div>
+        </section>
+      </div>
+      <div>
+        <section>
+          <h2>Preview</h2>
+          <div class="row" id="previews"></div>
+        </section>
+        <section>
+          <h2>Playback</h2>
+          <div class="row">
+            <select id="clip"></select>
+            <button type="button" id="play" title="Space">Play</button>
+            <label>fps <input type="number" id="fps" min="1" max="30" style="width: 4em" /></label>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <canvas id="player" class="checker"></canvas>
+          </div>
+        </section>
+        <section>
+          <h2>Map</h2>
+          <div class="row">
+            <select id="mapPick">
+              <option value="">No map</option>
+            </select>
+            <label><input type="checkbox" id="mapAnimate" /> Animate</label>
+          </div>
+          <div class="muted" id="mapNote" style="margin: 4px 0"></div>
+          <div style="overflow: auto; max-height: 360px">
+            <canvas id="map" class="checker"></canvas>
+          </div>
+          <textarea
+            id="mapText"
+            spellcheck="false"
+            placeholder="cell: 16x16&#10;zoom: 2&#10;legend:&#10;  a = tiles-pf-grass-top-pixel&#10;rows:&#10;aaaa"
+          ></textarea>
+        </section>
+      </div>
+      <div class="bottom">
+        <section>
+          <h2>Source (.px) — edits here show at once</h2>
+          <textarea id="source" spellcheck="false"></textarea>
+        </section>
+        <section>
+          <h2>Checks</h2>
+          <div class="problems" id="problems"></div>
+        </section>
+      </div>
+    </main>
+    <script>
+      /*__PX__*/
+    </script>
+    <script>
+      /*__EDITOR__*/
+    </script>
+  </body>
+</html>

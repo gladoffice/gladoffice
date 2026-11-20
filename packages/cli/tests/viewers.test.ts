@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewers' read tools and conversions in the CLI and MCP server (docs/spec/viewers.md, AI ›
 // CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
-// file one of the decoder's own fixtures.
+// file one of the decoder's own fixtures. Built with the Beta formats switch on, so DjVu, XPS
+// and DXF are read too (tests/beta-formats.test.ts checks the Alpha build without them).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { strToU8, unzipSync, zipSync } from 'fflate'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { writeEpub, xhtmlDocument, type Book } from '@gladoffice/ebook/epub-write'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir } from './helpers'
+
+vi.mock(import('@gladoffice/platform/features'), async (original) => ({
+  ...(await original()),
+  FEATURE_BETA_FORMATS: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const FONT = join(REPO, 'packages/ui/src/fonts/Carlito-Regular.ttf')
@@ -313,7 +319,7 @@ describe('viewer read tools', () => {
 
     const missing = await call('ebook_read', { file: path, part: 'chapter:9' })
     expect(missing.isError).toBe(true)
-    expect(missing.json().error).toBe('out_of_range')
+    expect(missing.json().code).toBe('out_of_range')
   })
 
   it('ebook_read reads an FB2 book and says MOBI needs the app', async () => {
@@ -331,7 +337,7 @@ describe('viewer read tools', () => {
     mobi.write('BOOKMOBI', 60)
     const r = await call('ebook_read', { file: file('old.mobi', mobi) })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ error: 'unsupported' })
+    expect(r.json()).toMatchObject({ code: 'unavailable', exit_code: 4, detail: { needs: 'app' } })
     expect(r.json().message).toContain('GladOffice app')
   })
 
@@ -402,36 +408,36 @@ describe('viewer read tools', () => {
     })
   })
 
-  it('archive_list lists a zip and a tar.gz', async () => {
+  it('archive_read lists a zip and a tar.gz', async () => {
     const zip = file(
       'bundle.zip',
       zipSync({ 'notes.txt': strToU8('zip text'), 'pics/dot.png': new Uint8Array(PNG) }),
     )
-    const listed = (await ok('archive_list', { file: zip })).detail
+    const listed = (await ok('archive_read', { file: zip })).detail
     expect(listed).toMatchObject({ format: 'zip', files: 2 })
     expect(listed.data.map((e: { path: string }) => e.path)).toEqual(
       expect.arrayContaining(['notes.txt', 'pics/dot.png']),
     )
-    const entry = (await ok('archive_list', { file: zip, part: 'entry:notes.txt' })).detail
+    const entry = (await ok('archive_read', { file: zip, part: 'entry:notes.txt' })).detail
     expect(entry.text).toBe('zip text')
-    const binary = await call('archive_list', { file: zip, part: 'entry:pics/dot.png' })
+    const binary = await call('archive_read', { file: zip, part: 'entry:pics/dot.png' })
     expect(binary.isError).toBe(true)
 
     const tgz = file('src.tar.gz', gzipSync(tar({ 'src/a.txt': 'alpha', 'src/b.txt': 'beta' })))
-    const tarred = (await ok('archive_list', { file: tgz })).detail
+    const tarred = (await ok('archive_read', { file: tgz })).detail
     expect(tarred.format).toBe('tar')
     expect(tarred.data.map((e: { path: string }) => e.path)).toEqual(['src/a.txt', 'src/b.txt'])
-    expect((await ok('archive_list', { file: tgz, part: 'entry:src/b.txt' })).detail.text).toBe(
+    expect((await ok('archive_read', { file: tgz, part: 'entry:src/b.txt' })).detail.text).toBe(
       'beta',
     )
   })
 
-  it('font_info gives the names and the glyph count', async () => {
-    const detail = (await ok('font_info', { file: FONT })).detail
+  it('font_read gives the names and the glyph count', async () => {
+    const detail = (await ok('font_read', { file: FONT })).detail
     expect(detail).toMatchObject({ family: 'Carlito GO', style: 'Regular', format: 'sfnt' })
     expect(detail.glyphs).toBeGreaterThan(1000)
     expect(detail.scripts).toContain('Latin')
-    const coverage = (await ok('font_info', { file: FONT, part: 'coverage' })).detail
+    const coverage = (await ok('font_read', { file: FONT, part: 'coverage' })).detail
     expect(coverage.data[0]).toMatchObject({ block: 'Basic Latin' })
   })
 
@@ -448,7 +454,7 @@ describe('viewer read tools', () => {
     ttc.set(sfnt, 20)
     const tables = view.getUint16(24)
     for (let i = 0; i < tables; i++) view.setUint32(32 + 16 * i + 8, view.getUint32(32 + 16 * i + 8) + 20)
-    const detail = (await ok('font_info', { file: file('Pair.ttc', ttc) })).detail
+    const detail = (await ok('font_read', { file: file('Pair.ttc', ttc) })).detail
     expect(detail).toMatchObject({
       family: 'Carlito GO',
       format: 'collection',
@@ -489,7 +495,7 @@ describe('Beta viewer read tools', () => {
         readFileSync(join(REPO, 'packages/djvu/tests/fixtures/indirect.djvu')),
       ),
     })
-    expect(indirect.json()).toMatchObject({ error: 'unsupported' })
+    expect(indirect.json()).toMatchObject({ code: 'unsupported' })
     expect(indirect.json().message).toContain('other files')
   })
 
@@ -591,6 +597,20 @@ describe('viewer conversions', () => {
     expect(Object.keys(zip).some((name) => name.endsWith('.opf'))).toBe(true)
   })
 
+  it('convert md→epub titles the book with the first heading, else the file name', async () => {
+    const opf = (out: string) => {
+      const zip = unzipSync(readFileSync(out))
+      const name = Object.keys(zip).find((n) => n.endsWith('.opf'))!
+      return /<dc:title[^>]*>([^<]*)</.exec(new TextDecoder().decode(zip[name]))?.[1]
+    }
+    const md = file('story.md', 'Intro line.\n\n# The Lighthouse Keeper\n\nText.\n')
+    expect(opf((await ok('convert', { file: md, to: 'epub' })).output_path)).toBe(
+      'The Lighthouse Keeper',
+    )
+    const plain = file('plain.md', 'No heading here.\n')
+    expect(opf((await ok('convert', { file: plain, to: 'epub' })).output_path)).toBe('plain')
+  })
+
   it('convert md→epub embeds a picture beside the Markdown file and warns about one it cannot read', async () => {
     file('dot.png', PNG)
     const md = file('pictures.md', '# Pics\n\nText\n\n![A dot](dot.png)\n\n![Gone](missing.png)\n')
@@ -636,8 +656,8 @@ describe('viewer conversions', () => {
       'email_read',
       'notebook_read',
       'calendar_read',
-      'archive_list',
-      'font_info',
+      'archive_read',
+      'font_read',
       'paged_read',
       'cad_read',
     ])
@@ -645,5 +665,18 @@ describe('viewer conversions', () => {
     expect(r.text).not.toMatch(/`gladoffice /)
     const cli = await run(['guide', 'viewers'], { cwd: dir })
     expect(cli.stdout).toContain('gladoffice ebook read')
+  })
+
+  it('every viewer reads with read; archive list and font info stay as the same reads', async () => {
+    const zip = join(dir, 'verbs.zip')
+    writeFileSync(zip, zipSync({ 'a.txt': strToU8('a') }))
+    for (const verb of ['read', 'list']) {
+      const r = await run(['archive', verb, zip, '--json'], { cwd: dir })
+      expect(r.code).toBe(0)
+      expect(r.json().detail).toMatchObject({ format: 'zip', files: 1 })
+    }
+    for (const verb of ['read', 'info'])
+      expect((await run(['font', verb, FONT, '--json'], { cwd: dir })).code).toBe(0)
+    expect((await run(['help', 'archive'], { cwd: dir })).stdout).toContain('archive read <file>')
   })
 })

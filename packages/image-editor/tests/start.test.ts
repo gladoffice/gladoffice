@@ -7,6 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor as mountTab } from '../src/shell.svelte'
+import startCard from '../src/StartCard.svelte?raw'
 import { at, mountEditor, stubBrowser } from './harness'
 
 beforeEach(() => {
@@ -90,6 +91,31 @@ describe('start card', () => {
     await fireEvent.pointerDown(other.$('[data-pe-canvas]')!, { clientX: 10, clientY: 10, button: 0, buttons: 1, pointerId: 1 })
     await waitFor(() => expect(other.$('[data-pe-start]')).toBeNull())
     expect([other.doc.width, other.doc.height]).toEqual([40, 30])
+  })
+
+  it('a press on the start card does nothing; a press outside it starts the picture', async () => {
+    const { doc, $ } = mountEditor({ start: { open() {} } })
+    await waitFor(() => expect($('[data-pe-start]')).not.toBeNull())
+    // the card's whole surface takes the pointer (jsdom lays nothing out, so the rule is read
+    // from the styles): no `pointer-events: none` lets a press through to the canvas below
+    expect(startCard).not.toMatch(/pointer-events:\s*none/)
+    const canvasPress = vi.fn()
+    const press = { clientX: 10, clientY: 10, button: 0, buttons: 1, pointerId: 1 }
+    $('[data-pe-canvas]')!.addEventListener('pointerdown', canvasPress)
+    // presses on its blank parts: the surface and the heading
+    for (const blank of [$('[data-pe-start]')!, $('[data-pe-start] h2')!]) {
+      await fireEvent.pointerDown(blank, press)
+      await fireEvent.pointerUp(blank, press)
+      await fireEvent.click(blank)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(canvasPress).not.toHaveBeenCalled()
+    expect($('[data-pe-start]')).not.toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    // a press on the canvas outside the card still reaches the tool and hides the card
+    await fireEvent.pointerDown($('[data-pe-canvas]')!, press)
+    expect(canvasPress).toHaveBeenCalledOnce()
+    await waitFor(() => expect($('[data-pe-start]')).toBeNull())
   })
 
   it("the start card's Open image and Paste run File › Open and Edit › Paste", async () => {

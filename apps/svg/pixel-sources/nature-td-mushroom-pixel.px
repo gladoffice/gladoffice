@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-td-mushroom-pixel
+name: Mushrooms
+tags: mushrooms, toadstools, fungi, woodland, stems
+category: nature
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  W = wood
+  P = wood.light
+  S = sand
+  C = paper
+  A = stone.light
+  F = clay
+pixels
+................
+................
+......KKKK......
+.....KSSFFK.....
+....KSFFFFFK....
+....KFFPFFFK....
+..KKKWWWPPWK....
+.KSPPKKKKKK.....
+KPPPPKKCAAKKK...
+KWWWPKKCCAKSFK..
+.KKKK..KCAKWWK..
+.KCAK..KCAKKKK..
+.KCAK..KCAKKCK..
+.KCAK..KCAKKAK..
+.KCAK..KCAKKAK..
+.KKKK..KKKKKKK..

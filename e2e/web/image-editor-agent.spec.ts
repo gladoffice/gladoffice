@@ -64,3 +64,37 @@ test('the assistant applies levels and a crop to a picture as undoable steps', a
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
   await expect(undo).toBeDisabled()
 })
+
+// Retouch ops (Beta; docs/spec/image-editor.md, AI → Retouch ops)
+test('the assistant clones and dodges a picture as undoable steps', async ({ page }) => {
+  await mockMessages(page, [
+    toolReply('image_apply', { ops: [{ op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 100, height: 100, color: '#204080' }] }),
+    toolReply('image_apply', { ops: [{ op: 'cloneStamp', source: [50, 50], points: [[600, 400]], size: 40, hardness: 100 }] }),
+    toolReply('image_apply', { ops: [{ op: 'tone', mode: 'dodge', points: [[600, 400]], size: 40, hardness: 100, exposure: 100 }] }),
+    textReply('Stamped the square into the middle and lightened it.'),
+  ])
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
+  await configureProvider(page)
+  await page.locator('#agent-dock-button').click()
+  const dock = page.locator('#agent-dock')
+  const composer = dock.getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Stamp the square into the middle, then lighten it.')
+  await composer.press('Enter')
+  await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText('Stamped the square')
+
+  const history = root.locator('[data-pe-panel="history"]')
+  await expect(history.getByRole('button')).toHaveText(['Open', 'AI: Shapes', 'AI: Clone stamp', 'AI: Dodge'])
+  // dodged: lighter than the stamped colour, still blue
+  const lit = await centre(canvas)
+  expect(lit[2]!).toBeGreaterThan(lit[0]!)
+  expect(lit[0]!).toBeGreaterThan(0x20)
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  await undo.click()
+  await expect.poll(() => centre(canvas)).toEqual([0x20, 0x40, 0x80])
+  await undo.click()
+  await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
+})

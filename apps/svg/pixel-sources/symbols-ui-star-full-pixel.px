@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-star-full-pixel
+name: Star, full
+tags: star, full, gold, icon, status
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = gold.light
+  G = gold
+  D = gold.shade
+pixels
+...KK...
+..KLGK..
+KKKLGKKK
+KLLGGGDK
+.KLGGDK.
+.KGGGDK.
+KGGKKGDK
+KKK..KKK

@@ -11315,6 +11315,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "mappa GDR vista dall’alto",
+        "mappa del mondo di gioco",
+        "mappa a tessere di 16 pixel",
+        "vista ortogonale dall’alto",
+        "set di tessere per villaggio",
+        "tetti di tegole rosse",
+        "erba e sentieri sabbiosi",
+        "tessere di riva",
+        "alberi e recinti",
+        "personaggi in miniatura su tessera",
+        "riquadro di dialogo a 9 sezioni",
+        "palette di sedici colori",
+        "avventura su tessere",
+        "mappa di gioco di ruolo"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "livello platform",
+        "livello a scorrimento laterale",
+        "griglia di tessere da 16 pixel",
+        "tessere di terreno erboso",
+        "blocchi di mattoni",
+        "piattaforme sospese",
+        "monete e forzieri",
+        "colline in parallasse",
+        "nuvole in parallasse",
+        "cielo diurno luminoso",
+        "contorno scuro di 1 pixel",
+        "ingrandimento a fattore intero",
+        "grafica per giochi di salti e corsa",
+        "set di tessere per livelli"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

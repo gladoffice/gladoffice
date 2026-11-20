@@ -136,7 +136,10 @@ export function clipFromAudio(
   })
 }
 
-/** a built-in sound's clip at the playhead `at` (ms): its id, English name and length */
+/**
+ * a built-in sound's clip at the playhead `at` (ms): its id, English name and length; a loop
+ * sound's clip loops, so lengthening it repeats it (docs/spec/sound-effects.md, SFX1)
+ */
 export function clipFromSound(
   doc: Pick<ArtboardDocument, 'audio'>,
   id: SfxId,
@@ -145,7 +148,14 @@ export function clipFromSound(
 ): ClipResult {
   if (!isSfxId(id)) return { ok: false, reason: 'not-audio' }
   const info = sfxInfo(id)
-  return made(doc, { track: lane, src: id, name: info.label, at, ms: info.seconds * 1000 })
+  return made(doc, {
+    track: lane,
+    src: id,
+    name: info.label,
+    at,
+    ms: info.seconds * 1000,
+    ...(info.loop ? { loop: true } : {}),
+  })
 }
 
 /**

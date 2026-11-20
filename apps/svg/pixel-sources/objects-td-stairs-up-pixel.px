@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-stairs-up-pixel
+name: Stairs up
+tags: stairs, landing, wood, handrail, interior
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  S = wood
+  P = wood.light
+  H = sand
+pixels
+...KSHHHHHHSK...
+...KSHHHHHHPK...
+...KSPPPPPPPK...
+...KSDDDDDDPK...
+...KSSSSSSSSP...
+..KSPPPPPPPSP...
+..KSDDDDDDDSP...
+..KSSSSSSSSSP...
+..KSPPPPPPPPSP..
+..KSDDDDDDDDSP..
+..KSSSSSSSSSSKP.
+.KSPPPPPPPPPSKP.
+.KSDDDDDDDDDSKK.
+.KSSSSSSSSSSSKK.
+.KSPPPPPPPPPPSK.
+KKKKKKKKKKKKKKKK

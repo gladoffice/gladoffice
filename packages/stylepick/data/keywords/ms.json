@@ -11312,6 +11312,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "peta RPG pandangan atas",
+        "peta dunia permainan",
+        "peta jubin 16 piksel",
+        "pandangan atas ortogon",
+        "set jubin kampung",
+        "bumbung genting merah",
+        "rumput dan denai berpasir",
+        "jubin tepian air",
+        "pokok dan pagar",
+        "watak kecil pada jubin",
+        "kotak dialog 9 bahagian",
+        "palet enam belas warna",
+        "pengembaraan berasaskan jubin",
+        "peta permainan main peranan"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "peringkat permainan platform",
+        "peringkat tatal sisi",
+        "grid jubin 16 piksel",
+        "jubin tanah berumput",
+        "blok bata",
+        "pelantar terapung",
+        "syiling dan peti",
+        "bukit paralaks",
+        "awan paralaks",
+        "langit siang yang cerah",
+        "garis luar gelap 1 piksel",
+        "pembesaran gandaan bulat",
+        "seni permainan lari dan lompat",
+        "set jubin peringkat"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tarrega-lagrima",
+  "name": "Lágrima",
+  "popularity": 41,
+  "work": "Lágrima",
+  "composer": "Francisco Tárrega",
+  "description": "This 90-second solo for nylon-string guitar has a lilting three-beat pulse in E major. Its bright, unhurried sound suits slides or the close of a video.",
+  "sourceNote": "Lágrima. guitar; complete original guitar work. From PDMX per-score 1946316 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/tarrega-lagrima.gladmusic"
+}

@@ -64,6 +64,9 @@ export function patchRegion(
   ]
 }
 
+/** how far round its stroke the spot healing brush searches: max(24, the brush size) px */
+export const spotHealMargin = (size: number): number => Math.max(24, size)
+
 /** fills the hole of a picture: the patch worker, or a stand-in in tests */
 export type Fill = (
   picture: Picture,

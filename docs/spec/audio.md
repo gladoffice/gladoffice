@@ -221,7 +221,7 @@ the sound on both sides of the point and shortens the track`.
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
   right after Quick access (shell.md, Editor families › Library button: a speaker icon, the
   label hidden at 760 px and narrower, the tooltip and name "Sound effects") opens a small popover (titled Sound effects, below the
-  button; Escape or a click outside closes it, the focus back on the button) with the 22
+  button; Escape or a click outside closes it, the focus back on the button) with the 101
   built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
   click opens the file chooser. Each sound is a row: a play
   button ("Play Applause") that previews it once through its own player (the transport
@@ -237,7 +237,7 @@ the sound on both sides of the point and shortens the track`.
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
-  these sounds ("22 sound effects", the length of the same list) and links to
+  these sounds ("101 sound effects", the length of the same list) and links to
   (since 2026-11-18: the sound effects library at `#/sounds`, libraries.md 4; the popover
   links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
@@ -314,6 +314,192 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
     with that sentence and Try again, which decodes the file again, as a cancelled Docs
     conversion does (docs-format-entry.md). Nothing is saved or recovered for that tab.
 
+## More effects
+
+Alpha (owner decision, 2026-11-19: finished Beta-gap features ship in Alpha; plan 2026-11-18, audit row A2). No feature switch: the entry point is
+the Effects menu, where each effect is one more row after Reverse, in the order below, and
+its dialog is the same modal effect dialog as Gain's (Preview, Cancel, Apply; on the
+selection or the whole track; one undo step; values clamped to their ranges). Each effect is
+an op of the catalogue (AI, below) in `packages/audio-core/src/ops-effects.ts`, whose code
+loads with the first batch that uses it (`load()`), so the editor's first open carries only
+the op's schema and note, never the effect. The agent, the CLI and MCP get the same ops and
+their guide entries; the MCP `audio_apply` tool lists them by name only.
+
+### Compressor and limiter (`beta/audio-dynamics`)
+
+`packages/audio-core/src/dynamics.ts`. Both link the channels: the loudest channel at each
+frame drives one gain for all of them, so the stereo image holds and a silent channel stays
+silent.
+
+- **Compressor** (op `compressor`, group `level`): feed-forward, a peak detector and a hard
+  knee. Above `thresholdDb` (dBFS, -60 to 0, default -18) the level rises only 1/`ratio` as
+  fast (1 to 20, default 4): a peak `over` dB above the threshold is turned down by
+  `over × (1 − 1/ratio)`. The gain reduction (in dB) moves toward that target with a
+  one-pole time constant of `attackMs` while it grows (0.1 to 200 ms, default 10) and of
+  `releaseMs` while it shrinks (10 to 2000 ms, default 150); `makeupDb` (0 to 24 dB,
+  default 0) raises the whole range after. The dialog's fields: Threshold (dB), Ratio,
+  Attack (ms), Release (ms), Makeup gain (dB).
+- **Limiter** (op `limiter`, group `level`): brick-wall with a 5 ms lookahead. `gainDb`
+  (0 to 24 dB, default 0) raises the range first, then no sample of the result goes above
+  `ceilingDb` (-24 to 0 dBFS, default -1). The gain each frame needs is the least over the
+  next 5 ms, averaged over 5 ms, so it glides down before a peak and never after it; it
+  comes back with a one-pole `releaseMs` (1 to 1000 ms, default 50). The sound more than
+  5 ms before the first peak over the ceiling is untouched. Fields: Input gain (dB),
+  Ceiling (dBFS), Release (ms).
+
+Acceptance: `packages/audio-core/tests/dynamics.test.ts`: `the compressor turns a loud part
+down by the ratio above the threshold and leaves a quiet part`, `the compressor's attack
+and release follow their times and the channels share one gain`, `the limiter keeps every
+sample under the ceiling and leaves quiet sound alone`, `compressor and limiter ops run on
+the range as one undo step`; `packages/audio-core/tests/ops.test.ts`: `every op validates
+its input and names the fault`; `apps/audio/tests/effects-more.test.ts`: `Compressor and
+Limiter apply from the Effects menu as one undo step`; `packages/cli/tests/audio.test.ts`:
+`audio_apply compresses and limits a WAV`; E2E (`e2e/web/audio-effects-more.spec.ts`,
+Chromium): `the Limiter from the Effects menu applies and undoes`.
+
+### Reverb and echo (`beta/audio-space`)
+
+`packages/audio-core/src/space.ts`, group `space`. Both keep the range's length: the tail
+or the repeats end with the range, so a reverb or echo that should ring out takes some
+silence after the sound into the selection (the dialogs say so: "The effect ends with the
+selection: select some silence after the sound to hear its tail.").
+
+- **Reverb** (op `reverb`): an algorithmic room in the Freeverb design (Jezar's public-domain
+  network, written here from its description; no impulse responses, no third-party code):
+  eight feedback comb filters with damping in parallel, then four allpasses in series, the
+  delays scaled from 44.1 kHz to the document's rate. Every channel hears the mix of all
+  channels; the second channel's delays are 23 frames longer, so the tail is wide.
+  `roomSize` (0 to 100 %, default 50) sets the combs' feedback (0.7 to 0.98), `damping`
+  (0 to 100 %, default 50) how fast the highs die away in the tail, `mix` (0 to 100 %,
+  default 30) the reverb's share: the dry sound at 1 − mix, the reverb at mix (0 leaves the
+  sound as it was, 100 is the reverb alone). Fields: Room size (%), Damping (%), Mix (%).
+- **Echo** (op `echo`): each sample comes back after `delay` (0.01 to 5 s, default 0.5),
+  each repeat `decay` (0 to 95 %, default 50) as loud as the one before (feedback).
+  Fields: Delay (s), Decay (%).
+
+Acceptance: `packages/audio-core/tests/space.test.ts`: `reverb leaves a tail after a click
+that a bigger room makes longer, and 0 % mix leaves the sound`, `echo repeats the sound
+after the delay, each repeat quieter by the decay`, `reverb and echo ops run on the range as
+one undo step`; `apps/audio/tests/effects-more.test.ts`: `Reverb rings into the selected
+silence after a sound and Echo repeats it`; E2E (`e2e/web/audio-effects-more.spec.ts`):
+`Reverb and Echo from the Effects menu apply and undo`.
+
+### Filters and de-click (`beta/audio-filters`)
+
+`packages/audio-core/src/filters.ts`, group `repair`.
+
+- **High-pass filter** and **Low-pass filter** (ops `highPass` and `lowPass`): Butterworth
+  filters, a cascade of biquads (the EQ's `biquad`) with the Butterworth Qs of their order,
+  3 dB down at `frequency` (10 to 20,000 Hz, at most just under half the rate; defaults 80
+  for the high-pass, against rumble and hum, and 8000 for the low-pass, against hiss),
+  falling `slope` dB per octave beyond it: 12, 24, 36 or 48 (default 24; another whole
+  number from 12 to 48 rounds to the nearest). Fields: Cutoff (Hz), Slope (dB/octave), the
+  slope's field stepping by 12.
+- **De-click** (op `declick`): repairs short clicks and pops by interpolation. Each frame's
+  jump is the error of predicting it from the two before (`x[n] − 2x[n−1] + x[n−2]`, the
+  largest over the channels); a frame whose jump is more than `threshold` times (3 to 50,
+  default 10) the mean jump over the 10 ms around it is part of a click, and frames of a
+  click less than three frames apart join. A click no longer than `maxLength` (0.1 to 20 ms,
+  default 2) is replaced on every channel, from a frame before it to a frame after it, by a
+  cubic Hermite curve that meets the sound on both sides with its level and slope; a longer
+  burst is sound and stays (the agent's guide says to cut it with `delete`). A clean tone
+  keeps every sample. Fields: Sensitivity (times the level around), Longest click (ms).
+
+Acceptance: `packages/audio-core/tests/filters.test.ts`: `the high-pass cuts the lows and
+keeps the highs, the steeper slope cutting more`, `the low-pass cuts the highs and keeps the
+lows`, `de-click repairs short clicks and leaves the tone and longer bursts`, `high-pass,
+low-pass and de-click ops run on the range as one undo step`;
+`apps/audio/tests/effects-more.test.ts`: `High-pass, Low-pass and De-click apply from the
+Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`): `De-click and the filters from the
+Effects menu apply and undo`.
+
+### Channels, speed and envelope (`beta/audio-channels-speed`)
+
+`packages/audio-core/src/channels.ts`.
+
+- **Stereo to mono**, **Swap left and right** and **Balance** (one op, `channels`, group
+  `channels`, with `mode` `mono`, `swap` or `balance`; three rows of the Effects menu):
+  `mono` makes every channel the mean of all on the range (the document keeps its channel
+  count, so a stereo file stays a stereo file whose two channels are the same: the
+  document's channel count is the opened file's, Document above); `swap` trades the first
+  two channels (a third and later stay); `balance` (`balance`, -100 left only to 100 right
+  only, default 0) lowers the side away from it linearly (at 40 the left is at 0.6) and
+  leaves the other. `swap` and `balance` on a one-channel sound are refused ("needs two
+  channels"). Dialogs: none for the first two (the shared note only), Balance (-100 left,
+  100 right).
+- **Change speed** (op `speed`, group `time`): the range plays at `speed` (50 to 200 %)
+  like a tape: resampled, so its length is divided by speed/100 and its pitch goes with it;
+  Tempo keeps the pitch. Field: Speed (%) (default 110).
+- **Volume envelope** (op `envelope`, group `level`): the gain moves in a straight line in
+  dB through points; before the first point it holds the first's gain, after the last the
+  last's. The op takes `startDb` and `endDb` (-60 to 24 dB, default 0 each) for a line from
+  the range's start to its end, or `points`, a list of `{at, db}` (seconds from the
+  range's start, dB from -60 to 24) in time order, which wins when given; a point out of
+  range or out of order is refused with its index ("points: 1.at: the points must be in
+  time order"). The dialog takes the two-point form: Start gain (dB) (default 0), End gain
+  (dB) (default -12); several shapes are several selections.
+
+Acceptance: `packages/audio-core/tests/channels.test.ts`: `mono makes every channel the
+mean, swap trades left and right, balance lowers the far side`, `speed changes the length
+and the pitch together`, `the envelope moves the gain in a straight line in dB through its
+points`, `channels, speed and envelope ops run on the range as one undo step and name a bad
+point`; `apps/audio/tests/effects-more.test.ts`: `the channel effects, Change speed and
+Volume envelope apply from the Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`):
+`Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo`.
+
+### Labels (`beta/audio-labels`)
+
+Audit row A4. The document has **labels** besides its tracks: each a point (`end` equal to
+`at`) or a range on the timeline, in frames, with a text and an id unique in the document
+(`l1`, `l2`…), kept in time order (`AudioDoc.labels`). They belong to the timeline, not to a
+track, and stay where they are when the sound is edited (a cut does not move them; the agent
+moves them with `setLabel`). Labels are part of the undo history: an undo step holds the
+track list and the labels, both shared by reference, and the document is dirty when either
+changed since the save.
+
+- **Label strip**: a row under the time ruler, shown once the document has a label (its code
+  loads then: `LabelStrip.svelte`), with "Labels" in the header column (none on a phone, as
+  for the ruler). A range is a band with its text, a point a flag with its text, both in the
+  accent colour. A click on a label selects its place on the selected track (a point places
+  the cursor); a drag moves it (a range keeps its length; within the sound), one undo step
+  on release; a double click, Enter or F2 opens its text in a field (Enter keeps it, Escape
+  or an empty text leaves it as it was, leaving the field keeps it); Delete or Backspace on a
+  focused label removes it. On touch the strip and its labels are 44 px high.
+- **Edit › Add label** (⌘B / Ctrl+B): a label at the selection, a range when it is one, else
+  a point at the cursor, named "Label n" (n: the number of labels after it), whose text
+  field opens at once. One undo step for the label, one for its name.
+- **Edit › Export label ranges** (enabled once a range label exists): one WAV per range
+  label, the mix of that range at the document's bit depth, named "01 Intro.wav" (the
+  place, two digits or more, then the text without the characters file systems refuse), in a
+  ZIP named "<name> labels.zip" written through the shell's export (`EditorContext.exportFile`;
+  fflate, loaded on use, stores the WAVs uncompressed); then "2 label ranges exported." in
+  the toolbar's line. Point labels make no file.
+- **Files**: a WAV keeps the labels as RIFF cue points (`packages/audio-core/src/wav-labels.ts`):
+  the `cue ` chunk holds each label's frame, a `LIST` chunk of type `adtl` its text (`labl`)
+  and a range's length (`ltxt`, purpose `rgn `), the way sound editors that keep markers in
+  a WAV write them; opening a WAV with cue points shows them as labels (a cue point without
+  a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
+  M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
+  carries the notice "Labels are kept only in WAV files; this file was saved without them."
+  The multitrack project file (owner decision 2026-11-18, `.gladaudio`) will keep them too.
+- **Agent, CLI and MCP** (group `labels`): `addLabel` (`text`; `at`, `to` in seconds, default
+  the selection), `setLabel` (`label`; `text`, `at`, `to`: a moved range keeps its length
+  unless `to` is given) and `removeLabel` (`label`); a time past the sound, `to` before `at`
+  or an unknown id is refused naming the field. `audio_read` lists them (`labels`: `id`,
+  `from`, `to`, `text`). `audio apply` writes a WAV with its labels; `audio render --labels`
+  (MCP `labels: true`) writes one file per range label in the format asked, named after
+  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it).
+
+Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
+labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
+and range lengths`, `each range label becomes a part of the mix named by its place and text`;
+`apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
+typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
+format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
+label`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
+audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
+label added at the selection is renamed, saved in the WAV and exported as a range`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until
@@ -341,7 +527,17 @@ user's.
   `audioOpCatalogBody(sfxIds)`, so their guide and MCP schema list them as an enum. Ranges are in seconds; each op validates its input against
   its JSON schema and the document and names what was wrong (the field, the track's end).
   An op without `track`, `from` and `to` acts on the selection, else on the whole selected
-  track. A batch runs on a copy of the track list and commits as one undo step; noise
+  track. The selection a batch's ops default to is the one it starts with (the editor's;
+  none in the CLI) and changes only with `select`: an op with its own `from` and `to` (a
+  `fadeOut` on 7–8 s) never becomes the range of the ops after it, though the editor shows
+  the last op's result selected after the batch. `addTrack` makes the new track the selected
+  one with no range; removing the selected track selects the first. A record whose range was
+  implied ends "(the selection)" or "(the whole track)". `loudnessMatch` with no `track`,
+  `from` and `to` and no range selected acts on the mix, what is saved: one gain on every
+  track's clips so the mix reaches the target (audit U1, U2, 2026-11-18). `noiseReduction`'s
+  `profileFrom` and `profileTo` are required in the catalogue (the guide, the agent's and
+  the MCP schema): only the editor's own Noise reduction dialog leaves them out, with the
+  profile the user took (audit U5, 2026-11-18). A batch runs on a copy of the track list and commits as one undo step; noise
   reduction, tempo and pitch load with the batch that needs them. The editor's own edit
   commands and effects run the same ops (the effect preview runs one on a copy of the
   part, on the whole copy). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
@@ -381,16 +577,50 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
-  FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
-  inputs say so), and `guide("audio", <group>)`. `audio render` takes `--bitrate` for
+  FLAC, MP3), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
+  file (MP3, M4A/AAC, Ogg Vorbis, Opus, the sound of an MP4 or WebM) is decoded by the
+  editor's own `decodeAudio` (`@gladoffice/audio/decode`: the browser's `decodeAudioData`
+  at the rate the header names, the MP3 gapless trim) on the CLI's design page in the local
+  Chrome, Chromium or Edge (the `render` path, `formats/audio-decode.ts`): the file goes in
+  and the samples come back (float32 per channel, the sample rate) in base64 chunks of
+  4 MB, under the DevTools message limit, with the headless export's chunk reader. The
+  same holds for `join` and `addTrack` files. Without a browser the command fails with
+  `unavailable` (`detail.needs: "browser"`, exit 4), names the formats that open without one (WAV, FLAC) and the next step
+  (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
+  file the browser cannot decode fails with `conversion_failed` and the codec the
+  container names. `audio apply` on such a file writes MP3 back in place for an MP3
+  (192 kbit/s) and needs `--out` (`.wav`, `.flac`, `.mp3`) for the others. `info` describes
+  `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`, `.ogg` and `.opus` from their headers (format,
+  codec, sample rate, bits; seconds for WAV and FLAC) without decoding, and points at
+  `audio read`. `audio render` takes `--bitrate` for
   MP3 (an MPEG-1 rate from 32 to 320 kbit/s, default 192; MCP `bitrate`), the encoder the
   editor's Save As uses. `audio apply` writes the mix back in
   the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
+- **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,
+  in its Worker or inline), `audio render`, `audio apply` and `convert` write WAV, FLAC and
+  MP3 through one function, audio-core's `encodeAudio(channels, rate, format, { bits, kbps,
+  wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
+  MP3 encoders inside it load on use too). MP3 and Opus take audio-core's `stereo()` (the
+  mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz);
+  the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
+  `audio render` and `music render` alike), and an MP3 encoder failure there is
+  `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
+  exits with the conversion code`). Ogg Opus and M4A stay in the browser
+  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
+  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
+  MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
+`packages/audio-core/tests/implicit-target.test.ts`: `only select sets the range later ops
+without from and to act on`, `normalize after a ranged fade in brings the whole track to the
+peak, not only the fade` (the test-depth corpus case, 2026-11-19), `records say when the
+selection or the whole track applies`,
+`loudnessMatch without track or range brings the mix to the target, after addTrack too`;
+`packages/audio-core/tests/ops-each.test.ts`: `the guide marks the noise sample required;
+the editor's own profile still stands in for it`;
 `packages/audio-core/tests/inspect.test.ts`: `sections split a take into silence, quiet
 tone, clicks, loud tone and silence`, `a tone with tremolo stays one section and clicks
 between tones are flagged`, `a long file keeps at most 16 sections`;
@@ -400,7 +630,10 @@ of a track asks first`, `the agent loads on the first call`;
 `packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
 normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 at the
 bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`,
-`audio_apply inserts a built-in sound effect`;
+`audio_apply inserts a built-in sound effect`, `audio read decodes the MP3 audio render
+writes, with the WAV's length and loudness` (skipped without a local browser), `an MP3
+without a browser is refused as unavailable, naming WAV and FLAC and the next step`,
+`info describes sound files from their headers`;
 `packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
 cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:
 `audio_apply inserts a built-in sound by id through the editor's undo`.

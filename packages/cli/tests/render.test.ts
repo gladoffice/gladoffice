@@ -8,7 +8,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { renderCommand } from '../src/commands/render'
 import { imageBlocks } from '../src/mcp/run'
 import { INLINE_BYTES, INLINE_LONG_SIDE } from '../src/formats/png'
-import { run, tempDir, writeMinimalPdf } from './helpers'
+import { deckAs, run, tempDir, writeMinimalPdf } from './helpers'
 
 describe('gladoffice render', () => {
   it('rasterizes a PDF directly, one PNG per page, 1-based names and --page', async () => {
@@ -35,6 +35,26 @@ describe('gladoffice render', () => {
     const zero = await run(['render', pdf, '--out', shots, '--page', '0', '--json'])
     expect(zero.code).toBe(1)
     expect(zero.json().message).toContain('1 or more')
+  })
+
+  it("render page follows the format's read tool: 0-based for a .glad or .pptx, 1-based for a PDF", async () => {
+    const dir = tempDir()
+    const glad = join(dir, 'one.glad')
+    const made = await run(['design', 'create', '--blank', '400x300', '--out', glad, '--json'])
+    expect(made.code, made.stdout).toBe(0)
+    // one page: index 0, as design_read numbers it
+    const beyond = await run(['render', glad, '--out', join(dir, 's'), '--page', '1', '--json'])
+    expect(beyond.code).toBe(1)
+    expect(beyond.json().message).toContain('--page 1 is out of range')
+    expect(beyond.json().suggestion).toContain('0 to 0')
+    if (findBrowser()) {
+      const first = await run(['render', glad, '--out', join(dir, 's'), '--page', '0', '--json'])
+      expect(first.code, first.stdout).toBe(0)
+      expect(first.json().detail.files).toMatchObject([{ page: 0 }])
+    }
+    expect(renderCommand.options?.find((o) => o.name === 'page')?.description).toMatch(
+      /0-based.*\.pptx.*1-based.*PDF/,
+    )
   })
 
   it('render adds rulers to the PNGs on request', async () => {
@@ -84,24 +104,33 @@ describe('gladoffice render', () => {
       expect(r.code, r.stdout + r.stderr).not.toBe(0)
       expect(r.json()).toMatchObject({
         message: expect.stringContaining('outside GLADOFFICE_ALLOWED_ROOTS'),
-        error: 'outside_allowed_roots',
+        code: 'outside_allowed_roots',
         suggestion: 'use a path under one of detail.allowed_roots',
       })
       expect(readFileSync(outside, 'utf8')).toBe('keep me')
     },
   )
 
-  it('answers unsupported for Word and Excel with what it renders, and needs --out', async () => {
+  it('answers unsupported for a format it does not draw with what it renders, and needs --out', async () => {
     const dir = tempDir()
-    const txt = join(dir, 'notes.docx')
-    writeFileSync(txt, 'x')
-    const r = await run(['render', txt, '--out', join(dir, 'shots'), '--json'])
+    const odt = join(dir, 'notes.odt')
+    writeFileSync(odt, 'x')
+    const r = await run(['render', odt, '--out', join(dir, 'shots'), '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toContain(
-      'render takes a PDF, a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
+      'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad)',
     )
-    expect(r.json().detail.supported).toEqual(['pdf', 'pptx', 'glad'])
+    expect(r.json().detail.supported).toEqual([
+      'pdf',
+      'docx',
+      'xlsx',
+      'pptx',
+      'pptm',
+      'ppsx',
+      'potx',
+      'glad',
+    ])
     expect(r.json().suggestion).toContain('export the document to PDF')
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
@@ -112,6 +141,25 @@ describe('gladoffice render', () => {
     const scale = renderCommand.options!.find((o) => o.name === 'scale')!.description
     expect(scale).toContain('1920 px for a 16:9 .pptx slide')
     expect(scale).not.toContain('1280')
+  })
+
+  it('render draws a .pptm, .ppsx and .potx deck as the Slides editor opens it', async () => {
+    const dir = tempDir()
+    for (const ext of ['pptm', 'ppsx', 'potx'] as const) {
+      const deck = deckAs(ext, dir)
+      const r = await run(['render', deck, '--out', join(dir, ext), '--page', '1', '--json'])
+      if (!findBrowser()) {
+        // the deck path, which needs a browser, not the refusal of a format render does not take
+        expect(r.json().error).toBe('unsupported')
+        expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
+        continue
+      }
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.via).toBe('browser')
+      expect(r.json().detail.files).toEqual([
+        expect.objectContaining({ page: 1, width: 1920, height: 1080 }),
+      ])
+    }
   })
 
   it('render draws a deck and a design with the editor renderer in a local browser', async () => {
@@ -135,7 +183,7 @@ describe('gladoffice render', () => {
     if (!findBrowser()) {
       const r = await run(['render', deck, '--out', join(dir, 'shots'), '--json'])
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
       return
     }
@@ -143,12 +191,12 @@ describe('gladoffice render', () => {
     expect(r.code, r.stdout).toBe(0)
     const { files, via, rulers, formats } = r.json().detail
     expect(via).toBe('browser')
-    expect(formats).toEqual(['pdf', 'glad', 'pptx'])
+    expect(formats).toEqual(['pdf', 'docx', 'xlsx', 'glad', 'pptx', 'pptm', 'ppsx', 'potx'])
     expect(rulers).toMatchObject({ unit: 'px' })
     expect(files.length).toBeGreaterThan(1)
     // a 16:9 slide (1920 px wide in this deck) plus the ruler bands, with ink on it
     expect(files[0]).toMatchObject({
-      page: 1,
+      page: 0,
       width: 1920 + rulers.left,
       height: 1080 + rulers.top,
     })
@@ -156,7 +204,7 @@ describe('gladoffice render', () => {
     const colours = new Set<number>()
     for (let i = 0; i < png.data.length; i += 4 * 97) colours.add(png.data.readUInt32BE(i))
     expect(colours.size).toBeGreaterThan(3)
-    const one = await run(['render', glad, '--out', join(dir, 'design'), '--page', '1', '--json'])
+    const one = await run(['render', glad, '--out', join(dir, 'design'), '--page', '0', '--json'])
     expect(one.code, one.stdout).toBe(0)
     expect(one.json().detail.files).toHaveLength(1)
     const beyond = await run([
@@ -231,6 +279,48 @@ describe('gladoffice render', () => {
     },
   )
 
+  it.skipIf(!findBrowser())(
+    'render draws an animated SVG picture as its still drawing, as every web export',
+    async () => {
+      const dir = tempDir()
+      const glad = join(dir, 'still.glad')
+      const made = await run(['design', 'create', '--blank', '200x200', '--out', glad, '--json'])
+      expect(made.code, made.stdout).toBe(0)
+      // red at rest; its animation turns it blue at once and keeps it blue
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">' +
+        '<rect width="200" height="200" fill="#ff0000">' +
+        '<animate attributeName="fill" to="#0000ff" dur="0.01s" fill="freeze"/></rect></svg>'
+      const ops = join(dir, 'ops.json')
+      writeFileSync(
+        ops,
+        JSON.stringify([
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'image',
+              id: 'art',
+              x: 0,
+              y: 0,
+              width: 200,
+              height: 200,
+              src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+            },
+          },
+        ]),
+      )
+      const applied = await run(['design', 'apply', glad, '--ops', ops, '--json'])
+      expect(applied.code, applied.stdout).toBe(0)
+      const r = await run(['render', glad, '--out', join(dir, 'shots'), '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+      const at = ((png.height >> 1) * png.width + (png.width >> 1)) * 4
+      // the still drawing: red, never the animation's blue
+      expect([png.data[at], png.data[at + 1], png.data[at + 2]]).toEqual([255, 0, 0])
+    },
+  )
+
   it('mcp render attaches only the contact sheet when there is one', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])
@@ -253,7 +343,7 @@ describe('gladoffice render', () => {
     writeFileSync(path, PNG.sync.write(big))
     const { images, scaled } = await imageBlocks({
       status: 'ok',
-      command: 'render',
+      tool: 'render',
       summary: '',
       detail: { files: [{ path }] },
     })

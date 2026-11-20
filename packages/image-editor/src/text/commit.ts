@@ -7,6 +7,7 @@
 import type { Layer, Pixels } from '../pixels'
 import type { PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
+import { contentBox } from '../transform'
 import { hasEffects, textExtra } from './extra'
 
 type Box = [number, number, number, number]
@@ -72,19 +73,6 @@ async function render(doc: PictureDoc, spec: TextSpec): Promise<Pixels> {
   return { width: doc.width, height: doc.height, data: c2d.getImageData(0, 0, doc.width, doc.height).data }
 }
 
-/** the box round a layer's lettering: its pixels' content, else the text's own extent */
-function contentBox(p: Pixels): Box | null {
-  let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
-  for (let y = 0; y < p.height; y++)
-    for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)
-      if (p.data[i]) {
-        if (x < x0) x0 = x
-        if (x >= x1) x1 = x + 1
-        if (y < y0) y0 = y
-        if (y >= y1) y1 = y + 1
-      }
-  return x1 > x0 ? [x0, y0, x1, y1] : null
-}
 /** the text's extent from its size alone, for a drawing that left no pixels to measure */
 function extent(spec: TextSpec): Box {
   const lines = spec.value.split('\n')

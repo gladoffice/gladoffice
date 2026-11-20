@@ -16,6 +16,7 @@ export type FeatureSwitch = '3d' | 'svg' | 'video'
 declare const __GLADOFFICE_FEATURE_3D__: string | undefined
 declare const __GLADOFFICE_FEATURE_SVG__: string | undefined
 declare const __GLADOFFICE_FEATURE_VIDEO__: string | undefined
+declare const __GLADOFFICE_FEATURE_BETA_FORMATS__: string | undefined
 
 /** the 3D editor and every way to make or edit 3D content (docs/spec/scene3d.md, Feature switch) */
 export const FEATURE_3D: boolean =
@@ -24,6 +25,15 @@ export const FEATURE_3D: boolean =
 /** the SVG editor and every way to make or open a drawing in it (docs/spec/svg-editor.md, Feature switch) */
 export const FEATURE_SVG: boolean =
   typeof __GLADOFFICE_FEATURE_SVG__ === 'undefined' || __GLADOFFICE_FEATURE_SVG__ !== 'off'
+
+/**
+ * The formats that ship in Beta, in the CLI and MCP server only: DjVu and XPS (paged read),
+ * DXF (cad read) and Pages, Numbers, Keynote, Visio and Publisher in conversions
+ * (docs/spec/architecture.md, Feature switches). The web app does not read it.
+ */
+export const FEATURE_BETA_FORMATS: boolean =
+  typeof __GLADOFFICE_FEATURE_BETA_FORMATS__ !== 'undefined' &&
+  __GLADOFFICE_FEATURE_BETA_FORMATS__ === 'on'
 
 /** Video, the design editor on a video document: every way to make a new one (docs/spec/video.md, Feature switch) */
 export const FEATURE_VIDEO: boolean =

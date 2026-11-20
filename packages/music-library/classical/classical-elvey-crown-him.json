@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-elvey-crown-him",
+  "name": "Crown Him with Many Crowns (DIADEMATA)",
+  "popularity": 42,
+  "work": "Crown Him with Many Crowns (DIADEMATA)",
+  "composer": "George Job Elvey",
+  "description": "The hymn tune Diademata moves briskly in this bright E-flat major piano setting. At under forty seconds, it makes a lively send-off for an event or video.",
+  "sourceNote": "Crown Him with Many Crowns (DIADEMATA). SATB voices, organ; complete original hymn tune. From Book of Common Praise, 1908, number 367; Mutopia-2005/01/18-524; Voice (SATB) (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-1": "Soprano and alto",
+    "midi-3-2": "Tenor and bass",
+    "midi-4-3": "Chords"
+  },
+  "from": "top500/elvey-crown-him.gladmusic"
+}

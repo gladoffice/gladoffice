@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url'
 /** The deployed sites (docs/spec/architecture.md, Templates, Pictures site, Fonts site). */
 export const OWN_SITES = Object.freeze({
   templates: 'https://tmpl0.gladoffice.com/',
-  images: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
-  fonts: 'https://font0.gladoffice.com/',
+  images: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+  fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
 })
 
 /**
@@ -38,14 +38,12 @@ const VARIABLES = {
 /** Our own sites, or the ones the environment names (a local run); an empty variable means none. */
 export function appSites(env) {
   const pick = (key) => env[VARIABLES[key]] ?? OWN_SITES[key]
-  return {
-    templates: pick('templates'),
-    images: pick('images')
+  const list = (key) =>
+    pick(key)
       .split(',')
       .map((url) => url.trim())
-      .filter(Boolean),
-    fonts: pick('fonts'),
-  }
+      .filter(Boolean)
+  return { templates: pick('templates'), images: list('images'), fonts: list('fonts') }
 }
 
 /**
@@ -77,15 +75,15 @@ const origin = (url) => new URL(url).origin
 
 /**
  * The CSP with the sites added: the picture sites (or, without one, the template site) to
- * `img-src`, the font site to `font-src`, all of them to `connect-src`.
+ * `img-src`, the font sites to `font-src`, all of them to `connect-src`.
  */
 export function siteCsp(csp, sites) {
   const pictures = (sites.images.length ? sites.images : [sites.templates]).map(origin)
   const add = {
     'img-src': pictures,
-    'font-src': [origin(sites.fonts)],
+    'font-src': sites.fonts.map(origin),
     'connect-src': [
-      ...new Set([origin(sites.templates), ...sites.images.map(origin), origin(sites.fonts)]),
+      ...new Set([origin(sites.templates), ...sites.images.map(origin), ...sites.fonts.map(origin)]),
     ],
   }
   const parts = csp.split(';').map((part) => part.trim())

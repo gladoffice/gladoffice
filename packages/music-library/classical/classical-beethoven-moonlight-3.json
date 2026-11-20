@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-moonlight-3",
+  "name": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, III",
+  "popularity": 85,
+  "work": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III",
+  "composer": "Ludwig van Beethoven",
+  "description": "Solo piano races through the third movement of this C-sharp minor sonata. Its urgent pace and serious mood suit fast-moving animation or a game trailer.",
+  "sourceNote": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III. piano; whole source movement/piece: measure ordinals 1-202 of 202; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5221671; 3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven; original archive mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl; source measure ordinals 1-202 of 202 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/beethoven-moonlight-3.gladmusic",
+  "key": "C# minor"
+}

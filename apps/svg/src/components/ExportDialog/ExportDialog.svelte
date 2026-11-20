@@ -12,6 +12,7 @@
     lottieText,
   } from '../../io/dialog-export'
   import { exportLottie } from '../../io/lottie-export'
+  import type { PdfExportResult } from '../../io/pdf-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
   import {
@@ -23,7 +24,7 @@
     type PreparedSvgText,
     type SvgTextMode,
   } from '../../io/svg-text-export'
-  import { msg } from '../../i18n'
+  import { msg, type TranslationMessage } from '../../i18n'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { firstFamily } from '../../utils/text-fonts'
@@ -31,7 +32,8 @@
 
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
-  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie' | 'dotlottie' | MediaFormat
+  type ExportFormat =
+    'animated-svg' | 'static-svg' | 'png' | 'pdf' | 'lottie' | 'dotlottie' | MediaFormat
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
   const FORMAT_DETAILS: Record<
@@ -41,6 +43,7 @@
     // the tabs in this order: the still formats, then the animated ones
     'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
     png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
+    pdf: { extension: '.pdf', mimeType: 'application/pdf', labelKey: 'export.pdf' },
     'animated-svg': {
       extension: '.svg',
       mimeType: 'image/svg+xml',
@@ -82,7 +85,7 @@
   const PNG_SCALES = [1, 2, 3]
 
   function withoutExtension(filename: string): string {
-    return filename.trim().replace(/\.(json|lottie|svg|png|mp4|webm|gif|zip)$/i, '')
+    return filename.trim().replace(/\.(json|lottie|svg|png|pdf|mp4|webm|gif|zip)$/i, '')
   }
 
   function filenameWithExtension(filename: string, extension: string, untitled: string): string {
@@ -242,6 +245,8 @@
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
     if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
+    // the PDF page is the static frame at the playhead
+    if (format === 'pdf') return exportStaticSvg(project, currentTime, { setupPose })
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return lottieText(lottieExport.lottie)
   }
@@ -312,6 +317,8 @@
           scale: pngScale,
           fps: frameRate,
           background: pngBackground,
+          // the sprite sheet inside is named after the ZIP
+          name: filenameStem(withoutExtension(filename), t('export.untitledSvg')),
           signal: abort.signal,
           onProgress,
           text: await rasterText(),
@@ -356,6 +363,47 @@
     }
   }
 
+  let pdfNotices: TranslationMessage[] = []
+  /** The PDF written for this drawing and moment: its size on the tab, its bytes on Download. */
+  let pdfWritten: { key: unknown[]; result: Promise<PdfExportResult> } | null = null
+  /** The vector PDF (the writer loads on use), its text as outlines where a font is carried. */
+  function pdfFile(): Promise<PdfExportResult> {
+    const key = [project, currentTime, setupPose, textKey]
+    if (pdfWritten?.key.every((part, index) => part === key[index])) return pdfWritten.result
+    const result = import('../../io/pdf-export').then(async ({ exportPdf }) =>
+      exportPdf(project, {
+        timeMs: currentTime,
+        setupPose,
+        text: (await textFor('outline')) ?? {},
+      }),
+    )
+    pdfWritten = { key, result }
+    return result
+  }
+  /** The PDF tab's file size: the real PDF's, null while it is written. */
+  let pdfSize = $state<number | null>(null)
+  $effect(() => {
+    if (format !== 'pdf') return
+    const written = pdfFile()
+    let live = true
+    pdfSize = null
+    written.then(
+      (result) => {
+        if (live) pdfSize = result.bytes.length
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  })
+  async function savePdfBytes(): Promise<Uint8Array> {
+    const result = await pdfFile()
+    pdfNotices = result.notices
+    // a copy: the shell may take the buffer it is given
+    return result.bytes.slice()
+  }
+
   /** Through the shell: its save picker, a download, or the desktop dialog. */
   async function save() {
     if (busy) return
@@ -372,11 +420,16 @@
               background: pngBackground,
               text: await rasterText(),
             })
-          : format === 'dotlottie'
-            ? await dotLottieBytes(project, lottieExport.lottie, withoutExtension(name))
-            : new TextEncoder().encode(await finalContents())
+          : format === 'pdf'
+            ? await savePdfBytes()
+            : format === 'dotlottie'
+              ? await dotLottieBytes(project, lottieExport.lottie, withoutExtension(name))
+              : new TextEncoder().encode(await finalContents())
       const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
       status = written ? t('export.saved', { name }) : ''
+      // what the PDF page could not hold, said once each (docs/spec/svg-editor.md, PDF)
+      if (written && pdfNotices.length) editor.showToasts(pdfNotices)
+      pdfNotices = []
     } catch {
       status = t('export.saveFailed')
     } finally {
@@ -405,7 +458,8 @@
         <h2 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h2>
         <p>{t('export.description')}</p>
       </div>
-      <button data-close
+      <button
+        data-close
         class="gladoffice-dialog-close"
         type="button"
         aria-label={t('export.close')}
@@ -531,7 +585,13 @@
 
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
-            <output>{byteSize(size)}</output>
+            <output
+              >{format !== 'pdf'
+                ? byteSize(size)
+                : pdfSize === null
+                  ? t('export.preparing')
+                  : byteSize(pdfSize)}</output
+            >
           </div>
           {#if lottieFormat && lottieExport.warnings.length > 0}
             <div class="export-warning-list" role="status">
@@ -572,7 +632,7 @@
       {:else}
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
-          {#if format !== 'png' && format !== 'dotlottie' && !media}
+          {#if format !== 'png' && format !== 'pdf' && format !== 'dotlottie' && !media}
             <button
               type="button"
               onclick={() => {

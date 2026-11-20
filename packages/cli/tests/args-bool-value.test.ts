@@ -36,12 +36,34 @@ describe('a boolean flag given a value on the command line', () => {
     expect(r.code).toBe(1)
     expect(r.json()).toMatchObject({
       status: 'error',
-      command: 'docs',
-      error: 'invalid_argument',
+      tool: 'docs',
+      code: 'invalid_argument',
       message: '--full is a boolean flag; use --full, not --full=<value>',
     })
     const human = await run(['docs', 'read', 'a.docx', '--full=true'])
     expect(human.code).toBe(1)
     expect(human.stderr).toContain('--full is a boolean flag')
+  })
+})
+
+describe('boolean flags are per command', () => {
+  it('a flag that is boolean in one command takes a value in another (music harmonize --track)', async () => {
+    const { defaultRegistry, parseCliArgs } = await import('../src/cli')
+    const registry = defaultRegistry()
+    const music = parseCliArgs(
+      ['music', 'harmonize', 'x.gladmusic', '--section', 'a', '--track', 't1'],
+      registry,
+    )
+    expect(music.flags.track).toBe('t1')
+    expect(music.positionals).toEqual(['music', 'harmonize', 'x.gladmusic'])
+    expect(parseCliArgs(['music', 'harmonize', 'x', '--track=t1'], registry).flags.track).toBe('t1')
+    const docs = parseCliArgs(['docs', 'apply', 'a.docx', '--track', 'b.docx'], registry)
+    expect(docs.flags.track).toBe(true)
+    expect(docs.positionals).toEqual(['docs', 'apply', 'a.docx', 'b.docx'])
+    // global flags before the command stay boolean
+    expect(parseCliArgs(['--json', 'info', 'a.docx'], registry).positionals).toEqual([
+      'info',
+      'a.docx',
+    ])
   })
 })

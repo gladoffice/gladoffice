@@ -18,4 +18,5 @@ export default {
   category_people: 'Personen',
   category_music: 'Musik',
   category_cartoon: 'Cartoon',
+  category_ambience: 'Umgebungsgeräusche',
 } satisfies Record<keyof typeof en, string>

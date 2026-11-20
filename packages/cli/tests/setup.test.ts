@@ -266,7 +266,7 @@ describe.runIf(posix)('gladoffice setup', () => {
     expect(r.code).toBe(1)
     const out = r.json()
     expect(out.status).toBe('error')
-    expect(out.error).toBe('setup_failed')
+    expect(out.code).toBe('setup_failed')
     const d = out.detail
     expect(item(d.agents, 'cursor').status).toBe('failed')
     expect(item(d.agents, 'gemini').status).toBe('registered')
@@ -343,7 +343,7 @@ describe.runIf(posix)('gladoffice setup', () => {
     const r = await run(['setup', '--json'], { env: m.env })
     expect(r.code).toBe(0)
     const out = r.json()
-    expect(out).toMatchObject({ status: 'ok', command: 'setup' })
+    expect(out).toMatchObject({ status: 'ok', tool: 'setup' })
     const d = out.detail
     expect(d.browsers.map((b: SetupItem) => b.id).sort()).toEqual(
       ['brave', 'chrome', 'chromium', 'edge', 'firefox'].sort(),
@@ -367,7 +367,7 @@ describe('setup command shim', () => {
     const env = { PATH: bin }
     const shim = commandShim('npm', 'linux', env, home)!
     expect(shim.path).toBe(join(bin, 'gladoffice'))
-    expect(shim.text).toContain('npx -y gladoffice "$@"')
+    expect(shim.text).toMatch(/exec npx -y gladoffice@\S+ "\$@"/)
     const first = setupCommandItem({ shim, asked: true, env, remove: false })
     expect(first.status).toBe('registered')
     expect(statSync(shim.path).mode & 0o111).not.toBe(0)

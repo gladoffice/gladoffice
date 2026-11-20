@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-delibes-flower-duet",
+  "name": "Flower Duet — Lakmé",
+  "popularity": 90,
+  "work": "Lakmé — Flower Duet",
+  "composer": "Léo Delibes",
+  "description": "Flute, clarinet, horn and strings bring the vocal duet from Lakmé into instrumental form. Its gentle pace and bright B major sound suit a reception or a video montage.",
+  "sourceNote": "Lakmé — Flower Duet. two voices orchestra; whole source movement/piece: measure ordinals 1-111 of 111; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5642661; Viens Mallika...Sous le dôme épais (Flower Duet from Lakmé); original archive mxl/10/5/QmS6VgzDPx1RhuMczfn2UAkbdb4mTpMT7x9FhzYU4ydcny.mxl; source measure ordinals 1-111 of 111 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/delibes-flower-duet.gladmusic"
+}

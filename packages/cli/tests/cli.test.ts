@@ -17,7 +17,7 @@ describe('gladoffice cli', () => {
     expect((await run(['help', 'convert'])).stdout).toContain('Usage: gladoffice convert')
     const unknown = await run(['frobnicate', '--json'])
     expect(unknown.code).toBe(1)
-    expect(unknown.json()).toMatchObject({ status: 'error', code: 1, command: 'frobnicate' })
+    expect(unknown.json()).toMatchObject({ status: 'error', exit_code: 1, tool: 'frobnicate' })
     expect((await run(['--version'])).stdout).toMatch(/^gladoffice \d/)
   })
 
@@ -122,7 +122,8 @@ describe('gladoffice cli', () => {
   it('rejects unsupported routes as a usage error', async () => {
     const r = await run(['convert', DOCX, '--to', 'pptx', '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().detail.supported).toContain('pdf→docx/pptx/xlsx')
+    // the targets of a .docx, as an array (conversions.md, Export front door)
+    expect(r.json().detail.supported).toEqual(expect.arrayContaining(['md', 'html', 'epub']))
   })
 
   it('converts pdf to docx through the local engine', async () => {

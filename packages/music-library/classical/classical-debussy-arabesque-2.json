@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-arabesque-2",
+  "name": "Arabesque No. 2",
+  "popularity": 46,
+  "work": "Deux arabesques — No.2",
+  "composer": "Claude Debussy",
+  "description": "Set in G major, this second arabesque for piano has a brisk four-beat pulse that can carry a bright game scene or an upbeat video.",
+  "sourceNote": "Deux arabesques — No.2. piano; whole source movement/piece: measure ordinals 108-217 of 217; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5804230; 2 Arabesques (C.Debussy); original archive mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl; source measure ordinals 108-217 of 217 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/debussy-arabesque-2.gladmusic"
+}

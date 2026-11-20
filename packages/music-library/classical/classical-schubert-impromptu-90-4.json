@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-impromptu-90-4",
+  "name": "Impromptu, D. 899, Op. 90 No. 4",
+  "popularity": 54,
+  "work": "Impromptu, D.899 Op.90 No.4",
+  "composer": "Franz Schubert",
+  "description": "A brisk Allegretto gives this A-flat major piano impromptu its lift. The bright, energetic pulse fits a lively game sequence or animation.",
+  "sourceNote": "Impromptu, D.899 Op.90 No.4. piano; No.4 Allegretto. From Breitkopf & Härtel, 1888; Mutopia-2008/09/28-1552; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/schubert-impromptu-90-4.gladmusic",
+  "key": "Ab major"
+}

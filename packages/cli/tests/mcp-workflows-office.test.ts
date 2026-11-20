@@ -57,6 +57,27 @@ async function ok(name: string, args: Record<string, unknown>) {
 }
 
 describe('Sheets over MCP', () => {
+  it('sheet_check over MCP names a broken formula and a missing sheet with their cells', async () => {
+    const xlsx = join(dir, 'broken.xlsx')
+    await ok('create_xlsx', {
+      data: [
+        ['item', 'value'],
+        ['ratio', '=1/0'],
+        ['linked', '=Missing!A1+1'],
+      ],
+      out: xlsx,
+    })
+    const check = (await ok('sheet_check', { file: xlsx })).detail
+    const issues = check.issues as { code: string; level: string; path: string }[]
+    expect(check.counts.error).toBeGreaterThan(0)
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'missing_sheet_ref', path: expect.stringMatching(/B3$/) }),
+        expect.objectContaining({ level: 'error', path: expect.stringMatching(/B2$/) }),
+      ]),
+    )
+  })
+
   it('creates a workbook, edits values, formulas and formats, checks it and round-trips CSV', async () => {
     const xlsx = join(dir, 'sales.xlsx')
     const created = await ok('create_xlsx', {
@@ -130,7 +151,10 @@ describe('Sheets over MCP', () => {
       ops: [{ op: 'format_range', range: 'A1', format: { fontColour: '#FF0000' } }],
     })
     expect(typo.isError).toBe(true)
-    expect(typo.json().detail.failures[0]).toMatchObject({ index: 0, did_you_mean: 'fontColor' })
+    expect(typo.json().detail.failures[0]).toMatchObject({
+      index: 0,
+      did_you_mean: 'format.fontColor',
+    })
 
     const check = (await ok('sheet_check', { file: xlsx })).detail
     expect(check.counts.error).toBe(0)
@@ -252,7 +276,7 @@ describe('Slides over MCP', () => {
       },
     })
     expect(p0.summary).toContain('01.json')
-    expect(p0.detail.next).toContain('page 1')
+    expect(p0.detail.hint).toContain('page 1')
     const p1 = await ok('deck_page', {
       dir: deck,
       index: 1,
@@ -263,7 +287,7 @@ describe('Slides over MCP', () => {
         elements: [text('Thank you', 300)],
       },
     })
-    expect(p1.detail.next).toContain('deck_build')
+    expect(p1.detail.hint).toContain('deck_build')
 
     const built = await ok('deck_build', { dir: deck })
     const pptx = built.output_path as string
@@ -368,7 +392,7 @@ describe('Design over MCP', () => {
 
   it('finds a template, checks it unedited, applies it and writes content into it', async () => {
     const hits = (
-      await ok('template_search', { query: 'bakery poster', kind: 'design', limit: 20 })
+      await ok('design_templates', { query: 'bakery poster', kind: 'design', limit: 20 })
     ).detail
     expect(JSON.stringify(hits)).toContain('poster-sauerteig-48-stunden-tl026')
 
@@ -381,16 +405,16 @@ describe('Design over MCP', () => {
     // keep the content, take another template's design
     const talk = join(dir, 'talk.glad')
     await ok('design_create', { blank: '1920x1080', kind: 'deck', out: talk })
-    const applied = await ok('apply_template', {
+    const applied = await ok('design_apply_template', {
       file: talk,
-      id: 'presentation-bakery-quarter-g6231',
-      sampleContent: true,
+      template: 'presentation-bakery-quarter-g6231',
+      sample_content: true,
     })
     expect(applied.output_path ?? talk).toBe(talk)
     expect((await ok('design_read', { file: talk })).detail.pages.length).toBeGreaterThan(1)
 
     // a three-item agenda fills the agenda page's three items: one slide, nothing left over
-    const written = await ok('write_content', {
+    const written = await ok('design_write', {
       file: talk,
       template: 'presentation-bakery-quarter-g6231',
       pages: [
@@ -428,7 +452,7 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
 
   it('picture search lists library pictures with existing local paths', async () => {
     const found = await client.callTool({
-      name: 'picture_search',
+      name: 'design_pictures',
       arguments: { query: 'coffee cup', orientation: 'landscape', limit: 3, previews: true },
     })
     expect(found.isError).not.toBe(true)
@@ -447,35 +471,36 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
   }, 60_000)
 
   it('picture search finds pictures for a topic in another language', async () => {
-    const hits: Hit[] = (await ok('picture_search', { query: '宠物', limit: 5 })).detail.pictures
+    const hits: Hit[] = (await ok('design_pictures', { query: '宠物', limit: 5 })).detail.pictures
     expect(hits.length).toBeGreaterThan(0)
     expect(hits.every((h) => existsSync(h.path))).toBe(true)
   }, 60_000)
 
-  it('picture_search with a kind lists textures and decorations', async () => {
+  it('design_pictures with a kind lists textures and decorations', async () => {
     const textures: Hit[] = (
-      await ok('picture_search', { query: 'paper', kind: 'texture', limit: 5 })
+      await ok('design_pictures', { query: 'paper', kind: 'texture', limit: 5 })
     ).detail.pictures
     expect(textures.length).toBeGreaterThan(0)
     expect(textures.every((h) => h.kind === 'texture' && existsSync(h.path))).toBe(true)
     const decorations: Hit[] = (
-      await ok('picture_search', { query: 'frame', kind: 'decoration', limit: 5 })
+      await ok('design_pictures', { query: 'frame', kind: 'decoration', limit: 5 })
     ).detail.pictures
     expect(decorations.length).toBeGreaterThan(0)
     expect(decorations.every((h) => h.kind === 'decoration')).toBe(true)
     // without a kind: pictures of a subject, as before
-    const plain: Hit[] = (await ok('picture_search', { query: 'paper', limit: 20 })).detail.pictures
+    const plain: Hit[] = (await ok('design_pictures', { query: 'paper', limit: 20 })).detail
+      .pictures
     expect(plain.every((h) => ['photo', 'illustration', 'cut-out'].includes(h.kind))).toBe(true)
     const any: Hit[] = (
-      await ok('picture_search', { query: 'paper texture', kind: 'any', limit: 20 })
+      await ok('design_pictures', { query: 'paper texture', kind: 'any', limit: 20 })
     ).detail.pictures
     expect(any.some((h) => h.kind === 'texture')).toBe(true)
-    const wrong = await call('picture_search', { query: 'paper', kind: 'photo' })
+    const wrong = await call('design_pictures', { query: 'paper', kind: 'photo' })
     expect(wrong.isError).toBe(true)
   }, 60_000)
 
   it('a library picture path goes into a deck with addPicture and into a design as an image src', async () => {
-    const [hit] = (await ok('picture_search', { query: 'flowers', limit: 1 })).detail
+    const [hit] = (await ok('design_pictures', { query: 'flowers', limit: 1 })).detail
       .pictures as Hit[]
     expect(hit).toBeDefined()
 

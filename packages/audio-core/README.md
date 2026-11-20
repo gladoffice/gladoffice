@@ -16,7 +16,14 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
 - `./flac`, `./flac-decode`: the FLAC encoder, and a minimal decoder for the CLI and tests.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
-- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
+- `./fft`: an in-place radix-2 complex FFT (also used by `tools/av-sync.mjs`).
+- `src/ops-effects.ts`: the catalogue's Beta effects (schemas and notes), each loading its
+  module on first use: `src/dynamics.ts` (compressor, limiter), `src/space.ts` (reverb, echo),
+  `src/filters.ts` (high-pass, low-pass, de-click), `src/channels.ts` (mono, swap,
+  balance, speed, volume envelope).
+- `./wav-labels` (labels as WAV cue points), `./label-parts` (one part of the mix per range
+  label): the labels' files (`src/ops-labels.ts` holds their ops).
+- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3: the one encode path of the Audio and Music editors and the CLI) and `stereo()`.
 
 ## Layout
 

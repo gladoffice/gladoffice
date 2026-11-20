@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-bottom-pixel
+name: Stone tile, bottom
+tags: masonry, stone, underside, ledge, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-stone piece bottom
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+DDDDDDDDDDDDDDDD
+LLLLDLLLLLLLLLLL
+SSSSDLSSSSSSSSSS
+SSSSDLSSSSSSSSSS
+SSSSDLSSSSSSSSSS
+DDDDDDDDDDDDDDDD
+LLLLLLLLLLLDLLLL
+SSSSSSSSSSSDLSSS
+SSSSSSSSSSSDLSSS
+SSSSSSSSSSSDLSSS
+DDDDDDDDDDDDDDDD
+LLLLLLDLLLLLLLLL
+SSSSSSDLSSSSSSSS
+SSSSSSDLSSSSSSSS
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD

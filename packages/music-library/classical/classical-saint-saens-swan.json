@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-saens-swan",
+  "name": "The Swan — The Carnival of the Animals, XIII",
+  "popularity": 89,
+  "work": "Le carnaval des animaux — XIII Le cygne The Swan",
+  "composer": "Camille Saint-Saëns",
+  "description": "Cello and piano move at a gentle pace in this G major movement from The Carnival of the Animals. Its spacious 6/4 pulse leaves room for meditation or a quiet slideshow.",
+  "sourceNote": "Le carnaval des animaux — XIII Le cygne The Swan. cello two pianos; whole source movement/piece: measure ordinals 1-28 of 28; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1752116; The Swan; original archive mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl; source measure ordinals 1-28 of 28 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/saint-saens-swan.gladmusic"
+}

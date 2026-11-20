@@ -30,6 +30,11 @@ const SOURCES = [
   'packages/docs-core/src',
   // svg read, apply, create and export use the SVG editor's model and exporters
   'apps/svg/src',
+  // Word and Excel to PDF run the Docs and Sheets editors (office-page.mjs)
+  'apps/docs/src',
+  'apps/sheets/src',
+  // pdf read and apply use the PDF editor's engine and ops (@gladoffice/pdf/headless)
+  'apps/pdf/src',
   'skills/gladoffice',
   'skills/gladoffice-design',
 ]

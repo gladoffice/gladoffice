@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-mother-taught",
+  "name": "Songs My Mother Taught Me — Gypsy Songs, Op. 55, IV",
+  "popularity": 58,
+  "work": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me",
+  "composer": "Antonín Dvořák",
+  "description": "A lilting 6/8 rhythm carries this solo piano version of Dvořák's song in D major. Its bright, flowing character suits closing credits or a photo slideshow.",
+  "sourceNote": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me. voice, piano; IV Když mne stará matka. From The University Society, 1904; Mutopia-2006/12/18-584; Voice and Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/dvorak-mother-taught.gladmusic"
+}

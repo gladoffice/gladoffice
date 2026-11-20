@@ -25,7 +25,7 @@ import { subjectChecks } from './motion-subject'
 import { framingChecks } from './motion-frame'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
-export { MOTION_LIMITS } from './motion-limits'
+export { MOTION_CHECK_IDS, MOTION_LIMITS } from './motion-limits'
 
 export interface MotionCheckOptions {
   /** a library piece's tempo, for a Music clip without its own (the beat grid) */

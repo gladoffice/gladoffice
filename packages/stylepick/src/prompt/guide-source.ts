@@ -5,7 +5,7 @@
  * (`DESIGN_GUIDE`), the short rules (`DESIGN_RULES` without its first line), their headings, the
  * closing review request (`REVIEW_REQUEST`) and the short-guide checkbox label, each with the
  * hash of the English it was made from (`source`); `guides/motion/<lang>.json` holds the video
- * motion guide (`VIDEO_MOTION_SOURCE`) and its heading the same way, a file of its own that
+ * motion guide in its tool-neutral form (`VIDEO_MOTION_NEUTRAL_SOURCE`) and its heading the same way, a file of its own that
  * only a video prompt loads. Written by `tools/prompts/translate.ts merge`; zh-TW is
  * generated from zh (`tools/zh-tw.mjs`). No imports, so the tool reads it under Bun.
  */

@@ -18,4 +18,5 @@ export const en = {
   category_people: 'People',
   category_music: 'Music',
   category_cartoon: 'Cartoon',
+  category_ambience: 'Ambience',
 }

@@ -9,11 +9,14 @@ import { decompressFrames, parseGIF } from 'gifuct-js'
 import type { LayerData } from '../codec'
 import { blank, clone } from '../pixels'
 
-/** the frames of an animated GIF as whole pictures, or null for a still GIF */
-export function gifFrames(bytes: Uint8Array): { width: number; height: number; layers: LayerData[]; plays: number } | null {
+/**
+ * the frames of an animated GIF as whole pictures, or null for a still GIF; with `still`, a
+ * still GIF's one frame too (the command line, which has no browser decoder for it)
+ */
+export function gifFrames(bytes: Uint8Array, still = false): { width: number; height: number; layers: LayerData[]; plays: number } | null {
   const gif = parseGIF(new Uint8Array(bytes).buffer)
   const frames = decompressFrames(gif, true)
-  if (frames.length < 2) return null
+  if (frames.length < (still ? 1 : 2)) return null
   const { width, height } = gif.lsd
   const canvas = blank(width, height)
   const layers: LayerData[] = []

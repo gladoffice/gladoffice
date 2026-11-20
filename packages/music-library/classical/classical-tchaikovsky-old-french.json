@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tchaikovsky-old-french",
+  "name": "Old French Song — Children's Album, Op. 39 No. 16",
+  "popularity": 47,
+  "work": "Children's Album, Op.39 — No.16 Old French Song",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "description": "A short song for solo piano flows in two beats to the bar in G minor. At just under half a minute, it makes a reflective ending for a children's video.",
+  "sourceNote": "Children's Album, Op.39 — No.16 Old French Song. piano; No.16 Old French Song. From PDMX per-score 6307777 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/tchaikovsky-old-french.gladmusic",
+  "key": "G minor"
+}

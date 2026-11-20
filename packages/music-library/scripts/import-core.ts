@@ -15,6 +15,7 @@ import {
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
 import { CLASSICAL_PERIODS, STYLE_GROUPS } from '../src/catalog'
+import { moodTags, pieceMoods } from '../src/moods'
 import { PLACELESS_WORLD_STYLES, STYLE_PLACES, slug } from '../src/places'
 
 /** what the generator wrote beside each piece */
@@ -25,6 +26,8 @@ export interface PieceMeta {
   style: string
   moods?: string[]
   uses?: string[]
+  /** tags of `src/tags.ts`; the style's are added */
+  tags?: string[]
   popularity?: number
   loopable?: boolean
   instruments?: string[]
@@ -322,13 +325,17 @@ export function pieceEntry(
   author: number,
   bytes: number,
 ): LibraryPiece {
+  const tags = unique(
+    [...(meta.tags ?? []), ...moodTags(meta.moods ?? [])].map((tag) => tag.trim().toLowerCase()),
+  )
   return {
     id: meta.id,
     name: doc.meta.title,
     style: meta.style,
     author,
-    moods: unique((meta.moods ?? []).map((mood) => mood.trim().toLowerCase()).filter(Boolean)),
+    moods: pieceMoods(meta.moods ?? []),
     uses: unique((meta.uses ?? []).map(normalizeUse).filter(Boolean)),
+    ...(tags.length ? { tags } : {}),
     instruments: instrumentsOf(doc),
     loop: meta.loopable === true,
     bpm: bpmOf(doc),

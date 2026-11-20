@@ -9,6 +9,7 @@ import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
+import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import { safeLinkHref } from '../editor/link-actions'
 import {
   FONT_KEYS,
@@ -194,6 +195,8 @@ export interface OpDef {
   target: 'required' | 'optional' | 'none'
   /** UI-only: never listed for the model, rejected as unknown when the source is the model */
   hidden?: boolean
+  /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
+  fieldAliases?: Record<string, string>
   validate(op: Op, where: string): string | null
   apply(op: Op, env: RunEnv): OpResult
 }
@@ -224,19 +227,43 @@ export function opSignatures(with3d = FEATURE_3D): string[] {
 
 export function opCatalog(
   with3d = FEATURE_3D,
-): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target'>[] {
+): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target' | 'fieldAliases'>[] {
   return callable(with3d).map((d) => ({
     name: d.name,
     signature: d.signature,
     keys: d.keys,
     target: d.target,
+    ...(d.fieldAliases ? { fieldAliases: d.fieldAliases } : {}),
   }))
+}
+
+/** target.nodeType as agents write it → the editor's node name */
+const NODE_TYPE_ALIASES: Record<string, Target['nodeType']> = {
+  heading: 'docHeading',
+  paragraph: 'docParagraph',
+  listItem: 'docListItem',
+}
+
+/**
+ * A batch with each op in its canonical form (docs/spec/agent-editors.md, Op aliases):
+ * another casing of an op name, field aliases, and nodeType heading / paragraph / listItem.
+ */
+export function canonicalDocOps(ops: unknown): unknown {
+  if (!Array.isArray(ops)) return ops
+  const index = opAliasIndex(
+    [...REGISTRY.values()].map((d) => ({ op: d.name, fieldAliases: d.fieldAliases })),
+  )
+  return normalizeOps(index, ops).map((raw: unknown) => {
+    const target = (raw as Op | null)?.target as Target | undefined
+    const nodeType = target && NODE_TYPE_ALIASES[target.nodeType as string]
+    return nodeType ? { ...(raw as Op), target: { ...target, nodeType } } : raw
+  })
 }
 
 // ---- op definitions ----
 
 const FONT_SIGNATURE_FIELDS =
-  'bold?, italic?, underline?, strike?, color?: "#RRGGBB"|null, highlight?, fontSize?: pt|null, fontFamily?: string|null, baseline?: "superscript"|"subscript"|"none"|null, link?: {url}|null'
+  'bold?, italic?, underline?, strike?, color?: "#RRGGBB"|null, highlight?, fontSize?: pt(1-1638)|null, fontFamily?: string|null, baseline?: "superscript"|"subscript"|"none"|null, link?: {url}|null'
 
 register({
   name: 'setFont',
@@ -269,7 +296,7 @@ register({
 register({
   name: 'setLink',
   signature:
-    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?, linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per paragraph), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
+    '{ op: "setLink", url: string|null, text?, matchCase?, occurrence?: n(1-based), linkedTo?, tooltip?, target? }  // url http(s)://, mailto: or #Bookmark; null removes the whole link. Links the text (occurrence n = nth per paragraph), or the existing links to linkedTo, else the whole target (selected characters for scope "selection")',
   keys: ['url', 'text', 'matchCase', 'linkedTo', 'occurrence', 'tooltip'],
   target: 'optional',
   validate(op, where) {
@@ -320,9 +347,11 @@ register({
 register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?, indentLeft?, indentRight?, indentFirstLine?, spaceBefore?, spaceAfter?, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines? }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths in twips, lineSpacing as a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
+  // defineStyle's spelling of the same field
+  fieldAliases: { firstLineIndent: 'indentFirstLine' },
   validate(op, where) {
     return validateShape(op, this, where) ?? validateParagraphFields(op, where)
   },
@@ -331,7 +360,8 @@ register({
 
 register({
   name: 'setHeadingLevel',
-  signature: '{ op: "setHeadingLevel", target, level: 0-6 }  // 0 = demote to body paragraph',
+  signature:
+    '{ op: "setHeadingLevel", target, level: n(0-6 level) }  // 0 = demote to body paragraph',
   keys: ['level'],
   target: 'required',
   validate(op, where) {
@@ -379,7 +409,7 @@ register({
 register({
   name: 'moveBlocks',
   signature:
-    '{ op: "moveBlocks", blockIndexes: number[], afterBlockIndex }  // move the blocks (relative order kept) after afterBlockIndex; -1 = start of document',
+    '{ op: "moveBlocks", blockIndexes: [n(0-based)], afterBlockIndex: n(0-based, -1 = start) }  // move the blocks (relative order kept) after afterBlockIndex; -1 = start of document',
   keys: ['blockIndexes', 'afterBlockIndex'],
   target: 'none',
   validate(op, where) {
@@ -429,7 +459,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?, align?: "left"|"center"|"right"|null, rotation?: 0-359, flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); one dimension scales the other; rotation is clockwise degrees',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); one dimension scales the other; rotation is clockwise degrees',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {
@@ -471,7 +501,7 @@ register({
 register({
   name: 'insertToc',
   signature:
-    '{ op: "insertToc", afterBlockIndex }  // insert a TOC field after that block (-1 = start of document); entries come from the current headings, Word computes page numbers on open; fails if the document has no headings',
+    '{ op: "insertToc", afterBlockIndex: n(0-based, -1 = start) }  // insert a TOC field after that block (-1 = start of document); entries come from the current headings, Word computes page numbers on open; fails if the document has no headings',
   keys: ['afterBlockIndex'],
   target: 'none',
   validate(op, where) {
@@ -587,7 +617,8 @@ for (const def of styleOpDefs({
  * document (docs/spec/ai.md, Confirming destructive actions). Read-only; an op it
  * cannot read counts nothing (executeOps reports it).
  */
-export function deletedBlockCount(editor: Editor, ops: unknown): number {
+export function deletedBlockCount(editor: Editor, given: unknown): number {
+  const ops = canonicalDocOps(given)
   if (!Array.isArray(ops)) return 0
   const { from, to } = editor.state.selection
   const deleted = new Set<number>()
@@ -603,7 +634,8 @@ export function deletedBlockCount(editor: Editor, ops: unknown): number {
   return deleted.size
 }
 
-export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): ExecuteOutcome {
+export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}): ExecuteOutcome {
+  const ops = canonicalDocOps(given)
   if (!Array.isArray(ops) || ops.length === 0) return failure('ops must be a non-empty array')
   const plan: string[] = []
   const errors: string[] = []

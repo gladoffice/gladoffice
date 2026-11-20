@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * One or two worked examples per design op group (docs/spec/agent-editors.md, Guide
+ * completeness): `guide design <group>` prints them after the op's fields. Each passes a dry
+ * run of `gladoffice design apply` on a 1280x720 video with the elements title, box and body
+ * (packages/cli/tests/guide-fixtures.ts), so ids and values here are real.
+ */
+export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
+  // elements
+  addElement: [
+    '{"op":"addElement","page":0,"element":{"type":"shape","id":"badge","shapeId":"ellipse","x":1040,"y":60,"width":160,"height":160,"fill":"#e4572e"}}',
+  ],
+  updateElement: ['{"op":"updateElement","id":"title","set":{"fontSize":64,"fontWeight":700}}'],
+  // arrange
+  arrange: ['{"op":"arrange","ids":["box","body"],"layout":"row","gap":40}'],
+  alignElements: ['{"op":"alignElements","ids":["title","box"],"mode":"left"}'],
+  // format
+  setEffects: ['{"op":"setEffects","id":"box","shadow":{"preset":"outer-b","blur":12}}'],
+  // tables
+  addTable: [
+    '{"op":"addTable","page":0,"rows":3,"cols":2,"cells":[["Plan","Price"],["Basic","$9"],["Pro","$29"]],"x":80,"y":440,"width":480,"height":180}',
+  ],
+  addChart: [
+    '{"op":"addChart","page":0,"type":"column","categories":["Q1","Q2","Q3"],"series":[{"name":"Sales","values":[12,18,24]}]}',
+  ],
+  // animation
+  addAnimation: ['{"op":"addAnimation","id":"title","effect":"fade","duration":600}'],
+  // pages
+  setBackground: ['{"op":"setBackground","page":0,"fill":"#f4f1ea"}'],
+  addPage: ['{"op":"addPage","duplicate":0}'],
+  // document
+  findReplace: ['{"op":"findReplace","find":"Body","replace":"Copy"}'],
+  // content
+  fillFields: ['{"op":"fillFields","values":{"Name":"Ada"}}'],
+  // video
+  setSceneLength: ['{"op":"setSceneLength","page":0,"length":6000}'],
+  addCaption: ['{"op":"addCaption","start":0,"end":2000,"text":"Hello"}'],
+  setFilm: ['{"op":"setFilm","contrast":1.1,"vignette":0.3}'],
+}
+
+/**
+ * Other names agents use for design ops and fields (docs/spec/agent-editors.md, Op aliases):
+ * the slides words for removing, and the other editors' `mute`.
+ */
+const DESIGN_ALIASES: Partial<
+  Record<string, { aliases?: string[]; fieldAliases?: Record<string, string> }>
+> = {
+  removeElement: { aliases: ['deleteElement'] },
+  removePage: { aliases: ['deleteSlide', 'deletePage', 'removeSlide'] },
+  setMediaClip: { fieldAliases: { mute: 'muted' } },
+}
+
+/** What a design op's catalogue entry carries besides its schema: examples and aliases. */
+export function designOpExtras(op: string): {
+  examples?: string[]
+  aliases?: string[]
+  fieldAliases?: Record<string, string>
+} {
+  const examples = DESIGN_OP_EXAMPLES[op]
+  return { ...(examples ? { examples } : {}), ...DESIGN_ALIASES[op] }
+}

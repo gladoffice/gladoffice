@@ -1,0 +1,90 @@
+id: animals-pf-cave-bat-pixel
+name: Cave bat
+tags: bat, cave, wing, flight, fangs
+category: animals
+view: side
+grid: 16x16
+palette: meadow-24
+fps: 10
+clip: fly = fly-1 fly-2 fly-3 fly-4
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  S = stone
+  D = stone.shade
+  L = stone.light
+  F = cloud
+  Y = gold.light
+
+frame fly-1
+....KK.......KKK
+..KKSSK.....KDDK
+.KDDDSK....KDDK.
+KDDSDDSKK.KDDDK.
+KDSDDDKSSKDKKDSK
+KSKDSSKLSKKSSKKK
+KK.KSDKLSKDSDK..
+...KKDKSSSSSSK..
+.....KSDDSYDYK..
+.....KDDDDSSSSK.
+......KDDDKFKFK.
+......KDDDDKKK..
+.......KDDK.....
+........KK......
+................
+................
+
+frame fly-2
+................
+................
+................
+..............KK
+.......KK...KKDK
+....KKKSSK.KKDDK
+..KKLSKLSKKSSKK.
+KKSSDDKLSKDSDK..
+.KDDDSKSSSSSSK..
+..KDSKSDDSYDYK..
+...KKKDDDDSSSSK.
+......KDDDKFKFK.
+......KDDDDKKK..
+.......KDDK.....
+........KK......
+................
+
+frame fly-3
+................
+................
+................
+................
+.......KK.......
+......KSSK.KK...
+......KLSKKSSK..
+......KLSKDSDK..
+......KSSSSSSK..
+....KKSDDSYDYKK.
+...KLKDDDDSSSSKK
+..KSSDKDDDKFKFKK
+.KSDDDKDDDDKKKSK
+.KDKKSDKDDK...KK
+.K...KDKKK......
+......K.........
+
+frame fly-4
+................
+................
+................
+..............KK
+.......KK...KKDK
+...KKKKSSK.KKDK.
+..KLSSKLSKKSSKK.
+KKSSDDKLSKDSDK..
+.KDDDSKSSSSSSK..
+..KDSKSDDSYDYK..
+...KKKDDDDSSSSK.
+......KDDDKFKFK.
+......KDDDDKKK..
+.......KDDK.....
+........KK......
+................

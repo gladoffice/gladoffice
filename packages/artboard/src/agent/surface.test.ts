@@ -278,7 +278,8 @@ describe('artboard agent surface', () => {
     await run.call('write_design', {
       document: { pages: [{ elements: [text('a', 100), text('b', 300), text('c', 500)] }] },
     })
-    const box = (id: string) => resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.get(id)!
+    const box = (id: string) =>
+      resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.get(id)!
     const [b, c] = [box('b'), box('c')]
     const moved = await run.call('design_apply', { ops: [{ op: 'move', id: 'b', dy: 40, dx: 30 }] })
     expect(moved.ok && moved.value.isError).toBeFalsy()
@@ -298,31 +299,62 @@ describe('artboard agent surface', () => {
     site.kind = 'site'
     const { begin } = open(site)
     const run = await begin('reorder')
-    const text = (id: string, y: number) => ({ type: 'text', id, x: 140, y, width: 600, height: 60, text: `Text ${id}`, fontSize: 40, color: '#111111' })
+    const text = (id: string, y: number) => ({
+      type: 'text',
+      id,
+      x: 140,
+      y,
+      width: 600,
+      height: 60,
+      text: `Text ${id}`,
+      fontSize: 40,
+      color: '#111111',
+    })
     await run.call('write_design', {
       document: {
-        pages: [{
-          elements: [
-            { type: 'shape', id: 'band', x: 0, y: 0, width: 1440, height: 700, fill: '#eeeeee' },
-            text('a', 100),
-            { type: 'shape', id: 'card', x: 100, y: 260, width: 700, height: 300, fill: '#ffffff' },
-            text('b', 300),
-            text('c', 420),
-          ],
-        }],
+        pages: [
+          {
+            elements: [
+              { type: 'shape', id: 'band', x: 0, y: 0, width: 1440, height: 700, fill: '#eeeeee' },
+              text('a', 100),
+              {
+                type: 'shape',
+                id: 'card',
+                x: 100,
+                y: 260,
+                width: 700,
+                height: 300,
+                fill: '#ffffff',
+              },
+              text('b', 300),
+              text('c', 420),
+            ],
+          },
+        ],
       },
     })
-    const boxes = () => [...resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.entries()].sort()
+    const boxes = () =>
+      [...resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.entries()].sort()
     const before = boxes()
     const siblingsOf = (id: string): CanvasElement[] => {
       const walk = (list: CanvasElement[]): CanvasElement[] | undefined => {
         if (list.some((e) => e.id === id)) return list
-        for (const e of list) if (e.type === 'group') { const hit = walk(e.children); if (hit) return hit }
+        for (const e of list)
+          if (e.type === 'group') {
+            const hit = walk(e.children)
+            if (hit) return hit
+          }
       }
       return walk(page().elements)!
     }
     expect(siblingsOf('b')).not.toBe(page().elements)
-    for (const [id, dir] of [['b', 'front'], ['card', 'back'], ['a', 'forward'], ['c', 'backward'], ['card', 'front']] as const) {
+    for (const [id, dir] of [
+      ['b', 'front'],
+      ['card', 'back'],
+      ['a', 'forward'],
+      ['c', 'backward'],
+      ['card', 'front'],
+    ] as const) {
       const r = await run.call('design_apply', { ops: [{ op: 'reorderElement', ids: [id], dir }] })
       expect(r.ok && !r.value.isError, `${id} ${dir}: ${JSON.stringify(r)}`).toBe(true)
       expect(boxes()).toEqual(before)
@@ -395,6 +427,29 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  it('the in-app design apply accepts the same aliases', async () => {
+    const slides = deck()
+    slides.pages.push(createPage(), createPage())
+    const { agent, value, begin } = open(slides)
+    const run = await begin('alias')
+    const assess = async (input: Record<string, unknown>) =>
+      value(await agent.assess!({ runId: 'alias', call: { id: 'a', name: 'design_apply', input } }))
+    // the slides word and another casing are confirmed as the removal they stand for
+    expect(
+      await assess({
+        ops: [
+          { op: 'deleteSlide', page: 1 },
+          { op: 'remove_page', page: 2 },
+        ],
+      }),
+    ).toEqual({ kind: 'delete-slides', count: 2 })
+    const removed = await run.call('design_apply', { ops: [{ op: 'deleteSlide', page: 2 }] })
+    expect(removed.ok && removed.value.mutated).toBe(true)
+    expect(removed.ok && removed.value.output).toContain('"op":"removePage"')
+    expect(editor.doc.pages).toHaveLength(2)
+    await run.end()
+  })
+
   it('marks removing slides or pages and replacing a design with content for the dock to confirm', async () => {
     const slides = deck()
     slides.pages.push(createPage(), createPage())
@@ -456,14 +511,28 @@ describe('artboard agent surface', () => {
     expect(await assess('design_apply', { ops: ghosts })).toBeNull()
     // the run replaces the poster; what it wrote is its own, so writing again is not asked
     const replaced = await run.call('write_design', {
-      document: { pages: [{ elements: [{ type: 'text', text: 'Fresh start', x: 10, y: 10, width: 400, height: 60 }] }] },
+      document: {
+        pages: [
+          {
+            elements: [{ type: 'text', text: 'Fresh start', x: 10, y: 10, width: 400, height: 60 }],
+          },
+        ],
+      },
     })
     expect(replaced.ok && replaced.value.isError).toBeFalsy()
     expect(await assess('write_design', { document: {} })).toBeNull()
     const added = Array.from({ length: 12 }, (_, i) => ({
       op: 'addElement',
       page: 0,
-      element: { type: 'text', id: `n${i}`, text: `Line ${i}`, x: 10, y: 100 + i * 40, width: 300, height: 30 },
+      element: {
+        type: 'text',
+        id: `n${i}`,
+        text: `Line ${i}`,
+        x: 10,
+        y: 100 + i * 40,
+        width: 300,
+        height: 30,
+      },
     }))
     expect((await run.call('design_apply', { ops: added })).ok).toBe(true)
     const removeOwn = added.map((op) => ({ op: 'removeElement', id: op.element.id }))
@@ -472,7 +541,12 @@ describe('artboard agent surface', () => {
     // the next run did not make them: now they are the user's
     const next = await begin('later')
     expect(
-      value(await agent.assess!({ runId: 'later', call: { id: 'b', name: 'design_apply', input: { ops: removeOwn } } })),
+      value(
+        await agent.assess!({
+          runId: 'later',
+          call: { id: 'b', name: 'design_apply', input: { ops: removeOwn } },
+        }),
+      ),
     ).toEqual({ kind: 'delete-content', count: 12, unit: 'elements' })
     await next.end()
   })

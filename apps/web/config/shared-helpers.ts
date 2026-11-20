@@ -59,3 +59,12 @@ export const uiShapes = /\/packages\/ui\/src\/shape-(?:clip|library)\.ts$/
  */
 export const shellEditorShared =
   /\/apps\/web\/src\/renamed-kinds\.ts$|\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
+
+/**
+ * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
+ * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
+ * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a
+ * chunk of its own, one request more in Code's, Music's and Audio's first opens. Every
+ * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
+ */
+export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/

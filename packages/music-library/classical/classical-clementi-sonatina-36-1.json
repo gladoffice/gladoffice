@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clementi-sonatina-36-1",
+  "name": "Sonatina in C major, Op. 36 No. 1, I",
+  "popularity": 51,
+  "work": "Sonatina in C major, Op.36 No.1 — I",
+  "composer": "Muzio Clementi",
+  "description": "A bright Allegro opens this C major piano sonatina. Its quick two-beat pulse is a lively match for a children's animation or game.",
+  "sourceNote": "Sonatina in C major, Op.36 No.1 — I. piano; No.1 I Allegro. From PianoXML anthology; score rights field and credit: Public Domain; repository additionally MIT licensed (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/clementi-sonatina-36-1.gladmusic"
+}

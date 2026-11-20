@@ -56,8 +56,16 @@ editor yet" state disappears for these editors because the handle now has a surf
   design items stay in the app; `gladoffice guide style <style-id>` prints a style's
   brief, Design items and the AI below). The template tools `template_search`, `apply_template` and
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
-  with the same input; the MCP `apply_template` and `write_content` add `file`
-  (`template_search` reads the catalogue, not a file).
+  with the same input; their MCP forms add `file` (the template search reads the
+  catalogue, not a file). Over MCP they are named after the
+  command, as every tool is (`<command>_<verb>`; 2026-11-19, before the Alpha freeze):
+  `design_templates`, `design_apply_template` and `design_write`, and the picture search
+  is `design_pictures`; the in-app tools keep their names, and the MCP server rewords an
+  in-app name a shared guide text uses to the MCP one. The MCP tool names' only
+  exceptions to `<command>_<verb>` are `create_docx`, `create_xlsx` and `create_pptx`
+  (`create --type …`), `style_prompt` (`guide style --prompt`), the
+  `music_library_search`/`music_library_open` pair (`music search|open`) and the MCP-only
+  `deck_*` tools.
 
 - Speech (`tts`, [tts.md](tts.md), 9): an op of the audio catalogue (`audio_apply` in the
   app, the CLI and MCP) and of the in-app video op group; the MCP tool `tts` (the CLI's
@@ -98,9 +106,17 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
-  `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
-  typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
+  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
+  `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
+  names (owner decision, 2026-11-19): the names were the only part of the tool list that
+  grew with every new op (about 7.6 KB of the 79 KiB cap). Each tool's description says
+  `guide("<domain>")` lists the ops; the MCP `guide` tool and
+  `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
+  prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
+  The CLI validates every op server-side as before: an unknown op name is the structured
+  `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
+  schema refusal. No MCP tool schema enumerates op names, so a new op costs no tool-list
+  bytes. The in-app agents keep `opNamesArray` (their own catalogs and budgets). The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
@@ -112,6 +128,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list with SVG (2026-11-12, +3 tools)   |          | 68.6 KB | 68 KiB     |
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
+  | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
@@ -138,7 +155,9 @@ Acceptance:
 - `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
 its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
 stays within its byte budget`
-- MCP: `ops are advertised by name and their fields are in the guide`,
+- MCP: `ops are advertised without their names and the guide lists them`,
+  `no tool schema enumerates op names`,
+  `an unknown op name gets the structured error with a did-you-mean in every apply tool`,
   `emits no schema construct that Gemini or strict clients reject, within the size budget`
   (`packages/cli/tests/mcp.test.ts`)
 
@@ -161,8 +180,17 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `replace_image`, `set_slide_background`, `apply_ops`, `web_search`, the comments pane)
   are rewritten for both surfaces to what an outside agent uses (`outsideApp`); the
   pptx-ops markdown stays as the app's assistant reads it.
+- **Names that exist in another domain only** pass the scan above, so they are rewritten
+  by name (capability audit, 2026-11-18): the slides op reference sends a chart edit to
+  the app's `edit_chart` tool, which the CLI has only for Word and Excel; outside the app
+  it reads `setChart`, whose `patch` (the engine's chart edit: kind, barDir, categories,
+  series, title, colorScheme, legendPos, dataLabels, gridlines, axis titles, gapWidthPct,
+  holeSizePct, switchRowCol, pointColors) is documented in the table group
+  (`packages/cli/src/formats/pptx-file-ops.ts`), listed in the slides vocabulary and
+  `--index`, and named by a rejected op's usage line. The design critic's colour advice
+  names the `applyTheme` op instead of the app's `restyle_design` in `design check`.
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
-  as `next` and `suggestion`, errors) and guide the server returns has each backticked
+  as `hint` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
   (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
@@ -195,7 +223,142 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `every tool, schema and resource text names MCP tools and real ops`,
 `every guide of every domain, group and op over MCP names MCP tools and real ops`,
 `hints in results and errors over MCP name MCP tools and real ops`,
-`every gladoffice command a hint in the sources names becomes a tool call over MCP`.
+`every gladoffice command a hint in the sources names becomes a tool call over MCP`;
+`packages/cli/tests/surface-tool-names.test.ts`:
+`the slides guide documents setChart and its patch fields, never the app edit_chart tool`,
+`a rejected setChart gives its patch usage, not the app edit_chart tool`,
+`design check fixes name design ops, not the app restyle_design tool`.
+
+- **Per domain, on both surfaces** (audit, 2026-11-18): a name a guide, an apply record or a
+  check finding points an agent at (after "use" or "call", before "tool", or any app
+  assistant's tool name) must be an MCP tool, a `gladoffice` command, or an op or field of
+  that domain: an op of another domain does not count (the app's `edit_chart` named in the
+  slides guide is a Sheets and Docs op, not a slides one). The CLI surface is checked as
+  well as MCP, with the records of a docs write, a rejected `setChart` and the design
+  critic's colour fix. Acceptance (`packages/cli/tests/guide-names.test.ts`): `finds tool and
+op names in prose`, `every guide of every domain and group names only tools and ops that
+exist there`, `hints in apply results and check findings name only tools and ops that
+exist there`.
+
+## Guide completeness
+
+Every op catalogue the CLI and MCP guide serves (slides, docs, sheets, design, text, music,
+3d, svg, audio, image, pdf) documents what an agent needs to write a valid op without
+probing it by trial and error (agent Alpha pack, 2026-11-18; audits media-cli U3/U10,
+image-svg b-12/b-14, office U-D6). Full naming unification (one name for a gain, a
+volume, a length) is Beta; no op or field is renamed here.
+
+- **Units and ranges.** Every numeric field (type number or integer, or a union with one;
+  nested objects, array items and union variants included) states its unit and its
+  range. Unit: a unit word in its description (px, pt, EMU, twips, %, dB, LUFS, Hz, s,
+  ms, degrees, semitones, MIDI, BPM, 0-1 fraction, multiple, count, 0-based or 1-based
+  index, …) or a unit suffix in its name (`widthPx`, `gainDb`, `durationMs`). Range:
+  real `minimum`/`maximum` in the schema (zod `.min()/.max()`; zod's safe-integer bounds
+  do not count) where the code enforces them, else the description says it ("0 to 1",
+  "-60..12", "≥ 0", "any"). Descriptions stay short (`'dB, -60 to 12, default 0'`): the
+  in-app AI reads the same schemas. Signature-only catalogues follow the same rule in
+  their text: the docs block ops annotate each numeric field (`spaceAfter?:
+twips(≥0)|"12pt"|null`; a run of bare names shares the next annotation, as in
+  `row, col: n(0-based)`), the slides op reference states unit and range in each table
+  row. A field where a unit does not apply (a cell value, chart data: the user's own
+  numbers; a text or boolean field of a docs block op) is listed with its reason in
+  `packages/cli/tests/guide-completeness-allowlist.json`.
+- **The compact signature shows them.** `signatureFromSchema` prints a number as
+  `n(<range> <unit>)`: `gainDb?: n(-60..12 dB)`, `from?: n(≥0 seconds)`, `pan?: n(-1..1
+fraction)` (the range from the schema's bounds or the description's "a to b", the unit
+  as the description names it).
+- **Examples.** Every op group with an op that runs headless shows at least one example
+  (the catalogue entry's `examples`, printed under `Examples:` in the group guide), and
+  every example passes a dry run of its domain's apply on a fixture made with the CLI's
+  own create commands (`packages/cli/tests/guide-fixtures.ts`; the slides examples' ids
+  `e_TEXT`, `e_SHAPE`, … and `SECTION_ID` are mapped to a real deck's ids).
+- **Lengths.** Where a domain takes lengths as numbers in one unit, it also takes a string
+  with a unit, converted to the field's unit by the domain's one length parser: docs
+  paragraph lengths (`setParagraphFormat` indents and spacing, twips), table widths and
+  margins, page setup, pictures and text boxes (`docs-core` `lengths.ts`); slides
+  offsets and sizes (`pptx-ops` units). `"12pt"`, `"2.54cm"`, `"0.5in"`, `"80px"`. The
+  guide index states the rule once. Design and SVG lengths stay page px numbers.
+- **Navigation.** `gladoffice guide` without a domain lists every domain with its groups
+  and extra topics (slides design|spec, design design|video-motion|check, 3d
+  recipe|gallery), the field notation and the length rule; the 3D domain is listed and
+  served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
+  the MCP guide tool (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
+  the op's typed signature, its field descriptions and examples (the JSON schema stays in
+  `--json`); every domain's guide shares one field-notation line and one examples renderer
+  (`FIELD_NOTATION`, `groupExamples` in `packages/cli/src/op-catalog.ts`).
+
+Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
+`every numeric op field documents its unit and range` (the failure lists every offender
+grouped by domain with the field to fix),
+`every group shows an example and every example passes a dry run of its domain apply`;
+`packages/cli/tests/guide.test.ts`: `guide without a domain lists every domain with its
+groups`, `the 3D guide is hidden with the 3D switch off`, `renders signatures from a
+schema` (with ranges and units); `packages/cli/tests/docx.test.ts`: `paragraph lengths
+take a unit`.
+
+## Tool and parameter names (MCP)
+
+Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/tools*.ts`.
+
+- **Tool names** are `<command>_<verb>` of the command they run (`design_templates` is
+  `design search`, `music_create` is `music create`, `live_status` is `live status`); the
+  exceptions are listed under Shared catalogs. The viewers all read: `archive read` and
+  `font read` (the CLI still takes `archive list` and `font info`).
+- **Parameter keys** are snake_case (`design_md`, `sample_content`, `page_id`). An option
+  the CLI spells with a hyphen is the same word with `_`.
+- **Inline or a path.** The bare name takes the value inline; `<name>_file` and
+  `<name>_dir` take a path (`ops` / `ops_file`, `spec` / `spec_dir` on `create_pptx`,
+  `slides_replace.spec_file`, `outline_file` on `create_pptx`, `slides_check` and
+  `slides_replace`). `deck_start.outline` is the outline inline.
+- **One name per concept.** A template is `template` on every tool that takes one
+  (`design_create`, `design_apply_template`, `design_write`); a part of a file is `part`
+  (`image_read.part`, as the viewers').
+- **Types.** An integer parameter is an integer with its real minimum: 1 for a count
+  (`limit`, `max_chars`, `max_rows`, `max_lines`, `cols`, `tile`) and for a 1-based
+  number (`pdf_read.page`, `music_harmonize.bar`, `to_bar`, `voice` up to 8), 0 for a
+  0-based index and an offset. `convert.quality` is the image quality, an integer 1–100;
+  `video_quality` (`medium`, `high`, `very-high`) is the MP4's; both are the CLI's
+  `--quality`, and giving both is refused like any two parameters for one option.
+  Booleans default to false (a `false` is never sent to the command).
+- **`merge.on_missing`** (`keep`, the default, or `error`; CLI `--on-missing keep|error`)
+  says what an unresolved placeholder does; it replaced the boolean `strict`, so `strict`
+  is only ever a batch `mode`.
+- **Descriptions in MCP terms.** A parameter's description comes from the command's help
+  and is put in MCP terms: a flag is the parameter that sets it (`--out` → `out`),
+  "(required)" is left to the schema, and a clause for another verb of the command
+  (`; create: the new .glad`) is dropped. Every `*_apply` describes `mode`.
+- **Writers are not read-only.** `readOnlyHint` is true only for a tool that writes no
+  file: `render`, `music_render`, `audio_render` and `design_check` (its `overlay` PNGs)
+  are not read-only.
+- **Public text.** Tool descriptions, command help, guides and errors name no repository
+  path, internal package or build step: a missing part is "not in this installation".
+  "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
+- **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
+  `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
+  checks and report, `summary` starting "dry run:", `detail.dry_run: true`, no
+  `output_path`, nothing written.
+- **Over HTTP** (`gladoffice mcp --http`): every tool whose `out` is required on stdio
+  gets one in the session's scratch folder when the client leaves it out, with the
+  extension the tool writes (`merge` keeps the template's name, `music_render` and
+  `audio_render` take `format`'s extension, WAV by default; `music_create`,
+  `music_library_open`, `svg_create`, `design_create`, `model3d_create` their own type).
+  Every parameter that names a file takes an http(s) URL instead: `file`, convert's
+  `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
+  (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
+/files/<name>`.
+
+Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
+path, internal package or build step`, `names every parameter in
+snake_case; a path to a spec or outline ends in _file or _dir`, `types integers with their
+minimum: 1 for a 1-based number or a count`, `convert takes an image quality as an integer
+and a video quality by name`, `merge says what an unresolved placeholder does with
+on_missing`, `every apply describes its mode`, `describes parameters in MCP terms: no
+flags, no "(required)", no other verb's clause`, `marks every tool that writes a file as
+not read-only`, `the in-place writers take dry_run; design write --dry-run leaves the file
+alone`; `packages/cli/tests/mcp-http.test.ts`: `fills out for every tool that writes PNGs or
+creates a file`, `takes a URL for every parameter that names a file, a list too, never for
+a folder`; `packages/cli/tests/args-bool-value.test.ts`: `a flag that is boolean in
+one command takes a value in another (music harmonize --track)`.
 
 ## MCP coverage
 
@@ -205,21 +368,180 @@ back, structure, or a clear error for a bad input); a CLI test of the same comma
 not count (owner request, 2026-10-28). `packages/cli/tests/mcp-coverage.test.ts` keeps an
 explicit list of tool → test file and fails when a registered tool is missing from it or
 its file does not call it, so a new tool cannot land untested. The `live_*` tools count
-too: `live_pages` and `live_connect` without an app, and the mirrored tools against the
+too: `live_status` and `live_connect` without an app, and the mirrored tools against the
 fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
 
 - **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,
   `design_apply`, `text_apply`, `music_apply`, `model3d_apply`, `svg_apply`, and
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
-  usage hint on the failure itself, and writes nothing.
-- **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
+  usage hint on the failure itself, and writes nothing (modes, `ops_file` and the
+  failure shape: Op batches below).
+- **Unknown fields and every rejection at once** (capability audit, 2026-11-18): the slides
+  executor and the design op schemas dropped fields they do not read (`addChart` with
+  `gridlines`; `setTransition` with `duration`; a design `move` with any extra field).
+  `slides_apply`, `create_pptx` and `design_apply` refuse them with the closest field
+  (`closestField`: a did-you-mean or the field it shortens, `legnd` → `legend`), as
+  `docs_apply` does, through one helper (`unknownFieldError`,
+  `packages/cli/src/op-errors.ts`). A slides op's fields are its op reference (signature,
+  field table, examples) plus the fields its handler reads that the reference leaves out
+  (`packages/cli/src/formats/pptx-fields.ts`; a test scans the pptx-ops handlers so the
+  list stays complete); an `addChart` field only `setChart`'s patch takes (`gridlines`, the
+  axis titles) points at it, and the patch's fields (from setChart's signature in the
+  pptx-ops reference) are checked too. A design op's fields are its schema's. Either batch mode and a
+  dry run run every op (a rejected op changes nothing, so the ops after it run on what the
+  ones before made) and report every rejected op with its index in `detail.failures`,
+  the message counting them (Op batches below; `slides ops refuse unknown fields with a did you mean, and addChart points chart
+options at setChart`, `a setChart patch with an unknown field is refused with the closest
+patch field`, `a dry run and an atomic batch report every rejected op with its index`,
+  `every slides op example passes the field check`, `every field a slides op handler
+reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
+refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
+with its index`).
+- **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
+  record's `created` is the new element's durable id, computed from its bytes as
+  `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
+  `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
+and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
+- **Render outputs**: `render` (PDF; `.pptx` and its `.pptm`, `.ppsx` and `.potx` forms, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
 Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):
 `every registered tool is called through the server by a test`,
 `every live tool, static or mirrored, is called through the server by a test`.
+
+## Op batches (every `*_apply`)
+
+One contract for every op batch, CLI `<domain> apply` and MCP `<domain>_apply` alike
+(docs, sheet, slides, design, text, music, audio, svg, image, model3d, and every apply
+added later). The shared code is `packages/cli/src/batch.ts`.
+
+- **Ops from a file.** The CLI takes `--ops <file|->`. Every MCP `*_apply` takes the ops
+  inline (`ops`, a JSON array) or as a path (`ops_file`, the same path rules as `file`:
+  absolute or relative to the server's working directory, inside
+  `GLADOFFICE_ALLOWED_ROOTS`; over HTTP also an uploaded file's URL). Giving both is
+  refused (`invalid_argument`) before anything runs; giving neither is `missing_argument`.
+- **Modes.** One parameter (owner decision, 2026-11-18): `mode`, `strict` (the default) or
+  `best-effort`. CLI: `--mode strict|best-effort`; MCP: `mode: "strict" | "best-effort"`.
+  Any other value is `invalid_argument`; there are no other names or flags for it (no
+  `--best-effort`, `--stop-on-error`, `--isolation`).
+  - strict: a rejected op writes nothing; the error lists every rejected op (below).
+  - best-effort: every op that can apply does, the file is written, the answer is
+    `status: "partial"` with the rejected ops.
+  - Any mode where no op applied is an error, and nothing is written.
+- **One shape.** Every rejected op is an entry of `detail.failures`:
+  `{ index, op, code, message, usage?, did_you_mean?, field?, valid_range?, available?,
+supported?, needs?, run_in? }` (`index` is the op's place in the batch as sent, `code`
+  the error code, `message` the sentence, `op` the canonical name when the op was sent
+  under an alias: Op aliases below; agent-connector.md, Results and errors). The
+  engines shared with the in-app agent keep their own `error` + `reason`; the batch runner
+  turns them into this shape (`opFailure`, `packages/cli/src/op-errors.ts`). `detail.batch`
+  is `{ total, applied, failed, skipped }`. A partial answer also carries
+  `detail.retry: { indexes, note }`: the ops that were not applied, so the agent fixes and
+  resends only those. Ids and
+  block indexes the applied ops changed must be read again before the resend; after a dry
+  run the note says that nothing was written.
+- **All errors at once.** A strict batch and a `--dry-run` / `dry_run` validate every
+  op and report all rejections in one answer, not just the first. The ops run in order
+  against the simulated state: a rejected op is left out and the run goes on with the
+  rest (the same pass best-effort makes), so ids created earlier in the batch exist for
+  later ops. An op that depends on a rejected one (it targets an id the rejected op
+  would have created, or an index it would have shifted) is reported with its own code
+  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
+  that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
+  a batch) stay one batch-level error. A strict batch still writes nothing.
+- **Suggestions.** A rejection's `suggestion` names the real ways on: fix op N (and the
+  others in `detail.failures`) and resend the batch, or resend with `mode: "best-effort"`
+  (`--mode best-effort`) so the valid ops apply and only the rejected ones come back. It never
+  says "resend the whole batch".
+- **Wiring a new apply.** The command lists `...BATCH_OPTIONS` among its options and runs
+  its ops through `runApplyBatch(args, ops, attempt, suggest)` (one call); the MCP tool gets
+  `ops_file` and `mode` from `resolveTool` for any tool with verb `apply`, with no line of
+  its own.
+
+Acceptance (`packages/cli/tests/batch-domains.test.ts`, one parameterized suite over every
+apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts`):
+
+- `<domain> apply reads the ops from a file on the CLI and from ops_file over MCP`
+- `<domain> apply best-effort applies the ops around a bad one and lists it for retry`
+- `<domain> apply dry run reports both bad ops at once`
+- `<domain> apply strict reports both bad ops and writes nothing`
+- `every MCP apply tool takes ops_file and mode`
+- `ops and ops_file together are refused before anything runs`
+- `a rejection suggests best-effort instead of resending the whole batch`
+
+## Op aliases and unknown fields (every `*_apply`)
+
+Op names and fields are frozen at Alpha; a better name later is added as an alias, never
+as a rename ([agent-connector.md](agent-connector.md#op-names-and-compatibility)). The alias layer is one function,
+`normalizeOps` in `packages/platform/src/op-alias.ts` (exported by `@gladoffice/platform/op-catalog`), that the CLI (every `*_apply`,
+`create_pptx` ops; `packages/cli/src/ops-input.ts`) and each editor's own apply (the in-app
+agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
+read the same way everywhere. `op-alias.ts` is bundled in the op catalogue's chunk
+(`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
+other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
+acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:
+
+- **Name.** In this order: the exact name; an entry of the op's `aliases`
+  (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing
+  (`insertContent` for `insert_content`, `set_cell` for `setCell`), and for pdf the name
+  without its `pdf_` prefix (`pages_rotate`, `pagesRotate`). A spelling that could stand for
+  two ops matches none, and the op goes on to the usual `unknown_op` with `did_you_mean`.
+- **Fields.** `OpEntry.fieldAliases` maps an alias to the field it stands for; a dotted key
+  names a nested field (`paragraph.indentFirstLine`), and a target starting with `!` takes a
+  boolean inverted (`hidden: true` is `visible: false`). An alias given together with its
+  field is left as it is, so the unknown-field check below reports it.
+- **Answers echo the canonical name**, so a client learns it: an answer whose batch had ops
+  sent under another name lists them in `detail.aliased: [{ index, sent, op }]`, and
+  `detail.failures[].op` and `detail.records[].op` (where a domain's records name ops) carry
+  the canonical name. An aliased call is neither an error nor a warning (deprecation warnings
+  come with the first real rename). The MCP tool list does not
+  change: apply schemas carry no op names.
+
+The first aliases (API review, 2026-11-19):
+
+| Domain | Canonical                                                                                    | Also accepted                                               |
+| ------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| docs   | content ops in camelCase (`insertContent`, `defineStyle`, `addComment`, …), as the block ops | the in-app tool names (`insert_content`, …), permanently    |
+| docs   | `target.nodeType` `heading`, `paragraph`, `listItem` in the guide                            | the editor's `docHeading`, `docParagraph`, `docListItem`    |
+| docs   | `setParagraphFormat.indentFirstLine`, `defineStyle.paragraph.firstLineIndent`                | each other's spelling                                       |
+| slides | `deleteElement`, `deleteSlide`                                                               | `removeElement`; `removeSlide`, `removePage`                |
+| design | `removeElement`, `removePage`                                                                | `deleteElement`; `deleteSlide`, `deletePage`, `removeSlide` |
+| image  | `setLayer.visible`                                                                           | `hidden` (inverted)                                         |
+| design | `setMediaClip.muted`                                                                         | `mute`                                                      |
+| audio  | `gain.db`                                                                                    | `gainDb`                                                    |
+
+Unknown fields: every domain refuses an op field it does not take, with the failure
+`code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
+`did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
+resolved. One helper builds the refusal (`unknownFieldError` in
+`packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it
+too), so the message reads `unknown field "colour" (did you mean "color"?); fields: …` in
+every domain.
+
+Units in the guide: a number field shows the unit its description names (`n(-60..12 dB)`);
+a word in the description is not a unit (`in` is never read as inches, so
+`transpose.steps` prints `n(-28..28)`). The image editor's `setLayer.opacity` is 0..100 while
+the other domains use 0..1: a value below 1 that is not a whole number is applied as given
+and warned with `opacity_scale` (did you mean that value times 100?).
+
+Acceptance (`packages/platform/tests/op-alias.test.ts`, `packages/cli/tests/batch-domains.test.ts`,
+`packages/cli/tests/op-aliases.test.ts`, and each editor's own test):
+
+- `an op name resolves exactly, by alias, by the other casing and without the pdf prefix`
+- `a spelling that could mean two ops resolves to none`
+- `field aliases rename top-level and nested fields and invert a boolean`
+- `an alias given with its canonical field is left for the unknown-field check`
+- `<domain> apply accepts the other casing of an op name and answers the canonical name`
+- `<domain> apply refuses an unknown field with unknown_field, field and did_you_mean`
+- `docs content ops are camelCase and the tool names stay accepted`
+- `docs nodeType heading, paragraph and listItem target the editor's blocks`
+- `slides and design accept each other's delete and remove words`
+- `the in-app <editor> apply accepts the same aliases` (design, music, svg, audio, image,
+  text, docs, sheets)
+- `a unit is never read from a word in a description`
+- `image setLayer opacity below 1 warns opacity_scale`
 
 ## Lifecycle
 
@@ -316,7 +638,10 @@ left`).
   On a website, a fixed page (not laid out automatically) grows to hold what a batch
   places below its end (`design_apply grows a website's page to hold what it places below
 its end`; a site built element by element on a blank page ran off its 1024 px and the
-  model tried to resize the page as an element, 2026-11-05).
+  model tried to resize the page as an element, 2026-11-05). Every batch takes this step,
+  in the app, the bridge and the CLI's `design apply` alike (`design apply grows a
+website's page to hold what it places below its end`; the CLI left 25 elements below a
+  900 px page, 2026-11-19).
   On a page laid out automatically (every template website page), the elements a batch
   adds at the page's top level become one section in reading order instead of one
   layout item each: when they all fall inside one section's box they join that section
@@ -584,6 +909,90 @@ fonts lists the families`).
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
   formats (2026-10-28, MCP test pass).
 
+### Slides charts and tables for outside agents (deck spec and slides ops)
+
+The capability audit (2026-11-18, C1, C4, #2, #3, #6, #7) found that a deck spec dropped a
+`chart` element with a warning and status ok, that the design guide told agents to draw data
+charts from `rect`, `donut` and `line` shapes, that `slides_apply addChart` could not set a
+legend, data labels or a text size, that `setChart`'s patch was documented nowhere and its
+errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that `created`
+ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
+
+- **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
+  `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
+  element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and
+  `setTableCell` (`packages/pptx-ops`) on the page, so they are native PowerPoint charts and
+  tables that `slides read` lists as `chart` and `table` and `setChart` / the table ops edit.
+  Geometry is px on the 1280 × 720 canvas like every other element.
+  - `chart`: `kind` (`bar` columns, `barStacked`, `line`, `area`, `pie`, `doughnut`,
+    `scatter`, `radar`, `comboBarLine`; `barDir: "bar"` turns columns into horizontal bars),
+    `categories` (1 to 200 labels), `series` (1 to 24 `{name, values}`, one finite number per
+    category), optional `title`, `legend` (`none`, `bottom`, `top`, `right`, `left`;
+    default `none` for one series of a non-pie chart, else `bottom`), `dataLabels` (default
+    false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
+    where the ops say `fontSize`), `color` (chart text
+    colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
+    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+  - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
+    length), `header` (default true: the first row is bold in `headerColor` on
+    `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
+    `style` (a `setTableStyle` preset: `none`, `lightGrid` (default), `zebraBlue`,
+    `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`), `fill` (body
+    cells), `headerFill`, `headerColor`, `borderColor` (1 pt lines on every cell), `color`,
+    `font` and `sizePt` (pt, 6 to 72, default 14). Rows split `h` evenly; PowerPoint grows a
+    row whose text needs more room.
+  - The palette check counts chart and table colours, the outline check reads chart titles,
+    categories, series names and table cells as page text.
+  - Every page is built as a one-slide deck and merged into the deck (`create --spec`,
+    `slides replace`); the merge (`mergeSlideFromPptx`, pptx-engine) carries the slide's
+    chart parts with it, so a chart on any page lands (before, only media were carried and
+    a chart after the first page was left without its part).
+- **No silent drop.** An element of an unknown `type` (a `connector`, a `diagram`), or a
+  chart or table that cannot be built as written (missing categories, a series of the
+  wrong length, ragged rows, an unknown preset), is an error, not a dropped warning: the
+  page is refused with the element's index and the reason, and a deck build is refused
+  whole instead of losing the page. The message lists the element types and, for
+  connectors and diagrams, the op that adds them after the build (`addConnector`,
+  `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
+  default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
+  default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
+  and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
+  size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+- **`setChart`** is a documented op of the table group with a validated patch: `kind`,
+  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
+  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
+  `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
+  CLI or MCP text names `edit_chart` for slides.
+- **Durable created ids.** `created` in a `slides_apply` (and `create --type pptx` ops)
+  result is the durable `e_*` id `slides read` shows for the new element, so a later
+  batch can target it without reading again; an element without one keeps its parse-time id.
+- **Guides.** The design guide recommends native charts and tables for data; shapes stay
+  for icons and decoration. The spec guide has an example page per element that passes
+  `slides check`.
+
+Acceptance: `a chart page spec builds a native chart slides read lists`,
+`a table page spec builds a native table with its cell text`,
+`an unknown element type refuses the page and names the types`,
+`a chart whose series does not match its categories refuses the page`,
+`a deck build refuses the whole deck when one page has an unknown element`,
+`chart and table colours count in the palette check`,
+`a deck keeps the charts of every page, not only the first`,
+`warns about a field a chart or table does not take`
+(`packages/pipelines/tests/page-spec-native.test.ts`; the first and fifth also in
+`packages/cli/tests/slides-spec.test.ts`, with
+`the spec guide examples of a chart and a table pass slides check`);
+`writes the chart text size, colour and typeface as the chart space txPr`
+(`packages/pptx-engine/tests/chart.test.ts`);
+`addChart sets legend, data labels and font size`,
+`setChart takes the documented patch and keeps the font size`,
+`setChart refuses a patch field it does not know`,
+`created returns the durable id slides read shows` (`packages/cli/tests/slides-ops-tables.test.ts`);
+`deck_page keeps a page with a native chart and deck_build lands it`
+(`packages/cli/tests/mcp-deck-roots.test.ts`);
+`no slides guide or op usage names edit_chart` (`packages/cli/tests/guide.test.ts`).
+
 ## Creation briefs and local edits
 
 Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
@@ -655,7 +1064,8 @@ every edit is the same undoable operation the Design panel runs.
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
 design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
-  the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
+  the brief. Missing data, or a style it lacks, is `unavailable` with `detail.needs:
+"library:styles"` (exit 4), naming no internal folder, package or build step.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
@@ -680,9 +1090,15 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `createBriefs(read)` in `@gladoffice/stylepick/picker/brief` is the one adapter.
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
-  prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
-  in a built checkout (`packages/stylepick/dist/static`) or the folder
-  `GLADOFFICE_STYLEPICK_DATA` names. A style without a brief there is refused with a
+  prompts); `--lang` (default `en`) is the user's language. The CLI reads the style data
+  the npm package carries (owner decision, 2026-11-19: `build.mjs` copies the English
+  prompts and briefs, about 6 MB, into `dist/stylepick/<hash>/`; `resources.ts`
+  `stylepickDataDir()`, `stylesAvailable()`), else a checkout's built data
+  (`packages/stylepick/dist/static`), or the folder `GLADOFFICE_STYLEPICK_DATA` names (a
+  test hook, not documented to users). A language the data has no bucket for reads the
+  English one (`a language without bundled prompts reads the English one; no data names no
+internal folder`; `packages/cli/tests/dist.test.ts`: `the bundle carries the English style
+data: style_prompt works without a checkout`). A style without a brief there is refused with a
   message saying so; an id the data does not know at all is refused with the closest
   ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
@@ -721,9 +1137,17 @@ its own file.
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                                                                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
-pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
+pass: an outside agent could not see its own decks and designs). **Page numbers** (owner
+decision, 2026-11-19): `--page` / `page` and `detail.files[].page` (and the contact
+sheet's `tiles[].page`) follow the file's own read tool, as the in-app render does: 0-based
+for a `.pptx` or `.glad` (as `slides_read` and `design_read` number them), 1-based for a
+PDF (as `pdf_read`), a `.docx` and an `.xlsx` (their printed pages). The PNG names stay
+`<stem>-NN.png` with NN 1-based. The schema's minimum is 0; a PDF's page 0 is
+`invalid_argument` (`render page follows the format's read tool: 0-based for a .glad or
+.pptx, 1-based for a PDF`, `packages/cli/tests/render.test.ts`). A PDF is rasterized with
 PDFium as before, as a reader shows it: annotations and form fields with their values are
-drawn, like the app's `pdf_render` (2026-11-19; before, the CLI drew the page content only). A PowerPoint deck (`.pptx`, through the Slides editor's import,
+drawn, like the app's `pdf_render` (2026-11-19; before, the CLI drew the page content only). A PowerPoint deck (`.pptx`, and the `.pptm`, `.ppsx` and `.potx` the
+Slides editor opens, 2026-11-18, parity audit; through the Slides editor's import,
 `packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
 `PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe
 as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
@@ -731,7 +1155,13 @@ as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the pag
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
 `--scale` device px a page px (default 1; a deck's page px are the Slides import's, so a 16:9
 slide is 1920 px wide), rulers in page px. The page fetches nothing (the network
-goes to a dead proxy): pictures are the document's data URLs. Fonts (2026-11-10, MCP
+goes to a dead proxy): pictures are the document's data URLs. The page is mounted with
+the web exports' own `mountRenderedPage` (`@gladoffice/artboard/export/rasterize`; parity,
+2026-11-18): an animated SVG picture shows its still drawing, an SVG picture's text carries
+its fonts and media show still, as in every PNG, PDF and video the app writes; the page
+script only moves it to the top-left corner for the screenshot. Acceptance
+(`packages/cli/tests/render.test.ts`, skipped without a browser): `render draws an
+animated SVG picture as its still drawing, as every web export`. Fonts (2026-11-10, MCP
 evaluation: a style's Anton was not installed, the title fell back and broke, and
 nothing said so): a GladOffice font is drawn from the checkout's own files
 (`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
@@ -745,19 +1175,28 @@ machine too, and warns the same way when it lacks them.
 The page script adds those rules itself (`gladofficeUseFonts`); `render --time` draws
 with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
 replaced by the stylesheets by mistake and every render drew a fallback face).
-Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
-Excel pages need the app's layout engines (pagination, the sheet's print layout): they
-answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
+Without a browser the answer is `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome, Chromium or Edge. Word and
+Excel files (2026-11-18, agent Alpha pack) are laid out by their own editors in the same
+local browser: the Docs pagination or the Sheets print layout writes the PDF the app's
+Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized
+with PDFium as a PDF's (`detail.via` is `browser`). Other formats answer `unsupported`
+with the formats `render` takes. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`). A video
 `.glad` also renders frames over time: `--every <ms>` (a labelled contact sheet) and
 `--around <ms> [--step] [--span]` (an action strip) (video.md, 6, Frames over time); the MCP
 result then attaches only that sheet.
+The same page runs the Export dialog's own exports for `convert` (PDF, page pictures,
+PowerPoint, the website, HyperFrames; [conversions.md](conversions.md), Headless exports):
+it then opens at the secure address the CLI answers itself, which also serves the
+GladOffice font files and the font subsetter from local files, and still reaches no network.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
-  `answers unsupported for Word and Excel with what it renders, and needs --out`
-  (`packages/cli/tests/render.test.ts`),
+  `answers unsupported for a format it does not draw with what it renders, and needs --out`
+  `render draws a .pptm, .ppsx and .potx deck as the Slides editor opens it`,
+  (`packages/cli/tests/render.test.ts`), `render draws a Word and an Excel file through
+their PDF` (`packages/cli/tests/office-export.test.ts`),
   `render draws a PDF’s annotations and filled form fields as a reader sees them`
   (`packages/cli/tests/render-pdf-annotations.test.ts`)
 

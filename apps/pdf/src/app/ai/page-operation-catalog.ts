@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { GridCount } from '@/engine/pdfdoc/page-tools-grid';
-import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
-import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
+import { unknownFieldMessage } from '@gladoffice/platform/op-catalog';
+import type { GridCount } from '../../engine/pdfdoc/page-tools-grid';
+import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
+import type { PaperSize } from '../../engine/pdfdoc/page-tools-size';
 
 /** Preparation only. A phase 9b executor must use the guarded manual authorities. */
 export type PdfPageOperation =
@@ -45,6 +46,7 @@ type Schema = {
   exclusiveMinimum?: number;
   maximum?: number;
   enum?: readonly (string | number | boolean)[];
+  description?: string;
 };
 
 /** name/description/inputSchema are structurally compatible with AgentToolDef. */
@@ -59,10 +61,11 @@ interface PdfPageToolDefinition {
 const MAX_PAGE_ARGUMENTS = 1000;
 const pages: Schema = {
   type: 'array',
-  items: { type: 'integer', minimum: 1 },
+  items: { type: 'integer', minimum: 1, description: '1-based page number' },
   minItems: 1,
   maxItems: MAX_PAGE_ARGUMENTS,
   uniqueItems: true,
+  description: 'One-based page numbers, 1 to the page count, each once.',
 };
 const dimension: Schema = { type: 'number', exclusiveMinimum: 0, maximum: 14400 };
 const paper: Schema = {
@@ -113,7 +116,11 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'source-edit',
     {
       pages,
-      quarterTurns: { type: 'integer', enum: [-3, -2, -1, 1, 2, 3] },
+      quarterTurns: {
+        type: 'integer',
+        enum: [-3, -2, -1, 1, 2, 3],
+        description: 'Quarter turns of 90 degrees, clockwise; negative turns counterclockwise.',
+      },
     },
   ),
   tool(
@@ -142,7 +149,12 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'pdf_pages_reorder',
     'Reorder all current pages using a complete permutation of one-based page numbers.',
     'source-edit',
-    { order: pages },
+    {
+      order: {
+        ...pages,
+        description: 'Every page number once, in the new order (one-based).',
+      },
+    },
   ),
   tool(
     'pdf_pages_reverse',
@@ -194,8 +206,10 @@ function violation(value: unknown, schema: Schema, path: string): string | undef
   if (schema.type === 'object') {
     if (!record(value)) return `${path} must be an object`;
     const properties = schema.properties ?? {};
-    if (Object.keys(value).some((key) => !Object.hasOwn(properties, key)))
-      return `${path} contains an unknown property`;
+    const unknown = Object.keys(value).find((key) => !Object.hasOwn(properties, key));
+    // the root `input` is the op itself: its fields are named bare
+    if (unknown !== undefined)
+      return unknownFieldMessage(unknown, Object.keys(properties), path.replace(/^input\.?/, ''));
     for (const key of schema.required ?? [])
       if (!Object.hasOwn(value, key)) return `${path}.${key} is required`;
     for (const [key, child] of Object.entries(properties)) {

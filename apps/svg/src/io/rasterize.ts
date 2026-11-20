@@ -17,7 +17,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   })
 }
 
-function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+/** The canvas as PNG (the frame rasterizer's and the sprite sheet's encoder). */
+export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob)

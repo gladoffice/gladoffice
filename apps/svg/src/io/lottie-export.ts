@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
+import { drawnChildren } from '../model/clip'
+import { hasEffects } from '../model/effects'
+import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import type { Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
-import type {
-  AnimatableProperty,
-  AnimTrack,
-  BoneId,
-  Easing,
-  GroupNode,
-  Keyframe,
-  Paint,
-  Project,
-  SceneNode,
-  Stroke,
-  Vec2,
+import {
+  isGradient,
+  type AnimatableProperty,
+  type AnimTrack,
+  type BoneId,
+  type Easing,
+  type GroupNode,
+  type Keyframe,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+  type Vec2,
 } from '../model/types'
 import {
   type JsonObject,
@@ -209,7 +213,7 @@ function solidPaint(
   context: ExportContext,
 ): Rgba | null {
   if (paint.kind === 'none') return null
-  if (paint.kind === 'linear-gradient') {
+  if (isGradient(paint)) {
     warn(
       context,
       `The ${target} gradient on node “${node.name}” was approximated with its first stop.`,
@@ -355,6 +359,24 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
 const VISUAL_ATTRIBUTES = ['clip-path', 'mask', 'filter']
 
 function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
+  if (hasEffects(node))
+    warn(
+      context,
+      'Blur and drop shadow are not supported by the Lottie subset and were left out.',
+      'io.lottie.effectsIgnored',
+    )
+  if (drawnMarkers(node).start || drawnMarkers(node).end)
+    warn(
+      context,
+      'Line end markers are not supported by the Lottie subset and were left out.',
+      'io.lottie.markersIgnored',
+    )
+  if (node.blend)
+    warn(
+      context,
+      'Blend modes are not supported by the Lottie subset and were left out.',
+      'io.lottie.blendIgnored',
+    )
   if (!VISUAL_ATTRIBUTES.some((name) => node.attrs?.[name] !== undefined)) return
   warn(
     context,
@@ -367,13 +389,25 @@ function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject
   return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
 
+/** A group's drawn children; a clipping group is written unclipped, with a warning. */
+function lottieChildren(node: GroupNode, context: ExportContext): string[] {
+  const drawn = drawnChildren(context.project, node)
+  if (drawn.length !== node.children.length)
+    warn(
+      context,
+      'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
+      'io.lottie.clipIgnored',
+    )
+  return drawn
+}
+
 /** A group's children as shape items, top first (the reverse of SVG order). */
 function groupItems(
   node: GroupNode,
   context: ExportContext,
   ancestors: ReadonlySet<string>,
 ): JsonObject[] {
-  return node.children
+  return lottieChildren(node, context)
     .flatMap((childId) => {
       const child = nestedNode(childId, context, ancestors)
       return child ? [child] : []
@@ -703,7 +737,7 @@ function emitNode(
     )
     out.push(layer)
     const inside = [...groups, node]
-    for (const child of [...node.children].reverse()) {
+    for (const child of [...lottieChildren(node, context)].reverse()) {
       emitNode(child, layer.ind as number, inside, hidden || !node.visible, context, out)
     }
     return

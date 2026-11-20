@@ -1,0 +1,73 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Changelog
+
+## Unreleased
+
+### Breaking
+
+- API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
+- A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.
+- Missing in this installation (a local browser, the app, a model, a library) is the new code `unavailable` with exit code 4 and `detail.needs`, `detail.install_hint` and, where the open app can do it, `detail.run_in: "live_tab_execute"`. It replaces `unsupported` (Chrome not found, library not installed, MOBI books), `file_not_found` (template and music libraries, style data), and the sheets and image editor-only refusals (`not_available`, `app_only`).
+- Each error code has one exit code (`invalid_file`, `resource_limit` and `output_exists` exit 2; `unsupported` and `live_refused` exit 1; `live_unavailable` exits 4).
+- `slides check` exits 0 with its findings and `detail.counts`, like every other checker.
+- Prose next steps moved from `detail.next` to `detail.hint`; `detail.next` is only a pagination offset.
+- `merge`: `detail.unresolved_placeholders[].reason` is now `cause`.
+- `convert` with several files: `detail.skipped[]` is `{ input, code, message, suggestion? }`.
+- MCP live tools answer errors in the same envelope, the app's own code in `detail.app_code` (was the CLI's `detail.code` and a bare `{ code, message }`).
+- MCP tools renamed after their command (`<command>_<verb>`): `create_music` → `music_create`, `template_search` → `design_templates`, `picture_search` → `design_pictures`, `apply_template` → `design_apply_template`, `write_content` → `design_write`, `archive_list` → `archive_read`, `font_info` → `font_read`, `live_pages` → `live_status`. The old names are gone. `create_docx` / `create_xlsx` / `create_pptx`, `style_prompt`, `music_library_*` and the `deck_*` tools keep their names.
+- CLI `live --page <pageId>` is `--page-id <id>`; MCP `live_connect.pageId` is `page_id`.
+- MCP parameters: `designMd` → `design_md`, `sampleContent` → `sample_content`, `design_apply_template.id` → `template`, `image_read.section` → `part` (CLI `image read --section` → `--part`); paths to a spec or outline end in `_file` (`create_pptx.outline_file`, `slides_check.outline_file`, `slides_replace.spec_file` and `outline_file`).
+- MCP `convert.quality` is an integer (1-100, JPEG/WebP); the MP4 quality is `video_quality` (`medium`, `high`, `very-high`).
+- `merge --strict` (MCP `strict`) is `--on-missing keep|error` (MCP `on_missing`), default `keep`.
+- `render --page` (MCP `render.page`) follows the file's own read tool: 0-based for a .pptx or .glad (as `slides_read` and `design_read`), 1-based for a PDF, .docx or .xlsx (as `pdf_read`); `detail.files[].page` and the contact sheet's tiles use the same numbers.
+- MCP integers advertise their real minimum (1 for counts and 1-based numbers), and `text_read.max_lines` is an integer.
+- The Beta formats are left out of the default build (`GLADOFFICE_FEATURE_BETA_FORMATS=on` brings them back): no `paged read` / `cad read` (MCP `paged_read`, `cad_read`), no DXF → SVG route, and no Pages, Numbers, Keynote, Visio, Publisher, DjVu, XPS or DXF in the export guide's categories; the `model` category only with 3D.
+- Warning and issue codes are snake_case with one name per meaning: `design check` on a video says `video_time`, `video_clip`, `video_audio`, `video_caption`, `video_caption_fast`, `video_silent` and `motion_<check>` (`motion_end_hold`; were `video-*` and `motion-*`); `formula_errors` is `formula_error`; `images_dropped` is `pictures_dropped`; the docs and sheet checks' `placeholder_left` is `unresolved_placeholder`, as `merge` says.
+- The docs content ops are named in camelCase like the block ops (`insertContent`, `defineStyle`, `addComment`, …); answers and the guide use these names. The snake_case names stay accepted.
+- Every domain refuses an op field it does not take with the failure code `unknown_field`, `field` and `did_you_mean` (text dropped such fields; sheets, slides, svg, image, audio, music, pdf and model3d answered `op_rejected`). The message reads `unknown field "colour" (did you mean "color"?); fields: …` in every domain.
+
+### Added
+
+- MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
+- `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
+- `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
+- `mcp install` and `setup` from the npx cache write `npx -y gladoffice@<major>` (a prerelease: its exact version) instead of an unpinned `gladoffice`.
+- Op aliases in every `*_apply`, `create_pptx` ops and the app's own apply (`live_tab_execute`): the other casing of an op name (`set_cell` / `setCell`), pdf names without `pdf_`, alias names and field aliases. An answer whose batch used one lists it in `detail.aliased: [{ index, sent, op }]`. First aliases: slides `removeElement`, `removeSlide`, `removePage`; design `deleteElement`, `deleteSlide`, `deletePage`, `removeSlide`; docs `nodeType` `heading`, `paragraph`, `listItem`; docs `firstLineIndent` / `indentFirstLine` in both `setParagraphFormat` and `defineStyle`; image `setLayer.hidden`; design `setMediaClip.mute`; audio `gain.gainDb`.
+- `render` frames over time for a video `.glad`: `--every <ms>` (a labelled contact sheet) and `--around <ms> [--step ms] [--span ms]` (an action strip); MCP `render.every`, `around`, `step`, `span`.
+- `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
+- Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
+- The guide resource `gladoffice://guide/design/video-explainer`.
+- The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
+- The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.
+
+- `music search --tag` (MCP `music_library_search.tag`, also on the live tool): filter the music library by its tags (game-battle, wedding, christmas…); search words match tags too.
+- Audio ops for the More effects (`compressor`, `limiter`, `reverb`, `echo`, `highPass`, `lowPass`, `declick`, `channels`, `speed`, `envelope`) and labels (`addLabel`, `setLabel`, `removeLabel`); a WAV keeps its labels as cue points, and `audio render --labels` (MCP `audio_render.labels`) writes one file per range label.
+- SVG ops `clip`, `releaseClip`, `reversePath`, `simplifyPath`, `breakPath`, `joinPath` and `offsetPath`, and `setStyle` fields `blur`, `shadow`, `blend`, `markerStart` and `markerEnd`.
+- `tts` (CLI and MCP) and the audio and design `tts` ops: offline speech with word times; `render --every`, `--around`, `--step` and `--span` (MCP `render.every`, `around`, `step`, `span`) for video frames; design `setNotes`, caption `words` and read/unread colours, audio clip `duck` and `rate`, `setFilm.loudness` and the `draw-on` animation effect.
+- 79 more built-in sound effects (101 in all, 12 of them seamless `-loop` sounds) for audio `insertSound.sound` and the design `sound` fields of `addAnimation`, `setAnimation` and `setTransition`.
+- Image ops for the picture editor's new tools: retouch (`spotHeal`, `healingBrush`, `cloneStamp`, `tone` for dodge and burn, `focusBrush` for the blur and sharpen brushes), `layerStyle`, the adjustments `channelMixer`, `hslRanges`, `photoFilter`, `selectiveColor` and `temperatureTint`, and the filters `emboss`, `findEdges`, `highPass`, `median` and `motionBlur`.
+- The warning codes `csv_truncated` (a CSV larger than a sheet), `pictures_not_converted` (a design export) and `scaled_down` (a picture over 4096 px) are listed in the contract, as the commands already gave them; svg `breakPath`/`joinPath` anchors say they are 0-based.
+
+### Changed
+
+- The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
+- The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.
+
+### Deprecated
+
+- CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
+
+### Fixed
+
+- A dry run's `retry.note` no longer says the other ops were written.
+- `create_pptx` no longer suggests a `mode` it does not have; executor prose ("Nothing was applied (atomic) …") no longer reaches messages.
+- `pdf_read` on a file that is not a PDF names the MCP read tools.
+- Public help, tool descriptions, guides and errors no longer name repository paths, internal packages or build steps (a missing library is "not in this installation"), and no longer call batches atomic (they are strict by default, or best-effort). The README's tool-count claim is corrected.
+- HTTP mode: `merge`, `svg_create`, `music_create` and `music_library_open` get a default `out` like the other creating tools; `music_render` and `audio_render` default to a file with the format's extension. URLs are fetched for every file parameter (`convert.files`, `spec_file`, `outline_file`, `template`, `brief`), not only `file`, `from`, `outline` and `ops`.
+- Named styles work in the npm package: it carries the English style prompts and briefs, so `style_prompt`, `design create --style` and `guide style` no longer need a checkout; a missing style says so without naming internal folders.
+- `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
+- MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.
+- `music harmonize --track <id>` (MCP `music_harmonize.track`) is read again: a flag is boolean only in the command that declares it, so docs' bare `--track` no longer swallows it.
+- The skill's error table lists every error code with its exit code, and it no longer says that PDF output of Word and Excel needs the app (it needs a local Chrome, Chromium or Edge).
+- The guide no longer reads the word "in" as inches in a field's description (`transpose.steps` printed `n(-28..28 in)`).

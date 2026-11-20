@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-reverie",
+  "name": "Rêverie, L. 68",
+  "popularity": 77,
+  "work": "Rêverie, L.68",
+  "composer": "Claude Debussy",
+  "description": "A flowing piano solo in F major, this musical daydream keeps an easy four-beat pulse. It makes a bright backdrop for a slideshow or a study session.",
+  "sourceNote": "Rêverie, L.68. piano; whole source movement/piece: measure ordinals 1-101 of 101; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2749626; Debussy Rêverie (Piano solo); original archive mxl/4/8/Qme9Mjr7ESP67pjnBHjfiXJhnvXeZUYucorTLQnwsNmNCP.mxl; source measure ordinals 1-101 of 101 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/debussy-reverie.gladmusic"
+}

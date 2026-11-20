@@ -141,6 +141,22 @@ describe('formats', () => {
     expect(dot.data[3]).toBe(0)
   })
 
+  it('PSD keeps the active layer, inside a group too', async () => {
+    const [{ decodePsd, encodePsd }, { docFrom }] = await Promise.all([import('../src/formats/psd'), import('../src/doc')])
+    const layers: LayerData[] = [
+      { name: 'Back', visible: true, opacity: 1, pixels: pattern(8, 4) },
+      { name: 'Group', visible: true, opacity: 1, pixels: blank(0, 0), kind: 'group', id: 1 },
+      { name: 'Inside', visible: true, opacity: 1, pixels: square(8, 4, 2, [255, 0, 0, 255]), parent: 1, active: true },
+      { name: 'Top', visible: true, opacity: 1, pixels: square(8, 4, 5, [0, 0, 255, 255]) },
+    ]
+    const back = decodePsd(encodePsd(layers, 8, 4, pattern(8, 4)))
+    const doc = docFrom({ pixels: blank(8, 4), type: 'psd', layers: back.layers }, 'Background')
+    expect(doc.layers[doc.active]!.name).toBe('Inside')
+    // a PSD without a selected layer opens on the bottom one
+    const plain = decodePsd(encodePsd(layers.map(({ active: _, ...l }) => l), 8, 4, pattern(8, 4)))
+    expect(docFrom({ pixels: blank(8, 4), type: 'psd', layers: plain.layers }, 'Background').active).toBe(0)
+  })
+
   it('animated GIF has one frame per visible layer', async () => {
     const { encodeGif } = await import('../src/formats/gif')
     const { FRAME_MS } = await import('../src/formats/save-options')

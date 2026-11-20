@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-moonlight-1",
+  "name": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, I",
+  "popularity": 96,
+  "work": "Piano Sonata No.14 Moonlight, Op.27 No.2 — I",
+  "composer": "Ludwig van Beethoven",
+  "description": "The opening movement of this C-sharp minor piano sonata takes its time. Its slow pulse and contemplative mood leave room for study or a quiet ending to a video.",
+  "sourceNote": "Piano Sonata No.14 Moonlight, Op.27 No.2 — I. piano; whole source movement/piece: measure ordinals 1-69 of 69; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1639956; Sonata No.14 Moonlight Beethoven; complete 69 source measures; single 54 BPM; mxl/12/36/QmUpwoWPt5QUso95Nt8icKKmm1VQjYUJdbP1QxWQCSX4mL.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/beethoven-moonlight-1.gladmusic",
+  "key": "C# minor"
+}

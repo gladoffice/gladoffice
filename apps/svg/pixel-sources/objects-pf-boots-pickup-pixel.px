@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-boots-pickup-pixel
+name: Winged boots power-up
+tags: boot, wing, leather, buckle, flight, pickup
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  S = soil
+  s = soil.light
+  D = soil.shade
+  G = gold
+  H = gold.shade
+  W = cloud
+  b = water.light
+  t = stone.light
+pixels
+................
+................
+................
+................
+......KKKKK.....
+..KK..KsSSK.....
+..KtK.KHHHK.....
+.KKtWKKDsSK.....
+..KtWWKDSsK.....
+.KtbbWKHGGK.....
+..KKKKKDGGsKK...
+.....KDSSSSssKK.
+....KDSSSSSsssK.
+....KDDSSSSSSSK.
+....KDDDKDDDDDK.
+....KKKK.KKKKKK.

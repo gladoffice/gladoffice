@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-morning",
+  "name": "Morning Mood — Peer Gynt Suite No. 1, Op. 46, I",
+  "popularity": 93,
+  "work": "Peer Gynt Suite No.1, Op.46 — I Morning Mood — piano version (Edvard Grieg, G. Schirmer, plate14300, 1900 / copyright1899; ed. Louis Oesterle(d1932))",
+  "composer": "Edvard Grieg",
+  "description": "A lilting 6/8 pulse carries this solo piano version of the suite's orchestral opening. Its bright E major mood suits the first shots of a vlog or animation.",
+  "sourceNote": "Peer Gynt Suite No.1, Op.46 — I Morning Mood — piano version (Edvard Grieg, G. Schirmer, plate14300, 1900 / copyright1899; ed. Louis Oesterle(d1932)). orchestra; Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.. From Noctave CC0 encoding; piano version (Edvard Grieg, G. Schirmer, plate14300, 1900 / copyright1899; ed. Louis Oesterle(d1932)) (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/grieg-morning.gladmusic"
+}

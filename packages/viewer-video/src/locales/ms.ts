@@ -21,9 +21,9 @@ export default {
   saveFrame: 'Simpan bingkai sebagai PNG',
   editFrame: 'Edit bingkai dalam Imej',
   cannotPlay: 'Video ini tidak dapat dimainkan dalam pelayar ini',
-  damaged: 'This file looks damaged or is not a video',
-  noPicture: "This browser cannot show this video's picture; the sound still plays",
-  noPictureSilent: "This browser cannot show this video's picture",
+  damaged: 'Fail ini mungkin rosak atau bukan fail video',
+  noPicture: 'Pelayar ini tidak dapat memaparkan imej video ini, tetapi audio masih dimainkan',
+  noPictureSilent: 'Pelayar ini tidak dapat memaparkan imej video ini',
   saveFailed: 'Video ini tidak dapat disimpan dalam format ini',
   noSound: 'Pelayar ini tidak dapat mengekod audio untuk {format}: video yang disimpan tiada audio',
   scaledDown:

@@ -4,6 +4,7 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
+import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
@@ -379,7 +380,7 @@ it('the sound menu lists none and every sound sorted by label', async () => {
   const menu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
   const labels = [...menu.options].map((o) => o.textContent)
   expect(labels[0]).toBe('None')
-  expect(labels).toHaveLength(23)
+  expect(labels).toHaveLength(SFX_IDS.length + 1)
   const names = labels.slice(1) as string[]
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
   expect(names).toContain('Cash register')

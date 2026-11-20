@@ -18,8 +18,8 @@ typography:
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -70,15 +70,15 @@ No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 0 (controls 0); border none (drawn with rough.js).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

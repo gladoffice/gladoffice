@@ -10,24 +10,25 @@ import {
   type OcrEngine,
   type PdfiumModule,
 } from '@gladoffice/pdf2docx'
-import { createVisionOcrEngine, createWindowsOcrEngine } from '../../../pdf2docx/src/ocr-vision'
 import { clipText } from '../preview'
+import { CliError, EXIT } from '../result'
 import { ocrHelperPath, pdfiumWasmPath } from '../resources'
+import { systemOcrEngine } from './ocr-system'
 
 let pdfiumPromise: Promise<PdfiumModule> | null = null
 
-/** Same bootstrap as the app (apps/shell/src/main/pdf2docx-local.ts): wasm bytes read by us, thisProgram pinned so CJK argv cannot abort emscripten init. */
+/**
+ * One PDFium for the command line: the PDF editor's engine module (`@gladoffice/pdf/pdfium`),
+ * whose documents `pdf apply` opens, and its raw functions for pdf2docx. Same bootstrap as
+ * the app (apps/shell/src/main/pdf2docx-local.ts): wasm bytes read by us, thisProgram pinned
+ * so CJK argv cannot abort emscripten init.
+ */
 export function loadPdfium(): Promise<PdfiumModule> {
   pdfiumPromise ??= (async () => {
-    const { init } = (await import('@embedpdf/pdfium')) as unknown as {
-      init(overrides: object): Promise<object>
-    }
-    const raw = readFileSync(pdfiumWasmPath())
-    const wasmBinary = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
-    const wrapped = (await init({ wasmBinary, thisProgram: 'gladoffice' })) as { pdfium?: unknown }
-    const m = (wrapped.pdfium ?? wrapped) as PdfiumModule & { _PDFiumExt_Init(): void }
-    m._PDFiumExt_Init()
-    return m
+    const { configurePdfium, getPdfium } = await import('@gladoffice/pdf/pdfium')
+    configurePdfium({ wasmBinary: readFileSync(pdfiumWasmPath()), thisProgram: 'gladoffice' })
+    const wrapped = (await getPdfium()) as unknown as { pdfium: PdfiumModule }
+    return wrapped.pdfium
   })()
   return pdfiumPromise
 }
@@ -36,8 +37,7 @@ let ocrEngine: OcrEngine | null | undefined
 function ocr(): OcrEngine | null {
   if (ocrEngine !== undefined) return ocrEngine
   const helper = ocrHelperPath()
-  const create = process.platform === 'darwin' ? createVisionOcrEngine : createWindowsOcrEngine
-  ocrEngine = helper ? create(helper) : null
+  ocrEngine = helper ? systemOcrEngine(helper) : null
   return ocrEngine
 }
 
@@ -107,18 +107,24 @@ export async function pdfInfo(bytes: Uint8Array, password?: string): Promise<Pdf
   }
 }
 
+/** Why a page has no text: its content is form fields, only pictures (a scan), or nothing. */
+type EmptyReason = 'form' | 'scan' | 'blank'
+
 interface PdfPageText {
   page: number
   width_pt: number
   height_pt: number
   text: string
   truncated: boolean
+  empty_reason?: EmptyReason
 }
 
 interface PdfText extends PdfMetadata {
   pages: number
   encrypted: boolean
   pages_read: PdfPageText[]
+  /** read pages with form field widgets (their fields are read with the editor's engine) */
+  formPages: number[]
 }
 
 interface PdfTextOptions {
@@ -133,14 +139,44 @@ export async function pdfText(bytes: Uint8Array, opts: PdfTextOptions): Promise<
     const pages = m._FPDF_GetPageCount(doc)
     const [from, to] = opts.select(pages)
     const pages_read: PdfPageText[] = []
-    for (let page = from; page <= to; page++) pages_read.push(readPage(m, doc, page, opts.maxChars))
-    return { pages, encrypted, ...pdfMetadata(m, doc), pages_read }
+    const formPages: number[] = []
+    for (let page = from; page <= to; page++) {
+      const { widgets, ...read } = readPage(m, doc, page, opts.maxChars)
+      if (widgets) formPages.push(page)
+      pages_read.push(read)
+    }
+    return { pages, encrypted, ...pdfMetadata(m, doc), pages_read, formPages }
   })
 }
 
-function readPage(m: PdfiumModule, doc: number, page: number, maxChars: number): PdfPageText {
+const FPDF_PAGEOBJ_IMAGE = 3
+const FPDF_ANNOT_WIDGET = 20
+
+/** How many form field widgets and picture objects a page has. */
+function pageContent(m: PdfiumModule, handle: number): { widgets: number; images: number } {
+  let widgets = 0
+  const annots = m._FPDFPage_GetAnnotCount?.(handle) ?? 0
+  for (let i = 0; i < annots; i++) {
+    const annot = m._FPDFPage_GetAnnot!(handle, i)
+    if (!annot) continue
+    if (m._FPDFAnnot_GetSubtype!(annot) === FPDF_ANNOT_WIDGET) widgets++
+    m._FPDFPage_CloseAnnot!(annot)
+  }
+  let images = 0
+  const objects = m._FPDFPage_CountObjects(handle)
+  for (let i = 0; i < objects; i++)
+    if (m._FPDFPageObj_GetType(m._FPDFPage_GetObject(handle, i)) === FPDF_PAGEOBJ_IMAGE) images++
+  return { widgets, images }
+}
+
+function readPage(
+  m: PdfiumModule,
+  doc: number,
+  page: number,
+  maxChars: number,
+): PdfPageText & { widgets: number } {
   const handle = m._FPDF_LoadPage(doc, page - 1)
-  if (!handle) return { page, width_pt: 0, height_pt: 0, text: '', truncated: false }
+  if (!handle) return { page, width_pt: 0, height_pt: 0, text: '', truncated: false, widgets: 0 }
   try {
     const width_pt = round(m._FPDF_GetPageWidthF(handle))
     const height_pt = round(m._FPDF_GetPageHeightF(handle))
@@ -153,7 +189,22 @@ function readPage(m: PdfiumModule, doc: number, page: number, maxChars: number):
         m._FPDFText_ClosePage(textPage)
       }
     }
-    return { page, width_pt, height_pt, ...clipText(text, maxChars) }
+    const { widgets, images } = pageContent(m, handle)
+    const empty_reason: EmptyReason | undefined = text
+      ? undefined
+      : widgets
+        ? 'form'
+        : images
+          ? 'scan'
+          : 'blank'
+    return {
+      page,
+      width_pt,
+      height_pt,
+      ...clipText(text, maxChars),
+      ...(empty_reason ? { empty_reason } : {}),
+      widgets,
+    }
   } finally {
     m._FPDF_ClosePage(handle)
   }
@@ -213,4 +264,24 @@ export async function convertPdf(
       return { bytes: r.xlsx, pages: r.pages, warnings: r.warnings }
     }
   }
+}
+
+/** A PDF that will not load, as the CLI answers it: a password to give or to check, or an unreadable file. */
+export function pdfLoadCliError(err: unknown, password: string | undefined): unknown {
+  if (!(err instanceof PdfLoadError)) return err
+  if (err.code === 'password-required') {
+    return password === undefined
+      ? new CliError(EXIT.usage, 'the PDF is encrypted', undefined, {
+          reason: 'missing_argument',
+          suggestion: 'pass --password <pw>',
+        })
+      : new CliError(EXIT.usage, 'wrong password for this PDF', undefined, {
+          reason: 'invalid_argument',
+          suggestion: 'check the --password value',
+        })
+  }
+  // a damaged file is invalid; a security handler PDFium lacks is never readable here
+  return new CliError(EXIT.file, `not a readable PDF (${err.code})`, undefined, {
+    reason: err.code === 'corrupt' ? 'invalid_file' : 'unsupported',
+  })
 }

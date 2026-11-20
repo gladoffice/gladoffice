@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readEffects } from '../model/effects'
 import type {
   AnimTrack,
+  AssetFrames,
   AssetInfo,
   Bone,
   BoneId,
@@ -44,6 +46,11 @@ const BASE_NODE_FIELDS = [
   'attrs',
   'preservedChildren',
   'boneId',
+  'blur',
+  'shadow',
+  'blend',
+  'markerStart',
+  'markerEnd',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',
@@ -241,6 +248,22 @@ function readPaint(value: unknown, path: string, warnings: WarningList): Paint {
       ),
     }
   }
+  if (kind === 'radial-gradient') {
+    warnUnknown(object, ['kind', 'center', 'radius', 'focal', 'stops'], path, warnings)
+    const radius = numberAt(object.radius, `${path}.radius`)
+    if (radius <= 0) fail(`${path}.radius must be more than 0`)
+    return {
+      kind: 'radial-gradient',
+      center: readVec2(object.center, `${path}.center`, warnings),
+      radius,
+      ...(object.focal === undefined
+        ? {}
+        : { focal: readVec2(object.focal, `${path}.focal`, warnings) }),
+      stops: arrayAt(object.stops, `${path}.stops`).map((stop, index) =>
+        readGradientStop(stop, `${path}.stops[${index}]`, warnings),
+      ),
+    }
+  }
   fail(`${path}.kind is not supported`)
 }
 
@@ -295,14 +318,24 @@ function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[]
   return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
 }
 
+/** A node with its blur and shadow last, where the importer and the editor add them. */
 function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
+  return { ...readNodeShape(value, path, warnings), ...readEffects(objectAt(value, path)) }
+}
+
+function readNodeShape(value: unknown, path: string, warnings: WarningList): SceneNode {
   const object = objectAt(value, path)
   const type = stringAt(object.type, `${path}.type`)
   const base = readBaseNode(object, path, warnings)
 
   if (type === 'group') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'children'], path, warnings)
-    return { ...base, type, children: stringArrayAt(object.children, `${path}.children`) }
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'children', 'clip'], path, warnings)
+    return {
+      ...base,
+      type,
+      children: stringArrayAt(object.children, `${path}.children`),
+      ...(object.clip === true ? { clip: true as const } : {}),
+    }
   }
   if (type === 'rect') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)
@@ -564,6 +597,20 @@ export function readSwatches(value: unknown): Swatch[] {
   })
 }
 
+/**
+ * A pixel asset's clips (svg-asset-library.md, 15), well formed: fps 1–30, each clip a
+ * non-empty list of frame names; undefined when none is left.
+ */
+export function readAssetFrames(value: unknown): AssetFrames | undefined {
+  if (!isObject(value) || !isFiniteNumber(value.fps) || !isObject(value.clips)) return undefined
+  const clips: Record<string, string[]> = {}
+  for (const [id, list] of Object.entries(value.clips))
+    if (Array.isArray(list) && list.length && list.every((f) => typeof f === 'string'))
+      clips[id] = list as string[]
+  if (!Object.keys(clips).length) return undefined
+  return { fps: Math.min(30, Math.max(1, value.fps)), clips }
+}
+
 function readAsset(value: unknown): AssetInfo | undefined {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.rig !== 'string')
     return undefined
@@ -581,6 +628,7 @@ function readAsset(value: unknown): AssetInfo | undefined {
     rig: value.rig,
     view: typeof value.view === 'string' ? value.view : 'side',
     ...(Object.keys(poses).length ? { poses } : {}),
+    ...(readAssetFrames(value.frames) ? { frames: readAssetFrames(value.frames) } : {}),
   }
 }
 

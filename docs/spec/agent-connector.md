@@ -39,8 +39,12 @@ the work below makes that step one download (or one command) and one click.
 ## One connector, three packagings
 
 The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships three ways. They differ only in
-how they are installed and started; their commands, MCP tools, protocol and files
-(`GLADOFFICE_HOME`, the endpoint directory) are the same.
+how they are installed and started; their commands, protocol and files
+(`GLADOFFICE_HOME`, the endpoint directory) are the same. The MCP tool list can differ:
+a library the installation lacks hides its tools (`design_templates`, `design_pictures`,
+`music_library_search`, `music_library_open`), and a feature switch the build turns off
+hides its tools ([architecture.md](architecture.md#feature-switches)). What an
+installation has is in `features` ([API version and features](#api-version-and-features)).
 
 | Packaging                | For                                   | Needs Node | The connector's program                                                               |
 | ------------------------ | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
@@ -52,6 +56,12 @@ how they are installed and started; their commands, MCP tools, protocol and file
   the npm package's bundle at the same commit and carry its version
   ([architecture.md](architecture.md#releases-and-version-numbers)); the bridge protocol
   version (v1) is what must match between a connector and a page.
+- **What every packaging carries.** The bundle's own data, with no checkout: the style data
+  named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
+  prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
+  AI). The template, picture and music libraries are not carried; the tools that need one
+  are left out of the tool list where it is missing, so the tool list depends on what is
+  installed (`tools/list` is authoritative).
 - **One copy is enough.** When the desktop app is installed, its setup registers the
   sidecar as the native host as well, so the browser extension uses the desktop app's
   connector; the standalone connector is not needed beside it.
@@ -132,16 +142,29 @@ server for every session, so neither may wait for the engines (owner decision,
 ([architecture.md](architecture.md#build-and-hosting)): the entry chunk holds
 `--version`, `--help`, `bridge-host`, `live`, `mcp install`, `skill` and `setup` once it
 exists; `mcp` adds the server's own chunk (the MCP SDK and zod) and answers up to
-`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`.
+`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`
+(an apply tool's `ops` name no op since 2026-11-19: `guide(<domain>)` lists them, so a new
+op adds no bytes to the tool list; agent-editors.md, Guides and the token budget).
 Every other command, and every MCP tool call that runs one, loads its engine chunks on
 first use. An engine constant the entry needs (the package size limits) is copied into
 the CLI, with a test that keeps it equal to the engine's.
 
 A rebuild (`bin/gladoffice` in a checkout, an npm update) replaces the chunks under a
-running MCP server; its next first use of an engine then finds its old chunk gone. That
-call answers `restart_required` with "gladoffice was updated while running; restart the
-MCP server" instead of a `conversion_failed` naming a missing file
-(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`).
+running MCP server. So that the server keeps working (audit, 2026-11-18): every module the
+entry loads with `import()` (each command's `-run` module, the MCP server's) is an esbuild
+entry with a fixed name, `dist/lazy-commands-audio-run.mjs`, which a rebuild overwrites, so
+the server's next first use of a command loads the new code; shared and engine chunks keep
+their hashed names, and a checkout's rebuild keeps the previous build's chunks beside the new
+ones (deleting only older ones), so modules the server has already loaded still find the
+chunks they import lazily (`packages/cli/tests/rebuild-under-server.test.ts`: `every module
+the entry loads lazily is an entry with a fixed name`, `a rebuild keeps the previous build's
+chunks and removes older ones`). A server older than two rebuilds can still miss a chunk:
+that call answers `restart_required` with "gladoffice was updated while running; restart the
+MCP server" instead of a `conversion_failed` naming a missing file, and its suggestion says
+how to restart and that the same commands run from a shell meanwhile (`gladoffice <command>`,
+in a checkout `packages/cli/bin/gladoffice <command>`)
+(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`, `a missing
+lazy command module answers restart_required and names the CLI meanwhile`).
 
 Measured on the development machine before the split (one 29 MB CommonJS bundle):
 `gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
@@ -167,9 +190,15 @@ exactly this command.
 4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above). The
    npm package asks for one when it runs from the npx cache (the Alpha install command,
    [Alpha scope](#alpha-scope)): `~/.local/bin/gladoffice` (Windows:
-   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice`, under the
+   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice@<major>`, under the
    same condition (no other `gladoffice` on `PATH`), so the skill's commands work after
    `npx gladoffice setup`. A global npm install is on `PATH` already and asks for none.
+   An MCP entry or shim that runs npx names the package with its major pinned
+   (`gladoffice@1`, API review 2026-11-19), so a later major never replaces it unasked; a
+   prerelease names its exact version (`gladoffice@1.0.0-alpha.1`), because an npm range of
+   a major leaves prereleases out and a prerelease may break the next (`pins the major of a
+stable version and the exact version of a prerelease`,
+   `packages/cli/tests/mcp-install.test.ts`).
    A shim directory that is not on `PATH` is reported as the warning
    `command_not_on_path`; on Windows setup does not edit the user's `Path` yet.
 
@@ -224,7 +253,7 @@ exactly this command.
 3. The user runs the installer (or the command). Its last step is `gladoffice setup`:
    the browsers, the harnesses and the skill are registered at once. The popup's Try
    again, or the next focus of a GladOffice tab, then connects.
-4. The harness, asked to work in the open document, calls `live_pages` and
+4. The harness, asked to work in the open document, calls `live_status` and
    `live_connect` (or `gladoffice live …`).
 5. The page asks the user once per page load to allow the harness (existing:
    [browser-bridge.md](browser-bridge.md#sessions-and-pages), Approval).
@@ -247,7 +276,7 @@ installer's report says so.
    endpoint, `app: "desktop"`); the user allows the harness once per page load as in a
    browser.
 4. **Without the app**, the MCP server still starts (the sidecar is a program of its
-   own) and the file tools work headless on files on disk; `live_pages` lists no
+   own) and the file tools work headless on files on disk; `live_status` lists no
    endpoint, and the skill tells the agent to work on the file or ask the user to open
    GladOffice.
 
@@ -270,6 +299,9 @@ tab. The rule:
   `app` and `pageId`, then `live_tab_inspect` and `live_tab_execute` on that tab; on the
   command line `gladoffice live inspect <tab>` and `live run`), or ask the user to close
   the tab and try again. Exit code 1, as for other refusals.
+- **An op batch writes once.** `*_apply` writes after all its ops ran, in every mode
+  ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); a strict
+  batch with a rejected op and a dry run write nothing, so they are never refused here.
 - **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
   tab itself has open; another tab with the same path open refuses it.
 - **Routing edits into the open document automatically is not done.** File ops and the
@@ -318,7 +350,7 @@ Working in the open app section and its error table:
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
-- before editing a file the user may have open, check `live_pages` / `gladoffice live
+- before editing a file the user may have open, check `live_status` / `gladoffice live
 status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
   save with `live save` to the same path, or ask the user to close the tab;
 - on `open_in_app_unsaved`, read the tab, not the file;
@@ -337,6 +369,155 @@ guide domain or resource behind a feature switch that the release turns off
 is 3D (`model3d`, the `model3d_*` tools, `guide 3d`). The README says in one line that a
 CLI built with `GLADOFFICE_FEATURE_3D=on` adds them. Both skill checks run with the
 release switches (`the skill names no part a release switch turns off`).
+
+## Results and errors
+
+One envelope for the CLI's `--json` and every MCP tool, the live tools included (owner
+decision 1, 2026-11-19: the names below replace `command`, the numeric `code` and
+`error`; [API version 1](#api-version-and-features)).
+
+- **Success.** `{ status, tool, summary, output_path?, warnings?, detail? }`. `status` is
+  `ok` or `partial` (a batch wrote what applied and lost some ops: `detail.failures`,
+  `detail.batch`, `detail.retry`; agent-editors.md, Op batches). Over MCP `tool` is the
+  MCP tool's name (`design_templates`, `slides_apply`); on the command line it is the
+  command path (`design search`, `slides apply`: the command and its verb).
+- **Error.** `{ status: "error", tool, code, exit_code, message, suggestion?, detail? }`.
+  `code` is the stable string a program branches on; `exit_code` is its number from the
+  table below; `message` is for people. A rejected op is an entry of
+  `detail.failures`: `{ index, op, code, message, usage?, did_you_mean?, field?,
+valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_field`;
+  `available` lists ids only, the ids a read lists). Warnings and check issues keep their
+  own string `code`. The executors' transaction prose ("Nothing was applied (atomic) …")
+  never reaches a message: the batch says what was applied.
+- **MCP.** The envelope is always the first content block (a partial batch's prose summary,
+  download links and pictures follow it), and the same object is the result's
+  `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
+  9 KB to `tools/list` (it is repeated for every tool), over the 79 KiB budget
+  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  `detail` stays open.
+- **Live errors.** A refusal from the open app is the same envelope with code
+  `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
+  `busy`, `stale`, `unsupported`); no app is `live_unavailable`.
+- **Hints.** `detail.next` is only ever a pagination offset (a number: call again with
+  `offset` set to it). A prose next step is `detail.hint`.
+- **Unavailable here.** Something this installation lacks answers code `unavailable`
+  (exit 4) with `detail.needs`: `"browser"` (a local Chrome, Chromium or Edge),
+  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models>"`,
+  `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
+  `detail.run_in: "live_tab_execute"` when the open app can do it (sheets editor-only ops,
+  the image editor's frames and model ops). A rejected op carries `needs` and `run_in` on
+  its failure too. `unsupported` is kept for what is never possible here: a wrong file
+  type, a route that does not exist, AVIF output.
+- **Checkers** (`docs/sheet/design/music/audio check`, `slides audit`, `slides check`)
+  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`.
+
+Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
+a `CliError` takes its exit code from it, so a code never sits under two):
+
+| Exit          | Codes                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 usage       | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| 2 file        | `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                        |
+| 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
+| 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
+
+0 is success, `partial` included (the human output starts with `partial:`).
+
+### API version and features
+
+- **`api`** is an integer, 1 since 2026-11-19, kept apart from the package version
+  (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
+  change to tools, parameters, ops, fields, error or issue codes and result shapes.
+- **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
+music, styles }, addons: [] }`: the build's feature switches, whether a local browser
+  was found, which libraries are installed and the installed add-ons (none yet).
+- Both are in the MCP `initialize` answer as
+  `capabilities.experimental.gladoffice = { api, features }`, in
+  `gladoffice --version --json` (`{ status, version, api, features }`; `--version` prints
+  `gladoffice <version> (API <api>)`), and in `guide` without arguments (its first line;
+  `detail.api` and `detail.features` with `--json`).
+- A missing library keeps its tools hidden (owner decision 4, 2026-11-19); the command
+  line answers `unavailable` with `detail.needs: "library:<name>"`.
+
+### Stability
+
+The package's README and the skill say the same in their Stability sections (owner
+decision 1, 2026-11-19; the review's proposal, accepted):
+
+- **Prereleases** (`1.0.0-alpha.N`, `-beta.N`): a breaking change is allowed only with an
+  `api` bump and a "Breaking" line in `packages/cli/CHANGELOG.md`.
+- **From 1.0.0** changes are additive only. A rename goes through an alias
+  ([Op names and compatibility](#op-names-and-compatibility)) and the old name answers a
+  `deprecated` warning for at least one release before it is removed.
+- **Inputs are closed, outputs are open.** Unknown parameters, options, ops and fields
+  are refused; clients ignore result fields and warning, issue and error codes they do not
+  know.
+- **The promised `detail` subset:** `failures`, `batch`, `retry`, `issues`, `counts`,
+  `created`, `aliased`, `truncated` / `next`, `needs` / `install_hint` / `run_in`, and the
+  envelope's `output_path`. Every other `detail` field is informative.
+- **Breaking:** removing or renaming a tool, parameter, command, option, op, field, enum
+  value, or error or issue code; a type change; an index-base or unit change; an optional
+  input becoming required; a default change that alters what gets written; removing a
+  promised result field.
+- **Not breaking:** new tools, commands, optional parameters or fields, new input enum
+  values, new result fields, new warning codes, new aliases, wording.
+- **Reading it:** `api` and `features` as above. A client built for a newer `api` checks
+  it first; an older server refuses what it does not know (inputs are closed).
+- **Pinning:** `mcp install` and `setup` from the npx cache write the exact version while
+  the package is a prerelease (`gladoffice@1.0.0-alpha.1`) and `gladoffice@<major>` once
+  it is stable (`npxPackage()`, `packages/cli/src/launch.ts`). The skill's frontmatter
+  names the `api` it is written for (`metadata.api`).
+
+## Op names and compatibility
+
+The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
+They change only by adding: a new name for an op or a field is an alias the old name keeps
+working beside, read the same way by the CLI, the MCP server, the in-app agent and
+`live_tab_execute` (one `normalizeOps`, [agent-editors.md](agent-editors.md#op-aliases-and-unknown-fields-every-_apply)).
+Answers echo the canonical name, so a client that sent an alias learns it. An unknown field is
+refused with `unknown_field` in every domain, so a client never mistakes an ignored field
+for an applied one. Warning and issue codes are snake_case (one name per meaning:
+`formula_error`, `pictures_dropped`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
+each module that emits them lists them in a static `*_CODES` / `*_CHECKS` array, the list a
+contract snapshot reads (`packages/cli/tests/issue-codes.test.ts`: `every listed code is
+snake_case`, `every literal warning or issue code in the source is in its module list`). The
+audio and music checkers' kebab-case codes (`leading-silence`, `bar-underfull`) are the
+exception for now: the music library's repair files and the Music editor store them.
+
+### Contract snapshot
+
+`packages/cli/api/contract.json` is the public API as data, generated and checked in (not in
+the npm package yet). It holds no descriptions, so a wording edit changes nothing, and its keys
+are sorted: `api`; `tools` of the default build with their annotations and each parameter's
+type, enum, bounds and `required`; `tools_by_feature` (3D, SVG, Beta formats) and
+`tools_by_library` (templates, pictures, music, styles); `http_deltas`, the parameters that
+differ over HTTP; `resources`; `ops` per domain with each op's group, `aliases`,
+`field_aliases`, `needs` and fields (type, enum, bounds, `required`, the unit or index base a
+field's description names); `errors`, each code with its exit code; `warning_codes` and
+`issue_codes` from the modules' static lists; `cli`, each command's usage and its options
+(`value` or `switch`). `live-tools.json` beside it holds the app control's tools as
+`live_connect` mirrors them (`live_<name>`), from `apps/web/src/control-catalog.ts`.
+
+- `packages/cli/tests/api-contract.test.ts` builds the contract in process (the MCP server
+  over an in-memory transport, the op catalogues, the registry) and
+  `apps/web/tests/control-contract.test.ts` the live tools; each fails when its file differs.
+  `bun run api:snapshot` writes both files again.
+- `node tools/api-diff.mjs [--base next] [--released <ref>]` classifies the change between
+  the base's files and the working copy by the compatibility rule: a removed or renamed
+  tool, parameter, op, field, alias, enum value, error, warning or issue code, command or
+  option, a changed type, unit or exit code, a tightened bound, an input that becomes
+  required and an op that comes to need the app are **breaking**, and need `api` above the
+  release's (`--released`, by default the base) and a new "Breaking" line in the
+  CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
+  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations and the
+  derived sections need nothing. It exits 1 with the reasons. `test:affected` runs it when
+  the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's
+  catalogue change (`CONTRACT_SOURCES` in `tools/test-affected.mjs`).
+
+Acceptance: `the public API matches api/contract.json`, `the app control tools match
+api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
+neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
+addition an Added line`).
 
 ## Alpha scope
 
@@ -374,12 +555,26 @@ the extension and the desktop endpoint exist
 
 ## Acceptance
 
+Results and errors (`packages/cli/tests/api-envelope.test.ts`):
+
+- `every error code has one exit code and the spec table lists them all`
+- `the CLI error envelope names the command path, the code and the exit code`
+- `the MCP envelope names the tool, comes first and is the structured content`
+- `a partial batch keeps the envelope first and its failures say code and message`
+- `a dry run's retry note says nothing was written`
+- `prose next steps are detail.hint and detail.next is only a number`
+- `a missing library answers unavailable with what it needs`
+- `version json gives the api version and the features`
+- `guide without arguments names the api version and the features`
+- `MCP initialize carries the api version and the features`
+
 Startup (`packages/cli/tests/startup.test.ts`, against the built `dist/`):
 
 - `--version loads no engine chunk`
 - `bridge-host loads no engine chunk`
 - `an MCP initialize and tools/list round trip loads no engine chunk`
 - `an engine command loads its engine chunk on first use`
+- `the build imports every command module by its fixed name`
 - `the entry starts in a fraction of the time the engines take to load`
 - `setup loads no engine chunk` (with `setup`)
 

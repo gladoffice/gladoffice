@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-petzold-minuet-g",
+  "name": "Minuet in G major, BWV Anh. 114",
+  "popularity": 83,
+  "work": "Minuet in G major, BWV Anh.114 (formerly attributed to Bach)",
+  "composer": "Christian Petzold",
+  "description": "A bright Baroque minuet for piano moves in a brisk three beats to the bar. Its lively G major dance rhythm suits children's videos and animation.",
+  "sourceNote": "Minuet in G major, BWV Anh.114 (formerly attributed to Bach). keyboard; complete individual piece. From Bach-Gesellschaft; Mutopia Mutopia-2017/01/19-75; Harpsichord, Piano, Clavichord (public-domain).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/petzold-minuet-g.gladmusic"
+}

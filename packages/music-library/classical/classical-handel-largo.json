@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-largo",
+  "name": "Ombra mai fu — Serse, HWV 40",
+  "popularity": 80,
+  "work": "Serse, HWV 40 — Ombra mai fu",
+  "composer": "George Frideric Handel",
+  "description": "In this F major aria from Serse, choir and strings move at an unhurried pace in triple time. It makes a calm backdrop for study or meditation.",
+  "sourceNote": "Serse, HWV 40 — Ombra mai fu. voice strings continuo; whole source movement/piece: measure ordinals 1-52 of 52; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2002091; Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel; original archive mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl; source measure ordinals 1-52 of 52 (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/handel-largo.gladmusic"
+}

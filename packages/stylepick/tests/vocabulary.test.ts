@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { ROOT } from '../tools/lib/data'
 import { buildVocabulary } from '../tools/lib/vocabulary'
+import { definitionSwatch } from '../tools/lib/colour'
 
 const STYLES_DIR = join(ROOT, '../templates/styles')
 const committed = (rel: string) => readFileSync(join(STYLES_DIR, rel), 'utf8')
@@ -197,6 +198,40 @@ describe('the generated style vocabulary', () => {
       'rage-comic',
       'round-face-meme',
       'stick-figure-comic',
+    ])
+  })
+
+  test('the pixel game family: two scene styles and the moss-4 swatch (owner, 2026-11-19)', () => {
+    const catalogue = JSON.parse(readFileSync(join(ROOT, 'data/styles.json'), 'utf8')) as {
+      id: string
+      name: { en: string }
+      category: string
+      family: string
+    }[]
+    const of = (id: string) => catalogue.find((s) => s.id === id)
+    for (const [id, en] of [
+      ['pixel-platformer', 'Pixel platformer'],
+      ['pixel-overworld', 'Top-down pixel RPG'],
+    ] as const) {
+      expect(of(id)?.name.en, id).toBe(en)
+      expect(of(id)?.category, id).toBe('animation-comics-games/game-art')
+      expect(of(id)?.family, id).toBe('animation')
+    }
+    const swatch = (id: string) => definitionSwatch(id, ROOT)
+    expect(swatch('four-shade-handheld')).toEqual(['#1F2E1B', '#4D6A39', '#97AD60', '#DAE4AE'])
+    expect(swatch('pixel-platformer')).toEqual([
+      '#86CCF5',
+      '#43A84B',
+      '#9C5E36',
+      '#C2553D',
+      '#F2C24A',
+    ])
+    expect(swatch('pixel-overworld')).toEqual([
+      '#4F9A48',
+      '#E9C47C',
+      '#4D93D0',
+      '#C3473F',
+      '#3D3654',
     ])
   })
 

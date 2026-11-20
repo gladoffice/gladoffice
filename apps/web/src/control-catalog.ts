@@ -154,7 +154,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'music_library_search',
     effect: 'read',
     description:
-      'Find ready-made instrumental music in the music library (about 1,100 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
+      'Find ready-made instrumental music in the music library (about 1,300 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses, tags (game scenes such as boss fight or dungeon, occasions such as wedding or Christmas, topics, feelings) and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       style: words(
@@ -170,6 +170,9 @@ export const TOOLS: ToolSpec[] = [
       mood: words('Moods: warm, calm, playful, nostalgic, epic, tense…'),
       use: words(
         'Uses: background, video, slides, study, intro, outro, event, vlog, trailer, game, podcast, kids, ad, meditation, social-media, product-demo, animation.',
+      ),
+      tag: words(
+        'Tags: game scenes (game-menu, game-overworld, game-town, game-dungeon, game-battle, game-boss, game-stealth, game-puzzle, game-life-sim, game-romance, game-festival, game-victory, game-over, game-cutscene, game-stinger), game genres and looks (rpg, platformer, pixel, arcade, racing, farming, visual-novel, fantasy, sci-fi, horror, cute), occasions (christmas, halloween, new-year, lunar-new-year, wedding, birthday, party…), topics (technology, business, sports, travel, nature, night, space…) and feelings (romantic, sad, funny, inspiring).',
       ),
       instrument: words(
         'Instruments: epiano, pluck, pad, bass, organ, bell, squareLead, stringPad, drums.',

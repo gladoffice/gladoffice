@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-new-world-2",
+  "name": "New World Symphony — Symphony No. 9, Op. 95, II Largo",
+  "popularity": 88,
+  "work": "Symphony No.9 From the New World, Op.95 — II Largo",
+  "composer": "Antonín Dvořák",
+  "description": "This orchestral Largo unfolds slowly in D-flat major, with woodwinds, brass, timpani and strings. Its calm pace can carry a reflective video sequence or an event slideshow.",
+  "sourceNote": "Symphony No.9 From the New World, Op.95 — II Largo. orchestra; whole source movement/piece: measure ordinals 1-127 of 127; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1509871; Symphony 9 in E minor Op. 95 From the New World Movement 2 (Antonin Dvorak); original archive mxl/7/24/QmPHP97a7i9e2GnRnZGrr4paPXL7K7stXMP1UBuwKK1svs.mxl; source measure ordinals 1-127 of 127 (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/dvorak-new-world-2.gladmusic"
+}

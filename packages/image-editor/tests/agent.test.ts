@@ -94,8 +94,8 @@ describe('picture agent ops', () => {
     }
     // every op is in its group's guide, with its fields
     for (const def of imageOps()) expect(guide(def.group)).toContain(`${def.op}`)
-    expect(guide('filter')).toMatch(/gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"0.1 to 250"\}/)
-    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'])
+    expect(guide('filter')).toMatch(/gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"px; 0.1 to 250"\}/)
+    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'retouch', 'picture', 'frames'])
     // the ops that need a browser or a model say so
     for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'text'])
       expect(body.ops.find((e) => e.op === op)?.note).toMatch(/needs/)
@@ -122,6 +122,46 @@ describe('picture agent ops', () => {
     expect(await applyImageOps(doc, [{ op: 'crop', x: 100, y: 100, width: 5, height: 5 }])).toMatchObject({
       failure: { index: 0, reason: 'out_of_range' },
     })
+  })
+
+  it('move and transform shift, scale and rotate the pixels of a layer through the agent', async () => {
+    const doc = picture()
+    // a 10 × 10 green square at (0, 0) on a transparent layer
+    await ok(doc, [{ op: 'addLayer', name: 'Logo' }, { op: 'selectRect', x: 0, y: 0, width: 10, height: 10 }, { op: 'fill', color: '#00ff00' }, { op: 'selectNone' }])
+    await ok(doc, [{ op: 'move', layer: 1, dx: 20, dy: 5 }])
+    const logo = () => doc.layers[1]!.pixels
+    expect(at(logo(), 25, 10)).toEqual([0, 255, 0, 255])
+    expect(at(logo(), 5, 5)[3]).toBe(0)
+    expect(doc.history.steps.at(-1)!.label).toBe('move')
+    // scaled to 200 % about its own middle (25, 10): now 20 × 20, from (15, 0) to (35, 20)
+    await ok(doc, [{ op: 'transform', layer: 1, scaleX: 200 }])
+    expect(at(logo(), 16, 1)).toEqual([0, 255, 0, 255])
+    expect(at(logo(), 34, 18)).toEqual([0, 255, 0, 255])
+    expect(at(logo(), 13, 10)[3]).toBe(0)
+    // turned 45° about its middle: the corners are cut, the middle stays
+    await ok(doc, [{ op: 'transform', layer: 1, angle: 45 }])
+    expect(at(logo(), 25, 10)).toEqual([0, 255, 0, 255])
+    expect(at(logo(), 16, 1)[3]).toBe(0)
+    // the background never moved
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    expect(await applyImageOps(doc, [{ op: 'transform', layer: 1 }])).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
+    expect(await applyImageOps(doc, [{ op: 'move', layer: 1, dx: 'far' }])).toMatchObject({ failure: { index: 0 } })
+  })
+
+  it('canvas size extends about an anchor and fills the new area of the bottom layer', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addLayer', name: 'Top' }, { op: 'canvasSize', width: 60, height: 50, anchor: 'top-left', fill: '#ffffff' }])
+    expect([doc.width, doc.height]).toEqual([60, 50])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layers[0]!.pixels, 50, 40)).toEqual([255, 255, 255, 255])
+    // the upper layer's new area stays transparent
+    expect(at(doc.layers[1]!.pixels, 50, 40)[3]).toBe(0)
+    await ok(doc, [{ op: 'canvasSize', width: 20 }])
+    // centred: 20 of 60 px about the middle keeps columns 20–39
+    expect([doc.width, doc.height]).toEqual([20, 50])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
+    expect(await applyImageOps(doc, [{ op: 'canvasSize', anchor: 'left' }])).toMatchObject({ failure: { index: 0 } })
+    expect(imageOpCatalogBody().ops.find((e) => e.op === 'canvasSize')?.examples?.length).toBe(1)
   })
 
   it('select by colour and by rectangle set the selection through the agent', async () => {
@@ -234,6 +274,49 @@ describe('picture agent ops', () => {
     expect(layer.mask).toBeUndefined()
     expect(doc.history.steps.at(-1)!.label).toBe('deleteMask')
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
+  })
+
+  it('editMask invert inside a selection says so in a warning', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
+    const limited = await applyImageOps(doc, [{ op: 'editMask', invert: true }])
+    expect('warnings' in limited && limited.warnings).toEqual([
+      {
+        code: 'mask_invert_in_selection',
+        message: expect.stringMatching(/only inside the current selection \(about 50 % of the canvas\).*selectNone/),
+      },
+    ])
+    // the pixels' behaviour is as before: inverted inside the selection only
+    expect([at(doc.layers[0]!.mask!.pixels, 5, 5)[0], at(doc.layers[0]!.mask!.pixels, 30, 5)[0]]).toEqual([0, 255])
+    // no selection: the whole mask, no warning
+    const whole = await applyImageOps(doc, [{ op: 'selectNone' }, { op: 'editMask', invert: true }])
+    expect('warnings' in whole && whole.warnings).toBeFalsy()
+    // fill alone in a selection is what the selection is for: no warning
+    const fill = await applyImageOps(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', fill: 0 }])
+    expect('warnings' in fill && fill.warnings).toBeFalsy()
+  })
+
+  it('the vignette recipe in the guide gives a vignette', async () => {
+    const layer = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'layer' }).output
+    const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))!
+    expect(edit).toMatch(/invert inverts it inside the selection only/)
+    expect(edit).toMatch(/A vignette: addLayer \{fill:"#000000"\}, selectEllipse, feather, selectInvert, addMask, selectNone/)
+    // the same ops, in that order
+    const doc = picture()
+    await ok(doc, [
+      { op: 'addLayer', fill: '#000000' },
+      { op: 'selectEllipse', x: 0, y: 0, width: 40, height: 30 },
+      { op: 'feather', radius: 4 },
+      { op: 'selectInvert' },
+      { op: 'addMask' },
+      { op: 'selectNone' },
+    ])
+    const flat = doc.flatten()
+    // (nearly) black in the corners, the picture in the middle
+    for (const [x, y] of [[0, 0], [39, 29]] as const)
+      for (const c of at(flat, x, y).slice(0, 3)) expect(c).toBeLessThanOrEqual(2)
+    expect(at(flat, 10, 15)).toEqual([255, 0, 0, 255])
+    expect(at(flat, 30, 15)).toEqual([0, 0, 255, 255])
   })
 
   it('the mask ops reject a layer without a mask', async () => {

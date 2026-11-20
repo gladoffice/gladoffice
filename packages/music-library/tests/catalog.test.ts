@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseMusicFile } from '@gladoffice/music-core'
-import type { LibraryCatalog } from '../src/catalog'
+import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
 import { filterPieces } from '../src/facets'
@@ -136,7 +136,13 @@ describe('library files', () => {
   })
 
   it('library files stay within their Brotli budgets', () => {
-    const files = ['catalog.json', 'search.json', ...catalog.nameLangs.map((l) => `i18n/${l}.json`)]
+    const files = [
+      'catalog.json',
+      'search.json',
+      ...catalog.nameLangs.map((l) => `i18n/${l}.json`),
+      'terms/en.json',
+      'terms/zh.json',
+    ]
     for (const path of files) {
       const size = brotliCompressSync(readFileSync(at(path)), {
         params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
@@ -145,9 +151,30 @@ describe('library files', () => {
     }
     expect(libraryBudget('catalog.json')).toBe(LIBRARY_BUDGETS.catalog)
     expect(libraryBudget('i18n/zh-TW.json')).toBe(LIBRARY_BUDGETS.names)
+    expect(libraryBudget('terms/zh-TW.json')).toBe(LIBRARY_BUDGETS.terms)
     expect(libraryBudget('pieces/lofi-01.gladmusic')).toBeUndefined()
     // quality 11 on eight files takes a while on a busy machine
   }, 300_000)
+
+  it('the catalogue leaves the tags to search.json, and the agent search reads them from there', async () => {
+    const search = JSON.parse(readFileSync(at('search.json'), 'utf8')) as LibrarySearchData
+    for (const piece of catalog.pieces) expect(piece.tags, piece.id).toBeUndefined()
+    const ids = new Set(catalog.pieces.map((piece) => piece.id))
+    const tagged = Object.entries(search.tags ?? {})
+    expect(tagged.length).toBeGreaterThan(catalog.pieces.length / 2)
+    for (const [id, tags] of tagged) {
+      expect(ids.has(id), id).toBe(true)
+      expect(tags.length, id).toBeGreaterThan(0)
+    }
+    const files = new LibraryFiles(
+      async (url) => new Response(readFileSync(at(url.split('/library/')[1]!))),
+    )
+    // a tag only search.json gives (no style carries `wedding`)
+    const found = await queryLibrary(files, 'en', { tag: ['wedding'], limit: 2000 })
+    expect(found.total).toBe(tagged.filter(([, tags]) => tags.includes('wedding')).length)
+    expect(found.total).toBeGreaterThan(0)
+    for (const piece of found.pieces) expect(piece.tags).toContain('wedding')
+  })
 
   it('library URLs follow the template files in a build and the package otherwise', async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'https://tmpl0.gladoffice.com/')

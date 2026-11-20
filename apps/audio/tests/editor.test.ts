@@ -9,6 +9,7 @@ import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
+import { SFX } from '@gladoffice/music-core/sfx-ids'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -971,15 +972,18 @@ describe('audio editor usability', () => {
     const focused = () => document.activeElement?.textContent?.trim()
     expect(focused()).toBe('Gain')
     const menu = host.querySelector<HTMLElement>('[role="menu"]')!
+    // the last effect, whichever it is (the list grows)
+    const last = [...menu.querySelectorAll('[role="menuitem"]')].at(-1)!.textContent!.trim()
+    expect(last).not.toBe('Gain')
     press('ArrowDown', {}, menu)
     expect(focused()).toBe('Normalize')
     press('ArrowUp', {}, menu)
     press('ArrowUp', {}, menu)
-    expect(focused()).toBe('Reverse')
+    expect(focused()).toBe(last)
     press('Home', {}, menu)
     expect(focused()).toBe('Gain')
     press('End', {}, menu)
-    expect(focused()).toBe('Reverse')
+    expect(focused()).toBe(last)
     press('Escape', {}, menu)
     expect(host.querySelector('[role="menu"]')).toBeNull()
     expect(document.activeElement).toBe(effects)
@@ -1542,7 +1546,7 @@ async function openSounds(name = 'Sound effects') {
   return vi.waitFor(() => {
     flushSync()
     const pop = host.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`)
-    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(22)
+    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(SFX.length)
     return pop!
     // the first open compiles the lazy part and the artboard dictionary
   }, 20_000)

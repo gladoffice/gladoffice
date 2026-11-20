@@ -158,6 +158,9 @@ to refresh selected families again; `--plan` lists the requested faces without w
 assets. A selected refresh preserves all other families and the selected families'
 hosted weights and scripts. Obsolete font files are removed after each successful family
 refresh.
+A family the manifest does not have yet gets a slug on the open font site,
+`font1-<slug>` since 2026-11-19 (`newFontSlug`; architecture.md, Fonts site): `font0` keeps
+its families and takes no new one. A family already hosted keeps its folder.
 The hosted folder is not in git: after a refresh, `bun run assets:pack` pins the new files
 and `bun run assets:upload` publishes them, and `node tools/packs/packs.mjs prune <path>`
 unpins the removed ones (architecture.md, Large files outside git).
@@ -341,6 +344,8 @@ python3 -m venv ~/.cache/gladoffice-fonts/venv
 ~/.cache/gladoffice-fonts/venv/bin/python -m unittest discover -s packages/fonts/tools -p 'test_*.py'
 ```
 
+A family new to the manifest is written to `hosted/font1-<slug>/` (`hosted_slug`, the open
+font site; architecture.md, Fonts site); one already hosted keeps its folder.
 The profile pins each download's SHA-256, including OFL.txt. Cached downloads are
 verified before use. A future non-Google family supplies another profile with its
 source, license, family names, categories, subsets and static font assets. Check

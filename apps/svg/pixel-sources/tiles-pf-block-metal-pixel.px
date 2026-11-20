@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-block-metal-pixel
+name: Riveted metal block
+tags: metal, plate, rivet, steel, block, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+DDDDDDDDDDDDDDDD
+DLLLLLLLLLLLLLDD
+DLSSSSSSSSSSSSDD
+DLSLLSSSSSSLLSDD
+DLSLDSSSSSSLDSDD
+DLSSSSSSSSSSSSDD
+DLSSSSSSSLSSSSDD
+DLSSSSSSLSSSSSDD
+DLSSSSSLSSSSSSDD
+DLSSSSSSSSSSSSDD
+DLSSSSSSSSSSSSDD
+DLSLLSSSSSSLLSDD
+DLSLDSSSSSSLDSDD
+DLSSSSSSSSSSSSDD
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD

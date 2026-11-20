@@ -189,10 +189,10 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+        "packages/cli/tests/viewers.test.ts › archive_read lists a zip and a tar.gz"
       ],
       "status": "covered",
-      "note": "through mcp.archive_list, which runs this command"
+      "note": "through mcp.archive_read, which runs this command"
     },
     {
       "id": "cli.audio",
@@ -227,7 +227,9 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-run.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
+        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step"
       ],
       "status": "covered"
     },
@@ -289,7 +291,22 @@
       "tests": [
         "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
         "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
-        "packages/cli/tests/conversion-matrix.test.ts"
+        "packages/cli/tests/conversion-matrix.test.ts",
+        "packages/cli/tests/docx.test.ts › keeps a picture that shares its paragraph with text in HTML and EPUB",
+        "packages/cli/tests/design-exports.test.ts",
+        "packages/cli/tests/office-export.test.ts › convert docx→pdf writes the Docs editor's PDF with its pages and text",
+        "packages/cli/tests/office-export.test.ts › convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.export",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/export.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › export lists a file's formats with the command that makes each",
+        "packages/cli/tests/export-front.test.ts › the listing reflects an export area added later",
+        "packages/cli/tests/export-front.test.ts › export --to runs convert or the dedicated command"
       ],
       "status": "covered"
     },
@@ -407,7 +424,7 @@
       "defined": "packages/cli/src/commands/docs-run.ts",
       "tests": [
         "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2"
       ],
       "status": "covered"
     },
@@ -454,10 +471,10 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+        "packages/cli/tests/viewers.test.ts › font_read gives the names and the glyph count"
       ],
       "status": "covered",
-      "note": "through mcp.font_info, which runs this command"
+      "note": "through mcp.font_read, which runs this command"
     },
     {
       "id": "cli.guide",
@@ -480,6 +497,20 @@
       ],
       "status": "covered",
       "note": "the CLI side of mcp.style_prompt",
+      "manual": true
+    },
+    {
+      "id": "cli.apply.batches",
+      "surface": "command",
+      "defined": "packages/cli/src/batch.ts",
+      "tests": [
+        "packages/cli/tests/batch-domains.test.ts › every MCP apply tool takes ops_file and mode",
+        "packages/cli/tests/batch-domains.test.ts › ops and ops_file together are refused before anything runs",
+        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best-effort instead of resending the whole batch",
+        "packages/cli/tests/batch-domains.test.ts"
+      ],
+      "status": "covered",
+      "note": "ops files, batch modes and all-errors dry runs on every apply domain, CLI and MCP (agent-editors.md, Op batches)",
       "manual": true
     },
     {
@@ -508,7 +539,11 @@
       "defined": "packages/cli/src/commands/image-run.ts",
       "tests": [
         "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk",
-        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask of a PNG on disk"
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask of a PNG on disk",
+        "packages/cli/tests/image-formats.test.ts › image apply writes a palette PNG with --colors and --dither",
+        "packages/cli/tests/image-formats.test.ts › image apply writes a lossless WebP without a browser",
+        "packages/cli/tests/image-formats.test.ts › an empty batch with --out converts and without --out is refused",
+        "packages/cli/tests/image-formats.test.ts › a flag the target format does not take is refused"
       ],
       "status": "covered"
     },
@@ -517,7 +552,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/image-run.ts",
       "tests": [
-        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD"
+        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD",
+        "packages/cli/tests/image-formats.test.ts › image read writes a preview PNG and reports its path"
       ],
       "status": "covered"
     },
@@ -527,7 +563,8 @@
       "defined": "packages/cli/src/commands/info.ts",
       "tests": [
         "packages/cli/tests/cli.test.ts › info describes docx, pptx, csv and markdown without any app process",
-        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design"
+        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design",
+        "packages/cli/tests/audio.test.ts › info describes sound files from their headers"
       ],
       "status": "covered"
     },
@@ -741,7 +778,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/music-run.ts",
       "tests": [
-        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch",
+        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
       ],
       "status": "covered"
     },
@@ -837,10 +875,12 @@
       "defined": "packages/cli/src/commands/pdf.ts",
       "tests": [
         "packages/cli/tests/pdf-read.test.ts › returns page count, metadata and per-page text with page sizes",
-        "packages/cli/tests/pdf-read.test.ts › narrows to one page or a range and refuses both together"
+        "packages/cli/tests/pdf-read.test.ts › narrows to one page or a range and refuses both together",
+        "packages/cli/tests/pdf-apply.test.ts › pdf read lists form fields with page, index, type, value, options and rect",
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply fills text, checkbox, radio and choice fields and flattens them"
       ],
       "status": "covered",
-      "note": "one verb (pdf read)"
+      "note": "two verbs (pdf read, pdf apply)"
     },
     {
       "id": "cli.render",
@@ -849,7 +889,8 @@
       "tests": [
         "packages/cli/tests/render.test.ts › rasterizes a PDF directly, one PNG per page",
         "packages/cli/tests/render.test.ts › render draws a deck and a design with the editor renderer in a local browser",
-        "packages/cli/tests/render.test.ts › builds a contact sheet of every page"
+        "packages/cli/tests/render.test.ts › builds a contact sheet of every page",
+        "packages/cli/tests/office-export.test.ts › render draws a Word and an Excel file through their PDF"
       ],
       "status": "covered"
     },
@@ -876,7 +917,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/sheet-run.ts",
       "tests": [
-        "packages/cli/tests/batch-modes.test.ts › best effort: drops the bad op and writes the other two",
+        "packages/cli/tests/batch-modes.test.ts › best-effort: drops the bad op and writes the other two",
         "packages/cli/tests/xlsx.test.ts"
       ],
       "status": "covered"
@@ -949,7 +990,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2, answers partial"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2, answers partial"
       ],
       "status": "covered",
       "note": "the command (batch modes, output); each op has its own slides-op.* entry in ai-design.json"
@@ -970,7 +1011,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/slides-spec.test.ts › validates an outline: errors exit 1 with the findings, warnings pass",
-        "packages/cli/tests/slides-spec.test.ts › check exits 1 when the page file disagrees with its outline entry"
+        "packages/cli/tests/slides-spec.test.ts › check exits 0 and counts the errors when the page file disagrees with its outline entry"
       ],
       "status": "covered"
     },
@@ -1025,8 +1066,11 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/svg-run.ts",
       "tests": [
-        "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie with the export warnings",
-        "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes"
+        "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie as the app",
+        "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes",
+        "packages/cli/tests/svg-export-media.test.ts › svg export writes a vector PDF without a browser",
+        "packages/cli/tests/svg-export-media.test.ts › svg export --format frames writes a folder of PNG frames",
+        "packages/cli/tests/svg-export-media.test.ts › convert routes .svg to pdf and the media formats"
       ],
       "status": "covered"
     },
@@ -1067,7 +1111,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.apply_template",
+      "id": "mcp.design_apply_template",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
@@ -1076,11 +1120,11 @@
       "status": "covered"
     },
     {
-      "id": "mcp.archive_list",
+      "id": "mcp.archive_read",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+        "packages/cli/tests/viewers.test.ts › archive_read lists a zip and a tar.gz"
       ],
       "status": "covered"
     },
@@ -1107,7 +1151,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness"
       ],
       "status": "covered"
     },
@@ -1155,7 +1200,17 @@
       "tests": [
         "packages/cli/tests/mcp-coverage.test.ts › convert takes files and an out folder",
         "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
-        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
+        "packages/cli/tests/office-export.test.ts › the MCP convert tool writes a PDF from a Word file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.export",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › the MCP export tool lists and converts"
       ],
       "status": "covered"
     },
@@ -1170,7 +1225,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.create_music",
+      "id": "mcp.music_create",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
@@ -1213,6 +1268,7 @@
       "defined": "packages/cli/src/mcp/deck.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp-deck-roots.test.ts › deck_page keeps a page with a native chart and deck_build lands it",
         "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
       ],
       "status": "covered"
@@ -1324,11 +1380,11 @@
       "status": "covered"
     },
     {
-      "id": "mcp.font_info",
+      "id": "mcp.font_read",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+        "packages/cli/tests/viewers.test.ts › font_read gives the names and the glyph count"
       ],
       "status": "covered"
     },
@@ -1357,7 +1413,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
-        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
+        "packages/cli/tests/image-formats.test.ts › image_read part preview attaches the PNG over MCP"
       ],
       "status": "covered",
       "note": "reads a PNG over MCP and checks its size in the answer"
@@ -1385,12 +1442,12 @@
       "note": "the mirrored live_<tool> tools it adds are the app control tools (shell area); mcp-coverage.test.ts guards that each is called"
     },
     {
-      "id": "mcp.live_pages",
+      "id": "mcp.live_status",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/live.ts",
       "tests": [
         "packages/cli/tests/live.test.ts › MCP live tools connect on request and mirror the live catalog",
-        "packages/cli/tests/mcp-coverage.test.ts › live_pages and live_connect say clearly that no app is running"
+        "packages/cli/tests/mcp-coverage.test.ts › live_status and live_connect say clearly that no app is running"
       ],
       "status": "covered"
     },
@@ -1541,17 +1598,28 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
-        "packages/cli/tests/mcp.test.ts › reads one PDF page headless through pdf_read"
+        "packages/cli/tests/mcp.test.ts › reads one PDF page headless through pdf_read",
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply over MCP edits a PDF with the same ops"
       ],
       "status": "covered"
     },
     {
-      "id": "mcp.picture_search",
+      "id": "mcp.pdf_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply over MCP edits a PDF with the same ops"
+      ],
+      "status": "covered",
+      "note": "a form fill and a page delete over MCP, read back with pdf_read"
+    },
+    {
+      "id": "mcp.design_pictures",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › picture search lists library pictures with existing local paths",
-        "packages/cli/tests/mcp-workflows-office.test.ts › picture_search with a kind lists textures and decorations"
+        "packages/cli/tests/mcp-workflows-office.test.ts › design_pictures with a kind lists textures and decorations"
       ],
       "status": "covered",
       "note": "listed only with the picture library (bun run assets:fetch)"
@@ -1591,7 +1659,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
-        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV",
+        "packages/cli/tests/mcp-workflows-office.test.ts › sheet_check over MCP names a broken formula and a missing sheet with their cells"
       ],
       "status": "covered"
     },
@@ -1610,7 +1679,7 @@
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
-        "packages/cli/tests/mcp.test.ts › spells out the lost ops ahead of a partial batch envelope"
+        "packages/cli/tests/mcp.test.ts › puts the envelope first and spells out the lost ops after it, without isError"
       ],
       "status": "covered"
     },
@@ -1689,7 +1758,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.template_search",
+      "id": "mcp.design_templates",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
@@ -1716,7 +1785,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.write_content",
+      "id": "mcp.design_write",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [

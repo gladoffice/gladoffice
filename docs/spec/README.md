@@ -26,6 +26,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
+| [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                       |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                        |
 | [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker           |
 | [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                             |
@@ -154,6 +155,9 @@ One line each; the details are in the spec named, and the open questions are in
   default, and imports get a default ensemble mix ([music.md](music.md)).
 - 2026-10-24: the template catalogue's per-category cap is 500 KB, not split; a second
   pictures site, `img1`.
+- 2026-11-19: a third pictures site, `img2`, takes every new picture and thumbnail (`img0`
+  is closed at 98 %); the next font family goes to a second fonts site, `font1`
+  ([architecture.md](architecture.md), Pictures site, Fonts site).
 - 2026-10-24: about 500 classical pieces before launch (batch 2 paused 2026-10-25).
 - 2026-10-25: music editing, the music CLI and MCP, and ABC notation are launch
   requirements; one always-editable score; tempo shown in the transport.

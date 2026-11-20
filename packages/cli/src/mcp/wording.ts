@@ -33,7 +33,15 @@ const IN_APP_RESULT: [RegExp, string][] = [
   [/\bread_blocks\b/g, 'docs_read'],
   [/\bread_revisions\b/g, 'docs_read with revisions'],
   [/\bread_notes\b/g, 'docs_read with notes'],
+  // the shared template and picture tools keep their in-app names (agent-editors.md, Shared catalogs)
+  [/\btemplate_search\b/g, 'design_templates'],
+  [/\bapply_template\b/g, 'design_apply_template'],
+  [/\bwrite_content\b/g, 'design_write'],
+  [/\bpicture_search\b/g, 'design_pictures'],
 ]
+
+const IN_APP_NAME =
+  /_context|read_(?:blocks|revisions|notes)|template_search|apply_template|write_content|picture_search/
 
 /** Placeholders for inline JSON and text, written `[…]` and `"…"` (callText). */
 const INLINE_JSON = '\u0000json\u0000'
@@ -159,9 +167,7 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
   if (CONTENT_KEYS.has(key)) return value
   if (typeof value === 'string')
     return (
-      value.includes('gladoffice') || /_context|read_(?:blocks|revisions|notes)/.test(value)
-        ? mcpWording(value, tools)
-        : value
+      value.includes('gladoffice') || IN_APP_NAME.test(value) ? mcpWording(value, tools) : value
     ) as T
   if (Array.isArray(value)) return value.map((v) => mcpEnvelope(v, tools, key)) as T
   if (value && typeof value === 'object')
@@ -183,7 +189,10 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
   tool: ResolvedTool,
   scratchDir: string,
 ): T {
-  const byOption = new Map(tool.params.map((p) => [p.option, p.key]))
+  // the first parameter of an option names it (ops, not its ops_file alternative)
+  const byOption = new Map<string, string>()
+  for (const p of tool.params) if (!byOption.has(p.option)) byOption.set(p.option, p.key)
+  const mode = tool.params.some((p) => p.key === 'mode')
   const scratch = new RegExp(`${escapeRegExp(scratchDir)}[\\\\/][^\\s:"'\`]*`, 'g')
   const words = (text: string) =>
     text
@@ -193,9 +202,14 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
         const option = /^([a-z][a-z-]*)-[0-9a-f]{8}\.\w+$/.exec(name)?.[1]
         return (option && byOption.get(option)) ?? name
       })
+      // `--mode best-effort` is the tool's mode value
+      .replace(/(^|[\s(])--mode (strict|best-effort)\b/g, (whole, lead: string, value: string) =>
+        mode ? `${lead}\`mode: "${value}"\`` : whole,
+      )
       .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (whole, lead: string, option: string) => {
         const key = byOption.get(option)
-        return key ? `${lead}\`${key}\`` : whole
+        if (key) return `${lead}\`${key}\``
+        return whole
       })
   return {
     ...error,

@@ -9,7 +9,12 @@ import { run, tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 // the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
+}))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const ANIMATION_OPS = ['key', 'unkey', 'retime', 'clip', 'clipRemove', 'duration']
@@ -119,17 +124,17 @@ describe('scene command', () => {
     expect(error.detail.failures[0]).toMatchObject({
       index: 1,
       op: 'set',
-      reason: 'op_rejected',
+      code: 'op_rejected',
       usage: `Usage: ${OP_USAGE.set}`,
     })
-    expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 0 })
+    expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
     expect(readFileSync(join(dir, 'room.glb')).equals(before)).toBe(true)
     const typo = await cli(
       ['model3d', 'apply', 'room.glb', '--ops', writeOps(dir, [{ op: 'remuve', id: 'sun' }])],
       dir,
     )
     expect(typo.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'remove',
     })
 
@@ -318,7 +323,7 @@ describe('scene command', () => {
       ],
       dir,
     )
-    expect(unknown.json().detail.failures[0]).toMatchObject({ reason: 'target_not_found' })
+    expect(unknown.json().detail.failures[0]).toMatchObject({ code: 'target_not_found' })
     expect(existsSync(join(dir, 'bad.glb'))).toBe(false)
     library.missing()
     const none = await cli(['model3d', 'search', 'chair'], dir)
@@ -335,7 +340,7 @@ describe('scene command', () => {
       ],
       dir,
     )
-    expect(noneAdd.json().detail.failures[0].error).toBe('the model library is not installed')
+    expect(noneAdd.json().detail.failures[0].message).toBe('the model library is not installed')
     library.restore()
   })
 

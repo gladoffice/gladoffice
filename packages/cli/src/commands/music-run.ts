@@ -28,7 +28,8 @@ import {
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { runApplyBatch } from '../batch'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -132,23 +133,27 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   return { summary: `${head}\n${text}` }
 }
 
-async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
-  const result = applyMusicOps(doc, ops)
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'music') },
-    )
-  }
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    (some) => {
+      const r = applyMusicOps(doc, some)
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
+    (f) => opSuggestion(f, 'music'),
+  )
   const issues = musicIssueDrafts(result.doc)
   const errors = issues.filter((i) => i.level === 'error').length
   const check = {
@@ -156,9 +161,9 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     warnings: issues.length - errors,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
   }
-  const detail = { ops: ops.length, records: result.summary, check }
+  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.summary, check }
   if (flagBool(args, 'dry-run'))
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -166,14 +171,14 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     fresh: out !== undefined,
   })
   await writeChecked(output, serialize(result.doc))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
     detail: {
       ...detail,
-      next: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
+      hint: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
     },
-  }
+  })
 }
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {
@@ -218,13 +223,17 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     outputPath: output,
     detail: {
       ...s,
-      next: 'the melody track is empty: `gladoffice guide music notes` for its ops, then `gladoffice music apply`',
+      hint: 'the melody track is empty: `gladoffice guide music notes` for its ops, then `gladoffice music apply`',
     },
   }
 }
 
 /** `music create --abc`: the first tune of an ABC file as a new song (music.md, ABC). */
-async function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function createFromAbc(
+  abc: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const mixed = STARTER_FLAGS.filter((name) => flagString(args, name) !== undefined)
   if (mixed.length)
     throw new CliError(
@@ -374,7 +383,7 @@ function harmonize(file: string | undefined, args: ParsedArgs, ctx: CommandConte
     detail: {
       section,
       chords,
-      next: 'apply with the harmonize op, or set_chord per slot (`gladoffice guide music harmony`)',
+      hint: 'apply with the harmonize op, or set_chord per slot (`gladoffice guide music harmony`)',
     },
   }
 }
@@ -404,7 +413,7 @@ async function search(
   const request = {
     ...(query ? { query } : {}),
     ...Object.fromEntries(
-      (['style', 'mood', 'use', 'instrument', 'place', 'tempo', 'length'] as const).flatMap(
+      (['style', 'mood', 'use', 'tag', 'instrument', 'place', 'tempo', 'length'] as const).flatMap(
         (name) => {
           const values = list(args, name)
           return values ? [[name, values]] : []
@@ -438,7 +447,7 @@ async function search(
       total,
       pieces,
       ...(instead && Object.keys(instead).length ? { instead } : {}),
-      next: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
+      hint: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
     },
   }
 }
@@ -446,12 +455,13 @@ async function search(
 const LIST_FACETS = {
   mood: 'moods',
   use: 'uses',
+  tag: 'tags',
   instrument: 'instruments',
   place: 'places',
 } as const
 
 /**
- * Nothing matched: for each list filter given (mood, use, instrument, place), the values
+ * Nothing matched: for each list filter given (mood, use, tag, instrument, place), the values
  * the pieces matching the rest of the search have, most frequent first, so an agent
  * learns the vocabulary (docs/spec/music-library.md, Agent tools).
  */
@@ -497,6 +507,9 @@ async function open(
   return {
     summary: `copied the library piece ${id} to ${basename(output)} ("${s.title}", ${s.bpm} BPM, ${s.key}, ${s.bars} bar(s))`,
     outputPath: output,
-    detail: { id, ...s, next: 'run `gladoffice music read` for its sections and tracks' },
+    detail: { id, ...s, hint: 'run `gladoffice music read` for its sections and tracks' },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MUSIC_WARNING_CODES = ['music_deviations', 'parse', 'silent_render'] as const

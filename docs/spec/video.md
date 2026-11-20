@@ -239,7 +239,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     own audio and captions stay; the template's are not added.
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
-    `apply_template`) take a template's sound effects and captions the same way, and its
+    `design_apply_template`) take a template's sound effects and captions the same way, and its
     library music too (2026-11-12): the agent through the editor's own path above (the
     template is applied in one undoable step, the music joins when it is rendered, without
     an undo step of its own); the CLI renders each piece with its music renderer (the one
@@ -484,7 +484,8 @@ changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene
 dimmed`.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
-    the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
+    the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
+    repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
     MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
     timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
@@ -1195,7 +1196,7 @@ initial JS or another kind's first open.
     frame rate, sound) starts the same export the dialog runs and saves through the usual
     save prompt; it is not undoable and counts as an action the user confirms (the
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
-    HyperFrames composition (`convert --to zip`) and the MP4 itself (`convert --to mp4`,
+    HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
@@ -1216,7 +1217,8 @@ initial JS or another kind's first open.
   user's AI had no guidance on making a video move like a film: the design guide's only motion
   rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
   imports; a style's video prompt ends with it on the styles site, in the CLI and in MCP
-  `style_prompt`, owner decision 2026-11-18, stylepick.md 8.1, Video) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
+  `style_prompt` in its tool-neutral twin `VIDEO_MOTION_NEUTRAL`, the same rules without op
+  names, owner decisions 2026-11-18, stylepick.md 8.1, Video) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
   led by the Remotion study's four rules (film a subject, not a page; no slide stacks;
   something turns; cross, then land), a living end card and recipes for a subject that acts
   (travel with a follower, tilted arrivals, a pivot by compensating keys, overshoot keys):
@@ -1322,22 +1324,44 @@ of a video document only`, `guide design video-explainer returns the explainer g
   - black stretches of at least 0.5 s (warning: a dark design may be meant) and frozen
     stretches longer than **`--max-freeze`** seconds (1.5, at -60 dB: an exact repeat, a
     stalled capture, never a slow drift) (warning).
-    Failed for delivery defects no design wants (peaks, clipping, a short audio track);
-    warning where a design may mean it (loudness, silence, black, a still frame).
-    (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
-SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
-option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
-- **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
-  the video's sound events: every sound effect, transition sound and clip of the sfx lane on
-  the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
-  sound starts to be heard (a built-in sound's own onset, measured on its rendered samples);
-  events closer than 60 ms are one, and a built-in sound that swells in with no onset (a
-  whoosh, a riser) is listed but not timed. `verify-mp4 --sync` finds the onset of each event in the
-  MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
-  event) and reports the offset per event, passed within **one frame** (`--fps`); an event
-  with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
-the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
-mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
+  Failed for delivery defects no design wants (peaks, clipping, a short audio track);
+  warning where a design may mean it (loudness, silence, black, a still frame).
+  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+- **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
+  `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
+  sound effect, transition sound and clip of the sfx lane at its start on the video's clock,
+  from the export's own sound plan (`planAudio`); events closer than 60 ms are one.
+  `verify-mp4 --sync` finds each event in the MP4's decoded mix by its **own waveform**: the
+  event's sounds (a built-in sound rendered at the export's 48 kHz, a clip's own file decoded
+  by ffmpeg) are laid on a silent track at their planned times and volumes, trimmed, cut and
+  looped as the export mixes them, together with the same sound wherever it plays within
+  500 ms (so that an event is not taken for its twin, a train of pops included; other sounds
+  are left out, so that a neighbour moved on its own does not move it). The first second of
+  that track is cross-correlated with the mix within 250 ms of the event, half whitened (each
+  frequency weighted by the inverse square root of its cross power, so that a sustained tone
+  the music shares counts less than the sound's own attacks). The offset is the lag of the
+  peak; the sound is **found** when the peak is at least 6 times the correlation's RMS across
+  the lags (about 4 where the sound is not there). An onset detector picks a rise of the mix,
+  which under music is often a beat, and a sound's onset differs from its start (a chime of
+  three strikes, a whoosh that swells in); the waveform has neither problem. AAC or Opus
+  priming is no concern: ffmpeg decodes the MP4 on its edit list, so the mix starts at the
+  video's zero. An event whose sound cannot be read (a blob URL), or an event list without
+  sounds (`verify-mp4 --events <file.json>`, `[{ "t": seconds, "name" }]`, for an MP4 made
+  elsewhere), falls back to the onset nearest the event: among the rises of a 5 ms energy
+  over the 40 ms before it that reach a quarter of the largest one within 250 ms, the one
+  nearest the event, timed where it first rises 3 dB over that baseline. Each event reports
+  its offset, how it was measured and its score, passed within **one frame** (`--fps`); an
+  event not found fails. Limits: a sound far under the music (a chime at a tenth of the
+  music's level scores about 7) may be reported not found; a short click is any transient's
+  twin, so a louder transient of the music within 250 ms can win; an onset found without the
+  sound is only as good as the rise it picks. Tooling only (`tools/tests/av-sync.test.mjs`:
+  `the event table holds the sound effects, transition sounds and sfx clips on the video's
+  clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
+  music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
+  reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
+  sound is late fails the sync check`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
@@ -1365,7 +1389,8 @@ mix within a frame of their events`, `an MP4 whose sound is late fails the sync 
     clicks, which play as such); a loop is refused. `addAudioClip {lane?, sound | piece |
 file, start?, duration?, offset?, volume?, fadeIn?, fadeOut?, loop?, name?, id?}`:
     the lane defaults to sfx, music or voice by source; the duration to the source's
-    length (a loop: to the video's end). A piece in the app is rendered as the background
+    length (a loop: to the video's end; a loop sound, sound-effects.md SFX1, loops unless
+    `loop` is false). A piece in the app is rendered as the background
     music picker renders it (MP3); in the CLI by its synthesizer (`music render`; needs
     the library and the synthesizer's data, a checkout). A file is the CLI's only: WAV is
     measured, other formats need `duration`. Hosts read pieces and files before the batch
@@ -1380,8 +1405,9 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
-    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
-    `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
+    4:3, 21:9 or WxH. `design check` adds `video_time` and `video_audio` (warnings) and
+    `video_silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
     (not files); a frame at a time is the page played by the player and sought to that
@@ -1419,7 +1445,7 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
     in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
-    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    Without a browser the answer is `unavailable` as for `render`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
 writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
@@ -1603,8 +1629,8 @@ toast`). A move or a trim stops at the neighbouring cues (never
     batch), `addCaption {start, end?, text, id?}` (refused when it overlaps a cue),
     `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
 size?, color? (#RRGGBB), background?, position?}`; `design read` adds
-    `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
-    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    `video.captions: { cues, style? }`. `design check`: `video_caption` (warning) and
+    `video_caption_fast` (info). The CLI's `render --time` frame draws the cue showing at
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
@@ -1765,7 +1791,7 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
   - AI: `setMediaClip {id, offset?, rate?, muted?, fadeIn?, fadeOut?, volume?, loop?}`
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
-    and `clip` to a media element's entry; `design check` warns `video-clip`.
+    and `clip` to a media element's entry; `design check` warns `video_clip`.
   - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
     outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
     `data-media-end` (seconds into the source) when the element's time has an end. While

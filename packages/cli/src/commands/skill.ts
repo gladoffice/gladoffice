@@ -355,3 +355,6 @@ export function writeLedger(env: NodeJS.ProcessEnv, ledger: SkillLedger): void {
     throw err
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SKILL_WARNING_CODES = ['already_up_to_date'] as const

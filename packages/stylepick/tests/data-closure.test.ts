@@ -34,7 +34,11 @@ function resolveFile(from: string, spec: string): string | undefined {
 }
 
 /** the `@gladoffice/*` subpaths the data closure may import; the scan follows them too */
-const ALLOWED: readonly string[] = ['@gladoffice/fonts/face-rule', '@gladoffice/fonts/hosted']
+const ALLOWED: readonly string[] = [
+  '@gladoffice/fonts/face-rule',
+  '@gladoffice/fonts/hosted',
+  '@gladoffice/fonts/sites',
+]
 
 /** an allowed `@gladoffice/<pkg>/<sub>` as the file its package `exports` names */
 function exportFile(spec: string): string | undefined {

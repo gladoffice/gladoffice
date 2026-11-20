@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Insert ops
 
 > Create new elements on a slide: text boxes, preset shapes and lines (addElement), connectors glued to shapes, tables, native charts, SmartArt-style diagrams.
@@ -123,7 +125,7 @@ fine once you know the table id from the first result).
 
 | Field         | Type                                                                | Notes                                                                    |
 | ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| rows, cols    | integer >= 1                                                        |                                                                          |
+| rows, cols    | integer >= 1                                                        | Count of rows / columns \|                                               |
 | offset        | `{x, y, cx, cy}` EMU                                                | Columns and rows split the frame equally unless widths/heights are given |
 | colWidthsEmu  | number[]                                                            | Exactly `cols` positive values                                           |
 | rowHeightsEmu | number[]                                                            | Exactly `rows` positive values                                           |
@@ -161,21 +163,26 @@ Common mistakes
 
 ### addChart
 
-`{kind:"bar"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine",categories:[…],series:[{name,values:[…]}],offset,title?,colorScheme?:["#RRGGBB"],holeSizePct?}`
+`{kind:"bar"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine",categories:[…],series:[{name,values:[…]}],offset,title?,colorScheme?:["#RRGGBB"],holeSizePct?,legend?,dataLabels?,fontSize?,color?,fontFamily?}`
 
-Inserts a native, PowerPoint-editable chart.
+Inserts a native, PowerPoint-editable chart. Use it for every data chart; never draw one from rectangles or donuts. Change it later with `setChart` (table ops).
 
-| Field       | Type                                              | Notes                                                                                                                                                                                                     |
-| ----------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| kind        | see signature                                     | `comboBarLine` draws the last series as a line on a secondary axis                                                                                                                                        |
-| categories  | string[]                                          | At least one; the x-axis labels                                                                                                                                                                           |
-| series      | array of `{name, values:number[]}`                | At least one; each `values` length should equal `categories` length                                                                                                                                       |
-| offset      | `{x, y, cx, cy}` EMU                              |                                                                                                                                                                                                           |
-| title       | string                                            | Optional chart title                                                                                                                                                                                      |
-| colorScheme | `"#RRGGBB"[]`                                     | Optional series colors, cycled; omit to follow the theme                                                                                                                                                  |
-| holeSizePct | number                                            | Doughnut hole size (10..90)                                                                                                                                                                               |
-| barDir      | `"bar"`                                           | Optional: horizontal bars instead of columns                                                                                                                                                              |
-| dataSource  | `"user"` / `"document"` / `"search"` / `"sample"` | Where the numbers came from; checked by apply_ops before the batch runs (not part of the op itself). `"search"` needs a web_search in this conversation; `"sample"` figures must be disclosed to the user |
+| Field       | Type                                                   | Notes                                                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| kind        | see signature                                          | `comboBarLine` draws the last series as a line on a secondary axis                                                                                                                                        |
+| categories  | string[]                                               | At least one; the x-axis labels                                                                                                                                                                           |
+| series      | array of `{name, values:number[]}`                     | At least one; each `values` length should equal `categories` length                                                                                                                                       |
+| offset      | `{x, y, cx, cy}` EMU, or `"80px"` / `"1in"` strings    | On a 16:9 deck 1 px = 9525 EMU (1280 x 720 px = 12192000 x 6858000 EMU)                                                                                                                                   |
+| title       | string                                                 | Optional chart title                                                                                                                                                                                      |
+| colorScheme | `"#RRGGBB"[]`                                          | Optional series colors, cycled; omit to follow the theme                                                                                                                                                  |
+| holeSizePct | number                                                 | Doughnut hole size (10..90)                                                                                                                                                                               |
+| legend      | `"none"` / `"bottom"` / `"top"` / `"right"` / `"left"` | Default `"bottom"`; use `"none"` for a single series (the title names it)                                                                                                                                 |
+| dataLabels  | boolean                                                | Default false; true writes each value on its bar, point or slice                                                                                                                                          |
+| fontSize    | number, pt                                             | Chart text (axes, legend, labels) 6..72; default 10 pt, small on a slide: 14 to 18 reads from the back of a room                                                                                          |
+| color       | `"#RRGGBB"`                                            | Chart text color; default the theme's text color (set a light one on a dark slide)                                                                                                                        |
+| fontFamily  | string                                                 | Chart text typeface; default the theme's                                                                                                                                                                  |
+| barDir      | `"bar"`                                                | Optional: horizontal bars instead of columns                                                                                                                                                              |
+| dataSource  | `"user"` / `"document"` / `"search"` / `"sample"`      | Where the numbers came from; checked by apply_ops before the batch runs (not part of the op itself). `"search"` needs a web_search in this conversation; `"sample"` figures must be disclosed to the user |
 
 ```json
 {
@@ -203,11 +210,28 @@ Inserts a native, PowerPoint-editable chart.
 }
 ```
 
+```json
+{
+  "op": "addChart",
+  "target": { "slide": 1 },
+  "kind": "line",
+  "title": "Installs per quarter",
+  "categories": ["Q1", "Q2", "Q3", "Q4"],
+  "series": [{ "name": "Installs", "values": [40, 85, 150, 260] }],
+  "offset": { "x": "80px", "y": "160px", "cx": "720px", "cy": "460px" },
+  "legend": "none",
+  "dataLabels": true,
+  "fontSize": 16,
+  "dataSource": "user"
+}
+```
+
 Common mistakes
 
 - Inventing numbers: every value needs a source (user, deck, or a search in this conversation); with none, use illustrative values and say so to the user.
 - `values` shorter or longer than `categories`.
-- Editing an existing chart with `addChart`: use the `edit_chart` tool, which keeps position and z-order.
+- Editing an existing chart with `addChart`: use `setChart` with a patch, which keeps position and z-order.
+- Drawing a data chart from shapes: an `addChart` chart stays editable data in PowerPoint.
 
 ### addSmartArt
 

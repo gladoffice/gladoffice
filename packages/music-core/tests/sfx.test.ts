@@ -39,15 +39,19 @@ function finished(id: string, x: Float32Array, rate: number, tolerance = 1e-6) {
   expect(head / top, id).toBeLessThan(0.2)
   expect(tail / top, id).toBeLessThan(0.02)
 }
+/** the first 22 sounds; the 79 of SFX1 are checked by their own tests (src/sfx/sfx1) */
+const FIRST = SFX.slice(0, 22)
+const FIRST_IDS = FIRST.map((s) => s.id)
+
 const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
 const db = (x: number) => 20 * Math.log10(x)
 
-// a busy machine renders the 22 sounds slowly; each test renders them at most twice
+// a busy machine renders the first 22 sounds slowly; each test renders them at most twice
 describe('sfx', { timeout: 300_000 }, () => {
-  it('lists 22 sounds with unique ids and file names', () => {
-    expect(SFX.length).toBe(22)
-    expect(new Set(SFX_IDS).size).toBe(22)
-    expect(new Set(SFX.map((s) => s.file)).size).toBe(22)
+  it('lists 101 sounds with unique ids and file names', () => {
+    expect(SFX.length).toBe(101)
+    expect(new Set(SFX_IDS).size).toBe(101)
+    expect(new Set(SFX.map((s) => s.file)).size).toBe(101)
     for (const s of SFX) expect(s.file).toMatch(/^[a-z]+\.wav$/)
     expect(isSfxId('applause')).toBe(true)
     expect(isSfxId('explode')).toBe(false)
@@ -62,7 +66,7 @@ describe('sfx', { timeout: 300_000 }, () => {
   })
 
   it('sfx every sound renders deterministically', () => {
-    for (const id of SFX_IDS) {
+    for (const id of FIRST_IDS) {
       const one = renderSfx(id, RATE)
       // a second render, bypassing the cache, is the same sample for sample
       const two = renderSfx(id, RATE, { cache: false })
@@ -76,7 +80,7 @@ describe('sfx', { timeout: 300_000 }, () => {
   })
 
   it('sfx every sound is short and lasts its listed length', () => {
-    for (const s of SFX) {
+    for (const s of FIRST) {
       const seconds = renderSfx(s.id, RATE).length / RATE
       expect(seconds, s.id).toBeCloseTo(s.seconds, 2)
       expect(seconds, s.id).toBeLessThanOrEqual(
@@ -86,7 +90,7 @@ describe('sfx', { timeout: 300_000 }, () => {
   })
 
   it('sfx every sound peaks under -1 dBFS, is normalised to the common loudness, has no DC offset and fades in and out without a click', () => {
-    for (const id of SFX_IDS) {
+    for (const id of FIRST_IDS) {
       const x = renderSfx(id, RATE)
       expect(x.every(Number.isFinite), id).toBe(true)
       finished(id, x, RATE)
@@ -96,7 +100,11 @@ describe('sfx', { timeout: 300_000 }, () => {
   it('every sound has an author', () => {
     for (const s of SFX)
       expect(sfxInfo(s.id).author, s.id).toBe(
-        s.id === 'applause' ? 'GPT 6.1 Sol xhigh' : 'Claude Opus 5.5',
+        s.id === 'applause'
+          ? 'GPT 6.1 Sol xhigh'
+          : FIRST.includes(s)
+            ? 'Claude Opus 5.5'
+            : 'GPT 6.2 Astra xhigh',
       )
   })
 

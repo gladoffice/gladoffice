@@ -35,6 +35,25 @@ export type Paint =
   | { kind: 'none' }
   | { kind: 'solid'; color: string }
   | { kind: 'linear-gradient'; from: Vec2; to: Vec2; stops: GradientStop[] }
+  /**
+   * SVG `<radialGradient gradientUnits="userSpaceOnUse">` in the shape's own coordinates:
+   * the end circle at `center` with `radius` (px, more than 0); the start circle at
+   * `focal` (default: the centre) with radius 0 (docs/spec/svg-editor.md, Radial gradients)
+   */
+  | {
+      kind: 'radial-gradient'
+      center: Vec2
+      radius: number
+      focal?: Vec2
+      stops: GradientStop[]
+    }
+
+/** A linear or radial gradient: stops in the shape's own coordinates. */
+export type GradientPaint = Extract<Paint, { kind: 'linear-gradient' | 'radial-gradient' }>
+
+export function isGradient(paint: Paint): paint is GradientPaint {
+  return paint.kind === 'linear-gradient' || paint.kind === 'radial-gradient'
+}
 
 export interface Stroke {
   paint: Paint
@@ -44,6 +63,37 @@ export interface Stroke {
   dash: number[]
   dashOffset: number
 }
+
+/** A drop shadow (docs/spec/svg-effects.md, Filters); in the layer's own units. */
+export interface DropShadow {
+  x: number
+  y: number
+  /** standard deviation of its blur */
+  blur: number
+  color: string
+  opacity: number
+}
+
+/** A layer's `mix-blend-mode` (docs/spec/svg-effects.md, Blend modes); absent is normal. */
+export type BlendMode =
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity'
+
+/** An end marker of a line, path or polygon (docs/spec/svg-effects.md, Markers). */
+export type MarkerKind = 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
 
 export interface BaseNode {
   id: NodeId
@@ -60,10 +110,20 @@ export interface BaseNode {
   preservedChildren?: string
   /** The bone this part is attached to (docs/spec/svg-bones.md, Model). */
   boneId?: BoneId
+  /** Gaussian blur, its standard deviation; absent or 0: none (docs/spec/svg-effects.md). */
+  blur?: number
+  shadow?: DropShadow
+  blend?: BlendMode
+  /** drawn at the first point of a line, path or polygon; needs a stroke */
+  markerStart?: MarkerKind
+  /** drawn at the last point */
+  markerEnd?: MarkerKind
 }
 export interface GroupNode extends BaseNode {
   type: 'group'
   children: NodeId[]
+  /** A clipping group: its top child cuts the others and is not drawn (docs/spec/svg-effects.md). */
+  clip?: true
 }
 export interface RectNode extends BaseNode {
   type: 'rect'
@@ -218,12 +278,22 @@ export interface Swatch {
 /** What an opened library asset was (docs/spec/svg-asset-library.md, 11). */
 export interface AssetInfo {
   id: string
-  /** `humanoid-v1`, `quadruped-v1`, `parts` or `none` */
+  /** `humanoid-v1`, `quadruped-v1`, `parts`, `frames` or `none` */
   rig: string
-  /** `side`, `front`, `three-quarter`, `top` or `icon` */
+  /** `side`, `front`, `three-quarter`, `top`, `top-down` or `icon` */
   view: string
   /** the asset's own values for the rig's standard poses */
   poses?: Record<string, Record<string, number>>
+  /**
+   * a pixel `frames` asset's clips (svg-asset-library.md, 15): frame names in play order at
+   * `fps`; a frame is the group whose `data-gladoffice-skin` names it
+   */
+  frames?: AssetFrames
+}
+
+export interface AssetFrames {
+  fps: number
+  clips: Record<string, string[]>
 }
 
 export interface Project {

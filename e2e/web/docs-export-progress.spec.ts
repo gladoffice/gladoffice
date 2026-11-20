@@ -55,8 +55,10 @@ async function progressUntilDownload(
     const shown = (await preview.count()) > 0 && (await preview.isVisible())
     const status = shown ? previewStatus : statusBar
     // read the text first, then look again: the download may have landed meanwhile
-    const text = (await status.textContent({ timeout: 1000 }).catch(() => null)) ?? ''
+    const text = await status.textContent({ timeout: 1000 }).catch(() => null)
     if (download) break
+    // a read that timed out (the throttled frame busy rendering) saw nothing: look again
+    if (text === null) continue
     expect(text, 'the running export shows its progress').toMatch(words)
     if (shown) await expect(previewStatus).toBeVisible()
     checks += 1

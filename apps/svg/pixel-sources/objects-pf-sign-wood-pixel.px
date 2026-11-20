@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-sign-wood-pixel
+name: Wooden sign (blank)
+tags: signpost, blank, timber, board, wayfinding
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  P = soil.light
+  S = soil
+  D = soil.shade
+  N = stone
+pixels
+................
+..KKKKKKKKKKKK..
+..KPPPPPPPPPPK..
+..KPNSSSSSSNSK..
+..KPSSSSSSSSDK..
+..KPDDSSSSSSDK..
+..KPSSSSSSSSDK..
+..KDDDDKKDDDDK..
+..KKKKKPDKKKKK..
+......KPDK......
+......KPDK......
+......KPDK......
+......KPDK......
+......KPDK......
+......KPDK......
+......KKKK......

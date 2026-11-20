@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-impromptu-142-3",
+  "name": "Rosamunde Variations — Impromptu, D. 935, Op. 142 No. 3",
+  "popularity": 49,
+  "work": "Impromptu, D.935 Op.142 No.3 (Rosamunde variations)",
+  "composer": "Franz Schubert",
+  "description": "This solo piano impromptu takes the Rosamunde theme through a set of variations in B-flat major. The unhurried Andante pulse makes bright background music for slides or study.",
+  "sourceNote": "Impromptu, D.935 Op.142 No.3 (Rosamunde variations). piano; No.3 Andante and variations. From Breitkopf & Härtel, 1888; Mutopia-2009/11/01-1721; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/schubert-impromptu-142-3.gladmusic"
+}

@@ -19,14 +19,14 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
 `beforeBuildCommand`), the same script the mobile app builds with:
 
-| Part                                                                                                                       | Where it comes from                                                   |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| The shell and the editors (Docs, Sheets, Slides, PDF, Design, Website & App, Code, Music), their WASM engines and PDF data | in the app                                                            |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`          |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                            |
-| Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                            |
-| Templates, their pictures, the image library                                                                               | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                                                           | on use, from `font0.gladoffice.com`, as on the web                    |
+| Part                                                                                                                       | Where it comes from                                                           |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The shell and the editors (Docs, Sheets, Slides, PDF, Design, Website & App, Code, Music), their WASM engines and PDF data | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                                    |
+| Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                                    |
+| Templates, their pictures, the image library                                                                               | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                           | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size): the
   converter's packed pieces, the OCR data and Remove Background add about 175 MB to the
@@ -34,9 +34,10 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
   launch would need a second copy of the web build's loading and caching code for one
   saving in the installer. Measured sizes are in [Sizes](#sizes).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
-  (`img0`, then `img1`, as the deploy) and `GLADOFFICE_FONTS_URL` to our own sites unless
+  (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
+  `font1`) to our own sites unless
   the environment names others (a local test), so `dist` has no `templates/` and no
-  `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font` folders are not
+  `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font*` folders are not
   part of the app. The CSP in `tauri.conf.json` is `BASE_CSP` with those sites added
   (`siteCsp`), and the mobile configurations inherit it.
 - **No service worker.** The desktop page registers none (`registerServiceWorker` returns

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-gigue",
+  "name": "French Suite No. 5, BWV 816, VII Gigue",
+  "popularity": 31,
+  "work": "French Suite No.5, BWV 816 — Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A solo harpsichord plays this G major gigue with a lilting 6/8 pulse. The bright dance rhythm suits animation and lends movement to a game scene.",
+  "sourceNote": "French Suite No.5, BWV 816 — Gigue. harpsichord; VII Gigue. From PDMX per-score 130203 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/bach-french-suite-gigue.gladmusic"
+}

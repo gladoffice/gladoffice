@@ -7,7 +7,7 @@
  * own `templates/`). Dev servers and unit tests read the package's own `library/` (a
  * `/@fs/` URL under a dev server). The one place a build turns a library file into a URL.
  */
-import type { LibraryCatalog, LibraryNames, LibrarySearchData } from './catalog'
+import type { LibraryCatalog, LibraryNames, LibrarySearchData, LibraryTerms } from './catalog'
 import { pieceFile } from './catalog'
 
 // a variable, not a literal: the bundler must not resolve the folder as assets
@@ -56,6 +56,10 @@ export class LibraryFiles {
   /** names and descriptions in `lang`, or null when the library has none in it */
   names(lang: string, langs: readonly string[]): Promise<LibraryNames | null> {
     return langs.includes(lang) ? this.json(`i18n/${lang}.json`) : Promise.resolve(null)
+  }
+  /** a language's search words and tag labels, or null when the library has none in it */
+  terms(lang: string): Promise<LibraryTerms | null> {
+    return this.json<LibraryTerms>(`terms/${lang}.json`).catch(() => null)
   }
   /** a piece's `.gladmusic` text (not cached here: the service worker keeps it) */
   async piece(id: string): Promise<string> {

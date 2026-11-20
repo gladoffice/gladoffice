@@ -71,11 +71,12 @@ hint and no way to choose its size.
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
   for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
-  on the canvas, and when Open image or Paste is chosen; a press on the canvas outside the
-  card's controls passes through to the tool (the card's own surface takes no pointer), so
-  a user who simply starts painting paints at once on the white 1200 × 800 sheet. The card
-  loads with the first new image, not with the editor. A tab opened on a file, and
-  the Edit image modal, show no card.
+  on the canvas, and when Open image or Paste is chosen. The card's whole surface takes the
+  pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
+  only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
+  so a user who simply starts painting beside the card paints at once on the white
+  1200 × 800 sheet. The card loads with the first new image, not with the editor. A tab
+  opened on a file, and the Edit image modal, show no card.
 - **The size dialog is the card** (decided here, 2026-11-14): the size choice the owner
   asked for when a new image is created sits on the start card every new image shows,
   instead of a dialog before it. A dialog first would add a step to every new image and
@@ -107,7 +108,12 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
   tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
   start (as a converted file does), so a Save writes the smaller image only as a change the
-  tab shows (usability review, 2026-11-13).
+  tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
+  open such a picture the same way, by the same code (`fitToEditor` and
+  `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
+  resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
+  instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
+  down as the app does`; test depth, 2026-11-19).
 - A file the browser cannot decode as an image fails with the editor's own message ("This
   image cannot be opened here.", in the UI language), not the browser's English; a PNG
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
@@ -719,6 +725,73 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   result, as before.
 - The compositing of these loads on use (Budgets, below).
 
+### Layer styles (audit P8)
+
+Non-destructive effects on a pixel layer (a text layer is one): the layer's pixels never
+change, the effects are drawn from them each time the picture is composited, and they follow
+every later edit of the layer. No switch: they ship in Alpha (owner decision, 2026-11-19),
+in the editor's existing Layers panel; the code (`src/layers/style.ts`, the dialog) loads
+when a layer first gets a style or a file with styles opens.
+
+- **The four effects** (`Layer.style`; any of them, each on while it is present):
+  - **Drop shadow** `{color, opacity, angle, distance, size}`: the layer's shape in `color`
+    (default `#000000`), `opacity` 0–100 % (75), moved `distance` 0–200 px (5) away from
+    the light at `angle` −180° to 180° (120: the light comes from the upper left, the shadow
+    falls to the lower right, as in Photoshop), softened by `size` 0–100 px (5).
+  - **Stroke** `{color, size, position, opacity}`: an outline `size` 1–50 px (3) wide in
+    `color` (`#000000`), `position` `outside` (default), `inside` or `center` of the
+    shape's edge, `opacity` 0–100 % (100). The edge is where the layer's alpha crosses half;
+    the outline follows it at a true distance (round corners outside), antialiased.
+  - **Outer glow** `{color, opacity, size}`: the shape softened by `size` 1–100 px (10)
+    round the layer in `color` (`#ffffbe`), `opacity` 0–100 % (75), drawn under it.
+  - **Colour overlay** `{color, opacity}`: the layer's colours replaced by `color`
+    (`#ff0000`) at `opacity` 0–100 % (100), its alpha kept.
+- **Order** (bottom to top): drop shadow, outer glow, an outside stroke (or the outer half
+  of a centre stroke), the layer with its colour overlay, an inside stroke (or the inner
+  half). The shape is the layer's alpha times its mask; the styled layer is then composited
+  with the layer's blend mode and opacity (the mask is already in it). A hidden layer draws
+  no effects. Groups and adjustment layers have no style.
+- **Layers panel:** a **Layer style…** button (fx) in the actions row, for a pixel layer;
+  a styled layer's row shows a small "fx" button that opens the same dialog. The button opens the **Layer style** dialog
+  beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
+  numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
+  adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
+  named Layer style (nothing when the values did not change); Cancel or Escape leaves the
+  layer as it was. On a phone, opening it (as any dialog beside the canvas) closes the Layers
+  sheet, which would cover it.
+- **Other operations:** Duplicate copies the style; Merge down draws the upper layer's
+  effects into the layer below (the result keeps the look); Apply mask keeps the style; the
+  thumbnails show the layer's own pixels.
+- **Files:** PSD keeps the four effects both ways as Photoshop layer effects (ag-psd's
+  `effects`: `dropShadow`, `stroke`, `outerGlow` and `solidFill`, the first of each, with
+  the fields above; other fields as Photoshop's defaults), the layer's pixels unbaked and
+  the flattened picture with the effects drawn. Other effects a PSD has (inner shadow,
+  bevel, satin, gradient and pattern overlays…) are not read: Photoshop draws them, we do
+  not, and they are lost on save (as before). Every other format saves the visible result.
+- **Agent:** `layerStyle {layer?, dropShadow?, stroke?, outerGlow?, colorOverlay?, remove?}`
+  (group `layer`): each effect given is set (fields left out keep the layer's current values
+  or the defaults above; `{}` turns it on with them), `remove` lists effects to take off; one
+  step. `image_read` lists a layer's effects ("style drop shadow, stroke"). The CLI and MCP
+  run it too (PSD keeps it; the other formats save the result).
+- **Cost:** the effects are drawn only for the box being composited, grown by their reach
+  (shadow distance and size, glow size, stroke size), with three box passes for the
+  softening and a linear-time distance transform for the stroke, so a stroke while painting
+  redraws only round the brush.
+
+Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
+
+- `a drop shadow falls away from the light, softened, under the layer`
+- `an outside, inside and centre stroke follow the edge at their width`
+- `an outer glow lies round the shape and a colour overlay recolours it, keeping its alpha`
+- `the style follows a later edit of the layer and composites with the layer's opacity and mask`
+- `the layer style dialog previews, applies as one step and cancels`
+- `the Layer style button opens the dialog and closes the Layers sheet over it`
+- `duplicate keeps the style and merge down bakes it`
+- `PSD keeps drop shadow, stroke, outer glow and colour overlay`
+- `layerStyle sets and removes effects through the agent, and image_read lists them`
+- E2E (`e2e/web/image-editor-layers.spec.ts`): `a stroke and a drop shadow from the layer
+  style dialog show on the canvas and undo in one step`
+
 ### More selection tools
 
 - **Quick selection** (Select group, W; first in the group): painting with a round brush
@@ -781,6 +854,85 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   on a copy scaled to the zoom (the pixel sizes, radius and cell size, scaled with it) and
   is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
   busy state, waits for it to paint, then runs the filter on the full layer.
+
+#### Further adjustments (audit P10)
+
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an
+`src/adjust/<name>.adjustment.ts` (a pure function of the pixels or a lookup table), a row of
+the Image menu, a New adjustment layer entry and an `image_apply` op of the adjust group (its
+fields from the definition), with the shared slider dialog (`Sliders.svelte`), which also takes
+on/off boxes, colour pickers and a choice of part (an output channel or a colour range, each
+part with the same sliders):
+
+- **Photo filter** `{color, density, preserveLuminosity}`: each channel multiplied by the
+  filter colour's (default `#ec8a00`, a warming filter), mixed in by Density 0–100 % (25);
+  Preserve luminosity (on) adds back the luma the filter took. PSD: a photo filter layer.
+- **Channel mixer** `{red, green, blue, monochrome}`: each output channel
+  `{red, green, blue, constant}` (−200 to 200 %; the identity by default) is that mix of the
+  source's channels plus the constant's share of white; Monochrome gives every channel the red
+  output's mix. PSD: a channel mixer layer.
+- **Selective colour** `{reds, yellows, greens, cyans, blues, magentas, whites, neutrals,
+  blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %) changes the
+  inks (1 − red, 1 − green, 1 − blue; black on all three) of the pixels in that range, by how
+  much of the range each pixel is (reds: red the largest channel, by its lead over the middle
+  one; yellows: blue the smallest, by the middle one's lead over it; and so on round the
+  wheel; whites: by how far the smallest channel is above half; blacks: by how far the largest
+  is below half; neutrals: what is neither saturated nor at the ends). Relative (default)
+  changes an ink by that share of what is there, Absolute adds it. PSD: a selective colour
+  layer.
+- **Temperature and tint** `{temperature, tint}` (−100 to 100): Temperature raises red and
+  lowers blue (warmer) or the reverse, by up to 30 %; Tint lowers green (towards magenta) or
+  raises it. A lookup table a channel. PSD has no such layer: its result is written as pixels.
+- **HSL by colour** `{master, reds, yellows, greens, cyans, blues, magentas}`: each part
+  `{hue (−180° to 180°), saturation, lightness (−100 to 100)}`; a pixel takes Master plus the
+  share of each range its hue is in (full within 15° of the range's hue, 0°, 60° … 300°,
+  fading out over the next 30°); greys take Master only. The shift is the Hue/Saturation
+  dialog's. PSD: written as its result on pixels.
+
+Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
+
+- `photo filter warms the picture and keeps its luma with preserve luminosity`
+- `channel mixer swaps and mixes channels and makes a monochrome picture`
+- `selective colour changes only the pixels of the chosen range, relative or absolute`
+- `temperature warms or cools and tint shifts green and magenta`
+- `HSL by colour shifts one hue range and leaves the others and the greys`
+- `the slider dialog shows parts, boxes and colours and previews the values`
+- `PSD keeps photo filter, channel mixer and selective colour layers`
+- `the new adjustments are Image menu rows and image_apply ops`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
+  applies and undoes`
+
+#### Further filters (audit P10)
+
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an `src/filters/<name>.ts`
+(a pure function on the page, as the other filters; no worker), a row of the Filter menu with
+the shared filter dialog and its zoomed preview (the px fields scale with it), and an
+`image_apply` op of the filter group:
+
+- **Motion blur** `{angle, blurDistance}`: each pixel the average (colours weighted by alpha)
+  of the pixels on a line through it, Distance 1–200 px (10) long at Angle −180° to 180° (0,
+  horizontal; counter-clockwise); the edges repeat the border pixels.
+- **High pass** `{radius}` 0.1–250 px (10): mid grey plus the difference from a Gaussian blur
+  of that radius; flat areas turn grey, detail stands out (for sharpening on a layer set to
+  Overlay).
+- **Median** `{radius}` 1–50 px (2): each channel the median of the square of that radius
+  round the pixel (a sliding histogram); removes specks and keeps edges.
+- **Emboss** `{angle, embossHeight, amount}`: grey relief lit from Angle (135°): mid grey plus
+  the lightness Height 1–10 px (3) towards the light minus that away from it, times Amount
+  1–500 % (100).
+- **Find edges** (no fields; acts at once, one undo step): each channel's Sobel gradient,
+  inverted, so flat areas are white and edges dark lines in their colours.
+- Alpha is kept by all but Motion blur, which blurs it with the colours.
+
+Acceptance (`packages/image-editor/tests/filters2.test.ts`):
+
+- `motion blur smears along its angle and not across it`
+- `high pass turns flat areas grey and keeps the edges`
+- `median removes a speck and keeps an edge`
+- `emboss lights edges from its angle on grey`
+- `find edges makes flat areas white and edges dark`
+- `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
 ### Formats
 
@@ -1054,7 +1206,7 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   are unchanged: no GIF, APNG or animated WebP), so its catalogue marks the frames ops not
   available headless and `image apply` rejects them, naming `live_connect` (a live Image tab
   runs them).
-  (`packages/cli/tests/image.test.ts`: `image apply refuses the frames ops: the command line
+  (`packages/cli/tests/image.test.ts`: `image apply answers unavailable for the frames ops: the command line
   opens and saves no animation`.)
 
 Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
@@ -1108,7 +1260,9 @@ with a permissive licence); load everything on use.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
-  sizes. The format modules are counted apart, as before.
+  sizes. The format modules are counted apart, as before. The whole-editor total counts
+  one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
+  is counted with the editor's own code.
 
 ### Acceptance (test names)
 
@@ -1146,9 +1300,11 @@ The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
 Every AI control is hidden until a provider is configured; AI edits go through the same
 undoable operations as the user's own. Nothing of this is in the editor's first open: the
 agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
-CLI/MCP tool is first called.
+CLI/MCP tool is first called. The first open does not even hold the list of the surface's files:
+it imports a small loader (`src/agent/open.ts`) whose chunk lists them for preloading
+(2026-11-20: the list had grown to 31 files, about 0.4 KiB Brotli of the first open).
 
-- **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
+- **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, group, adjustment with its values; visibility,
   opacity, blend mode, mask, the active one), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
@@ -1169,14 +1325,20 @@ CLI/MCP tool is first called.
     desaturate) with its values, on the active layer or as an adjustment layer;
   - **filter:** Gaussian blur, unsharp mask, add noise, reduce noise, pixelate;
   - **size:** crop (a box, with an optional angle), image size (width, height or percent),
-    flip, rotate by 90°;
+    canvas size (width and height about an anchor, the new area transparent or, with
+    `fill`, that colour on the bottom layer: Canvas size of the Image menu), flip, rotate
+    by 90°;
   - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
     on the preview, which seed Select subject or Quick selection; without such a model the
     op is rejected with that reason);
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
-    group, add a mask from the selection, merge down, set the active layer;
+    group, add a mask from the selection, merge down, set the active layer; **move** the
+    selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
+    **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
+    degrees clockwise, about `center`, by default the middle of the selection's box or of
+    the layer's opaque pixels); the selection follows its pixels, as in the app;
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
     full colour, also while the user has the mask as the paint target (owner decision,
@@ -1187,7 +1349,46 @@ CLI/MCP tool is first called.
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
     frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
-    only, since the CLI opens and saves no animation.
+    only, since the CLI opens and saves no animation;
+  - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
+    sharpen brush as strokes along a list of points (Retouch ops, below).
+- **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
+  and reach the agent through the existing `image_apply`). Each op is one stroke of the
+  tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
+  same dabs a quarter of the size apart along the path, the same falloff, the same per-dab
+  change; the agent gives the path instead of the pointer, with no smoothing and full pen
+  pressure. The stroke keeps to the selection (weighted by it), paints the active layer's
+  pixels (never its mask, as the paint ops) and needs a pixel layer. Fields:
+  - `points` (required): the stroke's path, a list of `[x, y]` in picture pixels, 1 to 2000
+    points in order; one point is one dab. A path wholly outside the picture is rejected.
+  - `size`: the dab's diameter in picture pixels, 1–300, default 16 (the brush's);
+    `hardness`: the share of the radius at full strength, 0–100 %, default 70 (spot healing
+    has none: its marks are hard, as the tool's are); `layer` as for the other ops.
+  - `spotHeal {points, size?}`: the painted area is filled from the pixels round it by the
+    content-aware fill, searching only within max(24, size) px of the stroke (the tool's
+    margin). In the app the fill runs in the patch worker; the CLI and MCP, which have no
+    `Worker`, hand the ops the same `inpaint` to run in-process (`ApplyEnv.fill`,
+    `inProcessFill`), so the fill's code never joins the page.
+  - `cloneStamp {source, points, size?, hardness?, opacity?, sampleAll?}`: `source` (`[x, y]`,
+    required) is where the first point copies from (the Alt-click); every point copies the
+    pixel at the same offset, read from the picture as it was before the stroke.
+    `opacity` 1–100 %, default 100; `sampleAll` reads the visible picture (Sample: All layers)
+    instead of the layer. Pixels whose source lies outside the picture stay as they were.
+  - `healingBrush {source, points, size?, hardness?, sampleAll?}`: the clone stamp's stroke,
+    then the painted area keeps the source's texture blended into its surroundings (the
+    membrane of `src/clone.ts`), as on release of the tool.
+  - `tone {mode, points, size?, hardness?, range?, exposure?}`: `mode` `dodge` (lighten) or
+    `burn` (darken), required; `range` `shadows`,
+    `midtones` (default) or `highlights`; `exposure` 1–100 %, default 50.
+  - `focusBrush {mode, points, size?, hardness?, strength?}`: `mode` `blur` or `sharpen`,
+    required; `strength` 1–100 %,
+    default 50.
+  - Each op is a history step named after its tool (Spot healing brush, Clone stamp; `tone` and
+    `focusBrush` after their mode: Dodge, Burn, Blur, Sharpen), inside
+    the batch's one undo step. The guide's `retouch` group lists the fields; the summary line
+    names the op, the layer and the painted box. They run in the CLI and over MCP as in the
+    app (nothing of them needs a browser or a model). `contentAwareFill` (Alpha) is a
+    separate op of the agent pack, not of this group.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -1199,7 +1400,12 @@ CLI/MCP tool is first called.
   mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
   and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
   never change except by `apply`. The guide says to shape the selection first (select
-  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`.
+  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`,
+  and gives the vignette recipe addLayer black, selectEllipse, feather, selectInvert,
+  addMask, selectNone. An `editMask invert` that a selection limits (one that leaves part
+  of the canvas out) still inverts only there, and its result carries the warning
+  `mask_invert_in_selection` with the selection's share of the canvas and "run selectNone
+  first to invert the whole mask" (capability audit b-6, 2026-11-18).
   The CLI and MCP `image_apply` share these ops (one catalogue). Fill, gradient and shape
   still paint the layer's pixels, never its mask.
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
@@ -1208,11 +1414,59 @@ CLI/MCP tool is first called.
   tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit image
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
-  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk (PNG,
-  JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
-  local; ops that need a browser or a model (select subject, by description, remove
-  background, text) are rejected there with that reason unless a live tab is connected
-  (`live_connect`), in which case the same ops run in the tab.
+  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
+  everything local; ops that need a browser or a model (select subject, by description,
+  remove background, text) are rejected there with that reason unless a live tab is
+  connected (`live_connect`), in which case the same ops run in the tab. A PSD opened there
+  with masks, blend modes, groups or adjustment layers composites, merges and duplicates
+  through the layer model, as in the app, so reading it or saving it to another format shows
+  what the app shows. Since 2026-11-18
+  (agent Alpha pack, audit P1, P2, P15, b-2, b-3, b-8, b-13, b-25):
+  - **In:** PNG, PSD (its layers), TIFF, TGA and GIF (a still one; an animated one opens
+    its first frame with the `animation_not_opened` warning, as the command line opens no
+    animation) in plain JavaScript; JPEG, WebP (lossy and lossless), BMP and AVIF through
+    the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
+    (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
+    refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
+    open the picture in the app). The first bytes decide, not the name.
+  - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
+    TIFF, PSD (the layers), TGA, BMP. The app's save options (Save options above) are flags
+    of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
+    default 90 as the Save As card starts), `--lossless` (WebP: our own VP8L writer),
+    `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
+    writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
+    (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,
+    `lossless` and `colors`; `dither` stays a CLI flag (the tool list's size budget,
+    packages/cli/tests/mcp.test.ts). JPEG and lossy WebP are written by the
+    app's canvas encoder (`canvasEncode`, src/formats/canvas-codec.ts) in the local
+    browser; PNG, lossless WebP, GIF, TIFF, PSD, TGA and BMP need no browser. A flag the
+    target format does not take is an `invalid_argument` error naming the formats that
+    take it.
+  - **Only converting:** `image apply <file> --out <other>` with an empty batch (`[]`) or
+    without `--ops` writes the picture in the new format (a PSD flattened to PNG, a WebP
+    from the library to JPEG); without `--out` an empty batch is refused (nothing to do).
+    `gladoffice convert` has the same routes (`exports/image-routes.ts`): png, jpg, jpeg,
+    webp, gif, psd, tif, tiff, tga, bmp → png, jpg, webp, gif, psd, tif, tga, bmp, with
+    `--quality`, `--colors`, `--dither` and `--lossless`.
+  - **Preview:** every `image read` writes the flattened picture as a PNG an agent can
+    open (`previewOf` above: at most 1024 px on the longer side, transparency over the
+    light checkerboard) to `--preview <path.png>`, or by default to a file in the system's
+    temporary folder named after the picture; the text ends with its path and scale, and
+    `detail.preview` carries `{ path, width, height, scale }`. `--part preview` (also on
+    MCP `image_read`) returns only the preview line, and MCP attaches the PNG as an image
+    content block (agent-rpc.md, Images in tool results), as the app's `section:
+    "preview"` hands it to a model that reads pictures. The `selectDescription` op's note
+    names that section.
+  - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
+    image` and SKILL.md name no other formats or options than these. `convert --to` lists
+    the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
+    area's `brief`), and sources with the same targets share one entry.
+- **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
+  the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
+  1069, layer selection ids, with a layer id on every layer), and opening a PSD makes that
+  layer active (the bottom one when the file names none). So a batch without `layer` on a
+  reopened PSD changes the layer the last batch left active; `image_read` marks it with `*`
+  and the op records name the layer they changed (`#n`). The other formats have one layer.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1224,16 +1478,42 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
 - `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `editMask invert inside a selection says so in a warning`
+- `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
+- Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
+  for the same stroke`, `clone stamp copies from the source at the first point's offset,
+  inside the selection`, `healing brush blends the copied texture into its surroundings`,
+  `spot heal fills the stroke from the pixels round it without a worker`, `dodge, burn, blur
+  brush and sharpen brush change only the pixels under the path`, `a retouch op rejects a
+  path outside the picture and a layer without pixels`, `the retouch ops are one group of the
+  guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
+  E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
+  as undoable steps`
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- `move and transform shift, scale and rotate the pixels of a layer through the agent`
+- `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
+  `a PSD keeps its active layer, so the next batch changes the same layer`
+  (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
-  `image apply refuses the frames ops: the command line opens and saves no animation`
+  `image apply answers unavailable for the frames ops: the command line opens and saves no animation`
+- CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a
+  palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
+  browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
+  format does not take is refused`, `an empty batch with --out converts and without --out is
+  refused`, `image read writes a preview PNG and reports its path`, `image_read part
+  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unavailable and a next
+  step when no browser is found`, `convert routes pictures between formats`; with a local
+  browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a
+  JPEG and writes a lossy WebP`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`
 

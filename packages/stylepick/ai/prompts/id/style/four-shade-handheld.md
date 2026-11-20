@@ -2,11 +2,11 @@
 id: four-shade-handheld
 dimension: style
 summary: "Layar kecil beresolusi rendah dalam tepat empat rona hijau zaitun, piksel tajam, pemandangan berbasis ubin, dan sprite ikonis yang kecil."
-source: {"summary":"1ce6e49d","how":"c57b8391","accent":"5b2dcf1b","avoid":"5debd915","prompt":"bf1a4616"}
+source: {"summary":"1ce6e49d","accent":"5b2dcf1b","avoid":"5debd915","prompt":"bf1a4616","how":"d878cfd3"}
 ---
 
 ## How it works
-Bekerjalah pada resolusi yang sangat rendah, sekitar 160 kali 144 piksel, dan pakai tepat empat warna, dari zaitun tergelap hingga kuning-hijau pucat. Bangun pemandangan dari ubin 8 piksel yang berulang: tanah, dinding, pohon, air. Jaga sprite tetap kecil, setinggi sekitar 16 piksel, dengan garis tepi gelap dan satu sorot. Tanpa anti-aliasing dan tanpa dithering selain papan catur sederhana. Perbesar dengan kelipatan bilangan bulat agar setiap piksel tetap persegi.
+Gunakan resolusi sangat rendah, sekitar 160 × 144 piksel, dan tepat empat warna, dari hijau zaitun paling gelap hingga hijau kekuningan pucat. Susun pemandangan dari ubin 8 piksel yang berulang: tanah, dinding, pohon, dan air. Buat sprite kecil, sekitar 16 piksel tingginya, dengan garis tepi gelap dan satu sorotan. Jangan haluskan tepi; untuk baur warna, gunakan hanya pola papan catur sederhana. Perbesar dengan faktor bilangan bulat agar setiap piksel tetap persegi. Aset piksel GladOffice dapat dialihkan ke palet empat rona ini.
 
 ## As an accent
 Ambil hanya palet hijau zaitun empat tingkat.

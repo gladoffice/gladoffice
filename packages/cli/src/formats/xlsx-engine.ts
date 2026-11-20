@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
-import initXlsxWasm, { XlsxEngine } from '../../../xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
+import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -18,7 +18,7 @@ function loadEngine(): Promise<void> {
     const path = xlsxWasmPath()
     if (!path) {
       throw new CliError(EXIT.conversion, 'the spreadsheet engine (xlsx wasm) was not found', {
-        hint: 'in a checkout, run `bun run build:wasm`; or set GLADOFFICE_XLSX_WASM',
+        hint: 'install the gladoffice package again; or set GLADOFFICE_XLSX_WASM',
       })
     }
     await initXlsxWasm({ module_or_path: readFileSync(path) })
@@ -63,10 +63,32 @@ export class XlsxEngineClient {
     const ext = extname(path).toLowerCase()
     if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const stem = basename(path, extname(path))
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem))
+      // a sheet read has no warning channel here; convert and create warn `csv_truncated`
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {})
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)
+  }
+
+  /**
+   * CSV text (UTF-8) as a one-sheet workbook on `skeleton` (the blank package), as Sheets
+   * opens a .csv (its delimiter resolved as the text import does); the session is closed again.
+   */
+  async openCsv(
+    csv: Uint8Array,
+    skeleton: Uint8Array,
+    name: string,
+  ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
+    const engine = await this.instance()
+    const opened = engine.open_csv(csv, skeleton, name, 'en', undefined, undefined) as {
+      metadata: { sessionId: string }
+      bytes: Uint8Array
+      truncatedRows: number
+      truncatedColumns: boolean
+    }
+    engine.close(opened.metadata.sessionId)
+    const { bytes, truncatedRows, truncatedColumns } = opened
+    return { bytes, truncatedRows, truncatedColumns }
   }
 
   async readRange(input: { sessionId: string; sheetId: string; range: CellRange }) {

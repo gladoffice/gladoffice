@@ -6,8 +6,9 @@
  * its length in seconds and its author: whoever wrote its recipe. Every sound is
  * synthesized; five are analysed from reference recordings (`modelled.ts`). Each has a
  * category and English search words (tags) for the sound effects library
- * (docs/spec/libraries.md, 4).
+ * (docs/spec/libraries.md, 4). The 79 SFX1 sounds follow the first 22 (`sfx1/ids.ts`).
  */
+import { SFX1 } from './sfx1/ids'
 
 /** the sound effects library's categories, in the rail's order; each id is its English name */
 export const SFX_CATEGORIES = [
@@ -18,6 +19,7 @@ export const SFX_CATEGORIES = [
   'people',
   'music',
   'cartoon',
+  'ambience',
 ] as const
 
 export type SfxCategory = (typeof SFX_CATEGORIES)[number]
@@ -229,6 +231,7 @@ export const SFX = [
     seconds: 0.5,
     author: RECIPES,
   },
+  ...SFX1,
 ] as const
 
 export type SfxId = (typeof SFX)[number]['id']
@@ -246,6 +249,8 @@ export interface SfxInfo {
   category: SfxCategory
   /** English search words */
   tags: readonly string[]
+  /** a seamless loop (SFX1): finished with `finishLoop`, a looped clip on a video's lane */
+  loop?: boolean
 }
 
 const BY_ID = new Map<string, SfxInfo>(SFX.map((s) => [s.id, s as SfxInfo]))

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The SVG assets picker (docs/spec/gallery-frame.md, The SVG assets picker): the template
-  // gallery's frame with the seven categories and their counts as its rail, the search, a
+  // gallery's frame with the eight categories and their counts as its rail, the search, a
   // Style select and an Animated or rigged toggle on top, and the tiles in the gallery's
   // grid, 60 at a time. Shared by the artboard editors, Docs and the shell; the host passes
   // its strings. The manifest and the library's index load when it mounts, never before; a
@@ -18,6 +18,7 @@
     filterSvgAssets,
     loadSvgAssetThumbs,
     loadSvgAssets,
+    pixelTileScale,
     type SvgAsset,
     type SvgAssetCategory,
     type SvgAssetStyle,
@@ -151,6 +152,24 @@
       void loadSvgAssetThumbs(missing).then((found) => (thumbs = { ...thumbs, ...found }))
   })
 
+  /**
+   * A pixel asset's picture at the largest whole scale that fits its tile, centred
+   * (svg-asset-library.md, 15 Hosts), following the tile's size
+   */
+  const pixelFit = (asset: SvgAsset) => (img: HTMLImageElement) => {
+    const box = img.parentElement!
+    const fit = () => {
+      const k = pixelTileScale(asset, box.clientWidth, box.clientHeight)
+      img.style.width = `${asset.width * k}px`
+      img.style.height = `${asset.height * k}px`
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(fit)
+    watch.observe(box)
+    return () => watch.disconnect()
+  }
+
   function pick(asset: SvgAsset) {
     if (!busy) onpick(asset)
   }
@@ -225,8 +244,17 @@
                 pick(asset)
               }}
             >
-              <span class="thumb">
-                {#if asset.thumb || thumbs[asset.id]}
+              <span class="thumb" class:pixel={asset.style === 'pixel'}>
+                {#if asset.style === 'pixel' && thumbs[asset.id]}
+                  <img
+                    src={thumbs[asset.id]}
+                    alt=""
+                    loading="lazy"
+                    draggable="false"
+                    data-pixel-tile
+                    {@attach pixelFit(asset)}
+                  />
+                {:else if asset.thumb || thumbs[asset.id]}
                   <img
                     src={asset.thumb || thumbs[asset.id]}
                     alt=""
@@ -317,6 +345,17 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+  /* a pixel asset at a whole scale, centred, its pixels square */
+  .thumb.pixel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thumb.pixel img {
+    flex: none;
+    object-fit: fill;
+    image-rendering: pixelated;
   }
   .name {
     display: block;

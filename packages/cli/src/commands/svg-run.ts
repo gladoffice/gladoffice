@@ -15,16 +15,16 @@ import {
 } from '../formats/svg'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { findBrowser } from '../formats/diagrams'
-import { opSuggestion } from '../op-errors'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { opFailure, opSuggestion } from '../op-errors'
+import { runApplyBatch } from '../batch'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import {
   SVG_EXPORT_EXTENSIONS,
   SVG_EXPORT_FORMATS,
   WEBP_QUALITY,
   WEBP_QUALITY_STEPS,
-  animationFile,
   browserFrameRasterizer,
   exportSize,
   firstThatFits,
@@ -133,20 +133,21 @@ async function read(
 async function applyBatch(project: SvgProject, ops: unknown[]) {
   const result = await applySvgOps(project, ops)
   if ('failure' in result) {
-    const f = result.failure
+    const f = opFailure(result.failure)
     throw new CliError(
       EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      `op ${f.index} (${f.op}) rejected: ${f.message}`,
       {
         failures: [f],
         batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
       },
-      { reason: f.reason, suggestion: opSuggestion(f, 'svg') },
+      { reason: f.code, suggestion: opSuggestion(f, 'svg') },
     )
   }
   return {
     project: result.project,
     created: result.records.flatMap((record) => record.created ?? []),
+    warnings: result.records.flatMap((record) => record.warnings ?? []),
   }
 }
 
@@ -157,16 +158,37 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
-  const { project, created } = await applyBatch(drawing.project, ops)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'svg')
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      const r = await applySvgOps(drawing.project, some)
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
+    (f) => opSuggestion(f, 'svg'),
+  )
+  const project = result.project
+  const created = result.records.flatMap((record) => record.created ?? [])
+  const warnings = result.records.flatMap((record) => record.warnings ?? [])
   const detail = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     ...(created.length ? { created } : {}),
     changes: svgChanges(drawing.project, project),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
+  const warned = warnings.length ? { warnings } : {}
   if (flagBool(args, 'dry-run'))
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
+      detail,
+      ...warned,
+    })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -175,11 +197,12 @@ async function apply(
   })
   svgPath(output, 'a drawing is saved as .svg')
   await writeChecked(output, await drawingFile(project))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
     outputPath: output,
-    detail: { ...detail, next: 'run `gladoffice svg read` to confirm' },
-  }
+    detail: { ...detail, hint: 'run `gladoffice svg read` to confirm' },
+    ...warned,
+  })
 }
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
@@ -221,7 +244,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       width,
       height,
       background: named.background,
-      next: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
+      hint: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
     },
   }
 }
@@ -252,7 +275,8 @@ export async function exportFile(
       suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
     })
   const wanted = SVG_EXPORT_EXTENSIONS[format]
-  if (extension(out) !== wanted)
+  // frames: a folder, or the dialog's ZIP
+  if (format !== 'frames' && extension(out) !== wanted)
     throw new CliError(
       EXIT.usage,
       `${basename(out)}: a ${format} export is a .${wanted} file`,
@@ -277,11 +301,72 @@ export async function exportFile(
     throw new CliError(EXIT.usage, '--background must be #rrggbb or none', undefined, {
       reason: 'invalid_argument',
     })
+  const fps = numberFlag(args, 'fps', 1)
+  if (fps !== undefined && !(Number.isInteger(fps) && fps <= 120))
+    throw new CliError(EXIT.usage, '--fps must be a whole number from 1 to 120', undefined, {
+      reason: 'invalid_argument',
+    })
   const { path, drawing } = await load(file, ctx)
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const folder = format === 'frames' && extension(out) !== 'zip'
+  const force = flagBool(args, 'force')
+  const output = resolveOutput(out, ctx, { force: force || folder, fresh: true })
   const project = drawing.project
+  if (format === 'pdf') {
+    const { pdfFile } = await import('../formats/svg-media')
+    const { bytes, warnings } = await pdfFile(project, time, ctx.env)
+    for (const warning of warnings) ctx.warn(warning)
+    await writeChecked(output, bytes)
+    return {
+      summary: `exported ${basename(path)} at ${time} ms as a ${project.width}×${project.height} px vector PDF to ${basename(output)} (${bytes.length} bytes)`,
+      outputPath: output,
+      detail: {
+        format,
+        time,
+        // the page: the artboard in points (1 px = 0.75 pt)
+        pagePt: { width: project.width * 0.75, height: project.height * 0.75 },
+        bytes: bytes.length,
+      },
+    }
+  }
+  if (format === 'gif' || format === 'mp4' || format === 'webm' || format === 'frames') {
+    const { mediaFile, writeFrames } = await import('../formats/svg-media')
+    const size = exportSize(project, { width, height, scale })
+    const made = await mediaFile(
+      project,
+      { format, scale: size.width / project.width, fps: fps ?? project.fps, background },
+      ctx.env,
+      () => findBrowser(ctx.env),
+    )
+    for (const warning of made.warnings) ctx.warn(warning)
+    let written = output
+    let files: number | undefined
+    if (folder) files = await writeFrames(output, made.bytes, force)
+    else {
+      // a video the browser wrote as WebM is written beside the asked name
+      if (made.extension !== wanted)
+        written = `${output.slice(0, -extname(output).length)}.${made.extension}`
+      await writeChecked(written, made.bytes)
+    }
+    return {
+      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
+      outputPath: written,
+      detail: {
+        format,
+        width: size.width,
+        height: size.height,
+        fps: fps ?? project.fps,
+        duration: project.duration,
+        ...(files === undefined ? { bytes: made.bytes.length } : { files }),
+      },
+    }
+  }
   if (format === 'lottie' || format === 'dotlottie') {
-    const { bytes, warnings } = await animationFile(project, format)
+    // the app's headless export: its file name, JSON and dotLottie id (svg-editor.md, (f))
+    const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')
+    const { bytes, warnings = [] } = await exportSvgAs(project, format, {
+      name: basename(path).replace(/\.svg$/i, ''),
+      t: (key) => key,
+    })
     // what the Lottie subset left out, as result warnings; the file is still written
     for (const message of warnings) ctx.warn({ code: 'lottie_export', message })
     await writeChecked(output, bytes)
@@ -293,13 +378,12 @@ export async function exportFile(
   }
   const draw = rasterizer()
   if (!draw)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `exporting ${format} needs Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion: 'install Chrome or Chromium, or export lottie or dotlottie',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const size = exportSize(project, { width, height, scale })
@@ -345,3 +429,6 @@ export async function exportFile(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_WARNING_CODES = ['lottie_export', 'svg_import'] as const

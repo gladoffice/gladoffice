@@ -20,6 +20,17 @@
     selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import {
+    canEditSelectedPaths,
+    reverseSelectedPaths,
+    simplifySelectedPaths,
+  } from '../../store/path-ops-actions'
+  import {
+    canMakeClip,
+    canReleaseClip,
+    makeClipSelection,
+    releaseClipSelection,
+  } from '../../store/clip-actions'
   import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
   import { insertAssetFromPicker } from '../../store/insert-asset'
@@ -140,6 +151,16 @@
             disabled: !selectedIds.some((id) => project.nodes[id]?.type === 'group'),
             run: () => ungroupSelection(editor),
           },
+          {
+            label: t('menu.edit.makeClip'),
+            disabled: !canMakeClip(editor),
+            run: () => makeClipSelection(editor),
+          },
+          {
+            label: t('menu.edit.releaseClip'),
+            disabled: !canReleaseClip(editor),
+            run: () => releaseClipSelection(editor),
+          },
           'separator',
           {
             label: t('menu.edit.bringForward'),
@@ -171,6 +192,16 @@
             shortcut: t('shortcuts.keys.convertToPath'),
             disabled: !canConvertSelectionToPath(editor),
             run: () => convertSelectionToPath(editor),
+          },
+          {
+            label: t('menu.edit.reversePath'),
+            disabled: !canEditSelectedPaths(editor),
+            run: () => reverseSelectedPaths(editor),
+          },
+          {
+            label: t('menu.edit.simplifyPath'),
+            disabled: !canEditSelectedPaths(editor),
+            run: () => simplifySelectedPaths(editor),
           },
           'separator',
           ...BOOLEAN_MODES.map((mode) => ({

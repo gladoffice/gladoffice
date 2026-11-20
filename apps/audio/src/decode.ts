@@ -13,6 +13,7 @@ import {
   sniffCodec,
   sniffRate,
   type Channels,
+  type Label,
 } from '@gladoffice/audio-core'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 
@@ -26,20 +27,35 @@ interface Decoded {
   bits: 16 | 24
   /** the codec inside an Ogg or MP4 (`sniffCodec`) */
   codec?: string
+  /** a WAV's cue points (docs/spec/audio.md, Labels) */
+  labels?: Label[]
 }
 
-/** a WAV's format tag (1 PCM, 3 float, 0xFFFE extensible, else ADPCM, µ-law…) */
-function wavFormat(bytes: Uint8Array): number | undefined {
+/** the offset of a WAV's first chunk named `id`, if it has one */
+function wavChunk(bytes: Uint8Array, id: string): number | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   for (
     let at = 12;
     at + 10 <= bytes.length;
     at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) & 1)
   ) {
-    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === 'fmt ')
-      return view.getUint16(at + 8, true)
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === id) return at
   }
   return undefined
+}
+
+/** a WAV's format tag (1 PCM, 3 float, 0xFFFE extensible, else ADPCM, µ-law…) */
+function wavFormat(bytes: Uint8Array): number | undefined {
+  const at = wavChunk(bytes, 'fmt ')
+  return at === undefined
+    ? undefined
+    : new DataView(bytes.buffer, bytes.byteOffset).getUint16(at + 8, true)
+}
+
+/** a WAV's labels, their reader loaded only when it has cue points */
+async function wavLabels(bytes: Uint8Array): Promise<Label[]> {
+  if (wavChunk(bytes, 'cue ') === undefined) return []
+  return (await import('@gladoffice/audio-core/wav-labels')).readWavLabels(bytes)
 }
 
 /**
@@ -67,7 +83,13 @@ export async function decodeAudio(
   if (isWav(bytes)) {
     try {
       const wav = readWav(bytes)
-      return { channels: wav.channels, sampleRate: wav.sampleRate, bits: wav.bits > 16 ? 24 : 16 }
+      const labels = await wavLabels(bytes)
+      return {
+        channels: wav.channels,
+        sampleRate: wav.sampleRate,
+        bits: wav.bits > 16 ? 24 : 16,
+        ...(labels.length ? { labels } : {}),
+      }
     } catch {
       // an encoding our reader does not know (ADPCM, µ-law): the browser may
     }

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-hallelujah",
+  "name": "Hallelujah Chorus — Messiah, HWV 56",
+  "popularity": 94,
+  "work": "Messiah, HWV 56 — Hallelujah",
+  "composer": "George Frideric Handel",
+  "description": "Choir, strings, trumpet and timpani give this D major chorus from Messiah a bright, full sound. Its brisk four-beat pulse suits a celebratory event or a video finale.",
+  "sourceNote": "Messiah, HWV 56 — Hallelujah. choir and orchestra; Whole Hallelujah chorus, unmodified combined-score.mid ZIP member; optional Clarinet/Trombone study arrangements are not included by the original combined-score.ly.. From Mutopia459,2015-01-17, combined-score.mid; original SATB choir and orchestra; source edition unspecified by typesetter (public-domain).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/handel-hallelujah.gladmusic"
+}

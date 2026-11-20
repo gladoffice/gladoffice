@@ -93,14 +93,16 @@ describe('lossless SVG round-trip', () => {
     expect(path.attrs?.id).toBe('special')
   })
 
-  it('maps the gradient the importer understands and keeps the filter reference', () => {
+  it('maps the gradient and the plain blur the importer understands', () => {
     const circle = node(project, 'blurred')
     expect(circle.fill).toMatchObject({
       kind: 'linear-gradient',
       from: { x: 130, y: 0 },
       to: { x: 170, y: 0 },
     })
-    expect(circle.attrs?.filter).toBe('url(#blurA)')
+    // a plain Gaussian blur is the layer's own (docs/spec/svg-effects.md, Filters)
+    expect(circle.blur).toBe(1.5)
+    expect(circle.attrs).not.toHaveProperty('filter')
     expect(circle.attrs).not.toHaveProperty('fill')
   })
 
@@ -150,7 +152,7 @@ describe('lossless SVG round-trip', () => {
   it('collects definitions, hoisting the ones found outside <defs>', () => {
     const defs = project.preserved?.defs ?? ''
     expect(defs).toContain('id="clipA"')
-    expect(defs).toContain('id="blurA"')
+    expect(defs).not.toContain('id="blurA"')
     expect(defs).toContain('id="strayGrad"')
     expect(defs).not.toContain('id="gradA"')
     expect(defs).not.toContain('<style')
@@ -224,5 +226,28 @@ describe('lossless SVG round-trip', () => {
     const second = importSvg(svg)
     expect(forest(second.project)).toEqual(forest(project))
     expect(second.project.preserved).toEqual(project.preserved)
+  })
+})
+
+describe('radial gradient round-trip', () => {
+  it('a radial gradient round-trips through export and import', () => {
+    const source = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+        <defs>
+          <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="30" r="35.5" fx="30" fy="20">
+            <stop offset="0" stop-color="#fff" />
+            <stop offset=".6" stop-color="#ffcc00" stop-opacity=".8" />
+            <stop offset="1" stop-color="#ff6600" />
+          </radialGradient>
+          <radialGradient id="plain"><stop offset="0" stop-color="#000" /><stop offset="1" stop-color="#fff" /></radialGradient>
+        </defs>
+        <circle id="sun" cx="50" cy="40" r="30" fill="url(#glow)" stroke="url(#plain)" stroke-width="4" />
+      </svg>`
+    const first = importSvg(source).project
+    expect(first.nodes.sun!.fill.kind).toBe('radial-gradient')
+    const second = importSvg(exportStaticSvg(first)).project
+    expect(second.nodes.sun!.fill).toEqual(first.nodes.sun!.fill)
+    expect(second.nodes.sun!.stroke).toEqual(first.nodes.sun!.stroke)
+    expect(second.nodes.sun!.transform).toEqual(first.nodes.sun!.transform)
   })
 })

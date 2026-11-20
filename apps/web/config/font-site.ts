@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { zipSync, type Zippable } from 'fflate'
 import { faceKey, fontFaceRule } from '../../../packages/fonts/src/face-rule'
 import type { HostedFaces } from '../../../packages/fonts/src/hosted'
+import { fontSite } from '../../../packages/fonts/src/sites.mjs'
 
 /**
  * The font site (docs/spec/architecture.md, Fonts site): the GladOffice font files,
@@ -80,16 +81,24 @@ export function faceZips(dir: string, family: string, faces: HostedFaces): Map<s
   return zips
 }
 
+type Families = Record<string, { slug: string }>
+
+const familiesOf = (manifest: string): Families =>
+  (JSON.parse(readFileSync(manifest, 'utf8')) as { families: Families }).families
+
 /**
- * Writes `<slug>/font.css` for every family in `outDir` (URLs under `base`, else relative)
- * and, with `zips`, `<slug>/<slug>-<face>.zip` per face. Returns the number of files written.
+ * Writes `<slug>/font.css` for every family of `families` in `outDir` (URLs under `base`,
+ * else relative) and, with `zips`, `<slug>/<slug>-<face>.zip` per face. Returns the number of
+ * files written.
  */
-function writeFamilyFiles(outDir: string, base: string | undefined, zips: boolean): number {
-  const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.json'), 'utf8')) as {
-    families: Record<string, { slug: string }>
-  }
+function writeFamilyFiles(
+  outDir: string,
+  families: Families,
+  base: string | undefined,
+  zips: boolean,
+): number {
   let count = 0
-  for (const [family, { slug }] of Object.entries(manifest.families)) {
+  for (const [family, { slug }] of Object.entries(families)) {
     const dir = join(outDir, slug)
     const faces = JSON.parse(readFileSync(join(dir, 'faces.json'), 'utf8')) as HostedFaces
     const downloads = zips ? faceZips(dir, family, faces) : new Map<string, Uint8Array>()
@@ -103,31 +112,50 @@ function writeFamilyFiles(outDir: string, base: string | undefined, zips: boolea
   return count
 }
 
-/** Copies the hosted fonts (`<slug>/<file>` and `manifest.json`) into `outDir`. Returns the number of files. */
-function copyFontFiles(hosted: string, outDir: string): number {
-  rmSync(outDir, { recursive: true, force: true })
-  cpSync(hosted, outDir, { recursive: true })
-  return readdirSync(outDir, { recursive: true, withFileTypes: true }).filter((entry) =>
-    entry.isFile(),
-  ).length
-}
+/** The number of files under `dir`. */
+const filesUnder = (dir: string): number =>
+  readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
+    .length
 
 /**
  * The main site's `fonts/` folder: the hosted fonts and each family's `font.css` with
- * relative URLs. Returns the number of files.
+ * relative URLs, every font site's families together. Returns the number of files.
  */
 export function writeFontFiles(hosted: string, outDir: string): number {
-  return copyFontFiles(hosted, outDir) + writeFamilyFiles(outDir, undefined, false)
+  rmSync(outDir, { recursive: true, force: true })
+  cpSync(hosted, outDir, { recursive: true })
+  return (
+    filesUnder(outDir) +
+    writeFamilyFiles(outDir, familiesOf(join(outDir, 'manifest.json')), undefined, false)
+  )
 }
 
 /**
- * The font site at `base`: the font files, each family's `font.css` with absolute URLs on
- * the site and a `<slug>-<face>.zip` per face, and public headers. Returns the number of files.
+ * The font sites at `bases`, in order, written to `outDirs`: each family on the site its slug
+ * gives (`fontSite`) with its `font.css` (absolute URLs on that site) and a
+ * `<slug>-<face>.zip` per face; `manifest.json` on site 0; public headers on every site.
+ * Fails on a family whose site is not listed. Returns the number of files of each site.
  */
-export function writeFontSite(hosted: string, outDir: string, base: string): number {
-  const files = copyFontFiles(hosted, outDir) + writeFamilyFiles(outDir, base, true)
-  writeFileSync(resolve(outDir, '_headers'), FONT_SITE_HEADERS)
-  return files + 1
+export function writeFontSites(hosted: string, outDirs: string[], bases: string[]): number[] {
+  const families = familiesOf(join(hosted, 'manifest.json'))
+  for (const { slug } of Object.values(families))
+    if (fontSite(slug) >= outDirs.length)
+      throw new Error(
+        `Font ${slug} belongs on font site ${fontSite(slug)}, which GLADOFFICE_FONTS_URL does not list.`,
+      )
+  return outDirs.map((outDir, n) => {
+    rmSync(outDir, { recursive: true, force: true })
+    mkdirSync(outDir, { recursive: true })
+    const own = Object.fromEntries(
+      Object.entries(families).filter(([, { slug }]) => fontSite(slug) === n),
+    )
+    for (const { slug } of Object.values(own))
+      cpSync(join(hosted, slug), join(outDir, slug), { recursive: true })
+    if (n === 0) cpSync(join(hosted, 'manifest.json'), join(outDir, 'manifest.json'))
+    const files = filesUnder(outDir) + writeFamilyFiles(outDir, own, bases[n], true)
+    writeFileSync(resolve(outDir, '_headers'), FONT_SITE_HEADERS)
+    return files + 1
+  })
 }
 
 /** The main site's headers with the font site allowed as a font and fetch source. */

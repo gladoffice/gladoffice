@@ -35,7 +35,8 @@ export interface DeckPageIssue {
 /**
  * Accepts `{ "pages": [...] }`, a bare array of page objects, or a single page
  * object. Pages that fail validation are dropped and reported; the deck fails
- * only when no page survives.
+ * only when no page survives, or when a page names an element it cannot have
+ * (an unknown type, a chart or table that cannot be built as written).
  */
 export function parseDeckSpec(
   raw: string,
@@ -71,6 +72,8 @@ export function parseDeckSpec(
   const issues: DeckPageIssue[] = []
   for (const [i, page] of rawPages.entries()) {
     const r = parsePageSpecObject(page, SPEC_CANVAS_W, SPEC_CANVAS_H, opts)
+    // an element the page cannot have refuses the deck: a dropped page is a silent loss
+    if (!r.ok && r.fatal) return { ok: false, error: `page ${i}: ${r.error}` }
     if (!r.ok) {
       issues.push({ page: i, error: r.error })
       continue

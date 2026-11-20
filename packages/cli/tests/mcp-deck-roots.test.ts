@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { DECK_TOOLS, runDeckTool } from '../src/mcp/deck'
 import { tempDir } from './helpers'
 
@@ -50,7 +50,7 @@ describe.skipIf(process.platform === 'win32')('deck tools stay inside the allowe
     writeFileSync(target, 'keep me')
     symlinkSync(target, join(deck, 'style.md'))
     const result = await runDeckTool(tool('deck_start'), { dir: deck, style, outline }, ctx)
-    expect(result.error?.error).toBe('outside_allowed_roots')
+    expect(result.error?.code).toBe('outside_allowed_roots')
     expect(readFileSync(target, 'utf8')).toBe('keep me')
   })
 
@@ -58,7 +58,110 @@ describe.skipIf(process.platform === 'win32')('deck tools stay inside the allowe
     const { outside, deck, ctx } = setup()
     symlinkSync(outside, join(deck, 'pages'))
     const result = await runDeckTool(tool('deck_start'), { dir: deck, style, outline }, ctx)
-    expect(result.error?.error).toBe('outside_allowed_roots')
+    expect(result.error?.code).toBe('outside_allowed_roots')
     expect(existsSync(join(outside, 'outline.json'))).toBe(false)
   })
+})
+
+// docs/spec/agent-editors.md, Slides charts and tables for outside agents
+describe('deck tools build native charts and tables', () => {
+  it('deck_page keeps a page with a native chart and deck_build lands it', async () => {
+    const { deck, ctx } = setup()
+    const dataOutline = {
+      core_hook: 'Less waste, more bread',
+      pages: [
+        entry('Traction', 'data', 'chart_with_insight'),
+        entry('Plans', 'data', 'two_by_two_grid'),
+      ],
+    }
+    const start = await runDeckTool(
+      tool('deck_start'),
+      { dir: deck, style, outline: dataOutline },
+      ctx,
+    )
+    expect(start.error, JSON.stringify(start.error)).toBeUndefined()
+    const heading = (t: string) => ({
+      type: 'text',
+      x: 80,
+      y: 40,
+      w: 800,
+      h: 60,
+      paragraphs: [{ runs: [{ text: t, sizePt: 32, color: '#1B2A41' }] }],
+    })
+    const chartPage = {
+      title: 'Traction',
+      type: 'data',
+      layout: 'chart_with_insight',
+      elements: [
+        heading('Traction'),
+        {
+          type: 'chart',
+          kind: 'bar',
+          x: 80,
+          y: 140,
+          w: 720,
+          h: 480,
+          categories: ['Q1', 'Q2', 'Q3', 'Q4'],
+          series: [{ name: 'Waste (kg)', values: [400, 330, 280, 240] }],
+          colors: ['#E07A5F'],
+          color: '#1B2A41',
+          dataLabels: true,
+        },
+      ],
+    }
+    const p0 = await runDeckTool(tool('deck_page'), { dir: deck, index: 0, page: chartPage }, ctx)
+    expect(p0.error, JSON.stringify(p0.error)).toBeUndefined()
+    expect(JSON.stringify(p0.ok?.detail)).not.toContain('unknown')
+
+    const unknown = await runDeckTool(
+      tool('deck_page'),
+      {
+        dir: deck,
+        index: 1,
+        page: {
+          ...chartPage,
+          title: 'Plans',
+          layout: 'two_by_two_grid',
+          elements: [heading('Plans'), { type: 'connector', x: 0, y: 0, w: 9, h: 9 }],
+        },
+      },
+      ctx,
+    )
+    expect(unknown.error?.message).toContain('unknown type "connector"')
+    expect(existsSync(join(deck, 'pages', '02.json'))).toBe(false)
+
+    const tablePage = {
+      title: 'Plans',
+      type: 'data',
+      layout: 'two_by_two_grid',
+      elements: [
+        heading('Plans'),
+        {
+          type: 'table',
+          x: 80,
+          y: 140,
+          w: 800,
+          h: 180,
+          rows: [
+            ['Plan', 'Price'],
+            ['Basic', '$10'],
+            ['Team', '$40'],
+          ],
+          headerFill: '#1B2A41',
+          headerColor: '#FFFFFF',
+        },
+      ],
+    }
+    const p1 = await runDeckTool(tool('deck_page'), { dir: deck, index: 1, page: tablePage }, ctx)
+    expect(p1.error, JSON.stringify(p1.error)).toBeUndefined()
+
+    const built = await runDeckTool(tool('deck_build'), { dir: deck }, ctx)
+    expect(built.error, JSON.stringify(built.error)).toBeUndefined()
+    const read = await runJson(['slides', 'read', join(deck, 'deck.pptx'), '--full'], ctx)
+    const pages = (read.ok!.detail as { pages: { elements: { type: string }[] }[] }).pages
+    const kinds = pages.map((p) => p.elements.map((e) => e.type))
+    expect(kinds[0]).toContain('chart')
+    expect(kinds[1]).toContain('table')
+    expect(JSON.stringify(pages[1])).toContain('Basic')
+  }, 60_000)
 })

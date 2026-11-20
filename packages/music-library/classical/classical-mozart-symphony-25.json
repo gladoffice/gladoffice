@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-symphony-25",
+  "name": "Symphony No. 25, K. 183, I Allegro con brio",
+  "popularity": 73,
+  "work": "Symphony No.25, K.183 — I Allegro con brio",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "Clarinet, horn and strings give this symphony's opening movement a dark G minor color. The spirited Allegro gives a game intro or trailer a sense of urgency.",
+  "sourceNote": "Symphony No.25, K.183 — I Allegro con brio. orchestra; I Allegro con brio. From Breitkopf and Hartel (1880); Mutopia-2008/04/16-1380; Orchestra: Oboes, Horns, Violins, Viola, 'Cello, Bass (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-2": "Oboe",
+    "midi-3-3": "Horn in B♭",
+    "midi-4-4": "Horn in G",
+    "midi-5-5": "Violin I",
+    "midi-6-6": "Violin II",
+    "midi-7-7": "Viola",
+    "midi-8-8": "Cello and bass"
+  },
+  "from": "top500/mozart-symphony-25.gladmusic"
+}

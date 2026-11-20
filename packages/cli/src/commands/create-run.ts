@@ -25,7 +25,6 @@ import {
   cellEditsFromTable,
   csvTable,
   writeWorkbook,
-  type CsvTableOptions,
   type TableInput,
 } from '../formats/xlsx'
 import {
@@ -40,12 +39,12 @@ import { designMdError, designMdSlidesTheme, readDesignMd } from '../formats/des
 import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { sheetNameFromStem } from '../formats/csv'
-import { readOpsInput } from '../ops-input'
+import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import type { TxnResult } from '@gladoffice/pptx-ops'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { txnFailure, txnDetail } from './txn'
+import { RESEND_ALL } from '../op-errors'
+import { runEach, slidesFieldErrors, txnFailure, txnDetail } from './txn'
 import { TYPES } from './create'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -140,21 +139,19 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const ops = inlineLocalFiles(parseOps(text, source), ctx)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  const fieldErrors = await slidesFieldErrors(parsed)
+  const ops = inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
-  // One transaction per op: the executor validates a batch against the
-  // pre-transaction deck, so slides added earlier in the list would not yet
-  // exist for later ops. Nothing is written unless every op applies.
-  const records: NonNullable<TxnResult['records']> = []
-  for (const [index, op] of ops.entries()) {
-    const r = applyOps(opened, [op], { isolation: 'atomic' })
-    if (!r.applied) throw txnFailure(r, index)
-    records.push(...(r.records ?? []))
-  }
+  // one transaction per op (runEach); nothing is written unless every op applies, and
+  // every rejected op comes back at once
+  const { records, failures } = runEach(opened, ops, fieldErrors, { isolation: 'atomic' })
+  // create has no modes: the suggestion names no --mode
+  if (failures.length) throw txnFailure({ applied: false, failures }, 0, RESEND_ALL)
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
-    detail: txnDetail({ applied: true, records }),
+    detail: { ...aliasedDetail(aliased), ...txnDetail({ applied: true, records }) },
   }
 }
 
@@ -230,12 +227,21 @@ async function createXlsx(
       reason: 'invalid_argument',
     })
   }
-  const tables = readTables(source, basename(source, extname(source)), { decimal })
+  const sheetName = sheetNameFromStem(basename(source, extname(source)))
+  // a CSV starts as the workbook Sheets opens it as; the table holds what create adds
+  const csv =
+    extname(source).toLowerCase() === '.csv'
+      ? csvTable(readFileSync(source), sheetName, { decimal })
+      : undefined
+  const tables = csv ? [csv] : readTables(source, sheetName)
   const [first, ...rest] = tables
   if (!first)
     throw new CliError(EXIT.usage, `${from}: no sheets`, undefined, { reason: 'invalid_argument' })
   const edits = tables.flatMap((t) => cellEditsFromTable(t.name, t.rows, t.formats))
-  let r = await writeWorkbook(await blankWorkbook(first.name), edits, output, {
+  const base = csv
+    ? Buffer.from(await csvToXlsx(readFileSync(source), sheetName, ctx.warn))
+    : await blankWorkbook(first.name)
+  let r = await writeWorkbook(base, edits, output, {
     plan: additionPlan(
       first.name,
       rest.map((t) => t.name),
@@ -257,10 +263,10 @@ async function createXlsx(
   }
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
-  if (r.formulaError) ctx.warn({ code: 'formula_errors', message: r.formulaError })
+  if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })
   return {
     sheets: tables.length,
-    cells: r.cells,
+    cells: csv?.cells ?? r.cells,
     formulas: r.formulas,
     cached_values: r.cachedValues,
   }
@@ -277,15 +283,8 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
   ]
 }
 
-function readTables(
-  source: string,
-  fallbackName: string,
-  opts: CsvTableOptions = {},
-): TableInput[] {
-  const sheetName = sheetNameFromStem(fallbackName)
-  if (extname(source).toLowerCase() === '.csv') {
-    return [csvTable(readFileSync(source), sheetName, opts)]
-  }
+/** a JSON table: a 2-D array (one sheet named `sheetName`) or `{ sheets: [{ name, rows }] }` */
+function readTables(source: string, sheetName: string): TableInput[] {
   let parsed: unknown
   try {
     parsed = JSON.parse(readFileSync(source, 'utf-8'))
@@ -363,7 +362,7 @@ async function themeDeck(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
   }
   const opened = await openDeck(bytes)
   const r = applyOps(opened, [op as never], { isolation: 'atomic' })
-  if (!r.applied) throw txnFailure(r, 0)
+  if (!r.applied) throw txnFailure(r, 0, RESEND_ALL)
   return saveDeck(opened)
 }
 
@@ -385,3 +384,10 @@ async function themeDocx(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CREATE_WARNING_CODES = [
+  'audit_failed',
+  'formula_error',
+  'formulas_not_cached',
+] as const

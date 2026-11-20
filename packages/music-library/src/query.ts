@@ -3,11 +3,13 @@
  * The library for the agent tools (docs/spec/music-library.md, Agent tools): the view's
  * search and filters, with names, descriptions and labels in the interface language.
  */
-import type { LibraryPiece } from './catalog'
+import { withSearchTags, type LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
+import { MOOD_TAGS, canonicalMood } from './moods'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
+import { pieceTags } from './tags'
 import { sortPieces, type LibrarySort } from './sort'
 import { en, label, loadStrings, styleName, translate, type LibraryKey } from './strings'
 
@@ -21,6 +23,8 @@ export interface LibraryQuery {
   author?: string[]
   mood?: string[]
   use?: string[]
+  /** tags (`src/tags.ts`): game scenes and genres, occasions, topics, feelings */
+  tag?: string[]
   instrument?: string[]
   place?: string[]
   tempo?: string[]
@@ -39,6 +43,8 @@ export interface LibraryResult {
   places: string[]
   moods: string[]
   uses: string[]
+  /** tag ids */
+  tags: string[]
   instruments: string[]
   loop: boolean
   bpm: number
@@ -56,12 +62,14 @@ export async function queryLibrary(
   lang: string,
   request: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
-  const [catalog, strings, search, composers] = await Promise.all([
+  const [plain, strings, search, composers, ...terms] = await Promise.all([
     files.catalog(),
     loadStrings(lang),
     files.search(),
     loadComposerNames(lang),
+    ...[...new Set(['en', lang])].map((code) => files.terms(code)),
   ])
+  const catalog = withSearchTags(plain, search)
   const names = await files.names(lang, catalog.nameLangs).catch(() => null)
   const labels = (key: string) =>
     key in en ? [...new Set([en[key as LibraryKey], translate(strings, key as LibraryKey)])] : []
@@ -74,16 +82,24 @@ export async function queryLibrary(
           descriptions: search.descriptions,
           ...(names ? { names: names.pieces } : {}),
           composers,
+          terms,
         }),
         words,
       ).map((id) => byId.get(id)!)
     : catalog.pieces
+  // an old mood word names its mood, or its tag (Moods)
+  const lower = (values: readonly string[] = []) => values.map((value) => value.toLowerCase())
+  const moods = lower(request.mood)
+    .filter((word) => !MOOD_TAGS[word])
+    .map((word) => canonicalMood(word) ?? word)
+  const tags = [...lower(request.tag), ...lower(request.mood).flatMap((w) => MOOD_TAGS[w] ?? [])]
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
     ...(request.collection ? { collection: request.collection } : {}),
     ...(request.author ? { author: request.author } : {}),
-    ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
+    ...(moods.length ? { mood: moods } : {}),
     ...(request.use ? { use: request.use } : {}),
+    ...(tags.length ? { tag: tags } : {}),
     ...(request.instrument ? { instrument: request.instrument } : {}),
     ...(request.place ? { place: request.place } : {}),
     ...(request.tempo ? { tempo: request.tempo } : {}),
@@ -115,6 +131,7 @@ export async function queryLibrary(
         places: (style?.places ?? []).map((place) => label(strings, `place_${place}`, place)),
         moods: piece.moods,
         uses: piece.uses,
+        tags: pieceTags(piece.style, piece.tags),
         instruments: piece.instruments,
         loop: piece.loop,
         bpm: piece.bpm,

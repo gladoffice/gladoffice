@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-sonata-1",
+  "name": "Piano Sonata No. 1, Op. 2 No. 1, I Allegro",
+  "popularity": 37,
+  "work": "Piano Sonata No.1, Op.2 No.1 — I Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "Beethoven opens his first piano sonata with a brisk Allegro in F minor. The two-beat pulse keeps things moving under a thoughtful game scene or animation.",
+  "sourceNote": "Piano Sonata No.1, Op.2 No.1 — I Allegro. piano; I Allegro. From PDMX per-score 6115101 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/beethoven-sonata-1.gladmusic",
+  "key": "F minor"
+}

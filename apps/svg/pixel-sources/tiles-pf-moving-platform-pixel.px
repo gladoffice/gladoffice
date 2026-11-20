@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-moving-platform-pixel
+name: Moving lift platform
+tags: lift, platform, thruster, hover, metal
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+  H = gold.light
+  Y = gold
+  b = water.light
+  B = water
+  U = water.shade
+pixels
+................
+................
+................
+................
+.LLLLLLLLLLLLLL.
+SHHSSSSSSSSSSHHS
+SYYSSLSSSSLSSYYS
+SSSSSSSSSSSSSSSS
+.DDDDDDDDDDDDDD.
+.....bbbbbb.....
+......BBBB......
+.......BB.......
+.......UU.......
+................
+................
+................

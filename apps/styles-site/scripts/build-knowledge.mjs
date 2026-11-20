@@ -52,7 +52,9 @@ const OUT = join(REPO, 'dist-knowledge')
 export const FILE_BUDGET = 9000
 const env = (name, fallback) => process.env[name]?.trim() || fallback
 const slash = (url) => (url.endsWith('/') ? url : `${url}/`)
-const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+const FONT_SITES = env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/,https://font1.gladoffice.com/')
+  .split(',')
+  .map((s) => slash(s.trim()))
 
 const run = (command, argv, options = {}) => {
   const result = spawnSync(command, argv, { stdio: 'inherit', ...options })
@@ -128,9 +130,9 @@ for (const file of files) {
   ))
     if (match[1]) hashes.add(`'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`)
 }
-const fontOrigin = [new URL(FONTS_URL, 'https://knowledge.invalid/').origin].filter(
-  (o) => o !== 'https://knowledge.invalid',
-)
+const fontOrigin = [
+  ...new Set(FONT_SITES.map((site) => new URL(site, 'https://knowledge.invalid/').origin)),
+].filter((o) => o !== 'https://knowledge.invalid')
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${[...hashes].sort().join(' ')}`,

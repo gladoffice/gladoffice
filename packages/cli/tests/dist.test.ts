@@ -76,6 +76,15 @@ describe('the built package', () => {
     for (const file of files) expect(packed).toContain(`dist/skills/${file}`)
   }, 120_000)
 
+  it('the bundle carries the English style data: style_prompt works without a checkout', () => {
+    const [hash] = readdirSync(join(dist, 'stylepick'))
+    expect(readdirSync(join(dist, 'stylepick', hash!, 'prompt'))).toEqual(['en'])
+    expect(readdirSync(join(dist, 'stylepick', hash!, 'brief'))).toEqual(['en'])
+    const r = cli(['guide', 'style', 'woodcut', '--prompt'], tempDir())
+    expect(r.json.status, JSON.stringify(r.json)).toBe('ok')
+    expect(r.json.summary).toContain('## Palette')
+  })
+
   it('renders a score PDF from the built dist', () => {
     const dir = tempDir()
     const created = cli(['music', 'create', '--out', 'song.gladmusic', '--title', 'Dist'], dir)

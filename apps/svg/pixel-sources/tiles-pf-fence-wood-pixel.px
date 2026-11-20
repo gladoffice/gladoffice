@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-fence-wood-pixel
+name: Wooden fence segment
+tags: fence, picket, rail, wood, boundary
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: strip-y
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  P = soil.light
+  S = soil
+  D = soil.shade
+  N = stone
+pixels
+.DDDD.DDDD.DDDD.
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+PPNPPPPNPPPPNPPP
+DDDDDDDDDDDDDDDD
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+PPNPPPPNPPPPNPPP
+DDDDDDDDDDDDDDDD
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+.PSSD.PSSD.PSSD.
+.DDDD.DDDD.DDDD.

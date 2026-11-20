@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-counter-shop-pixel
+name: Shop counter
+tags: counter, glass, shop, display, shelf
+category: objects
+view: top-down
+grid: 32x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  l = wood.light
+  w = wood
+  y = sand
+  d = dusk
+  b = water.light
+  P = paper
+  R = roof
+  g = leaf
+  c = clay
+pixels
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+KyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyK
+KllllllllllllllllllllllllllllllK
+KllllllllllllllllllllllllllllllK
+KllllllllllllllllllllllllllllllK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKwddddddddddK
+KKbPPbbbbbKbbbPPbbbKwdlllllllwdK
+KKPbbbbbbbKbbPbbbbbKwdlwwwwwwwdK
+KKbRRbggbbKbyybbccbKwdlwwwwwwwdK
+KKbRRbggbbKbyybbccbKwdlwwwwwwwdK
+KKddddddddKddddddddKwdlwwwwwwwdK
+KKbbbbbbbbKbbbbbbbbKwdwwwwwwwwdK
+KKKKKKKKKKKKKKKKKKKKwddddddddddK
+KddddddddddddddddddddddddddddddK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.

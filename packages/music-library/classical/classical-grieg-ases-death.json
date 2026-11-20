@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-ases-death",
+  "name": "Åse's Death — Peer Gynt Suite No. 1, Op. 46, II",
+  "popularity": 62,
+  "work": "Peer Gynt Suite No.1, Op.46 — II Åse's Death",
+  "composer": "Edvard Grieg",
+  "description": "Violin, viola, cello and double bass move at a slow pace in this B minor suite movement. Its somber character suits a reflective scene or the end of a video.",
+  "sourceNote": "Peer Gynt Suite No.1, Op.46 — II Åse's Death. strings; aasesdeath.mid. From Kunkel Brothers 1891; Mutopia Mutopia-2014/03/24-247; String Quartet: Violins, Viola, Cello, Double Bass; MIDI member aasesdeath.mid (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/grieg-ases-death.gladmusic",
+  "key": "B minor"
+}

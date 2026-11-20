@@ -37,21 +37,15 @@ import {
 } from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { templatesDir } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable } from '../result'
 import { designFromTemplate, type LoadedTemplate } from './design'
 
 function libraryDir(): string {
   const dir = templatesDir()
   if (!dir)
-    throw new CliError(
-      EXIT.file,
-      'the template library is not part of the npm package',
-      undefined,
-      {
-        reason: 'file_not_found',
-        suggestion: 'run the CLI from a checkout of the GladOffice repository',
-      },
-    )
+    throw unavailable('this installation has no template library', 'library:templates', {
+      suggestion: 'pass the path of a template .json file, or start from --blank WxH',
+    })
   return dir
 }
 

@@ -94,7 +94,7 @@ describe('CanvasNode', () => {
     const rect = container.querySelector('rect')!
     expect(rect.getAttribute('width')).toBe('10')
     expect(rect.getAttribute('height')).toBe('20')
-    // The model has no radial gradient, so the preserved paint renders instead.
+    // An unmappable paint (here a radial gradient the model cannot hold) renders as kept.
     expect(rect.getAttribute('fill')).toBe('url(#radialGrad)')
     expect(rect.getAttribute('ry')).toBe('3')
     expect(errors).not.toHaveBeenCalled()
@@ -143,5 +143,29 @@ describe('SceneDefs', () => {
     expect(container.querySelector('#clipA')).not.toBeNull()
     expect(container.querySelector('linearGradient')).not.toBeNull()
     cleanup()
+  })
+
+  it('a clipping group draws its others cut by the top shape and a kept group clip stays', () => {
+    const photo = createRect({ id: 'photo', width: 50, height: 50 })
+    const lens = createRect({ id: 'lens', width: 10, height: 10 })
+    const clipping = {
+      ...createGroup({ id: 'g', children: ['photo', 'lens'] }),
+      clip: true as const,
+    }
+    const project = projectWith([clipping, photo, lens])
+    const clipped = render(CanvasNode, { nodes: project.nodes, id: 'g' })
+    const group = clipped.container.querySelector('[data-node-id="g"]')!
+    expect(group.getAttribute('clip-path')).toMatch(/^url\(#clip-g\)$/)
+    expect(clipped.container.querySelector('[data-node-id="lens"]')).toBeNull()
+    clipped.cleanup()
+    const kept = {
+      ...createGroup({ id: 'k', children: ['photo'] }),
+      attrs: { 'clip-path': 'url(#c)' },
+    }
+    const plain = render(CanvasNode, { nodes: projectWith([kept, photo]).nodes, id: 'k' })
+    expect(plain.container.querySelector('[data-node-id="k"]')!.getAttribute('clip-path')).toBe(
+      'url(#c)',
+    )
+    plain.cleanup()
   })
 })

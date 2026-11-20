@@ -14,7 +14,12 @@ import { tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 // the 3D tools are there with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
+}))
 
 describe('mcp scene workflow', () => {
   let ctx: McpContext
@@ -93,7 +98,7 @@ describe('mcp scene workflow', () => {
     expect(bad.isError).toBe(true)
     expect(bad.json().detail.failures[0]).toMatchObject({
       index: 1,
-      reason: 'target_not_found',
+      code: 'target_not_found',
       did_you_mean: 'cube',
       usage: expect.stringContaining("op: 'transform'"),
     })
@@ -152,7 +157,7 @@ describe('mcp scene workflow', () => {
     expect(JSON.stringify(resource.contents)).toContain('material')
   })
 
-  it('model3d_apply advertises its ops by name and their fields are in the guide', async () => {
+  it('model3d_apply advertises its ops without their names and the guide lists them', async () => {
     const tool = (await client.listTools()).tools.find((t) => t.name === 'model3d_apply')!
     const ops = (tool.inputSchema.properties as Record<string, Record<string, any>>).ops!
     expect(ops.type).toBe('array')
@@ -160,7 +165,7 @@ describe('mcp scene workflow', () => {
     const guide = await runJson(['guide', '3d', '--json'], ctx)
     const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
     const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
-    expect(ops.items.properties.op.enum).toEqual(callable)
+    expect(ops.items.properties.op).toEqual({ type: 'string' })
     expect(callable).toEqual(
       (await loadCatalog('3d')).ops.filter((o) => o.available !== false).map((o) => o.op),
     )

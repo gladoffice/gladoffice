@@ -57,3 +57,63 @@ test('a Gaussian blur previews, applies and undoes', async ({ page }) => {
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush', 'Gaussian blur'])
   await expect.poll(() => centre(canvas)).toBeLessThan(20)
 })
+
+// Beta adjustments (docs/spec/image-editor.md, More adjustments and filters → Beta adjustments)
+test('photo filter from the Image menu previews, applies and undoes', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  /** the blue channel in the middle of the canvas */
+  const blue = () =>
+    canvas.evaluate((node) => {
+      const c = node as HTMLCanvasElement
+      return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[2]!
+    })
+  await expect.poll(blue).toBe(255)
+  await root.locator('[data-pe-image-menu]').click()
+  await root.locator('[data-pe-command-photoFilter]').click()
+  const dialog = root.locator('[data-pe-dialog]')
+  await expect(dialog.locator('[data-pe-color="color"]')).toHaveValue('#ec8a00')
+  await dialog.locator('[data-pe-slider="density"]').fill('100')
+  // previewed: the white turns warm (less blue)
+  await expect.poll(blue).toBeLessThan(200)
+  const history = root.locator('[data-pe-panel="history"]')
+  await expect(history.getByRole('button')).toHaveText(['Open'])
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Photo filter'])
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(blue).toBe(255)
+})
+
+// Beta filters (docs/spec/image-editor.md, More adjustments and filters → Beta filters)
+test('motion blur previews, applies and undoes', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => centre(canvas)).toBe(255)
+  // a thick black vertical stroke through the middle
+  await root.locator('[data-pe-size]').fill('20')
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 80)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 80, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(() => centre(canvas)).toBeLessThan(20)
+  const history = root.locator('[data-pe-panel="history"]')
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
+
+  // Filter › Motion blur…, horizontal and long: the stroke's middle lightens (preview only)
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-motionBlur]').click()
+  const dialog = root.locator('[data-pe-dialog]')
+  await expect(dialog.locator('[data-pe-filter-field="blurDistance"]')).toBeVisible()
+  await dialog.locator('[data-pe-filter-field="blurDistance"] + input[type="number"]').fill('150')
+  await expect.poll(() => centre(canvas)).toBeGreaterThan(60)
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Brush', 'Motion blur'])
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(() => centre(canvas)).toBeLessThan(20)
+})

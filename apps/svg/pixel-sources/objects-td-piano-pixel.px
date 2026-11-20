@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-piano-pixel
+name: Upright piano
+tags: piano, upright, keys, pedals, music
+category: objects
+view: top-down
+grid: 32x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  B = wood
+  b = wood.light
+  D = dusk
+  P = paper
+  t = stone.light
+  Y = sand
+pixels
+................................
+................................
+..KKKKKKKKKKKKKKKKKKKKKKKKKKK...
+.KbbbbbbbbbbbbbbbbbbbbbbbbbbbK..
+.KbbbbbbbbbbbbbbbbbbbbbbbbbbbBK.
+.KbbbbbbbbbbbbbbbbbbbbbbbbbbbBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbDDDDDDDDDDDDDDDDDDDDDDDDDDBK.
+.KbDDDDDDDDDDDDDDDDDDDDDDDDDDBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbbBbbbbbbbbbbbbbbbbbbbbbbBBBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbKKKKKKKKKKKKKKKKKKKKKKKKKKBK.
+.KKPPKPPKPPPPPKPPKPPKPPPPPKPPKK.
+.KKPPKPPKPPtPPKPPKPPKPPtPPKPPKK.
+.KKPPKPPKPPtPPKPPKPPKPPtPPKPPKK.
+.KKPPtPPtPPtPPtPPtPPtPPtPPtPPKK.
+.KKttttttttttttttttttttttttttKK.
+.KbKKKKKKKKKKKKKKKKKKKKKKKKKKBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbbDDDDDDDDDDDDDDDDDDDDDDDDBBK.
+.KbbBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KbbBbBBBBBBBBBBBBBBBBBBBBDBBBK.
+.KbbBbBBBBBBBBBBBBBBBBBBBBDBBBK.
+.KbbBbBBBBBBBBBBBBBBBBBBBBDBBBK.
+.KbbBbBBBBBBBBBBBBBBBBBBBBDBBBK.
+.KBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.
+.KBBBBBBDDDDDYYDDDYYDDDDBBBBBBK.
+..KKBBBKKKKKKYYKKKYYKKKKKBBBKK..
+...KBBBK................KBBBK...
+....KKK..................KKK....

@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// The sound effects library's manifest and search (docs/spec/libraries.md, 4).
+// The sound effects library's manifest and search (docs/spec/libraries.md, 4), and the SFX1
+// sounds in it (docs/spec/sound-effects.md, SFX1).
 import { describe, expect, it } from 'vitest'
 import { SFX, SFX_CATEGORIES, type SfxCategory, type SfxId } from './ids'
+import { renderSfx } from './index'
 import { searchSfx, type SfxNames } from './search'
+import { SFX1 } from './sfx1/ids'
+import { loopSeam } from './sfx1/measure'
+import { SFX1_MODULES } from './sfx1/recipes'
+import { renderSfx1 } from './sfx1/render'
 
 const english: SfxNames = {
   sounds: Object.fromEntries(SFX.map((s) => [s.id, s.label])) as Record<SfxId, string>,
@@ -14,8 +20,18 @@ const english: SfxNames = {
     people: 'People',
     music: 'Music',
     cartoon: 'Cartoon',
+    ambience: 'Ambience',
   },
 }
+
+/** a category's sounds in the order of their names in `lang` */
+const inCategory = (category: SfxCategory, names: SfxNames, lang: string) =>
+  SFX.filter((s) => s.category === category)
+    .map((s) => s.id)
+    .sort((a, b) => new Intl.Collator(lang).compare(names.sounds[a], names.sounds[b]))
+
+/** the first 22 sounds (the SFX1 ones follow them) */
+const FIRST = SFX.slice(0, 22)
 
 describe('the sound effects library', () => {
   it('every sound has one known category and tags', () => {
@@ -27,13 +43,15 @@ describe('the sound effects library', () => {
       'people',
       'music',
       'cartoon',
+      'ambience',
     ])
     for (const sound of SFX) {
       expect(SFX_CATEGORIES, sound.id).toContain(sound.category)
       expect(sound.tags.length, sound.id).toBeGreaterThan(0)
     }
-    const of = (category: SfxCategory) =>
-      SFX.filter((s) => s.category === category)
+    const of = (category: SfxCategory, list: readonly (typeof SFX)[number][] = FIRST) =>
+      list
+        .filter((s) => s.category === category)
         .map((s) => s.id)
         .sort()
     expect(of('interface')).toEqual(['click', 'coin', 'pop', 'sparkle', 'success'])
@@ -43,18 +61,38 @@ describe('the sound effects library', () => {
     expect(of('people')).toEqual(['applause'])
     expect(of('music')).toEqual(['chime', 'drum-roll'])
     expect(of('cartoon')).toEqual(['boing', 'laser', 'record-scratch', 'thud'])
+    expect(of('ambience')).toEqual([])
+    expect(of('ambience', SFX)).toEqual([
+      'cafe-loop',
+      'city-loop',
+      'crowd-loop',
+      'office-loop',
+      'room-tone-loop',
+    ])
+    const counts = Object.fromEntries(SFX_CATEGORIES.map((c) => [c, of(c, SFX1).length]))
+    expect(counts).toEqual({
+      interface: 17,
+      transitions: 13,
+      nature: 11,
+      objects: 19,
+      people: 1,
+      music: 8,
+      cartoon: 5,
+      ambience: 5,
+    })
   })
 
   it('search matches names, categories and tags and ranks names first', () => {
     // no words: every sound, by its name in the interface language
     const all = searchSfx('', english, 'en')
     expect(all).toHaveLength(SFX.length)
-    expect(all.slice(0, 3)).toEqual(['applause', 'arrow', 'boing'])
-    // a name, at the start of a word
-    expect(searchSfx('cash', english, 'en')).toEqual(['cash-register'])
+    expect(all.slice(0, 3)).toEqual(['alert', 'applause', 'arrow'])
+    // a name, at the start of a word (then Coins by its tag "cash")
+    expect(searchSfx('cash', english, 'en')).toEqual(['cash-register', 'coins'])
     expect(searchSfx('ash', english, 'en')).toEqual([])
     // a category's name in the interface language or English
-    expect(searchSfx('nature', english, 'en')).toEqual(['breeze', 'wind'])
+    expect(searchSfx('nature', english, 'en')).toEqual(inCategory('nature', english, 'en'))
+    expect(searchSfx('nature', english, 'en')).toContain('breeze')
     // a tag
     expect(searchSfx('vinyl', english, 'en')).toEqual(['record-scratch'])
     // every word must match
@@ -62,14 +100,22 @@ describe('the sound effects library', () => {
     // a name ranks before a category, a category before a tag: "push" is Push's name and
     // a word of none other; "transition" is a category's name and a tag of whoosh and push
     expect(searchSfx('push', english, 'en')).toEqual(['push'])
-    expect(searchSfx('ding', english, 'en')).toEqual(['chime', 'success'])
+    expect(searchSfx('ding', english, 'en')).toEqual([
+      'chime',
+      'desk-bell',
+      'doorbell',
+      'notification',
+      'success',
+    ])
     const german: SfxNames = {
       sounds: { ...english.sounds, wind: 'Wind', breeze: 'Brise', chime: 'Glockenspiel' },
       categories: { ...english.categories, nature: 'Natur', music: 'Musik' },
     }
-    expect(searchSfx('natur', german, 'de')).toEqual(['breeze', 'wind'])
-    // ties in the order of the names in the interface language: Drum roll, Glockenspiel
-    expect(searchSfx('musik', german, 'de')).toEqual(['drum-roll', 'chime'])
+    expect(searchSfx('natur', german, 'de')).toEqual(inCategory('nature', german, 'de'))
+    // ties in the order of the names in the interface language: Drum roll, …, Glockenspiel
+    const music = searchSfx('musik', german, 'de')
+    expect(music).toEqual(inCategory('music', german, 'de'))
+    expect(music.indexOf('drum-roll')).toBeLessThan(music.indexOf('chime'))
     // a word in a script without spaces matches anywhere
     const chinese: SfxNames = {
       sounds: { ...english.sounds, applause: '掌声', click: '点击声' },
@@ -80,7 +126,7 @@ describe('the sound effects library', () => {
         new Intl.Collator('zh').compare(chinese.sounds[a as SfxId], chinese.sounds[b as SfxId]),
       ),
     )
-    expect(searchSfx('人', chinese, 'zh')).toEqual(['applause'])
+    expect(searchSfx('人', chinese, 'zh')).toEqual(['applause', 'heartbeat'])
   })
 
   it('a name ranks before a category and a category before a tag', () => {
@@ -88,7 +134,62 @@ describe('the sound effects library', () => {
       ...english,
       sounds: { ...english.sounds, whoosh: 'Transition swoosh' },
     }
-    // whoosh by its name; arrow, page-turn and push by their category; none by a tag only
-    expect(searchSfx('transition', names, 'en')).toEqual(['whoosh', 'arrow', 'page-turn', 'push'])
+    // whoosh by its name; the other transitions (arrow, page-turn, push and SFX1's) by
+    // their category, in the order of their names; none by a tag only
+    const byName = new Intl.Collator('en')
+    const others = SFX.filter((s) => s.category === 'transitions' && s.id !== 'whoosh')
+      .sort((a, b) => byName.compare(a.label, b.label))
+      .map((s) => s.id)
+    expect(others.slice(0, 2)).toEqual(['arrow', 'whoosh-deep'])
+    expect(searchSfx('transition', names, 'en')).toEqual(['whoosh', ...others])
+  })
+})
+
+describe('the SFX1 sounds', { timeout: 300_000 }, () => {
+  it("every SFX1 module's info is its row of the list", () => {
+    expect(SFX1).toHaveLength(79)
+    expect(SFX.slice(22)).toEqual(SFX1)
+    expect(Object.keys(SFX1_MODULES).sort()).toEqual(SFX1.map((s) => s.id).sort())
+    for (const row of SFX1) expect(SFX1_MODULES[row.id].info, row.id).toEqual(row)
+  })
+
+  it('ids, labels and file names are unique across the library', () => {
+    for (const field of ['id', 'label', 'file'] as const) {
+      const values = SFX.map((s) => s[field].toLowerCase())
+      expect(new Set(values).size, field).toBe(SFX.length)
+    }
+  })
+
+  it('every SFX1 sound renders through renderSfx with its length and a category of the library', () => {
+    const rate = 22_050
+    for (const row of SFX1) {
+      expect(SFX_CATEGORIES, row.id).toContain(row.category)
+      const x = renderSfx(row.id, rate, { cache: false })
+      expect(x.length, row.id).toBe(Math.round(row.seconds * rate))
+      // the product renders exactly as the package's renderSfx1 did
+      const kit = renderSfx1(SFX1_MODULES[row.id], rate)
+      expect(
+        x.every((v, i) => v === kit[i]),
+        row.id,
+      ).toBe(true)
+    }
+  })
+
+  it('the loops are the twelve -loop sounds', () => {
+    const loops = SFX.filter((s) => 'loop' in s && s.loop).map((s) => s.id)
+    expect(loops).toHaveLength(12)
+    expect(loops).toEqual(SFX.map((s) => s.id).filter((id) => id.endsWith('-loop')))
+    for (const row of SFX1) expect(row.seconds, row.id).toBeLessThanOrEqual(row.loop ? 10 : 3.5)
+    for (const row of SFX1) if (row.loop) expect(row.seconds, row.id).toBeGreaterThanOrEqual(4)
+  })
+
+  it('every loop is seamless and keeps its level across the join', () => {
+    for (const row of SFX1.filter((s) => s.loop)) {
+      const seam = loopSeam(renderSfx(row.id, 44_100, { cache: false }), 44_100)
+      expect(seam.ratio, row.id).toBeLessThan(1.5)
+      expect(seam.levelDb, row.id).toBeLessThanOrEqual(6)
+      expect(seam.brightDb, row.id).toBeLessThanOrEqual(6)
+      expect(seam.endsDb, row.id).toBeLessThanOrEqual(12)
+    }
   })
 })

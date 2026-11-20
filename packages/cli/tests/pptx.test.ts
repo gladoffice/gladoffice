@@ -139,7 +139,7 @@ describe('gladoffice create/slides (pptx ops)', () => {
     const r = await run(['slides', 'apply', out, '--ops', bad, '--json'])
     expect(r.code).toBe(1)
     expect(r.json().detail.failures[0]).toMatchObject({ index: 0, op: 'addElement' })
-    expect(r.json().detail.failures[0].error).toMatch(/offset|Usage/)
+    expect(r.json().detail.failures[0].message).toMatch(/offset|Usage/)
     expect(readFileSync(out).equals(before)).toBe(true)
 
     const dry = await run([
@@ -175,7 +175,7 @@ describe('gladoffice create/slides (pptx ops)', () => {
     const index = await run(['guide', 'slides', '--index'])
     expect(index.stdout).toMatch(/^## text/m)
     expect((await run(['guide', 'slides', 'nope'])).code).toBe(1)
-    expect((await run(['guide', 'pdf'])).code).toBe(1)
+    expect((await run(['guide', 'nope'])).code).toBe(1)
   })
 
   it('inlines local files into nested byte fields and creates --out directories', async () => {
@@ -298,14 +298,14 @@ describe('slides apply runs ops in order', () => {
       pptx,
       '--ops',
       ops,
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)
     expect(perOp.json().detail.failures).toHaveLength(1)
     expect(perOp.json().detail.failures[0].index).toBe(1)
-    expect(perOp.json().detail.failures[0].error).not.toMatch(/atomic|whole transaction/)
+    expect(perOp.json().detail.failures[0].message).not.toMatch(/atomic|whole transaction/)
     expect((await run(['info', pptx, '--json'])).json().detail.slides).toBe(2)
   })
 
@@ -339,8 +339,8 @@ describe('slides apply runs ops in order', () => {
       '--ops',
       mixed,
       '--dry-run',
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)

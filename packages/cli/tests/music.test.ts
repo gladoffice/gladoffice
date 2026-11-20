@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { exportAbc, exportMusicXml, parseMusicFile } from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
+import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -132,7 +133,7 @@ describe('music command', () => {
     ]) {
       const r = await cli(['music', 'create', '--out', 'x.gladmusic', ...bad], dir)
       expect(r.code, bad.join(' ')).toBe(1)
-      expect(r.json().error).toBe('invalid_argument')
+      expect(r.json().code).toBe('invalid_argument')
     }
     expect(existsSync(join(dir, 'x.gladmusic'))).toBe(false)
   })
@@ -150,7 +151,7 @@ describe('music command', () => {
     const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
     expect(human.stdout).toContain('bar 1 | chords C@1')
     const missing = await cli(['music', 'read', path, '--section', 'zz'], dir)
-    expect(missing.json().error).toBe('target_not_found')
+    expect(missing.json().code).toBe('target_not_found')
   })
 
   it('music apply runs every op group in one atomic batch', async () => {
@@ -197,22 +198,22 @@ describe('music command', () => {
     const r = await cli(['music', 'apply', path, '--ops', bad], dir)
     expect(r.code).toBe(1)
     const err = r.json()
-    expect(err.error).toBe('out_of_range')
+    expect(err.code).toBe('out_of_range')
     expect(err.message).toMatch(/^op 1 \(set_note\) rejected: bar 99 out of range \(1-8\)/)
     expect(err.detail.failures[0]).toMatchObject({ index: 1, op: 'set_note', valid_range: [1, 8] })
-    expect(err.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 0 })
-    expect(err.suggestion).toContain('resend the whole batch')
+    expect(err.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
+    expect(err.suggestion).toContain('--mode best-effort')
     const typo = await cli(
       ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_nott' }])],
       dir,
     )
-    expect(typo.json()).toMatchObject({ error: 'unknown_op' })
+    expect(typo.json()).toMatchObject({ code: 'unknown_op' })
     expect(typo.json().detail.failures[0].did_you_mean).toBe('set_note')
     const field = await cli(
       ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_global', bpm: 'fast' }])],
       dir,
     )
-    expect(field.json().error).toBe('op_rejected')
+    expect(field.json().code).toBe('op_rejected')
     expect(field.json().detail.failures[0].usage).toMatch(/^Usage: set_global /)
     expect(readFileSync(path, 'utf8')).toBe(before)
   })
@@ -257,12 +258,23 @@ describe('music command', () => {
     expect(m.length).toBeGreaterThan(20_000)
   })
 
+  it('music render MP3 takes the given bitrate', async () => {
+    const dir = tempDir()
+    const doc = parseMusicFile(readFileSync(await song(dir)))
+    const { bytes, detail } = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    expect(detail).toMatchObject({ format: 'mp3', bitrate: 128 })
+    // the first frame's header: MPEG-1 layer III, bitrate index 9 (128 kbit/s)
+    expect(bytes[0]).toBe(0xff)
+    expect(bytes[1]! & 0xfe).toBe(0xfa)
+    expect(bytes[2]! >> 4).toBe(9)
+  })
+
   it('music render refuses ogg with the reason', async () => {
     const dir = tempDir()
     const path = await song(dir)
     const r = await cli(['music', 'render', path, '--out', 'x.ogg'], dir)
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toMatch(/WebCodecs/)
     expect(existsSync(join(dir, 'x.ogg'))).toBe(false)
   })
@@ -319,7 +331,7 @@ describe('music command', () => {
       expect(bytes.readUInt32BE(16)).toBe(1800)
     } else {
       expect(png.code).toBe(1)
-      expect(png.json().error).toBe('unsupported')
+      expect(png.json().code).toBe('unsupported')
       expect(png.json().message).toMatch(/Chrome, Chromium or Edge/)
     }
   })
@@ -360,7 +372,7 @@ describe('music command', () => {
     expect(fromMid.code, fromMid.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(join(dir, 'mid.gladmusic'))).global.bpm).toBe(100)
     const wrong = await cli(['convert', path, '--to', 'docx'], dir)
-    expect(wrong.json().error).toBe('unsupported')
+    expect(wrong.json().code).toBe('unsupported')
   })
 
   it('convert takes ABC notation both ways', async () => {
@@ -411,7 +423,7 @@ describe('music command', () => {
       ],
       dir,
     )
-    expect(both.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(both.json()).toMatchObject({ code: 'invalid_argument' })
     expect(existsSync(join(dir, 'both.gladmusic'))).toBe(false)
   })
 
@@ -437,7 +449,7 @@ describe('music command', () => {
     expect(chords[0].alternatives.length).toBeGreaterThan(0)
     expect(readFileSync(path, 'utf8')).toBe(before)
     const missing = await cli(['music', 'harmonize', path, '--section', 'q'], dir)
-    expect(missing.json().error).toBe('target_not_found')
+    expect(missing.json().code).toBe('target_not_found')
   })
 
   it('music search sorts the real catalogue and rejects an unknown sort', async () => {
@@ -456,7 +468,7 @@ describe('music command', () => {
     const bad = await cli(['music', 'search', '--sort', 'random'], dir)
     expect(bad.code).toBe(1)
     expect(bad.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       suggestion: expect.stringContaining('popularity'),
     })
   })
@@ -483,7 +495,8 @@ describe('music command', () => {
       cwd: dir,
       env: { ...env, GLADOFFICE_MUSIC_LIBRARY: join(dir, 'nothing-here') },
     })
-    expect(nowhere.json().error).toBe('file_not_found')
+    expect(nowhere.code).toBe(4)
+    expect(nowhere.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'library:music' } })
   })
 
   it('music search with no match lists the values the other filters allow', async () => {
@@ -507,15 +520,15 @@ describe('music command', () => {
     const doc = parseMusicFile(readFileSync(join(dir, 'piece.gladmusic')))
     expect(doc.global.bpm).toBe(first.bpm)
     const again = await cli(['music', 'open', first.id, '--out', 'piece.gladmusic'], dir)
-    expect(again.json().error).toBe('output_exists')
+    expect(again.json().code).toBe('output_exists')
     const unknown = await cli(['music', 'open', 'no-such-piece', '--out', 'n.gladmusic'], dir)
-    expect(unknown.json().error).toBe('target_not_found')
+    expect(unknown.json().code).toBe('target_not_found')
   })
 
   it('guide music says how to bring in a song from a local music model', async () => {
     const all = await run(['guide', 'music'], { cwd: tempDir(), env })
     expect(all.stdout).toContain('YuE2')
-    expect(all.stdout).toContain('create_music')
+    expect(all.stdout).toContain('music_create')
   })
 
   it("guide music lists the op groups and one group's fields", async () => {

@@ -12,7 +12,7 @@ import {
 import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { absolutePath, assertAllowed } from '../fs'
-import { CliError, EXIT, toJsonError, type JsonError } from '../result'
+import { CliError, EXIT, jsonError, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
 import { LAYOUT_VARIANTS } from '@gladoffice/pipelines/slides/outline'
@@ -89,16 +89,18 @@ export const DECK_TOOLS: DeckTool[] = [
       writeFileSync(join(drafts, 'style.md'), String(args.style))
       let check: Outcome
       try {
-        check = await runJson(['slides', 'check', join(drafts, 'outline.json')], ctx)
+        check = withCheckErrors(
+          await runJson(['slides', 'check', join(drafts, 'outline.json')], ctx),
+        )
       } finally {
         rmSync(drafts, { recursive: true, force: true })
       }
       if (check.error) {
-        const { next: _next, notes: _notes, ...detail } = check.error.detail ?? {}
+        const { hint: _hint, notes: _notes, ...detail } = check.error.detail ?? {}
         return {
           error: {
             ...check.error,
-            command: 'deck',
+            tool: 'deck',
             detail,
             suggestion:
               'fix every outline error in detail.issues and call deck_start again; nothing was written',
@@ -121,7 +123,7 @@ export const DECK_TOOLS: DeckTool[] = [
             deck: dir,
             pages: pages.map((title, index) => ({ index, title, file: pageFile(dir, index) })),
             guides: { design: design.ok?.summary ?? null, spec: spec.ok?.summary ?? null },
-            next: `write page 0 ("${pages[0] ?? ''}") with deck_page; one page per call, in order, re-reading style.md's palette and the page's outline entry each time`,
+            hint: `write page 0 ("${pages[0] ?? ''}") with deck_page; one page per call, in order, re-reading style.md's palette and the page's outline entry each time`,
           },
         },
       }
@@ -189,7 +191,7 @@ export const DECK_TOOLS: DeckTool[] = [
         : missing.length
           ? `write page ${missing[0]} ("${pages[missing[0]!] ?? ''}") with deck_page`
           : 'every page has a file: build with deck_build'
-      return { ok: { ...check.ok, detail: { ...check.ok.detail, ...progress, next: then } } }
+      return { ok: { ...check.ok, detail: { ...check.ok.detail, ...progress, hint: then } } }
     },
   },
   {
@@ -239,7 +241,7 @@ export const DECK_TOOLS: DeckTool[] = [
           detail: {
             ...built.ok.detail,
             deck: dir,
-            next: `slides_audit ${out} for geometry, slides_read to confirm the text; deck_replace rebuilds one page from a corrected spec`,
+            hint: `slides_audit ${out} for geometry, slides_read to confirm the text; deck_replace rebuilds one page from a corrected spec`,
           },
         },
       }
@@ -284,7 +286,7 @@ export const DECK_TOOLS: DeckTool[] = [
           detail: {
             ...replaced.ok.detail,
             check: check.ok.detail,
-            next: `slides_audit ${pptx} with slide ${index} to confirm`,
+            hint: `slides_audit ${pptx} with slide ${index} to confirm`,
           },
         },
       }
@@ -307,7 +309,9 @@ async function checkPending(
   const pending = assertAllowed(`${file}.pending`, ctx.env, 'write')
   writeFileSync(pending, JSON.stringify(page, null, 2))
   try {
-    const check = await runJson(['slides', 'check', pending, '--page', String(index)], ctx)
+    const check = withCheckErrors(
+      await runJson(['slides', 'check', pending, '--page', String(index)], ctx),
+    )
     if (check.ok) renameSync(pending, file)
     // the messages name the page file, not the scratch name it was checked under
     const named = (text: string) => text.split(basename(pending)).join(basename(file))
@@ -316,6 +320,20 @@ async function checkPending(
     return check
   } finally {
     rmSync(pending, { force: true })
+  }
+}
+
+/**
+ * `slides check` exits 0 with its findings, like every checker (agent-connector.md, Results
+ * and errors); a stage keeps nothing while `detail.counts.error` is not 0.
+ */
+function withCheckErrors(check: Outcome): Outcome {
+  const errors = (check.ok?.detail?.counts as { error?: number } | undefined)?.error ?? 0
+  if (!check.ok || !errors) return check
+  return {
+    error: jsonError(check.ok.tool, 'invalid_argument', check.ok.summary, {
+      detail: check.ok.detail,
+    }),
   }
 }
 
@@ -382,20 +400,10 @@ function requireOutline(dir: string): Outcome | null {
 }
 
 function fail(
-  reason: JsonError['error'],
+  reason: JsonError['code'],
   message: string,
   detail?: Record<string, unknown>,
   suggestion?: string,
 ): Outcome {
-  return {
-    error: {
-      status: 'error',
-      command: 'deck',
-      code: 1,
-      error: reason,
-      message,
-      ...(suggestion ? { suggestion } : {}),
-      ...(detail ? { detail } : {}),
-    },
-  }
+  return { error: jsonError('deck', reason, message, { suggestion, detail }) }
 }

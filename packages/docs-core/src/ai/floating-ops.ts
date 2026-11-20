@@ -27,7 +27,7 @@ export interface AiWatermarkAccess {
 export type { Watermark }
 
 const HEX = /^#?([0-9a-f]{6})$/i
-const LENGTH_DESC = '"2.54cm", "1in", "72pt", "96px" or a bare number of points'
+const LENGTH_DESC = '"2.54cm", "1in", "72pt", "96px" or a bare number of points (any)'
 
 export const SET_WATERMARK_TOOL: AgentToolDef = {
   name: 'set_watermark',
@@ -39,7 +39,7 @@ export const SET_WATERMARK_TOOL: AgentToolDef = {
       text: { type: ['string', 'null'], description: 'watermark text; null removes the watermark' },
       fontFamily: { type: 'string', description: 'font face (default the document theme face)' },
       color: { type: 'string', description: '"#RRGGBB" (default silver)' },
-      opacity: { type: 'number', description: '0-1 (default 0.5)' },
+      opacity: { type: 'number', minimum: 0, maximum: 1, description: '0-1 (default 0.5)' },
       diagonal: { type: 'boolean', description: 'diagonal (default) or horizontal layout' },
       bold: { type: 'boolean' },
       italic: { type: 'boolean' },
@@ -50,6 +50,7 @@ export const SET_WATERMARK_TOOL: AgentToolDef = {
       },
       scale: {
         type: 'number',
+        exclusiveMinimum: 0,
         description:
           'picture size as a percent of its natural size (default: fit the page inside the margins)',
       },
@@ -203,7 +204,7 @@ export const INSERT_PICTURE_TOOL: AgentToolDef = {
       },
       height: {
         type: ['number', 'string'],
-        description: 'display height; omit to keep the aspect ratio',
+        description: `display height, ${LENGTH_DESC}; omit to keep the aspect ratio`,
       },
       float: FLOAT_SCHEMA,
       altText: { type: 'string', description: 'alternative text (accessibility)' },
@@ -333,7 +334,7 @@ export const INSERT_TEXT_BOX_TOOL: AgentToolDef = {
         type: ['string', 'null'],
         description: '"#RRGGBB" outline (default black); null = no outline',
       },
-      fontSize: { type: 'number', description: 'text size in points' },
+      fontSize: { type: 'number', exclusiveMinimum: 0, description: 'text size in points' },
       align: { type: 'string', enum: ['left', 'center', 'right', 'justify'] },
       bold: { type: 'boolean' },
       color: { type: 'string', description: '"#RRGGBB" text color' },

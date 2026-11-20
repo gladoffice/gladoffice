@@ -158,7 +158,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       ]),
     )
     const r = await run(['sheet', 'apply', out, '--ops', formats, '--json'])
-    expect(r.code).toBe(1)
+    expect(r.code).toBe(4)
     expect(r.json().message).toContain("with paste 'formats' is not available headless")
   })
 
@@ -250,7 +250,18 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       const ops = join(dir, `${op.op}.json`)
       writeFileSync(ops, JSON.stringify([op]))
       const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
-      expect(r.code).toBe(1)
+      // the app runs it: unavailable, needing the app, runnable in the open tab
+      expect(r.code).toBe(4)
+      expect(r.json()).toMatchObject({
+        code: 'unavailable',
+        exit_code: 4,
+        detail: { needs: 'app', run_in: 'live_tab_execute' },
+      })
+      expect(r.json().detail.failures[0]).toMatchObject({
+        code: 'unavailable',
+        needs: 'app',
+        run_in: 'live_tab_execute',
+      })
       expect(r.json().message).toContain(`"${op.op}" is not available headless`)
       expect(r.json().detail.not_available).toContain(op.op)
     }
@@ -262,7 +273,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const bad = join(dir, 'bad.json')
     writeFileSync(bad, JSON.stringify([{ op: 'refresh_pivot', sheet: 'table' }]))
     const r = await run(['sheet', 'apply', out, '--ops', bad, '--json'])
-    expect(r.code).toBe(1)
+    expect(r.code).toBe(4)
     expect(r.json().message).toContain('not available headless')
     expect(r.json().detail.supported).toContain('set_range')
     expect(r.json().detail.supported).toContain('add_chart')

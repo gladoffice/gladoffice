@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-bridge-plank-pixel
+name: Rope bridge plank
+tags: bridge, plank, rope, lashing, crossing
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  P = soil.light
+  S = soil
+  D = soil.shade
+  G = gold
+  H = gold.shade
+  h = gold.light
+pixels
+................
+................
+................
+................
+................
+.PPhHPPPPPPhHPP.
+.SSHHSDDSSSHHSS.
+.SSHHSSSDDSHHSS.
+.DDHHDDDDDDHHDD.
+...HH......HH...
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+................
+................
+................
+................

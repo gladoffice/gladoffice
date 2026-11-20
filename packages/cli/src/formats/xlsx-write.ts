@@ -7,6 +7,7 @@ import {
   decodeCsvBuffer,
   isNumericCell,
   parseCsv,
+  resolveImportDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -95,7 +96,7 @@ export interface TableInput {
   formats?: Record<string, string>
 }
 
-export interface CsvTableOptions {
+interface CsvTableOptions {
   /** decimal separator used by the file; `,` also accepts `.` as a thousands separator */
   decimal?: '.' | ','
 }
@@ -176,24 +177,38 @@ export async function blankWorkbook(sheetName = 'Sheet1'): Promise<Buffer> {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
-/** CSV → table; numeric-looking cells become numbers like the app's importer. */
-export function csvTable(bytes: Uint8Array, name: string, opts: CsvTableOptions = {}): TableInput {
+/**
+ * What `create --from x.csv` adds on top of the workbook Sheets opens the CSV as (csv.ts
+ * csvToXlsx; docs/spec/conversions.md, CSV to a workbook in the CLI): ISO dates as dates, `=`
+ * cells as formulas and, with `decimal: ','`, comma decimals. The rows split as the open
+ * splits them; a cell the open already holds as the command would write it is null.
+ * `cells` counts the CSV's non-empty cells.
+ */
+export function csvTable(
+  bytes: Uint8Array,
+  name: string,
+  opts: CsvTableOptions = {},
+): TableInput & { cells: number } {
   const formats: Record<string, string> = {}
-  const rows = parseCsv(decodeCsvBuffer(bytes)).map((r, rowIndex) =>
-    r.map((v, columnIndex) => {
+  const text = decodeCsvBuffer(bytes)
+  let cells = 0
+  const rows = parseCsv(text, resolveImportDelimiter(text)).map((r, rowIndex) =>
+    r.map((v, columnIndex): Scalar => {
+      if (v !== '') cells++
+      // the open's own typing (apps/sheets native csv_import.rs numeric_value)
+      const opened = isNumericCell(v) ? Number(v) : v
+      if (v.startsWith('=')) return v
       if (opts.decimal === ',') {
         const n = commaDecimalNumber(v)
-        if (n !== undefined) return n
-      } else if (isNumericCell(v)) {
-        return Number(v)
-      }
+        if (n !== undefined) return n === opened ? null : n
+      } else if (isNumericCell(v)) return null
       const date = isoDateSerial(v)
-      if (!date) return v
+      if (!date) return v === opened ? null : v
       formats[`${rowIndex}:${columnIndex}`] = date.format
       return date.serial
     }),
   )
-  return Object.keys(formats).length ? { name, rows, formats } : { name, rows }
+  return Object.keys(formats).length ? { name, rows, formats, cells } : { name, rows, cells }
 }
 
 export function cellEditsFromTable(
@@ -481,3 +496,6 @@ export async function writeWorkbook(
     }
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const XLSX_WRITE_WARNING_CODES = ['theme_colors_flattened'] as const

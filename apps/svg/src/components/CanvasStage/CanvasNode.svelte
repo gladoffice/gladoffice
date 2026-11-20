@@ -6,7 +6,10 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
+  import { clipShapeOf, drawnChildren } from '../../model/clip'
   import {
+    clipId,
+    effectAttributes,
     polygonPoints,
     preservedAttributes,
     RENDER_ID_PREFIX,
@@ -31,24 +34,28 @@
     node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
   )
   const nextAncestors = $derived(new Set(ancestors).add(id))
+  // a kept clip-path (preserved attributes) stays unless the group is a clipping group
 </script>
 
 {#if node && node.visible && !ancestors.has(id)}
   {#if node.type === 'group'}
     <g
       {...preservedAttributes(node)}
+      {...effectAttributes(node, idPrefix)}
+      {...clipShapeOf({ nodes }, node) ? { 'clip-path': `url(#${clipId(node.id, idPrefix)})` } : {}}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}
     >
-      {#each node.children as childId (childId)}
+      {#each drawnChildren({ nodes }, node) as childId (childId)}
         <CanvasNode {nodes} id={childId} ancestors={nextAncestors} />
       {/each}
     </g>
   {:else if node.type === 'foreign'}
     <g
+      {...effectAttributes(node, idPrefix)}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}

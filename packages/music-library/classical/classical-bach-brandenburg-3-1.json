@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-brandenburg-3-1",
+  "name": "Brandenburg Concerto No. 3, BWV 1048, I",
+  "popularity": 73,
+  "work": "Brandenburg Concerto No.3, BWV 1048 — I",
+  "composer": "Johann Sebastian Bach",
+  "description": "This opening concerto movement brings violin, viola, cello and double bass together in G major. Its bright two-beat pulse gives a video introduction a sense of motion.",
+  "sourceNote": "Brandenburg Concerto No.3, BWV 1048 — I. strings continuo; whole source movement/piece: measure ordinals 1-137 of 223; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 3508116; Bwv1048: Brandenburg Concerto III in G major - all strings version; original archive mxl/8/19/QmQfigGcf1JGd3nyj9CpqNPM3pPgQcfac4e8B1KRYu1Yx7.mxl; source measure ordinals 1-137 of 223 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-brandenburg-3-1.gladmusic"
+}

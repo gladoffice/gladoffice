@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-hungarian-rhapsody-2",
+  "name": "Hungarian Rhapsody No. 2, S. 244/2",
+  "popularity": 90,
+  "work": "Hungarian Rhapsody No.2, S.244/2",
+  "composer": "Franz Liszt",
+  "description": "This solo piano rhapsody in C-sharp minor combines a reflective mood with a driving two-beat pulse. It brings energy to an extended game sequence or animation.",
+  "sourceNote": "Hungarian Rhapsody No.2, S.244/2. piano; whole source movement/piece: measure ordinals 1-463 of 463; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2577171; Liszt- Hungarian Rhapsody No. 2; original archive mxl/6/51/QmNW7Bo6DVVF1HUYxRJsnFD2zbE71p6fCaE4ZqhZgkSYP8.mxl; source measure ordinals 1-463 of 463 (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/liszt-hungarian-rhapsody-2.gladmusic",
+  "key": "C# minor"
+}

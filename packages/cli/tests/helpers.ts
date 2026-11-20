@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll } from 'vitest'
 import { runCli, type RunOptions } from '../src/cli'
 
@@ -123,4 +124,29 @@ export function tinyGlb(): string {
   head.writeUInt32LE(text.length, 12)
   head.writeUInt32LE(0x4e4f534a, 16)
   return `data:model/gltf-binary;base64,${Buffer.concat([head, text]).toString('base64')}`
+}
+
+/** the business deck of pptx-engine's fixtures (5 slides, a picture) */
+export const BUSINESS_DECK = join(__dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx')
+
+/** the main part's content type of each PowerPoint form the Slides editor opens */
+const DECK_TYPES = {
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
+  pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+  ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml',
+  potx: 'application/vnd.openxmlformats-officedocument.presentationml.template.main+xml',
+} as const
+
+/**
+ * The business deck as a real .pptm, .ppsx or .potx: the same parts with the main part's
+ * content type PowerPoint writes for that form, saved as `<dir>/<name>.<ext>`.
+ */
+export function deckAs(ext: keyof typeof DECK_TYPES, dir: string, name = 'deck'): string {
+  const zip = unzipSync(new Uint8Array(readFileSync(BUSINESS_DECK)))
+  const types = strFromU8(zip['[Content_Types].xml']!)
+  if (!types.includes(DECK_TYPES.pptx)) throw new Error('the business deck has no pptx main part')
+  zip['[Content_Types].xml'] = strToU8(types.replace(DECK_TYPES.pptx, DECK_TYPES[ext]))
+  const path = join(dir, `${name}.${ext}`)
+  writeFileSync(path, zipSync(zip))
+  return path
 }

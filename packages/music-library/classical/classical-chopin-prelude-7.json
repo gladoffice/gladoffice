@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-prelude-7",
+  "name": "Prelude in A major, Op. 28 No. 7",
+  "popularity": 56,
+  "work": "Prelude in A major, Op.28 No.7",
+  "composer": "Frédéric Chopin",
+  "description": "A bright piano prelude in A major with an easy three-beat lilt. At just over half a minute, it fits a short slideshow or the closing moments of a video.",
+  "sourceNote": "Prelude in A major, Op.28 No.7. piano; No.7 Andantino. From PDMX per-score 6264321; complete original A-major score (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/chopin-prelude-7.gladmusic"
+}

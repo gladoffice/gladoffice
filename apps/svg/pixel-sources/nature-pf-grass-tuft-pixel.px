@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-pf-grass-tuft-pixel
+name: Grass tuft
+tags: grass, blades, tuft, meadow, foliage
+category: nature
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  G = grass
+  g = grass.light
+  V = grass.shade
+pixels
+................
+................
+................
+................
+................
+.........K......
+...K....KGK.....
+...Kg...KGK.K...
+.K.KgK.KGGKKVK..
+.Kg.KgKKGGKKVK..
+..KgKggKGGKGK.K.
+K.KggggKGGGGKKVK
+.KgggGgGGGGVVKVK
+..KggGGGGGGVVVK.
+...KgGGGGGVVVK..
+....KKKKKKKKKK..

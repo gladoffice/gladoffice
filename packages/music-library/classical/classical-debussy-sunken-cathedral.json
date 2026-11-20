@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-sunken-cathedral",
+  "name": "The Sunken Cathedral — Préludes I, X",
+  "popularity": 63,
+  "work": "Préludes I — X La cathédrale engloutie",
+  "composer": "Claude Debussy",
+  "description": "This C major piano prelude flows in broad 6/4 time. At nearly six minutes, it can carry a long animated scene or a sequence of slides.",
+  "sourceNote": "Préludes I — X La cathédrale engloutie. piano; X La cathédrale engloutie. From PDMX per-score 6305197 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/debussy-sunken-cathedral.gladmusic"
+}

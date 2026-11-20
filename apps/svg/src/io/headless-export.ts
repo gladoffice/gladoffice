@@ -29,6 +29,8 @@ interface HeadlessExport {
   mimeType: string
   /** what the user should know, in their language (a container fallback, fonts not carried) */
   notices: string[]
+  /** Lottie and dotLottie: what the Lottie subset left out (the dialog's Warnings, English) */
+  warnings?: string[]
 }
 
 export async function exportSvgAs(
@@ -44,12 +46,12 @@ export async function exportSvgAs(
   const notices: string[] = []
 
   if (format === 'lottie' || format === 'dotlottie') {
-    const { lottie } = exportLottie(project)
+    const { lottie, warnings } = exportLottie(project)
     const bytes =
       format === 'lottie'
         ? new TextEncoder().encode(lottieText(lottie))
         : await dotLottieBytes(project, lottie, stem)
-    return { name, bytes, mimeType: entry.mimeType, notices }
+    return { name, bytes, mimeType: entry.mimeType, notices, warnings }
   }
 
   // the dialog offers video and GIF only for a drawing that moves

@@ -24,7 +24,7 @@ const SUBCOMMANDS = ['install', 'uninstall', 'list']
 export const mcpCommand: CommandDef = {
   name: 'mcp',
   summary:
-    "Serve every command as a Model Context Protocol tool: on stdio for an MCP client on this machine (`claude mcp add --transport stdio gladoffice -- gladoffice mcp`, Cursor, Claude Desktop), or with --http as a Streamable HTTP server that clients on other machines reach by URL. Over HTTP, files travel too: PUT /files/<name> uploads one and every tool takes http(s) URLs in place of paths; outputs come back as download URLs and, when small, as embedded resources. Ops, specs and Markdown are passed inline either way; a new deck goes through deck_start, deck_page and deck_build. `mcp install <agent|all>` registers the stdio server in a coding agent's MCP config (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf); `mcp uninstall <agent>` removes it; `mcp list` shows where each agent stands. The apply tools advertise their ops by name; the model reads each group's fields with the guide tool when it needs them, so the tool list stays small.",
+    "Serve every command as a Model Context Protocol tool: on stdio for an MCP client on this machine (`claude mcp add --transport stdio gladoffice -- gladoffice mcp`, Cursor, Claude Desktop), or with --http as a Streamable HTTP server that clients on other machines reach by URL. Over HTTP, files travel too: PUT /files/<name> uploads one and every tool takes http(s) URLs in place of paths; outputs come back as download URLs and, when small, as embedded resources. Ops, specs and Markdown are passed inline either way; a new deck goes through deck_start, deck_page and deck_build. `mcp install <agent|all>` registers the stdio server in a coding agent's MCP config (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf); `mcp uninstall <agent>` removes it; `mcp list` shows where each agent stands. The guide tool lists the apply tools' ops by group and gives a group's fields when the model needs them, so the tool list stays small.",
   usage:
     'mcp [--http <port> [--host <addr>] [--token <secret>]] | mcp install <agent|all> [--dir <path>] [--force] | mcp uninstall <agent|all> [--dir <path>] [--force] | mcp list',
   quiet: (args) => args.positionals.length === 0,
@@ -37,7 +37,8 @@ export const mcpCommand: CommandDef = {
     {
       name: 'host',
       value: 'addr',
-      description: 'address to bind with --http (default: 127.0.0.1; another address, e.g. 0.0.0.0, needs --token)',
+      description:
+        'address to bind with --http (default: 127.0.0.1; another address, e.g. 0.0.0.0, needs --token)',
     },
     {
       name: 'token',
@@ -427,3 +428,6 @@ function edit(
     detail: { launcher: bin, launch, agents: rows, ...(host ? { native_host: host } : {}) },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MCP_INSTALL_WARNING_CODES = ['native_host_failed', 'temporary_install'] as const

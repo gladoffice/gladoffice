@@ -20,9 +20,9 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'apply',
     description:
-      'Edit a .gladmusic score with a batch of ops, listed by name: read guide("music", <group>) for their fields first. ' +
+      'Edit a .gladmusic score with a batch of ops, listed in guide("music"): read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. detail.check counts the checker findings.',
+      'detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
@@ -42,17 +42,23 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'read',
     readOnly: true,
+    images: true,
     description:
-      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
     positionals: [{ key: 'file', description: 'path of the picture' }],
-    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+    options: [
+      {
+        key: 'part',
+        choices: ['layers', 'selection', 'history', 'pixels', 'preview'],
+      },
+    ],
   },
   {
     name: 'image_apply',
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Browser and model ops are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
@@ -63,7 +69,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'out',
+      { key: 'out', description: 'png jpg webp gif tif psd tga bmp' },
+      { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
+      { key: 'lossless', kind: 'boolean', description: 'webp' },
+      { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
       'force',
     ],
   },
@@ -77,13 +86,13 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
   },
   {
-    name: 'create_music',
+    name: 'music_create',
     command: 'music',
     verb: 'create',
     description:
       'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply; or from ABC notation (abc). Ready-made music: music_library_search.',
     options: [
-      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      { key: 'out', description: 'output .gladmusic path', required: true },
       'title',
       { key: 'key', description: '"D major", "A minor" (default C major)' },
       { key: 'bpm', kind: 'number', description: 'tempo (default by style)' },
@@ -111,14 +120,13 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     name: 'music_render',
     command: 'music',
     verb: 'render',
-    readOnly: true,
     description:
       "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'out',
-        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path (required)',
+        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path',
         required: true,
       },
       {
@@ -148,10 +156,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       { key: 'section', description: 'section id', required: true },
-      { key: 'bar', kind: 'integer', description: 'first bar' },
-      { key: 'to_bar', option: 'to-bar', kind: 'integer', description: 'last bar' },
+      { key: 'bar', kind: 'integer', min: 1, description: 'first bar' },
+      { key: 'to_bar', option: 'to-bar', kind: 'integer', min: 1, description: 'last bar' },
       { key: 'track', description: 'melody track' },
-      { key: 'voice', kind: 'integer', description: '1-8' },
+      { key: 'voice', kind: 'integer', min: 1, max: 8 },
     ],
   },
   {
@@ -160,7 +168,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the GladOffice music library (about 1,100 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, instruments) and filters (each a comma-separated list, any value matching). Then music_library_open.',
+      'Search the GladOffice music library (about 1,300 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, tags such as boss fight, dungeon, wedding or Christmas, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
     positionals: [{ key: 'query', description: 'words, any language', optional: true }],
     options: [
       { key: 'style', description: 'style ids, groups or regions' },
@@ -169,6 +177,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         description: 'calm, happy, playful, epic… (no match lists the moods there are)',
       },
       { key: 'use', description: 'video, podcast, game…' },
+      {
+        key: 'tag',
+        description:
+          'game scenes (game-battle, game-boss, game-dungeon, game-town, game-victory…), game genres (rpg, pixel…), occasions (wedding, christmas…), topics, feelings (romantic, sad…)',
+      },
       { key: 'instrument', description: 'piano, guitar…' },
       { key: 'place', description: 'china, ireland…' },
       { key: 'tempo', description: 'slow, medium, fast' },
@@ -185,10 +198,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'open',
     description: 'Copy a music library piece into a new .gladmusic file.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
-    options: [
-      { key: 'out', description: 'output .gladmusic path (required)', required: true },
-      'force',
-    ],
+    options: [{ key: 'out', description: 'output .gladmusic path', required: true }, 'force'],
   },
   {
     name: 'model3d_read',
@@ -209,9 +219,9 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'model3d',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of ops, listed by name: read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
+      'Edit a 3D scene (.glb) with a batch of ops, listed in guide("3d"): read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. Writes GLB; detail.check counts checker findings.',
+      'Writes GLB; detail.check counts checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
     options: [
       {
@@ -261,7 +271,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Create a 3D scene (.glb), empty or with a first batch of model3d_apply ops; a rejected op writes nothing.',
     options: [
-      { key: 'out', description: 'output .glb path (required)', required: true },
+      { key: 'out', description: 'output .glb path', required: true },
       {
         key: 'ops',
         kind: OPS_JSON,
@@ -293,9 +303,9 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'apply',
     description:
-      'Edit an SVG drawing (.svg) with a batch of ops, listed by name: read guide("svg", <group>) for their fields first. ' +
+      'Edit an SVG drawing (.svg) with a batch of ops, listed in guide("svg"): read guide("svg", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "Atomic: a rejected op writes nothing. Writes an SVG any browser plays, the editor's model inside.",
+      "Writes an SVG any browser plays, the editor's model inside.",
     positionals: [{ key: 'file', description: 'path of the .svg' }],
     options: [
       {
@@ -316,7 +326,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'create',
     description: 'Create an empty SVG drawing (.svg) to fill with svg_apply.',
     options: [
-      { key: 'out', description: 'output .svg path (required)', required: true },
+      { key: 'out', description: 'output .svg path', required: true },
       { key: 'width', kind: 'number', description: 'px', required: true },
       { key: 'height', kind: 'number', description: 'px', required: true },
       { key: 'background', description: '#rrggbb' },
@@ -329,28 +339,28 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
   },
   {
     name: 'audio_apply',
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
+      'Edit a sound file with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. Saves the mix.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'Saves the mix.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [
       {
         key: 'ops',
         kind: OPS_JSON,
         typed: 'audio-ops',
-        description: 'JSON array of audio ops, every entry with "op"',
+        description: 'JSON array of ops, each with "op"',
         required: true,
       },
       'dry-run',
-      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'out', description: '.wav, .flac or .mp3 (default: in place)' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
     ],
@@ -361,26 +371,26 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a WAV or FLAC file: clipping, loudness against a target, silence at the start or end, DC offset.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'Check a sound file: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
   },
   {
     name: 'audio_render',
     command: 'audio',
     verb: 'render',
-    readOnly: true,
-    description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    description: 'Write the mix of a sound file as WAV, FLAC or MP3.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [
-      { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
+      { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
-      { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       {
         key: 'bitrate',
         kind: 'integer',
-        description: 'MP3 kbit/s (default 192)',
+        description: 'MP3 kbit/s',
       },
+      { key: 'labels', kind: 'boolean', description: 'a file per range label' },
       'force',
     ],
   },

@@ -96,9 +96,6 @@ export function hsvToRgb(hsv: HSV, alpha: number): RGBA {
 export function paintPreview(paint: Paint): string {
   if (paint.kind === 'none') return 'transparent'
   if (paint.kind === 'solid') return paint.color
-  const dx = paint.to.x - paint.from.x
-  const dy = paint.to.y - paint.from.y
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
   const stops = [...paint.stops]
     .sort((a, b) => a.offset - b.offset)
     .map(
@@ -106,6 +103,10 @@ export function paintPreview(paint: Paint): string {
         `${rgbaString({ ...parseColor(stop.color), a: stop.opacity })} ${stop.offset * 100}%`,
     )
     .join(', ')
+  if (paint.kind === 'radial-gradient') return `radial-gradient(circle, ${stops})`
+  const dx = paint.to.x - paint.from.x
+  const dy = paint.to.y - paint.from.y
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
   return `linear-gradient(${angle}deg, ${stops})`
 }
 
@@ -121,6 +122,29 @@ export function defaultGradient(color: string): Paint {
   }
 }
 
+type Box = { x: number; y: number; width: number; height: number }
+
+// + 0 turns -0 into 0
+const round = (value: number) => Math.round(value * 100) / 100 + 0
+
+/**
+ * A radial gradient centred in `box` (the shape's own box) with half its longer side as
+ * radius, stops as `defaultGradient`; without a box it sits on 0 to 100 like that one
+ * (docs/spec/svg-editor.md, Radial gradients).
+ */
+export function defaultRadialGradient(color: string, box?: Box): Paint {
+  const { x, y, width, height } = box ?? { x: 0, y: 0, width: 100, height: 100 }
+  return {
+    kind: 'radial-gradient',
+    center: { x: round(x + width / 2), y: round(y + height / 2) },
+    radius: round(Math.max(width, height) / 2) || 50,
+    stops: [
+      { offset: 0, color, opacity: 1 },
+      { offset: 1, color: '#a9d0ff', opacity: 1 },
+    ],
+  }
+}
+
 type LinearGradient = Extract<Paint, { kind: 'linear-gradient' }>
 
 /** The gradient's direction in whole degrees, 0 to 359: 0 runs left to right, 90 top to bottom. */
@@ -129,19 +153,12 @@ export function gradientAngle(paint: LinearGradient): number {
   return ((Math.round(degrees) % 360) + 360) % 360
 }
 
-// + 0 turns -0 into 0
-const round = (value: number) => Math.round(value * 100) / 100 + 0
-
 /**
  * The gradient turned to `angle` degrees (docs/spec/svg-editor.md, Gradient direction):
  * its line runs through the centre of `box` (the shape's own box) and is as long as the
  * box's extent in that direction; without a box the current line turns about its middle.
  */
-export function gradientAtAngle(
-  paint: LinearGradient,
-  angle: number,
-  box?: { x: number; y: number; width: number; height: number },
-): LinearGradient {
+export function gradientAtAngle(paint: LinearGradient, angle: number, box?: Box): LinearGradient {
   const radians = (angle * Math.PI) / 180
   const dx = Math.cos(radians)
   const dy = Math.sin(radians)

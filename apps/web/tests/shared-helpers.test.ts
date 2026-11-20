@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { editorHelpers, sharedHelpers, uiShapes } from '../config/shared-helpers'
+import { editorHelpers, opCatalog, sharedHelpers, uiShapes } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
 
 const repo = resolve(__dirname, '../../..')
@@ -93,5 +93,19 @@ describe('the design editor in the export-fonts chunk', () => {
       )
     }
     expect(sharedLibraryChunk('/repo/packages/artboard/src/utils/factory.ts')).toBeUndefined()
+  })
+})
+
+describe('the op catalogue chunk', () => {
+  it("the op aliases join the op catalogue's chunk", () => {
+    // op-alias.ts on its own was one request more in Code's, Music's and Audio's first opens
+    for (const file of ['packages/platform/src/op-catalog.ts', 'packages/platform/src/op-alias.ts'])
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('op-catalog')
+    // the normalizer imports nothing, so it takes nothing else into the chunk
+    expect(readFileSync(resolve(repo, 'packages/platform/src/op-alias.ts'), 'utf8')).not.toMatch(
+      /^\s*import\s(?!type\s)[^'"]*['"]/m,
+    )
+    expect(opCatalog.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
+    expect(opCatalog.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
   })
 })

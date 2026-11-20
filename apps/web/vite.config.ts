@@ -31,7 +31,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
-  fontsUrl,
+  fontsUrls,
   imagesUrls,
   musicUrl,
   outDir,
@@ -110,13 +110,18 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
     // the music library's own origin; empty: it is with the template files
     'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
+    // the font sites, comma-separated; a build without them serves its own fonts/ folder
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
-      fontsUrl ?? (command === 'build' ? ownFonts : ''),
+      fontsUrls?.join(',') ?? (command === 'build' ? ownFonts : ''),
     ),
     // the 3D editor's switch (docs/spec/architecture.md, Feature switches)
     __GLADOFFICE_FEATURE_3D__: JSON.stringify(feature3d ? 'on' : 'off'),
     __GLADOFFICE_FEATURE_SVG__: JSON.stringify(featureSvg ? 'on' : 'off'),
     __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(featureVideo ? 'on' : 'off'),
+    // the CLI's switch, defined so the constant exists; the app does not read it
+    __GLADOFFICE_FEATURE_BETA_FORMATS__: JSON.stringify(
+      process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
+    ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),

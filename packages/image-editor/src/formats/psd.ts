@@ -2,7 +2,8 @@
 // PSD in and out with its layers, with ag-psd (MIT), loaded the first time a PSD opens or
 // saves (docs/spec/image-editor.md, Formats and Full picture editor → Layer model). Blend
 // modes, masks, groups and adjustment layers are kept both ways; an adjustment layer goes
-// as ag-psd has it (`LayerData.psd`), turned into ours on the page; effects are not kept.
+// as ag-psd has it (`LayerData.psd`), turned into ours on the page; of the layer effects, the
+// four of our layer styles are kept (psd-effects.ts).
 import {
   initializeCanvas,
   readPsd,
@@ -13,6 +14,7 @@ import {
 } from 'ag-psd'
 import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
+import { styleFromPsd, styleToPsd } from './psd-effects'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
 initializeCanvas(
@@ -95,6 +97,8 @@ function placeMask(mask: NonNullable<PsdLayer['mask']>, width: number, height: n
 export function decodePsd(file: Uint8Array): { width: number; height: number; layers: LayerData[] } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
   const { width, height } = psd
+  // the selected layer (Photoshop's layer selection ids) is the active one
+  const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
   const layers: LayerData[] = []
   let ids = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
@@ -109,6 +113,7 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
         data.mask = { visible: !layer.mask.disabled, pixels: placeMask(layer.mask, width, height) }
+      if (layer.id !== undefined && selected.has(layer.id)) data.active = true
       if (layer.children) {
         data.id = ++ids
         data.kind = 'group'
@@ -122,6 +127,8 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
       } else if (layer.imageData) {
         data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
+        const style = styleFromPsd(layer.effects)
+        if (style) data.style = style
       } else continue
       layers.push(data)
     }
@@ -146,10 +153,12 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
     return group
   }
   const known = new Set(layers.filter((l) => l.kind === 'group' && l.id !== undefined).map((l) => l.id))
-  for (const layer of layers) {
+  let selected: number | undefined
+  for (const [i, layer] of layers.entries()) {
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined ? groupOf(layer.id) : layer.kind === 'group' ? { children: [] } : {}
-    Object.assign(out, { name: layer.name, hidden: !layer.visible, opacity: layer.opacity })
+    Object.assign(out, { name: layer.name, hidden: !layer.visible, opacity: layer.opacity, id: i + 1 })
+    if (layer.active) selected = i + 1
     if (layer.kind === 'group') {
       out.opened = !layer.folded
       out.blendMode = BLENDS[layer.blend ?? 'passThrough']
@@ -157,7 +166,10 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       out.blendMode = BLENDS[layer.blend && layer.blend !== 'passThrough' ? layer.blend : 'normal']
       if (layer.kind === 'adjustment') {
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
-      } else Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+      } else {
+        Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+        if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
+      }
     }
     if (layer.mask)
       out.mask = {
@@ -172,5 +184,14 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
     const into = layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root
     into.push(out)
   }
-  return writePsdUint8Array({ width, height, imageData: flat, children: root }, { noBackground: true })
+  return writePsdUint8Array(
+    {
+      width,
+      height,
+      imageData: flat,
+      children: root,
+      ...(selected !== undefined ? { imageResources: { layerSelectionIds: [selected] } } : {}),
+    },
+    { noBackground: true },
+  )
 }

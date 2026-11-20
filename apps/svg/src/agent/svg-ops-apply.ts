@@ -17,6 +17,7 @@ import {
 import { isBoneDescendant } from '../bones/pose'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { parsePathData } from '../engine/path'
+import type { AnchorRef } from '../engine/path-edit'
 import { isConvertibleToPath } from '../engine/to-path'
 import { alignNodes, distributeNodes, type AlignMode } from '../model/align'
 import {
@@ -29,13 +30,19 @@ import {
   createRect,
   createText,
 } from '../model/factories'
+import { clipRefusal } from '../model/clip'
+import { takesMarkers } from '../model/markers'
+import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
 import type {
   AnimatableProperty,
+  BlendMode,
   BoneId,
+  DropShadow,
   Easing,
   EasingPresetName,
   KeyframeValue,
+  MarkerKind,
   NodeId,
   Paint,
   Project,
@@ -46,6 +53,7 @@ import type {
 } from '../model/types'
 import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
+import { MakeClipCommand, ReleaseClipCommand } from '../store/clip-actions'
 import { ConvertToPathCommand } from '../store/path-commands'
 import { SetProjectTimingCommand } from '../store/project-commands'
 import {
@@ -64,11 +72,14 @@ import {
   type TrackTarget,
 } from '../store/track-commands'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
+import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 
 export interface Context {
   clip?: Clipper
   created: string[]
+  /** what the op did that the caller may not expect (the result lists them) */
+  warnings: { code: string; message: string }[]
 }
 
 export type Op = { op: SvgOpName } & Record<string, unknown>
@@ -88,6 +99,14 @@ const nodesOf = (project: Project, ids: string[]) => ids.map((id) => nodeOf(proj
 function boneOf(project: Project, id: string) {
   const bone = project.bones?.[id]
   if (bone) return bone
+  // an IK id given where a bone belongs: name the bone it meant
+  const ik = (project.ik ?? []).find((constraint) => constraint.id === id)
+  if (ik)
+    throw new OpError(
+      `no bone "${id}": "${id}" is an IK constraint; its target bone is "${ik.targetId}"`,
+      'target_not_found',
+      { did_you_mean: ik.targetId },
+    )
   const guess = didYouMean(id, Object.keys(project.bones ?? {}))
   throw new OpError(`no bone "${id}"`, 'target_not_found', {
     ...(guess ? { did_you_mean: guess } : {}),
@@ -133,8 +152,12 @@ function freshId(project: Project, wanted: unknown, prefix: string, taken = used
 // ── values ─────────────────────────────────────────────────────────────
 
 interface GradientInput {
+  type?: 'linear' | 'radial'
   from: Vec2
   to: Vec2
+  center: Vec2
+  radius: number
+  focal?: Vec2
   stops: { offset: number; color: string; opacity?: number }[]
 }
 
@@ -142,17 +165,26 @@ function paintOf(value: unknown): Paint {
   if (value === 'none') return { kind: 'none' }
   if (typeof value === 'string') return { kind: 'solid', color: value.toLowerCase() }
   const g = value as GradientInput
+  const stops = [...g.stops]
+    .sort((a, b) => a.offset - b.offset)
+    .map((stop) => ({
+      offset: stop.offset,
+      color: stop.color.toLowerCase(),
+      opacity: stop.opacity ?? 1,
+    }))
+  if (g.type === 'radial')
+    return {
+      kind: 'radial-gradient',
+      center: { x: g.center.x, y: g.center.y },
+      radius: g.radius,
+      ...(g.focal ? { focal: { x: g.focal.x, y: g.focal.y } } : {}),
+      stops,
+    }
   return {
     kind: 'linear-gradient',
     from: { x: g.from.x, y: g.from.y },
     to: { x: g.to.x, y: g.to.y },
-    stops: [...g.stops]
-      .sort((a, b) => a.offset - b.offset)
-      .map((stop) => ({
-        offset: stop.offset,
-        color: stop.color.toLowerCase(),
-        opacity: stop.opacity ?? 1,
-      })),
+    stops,
   }
 }
 
@@ -321,6 +353,17 @@ function keyValue(
   if (property === 'strokeWidth' && value < 0) throw new OpError('strokeWidth keys are 0 or more')
   return value
 }
+
+/** transform's fields and the property each one sets */
+const TRANSFORM_FIELDS = [
+  ['x', 'x'],
+  ['dx', 'x'],
+  ['y', 'y'],
+  ['dy', 'y'],
+  ['rotation', 'rotation'],
+  ['scaleX', 'scaleX'],
+  ['scaleY', 'scaleY'],
+] as const satisfies readonly (readonly [string, AnimatableProperty])[]
 
 const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>
   project.tracks.find((track) => isTrackOf(track, target, property))
@@ -550,6 +593,23 @@ export const APPLY: Record<SvgOpName, Apply> = {
     context.created.push(id)
     return unchanged(project, next, 'these layers cannot be grouped (a group with its own layer?)')
   },
+  clip(project, op, context) {
+    nodesOf(project, ids(op))
+    const refusal = clipRefusal(project, ids(op))
+    if (refusal) throw new OpError(refusal)
+    const id = freshId(project, op.id, 'clip')
+    const next = MakeClipCommand(
+      ids(op),
+      createGroup({ id, name: s(op, 'name') ?? 'Clip group' }),
+    ).apply(project)
+    context.created.push(id)
+    return unchanged(project, next, 'these layers cannot be grouped (a group with its own layer?)')
+  },
+  releaseClip(project, op) {
+    const group = groupOf(project, s(op, 'id')!)
+    if (!group.clip) throw new OpError(`"${group.id}" is no clipping group`)
+    return ReleaseClipCommand(group.id).apply(project)
+  },
   ungroup(project, op) {
     const group = groupOf(project, s(op, 'id')!)
     return UngroupCommand(group.id).apply(project)
@@ -568,8 +628,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
     return next
   },
   setStyle(project, op) {
-    if (op.fill === undefined && op.stroke === undefined && op.opacity === undefined)
-      throw new OpError('give fill, stroke or opacity')
+    if (
+      ['fill', 'stroke', 'opacity', 'blur', 'shadow', 'blend', 'markerStart', 'markerEnd'].every(
+        (key) => op[key] === undefined,
+      )
+    )
+      throw new OpError('give fill, stroke, opacity, blur, shadow, blend or a marker')
     let next = project
     for (const node of nodesOf(project, ids(op))) {
       const patch: NodePropsPatch = defined({
@@ -577,6 +641,22 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...(op.fill !== undefined ? { fill: paintOf(op.fill) } : {}),
         ...(op.stroke !== undefined ? { stroke: strokeOf(op.stroke, node.stroke) } : {}),
       })
+      for (const key of ['markerStart', 'markerEnd'] as const) {
+        if (op[key] === undefined) continue
+        if (!takesMarkers(node))
+          throw new OpError(
+            `"${node.id}" is a ${node.type}; markers go on lines, paths and polygons`,
+          )
+        patch[key] = op[key] === 'none' ? undefined : (op[key] as MarkerKind)
+      }
+      if (op.blend !== undefined)
+        patch.blend = op.blend === 'normal' ? undefined : (op.blend as BlendMode)
+      if (op.blur !== undefined) patch.blur = clampBlur(n(op, 'blur')!) || undefined
+      if (op.shadow !== undefined)
+        patch.shadow =
+          op.shadow === 'none'
+            ? undefined
+            : normalizeShadow(op.shadow as Partial<DropShadow>, node.shadow ?? DEFAULT_SHADOW)
       next = SetNodePropsCommand([node.id], patch).apply(next)
     }
     return next
@@ -584,6 +664,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
   transform(project, op) {
     let next = project
     for (const node of nodesOf(project, ids(op))) {
+      // a keyed property shows its keys, never the base value: refuse rather than change nothing
+      for (const [field, property] of TRANSFORM_FIELDS)
+        if (op[field] !== undefined && trackOf(project, node.id, property)?.keyframes.length)
+          throw new OpError(
+            `"${node.id}" has ${property} keys, so a transform would not show; change them with setKeys {node:"${node.id}", property:"${property}", keys:[…]} (or removeTrack, then transform)`,
+          )
       const t = node.transform
       const patch: Partial<Transform> = defined({
         x: (n(op, 'x') ?? t.x) + (n(op, 'dx') ?? 0),
@@ -620,6 +706,16 @@ export const APPLY: Record<SvgOpName, Apply> = {
           .join(', ')}`,
       )
     return ConvertToPathCommand(project, ids(op))!.apply(project)
+  },
+  reversePath: (project, op) => reversePathsOp(project, ids(op)),
+  simplifyPath: (project, op) => simplifyPathsOp(project, ids(op), n(op, 'tolerance')),
+  breakPath: (project, op) =>
+    breakPathOp(project, s(op, 'id')!, op as unknown as { subpath: number; index: number }),
+  joinPath: (project, op) =>
+    joinPathOp(project, s(op, 'id')!, op.from as AnchorRef, op.to as AnchorRef),
+  offsetPath(project, op, context) {
+    if (!context.clip) throw new OpError('offsetPath needs the async batch runner')
+    return offsetPaths(project, ids(op), n(op, 'distance')!, context.clip)
   },
   boolean(project, op, context) {
     nodesOf(project, ids(op))
@@ -759,6 +855,13 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (next === project)
       throw new OpError(`"${bone.id}" or its parent already has IK; remove that constraint first`)
     context.created.push(id, targetId)
+    const chain = next.ik!.find((constraint) => constraint.id === id)!.boneIds
+    const ignored = chain.filter((boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length)
+    if (ignored.length)
+      context.warnings.push({
+        code: 'ik_ignores_keys',
+        message: `the IK solves ${chain.join(' and ')}, so their rotation keys are ignored while it is on: ${ignored.map((b) => `${b} rotation`).join(', ')} (kept; removeIk brings them back, removeTrack drops them)`,
+      })
     return next
   },
   removeIk(project, op) {

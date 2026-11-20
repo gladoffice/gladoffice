@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-funeral-march",
+  "name": "Funeral March — Piano Sonata No. 2, Op. 35, III",
+  "popularity": 92,
+  "work": "Piano Sonata No.2, Op.35 — III Funeral March",
+  "composer": "Frédéric Chopin",
+  "description": "The third movement of Chopin's second piano sonata is a funeral march in B-flat minor. Its firm tread and solemn mood suit a memorial event or a reflective video ending.",
+  "sourceNote": "Piano Sonata No.2, Op.35 — III Funeral March. piano; whole source movement/piece: measure ordinals 1-85 of 85; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 4527441; Frederic chopin piano sonata 2 op35 3 funeral march; original archive mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl; source measure ordinals 1-85 of 85 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-funeral-march.gladmusic",
+  "key": "Bb minor"
+}

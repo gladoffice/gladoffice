@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-macdowell-wild-rose",
+  "name": "To a Wild Rose — Woodland Sketches, Op. 51, I",
+  "popularity": 55,
+  "work": "Woodland Sketches, Op.51 — I To a Wild Rose",
+  "composer": "Edward MacDowell",
+  "description": "A short piano sketch in A major opens MacDowell's Woodland Sketches. Its gentle two-beat flow makes a bright backdrop for meditation or a slideshow.",
+  "sourceNote": "Woodland Sketches, Op.51 — I To a Wild Rose. piano; I To a Wild Rose. From PDMX per-score 5876486 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/macdowell-wild-rose.gladmusic"
+}

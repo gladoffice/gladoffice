@@ -149,7 +149,7 @@ it('create --design-md starts in the theme', async () => {
   for (const name of ['design_create', 'create_docx', 'create_pptx'])
     expect(
       TOOLS.find((t) => t.name === name)?.options?.some(
-        (o) => typeof o === 'object' && o.key === 'designMd',
+        (o) => typeof o === 'object' && o.key === 'design_md',
       ),
       name,
     ).toBe(true)

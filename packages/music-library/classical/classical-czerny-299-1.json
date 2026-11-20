@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-299-1",
+  "name": "The School of Velocity, Op. 299 No. 1",
+  "popularity": 18,
+  "work": "The School of Velocity, Op.299 — No.1",
+  "composer": "Carl Czerny",
+  "description": "Czerny's first piano study in the set is a bright C major Allegro. Its flowing four-beat rhythm works well under an animation or as study music.",
+  "sourceNote": "The School of Velocity, Op.299 — No.1. piano; No.1 Allegro. From PDMX per-score 5982316 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/czerny-299-1.gladmusic"
+}

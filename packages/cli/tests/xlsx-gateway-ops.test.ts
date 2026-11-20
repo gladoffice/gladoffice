@@ -412,7 +412,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const dir = tempDir()
     const out = await book(dir)
     const pivot = await apply(out, [{ op: 'refresh_pivot' }])
-    expect(pivot.code).toBe(1)
+    expect(pivot.code).toBe(4)
+    expect(pivot.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'app' } })
     expect(pivot.json().message).toContain('computed by the editor')
     expect(pivot.json().detail.not_available).toContain('refresh_pivot')
     const demo = await apply(out, [{ op: 'edit_chart', chartPath: 'added-chart-1', title: 'x' }])
@@ -734,7 +735,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
         { op: 'set_cell', address: 'E1', value: 'ok' },
         { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
       ],
-      ['--best-effort'],
+      ['--mode', 'best-effort'],
     )
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
@@ -749,7 +750,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
         { op: 'set_cell', address: 'E2', value: 'still ok' },
         { op: 'convert_to_values', range: 'not-a-range' },
       ],
-      ['--best-effort'],
+      ['--mode', 'best-effort'],
     )
     expect(bad.code).toBe(0)
     expect(bad.json().detail.failures).toEqual([

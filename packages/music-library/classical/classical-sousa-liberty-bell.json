@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sousa-liberty-bell",
+  "name": "The Liberty Bell",
+  "popularity": 79,
+  "work": "The Liberty Bell — piano version (John Philip Sousa, The John Church Company, 1893, 1893)",
+  "composer": "John Philip Sousa",
+  "description": "A quick 6/8 lilt gives Sousa's band march a bright lift in this piano version. Its brisk pace suits an event entrance or the opening of an animated video.",
+  "sourceNote": "The Liberty Bell — piano version (John Philip Sousa, The John Church Company, 1893, 1893). concert band; complete original band march. From The John Church Company; Mutopia-2005/11/09-625; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/sousa-liberty-bell.gladmusic"
+}

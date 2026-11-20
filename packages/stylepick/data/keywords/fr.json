@@ -11318,6 +11318,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "carte de RPG vue de dessus",
+        "carte du monde",
+        "carte en tuiles de 16 pixels",
+        "vue de dessus orthogonale",
+        "jeu de tuiles de village",
+        "toits de tuiles rouges",
+        "herbe et chemins de sable",
+        "tuiles de rivage",
+        "arbres et clôtures",
+        "personnages miniatures sur tuiles",
+        "boîte de dialogue en 9 zones",
+        "palette de seize couleurs",
+        "aventure sur grille",
+        "carte de jeu de rôle"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "niveau de jeu de plateformes",
+        "niveau à défilement horizontal",
+        "grille de tuiles de 16 pixels",
+        "sol de terre herbeuse",
+        "blocs de briques",
+        "plateformes flottantes",
+        "pièces et coffres",
+        "collines en parallaxe",
+        "nuages en parallaxe",
+        "ciel diurne lumineux",
+        "contour sombre de 1 pixel",
+        "agrandissement par facteur entier",
+        "graphismes de jeu de plateformes",
+        "jeu de tuiles de niveau"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

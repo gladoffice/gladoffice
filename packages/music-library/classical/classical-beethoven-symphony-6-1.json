@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-symphony-6-1",
+  "name": "Pastoral Symphony — Symphony No. 6, Op. 68, I",
+  "popularity": 78,
+  "work": "Symphony No.6 Pastoral, Op.68 — I",
+  "composer": "Ludwig van Beethoven",
+  "description": "A bright orchestral opening in F major, with flute, clarinet and horn alongside the strings. Its lively pastoral character suits a landscape video or slideshow.",
+  "sourceNote": "Symphony No.6 Pastoral, Op.68 — I. orchestra; Complete named movement, intact note/rest/rhythm/tempo XML; all lyric and staff-word text excluded to separate the CC0 score from CC-BY-SA analysis.. From OpenScore Orchestra / Hauptstimme; Beethoven_Op.68_1.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/beethoven-symphony-6-1.gladmusic"
+}

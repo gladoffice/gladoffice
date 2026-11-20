@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-carmen-habanera",
+  "name": "Habanera — Carmen",
+  "popularity": 94,
+  "work": "Carmen — Habanera",
+  "composer": "Georges Bizet",
+  "description": "Choir and orchestra give this D minor habanera a gentle sway in two. Its unhurried dance rhythm suits a reflective video or ad.",
+  "sourceNote": "Carmen — Habanera. voice orchestra; whole source movement/piece: measure ordinals 1-120 of 120; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1832781; Habanera; original archive mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl; source measure ordinals 1-120 of 120 (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track11": "Tambourine"
+  },
+  "from": "top200/bizet-carmen-habanera.gladmusic",
+  "key": "D minor"
+}

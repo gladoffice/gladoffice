@@ -4,7 +4,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { convertPdf, type PdfTarget } from '../formats/pdf'
+import { convertPdf, pdfLoadCliError, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -33,7 +33,10 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { describeRoutes, ROUTES } from './convert'
+import { allRoutes } from './convert'
+import { dedicatedFor } from '../exports/dedicated'
+import { exportArea } from '../exports/routes'
+import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
@@ -65,14 +68,15 @@ async function convertFile(
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
   const from = extension(input)
-  const targets = ROUTES[from]
+  const targets = allRoutes()[from]
   if (!targets?.includes(to)) {
     throw new CliError(
       EXIT.usage,
       to === 'pdf'
-        ? `cannot convert .${from} to .pdf: PDF output needs the GladOffice app's page layout, which the CLI does not have`
+        ? `cannot convert .${from} to .pdf: the CLI writes PDF from ${pdfSources()}`
         : `cannot convert .${from} to .${to}`,
-      { supported: describeRoutes() },
+      // the targets of this source; `guide export` lists every route
+      { supported: targets ?? [] },
       {
         reason: 'unsupported',
         suggestion: refusalSuggestion(from, to, input),
@@ -92,18 +96,30 @@ async function convertFile(
   return { output: written, detail: result.detail }
 }
 
+/** the sources `convert` writes PDF from: `.docx and .xlsx` */
+function pdfSources(): string {
+  const from = Object.entries(allRoutes())
+    .filter(([, tos]) => tos.includes('pdf'))
+    .map(([source]) => `.${source}`)
+  return from.length > 1 ? `${from.slice(0, -1).join(', ')} and ${from.at(-1)}` : from.join('')
+}
+
 /** What to do instead of a route `convert` does not make: another command when one makes it. */
 function refusalSuggestion(from: string, to: string, input: string): string {
   if ((from === 'html' || from === 'htm') && to === 'docx')
     return `make the Word document with \`gladoffice create --type docx --from ${basename(input)} --out <file.docx>\` (it reads the HTML semantically; a layout conversion needs the GladOffice app)`
-  if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
-    return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
+  // a dedicated command that makes it (exports/dedicated.ts)
+  const dedicated = dedicatedFor(from, to)[0]
+  if (dedicated)
+    return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
+  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
+    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
-    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
-  return 'pick a route from detail.supported'
+    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'
+  return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
 }
 
 /**
@@ -112,24 +128,15 @@ function refusalSuggestion(from: string, to: string, input: string): string {
  */
 const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
 const APP_ONLY: Record<string, readonly string[]> = {
-  pptx: [...DRAWN, 'glad'],
-  pptm: [...DRAWN, 'glad'],
-  ppsx: [...DRAWN, 'glad'],
+  // a .pptx's project file is the design area's (exports/design-routes.ts); an .odp's needs
+  // the app's office converter
+  pptx: DRAWN,
+  pptm: DRAWN,
+  ppsx: DRAWN,
   odp: [...DRAWN, 'glad'],
   // the CLI writes a .glad's MP4 itself (glad→mp4)
   glad: DRAWN.filter((to) => to !== 'mp4'),
   pdf: ['jpg'],
-  svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
-}
-
-/** `music render` outputs (commands/music.ts) */
-const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
-
-interface Produced {
-  bytes?: Uint8Array
-  detail: Record<string, unknown>
-  /** where the bytes go when not the asked output */
-  output?: string
 }
 
 async function produce(
@@ -140,23 +147,14 @@ async function produce(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
+  // a headless export of finished work (exports/routes.ts) comes before the in-process routes
+  const area = exportArea(from, to)
+  if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (from === 'glad' && to === 'mp4') {
     const { convertGladToMp4 } = await import('../formats/design-export')
     return convertGladToMp4(input, output, args, ctx)
-  }
-  if (from === 'glad') {
-    const { designToHyperFrames } = await import('../formats/design-render')
-    const made = await designToHyperFrames(input, ctx)
-    return {
-      bytes: made.bytes,
-      detail: {
-        format: 'HyperFrames composition (index.html and media/ in a zip)',
-        fonts: made.fonts,
-        ...(made.lossy.length ? { lossy: made.lossy } : {}),
-      },
-    }
   }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
@@ -167,10 +165,15 @@ async function produce(
       })
       return { bytes: r.bytes, detail: { pages: r.pages, warnings: r.warnings } }
     } catch (err) {
-      if (err instanceof PdfLoadError) {
-        const code = err.code === 'password-required' ? EXIT.file : EXIT.conversion
-        throw new CliError(code, err.message, { reason: err.code })
-      }
+      if (err instanceof PdfLoadError && err.code === 'password-required')
+        throw pdfLoadCliError(err, password)
+      if (err instanceof PdfLoadError)
+        throw new CliError(
+          EXIT.conversion,
+          err.message,
+          { pdf_error: err.code },
+          { reason: err.code === 'corrupt' ? 'invalid_file' : 'conversion_failed' },
+        )
       throw err
     }
   }
@@ -188,7 +191,7 @@ async function produce(
   }
   if (from === 'csv') {
     const sheet = sheetNameFromStem(basename(input, extname(input)))
-    return { bytes: await csvToXlsx(readInput(input), sheet), detail: { sheet } }
+    return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
   }
   if (to === 'csv') {
     const { csv, ...detail } = await sheetToCsv(input, { sheet: flagString(args, 'sheet') })
@@ -206,7 +209,7 @@ async function produce(
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({
-          code: 'images_dropped',
+          code: 'pictures_dropped',
           message: `${exported.skipped.images} linked or unsupported image(s) are not exported to HTML and were dropped`,
         })
       }
@@ -229,7 +232,7 @@ async function produce(
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({
-          code: 'images_dropped',
+          code: 'pictures_dropped',
           message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
           suggestion: 'use `gladoffice docs read --html` when the images matter',
         })
@@ -306,3 +309,6 @@ async function convertMusic(
     detail: { ...extra, report: report.slice(0, 200), deviations: report.length },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CONVERT_WARNING_CODES = ['music_deviations', 'pictures_dropped'] as const

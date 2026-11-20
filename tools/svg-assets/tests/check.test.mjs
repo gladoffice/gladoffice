@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, Acceptance.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { test, after } from 'node:test'
 import { collectAssets, formatReport, verdict } from '../check.mjs'
 import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
-import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
+import { poseMatrices, poseValues, posedSvg, posesFor } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
 import { lightness } from '../lib/craft.mjs'
 import { lowest } from '../lib/joints.mjs'
@@ -364,6 +366,40 @@ test('posing an asset rotates each bone group about its pivot down the chain', (
     poseValues(meta, 'walk-contact')['hips.y'],
     RIGS['humanoid-v1'].poses['walk-contact']['hips.y'],
   )
+})
+
+test('a pose whose views leave out the asset view is refused', () => {
+  // A front-view figure posed with side-view walk keys shows false crossed legs (joint audit,
+  // 2026-11-19): poseValues, posedSvg and check.mjs --pose refuse it with a clear error.
+  const front = withMeta((m) => {
+    m.view = 'front'
+    m.poses = { wave: {} }
+  })
+  const meta = metaOf(front)
+  assert.throws(() => poseValues(meta, 'walk-contact'), /walk-contact is not for the front view/)
+  assert.throws(() => posedSvg(front, meta, 'walk-passing'), /not for the front view/)
+  assert.match(posedSvg(front, meta, 'wave'), /data-gladoffice-bone="upper-arm-r" transform=/)
+  const dir = tempDir('svg-pose-views-')
+  const file = join(dir, 'people-front-flat-cut.svg')
+  const out = join(dir, 'posed.svg')
+  writeFileSync(file, front)
+  const cli = fileURLToPath(new URL('../check.mjs', import.meta.url))
+  const run = spawnSync(process.execPath, [cli, file, '--pose', 'walk-contact', '--out', out], {
+    encoding: 'utf8',
+  })
+  assert.equal(run.status, 2)
+  assert.match(run.stderr, /walk-contact is not for the front view of humanoid-v1/)
+  assert.equal(existsSync(out), false)
+})
+
+test('posing helpers use only the poses an asset declares for its view', () => {
+  // The side-view person ships the walk keys; a front view keeps only its view-valid ones,
+  // and an asset that declares no pose gets none (no default walk-contact).
+  const side = metaOf(PERSON)
+  assert.deepEqual(posesFor(side), Object.keys(side.poses))
+  const front = { ...side, view: 'front', poses: { wave: {}, 'walk-contact': {} } }
+  assert.deepEqual(posesFor(front), ['wave'])
+  assert.deepEqual(posesFor({ ...side, poses: undefined }), [])
 })
 
 test('a folder report lists every asset with its verdict', () => {

@@ -96,7 +96,7 @@ When an item is chosen (a click, or Enter on a card):
 
 ## 4. The sound effects library
 
-The 22 built-in sounds (sound-effects.md, Sounds) become a library; more sounds will come.
+The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are a library.
 
 - **Manifest:** each row of `SFX` (`packages/music-core/src/sfx/ids.ts`) has a `category`
   and `tags` (English search words). `SFX_CATEGORIES` lists the categories in rail order:
@@ -110,6 +110,10 @@ The 22 built-in sounds (sound-effects.md, Sounds) become a library; more sounds 
   | `people`      | applause                                  |
   | `music`       | chime, drum-roll                          |
   | `cartoon`     | boing, record-scratch, thud, laser        |
+  | `ambience`    | (SFX1 only)                               |
+
+  The table names the first 22; SFX1 adds sounds to every category and brings `ambience`
+  (sound-effects.md, SFX1, its table).
 
   A test keeps every sound in exactly one known category, with at least one tag.
 

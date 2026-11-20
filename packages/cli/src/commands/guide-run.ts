@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
@@ -13,36 +13,33 @@ import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
+  FIELD_NOTATION,
+  groupExamples,
   opLines,
   renderGroups,
+  signatureFromSchema,
   withFingerprint,
   type GuideDomain,
   type OpCatalog,
   type OpEntry,
 } from '../op-catalog'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
-import { STYLE_PROMPT_CHOICES } from './guide'
+import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 
-const DOMAINS: readonly GuideDomain[] = [
-  'slides',
-  'docs',
-  'sheets',
-  'design',
-  'text',
-  'music',
-  '3d',
-  'svg',
-  'audio',
-  'image',
-]
+/** topics beyond the op groups, per domain */
+const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
+  slides: ['design', 'spec'],
+  design: ['design', 'video-motion', 'check'],
+  '3d': ['recipe', 'gallery'],
+}
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -67,18 +64,21 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   const json = flagBool(args, 'json')
   if (domain === 'style') return styleGuide(topic, args, ctx)
   if (domain === 'viewers') return { summary: viewersGuide() }
+  // every export route (conversions.md, Export front door)
+  if (domain === 'export') return { summary: (await import('./export-run')).exportGuide() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
+  if (domain === undefined) return guideIndex(json, ctx.env)
   if (!isDomain(domain)) {
+    const names = [...GUIDE_DOMAINS, 'viewers'].join('|')
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|viewers' },
+      `guides available for: ${[...GUIDE_DOMAINS, 'viewers', 'export'].join(', ')} (export: what each file becomes and which command makes it)`,
+      { usage: `gladoffice guide ${names}|export` },
       {
-        reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion:
-          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image`',
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide` for every domain with its groups',
       },
     )
   }
@@ -142,8 +142,42 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
 }
 
 function isDomain(value: string | undefined): value is GuideDomain {
-  return (DOMAINS as readonly string[]).includes(value ?? '')
+  return (GUIDE_DOMAINS as readonly string[]).includes(value ?? '')
 }
+
+/** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
+async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<CommandResult> {
+  // the API version and what this installation has (agent-connector.md, API version and features)
+  const api = await import('../api-version')
+  const features = api.features(env)
+  const lines = [
+    api.featuresLine(features),
+    "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
+  ]
+  const groups: Record<string, string[]> = {}
+  for (const d of GUIDE_DOMAINS) {
+    groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
+    const extra = EXTRA_TOPICS[d]
+    lines.push(`  ${d}: ${groups[d]!.join(', ')}${extra ? `; also ${extra.join(', ')}` : ''}`)
+  }
+  lines.push(
+    '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',
+    '  export: what each file becomes (pdf, png, mp4, html, …) and which command makes it',
+    "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
+    '',
+    ...GUIDE_CONVENTIONS,
+  )
+  return {
+    summary: lines.join('\n'),
+    ...(json ? { detail: { api: api.API_VERSION, features, domains: groups } } : {}),
+  }
+}
+
+/** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
+const GUIDE_CONVENTIONS = [
+  FIELD_NOTATION,
+  'Lengths: docs lengths (paragraph indents and spacing, table widths and margins, page setup, pictures, text boxes) and slides positions and sizes take a number in the field\'s unit (twips, points, EMU) or a string with a unit: "12pt", "2.54cm", "0.5in", "80px". Design and SVG lengths are page px numbers.',
+]
 
 interface Loaded {
   catalog: OpCatalog
@@ -175,6 +209,10 @@ async function load(
     const { imageOpCatalog, imageGuideText } = await import('../formats/image')
     return { catalog: await imageOpCatalog(), text: imageGuideText }
   }
+  if (domain === 'pdf') {
+    const { pdfOpCatalog, pdfGuideText } = await import('../formats/pdf-ops')
+    return { catalog: pdfOpCatalog(), text: pdfGuideText }
+  }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }
@@ -184,7 +222,14 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      if (index) return docs.opSignatureIndex()
+      // the ops this surface can call (the app's own index leaves out the file ops and setChart)
+      if (index)
+        return catalog.groups
+          .map(
+            (g) =>
+              `## ${g.name}\n${g.ops.map((op) => `${op} ${catalog.ops.find((e) => e.op === op)!.signature}`).join('\n')}`,
+          )
+          .join('\n')
       if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
@@ -195,8 +240,9 @@ async function load(
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
+        "Each record's `created` gives the new element's id as `gladoffice slides read` lists it, so a later batch targets it without reading again.",
         'Vocabulary:',
-        docs.opVocabulary(),
+        catalog.groups.map((g) => `- ${g.name}: ${g.ops.join(', ')}`).join('\n'),
       ].join('\n')
     },
   }
@@ -204,13 +250,26 @@ async function load(
 
 type SlidesOpDocs = typeof import('@gladoffice/pptx-ops/op-docs')
 
+/** design's words for the same slides ops (docs/spec/agent-editors.md, Op aliases) */
+const SLIDES_ALIASES: Record<string, string[]> = {
+  deleteElement: ['removeElement'],
+  deleteSlide: ['removeSlide', 'removePage'],
+}
+
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
     .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
     .map(([op, d]) =>
       FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
-        : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
+        : {
+            op,
+            group: d.group,
+            signature: d.sig,
+            doc: d.body,
+            examples: d.examples,
+            ...(SLIDES_ALIASES[op] ? { aliases: SLIDES_ALIASES[op] } : {}),
+          },
     )
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1): the CLI turns it into applyTheme
   const themeGroup = docs.OP_DOCS.applyTheme?.group ?? docs.OP_GROUPS[0]!
@@ -231,11 +290,14 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
-    'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
-    'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+    'Targets: { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get indexes from `gladoffice docs read`.',
+    'Op names: camelCase; another casing (the same words joined by underscores) is read as the same op, and the answer names the op as listed here.',
+    'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
+    FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
     ...renderGroups(catalog, group),
+    ...groupExamples(catalog, group),
   ]
   if (!group || group === 'content') lines.push('', htmlRules)
   return lines.join('\n')
@@ -255,10 +317,20 @@ function opIndex(catalog: OpCatalog, group?: string): string {
   return lines.join('\n')
 }
 
+/**
+ * One op: its typed signature, note, the field descriptions and its examples (the JSON schema
+ * is in `--json`); slides ops print their reference section.
+ */
 function opText(entry: OpEntry): string {
-  const lines = opLines(entry)
+  const { schema } = entry
+  const lines = opLines(schema ? { ...entry, signature: signatureFromSchema(schema) } : entry)
   if (entry.doc) lines.push('', entry.doc)
-  else if (entry.schema) lines.push('', JSON.stringify(entry.schema, null, 2))
+  else if (schema) {
+    for (const [key, field] of Object.entries(schema.properties ?? {}))
+      if (key !== 'op' && field.description) lines.push(`      ${key}: ${field.description}`)
+  }
+  if (entry.examples?.length && !entry.doc)
+    lines.push('', 'Examples:', ...entry.examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }
 
@@ -266,9 +338,9 @@ async function fingerprints(
   domain: GuideDomain | undefined,
   json: boolean,
 ): Promise<CommandResult> {
-  const domains = domain ? [domain] : DOMAINS
   const out: Record<string, string> = {}
-  for (const d of domains) out[d] = (await load(d, undefined, false)).catalog.fingerprint
+  for (const d of domain ? [domain] : GUIDE_DOMAINS)
+    out[d] = (await load(d, undefined, false)).catalog.fingerprint
   return {
     summary: Object.entries(out)
       .map(([d, fp]) => `${d} ${fp}`)
@@ -289,21 +361,25 @@ export async function styleText(
   const { prompt, lang: locale, kind } = o
   const label = prompt ? 'prompt' : 'brief'
   const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
+  // the package carries English only: another language reads the English bucket
   const read = async (path: string): Promise<unknown> => {
-    if (!data) throw new Error("stylepick's data is in a built checkout only")
-    return JSON.parse(readFileSync(join(data, path), 'utf8'))
+    if (!data) throw new Error('this installation has no style data')
+    const english = path.replace(/\/(prompt|brief)\/[^/]+\//, '/$1/en/')
+    const file = existsSync(join(data, path)) ? path : english
+    return JSON.parse(readFileSync(join(data, file), 'utf8'))
   }
   let text: string
   try {
     if (prompt) {
       const { createPrompts } = await import('@gladoffice/stylepick/prompt')
-      // a video prompt ends with the latest motion guide, in English (stylepick.md 8.1, Video)
+      // a video prompt ends with the latest motion guide in its tool-neutral form, in English
+      // (stylepick.md 8.1, Video)
       const motion =
         kind === 'video'
           ? {
               title: 'Video motion guide',
               text: (await import('@gladoffice/artboard/agent/video-motion-guide'))
-                .VIDEO_MOTION_GUIDE,
+                .VIDEO_MOTION_NEUTRAL,
             }
           : undefined
       text = await createPrompts(read)(style, {
@@ -328,14 +404,15 @@ export async function styleText(
         },
       )
     }
-    throw new CliError(
-      EXIT.file,
-      `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
-      undefined,
+    throw unavailable(
+      data
+        ? `no ${label} for the style ${style} (${locale}) in this installation`
+        : `no ${label} for the style ${style}: this installation has no style data`,
+      'library:styles',
       {
-        reason: 'file_not_found',
-        suggestion:
-          "run from a GladOffice checkout after a web build (stylepick's data), or set GLADOFFICE_STYLEPICK_DATA to its folder",
+        suggestion: data
+          ? 'use a style id from gladoffice.com/styles (the page name, such as risograph)'
+          : 'design without a named style, or install the gladoffice package again',
       },
     )
   }

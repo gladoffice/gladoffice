@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-digit-5-pixel
+name: Pixel digit 5
+tags: five, numeral, counter, interface
+category: symbols
+view: icon
+grid: 5x7
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+pixels
+KKKKK
+K....
+KKKK.
+....K
+....K
+K...K
+.KKK.

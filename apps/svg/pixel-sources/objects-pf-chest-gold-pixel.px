@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-chest-gold-pixel
+name: Gold-trimmed chest
+tags: chest, gold, treasure, storage, keyhole, glow
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+fps: 8
+clip: idle = closed
+clip: open = closed opening open
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = soil.shade
+  S = soil
+  H = gold.shade
+  G = gold
+  L = gold.light
+  W = water
+  V = water.shade
+frame closed
+................
+................
+................
+................
+.KKKKKKKKKKKKKK.
+.KLLLGGGGGGGGHK.
+.KLSSSSKWWKDSHK.
+.KGSDSKHWWVKDHK.
+.KGDDDDSVVSDDHK.
+.KGGGHHHHHHHGHK.
+.KGGSSHHHHSSDHK.
+.KGSSSGGLGDDDHK.
+.KHDDDGKGGDDDHK.
+.KHDSSHHHHSSDHK.
+.KGGDDDDDDDDGHK.
+.KKKKKKKKKKKKKK.
+frame opening
+................
+................
+..KKKKKKKKKKKK..
+..KLGGGGGGGGHK..
+..KGDDSSSDDDHK..
+..KHDSSSDDDDHK..
+..KHDDSDDDDDHK..
+..KHHHHHHHHHHK..
+..KKKKKKKKKKKK..
+.KLLLLLLLLLLLHK.
+.KGGSSHHHHSSDHK.
+.KGSSSGGLGDDDHK.
+.KHDDDGKGGDDDHK.
+.KHDSSHHHHSSDHK.
+.KGGDDDDDDDDGHK.
+.KKKKKKKKKKKKKK.
+frame open
+................
+..KKKKKKKKKKKK..
+..KLGGGGGGGGHK..
+..KGSSDDDDDDHK..
+..KGSDSDDDDDHK..
+..KHHHHHHHHHHK..
+..KKKKKKKKKKKK..
+...LLLLLLLLLL...
+..LLLLLLLLLLLL..
+.KLLLLLLLLLLLHK.
+.KGGSSHHHHSSDHK.
+.KGSSSGGLGDDDHK.
+.KHDDDGKGGDDDHK.
+.KHDSSHHHHSSDHK.
+.KGGDDDDDDDDGHK.
+.KKKKKKKKKKKKKK.

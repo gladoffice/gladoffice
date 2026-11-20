@@ -32,6 +32,12 @@ export interface LibraryPiece {
   author: number
   moods: string[]
   uses: string[]
+  /**
+   * Tags (`src/tags.ts`): game scenes and genres, occasions, topics and feelings, every
+   * context the piece works in; absent means none. `catalog.json` leaves them out: they are
+   * in `search.json`, and `withSearchTags` adds them.
+   */
+  tags?: string[]
   /** instrument presets of the score's tracks; kick, snare and hat are `drums` */
   instruments: string[]
   loop: boolean
@@ -63,11 +69,27 @@ export interface LibraryCatalog {
   pieces: LibraryPiece[]
 }
 
-/** `search.json`: what only a search needs */
+/** `search.json`: what only a search, the Games filter and a tag filter need */
 export interface LibrarySearchData {
   license: string
   /** English description per piece id */
   descriptions: Record<string, string>
+  /** tags per piece id (`LibraryPiece.tags`); a piece without tags has no entry */
+  tags?: Record<string, string[]>
+}
+
+/** The catalogue with each piece's tags from `search.json` (Served files). */
+export function withSearchTags(
+  catalog: LibraryCatalog,
+  search: Pick<LibrarySearchData, 'tags'>,
+): LibraryCatalog {
+  const tags = search.tags ?? {}
+  return {
+    ...catalog,
+    pieces: catalog.pieces.map((piece) =>
+      tags[piece.id] ? { ...piece, tags: tags[piece.id] } : piece,
+    ),
+  }
 }
 
 /** `i18n/<lang>.json`: per piece id, [name, description] in that language */
@@ -75,6 +97,12 @@ export interface LibraryNames {
   license: string
   pieces: Record<string, [string, string]>
 }
+
+/**
+ * `terms/<lang>.json`: per dictionary key (`style_lofi`, `mood_calm`, `use_slides`) or tag
+ * (`tag_wedding`), the search words of that language; a tag's first word is its label.
+ */
+export type LibraryTerms = Record<string, string[]>
 
 /** The languages piece names and descriptions are translated into (template text languages). */
 export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const

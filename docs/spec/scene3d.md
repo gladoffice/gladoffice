@@ -37,6 +37,11 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   model library offers no insert.
 - The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
   (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
+- The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
+  `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;
+  the SVG switch does the same for `svg` (audit, 2026-11-18). Acceptance
+  (`packages/cli/tests/guide-features.test.ts`): `the CLI guide hides 3d while the 3D switch
+  is off`.
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that
@@ -1081,7 +1086,7 @@ Shared catalogs; [music/cli-and-acceptance.md](music/cli-and-acceptance.md), Com
   `boolean`; Phase 2: modelling). Each entry's signature is the operation's usage
   line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
-  field check below. The tools advertise the operations by name only (`opNamesArray`).
+  field check below. The MCP tools' `ops` name no operation (`{op: string}`); the guide lists them.
 - **`readScene(doc, { node?, keys?, limit? })`:** the scene for a model, as compact JSON:
   `{ scene, extent?, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`;
   `extent` is `{ size, min }`, the world bounds of every model, primitive and recipe read
@@ -1118,7 +1123,7 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   (`target_not_found` when the library has no such model; without a `library`, refused
   with "the model library is not installed"); and with `readModel` (the command line
   only) a `model` node whose `asset` is a `.glb`, `.gltf`, `.obj` or `.stl` path is read
-  with `doc.addAsset`. A `SceneOpError` becomes `{ index, op, error, reason, usage }`
+  with `doc.addAsset`. A `SceneOpError` becomes the CLI failure `{ index, op, code, message, usage }`
   (`target_not_found` with the ids there are and a `did_you_mean` for a missing node).
   The result is `{ applied: true, ops, created, removed }` (node ids, by diffing the
   tree) or `{ applied: false, failure }` in the shape of every other `*_apply`
@@ -1211,14 +1216,14 @@ command).
 | MCP tool                 | Command                                                                         | What                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `model3d_read`           | `model3d read <file> [--node id] [--keys id] [--limit n]`                       | A summary line (nodes, triangles, background, ambient, render camera), an outline of the tree and the animation (a line per track, or `--keys` one node's keys); `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                                 |
-| `model3d_apply`          | `model3d apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path or a library id), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
+| `model3d_apply`          | `model3d apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path or a library id), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `code`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
 | `model3d_check`          | `model3d check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                                     |
 | `model3d_create`         | `model3d create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                                 |
-| `model3d_library_search` | `model3d search <query> [--category c] [--limit n]`                             | Models of the library (`librarySearch`) as `detail.results`, a line each in the human form; "the model library is not installed" (`unsupported`) when `packages/model-library/files/models/` is missing, as in the npm package                                                                                                                                                                          |
+| `model3d_library_search` | `model3d search <query> [--category c] [--limit n]`                             | Models of the library (`librarySearch`) as `detail.results`, a line each in the human form; "the model library is not installed" (`unavailable`, `detail.needs: "library:models"`) when `packages/model-library/files/models/` is missing, as in the npm package                                                                                                                                                                          |
 | `guide`                  | `guide 3d [ops\|animation\|modelling\|recipe\|gallery\|<op>]`                   | The topics; `ops`, `animation` and `modelling` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                          |
 
-- `model3d_apply` and `model3d_create` advertise their ops by name (`model3d-ops`, from
-  the same catalog); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
+- `model3d_apply` and `model3d_create` advertise `ops` without the op names
+  (`model3d-ops`; `guide 3d` lists them, agent-editors.md, Guides and the token budget); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
   `guide 3d ops`. The server's instructions name the loop: `model3d_read →
 guide("3d", "ops") → model3d_apply → model3d_check`, a new scene is `model3d_create`,
   an asked-for object is a recipe node (`guide("3d", "gallery")`, `guide("3d",

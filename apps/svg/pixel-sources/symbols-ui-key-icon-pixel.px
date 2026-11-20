@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-key-icon-pixel
+name: Key icon
+tags: key, brass, lock, inventory, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = gold.light
+  Y = gold
+  H = gold.shade
+pixels
+..KKKK..
+.KLLYYK.
+.KYKKHK.
+..KYYK..
+..KYHK..
+..KYHHK.
+..KYHK..
+..KKHHK.

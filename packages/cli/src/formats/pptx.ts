@@ -108,7 +108,7 @@ function designMdOp(op: Op, index: number): Op {
     new CliError(
       EXIT.usage,
       `op ${index} (importDesignMd) rejected: ${error}`,
-      { failures: [{ index, op: 'importDesignMd', error, reason: 'op_rejected' }] },
+      { failures: [{ index, op: 'importDesignMd', code: 'op_rejected', message: error }] },
       { reason: 'op_rejected' },
     )
   if (typeof markdown !== 'string' || !markdown)
@@ -162,7 +162,36 @@ interface ApplyOptions {
 }
 
 export function applyOps(opened: OpenedPptx, ops: Op[], opts: ApplyOptions): TxnResult {
-  return runTxn(opened, { ops, isolation: opts.isolation, dryRun: opts.dryRun })
+  const r = runTxn(opened, { ops, isolation: opts.isolation, dryRun: opts.dryRun })
+  return r.records ? { ...r, records: r.records.map((rec) => withDurableIds(opened, rec)) } : r
+}
+
+type OpRecord = NonNullable<TxnResult['records']>[number]
+
+/**
+ * A record's `created` ids as `slides read` shows them: the executor answers with the new
+ * element's parse-time id (`chart_3p`, `spnew_1_…`), which no later read lists; the durable
+ * id is computed from the element's bytes the way read computes it. Both target it while
+ * the deck stays open, so later ops of the same batch keep working either way.
+ */
+function withDurableIds(opened: OpenedPptx, rec: OpRecord): OpRecord {
+  if (!rec.created?.length || !rec.slideId) return rec
+  const slide = opened.deck.slides.find((s) => slideDurableId(s) === rec.slideId)
+  if (!slide) return rec
+  const find = (els: SlideElement[], id: string): SlideElement | undefined => {
+    for (const el of els) {
+      if (el.id === id) return el
+      const children = (el as { children?: SlideElement[] }).children
+      const hit = children && find(children, id)
+      if (hit) return hit
+    }
+    return undefined
+  }
+  const created = rec.created.map((id) => {
+    const el = find(slide.elements, id)
+    return (el && elementDurableId(el)) ?? id
+  })
+  return { ...rec, created }
 }
 
 /** Displayed style of the first run and the inheritance layer each value came from. */

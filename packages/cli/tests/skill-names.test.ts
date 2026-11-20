@@ -17,6 +17,7 @@ import { loadCatalog } from '../src/commands/guide-run'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import type { GuideDomain } from '../src/op-catalog'
+import { EXIT_CODES } from '../src/result'
 import { IN_APP_TOOLS } from '../src/surface'
 import { tempDir } from './helpers'
 
@@ -26,6 +27,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: false,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const REPO = resolve(__dirname, '../../..')
@@ -40,6 +42,7 @@ const DOMAINS: GuideDomain[] = [
   'svg',
   'audio',
   'image',
+  'pdf',
 ]
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
@@ -78,9 +81,7 @@ async function mcpToolNames(): Promise<string[]> {
 
 /** The error reasons the CLI can answer with (the ErrorReason union in result.ts). */
 function errorReasons(): Set<string> {
-  const source = readFileSync(resolve(__dirname, '../src/result.ts'), 'utf8')
-  const union = /export type ErrorReason =([\s\S]*?)\n\n/.exec(source)![1]!
-  return new Set([...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]!))
+  return new Set(Object.keys(EXIT_CODES))
 }
 
 /** Every .ts source under these folders, concatenated: where a warning code must be written. */
@@ -183,8 +184,7 @@ describe('the skill', () => {
     )
     for (const code of named) if (!reasons.has(code)) problems.push(`no error code: ${code}`)
     for (const code of reasons)
-      if (!named.has(code) && code !== 'invalid_usage')
-        problems.push(`error code ${code} is not in the skill's error table`)
+      if (!named.has(code)) problems.push(`error code ${code} is not in the skill's error table`)
 
     // warning codes: each is written somewhere in the CLI or the engines it runs
     const warningLine =
@@ -206,7 +206,7 @@ describe('the skill', () => {
     expect(open).not.toMatch(/`gladoffice mcp install` registers the browser/)
     expect(open).toContain('file_open_in_app')
     expect(open).toContain('open_in_app_unsaved')
-    expect(open).toMatch(/live_pages|gladoffice live status/)
+    expect(open).toMatch(/live_status|gladoffice live status/)
     expect(section('When a command fails')).toContain('`file_open_in_app`')
   })
 })

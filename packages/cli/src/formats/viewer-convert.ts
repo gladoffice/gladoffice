@@ -213,3 +213,6 @@ async function toEpub(
   })
   return { bytes, detail: { chapters: book.chapters.length } }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const VIEWER_CONVERT_WARNING_CODES = ['entries_skipped', 'pictures_dropped'] as const

@@ -137,9 +137,10 @@ test.describe('Home on a desktop', () => {
     }
     const tall = await measure(1366, 1000)
     const short = await measure(1366, 657)
-    // a visually hidden description is a 1 px box, still in the accessibility tree
+    // two description lines on a tall window, exactly one on a short one
     expect(tall.description).toBeGreaterThan(10)
-    expect(short.description).toBeLessThanOrEqual(1)
+    expect(short.description).toBeGreaterThan(10)
+    expect(short.description).toBeLessThan(tall.description - 10)
     await expect(description).toHaveText(/\S/)
     expect(short.card).toBeLessThan(tall.card - 20)
     // phone width: the same card at any height

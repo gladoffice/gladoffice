@@ -9,7 +9,8 @@ import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
-import { PARA_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
+import { parseTwips } from '../lengths'
+import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
   topLevelBlocks,
@@ -164,7 +165,9 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else if (k === 'dropCap') {
       const d = op.dropCap as { type: string; lines?: number } | null
       patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
-    } else patch[k] = op[k] ?? null
+    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k))
+      patch[k] = op[k] == null ? null : parseTwips(op[k])
+    else patch[k] = op[k] ?? null
   }
   return applyParagraphPatch(env, op, patch)
 }

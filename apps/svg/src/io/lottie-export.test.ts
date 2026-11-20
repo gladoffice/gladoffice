@@ -307,6 +307,37 @@ describe('exportLottie', () => {
     ])
   })
 
+  it('the Lottie export draws a radial gradient in its first stop with a warning', () => {
+    const ball = createRect({
+      id: 'ball',
+      name: 'Ball',
+      fill: {
+        kind: 'radial-gradient',
+        center: { x: 50, y: 50 },
+        radius: 50,
+        stops: [
+          { offset: 0, color: '#336699', opacity: 0.5 },
+          { offset: 1, color: '#ffffff', opacity: 1 },
+        ],
+      },
+    })
+    const result = exportLottie(project([ball]))
+    expect(result.warningMessages).toEqual([
+      {
+        key: 'io.lottie.gradientApproximation',
+        vars: { target: 'fill', node: 'Ball' },
+      },
+    ])
+    const fill = (exportedLayers(project([ball]))[0].shapes as Array<Record<string, unknown>>).find(
+      (shape) => shape.ty === 'fl',
+    )!
+    const colour = (fill.c as { k: number[] }).k
+    expect(colour.slice(0, 3).map((value) => Math.round(value * 1000) / 1000)).toEqual([
+      0.2, 0.4, 0.6,
+    ])
+    expect(fill.o).toEqual({ a: 0, k: 50 })
+  })
+
   it('a shape writes its stroke before its fill', () => {
     const rect = createRect({
       id: 'card',

@@ -9021,6 +9021,38 @@
       "Famicom",
       "8-bit game sprites"
     ],
+    "pixel-overworld": [
+      "top-down RPG map",
+      "overworld map",
+      "16-pixel tile map",
+      "orthogonal top-down view",
+      "village tileset",
+      "red tile roofs",
+      "grass and sandy paths",
+      "shoreline tiles",
+      "trees and fences",
+      "tiny tile characters",
+      "9-slice dialogue box",
+      "sixteen-colour palette",
+      "tile-based adventure",
+      "role-playing game map"
+    ],
+    "pixel-platformer": [
+      "platform game level",
+      "side-scrolling level",
+      "16-pixel tile grid",
+      "grass-topped ground tiles",
+      "brick blocks",
+      "floating platforms",
+      "coins and chests",
+      "parallax hills",
+      "parallax clouds",
+      "bright daytime sky",
+      "1-pixel dark outline",
+      "whole-number upscaling",
+      "jump-and-run game art",
+      "level tileset"
+    ],
     "plakatstil": [
       "plakatstil",
       "object poster",

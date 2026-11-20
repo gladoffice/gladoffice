@@ -322,6 +322,51 @@ Acceptance:
 - `mcp workflow: Docs` (`packages/cli/tests/mcp-workflows-docs.test.ts`): create_docx →
   docs_read → docs_apply with tracked changes → docs_check → convert → read back
 
+## Command line fixes from the capability audit (2026-11-18)
+
+- **No-ops are not applied ops.** A `docs apply` op that runs but changes nothing (a
+  `setParagraphFormat` whose target holds only protected blocks: a picture, a TOC line)
+  is reported as a warning `op_no_change` carrying the op's batch index
+  (`op 6 (setParagraphFormat): No editable paragraphs …`), counted in
+  `detail.batch.noop` and not in `applied`; the summary adds "N changed nothing". The
+  status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
+  `*_apply` with that notion; `sheet apply` already words its no-ops (`clear_filter` on
+  a sheet without a filter) as `op_warning`s with their index, and `slides apply`
+  rejects them (`applyHeaderFooter`: nothing changed).
+- **Each output names its own op.** The executor runs each entry as a one-op batch and
+  says "op #0"; the CLI writes the entry's batch index instead (`op #6 setParagraphFormat
+  changed blocks …`).
+- **App-only tools are not named.** Outputs of `insert_content` and `replace_blocks`
+  (and index errors) say "use get_document_context"; the command line names
+  `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
+  into `docs_read`. The in-app text is unchanged.
+
+- **Block indexes in a batch are sequential** (decision, 2026-11-18): each op sees the
+  document as the ops before it left it, as the app's `apply_ops` does and as the
+  command line always has (a dry run executes the batch for that reason). A stable
+  pre-batch reference was considered and not taken: it would make the same ops mean
+  different things in the app and on the command line. Instead an op that adds or
+  removes blocks says so in its output: `blocks 8 → 12: 4 added at block 2; later ops
+  see block 2 and after moved by +4` (`insertToc` adds one block per heading). The
+  guide says the same.
+- **No block inside a field.** A field can span blocks (a table of contents: begin in
+  its first line, end in its last). A block placed between them sits in the field's
+  result and Word drops it when it updates the field, so `docs apply` refuses an
+  `afterBlockIndex` (any op) or a `replace_blocks` boundary inside such a field,
+  naming the field and the positions on either side ("Insert after block 1 or after
+  block 5"). `docs check` reports a block already there (a chart, a paragraph) as
+  `content_inside_field` (error).
+
+Acceptance (`packages/cli/tests/docx-field-positions.test.ts`):
+`refuses an insert that would land inside a table of contents field`,
+`reports how an op moved the block indexes the later ops see`,
+`docs check flags a block inside a field`.
+
+Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
+`an op that changes nothing is a warning with its index, not an applied op`,
+`names the batch index in each output, never "op #0"`,
+`names docs read, not the app-only get_document_context, after insert_content`.
+
 ## Acceptance tests
 
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`

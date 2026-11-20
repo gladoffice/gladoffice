@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-sonata-19",
+  "name": "Piano Sonata No. 19, Op. 49 No. 1, I Andante",
+  "popularity": 26,
+  "work": "Piano Sonata No.19, Op.49 No.1 — I Andante",
+  "composer": "Ludwig van Beethoven",
+  "description": "A solo piano moves at a walking pace in this G minor sonata's opening Andante. Its flowing rhythm suits a reflective podcast segment or a study session.",
+  "sourceNote": "Piano Sonata No.19, Op.49 No.1 — I Andante. piano; I Andante. From Breitkopf & Hartel (1862-1865); Mutopia-2017/07/06-912; Piano (public-domain).",
+  "style": "classical-era",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/beethoven-sonata-19.gladmusic"
+}
