@@ -91,8 +91,9 @@ export async function loadPicture(
       suggestion:
         'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF',
     })
-  const [{ docFrom, fitLayersToEditor, fitToEditor, MAX_SIDE }, { blank }] = await Promise.all([
+  const [{ docFrom, MAX_SIDE }, { fitLayersToEditor, fitToEditor }, { blank }] = await Promise.all([
     import('@gladoffice/image-editor/doc'),
+    import('@gladoffice/image-editor/size/fit-editor'),
     import('@gladoffice/image-editor/pixels'),
   ])
   let layers: LayerData[] | undefined
@@ -146,10 +147,10 @@ export async function loadPicture(
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
   if (layers) {
-    const fitted = await fitLayersToEditor(width, height, layers)
+    const fitted = fitLayersToEditor(width, height, layers)
     layers = fitted.layers
     pixels = blank(fitted.width, fitted.height)
-  } else pixels = await fitToEditor(pixels)
+  } else pixels = fitToEditor(pixels)
   if (pixels.width !== width || pixels.height !== height)
     ctx.warn({
       code: 'scaled_down',
