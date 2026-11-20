@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice sur GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Accueil',
   pageTitle: 'GladOffice : Suite bureautique gratuite dans votre navigateur, IA en option',
   slogan: 'Suite bureautique gratuite dans votre navigateur, sans compte ni pistage',

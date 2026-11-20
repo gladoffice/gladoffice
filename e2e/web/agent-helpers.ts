@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mocked AI providers for the shell agent dock: nothing leaves the machine.
 import type { Page } from '@playwright/test'
+import { openAiSettings } from './bar-menu-helpers'
 
 const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
 
@@ -45,7 +46,7 @@ export const sseTextEnd = () =>
 export const sseReply = (text: string) => sseTextStart() + sseText(text) + sseTextEnd()
 
 export async function configureProvider(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  await openAiSettings(page)
   const panel = page.locator('#ai-panel')
   await panel.locator('#provider').selectOption('anthropic')
   await panel.locator('#model').fill('test-model')

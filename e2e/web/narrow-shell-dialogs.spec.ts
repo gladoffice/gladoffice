@@ -56,7 +56,9 @@ test('Shell phone palette and Install keep settings and dismissal reachable', as
 })
 
 test('Shell phone AI settings apply and forget a custom provider', async ({ page }) => {
-  await clickReachable(page.locator('#ai-button'))
+  // AI settings is a row of the bar's Menu on a phone (shell.md, Header › Narrow bar)
+  await clickReachable(page.locator('#bar-menu-button'))
+  await clickReachable(page.locator('#bar-menu-list a[href="#/ai-settings"]'))
   const dialog = page.locator('#ai-dialog')
   await expect(dialog.locator('#provider')).toBeVisible()
   await dialog.locator('#provider').selectOption('custom')

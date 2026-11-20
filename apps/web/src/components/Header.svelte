@@ -41,6 +41,9 @@
 
   // the Information menu (docs/spec/shell.md, Header): the site's pages in the interface language
   const info = $derived(infoLinks(t, currentLang()))
+  /** the AI assistant's panel icon, on its button and in the narrow bar's Menu */
+  const dockIcon =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>'
 
   let online = $state(navigator.onLine)
   // An outside AI connected through the browser bridge (docs/spec/browser-bridge.md)
@@ -374,6 +377,19 @@
       </div>
     {/if}
   {/snippet}
+  {#snippet menuItems()}
+    {#if activeTab() && (ai.available || agentDock.open)}
+      <button
+        class="bar-menu-item"
+        type="button"
+        data-bar-item
+        role="menuitemcheckbox"
+        tabindex="-1"
+        aria-checked={agentDock.open}
+        onclick={toggleAgentDock}>{@html trustedHtml(dockIcon)}<span>{t('agentDock')}</span></button
+      >
+    {/if}
+  {/snippet}
   {#snippet agent()}
     {#if activeTab() && (ai.available || agentDock.open)}
       <button
@@ -383,18 +399,7 @@
         aria-pressed={agentDock.open}
         aria-controls="agent-dock"
         title={t(agentDock.open ? 'agentDockClose' : 'agentDockOpen')}
-        onclick={toggleAgentDock}
-        ><svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          ><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg
-        ></button
+        onclick={toggleAgentDock}>{@html trustedHtml(dockIcon)}</button
       >
     {/if}
   {/snippet}

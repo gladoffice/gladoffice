@@ -100,10 +100,7 @@ it('the static top bar has the Download link and no Information menu', async () 
   // a plain link into the app, not a button
   expect(download.hasAttribute('role')).toBe(false)
   expect(document.querySelector('#info-button, #about-button, [data-about]')).toBeNull()
-  // the phone menu keeps the theme switch and GitHub only
-  expect(
-    [...document.querySelectorAll('.site-nav-tool')].map((item) =>
-      item.hasAttribute('data-theme-item') ? 'theme' : 'github',
-    ),
-  ).toEqual(['theme', 'github'])
+  // the site links' menu holds the links only; the narrow bar's icons are in the Menu
+  expect(document.querySelectorAll('.site-nav > :not(a)')).toHaveLength(0)
+  expect(document.querySelector('.bar-menu [data-theme-item]')).not.toBeNull()
 })

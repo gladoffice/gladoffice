@@ -14,6 +14,7 @@ import {
 } from '@playwright/test'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { openLanguageList } from './bar-menu-helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -292,7 +293,9 @@ for (const [name, kind] of Object.entries(RIBBON_EDITORS)) {
         const ribbon = kind.ribbon(frame)
         await walkRibbon(page, frame, ribbon)
 
-        await clickReachable(page.locator('#theme-button'))
+        // the theme switch is a row of the bar's Menu on a phone (shell.md, Header › Narrow bar)
+        await clickReachable(page.locator('#bar-menu-button'))
+        await clickReachable(page.locator('#bar-menu-list [data-theme-item]'))
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
         await walkRibbon(page, frame, ribbon)
       })
@@ -361,14 +364,12 @@ async function expectUncoveredByShell(page: Page, control: Locator) {
 }
 
 /**
- * Opens the header Language menu and checks every language lies wholly inside the
- * window and inside the menu's visible area, takes a tap at its centre, and that
- * the page itself never scrolled to show it.
+ * Opens the header's language list (on a phone the Menu's Language submenu) and checks
+ * every language lies wholly inside the window and inside the list's visible area, takes a
+ * tap at its centre, and that the page itself never scrolled to show it.
  */
 async function expectLanguageMenuInside(page: Page): Promise<Locator> {
-  await page.locator('#language-button').click()
-  // the menu's name is translated; find it by its place in the header
-  const list = page.locator('.language-menu [role="menu"]')
+  const list = await openLanguageList(page)
   const items = list.getByRole('menuitemradio')
   await expect(items).toHaveCount(21)
   // Measure the settled popup before scrolling each item into its visible area.

@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice na GitHubu',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Domů',
   pageTitle: 'GladOffice: Bezplatný kancelářský balík v prohlížeči, volitelná AI',
   slogan: 'Bezplatný kancelářský balík v prohlížeči, bez účtu, bez sledování',

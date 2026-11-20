@@ -43,7 +43,9 @@ to the app's Install address and carry no About dialog`.
   inside the bar, before
   the language button, with `aria-current="page"` on the current page. At 1050 px
   and narrower they fold into a native compact disclosure; keyboard, touch, Escape
-  and outside dismissal work, including native navigation without JavaScript.
+  and outside dismissal work, including native navigation without JavaScript. At 650 px and
+  narrower they and the bar's icons are in the one Menu (shell.md, Header › Narrow bar),
+  whose Language submenu the page's script fills from the language menu.
 - **Body links** (owner, 2026-10-31) keep the site link blue with no underline at
   rest. On hover or keyboard focus an underline (a `currentColor` background gradient,
   cloned on every line of a wrapped link) slides in from the start of the line and slides

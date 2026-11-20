@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice บน GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'หน้าแรก',
   pageTitle: 'GladOffice: ชุดโปรแกรมสำนักงานฟรีในเบราว์เซอร์ของคุณ เลือกใช้ AI ได้',
   slogan: 'ชุดโปรแกรมสำนักงานฟรีในเบราว์เซอร์ของคุณ ไม่ต้องมีบัญชี ไม่มีการติดตาม',

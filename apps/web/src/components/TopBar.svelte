@@ -6,6 +6,7 @@
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
   import InfoMenu from './InfoMenu.svelte'
+  import BarMenu from './BarMenu.svelte'
   import BrandText from './BrandText.svelte'
   import { brandText } from '../wordmark'
   // the brand, AI settings and Download are links to their routes: the app handles only a
@@ -36,6 +37,7 @@
     onAiSettings,
     onInstall,
     tabs,
+    menuItems,
     status,
     agent,
     dragRegion = false,
@@ -121,23 +123,6 @@
             --><span><BrandText text={link.label} /></span></a
           >
         {/each}
-        <!-- on a phone the bar's theme switch and GitHub link move into this menu
-             (shell.md, Top bar); the bar's own controls are hidden there by CSS -->
-        <button class="site-nav-tool" type="button" data-theme-item hidden={staticPage}
-          >{@html trustedHtml(icon('moon', 'theme-to-dark'))}{@html trustedHtml(
-            icon('sun', 'theme-to-light'),
-          )}<span class="theme-to-dark">{labels.switchToDark}</span><span class="theme-to-light"
-            >{labels.switchToLight}</span
-          ></button
-        >
-        <a
-          class="site-nav-tool"
-          href="https://github.com/gladoffice/gladoffice"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
-          data-github>{@html trustedHtml(githubMark())}<span>{labels.github}</span></a
-        >
       </nav>
     {/if}
     {@render tools?.()}
@@ -207,6 +192,23 @@
       aria-label={labels.github}
       title={labels.github}>{@html trustedHtml(githubMark())}</a
     >
+    <!-- where the icons no longer fit, all of them are in this one menu (shell.md, Header) -->
+    <BarMenu
+      {labels}
+      {lang}
+      {languages}
+      {staticPage}
+      {siteLinks}
+      {info}
+      aiHref={staticPage ? undefined : aiHref}
+      {installHref}
+      {installFileHref}
+      {onLanguage}
+      {onTheme}
+      {onAiSettings}
+      {onInstall}
+      items={menuItems}
+    />
   </div>
   {@render windowControls?.()}
 </header>

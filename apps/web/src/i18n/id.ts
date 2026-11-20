@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice di GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Beranda',
   pageTitle: 'GladOffice: Office gratis di browser Anda, AI opsional',
   slogan: 'Office gratis di browser Anda, tanpa akun, tanpa pelacakan',

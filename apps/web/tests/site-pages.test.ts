@@ -260,17 +260,20 @@ describe('site pages', () => {
       const bar = doc.querySelector('header')!
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
-      // the site links; the bar's theme switch and GitHub link follow them, for phones
-      // (shell.md)
-      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.site-nav-tool)')]
+      // the site links only; on a phone they and the bar's icons are in the Menu (shell.md)
+      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
+      const menu = bar.querySelector('.bar-menu')!
       expect(
-        [...nav.querySelectorAll('.site-nav-tool')].map((item) => item.textContent),
+        [...menu.querySelectorAll('[data-bar-item]')].map((item) => item.textContent?.trim()),
         file,
       ).toEqual([
+        ...links.map((a) => a.dataset.label),
+        shellStrings[fileLang(file)].language,
         `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
+        shellStrings[fileLang(file)].downloadSettings,
         shellStrings[fileLang(file)].github,
       ])
-      const githubItem = nav.querySelector<HTMLAnchorElement>('.site-nav-tool[data-github]')!
+      const githubItem = menu.querySelector<HTMLAnchorElement>('[data-github]')!
       expect(githubItem.href, file).toBe('https://github.com/gladoffice/gladoffice')
       expect(githubItem.target, file).toBe('_blank')
       expect(githubItem.rel, file).toBe('noopener noreferrer')
@@ -981,6 +984,46 @@ describe('site pages', () => {
     dom.window.close()
   })
 
+  it("a static page's Menu takes the language menu's links and opens its submenus like the app", async () => {
+    const dom = new JSDOM(files['zh/about.html']!, {
+      url: 'https://gladoffice.com/zh/about',
+      runScripts: 'dangerously',
+      beforeParse: mockScheme,
+    })
+    const { document, Event, KeyboardEvent } = dom.window
+    const menu = document.querySelector<HTMLDetailsElement>('.bar-menu')!
+    const button = menu.querySelector<HTMLElement>('#bar-menu-button')!
+    const languages = document.getElementById('bar-menu-language')!
+    // the copies: every page language, the page's own checked, file links kept
+    const copies = [...languages.querySelectorAll<HTMLAnchorElement>('a[data-sub-item]')]
+    expect(copies.map((a) => a.getAttribute('href'))).toEqual(
+      [...document.querySelectorAll('.language-list a')].map((a) => a.getAttribute('href')),
+    )
+    expect(
+      copies.filter((a) => a.getAttribute('aria-checked') === 'true').map((a) => a.lang),
+    ).toEqual(['zh-CN'])
+    expect(copies.every((a) => a.getAttribute('role') === 'menuitemradio')).toBe(true)
+    menu.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }))
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    const row = languages.parentElement!.querySelector<HTMLElement>('[data-bar-item]')!
+    row.parentElement!.dispatchEvent(
+      Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }),
+    )
+    expect(row.getAttribute('aria-expanded')).toBe('true')
+    expect(languages.hidden).toBe(false)
+    row.focus()
+    row.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    )
+    expect(languages.hidden).toBe(true)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    document.body.dispatchEvent(
+      Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'mouse' }),
+    )
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    dom.window.close()
+  })
+
   it('the 404 language dropdown resolves local files without changing deployed root links', () => {
     const pages = notFound
     for (const [file, html] of Object.entries(pages)) {
@@ -1175,7 +1218,8 @@ describe('site pages', () => {
     expect(SITE_PAGES).toContain('connector')
     expect(NAV_PAGES).not.toContain('connector')
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
-      const header = new JSDOM(html).window.document.querySelector('header')!
+      // the header alone: parsing every whole page is slow under load
+      const header = JSDOM.fragment(html.slice(html.indexOf('<header'), html.indexOf('</header>')))
       const links = [...header.querySelectorAll('a:not(.language-list a)')]
       expect(
         links.map((a) => a.getAttribute('href')),

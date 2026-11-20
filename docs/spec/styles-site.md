@@ -241,11 +241,11 @@ and sharing data of Search engines, below.
     again when focus leaves it (Esc leaves it too). This is CSS (`:focus-within`), so it
     works before the island runs and without JavaScript. With the search in the bar the
     site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
-    pages). The language menu and GitHub stay in the bar at every width (shell.md, Top
-    bar; owner decision 2026-11-01), and so does Download & settings; the theme switch moves
-    into the site links' menu at 650 px and narrower, as an icon and text item (shell.md, Top bar; owner decision
-    2026-11-03); on a style page the contents button sits between the site links' menu and
-    the language menu below 1280 px (Style page, Contents); at 470 px and narrower the
+    pages). At 650 px and narrower the site links' menu, the language menu, the theme
+    switch, Download & settings and GitHub are all in the bar's one Menu (shell.md, Header ›
+    Narrow bar; owner decision 2026-11-20), while the search and the contents button stay in
+    the bar; on a style page the contents button sits between the site links' menu and the
+    language menu below 1280 px, and before the Menu on a phone (Style page, Contents); at 470 px and narrower the
     logo shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
     sideways from 320 px (280 px best effort).
   - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
@@ -1409,7 +1409,7 @@ contents' in `contents.spec.ts`, Chromium, against the built site served on port
 - `the template, prompt and similar-styles sections come in order with headings of one size`
 - `the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current`
 - `on a phone the contents button sits between the menu and the language button and opens the list`
-- `the theme switch is in the site links' menu on a phone and in the bar on a wide screen`
+- `the bar's icons are in the Menu on a phone and in the bar on a wide screen`
 - `a template card links to its preview and its Use link opens the template`
 - `the prompt can be edited, restored, and shown in another language or for a kind`
 - `the preview bar shows icons with their words as tooltips`

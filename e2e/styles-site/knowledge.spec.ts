@@ -744,8 +744,9 @@ test('the Knowledge menu opens on hover, focus, keyboard and tap', async ({ page
   } finally {
     await touch.close()
   }
-  // the phone menu lists the three pages under Knowledge, without the button
-  await page.setViewportSize({ width: 390, height: 844 })
+  // the folded site links' menu lists the three pages under Knowledge, without the button
+  // (at 650 px and narrower the site links are rows of the bar's one Menu, shell.md, Header)
+  await page.setViewportSize({ width: 800, height: 844 })
   await page.locator('.site-navigation-button').click()
   await expect(items.nth(2)).toBeVisible()
   await expect(more).toBeHidden()
@@ -811,10 +812,13 @@ test("every top-bar dropdown is a solid panel, in both themes, with or without t
         // the Knowledge menu
         await page.locator('.site-nav-group > a').first().hover()
         await solid('Knowledge menu', page.locator('.site-nav-sub'))
-        // the phone's menu of site links
-        await page.setViewportSize({ width: 390, height: 844 })
+        // the folded menu of site links, and on a phone the bar's one Menu
+        await page.setViewportSize({ width: 800, height: 844 })
         await page.locator('.site-navigation-button').click()
-        await solid('phone menu', page.locator('.site-nav'))
+        await solid('site links menu', page.locator('.site-nav'))
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.locator('#bar-menu-button').click()
+        await solid('phone Menu', page.locator('#bar-menu-list'))
       } finally {
         await context.close()
       }

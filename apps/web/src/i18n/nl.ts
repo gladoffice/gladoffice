@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice op GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Start',
   pageTitle: 'GladOffice: Gratis Office in je browser, optionele AI',
   slogan: 'Gratis Office in je browser, zonder account, zonder tracking',

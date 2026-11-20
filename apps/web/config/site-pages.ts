@@ -133,12 +133,25 @@ const wordmarkStyle = () =>
       `url(data:font/woff2;base64,${readFileSync(resolve(appRoot, '../../packages/ui/src', file)).toString('base64')})`,
   )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
-/** The language menu, and the extra scripts a site adds. */
-function pageScript(...extras: string[]): string {
+/**
+ * The narrow bar's Menu (src/lib/hover-menu.ts and src/lib/bar-menu.ts, the app's own code
+ * without its module syntax), the language menu, and the extra scripts a site adds.
+ */
+async function pageScript(...extras: string[]): Promise<string> {
+  const module = (file: string) =>
+    readFileSync(resolve(appRoot, file), 'utf8')
+      .replace(/^import .*$/gm, '')
+      .replace(/^export /gm, '')
+  const menu = readFileSync(resolve(appRoot, 'site/bar-menu.js'), 'utf8')
+  const { code } = await transformWithEsbuild(
+    `(() => {\n${module('src/lib/hover-menu.ts')}\n${module('src/lib/bar-menu.ts')}\n${menu}\n})()`,
+    'site-menu.ts',
+    { loader: 'ts', target: 'es2022' },
+  )
   const parts = ['language-menu.js', ...extras].map((file) =>
     readFileSync(resolve(appRoot, 'site', file), 'utf8'),
   )
-  return inlineScript(parts.join(''))
+  return inlineScript(`${code}${parts.join('')}`)
 }
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
@@ -607,7 +620,7 @@ export async function notFoundFiles(options: SiteOptions): Promise<Record<string
   const langs = siteLangs(dictionaries)
   const css = style()
   const theme = await themeScript()
-  const script = pageScript()
+  const script = await pageScript()
   return Object.fromEntries(
     langs.map((lang) => [
       lang === 'en' ? '404.html' : `${lang}/404.html`,
@@ -636,7 +649,7 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
   const langs = siteLangs(dictionaries)
   const css = style()
   const theme = await themeScript()
-  const script = pageScript()
+  const script = await pageScript()
   const files: Record<string, string> = {}
   for (const lang of langs)
     for (const page of SITE_PAGES)
@@ -725,7 +738,7 @@ export async function siteChrome(options: {
   }
   return {
     theme: await themeScript(),
-    script: pageScript(),
+    script: await pageScript(),
     bars,
     searchSlot: SEARCH_SLOT,
     toolsSlot: TOOLS_SLOT,
@@ -823,7 +836,7 @@ export async function knowledgeChrome(options: {
   }
   // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
   // there, so the static pages' inline script keeps the hash their CSP names
-  return { theme: await themeScript(), script: pageScript('site-menu.js'), bars }
+  return { theme: await themeScript(), script: await pageScript('site-menu.js'), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

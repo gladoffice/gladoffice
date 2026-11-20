@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice على GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'الرئيسية',
   pageTitle: 'GladOffice: حزمة مكتبية مجانية في متصفحك، مع ذكاء اصطناعي اختياري',
   slogan: 'حزمة مكتبية مجانية في متصفحك، بلا حساب وبلا تتبع',

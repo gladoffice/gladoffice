@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice ב-GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'בית',
   pageTitle: 'GladOffice: חבילה משרדית חינמית בדפדפן, AI אופציונלי',
   slogan: 'חבילה משרדית חינמית בדפדפן, בלי חשבון, בלי מעקב',

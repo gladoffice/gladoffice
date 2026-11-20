@@ -16,6 +16,7 @@ export default {
   github: 'GitHubのGladOffice',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'ホーム',
   pageTitle: 'GladOffice：ブラウザーで使える無料のオフィス、AIは任意',
   slogan: 'ブラウザーで使える無料のオフィス。アカウント不要、トラッキングなし',
