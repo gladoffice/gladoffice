@@ -15,7 +15,6 @@
     strings,
     lang,
     onact,
-    field = $bindable(),
   }: {
     /** the quick-access button */
     anchor: HTMLElement
@@ -26,7 +25,6 @@
     lang: string
     /** a row was chosen */
     onact: (command: SearchCommand) => void
-    field?: HTMLInputElement
   } = $props()
 
   const id = $props.id()
@@ -85,7 +83,6 @@
   }}
 >
   <input
-    bind:this={field}
     bind:value={query}
     class="gladoffice-command-search-field"
     type="text"

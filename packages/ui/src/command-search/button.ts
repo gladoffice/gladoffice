@@ -10,7 +10,7 @@ import { IS_MAC } from '@gladoffice/i18n'
  */
 export const CommandSearchIcon: [string, Record<string, string>][] = [
   ['circle', { cx: '10.5', cy: '10.5', r: '7.5' }],
-  ['path', { d: 'm21 21-5.2-5.2M7.5 8.5h6M7.5 12.5h4' }],
+  ['path', { d: 'm21 21-5.2-5.2M7.5 8.25h6M7.5 12.75h4' }],
 ]
 
 /**
