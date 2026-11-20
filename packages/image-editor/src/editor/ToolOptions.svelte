@@ -1,11 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { RotateCcw } from '../vendor/lucide/icons'
-  import { FlipHorizontal2, FlipVertical2, RotateCw } from '../vendor/lucide/options-icons'
+  import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
-  import { contentAwareFill } from './actions'
+  import { contentAwareFill, removeBackground } from './actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
   // the Move tool's Rotate by angle… and Transform buttons
@@ -47,7 +46,7 @@
         ><button type="button" class="pe-text-button" onclick={() => cancelTransform(ed)} data-pe-cancel>{ed.t('cancel')}</button
         ><button type="button" class="pe-text-button pe-primary" onclick={() => commitTransform(ed)} data-pe-transform-apply>{ed.t('apply')}</button></span
       >
-      <span class="pe-hint" data-pe-transform-hint>{lateText(ed.code, 'transformHint')}</span>
+      <span class="pe-hint" data-pe-transform-hint>{ed.t('transformHint')}</span>
     {/if}
   {/if}
 {:else if ed.tool === 'text'}
@@ -58,13 +57,13 @@
   >
   <label>{ed.t('fontSize')} <input type="number" min="4" max="1000" bind:value={ed.fontSize} class="pe-number" /></label>
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
-  <span class="pe-hint">{lateText(ed.code, 'textHint')}</span>
+  <span class="pe-hint">{ed.t('textHint')}</span>
 {:else if ed.tool === 'selectColor'}
   <label>{ed.t('tolerance')} <input type="range" min="0" max="100" bind:value={ed.tolerance} data-pe-tolerance /><span class="pe-num">{ed.tolerance}</span></label>
   <label><input type="checkbox" bind:checked={ed.contiguous} /> {ed.t('contiguous')}</label>
   <span class="pe-hint">{ed.t('selectHint')}</span>
   <!-- the Image menu's Remove background…: the cut-out dialog loads on the click -->
-  <button type="button" class="pe-text-button" onclick={() => void import('./menu-rows').then((rows) => rows.removeBackground(ed))} disabled={ed.busy} data-command="image.options.remove-background"
+  <button type="button" class="pe-text-button" onclick={() => removeBackground(ed)} disabled={ed.busy} data-command="image.options.remove-background"
     >{ed.t('removeBackground')}…</button
   >
 {:else if ed.tool === 'move'}

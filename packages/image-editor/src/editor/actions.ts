@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's longer actions: Patch and Content-aware fill, new layers, cut, copy and
-// paste, and a dropped picture (docs/spec/image-editor.md, Code layout). The Image menu's own
-// actions are in image-actions.ts, with the menus' rows.
+// The picture editor's longer actions: Patch and Content-aware fill, the Image menu, new
+// layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
 import { blank, fitInto, type Pixels } from '../pixels'
 import { bounds, clearSelected } from '../selection'
+import type { Turn } from '../size/turn'
 import { draw } from './canvas'
 import { finishPending } from './commands'
 import type { EditorState } from './state.svelte'
@@ -74,6 +75,70 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
     ed.busy = false
     if (ed.longJob?.signal === signal) ed.longJob = null
     draw(ed)
+  }
+}
+
+/** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
+export async function turnImage(ed: EditorState, turn: Turn) {
+  if (ed.text) await commitText(ed)
+  finishPending(ed)
+  ed.busy = true
+  try {
+    await nextPaint()
+    ;(await import('../size/turn')).turnImage(ed.doc, turn)
+  } finally {
+    ed.busy = false
+  }
+}
+
+/** Fit canvas to content (Image menu), after what is under way is applied */
+export async function fitCanvas(ed: EditorState) {
+  if (ed.text) await commitText(ed)
+  finishPending(ed)
+  ed.busy = true
+  try {
+    await nextPaint()
+    ;(await import('../size/fit')).fitCanvas(ed.doc)
+  } finally {
+    ed.busy = false
+  }
+}
+
+/** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
+ * prepared and while the result is applied, the dialog its own progress in between */
+export async function removeBackground(ed: EditorState) {
+  const { doc } = ed
+  ed.busy = true
+  ed.notice = ed.t('removingBackground')
+  // the notice's Cancel and Escape: nothing opens or changes after it
+  let signal = ed.cancellable()
+  try {
+    await nextPaint()
+    signal.throwIfAborted()
+    const layer = doc.layer
+    const c = document.createElement('canvas')
+    c.width = doc.width
+    c.height = doc.height
+    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(layer.pixels.data), doc.width, doc.height), 0, 0)
+    // the encoding cannot be stopped: its answer is dropped
+    const blob = await untilAborted(new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png')), signal)
+    if (!blob) return
+    const { openRemoveBackground } = await untilAborted(import('@gladoffice/cutout'), signal)
+    // the dialog has its own Cancel
+    ed.notice = ''
+    ed.longJob = null
+    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang, target: ed.root })
+    if (!result) return
+    ed.notice = ed.t('removingBackground')
+    signal = ed.cancellable()
+    const [{ applyAlpha }] = await untilAborted(Promise.all([import('../cutout'), nextPaint()]), signal)
+    doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
+  } catch (error) {
+    if (!isPlatformCancellation(error)) throw error
+  } finally {
+    ed.notice = ''
+    ed.busy = false
+    ed.longJob = null
   }
 }
 
@@ -147,7 +212,7 @@ function ours(ed: EditorState, e: ClipboardEvent) {
  * step named Cut); nothing is cleared when the write fails. `refused` is what the status
  * bar says then.
  */
-export async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
+async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   const { doc } = ed
   if (doc.layer.kind) {
     ed.notice = ed.t('noPixels')
@@ -160,6 +225,8 @@ export async function copyPixels(ed: EditorState, cut: boolean, refused: string)
   if (!(await writePicture(picture))) ed.notice = refused
   else if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
 }
+export const copyFromMenu = (ed: EditorState, cut: boolean) =>
+  void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
 /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
 export function onCopy(ed: EditorState, e: ClipboardEvent) {
   const text = window.getSelection()

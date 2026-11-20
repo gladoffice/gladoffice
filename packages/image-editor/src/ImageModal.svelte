@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { Redo2, Undo2 } from './vendor/lucide/modal-icons'
+  import { Redo2, Undo2 } from './vendor/lucide/icons'
   import DiscardQuestion from './DiscardQuestion.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'

@@ -7,7 +7,6 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import DialogHeader from '../DialogHeader.svelte'
-  import { lateText } from '../late/strings.svelte'
   import Icon from '../Icon.svelte'
   import type { ToolContext } from '../tools/context'
   import { X } from '../vendor/lucide/icons'
@@ -118,7 +117,7 @@
       const saved = await exportFile({ id: crypto.randomUUID(), lastModified: Date.now(), ...out })
       if (saved && !skipped.length) close()
     } catch (error) {
-      status = lateText(ctx.lang ?? 'en', 'batchFailed', {
+      status = ctx.t('batchFailed', {
         error: error instanceof Error ? error.message : String(error),
       })
     } finally {
@@ -251,7 +250,7 @@
   {/if}
   {#if progress}
     <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>
-      {lateText(ctx.lang ?? 'en', 'batchProgress', progress)}
+      {ctx.t('batchProgress', progress)}
     </p>
   {/if}
   {#if status}

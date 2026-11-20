@@ -5,7 +5,6 @@
  * loaded with them, so the editor's first open does not carry their words. Every language but
  * English is fetched when first needed; a label shown before it arrived follows it.
  */
-import type { Params } from '@gladoffice/i18n'
 import { lazyStrings, uiLang } from '@gladoffice/i18n/lazy-strings'
 import { en } from './locales/en'
 
@@ -22,9 +21,9 @@ export async function lateTexts(code: string): Promise<(key: LateKey) => string>
   return (key) => dictionary.text(strings, lang, key)
 }
 
-/** a late string in UI language `code` (English until that language arrives), `params` filled in */
-export function lateText(code: string, key: LateKey, params?: Params): string {
+/** a late string in UI language `code` (English until that language arrives) */
+export function lateText(code: string, key: LateKey): string {
   const lang = uiLang(code)
   if (!arrived[lang]) void dictionary.stringsFor(lang).then((s) => (arrived[lang] = s))
-  return dictionary.text(arrived[lang] ?? en, lang, key, params)
+  return dictionary.text(arrived[lang] ?? en, lang, key)
 }

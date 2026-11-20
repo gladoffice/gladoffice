@@ -18,6 +18,7 @@ export default {
   patch: 'Remendo',
   hand: 'Mão',
   removeBackground: 'Remover plano de fundo',
+  removingBackground: 'Removendo o plano de fundo…',
   size: 'Tamanho',
   opacity: 'Opacidade',
   hardness: 'Dureza',
@@ -28,6 +29,7 @@ export default {
   font: 'Fonte',
   fontSize: 'Tamanho da fonte',
   bold: 'Negrito',
+  textHint: 'Digite e pressione Ctrl+Enter ou clique fora',
   selectRect: 'Seleção retangular',
   lasso: 'Laço',
   selectHint: 'Shift adiciona à seleção, Alt subtrai',
@@ -47,6 +49,8 @@ export default {
   rotateRight: 'Girar 90° para a direita',
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar a tela ao conteúdo',
+  transformHint:
+    'Arraste um canto para distorcer, Shift+arrastar para dimensionar, arraste dentro para mover',
   layers: 'Camadas',
   newLayer: 'Nova camada',
   addPicture: 'Adicionar imagem como camada',
@@ -85,6 +89,8 @@ export default {
   cut: 'Recortar',
   copy: 'Copiar',
   copyFailed: 'Não foi possível copiar a imagem para a Área de Transferência.',
+  copyPressKeys:
+    'Não é possível gravar na Área de Transferência aqui. Pressione {keys} em vez disso.',
   reselect: 'Selecionar novamente',
   fillSelection: 'Preencher seleção',
   shortcuts: 'Atalhos de teclado',
@@ -121,6 +127,8 @@ export default {
   lassoPolygon: 'Laço poligonal',
   lassoMagnetic: 'Laço magnético',
   polygonHint: 'Clique para adicionar vértices; clique duas vezes ou pressione Enter para fechar',
+  magneticHint:
+    'Clique para iniciar, siga a borda; clique duas vezes ou pressione Enter para fechar',
   width: 'Largura',
   contrast: 'Contraste',
   frequency: 'Frequência',
@@ -129,6 +137,7 @@ export default {
   aspectFree: 'Livre',
   aspectOriginal: 'Original',
   aspectCustom: 'Personalizada',
+  swapSides: 'Trocar largura e altura',
   straighten: 'Endireitar',
   height: 'Altura',
   // paint
@@ -142,6 +151,7 @@ export default {
   diamond: 'Losango',
   gradientColors: 'Cores',
   foregroundToBackground: 'Primeiro plano para plano de fundo',
+  foregroundToTransparent: 'Primeiro plano para transparente',
   reverse: 'Inverter',
   shapes: 'Formas',
   shapeRect: 'Retângulo',
@@ -193,6 +203,7 @@ export default {
   ok: 'OK',
   history: 'Histórico',
   // picture library
+  libraryOpen: 'Novo a partir da biblioteca de imagens',
   libraryInsert: 'Inserir da biblioteca de imagens',
   libraryButton: 'Biblioteca de imagens',
   menuBar: 'Menus de imagem',
@@ -238,10 +249,13 @@ export default {
   // selection 2
   quickSelect: 'Seleção rápida',
   selectSubject: 'Selecionar assunto',
+  sampleAllLayers: 'Amostrar todas as camadas',
   pen: 'Caneta',
   makeSelection: 'Criar seleção',
   fillPath: 'Preencher caminho',
   strokePath: 'Traçar caminho',
+  penHint:
+    'Clique para adicionar pontos, arraste para pontos suaves; clique no primeiro ponto para fechar',
   selectSubjectBusy: 'Procurando o assunto…',
   selectSubjectFailed: 'Não foi possível encontrar o assunto.',
   // warps
@@ -255,6 +269,7 @@ export default {
   bloat: 'Inchar',
   reconstruct: 'Reconstruir',
   fingerPainting: 'Pintura com o dedo',
+  warpHint: 'Arraste um ponto para curvar a imagem; Enter aplica, Esc cancela',
   // text 2
   textOrientation: 'Orientação',
   horizontal: 'Horizontal',
@@ -343,9 +358,11 @@ export default {
   batchNone: 'Nenhum',
   batchFit: 'Ajustar a',
   batchRun: 'Converter',
+  batchProgress: '{current} de {total}',
   batchSkipped: 'Ignorados',
   batchUnreadable: 'Este arquivo não pode ser lido como imagem.',
   batchCanceled: 'Cancelado',
+  batchFailed: 'Não foi possível exportar as imagens: {error}',
   discardTitle: 'Descartar as alterações?',
   discardChanges: 'Descartar alterações',
   keepEditing: 'Continuar editando',
@@ -386,6 +403,7 @@ export default {
   delayMs: 'Atraso (ms)',
   frameNumber: 'Quadro {n}',
   skipFrame: 'Pular quadro',
+  playFrame: 'Reproduzir quadro',
   flattenFrames: 'Converter quadros em camadas',
   closeFrames: 'Fechar quadros',
   stepFrameDelay: 'Atraso do quadro',

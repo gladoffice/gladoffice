@@ -79,7 +79,7 @@ export function source(ed: EditorState): CommandSearchSource {
           shown.add('shortcut' in row ? (row.shortcut ?? '') : '')
         }
     for (const row of ed.keyRows) {
-      const label = typeof row.label === 'string' ? ed.t(row.label) : row.label.map(ed.t).join(', ')
+      const label = typeof row.label === 'string' ? ed.t(row.label) : row.label.map((k) => ed.t(k)).join(', ')
       const keys = row.showText ? ed.t(row.showText) : shownKeys(row, IS_MAC).join(', ')
       if (row.id.startsWith('tool:') || shown.has(label) || shown.has(shownKeys(row, IS_MAC)[0]!)) continue
       out.push({ id: `image.key.${row.id.replace(/^\w+:/, '')}`, name: label, path: [], shortcut: keys, place: 'shortcut' })

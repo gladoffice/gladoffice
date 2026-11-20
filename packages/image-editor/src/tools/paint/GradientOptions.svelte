@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Gradient: Type, Colors, Reverse, Opacity. -->
 <script lang="ts">
-  import { lateText } from '../../late/strings.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { GradientHandler } from '../gradient.svelte'
 
@@ -22,7 +21,7 @@
   >{ctx.t('gradientColors')}
   <select bind:value={state.colors}>
     <option value="background">{ctx.t('foregroundToBackground')}</option>
-    <option value="transparent">{lateText(ctx.lang ?? 'en', 'foregroundToTransparent')}</option>
+    <option value="transparent">{ctx.t('foregroundToTransparent')}</option>
   </select></label
 >
 <label><input type="checkbox" bind:checked={state.reverse} /> {ctx.t('reverse')}</label>

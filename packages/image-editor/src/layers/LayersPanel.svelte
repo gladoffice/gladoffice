@@ -29,8 +29,7 @@
 </script>
 
 <script lang="ts">
-  import { Contrast, Eye, EyeOff } from '../vendor/lucide/icons'
-  import { ChevronDown, ChevronRight, Folder } from '../vendor/lucide/panel-icons'
+  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { styled, type Layer } from '../pixels'

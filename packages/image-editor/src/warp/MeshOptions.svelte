@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Mesh warp's options: Grid (patches a side), Cancel and Apply. -->
 <script lang="ts">
-  import { lateText } from '../late/strings.svelte'
   import type { ToolOptionsProps } from '../tools/context'
   import { GRIDS, type MeshHandler } from './mesh'
 
@@ -25,4 +24,4 @@
   ><button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel>{ctx.t('cancel')}</button
   ><button type="button" class="pe-text-button pe-primary" onclick={() => end(true)} data-pe-warp-apply>{ctx.t('apply')}</button></span
 >
-<span class="pe-hint">{lateText(ctx.lang ?? 'en', 'warpHint')}</span>
+<span class="pe-hint">{ctx.t('warpHint')}</span>
