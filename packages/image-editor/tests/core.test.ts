@@ -97,18 +97,18 @@ describe('layers', () => {
     expect(at(doc.flatten(), 0, 0)).toEqual([0, 0, 0, 255])
   })
 
-  it('a picture over 4096 px is scaled to exactly its rounded size, with no transparent margin', () => {
+  it('a picture over 4096 px is scaled to exactly its rounded size, with no transparent margin', async () => {
     // 5000 × 10: rounding makes 4096 × 8, a slightly different aspect
     const wide = blank(5000, 10)
     for (let i = 0; i < wide.data.length; i += 4) wide.data.set([255, 0, 0, 255], i)
-    const small = fitToEditor(wide)
+    const small = await fitToEditor(wide)
     expect([small.width, small.height]).toEqual([4096, 8])
     for (const x of [0, 2048, 4095]) expect([...small.data.subarray((4 * 4096 + x) * 4, (4 * 4096 + x) * 4 + 4)], `x ${x}`).toEqual([255, 0, 0, 255])
     // a picture that fits is the same object
     const fits = blank(4096, 30)
-    expect(fitToEditor(fits)).toBe(fits)
+    expect(await fitToEditor(fits)).toBe(fits)
     // layers and masks together
-    const fitted = fitLayersToEditor(5000, 10, [{ pixels: wide, mask: { pixels: wide } }])
+    const fitted = await fitLayersToEditor(5000, 10, [{ pixels: wide, mask: { pixels: wide } }])
     expect([fitted.width, fitted.height]).toEqual([4096, 8])
     expect([fitted.layers[0]!.pixels.width, fitted.layers[0]!.mask!.pixels.height]).toEqual([4096, 8])
   })
