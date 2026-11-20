@@ -1,0 +1,55 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "LICENSE-OFL",
+  "licenseUrl": "https://raw.githubusercontent.com/TakWolf/fusion-pixel-font/2026.11.10/LICENSE-OFL",
+  "licenseSha256": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
+  "source": "https://github.com/TakWolf/fusion-pixel-font",
+  "version": "2026.11.10",
+  "downloadBase": "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/",
+  "archive": {
+    "file": "fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip",
+    "sha256": "aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9"
+  },
+  "bundledLicenses": [
+    {
+      "file": "LICENSES/ark-pixel/OFL.txt",
+      "sha256": "3ab41567e68e3988ba1ef16dd2644eca95ca5648ea12e7d46e6287fc0bbe5aee"
+    },
+    {
+      "file": "LICENSES/cubic-11/OFL.txt",
+      "sha256": "2b6e5938e5cffa0b9e183bd05f8c363e174e7ebed1a0556e2855fd1707fa2188"
+    },
+    {
+      "file": "LICENSES/galmuri/LICENSE.txt",
+      "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+    }
+  ],
+  "families": [
+    {
+      "name": "Fusion Pixel 12px",
+      "slug": "fusionpixel12px",
+      "category": "display",
+      "popularity": 2015,
+      "subsets": [
+        "chinese-simplified",
+        "chinese-traditional",
+        "cyrillic",
+        "greek",
+        "japanese",
+        "korean",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "fusion-pixel-12px-proportional-zh_hans.ttf",
+          "sha256": "7e93fedda2c55bb37badb2262aaf43b08e3cb5976a0e3de2d90986ce59fe902e"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; all layout features and hinting retained. The 12px proportional Simplified Chinese (zh_hans) build only; upstream internal names (Fusion Pixel 12px Prop zh-Hans) retained. No Reserved Font Name is declared in LICENSE-OFL or in the bundled component licences (Ark Pixel, Cubic 11, Galmuri), which follow it in the shipped LICENSE-OFL."
+}

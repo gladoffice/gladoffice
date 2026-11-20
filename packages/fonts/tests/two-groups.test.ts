@@ -74,6 +74,7 @@ describe('two groups', () => {
       ['GladOffice Joy Sans', 'Hei / Gothic'],
       ['Zhuque Fangsong', 'Fangsong'],
       ['Resource Han Rounded CN', 'Rounded'],
+      ['Fusion Pixel 12px', 'Decorative'],
     ]) {
       await fireEvent.input(search, { target: { value: family } })
       const button = [...document.querySelectorAll('button')].find(

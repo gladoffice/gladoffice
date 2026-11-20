@@ -225,6 +225,8 @@ test('Simplified Chinese font notices include every pinned source and modificati
       'GladOffice Joy Sans',
       'Zhuque Fangsong',
       'Resource Han Rounded CN',
+      // on font1, with its component fonts' licences in its license file
+      'Fusion Pixel 12px',
     ].map((name) => {
       const family = manifest.families[name]
       assert.ok(family, name)
