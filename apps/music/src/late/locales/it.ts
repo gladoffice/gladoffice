@@ -2,5 +2,5 @@
 import type { en } from './en'
 
 export default {
-  fitWidthUpTo100: 'Fit width (up to 100 %)',
+  fitWidthUpTo100: 'Adatta alla larghezza (fino al 100%)',
 } satisfies Record<keyof typeof en, string>

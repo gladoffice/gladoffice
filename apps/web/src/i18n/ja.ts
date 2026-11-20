@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'メニュー',
   home: 'ホーム',
-  pageTitle: 'GladOffice：ブラウザーで使える無料のオフィス、AIは任意',
-  slogan: 'ブラウザーで使える無料のオフィス。アカウント不要、トラッキングなし',
+  pageTitle: 'GladOffice：オンラインでもオフラインでも使える無料オフィススイート＋AI',
+  slogan: 'すべてを統べる、一つの無料オフィススイート。アカウント不要、トラッキングなし',
   sloganNote:
-    'オープンソース、完全な静的構成でローカル動作。AIは任意で、自分のAPIキーか、MCP経由でClaude・CodexなどのAIサブスクリプションを利用できます',
+    'ブラウザーでもデスクトップでも使えるオープンソースのオフィススイート。完全に静的な構成で、ローカルで動作します。AIの利用は任意。自分のAPIキーを使うか、MCP経由でClaudeやCodexなどのAIサブスクリプションを利用できます',
   openFile: 'ファイルを開く',
   openOrDropFile: 'ファイルを開くかドロップ',
   hiddenHomeItems: '非表示の項目',

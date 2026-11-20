@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Start',
-  pageTitle: 'GladOffice: Gratis Office in je browser, optionele AI',
-  slogan: 'Gratis Office in je browser, zonder account, zonder tracking',
+  pageTitle: 'GladOffice: gratis kantoorpakket voor online en offline gebruik + AI',
+  slogan: 'Eén gratis kantoorpakket om allen te regeren. Zonder account, zonder tracking',
   sloganNote:
-    'Open source, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI',
+    'Kantoorpakket met open broncode voor browser en desktop, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI-dienst',
   openFile: 'Bestand openen',
   openOrDropFile: 'Bestand openen of neerzetten',
   hiddenHomeItems: 'Verborgen items',

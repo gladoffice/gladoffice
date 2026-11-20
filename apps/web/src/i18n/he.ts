@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'תפריט',
   home: 'בית',
-  pageTitle: 'GladOffice: חבילה משרדית חינמית בדפדפן, AI אופציונלי',
-  slogan: 'חבילה משרדית חינמית בדפדפן, בלי חשבון, בלי מעקב',
+  pageTitle: 'GladOffice: חבילה משרדית חינמית לשימוש מקוון ולא מקוון + AI',
+  slogan: 'חבילה משרדית חינמית אחת למשול בכולן. בלי חשבון, בלי מעקב',
   sloganNote:
-    'קוד פתוח, סטטי לחלוטין ופועל מקומית. AI לבחירתך עם מפתח API משלך, או דרך MCP עם מנוי ל-Claude, ל-Codex או לשירות AI אחר',
+    'חבילה משרדית בקוד פתוח לדפדפן ולשולחן העבודה, סטטית לחלוטין ופועלת מקומית. אפשר להשתמש ב-AI עם מפתח API משלך או דרך MCP עם מנוי ל-Claude, ל-Codex או לשירות AI אחר',
   openFile: 'פתיחת קובץ',
   openOrDropFile: 'פתיחה או גרירה של קובץ',
   hiddenHomeItems: 'פריטים מוסתרים',

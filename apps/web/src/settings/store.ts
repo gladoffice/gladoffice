@@ -51,3 +51,28 @@ export function putHomeLayout(layout: string | null): void {
   }
   ui.homeLayout++
 }
+
+/** the player's motion levels, `system` storing nothing (motion/principles.md, 1.5) */
+export const MOTION_LEVELS = ['system', 'full', 'reduced', 'off'] as const
+export type MotionChoice = (typeof MOTION_LEVELS)[number]
+const MOTION_KEY = 'gladoffice-motion'
+
+/** The Motion choice as the player reads it (`motionLevel()` in the artboard package). */
+export function readMotion(): MotionChoice {
+  try {
+    const level = localStorage.getItem(MOTION_KEY)
+    return MOTION_LEVELS.find((choice) => choice !== 'system' && choice === level) ?? 'system'
+  } catch {
+    return 'system'
+  }
+}
+
+/** Stores a Motion choice; Follow the system removes it. The player reads it each time. */
+export function writeMotion(choice: MotionChoice): void {
+  try {
+    if (choice === 'system') localStorage.removeItem(MOTION_KEY)
+    else localStorage.setItem(MOTION_KEY, choice)
+  } catch {
+    // blocked storage: the system decides
+  }
+}

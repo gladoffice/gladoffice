@@ -20,10 +20,11 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Trình đơn',
   home: 'Trang chủ',
-  pageTitle: 'GladOffice: Bộ văn phòng miễn phí trong trình duyệt, AI tùy chọn',
-  slogan: 'Bộ văn phòng miễn phí trong trình duyệt, không cần tài khoản, không theo dõi',
+  pageTitle: 'GladOffice: Bộ ứng dụng văn phòng miễn phí, trực tuyến và ngoại tuyến + AI',
+  slogan:
+    'Một bộ ứng dụng văn phòng miễn phí để thống trị tất cả. Không cần tài khoản, không theo dõi',
   sloganNote:
-    'Mã nguồn mở, hoàn toàn tĩnh và chạy cục bộ. AI tùy chọn với khóa API của riêng bạn, hoặc qua MCP bằng gói đăng ký Claude, Codex hay AI khác',
+    'Bộ ứng dụng văn phòng mã nguồn mở, hoàn toàn tĩnh, chạy cục bộ cả trên trình duyệt lẫn dưới dạng ứng dụng máy tính. AI tùy chọn: dùng khóa API riêng hoặc kết nối qua MCP để dùng gói đăng ký Claude, Codex hay dịch vụ AI khác',
   openFile: 'Mở tệp',
   openOrDropFile: 'Mở hoặc thả tệp',
   hiddenHomeItems: 'Mục đã ẩn',

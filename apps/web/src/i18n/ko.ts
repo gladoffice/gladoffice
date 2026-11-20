@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: '메뉴',
   home: '홈',
-  pageTitle: 'GladOffice: 브라우저에서 쓰는 무료 오피스, AI는 선택',
-  slogan: '브라우저에서 쓰는 무료 오피스. 계정 없이, 추적 없이',
+  pageTitle: 'GladOffice: 무료 온라인·오프라인 오피스 + AI',
+  slogan: '모두를 지배할 하나의 무료 오피스. 계정 없이, 추적 없이',
   sloganNote:
-    '오픈 소스, 완전한 정적 구성으로 로컬 실행. AI는 원할 때 내 API 키로, 또는 MCP를 통해 Claude, Codex 등의 AI 구독으로 이용하세요',
+    '브라우저와 데스크톱에서 쓰는 오픈 소스 오피스 제품군. 정적 파일만으로 로컬에서 실행됩니다. AI가 필요하면 내 API 키를 쓰거나 MCP를 통해 Claude, Codex 등 구독 중인 AI를 연결하세요',
   openFile: '파일 열기',
   openOrDropFile: '파일 열기 또는 끌어다 놓기',
   hiddenHomeItems: '숨긴 항목',

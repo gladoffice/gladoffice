@@ -127,9 +127,9 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
 
 - The player reads `prefers-reduced-motion` and the app's own setting (Settings, Motion:
   follow system / full / reduced / off; stored like the theme, in
-  `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). The
-  setting's control is not built yet (it needs translations); exported HTML follows the
-  system setting. Video and GIF export do not follow either: a video always carries the
+  `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). Its
+  control is in the Settings dialog (shell.md, Settings › Motion; 2026-11-20); exported
+  HTML follows the system setting. Video and GIF export do not follow either: a video always carries the
   full motion (docs/spec/editors.md, Video and animated GIF export).
 - **The document chooses for its viewers** (9.26): the motion policy
   (`doc.motion.policy`: never, hover only, follow the system, always) decides what every

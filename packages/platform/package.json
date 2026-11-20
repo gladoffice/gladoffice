@@ -34,6 +34,7 @@
     "./trusted-types-default": "./src/trusted-types-default.ts",
     "./storage": "./src/storage.ts",
     "./platform": "./src/platform.ts",
+    "./app-kind": "./src/app-kind.ts",
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./subtitles": "./src/subtitles.ts"

@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Nabídka',
   home: 'Domů',
-  pageTitle: 'GladOffice: Bezplatný kancelářský balík v prohlížeči, volitelná AI',
-  slogan: 'Bezplatný kancelářský balík v prohlížeči, bez účtu, bez sledování',
+  pageTitle: 'GladOffice: Kancelářský balík zdarma online i offline + AI',
+  slogan: 'Jeden kancelářský balík vládne všem. Zdarma, bez účtu, bez sledování',
   sloganNote:
-    'Otevřený kód, čistě statický web s místním provozem. Volitelná AI s vlastním klíčem API nebo přes MCP s předplatným Claude, Codex či jiné AI',
+    'Kancelářský balík s otevřeným kódem pro prohlížeč i desktop, čistě statický a lokální. Volitelná AI s vlastním klíčem API nebo přes MCP s předplatným služby AI, například Claude či Codex',
   openFile: 'Otevřít soubor',
   openOrDropFile: 'Otevřít nebo přetáhnout soubor',
   hiddenHomeItems: 'Skryté položky',

@@ -14,7 +14,9 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
  */
 // owner 2026-11-20: unified Keyboard shortcuts button (93 → 93.25 KiB: the shared button in
 // the FileMenu chunk measured 95,458 B; the list itself loads on use)
-export const PICTURE_FIRST_OPEN_BROTLI = 93.25 * 1024
+// owner 2026-11-20: Settings button and AI rotate (93.25 → 93.75 KiB: the middle-click setting
+// and in-app clicks in the FileMenu chunk, and the AI rotate's interface language, measured 93.7 KiB)
+export const PICTURE_FIRST_OPEN_BROTLI = 93.75 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

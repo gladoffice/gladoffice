@@ -236,7 +236,8 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   Ctrl/⌘+T (Ctrl/⌘+Alt+Shift+T in a browser tab; Keyboard), start a
   pending free transform: a frame with four corner and four edge handles. The options'
   **Rotate by angle…** icon button (right after Rotate 90° right; owner decision,
-  2026-11-20) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
+  2026-11-20; its icon an angle, ∠ with its arc, rising at 45°: our own drawing in
+  `src/rotate/angle-icon.ts`, owner 2026-11-21) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
   the click); its OK turns the frame's corners by the angle about their centre, one
   adjustment of the pending free transform (started if need be) on the selection or the
   layer, never the whole image, applied with Enter or Apply as Rotate 90° is. Acceptance
@@ -1473,8 +1474,9 @@ with a permissive licence); load everything on use.
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 93.25 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
-  2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
+  stays within 93.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
+  owner's Settings button and AI rotate, 2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.

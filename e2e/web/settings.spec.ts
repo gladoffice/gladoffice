@@ -158,3 +158,58 @@ test('a middle click on a Home card opens a new document in the app unless the b
   await page.waitForTimeout(500)
   await expect(tabs).toHaveCount(2)
 })
+
+test('settings export and import round trip in the browser', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => {
+    localStorage.setItem('gladoffice-name', 'Ada')
+    localStorage.setItem('gladoffice-docs.measurementUnit', 'cm')
+  })
+  await page.locator('#settings-button').click()
+  const dialog = settingsDialog(page)
+  await expect(dialog.locator('#settings-export-keys')).toHaveText(
+    'AI provider keys are never exported.',
+  )
+  // the JSON file, saved as a download
+  const saved = page.waitForEvent('download')
+  await dialog.locator('#settings-export').click()
+  const download = await saved
+  expect(download.suggestedFilename()).toMatch(/^gladoffice-settings-\d{4}-\d{2}-\d{2}\.json$/)
+  const path = await download.path()
+  // documents make it a zip, with their estimated size first
+  await dialog.locator('#settings-export-documents').check()
+  await expect(dialog.locator('#settings-export-size')).toContainText('about')
+
+  // the settings change, then come back from the file
+  await page.evaluate(() => {
+    localStorage.setItem('gladoffice-name', 'Someone else')
+    localStorage.removeItem('gladoffice-docs.measurementUnit')
+  })
+  await dialog.locator('input[type=file]').setInputFiles(path)
+  const panel = dialog.locator('#settings-import-panel')
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('#settings-import-warning')).toHaveText(
+    'This replaces your current settings for the checked categories.',
+  )
+  await expect(panel.getByLabel('Settings in this dialog')).toBeChecked()
+  await expect(panel.getByLabel("Editors' preferences")).toBeChecked()
+  await panel.locator('#settings-import-apply').click()
+  await expect(panel).toBeHidden()
+  expect(
+    await page.evaluate(() => [
+      localStorage.getItem('gladoffice-name'),
+      localStorage.getItem('gladoffice-docs.measurementUnit'),
+    ]),
+  ).toEqual(['Ada', 'cm'])
+
+  // a file that is not one is refused
+  await dialog.locator('input[type=file]').setInputFiles({
+    name: 'other.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello": 1}'),
+  })
+  await expect(dialog.locator('#settings-import-invalid')).toHaveText(
+    'This is not a GladOffice settings file.',
+  )
+  await closeSettings(page)
+})
