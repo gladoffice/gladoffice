@@ -1,6 +1,6 @@
 {
   "title": "Convert MOV to MP4 free, in your browser, no upload | GladOffice",
-  "description": "Turn iPhone and Mac MOV videos into MP4 on your own device. When the whole video is saved, the image is copied, not re-encoded. Free, no upload, no account.",
+  "description": "Turn iPhone and Mac MOV videos into MP4 on your own device. An H.264 image is copied, not re-encoded, when you save from the start. Free, no upload.",
   "h1": "Convert MOV to MP4",
   "lead": "Save a QuickTime MOV as an MP4 that more apps and websites accept.",
   "app": "video",
@@ -43,18 +43,14 @@
   ],
   "kept": [
     {
-      "text": "The image size of the video.",
-      "src": [
-        "packages/viewer-video/src/encode.ts convert (no size option)",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
-      ]
+      "text": "The image size of the video, unless your browser's H.264 encoder cannot take it.",
+      "src": ["packages/viewer-video/src/plan.ts planVideo, fitWithin"]
     },
     {
-      "text": "When you save the whole video: the H.264 or H.265 image and the AAC sound, copied as they are, with no loss.",
+      "text": "Saved from the start of the video, an H.264 image and AAC sound are copied as they are, with no loss.",
       "src": [
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode"
+        "packages/viewer-video/src/plan.ts planVideo fromStart, planAudio",
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
       ]
     },
     {
@@ -74,10 +70,10 @@
   ],
   "changes": [
     {
-      "text": "A part that does not start exactly on a key frame is re-encoded as H.264, which loses a little quality.",
+      "text": "A part that starts later than the beginning is re-encoded as H.264, which loses a little quality.",
       "src": [
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS avc first"
+        "packages/viewer-video/src/plan.ts planVideo fromStart",
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
       ]
     },
     {
@@ -88,16 +84,15 @@
       ]
     },
     {
-      "text": "An H.265 (HEVC) MOV stays H.265 in the MP4, so it plays only where H.265 plays.",
+      "text": "An H.265 (HEVC) or ProRes image is re-encoded as H.264, so the MP4 plays almost everywhere, with some loss of quality.",
       "src": [
-        "node_modules/mediabunny/src/conversion.ts needsTranscode (copy when the container holds the codec)"
+        "packages/viewer-video/src/plan.ts TARGETS mp4 avc",
+        "docs/spec/viewers.md › Video (any other stream is re-encoded)"
       ]
     },
     {
       "text": "MP4 is offered only when your browser can encode H.264, even when the image is copied.",
-      "src": [
-        "packages/viewer-video/src/formats.ts CONTAINERS mp4 codecs avc, videoFormats"
-      ]
+      "src": ["packages/viewer-video/src/formats.ts CONTAINERS mp4 codecs avc, videoFormats"]
     }
   ],
   "sections": [

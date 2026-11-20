@@ -3,13 +3,7 @@
   "description": "Look inside TTF, OTF, WOFF and WOFF2 fonts in your browser: name, licence, glyphs, variable axes. Convert to WOFF2 or TTF. No upload, no account.",
   "h1": "View fonts and convert them to WOFF2 or TTF",
   "lead": "Open a TrueType, OpenType, WOFF or WOFF2 font to read its names and licence, try it at seven sizes and see every character it has. Save it as WOFF2 for the web or as a desktop font.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Edits the font",
@@ -20,11 +14,12 @@
       ]
     },
     {
-      "label": "Does not open",
-      "text": "Font collections (`.ttc`, `.otc`)",
+      "label": "Font collections (`.ttc`, `.otc`)",
+      "text": "Open as the first font in the file, which Save As writes; the other fonts cannot be picked",
       "src": [
-        "packages/viewer-font/src/sfnt.ts formatOf ttcf",
-        "packages/viewer-font/src/locales/en.ts collection"
+        "docs/spec/viewers.md › Font (a collection opens as its first face)",
+        "packages/viewer-font/src/load.ts fontFile collection",
+        "packages/viewer-font/tests/viewer.test.ts a font collection opens as its first face and saves that face"
       ]
     }
   ],
@@ -52,10 +47,7 @@
       "glyph": "type",
       "title": "Sample at seven sizes",
       "text": "The Sample view draws one line you can edit at 12, 18, 24, 36, 48, 72 and 96 px, in the font itself.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/FontView.svelte SIZES"
-      ]
+      "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/FontView.svelte SIZES"]
     },
     {
       "glyph": "sliders-horizontal",
@@ -90,10 +82,7 @@
       "glyph": "gauge",
       "title": "Large fonts stay quick",
       "text": "Only the rows of the grid in sight are drawn, so a Chinese or Japanese font with tens of thousands of characters scrolls smoothly.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/FontView.svelte OVERSCAN"
-      ]
+      "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/FontView.svelte OVERSCAN"]
     },
     {
       "glyph": "minimize-2",
@@ -122,28 +111,19 @@
       "list": [
         {
           "text": "The font's OpenType features (such as ligatures or small capitals) and its kerning pairs are not listed. The app reads only the `name`, `head`, `maxp`, `cmap` and `fvar` tables.",
-          "src": [
-            "docs/spec/viewers.md › Font",
-            "packages/viewer-font/src/sfnt.ts readFont"
-          ]
+          "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/sfnt.ts readFont"]
         },
         {
           "text": "Info shows the licence description, not the licence web address a font may also carry.",
-          "src": [
-            "packages/viewer-font/src/sfnt.ts readFont strings.get(13)"
-          ]
+          "src": ["packages/viewer-font/src/sfnt.ts readFont strings.get(13)"]
         },
         {
           "text": "A WOFF2 file that uses the optional `hmtx` transform cannot be opened. Most WOFF2 files do not use it.",
-          "src": [
-            "packages/fonts/src/woff2.ts the hmtx transform is not read"
-          ]
+          "src": ["packages/fonts/src/woff2.ts the hmtx transform is not read"]
         },
         {
           "text": "You cannot change glyphs, names or metrics. Save As converts the file as it is.",
-          "src": [
-            "docs/spec/viewers.md › The viewer frame"
-          ]
+          "src": ["docs/spec/viewers.md › The viewer frame"]
         }
       ]
     }
@@ -169,9 +149,7 @@
     {
       "q": "Can I convert OTF to TTF?",
       "a": "No. The Font app does not convert CFF outlines to TrueType outlines.",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff"
-      ]
+      "src": ["packages/viewer-font/src/viewer.svelte.ts info.cff"]
     }
   ],
   "related": ["apps/design", "apps/site", "apps/text"]

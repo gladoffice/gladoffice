@@ -8,45 +8,32 @@
     {
       "label": "Extensions",
       "value": "`.gz`, `.tgz` (also `.tar.gz`)",
-      "src": [
-        "apps/web/src/file-kind.ts archive"
-      ]
+      "src": ["apps/web/src/file-kind.ts archive"]
     },
     {
       "label": "Media type",
       "value": "`application/gzip`",
-      "src": [
-        "apps/web/src/file-kind.ts application/gzip",
-        "general: RFC 6713"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/gzip", "general: RFC 6713"]
     },
     {
       "label": "Made by",
       "value": "Jean-loup Gailly and Mark Adler, for the GNU project",
-      "src": [
-        "general: gzip history, GNU gzip manual"
-      ]
+      "src": ["general: gzip history, GNU gzip manual"]
     },
     {
       "label": "First released",
       "value": "1992",
-      "src": [
-        "general: gzip history, GNU gzip manual"
-      ]
+      "src": ["general: gzip history, GNU gzip manual"]
     },
     {
       "label": "Standard",
       "value": "RFC 1952",
-      "src": [
-        "general: RFC 1952, GZIP file format specification"
-      ]
+      "src": ["general: RFC 1952, GZIP file format specification"]
     },
     {
       "label": "Kind of file",
       "value": "One Deflate-compressed stream with a short header",
-      "src": [
-        "general: RFC 1952"
-      ]
+      "src": ["general: RFC 1952"]
     }
   ],
   "sections": [
@@ -56,19 +43,14 @@
         "gzip compresses a single stream of bytes with Deflate, the method ZIP uses too. The header can store the original file name and date. Since it holds one file, Unix tools first bundle files with TAR and then compress the TAR, which gives `.tar.gz`, often shortened to `.tgz`.",
         "You meet `.gz` in software downloads, server logs (`access.log.gz`), data exports and backups."
       ],
-      "src": [
-        "general: RFC 1952; GNU gzip and tar manuals"
-      ]
+      "src": ["general: RFC 1952; GNU gzip and tar manuals"]
     },
     {
       "h2": "How GladOffice opens a GZ",
       "list": [
         {
           "text": "It unpacks the file with the browser's own gzip decoder.",
-          "src": [
-            "packages/viewer-archive/src/gzip.ts gunzip",
-            "docs/spec/viewers.md › Archive"
-          ]
+          "src": ["packages/viewer-archive/src/gzip.ts gunzip", "docs/spec/viewers.md › Archive"]
         },
         {
           "text": "When the unpacked data is a TAR, the archive is listed with all its files and folders, whatever the file is called.",
@@ -85,10 +67,10 @@
           ]
         },
         {
-          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused as too large. A single file over 500 MB is listed but not unpacked.",
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 500 MB is refused as too large. A single file over 500 MB is listed but not unpacked.",
           "src": [
-            "packages/viewer-archive/src/gzip.ts readGzip",
-            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"
+            "packages/viewer-archive/src/gzip.ts readGzip ENTRY_LIMIT",
+            "packages/viewer-archive/tests/archive.test.ts a .tar.gz that unpacks past 500 MB is refused as too large, from a small file"
           ]
         }
       ]
@@ -98,46 +80,27 @@
     {
       "app": "archive",
       "text": "Unpacks it, lists a `.tar.gz` as its files, opens and extracts them, and saves the content as a ZIP.",
-      "src": [
-        "docs/spec/viewers.md › Archive",
-        "packages/viewer-archive/src/extract.ts saveAsZip"
-      ]
+      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts saveAsZip"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds",
-      "Compression"
-    ],
+    "columns": ["Format", "Holds", "Compression"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "One file",
-          "Deflate"
-        ]
+        "cells": ["One file", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "A TAR with many files",
-          "Deflate over the whole TAR"
-        ]
+        "cells": ["A TAR with many files", "Deflate over the whole TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Many files",
-          "Deflate, each file on its own"
-        ]
+        "cells": ["Many files", "Deflate, each file on its own"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "A TAR with many files",
-          "bzip2 or xz; not opened by GladOffice"
-        ]
+        "cells": ["A TAR with many files", "bzip2 or xz; not opened by GladOffice"]
       }
     ],
     "src": [

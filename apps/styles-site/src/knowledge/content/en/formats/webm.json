@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.webm`",
-      "src": [
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["apps/web/src/file-kind.ts video"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Made by",
       "value": "Google, as the WebM Project",
-      "src": [
-        "general: WebM Project, webmproject.org"
-      ]
+      "src": ["general: WebM Project, webmproject.org"]
     },
     {
       "label": "Based on",
       "value": "Matroska (MKV)",
-      "src": [
-        "general: WebM container guidelines, webmproject.org"
-      ]
+      "src": ["general: WebM container guidelines, webmproject.org"]
     },
     {
       "label": "Kind of file",
       "value": "A container for VP8, VP9 or AV1 video with Vorbis or Opus sound",
-      "src": [
-        "general: WebM container guidelines, webmproject.org"
-      ]
+      "src": ["general: WebM container guidelines, webmproject.org"]
     }
   ],
   "sections": [
@@ -65,17 +57,18 @@
           ]
         },
         {
-          "text": "It saves WebM with VP9, AV1 or VP8, the first one your browser encodes, and Opus or Vorbis sound.",
+          "text": "It saves WebM with VP9 video, or VP8 where your browser encodes no VP9, and Opus or Vorbis sound.",
           "src": [
-            "packages/viewer-video/src/formats.ts CONTAINERS webm",
-            "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs"
+            "packages/viewer-video/src/plan.ts TARGETS webm vp9, vp8; opus, vorbis",
+            "packages/viewer-video/src/formats.ts CONTAINERS webm"
           ]
         },
         {
-          "text": "A WebM saved as MP4 keeps its VP9, AV1 or VP8 image when the whole video is saved, because MP4 can hold these codecs too.",
+          "text": "Saved as MP4, a WebM's VP9, VP8 or AV1 image is re-encoded as H.264, and its Opus sound becomes AAC where your browser encodes AAC.",
           "src": [
-            "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-            "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"
+            "packages/viewer-video/src/plan.ts TARGETS mp4 avc",
+            "packages/viewer-video/src/plan.ts planAudio (MP4 sound is AAC wherever the browser encodes it)",
+            "docs/spec/viewers.md › Video (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied)"
           ]
         },
         {
@@ -92,19 +85,14 @@
       "paragraphs": [
         "Some programs outside the browser, older phones and many editing apps do not open WebM. People convert it to MP4 for those, or to GIF for a short silent loop."
       ],
-      "src": [
-        "general: WebM support outside browsers varies by platform"
-      ]
+      "src": ["general: WebM support outside browsers varies by platform"]
     }
   ],
   "apps": [
     {
       "app": "video",
       "text": "Plays it, saves a frame as PNG, and saves a marked part as WebM, MP4 or an animated GIF.",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/formats.ts videoFormats"
-      ]
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats"]
     },
     {
       "app": "audio",
@@ -117,20 +105,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Video codecs",
-      "Royalty-free",
-      "Plays in"
-    ],
+    "columns": ["Format", "Video codecs", "Royalty-free", "Plays in"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Yes",
-          "Browsers, many media players"
-        ]
+        "cells": ["VP8, VP9, AV1", "Yes", "Browsers, many media players"]
       },
       {
         "label": "MP4",
@@ -142,16 +121,10 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Any",
-          "Depends on the codec",
-          "Desktop media players"
-        ]
+        "cells": ["Any", "Depends on the codec", "Desktop media players"]
       }
     ],
-    "src": [
-      "general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"
-    ]
+    "src": ["general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"]
   },
   "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

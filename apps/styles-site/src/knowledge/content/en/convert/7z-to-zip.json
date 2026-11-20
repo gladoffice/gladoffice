@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert 7z to ZIP",
     "text": "ZIP is the archive format almost every system, upload form and email service accepts. 7z packs smaller, but on many computers it still needs an extra program to open.",
-    "src": [
-      "general: ZIP and 7z support in operating systems and web services"
-    ]
+    "src": ["general: ZIP and 7z support in operating systems and web services"]
   },
   "steps": [
     {
@@ -40,7 +38,7 @@
   ],
   "kept": [
     {
-      "text": "Every file, byte for byte.",
+      "text": "Every file that can be unpacked, byte for byte.",
       "src": [
         "packages/viewer-archive/src/extract.ts zipOf",
         "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
@@ -48,15 +46,11 @@
     },
     {
       "text": "The folders, empty ones included, and each file's path.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts zipOf"
-      ]
+      "src": ["packages/viewer-archive/src/extract.ts zipOf"]
     },
     {
       "text": "Each file's modified date, from 1980 on.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts zipOf mtime"
-      ]
+      "src": ["packages/viewer-archive/src/extract.ts zipOf mtime"]
     }
   ],
   "changes": [
@@ -69,9 +63,7 @@
     },
     {
       "text": "Paths are cleaned: no absolute paths or `..`, and the characters `< > : \" | ? *` become `_`.",
-      "src": [
-        "packages/viewer-archive/src/archive.ts safePath"
-      ]
+      "src": ["packages/viewer-archive/src/archive.ts safePath"]
     },
     {
       "text": "File attributes are not kept. Folders, and files without a date, get the date of the conversion.",
@@ -81,10 +73,11 @@
       ]
     },
     {
-      "text": "The conversion stops if any file cannot be unpacked: one packed with PPMd, BZip2 or BCJ2, or one over the size limits.",
+      "text": "A file that cannot be unpacked, one packed with PPMd, BZip2 or BCJ2 or one over the size limits, is left out of the ZIP, and a notice names it.",
       "src": [
-        "packages/viewer-archive/src/extract.ts zipOf",
-        "packages/viewer-archive/src/sevenzip.ts runCoder"
+        "packages/viewer-archive/src/extract.ts zipOf skipped",
+        "packages/viewer-archive/src/locales/en.ts skipped",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP leaves out a bad entry and keeps the rest"
       ]
     }
   ],
@@ -92,21 +85,23 @@
     {
       "h2": "Limits",
       "paragraphs": [
-        "The whole archive is unpacked in your browser. One file may unpack to at most 500 MB and all files together to 2 GB. Encrypted 7z archives do not open, so they cannot be converted."
+        "The whole archive is unpacked in your browser. One file may unpack to at most 500 MB and all files together to 2 GB, and a solid block is unpacked whole, so it may not pass 500 MB either. Encrypted 7z archives do not open, so they cannot be converted."
       ],
       "src": [
         "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
-        "packages/viewer-archive/src/sevenzip.ts checkMethods"
+        "packages/viewer-archive/src/sevenzip.ts checkMethods",
+        "packages/viewer-archive/src/sevenzip.ts FOLDER_LIMIT"
       ]
     }
   ],
   "faq": [
     {
-      "q": "The conversion failed. Why?",
-      "a": "Every file must be unpacked to build the ZIP. A file packed with a method GladOffice does not have (PPMd, BZip2, BCJ2) or marked **Too large to unpack** stops it. You can still extract the other files.",
+      "q": "Why are some files missing from the ZIP?",
+      "a": "A file must be unpacked to go into the ZIP. One packed with a method GladOffice does not have (PPMd, BZip2, BCJ2), or marked **Too large to unpack**, is left out, and the notice after saving names the first three. The other files are written.",
       "src": [
-        "packages/viewer-archive/src/extract.ts zipOf, extractable",
-        "packages/viewer-archive/src/locales/en.ts method, tooLarge"
+        "packages/viewer-archive/src/viewer.svelte.ts skippedNote (first three names)",
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/tests/viewer.test.ts Save As ZIP leaves out what cannot be unpacked and says so"
       ]
     }
   ],

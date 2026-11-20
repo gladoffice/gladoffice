@@ -3,12 +3,7 @@
   "description": "Look inside ZIP, 7z, TAR, GZ and TGZ archives in your browser, open files in their app, extract folders and save as ZIP. Free, no upload, no account.",
   "h1": "Open and extract ZIP, 7z, TAR and GZ archives in your browser",
   "lead": "See every file in an archive, open one in its app with a double click, extract a few files or all of them, and turn a 7z or TAR into a ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Extracts",
@@ -21,9 +16,7 @@
     {
       "label": "Unpacks at most",
       "text": "500 MB a file and 2 GB in total",
-      "src": [
-        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"
-      ]
+      "src": ["packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"]
     }
   ],
   "features": [
@@ -49,10 +42,12 @@
     {
       "glyph": "download",
       "title": "Extract to a folder",
-      "text": "Choose files and press **Extract**, or press **Extract all**. Where the browser can write to a folder, you pick one and the files land in it with their folder paths.",
+      "text": "Choose files and press **Extract**, or press **Extract all**. Where the browser can write to a folder, you pick one and the files land in it with their folder paths. A file that cannot be unpacked is skipped, and the status line names it.",
       "src": [
         "docs/spec/viewers.md › Archive",
-        "packages/viewer-archive/src/extract.ts extractTo"
+        "packages/viewer-archive/src/extract.ts extractTo",
+        "packages/viewer-archive/src/viewer.svelte.ts skippedNote",
+        "packages/viewer-archive/tests/archive.test.ts Extract all writes every entry it can unpack and names the others"
       ]
     },
     {
@@ -81,11 +76,14 @@
     {
       "glyph": "arrow-right-left",
       "title": "Save as ZIP",
-      "text": "File › Save As › ZIP Archive (.zip) writes a 7z, TAR or GZ archive as a ZIP with the same files and folders. A ZIP is saved unchanged.",
+      "text": "File › Save As › ZIP Archive (.zip) writes a 7z, TAR or GZ archive as a ZIP with the same files and folders. A file that cannot be unpacked is left out, and a notice after saving names it. A ZIP is saved unchanged.",
       "src": [
         "docs/spec/viewers.md › Archive",
         "packages/viewer-archive/src/extract.ts saveAsZip",
-        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry",
+        "packages/viewer-archive/src/extract.ts saveAsZip",
+        "packages/viewer-archive/src/locales/en.ts skipped",
+        "docs/spec/viewers.md › Archive (Save As ZIP leaves out an entry that cannot be unpacked)"
       ]
     },
     {
@@ -112,17 +110,13 @@
       "glyph": "list",
       "title": "Large archives stay quick",
       "text": "Only the rows on screen are drawn, so an archive with many thousand files scrolls without delay.",
-      "src": [
-        "packages/viewer-archive/src/ArchiveView.svelte"
-      ]
+      "src": ["packages/viewer-archive/src/ArchiveView.svelte"]
     },
     {
       "glyph": "keyboard",
       "title": "Works from the keyboard",
       "text": "Arrow keys move through the list and fold folders, Page Up, Page Down, Home and End jump, Space adds a file to the choice, and Enter opens it.",
-      "src": [
-        "packages/viewer-archive/src/ArchiveView.svelte onkeydown"
-      ]
+      "src": ["packages/viewer-archive/src/ArchiveView.svelte onkeydown"]
     }
   ],
   "sections": [
@@ -147,9 +141,7 @@
         },
         {
           "text": "`.bz2` and `.xz` files, so `.tar.bz2` and `.tar.xz` do not open.",
-          "src": [
-            "apps/web/src/file-kind.ts binaryExtensions"
-          ]
+          "src": ["apps/web/src/file-kind.ts binaryExtensions"]
         },
         {
           "text": "Some files inside archives that do open: a 7z packed with PPMd, BZip2 or BCJ2, and a ZIP file packed with anything but Deflate or no compression. Such files are listed, and opening one says \"This entry is compressed in a way GladOffice cannot unpack.\"",
@@ -160,21 +152,18 @@
           ]
         },
         {
-          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused with \"This archive is too large to open.\"",
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 500 MB is refused with \"This archive is too large to open.\", because its whole TAR is held while it is listed.",
           "src": [
-            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
-            "packages/viewer-archive/src/gzip.ts readGzip",
-            "packages/viewer-archive/src/locales/en.ts tooLarge, tooLargeArchive",
-            "packages/viewer-archive/src/sevenzip.ts read7z blocked"
+            "packages/viewer-archive/src/gzip.ts readGzip ENTRY_LIMIT",
+            "packages/viewer-archive/src/locales/en.ts tooLargeArchive",
+            "packages/viewer-archive/tests/archive.test.ts a .tar.gz that unpacks past 500 MB is refused as too large, from a small file"
           ]
         },
         {
-          "text": "In a solid 7z, files are packed together in blocks. A block that unpacks to more than 2 GB keeps every file in it from being unpacked.",
+          "text": "In a solid 7z, files are packed together in blocks, and a whole block is unpacked to reach one file. A block that unpacks to more than 500 MB keeps every file in it from being unpacked.",
           "src": [
-            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
-            "packages/viewer-archive/src/gzip.ts readGzip",
-            "packages/viewer-archive/src/locales/en.ts tooLarge, tooLargeArchive",
-            "packages/viewer-archive/src/sevenzip.ts read7z blocked"
+            "packages/viewer-archive/src/sevenzip.ts FOLDER_LIMIT",
+            "packages/viewer-archive/tests/archive.test.ts a 7z folder is unpacked whole only up to one entry limit (500 MB)"
           ]
         }
       ]
@@ -184,16 +173,12 @@
     {
       "q": "Why do some file names show strange characters?",
       "a": "A ZIP that does not mark its names as UTF-8 is read as UTF-8 when the bytes allow it, and as Latin-1 otherwise. Names written in another code page, for example by older Windows tools in Chinese or Russian, can then show the wrong characters.",
-      "src": [
-        "packages/viewer-archive/src/zip.ts text"
-      ]
+      "src": ["packages/viewer-archive/src/zip.ts text"]
     },
     {
       "q": "Can I add files to an archive or delete files from it?",
       "a": "No. The Archive app is a viewer: it never changes the archive. You can extract files and save the whole archive as a ZIP.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "related": ["apps/ebook", "apps/doc", "apps/image"]

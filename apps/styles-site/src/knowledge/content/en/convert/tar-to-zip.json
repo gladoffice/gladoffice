@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert TAR to ZIP",
     "text": "TAR comes from Unix and is common on Linux and macOS. ZIP is what most people on Windows, and most upload forms, expect. A TAR is also not compressed, while a ZIP is.",
-    "src": [
-      "general: tar and ZIP usage; POSIX ustar format"
-    ]
+    "src": ["general: tar and ZIP usage; POSIX ustar format"]
   },
   "steps": [
     {
       "title": "Choose your TAR",
       "text": "Press **Open Archive** on this page, then pick the `.tar` file, or drop it on the GladOffice window.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts archive"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts archive"]
     },
     {
       "title": "Save as ZIP",
@@ -31,9 +26,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the ZIP.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -76,15 +69,11 @@
     },
     {
       "text": "Symbolic links, hard links and device entries are left out.",
-      "src": [
-        "packages/viewer-archive/src/tar.ts readTar"
-      ]
+      "src": ["packages/viewer-archive/src/tar.ts readTar"]
     },
     {
       "text": "Paths are cleaned: no absolute paths or `..`, and characters Windows does not allow become `_`.",
-      "src": [
-        "packages/viewer-archive/src/archive.ts safePath"
-      ]
+      "src": ["packages/viewer-archive/src/archive.ts safePath"]
     }
   ],
   "related": [
@@ -97,10 +86,12 @@
   "faq": [
     {
       "q": "Is there a size limit?",
-      "a": "Yes. One file may unpack to 500 MB and all files together to 2 GB. A file over the limit is listed but cannot be unpacked, and then the ZIP cannot be written.",
+      "a": "Yes. One file may unpack to 500 MB and all files together to 2 GB. A file over the limit is listed but not unpacked; the ZIP is written without it, and a notice names it.",
       "src": [
         "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
-        "packages/viewer-archive/src/extract.ts zipOf"
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/src/extract.ts zipOf skipped",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP leaves out a bad entry and keeps the rest"
       ]
     }
   ]
