@@ -56,58 +56,45 @@
     },
     {
       "text": "Bulleted, numbered and task lists.",
-      "src": [
-        "packages/markdown-docx/src/editor.ts extension-list"
-      ]
+      "src": ["packages/markdown-docx/src/editor.ts extension-list"]
     },
     {
       "text": "Tables, quotes and code blocks.",
-      "src": [
-        "packages/markdown-docx/src/editor.ts extension-table starter-kit"
-      ]
+      "src": ["packages/markdown-docx/src/editor.ts extension-table starter-kit"]
     },
     {
       "text": "Links, with their addresses.",
-      "src": [
-        "packages/markdown-docx/src/editor.ts starter-kit"
-      ]
+      "src": ["packages/markdown-docx/src/editor.ts starter-kit"]
     }
   ],
   "changes": [
     {
       "text": "The page has no stylesheet. It shows in the browser's default fonts, ready for your own CSS.",
-      "src": [
-        "packages/markdown-docx/src/index.ts markdownToHtml"
-      ]
+      "src": ["packages/markdown-docx/src/index.ts markdownToHtml"]
     },
     {
       "text": "The page title is the file name without `.md`.",
-      "src": [
-        "apps/docs/src/web/mount.ts encodeDocsAs title"
-      ]
+      "src": ["apps/docs/src/web/mount.ts encodeDocsAs title"]
     },
     {
       "text": "Front matter at the top of the file (the block between `---` lines) is not written.",
-      "src": [
-        "apps/docs/src/web/save-as.ts lossyMarkdown frontmatter ''"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts lossyMarkdown frontmatter ''"]
     },
     {
       "text": "What the Document app cannot hold in HTML is dropped or reduced to its text, and a note after saving lists it.",
-      "src": [
-        "docs/spec/docs-format-entry.md \"txt, md and html are lossy\""
-      ]
+      "src": ["docs/spec/docs-format-entry.md \"txt, md and html are lossy\""]
     }
   ],
   "sections": [
     {
       "h2": "Other ways to share Markdown",
       "paragraphs": [
-        "To keep the look of the preview, print it to PDF: in the Code & Text app, choose File › Print. For a Word file, use File › Export as Word ([Markdown to DOCX](convert/md-to-docx)). For an e-book, use File › Export as EPUB ([Markdown to EPUB](convert/md-to-epub))."
+        "To keep the look of the preview, print it to PDF: in the Code & Text app, choose File › Print…. For a Word file, use File › Export as Word… ([Markdown to DOCX](convert/md-to-docx)). For an e-book, use File › Export as EPUB… ([Markdown to EPUB](convert/md-to-epub))."
       ],
       "src": [
         "docs/spec/editors.md › Code & Text \"Print\"",
-        "apps/code/src/strings.ts exportWord exportEpub"
+        "apps/code/src/strings.ts exportWord exportEpub",
+        "apps/code/src/strings.ts print"
       ]
     }
   ],
@@ -115,10 +102,7 @@
     {
       "q": "Why does it switch to the Document app?",
       "a": "The Code & Text app edits the Markdown source and does not write HTML from it. The Document app reads the Markdown as a document and saves it in other formats, HTML among them.",
-      "src": [
-        "apps/code/src/save-formats.ts",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
+      "src": ["apps/code/src/save-formats.ts", "apps/docs/src/web/save-as.ts docsSaveFormats"]
     }
   ],
   "related": [

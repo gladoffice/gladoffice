@@ -8,44 +8,32 @@
     {
       "label": "Extensions",
       "value": "`.jpg`, `.jpeg`",
-      "src": [
-        "apps/web/src/file-kind.ts picture aliases"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture aliases"]
     },
     {
       "label": "Media type",
       "value": "`image/jpeg`",
-      "src": [
-        "general: IANA media types, image/jpeg"
-      ]
+      "src": ["general: IANA media types, image/jpeg"]
     },
     {
       "label": "Made by",
       "value": "The Joint Photographic Experts Group",
-      "src": [
-        "general: JPEG committee, ISO/IEC JTC 1/SC 29"
-      ]
+      "src": ["general: JPEG committee, ISO/IEC JTC 1/SC 29"]
     },
     {
       "label": "First released",
       "value": "1992",
-      "src": [
-        "general: ITU-T T.81 and ISO/IEC 10918-1, 1992"
-      ]
+      "src": ["general: ITU-T T.81 and ISO/IEC 10918-1, 1992"]
     },
     {
       "label": "Kind of file",
       "value": "Lossy raster image, no transparency",
-      "src": [
-        "general: ISO/IEC 10918-1"
-      ]
+      "src": ["general: ISO/IEC 10918-1"]
     },
     {
       "label": "Standard",
       "value": "ISO/IEC 10918-1, ITU-T T.81",
-      "src": [
-        "general: ISO/IEC 10918-1"
-      ]
+      "src": ["general: ISO/IEC 10918-1"]
     }
   ],
   "sections": [
@@ -55,36 +43,26 @@
         "JPEG splits an image into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
         "Each time a JPG is opened, changed and saved again, a little more detail is lost. Keep an original, and save your working copy as PNG or PSD if you edit it many times."
       ],
-      "src": [
-        "general: JPEG baseline compression and generation loss, ISO/IEC 10918-1"
-      ]
+      "src": ["general: JPEG baseline compression and generation loss, ISO/IEC 10918-1"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "Colour at 8 bits a channel, usually stored as brightness plus two colour channels at lower resolution.",
-          "src": [
-            "general: JPEG baseline, YCbCr and chroma subsampling, ISO/IEC 10918-1"
-          ]
+          "src": ["general: JPEG baseline, YCbCr and chroma subsampling, ISO/IEC 10918-1"]
         },
         {
           "text": "No transparency and no layers.",
-          "src": [
-            "general: ISO/IEC 10918-1"
-          ]
+          "src": ["general: ISO/IEC 10918-1"]
         },
         {
           "text": "Camera data in EXIF: date, camera, exposure, orientation and often the GPS location.",
-          "src": [
-            "general: Exif specification, CIPA DC-008"
-          ]
+          "src": ["general: Exif specification, CIPA DC-008"]
         },
         {
           "text": "Optionally an embedded colour profile.",
-          "src": [
-            "general: ICC profiles in JPEG APP2 segments, ICC specification"
-          ]
+          "src": ["general: ICC profiles in JPEG APP2 segments, ICC specification"]
         }
       ]
     },
@@ -119,52 +97,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparency",
-      "Opens in"
-    ],
+    "columns": ["Format", "Compression", "Transparency", "Opens in"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Lossy",
-          "No",
-          "Every browser and program"
-        ]
+        "cells": ["Lossy", "No", "Every browser and program"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Lossless",
-          "Yes",
-          "Every browser and program"
-        ]
+        "cells": ["Lossless", "Yes", "Every browser and program"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Lossy or lossless",
-          "Yes",
-          "Current browsers, most programs"
-        ]
+        "cells": ["Lossy or lossless", "Yes", "Current browsers, most programs"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Lossy or lossless",
-          "Yes",
-          "Current browsers, fewer programs"
-        ]
+        "cells": ["Lossy or lossless", "Yes", "Current browsers, fewer programs"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Lossy",
-          "Yes",
-          "Apple devices, some other systems"
-        ]
+        "cells": ["Lossy", "Yes", "Apple devices, some other systems"]
       }
     ],
     "src": [
@@ -190,14 +143,15 @@
     },
     {
       "q": "How do I make a JPG smaller?",
-      "a": "Save it again as JPEG at a lower quality: the Quality dialog shows the file size as you move the slider. Image › Image size… makes it smaller in pixels.",
+      "a": "Save it again as JPEG at a lower quality: the **JPEG options** card shows the file size as you move the slider. Image › Image size… makes it smaller in pixels.",
       "src": [
         "packages/image-editor/src/formats/Quality.svelte",
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
         "packages/image-editor/src/packs/size.ts",
-        "packages/image-editor/src/locales/en.ts imageSize"
+        "packages/image-editor/src/locales/en.ts imageSize",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],

@@ -1,20 +1,18 @@
 {
   "title": "Convert PowerPoint to MP4 video free, no upload | GladOffice",
-  "description": "Turn a PPTX deck into an MP4 or WebM video in your browser, with its animations and transitions, at 720p or 1080p. Free, no upload. Steps and limits.",
+  "description": "Turn a PPTX deck into an MP4 or WebM video in your browser, with its animations, transitions and sound, at 720p or 1080p. Free, no upload. Steps and limits.",
   "h1": "Convert PowerPoint to MP4 video",
   "lead": "Make a video of your deck that plays the animations and transitions as the slide show does.",
   "app": "slides",
   "why": {
     "h2": "Why turn a deck into a video",
     "text": "A video plays on any phone, TV or video site without presentation software, and it runs by itself. People use it for kiosk loops, social posts, course material and talks shared after the event.",
-    "src": [
-      "general: MP4 playback support, ISO/IEC 14496"
-    ]
+    "src": ["general: MP4 playback support, ISO/IEC 14496"]
   },
   "steps": [
     {
       "title": "Open your deck",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the deck. Set slide timings first if some slides should stay longer.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the deck. Set slide timings first if some slides should stay longer.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -24,10 +22,12 @@
     },
     {
       "title": "Choose Video",
-      "text": "Choose File › Export design and pick **Video**. Choose MP4 or WebM, 720p or 1080p, 30 or 60 fps, and the seconds per slide: 3, 5, 8 or 10.",
+      "text": "Choose File › Export design and pick **Video**. Set **Export as** to MP4 or WebM, **Resolution** to 720p or 1080p, **Frame rate** to 30 or 60 fps, and **Seconds per page** to 3, 5, 8 or 10. **Sound** is on when the deck has any sound.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte video options",
-        "docs/spec/editors.md › Video and animated GIF export"
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte (Export as, Resolution, Frame rate, Seconds per page, Sound)",
+        "packages/artboard/src/export/dialog-exports.ts motionDefaults (Sound on when the document has any sound)",
+        "docs/spec/editors/design-animation.md › Video and animated GIF export (Design and Slides)",
+        "docs/spec/video.md › 4. Sound in the preview and in the export (The Export dialog has Sound)"
       ]
     },
     {
@@ -42,21 +42,22 @@
   "kept": [
     {
       "text": "Animations, builds and transitions, played as the show plays them. A slide with its own timing keeps it; the others last the seconds per slide you chose, longer if their animations need it.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export (What plays)"
-      ]
+      "src": ["docs/spec/editors.md › Video and animated GIF export (What plays)"]
     },
     {
       "text": "Video clips on the slides play their own frames when the browser can decode them.",
+      "src": ["docs/spec/editors.md › Video and animated GIF export (Video and audio elements)"]
+    },
+    {
+      "text": "The deck's sounds in one track: the clips' own sound, animation and transition sounds, and background music, at the times the show plays them.",
       "src": [
-        "docs/spec/editors.md › Video and animated GIF export (Video and audio elements)"
+        "docs/spec/video.md › 4. Sound in the preview and in the export (One list of sounds, Mix)",
+        "docs/spec/editors/design-animation.md › Video and animated GIF export (Design and Slides) (Video and audio elements)"
       ]
     },
     {
       "text": "The slide's shape: 1080p of a 16:9 deck is 1920 × 1080.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export (resolution is the short side)"
-      ]
+      "src": ["docs/spec/editors.md › Video and animated GIF export (resolution is the short side)"]
     },
     {
       "text": "The same deck always gives the same frames.",
@@ -67,17 +68,16 @@
   ],
   "changes": [
     {
-      "text": "The video has no sound yet: no audio track is written, and the notice says so when the deck has clips.",
+      "text": "The sound format depends on the browser: an MP4 carries AAC where the browser can encode it, as Chrome, Edge and Safari do, and Opus in Firefox. A browser that can encode no sound writes a silent video and the notice says so.",
       "src": [
-        "docs/spec/editors.md › Video and animated GIF export (No sound in this step)",
-        "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"
+        "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC, Encode)",
+        "packages/artboard/src/components/dialogs/export-formats.ts videoNotice no-sound",
+        "packages/artboard/src/i18n/en.ts 'This browser cannot write sound into a video, so this one has none.'"
       ]
     },
     {
       "text": "Hidden slides are skipped.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export (hidden slides skipped)"
-      ]
+      "src": ["docs/spec/editors.md › Video and animated GIF export (hidden slides skipped)"]
     },
     {
       "text": "Morph plays as a fade, and 3-D turns are drawn flat; the notice names them.",
@@ -98,11 +98,23 @@
     {
       "h2": "Which browsers can export video",
       "paragraphs": [
-        "Chrome, Edge, Firefox on the desktop and Safari 26 encode the video with the browser's WebCodecs, faster than real time. Other browsers record it in real time with MediaRecorder, and the progress says so. A browser that can do neither says it cannot export video. No video encoder is downloaded; the browser's own is used."
+        "Chrome, Edge, Firefox on the desktop, Safari 26 and Linux WebKit browsers encode the video with the browser's WebCodecs, faster than real time. Other browsers record it in real time with MediaRecorder, without sound, and the progress says so. A browser that can do neither says it cannot export video. No video encoder is downloaded; the browser's own is used."
       ],
       "src": [
-        "docs/spec/editors.md › Video and animated GIF export (Browsers, Encoding)",
-        "packages/artboard/src/i18n/en.ts 'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.'"
+        "docs/spec/editors/design-animation.md › Video and animated GIF export (Design and Slides) (Browsers, Encoding)",
+        "docs/spec/video.md › 4. Sound in the preview and in the export (The MediaRecorder fallback has no sound)",
+        "packages/artboard/src/i18n/en.ts 'Recording in real time, frame {n} of {total}' 'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.'"
+      ]
+    },
+    {
+      "h2": "Many decks at once",
+      "paragraphs": [
+        "Batch convert makes the same video without the dialog. Its **Settings** › **Video** has Resolution (720p or 1080p, the video's height), Frame rate (30 or 60 fps) and Quality (Medium, High or Very high; High is what the Export dialog uses). Slides without their own timing last 5 seconds there, and in a browser with no video encoder the deck is skipped with \"This browser cannot write video\"."
+      ],
+      "src": [
+        "docs/spec/conversions.md › 10.7 Dialog exports in the batch (video group; the headless video's seconds per page 5; No video encoder)",
+        "packages/platform/src/export-settings.ts EXPORT_OPTIONS video",
+        "apps/web/src/i18n/en.ts convertSettings convertVideo convertResolution convertFrameRate convertQuality convertQualityHigh convertReasonNoVideo"
       ]
     }
   ],

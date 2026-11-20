@@ -1,15 +1,13 @@
 {
   "title": "Convert M4A to MP3 free, in your browser, no upload | GladOffice",
-  "description": "Convert M4A from iPhone, iTunes or Voice Memos to MP3 on your own device, at 192 kbit/s. Free, no upload, no account. What changes and answers.",
+  "description": "Convert M4A from iPhone, iTunes or Voice Memos to MP3 on your own device, at 96 to 320 kbit/s. Free, no upload, no account. What changes and answers.",
   "h1": "Convert M4A to MP3",
   "lead": "Turn an M4A from an iPhone, a voice recorder or a music library into an MP3 that plays everywhere.",
   "app": "audio",
   "why": {
     "h2": "Why convert M4A to MP3",
     "text": "Apple devices save music and Voice Memos as M4A. Some older players, car stereos, websites and programs accept MP3 but not M4A, so an MP3 copy is easier to share.",
-    "src": [
-      "general: M4A as the default of Apple Music, iTunes and Voice Memos"
-    ]
+    "src": ["general: M4A as the default of Apple Music, iTunes and Voice Memos"]
   },
   "steps": [
     {
@@ -26,18 +24,18 @@
     {
       "title": "Edit it if you like",
       "text": "Trim the start and end of a recording, or use Effects › Noise reduction on background noise.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts trim, effects"]
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type. In the **Save as MP3** dialog, pick a **Bitrate** from 96 to 320 kbit/s (192 to start) and press **Save**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
@@ -61,28 +59,25 @@
     },
     {
       "text": "Stereo channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     }
   ],
   "changes": [
     {
-      "text": "An AAC M4A is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step, which loses a little more detail.",
+      "text": "An AAC M4A is decoded and encoded again as MP3 at the bitrate you pick: a second lossy step, which loses a little more detail.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
         "apps/audio/src/encode/stereo.ts stereo",
-        "general: generation loss in lossy codecs"
+        "general: generation loss in lossy codecs",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
       "text": "A mono recording, such as a voice memo, becomes a stereo MP3 with the same sound in both channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
       "text": "The title, artist and cover image are not copied.",
@@ -118,15 +113,15 @@
     {
       "q": "Is MP3 or M4A better quality?",
       "a": "At the same bit rate, AAC in M4A usually sounds better. Converting M4A to MP3 does not improve anything; do it when a device or site needs MP3.",
-      "src": [
-        "general: AAC and MP3 codec comparisons"
-      ]
+      "src": ["general: AAC and MP3 codec comparisons"]
     },
     {
       "q": "What bit rate is the MP3?",
-      "a": "192 kbit/s, constant, in stereo. That is higher than many voice memos, so the MP3 may be larger than the M4A.",
+      "a": "The one you pick in the **Save as MP3** dialog: 96, 128, 160, 192, 256 or 320 kbit/s, constant, in stereo. It starts at 192, more than most voice memos need, so pick 96 or 128 to keep a recording small.",
       "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],

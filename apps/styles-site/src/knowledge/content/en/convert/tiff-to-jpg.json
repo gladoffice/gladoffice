@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert TIFF to JPG",
     "text": "Scanners, cameras and print workflows save TIFF because it can store images without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same image is a fraction of the size and opens everywhere.",
-    "src": [
-      "general: TIFF use in scanning and print and browser support, TIFF 6.0 specification"
-    ]
+    "src": ["general: TIFF use in scanning and print and browser support, TIFF 6.0 specification"]
   },
   "steps": [
     {
@@ -26,7 +24,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -35,7 +33,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -57,9 +56,7 @@
   "changes": [
     {
       "text": "A TIFF with several pages opens as its largest page only. The other pages are not converted.",
-      "src": [
-        "packages/image-editor/src/formats/tiff.ts decodeTiff"
-      ]
+      "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff"]
     },
     {
       "text": "Large scans are scaled down to 4096 pixels on the longer side when they open.",
@@ -70,9 +67,7 @@
     },
     {
       "text": "A 16-bit TIFF is reduced to 8 bits per channel.",
-      "src": [
-        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
-      ]
+      "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"]
     },
     {
       "text": "Transparent areas become white, and the JPG is lossy at the quality you choose.",
@@ -86,9 +81,7 @@
     },
     {
       "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [

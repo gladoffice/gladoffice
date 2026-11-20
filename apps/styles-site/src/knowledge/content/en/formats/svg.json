@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.svg`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.code, editorChoices svg"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.code, editorChoices svg"]
     },
     {
       "label": "Media type",
       "value": "`image/svg+xml`",
-      "src": [
-        "general: SVG media type registration, W3C"
-      ]
+      "src": ["general: SVG media type registration, W3C"]
     },
     {
       "label": "Made by",
       "value": "W3C",
-      "src": [
-        "general: Scalable Vector Graphics, W3C Recommendation"
-      ]
+      "src": ["general: Scalable Vector Graphics, W3C Recommendation"]
     },
     {
       "label": "First released",
       "value": "2001, SVG 1.0",
-      "src": [
-        "general: SVG 1.0 W3C Recommendation, 2001"
-      ]
+      "src": ["general: SVG 1.0 W3C Recommendation, 2001"]
     },
     {
       "label": "Kind of file",
       "value": "XML text describing vector shapes",
-      "src": [
-        "general: SVG specification, W3C"
-      ]
+      "src": ["general: SVG specification, W3C"]
     }
   ],
   "sections": [
@@ -47,18 +37,17 @@
       "paragraphs": [
         "SVG draws with geometry instead of pixels: rectangles, circles, paths, gradients and text. Because the file is text, you can open it in a code editor, and because it is vector, a logo or icon looks sharp on any screen and in print. Websites use SVG for logos, icons and charts."
       ],
-      "src": [
-        "general: SVG specification, W3C"
-      ]
+      "src": ["general: SVG specification, W3C"]
     },
     {
       "h2": "Four ways GladOffice works with SVG",
       "list": [
         {
-          "text": "The **SVG** app opens an SVG by default and edits it as a drawing: shapes, paths, text and keyframe animation. It saves a plain `.svg` again and exports PNG, Lottie, video and animated GIF.",
+          "text": "The **SVG** app opens an SVG by default and edits it as a drawing: shapes, paths, text and keyframe animation. It saves a plain `.svg` again and exports PNG, PDF, Lottie, video and animated GIF.",
           "src": [
             "apps/web/src/file-kind.ts editorChoices svg (svg first), fileKind",
-            "docs/spec/svg-editor.md › Shell, File format, Editing and animation (Export)"
+            "docs/spec/svg-editor.md › Shell, File format, Editing and animation (Export)",
+            "apps/svg/src/i18n/en.ts export.pdf"
           ]
         },
         {
@@ -101,16 +90,12 @@
     {
       "app": "svg",
       "text": "Edits the drawing's shapes, paths and text, animates them on a timeline, and saves a plain `.svg` that browsers play.",
-      "src": [
-        "docs/spec/svg-editor.md › File format, Editing and animation"
-      ]
+      "src": ["docs/spec/svg-editor.md › File format, Editing and animation"]
     },
     {
       "app": "text",
       "text": "Edits the SVG's XML with syntax highlighting and a live, sanitised preview, and prints the preview.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Preview, Print"
-      ]
+      "src": ["docs/spec/editors.md › Code & Text › Preview, Print"]
     },
     {
       "app": "image",
@@ -122,49 +107,26 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kind",
-      "Sharp when enlarged",
-      "Best for"
-    ],
+    "columns": ["Format", "Kind", "Sharp when enlarged", "Best for"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vector, XML text",
-          "Yes",
-          "Logos, icons, diagrams"
-        ]
+        "cells": ["Vector, XML text", "Yes", "Logos, icons, diagrams"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixels, lossless",
-          "No",
-          "Screenshots, graphics with transparency"
-        ]
+        "cells": ["Pixels, lossless", "No", "Screenshots, graphics with transparency"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixels, lossy",
-          "No",
-          "Photos"
-        ]
+        "cells": ["Pixels, lossy", "No", "Photos"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pages, vector and pixels",
-          "Yes for vector content",
-          "Documents and print"
-        ]
+        "cells": ["Pages, vector and pixels", "Yes for vector content", "Documents and print"]
       }
     ],
-    "src": [
-      "general: image format comparison, W3C SVG, PNG and JPEG specifications"
-    ]
+    "src": ["general: image format comparison, W3C SVG, PNG and JPEG specifications"]
   },
   "faq": [
     {

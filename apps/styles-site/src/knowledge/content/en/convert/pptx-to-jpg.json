@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why save slides as JPG",
     "text": "JPG files are small and every device, website and app accepts them. They suit slides with photos, and thumbnails for a website, a listing or a message.",
-    "src": [
-      "general: JPEG compression and support, ITU T.81"
-    ]
+    "src": ["general: JPEG compression and support, ITU T.81"]
   },
   "steps": [
     {
       "title": "Open your deck",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the deck, then click the slide you want in the slide rail.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the deck, then click the slide you want in the slide rail.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -49,15 +47,11 @@
     },
     {
       "text": "The slide's own background colour or image.",
-      "src": [
-        "docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"
-      ]
+      "src": ["docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"]
     },
     {
       "text": "Text drawn in the slide's fonts, which the export carries into the image.",
-      "src": [
-        "docs/spec/fonts.md › Exports (Page pictures)"
-      ]
+      "src": ["docs/spec/fonts.md › Exports (Page pictures)"]
     }
   ],
   "changes": [
@@ -70,9 +64,7 @@
     },
     {
       "text": "JPG has no transparency. Anything the slide leaves see-through is filled with white.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts encode (flattened onto white)"
-      ]
+      "src": ["packages/artboard/src/export/rasterize.ts encode (flattened onto white)"]
     },
     {
       "text": "With **All**, the slides come as one ZIP, `deck-jpg.zip`, holding `deck-01.jpg`, `deck-02.jpg` and so on.",
@@ -93,10 +85,13 @@
   "faq": [
     {
       "q": "Can I choose the JPG quality?",
-      "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the image size, 1x to 3x.",
+      "a": "Not in the Export dialog: it writes quality 92 of 100, and its Quality setting sets the size, 1x to 3x. Batch convert's **Settings** › **Page images** has a Quality from 1 to 100 (92 to start) and a Scale of 1×, 2× or 3× (2× to start). The batch always saves a ZIP, even for a deck of one slide.",
       "src": [
-        "packages/artboard/src/export/rasterize.ts quality",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+        "packages/artboard/src/export/rasterize.ts quality 0.92",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
+        "packages/platform/src/export-settings.ts EXPORT_OPTIONS images",
+        "apps/web/src/i18n/en.ts convertPageImages convertQuality convertScale",
+        "docs/spec/conversions.md › 10.7 Dialog exports in the batch (Several pictures from one file)"
       ]
     }
   ]

@@ -2,7 +2,7 @@
   "title": "Convert RTF to PDF free, Rich Text to PDF in browser | GladOffice",
   "description": "Make a PDF from a Rich Text Format file from WordPad, TextEdit or a report tool. Runs in your browser, keeps fonts and tables, no upload.",
   "h1": "Convert RTF to PDF",
-  "lead": "Turn a Rich Text Format file into a PDF with fixed pages. The RTF is read and the PDF is written inside your browser.",
+  "lead": "Turn a Rich Text Format file into a PDF with fixed pages.",
   "app": "doc",
   "why": {
     "h2": "Why convert RTF to PDF",
@@ -33,9 +33,7 @@
     {
       "title": "Export PDF",
       "text": "Choose File › Export PDF and pick where to save.",
-      "src": [
-        "packages/docs-core/src/i18n/app/en.ts appExportPdf"
-      ]
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdf"]
     }
   ],
   "kept": [
@@ -48,41 +46,36 @@
     },
     {
       "text": "Tables and images, placed as on the page preview.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Real, selectable text, with each font embedded once and cut to the characters used.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Web and email links.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "Paragraphs with a heading style turn into bookmarks in the PDF's side panel.",
       "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
+        "docs/spec/docs-pdf-export.md › Bookmarks",
+        "docs/spec/docs-format-entry.md (rtf opens through the converter as DOCX)"
       ]
     }
   ],
   "changes": [
     {
       "text": "Line and page breaks are decided by the Document app, so they can differ from the program that wrote the RTF.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Embedded OLE objects in the RTF may appear as an image or not at all.",
-      "src": [
-        "general: OLE objects in Rich Text Format"
-      ]
+      "src": ["general: OLE objects in Rich Text Format"]
     },
     {
       "text": "Fonts missing from your device are drawn in a similar font, and the app names them after the export.",
-      "src": [
-        "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"
-      ]
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"]
     }
   ],
   "sections": [
@@ -108,10 +101,7 @@
     {
       "q": "Can I edit the text before making the PDF?",
       "a": "Yes. The RTF opens as an editable document. Export PDF uses the current state; Save writes the RTF back if you want to keep the edits there too.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-pdf-export.md › Pages"]
     }
   ]
 }

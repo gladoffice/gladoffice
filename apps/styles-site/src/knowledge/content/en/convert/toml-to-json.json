@@ -17,7 +17,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.toml` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code toml"
+        "apps/web/src/shell-registry.ts kindRegistry code toml"
       ]
     },
     {
@@ -53,9 +53,7 @@
     },
     {
       "text": "The order of the keys within each table.",
-      "src": [
-        "apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)"]
     },
     {
       "text": "Dotted keys and inline tables, which become ordinary nested objects.",
@@ -75,15 +73,11 @@
     },
     {
       "text": "Dates and times become text in ISO form, with milliseconds added: `2024-01-02T10:00:00Z` becomes `\"2024-01-02T10:00:00.000Z\"`.",
-      "src": [
-        "apps/code/src/convert/data.ts write json (smol-toml 1.9.1 TomlDate, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write json (smol-toml 1.9.1 TomlDate, checked)"]
     },
     {
       "text": "A float with nothing after the point loses its `.0`: `1.0` becomes `1`.",
-      "src": [
-        "apps/code/src/convert/data.ts write json JSON.stringify (checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write json JSON.stringify (checked)"]
     },
     {
       "text": "`inf` and `nan` become `null`, because JSON cannot hold them.",
@@ -124,10 +118,7 @@
     {
       "q": "What happens if my TOML has an error?",
       "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message, which names the line and column.",
-      "src": [
-        "apps/code/src/strings.ts convertFailed",
-        "apps/code/src/convert/data.ts read"
-      ]
+      "src": ["apps/code/src/strings.ts convertFailed", "apps/code/src/convert/data.ts read"]
     }
   ]
 }

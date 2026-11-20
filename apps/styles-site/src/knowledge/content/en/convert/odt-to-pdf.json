@@ -36,36 +36,29 @@
   "kept": [
     {
       "text": "Each section's paper size and orientation in one file.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Headers and footers with their page numbers, including different first and even pages.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Tables, images, shapes, watermarks and the page colour.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "Selectable, searchable text and clickable web links.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "The document's headings, as nested bookmarks you can click in a PDF reader.",
+      "src": ["docs/spec/docs-pdf-export.md › Bookmarks", "apps/docs/src/web/pdf-export/outline.ts"]
     }
   ],
   "changes": [
     {
       "text": "The pages are laid out by the Document app, not by LibreOffice, so a line or page break can fall differently than in LibreOffice Writer.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages",
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages", "docs/spec/architecture.md › The converter"]
     },
     {
       "text": "ODF features with no Word equivalent may be simplified when the ODT is read.",
@@ -76,16 +69,7 @@
     },
     {
       "text": "Fonts missing from your device are drawn in a similar font, named in a notice after the export.",
-      "src": [
-        "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"
-      ]
-    },
-    {
-      "text": "No PDF bookmarks are made from the headings.",
-      "src": [
-        "docs/spec/docs-pdf-export.md (no outline written)",
-        "apps/docs/src/web/pdf-export (no outline or bookmark code)"
-      ]
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"]
     }
   ],
   "sections": [
@@ -105,10 +89,7 @@
     {
       "q": "Can I edit the document before exporting?",
       "a": "Yes. The ODT opens as an editable document. Save writes your changes back to the ODT, and Export PDF uses what you see.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "q": "Can I join several ODT files into one PDF?",

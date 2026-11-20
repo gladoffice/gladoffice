@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert FLAC to WAV",
     "text": "Some audio editors, video editors, samplers and hardware players accept WAV but not FLAC. Because both are lossless, a WAV made from a FLAC holds exactly the same sound; it is only larger.",
-    "src": [
-      "general: FLAC and WAV are both lossless, RFC 9639"
-    ]
+    "src": ["general: FLAC and WAV are both lossless, RFC 9639"]
   },
   "steps": [
     {
@@ -25,11 +23,12 @@
     },
     {
       "title": "Save as WAV",
-      "text": "Choose File › Save As, pick **WAV Audio, 24-bit (.wav)** under Save as type, and save. Pick **WAV Audio, 16-bit (.wav)** instead for a 16-bit FLAC, such as one ripped from a CD.",
+      "text": "Choose File › Save As, keep **WAV Audio, 24-bit (.wav)** or **WAV Audio, 16-bit (.wav)**, whichever matches the FLAC and comes first in the list, and save.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_wav24",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Save As lists the file's depth first)"
       ]
     }
   ],
@@ -53,9 +52,7 @@
     },
     {
       "text": "Every channel, including surround.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav channels.length"
-      ]
+      "src": ["packages/audio-core/src/wav.ts writeWav channels.length"]
     },
     {
       "text": "The full length, sample for sample.",
@@ -67,9 +64,7 @@
   "changes": [
     {
       "text": "The WAV is about twice the size of the FLAC, often more.",
-      "src": [
-        "general: FLAC compression ratios, Xiph.Org"
-      ]
+      "src": ["general: FLAC compression ratios, Xiph.Org"]
     },
     {
       "text": "The tags and the cover image are not copied into the WAV.",
@@ -79,10 +74,10 @@
       ]
     },
     {
-      "text": "You choose the bit depth: the Audio app does not see whether the FLAC is 16-bit or 24-bit.",
+      "text": "Save As lists the FLAC's own depth first, read from its header, so a 24-bit FLAC is offered as **WAV Audio, 24-bit** at once.",
       "src": [
-        "apps/audio/src/decode.ts decodeAudio bits: 16",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+        "docs/spec/audio.md › Formats (each pair lists the opened file's depth first)",
+        "apps/audio/src/decode.ts sniffBits"
       ]
     }
   ],
@@ -95,17 +90,6 @@
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_wav24",
         "general: Red Book CD 16-bit; 24-bit holds every 16-bit value"
-      ]
-    }
-  ],
-  "faq": [
-    {
-      "q": "Why did my 24-bit FLAC save as a 16-bit FLAC?",
-      "a": "Your browser decodes FLAC without saying its bit depth, so Save writes 16 bits. Use File › Save As and **WAV Audio, 24-bit** to keep all 24 bits.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio bits",
-        "apps/audio/src/mount.svelte.ts save bits",
-        "apps/web/src/i18n/en.ts saveFormat_wav24"
       ]
     }
   ],

@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. The **WebP options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes; tick **Lossless** to keep every pixel. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
@@ -33,7 +33,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -49,9 +50,7 @@
     },
     {
       "text": "Any crop, retouching or text you added before saving.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
     }
   ],
   "changes": [
@@ -63,23 +62,20 @@
       ]
     },
     {
-      "text": "Your browser's own WebP encoder writes the file. Chrome, Edge and Firefox have one. Safari has none: there the file is PNG data with a `.webp` name, so use another browser for this conversion.",
+      "text": "Safari cannot write WebP, so Save As offers it only in Chrome, Edge, Firefox and other browsers that encode WebP. There the browser's own encoder writes the lossy file.",
       "src": [
-        "packages/image-editor/src/codec.ts encode (convertToBlob)",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+        "docs/spec/image-editor.md › Formats (Never a wrong label: WebP only where the browser encodes it)",
+        "packages/image-editor/src/shell.svelte.ts formats (WebP only where canvasWrites)",
+        "general: WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied, which also keeps it off your website.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     },
     {
       "text": "Photos larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
-      "src": [
-        "docs/spec/image-editor.md › Document"
-      ]
+      "src": ["docs/spec/image-editor.md › Document"]
     }
   ],
   "sections": [

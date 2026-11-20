@@ -8,17 +8,12 @@
     {
       "label": "Extension",
       "value": "`.wav`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.audio"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.audio"]
     },
     {
       "label": "Media type",
       "value": "`audio/wav`, also `audio/x-wav` and `audio/wave`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds",
-        "general: WAVE media types, RFC 2361"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "general: WAVE media types, RFC 2361"]
     },
     {
       "label": "Made by",
@@ -30,16 +25,12 @@
     {
       "label": "Kind of file",
       "value": "A RIFF container, usually holding uncompressed PCM samples",
-      "src": [
-        "general: RIFF WAVE specification, Microsoft"
-      ]
+      "src": ["general: RIFF WAVE specification, Microsoft"]
     },
     {
       "label": "Size",
       "value": "About 10 MB a minute for stereo CD-quality sound",
-      "src": [
-        "general: 44,100 Hz × 2 channels × 2 bytes = 176,400 bytes per second"
-      ]
+      "src": ["general: 44,100 Hz × 2 channels × 2 bytes = 176,400 bytes per second"]
     }
   ],
   "sections": [
@@ -49,36 +40,26 @@
         "A WAV file stores sound as a long list of numbers, one per sample and channel. CD-quality sound is 44,100 samples a second in two channels, 16 bits each. Studio recordings often use 24 bits and 48 kHz or more.",
         "Because nothing is compressed, every program can read it and editing it loses nothing. That is why recorders and editors use WAV, and why a WAV is converted to MP3 or FLAC before it is shared."
       ],
-      "src": [
-        "general: PCM audio and the Red Book CD standard, IEC 60908"
-      ]
+      "src": ["general: PCM audio and the Red Book CD standard, IEC 60908"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "A `RIFF` header, then a `fmt ` chunk that gives the encoding, channels, sample rate and bits per sample.",
-          "src": [
-            "general: RIFF WAVE specification, Microsoft"
-          ]
+          "src": ["general: RIFF WAVE specification, Microsoft"]
         },
         {
           "text": "A `data` chunk with the samples, the channels interleaved.",
-          "src": [
-            "general: RIFF WAVE specification, Microsoft"
-          ]
+          "src": ["general: RIFF WAVE specification, Microsoft"]
         },
         {
           "text": "Sometimes other chunks, such as `LIST` with a title and artist, or cue points.",
-          "src": [
-            "general: RIFF INFO list chunk, Microsoft"
-          ]
+          "src": ["general: RIFF INFO list chunk, Microsoft"]
         },
         {
           "text": "The sizes are 32-bit numbers, so a standard WAV file stops at 4 GB.",
-          "src": [
-            "general: RIFF chunk size field, Microsoft"
-          ]
+          "src": ["general: RIFF chunk size field, Microsoft"]
         }
       ]
     },
@@ -86,13 +67,15 @@
       "h2": "Which WAV files GladOffice reads and writes",
       "paragraphs": [
         "The Audio app reads WAV itself: 8, 16, 24 and 32-bit integer PCM, 32 and 64-bit floating point, and the extensible header. Other encodings, such as ADPCM or µ-law, go to the browser's decoder, which may or may not open them.",
-        "It writes 16-bit or 24-bit PCM with every channel at the file's own sample rate. A 24-bit, 32-bit or floating-point WAV saves as 24-bit, an 8-bit or 16-bit one as 16-bit. The file is the plain header and the samples, with no `LIST` chunk."
+        "It writes 16-bit or 24-bit PCM with every channel at the file's own sample rate. A 24-bit, 32-bit or floating-point WAV saves as 24-bit, an 8-bit or 16-bit one as 16-bit. Labels are kept as cue points with their texts and range lengths, and a WAV with cue points opens with them as labels; no other `LIST` data, such as a title, is written."
       ],
       "src": [
         "packages/audio-core/src/wav.ts readWav, writeWav",
         "apps/audio/src/decode.ts decodeAudio bits",
         "apps/audio/src/formats.ts formatOf",
-        "packages/audio-core/tests/wav.test.ts"
+        "packages/audio-core/tests/wav.test.ts",
+        "docs/spec/audio.md › Labels (Files)",
+        "packages/audio-core/src/wav-labels.ts"
       ]
     }
   ],
@@ -100,27 +83,15 @@
     {
       "app": "audio",
       "text": "Opens and saves WAV, and is the format a new recording or a file it cannot write back is saved in.",
-      "src": [
-        "docs/spec/audio.md › Formats",
-        "apps/web/src/file-kind.ts editors.audio saves wav"
-      ]
+      "src": ["docs/spec/audio.md › Formats", "apps/web/src/file-kind.ts editors.audio saves wav"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Size of one stereo minute at CD quality",
-      "Best for"
-    ],
+    "columns": ["Format", "Compression", "Size of one stereo minute at CD quality", "Best for"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "None",
-          "About 10 MB",
-          "Recording and editing"
-        ]
+        "cells": ["None", "About 10 MB", "Recording and editing"]
       },
       {
         "label": "FLAC",
@@ -132,11 +103,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "Lossy",
-          "About 1.4 MB at 192 kbit/s",
-          "Sharing and playing everywhere"
-        ]
+        "cells": ["Lossy", "About 1.4 MB at 192 kbit/s", "Sharing and playing everywhere"]
       }
     ],
     "src": [

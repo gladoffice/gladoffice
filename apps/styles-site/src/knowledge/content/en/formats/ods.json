@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.ods`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
@@ -23,9 +21,7 @@
     {
       "label": "Made by",
       "value": "OASIS, standardized as ISO/IEC 26300",
-      "src": [
-        "general: OASIS OpenDocument Format, ISO/IEC 26300"
-      ]
+      "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300"]
     },
     {
       "label": "Kind of file",
@@ -38,9 +34,7 @@
     {
       "label": "Default in",
       "value": "LibreOffice Calc",
-      "src": [
-        "general: LibreOffice documentation"
-      ]
+      "src": ["general: LibreOffice documentation"]
     }
   ],
   "sections": [
@@ -50,17 +44,17 @@
         "ODS is the spreadsheet type of the OpenDocument Format (ODF), an open standard from OASIS that is also ISO/IEC 26300. Some public bodies require ODF for documents they publish or receive.",
         "An ODS file is a ZIP archive. Its first entry, `mimetype`, names the type; `content.xml` holds the sheets and cells, `styles.xml` the styles and `meta.xml` the document's details."
       ],
-      "src": [
-        "general: OASIS OpenDocument Format, ISO/IEC 26300"
-      ]
+      "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300"]
     },
     {
       "h2": "How GladOffice opens ODS",
       "paragraphs": [
-        "The Spreadsheet app opens `.ods` through the document converter, the same LibreOffice that makes the format, so its styles, merged cells and column widths come along. The workbook stays an `.ods`: Save writes it back as `.ods`."
+        "The Spreadsheet app opens `.ods` through the document converter, the same LibreOffice that makes the format, so its styles, merged cells and column widths come along. The workbook stays an `.ods`: Save writes it back as `.ods`.",
+        "Without the converter, a simpler reader built into the app takes over and makes a new `.xlsx` copy. Formulas written in OpenFormula are turned into Excel syntax and keep working; a formula with no Excel equivalent, such as an ODF-only function or a range across sheets, keeps its value only."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/editors/spreadsheet.md › Formulas and dates the converter carries over (calamine)",
         "docs/spec/architecture.md › Heavy files on use",
         "docs/spec/shell.md › Install"
       ]
@@ -80,37 +74,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Default in"
-    ],
+    "columns": ["Format", "Standard", "Default in"],
     "rows": [
       {
         "label": "ODS",
-        "cells": [
-          "OASIS ODF, ISO/IEC 26300",
-          "LibreOffice Calc"
-        ]
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "Microsoft Excel"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "RFC 4180 (informational)",
-          "No program; a plain-text exchange format"
-        ]
+        "cells": ["RFC 4180 (informational)", "No program; a plain-text exchange format"]
       }
     ],
-    "src": [
-      "general: OASIS OpenDocument Format; ECMA-376; RFC 4180"
-    ]
+    "src": ["general: OASIS OpenDocument Format; ECMA-376; RFC 4180"]
   },
   "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

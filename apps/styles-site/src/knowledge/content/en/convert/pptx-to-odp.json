@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert PPTX to ODP",
     "text": "ODP is an OASIS and ISO standard. Some public bodies and schools require OpenDocument files, and LibreOffice users work in it by default.",
-    "src": [
-      "general: OpenDocument Format, OASIS and ISO/IEC 26300"
-    ]
+    "src": ["general: OpenDocument Format, OASIS and ISO/IEC 26300"]
   },
   "steps": [
     {
       "title": "Open your deck",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.pptx`.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.pptx`.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -23,7 +21,7 @@
     },
     {
       "title": "Save As ODP",
-      "text": "Choose File › Save As and pick `.odp` in the Save as type list. The list shows a caution that the deck is converted.",
+      "text": "Choose File › Save As… and pick `.odp` in the Save as type list. The list shows a caution that the deck is converted.",
       "src": [
         "packages/artboard/src/mount.ts saveFormats (notice converter)",
         "docs/spec/editors.md › Presentation › Save as type"
@@ -47,15 +45,11 @@
     },
     {
       "text": "Your original `.pptx` file.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     },
     {
       "text": "The file's name, with the `.odp` extension.",
-      "src": [
-        "packages/artboard/src/mount.ts save (stem and format)"
-      ]
+      "src": ["packages/artboard/src/mount.ts save (stem and format)"]
     }
   ],
   "changes": [
@@ -68,15 +62,11 @@
     },
     {
       "text": "PowerPoint and OpenDocument describe slides differently, and the converter does not yet report what did not carry over.",
-      "src": [
-        "docs/spec/architecture.md › The converter (its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
     },
     {
       "text": "The first time, the converter downloads, about 35 MB.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
+      "src": ["docs/spec/architecture.md › Heavy files on use"]
     }
   ],
   "related": [

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert GIF to PDF",
     "text": "GIF is one of the oldest image formats on the web, and older scanners, fax software and websites still produce it. A PDF is easier to print, attach and file with other documents.",
-    "src": [
-      "general: GIF history, CompuServe GIF89a specification"
-    ]
+    "src": ["general: GIF history, CompuServe GIF89a specification"]
   },
   "steps": [
     {
@@ -46,9 +44,7 @@
     },
     {
       "text": "The full pixel size of each GIF.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"]
     },
     {
       "text": "The order of the files, one page each.",
@@ -67,9 +63,7 @@
     },
     {
       "text": "A small GIF gives a small page with **Fit the image**, since the page counts 96 pixels per inch. Choose A4 or Letter to scale it onto paper.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"]
     },
     {
       "text": "Scaling a small GIF up to A4 or Letter makes its pixels larger, so it can look blocky when printed.",
@@ -82,7 +76,7 @@
   "faq": [
     {
       "q": "Can I put every frame of a GIF on its own page?",
-      "a": "Not in one step: only the first frame goes into the PDF. The [Image app](apps/image) opens every frame of an animated GIF as a layer, and File › Export frames… saves them as PNG files in a ZIP. Unpack the ZIP and add those PNG files to a PDF.",
+      "a": "Not in one step: only the first frame goes into the PDF. The [Image app](apps/image) opens every frame of an animated GIF as a layer, and File › Export layers as images… saves them as PNG files in a ZIP. Unpack the ZIP and add those PNG files to a PDF.",
       "src": [
         "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (drawImage)",
         "packages/image-editor/src/codec.ts decode",
@@ -90,15 +84,13 @@
         "packages/image-editor/src/formats/gif-frames.ts gifFrames",
         "packages/image-editor/src/shell.svelte.ts exportFrames",
         "packages/image-editor/src/formats/frames.ts framesZip",
-        "packages/image-editor/src/locales/en.ts exportFrames"
+        "packages/image-editor/src/locales/en.ts exportLayers"
       ]
     },
     {
       "q": "Can I add a GIF to a PDF I already have?",
       "a": "Yes. Open the PDF, choose Pages › Insert, add the GIF and choose where the page goes.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Insert mode)"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon (Insert mode)"]
     }
   ],
   "related": [

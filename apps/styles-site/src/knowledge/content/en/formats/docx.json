@@ -8,45 +8,32 @@
     {
       "label": "Extension",
       "value": "`.docx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds",
-        "apps/docs/src/web/docs-formats.ts"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "apps/docs/src/web/docs-formats.ts"]
     },
     {
       "label": "Made by",
       "value": "Microsoft, standardised by Ecma and ISO",
-      "src": [
-        "general: Office Open XML history, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML history, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "First released",
       "value": "2007, with Microsoft Office 2007",
-      "src": [
-        "general: Office Open XML history, Microsoft Office 2007 release"
-      ]
+      "src": ["general: Office Open XML history, Microsoft Office 2007 release"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP archive of XML parts, images and other media",
-      "src": [
-        "general: Office Open XML Open Packaging Conventions, ECMA-376 Part 2"
-      ]
+      "src": ["general: Office Open XML Open Packaging Conventions, ECMA-376 Part 2"]
     },
     {
       "label": "Standard",
       "value": "ECMA-376, ISO/IEC 29500",
-      "src": [
-        "general: ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: ECMA-376 and ISO/IEC 29500"]
     }
   ],
   "sections": [
@@ -73,27 +60,19 @@
         },
         {
           "text": "`word/document.xml`, the body text, tables and the place of every image.",
-          "src": [
-            "general: WordprocessingML, ECMA-376 Part 1"
-          ]
+          "src": ["general: WordprocessingML, ECMA-376 Part 1"]
         },
         {
           "text": "`word/styles.xml`, `word/numbering.xml` and `word/settings.xml` for styles, list numbering and settings.",
-          "src": [
-            "general: WordprocessingML, ECMA-376 Part 1"
-          ]
+          "src": ["general: WordprocessingML, ECMA-376 Part 1"]
         },
         {
           "text": "Headers, footers, footnotes and comments as parts of their own.",
-          "src": [
-            "general: WordprocessingML, ECMA-376 Part 1"
-          ]
+          "src": ["general: WordprocessingML, ECMA-376 Part 1"]
         },
         {
           "text": "`word/media/` with the images, and `docProps/` with the title, author and dates.",
-          "src": [
-            "general: Open Packaging Conventions, ECMA-376"
-          ]
+          "src": ["general: Open Packaging Conventions, ECMA-376"]
         }
       ]
     },
@@ -101,57 +80,47 @@
       "h2": "How GladOffice handles DOCX",
       "paragraphs": [
         "The Document app reads and writes DOCX in your browser. When you save, the parts you did not change are written back as they were, and every save ends with a repair step that keeps the file valid for Office.",
-        "A DOCX with a password to open is decrypted in the browser after you type the password, and keeps its password when you save."
+        "A DOCX with a password to open is decrypted in the browser after you type the password, and keeps its password when you save. Saving it as DOC, ODT, RTF, Markdown, text or a web page writes a copy without the password, and the app tells you so.",
+        "The PDF app's Home › Combine files and Pages › Insert accept DOCX, DOCM, DOC, ODT and RTF files as well. Each one is laid out by the Document app, out of sight, and arrives as the pages its Export PDF would write."
       ],
       "src": [
         "docs/spec/editors.md › Document Acceptance",
         "docs/spec/architecture.md › Office compatibility on save",
-        "docs/spec/docs-encrypted-files.md"
+        "docs/spec/docs-encrypted-files.md › Saving",
+        "apps/pdf/src/app/add-files/sources.ts SOURCE_EXTENSIONS.word",
+        "docs/spec/editors/pdf.md › Add files dialog",
+        "apps/pdf/src/locales/en.json home.combine"
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Opens and edits DOCX with comments, tracked changes and page layout, saves it back, and exports PDF, PNG pages, HTML and EPUB.",
+      "text": "Opens and edits DOCX with comments, tracked changes and page layout, and saves it back. File › Export PDF writes a PDF whose bookmarks follow your headings; Export Pages as Images and File › Export (HTML, EPUB) make the other copies, and Save As writes DOC, ODT, RTF, a template or Markdown.",
       "src": [
         "apps/web/src/file-kind.ts editors.docs",
         "apps/docs/src/renderer/document-commands.ts FILE_ITEMS",
+        "packages/docs-core/src/i18n/app/en.ts appExportPdf, appExportImages, appExport",
+        "docs/spec/docs-pdf-export.md › Bookmarks",
+        "docs/spec/docs-format-entry.md (Save as type)",
         "docs/spec/docs-review-ui.md"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kind of file",
-      "Made for",
-      "Editable layout"
-    ],
+    "columns": ["Format", "Kind of file", "Made for", "Editable layout"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP of XML",
-          "Word since 2007",
-          "Yes"
-        ]
+        "cells": ["ZIP of XML", "Word since 2007", "Yes"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binary",
-          "Word 97 to 2003",
-          "Yes"
-        ]
+        "cells": ["Binary", "Word 97 to 2003", "Yes"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP of XML",
-          "LibreOffice and other ODF programs",
-          "Yes"
-        ]
+        "cells": ["ZIP of XML", "LibreOffice and other ODF programs", "Yes"]
       },
       {
         "label": "RTF",
@@ -163,11 +132,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Fixed pages",
-          "Reading and printing",
-          "No"
-        ]
+        "cells": ["Fixed pages", "Reading and printing", "No"]
       }
     ],
     "src": [

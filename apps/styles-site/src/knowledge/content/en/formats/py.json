@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.py`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Made by",
       "value": "Guido van Rossum; first released in 1991",
-      "src": [
-        "general: Python history, python.org"
-      ]
+      "src": ["general: Python history, python.org"]
     },
     {
       "label": "Kind of file",
       "value": "Source code as UTF-8 text",
-      "src": [
-        "general: PEP 3120, Using UTF-8 as the default source encoding"
-      ]
+      "src": ["general: PEP 3120, Using UTF-8 as the default source encoding"]
     },
     {
       "label": "Maintained by",
       "value": "The Python Software Foundation",
-      "src": [
-        "general: python.org"
-      ]
+      "src": ["general: python.org"]
     }
   ],
   "sections": [
@@ -41,19 +33,14 @@
         "Python uses indentation to group statements, so spaces at the start of a line matter. A file can be a script you run with `python file.py`, or a module that other files import. Since Python 3 source files are UTF-8 unless the first lines declare another encoding.",
         "Python is used for data analysis, machine learning, automation, web servers and teaching. A script you receive can read, change or delete your files when it runs, so read it before you run it."
       ],
-      "src": [
-        "general: The Python Language Reference, Lexical analysis; PEP 3120; python.org"
-      ]
+      "src": ["general: The Python Language Reference, Lexical analysis; PEP 3120; python.org"]
     },
     {
       "h2": "What Code & Text does with Python",
       "list": [
         {
           "text": "Shows the code with Python highlighting. It is never run.",
-          "src": [
-            "apps/code/src/languages.ts python",
-            "docs/spec/editors.md › Code & Text › Editor"
-          ]
+          "src": ["apps/code/src/languages.ts python", "docs/spec/editors/code-text.md › Editor"]
         },
         {
           "text": "Indents with the Tab key and keeps the indentation of the line above, matches and closes brackets, and offers Find and Replace with regular expressions and Go to line.",
@@ -64,9 +51,7 @@
         },
         {
           "text": "A new file whose first line is a `# comment` is named after it as a Markdown file; choose File › Save As… to give it a `.py` name.",
-          "src": [
-            "docs/spec/editors.md › Code & Text › Naming a new document"
-          ]
+          "src": ["docs/spec/editors/code-text.md › Naming a new document"]
         }
       ]
     },
@@ -86,7 +71,7 @@
       "app": "text",
       "text": "Opens and saves it with Python highlighting, without running it.",
       "src": [
-        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/shell-registry.ts kindRegistry code",
         "apps/code/src/languages.ts python"
       ]
     }

@@ -18,7 +18,7 @@
       "src": [
         "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
-        "apps/web/src/file-kind.ts code toml"
+        "apps/web/src/shell-registry.ts kindRegistry code toml"
       ]
     },
     {
@@ -49,21 +49,17 @@
     },
     {
       "text": "The order of the keys.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     },
     {
       "text": "Multi-line strings, written as `|` blocks.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     },
     {
       "text": "Dates and times, with their time offset. A local date such as `1979-05-27` stays as it is.",
       "src": [
         "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)",
-        "smol-toml 1.x parse (TomlDate), checked"
+        "general: smol-toml 1.9.1 (apps/code/package.json) parse returns TomlDate values, checked"
       ]
     }
   ],
@@ -77,15 +73,11 @@
     },
     {
       "text": "Times gain milliseconds: `07:32:00` becomes `07:32:00.000`.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     },
     {
       "text": "Hexadecimal, octal and binary numbers become decimal: `0xff` is written as `255`. `inf` and `nan` become `.inf` and `.nan`.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     },
     {
       "text": "Dates are written without quotes. YAML 1.1 readers such as PyYAML read them as dates; YAML 1.2 readers may read them as text.",
@@ -105,7 +97,7 @@
       "src": [
         "apps/code/src/strings.ts convertFailed",
         "apps/code/src/convert/data.ts read (the parser's own message)",
-        "smol-toml 1.x parseInteger \"integer value cannot be represented losslessly\", checked"
+        "general: smol-toml 1.9.1 (apps/code/package.json) parseInteger refuses an integer it cannot represent losslessly, checked"
       ]
     }
   ],
@@ -120,9 +112,7 @@
     {
       "q": "Does the YAML use two-space indentation?",
       "a": "Yes. Each level is indented by two spaces, and list items start with `- `.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     }
   ]
 }

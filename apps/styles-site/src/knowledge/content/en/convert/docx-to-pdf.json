@@ -7,90 +7,73 @@
   "why": {
     "h2": "Why send a PDF instead of a Word file?",
     "text": "A Word document can look different on someone else's computer: a missing font, another version of Word, or a phone app moves lines and pages. A PDF fixes every page, so a CV, an invoice or a contract arrives exactly as you made it. PDFs also open everywhere without Word, are harder to change by accident, and are what many application forms, courts and print shops ask for.",
-    "src": [
-      "general: PDF as a fixed-layout format, ISO 32000"
-    ]
+    "src": ["general: PDF as a fixed-layout format, ISO 32000"]
   },
   "steps": [
     {
       "title": "Open your Word document",
-      "text": "Press **Open Document** on this page, then choose **File › Open**, or drop the `.docx` file onto the page. It opens laid out in pages as it will print. Make any last changes now.",
+      "text": "Press **Open Document** on this page, then choose **File › Open…**, or drop the `.docx` file onto the page. It opens laid out in pages as it will print.",
       "src": [
         "docs/spec/shell.md › New links",
-        "docs/spec/docs-pdf-export.md › Pages"
+        "docs/spec/docs-pdf-export.md › Pages",
+        "packages/ui/src/strings-file-menu.ts en.open"
       ]
     },
     {
       "title": "Export as PDF",
-      "text": "Choose **File › Export PDF**. GladOffice lays out each page and writes the PDF; a 40-page document takes a few seconds on a recent computer.",
+      "text": "Choose **File › Export PDF**. GladOffice lays out each page and writes the PDF; a 40-page document takes a few seconds on a recent computer. Then pick where to save it.",
       "src": [
-        "docs/spec/docs-pdf-export.md › Speed"
-      ]
-    },
-    {
-      "title": "Save the PDF",
-      "text": "Pick where to save it.",
-      "src": [
-        "docs/spec/docs-pdf-export.md"
+        "docs/spec/docs-pdf-export.md › Speed",
+        "docs/spec/docs-pdf-export.md › Destinations and lifecycle"
       ]
     }
   ],
   "kept": [
     {
       "text": "**Page size and orientation**, per section: a landscape section stays landscape in the same file.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "**Margins, columns, page colour and borders**, as laid out.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "**Headers, footers and page numbers**, including different first and even pages.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "**Tables, images, shapes and watermarks.**",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "**Equations**, drawn with a full math font.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages STIX Two Math"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages STIX Two Math"]
     },
     {
       "text": "**Real text**, selectable and searchable, in the document's fonts or close equivalents (named in the export notice).",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Faces"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Faces"]
     },
     {
       "text": "**Web and email links** stay clickable.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages link annotations"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages link annotations"]
+    },
+    {
+      "text": "**Bookmarks** from Heading 1 to Heading 6, nested by level, each pointing at its heading; the PDF opens with its bookmarks panel shown.",
+      "src": ["docs/spec/docs-pdf-export.md › Bookmarks", "apps/docs/src/web/pdf-export/outline.ts"]
     }
   ],
   "changes": [
     {
       "text": "**Artwork and shapes** are drawn into a page image at 192 dpi under the real text: sharp on screen and in print, but not infinitely scalable.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages drawn at 192 dpi into a JPEG"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages drawn at 192 dpi into a JPEG"]
     },
     {
       "text": "**Pagination** can differ from Word: the Document app lays out the document itself, so a long document with unusual layout can break a line or a page in a different place.",
-      "src": [
-        "docs/spec/docs-pdf-export.md Every PDF comes from the pagination preview's sheets"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md Every PDF comes from the pagination preview's sheets"]
+    },
+    {
+      "text": "Headings inside tables, text boxes, headers or footers get no bookmark, and neither does a paragraph that is a heading only through a numbered list style.",
+      "src": ["docs/spec/docs-pdf-export.md › Bookmarks"]
     }
   ],
   "sections": [
@@ -99,18 +82,30 @@
       "paragraphs": [
         "Use **Combine files** in the [PDF app](apps/pdf): add Word files, PDFs, images, spreadsheets and slides, put them in order, and create one PDF."
       ],
+      "src": ["docs/spec/editors.md › PDF ribbon › Add files dialog"]
+    },
+    {
+      "h2": "Options in Batch convert",
+      "paragraphs": [
+        "Batch convert writes the same PDF for many Word files. Under Settings › PDF, **Bookmarks from headings** is on at the start; clear it for PDFs without an outline. Each PDF keeps its document's own page sizes, so there is no paper size to pick."
+      ],
       "src": [
-        "docs/spec/editors.md › PDF ribbon › Add files dialog"
+        "docs/spec/conversions.md › 10.7 (pdf: Bookmarks from headings, on)",
+        "docs/spec/conversions.md › 10.2 (a Docs PDF keeps each document's own page size)",
+        "apps/web/src/i18n/en.ts convertPdf, convertBookmarks, convertSettings",
+        "apps/web/src/components/ConvertPage.svelte pdf group",
+        "packages/platform/src/export-settings.ts EXPORT_OPTIONS.pdf"
       ]
     }
   ],
   "faq": [
     {
       "q": "Why is the PDF larger than the one Word makes?",
-      "a": "GladOffice draws each page as a high-resolution image (192 dpi) with the real text laid over it. That keeps the page looking exactly like the layout on screen in every browser, but a page with lots of artwork takes more space than a pure vector PDF. If size matters, open the PDF in the [PDF app](apps/pdf) and use **Compress**.",
+      "a": "GladOffice draws each page as a high-resolution image (192 dpi) with the real text laid over it. That keeps the page looking exactly like the layout on screen in every browser, but a page with lots of artwork takes more space than a pure vector PDF. If size matters, open the PDF in the [PDF app](apps/pdf) and choose Home › **Compress**.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
-        "apps/pdf/src/locales/en.json ribbon hints Compress"
+        "apps/pdf/src/locales/en.json ribbon hints Compress",
+        "docs/spec/editors/pdf.md › PDF ribbon (Home: Export group, Compress)"
       ]
     },
     {

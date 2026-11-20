@@ -3,21 +3,17 @@
   "description": "Design social posts, flyers, posters, resumes and invitations from templates in your browser. Export PNG, JPG, PDF, SVG or video. No upload, no account.",
   "h1": "Design posts, posters and flyers in your browser",
   "lead": "Start from a template or a blank page, place text, images, shapes and charts, and export an image, a PDF, an SVG or a video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Exports",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM), animated GIF, PowerPoint (`.pptx`) and Word (`.docx`), from File › Export design or the **Export** button",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM), an animated GIF, APNG or WebP, PowerPoint (`.pptx`), Word (`.docx`) and the `.glad` project file, from File › Export design or the **Export** button",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS formats (design: PowerPoint, Word)",
         "packages/artboard/src/mount.ts exportFormats",
-        "docs/spec/conversions.md › 7. Slides and Design (As built)"
+        "docs/spec/conversions.md › 7. Slides and Design (As built)",
+        "packages/artboard/src/components/dialogs/export-formats.ts (Project file)",
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte Export as GIF, APNG, WebP"
       ]
     },
     {
@@ -71,21 +67,23 @@
     {
       "glyph": "image-minus",
       "title": "Remove an image's background",
-      "text": "**Remove background** on an image's toolbar, or in its right-click menu, cuts the subject out of a photo on your device.",
+      "text": "**Remove background** on an image's toolbar or right-click menu opens a dialog with two methods. **One-click remove** finds the subject with a small built-in model (U²-Net) and makes the rest transparent; **By color** clears a colour you click, with a tolerance. The first one-click remove downloads about 5 MB, the model and its runtime, from GladOffice's own site, and later ones work without a connection.",
       "src": [
-        "docs/spec/editors.md › Remove Background (Opening it)",
-        "packages/artboard/src/components/toolbar/ImageControls.svelte 'Remove background'"
+        "docs/spec/editors/design-slide-tools.md › Remove Background (Slides P3)",
+        "packages/cutout/src/locales/en.ts oneClick byColor tolerance firstUse",
+        "packages/artboard/src/components/toolbar/ImageControls.svelte",
+        "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/)"
       ]
     },
     {
       "glyph": "images",
       "title": "Image library, icons and QR codes",
-      "text": "Replace an image from the built-in image library, add icons and SVG assets, or add a QR code for a link or text.",
+      "text": "Under Libraries in the Elements panel, the **Image library** and the **SVG vector asset library** insert pictures and editable drawings. The panel also has icon sets to search and a QR code for a link or text, and an image's **Replace** suggests pictures from the library.",
       "src": [
-        "docs/spec/svg-editor.md › SVG assets (Design, Slides, Website & App and Video: the Uploads panel's SVG assets button)",
-        "docs/spec/editors.md › Library pictures",
-        "docs/spec/editors.md › Icons",
-        "packages/artboard/src/i18n/en.ts 'Add a QR code'"
+        "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries)",
+        "docs/spec/libraries.md › 5",
+        "packages/artboard/src/components/panels/IconsSection.svelte",
+        "packages/artboard/src/components/toolbar/ImageControls.svelte Replace"
       ]
     },
     {
@@ -99,18 +97,19 @@
       ]
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animation and video",
-      "text": "Animate elements, then export the design as an MP4 or WebM video or an animated GIF, at 720p, 1080p or the page's own size.",
+      "text": "Animate elements, then export the design as an MP4 or WebM video at 720p, 1080p or the page's own size, or as an animated GIF, APNG or WebP of up to 720p.",
       "src": [
         "docs/spec/editors.md › Video and animated GIF export",
-        "docs/spec/editors.md › Animate panel"
+        "docs/spec/editors.md › Animate panel",
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte (Resolution 360, 480, 720 for GIF; 720p, 1080p, Page size for video)"
       ]
     },
     {
       "glyph": "pen-tool",
       "title": "Draw and edit shapes",
-      "text": "Draw with a pen or highlighter, and change fills, outlines, shadows, gradients and textures.",
+      "text": "Draw with a pen or highlighter, and change fills, outlines, gradients and textures.",
       "src": [
         "docs/spec/editors.md › Draw tab",
         "docs/spec/editors.md › Shades and procedural textures",
@@ -118,31 +117,34 @@
       ]
     },
     {
+      "glyph": "sparkles",
+      "title": "Effects, filters and grain",
+      "text": "Shapes and pictures take a shadow, glow, soft edges, reflection or outline, and text can glow too. A picture's **Filters** change its brightness, contrast, saturation, blur and colour, and **Texture** adds **Film grain** or a **Halftone** pattern to a picture or the page background.",
+      "src": [
+        "docs/spec/editors/design-styles.md › Shape and picture effects (Slides P3)",
+        "docs/spec/editors/design-styles.md › Text glow",
+        "docs/spec/editors/design-styles.md › Grain and halftone",
+        "docs/spec/editors/design-styles.md › Picture filters (Design, Website & App, Slides)",
+        "packages/artboard/src/i18n/en.ts Glow 'Soft edges' Reflection Filters Texture 'Film grain' Halftone"
+      ]
+    },
+    {
       "glyph": "layers",
       "title": "Layers and groups",
       "text": "The Layers panel lists every element. Group, ungroup and select inside groups.",
-      "src": [
-        "docs/spec/editors.md › Layers panel",
-        "docs/spec/editors.md › Group and ungroup"
-      ]
+      "src": ["docs/spec/editors.md › Layers panel", "docs/spec/editors.md › Group and ungroup"]
     },
     {
       "glyph": "file-code",
       "title": "Editable SVG export",
       "text": "SVG export writes shapes as paths and text as real text.",
-      "src": [
-        "packages/artboard/src/export/svg.ts",
-        "docs/spec/fonts.md › Exports (HTML and SVG)"
-      ]
+      "src": ["packages/artboard/src/export/svg.ts", "docs/spec/fonts.md › Exports (HTML and SVG)"]
     },
     {
       "glyph": "type",
       "title": "Fonts on every computer",
       "text": "The font list has the GladOffice fonts, which are served from our own site, and the fonts on your device. Templates use only GladOffice fonts, so a design looks the same on every computer.",
-      "src": [
-        "docs/spec/editors.md › Design › Fonts",
-        "docs/spec/fonts.md › Exports"
-      ]
+      "src": ["docs/spec/editors.md › Design › Fonts", "docs/spec/fonts.md › Exports"]
     }
   ],
   "sections": [
@@ -158,23 +160,29 @@
         "docs/spec/editors.md › Design › Fonts",
         "docs/spec/fonts.md › Exports"
       ]
+    },
+    {
+      "h2": "With other apps",
+      "paragraphs": [
+        "Right-click an image and choose **Edit image** to work on it in the [Image](apps/image) editor over your design, with layers, retouching, AI fill and text recognition; **Apply** puts the result back. **Edit image in a new tab** opens it in an Image tab whose Save updates the design. An SVG drawing opens in the [SVG Vector](apps/svg) editor with **Edit in the SVG Vector editor**, and a sound in the [Audio](apps/audio) editor with **Edit in the Audio editor**."
+      ],
+      "src": [
+        "docs/spec/image-editor.md › Picture editor (intro), Linked tab",
+        "packages/artboard/src/components/canvas/contextMenu.ts Edit image, Edit image in a new tab, Edit in the SVG Vector editor, Edit in the Audio editor",
+        "docs/spec/audio.md › Linked tab"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Can I use the templates for commercial work?",
       "a": "Yes. Works made from GladOffice templates, images and icons need no attribution, including commercial use.",
-      "src": [
-        "README.md › Licensing",
-        "packages/templates/LICENSE"
-      ]
+      "src": ["README.md › Licensing", "packages/templates/LICENSE"]
     },
     {
       "q": "Can I copy a design as an image?",
       "a": "Yes. The Export dialog has **Copy this page as an image** for PNG and JPG, so you can paste the page into another app.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"]
     },
     {
       "q": "Can I export every page at once?",

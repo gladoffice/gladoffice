@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PNG to AVIF",
     "text": "PNG files of photos, illustrations and large screenshots are heavy. AVIF keeps transparency and usually makes a far smaller file, which helps on websites and in apps.",
-    "src": [
-      "general: AVIF transparency and compression, AOMedia AV1 Image File Format"
-    ]
+    "src": ["general: AVIF transparency and compression, AOMedia AV1 Image File Format"]
   },
   "steps": [
     {
@@ -23,7 +21,7 @@
     },
     {
       "title": "Save as AVIF",
-      "text": "Choose File › Save As… and pick **AVIF Image (.avif)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 60, with the size of the file it makes. Press **OK**, then choose where to save it. The encoder loads on the first AVIF save and a large image takes a few seconds.",
+      "text": "Choose File › Save As… and pick **AVIF Image (.avif)** under **Save as type**. The **AVIF options** card shows a **Quality** slider from 1 to 100, starting at 60, with the size of the file it makes. Press **OK**, then choose where to save it. The encoder loads on the first AVIF save and a large image takes a few seconds.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
@@ -32,7 +30,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -46,9 +45,7 @@
     },
     {
       "text": "All visible layers, flattened into one image.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers"]
     }
   ],
   "changes": [
@@ -72,9 +69,7 @@
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (pixels only)"]
     }
   ],
   "sections": [

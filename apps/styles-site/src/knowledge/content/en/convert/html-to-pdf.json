@@ -56,9 +56,7 @@
     },
     {
       "text": "PNG and JPEG images that are embedded in the file as data.",
-      "src": [
-        "apps/pdf/src/engine/convert/html/sanitize.ts safeImage (data:image/png, jpeg)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/html/sanitize.ts safeImage (data:image/png, jpeg)"]
     },
     {
       "text": "Page breaks that the CSS asks for, and lines, images and table rows kept whole instead of cut across two pages.",
@@ -78,9 +76,7 @@
     },
     {
       "text": "Links are not clickable in the PDF.",
-      "src": [
-        "apps/pdf/src/engine/convert/html/sanitize.ts ALLOWED_ATTR (no href)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/html/sanitize.ts ALLOWED_ATTR (no href)"]
     },
     {
       "text": "Scripts never run. Linked stylesheets, web fonts and images loaded from a path or web address are left out, so a saved web page can look plainer than online.",
@@ -108,7 +104,7 @@
     {
       "h2": "Other ways to make a PDF from HTML",
       "paragraphs": [
-        "For a PDF with selectable text, open the HTML file in the [Code & Text app](apps/text) and choose File › Print. Your browser's print dialog can then save it as a PDF. The preview shows the page with scripts removed and nothing loaded from other sites.",
+        "For a PDF with selectable text, open the HTML file in the [Code & Text app](apps/text) and choose File › Print…. Your browser's print dialog can then save it as a PDF. The preview shows the page with scripts removed and nothing loaded from other sites.",
         "To edit the content first, open the file in the [Document app](apps/doc) with File › Open with › Document. It turns the page into an editable document, without the web page's own layout, and File › Export PDF writes a PDF with real text."
       ],
       "src": [
@@ -117,7 +113,8 @@
         "docs/spec/shell.md › New and Open with (.html: Code & Text, Docs)",
         "docs/spec/docs-format-entry.md (HTML reuses shared HTML/Markdown conversion for its semantic subset)",
         "packages/docs-core/src/i18n/app/en.ts appExportPdf",
-        "docs/spec/docs-pdf-export.md › Pages"
+        "docs/spec/docs-pdf-export.md › Pages",
+        "apps/code/src/strings.ts print"
       ]
     }
   ],
@@ -133,9 +130,7 @@
     {
       "q": "Can I combine several HTML files into one PDF?",
       "a": "Yes. Add them all to the Combine files dialog, together with PDFs or images if you like, and put them in order.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Add files dialog)"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon (Add files dialog)"]
     }
   ],
   "related": [

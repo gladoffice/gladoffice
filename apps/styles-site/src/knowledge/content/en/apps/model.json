@@ -3,28 +3,25 @@
   "description": "View GLB, glTF, OBJ and STL models in your browser: orbit, wireframe, size and triangle count. Convert between GLB, OBJ and STL. Free, nothing uploaded.",
   "h1": "View and convert 3D models in your browser",
   "lead": "Open a GLB, glTF, OBJ or STL file, turn it around, check its size and triangles, and save it as GLB, OBJ or STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF files",
       "text": "Only self-contained ones: a `.gltf` whose `.bin` or images sit in other files opens without them or not at all",
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/load.ts loadGltf",
-        "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing"
+        "packages/scene3d-core/src/io/load.ts loadGltf",
+        "packages/scene3d-core/tests/io.test.ts a glTF naming outside files reports them and fetches nothing"
       ]
     },
     {
-      "label": "Not included",
-      "text": "Draco, KTX2 and meshopt decoders; a model that needs one says so",
+      "label": "Compressed glTF",
+      "text": "Draco, meshopt and KTX2 open; each decoder loads only for a file that uses it",
       "src": [
-        "packages/viewer-model/src/gltf.ts DECODERS, missingDecoders",
-        "packages/viewer-model/src/locales/en.ts errorDecoder"
+        "docs/spec/scene3d.md › Saving and opening, Decoders",
+        "packages/scene3d-core/src/io/decoders.ts useDecoders",
+        "packages/scene3d-core/tests/io-decoders.test.ts a Draco-compressed GLB opens with the same triangles",
+        "packages/scene3d-core/tests/io-decoders.test.ts a file without compression loads no decoder"
       ]
     },
     {
@@ -38,10 +35,7 @@
     {
       "label": "New document",
       "text": "None. The 3D Model app opens a file; its link asks you for one",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
     }
   ],
   "features": [
@@ -51,7 +45,7 @@
       "text": "Drag to turn the model, pan and zoom with the mouse or touch. On the keyboard, the arrows pan, Shift, Ctrl or ⌘ with the arrows orbit, and + and - zoom.",
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/scene.ts OrbitControls, listenToKeyEvents, zoomKeys"
+        "packages/scene3d-core/src/view/scene-view.ts OrbitControls, listenToKeyEvents, zoomKeys"
       ]
     },
     {
@@ -69,7 +63,7 @@
       "text": "**Wireframe** shows the triangles of the mesh, so you can see how dense it is.",
       "src": [
         "packages/viewer-model/src/locales/en.ts wireframe",
-        "packages/viewer-model/src/scene.ts wireframe"
+        "packages/scene3d-core/src/view/scene-view.ts wireframe"
       ]
     },
     {
@@ -78,7 +72,7 @@
       "text": "A floor grid is on and the axes are off when a model opens. Turn either on or off in the File row. The background and grid follow the light or dark theme.",
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/scene.ts showGrid, axes.visible = false, --canvas",
+        "packages/scene3d-core/src/view/scene-view.ts showGrid, axes.visible = false, --canvas",
         "packages/viewer-model/src/locales/en.ts grid, axes"
       ]
     },
@@ -87,9 +81,9 @@
       "title": "Size, triangles and vertices",
       "text": "Under the model you see its width, height and depth in the file's own units, its triangle count and its vertex count (distinct positions).",
       "src": [
-        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/scene3d-core/src/io/stats.ts modelStats",
         "packages/viewer-model/src/locales/en.ts size, triangles, vertices",
-        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts"
+        "packages/scene3d-core/tests/io.test.ts an STL and an OBJ give their triangle counts"
       ]
     },
     {
@@ -98,8 +92,8 @@
       "text": "File › Save As writes the model as GLB, OBJ or STL. Each exporter loads only when you use it.",
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/save.ts saveModel",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+        "packages/scene3d-core/src/io/save.ts saveModel",
+        "packages/scene3d-core/tests/io.test.ts Save As STL reads back with the same triangles"
       ]
     },
     {
@@ -108,9 +102,9 @@
       "text": "Files a model names outside itself are never downloaded. Outside images and an OBJ's `.mtl` material file are listed under the model as not loaded.",
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/load.ts setURLModifier, mtllib",
+        "packages/scene3d-core/src/io/load.ts setURLModifier, mtllib",
         "packages/viewer-model/src/locales/en.ts missing",
-        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/scene3d-core/src/io/load.ts loadGltf outside",
         "packages/viewer-model/src/locales/en.ts errorOutside"
       ]
     }
@@ -122,21 +116,21 @@
         {
           "text": "**GLB** and self-contained **glTF**: meshes, materials, embedded textures and vertex colours, shown with a neutral light rig.",
           "src": [
-            "packages/viewer-model/src/load.ts loadGltf GLTFLoader",
-            "packages/viewer-model/src/scene.ts HemisphereLight, DirectionalLight"
+            "packages/scene3d-core/src/io/load.ts loadGltf GLTFLoader",
+            "packages/scene3d-core/src/view/scene-view.ts HemisphereLight, DirectionalLight"
           ]
         },
         {
           "text": "**OBJ**: the geometry, object and material names, and vertex colours when the file has them. The colours and textures of its `.mtl` file are not read, so the model is shown in a plain material.",
           "src": [
-            "packages/viewer-model/src/load.ts OBJLoader, mtllib",
+            "packages/scene3d-core/src/io/load.ts OBJLoader, mtllib",
             "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial, vertexColors"
           ]
         },
         {
           "text": "**STL**, binary or text: the triangles, shown in a neutral grey lit from both sides, or in the file's colours when a binary STL has them.",
           "src": [
-            "packages/viewer-model/src/load.ts plain, vertexColors",
+            "packages/scene3d-core/src/io/load.ts plain, vertexColors",
             "node_modules/three/examples/jsm/loaders/STLLoader.js hasColors"
           ]
         }
@@ -146,33 +140,33 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "**GLB**: meshes, materials, textures, vertex colours and the node tree. Animations are not saved. Turn **Wireframe** off first: while it is on, the GLB is written as lines.",
+          "text": "**GLB**: meshes, materials, textures, vertex colours and the node tree. Animations are not saved, and neither is Draco or meshopt compression. The wireframe, grid and axes belong to the view and never reach the file.",
           "src": [
-            "packages/viewer-model/src/save.ts GLTFExporter binary",
-            "node_modules/three/examples/jsm/exporters/GLTFExporter.js animations: []",
-            "packages/viewer-model/src/scene.ts setWireframe",
-            "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode = material.wireframe ? LINES : TRIANGLES"
+            "packages/scene3d-core/src/io/save.ts (the wireframe is the view's)",
+            "docs/spec/viewers.md › 3D model (Save As writes the model as loaded)",
+            "node_modules/three/examples/jsm/exporters/GLTFExporter.js (no Draco or meshopt writer)",
+            "packages/scene3d-core/tests/io.test.ts Save As with the wireframe on writes the model as loaded"
           ]
         },
         {
           "text": "**OBJ**: geometry, texture coordinates, normals, object names and vertex colours, with the positions moved into place. No `.mtl` file is written, so materials and textures are lost.",
           "src": [
-            "packages/viewer-model/src/save.ts OBJExporter",
+            "packages/scene3d-core/src/io/save.ts OBJExporter",
             "node_modules/three/examples/jsm/exporters/OBJExporter.js matrixWorld, usemtl, color"
           ]
         },
         {
           "text": "**STL**: one binary STL with every triangle of the model merged, and nothing else: no colours, textures or units.",
           "src": [
-            "packages/viewer-model/src/save.ts STLExporter binary: true",
+            "packages/scene3d-core/src/io/save.ts STLExporter binary: true",
             "node_modules/three/examples/jsm/exporters/STLExporter.js"
           ]
         },
         {
           "text": "The 3D Model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there.",
           "src": [
-            "packages/viewer-model/src/save.ts saveModel (no scaling)",
-            "packages/viewer-model/src/stats.ts size in the model's units",
+            "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
+            "packages/scene3d-core/src/io/stats.ts size in the model's units",
             "general: glTF 2.0 specification (units in metres), Khronos Group; STL has no units, 3D Systems STL format"
           ]
         }
@@ -184,8 +178,8 @@
       "q": "Does the viewer play animations?",
       "a": "No. An animated model is shown still, in the pose stored in the file.",
       "src": [
-        "packages/viewer-model/src/scene.ts (no animation mixer)",
-        "packages/viewer-model/src/save.ts GLTFExporter without animations"
+        "packages/scene3d-core/src/view/scene-view.ts (no animation mixer)",
+        "packages/scene3d-core/src/io/save.ts GLTFExporter without animations"
       ]
     },
     {

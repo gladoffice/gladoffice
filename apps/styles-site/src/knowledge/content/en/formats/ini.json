@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.ini`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Made by",
       "value": "Microsoft, for early versions of Windows",
-      "src": [
-        "general: INI file history, Microsoft documentation of GetPrivateProfileString"
-      ]
+      "src": ["general: INI file history, Microsoft documentation of GetPrivateProfileString"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text settings",
-      "src": [
-        "general: INI file conventions"
-      ]
+      "src": ["general: INI file conventions"]
     },
     {
       "label": "Standard",
       "value": "None; each program reads it its own way",
-      "src": [
-        "general: INI file conventions"
-      ]
+      "src": ["general: INI file conventions"]
     }
   ],
   "sections": [
@@ -51,22 +43,19 @@
         {
           "text": "Opens it as plain text, without syntax colours, so you can change a value and save.",
           "src": [
-            "apps/web/src/file-kind.ts editors code",
+            "apps/web/src/shell-registry.ts kindRegistry code",
             "apps/code/src/languages.ts byExtension (no ini)"
           ]
         },
         {
           "text": "Reads UTF-8, UTF-16 with or without a byte-order mark, and older encodings such as Windows-1252 or GBK.",
-          "src": [
-            "docs/spec/conversions.md §1",
-            "packages/platform/src/text.ts decodeText"
-          ]
+          "src": ["docs/spec/conversions.md §1", "packages/platform/src/text.ts decodeText"]
         },
         {
           "text": "Keeps Windows CRLF line endings, and saves an unchanged file byte for byte.",
           "src": [
             "apps/code/src/CodeEditor.svelte lineSeparator",
-            "docs/spec/editors.md › Code & Text › Saving"
+            "docs/spec/editors/code-text.md › Saving"
           ]
         }
       ]
@@ -76,27 +65,19 @@
     {
       "app": "text",
       "text": "Opens and saves it as plain text, keeping its encoding and line endings.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "docs/spec/conversions.md §1"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §1"]
     }
   ],
   "faq": [
     {
       "q": "Will saving change my INI file's encoding?",
       "a": "A UTF-16 or UTF-8 file with a byte-order mark keeps its encoding. A file in an older encoding is saved as UTF-8 unless you choose its encoding under Save with encoding, which matters for older programs that only read that encoding.",
-      "src": [
-        "docs/spec/conversions.md §1"
-      ]
+      "src": ["docs/spec/conversions.md §1"]
     },
     {
       "q": "Can I convert an INI file to JSON or YAML?",
       "a": "No. INI has no single standard, so Code & Text offers no conversion for it. TOML, a stricter format that looks similar, converts to JSON, YAML and XML.",
-      "src": [
-        "apps/code/src/save-formats.ts targets",
-        "docs/spec/conversions.md §5"
-      ]
+      "src": ["apps/code/src/save-formats.ts targets", "docs/spec/conversions.md §5"]
     }
   ],
   "related": ["formats/toml", "formats/yaml", "formats/txt"]

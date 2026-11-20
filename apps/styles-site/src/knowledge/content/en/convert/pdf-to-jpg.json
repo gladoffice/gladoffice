@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PDF to JPG",
     "text": "A JPG opens on every phone, website and social network, while many of them cannot show a PDF. JPG files are also small, which matters when you send a page by message or email.",
-    "src": [
-      "general: JPEG support in browsers and image viewers, ISO/IEC 10918"
-    ]
+    "src": ["general: JPEG support in browsers and image viewers, ISO/IEC 10918"]
   },
   "steps": [
     {
@@ -23,9 +21,7 @@
     {
       "title": "Choose Convert › To images",
       "text": "The Convert to images dialog opens.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.toImages, dialogs.toImages.title"
-      ]
+      "src": ["apps/pdf/src/locales/en.json ribbon.convert.toImages, dialogs.toImages.title"]
     },
     {
       "title": "Pick JPEG, a resolution and the pages",
@@ -47,29 +43,21 @@
   "kept": [
     {
       "text": "Everything you see on the page: text, images, drawings, comments, stamps and filled form fields.",
-      "src": [
-        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms)"]
     },
     {
       "text": "The page's proportions. At 150 dpi an A4 page becomes about 1240 × 1754 pixels.",
-      "src": [
-        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"]
     },
     {
       "text": "Your PDF, which is not changed.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toImages (readDocument)"
-      ]
+      "src": ["apps/pdf/src/app/convert/convertActions.ts toImages (readDocument)"]
     }
   ],
   "changes": [
     {
       "text": "Text becomes pixels: you can no longer select, search or edit it in the image.",
-      "src": [
-        "general: JPEG stores pixels only, ISO/IEC 10918"
-      ]
+      "src": ["general: JPEG stores pixels only, ISO/IEC 10918"]
     },
     {
       "text": "JPEG is lossy. The pages are saved at quality 90, which can leave faint blur around small text. Choose PNG for sharp text.",
@@ -80,15 +68,11 @@
     },
     {
       "text": "Links and bookmarks do not work in an image.",
-      "src": [
-        "general: JPEG stores pixels only, ISO/IEC 10918"
-      ]
+      "src": ["general: JPEG stores pixels only, ISO/IEC 10918"]
     },
     {
       "text": "Pages are drawn on white, since JPEG has no transparency.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
-      ]
+      "src": ["apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"]
     }
   ],
   "sections": [
@@ -101,6 +85,18 @@
       "src": [
         "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
         "docs/spec/editors.md › PDF ribbon (Extract images: JPEGs as they are)"
+      ]
+    },
+    {
+      "h2": "Many PDFs at once",
+      "paragraphs": [
+        "Batch convert writes every page of each PDF as a JPG, in one ZIP per PDF (`<name>-jpg.zip`), even when the PDF has one page. Its Settings › Page images set **Quality** from 1 to 100 (92 at the start) and **Scale**: 1× is 72 dpi, 2× (the start) 144 dpi and 3× 216 dpi."
+      ],
+      "src": [
+        "apps/pdf/src/web/control-export.ts exportPdfAs jpeg (dpi = 72 × scale, zipSuffix jpg)",
+        "packages/platform/src/export-settings.ts EXPORT_OPTIONS.images",
+        "docs/spec/conversions.md › 10.7 (Several pictures from one file)",
+        "apps/web/src/i18n/en.ts convertPageImages, convertQuality, convertScale"
       ]
     }
   ],

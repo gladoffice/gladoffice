@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JSON to YAML",
     "text": "Many tools take their settings as YAML: Docker Compose, Kubernetes, GitHub Actions and OpenAPI files among them. YAML is easier to read than JSON, needs no braces or quotes around most text, and lets you add comments.",
-    "src": [
-      "general: YAML as a configuration format, yaml.org and the tools' documentation"
-    ]
+    "src": ["general: YAML as a configuration format, yaml.org and the tools' documentation"]
   },
   "steps": [
     {
@@ -17,7 +15,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code json"
+        "apps/web/src/shell-registry.ts kindRegistry code json"
       ]
     },
     {
@@ -47,9 +45,7 @@
     },
     {
       "text": "The order of the keys.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml"]
     },
     {
       "text": "Numbers, `true`, `false` and `null` as YAML values of the same type.",
@@ -65,17 +61,13 @@
     },
     {
       "text": "Text with line breaks, written as a `|` block so each line stays readable.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     }
   ],
   "changes": [
     {
       "text": "Long text is folded over several lines. The value is the same.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"]
     },
     {
       "text": "Text such as `yes` and dates such as `2024-01-02` are written without quotes. YAML 1.2 readers read them as text, but YAML 1.1 readers such as PyYAML read `yes` as true and the date as a date.",

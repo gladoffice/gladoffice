@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert STL to OBJ",
     "text": "OBJ is a common exchange format for 3D programs, and it can hold texture coordinates and material names that STL cannot. Some tools import OBJ but not STL.",
-    "src": [
-      "general: Wavefront OBJ and STL formats"
-    ]
+    "src": ["general: Wavefront OBJ and STL formats"]
   },
   "steps": [
     {
@@ -18,24 +16,21 @@
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds",
-        "packages/viewer-model/src/load.ts STLLoader, plain, vertexColors"
+        "packages/scene3d-core/src/io/load.ts STLLoader, plain, vertexColors"
       ]
     },
     {
       "title": "Save as OBJ",
       "text": "Choose File › Save As, pick **Wavefront OBJ 3D Model (.obj)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_obj",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_obj", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
       "text": "Every triangle, at the same coordinates.",
       "src": [
-        "packages/viewer-model/src/save.ts OBJExporter",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+        "packages/scene3d-core/src/io/save.ts OBJExporter",
+        "packages/scene3d-core/tests/io.test.ts Save As STL reads back with the same triangles"
       ]
     },
     {
@@ -48,7 +43,7 @@
     {
       "text": "Colours of a colour STL, as vertex colours after each position.",
       "src": [
-        "packages/viewer-model/src/load.ts vertexColors",
+        "packages/scene3d-core/src/io/load.ts vertexColors",
         "node_modules/three/examples/jsm/exporters/OBJExporter.js colors"
       ]
     }
@@ -63,14 +58,12 @@
     },
     {
       "text": "The OBJ is text, so it is several times larger than a binary STL.",
-      "src": [
-        "general: text and binary number storage"
-      ]
+      "src": ["general: text and binary number storage"]
     },
     {
       "text": "No material or `.mtl` file is written: the grey the viewer shows is not part of the OBJ.",
       "src": [
-        "packages/viewer-model/src/load.ts plain (no name)",
+        "packages/scene3d-core/src/io/load.ts plain (no name)",
         "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl only with a material name"
       ]
     }
@@ -82,7 +75,7 @@
         "Neither STL nor OBJ stores a unit, and the numbers go across unchanged. If the STL was in millimetres, set millimetres when you import the OBJ."
       ],
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: STL and OBJ have no units"
       ]
     }
@@ -99,10 +92,7 @@
     {
       "q": "Can I add textures to the OBJ?",
       "a": "Not in GladOffice. The OBJ has no texture coordinates, because STL has none. Unwrap the model in a 3D program first.",
-      "src": [
-        "general: STL format, 3D Systems",
-        "docs/spec/viewers.md › 3D model"
-      ]
+      "src": ["general: STL format, 3D Systems", "docs/spec/viewers.md › 3D model"]
     }
   ],
   "related": [

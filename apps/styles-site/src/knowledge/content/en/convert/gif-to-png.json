@@ -26,7 +26,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "For one image, choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. For every frame of an animation, choose File › Export frames… instead.",
+      "text": "For one PNG, choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, press **OK** in the **PNG options** card and choose where to save it. For every frame as its own file, choose File › Export layers as images… instead.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -34,7 +34,9 @@
         "packages/image-editor/src/shell.svelte.ts exportFrames",
         "packages/image-editor/src/formats/frames.ts framesZip",
         "packages/image-editor/src/locales/en.ts exportFrames",
-        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP"
+        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+        "packages/image-editor/src/locales/en.ts exportLayers"
       ]
     }
   ],
@@ -48,57 +50,37 @@
     },
     {
       "text": "Transparent pixels stay transparent.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (image/png, no white fill)"]
     }
   ],
   "changes": [
     {
-      "text": "A PNG holds one image. Save As flattens the visible layers, so with an animation you see the top frame over the ones below wherever it is transparent. Hide the other layers first to save one frame.",
+      "text": "An animated GIF saved as PNG becomes an animated PNG (APNG) with the same delays and loop; programs that do not read APNG show its first frame. For a still image, choose **Flatten frames to layers** in the frame strip and hide the layers you do not want.",
       "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened)",
-        "packages/image-editor/src/pixels.ts flatten (visible layers)",
-        "packages/image-editor/src/codec.ts decode sniff (gif)",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame"
+        "docs/spec/image-editor.md › Animation (Formats out: APNG; Flatten frames to layers)",
+        "packages/image-editor/src/codec.ts encodeLayers",
+        "general: APNG, W3C PNG specification third edition"
       ]
     },
     {
-      "text": "Export frames… writes each layer as `frame-001.png`, `frame-002.png` and so on, in one ZIP. The frame timing of the GIF is not kept.",
+      "text": "Export layers as images… writes each frame as `frame-001.png`, `frame-002.png` and so on, in one ZIP, without the delays.",
       "src": [
-        "packages/image-editor/src/shell.svelte.ts exportFrames",
-        "packages/image-editor/src/formats/frames.ts framesZip",
-        "packages/image-editor/src/locales/en.ts exportFrames",
-        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
+        "docs/spec/image-editor.md › Full picture editor › Formats (Export frames…)",
+        "packages/image-editor/src/formats/frames.ts framesZip"
       ]
     },
     {
       "text": "The PNG may be a little larger or smaller than the GIF, depending on the image.",
-      "src": [
-        "general: GIF LZW and PNG deflate compression"
-      ]
+      "src": ["general: GIF LZW and PNG deflate compression"]
     }
   ],
   "sections": [
     {
       "h2": "Animated GIFs",
       "paragraphs": [
-        "PNG holds one image, so an animation cannot become a single PNG. The Image app opens an animated GIF with every frame as its own layer: each layer is the whole image as it looks at that frame. **File › Export frames…** saves all the layers as numbered PNG files in one ZIP.",
-        "The Image app can also make animated GIFs: each visible layer becomes a frame, 100 ms apart, looping."
+        "The Image app opens an animated GIF as frames in a strip under the canvas, each the whole image as it looks at that moment, with its delay. Saved as PNG, they stay an animation; **File › Export layers as images…** saves them as numbered PNG files in one ZIP."
       ],
-      "src": [
-        "packages/image-editor/src/codec.ts decode sniff (gif)",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/image-editor/src/shell.svelte.ts exportFrames",
-        "packages/image-editor/src/formats/frames.ts framesZip",
-        "packages/image-editor/src/locales/en.ts exportFrames",
-        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
-        "docs/spec/image-editor.md › Formats (GIF out)",
-        "packages/image-editor/src/formats/gif.ts encodeGif FRAME_MS"
-      ]
+      "src": ["docs/spec/image-editor.md › Animation"]
     }
   ],
   "related": [

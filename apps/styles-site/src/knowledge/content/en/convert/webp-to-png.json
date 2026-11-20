@@ -24,20 +24,19 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
   "kept": [
     {
       "text": "Transparency, including soft, half-transparent edges.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (image/png, no white fill)"]
     },
     {
       "text": "Every pixel exactly as the WebP decodes. A lossless WebP becomes an identical PNG; a lossy one keeps the look it has.",
@@ -49,23 +48,16 @@
   ],
   "changes": [
     {
-      "text": "An animated WebP opens as its first frame only, so the PNG is a still image.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
-        "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
-      ]
+      "text": "An animated WebP opens as frames and is saved as an animated PNG (APNG) with the same delays. Programs that do not read APNG show its first frame.",
+      "src": ["docs/spec/image-editor.md › Animation (Formats in; Formats out: APNG)"]
     },
     {
       "text": "The PNG is usually larger than the WebP, often several times for photos.",
-      "src": [
-        "general: WebP and PNG compression efficiency, Google WebP documentation"
-      ]
+      "src": ["general: WebP and PNG compression efficiency, Google WebP documentation"]
     },
     {
       "text": "Metadata in the WebP (EXIF, XMP, colour profile) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [

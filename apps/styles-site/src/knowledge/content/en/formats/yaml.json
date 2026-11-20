@@ -8,37 +8,27 @@
     {
       "label": "Extensions",
       "value": "`.yaml`, `.yml`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Media type",
       "value": "`application/yaml`",
-      "src": [
-        "general: RFC 9512, YAML Media Type"
-      ]
+      "src": ["general: RFC 9512, YAML Media Type"]
     },
     {
       "label": "Made by",
       "value": "Clark Evans, Ingy döt Net and Oren Ben-Kiki, first proposed in 2001",
-      "src": [
-        "general: YAML specification history, yaml.org"
-      ]
+      "src": ["general: YAML specification history, yaml.org"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text, structured by indentation",
-      "src": [
-        "general: YAML 1.2.2 specification, yaml.org"
-      ]
+      "src": ["general: YAML 1.2.2 specification, yaml.org"]
     },
     {
       "label": "Standard",
       "value": "YAML 1.2",
-      "src": [
-        "general: YAML 1.2.2 specification, yaml.org"
-      ]
+      "src": ["general: YAML 1.2.2 specification, yaml.org"]
     }
   ],
   "sections": [
@@ -57,9 +47,7 @@
       "list": [
         {
           "text": "Highlights keys, values, comments and document markers.",
-          "src": [
-            "apps/code/src/languages.ts yaml"
-          ]
+          "src": ["apps/code/src/languages.ts yaml"]
         },
         {
           "text": "File › Save As… converts the file to JSON, TOML, XML or CSV. The YAML parser loads only when you convert, and a file that does not parse is not written; the status line shows the message with its line.",
@@ -78,9 +66,7 @@
         },
         {
           "text": "In a Markdown file, YAML front matter between `---` lines is left out of the preview.",
-          "src": [
-            "apps/code/src/preview.ts frontMatter"
-          ]
+          "src": ["apps/code/src/preview.ts frontMatter"]
         }
       ]
     },
@@ -99,66 +85,37 @@
     {
       "app": "text",
       "text": "Opens and saves it with highlighting.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "docs/spec/conversions.md §5"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §5"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Comments",
-      "Structure",
-      "Common use"
-    ],
+    "columns": ["Format", "Comments", "Structure", "Common use"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Yes",
-          "Indentation",
-          "CI pipelines, Kubernetes, Ansible"
-        ]
+        "cells": ["Yes", "Indentation", "CI pipelines, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "No",
-          "Brackets and quotes",
-          "Web APIs, app data"
-        ]
+        "cells": ["No", "Brackets and quotes", "Web APIs, app data"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Yes",
-          "Sections in square brackets",
-          "Project settings such as `Cargo.toml`"
-        ]
+        "cells": ["Yes", "Sections in square brackets", "Project settings such as `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "Yes",
-          "Sections and key = value lines",
-          "Older Windows and app settings"
-        ]
+        "cells": ["Yes", "Sections and key = value lines", "Older Windows and app settings"]
       }
     ],
-    "src": [
-      "general: YAML 1.2.2; RFC 8259; TOML v1.0.0; INI file conventions"
-    ]
+    "src": ["general: YAML 1.2.2; RFC 8259; TOML v1.0.0; INI file conventions"]
   },
   "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Does Code & Text check my YAML while I type?",
       "a": "No. It highlights the syntax but does not validate it; the file is only parsed when you save it in another format.",
-      "src": [
-        "apps/code/src/languages.ts yaml",
-        "apps/code/src/convert/data.ts"
-      ]
+      "src": ["apps/code/src/languages.ts yaml", "apps/code/src/convert/data.ts"]
     }
   ]
 }

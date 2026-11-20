@@ -23,7 +23,7 @@
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. The **WebP options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes; tick **Lossless** to keep every pixel. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
@@ -32,7 +32,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -54,21 +55,19 @@
   ],
   "changes": [
     {
-      "text": "The WebP is written lossy, at the quality you choose, not lossless. Fine text and thin lines may soften a little.",
+      "text": "The WebP is lossy at the quality you choose unless you tick **Lossless**. Lossy compression may soften fine text and thin lines a little.",
       "src": [
-        "packages/image-editor/src/codec.ts encode (image/webp)",
-        "packages/image-editor/src/formats/Quality.svelte",
-        "packages/image-editor/src/codec.ts QUALITY_START",
-        "packages/image-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "general: WebP lossy compression artefacts"
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "packages/image-editor/src/locales/en.ts lossless"
       ]
     },
     {
-      "text": "Your browser's own WebP encoder writes the file. Chrome, Edge and Firefox have one. Safari has none: there the file is PNG data with a `.webp` name, so use another browser for this conversion.",
+      "text": "Lossy WebP comes from your browser's own encoder, lossless WebP from GladOffice's. Safari cannot write WebP at all, so there Save As does not offer it; use Chrome, Edge or Firefox for this conversion.",
       "src": [
-        "packages/image-editor/src/codec.ts encode (convertToBlob)",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+        "docs/spec/image-editor.md › Formats (Never a wrong label: WebP only where the browser encodes it)",
+        "packages/image-editor/src/shell.svelte.ts formats (WebP only where canvasWrites)",
+        "packages/image-editor/src/formats/webp-lossless.ts",
+        "general: WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {
@@ -80,20 +79,18 @@
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [
     {
-      "h2": "The Image app writes lossy WebP",
+      "h2": "Lossy or lossless WebP",
       "paragraphs": [
-        "WebP has a lossless mode, but the Image app writes lossy WebP. For screenshots of text and pixel art that must stay exact, keep the PNG."
+        "Lossy WebP gives the smallest files for photos and large graphics. For screenshots of text and pixel art that must stay exact, tick **Lossless**: the WebP then keeps every pixel of the PNG, and the quality slider is turned off."
       ],
       "src": [
-        "packages/image-editor/src/codec.ts encode",
-        "general: WebP lossless mode, Google WebP documentation"
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "packages/image-editor/tests/save-options.test.ts lossless WebP is a VP8L stream of the picture's size"
       ]
     }
   ],
@@ -101,9 +98,7 @@
     {
       "q": "Why is my WebP bigger than the PNG?",
       "a": "That can happen with small, flat graphics such as icons with few colours, which PNG already stores well. Keep the PNG in that case.",
-      "src": [
-        "general: PNG compression of flat-colour graphics"
-      ]
+      "src": ["general: PNG compression of flat-colour graphics"]
     },
     {
       "q": "Can I make the image smaller in pixels before converting?",

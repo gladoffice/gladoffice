@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.obj`",
-      "src": [
-        "apps/web/src/file-kind.ts model"
-      ]
+      "src": ["apps/web/src/file-kind.ts model"]
     },
     {
       "label": "Media type",
       "value": "`model/obj`",
-      "src": [
-        "apps/web/src/file-kind.ts model/obj",
-        "general: IANA media types, model/obj"
-      ]
+      "src": ["apps/web/src/file-kind.ts model/obj", "general: IANA media types, model/obj"]
     },
     {
       "label": "Made by",
       "value": "Wavefront Technologies",
-      "src": [
-        "general: Wavefront OBJ file format"
-      ]
+      "src": ["general: Wavefront OBJ file format"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text: vertices, texture coordinates, normals and faces",
-      "src": [
-        "general: Wavefront OBJ file format"
-      ]
+      "src": ["general: Wavefront OBJ file format"]
     },
     {
       "label": "Materials",
       "value": "In a separate `.mtl` file",
-      "src": [
-        "general: Wavefront MTL material format"
-      ]
+      "src": ["general: Wavefront MTL material format"]
     }
   ],
   "sections": [
@@ -55,21 +44,15 @@
         },
         {
           "text": "`vt` and `vn` lines: texture coordinates and normals.",
-          "src": [
-            "general: Wavefront OBJ file format"
-          ]
+          "src": ["general: Wavefront OBJ file format"]
         },
         {
           "text": "`f` lines: faces, each a list of vertex numbers.",
-          "src": [
-            "general: Wavefront OBJ file format"
-          ]
+          "src": ["general: Wavefront OBJ file format"]
         },
         {
           "text": "`o` and `g` lines name objects and groups; `usemtl` names a material and `mtllib` names the `.mtl` file that defines it.",
-          "src": [
-            "general: Wavefront OBJ and MTL file formats"
-          ]
+          "src": ["general: Wavefront OBJ and MTL file formats"]
         }
       ]
     },
@@ -81,8 +64,8 @@
       ],
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/load.ts OBJLoader, mtllib",
-        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts",
+        "packages/scene3d-core/src/io/load.ts OBJLoader, mtllib",
+        "packages/scene3d-core/tests/io.test.ts an STL and an OBJ give their triangle counts",
         "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl"
       ]
     },
@@ -91,9 +74,7 @@
       "paragraphs": [
         "OBJ has no units, no animation, no skins and no scene lights or cameras. Its text form makes big files larger and slower to read than a binary format such as GLB or binary STL."
       ],
-      "src": [
-        "general: Wavefront OBJ file format"
-      ]
+      "src": ["general: Wavefront OBJ file format"]
     }
   ],
   "apps": [
@@ -107,41 +88,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kind",
-      "Colours and textures",
-      "Typical use"
-    ],
+    "columns": ["Format", "Kind", "Colours and textures", "Typical use"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Text",
-          "In a separate `.mtl` file",
-          "Moving models between 3D programs"
-        ]
+        "cells": ["Text", "In a separate `.mtl` file", "Moving models between 3D programs"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Text or binary",
-          "No",
-          "3D printing"
-        ]
+        "cells": ["Text or binary", "No", "3D printing"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binary",
-          "Inside the file",
-          "Web, AR and games"
-        ]
+        "cells": ["Binary", "Inside the file", "Web, AR and games"]
       }
     ],
-    "src": [
-      "general: Wavefront OBJ and MTL; STL, 3D Systems; glTF 2.0, Khronos Group"
-    ]
+    "src": ["general: Wavefront OBJ and MTL; STL, 3D Systems; glTF 2.0, Khronos Group"]
   },
   "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
@@ -150,7 +112,7 @@
       "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D Model app shows the size in the file's own numbers and never rescales.",
       "src": [
         "general: Wavefront OBJ file format",
-        "packages/viewer-model/src/stats.ts size in the model's units"
+        "packages/scene3d-core/src/io/stats.ts size in the model's units"
       ]
     }
   ]
