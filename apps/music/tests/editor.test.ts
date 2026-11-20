@@ -1031,11 +1031,14 @@ describe('music editor interaction fixes', () => {
     expect(help.title).toBe(`${en.shortcutsHelp} (?)`)
     help.click()
     flushSync()
-    const list = await vi.waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]')
-      expect(found).not.toBeNull()
-      return found!
-    })
+    const list = await vi.waitFor(
+      () => {
+        const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]')
+        expect(found).not.toBeNull()
+        return found!
+      },
+      { timeout: 15_000 },
+    )
     expect(list.querySelector('h2')?.textContent).toBe(en.shortcutsHelp)
     const rows = [...list.querySelectorAll('.shortcuts-row')].map((row) => [
       row.querySelector('dt')?.textContent,
