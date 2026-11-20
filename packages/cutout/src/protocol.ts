@@ -10,6 +10,7 @@ import { MODEL_SIZE, modelInput, subjectMask } from './mask'
 
 /** the model, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
 export const MODEL_FILE = 'u2netp_fp16.onnx'
+export { INPAINT_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'

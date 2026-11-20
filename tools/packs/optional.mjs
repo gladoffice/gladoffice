@@ -5,13 +5,15 @@
  * and goes on, and the build warns instead of refusing. The model library stays here until
  * the owner uploads its pack (docs/spec/scene3d.md, Model library), the SVG asset library
  * until its first pack is published (docs/spec/svg-asset-library.md, 14), and the speech files
- * until their pack is published (docs/spec/tts.md, 6); then remove its
- * folder.
+ * until their pack is published (docs/spec/tts.md, 6), and the picture editor's AI fill model
+ * until its pack is published (docs/spec/image-editor.md, Content-aware fill, AI mode); then
+ * remove its folder.
  */
 export const OPTIONAL_FOLDERS = [
   'packages/model-library/files/',
   'apps/svg/library/',
   'packages/tts/files/',
+  'packages/cutout/inpaint/',
 ]
 
 /** Whether a repository-relative path is in an optional packed folder. */

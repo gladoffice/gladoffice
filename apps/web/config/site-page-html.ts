@@ -69,6 +69,7 @@ const CREDIT_LINKS: Record<string, string> = {
   Mediabunny: 'https://github.com/Vanilagy/mediabunny',
   'ONNX Runtime': 'https://onnxruntime.ai/',
   'U²-Net': 'https://github.com/xuebinqin/U-2-Net',
+  'MI-GAN': 'https://github.com/Picsart-AI-Research/MI-GAN',
   Kokoro: 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh',
   LongMaoData: 'https://www.longmaosoft.com/',
   CMUdict: 'https://github.com/cmusphinx/cmudict',

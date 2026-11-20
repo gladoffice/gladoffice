@@ -467,6 +467,31 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified. Built by `tools/tts/en/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 
+## Picture editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
+
+- `migan_pipeline_fp16.onnx` (14,225,979 bytes, sha256
+  `2d714b54d56a269e977a84238bc87b1a9318f000295f95dc08b87c469140b40e`): MI-GAN 512, the
+  Places2 model by Picsart AI Research (https://github.com/Picsart-AI-Research/MI-GAN; code
+  and weights MIT, `LICENSE-MI-GAN`, "Copyright (c) 2024 Picsart AI Research (PAIR)"), in its
+  ONNX pipeline export (`migan_pipeline_v2.onnx`, 28,079,181 bytes, sha256
+  `6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b`; uint8 image and mask
+  in, uint8 image out). Modified by GladOffice: the weights converted to float16 with
+  onnxconverter-common's `float16.convert_float_to_float16(model, keep_io_types=True,
+node_block_list=<every Cast node>)`, so inputs, outputs and the pipeline's own casts stay as
+  they were (a conversion that also converted the casts did not load in onnxruntime)
+  (2026-11-20). On three test pictures its fill differs from the float32 model's by at most
+  one level a channel, and onnxruntime-web 1.31.1's WebAssembly backend gives the same
+  answer as onnxruntime on the CPU. The float32 original is the fallback. Training data:
+  Places2, offered "for academic research and education purposes"; the owner accepted those
+  terms for GladOffice (2026-11-20). The FFHQ face model (CC BY-NC-SA data) is not used, and
+  none of the repository's NVIDIA StyleGAN2-ADA files are shipped.
+- `LICENSE-MI-GAN` from the MI-GAN repository's `LICENSE-WEIGHTS` (the same text as its
+  `LICENSE`), unmodified.
+- Kept out of git in the `inpaint` release pack (tools/packs; restored by `bun run assets:fetch`).
+- Served as it is from `cutout/<hash>/` with Remove Background's model; the runtime is the
+  shared onnxruntime-web of `ort/<hash>/` (@gladoffice/heavy-files). Downloaded only on the first fill with AI ticked
+  (docs/spec/image-editor.md, Content-aware fill, AI mode).
+
 ## Office test corpora
 
 `fixtures/docs` (32 .docx), `fixtures/sheets` (30 .xlsx) and `fixtures/slides` (12 .pptx)

@@ -315,6 +315,58 @@ per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the 
   copies the pixel of each pixel's own match instead of an average, so grass, gravel,
   fabric and grain keep their detail. The same input always gives the same fill (a fixed
   random seed).
+- **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): an **AI** checkbox in the
+  options of Content-aware fill and of the Spot healing brush (`data-pe-ai-fill`, one choice
+  for both while the page is open, off by default; its tooltip says "Remove an object or
+  blemish with an AI model. The first use downloads it (about 14 MB)."; the two strings are a
+  dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
+  first open does not carry them). PatchMatch stays the
+  default: it keeps full resolution and is better on large textured areas and small blemishes;
+  the model is better where an object crosses lines and edges. The wording is always removing
+  an object or blemish, never anything else. This reverses the 2026-11-11 "no AI model, no
+  WASM" note for this mode only.
+  - The model is **MI-GAN 512** (Picsart AI Research, Places2 weights; code and weights MIT),
+    its ONNX pipeline (uint8 image and mask in, mask 0 = hole, uint8 image out) converted to
+    fp16 weights by GladOffice (14.2 MB; the float32 original, 28 MB, is the fallback should
+    fp16 ever fail). The FFHQ face model is not used. Its training data, Places2, is offered
+    "for academic research and education purposes"; the owner accepted those terms for
+    GladOffice (2026-11-20), as for the upscaler's DIV2K.
+  - The fill crops the selection's box grown by max(128 px, half its longer side), made
+    square where the picture allows, scales it to 512 × 512 (bilinear; the hole at that size
+    is every model pixel over a selected pixel, grown by one pixel), runs the model in a worker
+    of its own (`src/ai-fill.worker.ts`), scales the answer back and writes only the selected
+    pixels, mixed in by the selection's value; alpha is kept. A big hole in a big photo comes
+    back softer than PatchMatch's fill.
+  - The model sits beside Remove Background's in the models' versioned folder
+    (`cutout/<hash>/`) and runs on the build's one onnxruntime-web 1.31.1 (`ort/<hash>/`,
+    `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy
+    files on use), so a runtime either tool downloaded serves the other. The model file is not
+    in git: it is the `inpaint` release pack (`packages/cutout/inpaint/`, `tools/packs`, fetched
+    by `bun run assets:fetch`; optional until the pack is published, as speech's `tts` pack). A
+    build without it warns, serves no model and hides the AI option (`GLADOFFICE_AI_FILL` is
+    `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
+    Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
+    cannot open or run the model. Nothing of it is in the editor's first open: `src/ai-fill.ts`
+    and the worker load on the first fill with the box ticked, and the model and runtime
+    download then (once; the offline cache keeps them).
+  - The notice is the fill's, "Filling… 40%" (here the share of the download; the model's
+    own run reports nothing), with Cancel and Escape: the worker is terminated, no step is
+    recorded and the layer is as it was. One undo step. The agent's spot healing
+    (`src/agent/retouch.ts`) follows the option too.
+  - Acceptance (`packages/image-editor/tests/ai-fill.test.ts`): `reads a square round the
+hole with at least the margin, inside the picture`, `grows the margin with a large hole`,
+`scales a picture to the model size and back without shifting it`, `gives the model
+planar RGB and a mask with 0 in the hole, grown by a pixel`, `scales the answer back with the
+picture's own alpha`, `changes only the selected pixels, mixed in by the selection value`,
+`is false with nothing selected and never runs the model`, `leaves the picture as it was when
+cancelled, even if the model answers`; (`tests/ai-fill-mode.test.ts`) `is off by default, and
+the checkbox turns it on and off`, `is absent from a build without the model (the inpaint
+pack)`, `off: the fill stays PatchMatch and the model never loads`,
+`on: a fill without its own stand-in goes to the model, with progress and signal`, `on: an
+explicit fill (the agent, tests) is kept`; (`tests/ai-fill-worker.test.ts`) `runs on WebAssembly
+without a real GPU adapter`, `prefers WebGPU on a real adapter`, `falls back to WebAssembly when
+the GPU cannot open or run the model`, `passes on WebAssembly's failure`; (E2E, `e2e/web/image-editor-ai-fill.spec.ts`, Chromium) `AI fill
+removes the selected object in one undo step, from our own origin`.
 
 ## Tool rail (owner, 2026-11-11)
 
@@ -478,8 +530,8 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   Hardness, Aligned, Sample. One undo step.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
-  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Option:
-  Size. One undo step.
+  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
+  Size, AI (Content-aware fill, AI mode). One undo step.
 
 ## Adjustments (owner, 2026-11-11)
 

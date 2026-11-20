@@ -236,8 +236,8 @@ describe('retouch pack', () => {
     await press('j')
     expect(shown()).toBe('spotHeal')
     // each tool loads when first chosen
-    // the size: its slider and its number field (owner decision 2026-11-14, #24)
-    await waitFor(() => expect(fields()).toEqual(['range', 'number']))
+    // the size: its slider and its number field (owner decision 2026-11-14, #24); the AI option
+    await waitFor(() => expect(fields()).toEqual(['range', 'number', 'checkbox']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
     await waitFor(() => expect(fields()).toEqual(['range', 'number', 'range', 'checkbox', 'select-one']))

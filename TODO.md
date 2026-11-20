@@ -10,6 +10,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ## Alpha release
 
+- [ ] Picture editor AI fill (MI-GAN 512 Places2, fp16; owner, 2026-11-20; branch feat/image-ai-fill on beta/image-int; docs/spec/image-editor.md, Content-aware fill, AI mode): the owner accepted Places2's "academic research and education" training-data terms (recorded in NOTICE and ASSET-MODIFICATIONS.md); the FFHQ face model is not used. Left: the batch build and `node tools/check-web-build.mjs` (all new code is lazy), the E2E `e2e/web/image-editor-ai-fill.spec.ts` (Chromium), the regenerated THIRD-PARTY-NOTICES.txt, and the translation of `aiFill`, `aiFillHint` and the /licenses line `builtOnPictures` (TR10b).
 - [ ] Libraries everywhere (owner, 2026-11-18; docs/spec/libraries.md, branch feat/libraries-everywhere): built, budgets unchanged, Chromium E2E and click-through done; subject and tag matches rank above style-name matches (d2c98264d5); left: the batch merge with visual-diff.
 ### Not started
 
