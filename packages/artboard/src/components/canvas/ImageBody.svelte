@@ -20,6 +20,7 @@
   import { mediaIsStill } from '../../media/playing.svelte'
   import { isSlot } from '../../media/slot'
   import { canvasHost } from './host'
+  import GrainLayer from './GrainLayer.svelte'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -226,6 +227,7 @@
           {@render picture(false)}
         </div>
       {/each}
+      {#if el.grain}<GrainLayer grain={el.grain} />{/if}
     {:else if slot && editing}
       <div
         data-slot={slot}

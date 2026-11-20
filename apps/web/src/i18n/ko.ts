@@ -132,6 +132,8 @@ export default {
   convertQualityVeryHigh: '매우 높음',
   convertScale: '배율',
   convertToc: '목차',
+  convertPdf: 'PDF',
+  convertBookmarks: '제목으로 책갈피 만들기',
   convertFilePercent: '{percent}%',
   convertMapToggle: '어떤 형식을 지원하나요?',
   convertMapMore: '더 많은 카테고리',

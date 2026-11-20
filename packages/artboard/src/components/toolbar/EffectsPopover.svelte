@@ -12,6 +12,7 @@
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
   import { SHADOW_PRESETS, presetShadow, shadowOffset, shadowPolar } from '../../utils/shadow'
+  import { formatColor, parseColor } from '../../utils/color'
 
   /**
    * One home for the looks the document model supports beyond fill and font:
@@ -36,13 +37,32 @@
       },
       { transient },
     )
+  /** text, shapes and pictures take a glow (design-styles.md, Text glow) */
+  const glow = $derived(first.glow)
+  const patchGlow = (fn: (g: NonNullable<Styled['glow']>) => Styled['glow']) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if ((el.type === 'text' || el.type === 'shape' || el.type === 'image') && el.glow)
+          el.glow = fn(el.glow)
+      },
+      { transient: true },
+    )
+  /** the glow colour's alpha as a transparency, 0–100 % */
+  const glowTransparency = $derived(
+    glow ? Math.round((1 - (parseColor(glow.color)?.a ?? 1)) * 100) : 0,
+  )
+  const withTransparency = (color: string, pct: number) => {
+    const rgba = parseColor(color)
+    return rgba ? formatColor({ ...rgba, a: 1 - pct / 100 }) : color
+  }
   const active = $derived(
     !!(
       shadow ||
       text?.strokeWidth ||
       text?.backgroundColor ||
       image?.borderWidth ||
-      fx?.glow ||
+      glow ||
       fx?.softEdge ||
       fx?.reflection
     ),
@@ -213,12 +233,13 @@
 {/snippet}
 
 {#snippet glowBody()}
-  {#if fx?.glow}
-    {@render colorRow(t('Color'), fx.glow.color, (color) =>
-      patchFx((el) => (el.glow = { ...el.glow!, color }), true),
+  {#if glow}
+    {@render colorRow(t('Color'), glow.color, (color) =>
+      patchGlow((g) => ({ ...g, color: withTransparency(color, glowTransparency) })),
     )}
-    {@render sliderRow(t('Size'), fx.glow.size, 1, 80, (size) =>
-      patchFx((el) => (el.glow = { ...el.glow!, size }), true),
+    {@render sliderRow(t('Size'), glow.size, 1, 80, (size) => patchGlow((g) => ({ ...g, size })))}
+    {@render sliderRow(t('Transparency'), glowTransparency, 0, 100, (pct) =>
+      patchGlow((g) => ({ ...g, color: withTransparency(g.color, pct) })),
     )}
   {/if}
 {/snippet}
@@ -299,17 +320,19 @@
           highlightBody,
         )}
       {/if}
-      {#if fx}
+      {#if text || fx}
         {@render section(
           t('Glow'),
-          !!fx.glow,
+          !!glow,
           (on) =>
-            patchFx((el) => {
+            patch<Styled>(null, (el) => {
               if (on) el.glow = { color: '#4472c499', size: Math.round(10 * designScale()) }
               else delete el.glow
             }),
           glowBody,
         )}
+      {/if}
+      {#if fx}
         {@render section(
           t('Soft edges'),
           !!fx.softEdge,

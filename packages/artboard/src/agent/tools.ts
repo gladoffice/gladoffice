@@ -102,7 +102,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
         'design_apply',
         `Edit the open design with a batch of ops. Atomic; one undo step. Ops by guide topic: ${catalog.groups
           .map((g) => `${g.name} (${g.ops.join(', ')})`)
-          .join('; ')}. Read guide <topic> for an op's fields before its first use.`,
+          .join('; ')}.`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       ),
       effect: 'edit',

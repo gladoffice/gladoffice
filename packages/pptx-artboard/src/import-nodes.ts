@@ -87,12 +87,15 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
-    effects(node, ctx)
+    // the box's glow falls on its glyphs too (design-styles.md, Text glow)
+    effects({ ...node, glow: undefined }, ctx)
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
     const text = textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder)
     if (!text) return null
     const sh = shadow(node.shadow)
     if (sh) text.shadow = sh
+    const glow = fxOf(node).glow
+    if (glow && !text.glow) text.glow = glow
     if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
     return placed(text, node)
   }

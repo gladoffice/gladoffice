@@ -133,6 +133,8 @@ export default {
   convertQualityVeryHigh: 'Очень высокое',
   convertScale: 'Масштаб',
   convertToc: 'Оглавление',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Создать закладки из заголовков',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Какие форматы поддерживаются?',
   convertMapMore: 'Другие категории',

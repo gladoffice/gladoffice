@@ -849,6 +849,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 | Kind | Export ids (ext) | Headless entry runs | Options |
 | --- | --- | --- | --- |
 | Docs | `epub` | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title | `epub` |
+| Docs | `pdf` | File › Export PDF (`exportPdf`): bookmarks from the headings (docs-pdf-export.md, Bookmarks)       | `pdf` |
 | Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents also `remotion` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
 | PDF | `jpeg` (zip) | Convert › To Images › JPEG: every page, one zip | `images` |
 | Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word and Export to EPUB | `epub` |
@@ -866,6 +867,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   - `images`: Quality 1–100 (start **92**), Scale 1×, **2×** or 3× (1× = the page's own size in
     CSS px, a PDF page at 72 dpi);
   - `epub`: Table of contents **on** or off.
+  - `pdf` (Docs): Bookmarks from headings **on** or off.
     A value that is not one of the choices (or outside 1–100) takes the start value.
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.

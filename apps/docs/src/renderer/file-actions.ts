@@ -113,6 +113,8 @@ export type PendingPdfExport = {
   kind?: PdfExportKind
   /** the export opened the preview: it closes it again when it settles */
   openedPreview?: boolean
+  /** the headings as the PDF's bookmarks (docs-pdf-export.md, Bookmarks) */
+  bookmarks?: boolean
   resolve: (ok: boolean) => void
 }
 

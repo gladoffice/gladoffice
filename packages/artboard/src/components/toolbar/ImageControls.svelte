@@ -15,6 +15,7 @@
   import FlipButtons from './FlipButtons.svelte'
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
+  import GrainControls from './GrainControls.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { MASKS, maskChoice, roundedRadius } from '../../utils/mask'
   import { GHOST_BTN } from './shared'
@@ -132,6 +133,15 @@
             onChange={(v) => update((el) => (el.filters = { ...el.filters, [f.key]: v }), true)}
           />
         {/each}
+        <GrainControls
+          grain={img.grain}
+          command="toolbar.image.Texture"
+          onChange={(grain, transient) =>
+            update((el) => {
+              if (grain) el.grain = grain
+              else delete el.grain
+            }, transient)}
+        />
         <button
           type="button"
           title={t('Reset all filters')}

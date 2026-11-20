@@ -2959,4 +2959,21 @@ export default {
   'No subject was found next to the water or the sky.':
     'Geen onderwerp gevonden dat aan het water of de lucht grenst.',
   'Freeze subject could not run.': 'Het onderwerp kon niet worden stilgezet.',
+  Texture: 'Textuur',
+  'Website settings…': 'Website-instellingen…',
+  'Website settings': 'Website-instellingen',
+  'Site title': 'Sitetitel',
+  Description: 'Beschrijving',
+  'Share picture': 'Afbeelding bij delen',
+  'First page': 'Eerste pagina',
+  Favicon: 'Favicon',
+  'Choose picture…': 'Afbeelding kiezen…',
+  'Use selected picture': 'Geselecteerde afbeelding gebruiken',
+  'Send forms to': 'Formulieren verzenden naar',
+  Method: 'Verzendmethode',
+  'Enter an https:// or mailto: address': 'Voer een adres in dat begint met https:// of mailto:',
+  'Without an address the forms send nothing':
+    'Zonder adres worden er geen formuliergegevens verzonden',
+  'Site address': 'Siteadres',
+  'Enter an https:// or http:// address': 'Voer een adres in dat begint met https:// of http://',
 } satisfies Record<MessageKey, string>

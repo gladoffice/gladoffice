@@ -19,7 +19,7 @@ import {
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { widthFamily } from '@gladoffice/fonts/width'
 import { emu, hexColor, ptFromPx } from './units'
-import { addEffects } from './export-shapes'
+import { addEffects, effectXml } from './export-shapes'
 import { offset, rotate } from './export-paint'
 
 /** a list marker's own colour and size (% of the text) */
@@ -275,6 +275,12 @@ export function text(
   rotate(added, el.rotation)
   // a no-fill box's shadow falls on its glyphs
   if (el.shadow) addEffects(slide, added.id, { shadow: el.shadow })
+  // a text glow is PowerPoint's Text Effects › Glow: on every run (design-styles.md, Text glow)
+  if (el.glow) {
+    const glow = effectXml({ glow: el.glow })
+    const live = slide.elements.find((e) => e.id === added.id)
+    if (glow && live) live.anchor.originalXml = withRunEffects(live.anchor.originalXml, glow)
+  }
   if (ph) {
     const live = slide.elements.find((e) => e.id === added.id)
     const attrs =
@@ -286,4 +292,22 @@ export function text(
         `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph${attrs}/></p:nvPr>`,
       )
   }
+}
+
+/** `<a:rPr>` children that come after its effects (CT_TextCharacterProperties order) */
+const AFTER_EFFECTS =
+  /<a:(highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b/
+
+/** every run's `<a:rPr>` with `<a:effectLst>` holding `effects`, in schema order */
+function withRunEffects(xml: string, effects: string): string {
+  const list = `<a:effectLst>${effects}</a:effectLst>`
+  return xml.replace(
+    /<a:rPr\b([^>]*?)(\/>|>([\s\S]*?)<\/a:rPr>)/g,
+    (_m, attrs: string, _end: string, inner: string | undefined) => {
+      if (inner === undefined) return `<a:rPr${attrs}>${list}</a:rPr>`
+      const at = inner.search(AFTER_EFFECTS)
+      const body = at < 0 ? inner + list : inner.slice(0, at) + list + inner.slice(at)
+      return `<a:rPr${attrs}>${body}</a:rPr>`
+    },
+  )
 }

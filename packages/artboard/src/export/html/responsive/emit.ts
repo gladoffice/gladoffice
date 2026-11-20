@@ -465,5 +465,10 @@ export function responsiveMarkup(
     sec.appendChild(wrap)
     root.appendChild(sec)
   }
+  // the page's grain lies over every section (design-styles.md, Grain and halftone)
+  for (const grain of Array.from(root.querySelectorAll<HTMLElement>(':scope > [data-grain]'))) {
+    grain.style.zIndex = '30'
+    root.appendChild(grain)
+  }
   return { markup: tpl.innerHTML, layout }
 }

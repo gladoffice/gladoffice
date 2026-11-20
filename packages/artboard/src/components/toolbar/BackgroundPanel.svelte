@@ -14,6 +14,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
   import SliderRow from './SliderRow.svelte'
+  import GrainControls from './GrainControls.svelte'
 
   /**
    * Format Background (docs/spec/editors.md, Format Background): a picture over the
@@ -106,6 +107,20 @@
         editor.setPageBackgroundImage({ ...image, transparency: v / 100 }, { transient: true })}
     />
   {/if}
+
+  <GrainControls
+    grain={editor.page.grain}
+    command="toolbar.background.Texture"
+    onChange={(grain, transient) =>
+      editor.mapDocument(
+        (d) => {
+          const page = d.pages[editor.pageIndex]!
+          if (grain) page.grain = grain
+          else delete page.grain
+        },
+        { transient },
+      )}
+  />
 
   {#if deck && masters.length}
     <label class="label">

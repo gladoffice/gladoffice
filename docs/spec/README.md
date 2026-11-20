@@ -49,6 +49,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                               |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                             |
 | [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                        |
+| [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                            |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                   |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                   |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                    |

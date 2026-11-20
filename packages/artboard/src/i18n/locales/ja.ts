@@ -2921,4 +2921,21 @@ export default {
   'No subject was found next to the water or the sky.':
     '水面や空に接する被写体が見つかりませんでした。',
   'Freeze subject could not run.': '被写体を固定できませんでした。',
+  Texture: 'テクスチャ',
+  'Website settings…': 'ウェブサイトの設定…',
+  'Website settings': 'ウェブサイトの設定',
+  'Site title': 'サイト名',
+  Description: '説明',
+  'Share picture': '共有時の画像',
+  'First page': '最初のページ',
+  Favicon: 'ファビコン',
+  'Choose picture…': '画像を選択…',
+  'Use selected picture': '選択した画像を使用',
+  'Send forms to': 'フォームの送信先',
+  Method: '送信方法',
+  'Enter an https:// or mailto: address': 'https://またはmailto:で始まるアドレスを入力',
+  'Without an address the forms send nothing':
+    '送信先が未設定の場合、フォームの内容は送信されません',
+  'Site address': 'サイトのアドレス',
+  'Enter an https:// or http:// address': 'https://またはhttp://で始まるアドレスを入力',
 } satisfies Record<MessageKey, string>

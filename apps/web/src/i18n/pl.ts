@@ -133,6 +133,8 @@ export default {
   convertQualityVeryHigh: 'Bardzo wysoka',
   convertScale: 'Skala',
   convertToc: 'Spis treści',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Zakładki z nagłówków',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Jakie formaty są obsługiwane?',
   convertMapMore: 'Więcej kategorii',

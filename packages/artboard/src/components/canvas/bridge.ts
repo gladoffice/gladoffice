@@ -72,8 +72,7 @@ export function textCss(el: TextElement): string {
     `color:${el.color}`,
     `text-transform:${el.textTransform ?? 'none'}`,
     el.backgroundColor && `background-color:${el.backgroundColor}`,
-    el.shadow &&
-      `text-shadow:${el.shadow.x}px ${el.shadow.y}px ${el.shadow.blur}px ${el.shadow.color}`,
+    textShadowCss(el),
     el.strokeWidth && el.strokeColor && `-webkit-text-stroke:${el.strokeWidth}px ${el.strokeColor}`,
     // Wrap text in shape off: each paragraph stays on one line
     el.wrap === false ? 'white-space:pre' : 'white-space:pre-wrap',
@@ -89,6 +88,24 @@ export function textCss(el: TextElement): string {
   ]
     .filter(Boolean)
     .join(';')
+}
+
+/** the shadow, then the glow as two halo layers (design-styles.md, Text glow) */
+function textShadowCss(el: TextElement): string | undefined {
+  const layers = [
+    el.shadow && `${el.shadow.x}px ${el.shadow.y}px ${el.shadow.blur}px ${el.shadow.color}`,
+    ...glowLayers(el, (blur, color) => `0 0 ${blur}px ${color}`),
+  ].filter(Boolean)
+  return layers.length ? `text-shadow:${layers.join(', ')}` : undefined
+}
+
+/** a glow's two halo layers, each blurred `size / 2` px, as `layer(blur, colour)` writes them */
+export function glowLayers(
+  el: Pick<TextElement, 'glow'>,
+  layer: (blur: number, color: string) => string,
+): string[] {
+  const g = el.glow
+  return g ? [layer(g.size / 2, g.color), layer(g.size / 2, g.color)] : []
 }
 
 const CJK_TEXT = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/

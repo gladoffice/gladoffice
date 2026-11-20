@@ -2975,4 +2975,22 @@ export default {
   'No subject was found next to the water or the sky.':
     'No se ha encontrado ningún sujeto junto al agua ni al cielo.',
   'Freeze subject could not run.': 'No se pudo inmovilizar el sujeto.',
+  Texture: 'Textura',
+  'Website settings…': 'Configuración del sitio web…',
+  'Website settings': 'Configuración del sitio web',
+  'Site title': 'Título del sitio',
+  Description: 'Descripción',
+  'Share picture': 'Imagen de vista previa al compartir',
+  'First page': 'Primera página',
+  Favicon: 'Icono del sitio',
+  'Choose picture…': 'Elegir imagen…',
+  'Use selected picture': 'Usar imagen seleccionada',
+  'Send forms to': 'Enviar formularios a',
+  Method: 'Método',
+  'Enter an https:// or mailto: address':
+    'Introduce una dirección que empiece por https:// o mailto:',
+  'Without an address the forms send nothing': 'Sin una dirección, los formularios no envían nada',
+  'Site address': 'Dirección del sitio',
+  'Enter an https:// or http:// address':
+    'Introduce una dirección que empiece por https:// o http://',
 } satisfies Record<MessageKey, string>

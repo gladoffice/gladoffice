@@ -134,6 +134,8 @@ export default {
   convertQualityVeryHigh: 'Très élevée',
   convertScale: 'Échelle',
   convertToc: 'Table des matières',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Créer des signets à partir des titres',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Quels formats sont pris en charge ?',
   convertMapMore: 'Plus de catégories',

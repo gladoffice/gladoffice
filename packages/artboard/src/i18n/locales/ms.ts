@@ -2962,4 +2962,23 @@ export default {
   'No subject was found next to the water or the sky.':
     'Tiada subjek ditemui bersebelahan dengan kawasan air atau langit.',
   'Freeze subject could not run.': 'Subjek tidak dapat dikekalkan pegun.',
+  Texture: 'Tekstur',
+  'Website settings…': 'Tetapan laman web…',
+  'Website settings': 'Tetapan laman web',
+  'Site title': 'Tajuk laman',
+  Description: 'Perihalan',
+  'Share picture': 'Gambar pratonton perkongsian',
+  'First page': 'Halaman pertama',
+  Favicon: 'Ikon laman',
+  'Choose picture…': 'Pilih gambar…',
+  'Use selected picture': 'Gunakan gambar yang dipilih',
+  'Send forms to': 'Hantar borang ke',
+  Method: 'Kaedah',
+  'Enter an https:// or mailto: address':
+    'Masukkan alamat yang bermula dengan https:// atau mailto:',
+  'Without an address the forms send nothing':
+    'Tanpa alamat, borang tidak akan menghantar sebarang data',
+  'Site address': 'Alamat laman',
+  'Enter an https:// or http:// address':
+    'Masukkan alamat yang bermula dengan https:// atau http://',
 } satisfies Record<MessageKey, string>

@@ -133,6 +133,8 @@ export default {
   convertQualityVeryHigh: 'عالية جدًا',
   convertScale: 'المقياس',
   convertToc: 'جدول المحتويات',
+  convertPdf: 'PDF',
+  convertBookmarks: 'إنشاء إشارات مرجعية من العناوين',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'ما التنسيقات المدعومة؟',
   convertMapMore: 'المزيد من الفئات',

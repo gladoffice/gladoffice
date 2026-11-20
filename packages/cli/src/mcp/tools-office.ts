@@ -230,17 +230,22 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location and reason (no_key, split_placeholder, unreachable_nested); on_missing "error" makes an unresolved placeholder an error instead of keeping it.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object, or mail-merge an array of records (one docx, a section each, or split), and write out. Nested objects flatten to dotted keys; a docx table row naming an array field ({{items.name}}) repeats per entry; a whole xlsx cell keeps the value type. The result lists used_keys, unused_keys and unresolved_placeholders (location, cause: no_key, split_placeholder, unreachable_nested); on_missing "error" makes one an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
         key: 'data',
         kind: OPS_JSON,
-        typed: 'object',
-        description: 'the values as a JSON object, e.g. { "name": "Ada", "amount": 12 }',
+        typed: 'records',
+        description: 'the values: an object, or an array of records',
         required: true,
       },
-      { key: 'out', description: 'output path', required: true },
+      {
+        key: 'out',
+        description: 'output path (required); with split, {n} or {{key}} names each',
+        required: true,
+      },
+      { key: 'split', description: 'one file per record' },
       'force',
       { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
     ],

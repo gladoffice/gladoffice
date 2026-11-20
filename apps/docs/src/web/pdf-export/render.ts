@@ -3,7 +3,8 @@
  * The preview's sheets as one PDF (docs/spec/docs-pdf-export.md, Pages): one PDF page
  * per sheet at that sheet's paper size, a 192 dpi picture of everything but the text,
  * the text over it as real PDF text in subset embedded faces (`@gladoffice/pdf-text`),
- * and link annotations over web and mail links. Loaded only when the user exports.
+ * link annotations over web and mail links, and bookmarks from the headings. Loaded only
+ * when the user exports.
  */
 import { PDFDocument, PDFHexString, type PDFPage } from 'pdf-lib'
 import {
@@ -23,6 +24,7 @@ import { faceChooser, type ExportFace } from './faces'
 import { pagePictures } from './page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
+import { addOutline, sheetHeadings, type OutlineHeading } from './outline'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 
 /** The export no longer belongs to a live document or preview. */
@@ -51,6 +53,8 @@ export async function renderSheets(
   documentFamilies: readonly string[] = [],
   /** each sheet drawn: a long export reports per page, which keeps the workspace control's call alive */
   onPage?: (done: number, total: number) => void,
+  /** bookmarks: the headings as the PDF's outline (docs-pdf-export.md, Bookmarks; default on) */
+  { bookmarks = true }: { bookmarks?: boolean } = {},
 ): Promise<RenderedPdf> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
   if (!preview) throw new PdfExportCancelled()
@@ -63,6 +67,7 @@ export async function renderSheets(
   check()
   const chooseFaces = faceChooser(prepared.fonts)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
+  const headings: OutlineHeading[] = []
   const holder = createHolder(preview)
   const pictures = pagePictures(holder, fontCss, ownOriginDataUrl)
   // a page's picture decodes and encodes while the next pages are copied and read
@@ -76,11 +81,13 @@ export async function renderSheets(
       const box = copy.getBoundingClientRect()
       const pxToPt = size.width / box.width
       const links = sheetLinks(copy)
+      const marks = bookmarks ? sheetHeadings(copy) : []
       let hidden: Text[] = []
       const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes))
       const svg = await pictures.svg(copy, hidden)
       const page = pdf.addPage([size.width, size.height])
       addLinks(page, links, pxToPt)
+      for (const mark of marks) headings.push({ ...mark, page, top: mark.top * pxToPt })
       drawn.push({ page, words, pxToPt })
       const previous = inFlight.at(-1)
       const done = pagePicture({ width: box.width, height: box.height }, svg).then(
@@ -112,6 +119,7 @@ export async function renderSheets(
     const name = (word.face as ExportFace).substitutes
     if (name) substituted.add(name)
   }
+  addOutline(pdf, headings)
   return { bytes: await pdf.save(), substituted: [...substituted] }
 }
 

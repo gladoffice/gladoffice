@@ -2920,4 +2920,21 @@ export default {
   'No subject was found next to the water or the sky.':
     'Không tìm thấy chủ thể nào cạnh vùng nước hoặc bầu trời.',
   'Freeze subject could not run.': 'Không thể giữ cố định chủ thể.',
+  Texture: 'Chất liệu bề mặt',
+  'Website settings…': 'Cài đặt trang web…',
+  'Website settings': 'Cài đặt trang web',
+  'Site title': 'Tiêu đề trang web',
+  Description: 'Mô tả',
+  'Share picture': 'Ảnh xem trước khi chia sẻ',
+  'First page': 'Trang đầu tiên',
+  Favicon: 'Biểu tượng trang web',
+  'Choose picture…': 'Chọn ảnh…',
+  'Use selected picture': 'Dùng ảnh đã chọn',
+  'Send forms to': 'Gửi biểu mẫu tới',
+  Method: 'Phương thức',
+  'Enter an https:// or mailto: address': 'Nhập địa chỉ bắt đầu bằng https:// hoặc mailto:',
+  'Without an address the forms send nothing':
+    'Nếu không có địa chỉ, biểu mẫu sẽ không gửi dữ liệu',
+  'Site address': 'Địa chỉ trang web',
+  'Enter an https:// or http:// address': 'Nhập địa chỉ bắt đầu bằng https:// hoặc http://',
 } satisfies Record<MessageKey, string>

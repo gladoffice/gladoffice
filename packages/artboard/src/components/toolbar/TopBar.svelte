@@ -62,6 +62,10 @@
               },
             ]
           : []),
+        // a website's title, description, share picture, favicon and language
+        ...(resolveKind(editor.doc) === 'site'
+          ? [{ label: t('Website settings…'), onSelect: () => (ui.dialog = 'site-settings') }]
+          : []),
         ...(canBulk(resolveKind(editor.doc))
           ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
           : []),

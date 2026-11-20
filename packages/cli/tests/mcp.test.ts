@@ -463,7 +463,7 @@ describe('mcp server', () => {
       tools.find((t) => t.name === name)!.inputSchema.properties as Record<string, Schema>
     expect(props('sheet_apply').cells!.items!.required).toEqual(['cell'])
     expect(props('create_xlsx').data!.anyOf).toHaveLength(2)
-    expect(props('merge').data!.type).toBe('object')
+    expect(props('merge').data!.anyOf).toHaveLength(2)
     expect(props('create_pptx').ops!.items).toEqual((await opsParam('slides_apply')).items)
   })
 

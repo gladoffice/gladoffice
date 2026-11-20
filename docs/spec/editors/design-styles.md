@@ -710,6 +710,79 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
+### Text glow
+
+Audit B4 (2026-11-18): neon and poster type need a glow on the letters, not only a shadow.
+Alpha (owner decision, 2026-11-19); no feature switch,
+since it adds no module and no entry point (it is one more section in the Effects popover).
+
+- **Model:** a text element takes the same `glow` as shapes and pictures (`color`, `size`
+  px, 1 to 500 in the file). The opacity is the colour's alpha (`#rrggbbaa`), as a shape's
+  glow already stores it. Soft edges and reflection stay shapes and pictures only.
+- **The Effects popover** (text toolbar) gets the Glow section shapes and pictures have:
+  Color, Size (1 to 80) and **Transparency** (0 to 100 %, the colour's alpha). The
+  Transparency slider is the same for shapes and pictures. Switching Glow on gives
+  `#4472c499` at 10 px times the design scale, as for shapes.
+- **Drawing:** the glow is two layers of `0 0 size/2px colour` text shadow around the
+  glyphs (after the shadow, when both are set), so the box and its highlight never glow,
+  only the letters. A warped or glyph-placed text (an SVG) takes the same as two drop
+  shadows. The canvas, the show, thumbnails, PNG and JPEG, the PDF (the glow stays in the
+  page picture under the real text) and the website HTML all draw it from the same CSS;
+  the SVG export writes it as an SVG filter of two `feDropShadow`s on the text.
+- **PowerPoint:** export writes `<a:effectLst><a:glow rad="size">` in every run's
+  `<a:rPr>` (PowerPoint's Text Effects › Glow), in schema order (after the fill, before
+  the highlight and fonts). Import takes a glow all runs share, or a no-fill box's own
+  shape glow, as the text's; runs with different glows keep the first one's and are
+  reported approx.
+- **Agent:** `setEffects {id, glow: {color, size, opacity?}}` takes text too; `opacity`
+  (0 to 1) sets the colour's alpha. Soft edges and reflection on text are still refused
+  with a clear error.
+- **Acceptance:** `setEffects puts a glow on text`, `setEffects refuses soft edges on
+text`, `a text glow draws as a text shadow on the glyphs`, `a text glow survives a .glad
+round trip`, `the SVG export draws a text glow`, `a text glow round-trips through
+PowerPoint as a run glow`; E2E `e2e/web/design-text-glow.spec.ts`
+  (`the Effects popover puts a glow on text`).
+
+### Grain and halftone
+
+Audit K2 (2026-11-18): risograph and print looks need grain and halftone dots on static
+designs; `setFilm grain` is for videos only. Alpha (owner decision, 2026-11-19);
+no feature switch (no new module in a first-open bundle beyond a
+few lines, no entry point of its own).
+
+- **Model:** `grain` (`textures/grain.ts`, `Grain`) on a picture element and on a page:
+  `kind` `film` (grey noise laid over with `overlay`) or `halftone` (a 45° screen of black
+  dots laid over with `multiply`), `amount` 0 to 1 (the layer's opacity) and `size` px (film:
+  the grain's cell, 0.5 to 8, default 1.5; halftone: the dots' pitch, 2 to 48, default 8).
+  Out-of-range numbers are clamped; an unknown kind or an amount of 0 means none. The page's
+  grain is what the user calls the design's or the frame's texture.
+- **Deterministic:** the texture is an SVG made from those numbers alone: film grain is
+  `feTurbulence` fractal noise with a fixed seed (7), turned grey; halftone is an SVG
+  pattern. The same markup draws the canvas, thumbnails, PNG, JPEG, PDF, the website and
+  the SVG export, so every export matches what the canvas shows. The video film grain tile
+  (`video/film.ts`) is not reused: it is a 256 px noise PNG (about 190 KB in each exported
+  page) that moves every frame, while this one is a few hundred bytes and still.
+- **Drawing:** a picture's grain lies inside its frame (clipped like the picture, over it);
+  a page's grain is the page's last layer, over every element, and takes no clicks.
+- **Exports:** PNG, JPEG and the page picture of a PDF bake it in. In a PDF the real text
+  is drawn over the page picture, so a page's grain lies under the text (the text stays
+  selectable). The website keeps it as inline SVG (a responsive page moves the page's
+  grain over every section). The SVG export writes it as a nested SVG with its blend and
+  opacity. PowerPoint: a picture's grain is drawn into the picture (as its filters are,
+  pptx-mapping.md); a page's grain is not written. Videos have their own film grain
+  (`setFilm`, motion/film-post.md); a design grain in a video is not guaranteed on moving
+  parts.
+- **UI:** a **Texture** row (None, Film grain, Halftone; then Amount 1 to 100 % and Size) in
+  the picture's Filters popover (Reset there resets the filters only) and in Format
+  Background for the page. Apply to all pages copies the page's grain with the background.
+- **Agent:** `setGrain {id | page, grain: {kind, amount, size?} | null}` (the format group);
+  an element that is not a picture is refused.
+- **Acceptance:** `a grain is clamped to its ranges and seeded`, `setGrain puts a grain on a
+  picture and on a page`, `setGrain refuses an element that is not a picture`, `a grain
+  survives a .glad round trip`, `the page and its pictures draw their grain over them`,
+  `the SVG export draws the grain`, `a picture with grain goes with its grain drawn in`;
+  E2E `e2e/web/design-grain.spec.ts` (`Format Background puts film grain over the page`).
+
 ### Picture filters (Design, Website & App, Slides)
 
 A picture element has `filters` (`ImageFilters`, `packages/artboard/src/types.ts`):

@@ -50,6 +50,7 @@ import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
+import { grainSvg } from '../textures/grain'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /**
@@ -155,6 +156,20 @@ function shadowFilter(defs: Defs, shadow?: Shadow): string {
   const id = defs.id()
   defs.add(
     `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${n(shadow.x)}" dy="${n(shadow.y)}" stdDeviation="${n(shadow.blur / 2)}" flood-color="${escapeMarkup(shadow.color)}"/></filter>`,
+  )
+  return ` filter="url(#${id})"`
+}
+
+/** a text's shadow, then its glow as two halos (design-styles.md, Text glow) */
+function textFilter(defs: Defs, el: TextElement): string {
+  if (!el.glow) return shadowFilter(defs, el.shadow)
+  const drop = (x: number, y: number, blur: number, color: string) =>
+    `<feDropShadow dx="${n(x)}" dy="${n(y)}" stdDeviation="${n(blur / 2)}" flood-color="${escapeMarkup(color)}"/>`
+  const s = el.shadow
+  const halo = drop(0, 0, el.glow.size / 2, el.glow.color)
+  const id = defs.id()
+  defs.add(
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%">${s ? drop(s.x, s.y, s.blur, s.color) : ''}${halo}${halo}</filter>`,
   )
   return ` filter="url(#${id})"`
 }
@@ -363,6 +378,8 @@ function imageSvg(el: ImageElement, defs: Defs): string {
     // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
     body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
+  if (el.src && el.grain)
+    body += grainSvg(el.grain, defs.id(), { x: 0, y: 0, w: el.width, h: el.height })
   let border = ''
   if (el.borderWidth && el.borderColor && outline) {
     // along the shape, inside it: a stroke twice the border's width, clipped
@@ -596,7 +613,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${textFilter(defs, el)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -605,7 +622,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+  return `<g${textFilter(defs, el)}>${glyphs
     .map(
       (g) =>
         `<text transform="matrix(${g.matrix.join(' ')})" font-family="${escapeMarkup(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${escapeMarkup(g.style.color)}"${stroke}>${escapeMarkup(g.char)}</text>`,
@@ -670,7 +687,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         ),
     )
     .join('')
-  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>${images}`
+  return `${bg}<text xml:space="preserve" ${attrs}${textFilter(defs, el)}>${spans}</text>${images}`
 }
 
 /** a table: cell fills, each cell's text as a text box, then the borders on the grid */
@@ -838,7 +855,8 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
     `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
     backgroundImageSvg(defs, page.backgroundImage, w, h)
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
-  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
+  const grain = page.grain ? `\n${grainSvg(page.grain, defs.id(), { x: 0, y: 0, w, h })}` : ''
+  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n') + grain
   const style = opts.fonts?.length
     ? `<style>\n${embeddedFontCss(opts.fonts, fontDataUrl)}\n</style>\n`
     : ''

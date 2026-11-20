@@ -133,6 +133,8 @@ export default {
   convertQualityVeryHigh: '非常に高い',
   convertScale: '倍率',
   convertToc: '目次',
+  convertPdf: 'PDF',
+  convertBookmarks: '見出しからしおりを作成',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'どの形式に対応していますか？',
   convertMapMore: 'その他のカテゴリ',

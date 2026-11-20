@@ -198,6 +198,11 @@
         <dialog.default />
       {/await}
     {/if}
+    {#if ui.dialog === 'site-settings'}
+      {#await import('./components/dialogs/SiteSettingsDialog.svelte') then dialog}
+        <dialog.default />
+      {/await}
+    {/if}
     <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
     <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
     {#if ui.dialog === 'commands'}<LazyPart part={lazyParts.commands} />{/if}

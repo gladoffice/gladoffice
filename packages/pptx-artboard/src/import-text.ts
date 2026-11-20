@@ -268,6 +268,14 @@ export function textElement(
     el.strokeColor = css(outline.color)
     el.strokeWidth = round(outline.widthEmu / EMU_PER_PX)
   } else if (runs.some((r) => r.outline)) note(ctx, 'text.outline', 'approx')
+  // a text glow (Text Effects › Glow) all the text shares is the box's; differing ones
+  // keep the first (design-styles.md, Text glow)
+  const glow = runs.find((r) => r.glow)?.glow
+  if (glow) {
+    el.glow = { color: css(glow.color), size: round(glow.radius / EMU_PER_PX) }
+    if (runs.some((r) => r.glow?.color !== glow.color || r.glow.radius !== glow.radius))
+      note(ctx, 'text.glow', 'approx')
+  }
   const link = textLink(body, ctx)
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'

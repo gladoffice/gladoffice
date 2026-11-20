@@ -2949,6 +2949,22 @@ export const en = {
   'No subject was found next to the water or the sky.':
     'No subject was found next to the water or the sky.',
   'Freeze subject could not run.': 'Freeze subject could not run.',
+  Texture: 'Texture',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  Description: 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  Favicon: 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
+  'Send forms to': 'Send forms to',
+  Method: 'Method',
+  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Without an address the forms send nothing': 'Without an address the forms send nothing',
+  'Site address': 'Site address',
+  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
 }
 
 export type MessageKey = keyof typeof en

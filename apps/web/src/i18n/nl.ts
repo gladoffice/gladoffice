@@ -134,6 +134,8 @@ export default {
   convertQualityVeryHigh: 'Zeer hoog',
   convertScale: 'Schaal',
   convertToc: 'Inhoudsopgave',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bladwijzers maken van koppen',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Welke indelingen worden ondersteund?',
   convertMapMore: 'Meer categorieën',
