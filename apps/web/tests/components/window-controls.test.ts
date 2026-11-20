@@ -75,7 +75,7 @@ it("the bar's empty parts drag the window while its tabs and buttons stay contro
     languages: [{ code: 'en' as const, href: '#/home' }],
     homeHref: './',
     aiHref: '#/ai-settings',
-    aboutHref: '#/about',
+    installHref: '#/install',
   }
   // a browser tab: no drag region at all
   component = mount(TopBar, { target: document.body, props })

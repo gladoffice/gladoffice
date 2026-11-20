@@ -7,8 +7,6 @@ import '../styles/knowledge.css'
 import '../styles/intro.css'
 import '../../styles/bar.css'
 import '@gladoffice/web/src/topbar.css'
-import '@gladoffice/ui/dialog-frame.css'
-import '@gladoffice/web/src/dialog.css'
 import '@gladoffice/web/site/chrome.css'
 import '@gladoffice/ui/wordmark.css'
 import '@gladoffice/web/src/site-footer.css'
@@ -156,7 +154,6 @@ const body = await Astro.slots.render('default')
       <Fragment set:html={body} />
     </main>
     <Fragment set:html={footer} />
-    <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
     <script is:inline src={CHROME_SCRIPT_SRC} defer></script>
   </body>

@@ -14,6 +14,8 @@ export default {
   aiSettings: 'AI-instellingen',
   aiSettingsTip: 'AI met je eigen API-sleutel',
   github: 'GladOffice op GitHub',
+  info: 'Information',
+  downloadSettings: 'Download & settings',
   home: 'Start',
   pageTitle: 'GladOffice: Gratis Office in je browser, optionele AI',
   slogan: 'Gratis Office in je browser, zonder account, zonder tracking',
@@ -456,29 +458,18 @@ export default {
   duplicateFailed: '{name} kan niet worden gedupliceerd: {error}',
   searchTemplates: 'Sjablonen zoeken',
   templateNotFound: 'Deze link leidt niet naar een sjabloon. Het sjabloon is mogelijk verwijderd.',
-  aboutGladOffice: 'Over GladOffice',
   minimizeWindow: 'Minimaliseren',
   maximizeWindow: 'Maximaliseren',
   restoreWindow: 'Omlaag herstellen',
   closeWindow: 'Sluiten',
   versionLabel: 'Versie {version}',
-  aboutText:
-    'Een gratis kantoorpakket dat in je browser werkt. Je bestanden blijven op je apparaat.',
-  licenseLink: 'Licentie',
-  thirdPartyNotices: 'Kennisgevingen van derden',
-  sourceCode: 'Broncode',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Meer over GladOffice',
   privacyLink: 'Privacy',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
   footerKnowledge: 'Kennisbank',
   opensInNewTab: 'opent in een nieuw tabblad',
-  offlineFiles:
-    'Offlinebestanden voor oudere indelingen, tekstherkenning en het verwijderen van achtergronden: {size}',
-  removeOfflineFiles: 'Verwijderen',
   installTitle: 'GladOffice installeren',
   installIntro:
     'Installeer GladOffice om de app vanuit het Dock, het menu Start of het beginscherm in een eigen venster te openen.',
@@ -518,6 +509,10 @@ export default {
   installSwitchLight: 'Overschakelen naar de lichte versie',
   installStorage: 'Opslag',
   installStorageUsed: 'Gebruikt: ongeveer {size}',
+  installStorageApp: 'App & editors',
+  installStorageContent: 'Templates, pictures & fonts',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStoragePart: '{name}: about {size}',
   installClearOffline: 'Offline downloads wissen',
   installClearOfflineWithSize: 'Offline downloads wissen (ongeveer {size})',
   installClearedOffline:
@@ -525,6 +520,10 @@ export default {
   installClearedOfflineLight:
     'Ongeveer {size} vrijgemaakt. Overgeschakeld naar Web-app · licht; kies opnieuw volledig om alle functies offline te houden.',
   installClearAll: 'Alle gegevens wissen…',
+  installClearOfflineNote:
+    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+  installClearAllNote:
+    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
   installClearAllTitle: 'Alle GladOffice-gegevens op dit apparaat wissen?',
   installClearAllSettings:
     'Instellingen: thema, taal, indeling van de startpagina en de andere keuzes',

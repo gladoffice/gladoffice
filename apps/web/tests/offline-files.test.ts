@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/shell.md, Offline files: the converter and OCR caches, measured and removed;
-// Install › Storage: clearing the offline downloads, or all data.
+// docs/spec/shell.md, Install › Storage: the offline caches measured by part, and clearing
+// the offline downloads, or all data.
 import { describe, expect, it } from 'vitest'
 import {
   clearAllData,
   clearOfflineDownloads,
+  offlineDownloadGroups,
   offlineDownloadsSize,
-  offlineFilesSize,
-  removeOfflineFiles,
 } from '../src/lib/offline-files'
 
 function storage(contents: Record<string, Record<string, Response>>) {
@@ -27,8 +26,18 @@ function storage(contents: Record<string, Record<string, Response>>) {
 }
 
 describe('offline files', () => {
-  it('measures and removes the converter, OCR and cutout caches', async () => {
+  it('measures the offline caches in three groups: app and editors, templates pictures and fonts, and tool files', async () => {
     const store = storage({
+      'gladoffice-shell-v9': {
+        'https://gladoffice.test/index.html': new Response('x', {
+          headers: { 'Content-Length': '1000' },
+        }),
+      },
+      'gladoffice-assets-v9': {
+        'https://gladoffice.test/assets/docs.js': new Response('x', {
+          headers: { 'Content-Length': '300' },
+        }),
+      },
       'gladoffice-convert': {
         'https://gladoffice.test/convert/writer.a/wasm.0.b.gz': new Response('x', {
           headers: { 'Content-Length': '7000000' },
@@ -46,23 +55,37 @@ describe('offline files', () => {
           headers: { 'Content-Length': '2400000' },
         }),
       },
-      // other caches are not ours to count or remove here
       'gladoffice-fonts': {
         'https://gladoffice.test/fonts/a.woff2': new Response('x', {
           headers: { 'Content-Length': '500' },
         }),
       },
+      // not ours
+      'other-cache': {
+        'https://gladoffice.test/x': new Response('x', { headers: { 'Content-Length': '9' } }),
+      },
     })
     const caches = store as unknown as CacheStorage
-    expect(await offlineFilesSize(caches)).toBe(7_000_000 + 14 + 2_000_000 + 2_400_000)
-    await removeOfflineFiles(caches)
-    expect(store.has('gladoffice-convert')).toBe(false)
-    expect(store.has('gladoffice-ocr')).toBe(false)
-    expect(store.has('gladoffice-cutout')).toBe(false)
-    expect(store.has('gladoffice-fonts')).toBe(true)
-    expect(await offlineFilesSize(caches)).toBe(0)
-    // without the Cache API there is nothing to show or remove
-    expect(await offlineFilesSize(undefined)).toBe(0)
+    expect(await offlineDownloadGroups(caches)).toEqual({
+      app: 1300,
+      content: 500,
+      tools: 7_000_000 + 14 + 2_000_000 + 2_400_000,
+    })
+    // an empty part is 0, which the dialog leaves out
+    expect(await offlineDownloadGroups(storage({}) as unknown as CacheStorage)).toEqual({
+      app: 0,
+      content: 0,
+      tools: 0,
+    })
+    // without the Cache API, or where it cannot be read, there is no breakdown
+    expect(await offlineDownloadGroups(undefined)).toBeUndefined()
+    const broken = {
+      keys: async () => {
+        throw new Error('blocked')
+      },
+    } as unknown as CacheStorage
+    expect(await offlineDownloadGroups(broken)).toBeUndefined()
+    expect(await offlineDownloadsSize(broken)).toBe(0)
   })
 
   it("clearing offline downloads deletes every cache but the shell's and nothing else", async () => {

@@ -23,7 +23,6 @@
   import Notices from './components/Notices.svelte'
   import Dialogs from './components/Dialogs.svelte'
   import AiDialog from './components/AiDialog.svelte'
-  import AboutDialog from './components/AboutDialog.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
@@ -201,7 +200,7 @@
 
 <svelte:window onkeydown={shellKeydown} onhashchange={followHash} />
 
-<Header onAiSettings={() => (ui.aiOpen = true)} onAbout={() => (ui.aboutOpen = true)} />
+<Header onAiSettings={() => (ui.aiOpen = true)} />
 <!-- After the header: on phones the notices are a strip above the editor (panels.css) -->
 <Notices />
 <div class="workspace-body">
@@ -219,7 +218,6 @@
 <DropOverlay />
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
-<AboutDialog bind:open={ui.aboutOpen} />
 {#if InstallDialog}<InstallDialog />{/if}
 {#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
 {#if LibraryDialog && libraries.view}<LibraryDialog />{/if}

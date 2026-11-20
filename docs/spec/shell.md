@@ -21,14 +21,40 @@ From the start of the line to the end:
 - the AI assistant toggle, shown only while a provider is configured and an editor tab
   is active (see Agent dock);
 - AI settings;
-- About GladOffice (an info icon), which opens the About dialog;
+- **Information** (an info icon, the app only; owner decision, 2026-11-20, replacing the
+  About button and its About dialog): a menu button (title and accessible name
+  "Information", `info`) whose dropdown lists **Styles**, **Knowledge**, **Licenses**,
+  **Privacy** and **About**, in that order, each a link to that page in the interface
+  language, or in English where the page has none (the Home footer's labels and paths,
+  `apps/web/src/site-footer.ts`, `infoMenuLinks`), opening in a new tab so open documents
+  stay. It opens on mouse hover, on a tap or click, and on keyboard focus or activation,
+  as the language menu does (`InfoMenu.svelte`): `aria-haspopup="menu"` and
+  `aria-expanded` on the button, `role="menu"` with `menuitem` links, ArrowDown and
+  ArrowUp (Home and End) move between the items, Escape closes it and gives the focus
+  back to the button, a press outside closes it. Hover never flickers: the menu closes
+  250 ms after the pointer leaves the button and the menu, and a bridge over the gap
+  keeps it open while the pointer moves from the button to the menu. The static pages,
+  the style site and the Knowledge site have no Information button: their site links name
+  the same pages.
+- **Download & settings** (owner decision, 2026-11-20): an icon button with the shell's
+  `install` icon (title and accessible name "Download & settings", `downloadSettings`),
+  just before the GitHub link, on every bar: Home, the static pages, the style site and
+  the Knowledge site. It is an `<a href>` to the Install dialog's address (Install ›
+  Address): in the app `#/install`, where an unmodified primary click opens the dialog in
+  place (`plainClick`, `openInstall`) and a modified click is the browser's; outside the
+  app the app's home with `#/install` (`/#/install` from the site root, `./#/install` or
+  `../#/install` beside a static page, `index.html#/install` as its `data-file-href`), so
+  it opens the app with the dialog over Home. In the desktop app it opens Updates and
+  storage, the dialog in Install's place (desktop.md); the mobile app, which has neither,
+  has no Download button. Below 640 px it leaves the app's bar while a document tab is
+  open, as the GitHub link does.
 - the GitHub link (https://github.com/gladoffice/gladoffice), in the bar from 640 px
   wide (owner decision, 2026-11-01, amended 2026-11-05). Below 640 px it leaves the bar
   for the menu that bar already has, never for a new control: on a bar with the site
   links' menu (the static pages and the style site) it is that menu's last item, after
-  About and the theme switch, with the GitHub mark and its own label ("GladOffice on
+  the theme switch, with the GitHub mark and its own label ("GladOffice on
   GitHub", `github`); in the app it leaves the bar while a document tab is open and stays
-  one tap away in the About dialog, which links the source on GitHub (About below). The
+  one tap away in Home's footer (Site footer). The
   app's Home with no document open keeps it in the bar. On touch screens
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
@@ -88,8 +114,9 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their six site links (About, Privacy, Licences,
-Styles, Knowledge, Open GladOffice) before the language
+Static pages omit AI settings and the Information menu and place their six site links
+(Styles, Knowledge, Licenses, Privacy, About, Open GladOffice: the Information menu's order,
+owner decision 2026-11-20) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -103,31 +130,22 @@ current link is in the text colour, and "Open GladOffice" (class `site-nav-open`
 in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
 plain link, so the plain links' weight rule (400, the current page 700) leaves it out; the name
 in it is the brand wordmark (Brand wordmark, below) in the pill's text colour (owner, 2026-11-12;
-`apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
-About dialog in place, without leaving the page (owner decision 2026-10-31): the build
-renders `AboutDialog.svelte` into each static page in the page language, with the
-build's version and links resolved from that page, and the page's own small script
-opens it on an unmodified primary click (`plainClick`). The dialog closes on Escape,
-its close button and a click outside it, as in the app (owner decision, 2026-11-09;
-`a click outside the About dialog closes it, in the app and on a static page`); the app's install and offline-files entries
-belong to the app and are left out. The icon stays an `<a href>` to `#/about`, so a
-modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
-app, where Home activates and opens the dialog on initial load or hash navigation.
+`apps/web/src/topbar.css`; knowledge-site.md, Header look). Their Download & settings
+button is a plain link into the app (Header above); there is no About dialog any more (owner
+decision, 2026-11-20): the About page is one of the site links.
 Ordinary app actions stay unchanged.
 On a phone (650 px and narrower, where the bar itself narrows) a bar with the site links'
-menu (the static pages and the style site) hides its About icon and theme toggle and shows
-them at the end of that menu instead, after a rule, as icon and text items (owner
-decision, 2026-11-03): **About GladOffice** with its info icon, which opens the same About
-dialog (an `<a href>` to `#/about`, as the icon), and the theme item, a button with the moon
-and "Switch to dark theme" in the light theme or the sun and "Switch to light theme" in the
-dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS shows the one
-that fits, so it never flashes), which switches the theme as the toggle does. The menu stays
-open behind the dialog and after a switch; its arrow keys reach these items too. Below
-640 px the GitHub link follows them as the menu's last item, the GitHub mark and "GladOffice
-on GitHub", opening in a new tab like the bar's link (Header above). Items are
-at least 44 px tall. Wider, the items are hidden and the bar keeps its controls. The app's
-own Home passes no site links, so its bar has no such menu and keeps every control at
-every width.
+menu (the static pages and the style site) hides its theme toggle and shows it at the end of
+that menu instead, after a rule, as an icon and text item (owner decision, 2026-11-03): a
+button with the moon and "Switch to dark theme" in the light theme or the sun and "Switch to
+light theme" in the dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS
+shows the one that fits, so it never flashes), which switches the theme as the toggle does.
+The menu stays open after a switch; its arrow keys reach this item too. Below 640 px the
+GitHub link follows it as the menu's last item, the GitHub mark and "GladOffice on GitHub",
+opening in a new tab like the bar's link (Header above). Items are at least 44 px tall.
+Wider, the items are hidden and the bar keeps its controls. The Download & settings button
+stays in the bar at every width. The app's own Home passes no site links, so its bar has no
+such menu and keeps every control at every width.
 Two optional props serve the style site (styles-site.md, Top bar; owner decision
 2026-10-31): `section`, which turns the logo into one link to the style site's home drawn
 as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner decision
@@ -135,11 +153,22 @@ as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner deci
 third, `tools`, places a page's own buttons between the site links' menu and the language
 menu (a style page's contents button, styles-site.md, Style page, Contents; owner decision
 2026-11-03). Home and the static pages pass none and render as before.
-Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
+Acceptance (`apps/web/tests/components/info-menu.test.ts`): `the Information menu lists
+Styles, Knowledge, Licenses, Privacy and About in the interface language`, `the Information
+menu opens on hover and stays open while the pointer crosses to it`, `the Information menu
+is a menu button: arrow keys move, Escape closes and returns the focus`, `a tap opens and
+closes the Information menu`; (`apps/web/tests/components/top-bar.test.ts`) `the Download
+button links the Install address and opens it in place on a plain click`, `the static top bar
+has the Download link and no Information menu`; (`apps/web/tests/site-pages.test.ts`)
+`static pages put current-page navigation before the language button without an AI control`
+(the order). Acceptance
+(`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI or
+Information, and Download opens Install in the app`, `the Information menu opens on hover,
+by keyboard and by tap and links the pages in the interface language`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
 `static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`,
 `the shared top bar fits desktop and phone widths in both themes and text directions`,
-`on a phone About and the theme switch are in the site links' menu`,
+`on a phone the theme switch is in the site links' menu`,
 `the GitHub link is in the top bar from 640 px and in the site links' menu below, with
 touch-size targets on phones`.
 
@@ -149,7 +178,7 @@ and `rel="noopener noreferrer"`. Same-origin links, `mailto:` links and links
 in user documents, templates and exports keep their own navigation.
 Acceptance: `app UI sources and translated HTML strings keep external anchors safe`
 (`apps/web/tests/external-links.test.ts`), `rendered app links stay safe across
-Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
+Home, the Information menu, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
 
 - **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
   shell's `styles.css`). One brand blue, `#3276CD`, is the shell's accent (selected
@@ -182,7 +211,7 @@ class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/w
   Knowledge site; the About page's title and lead line (site-pages.md, Content); the
   Knowledge site's intro line (knowledge-site.md, The GladOffice intro). Not used where the
   logo lockup already shows the wordmark (header, footer, share pictures), in the app's own
-  interface (Home, the About dialog: the app's bundle stays as it is), or where the name is
+  interface (Home, the Install dialog: the app's bundle stays as it is), or where the name is
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
 in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
 static pages and the sites use the brand wordmark in the listed places`
@@ -2392,29 +2421,23 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
 
-## About
+## Version
 
 The build carries its version: the root `package.json` version and, when the build
 ran in a git checkout, the short commit (`import.meta.env.GLADOFFICE_VERSION`, set in
-`apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the **About
-GladOffice** dialog, opened from the command palette or the header's info button, which
-also links to the About and Privacy pages in the interface language ([site-pages.md](site-pages.md)),
-the licences shipped with the site (`licenses/`) and the source on GitHub. It names
-GladOffice only; attribution stays in NOTICE. A prerelease version also shows its release
-name, "Alpha" or "Beta", as a small badge after the version, never translated
-([architecture.md](architecture.md) → Releases and version numbers). Acceptance:
-`the About dialog names the release from the prerelease tag`
-(`apps/web/tests/release-name.test.ts`), `About GladOffice shows the version`
-(`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
-language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
-
-**Offline files.** When the converter, OCR or Remove Background caches hold anything
-(architecture.md, Heavy files on use), the About dialog shows "Offline files for older
-formats, text recognition and background removal: {size}" and a **Remove** button that
-deletes the three caches
-(`apps/web/src/lib/offline-files.ts`); the size is what the cached responses hold.
-GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter, OCR and cutout caches`
-(`apps/web/tests/offline-files.test.ts`).
+`apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the title of
+the **Install GladOffice** dialog, after its name: "Version 1.0.0-alpha.1 (8c36c41c7c)"
+(`versionLabel`, the version a left-to-right isolate), in the muted text colour (owner
+decision, 2026-11-20). A prerelease version also shows its release name, "Alpha" or
+"Beta", as a small badge after the version, never translated
+([architecture.md](architecture.md) → Releases and version numbers). The dialog's
+accessible name stays "Install GladOffice". The About dialog that showed it before is
+gone (Header, Information): its pages are the Information menu's, the licence files and
+the source are linked from the Licences & credits page, and its offline-files line is part
+of Install › Storage. Acceptance: `the Install dialog title names the release from the
+prerelease tag` (`apps/web/tests/release-name.test.ts`), `the Install dialog's title shows
+the version after its name` (`apps/web/tests/components/install-title.test.ts`), `the
+Install dialog shows the version` (`e2e/web/shell-basics.spec.ts`).
 
 ## Install
 
@@ -2423,23 +2446,24 @@ manifest, docs/spec/architecture.md) in two sizes. The shell shows the choice in
 dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces the
 "Install app" guide of 2026-10-25).
 
-- **Entries.** **Install** in the About dialog, **Install GladOffice** in the command
-  palette, and a one-time hint on Home (a quiet line above the footer, never a modal).
-  All three open the **Install GladOffice** dialog, a shell dialog whose code loads only
+- **Entries.** The top bar's **Download & settings** button (Header), **Install
+  GladOffice** in the command palette, and a one-time hint on Home (a quiet line above the
+  footer, never a modal). All three open the **Install GladOffice** dialog, a shell dialog whose code loads only
   when first opened. Inside the desktop or mobile app (`platform.app`) none of them
-  exists; the desktop app's About and palette offer **Updates and storage** there
+  exists; the desktop app's Download button and palette offer
+  **Updates and storage** there
   ([desktop.md](desktop.md#updates-and-storage)). Where GladOffice already runs installed (`display-mode: standalone`,
   `window-controls-overlay`, `minimal-ui` or `fullscreen`, or `navigator.standalone` on
-  iOS), the hint is gone and the About and palette entries read **Offline use** and open
+  iOS), the hint is gone and the palette entry reads **Offline use**; it and the Download
+  button open
   the same dialog in its installed state. Installing (`appinstalled`) switches them at
   once.
 - **Address** (owner decision, 2026-11-16). The dialog has a fixed, linkable hash route,
   `#/install` (`INSTALL_ROUTE`, `apps/web/src/install.ts`), so other pages can link to it
   (the Knowledge site's "Works offline" card links to `/#/install`). Opening that address
   (a cold load, an edited address, Back or Forward) shows the dialog over Home; closing it
-  leaves Home's address. Every entry that opens the dialog sets the address too: About's
-  **Install** (or **Offline use**, or the desktop app's **Updates and storage**) and the
-  hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
+  leaves Home's address. Every entry that opens the dialog sets the address too: the
+  Download button and the hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
   primary click in place (`plainClick`, Links to routes), over whatever is in front, with a
   history entry of their own, so Back or closing returns to the address it was opened over;
   a modified click opens the address in a new tab. The palette's entry and the hidden-items
@@ -2508,7 +2532,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   exactly as a first use would store them. A file fetched while no worker controlled the
   page is fetched again once one does (Offline after the first visit). The download shows
   a progress bar (the share of the plan's bytes held) and **Cancel**; Cancel stops it and
-  turns the choice back to light (files already kept stay, About's Remove deletes them).
+  turns the choice back to light (files already kept stay, Storage's Clear offline
+  downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
   closed window, a lost connection or a new release continues where it stopped.
 - **The choice** is stored in `localStorage['gladoffice-offline-mode']` (`full` or
@@ -2530,21 +2555,34 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   dialog then asks the same question. Not now keeps the choice: the download waits for a
   start on an unmetered connection or a later Download. A confirmed download goes on
   when the connection turns metered; an unconfirmed one stops (`needsMeteredConfirm`).
-- **Storage** (owner decision, 2026-11-10). Under the table, installed or not, a
-  **Storage** section (`apps/web/src/lib/offline-files.ts`):
+- **Storage** (owner decision, 2026-11-10; amended 2026-11-20). Under the table, installed or
+  not, a **Storage** section (`apps/web/src/lib/offline-files.ts`):
   - "Used about {size}": `navigator.storage.estimate().usage`, rounded like the install
-    sizes; left out where the browser gives no estimate.
+    sizes; left out where the browser gives no estimate. Under it, where the Cache API is
+    there, a breakdown of the `gladoffice-*` caches, each part "about {size}"
+    (`offlineDownloadGroups`): **App & editors** (the shell's and the editors' files,
+    `gladoffice-shell-<version>` and `gladoffice-assets-<version>`), **Templates, pictures &
+    fonts** (`gladoffice-templates`, `gladoffice-fonts`) and **Tool files (older formats,
+    OCR, background removal, AI fill)** (`gladoffice-convert`, `gladoffice-ocr`,
+    `gladoffice-cutout`, which also holds the AI fill model). A part of 0 is left out, and
+    the whole breakdown where the Cache API is not available.
   - **Clear offline downloads (about {size})** deletes every `gladoffice-*` cache except
     the shell's (`gladoffice-shell-<version>`, without which the app would not open
     offline): the editors' files (`gladoffice-assets-<version>`), the converter, OCR and
     Remove Background caches, and the cached templates, pictures and fonts. It never
     touches IndexedDB (recent files, recovery copies, settings), localStorage or the AI
-    keys. It says how much it freed; each part downloads again on its next use. An
+    keys. A line under it says so: "Everything downloaded for offline use goes, and
+    downloads again when next used. Your documents, settings and AI keys stay."
+    (`installClearOfflineNote`). Pressed, it says how much it freed. An
     install in the full mode switches to light at the same time, so the idle download
     does not bring everything back at once; the message says so, and choosing full again
-    downloads it all.
+    downloads it all. This replaces the About dialog's "Offline files for older formats,
+    text recognition and background removal" line and its **Remove**, which cleared a
+    part of the same caches (owner decision, 2026-11-20).
   - **Clear all data…** (danger style: the danger colour on its label and border, no
-    fill) opens a confirmation in the dialog listing what goes: settings, the
+    fill), with a line under it: "Also clears settings, recent files, AI keys and recovery
+    copies of unsaved documents. Files saved on your computer are not affected."
+    (`installClearAllNote`). It opens a confirmation in the dialog listing what goes: settings, the
     recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
     danger colour: they cannot be brought back), and the offline downloads and the app's
     offline files; files saved on the computer are not affected. With a tab that has
@@ -2602,16 +2640,20 @@ visitor's own system first`, `the desktop downloads come from the latest GitHub 
 under fixed names`, `the table hides the phone column until a phone app ships`, `rounds
 the install sizes`, `computes the light and full sizes from the offline plan`, `the full
 download skips files already held and counts them as done`, `a metered connection needs
-a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `clearing offline
+a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `measures the offline
+caches in three groups: app and editors, templates pictures and fonts, and tool files`, `clearing offline
 downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
+  (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
+breakdown without empty parts and an explanation under each button`, `without the Cache API
+Storage shows no breakdown`;
   (`apps/web/tests/components/install-route.test.ts`) `opening Install adds #/install, and
 closing it returns to the address it was opened over`, `the #/install address opens Install
 over Home, and closing it leaves Home`. Acceptance
-  (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
+  (`e2e/web/install-guide.spec.ts`, Chromium): `the Download button opens the
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
 reader's steps (Safari emulated)`, `the Install dialog keeps its title and close button
@@ -2619,8 +2661,8 @@ visible while its content scrolls`, `clearing offline downloads keeps a recovery
 removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
 install hint opens the dialog and stays dismissed after a reload`, `the #/install address
-opens the Install dialog over Home from a cold load and closing it leaves Home`, `About's
-Install is a link to #/install and Back closes the dialog`.
+opens the Install dialog over Home from a cold load and closing it leaves Home`, `the
+Download button is a link to #/install and Back closes the dialog`.
 
 ## Focus
 
@@ -2758,7 +2800,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
-  confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
+  confirm, the bridge question, Save as type, AI settings, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
   library take its box and close button and keep their own size and edge-to-edge body;
   Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
@@ -2888,7 +2930,7 @@ Sheets insert a link, Design opens its own commands): the editor's meaning wins,
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
-Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
+Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each

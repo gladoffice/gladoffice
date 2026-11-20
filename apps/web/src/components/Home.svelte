@@ -13,7 +13,7 @@
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import { cardStart, roomColumns } from '../home-rows'
   import SiteFooter from './SiteFooter.svelte'
-  import { siteFooterLinks } from '../site-footer'
+  import { appSiteLabels, siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
   import { cardMove, expectCardMove } from '../home-card-move'
@@ -45,7 +45,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { knowledgeSitePath, sitePagePath, stylesSitePath } from '../site-links'
+  import { appSitePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -294,21 +294,8 @@
   // in a new tab so open documents stay
   const footerLinks = () =>
     siteFooterLinks({
-      labels: {
-        styles: t('footerStyles'),
-        knowledge: t('footerKnowledge'),
-        about: t('footerAbout'),
-        privacy: t('privacyLink'),
-        licenses: t('footerLicenses'),
-      },
-      link: (target) => ({
-        href:
-          target === 'styles'
-            ? stylesSitePath(currentLang())
-            : target === 'knowledge'
-              ? knowledgeSitePath(currentLang())
-              : sitePagePath(target, currentLang()),
-      }),
+      labels: appSiteLabels(t),
+      link: (target) => ({ href: appSitePath(target, currentLang()) }),
       newTab: true,
     })
   /** the footer's logo is Home's own: a plain click goes back to the top */

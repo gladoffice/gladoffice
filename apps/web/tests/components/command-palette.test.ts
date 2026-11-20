@@ -23,6 +23,7 @@ vi.mock('../../src/lib/theme.svelte', async () => ({
 
 import PaletteHarness from './PaletteHarness.svelte'
 import { ui } from '../../src/lib/ui.svelte'
+import { install } from '../../src/lib/install.svelte'
 import { createTab } from '../../src/lib/workspace.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { en } from '../../src/i18n/en'
@@ -32,7 +33,7 @@ afterEach(async () => {
   if (component) await unmount(component)
   component = undefined
   document.body.replaceChildren()
-  ui.aboutOpen = false
+  install.open = false
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
@@ -141,11 +142,11 @@ it('the command palette builds commands when opened and runs the chosen command'
   fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
   flushSync()
   const search = view.getByRole('searchbox', { name: 'Type a command' })
-  fireEvent.input(search, { target: { value: 'About GladOffice' } })
+  fireEvent.input(search, { target: { value: 'Install GladOffice' } })
   flushSync()
   expect(view.getAllByRole('option')).toHaveLength(1)
   fireEvent.keyDown(search, { key: 'Enter' })
   flushSync()
-  expect(ui.aboutOpen).toBe(true)
+  expect(install.open).toBe(true)
   expect(document.querySelector('#command-palette')).toBeNull()
 })

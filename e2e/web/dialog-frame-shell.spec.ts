@@ -112,9 +112,9 @@ test('shell: Save As type from an Image tab uses the shared dialog frame', async
   await saveAs(page, 'image', 'var(--kind-image-accent)')
 })
 
-test('shell: About uses the shared dialog frame', async ({ page }) => {
-  await page.locator('#about-button').click()
-  const dialog = page.locator('#about-dialog')
+test('shell: Install uses the shared dialog frame', async ({ page }) => {
+  await page.locator('#download-button').click()
+  const dialog = page.locator('#install-dialog')
   await expectFrame(dialog, { actions: false })
   await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(dialog).toBeHidden()

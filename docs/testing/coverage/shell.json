@@ -86,7 +86,8 @@
     {
       "id": "top-bar-buttons",
       "files": [
-        "apps/web/src/components/TopBar.svelte"
+        "apps/web/src/components/TopBar.svelte",
+        "apps/web/src/components/InfoMenu.svelte"
       ],
       "pattern": "id=\"([a-z]+-(?:button|link))\"",
       "prefix": "topbar.",
@@ -97,9 +98,9 @@
       "files": [
         "apps/web/src/components/TopBar.svelte"
       ],
-      "pattern": "\\bdata-(theme-item|about|github)\\b",
+      "pattern": "\\bdata-(theme-item|github)\\b",
       "prefix": "topbar.site-nav-",
-      "min": 3
+      "min": 2
     },
     {
       "id": "ai-settings",
@@ -1075,17 +1076,6 @@
       "status": "covered"
     },
     {
-      "id": "palette.about",
-      "label": "About GladOffice",
-      "surface": "palette",
-      "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [
-        "apps/web/tests/components/command-palette.test.ts › the command palette builds commands when opened and runs the chosen command",
-        "e2e/web/convert-offline.spec.ts › a doc opens offline after the converter was used once"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "palette.install",
       "label": "Install / offline use",
       "surface": "palette",
@@ -1678,18 +1668,31 @@
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and About are links that handle only a plain click"
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click"
       ],
       "status": "covered"
     },
     {
-      "id": "topbar.about-button",
-      "label": "About GladOffice",
+      "id": "topbar.info-button",
+      "label": "Information (menu)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InfoMenu.svelte",
+      "tests": [
+        "apps/web/tests/components/info-menu.test.ts › the Information menu lists Styles, Knowledge, Licenses, Privacy and About in the interface language",
+        "apps/web/tests/components/info-menu.test.ts › the Information menu is a menu button: arrow keys move, Escape closes and returns the focus",
+        "e2e/web/site-pages.spec.ts › the Information menu opens on hover, by keyboard and by tap and links the pages in the interface language"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "topbar.download-button",
+      "label": "Download & settings",
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "e2e/web/shell-basics.spec.ts › About GladOffice shows the version",
-        "e2e/web/site-pages.spec.ts › a click outside the About dialog closes it, in the app and on a static page"
+        "apps/web/tests/components/top-bar.test.ts › the Download button links the Install address and opens it in place on a plain click",
+        "e2e/web/install-guide.spec.ts › the Download button is a link to #/install and Back closes the dialog",
+        "e2e/web/site-pages.spec.ts › the header's Download button opens the Install dialog in the app"
       ],
       "status": "covered"
     },
@@ -1710,17 +1713,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "topbar.site-nav-about",
-      "label": "About in the site links (phone)",
-      "surface": "settings",
-      "defined": "apps/web/src/components/TopBar.svelte",
-      "tests": [
-        "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
+        "e2e/web/site-pages.spec.ts › on a phone the theme switch is in the site links"
       ],
       "status": "covered"
     },
@@ -1741,7 +1734,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and About are links that handle only a plain click",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click",
         "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel"
       ],
       "status": "covered",
@@ -1800,40 +1793,6 @@
       "defined": "apps/web/src/components/AiDialog.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "settings.about-close",
-      "label": "Close (About)",
-      "surface": "settings",
-      "defined": "apps/web/src/components/AboutDialog.svelte",
-      "tests": [
-        "e2e/web/site-pages.spec.ts › a click outside the About dialog closes it, in the app and on a static page"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "settings.about-remove-offline",
-      "label": "Remove offline files",
-      "surface": "settings",
-      "defined": "apps/web/src/components/AboutDialog.svelte",
-      "tests": [
-        "e2e/web/convert-offline.spec.ts › a doc opens offline after the converter was used once"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "settings.about-install",
-      "label": "Install / Updates and storage (from About)",
-      "surface": "settings",
-      "defined": "apps/web/src/components/AboutDialog.svelte",
-      "tests": [
-        "e2e/web/install-guide.spec.ts › About's Install is a link to #/install and Back closes the dialog",
-        "apps/web/tests/components/about-updates.test.ts › About’s Updates and storage link opens the app’s Updates and storage and closes About"
       ],
       "status": "covered",
       "manual": true
@@ -2858,11 +2817,11 @@
     },
     {
       "id": "route.dialogs",
-      "label": "#/ai-settings and #/about",
+      "label": "#/ai-settings",
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
       "tests": [
-        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings and #/about opens About, one at a time",
+        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings",
         "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
       ],
       "status": "covered",

@@ -107,30 +107,31 @@ test('on a phone the contents button sits between the menu and the language butt
   await expect(page.locator('.toc-button, #toc')).toHaveCount(0)
 })
 
-test("About and the theme switch are in the site links' menu on a phone and in the bar on a wide screen", async ({
+test("the theme switch is in the site links' menu on a phone and in the bar on a wide screen", async ({
   page,
 }) => {
   await quiet(page)
   const bar = page.locator('header.shell-bar')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/styles/gouache-flat')
-  await expect(bar.locator('#about-button')).toBeVisible()
   await expect(bar.locator('#theme-button')).toBeVisible()
-  // About, the theme switch and, below 640 px, GitHub (docs/spec/shell.md, Header)
-  await expect(bar.locator('.site-nav-tool')).toHaveCount(3)
+  await expect(bar.locator('#download-button')).toBeVisible()
+  await expect(bar.locator('#about-button, .site-nav [data-about]')).toHaveCount(0)
+  // the theme switch and, below 640 px, GitHub (docs/spec/shell.md, Header)
+  await expect(bar.locator('.site-nav-tool')).toHaveCount(2)
   for (const tool of await bar.locator('.site-nav-tool').all()) await expect(tool).toBeHidden()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/styles/zh/gouache-flat')
-  await expect(bar.locator('#about-button')).toBeHidden()
   await expect(bar.locator('#theme-button')).toBeHidden()
+  // Download & settings stays in the bar at every width
+  await expect(bar.locator('#download-button')).toBeVisible()
   await bar.locator('.site-navigation-button').click()
-  const about = bar.locator('.site-nav').getByRole('link', { name: '关于GladOffice' })
   const theme = bar.locator('.site-nav [data-theme-item]')
-  await expect(about).toBeVisible()
-  await expect(about.locator('[data-icon="info"]')).toBeVisible()
+  const github = bar.locator('.site-nav [data-github]')
   await expect(theme).toBeVisible()
-  for (const item of [about, theme]) {
+  await expect(github).toBeVisible()
+  for (const item of [theme, github]) {
     const box = (await item.boundingBox())!
     expect(box.height).toBeGreaterThanOrEqual(44)
     expect(await item.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
@@ -143,16 +144,13 @@ test("About and the theme switch are in the site links' menu on a phone and in t
   await expect(html).toHaveAttribute('data-theme', after)
   await expect(theme).toHaveAccessibleName(after === 'dark' ? '切换到浅色主题' : '切换到深色主题')
   await expect(theme.locator(`[data-icon="${after === 'dark' ? 'sun' : 'moon'}"]`)).toBeVisible()
-  // About opens the About dialog in place
-  await about.click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#about-dialog')).toBeHidden()
+  // the menu stays open after a switch
+  await expect(theme).toBeVisible()
   // the menu's arrow keys reach them; GitHub is the last item below 640 px
   // (docs/spec/shell.md, Header)
   await bar.locator('.site-navigation-button').focus()
   await page.keyboard.press('End')
-  await expect(bar.locator('.site-nav [data-github]')).toBeFocused()
+  await expect(github).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await expect(theme).toBeFocused()
 })

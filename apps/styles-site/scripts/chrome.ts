@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The main site's top bar, About dialog and scripts for every language of the style site
+// The main site's top bar and scripts for every language of the style site
 // (docs/spec/styles-site.md, Top bar), rendered by the static pages' own renderer into
 // .cache/chrome.json. Run with Bun, by scripts/data.ts.
 import { mkdirSync, writeFileSync } from 'node:fs'

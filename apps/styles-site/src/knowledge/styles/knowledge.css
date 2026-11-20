@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The Knowledge site (docs/spec/knowledge-site.md, Page templates): the apps, formats and
    conversions pages. One stylesheet for every page type, before the shared bar
-   (styles/bar.css) and the app's topbar.css, dialog.css, site/chrome.css and site-footer.css.
+   (styles/bar.css) and the app's topbar.css, site/chrome.css and site-footer.css.
 
    Colour: the site's neutral tokens plus one accent, the page's kind colour. The body carries
    --k (kind colour), --k2 (the result's colour on a conversion page) and the accessible shades

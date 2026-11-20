@@ -68,7 +68,7 @@ layout acceptance; their launch, selected files and in-app prompts are covered.
 
 Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
 
-- `Shell phone palette and About keep settings and dismissal reachable`
+- `Shell phone palette and Install keep settings and dismissal reachable`
 - `Shell phone AI settings apply and forget a custom provider`
 - `Shell phone template gallery and preview keep filters pages and actions reachable`
 - `Shell phone file picker notices and close confirmation handle long names`

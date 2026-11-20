@@ -80,15 +80,17 @@ test('a doc opens offline after the converter was used once', async ({
   await openDoc(page, 'Second.doc', doc)
   await context.setOffline(false)
 
-  // About shows what the kept files take, and Remove frees it (docs/spec/shell.md)
-  await page.keyboard.press('Control+k')
-  await page.keyboard.type('About')
-  await page.keyboard.press('Enter')
-  const about = page.getByRole('dialog', { name: 'About GladOffice' })
-  await expect(about.locator('#about-offline')).toContainText(
-    /^Offline files for older formats, text recognition and background removal: [\d.,]+\s?MB/,
+  // Install › Storage shows what the kept files take, and Clear offline downloads frees
+  // it (docs/spec/shell.md, Install › Storage)
+  await page.locator('#download-button').click()
+  const install = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const parts = install.locator('#install-storage-parts')
+  await expect(parts).toContainText(
+    /Tool files \(older formats, OCR, background removal, AI fill\): about [\d.,]+\s?MB/,
   )
-  await about.getByRole('button', { name: 'Remove' }).click()
-  await expect(about.locator('#about-offline')).toHaveCount(0)
+  await install.locator('#install-clear-offline').click()
+  await expect(install.locator('#install-storage-parts li', { hasText: 'Tool files' })).toHaveCount(
+    0,
+  )
   expect(await page.evaluate(() => caches.has('gladoffice-convert'))).toBe(false)
 })

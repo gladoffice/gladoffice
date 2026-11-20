@@ -450,18 +450,6 @@
   box-shadow: var(--shadow-menu);
   cursor: grabbing;
 }
-.about-install {
-  margin-top: 18px;
-}
-.shell-dialog p.about-offline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin: 16px 0 0;
-  color: var(--text-muted);
-  font-size: 13px;
-}
 .shell-dialog.install-dialog {
   width: 680px;
   max-width: calc(100vw - 32px);

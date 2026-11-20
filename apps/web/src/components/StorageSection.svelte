@@ -9,14 +9,24 @@
    * Updates and storage).
    */
   export interface StorageStore {
-    /** Bytes in use (undefined where unknown) and bytes the first button frees. */
-    measure(): Promise<{ used?: number; downloads: number }>
+    /**
+     * Bytes in use (undefined where unknown), bytes the first button frees and, where they
+     * can be measured, the parts of the downloads, each with its label.
+     */
+    measure(): Promise<{
+      used?: number
+      downloads: number
+      parts?: { label: string; bytes: number }[]
+    }>
     /** Clears the downloads; the message to show. */
     clearDownloads(): Promise<string>
     /** Clears everything and reloads. */
     clearAll(): Promise<void>
     /** The first button's label, with the size when there is one. */
     downloadsLabel(size?: string): string
+    /** a line under each button that says what it clears and what stays */
+    downloadsNote?: string
+    clearAllNote?: string
   }
 </script>
 
@@ -34,6 +44,7 @@
 
   let used = $state<number>()
   let downloads = $state(0)
+  let parts = $state<{ label: string; bytes: number }[]>([])
   let cleared = $state<string>()
   let confirmClearAll = $state(false)
 
@@ -46,9 +57,13 @@
     }).format(roundedMegabytes(bytes))
 
   async function measure(): Promise<void> {
-    const measured = await store.measure().catch(() => ({ used: undefined, downloads: 0 }))
+    const measured = await store
+      .measure()
+      .catch(() => ({ used: undefined, downloads: 0, parts: undefined }))
     used = measured.used
     downloads = measured.downloads
+    // a part of 0 is left out
+    parts = (measured.parts ?? []).filter((part) => part.bytes > 0)
   }
   // measured each time the dialog opens
   $effect(() => {
@@ -72,17 +87,39 @@
         >{t('installStorageUsed', { size: megabytes(used) })}</span
       >{/if}
   </h3>
-  <div class="install-panel-buttons">
-    <button class="quiet-button" id="install-clear-offline" onclick={() => void clearDownloads()}
-      >{store.downloadsLabel(downloads > 0 ? megabytes(downloads) : undefined)}</button
-    >
-    <button
-      class="quiet-button danger-button"
-      id="install-clear-all"
-      aria-expanded={confirmClearAll}
-      aria-controls="install-clear-all-confirm"
-      onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
-    >
+  {#if parts.length}
+    <ul class="install-storage-parts" id="install-storage-parts">
+      {#each parts as part (part.label)}
+        <li>{t('installStoragePart', { name: part.label, size: megabytes(part.bytes) })}</li>
+      {/each}
+    </ul>
+  {/if}
+  <div class="install-storage-actions">
+    <div>
+      <button
+        class="quiet-button"
+        id="install-clear-offline"
+        aria-describedby={store.downloadsNote ? 'install-clear-offline-note' : undefined}
+        onclick={() => void clearDownloads()}
+        >{store.downloadsLabel(downloads > 0 ? megabytes(downloads) : undefined)}</button
+      >
+      {#if store.downloadsNote}
+        <p class="install-storage-note" id="install-clear-offline-note">{store.downloadsNote}</p>
+      {/if}
+    </div>
+    <div>
+      <button
+        class="quiet-button danger-button"
+        id="install-clear-all"
+        aria-expanded={confirmClearAll}
+        aria-controls="install-clear-all-confirm"
+        aria-describedby={store.clearAllNote ? 'install-clear-all-note' : undefined}
+        onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
+      >
+      {#if store.clearAllNote}
+        <p class="install-storage-note" id="install-clear-all-note">{store.clearAllNote}</p>
+      {/if}
+    </div>
   </div>
   {#if cleared}
     <p class="install-cleared" id="install-cleared" aria-live="polite">{cleared}</p>
@@ -138,6 +175,21 @@
     font-size: 12px;
     font-weight: 400;
   }
+  .install-storage-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .install-storage-actions .quiet-button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  :global(.shell-dialog) p.install-storage-note {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
   .install-storage ul {
     margin: 8px 0;
     padding-inline-start: 20px;
@@ -179,7 +231,7 @@
     padding: 7px 12px;
     font-size: 13px;
   }
-  .install-panel-buttons .danger-button {
+  .install-storage .danger-button {
     border-color: var(--danger);
     background: transparent;
     color: var(--danger);

@@ -3,7 +3,7 @@
 // desktop downloads, the browser's prompt or the reader's steps, and the full web app's
 // offline download.
 import { expect, test, type Page } from '@playwright/test'
-import { MB, mockPlan, offerPrompt, openFromAbout, plan } from './install-helpers'
+import { MB, mockPlan, offerPrompt, openFromDownload, plan } from './install-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium install prompt')
 
@@ -70,11 +70,11 @@ test.describe('install', () => {
     await expect(page.locator('#panels')).toBeVisible()
   })
 
-  test("the About dialog's Install opens the comparison with the reader's system first", async ({
+  test("the Download button opens the comparison with the reader's system first", async ({
     page,
   }) => {
     await mockPlan(page)
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     const table = dialog.locator('#install-table')
     await expect(table.locator('thead th')).toHaveText([
       'Desktop app',
@@ -147,7 +147,7 @@ test.describe('install', () => {
   }) => {
     await page.setViewportSize({ width: 740, height: 360 })
     await mockPlan(page)
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     const title = dialog.getByRole('heading', { name: 'Install GladOffice' })
     const close = dialog.getByRole('button', { name: 'Close' })
     const body = dialog.locator('.shell-dialog-body')
@@ -175,7 +175,7 @@ test.describe('install', () => {
       await cache.put('/fonts/test.woff2', new Response('x'.repeat(4096)))
       await caches.open('gladoffice-shell-test')
     })
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     const storage = dialog.locator('#install-storage')
     await expect(storage).toContainText('Storage')
     await storage.locator('#install-clear-offline').click()
@@ -192,7 +192,7 @@ test.describe('install', () => {
     await mockPlan(page)
     await putRecoveryCopy(page)
     await page.evaluate(() => localStorage.setItem('gladoffice-test-marker', '1'))
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     const clearAll = dialog.locator('#install-clear-all')
     // the danger style: the danger colour on the label and the border, no fill
     const style = await clearAll.evaluate((node) => {
@@ -228,7 +228,7 @@ test.describe('install', () => {
     page,
   }) => {
     const { requested } = await mockPlan(page)
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     await expect(dialog.locator('#install-guide-mine')).toHaveCount(0)
     await dialog.locator('#install-full').click()
     await expect(dialog.locator('#install-guide-mine')).toHaveAttribute('data-guide', 'chrome')
@@ -245,7 +245,7 @@ test.describe('install', () => {
 
   test('the full web app downloads every feature with progress and Cancel', async ({ page }) => {
     const { requested, release } = await mockPlan(page)
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     await offerPrompt(page)
     await dialog.locator('#install-full').click()
     // the prompt was accepted: the download runs in this window, with progress
@@ -277,7 +277,7 @@ test.describe('install', () => {
     release()
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')))
     await expect(page.locator('#install-hint')).toHaveCount(0)
-    const dialog = await openFromAbout(page, 'Offline use')
+    const dialog = await openFromDownload(page)
     // the mode in use says Installed; the other web column switches to its mode
     await expect(dialog.getByText('GladOffice is installed on this device.')).toHaveCount(0)
     await expect(dialog.locator('#install-full, #install-light')).toHaveCount(0)
@@ -337,12 +337,14 @@ test.describe('install address', () => {
     await expect(page).toHaveURL(/#\/home$/)
   })
 
-  test("About's Install is a link to #/install and Back closes the dialog", async ({ page }) => {
+  test('the Download button is a link to #/install and Back closes the dialog', async ({
+    page,
+  }) => {
     await page.goto('/')
     await expect(page.locator('#panels')).toBeVisible()
-    await page.locator('#about-button').click()
-    const link = page.locator('#about-install')
+    const link = page.locator('#download-button')
     await expect(link).toHaveAttribute('href', '#/install')
+    await expect(link).toHaveAccessibleName('Download & settings')
     await link.click()
     const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
     await expect(dialog).toBeVisible()
@@ -369,7 +371,7 @@ test.describe('install in Safari', () => {
     )
     await page.goto('/')
     await expect(page.locator('#panels')).toBeVisible()
-    const dialog = await openFromAbout(page, 'Install')
+    const dialog = await openFromDownload(page)
     // a Mac visitor gets macOS first, still "Coming in Beta"
     await expect(dialog.locator('.install-system').first()).toHaveAttribute('data-system', 'macos')
     await dialog.locator('#install-light').click()

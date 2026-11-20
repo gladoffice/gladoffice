@@ -83,9 +83,8 @@ it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the sha
   dialogs.bridge?.answer(false)
 })
 
-it('shell: About, AI settings, Install, App updates and the palette use the shared dialog frame', () => {
+it('shell: AI settings, Install, App updates and the palette use the shared dialog frame', () => {
   for (const file of [
-    'components/AboutDialog.svelte',
     'components/AiDialog.svelte',
     'components/InstallDialog.svelte',
     'components/AppUpdatesDialog.svelte',

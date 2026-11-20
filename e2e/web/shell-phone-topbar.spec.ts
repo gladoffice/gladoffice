@@ -26,9 +26,10 @@ test('on a phone with a document open the active tab and its close button fit be
       await page.emulateMedia({ colorScheme })
       await page.setViewportSize({ width, height: 844 })
       const label = `${width} ${colorScheme}`
-      // the logo shows its mark only and the GitHub link has left the bar
+      // the logo shows its mark only and the Download and GitHub links have left the bar
       expect((await box(page, '.brand')).width, label).toBeLessThanOrEqual(40)
       await expect(page.locator('header #github-link'), label).toBeHidden()
+      await expect(page.locator('header #download-button'), label).toBeHidden()
       const strip = await box(page, '.tab-strip')
       const tab = await box(page, '.tab[aria-selected="true"]')
       const close = await box(page, '.tab[aria-selected="true"] .tab-close')
@@ -60,6 +61,7 @@ test('on a phone with a document open the active tab and its close button fit be
   await clickReachable(page.locator('.tab[aria-selected="true"] .tab-close'))
   await expect(page.locator('.tab')).toHaveCount(0)
   await expect(page.locator('header #github-link')).toBeVisible()
+  await expect(page.locator('header #download-button')).toBeVisible()
 })
 
 test("the app's Home keeps the GitHub link and the wordmark on a phone until a document opens", async ({
@@ -69,6 +71,7 @@ test("the app's Home keeps the GitHub link and the wordmark on a phone until a d
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await expect(page.locator('header #github-link'), `${width}`).toBeVisible()
+    await expect(page.locator('header #download-button'), `${width}`).toBeVisible()
     expect((await box(page, '.brand')).width, `${width}`).toBeGreaterThan(80)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
@@ -78,6 +81,8 @@ test("the app's Home keeps the GitHub link and the wordmark on a phone until a d
   await page.setViewportSize({ width: 640, height: 844 })
   await expect(page.locator('header #github-link')).toBeVisible()
   expect((await box(page, '.brand')).width).toBeGreaterThan(80)
+  await expect(page.locator('header #download-button')).toBeVisible()
   await page.setViewportSize({ width: 639, height: 844 })
   await expect(page.locator('header #github-link')).toBeHidden()
+  await expect(page.locator('header #download-button')).toBeHidden()
 })
