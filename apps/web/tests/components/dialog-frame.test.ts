@@ -151,4 +151,3 @@ it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   expect(panels).not.toMatch(/\.install-dialog h2 \{/)
   expect(rules(panels, '.ai-dialog')).not.toMatch(/padding:/)
 })
-
