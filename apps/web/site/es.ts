@@ -94,7 +94,8 @@ export default {
   builtOnMusic: 'VexFlow y tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz y Mediabunny (diseño de página, fuentes y vídeo);',
   builtOn3d: 'three.js (modelos y escenas 3D);',
-  builtOnPictures: 'ONNX Runtime y U²-Net (eliminación de fondos de imágenes);',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (eliminación de fondos de imágenes) y MI-GAN (eliminación de objetos e imperfecciones);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba y pypinyin (síntesis de voz sin conexión; los datos de entrenamiento de las voces en chino de Kokoro se obtuvieron bajo licencia de LongMaoData);',
   enginesText:

@@ -94,7 +94,8 @@ export default {
   builtOnMusic: 'VexFlow dan tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz, dan Mediabunny (tata letak, font, dan video).',
   builtOn3d: 'three.js (model dan adegan 3D).',
-  builtOnPictures: 'ONNX Runtime dan U²-Net (penghapusan latar belakang gambar).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (penghapusan latar belakang gambar) dan MI-GAN (penghapusan objek dan noda).',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:
