@@ -56,7 +56,6 @@ export function source(ed: EditorState): CommandSearchSource {
         })),
       ),
       ...ed.modes.map((mode) => option(mode.tool, `image.mode.${mode.id}`, ed.t(mode.name), mode.shortcut)),
-      option('move', 'image.transform', lateText(ed.code, 'transform'), ['Mod+T']),
       ...adjustments.map((a) => ({
         id: `image.adjustment.${a.id}`,
         name: ed.t(a.name),
@@ -108,8 +107,8 @@ export function source(ed: EditorState): CommandSearchSource {
         }
       } else if (kind === 'adjustment') {
         if (ed.menu?.id !== 'adjustment') $('[data-pe-new-adjustment]')?.click()
-      } else if (kind === 'mode' || id === 'image.transform') {
-        const tool = kind === 'mode' ? ed.modes.find((m) => m.id === rest)?.tool : 'move'
+      } else if (kind === 'mode') {
+        const tool = ed.modes.find((m) => m.id === rest)?.tool
         if (!tool) return null
         if (ed.tool !== tool) {
           if (editing(ed) || ed.busy) return null

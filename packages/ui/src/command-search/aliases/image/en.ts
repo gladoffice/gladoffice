@@ -60,7 +60,7 @@ export default {
   'image.filter.emboss': 'relief, raised, stamp effect',
   'image.filter.findEdges': 'outline, edge detection, sketch',
   // tools
-  'image.tool.move': 'drag, position, arrange, shift',
+  'image.tool.move': 'drag, position, arrange, shift, transform, free transform, scale layer, resize layer, rotate layer, skew, perspective',
   'image.tool.selectRect': 'marquee, rectangle selection, box select',
   'image.tool.selectEllipse': 'marquee, circle selection, oval select',
   'image.tool.lasso': 'freehand selection, draw selection',
@@ -119,7 +119,6 @@ export default {
   'image.layers.animation': 'gif, frames, animate, timeline',
   // the options bar, the status bar
   'image.mode.meshWarp': 'distort, bend, mesh, puppet',
-  'image.transform': 'free transform, scale, resize layer, rotate layer, skew, perspective',
   'shortcuts.list': 'keys, hotkeys, keyboard, help',
   'zoom.in': 'magnify, enlarge, bigger',
   'zoom.out': 'shrink view, smaller',
