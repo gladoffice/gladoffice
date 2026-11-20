@@ -151,7 +151,7 @@ describe('free transform', () => {
     const doc = new PictureDoc(40, 30, pixels)
     const { $ } = mountEditor({ doc })
     const canvas = $('[data-pe-canvas]')!
-    await press('t', { ctrlKey: true, altKey: true })
+    await press('T', { ctrlKey: true, altKey: true, shiftKey: true })
     await waitFor(() => expect($('[data-pe-transform-apply]')).not.toBeNull())
     // two adjustments of the bottom-right corner: in to (30, 20), then out to (35, 25)
     await dragOn(canvas, [40, 30], [30, 20])

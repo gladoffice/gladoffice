@@ -16,7 +16,7 @@ function anchorOffset(width: number, height: number, newWidth: number, newHeight
 }
 
 /** `p` placed at (dx, dy) on a new w × h buffer filled with `fill` */
-function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number): Pixels {
+export function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number): Pixels {
   const out = blank(w, h)
   if (fill) out.data.fill(fill)
   const x0 = Math.max(0, dx)

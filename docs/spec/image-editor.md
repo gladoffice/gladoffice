@@ -199,8 +199,18 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
-  vertically, Rotate 90° left and right (the Move tool's options), or Ctrl/⌘+T, start a
-  pending free transform: a frame with four corner and four edge handles. Dragging a
+  vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
+  button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
+  Ctrl/⌘+T (Ctrl/⌘+Alt+Shift+T in a browser tab; Keyboard), start a
+  pending free transform: a frame with four corner and four edge handles. The options'
+  **Rotate by angle…** icon button (right after Rotate 90° right; owner decision,
+  2026-11-20) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
+  the click); its OK turns the frame's corners by the angle about their centre, one
+  adjustment of the pending free transform (started if need be) on the selection or the
+  layer, never the whole image, applied with Enter or Apply as Rotate 90° is. Acceptance
+  (`tests/rotate-angle.test.ts`): `the Move tool's Rotate by angle… turns the free
+transform's frame, applied with Apply`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
+  `the Move tool's Rotate by angle… turns the layer in a pending frame`. Dragging a
   corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
   opposite corner, an edge handle scales one side, dragging inside moves; each drag, flip,
   rotation or run of nudges is one adjustment of the pending transform (Pending
@@ -211,7 +221,16 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   bilinearly), so flip, rotate, scale and warp share one function. The pending transform
   keeps the original pixels and the accumulated corners: each adjustment redraws from the
   original, so the pixels are resampled once, from the original, however many adjustments
-  there were.
+  there were. The hint ("Drag a corner to warp, Shift+drag to scale, drag inside to move")
+  shows after Cancel and Apply only while the frame is pending, as Warp shows its own; the
+  Move tool shows no hint otherwise (owner decision, 2026-11-20). The Transform button's
+  label is a late string (Budgets, the late dictionary `src/late/`), and the button, the
+  pending Cancel and Apply and the hint sit after the Warp button by CSS `order` from the
+  lazily loaded options, so the options bar itself does not grow. Acceptance
+  (`tests/rotate-angle.test.ts`): `the Move tool's Transform button starts the free
+transform after Warp and the hint shows only while it is pending`, `the free transform's
+keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
+  `the Move tool's Transform button starts the frame and shows the hint until Apply`.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
   The notice says "Removing the background…" (painted first) while the layer is prepared
@@ -500,7 +519,7 @@ form of the platform.
 | Delete, Backspace                            | clear the selection's pixels                                                                                                              |
 | Alt+Backspace, Ctrl+Backspace                | fill the selection (or the layer) with the foreground, background                                                                         |
 | Arrows; Shift+arrows                         | move the selection's outline (Move tool: the layer's or selection's pixels) by 1 px; 10 px                                                |
-| Ctrl+T, Ctrl+Alt+T                           | free transform (the Move tool with its frame)                                                                                             |
+| Ctrl+T, Ctrl+Alt+Shift+T                     | free transform (the Move tool with its frame)                                                                                             |
 | Ctrl+J                                       | layer via copy (the selection's pixels, or the layer, as a new layer)                                                                     |
 | Ctrl+E                                       | merge down                                                                                                                                |
 | Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
@@ -527,9 +546,14 @@ step: the second counts from the end of the last`.
   outline), as the hint says, and presses the button only when nothing is.
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
-  above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
-  have them); the first works where the page gets it (the installed app's window, the
-  desktop app, Safari). Ctrl+G does nothing until layer groups exist
+  above always works (Ctrl+Alt+Shift+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and
+  Photopea have the last two); the first works where the page gets it (the installed app's
+  window, the desktop app, Safari). Free transform's second key is Ctrl/⌘+Alt+Shift+T
+  (owner decision, 2026-11-20), not Photoshop's Ctrl+Alt+T: GNOME, Ubuntu and KDE open a
+  terminal with Ctrl+Alt+T before the page sees it. No major browser (Chrome, Edge, Firefox,
+  Safari) and no default desktop (Windows, macOS, GNOME, KDE) takes Ctrl/⌘+Alt+Shift+T
+  (Chrome's Ctrl+Shift+T and Shift+Alt+T need those modifiers exactly), and the editor's
+  only other T key is Shift+T, the text group's next tool. Ctrl+G does nothing until layer groups exist
   (Full picture editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
   Selection, Layers, Image, View, History, File), in the pattern of the design editor's
@@ -1045,6 +1069,35 @@ canvas sides in one undo step`, `flipping the image mirrors every layer and the
 selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
 the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
   `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
+- **Rotate by angle…** (Image menu, right after Rotate 180° and before the flips; owner
+  decision, 2026-11-20; Photoshop's Image Rotation › Arbitrary): a small dialog beside the
+  canvas with one signed **Angle** in degrees, a number field and a slider over the same
+  range, −359.9° to 359.9° in steps of 0.1°: a positive angle turns clockwise, a negative
+  one counter-clockwise (the dialog says so under the field). OK (or Enter) turns the whole
+  image about the canvas centre: every pixel layer and every layer mask, as Rotate does. The
+  canvas grows to the turned image's bounding box (whole pixels, rounded up), so nothing is
+  cut; the new corners are transparent on the layers and white on the masks, as Canvas size
+  fills them. The pixels are resampled once by the free transform's homography and
+  bilinear sampling (`transformPixels`, `src/transform.ts`), the image's own box mapped onto
+  its turned corners; the image's outer edges stay crisp. An angle that is a multiple of 90°
+  takes the lossless turn of the rows above (0° and 360° change nothing and record no
+  step). The selection turns with the image, resampled the same way (dropped when nothing
+  of it is left); undo brings back the selection the step started with. One undo step named
+  as the row, through `doc.resize`; undo and redo bring the pixels, the size and the
+  selection back exactly. A pending edit is applied when the row is chosen, as for Rotate.
+  Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
+  Budgets: the row's label and the dialog's strings are in the late dictionary
+  (`src/late/`: the strings of parts that load on use, loaded with them), and the dialog and its maths load when
+  the row is chosen, so the picture editor's first open does not grow. The history step
+  keeps the row's name in the language it was made in (the label is not a key of the main
+  dictionary, whose lookup shows it as given). The AI's `rotate` op stays 90° only (TODO.md).
+  Acceptance (`tests/rotate-angle.test.ts`): `the rotated canvas is the turned image's
+bounding box`, `rotating by an angle grows the canvas with transparent corners on the
+layers and white corners on the masks`, `rotating by an angle is one undo step that undo
+and redo restore exactly`, `multiples of 90° take the lossless turn`, `the selection
+turns with the image`, `Image › Rotate by angle… applies a pending transform and rotates
+on OK`; E2E (`e2e/web/image-editor-rotate.spec.ts`): `Image › Rotate by angle… 30° grows
+the canvas and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
   (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment

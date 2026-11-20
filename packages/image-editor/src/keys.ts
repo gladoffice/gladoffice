@@ -69,7 +69,7 @@ const OWN: readonly KeyRow[] = [
     label: 'nudgeMore',
     show: ['Shift+← ↑ → ↓'],
   },
-  { id: 'freeTransform', section: 'layers', keys: ['Mod+T', 'Mod+Alt+T'], label: 'freeTransform' },
+  { id: 'freeTransform', section: 'layers', keys: ['Mod+T', 'Mod+Alt+Shift+T'], label: 'freeTransform' },
   { id: 'layerViaCopy', section: 'layers', keys: ['Mod+J'], label: 'layerViaCopy' },
   { id: 'mergeDown', section: 'layers', keys: ['Mod+E'], label: 'mergeDown' },
   { id: 'newLayer', section: 'layers', keys: ['Mod+Shift+N', 'Mod+Alt+Shift+N'], label: 'newLayer' },
