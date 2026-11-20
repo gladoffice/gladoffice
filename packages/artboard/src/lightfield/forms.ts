@@ -132,9 +132,9 @@ export function strandPoints(
   const ampI = sd.amp[i]!
   for (let j = 0; j < M; j++) {
     const s = M > 1 ? j / (M - 1) : 0.5
-    let x = 0
-    let y = 0
-    let z = 0
+    let x: number
+    let y: number
+    let z: number
     if (layer.form === 'ribbon' || layer.form === 'tunnel') {
       const aMax = layer.length * rev
       const a = -aMax + 2 * aMax * s
