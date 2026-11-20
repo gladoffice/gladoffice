@@ -791,7 +791,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] CLI/MCP: a downloader for the template and music libraries in the npm package; until then the MCP server hides their tools (2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP, Libraries)
 - [ ] Stream media parts lazily (owner, 2026-11-13): openers such as `PackageArchive.open` (pptx-engine) and the template opener hold every part of a package in memory; read media parts on demand so honest large packages fit within zip-gate's 512 MiB — spec: docs/spec/quality.md (Malformed files)
 - [ ] Trusted Types enforcement (owner, 2026-11-13: Alpha stays report-only): patch foliate-js (vendored) to parse through a named policy; parse HTML for tiptap ourselves and hand it a DOM or JSON; add a DOMPurify-backed `createHTML` to the `default` policy; verify each library under the enforced directive (Univer, modern-screenshot, tesseract.js, Mermaid, html2canvas); then move `require-trusted-types-for 'script'` into the enforced CSP with a header test on every page, and into the desktop app's CSP — spec: docs/spec/architecture.md (Trusted Types, step 4); report: ../tmp/security-2026-11-13/REPORT.md
-- [ ] Image editor AI: the `rotate` op takes only `left`/`right` (90°); give it an angle that calls `rotateByAngle` (src/rotate/angle.ts, Image › Rotate by angle…, docs/spec/image-editor.md) — a new op field means the catalog, the CLI/MCP tool texts (MCP list budget) and the AI tests change together, so it was left out of the Alpha row (2026-11-20)
 
 ### In progress
 

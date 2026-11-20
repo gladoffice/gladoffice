@@ -44,6 +44,8 @@ import {
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize } from '../size/resize'
 import { turnImage } from '../size/turn'
+import { en as late } from '../late/locales/en'
+import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
 import { cropPixels } from '../tools/select/crop-frame'
 import {
@@ -124,11 +126,23 @@ function hasNeed(env: ApplyEnv, need: Need): boolean {
   return !!env.library
 }
 
+/** rotate's angle: `angle`, or ±90° for `direction` */
+const rotateDegrees = (raw: Raw) =>
+  raw.angle !== undefined ? (raw.angle as number) : raw.direction === 'left' ? -90 : 90
+/**
+ * rotate's step name: a multiple of 90° as the Image menu's row; any other angle as Rotate by
+ * angle…, whose name is a late string (English here: the main dictionary has no key for it)
+ */
+function rotateLabel(raw: Raw): Key {
+  const turns: Record<number, Key> = { 90: 'rotateRight', [-90]: 'rotateLeft', 180: 'rotate180' }
+  return turns[normal(rotateDegrees(raw))] ?? (late.rotateAngle as Key)
+}
+
 /** the history step's name of an op */
 function labelOf(def: OpDef, raw: Raw): Key {
   if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
-  if (def.op === 'rotate') return raw.direction === 'left' ? 'rotateLeft' : 'rotateRight'
+  if (def.op === 'rotate') return rotateLabel(raw)
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -444,8 +458,11 @@ async function other(
       return `flipped ${raw.direction}`
     }
     case 'rotate': {
-      turnImage(doc, raw.direction === 'left' ? 'left' : 'right')
-      return `rotated ${raw.direction}, now ${size()}`
+      if ((raw.direction === undefined) === (raw.angle === undefined))
+        throw fail('give direction or angle (not both)', def)
+      // Image › Rotate by angle…'s code: a multiple of 90° is the lossless turn
+      rotateByAngle(doc, rotateDegrees(raw), rotateLabel(raw))
+      return `rotated ${raw.angle !== undefined ? `${raw.angle as number}°` : raw.direction}, now ${size()}`
     }
     case 'selectAll':
       doc.selection = new Uint8Array(doc.width * doc.height).fill(255)

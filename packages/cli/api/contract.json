@@ -7957,12 +7957,17 @@
       },
       "rotate": {
         "fields": {
+          "angle": {
+            "maximum": 359.9,
+            "minimum": -359.9,
+            "type": "number",
+            "unit": "degrees"
+          },
           "direction": {
             "enum": [
               "left",
               "right"
-            ],
-            "required": true
+            ]
           }
         },
         "group": "size"

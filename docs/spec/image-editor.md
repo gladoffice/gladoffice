@@ -1215,7 +1215,8 @@ decodes to the same pixels and a Deflate TIFF opens again`.
   still covers the same pixels; undo brings back the selection the step started with. A
   pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
   The turn is lossless (whole pixels moved, no resampling) and loads on use
-  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code. **No keyboard
+  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code (`rotate`'s
+  `angle` through Rotate by angle…'s, below). **No keyboard
   shortcut:** Photoshop and Photopea have none for these, and the obvious ones are taken
   (Ctrl+R by the browser's reload, Ctrl+L by Levels and the browser's address bar, R by
   the Blur group).
@@ -1245,7 +1246,8 @@ the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate
   (`src/late/`: the strings of parts that load on use, loaded with them), and the dialog and its maths load when
   the row is chosen, so the picture editor's first open does not grow. The history step
   keeps the row's name in the language it was made in (the label is not a key of the main
-  dictionary, whose lookup shows it as given). The AI's `rotate` op stays 90° only (TODO.md).
+  dictionary, whose lookup shows it as given). The AI's `rotate` op takes the same angle
+  (`angle`, AI › Apply) and runs this code.
   Acceptance (`tests/rotate-angle.test.ts`): `the rotated canvas is the turned image's
 bounding box`, `rotating by an angle grows the canvas with transparent corners on the
 layers and white corners on the masks`, `rotating by an angle is one undo step that undo
@@ -1540,7 +1542,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   - **size:** crop (a box, with an optional angle), image size (width, height or percent),
     canvas size (width and height about an anchor, the new area transparent or, with
     `fill`, that colour on the bottom layer: Canvas size of the Image menu), flip, rotate
-    by 90°;
+    (`direction` left or right, 90°, or `angle` in degrees, −359.9 to 359.9, clockwise
+    positive: Image › Rotate by angle…, the same code, so the canvas grows to the turned
+    bounds with transparent corners and white masks, the selection turns with it and a
+    multiple of 90° is the lossless turn; give one of the two; owner request, 2026-11-21);
   - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
@@ -1687,6 +1692,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `image_apply runs a batch as one undo step and rejects a bad op without changing the picture`
 - `every adjustment and filter of the registry is an op with a guide entry`
 - `crop, image size, flip and rotate change the picture through the agent`
+- `rotate takes any angle as Image › Rotate by angle… does, and a multiple of 90° losslessly` (`tests/agent-ops.test.ts`; owner request, 2026-11-21)
+- `rotate is rejected without direction or angle, or with both` (`tests/agent-ops.test.ts`)
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`

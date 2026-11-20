@@ -411,8 +411,12 @@ const OTHER: OpDef[] = [
     op: 'rotate',
     group: 'size',
     name: 'rotateRight',
-    note: 'the whole picture by 90 degrees',
-    fields: { direction: req({ type: 'enum', values: ['left', 'right'] }) },
+    note: 'the whole picture, every layer and mask: direction (90°) or angle; any angle grows the canvas to fit, new corners transparent (masks white), the selection turns too',
+    fields: {
+      direction: { type: 'enum', values: ['left', 'right'], description: '90°; or give angle' },
+      angle: num(-359.9, 359.9, 'degrees, clockwise (negative: counter-clockwise)'),
+    },
+    examples: ['{"op":"rotate","angle":-12.5}'],
   },
   { op: 'selectAll', group: 'select', name: 'selectAll', note: 'the whole picture', fields: {} },
   {
