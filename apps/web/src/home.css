@@ -638,7 +638,9 @@ a.card-templates {
   width: 150px;
   border: none;
   border-radius: 4px;
-  padding: 6px 0;
+  /* the text starts a little inside the field's underline, not flush with its end (owner, 2026-11-20) */
+  padding-block: 6px;
+  padding-inline: 6px 0;
   background: transparent;
   font-size: 14px;
   color: var(--text);
