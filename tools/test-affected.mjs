@@ -3,7 +3,7 @@
 /**
  * Prints, and with --run runs, the checks a change needs: the unit tests and typechecks of
  * the touched workspaces and of every workspace that depends on them, check:theme-colors
- * when CSS changed, check:english-comments, the tool tests of touched tools, and the E2E
+ * when CSS changed, check:english-comments, check:shortcut-notation for UI code, the tool tests of touched tools, and the E2E
  * spec files that cover the touched workspaces.
  *
  *   bun run test:affected                 changes against `next` (committed and uncommitted)
@@ -232,6 +232,9 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
   if (changed.some(isSource)) commands.push('bun run check:english-comments')
   if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
+  // UI code and English strings write shortcuts in Mac notation (quality.md, Shortcut display)
+  if (changed.some(isOwnCode) || changed.some((f) => /^(?:apps|packages)\/.*\/en\.json$/.test(f)))
+    commands.push('bun run check:shortcut-notation')
   // a renamed test, a new command or an edited map can break the coverage map (docs/testing/coverage.md)
   if (changed.some(isOwnCode) || changed.some((f) => f.startsWith('docs/testing/coverage')))
     commands.push('bun run check:coverage-map')

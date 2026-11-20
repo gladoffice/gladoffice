@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
     'กด T เพื่อใส่ข้อความ กด R เพื่อสร้างสี่เหลี่ยมผืนผ้า — หรือวางรูปภาพที่นี่',
-  'Right-click or press Ctrl+K for every command': 'คลิกขวาหรือกด Ctrl+K เพื่อดูทุกคำสั่ง',
+  'Right-click or press ⌘K for every command': 'คลิกขวาหรือกด Ctrl+K เพื่อดูทุกคำสั่ง',
   Zoom: 'ซูม',
   Done: 'เสร็จสิ้น',
   'Upload image': 'อัปโหลดรูปภาพ',
@@ -325,12 +325,12 @@ export default {
   'Zoom in / out': 'ซูมเข้า / ออก',
   'All commands': 'คำสั่งทั้งหมด',
   'This list': 'รายการนี้',
-  'Alt + drag': 'Alt + ลาก',
+  '⌥-drag': 'Alt + ลาก',
   'Double-click': 'ดับเบิลคลิก',
-  'Shift + arrows': 'Shift + ปุ่มลูกศร',
-  'Shift + drag': 'Shift + ลาก',
-  'Ctrl + drag': 'Ctrl + ลาก',
-  'Ctrl + scroll / pinch': 'Ctrl + เลื่อนลูกกลิ้ง / ถ่างนิ้ว',
+  '⇧-arrows': 'Shift + ปุ่มลูกศร',
+  '⇧-drag': 'Shift + ลาก',
+  '⌘-drag': 'Ctrl + ลาก',
+  '⌘-scroll / pinch': 'Ctrl + เลื่อนลูกกลิ้ง / ถ่างนิ้ว',
   'Space + drag / two fingers': 'Space + ลาก / สองนิ้ว',
   'Animate…': 'ใส่แอนิเมชัน…',
   HTML: 'HTML',
@@ -572,7 +572,7 @@ export default {
   'Locked — unlock to edit': 'ล็อกอยู่ — ปลดล็อกเพื่อแก้ไข',
   'Ungroup elements': 'ยกเลิกการจัดกลุ่มองค์ประกอบ',
   'Group elements': 'จัดกลุ่มองค์ประกอบ',
-  'Paste style (Ctrl+Alt+V)': 'วางสไตล์ (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'วางสไตล์ (Ctrl+Alt+V)',
   Opacity: 'ความทึบแสง',
   'Position, alignment & layer order': 'ตำแหน่ง การจัดแนว และลำดับเลเยอร์',
   'Align to page': 'จัดแนวตามหน้า',
@@ -584,7 +584,7 @@ export default {
   'Layer order': 'ลำดับเลเยอร์',
   Transform: 'แปลงรูปทรง',
   Rotate: 'หมุน',
-  'Duplicate (Ctrl+D)': 'ทำสำเนา (Ctrl+D)',
+  'Duplicate (⌘D)': 'ทำสำเนา (Ctrl+D)',
   Color: 'สี',
   Blur: 'เบลอ',
   Thickness: 'ความหนา',
@@ -653,14 +653,14 @@ export default {
   Uppercase: 'ตัวพิมพ์ใหญ่',
   'Bulleted list': 'รายการหัวข้อย่อย',
   'Numbered list': 'รายการลำดับเลข',
-  'Search all commands (Ctrl+K)': 'ค้นหาคำสั่งทั้งหมด (Ctrl+K)',
+  'Search all commands (⌘K)': 'ค้นหาคำสั่งทั้งหมด (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก — คลิกเพื่อบันทึกทันที',
   'All changes saved — click to save again':
     'บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว — คลิกเพื่อบันทึกอีกครั้ง',
   'Unsaved changes': 'การเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
   Saved: 'บันทึกแล้ว',
-  'Present full screen (Ctrl+Alt+P)': 'นำเสนอแบบเต็มหน้าจอ (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'นำเสนอแบบเต็มหน้าจอ (Ctrl+Alt+P)',
   'Export design': 'ส่งออกดีไซน์',
   'Page background color': 'สีพื้นหลังของหน้า',
   'Text color': 'สีข้อความ',
@@ -889,9 +889,9 @@ export default {
   'Pick the effect to add.': 'เลือกเอฟเฟกต์ที่จะเพิ่ม',
   // ── slide show tools
   Pen: 'ปากกา',
-  'Pen (Ctrl+P)': 'ปากกา (Ctrl+P)',
+  'Pen (⌘P)': 'ปากกา (Ctrl+P)',
   'Laser pointer': 'ตัวชี้เลเซอร์',
-  'Laser pointer (Ctrl+L)': 'ตัวชี้เลเซอร์ (Ctrl+L)',
+  'Laser pointer (⌘L)': 'ตัวชี้เลเซอร์ (Ctrl+L)',
   'Black screen': 'หน้าจอสีดำ',
   'Black screen (B)': 'หน้าจอสีดำ (B)',
   'Slide show tools': 'เครื่องมือการนำเสนอสไลด์',
@@ -922,7 +922,7 @@ export default {
   Dissolve: 'ละลาย',
   Random: 'สุ่ม',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'ตัวคัดวางรูปแบบ (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'ตัวคัดวางรูปแบบ (Ctrl+Shift+C)',
   'Reset slide': 'รีเซ็ตสไลด์',
   'Dash dot': 'เส้นประจุด',
   // ── find and replace
@@ -2454,7 +2454,7 @@ export default {
   'Add auto layout': 'เพิ่มเค้าโครงอัตโนมัติ',
   'Removes auto layout; every element stays where it is':
     'นำเค้าโครงอัตโนมัติออก โดยทุกองค์ประกอบยังอยู่ที่เดิม',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'จัดองค์ประกอบในกลุ่มเป็นแถวหรือคอลัมน์ (Shift+A)',
   'Ungroup (keeps positions)': 'ยกเลิกการจัดกลุ่ม (คงตำแหน่งเดิม)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2791,7 +2791,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'เพิ่มข้อความหรือวางวิดีโอที่นี่ ฉากจะเล่นต่อกันทีละฉาก กำหนดความยาวของฉากบนไทม์ไลน์',
   'Play full screen': 'เล่นแบบเต็มหน้าจอ',
-  'Play full screen (Ctrl+Alt+P)': 'เล่นแบบเต็มหน้าจอ (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'เล่นแบบเต็มหน้าจอ (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'วางรูปภาพของคุณที่นี่',
   'Drop your video here': 'วางวิดีโอของคุณที่นี่',

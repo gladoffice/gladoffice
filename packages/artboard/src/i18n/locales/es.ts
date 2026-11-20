@@ -28,8 +28,7 @@ export default {
   'Your page is empty': 'Tu página está vacía',
   'Press T for text, R for a rectangle — or drop an image here':
     'Pulsa T para añadir texto, R para un rectángulo — o suelta una imagen aquí',
-  'Right-click or press Ctrl+K for every command':
-    'Clic derecho o Ctrl+K para ver todos los comandos',
+  'Right-click or press ⌘K for every command': 'Clic derecho o Ctrl+K para ver todos los comandos',
   Zoom: 'Zoom',
   Done: 'Listo',
   'Upload image': 'Subir imagen',
@@ -331,12 +330,12 @@ export default {
   'Zoom in / out': 'Acercar / alejar',
   'All commands': 'Todos los comandos',
   'This list': 'Esta lista',
-  'Alt + drag': 'Alt + arrastrar',
+  '⌥-drag': 'Alt + arrastrar',
   'Double-click': 'Doble clic',
-  'Shift + arrows': 'Mayús + flechas',
-  'Shift + drag': 'Mayús + arrastrar',
-  'Ctrl + drag': 'Ctrl + arrastrar',
-  'Ctrl + scroll / pinch': 'Ctrl + desplazar / pellizcar',
+  '⇧-arrows': 'Mayús + flechas',
+  '⇧-drag': 'Mayús + arrastrar',
+  '⌘-drag': 'Ctrl + arrastrar',
+  '⌘-scroll / pinch': 'Ctrl + desplazar / pellizcar',
   'Space + drag / two fingers': 'Barra espaciadora + arrastrar / dos dedos',
   'Animate…': 'Animar…',
   HTML: 'HTML',
@@ -581,7 +580,7 @@ export default {
   'Locked — unlock to edit': 'Bloqueado — desbloquea para editar',
   'Ungroup elements': 'Desagrupar elementos',
   'Group elements': 'Agrupar elementos',
-  'Paste style (Ctrl+Alt+V)': 'Pegar estilo (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Pegar estilo (Ctrl+Alt+V)',
   Opacity: 'Opacidad',
   'Position, alignment & layer order': 'Posición, alineación y orden de capas',
   'Align to page': 'Alinear a la página',
@@ -593,7 +592,7 @@ export default {
   'Layer order': 'Orden de capas',
   Transform: 'Transformar',
   Rotate: 'Girar',
-  'Duplicate (Ctrl+D)': 'Duplicar (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplicar (Ctrl+D)',
   Color: 'Color',
   Blur: 'Desenfoque',
   Thickness: 'Grosor',
@@ -664,14 +663,14 @@ export default {
   Uppercase: 'Mayúsculas',
   'Bulleted list': 'Lista con viñetas',
   'Numbered list': 'Lista numerada',
-  'Search all commands (Ctrl+K)': 'Buscar en todos los comandos (Ctrl+K)',
+  'Search all commands (⌘K)': 'Buscar en todos los comandos (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Tienes cambios sin guardar — haz clic para guardar ahora',
   'All changes saved — click to save again':
     'Todos los cambios guardados — haz clic para guardar de nuevo',
   'Unsaved changes': 'Cambios sin guardar',
   Saved: 'Guardado',
-  'Present full screen (Ctrl+Alt+P)': 'Presentar en pantalla completa (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Presentar en pantalla completa (Ctrl+Alt+P)',
   'Export design': 'Exportar diseño',
   'Page background color': 'Color de fondo de la página',
   'Text color': 'Color del texto',
@@ -903,9 +902,9 @@ export default {
   'Pick the effect to add.': 'Elige el efecto que quieres agregar.',
   // ── slide show tools
   Pen: 'Lápiz',
-  'Pen (Ctrl+P)': 'Lápiz (Ctrl+P)',
+  'Pen (⌘P)': 'Lápiz (Ctrl+P)',
   'Laser pointer': 'Puntero láser',
-  'Laser pointer (Ctrl+L)': 'Puntero láser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Puntero láser (Ctrl+L)',
   'Black screen': 'Pantalla en negro',
   'Black screen (B)': 'Pantalla en negro (B)',
   'Slide show tools': 'Herramientas de presentación',
@@ -937,7 +936,7 @@ export default {
   Dissolve: 'Disolver',
   Random: 'Aleatorio',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Copiar formato (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Copiar formato (Ctrl+Shift+C)',
   'Reset slide': 'Restablecer diapositiva',
   'Dash dot': 'Guion y punto',
   // ── find and replace
@@ -2540,7 +2539,7 @@ export default {
   'Add auto layout': 'Añadir diseño automático',
   'Removes auto layout; every element stays where it is':
     'Quita el diseño automático; todos los elementos permanecen en su sitio',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Organiza el grupo en una fila o una columna (Shift+A)',
   'Ungroup (keeps positions)': 'Desagrupar (conservar posiciones)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2879,7 +2878,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Añade texto o suelta un vídeo. Las escenas se reproducen una tras otra; ajusta su duración en la línea de tiempo.',
   'Play full screen': 'Reproducir en pantalla completa',
-  'Play full screen (Ctrl+Alt+P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Suelta aquí tu imagen',
   'Drop your video here': 'Suelta aquí tu vídeo',

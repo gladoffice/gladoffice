@@ -78,6 +78,7 @@ import {
   HeadingEnterNextStyle,
   EnterReplacesSelection,
   WordEditorShortcuts,
+  MacReplaceKey,
 } from './extensions/keyboard'
 import { DocParagraph, DocHeading, DocListItem } from './extensions/block-nodes'
 import { LineFactorExtension } from './extensions/line-factor'
@@ -112,6 +113,7 @@ export {
   HeadingEnterNextStyle,
   EnterReplacesSelection,
   WordEditorShortcuts,
+  MacReplaceKey,
 } from './extensions/keyboard'
 export { DocParagraph, DocHeading, DocListItem } from './extensions/block-nodes'
 export type { ListNumberingStorage } from './extensions/block-nodes'
@@ -291,6 +293,7 @@ export const editorExtensions = withHtmlInertAttributes([
   AutoLinkOnDelimiter,
   AutoCorrectExtension,
   WordEditorShortcuts,
+  MacReplaceKey,
   CaretMarksMemory,
   ColumnLayoutExtension,
   TabStopExtension,

@@ -36,7 +36,7 @@
   import { insertAssetFromPicker } from '../../store/insert-asset'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
-  import { platformKeys } from '../../utils/platform-keys'
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
 
@@ -76,7 +76,10 @@
         actionsFor(id).map((entry) =>
           entry === 'separator' || !entry.shortcut
             ? entry
-            : { ...entry, shortcut: platformKeys(entry.shortcut) },
+            : {
+                ...entry,
+                shortcut: platformShortcuts(entry.shortcut, normalizeLang(editor.locale)),
+              },
         ),
     })),
   )

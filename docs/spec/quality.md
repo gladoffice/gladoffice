@@ -1072,6 +1072,42 @@ library controls are links to the library route that handle only a plain click`
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
 
+## Shortcut display
+
+Owner requirement, 2026-11-20: every keyboard shortcut the app shows follows the user's
+system, wherever it shows it: tooltips, accessible names that name keys, menu rows (the
+shared MenuBar and File menus), ribbon tips (Docs, Sheets), the Keyboard shortcuts list
+of every editor, command palette and command search rows, hints and notices ("press
+⌘K"), onboarding and empty-state text.
+
+- **On Apple systems** (`IS_MAC`, i18n.md): ⌘ for Ctrl, ⌥ for Alt, ⇧ for Shift and ⌃ for
+  the Control key itself, the glyphs in the order macOS menus use (⌃⌥⇧⌘) and no "+"
+  before the key: "⇧⌘S", "⌥⌘R", "⌃⌘F". A modifier held with a mouse action joins it with
+  a hyphen: "⌥-drag", "⇧-click". **On Windows, Linux and the rest**: "Ctrl+Shift+S",
+  "Alt+drag", in Ctrl, Alt, Shift order and the UI language's key names (i18n.md,
+  Keyboard key names).
+- **One formatter**: `platformShortcuts(text, lang)` in `@gladoffice/i18n`. Every
+  translator passes its strings through it (`createI18n`, the lazy strings, the artboard's
+  `t`, Docs, Sheets, Music, the AI panel …) and so does every key label code builds
+  (menu rows, list rows, tips). No editor keeps its own formatter.
+- **Sources write Mac notation**: English dictionaries and UI code write the glyphs in that
+  order, never "Ctrl+", "Alt+", "Shift+" or "Cmd". Where a binding differs by system
+  (the ribbon toggle, ⌥⌘R on a Mac and Ctrl+F1 elsewhere; the Docs list's `win` keys),
+  the other systems' chord may be written Windows-style and still goes through the
+  formatter. Translations follow English through the translation queue; the formatter
+  does not read Windows chords on a Mac (that would add about 170 B Brotli to every first
+  open).
+- **Literal on purpose**: the shortcuts list's footnote "On a Mac, use ⌘ for Ctrl and ⌥
+  for Alt." (`tLiteral`), `aria-keyshortcuts` values (ARIA's own key names), the CLI's
+  terminal help, and the style site, which has no system detection and names both.
+- **Display and binding agree**: where a label shows ⌘, the handler takes `metaKey` on
+  Apple systems; a ⌃ label is bound to `ctrlKey`.
+- Acceptance: (`packages/i18n/tests/i18n.test.ts`) `the shortcut formatter writes the Mac,
+Windows and Linux forms`; (`tools/tests/check-shortcut-notation.test.mjs`) `UI code and
+English strings write shortcuts in Mac notation`, `the shortcut scan reports Windows
+chords, Cmd and glyphs out of order`; each editor's `… shows Mac keys on a Mac` test
+  (one tooltip and one row of its Keyboard shortcuts list).
+
 ## Long actions
 
 Every editor follows shell.md, Long actions give immediate, visible progress (owner

@@ -3320,8 +3320,8 @@
       "note": "tooltip of toolbar.context.Group"
     },
     {
-      "id": "toolbar.context.Format Painter (Ctrl+Shift+C)",
-      "label": "Format Painter (Ctrl+Shift+C)",
+      "id": "toolbar.context.Format Painter (⇧⌘C)",
+      "label": "Format Painter (⇧⌘C)",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
@@ -3330,8 +3330,8 @@
       "status": "covered"
     },
     {
-      "id": "toolbar.context.Paste style (Ctrl+Alt+V)",
-      "label": "Paste style (Ctrl+Alt+V)",
+      "id": "toolbar.context.Paste style (⌥⌘V)",
+      "label": "Paste style (⌥⌘V)",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
@@ -3430,8 +3430,8 @@
       "note": "via updateElements({ locked: true })"
     },
     {
-      "id": "toolbar.context.Duplicate (Ctrl+D)",
-      "label": "Duplicate (Ctrl+D)",
+      "id": "toolbar.context.Duplicate (⌘D)",
+      "label": "Duplicate (⌘D)",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
@@ -4749,8 +4749,8 @@
       "status": "covered"
     },
     {
-      "id": "toolbar.top.Search all commands (Ctrl+K)",
-      "label": "Search all commands (Ctrl+K)",
+      "id": "toolbar.top.Search all commands (⌘K)",
+      "label": "Search all commands (⌘K)",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
@@ -6345,8 +6345,8 @@
       "note": "via editGround + setBorder"
     },
     {
-      "id": "responsive.frame.Lays out the group as a row or a column (Shift+A)",
-      "label": "Lays out the group as a row or a column (Shift+A)",
+      "id": "responsive.frame.Lays out the group as a row or a column (⇧A)",
+      "label": "Lays out the group as a row or a column (⇧A)",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/FrameControls.svelte",
       "tests": [],

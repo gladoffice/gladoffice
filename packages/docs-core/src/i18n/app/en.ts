@@ -444,7 +444,7 @@ export const en = {
   appMatchCase: 'Match case',
   appWholeWord: 'Whole words only',
   appNoResults: 'No results',
-  appPrevMatch: 'Previous (Shift+Enter)',
+  appPrevMatch: 'Previous (⇧↩)',
   appNextMatch: 'Next (Enter)',
   appCloseEsc: 'Close (Esc)',
   appReplacePlaceholder: 'Replace with',

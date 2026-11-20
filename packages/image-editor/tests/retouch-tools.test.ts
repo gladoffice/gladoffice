@@ -27,7 +27,8 @@ function context(doc: PictureDoc, size = 6) {
     busy: false,
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
-    select: (m: Uint8Array, mode: 'replace' | 'add' | 'subtract') => (doc.selection = combine(doc.selection, m, mode)),
+    select: (m: Uint8Array, mode: 'replace' | 'add' | 'subtract') =>
+      (doc.selection = combine(doc.selection, m, mode)),
     setSelection: (m: Uint8Array | null) => (doc.selection = m),
     recomposite() {},
     draw() {},
@@ -62,16 +63,23 @@ const p = (x: number, y: number, extra: Partial<ToolPointer> = {}): ToolPointer 
 /** a picture whose every pixel has its own colour: (6x, 8y, 100) */
 function pattern(w: number, h: number): Pixels {
   const px = blank(w, h)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.data.set([6 * x, 8 * y, 100, 255], (y * w + x) * 4)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) px.data.set([6 * x, 8 * y, 100, 255], (y * w + x) * 4)
   return px
 }
 const colour = (x: number, y: number) => [6 * x, 8 * y, 100, 255]
 
 /** a stroke from a to b, the moves one pixel apart */
-async function drag(tool: { down(p: ToolPointer): void; move(p: ToolPointer): void; up(p: ToolPointer): unknown }, a: [number, number], b: [number, number], keep = false) {
+async function drag(
+  tool: { down(p: ToolPointer): void; move(p: ToolPointer): void; up(p: ToolPointer): unknown },
+  a: [number, number],
+  b: [number, number],
+  keep = false,
+) {
   tool.down(p(...a))
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])))
-  for (let i = 1; i <= n; i++) tool.move(p(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n))
+  for (let i = 1; i <= n; i++)
+    tool.move(p(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n))
   if (!keep) await tool.up(p(...b, { buttons: 0 }))
 }
 
@@ -139,7 +147,8 @@ describe('retouch tools', () => {
         const v = clean(x, y)
         px.data.set([v, v, v, 255], (y * w + x) * 4)
       }
-    for (let y = 28; y < 36; y++) for (let x = 28; x < 36; x++) px.data.set([255, 0, 0, 255], (y * w + x) * 4)
+    for (let y = 28; y < 36; y++)
+      for (let x = 28; x < 36; x++) px.data.set([255, 0, 0, 255], (y * w + x) * 4)
     const doc = new PictureDoc(w, h, px)
     const { ctx } = context(doc, 16)
     const tool = heal(ctx)
@@ -172,7 +181,8 @@ describe('retouch tools', () => {
     const stripe = (x: number) => (x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255])
     const px = blank(w, h)
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.data.set(stripe(x), (y * w + x) * 4)
-    for (let y = 44; y < 52; y++) for (let x = 42; x < 54; x++) px.data.set([128, 0, 128, 255], (y * w + x) * 4)
+    for (let y = 44; y < 52; y++)
+      for (let x = 42; x < 54; x++) px.data.set([128, 0, 128, 255], (y * w + x) * 4)
     const doc = new PictureDoc(w, h, px)
     const { ctx } = context(doc, 14)
     const seen: number[] = []
@@ -188,7 +198,8 @@ describe('retouch tools', () => {
     expect(doc.history.size).toBe(0)
     await tool.up(p(52, 48, { buttons: 0 }))
     let err = 0
-    for (let y = 44; y < 52; y++) for (let x = 42; x < 54; x++) err += Math.abs(at(doc.layer.pixels, x, y)[1]! - stripe(x)[1]!)
+    for (let y = 44; y < 52; y++)
+      for (let x = 42; x < 54; x++) err += Math.abs(at(doc.layer.pixels, x, y)[1]! - stripe(x)[1]!)
     expect(err / 96).toBeLessThan(40)
     // only the area near the stroke was searched
     expect(seen[0]).toBeLessThan(w)
@@ -207,7 +218,9 @@ describe('retouch tools', () => {
     ctx.cancellable = () => abort.signal
     const tool = spotHeal(ctx, (picture, _hole, onProgress, signal) => {
       onProgress?.(0.4)
-      return new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
+      return new Promise((_, reject) =>
+        signal?.addEventListener('abort', () => reject(signal.reason)),
+      )
     })
     await drag(tool, [20, 20], [26, 20], true)
     const done = tool.up(p(26, 20, { buttons: 0 }))
@@ -230,9 +243,11 @@ describe('retouch pack', () => {
   it('the retouch tools reach the rail with their options in one row', async () => {
     stubBrowser()
     const { root, $ } = mountEditor({ packs: [retouch] })
-    const shown = () => root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
+    const shown = () =>
+      root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
     const bar = $('[data-pe-options]')!
-    const fields = () => [...bar.querySelectorAll('input, select')].map((e) => (e as HTMLInputElement).type)
+    const fields = () =>
+      [...bar.querySelectorAll('input, select')].map((e) => (e as HTMLInputElement).type)
     await press('j')
     expect(shown()).toBe('spotHeal')
     // each tool loads when first chosen
@@ -240,15 +255,31 @@ describe('retouch pack', () => {
     await waitFor(() => expect(fields()).toEqual(['range', 'number', 'checkbox']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    await waitFor(() => expect(fields()).toEqual(['range', 'number', 'range', 'checkbox', 'select-one']))
+    await waitFor(() =>
+      expect(fields()).toEqual(['range', 'number', 'range', 'checkbox', 'select-one']),
+    )
     await press('s')
     expect(shown()).toBe('stamp')
-    await waitFor(() => expect(fields()).toEqual(['range', 'number', 'range', 'range', 'checkbox', 'select-one']))
+    await waitFor(() =>
+      expect(fields()).toEqual(['range', 'number', 'range', 'range', 'checkbox', 'select-one']),
+    )
     expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
     // painting without a source says how to set one
     const canvas = root.querySelector('canvas')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 145, button: 0, buttons: 1, pointerId: 1 })
-    await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 145, button: 0, buttons: 0, pointerId: 1 })
-    expect($('.pe-notice')?.textContent).toBe('Alt-click to set the source')
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 145,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    await fireEvent.pointerUp(canvas, {
+      clientX: 190,
+      clientY: 145,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+    })
+    expect($('.pe-notice')?.textContent).toBe('Alt+click to set the source')
   })
 })

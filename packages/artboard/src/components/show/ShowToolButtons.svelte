@@ -22,7 +22,7 @@
   } = $props()
 </script>
 
-{#each [{ tool: 'pen', icon: PenLine, label: t('Pen'), title: t('Pen (Ctrl+P)') }, { tool: 'laser', icon: Pointer, label: t('Laser pointer'), title: t('Laser pointer (Ctrl+L)') }] as const as b (b.tool)}
+{#each [{ tool: 'pen', icon: PenLine, label: t('Pen'), title: t('Pen (⌘P)') }, { tool: 'laser', icon: Pointer, label: t('Laser pointer'), title: t('Laser pointer (⌘L)') }] as const as b (b.tool)}
   <button
     type="button"
     aria-label={b.label}

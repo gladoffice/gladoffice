@@ -63,7 +63,11 @@ const EVIDENCE: Record<string, Evidence[]> = {
   clear: [{ clear: 'Delete' }, { clear: 'Backspace' }],
   repeat: [{ univer: 'sheets-ui', binding: 'id: RepeatLastActionCommand.id' }],
   find: [{ univer: 'find-replace', binding: 'binding: KeyCode.F | MetaKeys.CTRL_COMMAND' }],
-  replace: [{ univer: 'find-replace', binding: 'binding: KeyCode.H | MetaKeys.CTRL_COMMAND' }],
+  replace: [
+    { univer: 'find-replace', binding: 'binding: KeyCode.H | MetaKeys.CTRL_COMMAND' },
+    // ⌃H on a Mac, where ⌘H hides the app
+    { univer: 'find-replace', binding: 'mac: KeyCode.H | MetaKeys.MAC_CTRL' },
+  ],
   'go-to': [g('KeyG', { mod: true }), g('F5')],
   'flash-fill': [g('KeyE', { mod: true })],
   'edit-cell': [{ univer: 'sheets-ui', binding: 'binding: KeyCode.F2' }],

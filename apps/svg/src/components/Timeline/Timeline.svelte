@@ -533,7 +533,8 @@
   function handleWheel(event: WheelEvent) {
     if (!scroll) return
     const element = scroll
-    if (event.ctrlKey) {
+    // ⌘ or Ctrl, as the list says (⌘-wheel on a Mac; a trackpad pinch arrives with Ctrl)
+    if (event.ctrlKey || event.metaKey) {
       event.preventDefault()
       const bounds = element.getBoundingClientRect()
       const pointerX = Math.max(0, event.clientX - bounds.left - labelWidth)

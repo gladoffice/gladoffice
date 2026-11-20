@@ -205,7 +205,7 @@
         role="presentation"
       >
         <IconBtn
-          label={t('Format Painter (Ctrl+Shift+C)')}
+          label={t('Format Painter (⇧⌘C)')}
           active={!!ui.painter}
           onclick={() => {
             if (ui.painter) return void (ui.painter = null)
@@ -218,7 +218,7 @@
       </span>
       {#if editor.copiedStyle}
         <IconBtn
-          label={t('Paste style (Ctrl+Alt+V)')}
+          label={t('Paste style (⌥⌘V)')}
           data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
           onclick={pasteStyleAction}
         >
@@ -377,7 +377,7 @@
       <IconBtn label={t('Lock')} onclick={() => editor.updateElements(ids, { locked: true })}>
         <Icon icon={LockOpen} size={15} />
       </IconBtn>
-      <IconBtn label={t('Duplicate (Ctrl+D)')} onclick={() => editor.duplicateSelection()}>
+      <IconBtn label={t('Duplicate (⌘D)')} onclick={() => editor.duplicateSelection()}>
         <Icon icon={Copy} size={15} />
       </IconBtn>
       <IconBtn label={t('Delete')} onclick={() => deleteWithUndo(ids)}>

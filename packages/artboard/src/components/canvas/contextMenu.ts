@@ -29,11 +29,8 @@ import { linkHost } from '../../media/link-host'
 import { svgArtworkOf } from '../../media/artwork'
 import { FEATURE_3D, FEATURE_LIVING, FEATURE_SVG } from '@gladoffice/platform/features'
 import { openLivingPanel } from '../panels/living-open'
-import { IS_MAC } from '@gladoffice/i18n'
-
-const MOD = IS_MAC ? '⌘' : 'Ctrl+'
-const ALT = IS_MAC ? '⌥' : 'Alt+'
-const SHIFT = IS_MAC ? '⇧' : 'Shift+'
+import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
+import { locale } from '../../i18n/locale.svelte'
 
 /** Right-click menu for the canvas: element actions, or page actions on empty space. */
 export function openCanvasMenu(
@@ -76,7 +73,7 @@ export function openCanvasMenu(
       : []),
     {
       label: t('Cut'),
-      shortcut: `${MOD}X`,
+      shortcut: '⌘X',
       disabled: locked,
       // the copy event marks the system clipboard as holding the editor's elements
       onClick: () => {
@@ -86,13 +83,13 @@ export function openCanvasMenu(
     },
     {
       label: t('Copy'),
-      shortcut: `${MOD}C`,
+      shortcut: '⌘C',
       onClick: () => {
         editor.copySelection()
         document.execCommand('copy')
       },
     },
-    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
+    { label: t('Paste'), shortcut: '⌘V', onClick: () => editor.paste() },
     'divider',
   ]
   if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
@@ -105,14 +102,14 @@ export function openCanvasMenu(
     )
   items.push('divider')
   if (els.length > 1)
-    items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
+    items.push({ label: t('Group'), shortcut: '⌘G', onClick: () => editor.groupSelection() })
   if (single?.type === 'group') {
     // a menu or an accordion keeps its group; a layout frame fixes its positions first
     const kept = keepsItsGroup(single.id)
     const why = t('A menu or an accordion keeps its group and auto layout')
     items.push({
       label: single.autoLayout ? t('Ungroup (keeps positions)') : t('Ungroup'),
-      shortcut: `${MOD}${SHIFT}G`,
+      shortcut: '⇧⌘G',
       disabled: kept || locked,
       ...(kept ? { hint: why } : {}),
       onClick: () => editor.ungroupSelection(),
@@ -127,29 +124,29 @@ export function openCanvasMenu(
     else if (preview.offered && preview.bp === 'desktop' && !locked)
       items.push({
         label: t('Add auto layout'),
-        shortcut: `${SHIFT}A`,
+        shortcut: '⇧A',
         onClick: () => void toggleAutoLayout(single.id, true),
       })
   }
   items.push(
     {
       label: t('Bring to front'),
-      shortcut: `${MOD}${SHIFT}]`,
+      shortcut: '⇧⌘]',
       onClick: () => editor.reorderElements(ids, 'front'),
     },
     {
       label: t('Bring forward'),
-      shortcut: `${MOD}]`,
+      shortcut: '⌘]',
       onClick: () => editor.reorderElements(ids, 'forward'),
     },
     {
       label: t('Send backward'),
-      shortcut: `${MOD}[`,
+      shortcut: '⌘[',
       onClick: () => editor.reorderElements(ids, 'backward'),
     },
     {
       label: t('Send to back'),
-      shortcut: `${MOD}${SHIFT}[`,
+      shortcut: '⇧⌘[',
       onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
@@ -260,10 +257,10 @@ export function openCanvasMenu(
   items.push({ label: t('New comment'), onClick: newComment })
   items.push(
     'divider',
-    { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
+    { label: t('Copy style'), shortcut: '⌥⌘C', onClick: copyStyleAction },
     {
       label: t('Paste style'),
-      shortcut: `${MOD}${ALT}V`,
+      shortcut: '⌥⌘V',
       disabled: !editor.copiedStyle || locked,
       onClick: pasteStyleAction,
     },
@@ -279,7 +276,7 @@ export function openCanvasMenu(
       : []),
     {
       label: t('Duplicate'),
-      shortcut: `${MOD}D`,
+      shortcut: '⌘D',
       onClick: () => editor.duplicateSelection(),
     },
     locked
@@ -310,8 +307,8 @@ export function pageItems(): MenuItem[] {
   /** a video's pages are its scenes (docs/spec/video.md, 2) */
   const scene = isVideo(editor.doc)
   return [
-    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
-    { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
+    { label: t('Paste'), shortcut: '⌘V', onClick: () => editor.paste() },
+    { label: t('Select all'), shortcut: '⌘A', onClick: () => editor.selectAll() },
     'divider',
     {
       label: ui.ruler ? t('Hide ruler') : t('Show ruler'),
@@ -390,10 +387,10 @@ export function pageItems(): MenuItem[] {
     // a video plays full screen (docs/spec/video.md, 2)
     {
       label: scene ? t('Play full screen') : t('Present'),
-      shortcut: `${MOD}${ALT}P`,
+      shortcut: '⌥⌘P',
       onClick: () => (ui.presenting = true),
     },
-    { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
+    { label: t('All commands…'), shortcut: '⌘K', onClick: () => (ui.dialog = 'commands') },
   ]
 }
 
@@ -463,33 +460,35 @@ export function openTextMenu(x: number, y: number, id: string) {
       if (e.type === 'text') e.listStyle = e.listStyle === style ? 'none' : style
     })
   showContextMenu(x, y, [
-    { label: t('Cut'), shortcut: `${MOD}X`, onClick: () => document.execCommand('cut') },
-    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => document.execCommand('copy') },
+    { label: t('Cut'), shortcut: '⌘X', onClick: () => document.execCommand('cut') },
+    { label: t('Copy'), shortcut: '⌘C', onClick: () => document.execCommand('copy') },
     {
       label: t('Paste'),
-      shortcut: `${MOD}V`,
+      shortcut: '⌘V',
       onClick: () =>
         void navigator.clipboard
           ?.readText()
           .then((text) => document.execCommand('insertText', false, text))
-          .catch(() => toast(t('Press {key} to paste', { key: `${MOD}V` }))),
+          .catch(() =>
+            toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) })),
+          ),
     },
     'divider',
-    { label: t('Bold'), shortcut: `${MOD}B`, onClick: () => toggleText([id], el, 'bold') },
-    { label: t('Italic'), shortcut: `${MOD}I`, onClick: () => toggleText([id], el, 'italic') },
+    { label: t('Bold'), shortcut: '⌘B', onClick: () => toggleText([id], el, 'bold') },
+    { label: t('Italic'), shortcut: '⌘I', onClick: () => toggleText([id], el, 'italic') },
     {
       label: t('Underline'),
-      shortcut: `${MOD}U`,
+      shortcut: '⌘U',
       onClick: () => toggleText([id], el, 'underline'),
     },
     'divider',
     { label: t('Bulleted list'), onClick: () => list('bullet') },
     { label: t('Numbered list'), onClick: () => list('number') },
-    { label: t('Link'), shortcut: `${MOD}K`, onClick: () => clickToolbar('link') },
+    { label: t('Link'), shortcut: '⌘K', onClick: () => clickToolbar('link') },
     'divider',
     {
       label: t('Select all'),
-      shortcut: `${MOD}A`,
+      shortcut: '⌘A',
       onClick: () => document.execCommand('selectAll'),
     },
   ])

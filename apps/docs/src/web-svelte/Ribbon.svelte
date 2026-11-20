@@ -28,7 +28,7 @@
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
   import { FEATURE_3D } from '@gladoffice/platform/features'
-  import { IS_MAC } from '@gladoffice/i18n'
+  import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
   import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
@@ -218,11 +218,14 @@
     setDensity(before === 'collapsed' ? 'full' : 'collapsed')
   }
   function tabTip(selected: boolean) {
-    if (density === 'collapsed') return `${t('ribbonExpand')} (${isMac ? '⌥⌘R' : 'Ctrl+F1'})`
+    // Word's keys (ribbon-density.ts): ⌥⌘R and ⌥⌘K on a Mac, Ctrl+F1 and Ctrl+Alt+K elsewhere
+    const collapse = platformShortcuts(isMac ? '⌥⌘R' : 'Ctrl+F1', props.lang)
+    const compact = platformShortcuts('⌥⌘K', props.lang)
+    if (density === 'collapsed') return `${t('ribbonExpand')} (${collapse})`
     if (!selected) return undefined
     return density === 'compact'
-      ? `${t('ribbonExpandFull')} (${isMac ? '⌥⌘K' : 'Ctrl+Alt+K'})`
-      : `${t('ribbonCollapse')} (${isMac ? '⌥⌘R' : 'Ctrl+F1'}) · ${t('ribbonCompact')} (${isMac ? '⌥⌘K' : 'Ctrl+Alt+K'})`
+      ? `${t('ribbonExpandFull')} (${compact})`
+      : `${t('ribbonCollapse')} (${collapse}) · ${t('ribbonCompact')} (${compact})`
   }
   function tabKey(event: KeyboardEvent) {
     if (event.isComposing || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return

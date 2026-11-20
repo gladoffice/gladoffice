@@ -2,7 +2,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
-  import { platformKeys } from '../../utils/platform-keys'
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   const editor = getEditor()
   const { t } = editor
 
@@ -104,7 +104,7 @@
     title: t(group.labelKey),
     rows: group.rows.map(([shortcut, action]) => ({
       label: t(action),
-      keys: [platformKeys(t(shortcut))],
+      keys: [platformShortcuts(t(shortcut), normalizeLang(editor.locale))],
     })),
   }))}
   {onClose}

@@ -230,10 +230,11 @@
           class:active={collapse.tabActive(tab.id === current.id)}
           aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
           class:contextual={tab.contextual !== undefined}
-          data-tip={collapse.tabTip(tab.id === current.id, {
-            collapse: t('appRibbonCollapse'),
-            expand: t('appRibbonExpand'),
-          })}
+          data-tip={collapse.tabTip(
+            tab.id === current.id,
+            { collapse: t('appRibbonCollapse'), expand: t('appRibbonExpand') },
+            chrome.lang,
+          )}
           onclick={() => {
             collapse.onTabPress(tab.id === current.id)
             activeTab = tab.id

@@ -949,7 +949,8 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
-  data-file-drop data-command="canvas.marquee"
+  data-file-drop
+  data-command="canvas.marquee"
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,
@@ -1039,7 +1040,7 @@
             {/if}
             <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
             <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
-              {t('Right-click or press Ctrl+K for every command')}
+              {t('Right-click or press ⌘K for every command')}
             </p>
           </div>
           {#if offersNewSizes(editor.doc)}

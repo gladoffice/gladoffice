@@ -240,7 +240,7 @@ export const en = {
   tlPlay: 'Play',
   tlPause: 'Pause',
   tlSpace: 'Space',
-  tlWheel: 'Ctrl + wheel',
+  tlWheel: '⌘-wheel',
   tlLoop: 'Loop',
   tlTime: '{seconds} s · frame {frame}',
   tlDuration: 'Length (s)',
