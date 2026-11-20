@@ -109,7 +109,7 @@ geometry) and commits the result as one undo step. The code is in
   document, an opened file, a PowerPoint deck) or there is no library, the action is
   disabled (`aria-disabled`) with a tooltip that says why.
 - **Reset design** (`editor.resetDesign(ids = selection)`; the element context menu under
-  Copy style and Paste style, and the command palette) makes the selected elements on the
+  Copy style and Paste style) makes the selected elements on the
   current page, and every element inside a selected group, follow the document's design
   again: `custom` is removed (every look property, `runs`, and `generated`, `chart`,
   `rows`, `adjust`: `LOOK_KEYS` of utils/custom.ts; a picture chosen by hand stays), the

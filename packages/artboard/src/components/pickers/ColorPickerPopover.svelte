@@ -40,7 +40,7 @@
       type="button"
       title={t(label)}
       aria-label={t(label)}
-      data-command={command}
+      data-command={command ?? `picker.color.${label}`}
       class="swatch"
       class:open
       style:background={fillToCss(value)}

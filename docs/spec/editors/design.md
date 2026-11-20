@@ -18,7 +18,7 @@ Part of [editors.md](../editors.md).
   (`e2e/web/tab-names.spec.ts`), `rename names the document without an undo step`
   (`packages/artboard/src/mount.test.ts`).
 - **Bulk create** (owner decision, 2026-11-09): offered in Design and Slides, never in
-  Website & App. It is always in the File menu and the command palette; the page toolbar
+  Website & App. It is always in the File menu (and found by command search); the page toolbar
   shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
   left in RTL), after any Make page responsive control; on phones the bar scrolls
   horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
@@ -32,7 +32,7 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   (`packages/artboard/src/components/lazy-parts.ts`, `lazyPart` from
   `@gladoffice/ui/svelte/lazy-part`, the helper Docs uses): the dialogs (Export, Print,
   Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
-  the command palette, Shortcuts, Insert table, Embed, Chart data), the recording bar,
+  Shortcuts, Insert table, Embed, Chart data), the recording bar,
   the show (Present, the web presentation, Presenter view), the slide sorter and outline
   views, the side panels but Templates (and My templates in it, which only a deck shows),
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in

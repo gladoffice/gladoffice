@@ -40,6 +40,7 @@
       title={t(o.title, { name: t(o.label), width: w, height: o.height })}
       aria-label={t(o.label)}
       data-width={o.icon}
+      data-command="responsive.width.{o.label}"
       onclick={() => preview.show(w, o.height)}
       class="width-btn"
       class:pressed={pressed(o)}

@@ -188,7 +188,7 @@
   {/if}
   <div class="label qr-label">{t('QR code')}</div>
   <div class="inset">
-    <button type="button" onclick={insertQr} class="qr">
+    <button type="button" onclick={insertQr} data-command="panel.icons.Add a QR code" class="qr">
       <Icon icon={QrCode} size={22} class="qr-icon" />
       <span>
         <span class="qr-title">{t('Add a QR code')}</span>

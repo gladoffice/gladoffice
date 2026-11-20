@@ -14,13 +14,14 @@
 </script>
 
 <div class="panel-rail">
-  <div class="rail">
+  <div class="rail" role="group" aria-label={t('Side panel')}>
     {#each shownTabs() as tab (tab.id)}
       {@const active = editor.activePanel === tab.id}
       <button
         type="button"
         title={t(tab.label)}
         aria-pressed={active}
+        data-command="panel.tab.{tab.id}"
         onclick={() => (editor.activePanel = active ? null : tab.id)}
         class="tab"
         class:active
@@ -29,7 +30,9 @@
           <Icon icon={tab.icon} size={16} />
           {#if tab.id === 'comments' && editor.page?.comments?.length}
             <!-- the slide's comment count -->
-            <span data-comment-count class="artboard-comment-count">{editor.page.comments.length}</span>
+            <span data-comment-count class="artboard-comment-count"
+              >{editor.page.comments.length}</span
+            >
           {/if}
         </span>
         <!-- a long word (Kommentare, Animationen) breaks rather than running out of the rail -->

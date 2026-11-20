@@ -143,7 +143,11 @@
   {el}
 />
 {#if !pie && chart.type !== 'scatter'}
-  <IconBtn label={t('Switch Row/Column')} onclick={() => change(switchRowColumn)}>
+  <IconBtn
+    label={t('Switch Row/Column')}
+    data-command="toolbar.chart.Switch Row/Column"
+    onclick={() => change(switchRowColumn)}
+  >
     <Icon icon={ArrowLeftRight} size={15} />
   </IconBtn>
 {/if}

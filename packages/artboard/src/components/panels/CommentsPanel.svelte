@@ -83,6 +83,7 @@
       placeholder={t('Start a conversation')}
       aria-label={t('New comment')}
       data-comment-text
+      data-command="panel.comments.New comment"
       class="comment-input"
       onkeydown={(e) => {
         e.stopPropagation()

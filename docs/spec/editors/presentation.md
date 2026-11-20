@@ -27,7 +27,7 @@ Part of [editors.md](../editors.md).
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
 - **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
-  bar button, File › Resize design, the canvas menu and the command palette) offers every
+  bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
   custom size); in Video only the video sizes; Website & App have no Resize at all, since
   the width preview shows other screens and a resize would only scale the page (`resize
@@ -216,7 +216,7 @@ its inner edge and keeps its width per kind` (`panels/deck.test.ts`); the same t
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
-    the command palette), it is named as the shell's tab is, "Untitled presentation" in
+    the shell's command palette), it is named as the shell's tab is, "Untitled presentation" in
     the interface language, so its first save suggests `Untitled presentation.glad`.
     Taking a template whole names a document that still has its untitled name after the
     template, as it does a design. Acceptance: `a new deck saves as Untitled

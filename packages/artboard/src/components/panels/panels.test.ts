@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Design editor panels the parity audit found without a test: Text, Layers, the
-// status bar and the command palette, driven through the mounted editor.
+// Design editor panels the parity audit found without a test: Text, Layers and the
+// status bar, driven through the mounted editor.
 import type { Platform } from '@gladoffice/platform'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -287,24 +287,6 @@ describe('design panels', () => {
     const number = new Intl.NumberFormat('fr').format(1000)
     expect(host.textContent).toContain(`Site web (${number})`)
     expect(host.textContent).toContain('Appli mobile (1)')
-  })
-
-  it('the command palette finds and runs a command', async () => {
-    await open()
-    ui.dialog = 'commands'
-    flushSync()
-    await tick()
-    const input = document.body.querySelector<HTMLInputElement>('[role="dialog"] input')!
-    input.value = 'add rect'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    flushSync()
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-    flushSync()
-    // the command runs on the next frame, once the palette has closed
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-    flushSync()
-    expect(elements().at(-1)?.type).toBe('shape')
-    expect(ui.dialog).toBeNull()
   })
 
   it('editor dialogs are named modal dialogs that take focus and give it back', async () => {

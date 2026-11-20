@@ -82,6 +82,7 @@
   label={orbiting ? t('Done') : t('Turn|3D model')}
   active={orbiting}
   data-model3d-turn
+  data-command="model3d.Turn"
   onclick={() => (orbiting ? stopOrbit() : startOrbit(el.id))}
 >
   <Icon icon={orbiting ? Check : Rotate3d} size={15} />
@@ -170,7 +171,12 @@
     <Icon icon={Replace} size={15} />
   </IconBtn>
   {#if openLinked}
-    <IconBtn label={t('Edit in 3D editor')} data-model3d-edit onclick={editIn3d}>
+    <IconBtn
+      label={t('Edit in 3D editor')}
+      data-model3d-edit
+      data-command="model3d.Edit in 3D editor"
+      onclick={editIn3d}
+    >
       <Icon icon={Box} size={15} />
     </IconBtn>
   {/if}

@@ -22,27 +22,34 @@
   )
 </script>
 
-<div class="header">
-  <h2 class="title">
-    {t(title)}
-  </h2>
-  {#if id === 'templates'}<OpenTemplateLibrary />{/if}
-  <button
-    type="button"
-    title={t('Close panel')}
-    aria-label={t('Close panel')}
-    data-command="panel.content.Close panel"
-    onclick={() => (editor.activePanel = null)}
-    class="close"
-  >
-    <Icon icon={X} size={14} />
-  </button>
-</div>
-<div class="artboard-scroll body">
-  {#if lazy}<LazyPart part={lazy} />{:else if id === 'templates'}<TemplatesPanel />{/if}
+<!-- the panel, named for command search's paths (command-search.md) -->
+<div role="region" aria-label={t(title)} class="panel-region">
+  <div class="header">
+    <h2 class="title">
+      {t(title)}
+    </h2>
+    {#if id === 'templates'}<OpenTemplateLibrary />{/if}
+    <button
+      type="button"
+      title={t('Close panel')}
+      aria-label={t('Close panel')}
+      data-command="panel.content.Close panel"
+      onclick={() => (editor.activePanel = null)}
+      class="close"
+    >
+      <Icon icon={X} size={14} />
+    </button>
+  </div>
+  <div class="artboard-scroll body">
+    {#if lazy}<LazyPart part={lazy} />{:else if id === 'templates'}<TemplatesPanel />{/if}
+  </div>
 </div>
 
 <style>
+  .panel-region {
+    display: contents;
+  }
+
   .header {
     display: flex;
     align-items: center;

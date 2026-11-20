@@ -1,10 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Command, Download, Play, Presentation, SquarePen } from 'lucide'
+  import { ChevronDown, Download, Play, Presentation, SquarePen } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
-  import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -27,6 +26,7 @@
    * name is its tab's, renamed in the shell (docs/spec/editors.md, Design › No name field).
    */
   const config = getEditorConfig()
+  let bar = $state<HTMLElement>()
 
   const saveAsTemplate = async () => {
     if (editor.masterView) return
@@ -37,7 +37,7 @@
 
 <!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7); the
      2 px gap puts quick access where Docs has it (the right cluster keeps its own gaps) -->
-<header class="gladoffice-file-row">
+<header bind:this={bar} class="gladoffice-file-row">
   {#if config.request}
     {@const request = config.request}
     <FileMenu
@@ -69,7 +69,6 @@
         ...(canBulk(resolveKind(editor.doc))
           ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
           : []),
-        { label: t('Commands'), shortcut: '⌘K', onSelect: () => (ui.dialog = 'commands') },
         // PowerPoint's Save as Template: the deck's style in My templates
         ...(resolveKind(editor.doc) === 'deck'
           ? [{ label: t('Save as template'), onSelect: () => void saveAsTemplate() }]
@@ -87,29 +86,18 @@
     onSave={() => config.request?.('save')}
     onUndo={() => editor.undo()}
     onRedo={() => editor.redo()}
+    search={() => import('../command-search').then((m) => m.source({ bar: () => bar }))}
   />
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
        below 640 px it may shrink and slide in its own row, never the page (320 px) -->
-  <div class="cluster">
+  <div class="cluster" role="group" aria-label={t('Top bar')}>
     {#if preview.offered}
       <!-- a website's preview width (loaded when first shown) -->
       {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}
         <WidthSwitch />
       {/await}
     {/if}
-    <button
-      type="button"
-      onclick={() => (ui.dialog = 'commands')}
-      title={t('Search all commands (Ctrl+K)')}
-      class="commands"
-    >
-      <Icon icon={Command} size={14} />
-      <span class="commands-label">{t('Commands')}</span>
-      <kbd class="commands-kbd">
-        {platformShortcuts('⌘K', locale.current)}
-      </kbd>
-    </button>
 
     {#if config.request}
       <button
@@ -162,6 +150,7 @@
         ? t('Play full screen (Ctrl+Alt+P)')
         : t('Present full screen (Ctrl+Alt+P)')}
       aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
+      data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
       onclick={() => (ui.presenting = true)}
       class="present"
     >
@@ -221,6 +210,7 @@
               type="button"
               class="show-item"
               data-custom-shows-open
+              data-command="toolbar.top.Custom slide show…"
               onclick={() => {
                 close()
                 ui.dialog = 'custom-shows'
@@ -233,6 +223,7 @@
         type="button"
         title={t('Presenter view: notes and the next slide here, slides in a second window')}
         aria-label={t('Presenter view')}
+        data-command="toolbar.top.Presenter view"
         onclick={() => (ui.presenter = true)}
         class="presenter"
       >
@@ -244,6 +235,7 @@
       type="button"
       title={isVideo(editor.doc) ? t('Export video') : t('Export design')}
       aria-label={t('Export')}
+      data-command="toolbar.top.Export"
       onclick={() => (ui.dialog = 'export')}
       class="export"
     >
@@ -275,63 +267,6 @@
       gap: 0.5rem;
       overflow-x: visible;
       flex-shrink: 0;
-    }
-  }
-
-  .commands {
-    display: none;
-    height: 1.75rem;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.5rem;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-400);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (width >= 48rem) {
-    .commands {
-      display: flex;
-    }
-  }
-
-  @media (hover: hover) {
-    .commands:hover {
-      color: var(--color-ink-700);
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .commands-label {
-    display: none;
-  }
-
-  @media (width >= 80rem) {
-    .commands-label {
-      display: inline;
-    }
-  }
-
-  .commands-kbd {
-    display: none;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.25rem;
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--color-ink-400);
-  }
-
-  @media (width >= 80rem) {
-    .commands-kbd {
-      display: inline;
     }
   }
 
