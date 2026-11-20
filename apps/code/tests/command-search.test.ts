@@ -56,6 +56,44 @@ async function open() {
 
 afterEach(() => document.body.replaceChildren())
 
+/** what Run may click (docs/spec/command-search.md, Run), for the owner's review */
+const DIRECT: string[] = [
+  'toolbar.checkSpelling',
+  'toolbar.find',
+  'toolbar.preview',
+  'toolbar.syntax.batch',
+  'toolbar.syntax.c',
+  'toolbar.syntax.cpp',
+  'toolbar.syntax.csharp',
+  'toolbar.syntax.css',
+  'toolbar.syntax.dockerfile',
+  'toolbar.syntax.go',
+  'toolbar.syntax.html',
+  'toolbar.syntax.java',
+  'toolbar.syntax.javascript',
+  'toolbar.syntax.json',
+  'toolbar.syntax.kotlin',
+  'toolbar.syntax.latex',
+  'toolbar.syntax.lua',
+  'toolbar.syntax.makefile',
+  'toolbar.syntax.markdown',
+  'toolbar.syntax.perl',
+  'toolbar.syntax.php',
+  'toolbar.syntax.plain',
+  'toolbar.syntax.powershell',
+  'toolbar.syntax.python',
+  'toolbar.syntax.r',
+  'toolbar.syntax.ruby',
+  'toolbar.syntax.rust',
+  'toolbar.syntax.sql',
+  'toolbar.syntax.swift',
+  'toolbar.syntax.typescript',
+  'toolbar.syntax.xml',
+  'toolbar.syntax.yaml',
+  'toolbar.wrap',
+]
+const CLICKABLE = 'button, a[href], [role^="menuitem"], input[type="checkbox"]'
+
 /** the command ids the editor's English alias file names (read as text: it is not package API) */
 const aliasIds = [
   ...readFileSync(
@@ -113,4 +151,17 @@ describe('Code & Text command search', () => {
     expect(wrap.getAttribute('aria-pressed')).toBe('false')
     handle.dispose()
   })
+
+  it('code: the commands Run can activate', async () => {
+    const { field, handle } = await open()
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    const direct = (await adapter!.commands()).filter((command) => command.direct)
+    expect(direct.map((command) => command.id).sort()).toEqual(DIRECT)
+    for (const command of direct) {
+      const element = await adapter!.reveal(command.id)
+      expect(element?.matches(CLICKABLE), command.id).toBe(true)
+    }
+    handle.dispose()
+  }, 30000)
 })

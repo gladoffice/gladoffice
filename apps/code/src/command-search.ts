@@ -61,6 +61,8 @@ export function source(ctx: CodeSearchContext): CommandSearchSource {
           ...(shortcut ? { shortcut } : {}),
           ...(control.disabled ? { disabled: true } : {}),
           place: 'toolbar',
+          // Run clicks a button that does its command; the Outline and Syntax menus only open
+          direct: !control.hasAttribute('aria-haspopup'),
         })
       }
       // the syntax menu's rows, each a syntax to choose
@@ -73,6 +75,7 @@ export function source(ctx: CodeSearchContext): CommandSearchSource {
           ...command,
           ...(command.id === 'toolbar.syntax.plain' ? nameEn('plainText') : {}),
           path: [t('toolbar'), ...command.path],
+          direct: true,
         })
       // the status bar's pickers
       for (const [id, key] of [
@@ -86,6 +89,8 @@ export function source(ctx: CodeSearchContext): CommandSearchSource {
             ...nameEn(key),
             path: [t('statusBar')],
             place: 'toolbar',
+            // a picker: the encoding or line ending is chosen in its menu
+            direct: false,
           })
       commands.push({
         id: 'shortcut.gotoLine',

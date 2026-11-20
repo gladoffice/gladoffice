@@ -28,6 +28,12 @@ export interface AudioSearchContext {
   menus: () => readonly MenuBarMenu[]
 }
 
+/**
+ * Commands that remove sound or a track at once, with no dialog to confirm them: Run leaves
+ * them to the person's own click (docs/spec/command-search.md, Run).
+ */
+const NOT_RUN = new Set(['toolbar.delete', 'track.remove'])
+
 /** The toolbar group that holds the Edit and Effects menus. */
 const MENUS_GROUP = 'menus'
 
@@ -57,7 +63,11 @@ export function source(ctx: AudioSearchContext): CommandSearchSource {
       const add = (command: SearchCommand, place: 'toolbar' | 'menu' | 'drawn') => {
         if (places.has(command.id)) return
         places.set(command.id, place)
-        commands.push({ ...command, ...nameEn(command.id, command.name) })
+        commands.push({
+          ...command,
+          ...nameEn(command.id, command.name),
+          direct: command.direct ?? !NOT_RUN.has(command.id),
+        })
       }
       const sounds = root?.querySelector<HTMLButtonElement>(
         '[data-command="toolbar.sound-effects"]',
@@ -102,6 +112,8 @@ export function source(ctx: AudioSearchContext): CommandSearchSource {
               path: [path],
               ...((control as HTMLButtonElement).disabled ? { disabled: true } : {}),
               place: 'panel',
+              // a slider's value is chosen in place
+              direct: control.tagName === 'BUTTON' && !NOT_RUN.has(control.dataset.command!),
             },
             'drawn',
           )

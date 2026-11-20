@@ -34,6 +34,10 @@ const aliasIds = [
   ).matchAll(/^\s*'([^']+)':/gm),
 ].map((match) => match[1]!);
 
+/** what Run may click (docs/spec/command-search.md, Run), for the owner's review */
+const DIRECT: string[] = [];
+const CLICKABLE = 'button, a[href], [role^="menuitem"], input[type="checkbox"]';
+
 let statusBar: ReturnType<typeof mount> | undefined;
 beforeEach(async () => {
   await initI18n();
@@ -137,4 +141,21 @@ describe('PDF command search', () => {
     expect(viewStore.getState().ribbonCollapsed).toBe(false);
     expect(viewStore.getState().zoomMode).toBe(before);
   });
+
+  it('pdf: the commands Run can activate', async () => {
+    await documentStore.getState().openBytes({
+      name: 'search.pdf',
+      bytes: await createBlankDocument(3, { width: 600, height: 800 }),
+    });
+    const { field } = await open();
+    press(field, 'Escape');
+    const direct = (await adapter!.commands()).filter((command) => command.direct);
+    console.log('DIRECT', JSON.stringify(direct.map((command) => command.id).sort()));
+    expect(direct.map((command) => command.id).sort()).toEqual(DIRECT);
+    for (const command of direct) {
+      const element = await adapter!.reveal(command.id);
+      expect(element?.matches(CLICKABLE), command.id).toBe(true);
+      if (element?.closest('[role="menu"]')) press(element, 'Escape');
+    }
+  }, 120000);
 });

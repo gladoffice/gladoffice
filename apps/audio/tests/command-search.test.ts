@@ -32,6 +32,58 @@ const aliasIds = [
   ).matchAll(/^\s*'([^']+)':/gm),
 ].map((match) => match[1]!)
 
+/** what Run may click (docs/spec/command-search.md, Run), for the owner's review */
+const DIRECT: string[] = [
+  'effect.balance',
+  'effect.changeSpeed',
+  'effect.compressor',
+  'effect.crossfade',
+  'effect.declick',
+  'effect.echo',
+  'effect.envelope',
+  'effect.eq',
+  'effect.fadeIn',
+  'effect.fadeOut',
+  'effect.gain',
+  'effect.highPass',
+  'effect.limiter',
+  'effect.loudness',
+  'effect.lowPass',
+  'effect.noise',
+  'effect.normalize',
+  'effect.pitch',
+  'effect.removeSilence',
+  'effect.reverb',
+  'effect.reverse',
+  'effect.swapChannels',
+  'effect.tempo',
+  'effect.toMono',
+  'insert.speech',
+  'toolbar.addLabel',
+  'toolbar.addTrack',
+  'toolbar.copy',
+  'toolbar.cut',
+  'toolbar.exportLabels',
+  'toolbar.importAudio',
+  'toolbar.join',
+  'toolbar.paste',
+  'toolbar.record',
+  'toolbar.silence',
+  'toolbar.sound-effects',
+  'toolbar.split',
+  'toolbar.trim',
+  'toolbar.zoomFit',
+  'toolbar.zoomIn',
+  'toolbar.zoomOut',
+  'track.ducking',
+  'track.mute',
+  'track.solo',
+  'transport.loop',
+  'transport.play',
+  'transport.stop',
+]
+const CLICKABLE = 'button, a[href], [role^="menuitem"], input[type="checkbox"]'
+
 async function openSearch() {
   adapter = undefined
   const left = ramp(2)
@@ -126,4 +178,15 @@ describe('Audio command search', () => {
     ).toBe('true')
     expect(ui.host.querySelector('[role="dialog"]:not(.gladoffice-command-search)')).toBeNull()
   })
+
+  it('audio: the commands Run can activate', async () => {
+    press(await openSearch(), 'Escape')
+    const direct = (await adapter!.commands()).filter((command) => command.direct)
+    expect(direct.map((command) => command.id).sort()).toEqual(DIRECT)
+    for (const command of direct) {
+      const element = await adapter!.reveal(command.id)
+      expect(element?.matches(CLICKABLE), command.id).toBe(true)
+      if (element?.closest('[role="menu"]')) press(element, 'Escape')
+    }
+  }, 60000)
 })

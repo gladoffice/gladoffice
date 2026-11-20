@@ -57,6 +57,24 @@ const SHORTCUT_OF: Record<string, string | null> = {
   merge: 'ribbon.edit.paragraph.merge',
 };
 
+/**
+ * Commands that change the document at once, with no dialog to confirm them: Run leaves them
+ * to the person's own click (docs/spec/command-search.md, Run).
+ */
+const NOT_RUN = new Set([
+  'ribbon.edit.object.delete',
+  'ribbon.forms.reset',
+  'ribbon.forms.flatten',
+  'ribbon.protect.removeMetadata',
+]);
+
+/**
+ * Whether Run may click the control: a button that does its command (a dialog it opens
+ * included), not a menu button, a picker, a value field or a confirmless destructive one.
+ */
+const runs = (control: HTMLElement, id: string): boolean =>
+  control.tagName === 'BUTTON' && !control.hasAttribute('aria-haspopup') && !NOT_RUN.has(id);
+
 /** A control's text without its hidden parts (a ✓ glyph beside "Check"). */
 function shownText(element: Element): string {
   let text = '';
@@ -149,7 +167,17 @@ export function source(ctx: PdfSearchContext): CommandSearchSource {
               const disabled =
                 (control as HTMLButtonElement).disabled || !!control.closest('[data-disabled]');
               const name = nameOf(control);
-              add({ id, name, path, ...(disabled ? { disabled } : {}), place: 'ribbon' }, { tab });
+              add(
+                {
+                  id,
+                  name,
+                  path,
+                  ...(disabled ? { disabled } : {}),
+                  place: 'ribbon',
+                  direct: runs(control, id),
+                },
+                { tab },
+              );
               for (const entry of rows.get(id)?.() ?? []) {
                 if (entry === 'separator' || !entry.command) continue;
                 add(
@@ -159,6 +187,7 @@ export function source(ctx: PdfSearchContext): CommandSearchSource {
                     path: [...path, name],
                     ...(disabled || entry.disabled ? { disabled: true } : {}),
                     place: 'ribbon',
+                    direct: !NOT_RUN.has(entry.command),
                   },
                   { tab, menu: id },
                 );
@@ -180,6 +209,7 @@ export function source(ctx: PdfSearchContext): CommandSearchSource {
             path: [shortcutStrings.text(own, code, 'scStatusBar')],
             ...((control as HTMLButtonElement).disabled ? { disabled: true } : {}),
             place: 'toolbar',
+            direct: runs(control, control.dataset.command!),
           },
           { drawn: true },
         );
