@@ -5,14 +5,7 @@
  * id). Loaded on use, when a picture is opened in a tab.
  */
 import type { EditorContext, EditorLink, OfficeFile } from '@gladoffice/platform'
-
-/** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
-async function blobOf(src: string): Promise<Blob> {
-  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
-  if (!data) return (await fetch(src)).blob()
-  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
-  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
-}
+import { blobOf } from '@gladoffice/platform/base64'
 
 /**
  * Open a picture in a linked tab: as it is (`src`), or `from` the Edit picture modal with the

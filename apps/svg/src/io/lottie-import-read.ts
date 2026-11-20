@@ -2,6 +2,7 @@
 // Lottie import, part 1 (lottie-import.ts): the import context types, JSON access, animated
 // properties and tracks, the layer transform and skew, colours, shape paths and style.
 import { sampleTrack } from '../engine/sample'
+import { clamp } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
   AnimatableProperty,
@@ -106,10 +107,6 @@ export function warn(
   context.warningSet.add(message)
   context.warnings.push(message)
   context.warningMessages.push(vars ? { key, vars } : { key })
-}
-
-function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 function firstNumber(value: unknown, path: string): number {

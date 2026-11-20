@@ -11,7 +11,7 @@ import {
   createRect,
   createText,
 } from '../model/factories'
-import { matrixForTransform, multiplyMatrices } from '../model/geometry'
+import { clamp, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import {
   SWATCH_ATTR,
   type Paint,
@@ -70,7 +70,6 @@ import {
   exportedTransform,
   transformFromMatrix,
   numeric,
-  clamp,
   parseColor,
   normalizeColor,
   inlineDeclarations,

@@ -2,6 +2,7 @@
 // The sizes of the editor's resizable panes (docs/spec/editors.md, Resizable panes): the
 // slide rail, the side panel and the speaker notes. Each is clamped and kept per document
 // kind in localStorage.
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 export interface PaneSize {
   /** the localStorage key's middle part: `artboard:<name>:<kind>` */
@@ -39,20 +40,12 @@ export function clampSize(pane: PaneSize, size: number): number {
 
 /** the size last chosen for this pane and kind of document, or the default */
 export function readSize(pane: PaneSize, kind: string): number {
-  try {
-    const stored = localStorage.getItem(key(pane, kind))
-    return stored === null ? pane.default : clampSize(pane, Number(stored))
-  } catch {
-    return pane.default
-  }
+  const stored = readLocalPref(key(pane, kind))
+  return stored === null ? pane.default : clampSize(pane, Number(stored))
 }
 
 export function writeSize(pane: PaneSize, kind: string, size: number): void {
-  try {
-    localStorage.setItem(key(pane, kind), String(clampSize(pane, size)))
-  } catch {
-    /* private mode or blocked storage: the size lasts for this visit */
-  }
+  writeLocalPref(key(pane, kind), String(clampSize(pane, size)))
 }
 
 /** the side panel's icon column, px (PanelRail.svelte, `w-[68px]`) */

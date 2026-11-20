@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site's sitemaps and alias redirects (docs/spec/knowledge-site.md, Search
 // engines, URLs). Pure: the endpoints and the tests use it.
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { LANGS, indexLanguages, languagesOf, type Content, type KnowledgeLang } from './content'
 import { ALIASES } from './format-icon'
 import { INDEX_IDS, pathOf } from './links'
 
-const xml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** every page id with the languages it is translated into, English first */
 function translatedPages(content: Content): [string, KnowledgeLang[]][] {
@@ -31,7 +30,7 @@ export function knowledgeSitemap(lang: KnowledgeLang, site: string, content: Con
   const url = (id: string, l: string) => new URL(pathOf(id, l), site).href
   const entries = translatedPages(content)
     .filter(([, langs]) => langs.includes(lang))
-    .map(([id]) => `<url><loc>${xml(url(id, lang))}</loc></url>\n`)
+    .map(([id]) => `<url><loc>${escapeMarkup(url(id, lang))}</loc></url>\n`)
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join('')}</urlset>

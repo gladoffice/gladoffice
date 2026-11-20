@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { tick } from 'svelte'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { setTheme } from '../protocol'
 import { revealTheme } from './theme-reveal'
 
@@ -9,12 +10,8 @@ type ThemeChoice = 'light' | 'dark' | 'system'
 const themeKey = 'gladoffice-theme'
 
 function storedTheme(): ThemeChoice {
-  try {
-    const value = localStorage.getItem(themeKey)
-    return value === 'light' || value === 'dark' ? value : 'system'
-  } catch {
-    return 'system'
-  }
+  const value = readLocalPref(themeKey)
+  return value === 'light' || value === 'dark' ? value : 'system'
 }
 
 const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
@@ -44,11 +41,8 @@ export function toggleTheme(origin?: Element | null): void {
     async () => {
       choice = next
       setTheme(choice)
-      try {
-        localStorage.setItem(themeKey, choice)
-      } catch {
-        /* Private modes may refuse storage; the choice still applies to this visit. */
-      }
+      // private modes may refuse storage; the choice still applies to this visit
+      writeLocalPref(themeKey, choice)
       // the shell's effects send the theme to the editors
       await tick()
     },

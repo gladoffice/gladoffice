@@ -3,6 +3,7 @@
 // format worker. Colour type 3 with PLTE, tRNS for the palette's alpha (its translucent
 // entries first, so the chunk stays short), 1-, 2-, 4- or 8-bit indices, deflate by fflate.
 import { zlibSync } from 'fflate'
+import { concat, PNG_SIGNATURE, pngChunk as chunk, pngHeader } from '@gladoffice/platform/png'
 import type { Pixels } from '../pixels'
 import { reduce } from './palette'
 
@@ -39,13 +40,10 @@ function encodeIndexedPng(
       raw[k] = raw[k]! | (v << (8 - depth * ((x % perByte) + 1)))
     }
   }
-  const header = new Uint8Array(13)
-  const view = new DataView(header.buffer)
-  view.setUint32(0, width)
-  view.setUint32(4, height)
-  header.set([depth, 3, 0, 0, 0], 8)
+  const header = pngHeader(width, height, depth, 3)
   const translucent = sorted.filter((c) => c[3] !== 255).length
-  const chunks = [
+  return concat([
+    PNG_SIGNATURE,
     chunk('IHDR', header),
     chunk('PLTE', Uint8Array.from(sorted.flatMap((c) => [c[0]!, c[1]!, c[2]!]))),
     ...(translucent
@@ -53,39 +51,5 @@ function encodeIndexedPng(
       : []),
     chunk('IDAT', zlibSync(raw, { level: 9 })),
     chunk('IEND', new Uint8Array(0)),
-  ]
-  const out = new Uint8Array(8 + chunks.reduce((n, c) => n + c.length, 0))
-  out.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-  let at = 8
-  for (const c of chunks) {
-    out.set(c, at)
-    at += c.length
-  }
-  return out
-}
-
-/** a chunk: length, type, data, CRC of type and data */
-function chunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length)
-  const view = new DataView(out.buffer)
-  view.setUint32(0, data.length)
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i)
-  out.set(data, 8)
-  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)))
-  return out
-}
-
-let table: Uint32Array | undefined
-function crc32(bytes: Uint8Array): number {
-  if (!table) {
-    table = new Uint32Array(256)
-    for (let n = 0; n < 256; n++) {
-      let c = n
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-      table[n] = c >>> 0
-    }
-  }
-  let c = 0xffffffff
-  for (const b of bytes) c = table[(c ^ b) & 0xff]! ^ (c >>> 8)
-  return (c ^ 0xffffffff) >>> 0
+  ])
 }

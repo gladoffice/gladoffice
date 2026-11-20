@@ -2,7 +2,7 @@
 // SVG import, part 1 (svg-import.ts): element and attribute tables, the import context types,
 // transforms, colours and the cascaded style of an element.
 import type { TranslationMessage, TranslationVars } from '../i18n'
-import { decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
+import { clamp, cleanNumber, decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
@@ -225,11 +225,6 @@ const NAMED_COLORS: Record<string, string> = {
   transparent: 'rgba(0,0,0,0)',
 }
 
-function cleanNumber(value: number): number {
-  if (Math.abs(value) < 1e-10) return 0
-  return Number(value.toFixed(8))
-}
-
 export function translation(x: number, y: number): Matrix {
   return { a: 1, b: 0, c: 0, d: 1, e: x, f: y }
 }
@@ -427,10 +422,6 @@ export function numeric(
     return fallback
   }
   return parsed
-}
-
-export function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 function colorByte(value: number): string {

@@ -37,6 +37,7 @@
     "./platform": "./src/platform.ts",
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
+    "./png": "./src/png.ts",
     "./subtitles": "./src/subtitles.ts"
   },
   "scripts": {

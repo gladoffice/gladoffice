@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { listHomeCategories, type HomeCategory } from './file-kind'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { currentKind } from './renamed-kinds'
 import { homeCardRegistry, homePageCards, type HomePageId } from './shell-registry'
 
@@ -112,10 +113,6 @@ export function readHomeLayout(): HomeLayout {
   return defaults()
 }
 
-export function writeHomeLayout(layout: HomeLayout): void {
-  try {
-    localStorage.setItem(homeLayoutKey, JSON.stringify(layout))
-  } catch {
-    // The current visit's choices still work when browser storage is blocked.
-  }
-}
+/** with blocked storage, the current visit's choices still work */
+export const writeHomeLayout = (layout: HomeLayout): void =>
+  writeLocalPref(homeLayoutKey, JSON.stringify(layout))

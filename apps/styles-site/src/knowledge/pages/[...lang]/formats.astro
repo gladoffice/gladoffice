@@ -10,7 +10,7 @@ import { ALIASES, formatIconUse } from '../../lib/format-icon'
 import { formatMatches, formatSearchText } from '../../lib/format-filter.js'
 import { collectionPage } from '../../lib/jsonld'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
-import { escapeHtml } from '../../lib/text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { neutralTheme } from '../../lib/theme'
 import { knowledgeStrings, type KnowledgeKey } from '../../i18n/strings'
 
@@ -121,7 +121,7 @@ const SCRIPT = `;(function (formatMatches) {
           set:html={g.pages
             .map((p) => {
               const name = pageIn(p, lang).data.name
-              return `<li data-f="${escapeHtml(searchText(p.key, name, g.category))}"><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeHtml(name)}</span></a></li>`
+              return `<li data-f="${escapeMarkup(searchText(p.key, name, g.category))}"><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeMarkup(name)}</span></a></li>`
             })
             .join('')}
         />

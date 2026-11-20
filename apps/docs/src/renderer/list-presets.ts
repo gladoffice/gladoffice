@@ -7,6 +7,7 @@
  */
 import { formatNumber, type CustomNumberingLevel, type NumberingDef } from '@gladoffice/docx-engine'
 import { customLevelFromNumberingLevel } from '@gladoffice/docx-engine'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 
 /** Bullet library: the chosen symbol lands on the caret's level (`extraLevel`); the other levels rotate through ○/■ */
 export function bulletPresetLevels(
@@ -239,11 +240,8 @@ export function rememberListPreset(kind: ListPresetKind, levels: CustomNumbering
     0,
     RECENT_MAX,
   )
-  try {
-    localStorage.setItem(RECENT_KEY[kind], JSON.stringify(next))
-  } catch {
-    /* storage full or disabled: the gallery just shows no recents */
-  }
+  // storage full or disabled: the gallery just shows no recents
+  writeLocalPref(RECENT_KEY[kind], JSON.stringify(next))
 }
 
 /** Distinct list formats the document already uses, for the "Document …" gallery sections */

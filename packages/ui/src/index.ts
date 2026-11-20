@@ -38,7 +38,6 @@ export {
   readRibbonCollapsed,
   RIBBON_TOGGLE_SHORTCUT,
 } from './ribbon-collapse'
-export { Markdown, type MarkdownNav } from './Markdown'
 export { isSymbolFontFamily } from './symbol-fonts'
 export {
   BUILTIN_FONT_FAMILIES,

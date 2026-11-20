@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AnimatableProperty, KeyframeValue } from '../model/types'
+import { clamp } from '../model/geometry'
 import { parsePathData } from './path'
 
 interface Rgba {
@@ -7,10 +8,6 @@ interface Rgba {
   g: number
   b: number
   a: number
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 function parseRgbComponent(value: string): number | null {

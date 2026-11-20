@@ -9,6 +9,7 @@
 //   formatIcon({ ext: 'heic', category: 'picture' }) a category for an extension not listed
 //   formatIcon({ ext: 'docx', label: false })        a blank page in the colour (chips)
 //   kindTheme(colour)                                the accent shades a page needs
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { CATEGORY_FORMATS, canonical, categoryOf } from '@gladoffice/platform/format-categories'
 import { GLYPHS, LETTERS, LETTER_CAP } from './format-icon-data'
 
@@ -160,8 +161,6 @@ function labelPath(text: string, cx: number, baseline: number, cap: number, maxW
   return out
 }
 
-const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ESC[c]!)
 
 /**
  * @param {object} o
@@ -263,10 +262,10 @@ function cutDefs(cut: 's' | 'l', used: string): string[] {
     )
   return defs
 }
-const a11yOf = (title?: string) => (title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"')
+const a11yOf = (title?: string) => (title ? `role="img" aria-label="${escapeMarkup(title)}"` : 'aria-hidden="true"')
 export function formatIcon(o: FormatIconOptions = {}): string {
   const { size = 64, title, className = '' } = o
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`ficon ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11yOf(title)}>${formatIconBody(o)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${escapeMarkup(`ficon ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11yOf(title)}>${formatIconBody(o)}</svg>`
 }
 
 // --- app tiles: the app's own kind tiles (apps/web/src/icons.ts, fileTile) -----------------
@@ -336,7 +335,7 @@ function formatSymbolId({ ext = '', size = 64, label, category }: FormatIconOpti
 }
 // no viewBox: the symbol's own viewBox scales it to the whole svg
 const use = (cls: string, size: number, title: string | undefined, id: string, paint = '') =>
-  `<svg class="${esc(cls)}" width="${size}" height="${size}"${paint ? ` ${paint}` : ''} ${a11yOf(title)}><use href="#${id}"/></svg>`
+  `<svg class="${escapeMarkup(cls)}" width="${size}" height="${size}"${paint ? ` ${paint}` : ''} ${a11yOf(title)}><use href="#${id}"/></svg>`
 
 /** a format icon as a reference to its symbol (the inline icon when no symbol fits) */
 export function formatIconUse(o: FormatIconOptions = {}): string {

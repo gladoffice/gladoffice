@@ -5,6 +5,7 @@
  * this browser's preferences, never the document's.
  */
 import type { Click } from '@gladoffice/music-core'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { LoopRange } from './player.svelte'
 
 export interface MetronomeSettings {
@@ -16,24 +17,13 @@ const ON_KEY = 'gladoffice-music-metronome'
 const COUNT_IN_KEY = 'gladoffice-music-count-in'
 
 export function readMetronome(): MetronomeSettings {
-  try {
-    const count = Number(localStorage.getItem(COUNT_IN_KEY))
-    return {
-      on: localStorage.getItem(ON_KEY) === 'on',
-      countIn: count === 1 || count === 2 ? count : 0,
-    }
-  } catch {
-    return { on: false, countIn: 0 }
-  }
+  const count = Number(readLocalPref(COUNT_IN_KEY))
+  return { on: readLocalPref(ON_KEY) === 'on', countIn: count === 1 || count === 2 ? count : 0 }
 }
 
 export function writeMetronome(settings: MetronomeSettings): void {
-  try {
-    localStorage.setItem(ON_KEY, settings.on ? 'on' : 'off')
-    localStorage.setItem(COUNT_IN_KEY, String(settings.countIn))
-  } catch {
-    // storage blocked: the choice lasts while the tab is open
-  }
+  writeLocalPref(ON_KEY, settings.on ? 'on' : 'off')
+  writeLocalPref(COUNT_IN_KEY, String(settings.countIn))
 }
 
 /**

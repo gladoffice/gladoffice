@@ -7,7 +7,7 @@ import { conversionFormats, type KnowledgeLang, type PageEntry } from './content
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { Faq } from './schema'
 import { APPS, CONTENT, appHref, hrefOf, html, lineOf, pathOf } from './site'
-import { escapeHtml } from './text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { fill, knowledgeStrings } from '../i18n/strings'
 
 /** a format id in capitals, as the pages name formats: `EPUB` */
@@ -26,7 +26,7 @@ const formatHref = (ext: string, lang: KnowledgeLang) =>
 export function chips(exts: readonly string[], lang: KnowledgeLang): string {
   return `<ul class="chips">${exts
     .map((ext) => {
-      const inner = `${formatIconUse({ ext, size: 18, label: false })}.${escapeHtml(ext)}`
+      const inner = `${formatIconUse({ ext, size: 18, label: false })}.${escapeMarkup(ext)}`
       const href = formatHref(ext, lang)
       return `<li>${href ? `<a href="${href}" dir="ltr">${inner}</a>` : `<span dir="ltr">${inner}</span>`}</li>`
     })
@@ -60,7 +60,7 @@ export function shortChips(
   const more = fill(knowledgeStrings(lang).moreFormats, { count: rest.length }, lang)
   // the disclosure is the row's last chip; opened, its chips take a line of their own
   const shown = chips(order.slice(0, CHIPS_SHOWN), lang)
-  return `${shown.slice(0, -'</ul>'.length)}<li class="more-chips"><details><summary>${escapeHtml(more)}</summary>${chips(rest, lang)}</details></li></ul>`
+  return `${shown.slice(0, -'</ul>'.length)}<li class="more-chips"><details><summary>${escapeMarkup(more)}</summary>${chips(rest, lang)}</details></li></ul>`
 }
 
 /** a glance row's text: a list of `ext` codes becomes chips, any other text is rendered */
@@ -86,7 +86,7 @@ export const conversionName = (key: string, lang: KnowledgeLang) => {
 
 /** An app's name in a language as HTML. */
 export const appNameHtml = (slug: AppSlug, lang: KnowledgeLang = 'en') =>
-  escapeHtml(APPS.nameOf(slug, lang))
+  escapeMarkup(APPS.nameOf(slug, lang))
 
 /**
  * an app's name with its page link when it has one; `names`: the language of the names, English
@@ -113,10 +113,10 @@ export function conversionRow(
   icons = true,
 ): string {
   const { from, to } = conversionFormats(page.key)
-  const name = escapeHtml(conversionName(page.key, lang))
+  const name = escapeMarkup(conversionName(page.key, lang))
   const href = pathOf(page.id, lang)
   const link = page.id === current ? `<b>${name}</b>` : `<a href="${href}">${name}</a>`
-  return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
+  return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeMarkup(lineOf(page, lang))}</span></span></li>`
 }
 
 /**
@@ -132,9 +132,9 @@ export function iconLinks(
     .map((page) => {
       const ext = conversionFormats(page.key)[side]
       const href = pathOf(page.id, lang)
-      const name = escapeHtml(conversionName(page.key, lang))
+      const name = escapeMarkup(conversionName(page.key, lang))
       // the lists' own icon symbol (ki-fs-…), so a page draws each format once; `.ext` left to right
-      return `<li><a href="${href}" aria-label="${name}" dir="ltr">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
+      return `<li><a href="${href}" aria-label="${name}" dir="ltr">${formatIconUse({ ext, size: 32 })}.${escapeMarkup(ext)}</a></li>`
     })
     .join('')}</ul>`
 }
@@ -180,7 +180,7 @@ export function relatedCard(
     title = conversionName(key, lang)
   }
   const line = page ? lineOf(page, lang) : ''
-  return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
+  return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeMarkup(title)}</b><span>${escapeMarkup(line)}</span></a></li>`
 }
 
 /** the questions of a page, as HTML; none when it has no `faq` (Questions) */
