@@ -650,14 +650,17 @@ export async function mountEditor(
       let file = `${name}.${format}`
       // asked by an AI or a batch: no font choice, the fallback fonts and a notice
       // (conversions.md 10.3)
-      const failedFonts = ['pdf', 'png', 'zip', 'handouts', 'jpeg', 'mp4', 'webm', 'gif'].includes(
-        format,
-      )
+      const failedFonts = [
+        ...['pdf', 'png', 'zip', 'handouts', 'jpeg'],
+        ...['mp4', 'webm', 'gif', 'apng', 'webp'],
+      ].includes(format)
         ? await retryDocumentFonts(doc)
         : []
       // the fonts an SVG or HTML export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
+      // what an animated export kept still or left out (the dialog's toast)
+      let motionNotice = ''
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
@@ -703,7 +706,13 @@ export async function mountEditor(
           onMissingFonts,
           loadScheme: () => editor.loadScheme(),
         }))
-      else if (format === 'mp4' || format === 'webm' || format === 'gif') {
+      else if (
+        format === 'mp4' ||
+        format === 'webm' ||
+        format === 'gif' ||
+        format === 'apng' ||
+        format === 'webp'
+      ) {
         if (!playsAsVideo(resolveKind(doc))) throw new Error(`Unknown export format: ${format}`)
         ;({ blob, file } = await (
           await dialog()
@@ -711,9 +720,32 @@ export async function mountEditor(
           doc,
           name,
           format,
-          exportSettingsFor(format === 'gif' ? 'gif' : 'video', settings),
+          exportSettingsFor(format === 'mp4' || format === 'webm' ? 'video' : 'gif', settings),
           onProgress,
         ))
+      } else if (format === 'hyperframes' && playsAsVideo(resolveKind(doc))) {
+        // the Export dialog's HyperFrames (docs/spec/video.md, 5)
+        const { exportHyperFrames } = await import('./export/hyperframes')
+        const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
+        ;({ blob } = out)
+        file = `${name}-hyperframes.zip`
+        notEmbedded = out.missingFonts
+        const kept = [...new Set(out.lossy.map((l) => l.name))]
+        if (kept.length)
+          motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
+            elements: kept.join(', '),
+          })
+      } else if (format === 'remotion' && resolveKind(doc) === 'video') {
+        // the Export dialog's Remotion project (docs/spec/video.md, 13)
+        const out = await (await import('./export/remotion')).exportRemotion(doc)
+        ;({ blob } = out)
+        file = `${name}-remotion.zip`
+        notEmbedded = out.missingFonts
+        const left = [...new Set(out.leftOut.map((l) => l.name))]
+        if (left.length)
+          motionNotice = t('Exported. Some motion is left out: {elements}', {
+            elements: left.join(', '),
+          })
       } else if (format === 'glad' && source) {
         blob = new Blob([serializeDoc(doc)], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
@@ -736,7 +768,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length
+        ...(failedFonts.length || notEmbedded.length || motionNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -754,6 +786,7 @@ export async function mountEditor(
                       }),
                     ]
                   : []),
+                ...(motionNotice ? [motionNotice] : []),
               ],
             }
           : {}),

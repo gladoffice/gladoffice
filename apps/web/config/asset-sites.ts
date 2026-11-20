@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The files a build serves from the asset sites beside dist (templates, pictures, fonts,
-// the music library) or, without them, from dist itself; with Remove Background's and the
-// office converter's files (docs/spec/architecture.md, Templates, Pictures site, Fonts site).
+// the music library) or, without them, from dist itself; with the heavy files (Remove
+// Background, the onnxruntime-web runtime, speech) and the office converter's files (docs/spec/architecture.md, Templates, Pictures site, Fonts site).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
@@ -20,7 +20,7 @@ import { allowFontSite, writeFontFiles, writeFontSite } from './font-site'
 import { allowPictureSite, writePictureSites } from './picture-site'
 import { writeStylepickData } from './stylepick-data'
 import { writeConverterFiles } from './convert-files'
-import { cutoutFolder, writeCutoutFiles } from '../../../packages/cutout/files'
+import { cutoutFiles, ortFiles, speechFiles } from './heavy-files'
 import {
   fontSiteDir,
   fontsUrl,
@@ -118,9 +118,11 @@ export function writeLastFiles(): void {
     const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
     console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
   }
-  // Remove Background's model and runtime, loaded on first use: written last for the
-  // same reasons (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use).
-  console.log(`Cutout: ${writeCutoutFiles(outDir)} files in ${resolve(outDir, cutoutFolder())}`)
+  // Remove Background's model, the onnxruntime-web runtime and speech's files, loaded on
+  // first use: written last for the same reasons (config/heavy-files.ts; docs/spec/
+  // architecture.md, Heavy files on use). Speech's are absent when packages/tts/files/ is.
+  for (const files of [cutoutFiles, ortFiles, speechFiles])
+    console.log(`Heavy files: ${files.write(outDir)} in ${files.folder() || `no ${files.path}/`}`)
   // The office-format converter (tools/lo-wasm/package.mjs output), when given: written
   // last, in packed pieces under the host's file limit (config/convert-files.ts), so
   // it is not precached, not hashed into the build version and not measured (hundreds

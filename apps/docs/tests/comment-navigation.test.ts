@@ -6,8 +6,11 @@
  * caret, every resolved thread, or all of them in one document pass.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
-import type { CommentInfo } from '@gladoffice/docx-engine'
+import { closeHistory } from '@tiptap/pm/history'
+import { parseDocx, type CommentInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   commentAnchors,
@@ -21,6 +24,7 @@ import {
   gotoComment,
   type ReviewContext,
 } from '../src/renderer/review-actions'
+import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 const live: Editor[] = []
 afterEach(() => {
@@ -212,5 +216,110 @@ describe('Delete ▾', () => {
     expect(state.comments).toEqual([])
     expect(commentAnchors(editor.state.doc)).toEqual([])
     expect(ctx.dirtyRef.current).toBe(true)
+  })
+})
+
+describe('Review › Delete ▾ in the Docs root', () => {
+  type View = Awaited<ReturnType<typeof nativeRetirementDocs>>
+  /** "Open words and done words": an open thread on "Open", a resolved thread with a reply on "done" */
+  async function commented() {
+    const view = await nativeRetirementDocs()
+    const { controller } = view
+    controller.editor.commands.insertContent('Open words and done words')
+    flushSync()
+    controller.editor.commands.setTextSelection({ from: 1, to: 5 })
+    controller.startNewComment()
+    flushSync()
+    controller.submitNewComment('Open note')
+    flushSync()
+    controller.editor.commands.setTextSelection({ from: 16, to: 20 })
+    controller.startNewComment()
+    flushSync()
+    controller.submitNewComment('Done note')
+    flushSync()
+    const done = controller.comments.find((c) => c.text === 'Done note')!.id
+    expect(controller.replyToComment(done, 'Done reply')).toBe(true)
+    controller.resolveComment(done, true)
+    // the deletion under test is its own undo step
+    controller.editor.view.dispatch(closeHistory(controller.editor.state.tr))
+    flushSync()
+    expect(controller.comments.map((c) => c.text)).toEqual(['Open note', 'Done note', 'Done reply'])
+    return view
+  }
+  function deleteMenu(view: View, value: 'delete-all-comments' | 'delete-resolved-comments') {
+    view.target.querySelector<HTMLElement>('[data-ribbon-tab="review"]')!.click()
+    flushSync()
+    view.target
+      .querySelector<HTMLButtonElement>('[data-opens="review.ribbonDeleteComment"]')!
+      .click()
+    flushSync()
+    const item = view.target.querySelector<HTMLButtonElement>(`[data-command="review.${value}"]`)
+    expect(item, value).not.toBeNull()
+    expect(item!.disabled).toBe(false)
+    item!.click()
+    flushSync()
+  }
+  async function saved(view: View) {
+    const { bytes } = await view.controller.serializeDocument()
+    const documentXml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+    return { comments: (await parseDocx(bytes)).comments, documentXml }
+  }
+  const anchorIds = (view: View) =>
+    [...new Set(commentAnchors(view.controller.editor.state.doc).map((a) => a.id))].sort()
+
+  it('Delete All Comments in Document removes every thread, saves none, and one undo brings them back', async () => {
+    const view = await commented()
+    const ids = view.controller.comments.map((c) => c.id).sort()
+    expect(anchorIds(view)).toEqual(ids)
+    deleteMenu(view, 'delete-all-comments')
+    expect(view.controller.comments).toEqual([])
+    expect(commentAnchors(view.controller.editor.state.doc)).toEqual([])
+    expect(view.controller.editor.state.doc.textContent).toBe('Open words and done words')
+    const after = await saved(view)
+    expect(after.comments).toEqual([])
+    expect(after.documentXml).not.toContain('<w:commentRangeStart')
+    expect(after.documentXml).not.toContain('<w:commentReference')
+    view.controller.editor.commands.undo()
+    flushSync()
+    expect(view.controller.comments.map((c) => c.text)).toEqual([
+      'Open note',
+      'Done note',
+      'Done reply',
+    ])
+    expect(anchorIds(view)).toEqual(ids)
+    const restored = await saved(view)
+    expect(restored.comments.map((c) => c.text).sort()).toEqual([
+      'Done note',
+      'Done reply',
+      'Open note',
+    ])
+    expect(restored.documentXml).toContain('<w:commentRangeStart')
+  })
+
+  it('Delete All Resolved Comments removes the resolved thread and its reply, saves only the open one, and undo restores them', async () => {
+    const view = await commented()
+    const open = view.controller.comments.find((c) => c.text === 'Open note')!.id
+    deleteMenu(view, 'delete-resolved-comments')
+    expect(view.controller.comments.map((c) => c.text)).toEqual(['Open note'])
+    expect(anchorIds(view)).toEqual([open])
+    const after = await saved(view)
+    expect(after.comments.map((c) => c.text)).toEqual(['Open note'])
+    expect(after.comments.some((c) => c.done)).toBe(false)
+    expect(after.documentXml.match(/<w:commentRangeStart /g)).toHaveLength(1)
+    view.controller.editor.commands.undo()
+    flushSync()
+    expect(view.controller.comments.map((c) => c.text)).toEqual([
+      'Open note',
+      'Done note',
+      'Done reply',
+    ])
+    expect(view.controller.comments.find((c) => c.text === 'Done note')?.done).toBe(true)
+    const restored = await saved(view)
+    expect(restored.comments.find((c) => c.text === 'Done note')?.done).toBe(true)
+    expect(restored.comments.map((c) => c.text).sort()).toEqual([
+      'Done note',
+      'Done reply',
+      'Open note',
+    ])
   })
 })

@@ -2511,6 +2511,10 @@ export default {
     '麦克风访问被拒绝。请在浏览器中允许后再录制。',
   'The microphone could not be used.': '无法使用麦克风。',
   'Nothing was recorded.': '没有录到任何内容。',
+  'Generate narration from text…': '从文本生成旁白…',
+  'Generate narration': '生成旁白',
+  'Replace the captions under the narration?': '替换与旁白重叠的字幕？',
+  'Narration could not be generated.': '无法生成旁白。',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': '一个视频最多包含64个音频片段。',
   'Add scene': '添加场景',
@@ -2682,4 +2686,14 @@ export default {
   'SVG vector asset library': 'SVG矢量素材库',
   'Sound effects library': '音效库',
   'Choose from image library': '从图片库选择',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

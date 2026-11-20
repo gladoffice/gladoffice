@@ -296,6 +296,25 @@
           "options": "gif"
         },
         {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
+          "options": "gif"
+        },
+        {
+          "id": "hyperframes",
+          "ext": "hyperframes",
+          "file": "zip",
+          "via": "export"
+        },
+        {
           "id": "glad",
           "ext": "glad",
           "via": "export"
@@ -490,11 +509,54 @@
           "options": "gif"
         },
         {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
+          "id": "hyperframes",
+          "ext": "hyperframes",
+          "file": "zip",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ]
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
           "docKind": [
             "design"
+          ]
+        },
+        {
+          "id": "remotion",
+          "ext": "remotion",
+          "file": "zip",
+          "via": "export",
+          "docKind": [
+            "video"
           ]
         }
       ]
@@ -1096,7 +1158,9 @@
         "ttf",
         "otf",
         "woff",
-        "woff2"
+        "woff2",
+        "ttc",
+        "otc"
       ],
       "targets": [
         {
@@ -1106,7 +1170,9 @@
           "from": [
             "ttf",
             "woff",
-            "woff2"
+            "woff2",
+            "ttc",
+            "otc"
           ]
         },
         {
@@ -1121,7 +1187,9 @@
           "from": [
             "otf",
             "woff",
-            "woff2"
+            "woff2",
+            "ttc",
+            "otc"
           ]
         }
       ]

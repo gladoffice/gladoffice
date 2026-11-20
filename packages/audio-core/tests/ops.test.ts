@@ -42,6 +42,7 @@ const VALID: Record<string, Record<string, unknown>> = {
   setTrack: { volume: 0.5 },
   select: { from: 1, to: 2 },
   insertSound: { sound: 'click' },
+  tts: { text: 'Hello.' },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -71,6 +72,7 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   setTrack: [{ volume: 3 }, 'volume'],
   select: [{ to: 99 }, 'end'],
   insertSound: [{ sound: 'klick' }, 'sound'],
+  tts: [{ text: 'Hello.', speed: 3 }, 'speed'],
 }
 
 describe('audio ops', () => {
@@ -80,7 +82,11 @@ describe('audio ops', () => {
     const load = async () => [sine(220, 1, RATE), sine(220, 1, RATE)]
     for (const name of AUDIO_OP_NAMES) {
       const good = doc()
-      const env = { load, clipboard: good.doc.copy(good.id, 0, RATE) }
+      const env = {
+        load,
+        clipboard: good.doc.copy(good.id, 0, RATE),
+        speak: async () => ({ audio: new Float32Array(240), sampleRate: 24000, words: [] }),
+      }
       const ok = await applyAudioOps(good.doc, [{ op: name, ...VALID[name] }], env)
       expect('failure' in ok ? ok.failure : null, name).toBeNull()
 

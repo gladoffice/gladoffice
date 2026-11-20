@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { presetPrompt } from './docs-preset-prompt'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render } from './helpers/native-test-ui'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { act, nativeRoot, nativeRootEnvironment, render } from './helpers/native-test-ui'
+import { flushSync } from 'svelte'
+import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -452,5 +455,115 @@ describe('EditorContextMenu — Word hyperlink / field items', () => {
     expect(editor.view.dom.querySelector('.doc-field-code')?.textContent).toBe('{ PAGE }')
     unmount()
     editor.destroy()
+  })
+})
+
+describe('Edit Hyperlink… in the Docs root', () => {
+  it('right-click › Edit Hyperlink… changes the address and text in the Link dialog, saves the new w:hyperlink target, and one undo restores the link', async () => {
+    nativeRootEnvironment()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new Error('Unexpected network request'))),
+    )
+    // jsdom has no hit testing: the right-click's floating-picture probe finds nothing there
+    for (const [name, value] of [
+      ['caretRangeFromPoint', () => null],
+      ['elementsFromPoint', () => []],
+    ] as const) {
+      Object.defineProperty(document, name, { configurable: true, value })
+      onTestFinished(() => {
+        Reflect.deleteProperty(document, name)
+      })
+    }
+    const view = await nativeRoot()
+    const editor = view.controller.editor
+    const paragraph = editor.schema.nodeFromJSON({
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text: 'see ' },
+        {
+          type: 'text',
+          text: 'the site',
+          marks: [{ type: 'link', attrs: { href: 'https://example.com/a' } }],
+        },
+        { type: 'text', text: ' now' },
+      ],
+    })
+    editor.view.dispatch(
+      editor.state.tr
+        .replaceWith(0, editor.state.doc.content.size, paragraph)
+        .setMeta('addToHistory', false),
+    )
+    editor.commands.setTextSelection(2)
+    editor.view.dispatch(closeHistory(editor.state.tr))
+    flushSync()
+    const before = editor.state.doc
+    const links = () => {
+      const found: { text: string; href: unknown }[] = []
+      editor.state.doc.descendants((node) => {
+        const mark = node.marks.find((m) => m.type.name === 'link')
+        if (node.isText && mark) found.push({ text: node.text!, href: mark.attrs.href })
+      })
+      return found
+    }
+    // jsdom has no layout: the pointer lands inside the link ("see " = 1..5, link = 5..13)
+    vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: 8, inside: -1 })
+    const anchor = editor.view.dom.querySelector<HTMLAnchorElement>('a[href]')!
+    expect(anchor.textContent).toBe('the site')
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      clientX: 40,
+      clientY: 20,
+    })
+    anchor.dispatchEvent(event)
+    flushSync()
+    expect(event.defaultPrevented).toBe(true)
+    const edit = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll<HTMLButtonElement>('.ctx-item')].find(
+        (item) => item.querySelector('.ctx-label')?.textContent === 'Edit Hyperlink…',
+      )
+      expect(found).toBeDefined()
+      return found!
+    })
+    act(() => edit.click())
+    const dialog = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="dialog"]')
+      expect(found?.getAttribute('aria-label')).toBe('Edit Hyperlink')
+      return found!
+    })
+    const [text, address] = dialog.querySelectorAll<HTMLInputElement>('input')
+    expect(text!.value).toBe('the site')
+    expect(address!.value).toBe('https://example.com/a')
+    act(() => {
+      text!.value = 'our site'
+      text!.dispatchEvent(new Event('input', { bubbles: true }))
+      address!.value = 'https://example.com/b'
+      address!.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const apply = dialog.querySelector<HTMLButtonElement>('[data-command="dialog.insert-link"]')!
+    expect(apply.textContent).toBe('Apply')
+    act(() => apply.click())
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(links()).toEqual([{ text: 'our site', href: 'https://example.com/b' }])
+    expect(editor.state.doc.textContent).toBe('see our site now')
+    const parts = unzipSync((await view.controller.serializeDocument()).bytes)
+    const documentXml = strFromU8(parts['word/document.xml']!)
+    const rels = strFromU8(parts['word/_rels/document.xml.rels']!)
+    const rId = /<w:hyperlink [^>]*r:id="([^"]+)"[^>]*>(?:(?!<\/w:hyperlink>)[\s\S])*our site/.exec(
+      documentXml,
+    )?.[1]
+    expect(rId).toBeTruthy()
+    expect(rels).toMatch(
+      new RegExp(`<Relationship [^>]*Id="${rId}"[^>]*Target="https://example.com/b"`),
+    )
+    expect(rels).not.toContain('https://example.com/a')
+    expect(documentXml).not.toContain('the site')
+    editor.commands.undo()
+    flushSync()
+    expect(editor.state.doc.eq(before)).toBe(true)
+    expect(links()).toEqual([{ text: 'the site', href: 'https://example.com/a' }])
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

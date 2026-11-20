@@ -15,6 +15,7 @@ import {
   type StylePromptData,
   type VideoStrings,
 } from '../src/prompt/style-prompt'
+import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { readJson } from '../tools/lib/data'
 import { promptData } from '../tools/prompts/data'
 
@@ -137,12 +138,10 @@ describe('video prompts', () => {
     expect(text).toContain('Shots of 2–3.5 s; each says')
   })
 
-  it('a video prompt plans shots around a carrier with caused cuts and never a cross-fade', () => {
+  it('a video prompt plans shots around a carrier with a signature transition and never a cross-fade', () => {
     for (const id of ['memphis', 'ink-wash', 'photo-golden-hour', 'woodcut']) {
       const text = sections(promptData(id, 'en'), PROMPT_EN)
       expect(text, id).toContain('carries the eye across the cuts')
-      expect(text, id).toContain('Every cut has a cause on screen')
-      expect(text, id).toContain('3–5 kinds of transition')
       expect(text, id).toContain("Signature transition, from the style's own medium")
       // the slideshow recipe is gone: no scenes of one idea, no cross-fade between them
       expect(text, id).not.toMatch(/One idea per scene|Between scenes|cross-fade,/)
@@ -161,22 +160,43 @@ describe('video prompts', () => {
     )
   })
 
-  it('a video prompt carries the reading formula, the photo rules and the realism rules', () => {
-    const text = sections(promptData('photo-golden-hour', 'en'), PROMPT_EN)
-    expect(text).toContain('0.5 s plus 0.3 s per word')
-    expect(text).toContain('1.5 s plus 1 s per 4.5 characters')
-    expect(text).toContain('a place to enter, not a slide to zoom')
-    expect(text).toContain('Ken Burns) is texture, never a shot')
-    expect(text).toContain('under about 1.15×')
-    expect(text).toContain('behind the subject, under a cut-out')
-    expect(text).toContain('one grade and grain for the whole film')
-    expect(text).toContain('no crisp vector shape over a soft photo')
-    expect(text).toContain('heavy things move slowly; a fast move needs motion blur')
-    expect(text).toContain('One hero move per shot')
-    expect(text).toContain('nothing still for over 1.5 s')
+  it('a video prompt ends with the motion guide and repeats none of its rules', () => {
+    // owner decision, 2026-11-18: every video uses the latest motion guide
+    const motion = { title: 'Video motion guide', text: VIDEO_MOTION_GUIDE }
+    const guide = { title: 'Design guide', text: 'The design guide.' }
+    const ending = `## Video motion guide\n\n${VIDEO_MOTION_GUIDE.trim()}\n`
+    const d = promptData('photo-golden-hour', 'en')
+    for (const purpose of ['template', 'user', 'ai'] as const)
+      for (const length of ['short', 'full'] as const) {
+        const text = composePrompt(d, PROMPT_EN, { purpose, kind: 'video', length, motion, guide })
+        expect(text.endsWith(ending), `${purpose} ${length}`).toBe(true)
+        expect(text.split('## Video motion guide').length, purpose).toBe(2)
+        // the design guide of a full user prompt comes first
+        if (purpose === 'user' && length === 'full')
+          expect(text.indexOf('## Design guide\n')).toBeLessThan(text.indexOf(ending))
+      }
+    // without the guide, the prompt carries none of the film rules it holds
+    const own = sections(d, PROMPT_EN)
+    for (const rule of [
+      'per word',
+      'Ken Burns',
+      'grade and grain',
+      'Every cut has a cause',
+      'One hero move per shot',
+      'nothing still for over',
+      'One phrase of 1–5 words',
+      'Captions',
+      'on the beat',
+      'loops',
+    ])
+      expect(own, rule).not.toContain(rule)
+    // another kind ignores it
+    expect(composePrompt(d, PROMPT_EN, { purpose: 'ai', kind: 'poster', motion })).not.toContain(
+      'Video motion guide',
+    )
   })
 
-  it("a video prompt names the style's acting subject and bans the slide stack before the end", async () => {
+  it("a video prompt names the style's acting subject", async () => {
     const ai = (id: string) =>
       stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
     const jp = await ai('jp-modernist')
@@ -184,8 +204,6 @@ describe('video prompts', () => {
       'Film a subject, not a page: one geometric object that behaves like a thing',
     )
     expect(jp).toContain('something turns in at least half the shots')
-    expect(jp).toContain('no headline with a subline before the end card')
-    expect(jp).toContain('the end card keeps moving')
     expect(await ai('photo-golden-hour')).toContain('a cut-out of one real thing from the photos')
     // the family comes from one shared table, never from the per-style prompt data
     expect(promptData('jp-modernist', 'en').family).toBeUndefined()
@@ -206,8 +224,8 @@ describe('video prompts', () => {
 
   it('a language whose video words lack a key falls back to the English video words', async () => {
     const own = (await ownPromptStrings('fr'))!.video!
-    const { realism: _, ...stale } = PROMPT_EN.video!
-    expect(videoWords({ ...stale, realism: undefined } as unknown as VideoStrings)).toBe(
+    const { subject: _, ...stale } = PROMPT_EN.video!
+    expect(videoWords({ ...stale, subject: undefined } as unknown as VideoStrings)).toBe(
       PROMPT_EN.video,
     )
     expect(videoWords(undefined)).toBe(PROMPT_EN.video)

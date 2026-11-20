@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Vygenerovat hlasový komentář',
+  titleInsert: 'Vložit řeč',
+  text: 'Text',
+  voice: 'Hlas',
+  speed: 'Rychlost',
+  speedValue: '{speed}×',
+  chinese: 'Čínština',
+  english: 'Angličtina',
+  womanN: 'Ženský hlas {n}',
+  manN: 'Mužský hlas {n}',
+  namedWoman: '{name} (ženský hlas)',
+  namedMan: '{name} (mužský hlas)',
+  namedWomanBritish: '{name} (ženský hlas, britský)',
+  namedManBritish: '{name} (mužský hlas, britský)',
+  preview: 'Náhled',
+  stopPreview: 'Zastavit',
+  generate: 'Vygenerovat',
+  insert: 'Vložit',
+  cancel: 'Zrušit',
+  close: 'Zavřít',
+  retry: 'Zkusit znovu',
+  missing: 'Řeč není v tomto sestavení k dispozici.',
+  download: 'Řeč vyžaduje jednorázové stažení {size}.',
+  downloading: 'Stahování… {percent}%',
+  generating: 'Generování řeči…',
+  downloadFailed: 'Stahování se nezdařilo. Zkontrolujte připojení a zkuste to znovu.',
+  failed: 'Řeč se nepodařilo vytvořit.',
+} satisfies Record<keyof typeof en, string>

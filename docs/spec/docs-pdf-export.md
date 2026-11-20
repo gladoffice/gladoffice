@@ -29,6 +29,10 @@ visible progress:
   then closes; the progress shows in the status bar, which the hidden preview no longer
   covers. Opening the preview again meanwhile shows it again. Replacing or closing the
   document still cancels the export (docs-export-lifecycle.md).
+- File › Export PDF and File › Export Pages as Images open the pagination preview when it
+  is closed, because the pages come from it, and close it again when the export ends (written,
+  cancelled or failed), so the user is back in the editor with the File menu reachable.
+  A preview the user had open stays open (td-docs finding F4, 2026-11-19).
 - When the export outlasts the click's user activation, the shell's "Your file is
   ready" dialog asks for one click (shell.md, Long actions); its Save file button is
   focused.
@@ -38,7 +42,8 @@ throttling and run in Chromium only, the others in every engine): the tests list
 `Docs File menu exports each write a file of their own type` (PDF, page images, both
 HTML formats, EPUB). Unit (`apps/docs/tests/docs-pdf-export.test.ts`):
 `a second export request joins the running one and starts nothing new`,
-`an export reports each page in the words of the running export`.
+`an export reports each page in the words of the running export`,
+`File › Export PDF closes the preview it opened once the export ends, and leaves one the user opened`.
 
 ## Pages
 

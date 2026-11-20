@@ -296,6 +296,8 @@
     ...edits.slice(0, 4).map(editEntry),
     'separator',
     ...edits.slice(4).map(editEntry),
+    'separator',
+    ...speechEntries(),
   ]
   /** Effects: each opens its dialog; none while a command runs */
   const effectEntries = (): MenuBarEntry[] =>
@@ -305,6 +307,15 @@
       command: `effect.${entry.id}`,
       run: () => openEffect(entry),
     }))
+  /** Edit's last row: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
+  const speechEntries = (): MenuBarEntry[] => [
+    {
+      label: t('insertSpeech'),
+      disabled: c.busy,
+      command: 'insert.speech',
+      run: () => void c.insertSpeech(root),
+    },
+  ]
   const record = () => ({
     label: c.recording ? t('stopRecording') : t('record'),
     command: 'toolbar.record',

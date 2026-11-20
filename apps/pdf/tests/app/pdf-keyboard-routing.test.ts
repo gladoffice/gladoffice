@@ -88,3 +88,26 @@ it('PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 z
   });
   expect(viewStore.getState().zoomMode).toBe('custom');
 });
+
+it('PDF Ctrl+= and Ctrl++ zoom in one step, Ctrl+- zooms out, and nothing zooms without a document', () => {
+  const view = setup();
+  const stage = view.getByTestId('page-stage');
+  viewStore.setState({ zoom: 1, zoomMode: 'fit-page' });
+  expect(fireEvent.keyDown(stage, { key: '=', code: 'Equal', ctrlKey: true })).toBe(false);
+  expect(viewStore.getState()).toMatchObject({ zoom: 1.25, zoomMode: 'custom' });
+  fireEvent.keyDown(stage, { key: '+', code: 'Equal', ctrlKey: true, shiftKey: true });
+  expect(viewStore.getState().zoom).toBe(1.5);
+  expect(fireEvent.keyDown(stage, { key: '-', code: 'Minus', ctrlKey: true })).toBe(false);
+  expect(viewStore.getState().zoom).toBe(1.25);
+  // the last step holds
+  viewStore.setState({ zoom: 8 });
+  fireEvent.keyDown(stage, { key: '=', code: 'Equal', ctrlKey: true });
+  expect(viewStore.getState().zoom).toBe(8);
+  // without the modifier the key is left alone
+  viewStore.setState({ zoom: 1 });
+  expect(fireEvent.keyDown(stage, { key: '=', code: 'Equal' })).toBe(true);
+  expect(viewStore.getState().zoom).toBe(1);
+  documentStore.getState().close();
+  expect(fireEvent.keyDown(stage, { key: '=', code: 'Equal', ctrlKey: true })).toBe(true);
+  expect(viewStore.getState().zoom).toBe(1);
+});

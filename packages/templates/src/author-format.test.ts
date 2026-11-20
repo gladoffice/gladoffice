@@ -23,9 +23,10 @@ describe('template author format', () => {
       expect(authorProblem(author), author).toBeNull()
   })
 
-  it('accepts GladOffice alone as the author of its own production line', () => {
-    expect(authorProblem('GladOffice')).toBeNull()
-    expect(authorProblem('Gladoffice')).not.toBeNull()
+  it('names the authoring model for every template, the video production line included', () => {
+    expect(authorProblem('GladOffice')).not.toBeNull()
+    expect(authorProblem('Opus 5.5 medium')).toBeNull()
+    expect(authorProblem('GPT 6.2 Astra xhigh')).toBeNull()
   })
 
   it('rejects punctuation, lower-case or hyphenated GPT names, notes and a missing effort', () => {

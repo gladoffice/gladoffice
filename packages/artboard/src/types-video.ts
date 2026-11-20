@@ -52,7 +52,8 @@ export interface CaptionCue {
   text: string
   /**
    * the words' times, ms on the video's clock: inside the cue, sorted, never overlapping,
-   * spelling `text` (spaces and punctuation aside); karaoke colours (docs/spec/video.md, 10)
+   * spelling `text` (spaces and punctuation aside); karaoke colours (docs/spec/video.md, 10);
+   * narration writes them from the speech's durations (docs/spec/tts.md 5)
    */
   words?: CaptionWord[]
 }

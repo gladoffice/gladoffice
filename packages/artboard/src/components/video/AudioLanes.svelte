@@ -3,20 +3,23 @@
   import { AudioLines, Mic, Music, Plus, Repeat, Trash2 } from 'lucide'
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
+  import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, fitDuck } from '../../video/model'
   import { removeAudioClip, setAudioClip } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { clipStack, type AudioLane } from '../../video/rows'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ClipWave from './ClipWave.svelte'
   import LaneLabel from './LaneLabel.svelte'
+  import SpeedField from './SpeedField.svelte'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
   /**
    * The audio rows (docs/spec/video.md, 3, Audio rows): Music, Sound effects and Voice,
    * each clip a block with its name and waveform; drag to move, an edge to trim (a looped
-   * clip to lengthen), Delete removes; the selected clip's volume, fades and loop are in a
-   * small popover. `+` on a lane calls `onAddClip`.
+   * clip to lengthen), Delete removes; the selected clip's volume, speed, fades and loop (a
+   * Music clip's ducking under the voice too) are in a small popover. `+` on a lane calls
+   * `onAddClip`.
    */
   let {
     lanes,
@@ -117,6 +120,36 @@
   }
 
   const seconds = (ms: number | undefined) => Math.round((ms ?? 0) / 100) / 10
+
+  /** a Music clip's duck with one field changed, fitted to its range (video.md, 4, Ducking) */
+  function setDuck(clip: AudioClip, key: 'amount' | 'attack' | 'release', value: string) {
+    const n = Number(value)
+    if (!clip.duck || value.trim() === '' || !Number.isFinite(n)) return
+    setAudioClip(clip.id, { duck: fitDuck({ ...clip.duck, [key]: n }) })
+  }
+  /**
+   * the popover opens below its clip when the tracks above it have no room for it (a phone's
+   * short sheet): measured whenever its size changes
+   */
+  let below = $state(false)
+  function placePop(node: HTMLElement) {
+    const fit = () => {
+      const scroller = node.closest('.artboard-scroll')
+      const clip = node.previousElementSibling
+      if (!scroller || !clip) return
+      const room = clip.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      below = node.offsetHeight > room
+    }
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
+    watch?.observe(node)
+    return { destroy: () => watch?.disconnect() }
+  }
+  /** the duck's number fields: key, label, range */
+  const DUCK_FIELDS = [
+    { key: 'amount', label: 'Duck (dB)', range: DUCK_AMOUNT },
+    { key: 'attack', label: 'Attack (ms)', range: DUCK_ATTACK },
+    { key: 'release', label: 'Release (ms)', range: DUCK_RELEASE },
+  ] as const
 </script>
 
 {#each lanes as lane (lane.track)}
@@ -181,8 +214,10 @@
         {#if on}
           <div
             class="pop"
-            style:left="{px(clip.start)}px"
-            style:bottom="{HEIGHT - 2}px"
+            style:left="max(0px, min({px(clip.start)}px, 100% - min(34rem, 100%, 100vw - 12rem)))"
+            style:bottom={below ? undefined : `${HEIGHT - 2}px`}
+            style:top={below ? `${HEIGHT - 2}px` : undefined}
+            use:placePop
             role="group"
             aria-label={t('Clip settings')}
             data-clip-popover
@@ -200,6 +235,10 @@
                   setAudioClip(clip.id, { volume: Number(e.currentTarget.value) / 100 })}
               />
             </label>
+            <SpeedField
+              rate={clip.rate ?? 1}
+              onChange={(rate) => setAudioClip(clip.id, { rate: rate === 1 ? undefined : rate })}
+            />
             <label class="pop-field">
               <span class="pop-label">{t('Fade in (s)')}</span>
               <input
@@ -249,6 +288,40 @@
             >
               <Icon icon={Trash2} size={13} />
             </button>
+            {#if clip.track === 'music'}
+              <!-- ducking under the voice: a row of its own (video.md, 4, Ducking) -->
+              <div class="pop-duck">
+                <label class="check pop-field">
+                  <input
+                    type="checkbox"
+                    checked={!!clip.duck}
+                    data-clip-duck
+                    onchange={(e) =>
+                      setAudioClip(clip.id, {
+                        duck: e.currentTarget.checked ? fitDuck({}) : undefined,
+                      })}
+                  />
+                  <span>{t('Duck under voice')}</span>
+                </label>
+                {#if clip.duck}
+                  {#each DUCK_FIELDS as f (f.key)}
+                    <label class="pop-field">
+                      <span class="pop-label">{t(f.label)}</span>
+                      <input
+                        type="number"
+                        min={f.range[0]}
+                        max={f.range[1]}
+                        step={f.key === 'amount' ? 1 : 10}
+                        value={clip.duck[f.key]}
+                        class="duck artboard-number"
+                        {...{ [`data-clip-duck-${f.key}`]: '' }}
+                        onchange={(e) => setDuck(clip, f.key, e.currentTarget.value)}
+                      />
+                    </label>
+                  {/each}
+                {/if}
+              </div>
+            {/if}
           </div>
         {/if}
       {/each}
@@ -333,10 +406,13 @@
     right: 0;
   }
 
+  /* up to 34rem, within the lane and the window beside the lane labels; the fields wrap */
   .pop {
     position: absolute;
     z-index: 5;
     display: flex;
+    width: min(34rem, 100%, 100vw - 12rem);
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     border-radius: 0.5rem;
@@ -362,6 +438,15 @@
 
   .pop-label {
     color: var(--color-ink-500);
+    white-space: nowrap;
+  }
+
+  .pop-duck {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .volume {
@@ -370,6 +455,10 @@
 
   .fade {
     width: 3rem;
+  }
+
+  .duck {
+    width: 3.5rem;
   }
 
   .clip-delete {

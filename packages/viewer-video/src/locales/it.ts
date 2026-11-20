@@ -21,6 +21,9 @@ export default {
   saveFrame: 'Salva fotogramma come PNG',
   editFrame: 'Modifica fotogramma in Immagine',
   cannotPlay: 'Questo video non può essere riprodotto in questo browser',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'Impossibile salvare questo video in questo formato',
   noSound:
     'Questo browser non riesce a codificare l’audio per {format}: il video salvato non ha audio',

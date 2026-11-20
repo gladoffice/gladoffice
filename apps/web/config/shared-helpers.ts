@@ -23,10 +23,12 @@ export const sharedHelpers =
  * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
- * imports anything but Svelte, `@gladoffice/i18n` and the toast bus.
+ * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
+ * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
+ * speech dialog's frame share joined them too, so it is no request of its own.
  */
 export const editorHelpers =
-  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
+  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

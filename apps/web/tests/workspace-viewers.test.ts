@@ -130,9 +130,10 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
   expect(tab.file).toMatchObject({ id: 'moby', name: 'Moby Dick.mobi' })
   expect(tab.title).toBe('Moby Dick.mobi')
   expect(tab.dirty).toBe(false)
-  // Save (Ctrl+S) in a viewer is Save As: it always asks for the type, even in its own format
+  // Save (Ctrl+S) in a viewer is Save As: it always asks for the type, even in its own format;
+  // called as the shortcut calls it (shell-keys.test: Ctrl+S saves the active tab)
   f.askSaveFormat.mockResolvedValueOnce(formats[0])
-  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(await workspace.saveTab(tab, false)).toBe(true)
   expect(f.askSaveFormat).toHaveBeenCalledTimes(2)
   expect(f.files.save).toHaveBeenLastCalledWith(expect.anything(), {
     ...phases,
@@ -178,7 +179,7 @@ it('choosing a viewer asks for a file of its formats; cancelling leaves things a
   f.files.open.mockRejectedValueOnce(new DOMException('canceled', 'AbortError'))
   await workspace.openFilesIn('font')
   expect(f.files.open).toHaveBeenCalledWith({
-    accept: ['.ttf', '.otf', '.woff', '.woff2'],
+    accept: ['.ttf', '.otf', '.woff', '.woff2', '.ttc', '.otc'],
     multiple: true,
   })
   expect(workspace.workspace.tabs).toEqual([])
@@ -190,6 +191,29 @@ it('choosing a viewer asks for a file of its formats; cancelling leaves things a
   await workspace.openFilesIn('video')
   expect(workspace.workspace.tabs.map((tab) => [tab.kind, tab.file?.id])).toEqual([
     ['video', 'clip'],
+  ])
+})
+
+it('choosing DjVu & XPS or Calendar & Contacts asks for their formats and opens the file there', async () => {
+  const report: OfficeFile = {
+    ...book,
+    id: 'report',
+    name: 'report.xps',
+    mimeType: 'application/vnd.ms-xpsdocument',
+  }
+  f.files.open.mockResolvedValueOnce([report])
+  await workspace.openFilesIn('paged')
+  expect(f.files.open).toHaveBeenLastCalledWith({
+    accept: ['.djvu', '.djv', '.xps', '.oxps'],
+    multiple: true,
+  })
+  const people: OfficeFile = { ...book, id: 'people', name: 'people.vcf', mimeType: 'text/vcard' }
+  f.files.open.mockResolvedValueOnce([people])
+  await workspace.openFilesIn('calendar')
+  expect(f.files.open).toHaveBeenLastCalledWith({ accept: ['.ics', '.vcf'], multiple: true })
+  expect(workspace.workspace.tabs.map((tab) => [tab.kind, tab.file?.id])).toEqual([
+    ['paged', 'report'],
+    ['calendar', 'people'],
   ])
 })
 

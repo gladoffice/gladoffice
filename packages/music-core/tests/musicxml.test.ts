@@ -273,6 +273,49 @@ describe('MusicXML', () => {
     )
     await roundTrip(plain.doc)
   })
+  it('musicxml reads a UTF-16 file with its byte order mark, in a plain file and inside an MXL', async () => {
+    const xml = score(`<measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure>`)
+    const plain = await importMusicXml(xml)
+    const utf16 = (text: string, littleEndian: boolean) => {
+      const out = new Uint8Array(2 + text.length * 2)
+      out.set(littleEndian ? [0xff, 0xfe] : [0xfe, 0xff])
+      const view = new DataView(out.buffer)
+      for (let i = 0; i < text.length; i++)
+        view.setUint16(2 + i * 2, text.charCodeAt(i), littleEndian)
+      return out
+    }
+    const declared = xml.replace('<?xml version="1.0"?>', '<?xml version="1.0" encoding="UTF-16"?>')
+    expect((await importMusicXml(utf16(declared, true))).doc).toEqual(plain.doc)
+    expect((await importMusicXml(utf16(declared, false))).doc).toEqual(plain.doc)
+    const mxl = zipSync({
+      'META-INF/container.xml': strToU8(
+        '<container><rootfiles><rootfile full-path="score.xml"/></rootfiles></container>',
+      ),
+      'score.xml': utf16(declared, true),
+    })
+    expect((await importMusicXml(mxl)).doc).toEqual(plain.doc)
+    // a UTF-8 byte order mark is read too
+    expect((await importMusicXml(new Uint8Array([0xef, 0xbb, 0xbf, ...strToU8(xml)]))).doc).toEqual(
+      plain.doc,
+    )
+  })
+
+  it('musicxml plays a piano grand staff without a MIDI program as one piano, on two staves', async () => {
+    // a part named Piano with two staves and no <midi-instrument> (no instrument-name of ours)
+    const staffNote = (staff: number, step: string) =>
+      `<note><pitch><step>${step}</step><octave>${staff === 1 ? 5 : 3}</octave></pitch><duration>48</duration><voice>${staff === 1 ? 1 : 5}</voice><type>whole</type><staff>${staff}</staff></note>`
+    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part><score-part id="P2"><part-name>Violin I</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>${staffNote(1, 'C')}<backup><duration>48</duration></backup>${staffNote(2, 'C')}</measure></part><part id="P2"><measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>`
+    const { doc } = await importMusicXml(xml)
+    // the model's grand staff: one track per staff, named "<part> <staff>", both the piano
+    expect(doc.tracks.map((t) => [t.name, t.instrument.preset])).toEqual([
+      ['Piano 1', 'piano'],
+      ['Piano 2', 'piano'],
+      ['Violin I', 'violin'],
+    ])
+    // our export names the preset, so it reads back the same
+    const back = await importMusicXml(exportMusicXml(doc).text)
+    expect(back.doc.tracks.map((t) => t.instrument.preset)).toEqual(['piano', 'piano', 'violin'])
+  })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [
       '<score-partwise><part></score-partwise>',

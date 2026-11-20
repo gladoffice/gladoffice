@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: Apache-2.0
+// Why a video does not open, and a picture the browser cannot decode (docs/spec/viewers.md,
+// Video): the container reader (Mediabunny, mocked here) tells a damaged file from a browser
+// limit; the browser's <video> is a stand-in that loads or fails as told (jsdom plays nothing).
+import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import { flushSync } from 'svelte'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { mountEditor } from '../src/index'
+
+HTMLElement.prototype.showPopover ??= () => {}
+HTMLElement.prototype.hidePopover ??= () => {}
+
+/** what the mocked reader finds: tracks, or a throw for a file it cannot read */
+const reader: { tracks: { type: 'video' | 'audio' }[] | 'unreadable' } = { tracks: [] }
+vi.mock('../src/media', () => ({
+  BlobSource: class {},
+  MP4: {},
+  QTFF: {},
+  WEBM: {},
+  MATROSKA: {},
+  Input: class {
+    async getTracks() {
+      if (reader.tracks === 'unreadable') throw new Error('unrecognizable format')
+      return reader.tracks.map((t) => ({
+        type: t.type,
+        isVideoTrack: () => t.type === 'video',
+        isAudioTrack: () => t.type === 'audio',
+      }))
+    }
+    dispose() {}
+  },
+}))
+
+/** a <video> that fires `loadedmetadata` (with this width) or `error` once given a source */
+function stubVideo(outcome: 'load' | 'error', width = 64) {
+  const video = realCreate.call(document, 'video') as HTMLVideoElement
+  Object.defineProperty(video, 'duration', { configurable: true, get: () => 4 })
+  Object.defineProperty(video, 'videoWidth', { configurable: true, get: () => width })
+  Object.defineProperty(video, 'videoHeight', { configurable: true, get: () => (width ? 48 : 0) })
+  Object.defineProperty(video, 'src', {
+    configurable: true,
+    get: () => '',
+    set: () =>
+      queueMicrotask(() =>
+        outcome === 'load'
+          ? video.onloadedmetadata?.(new Event('loadedmetadata'))
+          : video.onerror?.(new Event('error')),
+      ),
+  })
+  video.pause = () => {}
+  video.load = () => {}
+  return video
+}
+
+const realCreate = Document.prototype.createElement
+let video: HTMLVideoElement
+let container: HTMLElement
+beforeEach(() => {
+  vi.spyOn(document, 'createElement').mockImplementation(((tag: string) =>
+    tag === 'video' ? video : realCreate.call(document, tag)) as typeof document.createElement)
+  URL.createObjectURL = vi.fn(() => 'blob:clip')
+  URL.revokeObjectURL = vi.fn()
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  container?.remove()
+})
+
+async function open() {
+  const context: EditorContext = {
+    file: {
+      id: 'v',
+      name: 'clip.mp4',
+      bytes: new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]),
+      mimeType: 'video/mp4',
+      lastModified: 1,
+    } as OfficeFile,
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    onOpenFailed: vi.fn(),
+    openNew: vi.fn(),
+  }
+  container = document.createElement('div')
+  document.body.append(container)
+  const opened = await mountEditor(container, context).then(
+    () => true,
+    () => false,
+  )
+  flushSync()
+  return { context, opened }
+}
+
+test('a file the reader cannot read or that has no track fails as damaged, not as a browser limit', async () => {
+  for (const tracks of ['unreadable', []] as (typeof reader)['tracks'][]) {
+    reader.tracks = tracks
+    video = stubVideo('error')
+    const { context, opened } = await open()
+    expect(opened).toBe(false)
+    expect(context.onOpenFailed).toHaveBeenCalledWith(
+      'This file looks damaged or is not a video',
+      false,
+    )
+    container.remove()
+  }
+})
+
+test('a readable video the browser cannot play fails as a browser limit', async () => {
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('error')
+  const { context, opened } = await open()
+  expect(opened).toBe(false)
+  expect(context.onOpenFailed).toHaveBeenCalledWith(
+    'This video cannot be played in this browser',
+    true,
+  )
+})
+
+test('the frame grab is off while the picture cannot be decoded, on when it shows', async () => {
+  const grabs = () =>
+    ['Save frame as PNG', 'Edit frame in Image'].map(
+      (label) => container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.disabled,
+    )
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 0)
+  await open()
+  expect(grabs()).toEqual([true, true])
+  container.remove()
+  video = stubVideo('load', 64)
+  await open()
+  expect(grabs()).toEqual([false, false])
+})
+
+test('a video whose picture the browser cannot decode opens with a note on the stage and its controls', async () => {
+  const note = () => container.querySelector('[data-vv-note]')?.textContent?.trim()
+  // HEVC with sound: the sound still plays
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 0)
+  let { context, opened } = await open()
+  expect(opened).toBe(true)
+  expect(context.onOpenFailed).not.toHaveBeenCalled()
+  await vi.waitFor(() =>
+    expect(note()).toBe("This browser cannot show this video's picture; the sound still plays"),
+  )
+  expect(container.querySelector('[data-vv-note]')!.getAttribute('role')).toBe('status')
+  expect(container.querySelector('[aria-label="Play"]')).not.toBeNull()
+  container.remove()
+  // no sound track
+  reader.tracks = [{ type: 'video' }]
+  video = stubVideo('load', 0)
+  ;({ opened } = await open())
+  await vi.waitFor(() => expect(note()).toBe("This browser cannot show this video's picture"))
+  container.remove()
+  // sound alone in an MP4, and a picture the browser draws: no note
+  for (const [tracks, width] of [
+    [[{ type: 'audio' }], 0],
+    [[{ type: 'video' }, { type: 'audio' }], 64],
+  ] as const) {
+    reader.tracks = [...tracks]
+    video = stubVideo('load', width)
+    await open()
+    await new Promise((r) => setTimeout(r, 20))
+    flushSync()
+    expect(note()).toBeUndefined()
+    container.remove()
+  }
+})

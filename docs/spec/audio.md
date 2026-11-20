@@ -37,6 +37,9 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   `mp3Trim` in audio-core's sniffer; the samples FFmpeg keeps). Any other length means the
   decoder trimmed it, fully or in part (an MP3 stream-copied out of an MP4, whose Lavf tag
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
+- A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
+  bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
+  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
   formats it only opens; a note in the toolbar's line says so when it opens ("This
@@ -123,8 +126,9 @@ on import.
   menus and 28 px icon toolbar buttons (shell.md, Editor families). In order:
   1. **Sound effects**, the shared library button (Sound effects, below).
   2. The menus **Edit** (Cut, Copy, Paste, Delete with their shortcuts; then Trim, Split,
-     Join, Silence) and **Effects** (the effects, each opening its dialog). Trim, Join and
-     Silence have no obvious icon, so they live only in Edit; Effects is a list.
+     Join, Silence; then **Insert speech…**, offline text to speech, [tts.md](tts.md), 8) and
+     **Effects** (the effects, each opening its dialog). Trim, Join and Silence have no
+     obvious icon, so they live only in Edit; Effects is a list.
   3. Icon buttons for the clipboard and the cut: Cut, Copy, Paste, Delete, Split
      (scissors, copy, clipboard, bin, split square).
   4. **Record** (a circle; pressed while recording, its name then "Stop recording"), with
@@ -325,7 +329,9 @@ user's.
   solo, ducking), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
-  track named `name`, by default the sound's English name; owner decision, 2026-11-17).
+  track named `name`, by default the sound's English name; owner decision, 2026-11-17),
+  `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
+  batch by the host's `speak`; [tts.md](tts.md), 9).
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
   the document's rate, a mono clip heard on every channel. The op module imports no list of
   sounds, so the Audio editor's first open carries none (the ids chunk is shared with the
@@ -439,7 +445,7 @@ first use and stay out of the first open.
 `packages/audio-core/tests/`:
 
 - `wav.test.ts`: `a 16-bit and a 24-bit WAV read back sample for sample`, `a float and
-an extensible WAV open`
+an extensible WAV open`, `an RF64 WAV opens, its sizes taken from the bytes there are`
 - `edit.test.ts`: `cut removes the range and paste inserts it at the cursor`, `trim keeps
 only the selection`, `undo restores the samples without copying the file`
 - `effects.test.ts`: `gain and normalize reach the asked peak`, `fades start and end at

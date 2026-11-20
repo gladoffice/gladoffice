@@ -108,3 +108,31 @@ it('queue edits enforce existing limits and clear and remove release real anchor
   expect(f.items()).toEqual([])
   expect(f.queue.snapshot.items).toEqual([])
 })
+it('Update in Ask AI changes the queued instruction the panel shows and the next batch sends', async () => {
+  const f = fixture()
+  const shown: string[][] = []
+  const unsubscribe = f.queue.subscribe((snapshot) =>
+    shown.push(snapshot.items.map((item) => item.instruction)),
+  )
+  f.queue.editInstruction('second', '  Make the second one formal.  ')
+  // the controller's queue holds the trimmed text; other items are untouched
+  expect(f.items().map((item) => item.instruction)).toEqual([
+    'Rewrite first.',
+    'Missing.',
+    'Make the second one formal.',
+  ])
+  // what the dock panel renders: the live snapshot and the pushed one
+  expect(f.queue.snapshot.items.find((item) => item.id === 'second')?.instruction).toBe(
+    'Make the second one formal.',
+  )
+  expect(shown.at(-1)).toEqual(['Rewrite first.', 'Missing.', 'Make the second one formal.'])
+  const batch = await f.queue.prepareBatch()
+  expect(batch!.instruction).toContain('Make the second one formal.')
+  expect(batch!.instruction).not.toContain('Rewrite second.')
+  expect(batch!.displayText).toContain('Make the second one formal.')
+  f.queue.releaseBatch(batch!.id)
+  // an unknown id changes nothing
+  f.queue.editInstruction('nope', 'Ignored.')
+  expect(f.items().map((item) => item.instruction)).not.toContain('Ignored.')
+  unsubscribe()
+})

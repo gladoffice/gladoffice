@@ -134,5 +134,86 @@ it("the settings popover sets the clip's volume, fades and loop, and Delete remo
   await fireEvent.click(pop.querySelector<HTMLButtonElement>('[data-clip-delete]')!)
   expect(clip()).toBeUndefined()
   expect(timeline.clip).toBeNull()
+  // the delete and the loop changes are one undo step each
+  editor.undo()
+  expect(clip()!.loop).toBeFalsy()
+  editor.undo()
+  expect(clip()!.loop).toBe(true)
+  editor.undo()
+  expect(clip()!.loop).toBeFalsy()
+  view.unmount()
+})
+
+it("the popover's Speed sets the clip's rate and 1× removes it", async () => {
+  const { view } = lanes()
+  timeline.clip = 'tune'
+  flushSync()
+  const pop = () => view.container.querySelector<HTMLElement>('[data-clip-popover]')!
+  const steps = editor.past.length
+  const speed = pop().querySelector<HTMLSelectElement>('select[data-clip-speed]')!
+  expect(speed.value).toBe('1')
+  speed.value = '2'
+  await fireEvent.change(speed)
+  expect(clip()!.rate).toBe(2)
+  const exact = pop().querySelector<HTMLInputElement>('input[data-clip-rate]')!
+  exact.value = '0.8'
+  await fireEvent.change(exact)
+  expect(clip()!.rate).toBe(0.8)
+  expect(editor.past.length - steps).toBe(2)
+  const again = pop().querySelector<HTMLSelectElement>('select[data-clip-speed]')!
+  again.value = '1'
+  await fireEvent.change(again)
+  expect(clip()!.rate).toBeUndefined()
+  editor.undo()
+  expect(clip()!.rate).toBe(0.8)
+  view.unmount()
+})
+
+it('Duck under voice turns ducking on with the defaults, edits its numbers and turns it off', async () => {
+  const { view, refresh } = lanes()
+  timeline.clip = 'tune'
+  flushSync()
+  const pop = () => view.container.querySelector<HTMLElement>('[data-clip-popover]')!
+  // off by default: no duck numbers shown, none in the document
+  expect(pop().querySelector('[data-clip-duck-amount]')).toBeNull()
+  const duck = pop().querySelector<HTMLInputElement>('input[data-clip-duck]')!
+  expect(duck.checked).toBe(false)
+  duck.checked = true
+  await fireEvent.change(duck)
+  await refresh()
+  expect(clip()!.duck).toEqual({ amount: 12, attack: 150, release: 400 })
+  const field = (name: string) =>
+    pop().querySelector<HTMLInputElement>(`input[data-clip-duck-${name}]`)!
+  expect(field('amount').value).toBe('12')
+  field('amount').value = '18'
+  await fireEvent.change(field('amount'))
+  await refresh()
+  field('attack').value = '80'
+  await fireEvent.change(field('attack'))
+  await refresh()
+  field('release').value = '900'
+  await fireEvent.change(field('release'))
+  await refresh()
+  expect(clip()!.duck).toEqual({ amount: 18, attack: 80, release: 900 })
+  // out of range: fitted (fitDuck)
+  field('amount').value = '99'
+  await fireEvent.change(field('amount'))
+  expect(clip()!.duck!.amount).toBe(40)
+  const off = pop().querySelector<HTMLInputElement>('input[data-clip-duck]')!
+  off.checked = false
+  await fireEvent.change(off)
+  expect(clip()!.duck).toBeUndefined()
+  editor.undo()
+  expect(clip()!.duck!.amount).toBe(40)
+  view.unmount()
+})
+
+it('only a Music clip shows Duck under voice', async () => {
+  const { view } = lanes({ ...TUNE, track: 'voice' })
+  timeline.clip = 'tune'
+  flushSync()
+  const pop = view.container.querySelector<HTMLElement>('[data-clip-popover]')!
+  expect(pop.querySelector('[data-clip-duck]')).toBeNull()
+  expect(pop.querySelector('[data-clip-speed]')).toBeTruthy()
   view.unmount()
 })

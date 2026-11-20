@@ -1349,6 +1349,7 @@
       "surface": "shortcut",
       "defined": "apps/docs/src/renderer/shortcuts.ts:157",
       "tests": [
+        "apps/docs/tests/word-shortcut-actions.test.ts › Ctrl+Shift+Enter saves a column break and one undo removes it",
         "apps/docs/tests/word-shortcut-actions.test.ts › Mod-Shift-Enter inserts a column break"
       ],
       "status": "covered"
@@ -1370,6 +1371,7 @@
       "surface": "shortcut",
       "defined": "apps/docs/src/renderer/shortcuts.ts:159",
       "tests": [
+        "apps/docs/tests/svelte-docs-cross-cutting.test.ts › Docs native Ctrl+K opens Insert Hyperlink on the selection",
         "apps/docs/tests/svelte-docs-cross-cutting.test.ts › Docs native dialog shortcuts preserve their target and cancel without editing"
       ],
       "status": "covered",
@@ -1434,6 +1436,7 @@
       "surface": "shortcut",
       "defined": "apps/docs/src/renderer/shortcuts.ts:166",
       "tests": [
+        "apps/docs/tests/word-shortcut-actions.test.ts › Ctrl+Shift+Space and Ctrl+Shift+Hyphen save a no-break space",
         "apps/docs/tests/word-shortcut-actions.test.ts › Mod-Shift-Space and Mod-Shift-Hyphen insert the non-breaking characters"
       ],
       "status": "covered"
@@ -2060,6 +2063,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/renderer/home-commands.ts:53",
       "tests": [
+        "apps/docs/tests/home-commands.test.ts › Docs Home Superscript in the ribbon saves w:vertAlign superscript",
         "apps/docs/tests/home-commands.test.ts › Docs Home character commands preserve stored marks and toggle vertical alignment",
         "apps/docs/tests/svelte-font-group.test.ts › applies vertical alignment and clear formatting through Home commands"
       ],
@@ -2227,6 +2231,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/FontGroup.svelte:291",
       "tests": [
+        "apps/docs/tests/coverage-a2-home.test.ts › a2 Increase Font Size steps 11 -> 12 -> 14 pt through the ribbon button",
         "apps/docs/tests/svelte-font-group.test.ts › delegates size steps to the persistent controller and preserves explicit size commits",
         "apps/docs/tests/font-step.test.ts › Docs font steps coalesce rapid changes and remain undoable",
         "apps/docs/tests/font-sizes.test.ts › walks the list inside it"
@@ -2807,6 +2812,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Insert.svelte:722",
       "tests": [
+        "apps/docs/tests/coverage-b-insert.test.ts › Insert › Field › Date inserts a DATE field",
         "apps/docs/tests/svelte-insert.test.ts › routes fields headers and comments with live permissions",
         "apps/docs/tests/inline-field-actions.test.ts › inserts a body field with its instruction and cached result and supports undo"
       ],
@@ -3689,6 +3695,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Review.svelte:177",
       "tests": [
+        "apps/docs/tests/dock-presets.test.ts › Translate applies the whole-document translation as one undoable step",
         "apps/docs/tests/dock-presets.test.ts › Translate sends the whole-document translation",
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review preserves selection and whole-document AI consent",
         "apps/docs/tests/svelte-ribbon.test.ts › hides AI without a provider and cancels stale actions after removal in every tab"
@@ -3727,6 +3734,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Review.svelte:220",
       "tests": [
+        "apps/docs/tests/comment-navigation.test.ts › Delete All Resolved Comments removes the resolved thread",
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review dispatches comment commands and revision menus",
         "apps/docs/tests/comment-navigation.test.ts › deletes all resolved threads, then everything"
       ],
@@ -3738,6 +3746,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Review.svelte:227",
       "tests": [
+        "apps/docs/tests/comment-navigation.test.ts › Delete All Comments in Document removes every thread, saves none",
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review dispatches comment commands and revision menus",
         "apps/docs/tests/comment-navigation.test.ts › deletes all resolved threads, then everything"
       ],
@@ -4973,6 +4982,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:170",
       "tests": [
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu inserts the empty column on the named side of the caret column",
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves every table structural command and undo"
       ],
       "status": "covered"
@@ -4983,6 +4993,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:171",
       "tests": [
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu inserts the empty column on the named side of the caret column",
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves every table structural command and undo"
       ],
       "status": "covered"
@@ -5134,6 +5145,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:246",
       "tests": [
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu AutoFit sets the column widths, saves w:tblLayout and w:tblW",
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves every AutoFit mode"
       ],
       "status": "covered",
@@ -5335,6 +5347,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:393",
       "tests": [
+        "apps/docs/tests/context-menu.test.ts › right-click › Edit Hyperlink… changes the address and text",
         "apps/docs/tests/context-menu.test.ts › with Edit / Open / Copy / Remove on a link run"
       ],
       "status": "covered",
@@ -5575,6 +5588,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:127",
       "tests": [
+        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout Delete Column saves two w:gridCol",
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
       "status": "covered",
@@ -5597,6 +5611,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:121",
       "tests": [
+        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout Insert Above puts the empty row above the caret row",
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
       "status": "covered"
@@ -5660,6 +5675,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:225",
       "tests": [
+        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout Split Cells 2x2 gives the cells per row",
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-dialogs.spec.ts › Docs table dialogs edit structure and preserve undo from the Table Layout ribbon"
       ],
@@ -5694,6 +5710,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:263",
       "tests": [
+        "apps/docs/tests/table-ribbon-actions.test.ts › Table ribbon column width 1.5 in saves w:gridCol and w:tcW 2160",
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting",
         "apps/docs/tests/table-ribbon-actions.test.ts › Table ribbon dimensions clamp selected rows and columns"
       ],
@@ -5705,6 +5722,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:273",
       "tests": [
+        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout AutoFit sets widths, saves w:tblLayout and w:tblW",
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
       "status": "covered",
@@ -6184,6 +6202,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:191",
       "tests": [
+        "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
       ],
@@ -6217,6 +6236,7 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:48",
       "tests": [
+        "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
       ],
@@ -6377,6 +6397,7 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/ops.ts:368",
       "tests": [
+        "apps/docs/tests/ops.test.ts › deleted blocks are gone from the saved DOCX and one undo restores both",
         "apps/docs/tests/ops.test.ts › deletes multiple blocks without index drift"
       ],
       "status": "covered",
@@ -6451,6 +6472,7 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/table-ops.ts:779",
       "tests": [
+        "apps/docs/tests/table-ops.test.ts › an inserted row undoes in one step and saves as an extra w:tr",
         "apps/docs/tests/table-ops.test.ts › inserts rows after/before and copies the neighbouring row formatting"
       ],
       "status": "covered",
@@ -6663,6 +6685,7 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/tools/agent-tools.ts:90",
       "tests": [
+        "apps/docs/tests/agent-docs.test.ts › replace_blocks run: Undo restores the old block",
         "apps/docs/tests/agent-docs.test.ts › replace_blocks rewrites the specified blocks",
         "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document"
       ],
@@ -6674,6 +6697,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/tools/agent-tools.ts:104",
       "tests": [
+        "apps/docs/tests/agent-docs.test.ts › replace_selection in tracking mode saves the replacement as w:del and w:ins",
+        "apps/docs/tests/agent-docs.test.ts › replace_selection run: Undo restores the original text",
         "apps/docs/tests/agent-docs.test.ts › replace_selection replaces exactly the frozen span, even after the live selection moved",
         "apps/docs/tests/agent-docs.test.ts › replace_selection in tracking mode keeps the old text struck through"
       ],
@@ -6842,6 +6867,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/tools/agent-tools.ts:359",
       "tests": [
+        "apps/docs/tests/agent-docs.test.ts › insert_image refuses a URL that is not http(s)",
+        "apps/docs/tests/agent-docs.test.ts › insert_image inserts the downloaded picture at the cursor scaled to maxWidthPx",
         "packages/cli/tests/docx.test.ts › inserts a local image and a chart, then edits the chart data"
       ],
       "status": "covered",
@@ -7154,6 +7181,7 @@
       "surface": "ai-preset",
       "defined": "packages/docs-core/src/ai/agent-presets.ts",
       "tests": [
+        "apps/docs/tests/dock-presets.test.ts › Translate selection replaces only the frozen selection and undoes",
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review preserves selection and whole-document AI consent"
       ],
       "status": "covered",
@@ -7213,6 +7241,7 @@
       "surface": "popover",
       "defined": "apps/docs/src/web-svelte/AiAskPopover.svelte:376",
       "tests": [
+        "apps/docs/tests/shared-agent-queue.test.ts › Update in Ask AI changes the queued instruction",
         "apps/docs/tests/ai-ask-popover-ui.test.ts › Ask AI reopens a mapped queued target and updates the existing instruction",
         "apps/docs/tests/shared-agent-queue.test.ts › queue edits enforce existing limits"
       ],

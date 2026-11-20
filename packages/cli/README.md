@@ -58,6 +58,9 @@ gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
 gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
 gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
+gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
+#   a formula without a cached value is evaluated by the local engine; a workbook that engine cannot load
+#   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json
@@ -98,6 +101,7 @@ gladoffice audio read voice.wav --json                        # tracks, loudness
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
+gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), word times in detail.words
 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
@@ -118,7 +122,7 @@ gladoffice font info Font.woff2 [--part coverage]           # names, glyph count
 gladoffice paged read scan.djvu [--part page:2]             # .djvu .djv .xps .oxps: pages and sizes, a page's text
 gladoffice cad read plan.dxf [--part texts]                 # version, units, extent, counts; layers; texts with positions
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI

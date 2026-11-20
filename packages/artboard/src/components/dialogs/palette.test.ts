@@ -3,7 +3,7 @@
 // The command palette's commands (commands.ts), each run as the palette runs it and its
 // effect asserted: insert, select, lock, align and distribute, the show, panels, animation,
 // the page strip and zoom. The palette's own search and run are in panels/panels.test.ts.
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createShape, createText } from '../../utils/factory'
@@ -134,6 +134,25 @@ describe('edit and arrange commands', () => {
     expect(editor.selection).toEqual(['a', 'b'])
   })
 
+  it('Lock locks the selection, one undo step that Undo takes back', async () => {
+    await open([box('a', 0, 0), box('b', 200, 0)])
+    editor.select(['a'])
+    const before = editor.past.length
+    run('lock')
+    expect(find('a').locked).toBe(true)
+    expect(find('b').locked).toBeFalsy()
+    // its selection frame shows the lock instead of handles
+    const frame = document.querySelector('[data-selection-id="a"]')!
+    expect(frame.querySelector('.artboard-lock-hint')).not.toBeNull()
+    expect(frame.querySelector('[data-handle]')).toBeNull()
+    // a locked element is no longer picked by Select all
+    run('all')
+    expect(editor.selection).toEqual(['b'])
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(find('a').locked).toBeFalsy()
+  })
+
   it('Unlock unlocks the selection', async () => {
     await open([{ ...box('a', 0, 0), locked: true }])
     editor.select(['a'])
@@ -157,6 +176,53 @@ describe('edit and arrange commands', () => {
     editor.select(['a', 'b', 'c'])
     run('dv')
     expect([find('a').y, find('b').y, find('c').y]).toEqual([0, 300, 600])
+  })
+})
+
+describe('page commands', () => {
+  it('Delete page removes the current page; the toast’s Undo brings it back with its content', async () => {
+    await open([box('a', 0, 0)])
+    editor.addPage()
+    editor.addElements([box('second', 50, 60)])
+    const pages = editor.doc.pages.map((p) => p.id)
+    const kept = JSON.stringify(editor.doc.pages[1])
+    expect(editor.pageIndex).toBe(1)
+    run('delpage')
+    expect(editor.doc.pages.map((p) => p.id)).toEqual([pages[0]])
+    // the toast says so and offers Undo
+    await tick()
+    const toast = document.querySelector<HTMLButtonElement>('.toast-action')!
+    expect(toast.textContent?.trim()).toBe('Undo')
+    expect(toast.parentElement!.textContent).toContain('Page deleted')
+    toast.click()
+    flushSync()
+    expect(editor.doc.pages.map((p) => p.id)).toEqual(pages)
+    expect(JSON.stringify(editor.doc.pages[1])).toBe(kept)
+    expect(document.querySelector('.toast-action')).toBeNull()
+  })
+
+  it('Resize design… opens the Resize dialog, run from the palette', async () => {
+    await open([box('a', 0, 0)])
+    ui.dialog = 'commands'
+    flushSync()
+    await tick()
+    const input = document.body.querySelector<HTMLInputElement>('[role="dialog"] input')!
+    input.value = 'resize design'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    // the command runs on the next frame, once the palette has closed
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    flushSync()
+    await tick()
+    expect(ui.dialog).toBe('resize')
+    const dialog = document.body.querySelector<HTMLDialogElement>('dialog')!
+    expect(dialog.open).toBe(true)
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      'Resize design',
+    )
+    ui.dialog = null
   })
 })
 

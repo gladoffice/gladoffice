@@ -16,6 +16,8 @@ export const en = {
   join: 'Join',
   silence: 'Silence',
   effects: 'Effects',
+  insertSpeech: 'Insert speech…',
+  speechTrack: 'Speech',
   record: 'Record',
   stopRecording: 'Stop recording',
   recordingLevel: 'Microphone level',

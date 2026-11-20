@@ -6,7 +6,7 @@
  */
 
 export class FontError extends Error {
-  constructor(readonly reason: 'unknown' | 'collection' | 'corrupt') {
+  constructor(readonly reason: 'unknown' | 'corrupt') {
     super(`font: ${reason}`)
   }
 }
@@ -20,7 +20,8 @@ export const tagOf = (view: DataView, at: number) =>
     view.getUint8(at + 3),
   )
 
-export type FontFormat = 'sfnt' | 'woff' | 'woff2'
+/** `collection`: a TrueType/OpenType collection (`.ttc`, `.otc`) of several faces */
+export type FontFormat = 'sfnt' | 'woff' | 'woff2' | 'collection'
 
 /** what the first bytes say the file is */
 export function formatOf(bytes: Uint8Array): FontFormat {
@@ -31,18 +32,24 @@ export function formatOf(bytes: Uint8Array): FontFormat {
   const tag = tagOf(view, 0)
   if (tag === 'wOFF') return 'woff'
   if (tag === 'wOF2') return 'woff2'
-  if (tag === 'ttcf') throw new FontError('collection')
+  if (tag === 'ttcf') return 'collection'
   throw new FontError('unknown')
 }
 
 /** the font's tables by tag, as views into `sfnt` */
 export function tables(sfnt: Uint8Array): Map<string, Uint8Array> {
   if (formatOf(sfnt) !== 'sfnt') throw new FontError('unknown')
+  return directoryAt(sfnt, 0)
+}
+
+/** the tables of the table directory at `start` (offsets count from the file's start) */
+function directoryAt(sfnt: Uint8Array, start: number): Map<string, Uint8Array> {
   const view = new DataView(sfnt.buffer, sfnt.byteOffset, sfnt.byteLength)
-  const count = view.getUint16(4)
+  if (start + 12 > sfnt.length) throw new FontError('corrupt')
+  const count = view.getUint16(start + 4)
   const out = new Map<string, Uint8Array>()
   for (let i = 0; i < count; i++) {
-    const at = 12 + i * 16
+    const at = start + 12 + i * 16
     if (at + 16 > sfnt.length) throw new FontError('corrupt')
     const offset = view.getUint32(at + 8)
     const length = view.getUint32(at + 12)
@@ -50,6 +57,21 @@ export function tables(sfnt: Uint8Array): Map<string, Uint8Array> {
     out.set(tagOf(view, at), sfnt.subarray(offset, offset + length))
   }
   return out
+}
+
+/** a collection's faces, each written out as a font of its own (a face's tables are shared, so copied) */
+export function collectionFaces(ttc: Uint8Array): Uint8Array[] {
+  if (formatOf(ttc) !== 'collection' || ttc.length < 12) throw new FontError('corrupt')
+  const view = new DataView(ttc.buffer, ttc.byteOffset, ttc.byteLength)
+  const count = view.getUint32(8)
+  if (count < 1 || 12 + 4 * count > ttc.length) throw new FontError('corrupt')
+  const faces: Uint8Array[] = []
+  for (let i = 0; i < count; i++) {
+    const start = view.getUint32(12 + 4 * i)
+    if (start + 12 > ttc.length) throw new FontError('corrupt')
+    faces.push(writeSfnt(view.getUint32(start), directoryAt(ttc, start)))
+  }
+  return faces
 }
 
 function checksum(bytes: Uint8Array): number {
@@ -267,4 +289,12 @@ export function readFont(sfnt: Uint8Array): FontInfo {
     axes: axesOf(t.get('fvar'), strings),
     chars: mappedChars(t.get('cmap')),
   }
+}
+
+/** a collection's faces by their names (family and style), in file order */
+export function faceNames(faces: Uint8Array[]): { family: string; style: string }[] {
+  return faces.map((face) => {
+    const { family, style } = readFont(face)
+    return { family, style }
+  })
 }

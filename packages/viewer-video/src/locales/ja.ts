@@ -21,6 +21,9 @@ export default {
   saveFrame: 'フレームをPNGとして保存',
   editFrame: '画像でフレームを編集',
   cannotPlay: 'このブラウザーではこのビデオを再生できません',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'このビデオをこの形式で保存できませんでした',
   noSound:
     'このブラウザーでは{format}用の音声をエンコードできません。保存されたビデオには音声がありません',

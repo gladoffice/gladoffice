@@ -183,6 +183,30 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   expect(annotate.set).toBeNull()
 })
 
+it('Done leaves annotate mode as Esc does, and nothing reaches the document', async () => {
+  const handle = await open()
+  handle.setAi(true)
+  flushSync()
+  const history = editor.past.length
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  expect(annotate.active).toBe(true)
+  expect($('[data-annotate-layer]')!.hasAttribute('data-active')).toBe(true)
+  // a pin with a note, so there is something Done must put away
+  await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
+  flushSync()
+  expect(annotate.set!.pins).toHaveLength(1)
+  await fireEvent.click($('[data-annotate-done]')!)
+  flushSync()
+  expect(annotate.active).toBe(false)
+  expect($('[data-annotate-bar]')).toBeNull()
+  expect($('[data-annotate-layer]')?.hasAttribute('data-active') ?? false).toBe(false)
+  // the canvas takes clicks again: the open button is back, the history untouched
+  expect($('[data-annotate-open]')).not.toBeNull()
+  expect(editor.past.length).toBe(history)
+  handle.dispose()
+})
+
 it('a keyboard pin lands at the centre of a page taller than the design', async () => {
   const handle = await open()
   const doc = createDocument({ width: 1000, height: 800 })

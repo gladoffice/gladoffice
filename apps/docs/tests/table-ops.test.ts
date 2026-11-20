@@ -6,7 +6,15 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { describeTable, parseTableLength } from '@gladoffice/docs-core/ai/table-ops'
-import { pmTableToModel } from '@gladoffice/docs-core/editor/convert'
+import {
+  blocksToPmDoc,
+  pmDocToSavePlan,
+  pmTableToModel,
+  type PmNode as JsonPmNode,
+} from '@gladoffice/docs-core/editor/convert'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
 setModuleLang('en')
@@ -101,6 +109,58 @@ describe('table structure ops', () => {
     expect(before.ok).toBe(true)
     expect(rowTexts(editor)[0]).toEqual(['', '', ''])
     expect(rowTexts(editor)[1]).toEqual(['A1', 'B1', 'C1'])
+  })
+
+  it('an inserted row undoes in one step and saves as an extra w:tr with the copied w:shd', async () => {
+    const shaded = '<w:shd w:val="clear" w:color="auto" w:fill="DDDDDD"/>'
+    const cellXml = (text: string, shd = '') =>
+      `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>${shd}</w:tcPr>` +
+      `<w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+    const row = (names: string[], shd = '') =>
+      `<w:tr>${names.map((name) => cellXml(name, shd)).join('')}</w:tr>`
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          '<w:p><w:r><w:t>Intro</w:t></w:r></w:p>' +
+          '<w:tbl><w:tblPr><w:tblW w:w="6000" w:type="dxa"/></w:tblPr><w:tblGrid>' +
+          '<w:gridCol w:w="2000"/><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>' +
+          row(['A1', 'B1', 'C1'], shaded) +
+          row(['A2', 'B2', 'C2']) +
+          '</w:tbl><w:p><w:r><w:t>Outro</w:t></w:r></w:p>',
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    editors.add(editor)
+    const savedTable = async () => {
+      const plan = pmDocToSavePlan(editor.getJSON() as JsonPmNode, parsed.blocks)
+      const bytes = await saveDocx(parsed, plan.saveBlocks)
+      return strFromU8(unzipSync(bytes)['word/document.xml']!).match(/<w:tbl>[\s\S]*?<\/w:tbl>/)![0]
+    }
+    const before = editor.state.doc.toJSON()
+    expect(rowTexts(editor)).toEqual([
+      ['A1', 'B1', 'C1'],
+      ['A2', 'B2', 'C2'],
+    ])
+    const r = executeOps(editor, [{ op: 'insertTableRow', target, row: 0 }])
+    expect(r.ok, r.error).toBe(true)
+    expect(rowTexts(editor)).toEqual([
+      ['A1', 'B1', 'C1'],
+      ['', '', ''],
+      ['A2', 'B2', 'C2'],
+    ])
+    const rows = (await savedTable()).match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)!
+    expect(rows).toHaveLength(3)
+    expect(rows[1]).not.toMatch(/<w:t[ >]/)
+    expect(rows[1].match(/<w:tc>/g)).toHaveLength(3)
+    expect(rows[1].match(/<w:shd [^>]*w:fill="DDDDDD"[^>]*\/>/g)).toHaveLength(3)
+    expect(rows[2]).not.toContain('w:fill="DDDDDD"')
+    editor.commands.undo()
+    expect(editor.state.doc.toJSON()).toEqual(before)
+    expect((await savedTable()).match(/<w:tr[ >]/g)).toHaveLength(2)
   })
 
   it('deletes rows and refuses to delete them all', () => {

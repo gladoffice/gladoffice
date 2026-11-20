@@ -64,7 +64,7 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
     command: 'font',
     verb: 'info',
     summary: "A font's names, glyph count, scripts and axes, or its Unicode coverage.",
-    opens: 'TTF, OTF, WOFF, WOFF2',
+    opens: 'TTF, OTF, WOFF, WOFF2, TTC, OTC',
     parts: 'info | coverage',
   },
   {

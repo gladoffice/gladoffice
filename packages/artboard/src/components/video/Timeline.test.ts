@@ -123,6 +123,38 @@ it("a selected clip's ⋯ opens its menu, and the transport's Split splits it at
   view.unmount()
 })
 
+it("the clip menu's Split at the playhead splits the clip there and closes, one undo step", async () => {
+  loadVideo()
+  const clip = {
+    ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AA==', mimeType: 'video/mp4' }),
+    id: 'clip',
+    time: { start: 0, end: 6000 },
+  }
+  editor.mapDocument((d) => void (d.pages[0]!.elements = [clip]))
+  const view = render(Timeline)
+  flushSync()
+  editor.select(['clip'])
+  timeline.seek(2500)
+  flushSync()
+  await fireEvent.click(view.getByRole('button', { name: 'Clip menu' }))
+  const item = document.querySelector<HTMLButtonElement>('[data-clip-menu] [data-clip-split]')!
+  expect(item.disabled).toBe(false)
+  await fireEvent.click(item)
+  flushSync()
+  expect(document.querySelector('[data-clip-menu]')).toBeNull()
+  expect(editor.doc.pages[0]!.elements.map((e) => e.time)).toEqual([
+    { end: 2500 },
+    { start: 2500, end: 6000 },
+  ])
+  // the timeline shows two bars
+  expect(view.container.querySelectorAll('[data-time-bar]')).toHaveLength(2)
+  editor.undo()
+  flushSync()
+  expect(editor.doc.pages[0]!.elements.map((e) => e.time)).toEqual([{ start: 0, end: 6000 }])
+  expect(view.container.querySelectorAll('[data-time-bar]')).toHaveLength(1)
+  view.unmount()
+})
+
 it('Fit timeline shows the whole video, and a scene added past the window fits it once', async () => {
   loadVideo()
   // the tracks are 1000 px wide here

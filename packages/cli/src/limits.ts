@@ -261,6 +261,29 @@ export function assertPackageWithinLimits(path: string, ext: string): void {
   assertPartsInflateAsDeclared(path, entries)
 }
 
+/** One small part's text (a relationships or content-types part), or null when it is missing, too large or broken. */
+export function readZipEntryText(
+  path: string,
+  entry: ZipDirectoryEntry,
+  maxBytes = 1024 * 1024,
+): string | null {
+  if (entry.uncompressed > maxBytes || entry.compressed > maxBytes) return null
+  const fd = openSync(path, 'r')
+  try {
+    const head = readAt(fd, entry.local, 30)
+    if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) return null
+    const start = entry.local + 30 + head.readUInt16LE(26) + head.readUInt16LE(28)
+    const raw = readAt(fd, start, entry.compressed)
+    if (entry.method === 0) return raw.toString('utf8')
+    if (entry.method !== 8) return null
+    return inflateRawSync(raw, { maxOutputLength: maxBytes }).toString('utf8')
+  } catch {
+    return null
+  } finally {
+    closeSync(fd)
+  }
+}
+
 /**
  * The declared sizes are only what the archive says: inflate every deflated part, stopping
  * one byte past its declared size, so a lying header (64 MB stated as 1 KB) is refused as

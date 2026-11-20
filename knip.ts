@@ -66,6 +66,10 @@ const config: KnipConfig = {
         // Run by hand, by CI or by package.json scripts of other workspaces.
         'tools/*.mjs',
         'tools/*/*.mjs',
+        // the speech G2P data builders (tools/tts/zh, tools/tts/en)
+        'tools/tts/*/build.mjs',
+        // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md)
+        'tools/tts/model/web/run.mjs',
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
         'e2e/styles-site/*.{spec,config}.ts',
@@ -168,11 +172,21 @@ const config: KnipConfig = {
         // Loaded with import.meta.glob (src/i18n.ts) and new Worker(new URL(…)) (src/client.ts).
         'src/locales/*.ts',
         'src/worker.ts',
-        // the build's file plugin, imported by apps/web/vite.config.ts
-        'files.ts',
         // canvas stand-ins, imported by relative path by the Docs, PDF and Sheets tests
         'tests/canvas.ts',
       ],
+    },
+    'packages/heavy-files': {
+      // the build's folders and dev plugin, imported by path by apps/web/config/heavy-files.ts
+      entry: ['files.ts'],
+    },
+    'packages/tts': {
+      // started with new Worker(new URL(…)) by src/client.ts
+      entry: ['src/worker.ts'],
+    },
+    'packages/tts-ui': {
+      // Loaded with import.meta.glob (src/i18n.ts).
+      entry: ['src/locales/*.ts'],
     },
     'packages/cli': {
       entry: [
@@ -220,6 +234,9 @@ const config: KnipConfig = {
     'packages/stylepick/tests/snapshots/**',
     // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
     'packages/ebook/src/vendor/foliate-js/**',
+    // the browser page of the speech model's WebAssembly check, served by its run.mjs: its
+    // runtime import is a URL of that server, not a module here
+    'tools/tts/model/web/page.mjs',
   ],
 }
 

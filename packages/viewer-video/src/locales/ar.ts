@@ -21,6 +21,9 @@ export default {
   saveFrame: 'حفظ الإطار بصيغة PNG',
   editFrame: 'تحرير الإطار في محرر الصور',
   cannotPlay: 'لا يمكن تشغيل هذا الفيديو في هذا المتصفح',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'تعذّر حفظ هذا الفيديو بهذه الصيغة',
   noSound: 'لا يستطيع هذا المتصفح ترميز الصوت لتنسيق {format}: الفيديو المحفوظ بلا صوت',
   scaledDown:

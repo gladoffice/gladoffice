@@ -29,7 +29,7 @@ import { readOpsStream } from '../ops-input'
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { escapeHtml } from '../escape-html'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g
 const FORMATS = ['docx', 'pptx', 'xlsx'] as const
@@ -342,7 +342,7 @@ async function mergeDocx(path: string, values: Values, output: string): Promise<
         startBlockIndex: block,
         endBlockIndex: block,
         html: blockRangeHtml(doc, block, block).replace(PLACEHOLDER, (m, key: string) =>
-          values.has(key) ? escapeHtml(textOf(values.get(key)!)).replace(/\n/g, '<br>') : m,
+          values.has(key) ? escapeMarkup(textOf(values.get(key)!)).replace(/\n/g, '<br>') : m,
         ),
       })
     }

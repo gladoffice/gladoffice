@@ -41,12 +41,19 @@ export const ROUTES: Record<string, readonly string[]> = {
   tgz: ['zip'],
   gz: ['zip'],
   dxf: ['svg'],
+  // subtitles, as Code & Text's Save As writes them (docs/spec/conversions.md, 5)
+  srt: ['vtt'],
+  vtt: ['srt'],
 }
 
+/** the routes, sources with the same targets together (`csv/xls/xlsb/ods→xlsx`) */
 export function describeRoutes(): string {
-  return Object.entries(ROUTES)
-    .map(([from, tos]) => `${from}→${tos.join('/')}`)
-    .join(', ')
+  const groups = new Map<string, string[]>()
+  for (const [from, tos] of Object.entries(ROUTES)) {
+    const key = tos.join('/')
+    groups.set(key, [...(groups.get(key) ?? []), from])
+  }
+  return [...groups].map(([tos, froms]) => `${froms.join('/')}→${tos}`).join(', ')
 }
 
 export const convertCommand: CommandDef = {
@@ -66,7 +73,7 @@ export const convertCommand: CommandDef = {
       value: 'path',
       description: 'output file, or the folder for several (default: beside it, new extension)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',

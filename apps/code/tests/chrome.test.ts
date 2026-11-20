@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The toolbar and status bar around the text: find, wrap, preview, syntax,
 // cursor position, encoding and line endings.
+import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
@@ -284,6 +285,14 @@ describe('Code & Text chrome', () => {
     )
     // the picture is inside the book
     expect(zip).toMatch(/OEBPS\/images\/\d+\.png/)
+    // each chapter holds its own text, and the second one shows the picture
+    const parts = unzipSync(epub.bytes)
+    const one = strFromU8(parts['OEBPS/chapter-1.xhtml']!)
+    const two = strFromU8(parts['OEBPS/chapter-2.xhtml']!)
+    expect(one).toContain('First.')
+    expect(one).not.toContain('Second')
+    expect(two).toContain('Second')
+    expect(two).toMatch(/<img[^>]+src="images\/\d+\.png"/)
     expect(save).not.toHaveBeenCalled()
     md.handle.dispose()
     // plain text has no EPUB export

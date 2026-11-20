@@ -235,6 +235,25 @@
           onCommit={(v) => set({ strokeWidth: v })}
         />
       </div>
+      <!-- the stroke fades out over this share of its length (design-formatting.md, Stroke fade) -->
+      <div class="field" data-outline-fade>
+        <span class="field-label">{t('Fade at end')}</span>
+        <NumberField
+          value={Math.round((s.strokeFade ?? 0) * 100)}
+          min={0}
+          max={100}
+          width={40}
+          suffix="%"
+          ariaLabel={t('Fade at end')}
+          command="toolbar.shape.Fade at end"
+          onCommit={(v) =>
+            editor.updateElements(ids, (el) => {
+              if (el.type !== 'shape') return
+              if (v > 0) el.strokeFade = v / 100
+              else delete el.strokeFade
+            })}
+        />
+      </div>
       <div class="field">
         <span class="field-label">{t('Style')}</span>
         <Segmented

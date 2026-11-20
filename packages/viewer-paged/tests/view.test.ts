@@ -57,7 +57,12 @@ describe('page view', () => {
     // the keys turn pages
     view.scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }))
     expect(view.current.page).toBe(20)
+    expect(view.scroller.scrollTop).toBe(parseFloat(boxes[19]!.style.top) - PAD)
     view.scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }))
+    // Home shows the first page at the top and tells the toolbar
+    expect(view.current.page).toBe(1)
+    expect(states.at(-1)!.page).toBe(1)
+    expect(view.scroller.scrollTop).toBe(0)
     view.scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' }))
     expect(view.current.page).toBe(2)
   })

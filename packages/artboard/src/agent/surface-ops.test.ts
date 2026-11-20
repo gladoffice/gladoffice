@@ -162,7 +162,21 @@ const CASES: [string, unknown[], () => void][] = [
   [
     'reorderElement',
     [{ op: 'reorderElement', ids: ['a'], dir: 'front' }],
-    () => expect(doc().pages[0]!.elements.at(-1)!.id).toBe('a'),
+    () => {
+      const ids = doc().pages[0]!.elements.map((e) => e.id)
+      expect(ids.at(-1)).toBe('a')
+      // only 'a' moved: the others keep their paint order
+      expect(ids.indexOf('b')).toBeLessThan(ids.indexOf('c'))
+    },
+  ],
+  [
+    'reorderElement to the back',
+    [{ op: 'reorderElement', ids: ['c'], dir: 'back' }],
+    () => {
+      const ids = doc().pages[0]!.elements.map((e) => e.id)
+      expect(ids[0]).toBe('c')
+      expect(ids.indexOf('a')).toBeLessThan(ids.indexOf('b'))
+    },
   ],
   [
     'groupElements',
@@ -183,16 +197,28 @@ const CASES: [string, unknown[], () => void][] = [
   ],
   [
     'fixPositions',
-    [{ op: 'fixPositions', id: 'st' }],
+    // a wider st1 would push st2 along while the stack lays them out
+    [
+      { op: 'fixPositions', id: 'st' },
+      { op: 'resize', id: 'st1', width: 200 },
+    ],
     () => {
       expect('autoLayout' in el('st')).toBe(false)
-      expect(el('st2').x).toBe((find('st1')!.width ?? 0) + 10)
+      expect(el('st1').width).toBe(200)
+      // the children stay where they were drawn: st2 is no longer placed after st1
+      expect(el('st1').x).toBe(0)
+      expect(el('st2').x).toBe(110)
     },
   ],
   [
     'alignElements',
     [{ op: 'alignElements', ids: ['a', 'c'], mode: 'right' }],
-    () => expect(el('a').x).toBe(el('c').x),
+    () => {
+      // right edges meet at c's (900 + 100): left would give 100, centre 500
+      expect(el('a').x).toBe(900)
+      expect(el('c').x).toBe(900)
+      expect(el('a').y).toBe(300)
+    },
   ],
   [
     'distributeElements',
@@ -394,6 +420,8 @@ const CASES: [string, unknown[], () => void][] = [
     () => {
       const c = el<ChartElement>('ch').chart
       expect(c).toMatchObject({ type: 'line', categories: ['A', 'B'], legend: 'right' })
+      // a null value stays a gap, not a zero
+      expect(c.series).toEqual([expect.objectContaining({ name: 'S', values: [1, null] })])
       expect(c.title).toBeUndefined()
     },
   ],
@@ -467,7 +495,22 @@ const CASES: [string, unknown[], () => void][] = [
   [
     'removeAnimation',
     [{ op: 'removeAnimation', id: 'b' }],
-    () => expect(el('b').animation).toBeUndefined(),
+    () => {
+      expect(el('b').animation).toBeUndefined()
+      expect(effectsOf(el('b'))).toEqual([])
+      expect(el('c').animation).toMatchObject({ effect: 'fade' })
+    },
+  ],
+  [
+    'removeAnimation by index',
+    [
+      { op: 'addAnimation', id: 'b', effect: 'fly-up' },
+      { op: 'removeAnimation', id: 'b', index: 0 },
+    ],
+    () => {
+      // the first effect (fade) went; the added fly-up is left
+      expect(effectsOf(el('b')).map((e) => e.effect)).toEqual(['fly-up'])
+    },
   ],
   [
     'reorderAnimation',

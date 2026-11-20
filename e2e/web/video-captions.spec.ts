@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { readSubtitles } from '../../packages/artboard/src/video/subtitles'
+import { readSubtitles } from '@gladoffice/platform/subtitles'
 import {
   dropFile,
   editor,
@@ -142,6 +142,50 @@ test.describe('video captions', () => {
     // the question is the editor's own, inside its frame
     await frame.getByRole('button', { name: 'Replace', exact: true }).click()
     await expect(row.locator('[data-cue]')).toHaveCount(1)
+  })
+
+  test('Spoken words and Words to come colour a word-timed cue', async ({ page }) => {
+    const frame = await open(
+      page,
+      video({
+        cues: [
+          {
+            id: 'a',
+            start: 1000,
+            end: 3000,
+            text: 'One two',
+            words: [
+              { t0: 1000, t1: 1400, text: 'One' },
+              { t0: 2000, t1: 2400, text: 'two' },
+            ],
+          },
+        ],
+      }),
+    )
+    const timeline = frame.locator('[data-video-timeline]')
+    // between the words: "One" spoken, "two" to come
+    await seek(page, timeline.locator('[data-ruler]'), 1600)
+    const caption = frame.locator('[data-preview-stage] [data-preview-caption]')
+    await expect(caption).toContainText('One two')
+    await timeline.locator('[data-caption-menu]').click()
+    await frame.getByRole('menuitem', { name: 'Caption style…' }).click()
+    const style = frame.locator('[data-caption-style]')
+    const read = style.locator('[data-caption-read-color]')
+    const unread = style.locator('[data-caption-unread-color]')
+    // absent: both show the text colour
+    await expect(read).toHaveValue('#ffffff')
+    await expect(unread).toHaveValue('#ffffff')
+    await expect(read).toHaveCSS('cursor', 'pointer')
+    await read.fill('#ffcc00')
+    await unread.fill('#808080')
+    const colours = () =>
+      caption.evaluate((n) =>
+        [...n.querySelectorAll('span')]
+          .filter((s) => s.textContent?.trim() && !s.querySelector('span'))
+          .map((s) => `${s.textContent!.trim()} ${getComputedStyle(s).color}`),
+      )
+    await expect.poll(colours).toContain('One rgb(255, 204, 0)')
+    await expect.poll(colours).toContain('two rgb(128, 128, 128)')
   })
 
   test('a video exports with burned-in captions and an SRT file', async ({ page }, testInfo) => {

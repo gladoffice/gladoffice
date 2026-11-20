@@ -100,6 +100,11 @@ describe('the Node tool', { timeout: 30_000 }, () => {
     app.button('Delete node').click()
     flushSync()
     expect(app.d()).toMatch(/^M\s*0 0 L\s*100 0 L\s*100 100$/)
+    // one undo step brings the node back, Redo deletes it again
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.d()).toMatch(/^M\s*0 0 L\s*50 0 L\s*100 0 L\s*100 100$/)
+    app.key({ key: 'y', ctrlKey: true })
+    expect(app.d()).toMatch(/^M\s*0 0 L\s*100 0 L\s*100 100$/)
 
     select(0)
     app.button('Close path').click()

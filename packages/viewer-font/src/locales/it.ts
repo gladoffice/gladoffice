@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Questo carattere non associa alcun carattere di testo.',
   copied: 'Copiato {char}',
   unknown: 'Questo file non è un carattere che GladOffice può leggere.',
-  collection: 'Le raccolte di caratteri non sono supportate.',
   corrupt: 'Il carattere è danneggiato e non può essere letto.',
 } satisfies Record<keyof typeof en, string>

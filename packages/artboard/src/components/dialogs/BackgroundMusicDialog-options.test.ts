@@ -128,6 +128,28 @@ it('the Music lane gets a clip with the trim, fades, volume and loop chosen', as
   expect(made.seconds).toBe(18)
 })
 
+it('with Loop on, the Music lane clip and the page\'s background music loop, and Apply is one undo step', async () => {
+  const onclip = vi.fn()
+  await openOn({ onclip, onclose: vi.fn() })
+  await fireEvent.click(q('[data-music-piece="rain"] [data-music-choose]'))
+  expect(q<HTMLInputElement>('[data-music-loop]').checked).toBe(true)
+  await fireEvent.click(q('[data-music-apply]'))
+  await vi.waitFor(() => expect(onclip).toHaveBeenCalled())
+  expect(onclip.mock.calls[0]![0].options.loop).toBe(true)
+
+  document.body.replaceChildren()
+  ui.dialog = 'background-music'
+  await openOn()
+  const steps = editor.past.length
+  await fireEvent.click(q('[data-music-piece="rain"] [data-music-choose]'))
+  await fireEvent.click(q('[data-music-apply]'))
+  await vi.waitFor(() => expect(editor.page.elements.some(isBackgroundMusic)).toBe(true))
+  expect(editor.page.elements.find(isBackgroundMusic)!.loop).toBe(true)
+  expect(editor.past.length).toBe(steps + 1)
+  editor.undo()
+  expect(editor.page.elements.some(isBackgroundMusic)).toBe(false)
+})
+
 it("a page's background music keeps the trim and fades, its volume, and does not loop with Loop off", async () => {
   await openOn()
   await setOptions()

@@ -497,7 +497,7 @@ viewer`.
 
 ## Font (`font`)
 
-Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
+Opens ttf, otf, woff and woff2, and TrueType/OpenType collections (ttc, otc). Parsing is our own small sfnt reader (tables `name`,
 `head`, `maxp`, `cmap` formats 4 and 12, and `fvar`: what Info shows); glyphs are drawn
 by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the browser's
 `DecompressionStream`, each table into its stated length and stopped past it, at most
@@ -511,7 +511,14 @@ before it is decompressed`). WOFF2 is decoded with the repository's own decoder
 it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor
 (`brotli.ts`), loaded only on Save As WOFF2; the repository has no WOFF2 encoder that runs
-in the page (`woff2-encoder` is a test reference only). Font collections are refused.
+in the page (`woff2-encoder` is a test reference only). A collection opens as its first face
+(each face is written out as a font of its own, its shared tables copied): Info, Sample and
+Glyphs show that face and Save As writes it; the reader (the agent's `info` and the CLI's
+`font info`) lists every face by family and style. There is no face picker (2026-11-19;
+before, collections were refused). Acceptance: `a font collection opens as its first face
+and lists every face`, `a font collection opens as its first face and saves that face`,
+`the reader lists a collection's faces`, `font_info reads a collection as its first face
+and lists the faces`.
 
 - **Info**: family, style, version, designer, licence text, glyph count, units per em,
   scripts covered, variable axes.
@@ -608,6 +615,20 @@ HTML is one page without outside references`.
 Opens mp4, webm, mov and m4v with the browser's own `<video>` (on a blob URL, released when
 the tab closes); a file the browser cannot decode says so.
 
+- **A file that does not open** is read once with the container reader Save As uses
+  (Mediabunny, loaded only then) to say why: a container it reads, with a video or sound
+  track, is a browser limit (`BrowserLimitError`: "This video cannot be played in this
+  browser", shell.md › Opening); a file it cannot read, or one with no track (a cut-off
+  download), looks damaged ("This file looks damaged or is not a video"), never a browser
+  limit.
+- **A picture the browser cannot decode** (HEVC, ProRes, MPEG-4 Part 2 in many browsers):
+  the metadata loads but the video has no width. When the reader finds a video track, the
+  stage says so and the controls stay: "This browser cannot show this video's picture; the
+  sound still plays" (with a sound track), else "This browser cannot show this video's
+  picture". A file with no video track (sound in an MP4) shows no note. The frame grab
+  (Save frame as PNG, Edit frame in Image) is disabled, with the shared disabled look,
+  while the video has no picture; the viewer gives no reasons for disabled controls.
+
 - Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
   frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
 - **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
@@ -644,7 +665,11 @@ the tab closes); a file the browser cannot decode says so.
 
 Format ids: `webm`, `mp4`, `gif`.
 
-Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
+Acceptance (`packages/viewer-video/tests/`): `a file the reader cannot read or that has no
+track fails as damaged, not as a browser limit`, `a readable video the browser cannot play
+fails as a browser limit`, `a video whose picture the browser cannot decode opens with a
+note on the stage and its controls`, `the frame grab is off while the picture cannot be
+decoded, on when it shows`, `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
 has the frames of that range`, `an MP4 holds H.264 and AAC (Opus where AAC is not encoded),
 a WebM VP9 or VP8 and Opus or Vorbis`, `MP4 sound is AAC where the browser encodes it, else

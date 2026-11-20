@@ -342,19 +342,5 @@ export const PROMPT_NL: PromptStrings = {
       profession: 'één stuk gereedschap of product van het vak',
       'world-contemporary': 'één voorwerp uit de straten en van de schermen van die cultuur',
     },
-    phrase:
-      'Telkens één frase van 1–5 woorden, in één grootte; geen titel met een onderregel vóór het eindscherm, en het eindscherm blijft in beweging (het onderwerp drijft 1–2 % of draait 1–3°).',
-    cuts: 'Elke cut heeft een aanleiding in beeld (een voorwerp scheert langs de lens, groeit voorbij het beeld of wordt doorheen geduwd); 3–5 soorten overgang, hooguit een derde daarvan gewone cuts, geen overvloeiing.',
-    density:
-      'Eén hoofdbeweging per shot, hooguit een derde van de elementen beweegt tegelijk; niets staat langer dan 1.5 s stil behalve het laatste beeld; een titel die geland is, blijft stilstaan.',
-    read: 'Laat een regel na het landen 0.5 s staan plus 0.3 s per woord; bij Chinees, Japans of Koreaans 1.5 s plus 1 s per 4.5 tekens.',
-    photos:
-      'Foto’s: een plek om binnen te gaan, geen dia om op in te zoomen: duw naar het detail dat de woorden noemen, glijd om te onthullen of ga door een raam erin. Een langzame zoom (Ken Burns) is textuur, nooit het idee van een shot, en blijft onder ongeveer 1.15×. Een titel mag achter het onderwerp staan, onder een uitsnede ervan die zich ten opzichte van de foto hooguit 3–4 px beweegt.',
-    realism:
-      'Realisme: één kleurcorrectie en één korrel voor de hele film; geen scherpe vectorvorm over een zachte foto; zware dingen bewegen langzaam; een snelle beweging heeft bewegingsonscherpte nodig.',
-    captions:
-      'Ondertitels: onderaan in het midden binnen het veilige gebied, hoogstens twee regels, nooit sneller dan 25 tekens per seconde; over een drukke afbeelding op een donker, doorschijnend vlak. Zet ze alleen bovenaan als de onderkant vrij moet blijven.',
-    beat: 'Met muziek: knip op de beat en laat belangrijke entrees erop landen; zonder muziek: knip zodra de laatste tekst gelezen is.',
-    loop: 'Een clip van minder dan 15 s voor een feed op sociale media loopt in een lus: het laatste beeld leidt terug naar het eerste. Een langere video eindigt op een slotbeeld dat minstens 2 s blijft staan.',
   },
 }

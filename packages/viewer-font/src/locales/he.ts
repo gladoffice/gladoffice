@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'הגופן אינו ממפה אף תו.',
   copied: 'הועתק: {char}',
   unknown: 'קובץ זה אינו גופן ש-GladOffice יכול לקרוא.',
-  collection: 'אוספי גופנים אינם נתמכים.',
   corrupt: 'הגופן פגום ולא ניתן לקרוא אותו.',
 } satisfies Record<keyof typeof en, string>

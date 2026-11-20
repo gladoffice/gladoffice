@@ -2631,6 +2631,11 @@ export default {
     'Доступ к микрофону запрещён. Разрешите его в браузере, чтобы записывать.',
   'The microphone could not be used.': 'Не удалось использовать микрофон.',
   'Nothing was recorded.': 'Ничего не записано.',
+  'Generate narration from text…': 'Создать закадровый голос из текста…',
+  'Generate narration': 'Создать закадровый голос',
+  'Replace the captions under the narration?':
+    'Заменить субтитры, пересекающиеся с закадровым голосом?',
+  'Narration could not be generated.': 'Не удалось создать закадровый голос.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'В видео может быть не более 64 аудиоклипов.',
   'Add scene': 'Добавить сцену',
@@ -2806,4 +2811,14 @@ export default {
   'SVG vector asset library': 'Библиотека векторных ресурсов SVG',
   'Sound effects library': 'Библиотека звуковых эффектов',
   'Choose from image library': 'Выбрать из библиотеки изображений',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

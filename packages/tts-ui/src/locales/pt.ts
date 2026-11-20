@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Gerar narração',
+  titleInsert: 'Inserir fala',
+  text: 'Texto',
+  voice: 'Voz',
+  speed: 'Velocidade',
+  speedValue: '{speed}×',
+  chinese: 'Chinês',
+  english: 'Inglês',
+  womanN: 'Voz feminina {n}',
+  manN: 'Voz masculina {n}',
+  namedWoman: '{name} (voz feminina)',
+  namedMan: '{name} (voz masculina)',
+  namedWomanBritish: '{name} (voz feminina, britânica)',
+  namedManBritish: '{name} (voz masculina, britânica)',
+  preview: 'Pré-visualização',
+  stopPreview: 'Parar',
+  generate: 'Gerar',
+  insert: 'Inserir',
+  cancel: 'Cancelar',
+  close: 'Fechar',
+  retry: 'Tentar novamente',
+  missing: 'A fala não está disponível nesta versão.',
+  download: 'A fala exige um download único de {size}.',
+  downloading: 'Baixando… {percent}%',
+  generating: 'Gerando fala…',
+  downloadFailed: 'Falha no download. Verifique a conexão e tente novamente.',
+  failed: 'Não foi possível gerar a fala.',
+} satisfies Record<keyof typeof en, string>

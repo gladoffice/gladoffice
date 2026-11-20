@@ -10,12 +10,13 @@
  *
  * `export` writes `<D>/jobs/<lang>/NN.json` (the missing or stale style data fields, about
  * `size` characters of English each) and `<D>/jobs/<lang>/guide.json` (the styles site's design
- * guide, rules, their headings, the closing review request and the short-guide label), each `{ lang, language, output,
+ * guide, rules, their headings, the closing review request, the short-guide label and the video
+ * motion guide with its heading), each `{ lang, language, output,
  * items: [{ id, en: { field: English }, source: { field: hash } }] }`; translators write the
  * `output` file, `{ [id]: { field: translation } }`. `merge` checks every field
  * (`checkTranslation`) and writes those that pass: data-only languages' fragments
  * (`ai/prompts/<lang>/`), the authored languages' image patterns, `apps/styles-site/src/
- * guides/<lang>.json` and the label in `apps/styles-site/src/i18n/<lang>.ts`. zh-TW is never
+ * guides/<lang>.json`, `guides/motion/<lang>.json` and the label in `apps/styles-site/src/i18n/<lang>.ts`. zh-TW is never
  * translated: run `node tools/zh-tw.mjs` after merging zh. D defaults to `../tmp/translate-all`
  * next to the checkout.
  */
@@ -23,9 +24,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
+import { VIDEO_MOTION_SOURCE } from '@gladoffice/artboard/agent/video-motion-guide'
 import {
   GUIDE_KEYS,
   GUIDE_TITLES,
+  MOTION_KEYS,
   REVIEW_REQUEST,
   rulesText,
   type GuideKey,
@@ -82,13 +85,22 @@ export const guideEnglish = (): Record<GuideKey, string> => ({
   rules: rulesText(DESIGN_RULES),
   review: REVIEW_REQUEST,
   label: readDictionary('en').match(LABEL)![2]!.slice(1, -1).replace(/\\'/g, "'"),
+  motionTitle: GUIDE_TITLES.motion,
+  motion: VIDEO_MOTION_SOURCE,
 })
 
-const guidePath = (lang: string) => join(SITE, 'guides', `${lang}.json`)
-const readGuide = (lang: string): GuideTranslation | undefined =>
-  existsSync(guidePath(lang))
-    ? (JSON.parse(readFileSync(guidePath(lang), 'utf8')) as GuideTranslation)
+/** the guide files: the design texts, and the motion guide in a file of its own */
+const GUIDE_DIRS = [join(SITE, 'guides'), join(SITE, 'guides', 'motion')]
+const dirOf = (key: GuideKey) => GUIDE_DIRS[MOTION_KEYS.includes(key) ? 1 : 0]!
+const readFile = (path: string): GuideTranslation | undefined =>
+  existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as GuideTranslation) : undefined
+/** a language's guide items from both files */
+const readGuide = (lang: string): GuideTranslation | undefined => {
+  const [own, motion] = GUIDE_DIRS.map((d) => readFile(join(d, `${lang}.json`)))
+  return own || motion
+    ? { ...own, ...motion, source: { ...own?.source, ...motion?.source } }
     : undefined
+}
 const LABEL = /^(\s*promptShortGuide: )('(?:[^'\\]|\\.)*'),?$/m
 const readDictionary = (lang: string) => readFileSync(join(SITE, 'i18n', `${lang}.ts`), 'utf8')
 
@@ -109,16 +121,16 @@ export function guideUnit(lang: string): Unit | null {
 /** the stale items of every guide file: translated from English that has changed since */
 export function staleGuides(): string[] {
   const english = guideEnglish()
-  const dirPath = join(SITE, 'guides')
-  if (!existsSync(dirPath)) return []
-  return readdirSync(dirPath)
-    .filter((f) => f.endsWith('.json'))
-    .flatMap((f) => {
-      const own = JSON.parse(readFileSync(join(dirPath, f), 'utf8')) as GuideTranslation
-      return Object.entries(own.source)
-        .filter(([key, hash]) => hash !== sourceHash(english[key as GuideKey] ?? ''))
-        .map(([key]) => `${f.replace(/\.json$/, '')} guide#${key}`)
-    })
+  return GUIDE_DIRS.filter((d) => existsSync(d)).flatMap((dirPath) =>
+    readdirSync(dirPath)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => {
+        const own = JSON.parse(readFileSync(join(dirPath, f), 'utf8')) as GuideTranslation
+        return Object.entries(own.source)
+          .filter(([key, hash]) => hash !== sourceHash(english[key as GuideKey] ?? ''))
+          .map(([key]) => `${f.replace(/\.json$/, '')} guide#${key}`)
+      }),
+  )
 }
 
 const shardChars = (u: Unit) => Object.values(u.en).reduce((n, t) => n + t.length, 0)
@@ -334,14 +346,18 @@ function writeGuide(lang: string, ok: Record<string, string>, source: Record<str
       )
     } else own[key] = text
   }
-  const sorted: GuideTranslation = {
-    source: Object.fromEntries(
-      GUIDE_KEYS.filter((k) => own.source[k]).map((k) => [k, own.source[k]!]),
-    ),
+  // each file holds its own items: the design texts (and the label's hash), the motion guide
+  for (const dirPath of GUIDE_DIRS) {
+    const keys = GUIDE_KEYS.filter((k) => dirOf(k) === dirPath)
+    const sorted: GuideTranslation = {
+      source: Object.fromEntries(keys.filter((k) => own.source[k]).map((k) => [k, own.source[k]!])),
+    }
+    if (!Object.keys(sorted.source).length) continue
+    for (const key of keys) if (key !== 'label' && own[key]) sorted[key] = own[key]
+    const path = join(dirPath, `${lang}.json`)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, JSON.stringify(sorted, null, 2) + '\n')
   }
-  for (const key of GUIDE_KEYS) if (key !== 'label' && own[key]) sorted[key] = own[key]
-  mkdirSync(dirname(guidePath(lang)), { recursive: true })
-  writeFileSync(guidePath(lang), JSON.stringify(sorted, null, 2) + '\n')
 }
 
 function stale(): number {

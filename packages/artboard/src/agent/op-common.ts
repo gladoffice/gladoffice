@@ -102,6 +102,8 @@ export interface OpRecord {
   duration?: number
   /** addPage with duplicate: each original element id with its copy's id */
   copies?: Record<string, string>
+  /** best effort: what the op dropped to apply (kf-step-ease.ts) */
+  warnings?: string[]
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
@@ -116,14 +118,39 @@ export interface ResolvedAudio {
   beatsPerBar?: number
 }
 
+/** what a video's `tts` op asks the host to say (video-speech.ts) */
+export interface SpeechRequest {
+  text: string
+  voice?: string
+  speed?: number
+  lang?: 'zh' | 'en'
+}
+
+/** speech a host made for a `tts` op: mono samples, its length and word times, seconds */
+export interface ResolvedSpeech {
+  audio: Float32Array
+  sampleRate: number
+  duration: number
+  words: readonly { t0: number; t1: number; text: string }[]
+  /** the audio as a WAV file */
+  wav: Uint8Array
+}
+
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
 export interface OpContext {
   audio?: ReadonlyMap<string, ResolvedAudio>
+  /** speech made for the batch's `tts` ops, by `speechKey` (video-speech.ts) */
+  speech?: ReadonlyMap<string, ResolvedSpeech>
   /**
    * `importDesignMd`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
    */
   designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
+  /**
+   * the batch runs in best-effort mode: an op drops what it can drop and applies, with a
+   * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)
+   */
+  bestEffort?: boolean
 }
 
 interface Located {

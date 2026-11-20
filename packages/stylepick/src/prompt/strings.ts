@@ -329,20 +329,6 @@ export const PROMPT_EN: PromptStrings = {
       profession: 'one tool or product of the trade',
       'world-contemporary': "one object from that culture's streets and screens",
     },
-    phrase:
-      'One phrase of 1–5 words at a time, at one size; no headline with a subline before the end card, and the end card keeps moving (the subject drifts 1–2 % or turns 1–3°).',
-    cuts: 'Every cut has a cause on screen (an object passes the lens, grows past the frame or is pushed through); 3–5 kinds of transition, at most a third of them plain cuts, no cross-fade.',
-    density:
-      'One hero move per shot, at most a third of the elements moving at once; nothing still for over 1.5 s but the final frame; a landed title stays still.',
-    read: 'After a line lands, hold it 0.5 s plus 0.3 s per word; in Chinese, Japanese or Korean, 1.5 s plus 1 s per 4.5 characters.',
-    photos:
-      "Photos: a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or go through a window in it. A slow zoom (Ken Burns) is texture, never a shot's idea, and stays under about 1.15×. A title may sit behind the subject, under a cut-out of it that moves no more than 3–4 px against its photo.",
-    realism:
-      'Realism: one grade and grain for the whole film; no crisp vector shape over a soft photo; heavy things move slowly; a fast move needs motion blur.',
-    captions:
-      'Captions: bottom centre in the safe area, at most two lines, never faster than 25 characters a second; over a busy image, on a dark translucent plate. Move them to the top only when the bottom must stay clear.',
-    beat: 'With music, cut on the beat and land key entrances on it; without music, cut once the last text has been read.',
-    loop: 'A clip under 15 s for a social feed loops: its last frame leads back into its first. A longer video ends on a final frame held at least 2 s.',
   },
   subject:
     'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',

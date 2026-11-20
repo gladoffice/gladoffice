@@ -138,7 +138,8 @@
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/schema2.test.ts › music ops make and remove a triplet"
+        "packages/music-core/tests/schema2.test.ts › music ops make and remove a triplet",
+        "packages/music-core/tests/schema2.test.ts › a triplet survives the saved file, the MusicXML export and the MIDI export"
       ],
       "status": "covered"
     },
@@ -267,7 +268,8 @@
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns",
+        "packages/music-core/tests/ops.test.ts › set_form sets the play order, and playback and the MIDI export follow it"
       ],
       "status": "covered"
     },
@@ -999,7 +1001,7 @@
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/commands.test.ts › Tie ties the selected note to the next"
+        "apps/music/tests/commands.test.ts › Tie ties the selected note to the next: drawn, played as one note, one undo step"
       ],
       "status": "covered"
     },
@@ -1197,7 +1199,8 @@
       "surface": "shortcut",
       "defined": "apps/music/src/MusicEditor.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › copies, cuts and pastes the selection through both clipboard types"
+        "apps/music/tests/editor.test.ts › copies, cuts and pastes the selection through both clipboard types",
+        "apps/music/tests/editor.test.ts › cut puts the cut notes on both clipboard types and leaves rests; a paste brings them back; one undo each"
       ],
       "status": "covered",
       "manual": true
@@ -1707,7 +1710,8 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "apps/music/tests/ui2.test.ts › each track is a compact mixer row"
+        "apps/music/tests/ui2.test.ts › each track is a compact mixer row",
+        "apps/music/tests/panel-controls.test.ts › Mute and Solo silence tracks in the rendered sound, one undo step each"
       ],
       "status": "covered",
       "manual": true
@@ -1807,7 +1811,8 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "apps/music/tests/panel-controls.test.ts › the reverb send, the arpeggio speed and the lowest note write the track"
+        "apps/music/tests/panel-controls.test.ts › the reverb send, the arpeggio speed and the lowest note write the track",
+        "apps/music/tests/panel-controls.test.ts › the reverb send changes the rendered sound and one undo step takes it back"
       ],
       "status": "covered",
       "manual": true
@@ -2213,7 +2218,8 @@
       "surface": "dialog",
       "defined": "apps/music/src/ChordEditor.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › keyboard users switch tracks and add or edit a chord at the selected beat"
+        "apps/music/tests/editor.test.ts › keyboard users switch tracks and add or edit a chord at the selected beat",
+        "apps/music/tests/commands.test.ts › K writes the typed chord at the selected beat: drawn, saved, played by the band, one undo step"
       ],
       "status": "covered",
       "manual": true

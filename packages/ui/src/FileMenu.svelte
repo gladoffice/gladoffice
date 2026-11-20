@@ -27,6 +27,7 @@
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
   import { FILE_MENU_LABELS } from './strings-file-menu'
   import type {} from './file-menu-host'
+  import { placeDropdown, placeSubmenu } from './menu-position'
   import { installPopoverDismiss } from './popover-dismiss'
   import { plainClick } from './plain-click'
   import './tokens.css'
@@ -190,23 +191,30 @@
     if (restoreFocus) trigger.focus()
   }
 
+  // Menus stay in the window (docs/spec/shell.md): the shared helpers keep the 8 px margin
   function position(): void {
-    const rect = trigger.getBoundingClientRect()
-    const top = rect.bottom + 4
-    const left =
-      getComputedStyle(trigger).direction === 'rtl' ? rect.right - panel.offsetWidth : rect.left
-    panel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - panel.offsetWidth))}px`
-    panel.style.top = `${top}px`
-    panel.style.maxHeight = `${Math.max(0, window.innerHeight - top - 6)}px`
+    const rtl = getComputedStyle(trigger).direction === 'rtl'
+    const view = { width: window.innerWidth, height: window.innerHeight }
+    const at = placeDropdown(
+      trigger.getBoundingClientRect(),
+      { width: panel.offsetWidth, height: panel.offsetHeight },
+      view,
+      { rtl },
+    )
+    panel.style.left = `${at.left}px`
+    panel.style.top = `${at.top}px`
+    panel.style.maxHeight = `${at.maxHeight}px`
     if (submenu !== null && submenuTrigger) {
-      const rect = submenuTrigger.getBoundingClientRect()
-      const left =
-        getComputedStyle(trigger).direction === 'rtl'
-          ? rect.left - childPanel.offsetWidth - 4
-          : rect.right + 4
-      childPanel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - childPanel.offsetWidth))}px`
-      childPanel.style.top = `${Math.max(0, Math.min(rect.top, window.innerHeight - childPanel.offsetHeight - 6))}px`
-      childPanel.style.maxHeight = `${window.innerHeight - 12}px`
+      // a 4 px gap beside the item (a negative overlap)
+      const sub = placeSubmenu(
+        submenuTrigger.getBoundingClientRect(),
+        { width: childPanel.offsetWidth, height: childPanel.offsetHeight },
+        view,
+        { rtl, overlap: -4 },
+      )
+      childPanel.style.left = `${sub.left}px`
+      childPanel.style.top = `${sub.top}px`
+      childPanel.style.maxHeight = `${sub.maxHeight}px`
     }
   }
 

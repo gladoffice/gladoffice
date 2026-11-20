@@ -27,6 +27,9 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only   |
 | `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
+A MusicXML file (or an `.mxl`'s root file) is read as UTF-8, or as UTF-8 or UTF-16 when it starts
+with a byte order mark, as XML allows (2026-11-18, found by the test-depth corpus).
+
 Every File › Export item puts "Exporting MP3…" (the format's menu name: MusicXML, MIDI,
 ABC, WAV, MP3, Ogg, M4A, FLAC, PDF, SVG, PNG) in the status line at once and lets it
 paint before the score is rendered, encoded or laid out (shell.md, Long actions give
@@ -327,7 +330,12 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   reported). A voice that moves between staves (cross-staff notes) is a voice of each
   staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
-  it), else its `midi-program` through `gm.ts`, else epiano. One section `score`, form
+  it), else its `midi-program` through `gm.ts`, else a preset its instrument or part name
+  names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
+  piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
+  piano). A grand staff stays the model's form: one track per staff, both with the part's
+  preset. Acceptance: `musicxml plays a piano grand staff without a MIDI program as one
+  piano, on two staves`. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
 - Written type, dots and time-modification determine duration; duration is checked.
   Missing types use duration. Chords share a stem when timing agrees. Ties are kept
@@ -547,7 +555,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from
   `arrange`; pedal marks are CC64 in expanded play order, with an implicit lift at the
-  end. Melodic tracks get distinct channels skipping 10; more than 15 are refused.
+  end. A note under the pedal is written at its written length (the arranged event's
+  `held` beats taken off), so the pedal is not applied twice and a re-import keeps every
+  note (2026-11-19, found by the test-depth corpus: a pedalled Chopin étude lost 31 notes). Melodic tracks get distinct channels skipping 10; more than 15 are refused.
   Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
@@ -581,6 +591,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI handles silent files, collapsed notes and missing offs`
 - `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
+- `music MIDI writes notes at their written lengths under the pedal, so a re-import keeps every note`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 
 ### ABC

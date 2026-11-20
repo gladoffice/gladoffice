@@ -12,7 +12,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). The ids and page indexes are what design_apply ops target.',
+      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). design_apply ops target these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: ['page'],
   },
@@ -45,7 +45,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay draws each page with the issues boxed and numbered.',
+      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay boxes and numbers the issues on each page.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       'page',
@@ -62,7 +62,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      "Create a .glad design from a template (a library id in a GladOffice repository checkout, or a template .json path; images inlined) or an empty page of a given size. With style, detail.stylePrompt carries that style's prompt to design in. Then design_read for the ids and design_apply to fill it.",
     options: [
       'template',
       'blank',
@@ -89,7 +89,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     plainText: true,
     description:
-      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
+      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Read-only.',
     positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
     options: [{ key: 'kind', choices: STYLE_PROMPT_CHOICES }, 'lang'],
   },
@@ -125,7 +125,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'Find real pictures in the GladOffice picture library (repository checkout) for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
+      'Find real pictures in the GladOffice picture library (repository checkout) for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. The path goes to slides_apply addPicture bytes; the path or id is an image src in design_apply.',
     positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
     options: [
       { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },

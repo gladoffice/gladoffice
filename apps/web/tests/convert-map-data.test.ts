@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { targetsFor } from '@gladoffice/platform/conversions'
 import { listFile } from '../src/convert-plan'
+import { categoryOf } from '@gladoffice/platform/format-categories'
 import { listedPairs, tablePairs } from '../src/convert-map'
 
 const file = (name: string) => new File(['x'], name)
@@ -33,5 +34,14 @@ describe('convert map data', () => {
     expect([...new Set(pairs.map((p) => p.from))].sort()).toEqual(['docx', 'jpg'])
     expect(pairs.filter((p) => p.from === 'docx').map((p) => p.to)).toContain('pdf')
     expect(pairs.filter((p) => p.from === 'jpg').map((p) => p.to)).toContain('png')
+  })
+  it('the map shows only written file extensions, an APNG with the pictures', () => {
+    const formats = new Set(tablePairs().flatMap((p) => [p.from, p.to]))
+    // a design's HyperFrames and Remotion bundles are zip files (<name>-hyperframes.zip)
+    for (const id of ['hyperframes', 'remotion']) expect(formats.has(id), id).toBe(false)
+    const glad = tablePairs().filter((p) => p.from === 'glad')
+    expect(glad.map((p) => p.to)).toEqual(expect.arrayContaining(['zip', 'apng', 'webp', 'gif']))
+    expect(categoryOf('apng')).toBe(categoryOf('gif'))
+    expect(categoryOf('apng')).toBe('picture')
   })
 })

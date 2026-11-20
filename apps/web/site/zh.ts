@@ -88,6 +88,8 @@ export default {
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）；',
   builtOn3d: 'three.js（3D模型和场景）；',
   builtOnPictures: 'ONNX Runtime和U²-Net（删除图片背景）；',
+  builtOnSpeech:
+    'Kokoro、CMUdict、jieba和pypinyin（离线文字转语音；Kokoro中文语音的训练数据已获LongMaoData授权）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',

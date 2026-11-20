@@ -2657,6 +2657,11 @@ export default {
     'Se denegó el acceso al micrófono. Permítelo en el navegador para grabar.',
   'The microphone could not be used.': 'No se pudo usar el micrófono.',
   'Nothing was recorded.': 'No se grabó nada.',
+  'Generate narration from text…': 'Generar narración a partir de texto…',
+  'Generate narration': 'Generar narración',
+  'Replace the captions under the narration?':
+    '¿Reemplazar los subtítulos que se solapan con la narración?',
+  'Narration could not be generated.': 'No se pudo generar la narración.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Un vídeo admite como máximo 64 clips de audio.',
   'Add scene': 'Añadir escena',
@@ -2832,4 +2837,14 @@ export default {
   'SVG vector asset library': 'Biblioteca de recursos vectoriales SVG',
   'Sound effects library': 'Biblioteca de efectos de sonido',
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

@@ -48,6 +48,8 @@ On every element (`ElementBase`, `animation/clip-shape.ts`):
   `mix-blend-mode: plus-lighter`, the compositor as canvas `lighter`; a browser without
   `plus-lighter` shows the element unblended on the canvas, the MP4/WebM export always adds. Not on groups (a group's parts would blend with each other
   in the export and as one picture in CSS). The element's opacity applies first, then the blend.
+  The editor has no blend control (the field is set by the design ops); owner decision
+  2026-11-18 adds video-gap controls only to existing places, so `plus-lighter` gets none.
 
 Rendering: the page renderer (`ElementNode`) writes `clip-path` and `mix-blend-mode` on the
 element's box. An element with an outset gets the outset as its CSS `margin`, its `left` and

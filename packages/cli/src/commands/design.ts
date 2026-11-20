@@ -35,7 +35,7 @@ export const designCommand: CommandDef = {
       description:
         'apply/apply-template/write: write here instead of in place; create: the new .glad (required)',
     },
-    { name: 'force', description: 'overwrite an existing --out file' },
+    { name: 'force', description: 'overwrite the --out file' },
     {
       name: 'template',
       value: 'id|file',

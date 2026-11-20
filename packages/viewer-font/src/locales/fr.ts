@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Cette police ne contient aucun caractère.',
   copied: '{char} copié',
   unknown: 'Ce fichier n’est pas une police que GladOffice peut lire.',
-  collection: 'Les collections de polices ne sont pas prises en charge.',
   corrupt: 'La police est endommagée et ne peut pas être lue.',
 } satisfies Record<keyof typeof en, string>

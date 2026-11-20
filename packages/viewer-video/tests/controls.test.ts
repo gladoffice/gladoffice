@@ -129,6 +129,24 @@ test('the position slider seeks the video and the clock follows', async () => {
   expect(container.querySelector('[data-vv-time]')!.textContent).toBe('0:03.50 / 0:10.00')
 })
 
+test('Play plays the video and the same button then pauses it, saying which it does', async () => {
+  await open()
+  const play = container.querySelector<HTMLButtonElement>('[data-vv-play]')!
+  expect(play.getAttribute('aria-label')).toBe('Play')
+  play.click()
+  await Promise.resolve()
+  flushSync()
+  expect(video.play).toHaveBeenCalledTimes(1)
+  expect(video.paused).toBe(false)
+  expect(play.getAttribute('aria-label')).toBe('Pause')
+  play.click()
+  flushSync()
+  expect(video.pause).toHaveBeenCalledTimes(1)
+  expect(video.paused).toBe(true)
+  expect(play.getAttribute('aria-label')).toBe('Play')
+  expect(play.title).toBe('Play')
+})
+
 test('the frame steps pause and move one frame, never past either end', async () => {
   const { control } = await open()
   await video.play()

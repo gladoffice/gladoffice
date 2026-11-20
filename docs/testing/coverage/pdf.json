@@ -1145,6 +1145,7 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › Comment tool from the Review tab places a sticky note where clicked",
         "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures"
       ],
       "status": "covered"
@@ -1458,6 +1459,7 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF Home Zoom menu Fit width and Fit page set the zoom mode",
         "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds",
         "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
       ],
@@ -1469,6 +1471,7 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF Home Zoom menu Fit width and Fit page set the zoom mode",
         "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds",
         "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
       ],
@@ -1742,10 +1745,10 @@
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF replace pages dialog swaps the current page for the picked file in the saved PDF and undoes",
         "apps/pdf/tests/engine/pages.test.ts › imports, replaces and extracts pages"
       ],
-      "status": "covered",
-      "note": "only the engine replacePages the dialog calls is asserted; the dialog submit and its undo are not exercised"
+      "status": "covered"
     },
     {
       "id": "dialog.crop",
@@ -2276,10 +2279,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AttachmentsPanel.svelte",
       "tests": [
+        "apps/pdf/tests/app/pdf-object-export.test.ts › attachments.Add embeds the picked files in the saved PDF, lists them and Undo removes them",
         "apps/pdf/tests/engine/navigation.test.ts › round-trips an embedded file"
       ],
-      "status": "covered",
-      "note": "engine addAttachment only; the panel add (file picker + runDocumentOp, undo) is not exercised"
+      "status": "covered"
     },
     {
       "id": "attachments.Save",
@@ -3686,10 +3689,10 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+= and Ctrl++ zoom in one step, Ctrl+- zooms out",
         "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps"
       ],
-      "status": "covered",
-      "note": "viewStore.zoomIn is asserted; Ctrl+= is pressed in pdf-comment-margin.spec without asserting the zoom"
+      "status": "covered"
     },
     {
       "id": "shortcut.zoom-out",
@@ -3697,11 +3700,11 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+= and Ctrl++ zoom in one step, Ctrl+- zooms out",
         "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps",
         "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom out and zoom in step through the zoom steps"
       ],
-      "status": "covered",
-      "note": "viewStore.zoomOut is asserted; the Ctrl+- key route is never pressed"
+      "status": "covered"
     },
     {
       "id": "shortcut.fit-width",

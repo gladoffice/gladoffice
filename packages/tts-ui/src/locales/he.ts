@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'יצירת קריינות',
+  titleInsert: 'הוספת דיבור',
+  text: 'טקסט',
+  voice: 'קול',
+  speed: 'מהירות',
+  speedValue: '{speed}×',
+  chinese: 'סינית',
+  english: 'אנגלית',
+  womanN: 'קול נשי {n}',
+  manN: 'קול גברי {n}',
+  namedWoman: '{name} (קול נשי)',
+  namedMan: '{name} (קול גברי)',
+  namedWomanBritish: '{name} (קול נשי, בריטי)',
+  namedManBritish: '{name} (קול גברי, בריטי)',
+  preview: 'תצוגה מקדימה',
+  stopPreview: 'עצירה',
+  generate: 'יצירה',
+  insert: 'הוספה',
+  cancel: 'ביטול',
+  close: 'סגור',
+  retry: 'ניסיון חוזר',
+  missing: 'הדיבור אינו זמין בגרסה זו.',
+  download: 'יצירת דיבור דורשת הורדה חד־פעמית של {size}.',
+  downloading: 'מתבצעת הורדה… {percent}%',
+  generating: 'יוצר דיבור…',
+  downloadFailed: 'ההורדה נכשלה. בדוק את החיבור ונסה שוב.',
+  failed: 'לא ניתן היה ליצור את הדיבור.',
+} satisfies Record<keyof typeof en, string>

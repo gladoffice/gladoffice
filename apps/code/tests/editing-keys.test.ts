@@ -132,6 +132,35 @@ describe('Code & Text keys', () => {
     expect(control('quick.save').disabled).toBe(false)
     control('quick.save').click()
     expect(context.request).toHaveBeenCalledWith('save')
+    // the shell's save writes the text the editor holds, and Save is off again once saved
+    const written = await handle.save()
+    expect(new TextDecoder().decode(written.bytes)).toBe('one two')
+    handle.saved?.(written)
+    flushSync()
+    expect(control('quick.save').disabled).toBe(true)
+    handle.dispose()
+  })
+
+  it('Ctrl+F opens Find, and Enter in its field goes to the next match', async () => {
+    const { host, view, press, handle } = await open('a.txt', 'cat dog cat dog cat')
+    view.focus()
+    expect(press('f', { ctrlKey: true })).toBe(true)
+    const query = host.querySelector<HTMLInputElement>('.cm-search input[name="search"]')!
+    expect(query).not.toBeNull()
+    // the panel selects its field (input.select(), which focuses it in a browser, not in jsdom)
+    query.focus()
+    // the panel reads Enter by its keyCode
+    const enter = () =>
+      new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true })
+    query.value = 'dog'
+    // the panel takes the query on change and key up, as typing gives it
+    query.dispatchEvent(new Event('change', { bubbles: true }))
+    query.dispatchEvent(enter())
+    flushSync()
+    expect(view.state.selection.main).toMatchObject({ from: 4, to: 7 })
+    query.dispatchEvent(enter())
+    flushSync()
+    expect(view.state.selection.main).toMatchObject({ from: 12, to: 15 })
     handle.dispose()
   })
 

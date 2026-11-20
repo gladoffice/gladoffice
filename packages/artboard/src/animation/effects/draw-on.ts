@@ -51,7 +51,7 @@ export const drawOn: MotionEffect = {
   duration: 1000,
   easing: 'glide',
   // ms the fill takes to fade in once the stroke is drawn (`direction`, `from`, `to`: rangeOf)
-  params: { fill: 200 },
+  params: { fill: 200, direction: 'forward', from: 0, to: 1 },
   keyframes: (ctx) =>
     stroked(ctx)
       ? []

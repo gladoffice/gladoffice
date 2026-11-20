@@ -14,6 +14,8 @@ export default {
   join: 'Fusionner',
   silence: 'Silence',
   effects: 'Effets',
+  insertSpeech: 'Insérer une synthèse vocale…',
+  speechTrack: 'Synthèse vocale',
   record: 'Enregistrer',
   stopRecording: 'Arrêter l’enregistrement',
   recordingLevel: 'Niveau du microphone',

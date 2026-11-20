@@ -794,7 +794,8 @@
       "id": "clip-menu.split",
       "status": "covered",
       "tests": [
-        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead"
+        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead",
+        "packages/artboard/src/components/video/Timeline.test.ts › the clip menu's Split at the playhead splits the clip there"
       ],
       "label": "Split at the playhead",
       "surface": "context-menu",
@@ -964,6 +965,20 @@
       "manual": true
     },
     {
+      "id": "audio-lane.narration",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/narrate.test.ts › Generate narration from text opens the speech dialog and applies the result as one undo step",
+        "packages/artboard/src/components/video/audio/narrate.test.ts › overlapping captions are replaced only after the confirmation",
+        "packages/artboard/src/video/narration.test.ts › addNarration adds word-timed captions for the clip's span",
+        "e2e/web/tts-narration.spec.ts › generate narration adds a voice clip and word-timed captions"
+      ],
+      "label": "Generate narration from text…",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
       "id": "audio-lane.full-refusal",
       "status": "covered",
       "tests": [
@@ -1047,6 +1062,41 @@
         "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop"
       ],
       "label": "Loop",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.speed",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the popover's Speed sets the clip's rate and 1× removes it",
+        "e2e/web/video-audio.spec.ts › an audio clip's Speed and Duck under voice"
+      ],
+      "label": "Speed",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.duck",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults",
+        "e2e/web/video-audio.spec.ts › an audio clip's Speed and Duck under voice"
+      ],
+      "label": "Duck under voice",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.duck-fields",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults, edits its numbers"
+      ],
+      "label": "Duck (dB), Attack (ms), Release (ms)",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
       "manual": true
@@ -1196,7 +1246,8 @@
       "status": "covered",
       "tests": [
         "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
-        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › does not loop with Loop off"
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › does not loop with Loop off",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › with Loop on, the Music lane clip"
       ],
       "label": "Loop",
       "surface": "dialog",
@@ -1277,7 +1328,7 @@
       "status": "covered",
       "tests": [
         "e2e/web/video-captions.spec.ts › an imported SRT shows in the preview at its times",
-        "packages/artboard/src/video/subtitles.test.ts › SRT and VTT read and write the same cues"
+        "packages/platform/tests/subtitles.test.ts › SRT and VTT read and write the same cues"
       ],
       "label": "Import subtitles…",
       "surface": "menu",
@@ -1336,6 +1387,30 @@
         "packages/artboard/src/components/video/CaptionRow-menu.test.ts › the Font control sets the captions font"
       ],
       "label": "Font",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-read-color",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Spoken words and Words to come set readColor and unreadColor",
+        "e2e/web/video-captions.spec.ts › Spoken words and Words to come colour a word-timed cue"
+      ],
+      "label": "Spoken words",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-unread-color",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Spoken words and Words to come set readColor and unreadColor",
+        "e2e/web/video-captions.spec.ts › Spoken words and Words to come colour a word-timed cue"
+      ],
+      "label": "Words to come",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
       "manual": true

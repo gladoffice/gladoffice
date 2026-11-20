@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The heavy files the service worker keeps once used, the converter's, the OCR
- * language data and Remove Background's model and runtime (docs/spec/architecture.md, Heavy files on use; docs/spec/shell.md,
+ * language data, Remove Background's model, the onnxruntime-web runtime and speech's model,
+ * voices and data (docs/spec/architecture.md, Heavy files on use; docs/spec/shell.md,
  * Offline files): how much they hold, and removing them. The page reads the same caches
  * as its worker. Removing them costs a download on the next use, nothing else.
  * The Install dialog's Storage (docs/spec/shell.md, Install › Storage) clears every
  * offline download, or all of the origin's data.
  */
-const OFFLINE_FILE_CACHES = ['gladoffice-convert', 'gladoffice-ocr', 'gladoffice-cutout']
+const OFFLINE_FILE_CACHES = [
+  'gladoffice-convert',
+  'gladoffice-ocr',
+  'gladoffice-cutout',
+  'gladoffice-ort',
+  'gladoffice-tts',
+]
 /** every cache of ours but the shell's, without which the app would not open offline */
 const isOfflineDownload = (name: string) =>
   name.startsWith('gladoffice-') && !name.startsWith('gladoffice-shell-')
@@ -41,7 +48,7 @@ async function cachedBytes(store: CacheStorage | undefined, include: (name: stri
   return total
 }
 
-/** Deletes the caches; the next conversion, recognition or cut-out downloads its files again. */
+/** Deletes the caches; the next conversion, recognition, cut-out or speech downloads its files again. */
 export async function removeOfflineFiles(store: CacheStorage | undefined = globalThis.caches) {
   if (!store) return
   await Promise.all(OFFLINE_FILE_CACHES.map((name) => store.delete(name)))

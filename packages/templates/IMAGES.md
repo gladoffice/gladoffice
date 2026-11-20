@@ -281,7 +281,10 @@ résumé, website or post (an office meeting, a portrait, a family meal, a city 
 festival), made for no template and in no style. The first set, Dot's package PX1
 (2026-11-18), has 497 of them in 17 categories (people at work, portraits, family, office,
 technology, education, health, nature, holidays, travel, abstract, city, food, animals,
-sport, home, industry); each was reviewed by eye before the import.
+sport, home, industry); the second, PX2 (2026-11-18), has 415 more (soft and texture
+backgrounds, abstract backgrounds, everyday people, secular celebrations, 13 industries,
+education levels, cuisines, weather and seasons, life events); each was reviewed by eye
+before the import.
 
 - **Files**: `assets/img/img1-typical-<id>.webp` on picture site 1 (`<id>` is the package's
   item id, `people-work-001`), byte for byte as delivered (WebP, at most 400 KB, longest side

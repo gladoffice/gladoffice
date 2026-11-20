@@ -2494,7 +2494,8 @@
       "surface": "file",
       "defined": "packages/image-editor/src/save-formats.ts",
       "tests": [
-        "packages/image-editor/tests/formats.test.ts › animated GIF has one frame per visible layer"
+        "packages/image-editor/tests/formats.test.ts › animated GIF has one frame per visible layer",
+        "packages/image-editor/tests/animation-formats.test.ts › GIF delays and loop survive open, save and open"
       ],
       "status": "covered"
     },
@@ -3173,6 +3174,7 @@
       "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
       "tests": [
         "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "packages/image-editor/tests/animation-play.test.ts › a frame of under 20 ms plays for 100 ms and is saved with its own delay",
         "e2e/web/image-editor-animation.spec.ts › Play shows the frames in turn and Pause stops"
       ],
       "status": "covered"

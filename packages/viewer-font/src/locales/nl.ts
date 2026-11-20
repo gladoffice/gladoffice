@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Dit lettertype bevat geen tekens.',
   copied: '{char} gekopieerd',
   unknown: 'Dit bestand is geen lettertype dat GladOffice kan lezen.',
-  collection: 'Lettertypecollecties worden niet ondersteund.',
   corrupt: 'Het lettertype is beschadigd en kan niet worden gelezen.',
 } satisfies Record<keyof typeof en, string>

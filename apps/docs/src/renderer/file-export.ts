@@ -11,7 +11,13 @@ import { documentFonts } from './gladoffice-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { buildStandaloneHtml, htmlExportFiles } from './html-export'
 import { pictureFonts } from '@gladoffice/fonts/picture'
-import type { PdfTake, ExportTake, ExportProgress, FileActionContext } from './file-actions'
+import type {
+  PdfTake,
+  ExportTake,
+  ExportProgress,
+  FileActionContext,
+  PendingPdfExport,
+} from './file-actions'
 import { fileLifecycle } from './file-load'
 
 const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i
@@ -97,17 +103,35 @@ async function exportPreviewPdf(
   }
 }
 
-/** Park the export until the preview mounts; the controller effect re-runs it and settles the promise. */
+/**
+ * Park the export until the preview mounts; the controller effect re-runs it and settles
+ * the promise. A preview the export opened closes again when it settles, so the user is
+ * back where they were (docs/spec/docs-pdf-export.md, Progress).
+ */
 function deferExportToPreview(
   ctx: FileActionContext,
   take: PdfTake | undefined,
   onPage: ExportProgress | undefined,
   kind: PdfExportKind,
 ): Promise<boolean> {
-  return new Promise<boolean>((resolve) => {
+  return new Promise<boolean>((done) => {
     const prev = ctx.pendingMixedExportRef.current
-    if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), kind, resolve }
+    const entry: PendingPdfExport = {
+      take,
+      ...(onPage ? { onPage } : {}),
+      kind,
+      // a superseded export hands over the preview it opened
+      openedPreview: prev ? !!prev.openedPreview : !document.querySelector('.pagination-preview'),
+      resolve: (ok) => {
+        if (entry.openedPreview) ctx.setShowPagePreview(false)
+        done(ok)
+      },
+    }
+    if (prev) {
+      prev.openedPreview = false
+      prev.resolve(false)
+    }
+    ctx.pendingMixedExportRef.current = entry
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
@@ -342,19 +366,15 @@ export async function exportEpub(
   const title = heading || stem
   const name = `${stem}.epub`
   try {
-    const [{ htmlToBook }, { writeEpub }, { documentLanguage }] = await Promise.all([
+    const [{ htmlToEpub }, { documentLanguage }] = await Promise.all([
       import('@gladoffice/ebook/html-epub'),
-      import('@gladoffice/ebook/epub-write'),
       import('@gladoffice/templates/detect-lang'),
     ])
     const { lang } = documentLanguage(
       editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
       getLang(),
     )
-    const book = await htmlToBook(html, { title, language: lang })
-    // without the headings' contents the book's navigation lists its chapters
-    if (options.toc === false) book.toc = []
-    const bytes = writeEpub(book)
+    const bytes = await htmlToEpub(html, { title, language: lang, toc: options.toc })
     if (!isCurrent()) return false
     const ok = await (take ?? ctx.host.exportFile)({
       name,

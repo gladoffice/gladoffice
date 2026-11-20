@@ -24,13 +24,18 @@ const HASHES: Record<string, string> = {
     '7ebe30c764ab1d38200a1453109431fd3572b27bac8ab51c5e271ba271e27aa6',
 }
 
-/** tracks and sections by id; infinities as text */
+/**
+ * tracks and sections by id; infinities as text; `held` (the pedal's share of a note's
+ * length, for the MIDI export) left out, so the hash still proves the performance unchanged
+ */
 const replacer = (key: string, value: unknown) =>
-  key === 'track' || key === 'section'
-    ? (value as { id: string }).id
-    : typeof value === 'number' && !Number.isFinite(value)
-      ? String(value)
-      : value
+  key === 'held'
+    ? undefined
+    : key === 'track' || key === 'section'
+      ? (value as { id: string }).id
+      : typeof value === 'number' && !Number.isFinite(value)
+        ? String(value)
+        : value
 
 describe('music arrange library', () => {
   it('music arrange output of library pieces is unchanged', () => {

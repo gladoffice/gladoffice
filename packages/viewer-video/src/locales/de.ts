@@ -21,6 +21,9 @@ export default {
   saveFrame: 'Einzelbild als PNG speichern',
   editFrame: 'Einzelbild im Bildeditor bearbeiten',
   cannotPlay: 'Dieses Video kann in diesem Browser nicht abgespielt werden',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'Dieses Video konnte nicht in diesem Format gespeichert werden',
   noSound:
     'Dieser Browser kann den Ton für {format} nicht kodieren: Das gespeicherte Video hat keinen Ton',

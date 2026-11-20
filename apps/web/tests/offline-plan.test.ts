@@ -40,9 +40,9 @@ describe('offline plan', () => {
     // OCR: every language
     file(out, 'pdf/tessdata/f00d/eng.traineddata.gz', 500)
     file(out, 'pdf/tessdata/f00d/deu.traineddata.gz', 400)
-    // Remove Background: the WebAssembly build only
-    const sizes = {
-      'u2netp_fp16.onnx': [60],
+    // Remove Background: its model, and the shared runtime's WebAssembly build only
+    const model = { 'u2netp_fp16.onnx': [60] }
+    const runtime = {
       'ort.wasm.min.mjs': [7],
       'ort-wasm-simd-threaded.wasm': [20, 5],
       'ort-wasm-simd-threaded.mjs': [3],
@@ -51,20 +51,21 @@ describe('offline plan', () => {
       'ort-wasm-simd-threaded.asyncify.mjs': [4],
     }
     file(out, 'cutout/c0ffee/u2netp_fp16.onnx', 60)
-    file(out, 'cutout/c0ffee/ort.wasm.min.mjs', 7)
-    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.0.wasm', 20)
-    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.1.wasm', 5)
-    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.mjs', 3)
-    file(out, 'cutout/c0ffee/ort.webgpu.min.mjs', 8)
-    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.asyncify.wasm', 90)
-    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.asyncify.mjs', 4)
-    writeFileSync(join(out, 'cutout/c0ffee/files.json'), JSON.stringify(sizes))
-    const listBytes = JSON.stringify(sizes).length
+    writeFileSync(join(out, 'cutout/c0ffee/files.json'), JSON.stringify(model))
+    file(out, 'ort/beef/ort.wasm.min.mjs', 7)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.0.wasm', 20)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.1.wasm', 5)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.mjs', 3)
+    file(out, 'ort/beef/ort.webgpu.min.mjs', 8)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.asyncify.wasm', 90)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.asyncify.mjs', 4)
+    writeFileSync(join(out, 'ort/beef/files.json'), JSON.stringify(runtime))
 
     const plan = writeOfflinePlan(out, {
       light: ['index.html', 'assets/shell.js', 'assets/docs.js', 'assets/shell.js'],
       ocr: 'pdf/tessdata/f00d/',
       cutout: 'cutout/c0ffee/',
+      ort: 'ort/beef/',
     })
     expect(JSON.parse(readFileSync(join(out, 'offline-plan.json'), 'utf8'))).toEqual(plan)
     expect(plan.light).toBe(600)
@@ -75,19 +76,20 @@ describe('offline plan', () => {
       { path: 'convert/writer.0123/wasm.0.aaaa.gz', bytes: 1000 },
       { path: 'pdf/tessdata/f00d/deu.traineddata.gz', bytes: 400 },
       { path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 },
-      { path: 'cutout/c0ffee/files.json', bytes: listBytes },
+      { path: 'cutout/c0ffee/files.json', bytes: JSON.stringify(model).length },
       { path: 'cutout/c0ffee/u2netp_fp16.onnx', bytes: 60 },
-      { path: 'cutout/c0ffee/ort.wasm.min.mjs', bytes: 7 },
-      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.mjs', bytes: 3 },
-      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.0.wasm', bytes: 20 },
-      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.1.wasm', bytes: 5 },
+      { path: 'ort/beef/files.json', bytes: JSON.stringify(runtime).length },
+      { path: 'ort/beef/ort.wasm.min.mjs', bytes: 7 },
+      { path: 'ort/beef/ort-wasm-simd-threaded.mjs', bytes: 3 },
+      { path: 'ort/beef/ort-wasm-simd-threaded.0.wasm', bytes: 20 },
+      { path: 'ort/beef/ort-wasm-simd-threaded.1.wasm', bytes: 5 },
     ])
 
     // without a converter in the build, the plan has none
     const bare = tempDir('gladoffice-offline-plan-')
     file(bare, 'pdf/tessdata/f00d/eng.traineddata.gz', 500)
     expect(
-      writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '' }).files,
+      writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '', ort: '' }).files,
     ).toEqual([{ path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 }])
   })
 })

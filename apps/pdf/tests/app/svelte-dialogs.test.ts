@@ -10,7 +10,7 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
-import { undoDocumentOp } from '@/app/document/runDocumentOp';
+import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -26,6 +26,7 @@ import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
 import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
 import ExtractTextDialog from '@/app/components/dialogs/ExtractTextDialog.svelte';
 import ToImagesDialog from '@/app/components/dialogs/ToImagesDialog.svelte';
+import ReplacePagesDialog from '@/app/components/dialogs/ReplacePagesDialog.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
 const saveAs = vi.fn<Platform['saveAs']>();
@@ -126,8 +127,52 @@ it('PDF properties dialog writes edited metadata and supports undo', async () =>
   click(screen.getByTestId('prop-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(readMetadata(documentStore.getState().doc!).title).toBe('Edited title');
+  const savedTitle = async () => {
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      return readMetadata(saved).title;
+    } finally {
+      saved.dispose();
+    }
+  };
+  expect(await savedTitle()).toBe('Edited title');
   expect(await undoDocumentOp()).toBe(true);
   expect(readMetadata(documentStore.getState().doc!).title).not.toBe('Edited title');
+  expect(await savedTitle()).not.toBe('Edited title');
+  expect(await redoDocumentOp()).toBe(true);
+  expect(await savedTitle()).toBe('Edited title');
+});
+it('PDF replace pages dialog swaps the current page for the picked file in the saved PDF and undoes', async () => {
+  const openFiles = vi.fn<Platform['openFiles']>();
+  openFiles.mockResolvedValue([{ name: 'text.pdf', bytes: await makeFixture('text') }]);
+  setPlatform({ saveAs, openFiles, openExternal: vi.fn() });
+  const close = setup(ReplacePagesDialog);
+  const submit = screen.getByRole('button', { name: 'Replace' });
+  expect(submit).toBeDisabled();
+  click(screen.getByRole('button', { name: 'Browse…' }));
+  await waitFor(() => expect(screen.getByDisplayValue('text.pdf')).toBeInTheDocument());
+  expect(submit).toBeEnabled();
+  click(submit);
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const savedPages = async () => {
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      return Array.from({ length: saved.pageCount }, (_, page) => ({
+        width: Math.round(saved.pageInfo(page).width),
+        text: extractPageText(saved, page),
+      }));
+    } finally {
+      saved.dispose();
+    }
+  };
+  const replaced = await savedPages();
+  expect(replaced.map((page) => page.width)).toEqual([595, 842]);
+  expect(replaced[0]!.text).toContain('Hello One True Doc');
+  expect(documentStore.getState().pages).toHaveLength(2);
+  expect(await undoDocumentOp()).toBe(true);
+  const restored = await savedPages();
+  expect(restored.map((page) => page.width)).toEqual([595, 842]);
+  expect(restored[0]!.text).not.toContain('Hello');
 });
 it('PDF link dialog validates its URL and writes the chosen link rectangle', async () => {
   const rect = { left: 10, bottom: 10, right: 100, top: 40 };

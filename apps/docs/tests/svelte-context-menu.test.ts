@@ -6,6 +6,8 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { CellSelection } from '@tiptap/pm/tables'
 import { LANGS } from '@gladoffice/i18n'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { saveEditorDocx } from './helpers/save-editor'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
@@ -137,6 +139,82 @@ it.each(['contents', 'window', 'fixed'] as const)(
     click(view.target, `autofit-${mode}`)
     expect(editor.state.doc.firstChild!.attrs.tblAutoFit).toBe(mode)
     expect(editor.state.doc.firstChild!.attrs.tblAutoFitEdited).toBe(true)
+  },
+)
+
+it.each([
+  [
+    'insertLeft',
+    [
+      ['', 'A1', 'B1'],
+      ['', 'A2', 'B2'],
+    ],
+  ],
+  [
+    'insertRight',
+    [
+      ['A1', '', 'B1'],
+      ['A2', '', 'B2'],
+    ],
+  ],
+] as const)(
+  'Svelte context menu inserts the empty column on the named side of the caret column: %s',
+  async (id, expected) => {
+    const editor = makeEditor([table(), para('After')])
+    editor.commands.setTextSelection(4)
+    expect(editor.state.selection.$from.parent.textContent).toBe('A1')
+    const before = editor.state.doc.toJSON()
+    const view = render(editor)
+    click(view.target, 'tableInsert')
+    await settle()
+    click(view.target, id)
+    expect(rowTexts(editor)).toEqual(expected)
+    editor.commands.undo()
+    expect(editor.state.doc.toJSON()).toEqual(before)
+  },
+)
+
+it.each(['contents', 'window', 'fixed'] as const)(
+  'Svelte context menu AutoFit sets the column widths, saves w:tblLayout and w:tblW, and undoes: %s',
+  async (mode) => {
+    const editor = makeEditor([table()])
+    editor.commands.setTextSelection(4)
+    const before = editor.state.doc.toJSON()
+    const view = render(editor, { sectionContentWidthPx: 500 })
+    click(view.target, 'tableAutoFit')
+    await settle()
+    click(view.target, `autofit-${mode}`)
+    const result = editor.state.doc.firstChild!
+    const widths = columnWidths(editor)
+    if (mode === 'contents') {
+      expect(widths).toEqual([null, null, null, null])
+      expect(result.attrs).toMatchObject({ widthPx: null, widthPct: null })
+    } else if (mode === 'window') {
+      expect(widths).toEqual([[100], [100], [100], [100]])
+      expect(result.attrs).toMatchObject({ widthPx: null, widthPct: 100 })
+    } else {
+      expect(widths).toEqual([[100], [100], [100], [100]])
+      expect(result.attrs).toMatchObject({ widthPx: 200, widthPct: null })
+      expect(result.attrs.colWidthsPct).toEqual([50, 50])
+    }
+    const xml = await savedTableXml(editor)
+    expect(xml).toContain(`<w:tblLayout w:type="${mode === 'fixed' ? 'fixed' : 'autofit'}"/>`)
+    expect(xml).toContain(
+      {
+        contents: '<w:tblW w:w="0" w:type="auto"/>',
+        window: '<w:tblW w:w="5000" w:type="pct"/>',
+        fixed: '<w:tblW w:w="3000" w:type="dxa"/>',
+      }[mode],
+    )
+    if (mode !== 'contents')
+      expect(xml.match(/<w:gridCol w:w="\d+"\/>/g)).toEqual([
+        '<w:gridCol w:w="1500"/>',
+        '<w:gridCol w:w="1500"/>',
+      ])
+    const reopened = await parseDocx((await saveEditorDocx(editor)).bytes)
+    expect(reopened.blocks.find((block) => block.type === 'table')?.table?.autoFit).toBe(mode)
+    editor.commands.undo()
+    expect(editor.state.doc.toJSON()).toEqual(before)
   },
 )
 
@@ -323,6 +401,28 @@ const table = (): JSONContent => ({
     { type: 'docTableRow', content: [cell('A2'), cell('B2')] },
   ],
 })
+function rowTexts(editor: Editor) {
+  const rows: string[][] = []
+  editor.state.doc.firstChild!.forEach((row) => {
+    const cells: string[] = []
+    row.forEach((cell) => cells.push(cell.textContent))
+    rows.push(cells)
+  })
+  return rows
+}
+function columnWidths(editor: Editor) {
+  const widths: unknown[] = []
+  editor.state.doc.firstChild!.descendants((node) => {
+    if (node.type.name === 'docTableCell') widths.push(node.attrs.colwidth)
+  })
+  return widths
+}
+/** the first table of the editor saved the way the app saves it */
+async function savedTableXml(editor: Editor) {
+  const [table] = (await saveEditorDocx(editor)).tables
+  if (!table) throw new Error('No saved table')
+  return table
+}
 function makeEditor(content: JSONContent[] = [para('EVs market research')]) {
   const editor = new Editor({
     element: document.body.appendChild(document.createElement('div')),

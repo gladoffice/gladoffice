@@ -108,7 +108,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     step takes its start as `at`, so the list order is the play order and no other step
     moves; a page without `at` reorders its chain as before. Acceptance
     (`animation/timeline.test.ts`): `moving a step with at swaps its start with its
-    neighbour's`.
+neighbour's`.
   - Helpers (`video/retime.ts`, pure, for the timeline, template tools and the AI):
     `toAbsolute(page)` writes `at` on every automatic step (a click step becomes
     automatic, as a video plays it; a synced step keeps following) so each keeps its start;
@@ -121,11 +121,11 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   - Acceptance (`animation/timeline.test.ts`, `video/retime.test.ts`,
     `export/gladoffice-file.test.ts`, `packages/templates/src/motion-validate.test.ts`,
     `packages/pptx-artboard`): `a step with at starts at that time on the scene clock`, `at
-    ignores the element's time start and the chain`, `a chained step after an at step
-    counts from it`, `at wins over sync`, `at on a click or loop step is ignored`, `at
-    survives save and reopen`, `a malformed at or one on another trigger is dropped and the
-    step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
-    every start`, `PowerPoint gets at steps as a chain`.
+ignores the element's time start and the chain`, `a chained step after an at step
+counts from it`, `at wins over sync`, `at on a click or loop step is ignored`, `at
+survives save and reopen`, `a malformed at or one on another trigger is dropped and the
+step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
+every start`, `PowerPoint gets at steps as a chain`.
 - **Film post** (2026-11-15). `ArtboardDocument.film` (motion blur in the MP4 and WebM
   export, on by default; one grade, vignette and grain over every frame) and
   `ElementBase.motionBlur: false`: [motion/film-post.md](motion/film-post.md).
@@ -182,7 +182,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   dialog's Portrait / Landscape switch (so 9:16 is 16:9 in portrait). Resize uses the
   editor's existing Resize, which offers a video only these sizes; a design never offers
   them ([presentation.md](editors/presentation.md), Size presets). `design create --kind
-  video --blank 9:16` still names a turned ratio.
+video --blank 9:16` still names a turned ratio.
 - **The first screen of a new video** (owner decision 2026-11-14, V-N9). While a video
   has one scene and it is empty, the empty scene shows, under "Your scene is empty", the
   hint "Add text or drop a video. Scenes play one after the other; set their length on
@@ -197,7 +197,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   shared new-document chooser (`components/canvas/SizeChooser.svelte`, which a new design
   also shows with its own sizes), loaded only on that empty first page. The Ctrl+K line stays; on touch only the keyboard lines are left out.
   Acceptance (`components/canvas/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
-  1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
+1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document. The Templates panel of a video document lists
   only those three categories (Landscape Video, Mobile Video, Story), and a design's lists
@@ -210,10 +210,10 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
 - **Every template of these categories moves** (owner decision, 2026-11-14): a Story
   without animation gets its `motion` from Auto-animate (the family choreographer,
   AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `the Video
-  panel lists only the video categories and the Design panel none of them`
+panel lists only the video categories and the Design panel none of them`
   (`components/panels/panelTemplates.test.ts`), `the video categories belong to kind video
-  alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
-  video finds only them` (`agent/templates.test.ts`), `every video template has motion`
+alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
+video finds only them` (`agent/templates.test.ts`), `every video template has motion`
   (`packages/templates/src/catalog.test.ts`).
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
@@ -303,7 +303,7 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   status bar's "Show scenes" unfolds it, and that choice is kept in this browser for videos
   apart from the pages bar of the other kinds, which keep theirs as before
   (`components/uiState.test.ts` `a video starts with its pages bar folded, a design and a
-  deck do not`).
+deck do not`).
 - **Auto-animate says the new length** (UX review V-P6). Auto-animate times a scene that
   has no length of its own (`advanceAfter`; Auto-animate, editors.md) and gives it a
   transition, so the length in the Scene length field changes. When it does, the Animate
@@ -320,19 +320,21 @@ a video says the scene's new length`, `auto-animate that keeps the length says n
   apart from the "Preview" label Video carried before Alpha and from the timeline's Play. It
   plays the timeline's preview stage (the frames, captions and sound the export makes)
   over the whole window, in the browser's full screen where it is allowed, from the
-  playhead (from the start when the playhead is at the end); Space pauses and plays on,
+  playhead (from the start when the playhead is at the end) through the following scenes
+  to the end of the video, where it stops (section 3, Playhead and preview); Space pauses
+  and plays on,
   Escape, a click or leaving full screen return to the editor with the playhead where it
   stopped. (`components/video/PlayFullScreen.svelte`, loaded by a video's `ui.presenting`
   in place of the slide show.) A design and a deck keep Present and the slide show.
   Acceptance (`components/video/PlayFullScreen.test.ts`): `a video's Present reads Play
-  full screen, a design's Present`, `Play full screen plays the video from the playhead
-  over the window and Escape returns`.
+full screen, a design's Present`, `Play full screen plays the video from the playhead
+over the window and Escape returns`.
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
   a show" (a clip plays by itself while it shows, section 11)
   (`components/video/wording.test.ts` `a video leaves out Advance after, Slide number,
-  Header & Footer and the show autoplay`).
+Header & Footer and the show autoplay`).
 - **Kind colour** (owner decision, 2026-11-12, Beta palette; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
@@ -351,7 +353,7 @@ a video says the scene's new length`, `auto-animate that keeps the length says n
   came a round trip and the editor's first tasks (the video timeline's) late, so the first
   key pressed on the shown editor (T for text) went to the shell. E2E
   `e2e/web/video-shortcuts.spec.ts` `T as soon as the editor shows opens a text box`, `T
-  after a click on the canvas opens a text box` (20 cold starts each).
+after a click on the canvas opens a text box` (20 cold starts each).
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
@@ -371,7 +373,7 @@ fitted with the preview stage margin, so Play does not resize it`).
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
   the time `0:03.2 / 0:24.0`, zoom ("Zoom timeline in" / "Zoom timeline out", named apart
   from the canvas's zoom: `Timeline.test.ts` `the timeline zoom buttons are named apart from
-  the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
+the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
   a 30-minute video fits in 900 px), "Fit timeline" (owner decision 2026-11-13, V-N3: the
   status bar's Fit width icon, as the other editors' zoom group draws it; it zooms the
   timeline so the whole video and the Add scene button after it fit the tracks' width,
@@ -379,29 +381,29 @@ fitted with the preview stage margin, so Play does not resize it`).
   editor), snapping on/off, the scene's length field (Enter
   keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
   `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
-  Ctrl+Z undoes the edit`). The
+Ctrl+Z undoes the edit`). The
   ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
   panel's height leaves the canvas at least 240 px, a room that takes effect in the frame
   after it is measured, as the speaker notes' does (editors/presentation.md, Resizable
   panes) (`components/video/state.test.ts`:
   `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute
-  on`, `the timeline leaves the canvas at least 240 px`). The timeline fits once by
+on`, `the timeline leaves the canvas at least 240 px`). The timeline fits once by
   itself when a scene is added and the video then ends past the tracks' visible width
   (`Timeline.test.ts` `Fit timeline shows the whole video, and a scene added past the
-  window fits it once`).
+window fits it once`).
 - **Scene strip:** the scenes in order as blocks, each as wide as its length, with its
   number and thumbnail; a click selects the scene (the canvas shows it); dragging a
   block's right edge sets its length (the length field and the edge's arrows too; each
   element's time is fitted to the new length in the same undo step, from the times the
   drag started with, so an element past a shortened scene's end still shows in its last
   100 ms: `video/ops.test.ts` `shortening a scene fits each element's time to it in the
-  same undo step`); dragging a block reorders; Delete or Backspace on a focused block
+same undo step`); dragging a block reorders; Delete or Backspace on a focused block
   deletes that scene, with Undo in the toast, as the pages bar does (never the last one:
   `components/video/SceneStrip.test.ts` `Delete on a focused scene block deletes the
-  scene, with Undo`); `+` adds a scene after
+scene, with Undo`); `+` adds a scene after
   the selected one (it and the pages bar's Add refuse, with a plain toast "A video is at
   most 30 minutes long.", once the shown scenes reach 30 minutes: `components/
-  actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens
+actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens
   the Animate panel's transition).
 - **Element rows** of the selected scene, one row per element (groups as one row), top
   row the front element, each with its name and type icon:
@@ -420,8 +422,14 @@ fitted with the preview stage margin, so Play does not resize it`).
   to lengthen), Delete removes; clips that overlap on a lane are drawn the longer below,
   so a short clip that starts with a long one stays in sight, each with a solid edge
   (`video/rows.test.ts` `clips that overlap on a lane: the shorter one is drawn on top,
-  both marked`); the selected clip's volume, fades and loop are in a small
-  popover. `+` on a lane: Music opens the background music picker (the library or an
+both marked`); the selected clip's volume, fades and loop are in a small
+  popover, with its Speed (section 4, Per-clip rate: the media clip's speed menu and
+  number, `SpeedField`; 1× by default) and, on a Music clip, Duck under voice (section 4,
+  Ducking; off by default; on, Duck (dB), Attack (ms) and Release (ms) show, 12, 150 and
+  400 to start; on a row of their own). The popover is at most 34rem wide (and the window's
+  width beside the lane labels), its fields wrap, it stays inside the lane, and it opens
+  below the clip when the tracks above have no room for it (a phone's short sheet). Each change is one undo step (owner decision
+  2026-11-18: the video-gap fields get editor controls in the existing places only). `+` on a lane: Music opens the background music picker (the library or an
   upload; it adds a clip instead of a page element), Sound effects lists the built-in
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
@@ -436,8 +444,8 @@ fitted with the preview stage margin, so Play does not resize it`).
     timeline while it is open). A video file stays a video element (section 11); audio
     elements in an opened file keep playing as before. Acceptance
     (`components/video/wording.test.ts` `a video leaves out Insert audio and both Add
-    background music buttons`, `components/video/Timeline.test.ts` `an audio file added in a
-    video becomes a Music clip at the playhead`).
+background music buttons`, `components/video/Timeline.test.ts` `an audio file added in a
+video becomes a Music clip at the playhead`).
   - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
     `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
     `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
@@ -470,10 +478,10 @@ fitted with the preview stage margin, so Play does not resize it`).
     scene is dimmed (it is not exported), and the tracks reach only as far as the video,
     its last clip or caption, so a clip past the end still shows dimmed.
     Acceptance (`video/clips.test.ts`, `video/model.test.ts`): `a music clip ends with the
-    video, with a short fade out`, `music that ended with the video follows it when the
-    video gets longer or shorter`, `other clips keep their times when the video's length
-    changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
-    dimmed`.
+video, with a short fade out`, `music that ended with the video follows it when the
+video gets longer or shorter`, `other clips keep their times when the video's length
+changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
+dimmed`.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
@@ -486,12 +494,30 @@ fitted with the preview stage margin, so Play does not resize it`).
     Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
     outside does not close the popover.
+  - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;
+    docs/spec/tts.md, 7) closes the popover and opens the speech dialog
+    (`@gladoffice/tts-ui`, loaded only on this click, as is `@gladoffice/tts`). Its
+    result becomes one Voice clip at the playhead (named after the text's first words,
+    a WAV data URL) and word-timed captions for the clip's span. When captions already
+    overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
+    Clip and captions are one undo step. A refusal (64 clips, the 30-minute end, over
+    50 MB) is said in a toast. Pure part: `video/narration.ts` `addNarration`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws); Play plays from
-  there with sound (Web Audio, clips scheduled from the playhead). Esc, a click on the
-  stage or any edit returns to the editing canvas, which always shows the scene's whole
-  layout. Reduced motion does not stop a preview the user started.
+  there with sound (Web Audio, clips scheduled from the playhead) through every following
+  scene to the end of the video and stops there, the audio lanes and captions running on
+  across the scene changes; there is no Play for one scene alone (owner request,
+  2026-11-18). Esc, a click on the stage or any edit returns to the editing canvas, which
+  always shows the scene's whole layout. An edit is a change the user makes (it stamps
+  `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
+  next scene under the stage (a text box's measured height, a picture's natural aspect,
+  calculated results: no undo step) is not, so it never stops the playback (before, a
+  real video stopped at the first scene change). Reduced motion does not stop a preview
+  the user started. Acceptance (`components/video/Timeline-transport.test.ts`): `Play goes
+on into the next scene while the canvas measures it, and an edit stops it`; E2E
+  (`e2e/web/video-timeline.spec.ts`): `Play and Play full screen run on through scenes
+with text to the end of the video`.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
   absolute start (its `at`, else the chain of `delay`s, motion/principles.md 1.9) and writing a new
   start or duration for one step rewrites `order` and `delay`s so every other step keeps
@@ -500,7 +526,7 @@ fitted with the preview stage margin, so Play does not resize it`).
   start it had), so no other step moves whatever followed the moved one. Snapping (on by default; the choice is remembered in this
   browser as the panel's fold and zoom are, `localStorage['artboard:timeline-snap']`, so a
   blocked storage keeps it for the visit: `components/video/state.test.ts` `the snapping
-  choice is kept in this browser`): to the playhead, to other bars' edges, to
+choice is kept in this browser`): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
@@ -517,8 +543,8 @@ fitted with the preview stage margin, so Play does not resize it`).
   when the pointer is released. One label for every drag (`drag.ts`: a `move` that returns
   a time shows it; `timeline.dragTime`, drawn by the panel). Acceptance
   (`components/video/drag.test.ts`, `Timeline.test.ts`): `a drag shows the time it sets
-  beside the pointer until it is released`, `the panel draws the drag time beside the
-  pointer`.
+beside the pointer until it is released`, `the panel draws the drag time beside the
+pointer`.
 - **Beat grid** (owner decision 2026-11-14, pro-motion item 5). A video whose Music lane
   holds a clip with a tempo shows beat and bar marks on the ruler and behind the tracks,
   and snapping takes beats as targets, so cuts land on the beat without arithmetic.
@@ -563,11 +589,11 @@ fitted with the preview stage margin, so Play does not resize it`).
     `video.beats: { bpm, beatsPerBar, firstBeat }` (beat n at `firstBeat + n × 60000 / bpm`
     ms on the video's clock). The template tools import `templateBeatGrid` and `beatsToMs`
     from `packages/templates/tools/lib/beats.mjs`.
-  Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
-  added as music keeps its tempo and bar length`, `the grid starts where the music's source
-  starts`, `a piece trimmed at its start keeps its beats`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
-  when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
-  toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
+    Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
+added as music keeps its tempo and bar length`, `the grid starts where the music's source
+starts`, `a piece trimmed at its start keeps its beats`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
+when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
+toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
 - **Keyframe lane** (owner decision 2026-11-14, pro-motion). The keyframes of an element's
   Custom motion steps (`keyframes`, section 5) show on its row, and are edited there.
   - **Diamonds:** each keyframe is a diamond on its step's segment, at
@@ -580,7 +606,7 @@ fitted with the preview stage margin, so Play does not resize it`).
     there, so the motion does not change until the user edits it. It goes into the
     element's Custom motion step that covers the playhead; else into the nearest one, whose
     span grows to reach the playhead; else a new Custom motion step is made (`trigger:
-    'auto'`, `at` the playhead, 1000 ms long or to the element's end if shorter, one
+'auto'`, `at` the playhead, 1000 ms long or to the element's end if shorter, one
     keyframe at offset 0 with the element at rest). The new keyframe is selected.
   - **Retime:** dragging a diamond moves its keyframe (snapping as other drags do, the
     beat grid included); arrow keys on a focused diamond move it 100 ms (Shift 1 s). A
@@ -621,14 +647,14 @@ fitted with the preview stage margin, so Play does not resize it`).
     first. So no other step moves.
   - **Look:** as the timeline's: theme tokens, the video accent for the selected diamond,
     plain component CSS (no utility classes).
-  Acceptance (`video/keyframe-lane.test.ts`, `components/video/ElementRows.test.ts`, E2E
-  `e2e/web/video-keyframes.spec.ts`): `a Custom motion step shows a diamond per keyframe at
-  its time`, `adding a keyframe at the playhead keeps the motion unchanged`, `adding a
-  keyframe with no Custom motion step makes one at the playhead`, `a keyframe dragged past
-  its step's end grows the step and keeps the other keyframes' times`, `editing a
-  keyframe's values and easing changes the frame at that time`, `deleting the last
-  keyframe removes the step`, `each keyframe edit is one undo step` (E2E), `the diamonds
-  are reachable and movable with the keyboard` (E2E).
+    Acceptance (`video/keyframe-lane.test.ts`, `components/video/ElementRows.test.ts`, E2E
+    `e2e/web/video-keyframes.spec.ts`): `a Custom motion step shows a diamond per keyframe at
+its time`, `adding a keyframe at the playhead keeps the motion unchanged`, `adding a
+keyframe with no Custom motion step makes one at the playhead`, `a keyframe dragged past
+its step's end grows the step and keeps the other keyframes' times`, `editing a
+keyframe's values and easing changes the frame at that time`, `deleting the last
+keyframe removes the step`, `each keyframe edit is one undo step` (E2E), `the diamonds
+are reachable and movable with the keyboard` (E2E).
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
 - **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
@@ -644,7 +670,7 @@ fitted with the preview stage margin, so Play does not resize it`).
   name for screen readers; so every transport control, Split and Fit timeline included,
   is on screen at 390 px and the page is no wider than the window (E2E
   `e2e/web/video-phone.spec.ts` `every transport control is on screen on a 390 px
-  phone`). The page toolbar above the canvas scrolls sideways, as in every kind. Not done: an icon-only name
+phone`). The page toolbar above the canvas scrolls sideways, as in every kind. Not done: an icon-only name
   column on narrow screens (the column's width is the timeline's clock origin).
 - **Phone layout** (owner decision 2026-11-14, V-N11; at 390 px the frame was 171 × 96 px).
   On a phone (the editor's narrow layout, under 640 px, where the panels already open as a
@@ -656,8 +682,8 @@ fitted with the preview stage margin, so Play does not resize it`).
   closed the frame takes the canvas's width less the preview margin (342 px of 390), and
   Play shows the same frame. Everything in the sheet works as in the panel. Acceptance
   (`components/video/Timeline.test.ts` `on a phone the timeline starts folded and opens as
-  a sheet over the canvas`; E2E `e2e/web/video-phone.spec.ts` `on a 390 px phone the frame
-  takes most of the width`).
+a sheet over the canvas`; E2E `e2e/web/video-phone.spec.ts` `on a 390 px phone the frame
+takes most of the width`).
 
 - **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
   `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
@@ -717,7 +743,7 @@ sounds.ts`), a video element's own sound staying on its clip.
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
 - **Ducking** (video gaps item 8, 2026-11-18). A music clip's `duck {amount, attack,
-  release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level down by
+release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level down by
   `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
   lane with a volume above 0) are merged where the gap between two is shorter than
   `attack + release`; over each merged span the music's gain ramps down linearly from
@@ -725,7 +751,7 @@ sounds.ts`), a video element's own sound staying on its clip.
   the first word is), holds, and ramps back up over `release` ms after the voice ends. One
   pure envelope (`video/duck.ts`, `duckEnvelope(clip, clips)`: points of ms on the video's
   clock and a gain factor, linear between) is applied by the export mix (`PlannedSound.
-  duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
+duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
   scheduled with the same points). Only the music lane ducks (`duck` on another lane is
   dropped); the timeline has no control for it yet (AI and files only).
 - **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
@@ -744,16 +770,25 @@ sounds.ts`), a video element's own sound staying on its clip.
   `duration` stays ms on the video's clock and `offset` ms of the source. The export
   (`PlannedSound.rate`) and the preview (`playbackRate`) play it; the timeline's waveform
   draws the source as it is. AI: `addAudioClip`/`setAudioClip {rate}`.
+- **Editor controls** (owner decision 2026-11-18). The audio clip's popover on the
+  timeline (section 3, Audio rows) has Speed for every clip and Duck under voice for a
+  Music clip, with Duck (dB), Attack (ms) and Release (ms) while it is on; turning it off
+  removes `duck`. `film.loudness` has no editor control: the editor has no place for the
+  film's settings (grade, vignette, grain are set by the design ops only), and none is
+  added for it. Acceptance (`components/video/AudioLanes.test.ts`): `the popover's Speed
+sets the clip's rate and 1× removes it`, `Duck under voice turns ducking on with the
+defaults, edits its numbers and turns it off`, `only a Music clip shows Duck under
+voice`.
 - Acceptance (`video/duck.test.ts`, `export/video/audio-mix.test.ts`,
   `export/video/audio-master.test.ts`, `export/video/audio-plan.test.ts`,
   `video/preview-audio.test.ts`, `agent/video-ops.test.ts`, `packages/audio-core`):
   `the music is down by amount during the voice and back after release`, `voice clips
-  closer than attack plus release duck as one`, `a normalised mix measures -14 LUFS and
-  peaks at most -1 dBTP` (also measured by ffmpeg's ebur128 where ffmpeg is installed),
+closer than attack plus release duck as one`, `a normalised mix measures -14 LUFS and
+peaks at most -1 dBTP` (also measured by ffmpeg's ebur128 where ffmpeg is installed),
   `a mix without loudness is unchanged`, `the streamed meter reads what the whole-buffer
-  meter reads`, `a clip at rate 2 plays its source twice as fast`, `the preview schedules
-  the duck and the rate`, `the audio ops set duck and rate and refuse them where they do
-  not fit`, `setFilm sets and resets loudness`.
+meter reads`, `a clip at rate 2 plays its source twice as fast`, `the preview schedules
+the duck and the rate`, `the audio ops set duck and rate and refuse them where they do
+not fit`, `setFilm sets and resets loudness`.
 - **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
   (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
   Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
@@ -795,8 +830,8 @@ sounds.ts`), a video element's own sound staying on its clip.
   SVG and the project file. Likewise Uploads' "Import HyperFrames composition" sits at the
   end of the Uploads panel under the same heading. Acceptance
   (`components/dialogs/ExportDialog.test.ts` `HyperFrames and Remotion sit under For
-  developers at the end of the formats`, `components/panels/UploadsPanel.test.ts` `Import
-  HyperFrames composition sits under For developers`).
+developers at the end of the formats`, `components/panels/UploadsPanel.test.ts` `Import
+HyperFrames composition sits under For developers`).
 - **Closing does not cancel an export** (shell.md, Closing never cancels silently):
   while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
@@ -810,8 +845,8 @@ sounds.ts`), a video element's own sound staying on its clip.
   players and platforms show with the wrong contrast and the MP4 delivery check refuses.
   Every MP4 and WebM is `yuv420p`, the app's Save As MP4 and the CLI's alike
   (`export/video/i420.test.ts`: `maps known colours to limited-range BT.709 (white 235, black
-  16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
-  odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
+16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
+odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
   with verify-mp4's `one H.264 yuv420p video stream`).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
@@ -927,7 +962,7 @@ export is described (no licence text needed for a format).
     `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root (a `.zip` is read
     through `@gladoffice/platform/unzip-capped`: at most 256 MB an entry, 512 MB in all,
     2,000 entries declared; acceptance `a composition zip whose entries declare more than the
-    caps is refused before it is unpacked`, security review 2026-11-13); for a `.zip`,
+caps is refused before it is unpacked`, security review 2026-11-13); for a `.zip`,
     its central directory for `index.html` at the top or one folder down, and only that
     entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then opens it
     in the design editor as a new, unnamed `.glad` video named after the file (the tab a
@@ -983,17 +1018,38 @@ loads only when a composition is opened`.
     `animation-fill-mode: both`, in the player, the preview and the video export alike;
     outside its element time nothing. And it states that `at` is on the scene's clock, not
     counted from the element's `time.start`. It reaches the AI as `guide design
-    keyframes` (CLI), `guide("design", "keyframes")` (MCP), the
+keyframes` (CLI), `guide("design", "keyframes")` (MCP), the
     `gladoffice://guide/design/keyframes` resource and the in-app guide topic `keyframes`
     (every design document); `addAnimation`'s description and the `guide animation` notes
     point to it, and the motion guide has one pointer to it. Acceptance
     (`agent/video-guide-gaps.test.ts`, `packages/cli/tests/guide.test.ts`,
     `packages/cli/tests/mcp.test.ts`): `the keyframes guide names every field the parser
-    keeps`, `the keyframes guide names every param the effect reads`, `the keyframes guide
-    names every easing id and shaped easing`, `a keyframes step shows its first frame
-    before its at, inside its element time`, `at counts from the scene's start, not the
-    element's`, `the player holds a waiting keyframes step at its first frame`, `guide
-    design keyframes returns the keyframes reference`.
+keeps`, `the keyframes guide names every param the effect reads`, `the keyframes guide
+names every easing id and shaped easing`, `a keyframes step shows its first frame
+before its at, inside its element time`, `at counts from the scene's start, not the
+element's`, `the player holds a waiting keyframes step at its first frame`, `guide
+design keyframes returns the keyframes reference`.
+  - **Stepped eases in a keyframe** (owner decision, 2026-11-19): `on-twos` and
+    `on-threes` step a whole effect's time (12 and 8 fps, `STEPPED_FPS` in
+    `animation/easing.ts`); as a keyframe's `ease` they would play linear. `addAnimation`
+    and `setAnimation` refuse a `params.kf` keyframe naming one, in the default (atomic)
+    mode, with an error naming the keyframe's index as written and pointing to `steps(n)`
+    (`params.kf keyframe 2: ease "on-twos" steps a whole effect at 12 fps, not a keyframe's
+segment (it would play linear); use steps(n) for n held values over the segment`).
+    Best effort: when the host runs the batch in best-effort mode (`OpContext.bestEffort`;
+    the CLI's and MCP's `best_effort` mode passes it once design apply has the modes,
+    agent-editors.md, Op batches) the op applies with that keyframe's `ease` dropped (the
+    segment plays linear, as it would have) and the op's record carries
+    `warnings: ["params.kf keyframe 2: ease \"on-twos\" dropped ..."]`. A step's own
+    `easing` `on-twos` or `on-threes` (outside `params.kf`) stays valid. Reading a file is
+    unchanged: a `.glad` or template holding such an ease inside `kf` opens and plays the
+    segment linear; the template validator still accepts it (no template uses one). The
+    keyframes guide says they are refused, from the same constants. Acceptance
+    (`agent/kf-step-ease.test.ts`): `addAnimation refuses on-twos as a keyframe ease, naming
+the keyframe and steps(n)`, `setAnimation refuses on-threes as a keyframe ease`, `a
+step's own easing on-twos is still accepted`, `best effort drops the stepped keyframe
+ease with a warning`, `a file with on-twos inside kf still opens and plays linear`, `the
+keyframes guide says stepped eases are refused in a keyframe`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
@@ -1009,21 +1065,21 @@ loads only when a composition is opened`.
     the player sorts them, so a list out of order plays another motion than it reads as;
     equal offsets are a jump, in the order written. `design check`, `design apply` (which
     refuses ops that leave a new error) and the template validator report it (`keyframes
-    out of offset order are reported`). A property first named at a keyframe after the
+out of offset order are reported`). A property first named at a keyframe after the
     first (offset above 0) is a warning (`code: 'motion'`), not an error: it is at rest at
     offset 0 and slides from there across the keyframes before it, which reads as a hold
     but is not (the trials' "vanishing" title and "steps(1) that does not jump"); naming it
     at keyframe 0 holds it. No behaviour changes. `design check` lists it, `design apply`
     and the in-app agent go on (they refuse new errors only); the template check counts
     page warnings as errors, so a template names its properties at keyframe 0 (`a property
-    first named after the first keyframe is warned of: it slides from rest from offset 0`).
+first named after the first keyframe is warned of: it slides from rest from offset 0`).
   - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
     `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
-    skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
-    the kf limit`, `64 maximal keyframes survive save and reopen byte for byte`, `a kf
-    over the limit drops its step and keeps the file`, `a long HyperFrames import survives
-    save and reopen`, `frameCss writes skew as the player does`, `the validator accepts
-    keyframes with a valid kf and rejects a malformed or long one`.
+skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
+the kf limit`, `64 maximal keyframes survive save and reopen byte for byte`, `a kf
+over the limit drops its step and keeps the file`, `a long HyperFrames import survives
+save and reopen`, `frameCss writes skew as the player does`, `the validator accepts
+keyframes with a valid kf and rejects a malformed or long one`.
 - **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
   `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
   required on the root and every clip, `data-duration` on DOM clips (images default to
@@ -1159,7 +1215,8 @@ initial JS or another kind's first open.
 - **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
   user's AI had no guidance on making a video move like a film: the design guide's only motion
   rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
-  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
+  imports; a style's video prompt ends with it on the styles site, in the CLI and in MCP
+  `style_prompt`, owner decision 2026-11-18, stylepick.md 8.1, Video) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
   led by the Remotion study's four rules (film a subject, not a page; no slide stacks;
   something turns; cross, then land), a living end card and recipes for a subject that acts
   (travel with a follower, tilted arrivals, a pivot by compensating keys, overshoot keys):
@@ -1224,7 +1281,7 @@ initial JS or another kind's first open.
   point; one running example; one visible change that proves it; positions computed from a
   formula or the data (a ray's angle from the law it shows, a bar from its value), never
   placed by eye; one colour per quantity (declared with a `palette spectrum` or `palette
-  data` notes line, so `design_check` does not count them as too many colours); labels that
+data` notes line, so `design_check` does not count them as too many colours); labels that
   appear on the word that names them, from the narration's word timings; an "illustrative,
   not to scale" label where the picture exaggerates; and the rules that relax for a
   single-shot explainer (one diagram and one camera over the whole film: shot length,
@@ -1232,13 +1289,13 @@ initial JS or another kind's first open.
   which `shot-length` honours (motion/checker.md). It ends with a worked mini-example in
   ops (a beam bent at a surface, its angle computed, its label on the spoken word). It
   reaches the AI as `guide design video-explainer` (CLI), `guide("design",
-  "video-explainer")` (MCP), the `gladoffice://guide/design/video-explainer` resource and
+"video-explainer")` (MCP), the `gladoffice://guide/design/video-explainer` resource and
   the in-app guide topic `video-explainer` of a video document (the video op group's
   topics); the motion guide points to it in one line. Acceptance
   (`agent/video-explainer-guide.test.ts`, `packages/cli/tests/guide.test.ts`,
   `packages/cli/tests/mcp.test.ts`): `the explainer guide holds the recipe and a worked
-  example in ops`, `the explainer guide's example ops apply to a video`, `is a guide topic
-  of a video document only`, `guide design video-explainer returns the explainer guide`.
+example in ops`, `the explainer guide's example ops apply to a video`, `is a guide topic
+of a video document only`, `guide design video-explainer returns the explainer guide`.
 - **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
   first answers with the treatment and the shot table (the guide's format, with the observe
   column) and waits for the user to confirm or change it; only then does it call the ops. A
@@ -1265,11 +1322,11 @@ initial JS or another kind's first open.
   - black stretches of at least 0.5 s (warning: a dark design may be meant) and frozen
     stretches longer than **`--max-freeze`** seconds (1.5, at -60 dB: an exact repeat, a
     stalled capture, never a slow drift) (warning).
-  Failed for delivery defects no design wants (peaks, clipping, a short audio track);
-  warning where a design may mean it (loudness, silence, black, a still frame).
-  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
-  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
-  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+    Failed for delivery defects no design wants (peaks, clipping, a short audio track);
+    warning where a design may mean it (loudness, silence, black, a still frame).
+    (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
 - **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
   the video's sound events: every sound effect, transition sound and clip of the sfx lane on
   the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
@@ -1279,8 +1336,8 @@ initial JS or another kind's first open.
   MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
   event) and reports the offset per event, passed within **one frame** (`--fps`); an event
   with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
-  the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
-  mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
+the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
+mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
@@ -1344,7 +1401,7 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     WebCodecs needs a secure context and `about:blank` is not one; every other request is
     refused, so the page still fetches nothing. The plumbing is the shared headless export
     (`packages/cli/src/formats/headless-export.ts`, `headlessExport(path, ctx, fn, args,
-    opts)`, with the page side `src/design-page-export.ts`): any export the page script
+opts)`, with the page side `src/design-page-export.ts`): any export the page script
     exposes runs through it, not only the video. The sound is the document's own: the clips'
     audio is in the `.glad` as data URLs (`addAudioClip file` reads the file when the op
     runs), the built-in sounds are synthesized in the page. The bytes come back to Node in
@@ -1364,10 +1421,10 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
     Without a browser the answer is `unsupported` as for `render`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
-    --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
-    writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+--to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
+writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
     (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
-    video`.
+video`.
   - **Frames over time** (video gaps, 2026-11-18; an outside agent rendered one `--time` at a
     time to check motion). `render clip.glad --every <ms>` draws the video every `ms` from 0
     to its end (`<stem>-t<ms>.png` each) and a contact sheet of them, `<stem>-every.png`, each
@@ -1382,10 +1439,10 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     `detail.grid` the sheet as `--grid` gives it (path, size, tiles). The MCP `render` has
     `every`, `around`, `step` and `span` and attaches only the sheet. Acceptance
     (`packages/cli/tests/render-frames.test.ts`, skipped without Chrome): `render --every
-    draws the video at each step and a labelled contact sheet`, `render --around draws an
-    action strip around a moment`, `render --every refuses more than 240 frames and a design
-    that is not a video without --page`, `the MCP render takes every and attaches only the
-    sheet`.
+draws the video at each step and a labelled contact sheet`, `render --around draws an
+action strip around a moment`, `render --every refuses more than 240 frames and a design
+that is not a video without --page`, `the MCP render takes every and attaches only the
+sheet`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
@@ -1469,11 +1526,16 @@ background?, position? }`: the font family (absent: the document's body font), t
   removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
   the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
   subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
-  live preview on the stage), Remove all captions. Every change is one undo step.
-- **Subtitle files** (`video/subtitles.ts`, pure): reads and writes SubRip (`.srt`) and
-  WebVTT (`.vtt`): times, text, line breaks; inline tags and cue settings are dropped on
-  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. The conversion
-  spec's SRT↔VTT (conversions.md) may reuse it. Dropping an `.srt` or `.vtt` on a video
+  live preview on the stage; beside Text color, Spoken words and Words to come set
+  `readColor` and `unreadColor`, each showing the text colour while absent; acceptance
+  `Spoken words and Words to come set readColor and unreadColor`,
+  `components/video/CaptionRow-menu.test.ts`), Remove all captions. Every change is one
+  undo step.
+- **Subtitle files** (`@gladoffice/platform/subtitles`, pure; `video/subtitles.ts` keeps
+  only the document's captions as a file): reads and writes SubRip (`.srt`) and
+  WebVTT (`.vtt`), and writes ASS (`.ass`, karaoke tags from word times; docs/spec/tts.md, 5): times, text, line breaks; inline tags and cue settings are dropped on
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
+  and the CLI's SRT↔VTT (conversions.md, 5) read and write through the same module. Dropping an `.srt` or `.vtt` on a video
   document imports it (replacing the captions after a confirmation when there are any).
 - **Export.** The Export dialog's Video format has **Captions** (on by default when the
   video has any): burned into the frames. **Subtitle file** (off by default) also saves
@@ -1487,7 +1549,7 @@ background?, position? }`: the font family (absent: the document's body font), t
   passed 50): its schema description and the op's usage say so with an example (0.046 is
   about 50 px on a 1080 px frame), and a size outside 0.02-0.12 is refused with a message
   naming the unit and that example (`video-guide-gaps.test.ts`: `setCaptionStyle refuses a
-  px size with the unit and an example`). `design check` warns
+px size with the unit and an example`). `design check` warns
   about a cue past the video's end and a cue faster than 25 characters a second (hint).
 - **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
   `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
@@ -1527,8 +1589,8 @@ background?, position? }`: the font family (absent: the document's body font), t
     shows: it is drawn muted (half opacity, dashed). A refused cue (2000 cues, past the
     30-minute end) and a subtitle file without cues say so in a plain toast, without
     "Copy error details": they are refusals, not errors (`components/video/
-    CaptionRow.test.ts` `a refused caption and a file without captions say so in a plain
-    toast`). A move or a trim stops at the neighbouring cues (never
+CaptionRow.test.ts` `a refused caption and a file without captions say so in a plain
+toast`). A move or a trim stops at the neighbouring cues (never
     over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
     The style popover opens from the row's menu and moves the preview to a cue showing at
     the playhead, else the first cue, after each change. Import asks before it replaces
@@ -1560,7 +1622,7 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     text with full-width commas and stops). `CaptionStyle` gains `readColor?` and `unreadColor?` (`#RRGGBB`).
   - **Kept or dropped.** The ops refuse words that break a rule (the op's index and the
     rule: `word 3 ends after the cue (end 2400 ms)`, `the words do not spell the cue's
-    text`). A file's words that break one are dropped and the cue kept (a malformed word
+text`). A file's words that break one are dropped and the cue kept (a malformed word
     table never breaks a video). A move of a cue moves its words with it; a trim or a cut
     at the next cue that leaves a word outside, or a new text without new words, drops the
     words (the cue goes back to one colour).
@@ -1576,22 +1638,22 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     timing there). SRT keeps the cue text (it has no word timing); VTT too (word timing
     would need inline timestamp tags: not worth it here).
   - **AI.** `setCaptions` cues, `addCaption` and `setCaption` take `words` (`setCaption
-    {words: null}` removes them; a `text` without `words` drops them); `setCaptionStyle`
+{words: null}` removes them; a `text` without `words` drops them); `setCaptionStyle`
     takes `readColor` and `unreadColor` (null resets one); `design read` shows a cue's
     `words` and the style's colours.
   - Acceptance (`video/caption-words.test.ts`, `video/captions.test.ts`,
     `export/video/captions.test.ts`, `agent/video-captions.test.ts`):
     `words must sit inside the cue, sorted and spell its text`, `a moved cue moves its
-    words and a trim that leaves one outside drops them`, `a karaoke cue draws spoken words
-    in the read colour and the rest in the unread colour`, `the burned frame mid-cue has the
-    first word in the read colour and the last in the unread colour`, `a word state is one
-    caption span`, `SRT keeps the cue text of a word-timed cue`, `the caption ops take
-    words and refuse a broken word table`.
+words and a trim that leaves one outside drops them`, `a karaoke cue draws spoken words
+in the read colour and the rest in the unread colour`, `the burned frame mid-cue has the
+first word in the read colour and the last in the unread colour`, `a word state is one
+caption span`, `SRT keeps the cue text of a word-timed cue`, `the caption ops take
+words and refuse a broken word table`.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
   the user's own AI provider), several caption tracks or languages, per-cue styles, a word
   pop or scale (only the colour changes).
 
-Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
+Acceptance (`video/captions.test.ts`, `packages/platform/tests/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a
@@ -1637,7 +1699,7 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   Both are refusals, not errors: a plain toast, without "Copy error details"
   (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
   `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
-  imported`, `a video the browser cannot read is refused with a plain toast`).
+imported`, `a video the browser cannot read is refused with a plain toast`).
 - **Timeline.** A media element's time bar shows the source's length as a lighter
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
@@ -1645,7 +1707,7 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   the left edge moves the start only (a slip). When the right edge stops at the scene's
   end while the source goes on (or loops), its hover title says "The scene ends here: make
   the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
-  edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
+edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
   playhead makes two elements, the second starting where the first stops. The bar's menu
   and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
   Volume, Fade in, Fade out, Loop. Every change is one undo step.
@@ -1752,7 +1814,7 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     template, and each one, sample or empty, names what goes in it (`name`, "Product
     clip"); IMAGES.md, No empty frames, has this one exception.
   - **AI.** `design read` shows a slot's src as `(empty video slot)` or `(video slot,
-    sample: <name>)` (its kind; the library picture's name, else the src summary). No new
+sample: <name>)` (its kind; the library picture's name, else the src summary). No new
     ops: `updateElement` with a picture `src` fills it; a video `src` (a `data:video/…`
     URL; in the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) turns any image into a
     video element in place as above.
@@ -1761,14 +1823,14 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     `packages/templates/src/assets-validate.test.ts`, `agent/critic.test.ts`,
     `agent/video-ops.test.ts`, `export/video/composite.test.ts`,
     `packages/cli/tests/design-video.test.ts`): `a video filling a slot keeps its box,
-    effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
-    slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
-    video element in place in one undo step`, `the reader keeps a slot only on an image`,
+effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
+slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
+video element in place in one undo step`, `the reader keeps a slot only on an image`,
     `a sample slot draws its picture and shows its badge in the editor`, `a sample slot is
-    replaced in place`, `a video template may hold a named sample slot`, `a video template may leave a named slot for the user's material`, `a slot
-    outside a video template fails validation`, `a slot is not an empty frame`, `design
-    read lists a slot and a video src fills it in place`, `a cover clip fills its box in
-    the video export`, `a video file path in src is embedded and fills a slot as a video`.
+replaced in place`, `a video template may hold a named sample slot`, `a video template may leave a named slot for the user's material`, `a slot
+outside a video template fails validation`, `a slot is not an empty frame`, `design
+read lists a slot and a video src fills it in place`, `a cover clip fills its box in
+the video export`, `a video file path in src is embedded and fills a slot as a video`.
   - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
     video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
     applying a template to kept content still drops an unused slot (`keep/fill.ts`).

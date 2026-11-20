@@ -344,8 +344,12 @@ its length at its end, as a light beam or a rainbow band thins out (an arc with
   the HTML export draw it too), the SVG export (the same mask) and the video compositor (the
   slices cut with `destination-out` after the stroke, the fill drawn under it). Draw on
   still draws the stroke along its length under the mask.
-- **No editor control:** the field is set by the design ops (agent-editors.md, Fields)
-  and kept by the editor; the Format controls do not show it.
+- **Editor control** (owner decision 2026-11-18): Fade at end in a shape's Border popover,
+  a percentage 0–100 (0, the default, removes the field), one undo step; the design ops
+  set it too (agent-editors.md, Fields). An arc's `startAngle`/`endAngle` have no field:
+  the shape controls show no adjust numbers, and the arc's handles change them. Acceptance
+  (`components/toolbar/ShapeControls.test.ts`): `Fade at end sets strokeFade and 0
+  removes it`.
 - **PowerPoint:** a line has no fade along its length; the stroke is written solid (lossy).
 - **Acceptance:** `an arc's stroke fades out over its last part`, `the SVG export masks a
 faded stroke`, `the compositor fades a stroke as the canvas does`.

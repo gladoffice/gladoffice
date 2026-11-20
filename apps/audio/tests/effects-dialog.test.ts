@@ -56,10 +56,12 @@ describe('audio Effects dialog', () => {
     expect(peak((await saved())[0]!, 4000, 12000)).toBeCloseTo(0.2, 2)
   })
 
-  it('Normalize brings the whole track to the peak asked', async () => {
+  it('Normalize brings the whole track to the peak asked, Undo restores the original peak', async () => {
     await withSound(sine(440, 1, 0.1))
     await applyEffect('effect.normalize', [-3])
     expect(peak((await saved())[0]!)).toBeCloseTo(10 ** (-3 / 20), 2)
+    click('quick.undo')
+    expect(peak((await saved())[0]!)).toBeCloseTo(0.1, 3)
   })
 
   it('Fade in starts the selection at silence and Fade out ends it there', async () => {
@@ -74,6 +76,41 @@ describe('audio Effects dialog', () => {
     expect(out![2000]).toBeLessThan(0.45)
     expect(out![8000]).toBeCloseTo(0.5, 4)
     expect(Math.abs(out![15999]!)).toBeLessThan(0.01)
+    // each is its own undo step: two undos bring back the constant 0.5 at both ends
+    click('quick.undo')
+    expect(Math.abs((await saved())[0]![15999]! - 0.5)).toBeLessThan(1e-4)
+    click('quick.undo')
+    const [back] = await saved()
+    expect(back![0]).toBeCloseTo(0.5, 4)
+    expect(back![2000]).toBeCloseTo(0.5, 4)
+  })
+
+  it('Crossfade: the saved samples across the overlap are the equal-power blend of both sides', async () => {
+    // 1 s at 0.5, then 1 s at 0.25; the cursor where they meet
+    const a = 0.5
+    const b = 0.25
+    await withSound(Float32Array.from({ length: 2 * RATE }, (_, i) => (i < RATE ? a : b)))
+    selectFrames(RATE, RATE)
+    await applyEffect('effect.crossfade', [0.5])
+    const [out] = await saved()
+    const half = RATE / 2
+    // 0.5 s from each side overlap: 1.5 s in all
+    expect(out!.length).toBe(1.5 * RATE)
+    expect(out![half - 1]).toBeCloseTo(a, 4)
+    // every overlap sample is the first side fading out (cos) plus the second fading in (sin)
+    for (let i = 0; i < half; i += 37) {
+      const t = ((i + 0.5) / half) * (Math.PI / 2)
+      expect(out![half + i]).toBeCloseTo(a * Math.cos(t) + b * Math.sin(t), 4)
+    }
+    expect(out![half + half / 2]).toBeCloseTo((a + b) * Math.SQRT1_2, 3)
+    expect(out![RATE]).toBeCloseTo(b, 4)
+    expect(out![1.5 * RATE - 1]).toBeCloseTo(b, 4)
+    // one undo brings both parts back
+    click('quick.undo')
+    const [back] = await saved()
+    expect(back!.length).toBe(2 * RATE)
+    expect(back![RATE - 1]).toBeCloseTo(a, 4)
+    expect(back![RATE]).toBeCloseTo(b, 4)
   })
 
   it('Loudness match raises a quiet sound toward its target', async () => {
@@ -103,6 +140,8 @@ describe('audio Effects dialog', () => {
     const [out] = await saved()
     expect(rms(out!, 1000, 7000)).toBeLessThan(rms(mixed, 1000, 7000) / 3)
     expect(tone(out!, 440, RATE + 2000, 2 * RATE - 2000)).toBeGreaterThan(0.3)
+    click('quick.undo')
+    expect(rms((await saved())[0]!, 1000, 7000)).toBeCloseTo(rms(mixed, 1000, 7000), 3)
   })
 
   it('Remove silence drops a quiet stretch longer than the minimum', async () => {

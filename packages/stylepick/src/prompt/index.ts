@@ -92,6 +92,8 @@ export async function stylePrompt(
     fonts?: PromptFontOptions
     /** the design text a full user prompt ends with, in English (DESIGN_GUIDE or DESIGN_RULES) */
     guide?: PromptGuide
+    /** the video motion guide a video prompt ends with (VIDEO_MOTION_GUIDE; 8.1, Video) */
+    motion?: PromptGuide
   },
 ): Promise<string> {
   const data = file[id]
@@ -172,6 +174,8 @@ type PromptOptions = {
   lang: string
   purpose: 'user' | 'ai'
   kind?: Exclude<PromptKind, 'picture'>
+  /** a video prompt's motion guide (8.1, Video) */
+  motion?: PromptGuide
 }
 
 /**

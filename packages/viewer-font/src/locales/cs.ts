@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Toto písmo nemapuje žádné znaky.',
   copied: 'Zkopírováno: {char}',
   unknown: 'Tento soubor není písmo, které GladOffice dokáže přečíst.',
-  collection: 'Kolekce písem nejsou podporovány.',
   corrupt: 'Písmo je poškozené a nelze je přečíst.',
 } satisfies Record<keyof typeof en, string>

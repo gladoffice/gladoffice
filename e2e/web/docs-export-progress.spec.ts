@@ -78,8 +78,7 @@ test.describe('downloads', () => {
     let download = await next
     expect(download.suggestedFilename()).toBe('Untitled.pdf')
     expect((await bytesOf(download)).subarray(0, 5).toString('latin1')).toBe('%PDF-')
-    // the preview the export opened stays; close it to reach the File menu again
-    await frame.locator('.pv-dismiss').click()
+    // the preview the export opened closes again: the File menu is reachable at once
     await expect(frame.locator('.pagination-preview')).toHaveCount(0)
 
     next = page.waitForEvent('download', { timeout: 150_000 })
@@ -88,7 +87,6 @@ test.describe('downloads', () => {
     // one page: the PNG itself
     expect(download.suggestedFilename()).toBe('Untitled-01.png')
     expect([...(await bytesOf(download)).subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-    await frame.locator('.pv-dismiss').click()
     await expect(frame.locator('.pagination-preview')).toHaveCount(0)
 
     next = page.waitForEvent('download', { timeout: 150_000 })
@@ -155,7 +153,8 @@ test.describe('downloads', () => {
       await expect(button).toHaveAttribute('aria-busy', 'true')
       // seen running above (busy before and after the click)
       await progressUntilDownload(page, frame, /Exporting PDF/, next, 0)
-      await expect(button).not.toHaveAttribute('aria-busy', 'true')
+      // the export opened the preview, so it closes it again when it ends; the join keeps that
+      await expect(frame.locator('.pagination-preview')).toHaveCount(0)
       await page.waitForTimeout(2000)
       expect(downloads).toBe(1)
     })

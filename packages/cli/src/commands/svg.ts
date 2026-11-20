@@ -55,7 +55,7 @@ export const svgCommand: CommandDef = {
       value: 'n',
       description: 'export png|webp: at most n bytes (webp: quality 80 down to 50, then lossless)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
   ],
   run: (args, ctx) => import('./svg-run').then((m) => m.run(args, ctx)),
 }

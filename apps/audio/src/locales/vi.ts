@@ -14,6 +14,8 @@ export default {
   join: 'Ghép',
   silence: 'Khoảng lặng',
   effects: 'Hiệu ứng',
+  insertSpeech: 'Chèn giọng nói…',
+  speechTrack: 'Giọng nói',
   record: 'Ghi âm',
   stopRecording: 'Dừng ghi âm',
   recordingLevel: 'Mức micrô',

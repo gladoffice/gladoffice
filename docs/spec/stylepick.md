@@ -1304,7 +1304,8 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   gives film rules, still driven by the style's motion: arrivals by role, exits 40–50 %
   shorter, a signature transition from the style's own medium, no cross-fade, shots of
   1.5–4 s around one carrier object with caused cuts and 3–5 kinds of transition, the reading
-  formula, the photo rules and the realism rules. It names nothing the engine cannot do today.
+  formula, the photo rules and the realism rules (since 2026-11-18 in the motion guide the
+  prompt ends with, below). It names nothing the engine cannot do today.
   The Remotion study (2026-11-15) added the subject: each style names the kind of subject that
   acts in its films, by its family, and the prompt bans the headline + subline stack before a
   living end card.
@@ -1338,42 +1339,36 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   the next shot; `dissolve`: a match cut on a shape or colour both shots share; `zoom`: the
   camera pushes through an object; `circle`: an iris from an object on screen; and so on).
   Effects and transitions are described, never named by an editor's id.
-- **Video section** (fixed text, the shot length by style): 16:9 (1920 × 1080) or 9:16
-  (1080 × 1920) at 30 fps, text and faces inside the safe area (5 % in from every edge, as the
-  Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); shots of
-  the style's length around one carrier object the eye follows across the cuts, each shot
-  saying what the subject does (a verb), layouts varied from shot to shot; "Film a subject, not
-  a page": the style's subject (`video.subjects` by the style's family in `data/styles.json`,
-  looked up in one shared table, `src/prompt/families.ts`, written by
-  `tools/prompts/families.ts` and loaded with the first video prompt; `stylePrompt` sets
-  `StylePromptData.family` from it, so the per-style prompt data does not grow: a cut-out of one real thing from the photos for photo styles,
-  one geometric object that behaves like a thing for design styles, one brushed object for
-  East Asian ones, and so on for the 15 families) acts in every shot and carries the eye across
-  the cuts, and something turns in at least half the shots; one phrase of 1–5 words at a time,
-  at one size, no headline with a subline before the end card, which keeps moving (a 1–2 %
-  drift or a 1–3° turn); every cut caused on
-  screen, 3–5 kinds of transition, at most a third plain cuts, no cross-fade; one hero move per
-  shot, at most a third of the elements moving at once, nothing still for over 1.5 s but the
-  final frame, a landed title still; reading time after a line lands of 0.5 s plus 0.3 s per
-  word (Chinese, Japanese or Korean: 1.5 s plus 1 s per 4.5 characters); photos as places to
-  enter, not slides to zoom (a push to the detail the words name, a glide that reveals, a way
-  through a window in it), a slow zoom (Ken Burns) as texture only and under about 1.15×, a
-  title behind the subject under a cut-out of it that moves no more than 3–4 px against its
-  photo; realism: one grade and grain for the whole film, no crisp vector shape over a soft
-  photo, heavy things moving slowly, fast moves with motion blur; captions at the bottom
-  centre, at most two lines, never faster than 25 characters a second (the Video editor's
-  caption check), on a dark translucent plate over a busy image, at the top only when the
-  bottom must stay clear; with music, cuts and key entrances on the beat, without it, a cut
-  once the last text is read; a clip under 15 s for a social feed loops (its last frame leads
-  into its first), a longer video ends on a final frame held at least 2 s.
+- **Video section** (the style's own lines; owner decision, 2026-11-18): the frame (16:9
+  (1920 × 1080) or 9:16 (1080 × 1920) at 30 fps, the clock of the Motion section's frame
+  counts; text and faces inside the safe area, 5 % in from every edge, in 9:16 also clear of
+  the top 15 % and the bottom 20 %); shots of the style's length, each saying what the subject
+  does (a verb), layouts varied from shot to shot; "Film a subject, not a page": the style's
+  subject (`video.subjects` by the style's family in `data/styles.json`, looked up in one
+  shared table, `src/prompt/families.ts`, written by `tools/prompts/families.ts` and loaded
+  with the first video prompt; `stylePrompt` sets `StylePromptData.family` from it, so the
+  per-style prompt data does not grow: a cut-out of one real thing from the photos for photo
+  styles, one geometric object that behaves like a thing for design styles, one brushed object
+  for East Asian ones, and so on for the 15 families) acts in every shot and carries the eye
+  across the cuts, and something turns in at least half the shots. The film rules that were
+  here (one phrase at a time, caused cuts, density, the reading formula, photos, realism,
+  captions, the beat, loops) are the motion guide's now, and only there, so the prompt never
+  says two different things.
+- **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
+  A video prompt ends with the video motion guide (`VIDEO_MOTION_GUIDE`,
+  `@gladoffice/artboard/agent/video-motion-guide`; video.md, 6, Motion guide) under its heading
+  "Video motion guide", after everything else, the design guide included, for every purpose
+  and length. Like the design guide it is the caller's (`stylePrompt` with `motion`, a
+  `PromptGuide`), so the stylepick bundles never carry it: the styles site passes it in the
+  prompt's language where translated (styles-site.md, Prompt, Design guide), the CLI and the
+  MCP `style_prompt` pass the English guide. A prompt of another kind ignores `motion`.
 - **Length.** In English the Motion and Video sections together stay within **3,200
   characters** for every style; in every translated language within 5,800.
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
   sentences, the part names, line patterns with `{part}`, `{effect}`, `{ms}`, `{frames}`,
   `{min}` and `{max}`, the words for each entrance, emphasis and transition effect the
   motion options use, and the Video lines (`frame`, `shots`, `subject` with `{subject}` from
-  `subjects` by family, `phrase`, `cuts`, `density`, `read`,
-  `photos`, `realism`, `captions`, `beat`, `loop`). It is optional in the type, so a language
+  `subjects` by family). It is optional in the type, so a language
   without it gets the English block (as `fonts` and `examples`); the parity test requires it in
   every strings file, so every language carries its own translation. A language whose block
   lacks a key the English block has (the English changed and the translation has not caught
@@ -1388,15 +1383,15 @@ Video after Composition and drops the page plan`, `a video prompt's motion comes
 style's motion option, or its first alternative that moves`, `a video prompt gives durations
 in ms and frames at 30 fps, and no library calls`, `shot length follows the motion
 personality's energy`, `a video prompt without motion data keeps the Video rules`, `a video
-prompt plans shots around a carrier with caused cuts and never a cross-fade`, `exits are 40-50 %
-shorter than the style's title arrival`, `a video prompt carries the reading formula, the photo
-rules and the realism rules`, `a video prompt names the style's acting subject and bans the
-slide stack before the end`, `the shared family table is the style data, as
+prompt plans shots around a carrier with a signature transition and never a cross-fade`, `exits are 40-50 %
+shorter than the style's title arrival`, `a video prompt ends with the motion guide and repeats none of its rules`, `a video prompt names the style's acting subject`, `the shared family table is the style data, as
 tools/prompts/families.ts writes it`, `a language whose video words lack a key falls back to the English
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
 languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the
-video prompt`.
+video prompt`, which ends with the English motion guide; MCP (`packages/cli/tests/catalog-parity.ts`):
+`MCP style_prompt returns Markdown from the shared local data` (a video prompt ends with the
+motion guide).
 
 #### DESIGN.md (owner decisions, 2026-11-11)
 
@@ -1692,8 +1687,9 @@ prompts). Every site language has its own prompt data for all 1,111 styles.
   `export` writes, per language, shards of about 32,000 characters of English
   (`jobs/<lang>/NN.json`: ids `<dimension>/<id>`, English fields, their hashes, the output
   path) with only the missing or stale fields: every prose field above for a data-only
-  language, only the image pattern for zh, fr, es, ja and ko; and one job for the styles
-  site's design texts (styles-site.md, Prompt, Design guide). `merge` checks each field
+  language, only the image pattern for zh, fr, es, ja and ko; and one job (`guide.json`) for the
+  styles site's design texts and the video motion guide (styles-site.md, Prompt, Design guide
+  and Video motion guide); the merge writes the motion guide's items to their own file. `merge` checks each field
   (`checkTranslation`) and writes those that pass: not empty; the same `{placeholders}`, and
   `{subject}` exactly once in a pattern; not left or largely in English; written in the
   language's script where it has one of its own; the English's hex colours, font family

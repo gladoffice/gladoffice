@@ -270,6 +270,9 @@ export function generateWebNotices({
   // Remove Background's runtime and model, written into cutout/ after the notices
   // (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use)
   cutout = false,
+  // speech's model, voices and G2P data, written into tts/ after the notices when the build
+  // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6)
+  speech = false,
 }) {
   root = resolve(root)
   dist = resolve(dist)
@@ -316,6 +319,17 @@ export function generateWebNotices({
       'https://github.com/xuebinqin/U-2-Net',
       textsAt(assets),
       'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
+    )
+  }
+
+  const speechFiles = join(root, 'packages/tts/files')
+  if (speech && existsSync(join(speechFiles, 'model.onnx'))) {
+    add(
+      'Model: Kokoro-82M v1.1-zh, its voices and the speech G2P data (text to speech)',
+      'Apache-2.0 (model and voices); see the texts for the G2P data',
+      'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh',
+      textsAt(speechFiles, true),
+      "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
     )
   }
 
@@ -519,7 +533,7 @@ export function generateWebNotices({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   /** @type {Record<string, string>} */
   const options = {}
-  const argv = process.argv.filter((arg) => arg !== '--cutout')
+  const argv = process.argv.filter((arg) => arg !== '--cutout' && arg !== '--speech')
   for (let index = 2; index < argv.length; index += 2) {
     const flag = argv[index]
     if (
@@ -527,7 +541,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       !argv[index + 1]
     ) {
       console.error(
-        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout]',
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout] [--speech]',
       )
       process.exit(1)
     }
@@ -544,6 +558,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             ...options,
             // as the web build does: Remove Background's runtime and model are shipped
             cutout: process.argv.includes('--cutout'),
+            speech: process.argv.includes('--speech'),
           }),
         ),
       ),

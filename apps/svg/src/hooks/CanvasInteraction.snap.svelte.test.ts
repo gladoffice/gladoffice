@@ -158,6 +158,26 @@ describe('move modifiers', () => {
     drag(editor, shape('a'), [150, 150], [250, 170], { shiftKey: true })
     expect(rect(editor, 'a').transform.x).toBe(200)
     expect(rect(editor, 'a').transform.y).toBe(100)
+    // a mostly vertical drag keeps x
+    editor.selection.clear()
+    drag(editor, shape('a'), [250, 150], [260, 250], { shiftKey: true })
+    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([200, 200])
+    // each move is one undo step
+    editor.document.undo()
+    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([200, 100])
+    editor.document.undo()
+    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([100, 100])
+  })
+
+  it('Shift-dragging a shape that is already selected moves it along its axis', () => {
+    const editor = editorOf(square('a', 100, 100))
+    editor.selection.select(['a'])
+    drag(editor, shape('a'), [150, 150], [160, 250], { shiftKey: true })
+    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([100, 200])
+    expect(editor.selection.selectedIds).toEqual(['a'])
+    // one undo step
+    editor.document.undo()
+    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([100, 100])
   })
 
   it('Alt-drag duplicates and moves the copies as one undo step', () => {

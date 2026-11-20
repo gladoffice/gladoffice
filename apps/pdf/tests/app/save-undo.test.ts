@@ -3,6 +3,7 @@
 import '../engine/helpers/pdfium';
 import { readFileSync } from 'node:fs';
 import { flushSync } from 'svelte';
+import { unzipSync } from 'fflate';
 import { waitFor } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
@@ -201,6 +202,16 @@ it("the workspace control exports the PDF through the Convert tab's own actions"
   const images = await handle!.exportAs!('images', { onProgress: progress });
   expect(images.name).toBe(pages > 1 ? 'source-images.zip' : 'source-1.png');
   expect(progress).toHaveBeenLastCalledWith({ done: pages, total: pages });
+  // one real PNG per page, in page order
+  const pngs: [string, Uint8Array][] =
+    pages > 1 ? Object.entries(unzipSync(images.bytes)) : [[images.name, images.bytes]];
+  expect(pngs.map(([name]) => name)).toEqual(
+    Array.from({ length: pages }, (_, i) => `source-${i + 1}.png`),
+  );
+  for (const [, bytes] of pngs) {
+    expect([...bytes.slice(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(16)).toBeGreaterThan(0);
+  }
   expect(documentStore.getState().dirty).toBe(true);
   // under another operation's busy overlay nothing starts
   uiStore.getState().setBusy('print');

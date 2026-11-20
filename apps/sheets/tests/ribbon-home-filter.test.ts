@@ -143,6 +143,21 @@ describe('Data › Filter', () => {
     expect(book.sheet.getFilter()!.getColumnFilterCriteria(0) ?? null).toBeNull()
   })
 
+  it('Undo after filter-clear brings the criteria and the hidden rows back, Redo clears them again', async () => {
+    const { book } = boot()
+    book.select('A1:B5')
+    await run(book, 'filter-toggle')
+    onlyWest(book)
+    await run(book, 'filter-clear')
+    expect(hiddenRows(book)).toEqual([])
+    await book.univerAPI.undo()
+    await vi.waitFor(() => expect(hiddenRows(book)).toEqual([3, 5]))
+    expect(book.sheet.getFilter()!.getColumnFilterCriteria(0)).toBeTruthy()
+    await book.univerAPI.redo()
+    await vi.waitFor(() => expect(hiddenRows(book)).toEqual([]))
+    expect(filterRange(book)).toBe('A1:B5')
+  })
+
   it('filter-reapply hides a row whose value no longer matches', async () => {
     const { book } = boot()
     book.select('A1:B5')

@@ -368,8 +368,13 @@ do); still pictures of the page at rest (PNG, PDF, PowerPoint, the editor) show 
 stroke. An outline of several pieces runs the range over their total length, each piece
 drawing its share (`pieceParts`). The video compositor strokes the same dash
 (`stroke-draw.ts`); PowerPoint keeps its wipe (the range and the direction are lost). The
-parameters are written by the design ops (`addAnimation` params; guide animation); the
-Animate panel keeps its one control, Fill after, and plays them.
+parameters are written by the design ops (`addAnimation` params; guide animation) and,
+in the Animate panel's Draw on options (owner decision 2026-11-18), by Direction (From
+start, From end, Center: `forward`, `reverse`, `center`; From start by default) and
+Start and End (percent of the length, 0 % and 100 % by default) under Fill after; a value
+equal to its default is removed, so an untouched step is unchanged. Acceptance
+(`components/panels/motion/MotionParams.test.ts`): `Draw on shows Direction, Start and End
+and writes them as params`.
 Acceptance: `draw-on at half its run draws half the line's length`, `draw-on from 0.2 to
 0.8 draws only that stretch`, `draw-on reverse and center draw from the end and from the
 middle`, `a ranged draw-on shows nothing before it starts`, `a ranged draw-on holds its

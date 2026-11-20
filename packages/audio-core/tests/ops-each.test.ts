@@ -169,6 +169,29 @@ describe('audio ops through the op layer', () => {
     undoesTo(doc, id, left)
   })
 
+  it('fadeIn ramps the range up from silence, leaves the rest, and one undo restores it', async () => {
+    // a constant level, so every sample shows the gain the fade applied
+    const left = new Float32Array(S(4)).fill(0.5)
+    const doc = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+    const id = doc.tracks[0]!.id
+    await ok(doc, [{ op: 'fadeIn', from: 1, to: 3 }])
+    const out = all(doc, id)
+    expect(doc.length).toBe(S(4))
+    // silent at `from`, half way up in the middle, rising throughout, full at the end
+    expect(out[S(1)]).toBe(0)
+    expect(out[S(2)]).toBeCloseTo(0.25, 3)
+    expect(out[S(1.5)]!).toBeLessThan(out[S(2)]!)
+    expect(out[S(2)]!).toBeLessThan(out[S(2.5)]!)
+    expect(out[S(3) - 1]).toBeCloseTo(0.5, 6)
+    // before `from` and after `to` untouched
+    expect([...out.subarray(0, S(1))]).toEqual([...left.subarray(0, S(1))])
+    expect([...out.subarray(S(3))]).toEqual([...left.subarray(S(3))])
+    // the other channel is faded the same way
+    expect(doc.renderTrack(id, 0, S(4))[1]![S(2)]).toBeCloseTo(0.25, 3)
+    undoesTo(doc, id, left)
+    expect(doc.canUndo).toBe(false)
+  })
+
   it('loudnessMatch brings the range to the target and refuses a silent range', async () => {
     const { doc, id } = sineDoc(440, 4, 0.05)
     const quiet = rms(all(doc, id))

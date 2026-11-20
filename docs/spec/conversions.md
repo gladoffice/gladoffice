@@ -82,7 +82,13 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   ties. GB18030 reads the bytes of Shift-JIS and EUC-KR text as ideographs too, so the
   score counts kana and the most frequent hangul syllables above an ideograph: Japanese
   and Korean text is told from GBK by its bytes, whatever the UI language (2026-11-12,
-  found by the conversion matrix). Sheets' CSV import calls the same function; the duplicate is deleted
+  found by the conversion matrix). Bopomofo scores below zero: it is how Big5 reads GBK's full-width
+  punctuation, so GBK prose with “” —— …… is not taken for Big5 (2026-11-18, found by the
+  text corpus). An accented Latin letter inside a word (letters on both sides, one of them
+  ASCII: München, Fläche, Ação) scores above an ideograph: its byte and the next letter
+  form a valid GBK or Big5 pair, and without this Western Windows-1252 text (a German CSV,
+  the US Census county file) opened as Chinese, whatever the UI language (2026-11-19,
+  found by the Sheets corpus). Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
@@ -311,7 +317,8 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
 | `vtt`                  | SRT                  |
 
 - `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
-  text), `xml.ts`, `csv.ts`, `subtitles.ts`. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
+  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/platform/subtitles`
+  (`srtToVtt`, `vttToSrt`), the reader and writers the video editor uses too. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
   parse and write YAML and TOML; both load only when a conversion needs them. XML reads
   through `DOMParser` and writes through our own serializer.
 - **Value rules.** JSON output is indented by two spaces. CSV out needs a list of records
@@ -328,8 +335,14 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   settings and `NOTE` blocks dropped towards SRT; text and basic tags (`<i>`, `<b>`,
   `<u>`) kept. As built: towards WebVTT the cue numbers are dropped too (they are
   optional there); towards SRT, cue identifiers, `STYLE` and `REGION` blocks go as well,
-  times gain their hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters;
-  other tags (voices, classes, `<font>`) are dropped both ways.
+  times gain their hours, and character references (`&amp;`, `&lt;`, `&gt;`, `&nbsp;`,
+  numeric ones) become characters; other tags (voices, classes, `<font>`) and `{\an8}`
+  overrides are dropped both ways. Since 2026-11-18 (one subtitle module, audit D1) towards
+  WebVTT `&`, `<` and `>` in the text are escaped (an SRT's bare `&` used to stay bare,
+  which WebVTT does not allow), `&nbsp;` becomes a no-break space (it was a space), a cue
+  whose end is not after its start is left out, and blank lines inside a cue go. The CLI's
+  `convert` has the same two routes on the same functions (`srt→vtt`, `vtt→srt`): the same
+  file gives the same bytes.
 - As built: the file's own format is first and stays the default (a `.yml` file keeps
   `.yml`); a file outside the table offers no Save As formats. Converted files are UTF-8
   without a BOM with LF line endings; CSV out uses commas. The status line reads "Not
@@ -354,6 +367,11 @@ Acceptance (`apps/code/tests/convert.test.ts`):
 - `a list of records becomes CSV with the union of keys, and CSV becomes typed records`
 - `data that does not fit CSV or TOML is refused with a reason`
 - `SRT becomes WebVTT and back`
+- `Save As writes the matrix subtitles as the CLI convert does` (on
+  `e2e/fixtures/conversion-matrix/matrix.srt` and `matrix.vtt`; the CLI matrix rows
+  `srt→vtt` and `vtt→srt` expect the same text)
+- `packages/platform/tests/subtitles.test.ts`: `with basic tags, <i>, <b> and <u> stay and
+  the text around them is escaped`, `SRT to WebVTT and back keep basic tags and write LF`
 - `Save As offers the conversions of the open file's format`
 - `only JSON to YAML is a lossless conversion; every other one writes a copy`
 - `the YAML and TOML libraries load only on a conversion`
@@ -504,12 +522,23 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
   SVG, it has File › Open with and Home's menu, not the strip above the editor.
 
-Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`):
+- **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
+  line counts as a running header only when it repeats at the same place on most pages
+  (verbatim, or with the physical page number in it); a single page's first line never does.
+  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
+  every slide keeps its page's lines, running headers included (2026-11-19; before, they
+  were removed from every slide and lost).
+
+Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
+`packages/pdf2docx/tests/convert-pages.test.ts`):
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
 - `a JPEG's EXIF orientation is applied when it becomes a PDF page`
 - `a text file offers Docs under Open with`
+- `a PDF page’s running header stays on its slide in PowerPoint`
+- `Excel carries the running header as each sheet’s print header, page number as &P`
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 
@@ -533,6 +562,16 @@ with their alt text. A `data:` URL is decoded in place, never fetched: the app's
 in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
+
+One path makes the book (audit D15, 2026-11-18): `htmlToBook` takes the title (with
+`headingTitle`, the first heading's text, else the given title) and `toc` (false: the
+navigation lists only the chapters) for Docs, Code & Text and the CLI, and
+`markdownToEpub(markdown, { title, language, headingTitle, toc, images })` in
+`@gladoffice/ebook/html-epub` is the Markdown path Code & Text and the CLI share (`images`
+lets the CLI embed pictures beside the file). The CLI's `convert` to EPUB (Markdown and
+Word) has no UI language and no language option: the language is the one the text is
+written in (`documentLanguage`, as Docs detects it), else `en`; until 2026-11-18 it was
+always `en`.
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
@@ -808,7 +847,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 | Kind | Export ids (ext) | Headless entry runs | Options |
 | --- | --- | --- | --- |
 | Docs | `epub` | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title | `epub` |
-| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`; Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and Project file | `images` (JPG), `video`, `gif` |
+| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents also `remotion` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
 | PDF | `jpeg` (zip) | Convert › To Images › JPEG: every page, one zip | `images` |
 | Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word and Export to EPUB | `epub` |
 | SVG Vector | `lottie` (`.json`), `dotlottie` (`.lottie`), `mp4`, `webm`, `gif` | the Export dialog's Lottie, dotLottie, Video and Animated GIF | `video`, `gif` |
@@ -834,6 +873,29 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 - The headless video's Resolution is the output height and the GIF's Width the output width
   (the dialog's size number is the frame's short side); seconds per page (5), sound and
   captions take the dialog's defaults.
+- **Animated pictures and developer bundles of a design** (parity, 2026-11-18). The Export
+  dialog's Animated GIF also writes APNG and animated WebP, and its developer formats are
+  HyperFrames (HTML) and the Remotion project (a Video document's only); the artboard's
+  `exportFormats` lists them where the dialog shows them (`apng`, `webp`, `hyperframes` where
+  the document plays as video, `remotion` for a Video document) and `exportAs` runs the
+  dialog's own functions, loaded on use: `exportVideo` with `format: 'apng' | 'webp'` and the
+  `gif` group's width and frame rate (as Animated GIF, never sound), `exportHyperFrames(doc, {
+  uiLang })` and `exportRemotion(doc)`, with the dialog's file names (`<name>.png` for an
+  APNG, `<name>.webp`, `<name>-hyperframes.zip`, `<name>-remotion.zip`) and its notices (fonts
+  not embedded, motion kept at its end state or left out) as the export's `notices`. In the
+  table an APNG's `ext` is `apng` (`png` names the still page), an animated WebP `needs`
+  `webp`, and a bundle's `ext` is its id, so the batch names it `<stem>-hyperframes.zip` and
+  `<stem>-remotion.zip` as the dialog does, and the target carries `file: 'zip'` (the
+  extension really written), so the formats maps (10.8, the Knowledge site) show a bundle as
+  `.zip`, never `.hyperframes`; their menu labels are `saveFormat_apng`,
+  `saveFormat_<kind>_webp` (Animated WebP), `saveFormat_hyperframes` and
+  `saveFormat_remotion`. Acceptance (`packages/artboard/src/mount-exports.test.ts`): `lists
+  the dialog exports per kind`, `the artboard exports APNG, animated WebP, HyperFrames and
+  Remotion without its dialog`; (`apps/web/tests/convert-map-data.test.ts`): `the map shows
+  only written file extensions, an APNG with the pictures`;
+  (`apps/web/tests/conversions-sync.test.ts`): the existing
+  table and label tests; (`apps/web/tests/convert-plan.test.ts`): `a design reaches APNG,
+  animated WebP and HyperFrames, a Video document also Remotion`.
 - **Several pictures from one file.** A page-image target (`jpeg` of Slides, Design and PDF;
   `svg` of Slides and Design) writes every page or slide as its own picture, all in one zip
   per source file (`deck-1.jpg`, `deck-2.jpg` …), even for one page. An HTML export that the
@@ -915,7 +977,8 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Categories** (owner, 2026-11-17): the Office macro and template variants sit with their
   family (`dotm` Documents; `xltm`, `xlam` Spreadsheets; `potm`, `ppsm` Presentations);
   camera RAW (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`), `jxl` and `tga` are
-  Pictures (no group of their own); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
+  Pictures (no group of their own), and so is an animated PNG (`apng`, beside `gif` and
+  `webp`); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
   Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
   design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
   list (the Knowledge icons' shade order).
@@ -1020,7 +1083,11 @@ the app.
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
-the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
+the Markdown file and warns about one it cannot read`, `convert md→epub writes the language
+of the text, else English` (`packages/cli/tests/viewers.test.ts`). The subtitle rows run on
+`matrix.srt` and `matrix.vtt` and expect the text Code & Text's Save As writes (section 5).
+The `--to` help lists the routes with sources of the same targets together
+(`csv/xls/xlsb/ods→xlsx`).
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 

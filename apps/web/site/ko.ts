@@ -93,6 +93,8 @@ export default {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz 및 Mediabunny(레이아웃, 글꼴, 동영상);',
   builtOn3d: 'three.js(3D 모델 및 장면);',
   builtOnPictures: 'ONNX Runtime 및 U²-Net(이미지 배경 제거);',
+  builtOnSpeech:
+    'Kokoro, CMUdict, jieba 및 pypinyin(오프라인 텍스트 음성 변환; Kokoro 중국어 음성의 학습 데이터는 LongMaoData에서 라이선스를 받음);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',
   mtxText:
     'MicroType Express(MTX) 디코더는 MPL-2.0을 따릅니다. 소스 코드는 저장소의 {mtx}에 있습니다.',

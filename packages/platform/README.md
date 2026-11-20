@@ -45,6 +45,15 @@ each frame, chunk by chunk: `writeApng(frames: { png, delay }[], plays)` and
 `plays` 0 for forever. The artboard's video export and the picture editor's animation
 share it; each loads it only when it writes one.
 
+## Subtitles
+
+`./subtitles` reads SubRip and WebVTT into cues in ms (`readSubtitles`) and writes them
+(`writeSrt`, `writeVtt`); with `basicTags` the text keeps `<i>`, `<b>` and `<u>`.
+`srtToVtt` and `vttToSrt` are Code & Text's Save As and the CLI's `convert`; the video
+editor imports and exports captions through the same functions. `writeAss` writes ASS with a
+karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
+into cues (docs/spec/tts.md, 5). Pure, no DOM.
+
 ## Dialogs
 
 Dialog methods return the browser's actual confirm decision and complete only after alert dismissal.

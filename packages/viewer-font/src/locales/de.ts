@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Diese Schriftart enthält keine Zeichen.',
   copied: '{char} kopiert',
   unknown: 'Diese Datei ist keine Schriftart, die GladOffice lesen kann.',
-  collection: 'Schriftsammlungen werden nicht unterstützt.',
   corrupt: 'Die Schriftart ist beschädigt und kann nicht gelesen werden.',
 } satisfies Record<keyof typeof en, string>

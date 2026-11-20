@@ -79,6 +79,9 @@ describe('the conversion table', () => {
           `${kind}:mp4:video`,
           `${kind}:webm:video`,
           `${kind}:gif:gif`,
+          // the Animated GIF's APNG and WebP take its options
+          `${kind}:apng:gif`,
+          `${kind}:webp:gif`,
         ]),
         'pdf:jpeg:images',
         'svg:mp4:video',

@@ -2642,6 +2642,11 @@ export default {
     'Toegang tot de microfoon is geweigerd. Sta dit toe in de browser om op te nemen.',
   'The microphone could not be used.': 'De microfoon kon niet worden gebruikt.',
   'Nothing was recorded.': 'Er is niets opgenomen.',
+  'Generate narration from text…': 'Voice-over genereren op basis van tekst…',
+  'Generate narration': 'Voice-over genereren',
+  'Replace the captions under the narration?':
+    'Ondertitels die overlappen met de voice-over vervangen?',
+  'Narration could not be generated.': 'De voice-over kon niet worden gegenereerd.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Een video bevat maximaal 64 audioclips.',
   'Add scene': 'Scène toevoegen',
@@ -2816,4 +2821,14 @@ export default {
   'SVG vector asset library': 'SVG-vectorassetbibliotheek',
   'Sound effects library': 'Geluidseffectenbibliotheek',
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

@@ -352,19 +352,5 @@ export const PROMPT_DE: PromptStrings = {
       profession: 'ein Werkzeug oder Erzeugnis des Berufs',
       'world-contemporary': 'ein Gegenstand von den Straßen und Bildschirmen dieser Kultur',
     },
-    phrase:
-      'Immer nur eine Wortgruppe von 1–5 Wörtern, in einer Größe; vor der Endkarte kein Titel mit Unterzeile, und die Endkarte bleibt in Bewegung (das Motiv driftet um 1–2 % oder dreht sich um 1–3°).',
-    cuts: 'Jeder Schnitt hat einen Grund im Bild (ein Objekt streift das Objektiv, wächst über den Bildrand hinaus oder wird durchfahren); 3–5 Arten von Übergängen, höchstens ein Drittel davon harte Schnitte, keine Überblendung.',
-    density:
-      'Eine Hauptbewegung pro Einstellung, höchstens ein Drittel der Elemente bewegt sich gleichzeitig; nichts steht länger als 1.5 s still, außer dem letzten Bild; ein gelandeter Titel bleibt ruhig.',
-    read: 'Halten Sie eine Zeile nach dem Landen 0.5 s plus 0.3 s pro Wort; bei Chinesisch, Japanisch oder Koreanisch 1.5 s plus 1 s pro 4.5 Zeichen.',
-    photos:
-      'Fotos: ein Ort zum Betreten, keine Folie zum Heranzoomen: schieben Sie auf das Detail zu, das der Text nennt, gleiten Sie, um etwas zu enthüllen, oder fahren Sie durch ein Fenster im Foto. Ein langsamer Zoom (Ken Burns) ist Textur, nie die Idee einer Einstellung, und bleibt unter etwa 1.15×. Ein Titel darf hinter dem Motiv stehen, unter einem Freisteller davon, der sich gegenüber seinem Foto höchstens 3–4 px bewegt.',
-    realism:
-      'Realismus: eine Farbkorrektur und ein Korn für den ganzen Film; keine scharfe Vektorform über einem weichen Foto; schwere Dinge bewegen sich langsam; eine schnelle Bewegung braucht Bewegungsunschärfe.',
-    captions:
-      'Untertitel: unten mittig im sicheren Bereich, höchstens zwei Zeilen, nie schneller als 25 Zeichen pro Sekunde; über einem unruhigen Bild auf einer dunklen, durchscheinenden Platte. Setzen Sie sie nur dann nach oben, wenn der untere Bereich frei bleiben muss.',
-    beat: 'Mit Musik schneiden Sie auf den Beat und legen wichtige Einblendungen darauf; ohne Musik schneiden Sie, sobald der letzte Text gelesen wurde.',
-    loop: 'Ein Clip unter 15 s für einen Social-Media-Feed läuft als Schleife: Sein letztes Bild führt zurück in sein erstes. Ein längeres Video endet auf einem Schlussbild, das mindestens 2 s stehen bleibt.',
   },
 }

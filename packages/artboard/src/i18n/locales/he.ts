@@ -2547,6 +2547,10 @@ export default {
     'הגישה למיקרופון נדחתה. יש לאפשר אותה בדפדפן כדי להקליט.',
   'The microphone could not be used.': 'לא ניתן היה להשתמש במיקרופון.',
   'Nothing was recorded.': 'לא הוקלט דבר.',
+  'Generate narration from text…': 'יצירת קריינות מטקסט…',
+  'Generate narration': 'יצירת קריינות',
+  'Replace the captions under the narration?': 'להחליף את הכתוביות החופפות לקריינות?',
+  'Narration could not be generated.': 'לא ניתן היה ליצור את הקריינות.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'סרטון יכול להכיל עד 64 קליפי אודיו.',
   'Add scene': 'הוספת סצנה',
@@ -2719,4 +2723,14 @@ export default {
   'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
   'Sound effects library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

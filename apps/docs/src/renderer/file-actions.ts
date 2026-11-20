@@ -111,6 +111,8 @@ export type PendingPdfExport = {
   onPage?: ExportProgress
   /** whose words the progress uses: a PDF's or the page images' */
   kind?: PdfExportKind
+  /** the export opened the preview: it closes it again when it settles */
+  openedPreview?: boolean
   resolve: (ok: boolean) => void
 }
 

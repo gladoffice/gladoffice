@@ -2603,6 +2603,10 @@ export default {
     '마이크 접근이 거부되었습니다. 녹음하려면 브라우저에서 허용하세요.',
   'The microphone could not be used.': '마이크를 사용할 수 없습니다.',
   'Nothing was recorded.': '녹음된 내용이 없습니다.',
+  'Generate narration from text…': '텍스트에서 내레이션 생성…',
+  'Generate narration': '내레이션 생성',
+  'Replace the captions under the narration?': '내레이션과 겹치는 자막을 바꾸시겠습니까?',
+  'Narration could not be generated.': '내레이션을 생성할 수 없습니다.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.':
     '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
@@ -2779,4 +2783,14 @@ export default {
   'SVG vector asset library': 'SVG 벡터 에셋 라이브러리',
   'Sound effects library': '효과음 라이브러리',
   'Choose from image library': '이미지 라이브러리에서 선택',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

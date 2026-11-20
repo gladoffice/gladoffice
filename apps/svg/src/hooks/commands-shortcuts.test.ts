@@ -79,6 +79,13 @@ describe('standard commands', { timeout: 30_000 }, () => {
     editor.selection.select(['b'])
     key({ key: '[', ctrlKey: true })
     expect(order()).toEqual(['b', 'a', 'hidden', 'locked'])
+    // each key is one undo step
+    key({ key: 'z', ctrlKey: true })
+    expect(order()).toEqual(['a', 'b', 'hidden', 'locked'])
+    key({ key: 'z', ctrlKey: true })
+    expect(order()).toEqual(['b', 'hidden', 'locked', 'a'])
+    key({ key: 'y', ctrlKey: true })
+    expect(order()).toEqual(['a', 'b', 'hidden', 'locked'])
   })
 
   it('the Edit menu has Cut, Select All and the stacking commands', () => {

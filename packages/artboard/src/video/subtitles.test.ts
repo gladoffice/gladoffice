@@ -1,58 +1,42 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { readSubtitles, writeSrt, writeVtt, type SubtitleCue } from './subtitles'
+import { wordsToCues } from '@gladoffice/platform/subtitles'
+import { fitCues } from './model'
+import { captionsFile } from './subtitles'
 
-const CUES: SubtitleCue[] = [
-  { start: 1000, end: 3500, text: 'Hello & welcome' },
-  { start: 3500, end: 6250, text: 'Two lines\n<of> text' },
-  { start: 3_723_004, end: 3_725_000, text: 'Past an hour' },
-]
-
-describe('subtitle files', () => {
-  it('SRT and VTT read and write the same cues', () => {
-    const srt = writeSrt(CUES)
-    expect(srt.startsWith('1\r\n00:00:01,000 --> 00:00:03,500\r\nHello & welcome\r\n')).toBe(true)
-    expect(srt).toContain('01:02:03,004 --> 01:02:05,000')
-    expect(readSubtitles(srt)).toEqual([CUES[0], { ...CUES[1], text: 'Two lines\n text' }, CUES[2]])
-    const vtt = writeVtt(CUES)
-    expect(vtt.startsWith('WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nHello &amp; welcome\n')).toBe(
-      true,
+describe('captionsFile', () => {
+  it("writes a document's captions as SRT, VTT or ASS, cues without text left out", () => {
+    const doc = {
+      captions: {
+        cues: [
+          { start: 0, end: 500, text: 'a' },
+          { start: 600, end: 900, text: '  ' },
+        ],
+      },
+    }
+    expect(captionsFile(doc, 'ass')).toContain(
+      'Dialogue: 0,0:00:00.00,0:00:00.50,Default,,0,0,0,,a',
     )
-    // escaped in VTT, so the text comes back whole
-    expect(readSubtitles(vtt)).toEqual(CUES)
-    // a blank line inside a cue's text would end it: it is left out
-    expect(readSubtitles(writeSrt([{ start: 0, end: 1000, text: 'a\n\nb' }]))).toEqual([
-      { start: 0, end: 1000, text: 'a\nb' },
-    ])
+    expect(captionsFile(doc, 'ass').match(/^Dialogue:/gm)).toHaveLength(1)
+    expect(captionsFile(doc, 'srt')).toBe('1\r\n00:00:00,000 --> 00:00:00,500\r\na\r\n')
+    expect(captionsFile(doc, 'vtt')).toBe('WEBVTT\n\n00:00:00.000 --> 00:00:00.500\na\n')
   })
+})
 
-  it('a subtitle file with a byte-order mark, CRLF and tags reads cleanly', () => {
-    const srt =
-      '\uFEFF1\r\n00:00:01,5 --> 00:00:02,000\r\n<i>Hello</i> {\\an8}<font color="#ff0000">there</font>\r\n\r\n' +
-      '2\r\n00:00:03.000 --> 00:00:04.000 X1:10 X2:20\r\nDot decimals\r\nand two lines\r\n\r\n' +
-      '3\r\nbroken --> line\r\nskipped\r\n'
-    expect(readSubtitles(srt)).toEqual([
-      { start: 1500, end: 2000, text: 'Hello there' },
-      { start: 3000, end: 4000, text: 'Dot decimals\nand two lines' },
-    ])
-    const vtt = [
-      '\uFEFFWEBVTT - a title',
-      '',
-      'NOTE a comment --> not a cue',
-      '',
-      'STYLE',
-      '::cue { color: red }',
-      '',
-      'intro',
-      '00:01.000 --> 00:02.500 align:start line:0',
-      '<v Roger><c.loud>Hi</c> <00:01.500>there&nbsp;&#x263A;</v>',
-      '',
-      '00:00:03.000 --> 00:00:04.000',
-      '&lt;b&gt; stays text',
-    ].join('\r\n')
-    expect(readSubtitles(vtt)).toEqual([
-      { start: 1000, end: 2500, text: 'Hi there\u00a0\u263a' },
-      { start: 3000, end: 4000, text: '<b> stays text' },
-    ])
+describe('captions from speech', () => {
+  it('keep every cue and its word times through fitCues', () => {
+    const cues = wordsToCues(
+      [
+        { t0: 0, t1: 0.05, text: 'Hi.' },
+        { t0: 0.1, t1: 0.15, text: 'Yo.' },
+        { t0: 0.4, t1: 0.4, text: 'a' },
+        { t0: 0.4, t1: 0.7, text: 'big' },
+        { t0: 0.65, t1: 1.0, text: 'day.' },
+      ],
+      'en',
+      250,
+    )
+    const fitted = fitCues(cues.map((c, i) => ({ id: `c${i}`, ...c })))
+    expect(fitted.map(({ id: _, ...c }) => c)).toEqual(cues)
   })
 })

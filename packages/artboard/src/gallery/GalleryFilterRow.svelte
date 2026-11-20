@@ -113,10 +113,9 @@
   {#if scopeAuthors.length > 1}
     {#snippet modelGroups()}
       <div class="author-groups">
-        {#each [[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const as [label, group] (label)}
+        {#each ([[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const).filter(([, group]) => group.length) as [label, group] (label)}
           <button
             type="button"
-            disabled={!group.length}
             aria-pressed={chosenAre(group)}
             onclick={() => set({ authors: [...group] })}
             class="author-group"

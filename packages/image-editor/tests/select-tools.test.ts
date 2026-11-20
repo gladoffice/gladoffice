@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Ellipse select, the polygonal and magnetic lassos and crop (docs/spec/image-editor.md,
 // Selection tools), driven through their handlers with a small context.
-import { waitFor } from '@testing-library/svelte'
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
@@ -84,6 +84,27 @@ function ramp(width: number, height: number): Pixels {
 }
 
 describe('selection tools', () => {
+  it('the Lasso tool on the canvas selects the outline it is dragged round', async () => {
+    stubBrowser()
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const { $ } = mountEditor({ doc })
+    const canvas = $('[data-pe-canvas]')!
+    await press('l')
+    // the 40 × 30 picture sits at (180, 135) at 100 %: a triangle (5, 5), (35, 5), (35, 25)
+    const at = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, { ...at(5, 5), button: 0, buttons: 1 })
+    for (const [x, y] of [[20, 5], [35, 5], [35, 15], [35, 25]] as const)
+      await fireEvent.pointerMove(canvas, { ...at(x, y), buttons: 1 })
+    await fireEvent.pointerUp(canvas, { ...at(35, 25), button: 0 })
+    const sel = doc.selection!
+    expect(sel).not.toBeNull()
+    expect(sel[8 * 40 + 30]).toBe(255) // inside, near the right edge
+    expect(sel[20 * 40 + 10]).toBe(0) // below the closing diagonal
+    expect(bounds(sel, 40, 30)).toEqual([5, 5, 35, 25])
+    // the selection is not a history step
+    expect(doc.history.steps).toHaveLength(0)
+  })
+
   it('ellipse select makes an antialiased ellipse mask and Shift keeps a circle', () => {
     const doc = new PictureDoc(40, 30)
     const tool = ellipse(context(doc))

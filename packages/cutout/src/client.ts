@@ -2,8 +2,9 @@
 /**
  * The page's side of the one-click cut-out (docs/spec/editors.md, Remove Background): one
  * worker for the page, started on first use, asked for a picture's alpha mask. The model
- * and the runtime live in the build's versioned folder (`cutout/<hash>/`, files.ts), which
- * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
+ * lives in the build's versioned folder (`cutout/<hash>/`) and the runtime in the build's one
+ * runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which the service worker keeps
+ * once used (docs/spec/architecture.md, Heavy files on use).
  */
 import type { Pixels } from './colour'
 import { MODEL_FILE, type CutReply, type CutRequest } from './protocol'
@@ -12,6 +13,8 @@ import { MODEL_FILE, type CutReply, type CutRequest } from './protocol'
 function folder(): string {
   return new URL(import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/', document.baseURI).href
 }
+/** the runtime's folder's absolute URL, ending in `/` */
+const ortFolder = () => new URL(import.meta.env.GLADOFFICE_ORT || 'ort/dev/', document.baseURI).href
 
 let worker: Worker | null = null
 let next = 0
@@ -59,10 +62,12 @@ export function findSubject(
   if (signal?.aborted) return Promise.reject(signal.reason)
   const id = ++next
   return new Promise((resolve, reject) => {
-    const settle = <T>(done: (value: T) => void) => (value: T) => {
-      signal?.removeEventListener('abort', onAbort)
-      done(value)
-    }
+    const settle =
+      <T>(done: (value: T) => void) =>
+      (value: T) => {
+        signal?.removeEventListener('abort', onAbort)
+        done(value)
+      }
     const onAbort = () => {
       waiting.delete(id)
       if (!waiting.size) {
@@ -77,6 +82,7 @@ export function findSubject(
       type: 'cut',
       id,
       folder: folder(),
+      ort: ortFolder(),
       width: pixels.width,
       height: pixels.height,
       data: new Uint8ClampedArray(pixels.data),

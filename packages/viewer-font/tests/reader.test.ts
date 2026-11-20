@@ -45,3 +45,13 @@ test('the reader describes the file and reads each part', async () => {
   })
   await expect(reader.read({ part: 'glyphs', limit: 20_000 })).rejects.toThrow(/coverage/)
 })
+
+test("the reader lists a collection's faces", async () => {
+  const faces = [
+    { family: 'Test Sans', style: 'Regular' },
+    { family: 'Test Sans', style: 'Bold' },
+  ]
+  const reader = fontReader(info, 'collection', faces)
+  expect(await reader.info()).toMatchObject({ format: 'collection', faces })
+  expect((await reader.read({ part: 'info', limit: 20_000 })).data).toMatchObject({ faces })
+})

@@ -14,6 +14,8 @@ export default {
   join: 'חיבור',
   silence: 'שקט',
   effects: 'אפקטים',
+  insertSpeech: 'הוספת דיבור…',
+  speechTrack: 'דיבור',
   record: 'הקלטה',
   stopRecording: 'עצירת הקלטה',
   recordingLevel: 'עוצמת המיקרופון',

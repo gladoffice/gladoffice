@@ -198,4 +198,17 @@ describe('the keyboard goes through the same dispatcher', () => {
     expect(mounted.chrome.dialog).toEqual({ kind: 'format-cells' })
     remove()
   })
+
+  it('Delete on the grid runs clear-contents and Ctrl+Shift+- on the grid runs border:none', () => {
+    mounted = mountChromePart(Chrome, {}, { actions: { anchorValue: () => null } })
+    const remove = installKeyboard(mounted.chrome)
+    const grid = document
+      .querySelector('#univer-container')!
+      .appendChild(document.createElement('canvas'))
+    keydown(grid, { key: 'Delete', code: 'Delete' })
+    expect(mounted.commands).toEqual(['clear-contents'])
+    keydown(grid, { key: '_', code: 'Minus', ctrlKey: true, shiftKey: true })
+    expect(mounted.commands).toEqual(['clear-contents', 'border:none'])
+    remove()
+  })
 })

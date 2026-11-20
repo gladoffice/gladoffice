@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Coverage map part b (docs/testing/coverage.md): Insert tab commands checked in the document and
-// in the saved DOCX: Simple and Draw Text Box, Picture after a successful pick, and Comment.
+// in the saved DOCX: Simple and Draw Text Box, Picture after a successful pick, Comment and Field.
 import { expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { htmlLang } from '@gladoffice/i18n'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import Insert from '../src/web-svelte/Insert.svelte'
@@ -177,4 +179,45 @@ it('Insert › Comment starts a comment on the selection that saves into the DOC
   const { parsed, documentXml } = await savedXml(view)
   expect(parsed.comments.map((comment) => comment.text)).toContain('Check this word')
   expect(documentXml).toMatch(/<w:commentRangeStart [^>]*\/>(?:(?!<w:commentRangeEnd)[\s\S])*Alpha/)
+})
+
+it('Insert › Field › Date inserts a DATE field with today as its result that saves as w:instrText DATE, one undo step', async () => {
+  const view = await openInsert()
+  const editor = view.controller.editor
+  editor.commands.setTextSelection(6)
+  // the typed text is its own undo step, so undo below only sees the field
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  flushSync()
+  const fields = () => {
+    const found: { instr: string; text: string; pos: number }[] = []
+    editor.state.doc.descendants((node, pos) => {
+      const mark = node.marks.find((m) => m.type.name === 'instrField')
+      if (node.isText && mark)
+        found.push({ instr: String(mark.attrs.instr), text: node.text!, pos })
+    })
+    return found
+  }
+  click(button(view.target, 'insert.field', undefined, 'data-opens'))
+  const date = [...view.target.querySelectorAll<HTMLButtonElement>('[data-rb-panel] button')].find(
+    (item) => item.textContent?.trim() === 'Date',
+  )
+  expect(date, 'Insert › Field › Date').toBeDefined()
+  click(date!)
+  // the cached result is what the ribbon's handler computes for DATE: today in the UI locale
+  const today = new Date().toLocaleDateString(htmlLang('en'))
+  expect(fields()).toEqual([{ instr: 'DATE', text: today, pos: 6 }])
+  expect(editor.state.doc.textContent).toBe(`Alpha${today} paragraph`)
+  const { parsed, documentXml } = await savedXml(view)
+  expect(documentXml).toMatch(
+    /<w:fldChar w:fldCharType="begin"\/>[\s\S]*?<w:instrText[^>]*> DATE <\/w:instrText>[\s\S]*?<w:fldChar w:fldCharType="separate"\/>/,
+  )
+  expect(documentXml).toContain(`>${today}</w:t>`)
+  const runs = parsed.blocks[0]?.runs ?? []
+  expect(
+    runs.filter((run) => run.instrField !== undefined).map((run) => run.instrField!.trim()),
+  ).toEqual(['DATE'])
+  editor.commands.undo()
+  flushSync()
+  expect(fields()).toEqual([])
+  expect(editor.state.doc.textContent).toBe('Alpha paragraph')
 })

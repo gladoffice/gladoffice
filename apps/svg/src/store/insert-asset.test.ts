@@ -2,11 +2,21 @@
 // Assets in insert mode (docs/spec/svg-editor.md, SVG assets): the picked asset's shapes
 // join the drawing as one group, centred, selected, one undo step.
 import { describe, expect, it } from 'vitest'
+import { exportStaticSvg } from '../io/svg-export'
 import { makeProject, rect } from '../bones/testing'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
-import { insertAssetFromPicker } from './insert-asset'
+import { insertAsset, insertAssetFromPicker } from './insert-asset'
 import { enterMode } from './mode'
+
+/** a library-style asset with a gradient `g-1` in the given colours */
+const shaded = (from: string, to: string) =>
+  new TextEncoder().encode(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs>' +
+      '<linearGradient id="g-1" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">' +
+      `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>` +
+      '</linearGradient></defs><rect x="0" y="0" width="100" height="100" fill="url(#g-1)"/></svg>',
+  )
 
 const STAR = new TextEncoder().encode(
   '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50">' +
@@ -51,6 +61,27 @@ describe('insert an SVG asset', () => {
     // one undo step takes it out again
     editor.document.undo()
     expect(editor.document.project.rootIds).toEqual(before.rootIds)
+  })
+
+  it('two inserted assets with the same gradient id keep their own colours', () => {
+    // ids are file-local (svg-asset-library.md, 1): the library reuses g-1, neck… across assets
+    const editor = editorWith()
+    insertAsset(editor, { name: 'Red.svg', bytes: shaded('#ff0000', '#880000') })
+    insertAsset(editor, { name: 'Blue.svg', bytes: shaded('#0000ff', '#000088') })
+    const svg = exportStaticSvg(editor.document.project)
+    const gradients = [...svg.matchAll(/<linearGradient id="([^"]+)"[\s\S]*?<\/linearGradient>/g)]
+    const ids = gradients.map((m) => m[1])
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
+    expect(svg).not.toContain('"g-1"')
+    expect(gradients.map((m) => m[0].includes('#ff0000') && m[0].includes('#880000'))).toEqual([
+      true,
+      false,
+    ])
+    expect(gradients.map((m) => m[0].includes('#0000ff') && m[0].includes('#000088'))).toEqual([
+      false,
+      true,
+    ])
   })
 
   it('a cancelled pick or a host without assets changes nothing', async () => {

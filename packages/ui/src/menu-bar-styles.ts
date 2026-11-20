@@ -4,19 +4,9 @@
 // which the Office and Artboard editors load too, but they draw none of them and so load none
 // of this CSS.
 import css from './menu-bar.css?inline'
+import { stylesOnce } from './styles-once'
 
-const MARK = 'data-gladoffice-menu-bar'
-
-/**
- * An attachment for the root of a family piece (the menu bar, a toolbar, the library button):
- * the stylesheet goes into the node's document once, first in its head, so an editor's own rule
- * of the same weight still wins as it did with a stylesheet file.
- */
+/** An attachment for the root of a family piece (the menu bar, a toolbar, the library button). */
 export function menuBarStyles(node: Element): void {
-  const head = node.ownerDocument.head
-  if (head.querySelector(`style[${MARK}]`)) return
-  const style = node.ownerDocument.createElement('style')
-  style.setAttribute(MARK, '')
-  style.textContent = css
-  head.prepend(style)
+  stylesOnce(node, 'data-gladoffice-menu-bar', css)
 }

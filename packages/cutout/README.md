@@ -14,13 +14,14 @@ document. The picture editor (`@gladoffice/image-editor`) uses the same dialog o
   `{ dataUrl, pixels }` on Apply, or `null` on Cancel or abort.
 - `./colour`: `removeBackground`, `cornerColor` (pure pixel functions).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
-- `files.ts` (not an export): the Vite plugin that copies the model and runtime into the
-  build's `cutout/<hash>/` folder, cut into 20 MiB pieces when needed.
+- The model is served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
+  shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
+  (`apps/web/config/heavy-files.ts` declares them).
 
 ## Layout
 
 - `src/RemoveBackgroundDialog.svelte`: the dialog. `src/colour.ts`, `src/mask.ts`: pixel work.
-- `src/client.ts`, `src/worker.ts`, `src/protocol.ts`: the worker, its messages and file names.
+- `src/client.ts`, `src/worker.ts`, `src/protocol.ts`: the worker, its messages and the model's name.
 - `src/i18n.ts`, `src/locales/`: strings (English bundled). `tests/`: unit tests.
 - `assets/`: `u2netp_fp16.onnx` and its licences (recorded in `ASSET-MODIFICATIONS.md`).
 

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { PACKS } from '../src/packs'
 import { mountEditor as mountTab } from '../src/shell.svelte'
-import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
+import { at, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
 vi.mock('../src/codec', async (original) => ({
@@ -166,6 +166,13 @@ describe('drop', () => {
     const p = doc.layers[1]!.pixels
     expect(p.data[(15 * 40 + 20) * 4 + 3]).toBe(255)
     expect(p.data[(15 * 40 + 5) * 4 + 3]).toBe(0)
+    // the composite shows it, and Undo takes it away again
+    expect(at(doc.flatten(), 20, 15)).not.toEqual([255, 255, 255, 255])
+    doc.undo()
+    expect(doc.layers).toHaveLength(1)
+    expect(at(doc.flatten(), 20, 15)).toEqual([255, 255, 255, 255])
+    doc.redo()
+    expect(doc.layers).toHaveLength(2)
   })
 
   it('a drop of another file is left to the shell', async () => {

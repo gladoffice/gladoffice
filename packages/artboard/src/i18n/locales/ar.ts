@@ -2563,6 +2563,11 @@ export default {
     'تم رفض الوصول إلى الميكروفون. اسمح به في المتصفح للتسجيل.',
   'The microphone could not be used.': 'تعذّر استخدام الميكروفون.',
   'Nothing was recorded.': 'لم يتم تسجيل أي شيء.',
+  'Generate narration from text…': 'إنشاء تعليق صوتي من نص…',
+  'Generate narration': 'إنشاء تعليق صوتي',
+  'Replace the captions under the narration?':
+    'هل تريد استبدال الترجمات المتداخلة مع التعليق الصوتي؟',
+  'Narration could not be generated.': 'تعذّر إنشاء التعليق الصوتي.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'يتّسع الفيديو لـ 64 مقطعًا صوتيًا كحد أقصى.',
   'Add scene': 'إضافة مشهد',
@@ -2736,4 +2741,14 @@ export default {
   'SVG vector asset library': 'مكتبة موارد SVG المتجهة',
   'Sound effects library': 'مكتبة المؤثرات الصوتية',
   'Choose from image library': 'اختيار من مكتبة الصور',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

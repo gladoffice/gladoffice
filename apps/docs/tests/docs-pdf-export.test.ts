@@ -970,4 +970,48 @@ describe('Docs browser PDF export actions', () => {
     expect(rendering.render).toHaveBeenCalledOnce()
     expect(ui.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportingPdf'))
   })
+
+  it('File › Export PDF closes the preview it opened once the export ends, and leaves one the user opened', async () => {
+    const mountSheets = () => {
+      const preview = document.body.appendChild(document.createElement('div'))
+      preview.className = 'pagination-preview'
+      const sheet = preview.appendChild(document.createElement('div'))
+      sheet.className = 'pv-page'
+      sheet.style.width = '816px'
+      sheet.style.height = '1056px'
+      return preview
+    }
+    const resume = async (ui: ReturnType<typeof setup>) => {
+      await vi.waitFor(() => expect(ui.pending.current).not.toBe(false))
+      const parked = ui.pending.current as PendingPdfExport
+      ui.pending.current = false
+      parked.resolve(await exportPdf(ui.ctx, parked.take))
+    }
+
+    // closed preview: the export opens it, and closes it again once the PDF is written
+    const closed = setup('Closed.docx')
+    closed.preview.remove()
+    const fromMenu = exportPdf(closed.ctx)
+    await vi.waitFor(() => expect(closed.pending.current).not.toBe(false))
+    expect(closed.ctx.setShowPagePreview).toHaveBeenLastCalledWith(true)
+    mountSheets()
+    await resume(closed)
+    expect(await fromMenu).toBe(true)
+    expect(closed.exported.map((file) => file.name)).toEqual(['Closed.pdf'])
+    expect(closed.ctx.setShowPagePreview).toHaveBeenLastCalledWith(false)
+    document.body.replaceChildren()
+
+    // a preview the user opened, its sheets still mounting: it stays open
+    const open = setup('Open.docx')
+    for (const sheet of [...open.preview.children]) sheet.remove()
+    const fromOpen = exportPdf(open.ctx)
+    await vi.waitFor(() => expect(open.pending.current).not.toBe(false))
+    const sheet = open.preview.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.style.width = '816px'
+    sheet.style.height = '1056px'
+    await resume(open)
+    expect(await fromOpen).toBe(true)
+    expect(open.ctx.setShowPagePreview).not.toHaveBeenCalledWith(false)
+  })
 })

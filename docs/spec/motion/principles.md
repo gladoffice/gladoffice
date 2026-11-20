@@ -113,7 +113,9 @@ last frame snaps to rest. A spring named as an element's `easing` is fitted to t
 element's duration (an effect whose default easing is a spring defaults to its settle
 time). CSS has no spring: the browser plays keyframes sampled at 60 fps. `on-twos` and
 `on-threes` step the effect's own easing; the browser plays one keyframe per held frame
-with `steps(1, end)` between them. Runtime pieces that play beside the keyframes (the
+with `steps(1, end)` between them. They are a step's easing only: inside a keyframes step's `params.kf` a keyframe's
+`ease` of `on-twos` or `on-threes` is refused by the agent ops, and use `steps(n)` there
+(video.md, 5, Stepped eases in a keyframe; 2026-11-19). Runtime pieces that play beside the keyframes (the
 overlays of `torn-reveal` and `colour-in`, the letter spacing of `track-in`, the backdrop
 blur of `glass-focus`, odometer columns, axes) keep the element's timing through a CSS
 `linear()` easing (`runtimeEasing`: a spring sampled 40 times, stepped time held for each

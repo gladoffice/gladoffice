@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Ta czcionka nie zawiera żadnych znaków.',
   copied: 'Skopiowano {char}',
   unknown: 'Ten plik nie jest czcionką, którą GladOffice potrafi odczytać.',
-  collection: 'Kolekcje czcionek nie są obsługiwane.',
   corrupt: 'Czcionka jest uszkodzona i nie można jej odczytać.',
 } satisfies Record<keyof typeof en, string>
