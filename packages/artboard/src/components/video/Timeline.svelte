@@ -385,6 +385,7 @@
       type="button"
       class="tool"
       title={t('Back to start')}
+      data-command="timeline.back-to-start"
       aria-label={t('Back to start')}
       onclick={() => timeline.seek(0)}
     >
@@ -397,6 +398,7 @@
       aria-label={timeline.playing ? t('Pause') : t('Play')}
       aria-pressed={timeline.playing}
       data-play
+      data-command="timeline.play"
       onclick={toggle}
     >
       <Icon icon={timeline.playing ? Pause : Play} size={15} />
@@ -407,6 +409,7 @@
       type="button"
       class="tool"
       title={t('Zoom timeline out')}
+      data-command="timeline.zoom-out"
       aria-label={t('Zoom timeline out')}
       onclick={() => zoomTo(timeline.zoom / 1.5)}
     >
@@ -416,6 +419,7 @@
       type="button"
       class="tool"
       title={t('Zoom timeline in')}
+      data-command="timeline.zoom-in"
       aria-label={t('Zoom timeline in')}
       onclick={() => zoomTo(timeline.zoom * 1.5)}
     >
@@ -427,6 +431,7 @@
       title={t('Fit timeline')}
       aria-label={t('Fit timeline')}
       data-timeline-fit
+      data-command="timeline.fit"
       onclick={fitTimeline}
     >
       <!-- the status bar's Fit width (ZoomGroup): an arrow between two bars -->
@@ -441,6 +446,7 @@
         aria-label={t('Split at the playhead')}
         disabled={!canSplit}
         data-split
+        data-command="timeline.split"
         onclick={splitSelected}
       >
         <Icon icon={Scissors} size={15} />
@@ -454,6 +460,7 @@
       aria-label={t('Snapping')}
       aria-pressed={timeline.snap}
       data-snap
+      data-command="timeline.snap"
       onclick={() => timeline.toggleSnap()}
     >
       <Icon icon={Magnet} size={15} />
@@ -467,6 +474,7 @@
         aria-label={t('Beat grid')}
         aria-pressed={timeline.beats}
         data-beat-grid
+        data-command="timeline.beat-grid"
         onclick={() => timeline.toggleBeats()}
       >
         <Icon icon={Drum} size={15} />
@@ -477,6 +485,7 @@
         label={narrow ? undefined : t('Scene length (s)')}
         suffix={narrow ? t('{n} s', { n: '' }).trim() : undefined}
         ariaLabel={t('Scene length (s)')}
+        command="timeline.scene-length-field"
         value={scene / 1000}
         min={SCENE_MIN / 1000}
         max={SCENE_MAX / 1000}
@@ -492,6 +501,7 @@
         title={folded ? t('Show timeline') : t('Hide timeline')}
         aria-label={folded ? t('Show timeline') : t('Hide timeline')}
         data-timeline-fold
+        data-command="timeline.fold"
         onclick={toggleFold}
       >
         <Icon icon={folded ? ChevronUp : ChevronDown} size={15} />

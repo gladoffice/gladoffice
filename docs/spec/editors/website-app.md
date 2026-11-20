@@ -228,7 +228,7 @@ ground colour exports one link that carries both, with no SVG`.
     A picture's zoom moves the picture inside its frame, and a section's fading ground
     picture fades to the colour designed behind it (motion/effects.md, 2.4).
 - **Present** (owner request, 2026-10-21; motion/camera-and-web.md §6.9). Present (the top bar,
-  Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
+  Ctrl/⌘+Alt+P, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,
   plays scroll reveals and hovers (and whatever later runtime the export gains), and
   follows links between the site's pages. Decks and designs keep the page-by-page show.

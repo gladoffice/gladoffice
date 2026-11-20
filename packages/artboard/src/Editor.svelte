@@ -205,7 +205,6 @@
     {/if}
     <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
     <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
-    {#if ui.dialog === 'commands'}<LazyPart part={lazyParts.commands} />{/if}
     <LazyPart part={lazyParts.shortcuts} when={ui.dialog === 'shortcuts'} />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
     <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->

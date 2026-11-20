@@ -58,7 +58,11 @@
 
 <Popover width={272}>
   {#snippet trigger(open)}
-    <button type="button" class="{GHOST_BTN} {open ? 'open' : ''}">{t('Form control')}</button>
+    <button
+      type="button"
+      data-command="toolbar.form.Form control"
+      class="{GHOST_BTN} {open ? 'open' : ''}">{t('Form control')}</button
+    >
   {/snippet}
   {#snippet children()}
     <div class="fields">
@@ -174,6 +178,7 @@
 <FontPickerPopover value={el.fontFamily} onChange={(fontFamily) => set({ fontFamily })} />
 <NumberField
   ariaLabel={t('Font size')}
+  command="toolbar.form.Font size"
   value={el.fontSize}
   min={1}
   suffix="px"
@@ -212,6 +217,7 @@
   />
   <NumberField
     ariaLabel={t('Line width')}
+    command="toolbar.form.Line width"
     value={el.strokeWidth}
     min={0}
     suffix="px"
