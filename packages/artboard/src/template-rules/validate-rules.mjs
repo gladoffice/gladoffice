@@ -1137,6 +1137,21 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: model3d poster must be an embedded picture`)
       break
     }
+    // a light field carries its field and maybe its picture (docs/spec/video.md, 14); a file's
+    // field is made safe when it is read (lightfield/params.ts sanitizeField)
+    case 'lightfield': {
+      const layers = el.field?.layers
+      if (!Array.isArray(layers) || !layers.length || layers.length > 8)
+        errors.push(`${where}: lightfield needs 1 to 8 layers`)
+      else if (layers.some((l) => !['strands', 'dust', 'glow'].includes(l?.kind)))
+        errors.push(`${where}: lightfield layer kind must be strands, dust or glow`)
+      if (
+        el.poster !== undefined &&
+        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
+      )
+        errors.push(`${where}: lightfield poster must be an embedded picture`)
+      break
+    }
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)
         errors.push(`${where}: group needs children`)

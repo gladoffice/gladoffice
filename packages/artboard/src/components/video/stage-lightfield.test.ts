@@ -77,7 +77,9 @@ describe('light fields on the preview stage', () => {
       { ms: 1000, width: 200, height: 100, field: FIELD },
       { ms: 1200, width: 200, height: 100, field: FIELD },
     ])
-    const canvas = root.querySelector<HTMLCanvasElement>('[data-el-id="f"] canvas[data-lightfield-clip]')
+    const canvas = root.querySelector<HTMLCanvasElement>(
+      '[data-el-id="f"] canvas[data-lightfield-clip]',
+    )
     expect(canvas).not.toBeNull()
     expect(canvas!.width).toBe(200)
     expect(canvas!.style.position).toBe('absolute')

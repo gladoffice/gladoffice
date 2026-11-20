@@ -42,7 +42,15 @@ const field = (over: Partial<LightFieldElement> = {}): LightFieldElement => ({
   height: 360,
   rotation: 0,
   opacity: 1,
-  field: { layers: [{ kind: 'strands', form: 'ribbon' }], keys: { 'layers.0.reveal': [{ at: 0, value: 0 }, { at: 1000, value: 1 }] } },
+  field: {
+    layers: [{ kind: 'strands', form: 'ribbon' }],
+    keys: {
+      'layers.0.reveal': [
+        { at: 0, value: 0 },
+        { at: 1000, value: 1 },
+      ],
+    },
+  },
   ...over,
 })
 
@@ -155,10 +163,16 @@ describe('light fields in the video export', () => {
     state.drawn = []
     state.framed = []
     const notes: string[] = []
-    await runFrames({ plan, fps: 4, width: 320, height: 180, placements: [] }, source, canvas, sink, {
-      onProgress() {},
-      onNote: (n) => notes.push(n),
-    })
+    await runFrames(
+      { plan, fps: 4, width: 320, height: 180, placements: [] },
+      source,
+      canvas,
+      sink,
+      {
+        onProgress() {},
+        onNote: (n) => notes.push(n),
+      },
+    )
     // frames every 250 ms: none before 500 ms, then the ms on its clock
     expect(state.framed.slice(0, 5)).toEqual([-1, -1, 0, 250, 500])
     expect(state.drawn[0]).toMatchObject({ width: 320, height: 180 })
