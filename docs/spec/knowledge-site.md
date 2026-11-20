@@ -645,7 +645,8 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   string>` against English, so a missing key is a type error; the zh-TW one is generated from
   zh like the other interface dictionaries (`OPTIONAL_UI_SOURCES` in `tools/zh-tw.mjs`,
   git-ignored), with the word for app kept as an app, as on the pages. Every language has one
-  (KT1, 2026-11-17). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
+  (KT1, 2026-11-17). It is one of the dictionary sets of `tools/i18n-untranslated.mjs`, so a
+  value left in English is listed and sent with the next interface translation package (2026-11-20). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
   language has the Knowledge interface strings, with English's placeholders and marks`.
 - **App names** in a language are the shell's names in that language (`label_<card>` of
   `apps/web/src/i18n/<lang>.ts`), on buttons, breadcrumbs, cards and maps, so the page names the
