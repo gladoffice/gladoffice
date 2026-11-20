@@ -103,6 +103,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/platform/yield-to-main',
+  // the stored Motion setting the player reads (motion.md, 1.5); no storage reads as unset
+  '@gladoffice/platform/local-pref',
   // Living Photo's environment-free data model (types, clean, plan); runtime, analyse and
   // brush stay out
   '@gladoffice/living-photo',

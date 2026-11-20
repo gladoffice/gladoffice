@@ -5,7 +5,13 @@
  * with blocked storage it lasts for the visit. Home and the top bar read the Home choices
  * from `ui` (lib/ui.svelte.ts), the clicks read theirs from storage (middle-click.ts).
  */
-import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import {
+  MOTION_KEY,
+  readLocalPref,
+  removeLocalPref,
+  storedMotion,
+  writeLocalPref,
+} from '@gladoffice/platform/local-pref'
 import { ui } from '../lib/ui.svelte'
 import { homeLayoutKey } from '../home-layout'
 import { MIDDLE_CLICK_KEY } from '../middle-click'
@@ -42,13 +48,9 @@ export function putHomeLayout(layout: string | null): void {
 /** the player's motion levels, `system` storing nothing (motion/principles.md, 1.5) */
 export const MOTION_LEVELS = ['system', 'full', 'reduced', 'off'] as const
 export type MotionChoice = (typeof MOTION_LEVELS)[number]
-const MOTION_KEY = 'gladoffice-motion'
 
 /** The Motion choice as the player reads it (`motionLevel()` in the artboard package). */
-export function readMotion(): MotionChoice {
-  const level = readLocalPref(MOTION_KEY)
-  return MOTION_LEVELS.find((choice) => choice !== 'system' && choice === level) ?? 'system'
-}
+export const readMotion = (): MotionChoice => storedMotion() ?? 'system'
 
 /** Stores a Motion choice; Follow the system removes it. The player reads it each time. */
 export function writeMotion(choice: MotionChoice): void {
