@@ -3461,7 +3461,10 @@ quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
-- in right-to-left languages the group follows File on the right and keeps its order.
+- in right-to-left languages the group follows File on the right and keeps its order;
+- a fourth button, **Search commands** (Alt+Q; ⌃⌘U on macOS), comes last, after Redo, in every
+  editor that has a command search: it finds a command and shows it in its menu, toolbar or
+  ribbon without running it ([command-search.md](command-search.md), owner, 2026-11-20).
 
 The Undo and Redo buttons the editors had elsewhere in their toolbars are gone (PDF's
 Edit tab, the design editors' top bar, Music's Edit group); Docs' and Sheets' own

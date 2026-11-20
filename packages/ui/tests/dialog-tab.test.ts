@@ -13,7 +13,8 @@ function dialog(html: string): HTMLElement {
   return node
 }
 
-const tab = (shiftKey = false) => new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true })
+const tab = (shiftKey = false) =>
+  new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true })
 
 it('Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the frame', () => {
   const node = dialog('<input aria-label="a"><button disabled>x</button><button>ok</button>')
