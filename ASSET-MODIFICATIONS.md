@@ -374,6 +374,9 @@ the visual review (headphones with a glitched ear cushion, a surfboard with a fa
 pseudo-logo, a typewriter seen from behind that could not work, a spiral staircase with
 broken geometry). Two descriptions were corrected before the import: dish-051 shows four
 chicken thighs, not three; family-life-001 shows a grandfather and his granddaughter.
+The four left out came back redrawn in Dot's package R5 (2026-11-20; `pack: R5`, same ids,
+checked against the delivery's SHA-256 list, looked at full size and in Firefox and WebKit),
+so all 511 PX3 pictures are in the library.
 
 ### Slot pictures (template frames)
 
