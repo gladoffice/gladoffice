@@ -2253,6 +2253,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Living Photo…",
+      "label": "Living Photo…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
+      ],
+      "status": "covered",
+      "note": "behind FEATURE_LIVING (off in Alpha)"
+    },
+    {
       "id": "context.Edit image in a new tab",
       "label": "Edit image in a new tab",
       "surface": "context-menu",
@@ -3735,6 +3746,17 @@
         "e2e/web/remove-background.spec.ts › one-click remove makes the background transparent"
       ],
       "status": "covered"
+    },
+    {
+      "id": "toolbar.image.Living Photo",
+      "label": "Living Photo",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
+      ],
+      "status": "covered",
+      "note": "behind FEATURE_LIVING (off in Alpha)"
     },
     {
       "id": "toolbar.image.Edit equation",

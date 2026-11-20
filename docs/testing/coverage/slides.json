@@ -2148,6 +2148,18 @@
       "status": "covered"
     },
     {
+      "id": "effect.living-photo",
+      "label": "Living Photo",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/living-on.test.ts › the Animate panel lists Living Photo for pictures only",
+        "e2e/web/living-photo.spec.ts › a living photo plays in present mode and frame at 0 equals frame at the period"
+      ],
+      "status": "covered",
+      "note": "behind FEATURE_LIVING (off in Alpha)"
+    },
+    {
       "id": "effect.fall-loop",
       "label": "Falling",
       "surface": "panel",
