@@ -134,9 +134,11 @@ export async function writeFrames(dir: string, zip: Uint8Array, force: boolean):
       suggestion: 'pass --force to write into it, or choose another --out',
     })
   const { unzipSync } = await import('fflate')
-  const files = unzipSync(zip)
-  for (const [name, data] of Object.entries(files)) await writeChecked(join(dir, name), data)
-  return Object.keys(files).length
+  // the frames only: the ZIP's sprite sheet is the app's (svg-editor.md, Sprite sheet: the
+  // CLI and MCP export of it is Beta)
+  const files = Object.entries(unzipSync(zip)).filter(([name]) => /^frame-\d+\.png$/.test(name))
+  for (const [name, data] of files) await writeChecked(join(dir, name), data)
+  return files.length
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */

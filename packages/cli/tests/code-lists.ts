@@ -32,6 +32,7 @@ import { XLSX_WRITE_WARNING_CODES } from '../src/formats/xlsx-write'
 import { OPEN_FILE_WARNING_CODES } from '../src/open-files'
 import { SETUP_WARNING_CODES } from '../src/setup'
 import { SCENE_CHECK_CODES } from '../src/formats/scene'
+import { CSV_WARNING_CODES } from '../src/formats/csv'
 
 /** The codes a check reports as `detail.issues[].code`, by list. */
 export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
@@ -64,6 +65,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   DESIGN_EXPORT_WARNING_CODES,
   DESIGN_FONT_WARNING_CODES,
   IMAGE_FILE_WARNING_CODES,
+  CSV_WARNING_CODES,
   MARKDOWN_WARNING_CODES,
   SVG_MEDIA_WARNING_CODES,
   VIEWER_CONVERT_WARNING_CODES,

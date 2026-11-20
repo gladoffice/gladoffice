@@ -292,4 +292,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'fonts_not_embedded',
   'html_folder',
   'option_ignored',
+  'pictures_not_converted',
 ] as const

@@ -21,8 +21,8 @@ const HOW_TO: Record<string, string[]> = {
     'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
   ],
   style: [
-    'How to: fill is "none", a colour, a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} or a radial one {type:"radial", center:{x,y}, radius, focal?:{x,y}, stops} in the shape’s own coordinates (px). A stroke given as fields changes only those fields; "none" removes it.',
-    'blur and shadow are in the layer’s own units (they turn and scale with it); a shadow given as fields changes only those fields, "none" removes it. svg_read lists kept filter, clip-path and mask attributes from an imported file as kept. blend sets the CSS mix-blend-mode (normal removes it). markerStart and markerEnd put an arrow, triangle, circle, square or bar at the ends of a stroked line, path or polygon, four stroke widths wide, in the stroke colour (none removes it).',
+    'How to: gradients use the shape’s own coordinates (px).',
+    'blur and shadow turn and scale with the layer; svg_read lists an imported file’s filters, clip paths and masks as kept. blend is the CSS mix-blend-mode. Markers are four stroke widths wide, in the stroke colour.',
   ],
   arrange: [
     'How to: transform sets the base values. A property with keyframes shows its keys, not the base value, so transform refuses it: change its keys with setKeys (or removeTrack first).',
@@ -30,7 +30,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   path: [
     'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
-    'reversePath, simplifyPath, breakPath and joinPath keep curves and take path keyframes (pathD) of the same structure along. An anchor is {subpath, index}: subpaths count the M commands from 0, anchors the points of a subpath from 0 (a closing point on the start is not counted). offsetPath flattens curves within 0.1 px and rounds corners; it refuses a path with pathD keys.',
+    'reversePath, simplifyPath, breakPath and joinPath keep curves and carry pathD keys along. Each M starts a subpath; a closing point on the start is not an anchor. offsetPath refuses a path with pathD keys.',
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
   animate: [

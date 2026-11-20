@@ -330,4 +330,4 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened'] as const
+export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened', 'scaled_down'] as const
