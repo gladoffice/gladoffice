@@ -49,6 +49,14 @@ each frame, chunk by chunk: `writeApng(frames: { png, delay }[], plays)` and
 `plays` 0 for forever. The artboard's video export and the picture editor's animation
 share it; each loads it only when it writes one.
 
+## PNG
+
+`./png` writes PNG: `crc32`, `pngChunk`, `pngHeader`, `pngRows`, `concat` and `encodePng`
+(RGBA, 8 bits, no filter, fflate's zlib, optional pHYs). The fixed-page viewers and the picture
+editor's indexed PNG use it. The APNG writer keeps its own small copy because it loads without
+fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
+CompressionStream.
+
 ## Subtitles
 
 `./subtitles` reads SubRip and WebVTT into cues in ms (`readSubtitles`) and writes them
