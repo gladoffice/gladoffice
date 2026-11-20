@@ -27,14 +27,15 @@ export const sharedHelpers =
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
  * speech dialog's frame share joined them too, so it is no request of its own. The app's rule
  * for middle, Ctrl and ⌘ clicks (`@gladoffice/ui/in-app-clicks` and the web app's
- * `middle-click.ts`, about 0.5 KB; shell.md, Links to routes) is here as well: every editor's
+ * `middle-click.ts` with the app-kind check it asks, `@gladoffice/platform/app-kind`, about
+ * 0.5 KB; shell.md, Links to routes) is here as well: every editor's
  * frame runs it, and the shell loads it once idle after its first paint, so it costs the
  * shell's initial JavaScript nothing. The one author name (`@gladoffice/ui/user-name`, about
  * 0.3 KB; shell.md, Settings › You), which the PDF editor and the artboard's Comments read,
  * joins it too rather than becoming a request of its own.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|in-app-clicks|user-name|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)|apps\/web\/src\/middle-click)\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|in-app-clicks|user-name|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface|app-kind)|i18n\/src\/lazy-strings)|apps\/web\/src\/middle-click)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

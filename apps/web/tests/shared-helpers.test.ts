@@ -66,9 +66,14 @@ describe("the editors' shared helpers", () => {
       ).toBe(true)
     }
     // the app's rule for middle, Ctrl and ⌘ clicks: every editor frame runs it, the shell loads
-    // it once idle (docs/spec/shell.md, Links to routes); it imports only the platform, which
-    // the shell's first paint holds, and its own rule
-    for (const file of ['packages/ui/src/in-app-clicks.ts', 'apps/web/src/middle-click.ts']) {
+    // it once idle (docs/spec/shell.md, Links to routes); it imports only its own rule and the
+    // light @gladoffice/platform/app-kind (here too), never the platform root, which Audio's and
+    // the viewers' first opens do not load (one request more there)
+    for (const file of [
+      'packages/ui/src/in-app-clicks.ts',
+      'apps/web/src/middle-click.ts',
+      'packages/platform/src/app-kind.ts',
+    ]) {
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
@@ -77,7 +82,8 @@ describe("the editors' shared helpers", () => {
       ].map((match) => match[1])
       expect(
         imports.every(
-          (name) => name === '@gladoffice/platform' || name === '@gladoffice/ui/in-app-clicks',
+          (name) =>
+            name === '@gladoffice/platform/app-kind' || name === '@gladoffice/ui/in-app-clicks',
         ),
       ).toBe(true)
     }
