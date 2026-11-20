@@ -806,8 +806,9 @@ when the page finished loading before the call`). The desktop app registers none
     runtime included) as its "Tool files" part, and its **Clear offline downloads** deletes
     them with the other offline downloads (shell.md, Install › Storage); the next use
     downloads again. The browser's own site settings also clear them.
-  - The desktop app carries all of them in its embedded build and has no service worker
-    (desktop.md, What the app carries): nothing downloads there, and no dialog announces a
+  - The desktop and mobile apps carry all of them in their embedded build, and neither
+    service worker keeps them (desktop.md, What the app carries; mobile.md): nothing
+    downloads there, and no dialog announces a
     first-use download or shows download progress (`filesInApp`,
     `@gladoffice/heavy-files/in-app`; desktop.md, Web-only features).
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,

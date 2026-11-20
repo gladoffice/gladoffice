@@ -29,9 +29,9 @@ Part of [editors.md](../editors.md).
   the first time it is used (tessdata `fast`, the 21 UI languages; architecture.md, Heavy
   files on use); the desktop app carries all of them (desktop.md, What the app carries).
   The OCR dialog's hint under the language, "Language data is downloaded the first time
-  it is used.", shows for every language but English and never in the desktop app
-  (`filesInApp`, `@gladoffice/heavy-files/in-app`). English downloads the same way; that
-  the hint leaves it out is an open question for the owner (2026-11-20). Acceptance: `PDF OCR dialog names the
+  it is used.", shows for every language, English included (owner, 2026-11-20, after the
+  2026-10-23 Heavy files on use decision), and never in the desktop or mobile app
+  (`filesInApp`, `@gladoffice/heavy-files/in-app`). Acceptance: `PDF OCR dialog names the
 language download in a browser, never in the desktop app`
   (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
   orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
