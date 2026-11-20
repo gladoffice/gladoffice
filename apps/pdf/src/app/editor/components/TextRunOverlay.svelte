@@ -708,9 +708,7 @@
   spellcheck={spellcheck.enabled && focused}
   lang={spellcheckLang ?? undefined}
   data-locked={run.locked ? 'true' : undefined}
-  title={run.locked
-    ? t('pdfTextEditor.run.lockedTitle', 'Locked - use the Unlock button to edit')
-    : undefined}
+  title={run.locked ? t('pdfTextEditor.run.lockedTitle') : undefined}
   onkeydown={(e) => {
     // A caret parked on the container (a click past the text lands there)
     // makes Firefox insert the keystroke as a sibling of the line blocks,

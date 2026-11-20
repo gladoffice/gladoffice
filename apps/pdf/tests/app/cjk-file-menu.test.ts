@@ -140,7 +140,6 @@ it('PDF CJK dialog closes on a backdrop click but not on a click in its padding'
   });
   const onClose = vi.fn();
   const view = renderSvelte(CjkRegionMenu, {
-    lang: 'en',
     preference: 'auto',
     onPreference: vi.fn(),
     onClose,

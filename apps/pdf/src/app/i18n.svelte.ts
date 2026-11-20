@@ -66,10 +66,11 @@ function lookup(table: Strings, lng: Lang, key: string, count: unknown): string 
  * The string for `key` in the current language, its shortcuts in the system's form and its
  * `{placeholders}` filled from `params`; English where the language lacks it.
  */
-export function t(key: Key, params?: Params): string {
+export function t(key: Key | (string & {}), params?: Record<string, unknown>): string {
   const lng = current;
   const count = params?.count;
   const own = lookup(tables[lng] ?? en, lng, key, count);
   const text = own ?? lookup(en, 'en', key, count) ?? key;
-  return format(platformShortcuts(text, own === undefined ? 'en' : lng), params, lng);
+  // a parameter is shown as its text; tests/app/i18n-keys.test.ts checks the literal keys
+  return format(platformShortcuts(text, own === undefined ? 'en' : lng), params as Params, lng);
 }

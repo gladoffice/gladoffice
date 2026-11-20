@@ -4,7 +4,6 @@
  * (docs/spec/pdf-agent.md, Context, summaries and confirmations).
  */
 
-import type { Params } from '@gladoffice/i18n';
 import { t, type Key } from '@/app/i18n.svelte';
 
 type Input = Record<string, unknown>;
@@ -18,9 +17,7 @@ export function pageList(pages: unknown): string | null {
 /** A step summary string in the interface language (src/locales, aiSteps). */
 type Within<K, P extends string> = K extends `${P}${infer R}` ? R : never;
 type StepKey = Within<Key, 'aiSteps.'>;
-// tool inputs are unchecked: a value is shown as its text, as before
-const say = (key: StepKey, params?: Record<string, unknown>) =>
-  t(`aiSteps.${key}`, params as Params | undefined);
+const say = (key: StepKey, params?: Record<string, unknown>) => t(`aiSteps.${key}`, params);
 /** "page 3" or "pages 1, 9"; an empty string when the input names no page. */
 function pagesOf(input: Input): string {
   if (Number.isSafeInteger(input.page)) return say('pageOne', { pages: input.page });

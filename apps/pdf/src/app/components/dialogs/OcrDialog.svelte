@@ -1,11 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t } from '@/web-svelte/reactive';
+  import { lang as uiLanguage, t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { t } from '@/app/i18n.svelte';
   import {
     OCR_LANGUAGES,
     rememberedOcrLanguage,
@@ -16,7 +15,7 @@
   import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
   // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
-  let lang = $state(rememberedOcrLanguage(lang() || 'en'));
+  let lang = $state(rememberedOcrLanguage(uiLanguage() || 'en'));
   let scope = $state(defaultScope('all'));
   let skip = $state(true);
   const pages = $derived(resolveScope(scope));
