@@ -156,7 +156,8 @@ search's own code in every editor (the editors' toast hosts differ).
   `toolbar`; Run is offered unless it is a value picker (an input, select, slider, spin button,
   combobox or listbox popup, or marked `data-picker`), a menu's or popover's button
   (`aria-haspopup` menu or true, which only opens what holds the commands, like a submenu
-  parent) or listed in `noRun`; a key at the end of a name or tooltip is the shortcut. The editor's menu bar models add their rows
+  parent) or listed in `noRun`; a ScreenTip's key line (`data-tip-kbd`) or a key at the end of a name or tooltip is the
+  shortcut. The editor's menu bar models add their rows
   (menu rows first, so a command that is a row and a button is shown in its menu); English
   names come by key from the editor's dictionaries ([interface language, English] pairs). The
   editor gives only data: its root, its menu bars, its dictionaries, `noRun`, `skip`, and

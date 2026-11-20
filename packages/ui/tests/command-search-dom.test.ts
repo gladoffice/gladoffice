@@ -29,7 +29,7 @@ function editor() {
     </div>
     <div role="tablist"><button role="tab" id="tab-home">Home</button></div>
     <div role="tabpanel" aria-labelledby="tab-home">
-      <div role="group" aria-label="Paragraph"><button data-command="para.left" aria-label="Align left"></button></div>
+      <div role="group" aria-label="Paragraph"><button data-command="para.left" aria-label="Align left" data-tip="Align left" data-tip-kbd="Ctrl+L"></button></div>
     </div>`
   const run = vi.fn()
   const menus: MenuBarMenu[] = [
@@ -95,7 +95,12 @@ it('the generic adapter lists drawn controls and menu rows with their names, pla
   expect(byId['text.code']).toBeDefined()
   expect(byId['text.gone']).toBeUndefined()
   // a ribbon control: its tab and group as its path
-  expect(byId['para.left']).toMatchObject({ path: ['Home', 'Paragraph'], place: 'ribbon' })
+  // its ScreenTip's key line is its shortcut
+  expect(byId['para.left']).toMatchObject({
+    path: ['Home', 'Paragraph'],
+    place: 'ribbon',
+    shortcut: 'Ctrl+L',
+  })
   // the shared parts are not the editor's
   expect(byId['quick.undo']).toBeUndefined()
   expect(byId['view.zoom']!.place).toBe('shortcut')

@@ -78,6 +78,9 @@ function nameOf(control: Element): string {
 
 /** The key a control's label or tooltip shows at its end. */
 function keyOf(control: Element): string | undefined {
+  // a ScreenTip's own key line (screentip.ts)
+  const tipKey = control.getAttribute('data-tip-kbd')
+  if (tipKey) return tipKey
   for (const text of [
     control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip,
     control.getAttribute('aria-label'),
