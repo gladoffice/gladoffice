@@ -206,7 +206,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A 3D scene (.glb; also reads .gltf, .obj, .stl): settings, node count and triangles, the node tree (id, kind, name, transform in metres and degrees unless default, shape or recipe and params, material, light or camera) and any animation (duration, fps, model clips, tracks with key counts). model3d_apply targets its ids.',
+      'A 3D scene (.glb; also reads .gltf, .obj, .stl): settings, node count and triangles, the node tree (id, kind, name, transform in metres and degrees unless default, shape or recipe and params, material, light or camera) and any animation (duration, fps, clips, key counts per track). model3d_apply targets its ids.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
     options: [
       'node',
@@ -398,18 +398,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     name: 'tts',
     command: 'tts',
     description:
-      'Speak text offline (Chinese and English) into a WAV file (24 kHz mono), with captions on request (.srt, .vtt or .ass with word timing). Returns the length and the word times in seconds. To put speech into a sound file, use audio_apply with the tts op instead.',
+      "Speak Chinese or English text offline into a 24 kHz mono WAV, optionally with word-timed captions. Returns the length and word times (s). For speech in a sound file, use audio_apply's tts op.",
     options: [
       { key: 'text', description: 'what to say', required: true },
-      { key: 'out', description: 'the .wav path to write (required)', required: true },
-      { key: 'voice', description: 'a voice id (default: the first of the language)' },
+      { key: 'out', description: '.wav path', required: true },
+      { key: 'voice', description: 'voice id (default: the first of the language)' },
       { key: 'speed', kind: 'number', description: '0.5 to 2 (default 1)' },
-      {
-        key: 'lang',
-        choices: ['zh', 'en'],
-        description: "the text's language (default: from the text)",
-      },
-      { key: 'captions', description: 'also write captions: a .srt, .vtt or .ass path' },
+      { key: 'lang', choices: ['zh', 'en'], description: 'default: from the text' },
+      { key: 'captions', description: '.srt, .vtt or .ass path' },
       'force',
     ],
   },

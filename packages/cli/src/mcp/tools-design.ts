@@ -12,7 +12,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). The ids and page indexes are what design_apply ops target.',
+      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). design_apply ops target these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: ['page'],
   },
@@ -44,7 +44,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'check',
     images: true,
     description:
-      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay draws each page with the issues boxed and numbered.',
+      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay boxes and numbers the issues on each page.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       'page',

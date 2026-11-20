@@ -27,7 +27,7 @@ export const musicCommand: CommandDef = {
       description:
         'apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio or score file (required)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     { name: 'title', value: 'text', description: 'create: the song title (default Untitled)' },
     {
       name: 'key',

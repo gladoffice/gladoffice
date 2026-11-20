@@ -75,7 +75,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_docx',
     command: 'create',
     description:
-      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. Edits to an existing .docx go through docs_apply instead.',
+      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
     fixed: ['--type', 'docx'],
     options: [
       {
@@ -107,7 +107,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_xlsx',
     command: 'create',
     description:
-      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts and more sheets afterwards: sheet_apply.',
+      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
     fixed: ['--type', 'xlsx'],
     options: [
       {
@@ -176,7 +176,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx as 0-based blocks (paragraphs, headings, tables, images, charts) with a 200-character preview each; the block indexes are what docs_apply ops target. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text. Use full for whole block text, range to narrow.',
+      'Structure and text of a .docx as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'range',
@@ -282,7 +282,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet as raw values (0.25, date serials) with formulas keyed by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells; the result says when it truncated. stats for counts and the sheet list, formats for styling, column widths and row heights, where to list only cells of one kind.',
+      'Cells of one worksheet as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats'],
   },
@@ -362,7 +362,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'audit',
     readOnly: true,
     description:
-      'Layout audit of a .pptx: text overflow, out-of-bounds or fully off-slide elements, overlaps and stretched pictures (box aspect off the cropped source aspect by more than 5%) per slide, with the element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
+      'Layout audit of a .pptx per slide: text overflow, out-of-bounds or off-slide elements, overlaps and stretched pictures (aspect off the cropped source by over 5%), with element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       'slide',
@@ -379,7 +379,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, which is checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it directly when the files were written by other means.',
+      'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it for files written by other means.',
     positionals: [{ key: 'file', description: 'path of outline.json or a page .json' }],
     options: [{ key: 'outline_file', option: 'outline' }, 'page'],
   },
@@ -388,7 +388,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'replace',
     description:
-      'Rebuild one slide of a .pptx from a one-page spec file on disk (a deck the staged flow built); the other slides keep their ids and content, the rebuilt slide gets a new id (detail.id). deck_replace does the same from an inline page.',
+      'Rebuild one slide of a .pptx the staged flow built from a one-page spec file on disk; other slides keep their ids and content, the rebuilt one gets a new id (detail.id). deck_replace does this from an inline page.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },

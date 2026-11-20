@@ -21,7 +21,7 @@ export const textCommand: CommandDef = {
     { name: 'dry-run', description: 'apply: validate the ops without writing' },
     ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
-    { name: 'force', description: 'overwrite an existing --out file' },
+    { name: 'force', description: 'overwrite the --out file' },
   ],
   run: (args, ctx) => import('./text-run').then((m) => m.run(args, ctx)),
 }

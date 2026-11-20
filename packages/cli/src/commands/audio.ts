@@ -18,7 +18,7 @@ export const audioCommand: CommandDef = {
       description:
         'apply: write here (.wav, .flac or .mp3) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     {
       name: 'target',
       value: 'lufs',
