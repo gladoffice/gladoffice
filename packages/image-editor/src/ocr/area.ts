@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// What Recognise text reads (docs/spec/image-editor.md, Recognise text): the visible picture in
+// What Recognize text reads (docs/spec/image-editor.md, Recognize text): the visible picture in
 // the selection's box, or the whole picture, laid on white, with what lies outside the
 // selection's mask white too.
 import type { PictureDoc } from '../doc'

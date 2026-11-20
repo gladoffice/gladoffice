@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Recognise text (docs/spec/image-editor.md, Recognise text): the language, the area, then
-     Recognise; the text in a read-only box with Copy, and Add as text layers. The editor's
+<!-- Recognize text (docs/spec/image-editor.md, Recognize text): the language, the area, then
+     Recognize; the text in a read-only box with Copy, and Add as text layers. The editor's
      notice shows the progress with its Cancel while the text is read. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
@@ -10,7 +10,7 @@
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import { ocrArea } from './area'
-  import { recognise as read } from './engine'
+  import { recognize as read } from './engine'
   import { lineSpec, linesOf, textOf, type LineStyle, type OcrLine } from './lines'
   import { ocrText, type OcrKey } from './strings.svelte'
 
@@ -34,7 +34,7 @@
   /** stops the reading: the notice's Cancel and Escape, closing the dialog */
   let stop: AbortController | null = null
 
-  async function recognise() {
+  async function recognize() {
     if (ctx.busy) return
     phase = 'running'
     copied = false
@@ -92,7 +92,7 @@
     if (e.key !== 'Enter' || (e.target as Element).closest('button')) return
     e.preventDefault()
     e.stopPropagation()
-    if (phase !== 'running') void recognise()
+    if (phase !== 'running') void recognize()
   }
 </script>
 
@@ -125,7 +125,7 @@
       <button type="button" onclick={copy} data-pe-ocr-copy>{copied ? ot('ocrCopied') : ctx.t('copy')}</button>
       <button type="button" onclick={addLayers} data-pe-ocr-add>{ot('ocrAddLayers')}</button>
     {/if}
-    <button type="button" class="gladoffice-dialog-primary" onclick={recognise} disabled={phase === 'running'} data-pe-ocr-recognise
+    <button type="button" class="gladoffice-dialog-primary" onclick={recognize} disabled={phase === 'running'} data-pe-ocr-recognise
       >{ot('ocrRecognise')}</button
     >
   </div>

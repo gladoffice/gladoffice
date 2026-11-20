@@ -65,7 +65,7 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   the converter package (`convert/` with `manifest.json`), or to an empty value for a
   quick local build without it. Unset, the build stops, so a release never ships without
   the converter by accident. On the build machine the package is
-  `../convert-release-2026-10-15/convert`; CI downloads it from the release asset pinned
+  `../convert-release-2026-11-13/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
 
 ## Web-only features
@@ -375,7 +375,12 @@ writes `latest.json` (`scripts/latest-json.mjs`) to the release and builds the s
 apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its
 debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The converter package is uploaded once by hand
 to that release (`gh release upload <tag> <asset>`); it changes only when the converter
-does. A tag is built only after the release gate (`release-gate.yml`: the commit passed the
+does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20261015`) to
+`convert-20261113.tar.gz` (tag `assets-20261113`, 108,602,949 B): the 2026-11-13 package the
+web build carries, which also reads Pages, Numbers, Keynote, Visio and Publisher
+([viewers.md](viewers.md), More formats). The tarball is that `convert/` folder packed as
+`tar --sort=name --mtime='2026-11-13 00:00:00Z' --owner=0 --group=0 --numeric-owner -cf - convert | gzip -n -9`,
+so packing the same folder again gives the same hash. A tag is built only after the release gate (`release-gate.yml`: the commit passed the
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
 installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and `latest.json` is checked
@@ -397,7 +402,7 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 | `.deb`                                                      | 198 MiB             |
 | AppImage (also carries WebKitGTK and its libraries)         | 280 MiB             |
 | NSIS installer                                              | 198 MiB             |
-| Converter package release asset (`convert-20261015.tar.gz`) | 108 MB              |
+| Converter package release asset (`convert-20261113.tar.gz`) | 109 MB              |
 
 Without the converter, OCR and Remove Background the packages would be about 170 MB
 smaller; downloading them on first launch was rejected (What the app carries).
