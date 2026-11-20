@@ -8,7 +8,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, Model3dElement } from '../../types'
 import { forEachElement } from '../../utils/pages'
-import { glbBytes, glbJson } from '../glb'
+import { glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 
 const VIEWER_FILE = 'js/model-viewer.js'
 

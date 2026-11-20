@@ -21,7 +21,7 @@ import {
   orbitOf,
   posterKey,
 } from './camera'
-import { glbBounds, glbBytes } from './glb'
+import { glbBounds, glbBytes } from '@gladoffice/scene3d-core/embed'
 import { clearPosterCache, renderPoster, type DrawPoster } from './poster'
 import { refreshPoster } from './refresh'
 import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'

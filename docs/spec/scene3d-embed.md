@@ -70,7 +70,7 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   undo step (`noHistory`): undo brings back the camera with the poster drawn for it. Posters
   are cached by GLB and key for the session, so undo, redo and duplicates draw nothing.
   `renderPoster(el, { draw })` takes the drawing function as an option; the default loads
-  `src/model3d/draw.ts` (three.js, core's `./io` and `./render`) on first use.
+  `@gladoffice/scene3d-core/embed/draw` (three.js, core's `./io` and `./render`) on first use.
 - **Wherever WebGL is not running** the poster is the element: the canvas, thumbnails, the
   slide sorter, Present, print, PNG, JPEG, PDF, SVG (an `<image>`) and video exports, and the
   HTML export. While a poster is missing a light frame with a cube icon stands in; the poster

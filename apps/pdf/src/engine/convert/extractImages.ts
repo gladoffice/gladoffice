@@ -3,7 +3,7 @@
 import type { PdfDocument } from '../pdfium/document';
 import { readBytes, readF32, readI32, readU32, readUtf8, withAlloc } from '../pdfium/memory';
 import { FPDF_PAGEOBJ_IMAGE } from '../pdfium/text';
-import { encodeRgbaAsPng } from './png';
+import { encodeRgbaAsPng } from '../text/util/externalImageEdit';
 
 interface ExtractedImage {
   pageIndex: number;
