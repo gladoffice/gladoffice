@@ -122,6 +122,7 @@ export function splitName(pattern: string, n: number, field: (key: string) => st
     PLACEHOLDER,
     (_m, key: string) =>
       field(key)
+        // eslint-disable-next-line no-control-regex -- control characters are not allowed in file names
         .replace(/[\\/:*?"<>|\0-\x1f]+/g, '-')
         .trim() || String(n),
   )
