@@ -2,7 +2,7 @@
 /** Browser conversion of a PDF to an Office file; the work runs in office.worker.ts. */
 import { pdfiumSource } from '../pdfium/module';
 import type { OfficeRequest, OfficeResponse } from './office.worker';
-import { browserOcrAssets } from '../ocr/browserAssets';
+import { browserOcrAssets } from '@gladoffice/ocr/browser-assets';
 
 export type OfficeTarget = 'docx' | 'pptx' | 'xlsx';
 
