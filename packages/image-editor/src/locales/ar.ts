@@ -64,7 +64,9 @@ export default {
   background: 'الخلفية',
   zoomIn: 'تكبير',
   zoomOut: 'تصغير',
-  fit: 'ملاءمة',
+  zoomLevel: 'Zoom level',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit width & height',
   pictureSize: '{width} × {height} بكسل',
   cannotOpen: 'لا يمكن فتح هذه الصورة هنا.',
   heicUnsupported:

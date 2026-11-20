@@ -37,7 +37,10 @@ function readsPicture(doc: PictureDoc) {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
 }
 
-const zoom = (root: HTMLElement) => root.querySelector('[data-pe-zoom]')!.textContent
+/** the status bar's zoom group's percentage (the group loads after the first open: `opened`) */
+const zoom = (root: HTMLElement) => root.querySelector('[data-zoom-percent]')?.textContent?.trim()
+const opened = (root: HTMLElement) =>
+  waitFor(() => expect(root.querySelector('[data-zoom-percent]')).not.toBeNull())
 
 /** a click (down and up) on the canvas at viewport point (x, y) */
 async function click(canvas: Element, x: number, y: number, init: PointerEventInit = {}) {
@@ -68,6 +71,7 @@ async function drag(canvas: Element, [x0, y0]: number[], [x1, y1]: number[]) {
 describe('zoom keys and the status bar', () => {
   it('Ctrl+= and + zoom in, Ctrl+- and - zoom out, Ctrl+0 fits and Ctrl+1 shows 100 %', async () => {
     const { root } = mountEditor()
+    await opened(root)
     // 40 × 30 in 400 × 300 at most 100 % (the harness): it opens at 100 %
     expect(zoom(root)).toBe('100%')
     await press('=', { ctrlKey: true })
@@ -87,20 +91,48 @@ describe('zoom keys and the status bar', () => {
     expect(zoom(root)).toBe('100%')
   })
 
-  it("the status bar's −, + and Fit buttons zoom out, in and to the window", async () => {
+  it('the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %', async () => {
+    // 40 × 10: the width limits Fit width, the height does not
+    const doc = new PictureDoc(40, 10, solid(40, 10, [255, 255, 255, 255]))
+    const { root } = mountEditor({ doc })
+    await opened(root)
+    // AZERTY: ) is on the Minus key; the numeric keypad's + and −
+    await press(')', { code: 'Minus', ctrlKey: true })
+    expect(zoom(root)).toBe('75%')
+    await press('+', { code: 'NumpadAdd', metaKey: true })
+    expect(zoom(root)).toBe('100%')
+    await press('=', { code: 'Equal', ctrlKey: true })
+    expect(zoom(root)).toBe('150%')
+    await press('1', { code: 'Digit1', ctrlKey: true, altKey: true })
+    expect(zoom(root)).toBe('100%')
+    // the harness zooms a small picture in no further than 100 %
+    await press('-', { code: 'Minus', ctrlKey: true })
+    await press('º', { code: 'Digit0', ctrlKey: true, altKey: true })
+    expect(zoom(root)).toBe('100%')
+    // a field keeps them for its text
+    const field = root.appendChild(document.createElement('input'))
+    await press('=', { code: 'Equal', ctrlKey: true }, field)
+    expect(zoom(root)).toBe('100%')
+    field.remove()
+  })
+
+  it("the status bar's −, + and the two fits zoom out, in and to the window", async () => {
     const { root } = mountEditor()
+    await opened(root)
     const button = (label: string) =>
-      root.querySelector<HTMLButtonElement>(`.pe-status button[aria-label="${label}"]`)!
+      [...root.querySelectorAll<HTMLButtonElement>('.pe-status button')].find(
+        (b) => b.getAttribute('aria-label') === label,
+      )!
     await fireEvent.click(button('Zoom in'))
     expect(zoom(root)).toBe('150%')
     await fireEvent.click(button('Zoom in'))
     expect(zoom(root)).toBe('200%')
     await fireEvent.click(button('Zoom out'))
     expect(zoom(root)).toBe('150%')
-    const fit = [...root.querySelectorAll<HTMLButtonElement>('.pe-status button')].find(
-      (b) => b.textContent === 'Fit',
-    )!
-    await fireEvent.click(fit)
+    await fireEvent.click(button('Fit width & height'))
+    expect(zoom(root)).toBe('100%')
+    await fireEvent.click(button('Zoom in'))
+    await fireEvent.click(button('Fit width'))
     expect(zoom(root)).toBe('100%')
   })
 })
@@ -110,6 +142,7 @@ describe('pan and zoom by pointer', () => {
     const doc = columns()
     readsPicture(doc)
     const { root, $ } = mountEditor({ doc })
+    await opened(root)
     const canvas = $('[data-pe-canvas]')!
     const foreground = () => $<HTMLInputElement>('[data-pe-foreground]')!.value
     // at 100 % the picture's left edge is at x = 180: x = 190 is column 10
@@ -136,6 +169,7 @@ describe('pan and zoom by pointer', () => {
 
   it('the Zoom tool zooms in about the click and out with Alt; Ctrl+Space held zooms in', async () => {
     const { root, $ } = mountEditor()
+    await opened(root)
     const canvas = $('[data-pe-canvas]')!
     await press('z')
     await click(canvas, 200, 150)

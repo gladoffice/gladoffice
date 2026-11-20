@@ -8,18 +8,29 @@ export interface View {
   y: number
 }
 
-const MIN_ZOOM = 0.1
-const MAX_ZOOM = 32
+export const MIN_ZOOM = 0.1
+export const MAX_ZOOM = 32
 
 /**
  * the picture fitted and centred in the viewport: below 100 % when it is larger; a picture
  * that would fit at twice its size or more zooms in by the largest whole factor that fits,
- * at most `upTo` (docs/spec/image-editor.md, Zoom and pan: a small picture opens zoomed in)
+ * at most `upTo` (docs/spec/image-editor.md, Zoom and pan: a small picture opens zoomed in).
+ * `width`: Fit width, by the width alone; a picture then taller than the viewport starts at
+ * its top, the margin above it.
  */
-export function fit(width: number, height: number, vw: number, vh: number, margin = 24, upTo = 1): View {
-  const fits = Math.min((vw - 2 * margin) / width, (vh - 2 * margin) / height)
+export function fit(
+  width: number,
+  height: number,
+  vw: number,
+  vh: number,
+  margin = 24,
+  upTo = 1,
+  byWidth = false,
+): View {
+  const fits = Math.min((vw - 2 * margin) / width, byWidth ? Infinity : (vh - 2 * margin) / height)
   const zoom = fits >= 1 ? Math.min(Math.max(1, upTo), Math.floor(fits)) : Math.max(MIN_ZOOM, fits)
-  return { zoom, x: (vw - width * zoom) / 2, y: (vh - height * zoom) / 2 }
+  const y = byWidth && height * zoom > vh - 2 * margin ? margin : (vh - height * zoom) / 2
+  return { zoom, x: (vw - width * zoom) / 2, y }
 }
 
 /** the most a fit zooms a small picture in: 800 % */

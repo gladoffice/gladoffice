@@ -44,6 +44,19 @@ const commandRow = (ed: EditorState, command: CommandDef): Row => ({
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
 
+/**
+ * Fit canvas to content right under Canvas size…, in the size pack's group (owner decision,
+ * 2026-11-20); a group of its own when no pack brings Canvas size…
+ */
+function withFitCanvas(ed: EditorState, packs: Section[]): Section[] {
+  const fit: Row = { id: 'fit-canvas', label: ed.t('fitCanvas'), run: () => void fitCanvas(ed), disabled: ed.busy, mark: 'data-pe-fit-canvas' }
+  const sized = packs.findIndex((section) => section.some((row) => row.id === 'canvasSize'))
+  if (sized < 0) return [...packs, [fit]]
+  return packs.map((section, at) =>
+    at === sized ? section.flatMap((row) => (row.id === 'canvasSize' ? [row, fit] : [row])) : section,
+  )
+}
+
 function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boolean): Section[] {
   const turn = (id: string, label: Key, way: Parameters<typeof turnImage>[1], mark: string): Row => ({
     id,
@@ -86,7 +99,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
           ]
         : id === 'image'
           ? [
-              ...packSections(ed, 'image'),
+              ...withFitCanvas(ed, packSections(ed, 'image')),
               [
                 turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
                 turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
@@ -94,7 +107,6 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 rotateAngleRow(ed),
                 turn('flip-horizontal', 'flipH', 'flipH', 'data-pe-flip-image-h'),
                 turn('flip-vertical', 'flipV', 'flipV', 'data-pe-flip-image-v'),
-                { id: 'fit-canvas', label: ed.t('fitCanvas'), run: () => void fitCanvas(ed), disabled: ed.busy, mark: 'data-pe-fit-canvas' },
               ],
               [
                 {

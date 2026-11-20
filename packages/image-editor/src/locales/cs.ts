@@ -64,7 +64,9 @@ export default {
   background: 'Pozadí',
   zoomIn: 'Přiblížit',
   zoomOut: 'Oddálit',
-  fit: 'Přizpůsobit',
+  zoomLevel: 'Zoom level',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit width & height',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Tento obrázek nelze zde otevřít.',
   heicUnsupported:

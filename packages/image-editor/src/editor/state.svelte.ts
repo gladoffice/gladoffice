@@ -219,6 +219,8 @@ export class EditorState {
   barMenu = $state<string | null>(null)
   popup = $state<HTMLDivElement>()
   shortcutsOpen = $state(false)
+  /** what a shared Ctrl/⌘ zoom key does (it returns the new view); set when the status bar's zoom group loads (ZoomBar.svelte) */
+  zoomKey?: (e: KeyboardEvent) => (() => unknown) | undefined
   /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */
   layersOpen = $state(false)
 
@@ -312,9 +314,9 @@ export class EditorState {
     this.starting = starting
   }
 
-  /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
-  fit = (width: number, height: number, vw: number, vh: number) =>
-    fitTo(width, height, vw, vh, 24, this.host.zoomUpTo)
+  /** the picture fitted in the viewport, a small one zoomed in; `byWidth`: Fit width (Zoom and pan) */
+  fit = (width: number, height: number, vw: number, vh: number, byWidth = false) =>
+    fitTo(width, height, vw, vh, 24, this.host.zoomUpTo, byWidth)
   /** a share as a percentage in the UI language's number format */
   percent = (share: number) =>
     new Intl.NumberFormat(this.code, { style: 'percent', maximumFractionDigits: 0 }).format(share)

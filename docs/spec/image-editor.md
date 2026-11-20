@@ -126,19 +126,45 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
-  zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
-  drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  (which arrives as Ctrl+wheel) zooms about the pointer over the canvas (10 %–3200 %), the
+  wheel scrolls, Space-drag or a middle-button drag pans. Past 200 % pixels draw sharp.
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
-  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit and
-  Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so a 16 × 16
-  icon fills a good part of the window instead of being a speck; a picture that fits at
-  100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as before.
-  Whole factors keep every pixel the same size on screen. **Status bar** (#17, I-N7): the
-  percentage is a button that sets 100 % (as Ctrl/⌘+1), and while a selection exists the
-  size of its bounds shows beside the picture's size ("Selection 120 × 80 px").
+  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
+  & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
+  a 16 × 16 icon fills a good part of the window instead of being a speck; a picture that
+  fits at 100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as
+  before. Whole factors keep every pixel the same size on screen.
+  **Zoom keys** (owner request, 2026-11-20): the shared `zoomKey` (`@gladoffice/ui/zoom-keys`,
+  editors.md, Zoom keys), wherever focus is in the editor except in a text field:
+  Ctrl/⌘+= (or +) and Ctrl/⌘+− step the zoom in and out, Ctrl/⌘+0 is Fit width & height,
+  Ctrl/⌘+Alt+0 Fit width (as in the design and PDF editors; it was 100 % before) and
+  Ctrl/⌘+Alt+1 100 % (Ctrl/⌘+1 too where the page gets it: a browser tab keeps Ctrl+1, so
+  Ctrl/⌘+Alt+1 is the 100 % key that always works), by key or key code (`Equal`, `Minus`,
+  `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`, `Digit1`), so any layout works; the
+  browser never zooms the page with them. Plain + and − still step the zoom.
+  **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
+  selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
+  **Keyboard shortcuts** button, then the shared zoom group
+  (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
+  button sits right before Zoom out, where Present sits there): Zoom out, the slider
+  (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
+  centre it snaps to 100 %), Zoom in, the editable percentage (a click turns it into a
+  field: Enter applies the typed percent, clamped to 10–3200 %, Escape restores), **Fit
+  width** and **Fit width & height**, their tooltips ending with their keys. Below 640 px
+  the slider is hidden, as in the other editors. The group loads after the editor's first
+  open (Budgets): its chunk is the shared `ZoomGroup` one that Music and SVG load too.
+  **The fits** mean what they mean in the design editor: Fit width & height is the fit a
+  picture opens with (the whole picture inside the canvas, a small one zoomed in as
+  above); Fit width fills the canvas's width with the picture's width (by the same whole
+  factors up to 800 % for a small picture), and a picture then taller than the canvas
+  starts at its top, the fit margin above it.
   Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
-800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
-percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
+800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
+the width and starts a tall picture at its top`, `the status bar's zoom group reads
+keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height`, `the
+percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
+while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
+fits the width and Ctrl+Alt+1 shows 100 %`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.
@@ -600,7 +626,8 @@ form of the platform.
 | Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
 | Ctrl+M, Ctrl+L; Ctrl+U; Ctrl+I; Ctrl+Shift+U | curves; hue/saturation; invert colours; desaturate                                                                                        |
 | Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo (inside a pending operation: its last adjustment, then the operation); redo (step forward); step backward                            |
-| Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
+| Ctrl+0; Ctrl+Alt+0; Ctrl+1, Ctrl+Alt+1       | fit width & height; fit width; 100 %                                                                                                      |
+| Ctrl+=, Ctrl+−                               | zoom in, out (`+` and `−` alone too; by key code: Zoom keys)                                                                              |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                               |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
@@ -1185,7 +1212,11 @@ the canvas and undo brings it back`.
   no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
 edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
-picture as it is`.
+picture as it is`. **Its place** (owner decision, 2026-11-20): the row is no longer after
+the rotate and flip rows but right under Canvas size…, in the group of Image size… and
+Canvas size…; the rotate and flip rows stay a group of their own. Acceptance
+(`tests/image-size.test.ts`): `the Image menu reads Image size…, Canvas size…, Fit canvas
+to content in one group, then rotate and flip`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -1380,6 +1411,12 @@ with a permissive licence); load everything on use.
   opened animated file) or the Animation button is first pressed; the first open keeps
   only that button and the strip's place under the canvas. Its budget is the first open's
   93 KiB cap, never raised for it.
+- **The status bar's zoom group loads after the first open** (2026-11-20): the shared
+  `ZoomGroup` chunk (about 2 KiB Brotli, the one Music and SVG load after their first
+  open) is imported when the status bar first shows, so it is not in the first open; the
+  status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
+  which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
+  chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
