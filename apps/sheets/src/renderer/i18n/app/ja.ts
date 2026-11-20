@@ -1302,4 +1302,5 @@ export const ja = {
   appPicture: '画像',
   appClipboardAccess: 'GladOfficeによるクリップボードへのアクセスを許可してください。',
   appAdvancedOptions: '詳細オプション',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>

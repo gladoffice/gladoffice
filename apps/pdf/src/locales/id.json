@@ -227,7 +227,8 @@
     "nextPage": "Halaman berikutnya",
     "zoomLevel": "Tingkat zoom",
     "fitWidth": "Sesuaikan lebar",
-    "fitWidthHeight": "Sesuaikan lebar dan tinggi"
+    "fitWidthHeight": "Sesuaikan lebar dan tinggi",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

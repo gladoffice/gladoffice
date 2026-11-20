@@ -227,7 +227,8 @@
     "nextPage": "Volgende pagina",
     "zoomLevel": "Zoomniveau",
     "fitWidth": "Aanpassen aan breedte",
-    "fitWidthHeight": "Aanpassen aan breedte en hoogte"
+    "fitWidthHeight": "Aanpassen aan breedte en hoogte",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

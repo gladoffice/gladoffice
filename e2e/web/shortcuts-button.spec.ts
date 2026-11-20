@@ -17,6 +17,9 @@ const kinds: { kind: Kind; route: string }[] = [
   { kind: 'music', route: 'music' },
   { kind: 'docs', route: 'docs' },
   { kind: 'svg', route: 'svg' },
+  // owner decision, 2026-11-20: Sheets and PDF too, with no key in the tooltip
+  { kind: 'sheets', route: 'sheet' },
+  { kind: 'pdf', route: 'pdf' },
 ]
 
 for (const { kind, route } of kinds)
@@ -27,7 +30,10 @@ for (const { kind, route } of kinds)
     const root = await editor(page, kind)
     const button = root.locator('[data-shortcuts-button]:visible')
     await expect(button).toHaveCount(1)
-    await expect(button).toHaveAttribute('title', /\((\?|Ctrl\+\/|⌘\/)\)$/)
+    await expect(button).toHaveAttribute(
+      'title',
+      kind === 'sheets' || kind === 'pdf' ? 'Keyboard shortcuts' : /\((\?|Ctrl\+\/|⌘\/)\)$/,
+    )
     // the control right after it, in the same bar, is Zoom out (the zoom group loads after
     // the first open)
     await expect(root.locator('[data-zoom-group]')).toBeVisible()

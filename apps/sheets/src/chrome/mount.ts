@@ -17,7 +17,7 @@ interface MountedChrome {
  * GladOffice app hosts the page (`Platform.app`), not a browser tab.
  */
 export function mountChrome(target: HTMLElement, lang: Lang, inApp = false): MountedChrome {
-  const chrome = new SheetsChrome(lang)
+  const chrome = new SheetsChrome(lang, inApp)
   const removeKeys = installKeyboard(chrome, inApp)
   const app = mount(Chrome, { target, context: chromeContext(chrome) })
   flushSync()

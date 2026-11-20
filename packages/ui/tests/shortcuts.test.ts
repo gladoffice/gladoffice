@@ -61,6 +61,16 @@ it('the shortcuts button shows another key in its tooltip', () => {
   )
 })
 
+it('the shortcuts button with no key shows its name alone', () => {
+  host = mount(ShortcutsButton, {
+    target: document.body,
+    props: { label: 'Keyboard shortcuts', keys: '', onclick: () => {} },
+  })
+  expect(document.querySelector<HTMLButtonElement>('[data-shortcuts-button]')!.title).toBe(
+    'Keyboard shortcuts',
+  )
+})
+
 it("the shortcuts dialog shows each group's rows with their keys", () => {
   host = mount(ShortcutsDialog, {
     target: document.body,

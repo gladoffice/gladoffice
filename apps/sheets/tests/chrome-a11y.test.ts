@@ -3,7 +3,7 @@
 // What assistive tech reads from the Sheets chrome: names, and states that are not
 // shown by colour alone.
 import { flushSync, tick } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Chrome from '../src/chrome/Chrome.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import StatusBar from '../src/chrome/StatusBar.svelte'
@@ -142,6 +142,40 @@ describe('status bar zoom', () => {
     // the slider's ends
     slider().dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
     expect(mounted.commands.at(-1)).toBe('zoom:10')
+  })
+
+  it('the shortcuts button is the last control before Zoom out and opens the list', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    mounted = mountChromePart(StatusBar, {}, { snapshot: { zoomPercent: 100 } })
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        '.status-right button, .status-right [role="slider"]',
+      ),
+    ]
+    const help = controls[controls.indexOf(button('Zoom out')) - 1]!
+    expect(help.hasAttribute('data-shortcuts-button')).toBe(true)
+    expect(help.getAttribute('aria-label')).toBe('Keyboard shortcuts')
+    // no key opens the list in Sheets: the tooltip is the name alone
+    expect(help.title).toBe('Keyboard shortcuts')
+    click(help)
+    const list = await vi.waitFor(
+      () => {
+        const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]')
+        expect(found).not.toBeNull()
+        return found!
+      },
+      { timeout: 15_000 },
+    )
+    expect(list.querySelector('h2')?.textContent).toBe('Keyboard shortcuts')
+    const bold = list.querySelector('[data-shortcut-row="bold"]')!
+    expect(bold.querySelector('dt')?.textContent).toBe('Bold')
+    expect(bold.querySelector('kbd')?.textContent).toMatch(/^(Ctrl\+B|⌘B)$/)
+    expect(list.querySelectorAll('h3').length).toBe(10)
+    list.querySelector<HTMLButtonElement>('[data-close]')!.click()
+    flushSync()
+    expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
   })
 
   it('Sheets status bar view icons are lucide icons in 28 px buttons with the checked view', () => {

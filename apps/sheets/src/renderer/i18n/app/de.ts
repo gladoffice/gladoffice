@@ -1308,4 +1308,5 @@ export const de = {
   appPicture: 'Bild',
   appClipboardAccess: 'Bitte erlauben Sie GladOffice den Zugriff auf Ihre Zwischenablage.',
   appAdvancedOptions: 'Erweiterte Optionen',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>

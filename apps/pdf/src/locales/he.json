@@ -227,7 +227,8 @@
     "nextPage": "העמוד הבא",
     "zoomLevel": "רמת זום",
     "fitWidth": "התאמה לרוחב",
-    "fitWidthHeight": "התאמה לרוחב ולגובה"
+    "fitWidthHeight": "התאמה לרוחב ולגובה",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

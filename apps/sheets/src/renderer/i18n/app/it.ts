@@ -1302,4 +1302,5 @@ export const it = {
   appPicture: 'Immagine',
   appClipboardAccess: 'Consenti a GladOffice di accedere agli appunti.',
   appAdvancedOptions: 'Opzioni avanzate',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>
