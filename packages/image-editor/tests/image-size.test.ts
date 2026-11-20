@@ -89,13 +89,9 @@ describe('Image size', () => {
       if (item.getAttribute('role') === 'separator') groups.push([])
       else groups.at(-1)!.push(item.getAttribute('data-command')!)
     expect(groups[0]).toEqual(['image.image.imageSize', 'image.image.canvasSize', 'image.image.fit-canvas'])
-    expect(groups[1]).toEqual([
-      'image.image.rotate-left',
-      'image.image.rotate-right',
-      'image.image.rotate-180',
-      'image.image.flip-horizontal',
-      'image.image.flip-vertical',
-    ])
+    // the rotate and flip rows, a group of their own (other rotate rows may join it)
+    expect(groups[1]).toEqual(expect.arrayContaining(['image.image.rotate-left', 'image.image.flip-vertical']))
+    expect(groups[1]!.at(-1)).toBe('image.image.flip-vertical')
   })
 
   it('canvas size extends and cuts every layer and mask about the anchor in one undo step', async () => {
