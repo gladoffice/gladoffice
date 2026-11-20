@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-right-pixel
+name: Stone tile, right side
+tags: masonry, stone, wall, edge, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-stone piece right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+DDDDDDDDDDDDDDDD
+LLLLLLLDLLLLLLSD
+SSSSSSSDLSSSSSSD
+SSSSSSSDLSSSSSSD
+SSSSSSSDLSSSSSSD
+DDDDDDDDDDDDDDDD
+LLLLLLLLLLLDLLSD
+SSSSSSSSSSSDLSSD
+SSSSSSSSSSSDLSSD
+SSSSSSSSSSSDLSSD
+DDDDDDDDDDDDDDDD
+LLLLDLLLLLLLLLSD
+SSSSDLSSSSSSSSSD
+SSSSDLSSSSSSSSSD
+SSSSDLSSSSSSSSSD
+DDDDDDDDDDDDDDDD

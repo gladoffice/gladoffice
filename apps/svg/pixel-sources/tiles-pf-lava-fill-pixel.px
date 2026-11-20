@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-lava-fill-pixel
+name: Lava fill
+tags: lava, magma, crust, molten, hazard
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  B = brick.light
+  G = gold
+  h = gold.light
+  R = brick
+  d = brick.shade
+pixels
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBGGGBBBBBBBBB
+BBGGBBBGBBBBBBBB
+BBBBBBBBBBRRRBBB
+BBBBBBBBBBRdRBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBhBBB
+BBBBBBBBBBBBBBBB
+BRRRBBBBhBBBBBBB
+BRdRBBBBBBBBBBBB
+BBBBBBBBBBGGGBBB
+BBBBBBBBGGBBBBBB
+BBBBBBBGBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB

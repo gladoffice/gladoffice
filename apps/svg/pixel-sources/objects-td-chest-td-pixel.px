@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-chest-td-pixel
+name: Treasure chest
+tags: chest, treasure, latch, hinge, storage
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+fps: 8
+clip: idle = closed
+clip: open = closed opening open
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  w = wood
+  l = wood.light
+  Y = sand
+  y = sand
+  d = dusk
+frame closed
+................
+................
+................
+....KKKKKKKK....
+...KlylllllyK...
+..KlyyllllyywK..
+.KlyywwwwwwyywK.
+.KlyywwwwwwyywK.
+.KKKKKKKKKKKKKK.
+.KlywYYYwwwyywK.
+.KlywYKYwwwyywK.
+.KlywYYYwwwyywK.
+.KlywwwwwwwyywK.
+.KlywwwwwwwyywK.
+.KdywddddddyywK.
+..KKKKKKKKKKKK..
+frame opening
+................
+................
+...KKKKKKKKKK...
+..KlyylllllyywK.
+..KyyllllllyywK.
+..KKKKKKKKKKKK..
+..KddYYYYYdddK..
+.KddddddddddddK.
+.KKKKKKKKKKKKKK.
+.KlywYYYwwwyywK.
+.KlywYKYwwwyywK.
+.KlywYYYwwwyywK.
+.KlywwwwwwwyywK.
+.KlywwwwwwwyywK.
+.KdywddddddyywK.
+..KKKKKKKKKKKK..
+frame open
+...KKKKKKKKKK...
+..KlylllllllywK.
+..KyylwwwwwwywK.
+..KyylwwwwwwywK.
+..KyyyywwwwyywK.
+..KKKKKKKKKKKK..
+..KdYYYYYYYYdK..
+.KdYYYYYYYYYYdK.
+.KKKKKKKKKKKKKK.
+.KlywYYYwwwyywK.
+.KlywYKYwwwyywK.
+.KlywYYYwwwyywK.
+.KlywwwwwwwyywK.
+.KlywwwwwwwyywK.
+.KdywddddddyywK.
+..KKKKKKKKKKKK..

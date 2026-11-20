@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-ladder-pixel
+name: Ladder segment
+tags: ladder, rungs, wood, climb
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: strip-y
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  S = soil
+  P = soil.light
+  D = soil.shade
+  T = stone
+pixels
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PTDPPPPPPPTD..
+..PSDDDDDDDPSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PTDPPPPPPPTD..
+..PSDDDDDDDPSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..

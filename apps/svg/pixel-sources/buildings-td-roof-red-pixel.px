@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-roof-red-pixel
+name: Red tile roof
+tags: shingles, roof, red, scallop, clay, tile
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  R = roof
+  F = clay
+pixels
+RRRRRRRRRRRRRRRR
+RFFFRRRRRFFFRRRR
+RFFRRRRRRFRRRRRR
+RRRRRRDRRRRRRRDR
+RRRRRRDRRRRRRRDR
+RDRRRDRRRDRRRDRR
+RRDDDRRRRRDDDRRR
+RFRRRRRRRFRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRFFFRRRRRFFR
+RRRRRFRRRRRRRFRR
+RRDRRRRRRRDRRRRR
+RRDRRRRRRRDRRRRR
+RDRRRDRRRDRRRDRR
+DDRRRRDDDRRRRRDD
+RRRRRRRRRRRRRRRR

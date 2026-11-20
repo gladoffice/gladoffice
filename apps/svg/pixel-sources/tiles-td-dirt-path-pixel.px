@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-dirt-path-pixel
+name: Dirt path tile
+tags: dirt, footpath, gravel, earth, ground
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  A = wood.light
+  w = wood
+  s = sand
+pixels
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAswAAAAAAAA
+AAAAAAAwwAAAsAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAsAAAAAAAAAAAAA
+AAAAAAAAAAAAwwwA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAswAAAAAAAAAAAA
+AAAwAAAAAAAAAAAA
+AAAAAAAAAsAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA

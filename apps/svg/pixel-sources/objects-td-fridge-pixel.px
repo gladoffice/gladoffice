@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-fridge-pixel
+name: Fridge
+tags: fridge, freezer, appliance, kitchen, doors
+category: objects
+view: top-down
+grid: 16x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  P = paper
+  t = stone.light
+  T = stone
+  D = dusk
+pixels
+...KKKKKKKKKK...
+..KPPPPPPPPPPK..
+.KttttttttttttK.
+.KttttttttttttK.
+.KttttttttttttK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTDPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KTTTTTTTTTTTTK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTPPPPPPPPtK.
+.KPPTDPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KPPPPPPPPPPPtK.
+.KDDDDDDDDDDDDK.
+.KDDDDDDDDDDDDK.
+..KDDKKKKKKDDK..
+...KK......KK...

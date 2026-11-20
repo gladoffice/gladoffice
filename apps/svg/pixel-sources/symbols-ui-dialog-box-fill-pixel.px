@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-dialog-box-fill-pixel
+name: Dialogue box, fill
+tags: dialogue, panel, frame, fill, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+tile: slice9 set ui-dialog piece fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  C = cloud
+pixels
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC

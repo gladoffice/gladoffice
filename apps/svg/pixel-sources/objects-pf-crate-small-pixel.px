@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-crate-small-pixel
+name: Small crate
+tags: crate, wood, brace, storage, box
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  S = stone
+  K = ink
+  p = soil.light
+  s = soil
+  d = soil.shade
+pixels
+................
+................
+................
+................
+..KKKKKKKKKKKK..
+..KpSppppppSdK..
+..KpppppppppdK..
+..KppssssppddK..
+..KppsssppdsdK..
+..KppssppdssdK..
+..KppdppdddddK..
+..KppppdssssdK..
+..KpppdsssssdK..
+..KppddddddddK..
+..KdSddddddSdK..
+..KKKKKKKKKKKK..

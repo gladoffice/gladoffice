@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-slope-up-gentle-pixel
+name: Stone gentle slope, up
+tags: ramp, stone, masonry, gradual, platformer
+category: tiles
+view: side
+grid: 32x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+..............................LL
+............................LLLL
+..........................LLLLSS
+........................LLLLSSDD
+......................LLLLSSDDLL
+....................LLLLSSDDSSSS
+..................LLLLSSDDDLSSSS
+................LLLLSSDDSSDSSSSS
+..............LLLLSSDDSSSSDSSSSS
+............LLLLSSDDDDDDDDDDDDDD
+..........LLLLSSDDDLLLLLLSSSDLLS
+........LLLLSSDDSSDLSSSSSSSSDLSS
+......LLLLSSDDSSSSDLSSSSSSSSDLSS
+....LLLLSSDDSSSSSSDSSSSSSSSSDSSS
+..LLLLSSDDSSSSSSSSDSSSSSSSSSDSSS
+LLLLSSDDDDDDDDDDDDDDDDDDDDDDDDDD

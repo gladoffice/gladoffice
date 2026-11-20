@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-checkbox-on-pixel
+name: Checkbox on
+tags: checkbox, checked, selected, control, tick
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  K = ink
+  A = stone.light
+  C = cloud
+  E = grass.shade
+  g = grass.light
+pixels
+KKKKKKKK
+KAAAAAAK
+KACCCCEK
+KgCCCEEK
+KEECEECK
+KAEEECCK
+KACECCCK
+KKKKKKKK

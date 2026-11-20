@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-slope-up-pixel
+name: Stone slope, up
+tags: ramp, stone, masonry, incline, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+...............L
+..............LL
+.............LLS
+............LLSD
+...........LLSDL
+..........LLSDSS
+.........LLSDLSS
+........LLSDDSSS
+.......LLSDSDSSS
+......LLSDDDDDDD
+.....LLSDSSDLLSS
+....LLSDSSSDLSSS
+...LLSDSSSSDLSSS
+..LLSDSSSSSDSSSS
+.LLSDSSSSSSDSSSS
+LLSDDDDDDDDDDDDD

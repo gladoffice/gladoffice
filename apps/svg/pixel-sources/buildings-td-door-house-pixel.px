@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-door-house-pixel
+name: House door
+tags: house, door, threshold, hinge, pane, wood
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  K = ink
+  D = dusk
+  S = stone
+  s = stone.light
+  H = wood
+  h = wood.light
+  A = sand
+  w = water.light
+pixels
+DhHHHDhHHHDhHHHD
+DhHKKKKKKKKKKHHD
+DhHKhhhhhhhhKSHD
+DhHKhHHDHHDhKHHD
+DhHKhHwwwwDhKHHD
+DhHKhHwwwwDhKHHD
+DhDKhHwwwwDhKHHD
+DhHKhHHDHHDhKHHD
+DhHKSSSDHHDhKHHD
+DhHKhHHDHHAhKHHD
+DhHKhHHDHHDhKDHD
+DhHKSSSDHHDhKHHD
+DhHKhHHDHHDhKHHD
+DhHKKKKKKKKKKSHD
+DhssssssssssssHD
+DhSSSSSSSSSSSSHD

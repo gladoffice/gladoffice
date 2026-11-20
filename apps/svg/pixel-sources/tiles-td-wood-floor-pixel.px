@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-wood-floor-pixel
+name: Wooden floor tile
+tags: floor, timber, plank, interior, wood
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  A = wood.light
+  w = wood
+  s = sand
+pixels
+AAAAAAAAAAAAAAAA
+AssAAwAsAAAAAAAA
+AAAAAwAAAAwwwAAA
+AwwwwwwwwwwwwwwA
+AAsssAAAAAAAAAAA
+AAAAAAAAAAAwssAA
+AAAAAAwwwAAwAAAA
+AAAAAAAAAAAwAAAA
+AwwwwwwwwwwwwwwA
+AssAAAAAAAAAAAAA
+AAAAAAAAwAAsssAA
+AAAwwAAAwAAAAAAA
+AAAAAAAAwAAAwwAA
+AwwwwwwwwwwwwwwA
+AAsssAAAAAAAAAAA
+AAAAAAAAAAAAAAAA

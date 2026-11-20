@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-wall-stone-top-pixel
+name: Stone wall top
+tags: stone, coping, cap, running, bond, masonry
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  S = stone
+  s = stone.light
+pixels
+SSSSSSSSSSSSSSSS
+SssssssSsssssssS
+SsSSsssSsssssssS
+SssSsssSssDDsssS
+SssssssSssssDssS
+SssssssSsssssssS
+SssssssSsssssssS
+SSSSSSSSSSSSSSSS
+SssSsssssssSsssS
+SssSsssssssSsssS
+SssSsssssssSsssS
+SssSssSSsssSsssS
+SssSsssssssSsssS
+SssSsssssssSSSsS
+SssSsssssssSsssS
+SSSSSSSSSSSSSSSS

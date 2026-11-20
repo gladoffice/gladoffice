@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-plant-pot-pixel
+name: Potted plant
+tags: plant, pot, bloom, leaves, houseplant
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  Y = sand
+  C = clay
+  D = dusk
+  G = leaf
+  V = leaf.shade
+  L = leaf.light
+  R = roof
+pixels
+.......KK.......
+...KK.KRRK......
+..KLLKKRRGKKKK..
+..KLLGKKGGKVVVK.
+..KKLLGKGGKGVK..
+.KGGKGLGKGGGK...
+.KGGGKGLGGGKK...
+..KGGVKVGGKGVK..
+...KKVVVGGGGK...
+...KKVVGGVKKK...
+..KYDKKVVKDDCK..
+...KCCCKKCCDK...
+...KCCCCCCCDK...
+....KCCCCCDDK...
+....KCCCCCDDK...
+.....KKKKKKK....

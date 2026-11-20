@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: CC0-1.0
+id: animals-td-jelly-cube-pixel
+name: Jelly cube, top-down
+tags: jelly, cube, hop, blue, creature, rpg
+category: animals
+view: top-down
+grid: 16x16
+palette: hearth-16
+fps: 8
+clip: hop = hop-1 hop-2 hop-3 hop-4
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  C = paper
+  B = water
+  L = water.light
+  V = water.shade
+frame hop-1
+................
+................
+................
+................
+................
+..KKKKKKKKKKKK..
+..KLCCLLLLLLLK..
+..KLLLLLLLLLLK..
+..KLLLLLLLLLLK..
+..KVVBBBBBBBBK..
+..KVVBBBBBBBBK..
+..KVVBKBBBKBBK..
+..KVVBBBKBBVVK..
+..KVVBBBBBBVVK..
+..KKKKKKKKKKKK..
+................
+frame hop-2
+................
+................
+................
+................
+................
+................
+................
+.KKKKKKKKKKKKKK.
+.KLCCLLLLLLLLLK.
+.KLLLLLLLLLLLLK.
+.KLLLLLLLLLLLLK.
+.KVVBBKBBBKBBBK.
+.KVVBBBBKBBBVVK.
+.KVVBBBBBBBBVVK.
+.KKKKKKKKKKKKKK.
+................
+frame hop-3
+..KKKKKKKKKKKK..
+..KLCCLLLLLLLK..
+..KLLLLLLLLLLK..
+..KLLLLLLLLLLK..
+..KVVBBBBBBBBK..
+..KVVBBBBBBBBK..
+..KVVBBBBBBBBK..
+..KVVBBBBBBBBK..
+..KVVBKBBBKBBK..
+..KVVBBBKBBVVK..
+..KVVBBBBBBVVK..
+..KKKKKKKKKKKK..
+................
+................
+................
+.....DDDDDD.....
+frame hop-4
+................
+................
+................
+................
+................
+................
+................
+.KKKKKKKKKKKKKK.
+.KLCCLLLLLLLLLK.
+.KLLLLLLLLLLLLK.
+.KVVLLLLLLLLLLK.
+.KVVBBKBBBKBBBK.
+.KVVBBBBKBBBVVK.
+.KVVBBBBBBBBVVK.
+.KKKKKKKKKKKKKK.
+................

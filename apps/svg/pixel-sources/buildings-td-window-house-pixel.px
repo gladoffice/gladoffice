@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-window-house-pixel
+name: House window
+tags: window, shutter, casement, frame, house
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  D = dusk
+  l = wood.light
+  w = wood
+  n = stone
+  K = ink
+  P = paper
+  u = water.light
+  b = water
+pixels
+DlwwwDlwwwDlwwwD
+DlwwwDlwwwDlwwwD
+DlwnwDlwnwDlwnwD
+DwwKKKKKKKKKKwwD
+DwwKPPPPPPPPKwwD
+DwwKPbuPbuuPKwwD
+DDDKPubPubuPKDDD
+DwwKPPPPPPPPKwwD
+DwwKPbuPbuuPKwwD
+DDDKPubPubuPKDDD
+DwwKPPPPPPPPKwwD
+DwwKKKKKKKKKKwwD
+DDDllllllllllDDD
+DlwllllllllllnwD
+DlwDDDDDDDDDDwwD
+DlwwwDlwwwDlwwwD

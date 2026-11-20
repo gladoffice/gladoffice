@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-coin-icon-pixel
+name: Coin icon
+tags: coin, gold, currency, token, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = gold.light
+  Y = gold
+  H = gold.shade
+pixels
+..KKKK..
+.KLLYYK.
+KYYYYYHK
+KYYYYYHK
+KYYYYHHK
+KYHHHYHK
+.KYYHHK.
+..KKKK..

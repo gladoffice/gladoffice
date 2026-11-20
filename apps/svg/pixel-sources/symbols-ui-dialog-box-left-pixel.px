@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-dialog-box-left-pixel
+name: Dialogue box, left
+tags: dialogue, panel, frame, border, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+tile: slice9 set ui-dialog piece left
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = water.shade
+  W = water
+  C = cloud
+pixels
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC
+KDDWCCCC

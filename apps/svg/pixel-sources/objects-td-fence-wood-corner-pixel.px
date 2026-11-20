@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-fence-wood-corner-pixel
+name: Wooden fence, corner
+tags: fence, corner, post, timber, rail, pen
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  H = wood
+  h = wood.light
+pixels
+................
+................
+....KKKKKKKK....
+....KhhhhhhK....
+....KhhhhhhK....
+....KhHHHHHKKKKK
+....KhHHHHHKhhhh
+....KhHHHHHKHHHH
+....KhHHHHHKKKKK
+....KhHHHHHK....
+....KhHHHHHKKKKK
+....KHHHHHHKhhhh
+....KKKKKKKKHHHH
+.....KhhHHKKKKKK
+.....KhhHHK.....
+.....KhhHHK.....

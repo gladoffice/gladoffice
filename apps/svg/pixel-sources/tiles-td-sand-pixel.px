@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-sand-pixel
+name: Sand tile
+tags: sand, ripple, beach, ground, desert
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  A = wood.light
+  s = sand
+  P = paper
+pixels
+ssssssssssssssss
+ssssssssssssssss
+sssssssssAAsssss
+ssPsAAAsssssssss
+ssAAssssssssssss
+sssssssssssssAAs
+ssssssssPsssssss
+ssssssssssssssss
+ssssssssssssssss
+sssssssssPsAAsss
+sssAAssssAAsssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssPsss
+ssssssAAssssssss
+ssssssssssssssss

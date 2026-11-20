@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-dialog-box-bottom-pixel
+name: Dialogue box, bottom
+tags: dialogue, panel, frame, border, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+tile: slice9 set ui-dialog piece bottom
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = water.shade
+  W = water
+  C = cloud
+pixels
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+CCCCCCCC
+WWWWWWWW
+DDDDDDDD
+DDDDDDDD
+KKKKKKKK

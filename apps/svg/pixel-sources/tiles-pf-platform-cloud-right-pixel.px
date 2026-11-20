@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-platform-cloud-right-pixel
+name: Cloud platform, right
+tags: cloud, sky, platform, puff, ledge
+category: tiles
+view: side
+grid: 16x8
+palette: meadow-24
+tile: slice3 set pf-cloud piece right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  W = cloud
+  B = sky.light
+pixels
+........WWW.....
+WWWWWWWWWWWWWW..
+WWWWWWWWWWWWWWW.
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWBBBWWW
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBB.
+...BB....BBBB...

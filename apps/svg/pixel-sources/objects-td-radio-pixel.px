@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-radio-pixel
+name: Radio
+tags: radio, grille, aerial, vintage, dial, tabletop
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  S = stone
+  s = stone.light
+  H = wood
+  h = wood.light
+  A = sand
+pixels
+..............sS
+.............s..
+.............s..
+............s...
+...........s....
+.KKKKKKKKKKKKKK.
+.KhhhhhhhhhhhhK.
+.KhHDsDHHAAKAHK.
+.KhDsssDHAAAAHK.
+.KhssDssHHHHHHK.
+.KhDsssDHssHsHK.
+.KhHDsDHHSSHSHK.
+.KDDDDDDDDDDDDK.
+.KKKKKKKKKKKKKK.
+..KKK......KKK..
+..KKK......KKK..

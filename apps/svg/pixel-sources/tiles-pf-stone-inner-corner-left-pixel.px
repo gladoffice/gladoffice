@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-inner-corner-left-pixel
+name: Stone tile, inner corner left
+tags: masonry, stone, bevel, corner, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-stone piece inner-corner-left
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+DDDDDDDDDDDDDDDL
+LLLLDLLLLLLLSDLL
+SSSSDLSSSSSSSSSS
+SSSSDLSSSSSSSSSD
+SSSSDLSSSSDLLLLL
+DDDDDDDDDDDLSSSS
+LLLLLLLLLLDLSSSS
+SSSSSSSSSSDLSSSS
+SSSSSSSSSSDSSSSS
+SSSSSSSSSSDDDDDD
+DDDDDDDDDDDLLLSS
+LLLLLLDLLLSSSSSS
+SSSSSSDLSSSSSSSS
+SSSSSSDLSSSSSSSS
+SSSSSSDLSSSSSSSS
+DDDDDDDDDDDDDDDD

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-thought-bubble-pixel
+name: Thought bubble
+tags: thought, bubble, blank, balloon, dialogue
+category: symbols
+view: icon
+grid: 24x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  W = cloud
+  S = stone.light
+pixels
+...KKK..KKKK...KKK..KK..
+..KWWWKKWWWWKKKWWWKKWWK.
+..KWWWWWWWWWWWWWWWWWWWK.
+.KWWWWWWWWWWWWWWWWWWWWK.
+KWWWWWWWWWWWWWWWWWWWWWWK
+KWWWWWWWWWWWWWWWWWWWWWWK
+KWWWWWWWWWWWWWWWWWWWWWWK
+KWWWWWWWWWWWWWWWWWWWWSSK
+.KWWWWWWWWWWWWWWWWWWWSK.
+..KKKKKWWWWWWWWWWWWWKK..
+......KWSKKWSSKKKWSSK...
+....KK.KK..KKK...KKK....
+...KWWK.................
+.K.KWWK.................
+KWK.KK..................
+.K......................

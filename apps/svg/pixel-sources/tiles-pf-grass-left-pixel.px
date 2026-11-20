@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-grass-left-pixel
+name: Grass-topped soil tile, left side
+tags: soil, wall, pebbles, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-grass piece left
+author: GPT-6.2 Astra xhigh
+legend:
+  S = soil
+  P = soil.light
+  D = soil.shade
+pixels
+DDSSSSSSSSSSSSSD
+DDSSSSSSSSSSSSSS
+DDDDSSSSSSSSSSSS
+DDDSSSSSSPPSSSSS
+DDSSSSSSPPSSSSSS
+DDSSSSSSSSSSSSSS
+DDSSSSSSSSSSSSSS
+DDSSSSSSSSSSSSSS
+DDSSDDSSSSSSSSSS
+DDSSSDDSSSSSSSSS
+DDSSSSSSSSSSSSPP
+DDDDSSSSSSSSSSSP
+DDSSSSSPPSSSSSSS
+DDSSSSSSSSSSSSSS
+DDSSSSSSSSSSSSSS
+DDSSSSSSSSSSSSSD

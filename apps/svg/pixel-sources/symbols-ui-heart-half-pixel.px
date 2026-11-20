@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-heart-half-pixel
+name: Heart, half
+tags: heart, half, health, status, meter
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = brick.light
+  B = brick
+  S = stone.light
+  T = stone
+pixels
+.KK..KK.
+KLLKKSSK
+KBBBSSSK
+KBBBSSTK
+KBBBSTTK
+.KBBSTK.
+..KBTK..
+...KK...

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-window-curtain-pixel
+name: Window with curtains
+tags: window, drape, curtains, red, mullion, interior
+category: objects
+view: top-down
+grid: 32x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  w = wood
+  l = wood.light
+  d = dusk
+  R = roof
+  c = clay
+  Y = sand
+  B = water.light
+  P = paper
+pixels
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+KllllllllllllllllllllllllllllllK
+.KKcRdcRdcKKKKKKKKKKKKcRdcRdcKK.
+..KcRdcRdcKllllllllllKcRdcRdcK..
+..KcRdcRdKlBBBBwwBBBBBKcRdcRdK..
+..KcRdcRdKlBPPBwwBBBBBKcRdcRdK..
+..KcRdcRKKlPBBBwwBBBBBKKcRdcRK..
+..KcRdcK.KlBBBBwwBBBBBK.KcRdcK..
+..KYYYK..KlwwwwwwwwwwwK..KYYYK..
+..KcRK...KlBBBBwwBBBBBK...KcRK..
+..KcRdK..KlBBBBwwBBBBBK..KcRdK..
+..KcRdK..KlBBBBwwBBBBBK..KcRdK..
+..KcRdcK.KlBBBBwwBBBBBK.KcRdcK..
+..KcRdcRKKKKKKKKKKKKKKKKcRdcRK..
+..KcRdcRdKllllllllllllKcRdcRdK..
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-market-stall-pixel
+name: Market stall
+tags: market, fruit, canopy, balance, vendor, stall
+category: buildings
+view: top-down
+grid: 32x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  d = dusk
+  w = wood
+  l = wood.light
+  S = stone
+  L = stone.light
+  P = paper
+  R = roof
+  c = clay
+  g = leaf
+pixels
+....KKKKKKKKKKKKKKKKKKKKKKKK....
+....KPPPRRRRPPPPRRRRPPPPRRRK....
+...KPPPPRRRRPPPPRRRRPPPPRRRRK...
+...KPPPPRRRRPPPPRRRRPPPPRRRRK...
+..KRPPPPRRRRPPPPRRRRPPPPRRRRPK..
+..KRPPPPRRRRPPPPRRRRPPPPRRRRPK..
+.KRRPPPPRRRRPPPPRRRRPPPPRRRRPPK.
+.KRRPPPPRRRRPPPPRRRRPPPPRRRRPPK.
+KcccLLLLccccLLLLccccLLLLccccLLLK
+KRRdPPPLRRRdPPPLRRRdPPPLRRRdPPPK
+KRRdPPPLRRRdPPPLRRRdPPPLRRRdPPPK
+KRRKKPPKKRRKKPPKKRRKKPPKKRRKKPPK
+.KK..KK..KK..KK..KK..KK..KK..KK.
+...KKK....................KKK...
+...lwK....................lwK...
+...lwK....................lwK...
+...lwK..................KKlwK...
+..ccwKgg..............KLLLKKK...
+.ccccggggK............S..SlwS...
+.KlllKlllK...........LSK.SlLSK..
+.KlllKlllK............KK.SlwKK..
+KKKKKKKKKKKK........KKKKLSKKKKKK
+KllllllllllK........KllllllllllK
+KllllllllllK........KllllllllllK
+KwwwwwwwwwwK........KwwwwwwwwwwK
+KwllllllllwK........KwllllllllwK
+KwwwwwwwwwwK........KwwwwwwwwwwK
+KKKKKKKKKKKK........KKKKKKKKKKKK
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..
+..KlllldlllldlllldlllldllldllK..
+..KwwwwdwwwwdwwwwdwwwwdwwwdwwK..
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..

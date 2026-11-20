@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-fill-pixel
+name: Stone tile, fill
+tags: masonry, stone, fill, wall, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-stone piece fill
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+DDDDDDDDDDDDDDDD
+LLLLLLLLLDLLLLLL
+SSSSSSSSSDLSSSSS
+SSSSSSSSSDLSSSSS
+SSSSSSSSSDLSSSSS
+DDDDDDDDDDDDDDDD
+LLLDLLLLLLLLLLLL
+SSSDLSSSSSSSSSSS
+SSSDLSSSSSSSSSSS
+SSSDLSSSSSSSSSSS
+DDDDDDDDDDDDDDDD
+LLLLLLLLLLLLDLLL
+SSSSSSSSSSSSDLSS
+SSSSSSSSSSSSDLSS
+SSSSSSSSSSSSDLSS
+DDDDDDDDDDDDDDDD
