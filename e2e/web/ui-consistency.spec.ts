@@ -359,6 +359,8 @@ test('a format menu stays inside the viewport at phone width', async ({ page }) 
     await inside(page.locator(`[data-convert-target="${category}"] .menu-select > button`))
   await page.locator('[data-convert-mode="all"]').check()
   await inside(page.locator('[data-convert-all-target] .menu-select > button'))
+})
+
 // Living Photo's panel (docs/spec/living-photo.md, 4.2), with its switch on: its controls
 // show a pointer, and on a phone the picture it edits stays above the sheet, where the brush
 // and the horizon can reach it (the click-through of 2026-11-19 found it under the sheet).
