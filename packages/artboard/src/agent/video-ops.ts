@@ -587,7 +587,11 @@ const VIDEO_OPS: DesignOpGroup = {
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
   apply: (doc, op, context) =>
-    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp, context),
+    applyVideoOp(
+      doc,
+      op as VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp,
+      context,
+    ),
   describe: describeVideo,
   notes: NOTES,
   topics: [
