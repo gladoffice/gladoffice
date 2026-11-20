@@ -54,11 +54,17 @@ const PICKER =
 
 /**
  * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
- * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key); a
- * parenthesis that holds no key ("Header (first page)") stays in the name.
+ * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key, and in
+ * parentheses a lone key); a parenthesis that holds no key ("Header (first page)") stays in
+ * the name.
  */
 const KEY = String.raw`(?:\S*[⌘⇧⌥⌃]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
-const TRAILING_KEY = new RegExp(String.raw`\s*(?:\((${KEY}(?: / ${KEY})*)\)|(${KEY}))$`, 'u')
+/** in parentheses a lone key is a key too: a tool's letter "Brush (B)", "(?)", "(Delete)" */
+const PAREN_KEY = String.raw`(?:${KEY}|[^\s()]|Delete|Backspace|Escape|Enter|Space|Tab)`
+const TRAILING_KEY = new RegExp(
+  String.raw`\s*(?:\((${PAREN_KEY}(?: / ${PAREN_KEY})*)\)|(${KEY}))$`,
+  'u',
+)
 
 /** The name a control shows or is given, without the shortcut its label or tooltip adds. */
 function nameOf(control: Element): string {
