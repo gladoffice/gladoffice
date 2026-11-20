@@ -117,7 +117,7 @@
       "text": "Tick **AI** in the options of Content-aware fill or the Spot healing brush, then select or paint over what should go. A built-in model (MI-GAN) paints in the area and follows lines and edges that cross it, where the texture fill can break them. It suits small and medium areas: a large hole in a large photo comes back softer, so leave **AI** off there.",
       "src": [
         "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)",
-        "packages/image-editor/src/tools/ai-fill/locales/en.ts aiFill aiFillHint",
+        "packages/image-editor/src/late/locales/en.ts aiFill aiFillHint",
         "packages/image-editor/tests/ai-fill-mode.test.ts",
         "e2e/web/image-editor-ai-fill.spec.ts"
       ]
@@ -136,11 +136,11 @@
     },
     {
       "glyph": "scan-text",
-      "title": "Recognise text (OCR)",
-      "text": "**Image › Recognise text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. The language you pick is remembered, and the PDF app's OCR starts with it too.",
+      "title": "Recognize text (OCR)",
+      "text": "**Image › Recognize text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. The language you pick is remembered, and the PDF app's OCR starts with it too.",
       "src": [
-        "docs/spec/image-editor.md › Recognise text",
-        "packages/image-editor/src/ocr/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
+        "docs/spec/image-editor.md › Recognize text",
+        "packages/image-editor/src/late/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
         "packages/i18n/src/ocr-languages.ts OCR_LANGUAGE_KEY",
         "packages/image-editor/tests/ocr.test.ts",
         "e2e/web/image-ocr.spec.ts"
@@ -344,9 +344,9 @@
           ]
         },
         {
-          "text": "Recognise text reads printed text best. A blurred, small or handwritten text, or a language other than the one picked, gives poor results.",
+          "text": "Recognize text reads printed text best. A blurred, small or handwritten text, or a language other than the one picked, gives poor results.",
           "src": [
-            "docs/spec/image-editor.md › Recognise text (Engine: Tesseract tessdata_fast; Language)",
+            "docs/spec/image-editor.md › Recognize text (Engine: Tesseract tessdata_fast; Language)",
             "general: Tesseract's accuracy depends on image quality and the trained language data, tesseract-ocr documentation (ImproveQuality)"
           ]
         }
@@ -362,23 +362,23 @@
   ],
   "faq": [
     {
-      "q": "What do AI fill, Remove background and Recognise text download, and from where?",
-      "a": "Each downloads its own files once, from GladOffice's own site, the first time you use it, and then keeps them on your device so it works without a connection. One-click remove fetches about 5 MB (the 2.4 MB U²-Net model and its runtime), AI fill about 14 MB for the MI-GAN model and the same runtime, and Recognise text its engine and the file of the language you picked, about 0.4 to 3 MB each. A progress bar shows the download.",
+      "q": "What do AI fill, Remove background and Recognize text download, and from where?",
+      "a": "Each downloads its own files once, from GladOffice's own site, the first time you use it, and then keeps them on your device so it works without a connection. One-click remove fetches about 5 MB (the 2.4 MB U²-Net model and its runtime), AI fill about 14 MB for the MI-GAN model and the same runtime, and Recognize text its engine and the file of the language you picked, about 0.4 to 3 MB each. A progress bar shows the download.",
       "src": [
         "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/, pdf/tessdata/)",
         "docs/spec/editors/design-slide-tools.md › Remove Background (Downloads about 5 MB, once)",
         "packages/cutout/src/locales/en.ts firstUse downloading",
         "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode: about 14 MB)",
-        "docs/spec/image-editor.md › Recognise text (Engine)",
+        "docs/spec/image-editor.md › Recognize text (Engine)",
         "apps/pdf/assets/tessdata/*.traineddata.gz (0.42 to 2.96 MB)"
       ]
     },
     {
       "q": "Do the AI tools need an AI provider key?",
-      "a": "No. AI fill, One-click remove, Select subject and Recognise text run models built into GladOffice on your device. The AI assistant is a separate thing: it works only with your own provider key or an agent you connect, and stays hidden until then.",
+      "a": "No. AI fill, One-click remove, Select subject and Recognize text run models built into GladOffice on your device. The AI assistant is a separate thing: it works only with your own provider key or an agent you connect, and stays hidden until then.",
       "src": [
         "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)",
-        "docs/spec/image-editor.md › Recognise text",
+        "docs/spec/image-editor.md › Recognize text",
         "docs/spec/ai.md",
         "AGENTS.md › UI rules (AI controls hidden until a provider is configured)"
       ]

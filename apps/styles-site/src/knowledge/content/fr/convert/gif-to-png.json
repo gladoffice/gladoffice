@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format PNG",
-      "text": "Pour une seule image, choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis l’emplacement. Pour toutes les images d’une animation, choisissez plutôt Fichier › Exporter les calques en images…."
+      "text": "Pour un seul PNG, choisissez Fichier › Enregistrer sous…, puis **Image PNG (.png)** sous **Type de fichier**. Appuyez sur **OK** dans le volet **Options PNG** et choisissez l’emplacement du fichier. Pour un fichier par image, choisissez plutôt Fichier › Exporter les calques en images…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Un PNG contient une seule image. Enregistrer sous aplatit les calques visibles : dans une animation, l’image supérieure laisse donc voir celles du dessous à travers ses zones transparentes. Masquez d’abord les autres calques pour enregistrer une seule image."
+      "text": "Enregistré en PNG, un GIF animé devient un PNG animé (APNG) avec les mêmes durées et la même boucle. Les logiciels qui ne lisent pas l’APNG affichent sa première image. Pour obtenir une image fixe, choisissez **Convertir les images en calques** dans la bande d’animation et masquez les calques superflus."
     },
     {
-      "text": "Exporter les calques en images… écrit chaque calque sous le nom `frame-001.png`, `frame-002.png`, etc., dans un seul ZIP. La durée des images du GIF n’est pas conservée."
+      "text": "Exporter les calques en images… enregistre chaque image sous un nom tel que `frame-001.png`, `frame-002.png`, etc., dans un seul ZIP, sans les durées."
     },
     {
       "text": "Le PNG peut être un peu plus grand ou plus petit que le GIF selon l’image."
@@ -41,8 +41,7 @@
     {
       "h2": "GIF animés",
       "paragraphs": [
-        "Un PNG contient une image : une animation ne peut donc pas devenir un seul PNG. L’application Image ouvre chaque image d’un GIF animé dans un calque distinct, montrant l’image entière à cet instant. **Fichier › Exporter les calques en images…** enregistre tous les calques comme PNG numérotés dans un ZIP.",
-        "L’application Image peut aussi créer des GIF animés : chaque calque visible devient une image, espacée de 100 ms, en boucle."
+        "L’application Image ouvre le GIF animé dans une bande sous la zone de travail. Chaque image représente l’animation entière à cet instant, avec sa durée. Enregistrées en PNG, les images restent animées. **Fichier › Exporter les calques en images…** les enregistre en PNG numérotés dans un même ZIP."
       ]
     }
   ],

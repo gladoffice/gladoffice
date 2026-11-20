@@ -40,7 +40,7 @@ describe('the shortcuts dialog', () => {
     expect(edit).toContain('Duplicate the selection and move the copies')
     expect(edit).toContain('Move without snapping')
     // the platform's own modifier
-    expect(edit).toContain(navigator.platform.includes('Mac') ? '⌘ + drag' : 'Ctrl + drag')
+    expect(edit).toContain('Ctrl+drag')
   })
 
   it('the View group lists the command search with its key', () => {

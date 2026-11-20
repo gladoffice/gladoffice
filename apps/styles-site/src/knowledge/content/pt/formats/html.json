@@ -50,7 +50,7 @@
           "text": "Arquivo › Exportar como Word… converte o layout da página em `.docx`: títulos, parágrafos, listas e tabelas viram conteúdo Word, e o que o Word não representa, como gradientes, vira imagem."
         },
         {
-          "text": "Arquivo › Imprimir… imprime a página renderizada, e a caixa de diálogo de impressão do navegador pode salvá-la como PDF."
+          "text": "Arquivo › Imprimir… imprime a página renderizada. Na janela de impressão do navegador, você pode salvá-la como PDF."
         }
       ]
     },

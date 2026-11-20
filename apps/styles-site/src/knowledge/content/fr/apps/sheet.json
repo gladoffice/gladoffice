@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Graphiques et graphiques sparkline",
-      "text": "Insérez histogrammes, barres, courbes, aires, secteurs, nuages de points, radars, anneaux et graphiques combinés, ou des Graphiques recommandés depuis la sélection. Les graphiques sparkline dessinent une petite courbe, un histogramme ou un graphique gains/pertes dans une cellule."
+      "text": "Insérez un histogramme, un graphique en barres, en courbes, en aires ou en secteurs, un nuage de points, un radar, un anneau ou un graphique combiné, ou choisissez Graphiques recommandés pour la sélection. L’onglet Création de graphique règle le type, la disposition et les couleurs. Le **Volet de mise en forme** règle la légende, les étiquettes de données, le quadrillage et les bornes de l’axe des valeurs. Les graphiques sparkline affichent une courbe, un histogramme ou un graphique de gains et pertes dans une cellule."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Mise en forme comme Excel",
-      "text": "Formats de nombre, styles de cellule, bordures, remplissages, cellules fusionnées, Reproduire la mise en forme et Mise en forme conditionnelle. Format de cellule reprend les onglets Excel : Nombre, Alignement, Police, Bordure, Remplissage et Protection."
+      "text": "Formats de nombre, styles de cellule, bordures, remplissages, fusion de cellules, reproduction de la mise en forme et mise en forme conditionnelle avec barres de données, nuances de couleurs et jeux d’icônes. Format de cellule propose les mêmes onglets qu’Excel : Nombre, Alignement, Police, Bordure, Remplissage et Protection."
     },
     {
       "glyph": "funnel",
       "title": "Triez, filtrez et nettoyez les données",
-      "text": "L’onglet Données propose Trier, Tri personnalisé…, Filtrer, Supprimer les doublons, Convertir, Remplissage instantané, Validation des données, Consolider, Sous-total et Valeur cible."
+      "text": "L’onglet Données propose Trier, Tri personnalisé, Filtrer, Supprimer les doublons, Convertir le texte en colonnes, Remplissage instantané, Validation des données, Consolider, Sous-total, Grouper et Valeur cible. **À partir d’un fichier texte/CSV** importe un fichier texte et **Fusionner les classeurs** ajoute à ce classeur les feuilles d’autres fichiers Excel."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON et HTML",
-      "text": "Une liste d’enregistrements `.json` s’ouvre comme feuille via Fichier › Ouvrir avec, et Enregistrer la réécrit en JSON. Enregistrer sous propose JSON pour la feuille active ; Exporter en HTML… écrit une page web avec un tableau par feuille. Voir [XLSX vers JSON](convert/xlsx-to-json) et [XLSX vers HTML](convert/xlsx-to-html)."
+      "text": "Une liste d’enregistrements `.json` s’ouvre comme feuille de calcul avec Fichier › Ouvrir avec, puis Enregistrer la réécrit en JSON. Enregistrer sous exporte la feuille active en JSON, CSV ou TSV ; Exporter en HTML… crée une page web avec un tableau par feuille. Voir [XLSX en JSON](convert/xlsx-to-json) et [XLSX en HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Protéger la feuille, Protéger le classeur et Permettre la modification des plages sont dans l’onglet Révision, avec les notes et commentaires."
     },
     {
-      "glyph": "file-cog",
-      "title": "Macros conservées",
-      "text": "Un classeur `.xlsm` s’ouvre et s’enregistre en `.xlsm`, avec ses macros intactes. GladOffice ne les exécute jamais."
+      "glyph": "image-minus",
+      "title": "Images et suppression de l’arrière-plan",
+      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil. **Par couleur** efface la couleur choisie. Le modèle, d’environ 5 Mo, se télécharge une fois depuis le site de GladOffice et reste disponible hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Vérification IA, Analyse IA et Traduire",
-      "text": "Après l’ajout d’un fournisseur d’IA, Vérification IA et Analyse IA apparaissent dans Accueil et Traduire dans Révision."
+      "title": "Assistant IA",
+      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, Vérification par IA et Analyse par IA apparaissent sous Accueil, et Traduire sous Révision. L’assistant, ou un agent connecté via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Enregistrement et exportation",
       "paragraphs": [
         "À l’enregistrement d’un `.xlsx`, vos modifications sont écrites dans le fichier d’origine. Les parties non modifiées, comme les graphiques non éditables, restent intactes. Une vérification finale de compatibilité corrige ce qu’Excel refuserait ou réparerait.",
-        "Un `.xls` ou `.ods` conserve son format : Enregistrer le réécrit en `.xls` ou `.ods`. Un `.csv` ou `.tsv` se réenregistre aussi dans son format. Si le classeur contient plus que des valeurs, l’application demande d’abord de conserver le format texte ou d’enregistrer en `.xlsx`."
+        "Un `.xls` ou `.ods` conserve son format : Enregistrer le réécrit en `.xls` ou `.ods`. Un `.csv` ou `.tsv` se réenregistre aussi dans son format. Si le classeur contient plus que des valeurs, l’application demande d’abord de conserver le format texte ou d’enregistrer en `.xlsx`.",
+        "Un classeur `.xlsm` est enregistré en `.xlsm` avec ses macros intactes. GladOffice ne les exécute jamais."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Un `.xlsb` s’ouvre comme nouvelle copie `.xlsx` avec uniquement valeurs, formules et formats de date. Les autres mises en forme ne sont pas reprises."
         },
         {
-          "text": "Si le convertisseur de documents ne peut pas fonctionner, un `.xls` ou `.ods` s’ouvre comme nouvelle copie `.xlsx` avec uniquement valeurs, formules et formats de date."
+          "text": "Si le convertisseur de documents ne peut pas fonctionner, un fichier `.xls` ou `.ods` s’ouvre sous forme de nouvelle copie `.xlsx` avec ses valeurs et ses formats de date. Le `.ods` conserve ses formules ; pour le `.xls`, la plupart sont remplacées par leurs valeurs."
         },
         {
           "text": "Imprimer et Exporter en PDF traitent jusqu’à 50,000 cellules à la fois ; définissez une Zone d’impression pour les feuilles plus grandes."
-        },
-        {
-          "text": "Les fichiers Apple Numbers seront pris en charge dans la version Beta.",
-          "coming": true
         }
       ]
     }

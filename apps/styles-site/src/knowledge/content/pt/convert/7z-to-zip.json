@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Cada arquivo, byte por byte."
+      "text": "Cada arquivo que puder ser extraído, byte por byte."
     },
     {
       "text": "Pastas, inclusive vazias, e o caminho de cada arquivo."
@@ -44,21 +44,21 @@
       "text": "Atributos dos arquivos não são mantidos. Pastas e arquivos sem data recebem a data da conversão."
     },
     {
-      "text": "A conversão para se algum arquivo não puder ser descompactado: um compactado com PPMd, BZip2 ou BCJ2, ou acima dos limites de tamanho."
+      "text": "Arquivos que não puderem ser extraídos, por exemplo por usarem PPMd, BZip2 ou BCJ2 ou excederem o limite de tamanho, ficam fora do ZIP. Um aviso informa seus nomes."
     }
   ],
   "sections": [
     {
       "h2": "Limites",
       "paragraphs": [
-        "O pacote inteiro é descompactado no navegador. Cada arquivo pode atingir no máximo 500 MB, e todos juntos, 2 GB. Pacotes 7z criptografados não abrem, então não podem ser convertidos."
+        "O arquivo compactado inteiro é extraído no navegador. O limite após a extração é de 500 MB por arquivo e 2 GB para o conjunto. Um bloco sólido é descompactado inteiro e também não pode ultrapassar 500 MB. Arquivos 7z criptografados não abrem e, portanto, não podem ser convertidos."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Por que a conversão falhou?",
-      "a": "Todos os arquivos precisam ser descompactados para criar ZIP. Um arquivo com método não disponível no GladOffice (PPMd, BZip2, BCJ2) ou marcado como **Grande demais para extrair** interrompe o processo. Você ainda pode extrair os outros."
+      "q": "Por que faltam arquivos no ZIP?",
+      "a": "Para entrar no ZIP, o arquivo precisa ser extraído. Ficam de fora os arquivos compactados por um método não disponível no GladOffice (PPMd, BZip2, BCJ2) ou marcados como **Grande demais para extrair**. O aviso após o salvamento informa os nomes dos três primeiros. Os demais são gravados."
     }
   ],
   "related": [

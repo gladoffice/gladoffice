@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở bộ trang chiếu",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bộ trang chiếu. Để có GIF ngắn, chuyển đến một trang chiếu hoặc ẩn những trang không cần."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bản trình bày. Muốn GIF ngắn, hãy chuyển tới một trang chiếu hoặc ẩn các trang không cần."
     },
     {
       "title": "Chọn GIF động",
-      "text": "Chọn Tệp › Xuất thiết kế rồi chọn **GIF động**. Chọn độ phân giải 360, 480 hoặc 720, tốc độ 10 hoặc 15 fps, số giây mỗi trang chiếu và Trang."
+      "text": "Chọn Tệp › Xuất thiết kế, rồi chọn **GIF động**. Giữ **Xuất dưới dạng** là GIF, đặt **Độ phân giải** thành 360p, 480p hoặc 720p và **Tốc độ khung hình** thành 10 hoặc 15 fps. Sau đó chọn **Số giây mỗi trang** và **Trang**."
     },
     {
       "title": "Xuất",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Làm sao giữ GIF có dung lượng nhỏ?",
-      "a": "Dùng 360 hoặc 480 và 10 fps, chỉ xuất những trang chiếu cần thiết và đặt số giây mỗi trang chiếu ngắn."
+      "a": "Dùng 360p hoặc 480p và 10 fps, chỉ xuất những trang chiếu cần thiết và giảm số giây mỗi trang."
+    },
+    {
+      "q": "Chuyển đổi hàng loạt có dùng các cài đặt trong hộp thoại không?",
+      "a": "Trong **Cài đặt** › **GIF động**, giá trị mặc định cao hơn: rộng 720 px ở 15 fps, còn hộp thoại mặc định 480p ở 10 fps. Khi chuyển hàng loạt, kích thước là chiều rộng GIF chứ không phải cạnh ngắn của trang chiếu. Trang chiếu không đặt thời lượng riêng sẽ hiện 5 giây."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG và WebP động",
+      "paragraphs": [
+        "Trong cùng hộp thoại, **Xuất dưới dạng** có hai định dạng ảnh động khác. **APNG** giữ đầy đủ màu và độ trong suốt nhưng tệp lớn hơn, với đuôi `.png`. **WebP** giữ đầy đủ màu với tệp nhỏ hơn. Tùy chọn chỉ có trên trình duyệt ghi được WebP, nên không có trên Safari. Cả hai phát lặp và không có âm thanh, giống GIF."
+      ]
     }
   ]
 }

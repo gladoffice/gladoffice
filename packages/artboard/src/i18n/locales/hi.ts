@@ -28,8 +28,7 @@ export default {
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
     'टेक्स्ट के लिए T, आयत के लिए R दबाएँ — या यहाँ कोई इमेज छोड़ें',
-  'Right-click or press Ctrl+K for every command':
-    'सभी कमांड के लिए राइट-क्लिक करें या Ctrl+K दबाएँ',
+  'Right-click or press ⌘K for every command': 'सभी कमांड के लिए राइट-क्लिक करें या Ctrl+K दबाएँ',
   Zoom: 'ज़ूम',
   Done: 'हो गया',
   'Upload image': 'इमेज अपलोड करें',
@@ -315,12 +314,12 @@ export default {
   Pan: 'पैन',
   'Zoom in / out': 'ज़ूम इन / आउट',
   'This list': 'यह सूची',
-  'Alt + drag': 'Alt + खींचें',
+  '⌥-drag': 'Alt + खींचें',
   'Double-click': 'डबल-क्लिक',
-  'Shift + arrows': 'Shift + तीर कुंजियाँ',
-  'Shift + drag': 'Shift + खींचें',
-  'Ctrl + drag': 'Ctrl + खींचें',
-  'Ctrl + scroll / pinch': 'Ctrl + स्क्रोल / पिंच',
+  '⇧-arrows': 'Shift + तीर कुंजियाँ',
+  '⇧-drag': 'Shift + खींचें',
+  '⌘-drag': 'Ctrl + खींचें',
+  '⌘-scroll / pinch': 'Ctrl + स्क्रोल / पिंच',
   'Space + drag / two fingers': 'Space + खींचें / दो उँगलियाँ',
   HTML: 'HTML',
   'Website folder (.zip)': 'वेबसाइट फ़ोल्डर (.zip)',
@@ -562,7 +561,7 @@ export default {
   'Locked — unlock to edit': 'लॉक है — संपादित करने के लिए अनलॉक करें',
   'Ungroup elements': 'तत्वों का ग्रुप हटाएँ',
   'Group elements': 'तत्वों को ग्रुप करें',
-  'Paste style (Ctrl+Alt+V)': 'स्टाइल पेस्ट करें (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'स्टाइल पेस्ट करें (Ctrl+Alt+V)',
   Opacity: 'अपारदर्शिता',
   'Position, alignment & layer order': 'स्थिति, संरेखण और लेयर क्रम',
   'Align to page': 'पेज के अनुसार संरेखित करें',
@@ -574,7 +573,7 @@ export default {
   'Layer order': 'लेयर क्रम',
   Transform: 'रूपांतरित करें',
   Rotate: 'घुमाएँ',
-  'Duplicate (Ctrl+D)': 'डुप्लिकेट करें (Ctrl+D)',
+  'Duplicate (⌘D)': 'डुप्लिकेट करें (Ctrl+D)',
   Color: 'रंग',
   Blur: 'ब्लर',
   Thickness: 'मोटाई',
@@ -650,7 +649,7 @@ export default {
     'सभी बदलाव सहेज लिए गए — दोबारा सहेजने के लिए क्लिक करें',
   'Unsaved changes': 'सहेजे नहीं गए बदलाव',
   Saved: 'सहेजा गया',
-  'Present full screen (Ctrl+Alt+P)': 'फ़ुल स्क्रीन में प्रस्तुत करें (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'फ़ुल स्क्रीन में प्रस्तुत करें (Ctrl+Alt+P)',
   'Export design': 'डिज़ाइन निर्यात करें',
   'Page background color': 'पेज का बैकग्राउंड रंग',
   'Text color': 'टेक्स्ट का रंग',
@@ -882,9 +881,9 @@ export default {
   'Pick the effect to add.': 'जोड़ने के लिए प्रभाव चुनें।',
   // ── slide show tools
   Pen: 'पेन',
-  'Pen (Ctrl+P)': 'पेन (Ctrl+P)',
+  'Pen (⌘P)': 'पेन (Ctrl+P)',
   'Laser pointer': 'लेज़र पॉइंटर',
-  'Laser pointer (Ctrl+L)': 'लेज़र पॉइंटर (Ctrl+L)',
+  'Laser pointer (⌘L)': 'लेज़र पॉइंटर (Ctrl+L)',
   'Black screen': 'काली स्क्रीन',
   'Black screen (B)': 'काली स्क्रीन (B)',
   'Slide show tools': 'स्लाइड शो टूल',
@@ -915,7 +914,7 @@ export default {
   Dissolve: 'डिज़ॉल्व',
   Random: 'रैंडम',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'फ़ॉर्मेट पेंटर (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'फ़ॉर्मेट पेंटर (Ctrl+Shift+C)',
   'Reset slide': 'स्लाइड रीसेट करें',
   'Dash dot': 'डैश डॉट',
   // ── find and replace
@@ -2480,7 +2479,7 @@ export default {
   'Add auto layout': 'स्वचालित लेआउट जोड़ें',
   'Removes auto layout; every element stays where it is':
     'स्वचालित लेआउट हटाता है; हर तत्व अपनी जगह पर रहता है',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'ग्रुप को पंक्ति या स्तंभ में व्यवस्थित करता है (Shift+A)',
   'Ungroup (keeps positions)': 'ग्रुप हटाएँ (स्थितियाँ बनाए रखें)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2817,7 +2816,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'टेक्स्ट जोड़ें या कोई वीडियो यहाँ छोड़ें। दृश्य एक के बाद एक चलते हैं; उनकी अवधि टाइमलाइन पर तय करें।',
   'Play full screen': 'फ़ुल स्क्रीन में चलाएँ',
-  'Play full screen (Ctrl+Alt+P)': 'फ़ुल स्क्रीन में चलाएँ (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'फ़ुल स्क्रीन में चलाएँ (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'अपनी इमेज यहाँ छोड़ें',
   'Drop your video here': 'अपना वीडियो यहाँ छोड़ें',

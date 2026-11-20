@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai, lalu pilih **Audio MP3 (.mp3)** di Simpan sebagai jenis. Di dialog **Simpan sebagai MP3**, pilih **Laju bit** dari 96 hingga 320 kbit/s (awalnya 192), lalu tekan **Simpan**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Suara didekode lalu dienkode ulang sebagai MP3 pada 192 kbit/s: tahap lossy kedua."
+      "text": "Audio didekodekan dan dikodekan ulang sebagai MP3 pada laju bit pilihan Anda. Ini adalah kompresi dengan kehilangan data yang kedua."
     },
     {
       "text": "Pesan suara mono menjadi MP3 stereo dengan suara sama di kedua kanal."
     },
     {
-      "text": "Pesan suara sering dienkode pada laju bit rendah, sehingga MP3 192 kbit/s biasanya beberapa kali lebih besar daripada `.opus`."
+      "text": "Pesan suara sering dikodekan pada laju bit rendah, jadi MP3 biasanya beberapa kali lebih besar daripada berkas `.opus`, bahkan pada 96 kbit/s."
     },
     {
       "text": "Tag pada header `OpusTags` tidak disalin."

@@ -51,7 +51,7 @@
     {
       "h2": "Was GladOffice mit Opus macht",
       "paragraphs": [
-        "Die App Audio öffnet `.opus`-Dateien, sofern Ihr Browser sie dekodiert. Hat der Browser einen Opus-Encoder, schreibt Speichern eine bearbeitete Datei unter ihrem `.opus`-Namen als Ogg Opus zurück: Stereo, 48 kHz, 160 kbit/s, Frames von 20 ms und Pre-Skip gemäß Encoder. Fehlt der Encoder, erstellt Speichern eine gleichnamige WAV.",
+        "Die Audio-App öffnet `.opus`-Dateien, sofern Ihr Browser sie decodiert. Verfügt er über einen Opus-Encoder, schreibt „Speichern“ die bearbeitete Datei als Ogg Opus unter ihrem `.opus`-Namen zurück: Stereo, 48 kHz, 20 ms je Frame, 160 kbit/s, sofern Sie unter „Speichern unter“ keine andere Bitrate gewählt haben. Der Encoder gibt vor, wie viele Samples am Anfang übersprungen werden. Ohne Opus-Encoder entsteht ein gleichnamiges WAV.",
         "Datei › Speichern unter… führt das Format als **Ogg-Opus-Audio (.ogg)** auf. Eine neue Datei erhält die von mehr Playern erkannte Erweiterung `.ogg`."
       ]
     }

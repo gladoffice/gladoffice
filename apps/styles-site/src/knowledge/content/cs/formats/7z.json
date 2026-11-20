@@ -58,7 +58,7 @@
       "h2": "Jak funguje čtečka 7z",
       "paragraphs": [
         "GladOffice čte 7z vlastním kódem TypeScript napsaným podle volně dostupného LZMA SDK, bez WebAssembly. Čtečka se načte až při otevření prvního souboru 7z.",
-        "Blok, který by se rozbalil na více než 2 GB, znemožní rozbalení všech svých souborů; jednotlivý soubor nad 500 MB se vypíše, ale nerozbalí."
+        "Blok s velikostí více než 500 MB po rozbalení znemožní rozbalit všechny soubory v něm. Jednotlivé soubory přes 500 MB se v seznamu zobrazí, ale nerozbalí."
       ]
     }
   ],

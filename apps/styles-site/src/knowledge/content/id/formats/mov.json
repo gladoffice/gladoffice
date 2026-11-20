@@ -37,8 +37,8 @@
     {
       "h2": "MOV di GladOffice",
       "paragraphs": [
-        "[Aplikasi Video](apps/video) membuka MOV dan memutarnya dengan pemutar browser. Pemutaran bergantung pada codec: MOV yang tidak dapat didekode menampilkan \"Video ini tidak dapat diputar di browser ini\".",
-        "Jika dapat diputar, Anda dapat menyimpannya sebagai MP4, WebM, atau GIF animasi. Menyimpan seluruh video sebagai MP4 menyalin gambar dan suara tanpa pengodean ulang jika MP4 mendukung codec-nya, seperti H.264, H.265, dan AAC."
+        "[Aplikasi Video](apps/video) membuka MOV dan memutarnya dengan pemutar bawaan browser Anda. Pemutaran bergantung pada kodek. MOV yang tidak dapat didekodekan browser menampilkan pesan “Video ini tidak dapat diputar di browser ini”. Jika hanya gambarnya yang bermasalah, seperti pada ProRes, audio tetap diputar dan aplikasi memberi tahu bahwa gambar tidak dapat ditampilkan.",
+        "Jika video dapat diputar, Anda dapat menyimpannya sebagai MP4, WebM, atau GIF animasi. Jika MP4 disimpan dari awal, gambar H.264 dan audio AAC disalin tanpa pengodean ulang. Gambar H.265 atau ProRes dikodekan ulang sebagai H.264."
       ]
     }
   ],

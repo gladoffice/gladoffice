@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Dlaczego Zapisz jako JSON nie jest gotowe dla dużego skoroszytu?",
-      "a": "Duży skoroszyt ładuje wiersze w tle. Zapis jako JSON czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+      "q": "Dlaczego zapis do JSON zatrzymuje się przy dużym skoroszycie?",
+      "a": "Zapis wymaga wszystkich wierszy. Jeśli reszta skoroszytu nadal się wczytuje, operacja zatrzyma się z komunikatem „Eksport do JSON wymaga pełnego wczytania skoroszytu”. Zapisz ponownie po zakończeniu wczytywania."
     },
     {
       "q": "Czy mogę edytować JSON jako tabelę i ponownie go zapisać?",

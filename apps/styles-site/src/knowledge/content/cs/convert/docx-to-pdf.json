@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Otevřete dokument Word",
-      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte **Soubor › Otevřít…** nebo přetáhněte `.docx` na stránku. Otevře se rozvržený na stránky podle tisku. Nyní proveďte poslední úpravy."
+      "text": "Na této stránce klikněte na **Otevřít dokument** a vyberte **Soubor › Otevřít…**, nebo sem přetáhněte soubor `.docx`. Dokument se otevře se stránkami rozloženými jako při tisku."
     },
     {
       "title": "Exportujte jako PDF",
-      "text": "Zvolte **Soubor › Exportovat PDF**. GladOffice rozvrhne každou stránku a zapíše PDF; dokument se 40 stránkami zabere na novějším počítači několik sekund."
-    },
-    {
-      "title": "Uložte PDF",
-      "text": "Vyberte místo uložení."
+      "text": "Zvolte **Soubor › Exportovat do PDF**. GladOffice rozvrhne každou stránku a zapíše PDF; na novějším počítači zabere 40stránkový dokument několik sekund. Pak zvolte umístění."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Webové a e-mailové odkazy** zůstanou klikatelné."
+    },
+    {
+      "text": "**Záložky** z nadpisů úrovní 1 až 6, vnořené podle úrovně a s odkazem na příslušný nadpis. Panel záložek se zobrazí při otevření PDF."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Stránkování** se může lišit od Word: aplikace Dokument sama rozvrhuje dokument, takže u dlouhého dokumentu s neobvyklým rozložením může řádek či stránku zalomit jinde."
+    },
+    {
+      "text": "Záložka nevznikne u nadpisů uvnitř tabulek, textových polí, záhlaví či zápatí, ani u odstavce, který je nadpisem jen díky stylu číslovaného seznamu."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Použijte **Sloučit soubory** v [aplikaci PDF](apps/pdf): přidejte Word, PDF, obrázky, tabulky a snímky, seřaďte je a vytvořte jedno PDF."
       ]
+    },
+    {
+      "h2": "Možnosti hromadného převodu",
+      "paragraphs": [
+        "Hromadný převod vytváří PDF z více souborů Word stejným způsobem. V Nastavení › PDF jsou **Záložky z nadpisů** ve výchozím stavu zapnuté. Vypněte je, pokud chcete PDF bez osnovy. Každé PDF zachová velikosti stránek původního dokumentu; formát papíru proto nevybíráte."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Proč je PDF větší než z Word?",
-      "a": "GladOffice kreslí každou stránku jako obrázek ve vysokém rozlišení (192 dpi) se skutečným textem navrchu. Stránka tak vypadá v každém prohlížeči přesně jako rozložení na obrazovce, ale hodně grafiky zabere více místa než čistě vektorové PDF. Záleží-li na velikosti, otevřete PDF v [aplikaci PDF](apps/pdf) a použijte **Komprimovat**."
+      "a": "GladOffice vykreslí každou stránku jako obrázek ve vysokém rozlišení (192 dpi) a přidá přes něj skutečný text. Stránka tak v každém prohlížeči vypadá stejně jako na obrazovce, ale při velkém množství grafiky zabere více místa než čistě vektorové PDF. Menší soubor získáte v [aplikaci PDF](apps/pdf) přes Domů › **Komprimovat**."
     },
     {
       "q": "Budou písma vypadat správně?",

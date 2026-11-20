@@ -55,7 +55,7 @@
     },
     {
       "q": "可以在一个PDF中混合WebP、JPG和PNG吗？",
-      "a": "可以。合并文件对话框可同时接受PNG、JPEG、GIF、BMP和WebP图像，以及PDF和Office文件。"
+      "a": "可以。“合并文件”对话框既支持WebP、PNG、JPEG、GIF、BMP、AVIF、TIFF、HEIC和PSD图片，也支持PDF和Office文件。"
     }
   ],
   "related": [

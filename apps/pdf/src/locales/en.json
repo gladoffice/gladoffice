@@ -978,7 +978,7 @@
     "passwordWrong": "Wrong password. Try again.",
     "thisDocument": "This document",
     "remove": "Remove {{name}}",
-    "reorder": "Drag to reorder, or press Alt+Up or Alt+Down",
+    "reorder": "Drag to reorder, or press ⌥↑ or ⌥↓",
     "blankCount": "Number of pages",
     "blankSize": "Page size",
     "sizeCurrent": "Same as the current page",

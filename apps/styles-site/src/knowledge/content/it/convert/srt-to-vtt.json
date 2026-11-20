@@ -47,7 +47,13 @@
       "text": "`<font color>` e altri tag vengono rimossi, perdendo i colori. Il testo interno resta."
     },
     {
-      "text": "Codici di posizione come `{\\an8}` non vengono convertiti e restano nel testo. Rimuovili oppure imposta a mano una posizione `line:` sul segmento."
+      "text": "I codici di posizione come `{\\an8}` vengono rimossi, quindi un sottotitolo destinato alla parte alta del video appare in basso. Aggiungi a mano l’impostazione `line:` al segmento per spostarlo."
+    },
+    {
+      "text": "I caratteri `&`, `<` e `>` nel testo vengono scritti come `&amp;`, `&lt;` e `&gt;`, come richiede WebVTT. `&nbsp;` diventa uno spazio unificatore."
+    },
+    {
+      "text": "Le righe vuote all’interno di un segmento di sottotitoli vengono rimosse, perché in WebVTT una riga vuota indica la fine del segmento."
     },
     {
       "text": "Il file viene scritto in UTF-8, qualunque fosse la codifica SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "E se il mio SRT ha un segmento danneggiato?",
-      "a": "Un blocco senza una riga temporale valida viene saltato. Gli altri segmenti vengono convertiti."
+      "a": "Un blocco senza una riga di temporizzazione valida, o con un tempo finale non successivo a quello iniziale, viene saltato. Gli altri segmenti vengono convertiti."
     }
   ],
   "related": [

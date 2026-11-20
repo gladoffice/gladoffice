@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'Ваша страница пуста',
   'Press T for text, R for a rectangle — or drop an image here':
     'Нажмите T для текста, R для прямоугольника — или перетащите сюда изображение',
-  'Right-click or press Ctrl+K for every command':
+  'Right-click or press ⌘K for every command':
     'Щёлкните правой кнопкой мыши или нажмите Ctrl+K, чтобы увидеть все команды',
   Zoom: 'Масштаб',
   Done: 'Готово',
@@ -316,12 +316,12 @@ export default {
   Pan: 'Панорамирование',
   'Zoom in / out': 'Увеличить / уменьшить',
   'This list': 'Этот список',
-  'Alt + drag': 'Alt + перетаскивание',
+  '⌥-drag': 'Alt + перетаскивание',
   'Double-click': 'Двойной щелчок',
-  'Shift + arrows': 'Shift + стрелки',
-  'Shift + drag': 'Shift + перетаскивание',
-  'Ctrl + drag': 'Ctrl + перетаскивание',
-  'Ctrl + scroll / pinch': 'Ctrl + прокрутка / щипок',
+  '⇧-arrows': 'Shift + стрелки',
+  '⇧-drag': 'Shift + перетаскивание',
+  '⌘-drag': 'Ctrl + перетаскивание',
+  '⌘-scroll / pinch': 'Ctrl + прокрутка / щипок',
   'Space + drag / two fingers': 'Пробел + перетаскивание / два пальца',
   HTML: 'HTML',
   'Website folder (.zip)': 'Папка сайта (.zip)',
@@ -562,7 +562,7 @@ export default {
   'Locked — unlock to edit': 'Заблокировано — разблокируйте для редактирования',
   'Ungroup elements': 'Разгруппировать элементы',
   'Group elements': 'Сгруппировать элементы',
-  'Paste style (Ctrl+Alt+V)': 'Вставить стиль (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Вставить стиль (Ctrl+Alt+V)',
   Opacity: 'Непрозрачность',
   'Position, alignment & layer order': 'Положение, выравнивание и порядок слоёв',
   'Align to page': 'Выровнять по странице',
@@ -574,7 +574,7 @@ export default {
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',
-  'Duplicate (Ctrl+D)': 'Дублировать (Ctrl+D)',
+  'Duplicate (⌘D)': 'Дублировать (Ctrl+D)',
   Color: 'Цвет',
   Blur: 'Размытие',
   Thickness: 'Толщина',
@@ -650,7 +650,7 @@ export default {
     'Все изменения сохранены — нажмите, чтобы сохранить снова',
   'Unsaved changes': 'Несохранённые изменения',
   Saved: 'Сохранено',
-  'Present full screen (Ctrl+Alt+P)': 'Презентация на весь экран (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Презентация на весь экран (Ctrl+Alt+P)',
   'Export design': 'Экспортировать дизайн',
   'Page background color': 'Цвет фона страницы',
   'Text color': 'Цвет текста',
@@ -881,9 +881,9 @@ export default {
   'Pick the effect to add.': 'Выберите эффект для добавления.',
   // ── slide show tools
   Pen: 'Перо',
-  'Pen (Ctrl+P)': 'Перо (Ctrl+P)',
+  'Pen (⌘P)': 'Перо (Ctrl+P)',
   'Laser pointer': 'Лазерная указка',
-  'Laser pointer (Ctrl+L)': 'Лазерная указка (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Лазерная указка (Ctrl+L)',
   'Black screen': 'Чёрный экран',
   'Black screen (B)': 'Чёрный экран (B)',
   'Slide show tools': 'Инструменты показа слайдов',
@@ -914,7 +914,7 @@ export default {
   Dissolve: 'Растворение',
   Random: 'Случайно',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Формат по образцу (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Формат по образцу (Ctrl+Shift+C)',
   'Reset slide': 'Сбросить слайд',
   'Dash dot': 'Штрихпунктирная',
   // ── find and replace
@@ -2496,7 +2496,7 @@ export default {
   'Add auto layout': 'Добавить автокомпоновку',
   'Removes auto layout; every element stays where it is':
     'Удаляет автокомпоновку; все элементы остаются на своих местах',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Располагает группу в строку или столбец (Shift+A)',
   'Ungroup (keeps positions)': 'Разгруппировать (сохранить позиции)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2837,7 +2837,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Добавьте текст или перетащите сюда видео. Сцены воспроизводятся одна за другой; задайте их длительность на временной шкале.',
   'Play full screen': 'Воспроизвести на весь экран',
-  'Play full screen (Ctrl+Alt+P)': 'Воспроизвести на весь экран (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Воспроизвести на весь экран (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Перетащите сюда своё изображение',
   'Drop your video here': 'Перетащите сюда своё видео',

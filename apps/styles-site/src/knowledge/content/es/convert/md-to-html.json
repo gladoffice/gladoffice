@@ -58,7 +58,7 @@
     {
       "h2": "Otras formas de compartir Markdown",
       "paragraphs": [
-        "Para conservar el aspecto de la vista previa, imprímela como PDF: en Código y texto, elige Archivo › Imprimir…. Para Word, usa Archivo › Exportar como Word ([Markdown a DOCX](convert/md-to-docx)). Para un libro electrónico, usa Archivo › Exportar como EPUB ([Markdown a EPUB](convert/md-to-epub))."
+        "Para conservar el aspecto de la vista previa, imprímela en PDF: en la aplicación Código y texto, elige Archivo › Imprimir…. Para obtener un archivo de Word, usa Archivo › Exportar como Word… ([Markdown a DOCX](convert/md-to-docx)). Para un libro electrónico, usa Archivo › Exportar como EPUB… ([Markdown a EPUB](convert/md-to-epub))."
       ]
     }
   ],

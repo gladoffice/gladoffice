@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "打开设计，并导出PNG、JPG、PDF、SVG、HTML、视频和动态GIF。"
+      "text": "可打开设计，导出PNG、JPG、PDF、SVG、HTML、视频，以及GIF、APNG或WebP动画。"
     },
     {
       "app": "slides",

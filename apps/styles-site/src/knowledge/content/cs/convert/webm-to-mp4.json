@@ -1,6 +1,6 @@
 {
   "title": "WebM do MP4 zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Uložte záznam WebM jako MP4 na svém zařízení. Případně nejprve vyřízněte část. Zdarma, bez nahrávání a účtu. Co zůstane a kde se video nemusí přehrát.",
+  "description": "Uložte záznam obrazovky či prohlížeče z WebM jako MP4 s obrazem H.264 přímo na zařízení. Můžete vybrat jen část. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést WebM do MP4",
   "lead": "Převeďte záznam WebM na soubor MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Rozměry obrazu záznamu."
+      "text": "Rozměry snímku záznamu, pokud je kodér H.264 prohlížeče zvládne."
     },
     {
-      "text": "Při uložení celého videa: obraz VP9, VP8 nebo AV1 zkopírovaný bez překódování."
+      "text": "Celá délka, nebo jen úsek mezi volbami Nastavit začátek a Nastavit konec."
     },
     {
-      "text": "Zvuk Opus nebo Vorbis zkopírovaný do MP4."
+      "text": "Zvuk AAC, pokud ho prohlížeč umí kódovat, jinak Opus."
     }
   ],
   "changes": [
     {
-      "text": "Protože MP4 může obsahovat VP9, VP8 a AV1, celé video zachová původní kodek místo převodu na H.264. Přehrávače očekávající H.264, například některé starší telefony, televizory a editory, ho nemusí přehrát. H.264 zatím nelze zvolit."
+      "text": "Obraz VP9, VP8 či AV1 se vždy znovu zakóduje jako H.264, který očekávají přehrávače MP4, telefony a editory. Kvalita se mírně sníží."
     },
     {
-      "text": "Část, která nezačíná přesně na klíčovém snímku, se překóduje do H.264."
+      "text": "Pokud kodér nezvládne rozměry záznamu, MP4 se zmenší, aby se vešlo do 1920 × 1080. Zobrazí se upozornění."
     },
     {
       "text": "Průhlednost WebM s VP9 nebo VP8 se odstraní."
     },
     {
       "text": "V prohlížeči bez WebCodecs se video zaznamenává během přehrávání: ukládání trvá stejně dlouho jako video a obraz se překóduje."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Pokud se MP4 někde nepřehraje",
-      "paragraphs": [
-        "Aplikace Video kopíruje obraz WebM do MP4 a zatím nemá nastavení pro překódování celého videa do H.264. Pokud program potřebuje H.264, MP4 se tam nemusí otevřít. Většina prohlížečů a řada přehrávačů médií přehraje samotné WebM."
-      ]
     }
   ],
   "related": [

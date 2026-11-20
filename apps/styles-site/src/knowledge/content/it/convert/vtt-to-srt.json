@@ -51,6 +51,9 @@
     },
     {
       "text": "L'intestazione `WEBVTT` e i blocchi `NOTE`, `STYLE` e `REGION` vengono rimossi."
+    },
+    {
+      "text": "Le righe terminano con LF. Se un vecchio lettore richiede CRLF di Windows, apri il nuovo file e scegli CRLF nel selettore di fine riga nella barra di stato."
     }
   ],
   "sections": [

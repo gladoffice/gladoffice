@@ -12,7 +12,7 @@ import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { elementById } from '../media/linked'
 import type { Model3dElement } from '../types'
 import { MODEL3D_MIME } from './camera'
-import { glbBounds, glbBytes, glbJson } from './glb'
+import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 
 type OpenLinked = NonNullable<EditorContext['openLinked']>
 

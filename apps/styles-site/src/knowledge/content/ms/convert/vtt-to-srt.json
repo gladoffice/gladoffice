@@ -51,6 +51,9 @@
     },
     {
       "text": "Pengepala `WEBVTT` dan blok `NOTE`, `STYLE` serta `REGION` dibuang."
+    },
+    {
+      "text": "Baris berakhir dengan LF. Jika pemain lama memerlukan CRLF Windows, buka fail baharu dan pilih CRLF dalam pemilih pengakhiran baris pada bar status."
     }
   ],
   "sections": [

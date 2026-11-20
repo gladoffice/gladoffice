@@ -25,10 +25,17 @@ Part of [editors.md](../editors.md).
   the existing same-origin OCR. Recovered text replaces that page's images and artwork;
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
   Excel keeps its existing scan behavior.
-- **OCR:** tesseract with English bundled. Other languages are fetched on demand from
-  our origin (tessdata `fast`, the 21 UI languages). The driver (word boxes, the best
+- **OCR:** tesseract. Every language's data, English included, is fetched from our origin
+  the first time it is used (tessdata `fast`, the 21 UI languages; architecture.md, Heavy
+  files on use); the desktop app carries all of them (desktop.md, What the app carries).
+  The OCR dialog's hint under the language, "Language data is downloaded the first time
+  it is used.", shows for every language, English included (owner, 2026-11-20, after the
+  2026-10-23 Heavy files on use decision), and never in the desktop or mobile app
+  (`filesInApp`, `@gladoffice/heavy-files/in-app`). Acceptance: `PDF OCR dialog names the
+language download in a browser, never in the desktop app`
+  (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
   orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
-  editor's Recognise text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
+  editor's Recognize text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
   (rendering a page, the invisible text layer).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage

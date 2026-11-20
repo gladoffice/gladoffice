@@ -52,7 +52,7 @@
   /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
   /** the group's late strings (Fit width), loaded with it, never in the first open */
-  const zoomLate = import('./late/strings.svelte')
+  const zoomLate = import('./late/strings.svelte').then((late) => late.lateText)
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
@@ -64,6 +64,7 @@
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { editorKeyTarget } from '@gladoffice/ui/editable-target'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -754,14 +755,8 @@
     const key = event.key.toLowerCase()
     const redo = key === 'y' || (key === 'z' && event.shiftKey)
     if (key !== 'z' && !redo) return
-    if (!editor?.isConnected || editor.checkVisibility?.() === false) return
-    const target = event.target
-    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
-    if (
-      target instanceof HTMLElement &&
-      (isTextField(target) || target.closest('[aria-modal="true"]'))
-    )
-      return
+    if (!editorKeyTarget(event, editor)) return
+    if (event.target instanceof HTMLElement && isTextField(event.target)) return
     event.preventDefault()
     if (redo) controller.redo()
     else controller.undo()
@@ -1371,6 +1366,7 @@
         {controller}
         {player}
         {strings}
+        lang={normalizeLang(lang)}
         onChord={(section, bar, beat, at) => {
           if (!listening) chord = { section, bar, beat, at }
         }}
@@ -1516,7 +1512,7 @@
       <span>{controller.doc.global.timeSig.join('/')}</span>
       <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
       <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
-      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, { lateText }]}
+      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, lateText]}
         <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
         <ZoomGroup
           {zoom}
@@ -1604,7 +1600,7 @@
       <ShortcutsList
         title={t('shortcutsHelp')}
         closeLabel={t('close')}
-        summary={t('keyboardShortcuts')}
+        summary={shortcut(t('keyboardShortcuts'))}
         search={t('searchCommands')}
         {lang}
         onClose={() => (shortcutsOpen = false)}

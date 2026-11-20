@@ -62,14 +62,15 @@
       "h2": "Hoe GladOffice met DOCX omgaat",
       "paragraphs": [
         "De Document-app leest en schrijft DOCX in je browser. Als je opslaat, worden ongewijzigde onderdelen teruggeschreven zoals ze waren en eindigt elke opslag met een reparatiestap die het bestand geldig houdt voor Office.",
-        "Een DOCX met een wachtwoord om te openen wordt in de browser ontsleuteld nadat je het wachtwoord invoert en behoudt het wachtwoord wanneer je opslaat."
+        "Een DOCX met een openingswachtwoord wordt in de browser ontsleuteld zodra je het wachtwoord invoert. Het wachtwoord blijft behouden bij het opslaan. Sla je het bestand op als DOC, ODT, RTF, Markdown, tekst of een webpagina, dan krijg je een kopie zonder wachtwoord. De app meldt dit.",
+        "In de PDF-app accepteren Start › Bestanden combineren en Pagina's › Invoegen ook DOCX-, DOCM-, DOC-, ODT- en RTF-bestanden. De app Document deelt ieder bestand op de achtergrond in. Dat levert dezelfde pagina's op als PDF exporteren in die app."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Opent en bewerkt DOCX met opmerkingen, bijgehouden wijzigingen en paginaopmaak, slaat het terug op en exporteert PDF, PNG-pagina's, HTML en EPUB."
+      "text": "Opent en bewerkt DOCX met opmerkingen, bijgehouden wijzigingen en pagina-indeling, en slaat het opnieuw op. Bestand › PDF exporteren maakt een PDF met bladwijzers voor je koppen. Pagina's exporteren als afbeeldingen en Bestand › Exporteren (HTML, EPUB) maken de andere kopieën. Met Opslaan als kies je DOC, ODT, RTF, een sjabloon of Markdown."
     }
   ],
   "compare": {

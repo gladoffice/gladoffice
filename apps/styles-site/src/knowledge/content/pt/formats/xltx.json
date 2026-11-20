@@ -34,7 +34,7 @@
       "h2": "Como o GladOffice abre modelos",
       "paragraphs": [
         "O app Planilha faz o mesmo que Excel. Abrir `budget.xltx` cria uma pasta chamada `budget.xlsx`, com as mesmas planilhas, fórmulas e estilos. O primeiro Salvar pergunta onde colocá-la, para que o modelo nunca seja sobrescrito.",
-        "Um modelo `.xltm` abre da mesma forma como nova pasta `.xlsm`, mantendo macros. O GladOffice não salva arquivos como modelos."
+        "Um modelo `.xltm` abre da mesma forma como uma nova pasta de trabalho `.xlsm`, preservando as macros."
       ]
     }
   ],

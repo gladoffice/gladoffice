@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Kad **Pilihan JPEG** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 90, serta saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Kawasan lut sinar yang lazim dalam logo dan pelekat WebP menjadi putih."
     },
     {
-      "text": "WebP beranimasi hanya dibuka sebagai bingkai pertama, jadi JPG ialah imej pegun."
+      "text": "JPG mengandungi satu imej pegun. WebP beranimasi dibuka sebagai bingkai. Semasa menyimpan JPG, bingkai digabungkan dengan bingkai teratas di atas yang lain. Untuk mengekalkan bingkai lain, sembunyikan bingkai yang tidak diperlukan dengan ikon mata masing-masing pada jalur bingkai."
     },
     {
       "text": "Imej dimampatkan kali kedua pada kualiti pilihan anda. WebP berkehilangan sudah kehilangan sedikit butiran, dan JPG menambah sedikit lagi kehilangan."
@@ -47,7 +47,7 @@
     {
       "h2": "Mengekalkan ketelusan atau animasi",
       "paragraphs": [
-        "Jika WebP berlatar lut sinar, simpan sebagai PNG: lihat [WebP kepada PNG](convert/webp-to-png). WebP beranimasi belum boleh mengekalkan gerakan dalam aplikasi Imej kerana hanya bingkai pertama dibuka."
+        "Jika WebP mempunyai latar belakang lutsinar, simpannya sebagai PNG; lihat [WebP ke PNG](convert/webp-to-png). Untuk mengekalkan gerakan WebP beranimasi, simpan sebagai GIF atau PNG. Apl Imej menyimpan kedua-duanya sebagai animasi dengan masa tunda yang sama."
       ]
     }
   ],

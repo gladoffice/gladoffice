@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporta",
-      "text": "PNG, JPG, PDF, SVG, HTML, vídeo (MP4 ou WebM), GIF animado, PowerPoint (`.pptx`) e Word (`.docx`), por Arquivo › Exportar design ou pelo botão **Exportar**"
+      "text": "PNG, JPG, PDF, SVG, HTML, vídeo (MP4 ou WebM), GIF animado, APNG ou WebP animado, PowerPoint (`.pptx`), Word (`.docx`) e o arquivo de projeto `.glad`, em Arquivo › Exportar design ou no botão **Exportar**"
     },
     {
       "label": "Tamanho da imagem",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Remova o fundo de uma imagem",
-      "text": "**Remover plano de fundo** na barra de ferramentas da imagem, ou no menu de clique direito, recorta o assunto de uma foto no seu dispositivo."
+      "text": "**Remover fundo**, na barra de ferramentas ou no menu de contexto da imagem, abre uma janela com dois métodos. **Remover com um clique** identifica o assunto com um pequeno modelo integrado (U²-Net) e torna o restante transparente. **Por cor** remove a cor em que você clicar, com tolerância ajustável. No primeiro uso, a remoção com um clique baixa cerca de 5 MB do próprio site do GladOffice, incluindo o modelo e seu ambiente de execução. Depois, funciona offline."
     },
     {
       "glyph": "images",
       "title": "Biblioteca de imagens, ícones e códigos QR",
-      "text": "Substitua uma imagem por outra da biblioteca integrada, adicione ícones e recursos SVG ou insira um código QR para um link ou texto."
+      "text": "Em Bibliotecas no painel Elementos, a **Biblioteca de imagens** e a **Biblioteca de recursos vetoriais SVG** inserem imagens e desenhos editáveis. O painel também permite buscar conjuntos de ícones e criar um código QR para um link ou texto. O comando **Substituir** de uma imagem sugere alternativas da biblioteca."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Insira gráficos e tabelas e altere os números de um gráfico com **Editar dados**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animação e vídeo",
-      "text": "Anime elementos e exporte o design como vídeo MP4 ou WebM ou GIF animado, em 720p, 1080p ou no tamanho da própria página."
+      "text": "Anime os elementos e exporte o design como vídeo MP4 ou WebM em 720p, 1080p ou no tamanho original da página. Também é possível exportar um GIF, APNG ou WebP animado de até 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Desenhe e edite formas",
-      "text": "Desenhe com caneta ou marca-texto e altere preenchimentos, contornos, sombras, gradientes e texturas."
+      "text": "Desenhe com caneta ou marca-texto e altere preenchimentos, contornos, gradientes e texturas."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efeitos, filtros e granulação",
+      "text": "Aplique sombra, brilho, bordas suaves, reflexo ou contorno a formas e imagens. O texto também aceita brilho. Em uma imagem, **Filtros** alteram brilho, contraste, saturação, desfoque e cor. **Textura** aplica **Granulação de filme** ou um padrão de **Meio-tom** à imagem ou ao fundo da página."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Cada página vira uma página do PDF, dimensionada a 96 pixels por polegada, para que um design A4 ou US Letter gere uma página com as dimensões reais de A4 ou Letter. O texto é real e selecionável, na própria fonte, quando ela pode ser incorporada; caso contrário, ele faz parte da imagem da página e o aviso identifica a fonte. Os links continuam clicáveis.",
         "As exportações HTML e SVG incorporam os arquivos de fonte necessários."
+      ]
+    },
+    {
+      "h2": "Integração com outros aplicativos",
+      "paragraphs": [
+        "Clique com o botão direito em uma imagem e escolha **Editar imagem** para abrir o editor de [Imagem](apps/image) sobre o design, com camadas, retoque, preenchimento por IA e reconhecimento de texto. Clique em **Aplicar** para atualizar o design. **Editar imagem em nova guia** abre uma guia de Imagem; ao salvar nela, o design é atualizado. Abra um desenho SVG no editor [Vetor SVG](apps/svg) com **Editar no editor de Vetor SVG**, ou um som no editor de [Áudio](apps/audio) com **Editar no editor de Áudio**."
       ]
     }
   ],

@@ -37,7 +37,7 @@
       "h2": "Bốn cách GladOffice làm việc với SVG",
       "list": [
         {
-          "text": "Ứng dụng **SVG** mặc định mở SVG và chỉnh sửa như bản vẽ: hình dạng, đường dẫn, văn bản và hoạt ảnh khung hình chính. Ứng dụng lưu lại `.svg` thông thường và xuất PNG, Lottie, video cùng GIF động."
+          "text": "Ứng dụng **SVG** mở SVG theo mặc định và chỉnh sửa dưới dạng bản vẽ: hình, đường dẫn, văn bản và hoạt ảnh theo khung hình chính. Ứng dụng lưu lại `.svg` thông thường và có thể xuất PNG, PDF, Lottie, video hoặc GIF động."
         },
         {
           "text": "**Mã và văn bản** sửa mã nguồn SVG với khung xem trước bên cạnh. Bản xem trước được lọc nội dung nguy hiểm và chạy trong môi trường cách ly với tập lệnh bị tắt."

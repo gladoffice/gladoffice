@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Sottotitoli nell’editor Video",
+      "paragraphs": [
+        "Nell’editor [Video](apps/movie), Importa sottotitoli… nel menu della traccia Sottotitoli importa un file `.srt` come sottotitoli del video. Puoi anche trascinare il file sul video. Vengono importati tempi, testo e interruzioni di riga, ma non i tag o i codici di posizione. Esporta sottotitoli (.srt), nello stesso menu, salva di nuovo i sottotitoli."
+      ]
+    },
+    {
       "h2": "Limiti",
       "list": [
         {
           "text": "Non ci sono timeline o anteprima video: modifichi i tempi come testo."
         },
         {
-          "text": "L'[app Video](apps/video) non sovrappone file di sottotitoli ai video."
+          "text": "Il lettore dell’[app Video](apps/video) non carica i file di sottotitoli accanto al video."
         }
       ]
     }

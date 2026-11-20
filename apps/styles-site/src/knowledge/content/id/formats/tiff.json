@@ -56,14 +56,14 @@
       "h2": "Cara aplikasi Gambar menangani TIFF",
       "paragraphs": [
         "Aplikasi Gambar membaca TIFF dengan pembacanya sendiri yang dimuat dari situs GladOffice saat pertama membuka, sehingga TIFF dapat dibuka di semua browser, terkompresi atau tidak. Berkas beberapa halaman dibuka pada halaman terbesar; halaman lain tidak dibuka. Editor bekerja pada 8 bit per kanal.",
-        "Menyimpan TIFF menulis satu gambar RGBA tanpa kompresi beserta transparansi. Setiap piksel dipertahankan, tetapi berkas menjadi besar: gambar 4000 × 3000 px sekitar 48 MB. Simpan sebagai PNG untuk berkas tanpa kehilangan data yang jauh lebih kecil."
+        "Simpan Sebagai TIFF menulis satu gambar RGBA dengan transparansi, tanpa kompresi kecuali Anda memilih LZW atau Deflate di **Kompresi**. Tanpa kompresi, semua piksel dipertahankan tetapi filenya besar: gambar 4000 × 3000 px berukuran sekitar 48 MB. LZW dan Deflate juga tidak kehilangan data dan menghasilkan berkas yang jauh lebih kecil."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Membuka halaman terbesar TIFF di semua browser dan menyimpan TIFF tanpa kompresi. Menyimpan TIFF sebagai PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP, atau ICO."
+      "text": "Membuka halaman terbesar dari TIFF di semua browser dan menyimpan TIFF tanpa kompresi, atau dengan LZW atau Deflate. Menyimpan TIFF sebagai PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP, atau ICO."
     }
   ],
   "compare": {

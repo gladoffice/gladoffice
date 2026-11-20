@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.pptx`. Il s’ouvre dans l’éditeur, où vous pouvez encore le modifier."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.pptx`. La présentation s’ouvre dans l’éditeur, où vous pouvez encore la modifier."
     },
     {
       "title": "Choisissez PDF",

@@ -2,7 +2,7 @@
 /** PDF pages → PNG files. */
 import type { PdfDocument } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
-import { encodeRgbaAsPng } from './png';
+import { encodeRgbaAsPng } from '../text/util/externalImageEdit';
 
 interface OutputFile {
   name: string;

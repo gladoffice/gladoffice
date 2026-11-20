@@ -1,6 +1,6 @@
 {
   "title": "AAC kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandeln Sie einen rohen .aac-Audiostream lokal in MP3 mit 192 kbit/s Stereo um. Gratis, ohne Upload oder Konto.",
+  "description": "Einen rohen .aac-Audiostream auf Ihrem Gerät in MP3 mit 96 bis 320 kbit/s umwandeln. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
   "h1": "AAC in MP3 umwandeln",
   "lead": "Wandeln Sie eine reine `.aac`-Datei aus einem Aufnahmegerät, Stream oder Videoprogramm in eine MP3-Datei um, die auf jedem Gerät läuft.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+      "text": "Wählen Sie Datei › Speichern unter und unter „Dateityp“ **MP3-Audio (.mp3)**. Wählen Sie im Dialog **Als MP3 speichern** eine **Bitrate** von 96 bis 320 kbit/s (Vorgabe: 192) und klicken Sie auf **Speichern**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "AAC wird decodiert und erneut als MP3 mit 192 kbit/s codiert: ein zweiter verlustbehafteter Schritt."
+      "text": "Das AAC wird decodiert und mit der gewählten Bitrate erneut als MP3 codiert. Das ist ein zweiter verlustbehafteter Schritt."
     },
     {
       "text": "Die MP3-Datei hat 32, 44.1 oder 48 kHz; andere Abtastraten werden auf 48 kHz umgerechnet."

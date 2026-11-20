@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Extension } from '@tiptap/core'
+import { IS_MAC } from '@gladoffice/i18n'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { AllSelection, TextSelection } from '@tiptap/pm/state'
 import {
@@ -237,5 +238,20 @@ export const WordEditorShortcuts = Extension.create({
       'Alt-Shift-ArrowUp': () => moveBlocks(this.editor, -1),
       'Alt-Shift-ArrowDown': () => moveBlocks(this.editor, 1),
     }
+  },
+})
+
+/**
+ * ⌃H is Word for Mac's Replace, and the Docs list shows it (the window's key handler opens
+ * Find and Replace): on a Mac the editor must not also take it as the system's Backspace,
+ * which TipTap's core keymap binds to Control-H there (quality.md, Shortcut display).
+ */
+export const MacReplaceKey = Extension.create<{ mac: boolean }>({
+  name: 'macReplaceKey',
+  // before TipTap's core keymap
+  priority: 1001,
+  addOptions: () => ({ mac: IS_MAC }),
+  addKeyboardShortcuts() {
+    return { 'Ctrl-h': () => this.options.mac }
   },
 })

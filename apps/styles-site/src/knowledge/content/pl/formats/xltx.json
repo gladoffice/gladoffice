@@ -34,7 +34,7 @@
       "h2": "Jak GladOffice otwiera szablony",
       "paragraphs": [
         "Aplikacja Arkusz kalkulacyjny działa tak jak Excel. Otwarcie `budget.xltx` daje nowy skoroszyt `budget.xlsx` z tymi samymi arkuszami, formułami i stylami. Pierwszy zapis pyta o miejsce docelowe, więc szablon nigdy nie jest nadpisywany.",
-        "Szablon `.xltm` otwiera się tak samo, jako nowy skoroszyt `.xlsm`, z zachowanymi makrami. GladOffice nie zapisuje plików jako szablonów."
+        "Szablon `.xltm` otwiera się podobnie jako nowy skoroszyt `.xlsm` z zachowaniem makr."
       ]
     }
   ],

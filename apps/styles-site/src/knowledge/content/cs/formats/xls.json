@@ -41,7 +41,8 @@
     {
       "h2": "Jak GladOffice otevírá XLS",
       "paragraphs": [
-        "Aplikace Tabulka otevírá `.xls` přes převodník dokumentů, sestavení LibreOffice běžící v prohlížeči; rámeček nad listem zobrazuje stahování a převod s tlačítkem Zrušit. Přenesou se styly, sloučené buňky a šířky sloupců a Uložit zapíše sešit zpět jako `.xls`."
+        "Aplikace Tabulka otevírá `.xls` přes převodník dokumentů, sestavení LibreOffice běžící v prohlížeči; rámeček nad listem zobrazuje stahování a převod s tlačítkem Zrušit. Přenesou se styly, sloučené buňky a šířky sloupců a Uložit zapíše sešit zpět jako `.xls`.",
+        "Pokud převodník nemůže na stránce běžet, soubor otevře jednodušší vestavěná čtečka. Vytvoří novou kopii `.xlsx` s hodnotami a formáty kalendářních dat; formát `.xls` k uložení nenabízí. Čtečka neumí načíst většinu vzorců XLS, takže v těchto buňkách zůstanou jen výsledky."
       ]
     },
     {

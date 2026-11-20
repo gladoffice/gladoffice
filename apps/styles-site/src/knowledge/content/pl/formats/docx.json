@@ -62,14 +62,15 @@
       "h2": "Jak GladOffice obsługuje DOCX",
       "paragraphs": [
         "Aplikacja Dokument odczytuje i zapisuje DOCX w przeglądarce. Przy zapisie niezmienione części są zapisywane tak, jak były, a każdy zapis kończy się naprawą utrzymującą poprawność pliku dla Office.",
-        "DOCX z hasłem otwarcia jest odszyfrowywany w przeglądarce po wpisaniu hasła i zachowuje hasło przy zapisie."
+        "DOCX z hasłem do otwarcia jest odszyfrowywany w przeglądarce po wpisaniu hasła i zachowuje je przy zapisie. Zapis w formacie DOC, ODT, RTF, Markdown, tekstowym lub jako strona internetowa tworzy kopię bez hasła. Aplikacja informuje o tym.",
+        "W aplikacji PDF polecenia Strona główna › Połącz pliki i Strony › Wstaw przyjmują też pliki DOCX, DOCM, DOC, ODT i RTF. Aplikacja Dokument składa każdy z nich w tle, tworząc te same strony co przy użyciu Eksportuj PDF."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Otwiera i edytuje DOCX z komentarzami, śledzeniem zmian i układem strony, zapisuje go z powrotem oraz eksportuje PDF, strony PNG, HTML i EPUB."
+      "text": "Otwiera, edytuje i ponownie zapisuje DOCX z komentarzami, śledzeniem zmian i układem stron. Plik › Eksportuj PDF tworzy PDF z zakładkami odpowiadającymi nagłówkom. Eksportuj strony jako obrazy i Plik › Eksportuj (HTML, EPUB) tworzą inne kopie. Zapisz jako zapisuje plik DOC, ODT, RTF, szablon lub Markdown."
     }
   ],
   "compare": {

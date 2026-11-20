@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otwiera, edytuje i zapisuje skoroszyt jako `.xlsx`. Eksportuje aktywny arkusz jako PDF, CSV lub TSV, a skoroszyt jako stronę internetową; zapisuje aktywny arkusz jako JSON lub skoroszyt jako `.xls` albo `.ods` przez konwerter dokumentów."
+      "text": "Otwiera, edytuje i zapisuje skoroszyt jako `.xlsx`. Plik › Zapisz jako… zapisuje aktywny arkusz jako CSV, TSV lub JSON, a cały skoroszyt jako `.xls` lub `.ods` przez konwerter dokumentów. Plik › Eksportuj PDF… tworzy PDF aktywnego arkusza, a Eksportuj HTML… stronę internetową ze wszystkimi arkuszami. Przy łączeniu w aplikacji PDF pliki XLSX (także XLSM, XLS, ODS i CSV) zamieniają się na strony, jakie eksport PDF w aplikacji Arkusz kalkulacyjny tworzy dla aktywnego arkusza."
     }
   ],
   "compare": {

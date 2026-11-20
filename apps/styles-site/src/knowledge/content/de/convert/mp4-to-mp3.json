@@ -1,6 +1,6 @@
 {
   "title": "MP4 kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Extrahieren Sie den Ton eines MP4 und speichern Sie ihn lokal als MP3. Bei Bedarf vorher kürzen. 192 kbit/s Stereo. Gratis, ohne Upload oder Konto.",
+  "description": "Die Tonspur eines MP4 lokal als MP3 mit 96 bis 320 kbit/s speichern und bei Bedarf vorher kürzen. Kostenlos, ohne Upload und Konto.",
   "h1": "MP4 in MP3 umwandeln",
   "lead": "Speichern Sie den Ton eines Videos, Vortrags oder Clips als MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter und als Dateityp **MP3-Audio (.mp3)**. Im Dialog **Als MP3 speichern** wählen Sie eine **Bitrate** von 96 bis 320 kbit/s (Vorgabe: 192). Klicken Sie auf **Speichern** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Das Bild entfällt: MP3 enthält nur Ton."
     },
     {
-      "text": "MP3 wird mit konstanten 192 kbit/s codiert. Videoton ist bereits komprimiert; dieser zweite Schritt verliert weitere Details."
+      "text": "Das MP3 wird mit der gewählten konstanten Bitrate codiert. Der Ton eines Videos ist bereits komprimiert. Die erneute Komprimierung kostet etwas mehr Qualität."
     },
     {
       "text": "Bei Surround bleiben nur die ersten zwei Kanäle, vorne links und rechts. Sprache im Centerkanal eines 5.1-Films geht verloren."

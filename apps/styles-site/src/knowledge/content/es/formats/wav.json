@@ -55,7 +55,7 @@
       "h2": "Qué WAV lee y escribe GladOffice",
       "paragraphs": [
         "Audio lee WAV directamente: PCM entero de 8, 16, 24 y 32 bits, coma flotante de 32 y 64 bits y cabecera extensible. Otras codificaciones, como ADPCM o µ-law, pasan al descodificador del navegador, que puede abrirlas o no.",
-        "Escribe PCM de 16 bits o 24 bits con todos los canales a la frecuencia original. Un WAV de 24 bits, 32 bits o coma flotante se guarda a 24 bits; uno de 8 bits o 16 bits, a 16 bits. Solo escribe cabecera y muestras, sin `LIST`."
+        "Guarda PCM de 16 o 24 bits con todos los canales a la frecuencia de muestreo del archivo. Un WAV de 24 bits, 32 bits o coma flotante se guarda a 24 bits; uno de 8 o 16 bits, a 16 bits. Las etiquetas se conservan como puntos de referencia con su texto y la duración de los intervalos. Al abrir un WAV con puntos de referencia vuelven a aparecer como etiquetas. No se guardan otros datos `LIST`, como el título."
       ]
     }
   ],

@@ -113,7 +113,7 @@
       "files": [
         "packages/image-editor/src/editor/ToolOptions.svelte"
       ],
-      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\} aria-label",
+      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\}\\s+aria-label",
       "prefix": "options.transform."
     },
     {
@@ -1545,7 +1545,7 @@
       "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step",
-        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognise text…"
+        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognize text…"
       ],
       "status": "covered"
     },

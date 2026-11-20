@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De PPT openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.ppt`. De eerste keer wordt de Office-converter gedownload (ongeveer 35 MB); de voortgang wordt getoond met een knop Annuleren."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het `.ppt`-bestand. De eerste keer wordt de documentconverter gedownload (ongeveer 35 MB). Je ziet de voortgang met een knop Annuleren."
     },
     {
       "title": "De dia's controleren",

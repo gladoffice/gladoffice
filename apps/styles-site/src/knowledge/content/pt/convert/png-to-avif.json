@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como AVIF",
-      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem AVIF (.avif)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 60, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar. O codificador carrega no primeiro salvamento AVIF, e uma imagem grande leva alguns segundos."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem AVIF (.avif)** em **Tipo de arquivo**. O cartão **Opções de AVIF** mostra o controle de **Qualidade**, de 1 a 100 (inicialmente 60), e o tamanho resultante. Clique em **OK** e escolha onde salvar. O codificador é carregado no primeiro salvamento em AVIF, e uma imagem grande leva alguns segundos."
     }
   ],
   "kept": [

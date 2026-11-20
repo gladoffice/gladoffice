@@ -67,6 +67,10 @@
     {
       "q": "Tôi có thể thêm CSV vào sổ làm việc có sẵn không?",
       "a": "Có. Trong sổ làm việc, chọn ô rồi chọn Dữ liệu › Từ văn bản/CSV. Tính năng nhập tối đa 50,000 ô tại vị trí chọn."
+    },
+    {
+      "q": "Nếu hai bộ ký tự đều khớp với tệp như nhau thì sao?",
+      "a": "Ngôn ngữ giao diện sẽ quyết định: tiếng Nhật ưu tiên Shift_JIS, tiếng Trung giản thể ưu tiên GBK, tiếng Trung phồn thể ưu tiên Big5 và tiếng Hàn ưu tiên EUC-KR. Lựa chọn này không ghi đè dấu thứ tự byte, UTF-8 hợp lệ hoặc bộ ký tự khớp hơn."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "OGG na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte OGG se zvukem Vorbis či Opus na MP3 na svém zařízení, stereo při 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "description": "Převeďte OGG se zvukem Vorbis nebo Opus na MP3 při 96 až 320 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Co se změní a odpovědi.",
   "h1": "Převod OGG na MP3",
   "lead": "Převeďte soubor Ogg Vorbis nebo Ogg Opus na MP3, které přijme každý přehrávač.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: druhý ztrátový krok."
+      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 se zvoleným datovým tokem. Jde o druhý ztrátový krok."
     },
     {
       "text": "Komentáře Vorbis (název, interpret) se do MP3 nekopírují."
@@ -55,7 +55,7 @@
     },
     {
       "q": "Je MP3 větší než OGG?",
-      "a": "Často ano. Ogg se obvykle kóduje při nižším datovém toku než 192 kbit/s, což je pevný tok MP3."
+      "a": "Často ano. Soubory Ogg bývají kódované nižším datovým tokem, než je výchozích 192 kbit/s formátu MP3. Pro menší soubor zvolte v dialogu **Uložit jako MP3** 96 nebo 128 kbit/s."
     }
   ],
   "related": [

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ClipboardPaste, Plus, X } from 'lucide'
-  import { IS_MAC } from '@gladoffice/i18n'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
@@ -67,11 +68,7 @@
       } else text = await navigator.clipboard.readText()
     } catch {
       // no permission: the paste event needs none
-      toast(
-        t('Press {key} to paste', {
-          key: IS_MAC ? '⌘V' : 'Ctrl+V',
-        }),
-      )
+      toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) }))
       return
     }
     await fillFrom(html, text)

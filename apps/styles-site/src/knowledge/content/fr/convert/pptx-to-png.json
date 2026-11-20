@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez la présentation et choisissez une diapositive",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Cliquez sur la diapositive voulue dans le volet."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez la présentation. Cliquez ensuite sur la diapositive voulue dans le volet des miniatures."
     },
     {
       "title": "Choisissez PNG et les dimensions",
@@ -63,6 +63,10 @@
     {
       "q": "Mes polices auront-elles le bon aspect dans l’image ?",
       "a": "Oui pour les polices disponibles : l’export transfère les fragments de police nécessaires dans l’image. Les polices absentes sont remplacées par des polices proches, comme dans l’éditeur."
+    },
+    {
+      "q": "La conversion par lots enregistre-t-elle chaque diapositive en PNG ?",
+      "a": "Non. Elle crée un seul PNG par présentation à partir de la première diapositive. Pour les obtenir toutes, utilisez la boîte de dialogue d’exportation et réglez **Pages** sur **Toutes**. Les PNG sont regroupés dans un ZIP."
     }
   ]
 }

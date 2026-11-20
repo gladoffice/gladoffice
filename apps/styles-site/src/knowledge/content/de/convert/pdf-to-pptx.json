@@ -37,6 +37,9 @@
     },
     {
       "text": "Bilder auf der Seite."
+    },
+    {
+      "text": "Wiederkehrende Kopf- und Fußzeilen, die auf jeder Seite stehen, bleiben auf jeder Folie als Text erhalten."
     }
   ],
   "changes": [

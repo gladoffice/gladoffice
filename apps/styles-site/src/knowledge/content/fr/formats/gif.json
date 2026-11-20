@@ -55,15 +55,15 @@
     {
       "h2": "Ce que l’application Image fait avec GIF",
       "paragraphs": [
-        "Un GIF fixe s’ouvre comme une image. Un GIF animé s’ouvre avec un calque par image, la première tout en bas ; chaque calque est l’image complète à cet instant. Les durées et le nombre de boucles ne sont pas gardés. Fichier › Exporter les calques en images… enregistre les calques en `frame-001.png`, `frame-002.png`, etc., dans un ZIP.",
-        "Enregistrer en GIF transforme les calques en images. Un calque visible donne une image fixe. Plusieurs calques visibles donnent une animation, une image par calque de bas en haut, chacune dessinée sur les précédentes, à 100 ms d’intervalle, en boucle infinie. Chaque image a sa palette d’au maximum 256 couleurs, avec une transparence tout ou rien par pixel."
+        "Un GIF fixe s’ouvre comme une seule image. Un GIF animé affiche sous la zone de travail une bande contenant chaque image entière telle qu’elle apparaît à cet instant, avec sa durée et le nombre de répétitions du fichier. Lancez la lecture, modifiez une durée, déplacez, ajoutez ou supprimez des images. La pelure d’oignon affiche les images voisines de l’image active. Fichier › Exporter les calques en images… enregistre les images dans un même ZIP sous les noms `frame-001.png`, `frame-002.png`, etc.",
+        "Enregistrer en GIF vous laisse choisir le nombre de couleurs par image, de 256 à 16, et le tramage. **Conserver le minutage d’origine** garde la durée de chaque image. Désactivez cette option pour appliquer une même **Durée d’image** à toutes. Le GIF arrondit les durées au centième de seconde. Une image à plusieurs calques visibles sans images d’animation s’enregistre aussi comme animation : chaque calque, de bas en haut, forme une image superposée aux précédentes. Chaque pixel est soit opaque, soit transparent."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Ouvre un GIF animé avec un calque par image, exporte les images en PNG et enregistre en GIF, chaque calque visible devenant une image d’animation."
+      "text": "Ouvre un GIF animé avec ses images et leurs durées, permet de les lire et de les modifier, puis enregistre le GIF en conservant le minutage et le nombre de répétitions."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Puis-je changer la vitesse de l’animation ?",
-      "a": "Non. Chaque image écrite par l’application Image dure 100 ms : dix images se lisent donc en une seconde, quel que soit le minutage du GIF ouvert."
+      "a": "Oui. La durée en ms figure sous chaque image de la bande. **Définir la durée** applique une même durée aux images sélectionnées. La **Vitesse** de l’aperçu (0,5×, 1× ou 2×) ne change que la lecture pendant la modification ; le fichier conserve les durées définies."
     }
   ]
 }

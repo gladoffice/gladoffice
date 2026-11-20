@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "เปิดดีไซน์และส่งออก PNG, JPG, PDF, SVG, HTML, วิดีโอ และ GIF เคลื่อนไหว"
+      "text": "เปิดงานออกแบบและส่งออกเป็น PNG, JPG, PDF, SVG, HTML, วิดีโอ และ GIF, APNG หรือ WebP แบบเคลื่อนไหว"
     },
     {
       "app": "slides",

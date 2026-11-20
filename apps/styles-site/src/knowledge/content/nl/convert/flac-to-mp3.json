@@ -1,6 +1,6 @@
 {
   "title": "FLAC gratis naar MP3 omzetten, zonder upload | GladOffice",
-  "description": "Zet verliesvrije FLAC op je apparaat om naar MP3 met 192 kbit/s stereo. Gratis, zonder upload. Wat er met hoge resolutie, tags en omslagen gebeurt.",
+  "description": "Zet verliesvrije FLAC op je apparaat om naar MP3 (96 tot 320 kbit/s). Gratis, geen upload. Wat er met hoge samplefrequenties, tags en hoesafbeeldingen gebeurt.",
   "h1": "FLAC naar MP3 omzetten",
   "lead": "Maak een kleine kopie van een verliesvrije FLAC voor een telefoon, auto of speler die geen FLAC accepteert.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla het bestand op."
+      "text": "Kies Bestand › Opslaan als en selecteer **MP3-audio (.mp3)** bij Opslaan als type. Kies in **Opslaan als MP3** een **Bitsnelheid** van 96 tot 320 kbit/s (192 als beginwaarde) en druk op **Opslaan**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "De MP3 heeft kwaliteitsverlies bij een constante 192 kbit/s. De FLAC blijft verliesvrij."
+      "text": "De MP3 gebruikt compressie met verlies op de gekozen constante bitsnelheid. De FLAC blijft verliesvrij."
     },
     {
       "text": "Hogeresolutie-FLAC van 88.2, 96 of 192 kHz wordt omgezet naar 48 kHz."

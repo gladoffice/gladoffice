@@ -51,7 +51,7 @@
     {
       "h2": "GladOffice làm gì với OGG",
       "paragraphs": [
-        "Ứng dụng Âm thanh mở Ogg Vorbis, Ogg Opus nếu trình duyệt giải mã được. Chỉ ghi Ogg Opus: stereo, 48 kHz, 160 kbit/s, đánh dấu mẫu khởi động bộ mã hóa để trình phát bỏ qua.",
+        "Ứng dụng Âm thanh mở Ogg Vorbis và Ogg Opus nếu trình duyệt giải mã được. Ứng dụng chỉ ghi Ogg Opus, stereo ở 48 kHz, với tốc độ bit bạn chọn trong Lưu dưới dạng (64 đến 256 kbit/s, mặc định 160). Các mẫu đầu của bộ mã hóa được đánh dấu để trình phát bỏ qua. Nếu bấm Lưu trên tệp Ogg Vorbis, hộp thoại Lưu dưới dạng mở với Ogg Opus được chọn sẵn; bản gốc không bị ghi đè bằng kiểu mã hóa khác nếu bạn không chọn.",
         "Vì vậy sửa Ogg Vorbis rồi nhấn Lưu sẽ ghi lại Ogg Opus dưới cùng tên `.ogg`. Ogg Opus dùng bộ mã hóa WebCodecs trình duyệt; nếu không mã hóa Opus được, Lưu tạo WAV cùng tên thay thế."
       ]
     }

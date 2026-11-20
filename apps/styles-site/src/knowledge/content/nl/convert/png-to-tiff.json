@@ -15,12 +15,12 @@
     },
     {
       "title": "Opslaan als TIFF",
-      "text": "Kies Bestand › Opslaan als…, selecteer **TIFF-afbeelding (.tif)** bij **Opslaan als type** en kies waar je wilt opslaan. De TIFF-module wordt de eerste keer geladen."
+      "text": "Kies Bestand › Opslaan als… en selecteer **TIFF-afbeelding (.tif)** bij **Opslaan als type**. Kies in **TIFF-opties** onder **Compressie** voor **Geen**, **LZW** of **Deflate**. Druk op **OK** en kies waar je opslaat. De TIFF-module wordt bij het eerste gebruik geladen."
     }
   ],
   "kept": [
     {
-      "text": "Elke pixel exact: de TIFF is ongecomprimeerd en verliesvrij."
+      "text": "Elke pixel blijft exact behouden: TIFF is verliesvrij, met of zonder compressie."
     },
     {
       "text": "Transparantie, opgeslagen als alfakanaal."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "De TIFF is ongecomprimeerd, met 4 bytes per pixel, en is daardoor veel groter dan de PNG. Een afbeelding van 3000 × 2000 wordt ongeveer 24 MB."
+      "text": "Als **Compressie** op Geen staat, gebruikt TIFF 4 bytes per pixel. Een afbeelding van 3000 × 2000 neemt dan ongeveer 24 MB in beslag. LZW en Deflate maken het bestand kleiner zonder kwaliteitsverlies."
     },
     {
       "text": "Het bestand wordt geschreven met 8 bits per kanaal; een 16-bits PNG wordt teruggebracht tot 8."

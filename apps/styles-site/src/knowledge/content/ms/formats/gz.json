@@ -51,7 +51,7 @@
           "text": "Mana-mana `.gz` lain disenaraikan sebagai satu fail yang dikandungnya, dengan nama yang disimpan dalam pengepala atau nama fail tanpa `.gz`. Bukanya dari situ, contohnya fail log dalam [Kod & Teks](apps/text)."
         },
         {
-          "text": "`.tar.gz` atau `.tgz` yang saiznya melebihi 2 GB selepas dinyahmampat ditolak kerana terlalu besar. Fail tunggal melebihi 500 MB disenaraikan tetapi tidak dinyahmampat."
+          "text": "Fail `.tar.gz` atau `.tgz` yang melebihi 500 MB selepas dinyahmampat ditolak kerana terlalu besar. Fail tunggal yang melebihi 500 MB disenaraikan tetapi tidak diekstrak."
         }
       ]
     }

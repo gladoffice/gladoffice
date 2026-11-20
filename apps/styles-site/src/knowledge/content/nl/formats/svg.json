@@ -37,7 +37,7 @@
       "h2": "Vier manieren waarop GladOffice met SVG werkt",
       "list": [
         {
-          "text": "De app **SVG** opent een SVG standaard en bewerkt het als tekening: vormen, paden, tekst en keyframe-animatie. De app slaat opnieuw een gewone `.svg` op en exporteert PNG, Lottie, video en geanimeerde GIF."
+          "text": "De **SVG**-app opent standaard SVG en laat je die als tekening bewerken: vormen, paden, tekst en animatie met sleutelframes. De app slaat weer een gewone `.svg` op en exporteert PNG, PDF, Lottie, video en geanimeerde GIF."
         },
         {
           "text": "**Code en tekst** bewerkt de broncode van een SVG met daarnaast een gesplitst voorbeeld. Het voorbeeld wordt opgeschoond en draait in een sandbox met scripts uitgeschakeld."

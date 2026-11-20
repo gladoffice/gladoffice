@@ -36,7 +36,7 @@
       "text": "Einblenden beim Scrollen, Hover-Effekte und Animationen sowie helle und dunkle Farben."
     },
     {
-      "text": "Formularfelder als echte, beschriftete HTML-Eingaben, die ohne JavaScript funktionieren."
+      "text": "Formularelemente als beschriftete HTML-Eingabefelder, die ohne JavaScript funktionieren und beim Absenden die Formulardaten an die unter Datei › Website-Einstellungen… angegebene Adresse übertragen. Ohne Zieladresse wird nichts übertragen."
     }
   ],
   "changes": [

@@ -53,7 +53,7 @@
     {
       "h2": "GLB en GladOffice",
       "paragraphs": [
-        "[Modelo 3D](apps/model) abre GLB y lo muestra con órbita, malla de alambre, cuadrícula y ejes, tamaño, triángulos y vértices. Un GLB comprimido con Draco, KTX2 o meshopt no se abre: indica que necesita un descodificador no incluido. No se reproducen animaciones.",
+        "La [aplicación Modelo 3D](apps/model) abre un GLB y permite girar la vista alrededor del modelo, con malla alámbrica, cuadrícula y ejes, y consultar su tamaño y el número de triángulos y vértices. También abre GLB con compresión Draco o meshopt o texturas KTX2. El decodificador necesario solo se carga si lo requiere el archivo. Las animaciones no se reproducen.",
         "Archivo › Guardar como… lo escribe como GLB, OBJ o STL. OBJ y STL solo conservan las formas, como explican las páginas de conversión."
       ]
     }

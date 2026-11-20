@@ -15,7 +15,7 @@
     },
     {
       "title": "Sla het op",
-      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat. Gewoon Bestand › Opslaan zou opnieuw ICO schrijven."
+      "text": "Kies Bestand › Opslaan als… en selecteer **PNG-afbeelding (.png)** bij **Opslaan als type**. **PNG-opties** begint op **Volledige kleur**, waarmee alle pixels behouden blijven. Druk op **OK** en kies waar je opslaat. Via Bestand › Opslaan zou je opnieuw een ICO opslaan."
     }
   ],
   "kept": [

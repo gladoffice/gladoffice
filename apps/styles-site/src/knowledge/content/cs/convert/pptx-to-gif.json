@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otevřete prezentaci",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pro krátký GIF přejděte na jeden snímek nebo skryjte snímky, které nepotřebujete."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pro krátký GIF přejděte na jeden snímek nebo skryjte nepotřebné snímky."
     },
     {
       "title": "Vyberte Animovaný GIF",
-      "text": "Zvolte Soubor › Exportovat návrh a vyberte **Animovaný GIF**. Zvolte rozlišení 360, 480 nebo 720, 10 nebo 15 fps, počet sekund na snímek a Stránky."
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **Animovaný GIF**. **Exportovat jako** ponechte na GIF, nastavte **Rozlišení** na 360p, 480p nebo 720p a v poli **Snímková frekvence** vyberte 10 nebo 15 fps. Pak zvolte **Sekund na stránku** a **Stránky**."
     },
     {
       "title": "Exportujte",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Jak udržím GIF malý?",
-      "a": "Použijte 360 nebo 480 a 10 fps, exportujte jen potřebné snímky a nastavte krátkou dobu na snímek."
+      "a": "Použijte 360p nebo 480p a 10 fps, exportujte jen potřebné snímky a zvolte krátkou dobu na stránku."
+    },
+    {
+      "q": "Používá hromadný převod nastavení z dialogu?",
+      "a": "V části **Nastavení** › **Animovaný GIF** je výchozí hodnota vyšší: šířka 720 px při 15 fps místo 480p při 10 fps v dialogu. Při hromadném převodu velikost označuje šířku GIF, nikoli kratší stranu snímku. Snímky bez vlastního časování trvají 5 sekund."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG a animovaný WebP",
+      "paragraphs": [
+        "Stejný dialog zapisuje pod **Exportovat jako** dva další formáty. **APNG** zachová plné barvy i průhlednost, má ale větší soubor a ukládá se s příponou `.png`. **WebP** má plné barvy a je menší. Nabízí se jen v prohlížeči s podporou zápisu WebP, tedy nikoli v Safari. Oba se opakují ve smyčce a jsou bez zvuku jako GIF."
+      ]
     }
   ]
 }

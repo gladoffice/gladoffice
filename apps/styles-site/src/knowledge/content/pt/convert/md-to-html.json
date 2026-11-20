@@ -58,7 +58,7 @@
     {
       "h2": "Outras formas de compartilhar Markdown",
       "paragraphs": [
-        "Para manter a aparência da prévia, imprima em PDF: no app Código e texto, escolha Arquivo › Imprimir…. Para um arquivo Word, use Arquivo › Exportar como Word ([Markdown para DOCX](convert/md-to-docx)). Para um e-book, use Arquivo › Exportar como EPUB ([Markdown para EPUB](convert/md-to-epub))."
+        "Para preservar a aparência da prévia, imprima em PDF: no aplicativo Código e Texto, escolha Arquivo › Imprimir…. Para um arquivo do Word, use Arquivo › Exportar como Word… ([Markdown para DOCX](convert/md-to-docx)). Para um livro digital, use Arquivo › Exportar como EPUB… ([Markdown para EPUB](convert/md-to-epub))."
       ]
     }
   ],

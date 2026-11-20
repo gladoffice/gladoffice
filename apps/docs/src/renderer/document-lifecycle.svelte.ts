@@ -7,7 +7,7 @@ import {
   asianCharCount,
   nonAsianWordCount,
 } from '@gladoffice/docs-core/word-count'
-import { readLocalPref, writeLocalPref } from './local-pref'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
 import {
   type DocumentSaveSnapshot,

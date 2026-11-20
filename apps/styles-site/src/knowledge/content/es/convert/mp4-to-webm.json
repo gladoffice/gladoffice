@@ -1,6 +1,6 @@
 {
   "title": "Convertir MP4 a WebM gratis, sin subir archivos | GladOffice",
-  "description": "Recodifica MP4 a WebM libre de regalías para tu web, en tu dispositivo. Vídeo VP9, AV1 o VP8 con sonido Opus. Gratis, sin subir archivos ni cuenta.",
+  "description": "Recodifica MP4 a WebM, formato sin regalías, para tu web en tu dispositivo. Vídeo VP9 o VP8 con audio Opus. Gratis, sin subir archivos ni crear cuenta.",
   "h1": "Convertir MP4 a WebM",
   "lead": "Crea una copia WebM de un MP4 para una página web o sitio que pida WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Las dimensiones de imagen del vídeo."
+      "text": "Las dimensiones de la imagen del vídeo. Solo se reducen para que quepa en 1920 × 1080 si el codificador del navegador no admite el tamaño original."
     },
     {
       "text": "La duración del vídeo o de la parte marcada."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM no admite H.264 ni H.265, por lo que esa imagen siempre se recodifica: como VP9 si el navegador lo codifica; si no, AV1 y, si tampoco, VP8. Se pierde algo de calidad."
+      "text": "WebM no admite H.264 ni H.265, así que la imagen siempre se vuelve a codificar: en VP9 si el navegador lo puede codificar y, si no, en VP8. Se pierde algo de calidad."
     },
     {
       "text": "El sonido AAC tampoco cabe en WebM. Si tu navegador no codifica Opus ni Vorbis, el WebM se escribe sin sonido."
@@ -48,7 +48,7 @@
     {
       "h2": "Qué navegadores pueden escribir WebM",
       "paragraphs": [
-        "Al abrir el vídeo, Vídeo pregunta al navegador si puede codificar VP9, VP8 o AV1 a sus dimensiones (como máximo 1080p para esta comprobación), primero mediante WebCodecs y después mediante su grabador. WebM solo aparece en Guardar como si uno funciona. GIF animado siempre aparece."
+        "Al abrir el vídeo, la aplicación Vídeo comprueba si el navegador puede codificar VP9 o VP8 al tamaño del vídeo (hasta 1080p para esta prueba), primero con WebCodecs y después con su grabador. WebM solo aparece en Guardar como si alguno de los dos funciona. GIF animado siempre aparece."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "¿Puedo elegir la calidad o el códec?",
-      "a": "No. Vídeo no tiene ajuste de calidad ni códec. Usa el primero que codifique tu navegador, en el orden VP9, AV1, VP8."
+      "a": "No. La aplicación Vídeo no tiene ajustes de calidad ni de códec. Usa el primer códec que pueda codificar el navegador: VP9 antes que VP8."
     }
   ],
   "related": [

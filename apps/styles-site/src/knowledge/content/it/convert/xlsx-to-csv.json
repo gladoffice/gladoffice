@@ -57,7 +57,7 @@
     {
       "h2": "Esporta CSV o Salva con nome",
       "paragraphs": [
-        "File › Esporta CSV… scrive una copia e lascia aperto il `.xlsx`, così puoi continuare a modificare la cartella di lavoro. Non chiede prima conferma per le formule perse, perché la voce del menu indica già CSV.",
+        "File › Esporta CSV… scrive una copia e lascia aperto il tuo `.xlsx`, così puoi continuare a modificare la cartella di lavoro. Non chiede conferma per la perdita delle formule, perché il comando indica già CSV. File › Salva con nome… con CSV in **Tipo di file** scrive lo stesso file ma chiede conferma. Anche in quel caso la scheda resta sulla cartella di lavoro originale.",
         "Un file aperto come `.csv` è diverso: Salva scrive di nuovo CSV e l'app avvisa quando la cartella di lavoro contiene più che soli valori. Vedi [CSV in XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Dovrebbero apparire come sullo schermo, perché l'esportazione scrive il testo visualizzato. Un valore mostrato come `1,234.50` viene scritto come `\"1,234.50\"`. Imposta prima un formato numerico semplice se l'altro programma richiede numeri grezzi."
     },
     {
-      "q": "Perché Esporta CSV non è ancora pronto per una cartella di lavoro grande?",
-      "a": "Una cartella di lavoro grande carica le righe in background. L'esportazione attende il caricamento completo e lo segnala se provi prima."
+      "q": "Perché Esporta CSV è in attesa con una cartella di lavoro grande?",
+      "a": "L’esportazione ha bisogno di tutte le righe. Se la avvii mentre il resto della cartella di lavoro è ancora in caricamento, la barra di stato lo segnala. L’esportazione parte automaticamente al termine del caricamento."
+    },
+    {
+      "q": "Quale foglio viene scritto dalla conversione in batch?",
+      "a": "Un foglio per cartella di lavoro: quello attivo all’apertura del file. La conversione in batch lo salva come CSV senza mostrare la finestra relativa alla perdita delle formule."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "MOV na MP4 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte MOV z iPhonu a Macu na MP4 na svém zařízení. Při uložení celého videa se obraz kopíruje, ne překóduje. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte videa MOV z iPhonu a Macu na MP4 na svém zařízení. Při uložení od začátku se obraz H.264 kopíruje bez překódování. Zdarma, bez nahrávání.",
   "h1": "Převod MOV na MP4",
   "lead": "Uložte QuickTime MOV jako MP4, které přijímá více aplikací a webů.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Rozměry obrazu videa."
+      "text": "Rozměry obrazu, pokud je kodér H.264 v prohlížeči zvládne."
     },
     {
-      "text": "Při uložení celého videa: obraz H.264 či H.265 a zvuk AAC zkopírované beze změny a bez ztráty."
+      "text": "Když ukládáte video od začátku, obraz H.264 a zvuk AAC se beze ztráty zkopírují tak, jak jsou."
     },
     {
       "text": "Zvuková stopa, zkopírovaná nebo překódovaná tak, aby vyhovovala MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Část, která nezačíná přesně na klíčovém snímku, se překóduje do H.264, čímž ztratí trochu kvality."
+      "text": "Úsek začínající později se znovu zakóduje jako H.264 s mírnou ztrátou kvality."
     },
     {
       "text": "V prohlížeči bez WebCodecs se video zaznamenává během přehrávání: ukládání trvá stejně dlouho jako video a obraz se překóduje."
     },
     {
-      "text": "MOV s H.265 (HEVC) zůstane v MP4 s H.265, takže hraje jen tam, kde hraje H.265."
+      "text": "Obraz H.265 (HEVC) nebo ProRes se znovu zakóduje jako H.264, aby MP4 šlo přehrát téměř všude. Kvalita se mírně sníží."
     },
     {
       "text": "MP4 se nabízí pouze tehdy, když prohlížeč umí kódovat H.264, i když se obraz jen kopíruje."

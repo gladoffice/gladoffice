@@ -2,7 +2,7 @@
   "title": "RTF kostenlos im Browser in PDF umwandeln | GladOffice",
   "description": "Erstellen Sie eine PDF aus einer Rich-Text-Datei aus WordPad, TextEdit oder einem Berichtswerkzeug. Im Browser, mit Schriften und Tabellen, ohne Upload.",
   "h1": "RTF in PDF umwandeln",
-  "lead": "Wandeln Sie eine Rich-Text-Format-Datei in eine PDF mit festem Seitenlayout um. Das Lesen der RTF und Schreiben der PDF erfolgt in Ihrem Browser.",
+  "lead": "Wandeln Sie eine Datei im Rich Text Format in ein PDF mit fester Seiteneinteilung um.",
   "app": "doc",
   "why": {
     "h2": "Warum RTF in PDF umwandeln?",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Web- und E-Mail-Links."
+    },
+    {
+      "text": "Absätze mit einer Überschriftenformatvorlage werden zu Lesezeichen in der Seitenleiste des PDFs."
     }
   ],
   "changes": [

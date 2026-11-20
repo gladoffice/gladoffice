@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportiert",
-      "text": "PowerPoint (`.pptx`), Handzettel als Word-Datei, PDF, PNG, JPG, Video (MP4 oder WebM), animiertes GIF, HTML, SVG und `.glad` über Datei › Design exportieren"
+      "text": "PowerPoint (`.pptx`), Handzettel als Word-Datei, PDF, PNG, JPG, Video (MP4 oder WebM), animiertes GIF, APNG oder WebP, HTML, eine HyperFrames-Komposition, SVG und `.glad` über Datei › Design exportieren"
     },
     {
       "label": "Speichern unter…",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Folienmaster und Layouts",
-      "text": "Ansicht › Folienmaster bearbeitet den Master und seine Layouts. Die Folien folgen den Änderungen. Als Vorlage speichern bewahrt das Erscheinungsbild unter Meine Vorlagen."
+      "text": "**Folienmaster** in der Statusleiste zeigt statt der Folien den Master und seine Layouts. Nach dem Schließen übernehmen die Folien die Änderungen. „Als Vorlage speichern“ sichert das Erscheinungsbild der Präsentation unter „Meine Vorlagen“."
     },
     {
       "glyph": "film",
       "title": "Video und animiertes GIF",
-      "text": "Exportieren Sie die Präsentation als MP4- oder WebM-Video oder als animiertes GIF, das Animationen und Übergänge wie in der Vorführung abspielt."
+      "text": "Exportieren Sie die Präsentation als MP4- oder WebM-Video. Animationen und Übergänge laufen wie in der Bildschirmpräsentation; die Tonspur enthält die Klänge der Präsentation, Hintergrundmusik und den Ton der Clips. Bei animiertem GIF, APNG oder WebP bleibt die Bewegung ohne Ton erhalten."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Kommentare sowie Suchen und Ersetzen",
-      "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der gesamten Präsentation."
+      "title": "Bilder, Kommentare sowie Suchen und Ersetzen",
+      "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der ganzen Präsentation. Die Bildsymbolleiste bietet **Hintergrund entfernen**: Mit einem Klick erkennt U²-Net das Motiv. Das KI-Modell läuft auf Ihrem Gerät und wird einmalig von der GladOffice-Website geladen (etwa 5 MB). **Bild bearbeiten** öffnet die [Bild-App](apps/image) über der Folie."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Speichern und exportieren",
       "paragraphs": [
         "Eine neue Präsentation wird als `.glad` gespeichert, dem GladOffice-Format, das alle Editorfunktionen erhält. Eine aus PowerPoint geöffnete Präsentation wird als PowerPoint gespeichert. Sie können jederzeit das jeweils andere Format exportieren: PowerPoint über Datei › Design exportieren oder **Projektdatei** für `.glad`.",
-        "Manches gibt es nur in `.glad`, etwa andere Schriftstärken als Normal und Fett sowie die Schreibmaschinenanimation, die in PowerPoint zu Wischen wird. Der Export nennt die Anzahl der Elemente, die nicht geschrieben werden konnten."
+        "Manches gibt es nur in `.glad`, etwa andere Schriftstärken als Normal und Fett sowie die Schreibmaschinenanimation, die in PowerPoint zu Wischen wird. Der Export nennt die Anzahl der Elemente, die nicht geschrieben werden konnten.",
+        "Der MP4-Export nutzt AAC-Ton, wenn Ihr Browser AAC codieren kann, andernfalls Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Braucht die Referentenansicht zwei Bildschirme?",
       "a": "Nein, aber sie ist dafür gedacht. Die Publikumsansicht öffnet sich in einem eigenen Fenster. Ziehen Sie es auf den Projektor und drücken Sie dort F für Vollbild."
-    },
-    {
-      "q": "Hat ein Videoexport Ton?",
-      "a": "Noch nicht. Der Videoexport schreibt nur das Bild. Enthält die Präsentation Clips, weist eine Meldung darauf hin."
     },
     {
       "q": "Kann das Publikum Zahlen auf einer Folie eingeben?",

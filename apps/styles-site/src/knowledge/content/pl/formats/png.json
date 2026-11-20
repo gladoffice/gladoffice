@@ -59,7 +59,7 @@
       "h2": "Co aplikacja Obraz robi z PNG",
       "paragraphs": [
         "Aplikacja Obraz otwiera PNG dekoderem przeglądarki i zapisuje bezstratnie, z przezroczystością. Nowy obraz zapisuje się jako PNG, chyba że wybierzesz inny format; jako PNG zapisywane są też SVG, HEIC, JPEG XL i pliki RAW aparatu, które aplikacja Obraz otwiera, ale ich nie zapisuje.",
-        "Edytor pracuje z 8 bitami na kanał, więc 16-bitowy PNG otwiera się z 8 bitami. Animowany PNG otwiera się jako pierwszy obraz. Bloki tekstowe i profile kolorów nie są zapisywane po zmianie obrazu."
+        "Edytor pracuje w 8 bitach na kanał, więc 16-bitowy PNG otwiera się w 8 bitach. Animowany PNG (APNG) otwiera się jako klatki z czasami wyświetlania, a animacja zapisana jako PNG staje się APNG. Zapisz jako pozwala ograniczyć paletę statycznego PNG do 256–16 kolorów, aby zmniejszyć plik. Po zapisaniu zmienionego obrazu bloki tekstowe i profile kolorów nie są zachowywane."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Czy mogę zrobić przezroczyste tło PNG?",
-      "a": "Tak. Użyj Obraz › Usuń tło lub zaznacz tło i naciśnij Delete, a następnie zapisz jako PNG."
+      "a": "Tak. Użyj Obraz › Usuń tło… lub zaznacz tło i naciśnij Delete, a następnie zapisz jako PNG."
     }
   ]
 }

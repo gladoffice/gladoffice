@@ -21,7 +21,7 @@
     },
     {
       "label": "Exportación de vídeo",
-      "text": "MP4 o WebM a 720p, 1080p o al tamaño del vídeo, a 30 o 60 fotogramas por segundo"
+      "text": "MP4 o WebM a 720p, 1080p o al tamaño original del vídeo, con 30 o 60 fotogramas por segundo; también GIF, APNG o WebP animado"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Los efectos de entrada, énfasis, salida y bucle aparecen como segmentos en la fila de cada elemento, donde puedes arrastrarlos para cambiar sus tiempos. Las escenas tienen transiciones y Animación automática organiza los tiempos de toda una escena."
     },
     {
+      "glyph": "step-forward",
+      "title": "Fotogramas clave",
+      "text": "**Añadir fotograma clave**, en la fila de un elemento, fija su posición, escala, rotación, opacidad, desenfoque, inclinación y recorte donde está el cabezal de reproducción. Cada fotograma clave tiene su propia curva de aceleración. El elemento se mueve entre los fotogramas clave."
+    },
+    {
       "glyph": "music",
       "title": "Música, efectos de sonido y voz",
-      "text": "Tres carriles de sonido: Música de la biblioteca o de tu archivo, Efectos de sonido integrados y Voz, grabada con tu micrófono mientras se reproduce el vídeo. Cada clip tiene volumen, fundidos y bucle."
+      "text": "Hay tres pistas de sonido: Música, de la biblioteca o de un archivo propio; Efectos de sonido, integrados; y Voz, grabada con el micrófono, importada o generada a partir de texto. Cada clip tiene controles de volumen, fundidos, bucle y velocidad. En un clip de música, **Atenuar durante la voz** baja el volumen mientras alguien habla."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narración a partir de texto",
+      "text": "En la pista Voz, **+** › **Generar narración a partir de texto…** lee tu guion en voz alta mediante el modelo integrado Kokoro. Elige entre 8 voces en chino y 4 en inglés, a la velocidad que prefieras. Pulsa **Vista previa** para escuchar el comienzo y después **Generar**: la narración se inserta en el cabezal de reproducción con subtítulos sincronizados palabra por palabra."
     },
     {
       "glyph": "captions",
       "title": "Subtítulos",
-      "text": "Añade líneas de subtítulos en su propia fila o importa un `.srt` o `.vtt`. Se integran en la imagen del vídeo exportado, y **Archivo de subtítulos** también guarda un `.srt` a su lado."
+      "text": "Añade líneas de subtítulos en su propia fila o importa un archivo `.srt` o `.vtt`; puedes exportarlas a cualquiera de los dos formatos. **Estilo de subtítulos…** define la fuente, el tamaño y los colores, con **Palabras pronunciadas** y **Palabras pendientes** para que se resalten palabra por palabra. Los subtítulos quedan incrustados en la imagen del vídeo exportado. **Archivo de subtítulos (.srt)** guarda además un `.srt` junto al vídeo."
     },
     {
       "glyph": "scissors",
-      "title": "Clips de vídeo y audio",
-      "text": "Un archivo de vídeo o audio colocado en una escena se reproduce por sí solo mientras se muestra. Recórtalo, divídelo en el cabezal con S y ajusta su velocidad de 0.25× a 4×, su volumen y sus fundidos."
+      "title": "Clips de vídeo",
+      "text": "Un archivo de vídeo colocado en una escena se reproduce automáticamente mientras está visible. Puedes recortarlo, dividirlo en el cabezal de reproducción con S, silenciarlo y ajustar su velocidad de 0,25× a 4×, el volumen y los fundidos. Si añades un archivo de sonido, va a la pista Música."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "La velocidad de un clip también cambia su tono; no hay estiramiento temporal."
         },
         {
-          "text": "Sin clave de croma ni fotogramas clave de propiedades del lienzo."
+          "text": "No se admite la incrustación por croma. Los fotogramas clave animan la posición, escala, rotación, opacidad, desenfoque, inclinación y recorte, pero no otras propiedades como los colores."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "¿Puedo abrir un MP4 y editarlo aquí?",
       "a": "No como archivo independiente. Coloca el MP4 en una escena como clip y recórtalo, divídelo o aceléralo allí. La exportación es un vídeo nuevo; tu MP4 no cambia."
+    },
+    {
+      "q": "¿Qué descarga la narración a partir de texto y en qué idiomas habla?",
+      "a": "Habla chino e inglés. Las palabras inglesas en un guion chino se pronuncian en inglés. La primera vez, el cuadro de diálogo indica que se descargarán unos 60 MB del sitio de GladOffice: el modelo de voz y sus datos de pronunciación. Los archivos se conservan en el navegador para usos posteriores y cada voz adicional ocupa unos 0,5 MB. Se ejecuta en tu dispositivo, por lo que no necesita el asistente de IA ni una clave de proveedor."
     }
   ],
   "related": [

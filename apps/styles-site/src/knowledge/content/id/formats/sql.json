@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bisakah GladOffice membuka basis data .db atau .sqlite?",
-      "a": "Tidak. Keduanya berkas basis data biner, bukan teks SQL, dan tidak dibuka aplikasi GladOffice mana pun."
+      "a": "Tidak sebagai basis data. Berkas ini bersifat biner sehingga dibuka di penampil heksadesimal, yang menampilkan bita dan mengenali berkas SQLite sebagai SQLite. Tabel dan baris tidak dibaca."
     },
     {
       "q": "Bagaimana melihat tabel dari dump SQL sebagai spreadsheet?",

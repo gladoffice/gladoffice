@@ -41,7 +41,7 @@
       "text": "El conversor aún no enumera lo que no pudo conservar, así que revisa gráficos y formatos poco habituales tras convertir."
     },
     {
-      "text": "Si el conversor no puede ejecutarse, el archivo se abre como `.xlsx` nuevo solo con valores, fórmulas y formatos de fecha, sin estilos."
+      "text": "Si el conversor no puede ejecutarse, el archivo se abre como un `.xlsx` nuevo con sus valores y fechas, pero sin sus estilos. La mayoría de las fórmulas se importan solo como su último resultado."
     }
   ],
   "sections": [

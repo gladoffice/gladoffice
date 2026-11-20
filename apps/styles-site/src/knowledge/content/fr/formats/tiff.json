@@ -56,14 +56,14 @@
       "h2": "Ce que l’application Image fait avec TIFF",
       "paragraphs": [
         "L’application Image lit TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture : TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier multipage s’ouvre sur sa plus grande page ; les autres ne s’ouvrent pas. L’éditeur travaille à 8 bits par canal.",
-        "Enregistrer en TIFF écrit une image RGBA non compressée avec transparence. Tous les pixels sont gardés mais les fichiers sont gros : une image de 4000 × 3000 px pèse environ 48 Mo. Enregistrez en PNG pour un fichier sans perte bien plus petit."
+        "L’enregistrement en TIFF produit une image RGBA avec transparence, sans compression sauf si vous choisissez LZW ou Deflate sous **Compression** dans Enregistrer sous. Sans compression, chaque pixel est conservé, mais le fichier est lourd : une image de 4000 × 3000 px occupe environ 48 Mo. LZW et Deflate sont également sans perte et produisent des fichiers bien plus petits."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Ouvre la plus grande page d’un TIFF dans tout navigateur et enregistre du TIFF non compressé. Enregistre un TIFF en PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP ou ICO."
+      "text": "Ouvre la plus grande page d’un TIFF dans tous les navigateurs et l’enregistre en TIFF sans compression ou avec LZW ou Deflate. Permet aussi de l’enregistrer en PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP ou ICO."
     }
   ],
   "compare": {

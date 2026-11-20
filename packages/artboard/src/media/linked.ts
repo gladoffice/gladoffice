@@ -7,7 +7,7 @@
  * chosen.
  */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { blobOf, bytesToDataUrl } from '@gladoffice/platform/base64'
 import { t } from '../i18n'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { recordHandEdit } from '../utils/custom'
@@ -23,14 +23,6 @@ export function elementById(id: string): CanvasElement | undefined {
     if (found) return found
   }
   return undefined
-}
-
-/** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
-export async function blobOf(src: string): Promise<Blob> {
-  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
-  if (!data) return (await fetch(src)).blob()
-  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
-  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
 }
 
 const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg' }

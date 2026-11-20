@@ -57,7 +57,7 @@
     {
       "h2": "CSV exporteren of Opslaan als",
       "paragraphs": [
-        "Bestand › CSV exporteren… schrijft een kopie en laat je `.xlsx` open, zodat je de werkmap verder kunt bewerken. Er wordt niet eerst naar verloren formules gevraagd, omdat het menu-item al CSV vermeldt.",
+        "Bestand › CSV exporteren… maakt een kopie en laat je `.xlsx` open, zodat je verder kunt werken in de werkmap. Je krijgt vooraf geen melding over verloren formules, omdat CSV al in het menu staat. Met Bestand › Opslaan als… en CSV bij **Opslaan als type** maak je hetzelfde bestand, maar krijg je eerst een vraag. Ook dan blijft de werkmap op het tabblad open.",
         "Een bestand dat je als `.csv` hebt geopend, is anders: Opslaan schrijft opnieuw CSV en de app waarschuwt als de werkmap inmiddels meer dan waarden bevat. Zie [CSV naar XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Ze zouden eruit moeten zien zoals op het scherm, omdat de export de weergegeven tekst schrijft. Een waarde getoond als `1,234.50` wordt geschreven als `\"1,234.50\"`. Stel eerst een gewone getalnotatie in als het andere programma onopgemaakte getallen nodig heeft."
     },
     {
-      "q": "Waarom is CSV exporteren nog niet beschikbaar bij een grote werkmap?",
-      "a": "Een grote werkmap laadt de rijen op de achtergrond. De export wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+      "q": "Waarom wacht CSV exporteren bij een grote werkmap?",
+      "a": "Voor de export is elke rij nodig. Kies je de export terwijl de rest van de werkmap nog wordt geladen, dan staat dat in de statusbalk. De export start automatisch zodra het laden klaar is."
+    },
+    {
+      "q": "Welk werkblad slaat Batchconversie op?",
+      "a": "Eén werkblad per werkmap: het actieve werkblad bij het openen van het bestand. Batchconversie slaat het op als CSV zonder het venster over verloren formules."
     }
   ],
   "related": [

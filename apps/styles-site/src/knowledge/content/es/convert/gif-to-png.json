@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como PNG",
-      "text": "Para una imagen, elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarla. Para todos los fotogramas de una animación, elige Archivo › Exportar capas como imágenes."
+      "text": "Para obtener un solo PNG, elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Tipo**, pulsa **Aceptar** en **Opciones de PNG** y elige dónde guardarlo. Para obtener un archivo por fotograma, usa Archivo › Exportar capas como imágenes…"
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Un PNG contiene una imagen. Guardar como aplana las capas visibles, por lo que en una animación ves el fotograma superior sobre los inferiores allí donde es transparente. Oculta primero las otras capas para guardar un fotograma."
+      "text": "Al guardar un GIF animado como PNG se crea un PNG animado (APNG) con las mismas duraciones y repeticiones. Los programas que no admiten APNG muestran el primer fotograma. Para obtener una imagen fija, elige **Convertir fotogramas en capas** en la tira de fotogramas y oculta las capas que no quieras."
     },
     {
-      "text": "Exportar fotogramas… escribe cada capa como `frame-001.png`, `frame-002.png`, etc., en un ZIP. No se conserva la duración de los fotogramas del GIF."
+      "text": "Exportar capas como imágenes… guarda cada fotograma con nombres como `frame-001.png`, `frame-002.png`, etc., en un solo ZIP, sin las duraciones."
     },
     {
       "text": "El PNG puede ser algo mayor o menor que el GIF, según la imagen."
@@ -41,8 +41,7 @@
     {
       "h2": "GIF animados",
       "paragraphs": [
-        "PNG contiene una imagen, así que una animación no puede convertirse en un solo PNG. La aplicación Imagen abre un GIF animado con cada fotograma en su propia capa: cada capa es la imagen completa tal como aparece en ese fotograma. **Archivo › Exportar capas como imágenes** guarda todas las capas como PNG numerados en un ZIP.",
-        "La aplicación Imagen también crea GIF animados: cada capa visible pasa a ser un fotograma, separados por 100 ms y en bucle."
+        "La aplicación Imagen abre el GIF animado como una tira de fotogramas debajo del lienzo. Cada uno muestra la imagen completa tal como se ve en ese instante y tiene su propia duración. Al guardarlos como PNG se conserva la animación; **Archivo › Exportar capas como imágenes…** los guarda como archivos PNG numerados en un ZIP."
       ]
     }
   ],

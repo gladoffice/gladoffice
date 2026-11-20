@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng JPEG",
-      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp **Chất lượng** hiện thanh trượt từ 1 đến 100, bắt đầu ở 90, cùng dung lượng tệp. Bấm **OK**, rồi chọn nơi lưu. Chỉ dùng Tệp › Lưu sẽ ghi lại BMP."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Thẻ **Tùy chọn JPEG** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, cùng dung lượng tệp tương ứng. Bấm **OK** rồi chọn nơi lưu. Chỉ chọn Tệp › Lưu sẽ ghi lại tệp BMP."
     },
     {
       "title": "Chọn nơi đặt tệp",

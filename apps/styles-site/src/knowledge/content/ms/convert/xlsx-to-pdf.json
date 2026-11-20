@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Bagaimana memasukkan setiap helaian buku kerja ke satu PDF?",
-      "a": "Eksport setiap helaian dengan Fail › Eksport PDF…, kemudian gabungkan fail dengan Gabung fail dalam [aplikasi PDF](apps/pdf). Aplikasi PDF juga boleh menerima `.xlsx` terus dan menukarnya dengan cara sama."
+      "a": "Eksport setiap helaian dengan Fail › Eksport PDF…, kemudian gabungkan fail dalam [apl PDF](apps/pdf) melalui Laman Utama › Cipta › Gabung fail. Apl PDF juga menerima fail `.xlsx` secara terus dan menukarnya dengan cara yang sama."
     },
     {
       "q": "Apakah saiz kertas PDF?",

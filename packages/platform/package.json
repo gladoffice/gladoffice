@@ -28,15 +28,16 @@
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
     "./mobile": "./src/mobile.ts",
+    "./local-pref": "./src/local-pref.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
     "./trusted-types": "./src/trusted-types.ts",
     "./trusted-types-default": "./src/trusted-types-default.ts",
     "./storage": "./src/storage.ts",
     "./platform": "./src/platform.ts",
-    "./app-kind": "./src/app-kind.ts",
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
+    "./png": "./src/png.ts",
     "./subtitles": "./src/subtitles.ts"
   },
   "scripts": {

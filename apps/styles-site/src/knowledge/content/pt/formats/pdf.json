@@ -66,7 +66,7 @@
       "h2": "PDFs de texto e digitalizados",
       "paragraphs": [
         "Um PDF criado a partir de documento contém texto real: você pode pesquisar, copiar e converter. Um PDF digitalizado contém apenas imagens de páginas, então não há texto para buscar ou copiar. Quando nenhuma das primeiras páginas (até cinco) tem texto e pelo menos uma tem imagem, o app PDF mostra uma barra indicando que parece digitalizado e oferece **Reconhecer texto**.",
-        "Converter › Reconhecer texto lê as imagens e adiciona uma camada invisível e pesquisável sobre elas. Inglês vem incluído; os outros idiomas da interface são baixados do próprio site GladOffice no primeiro uso. Converter › Para Word e Para PowerPoint reconhecem páginas digitalizadas automaticamente; Para Excel não, então execute Reconhecer texto antes."
+        "Converter › Reconhecer texto lê as imagens das páginas e sobrepõe uma camada de texto invisível e pesquisável em um dos 21 idiomas da interface. No primeiro uso de cada idioma, os dados são baixados do próprio site do GladOffice e ficam disponíveis offline. Depois, a janela começa no último idioma escolhido aqui ou no aplicativo Imagem. Converter › Para Word e Para PowerPoint reconhecem as páginas digitalizadas automaticamente no idioma da interface e em inglês. Para Excel não faz isso: execute Reconhecer texto antes."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Lê, edita, comenta, preenche e assina PDFs, reconhece texto digitalizado e converte em Word, Excel, PowerPoint, imagens e texto simples."
+      "text": "Lê, edita, comenta, preenche e assina PDFs, remove dados sensíveis permanentemente, reconhece texto digitalizado e converte PDFs em Word, Excel, PowerPoint, imagens e texto simples. Página Inicial › Combinar arquivos cria um novo PDF com outros PDFs, imagens, arquivos do Word, Excel e PowerPoint, páginas da web e Markdown."
     }
   ],
   "compare": {

@@ -14,7 +14,7 @@ const appRoot = dirname(fileURLToPath(import.meta.url)).replaceAll('\\', '/');
 const src = `${appRoot}/src`;
 const packages = resolve(appRoot, '../../packages').replaceAll('\\', '/');
 const tessdata = `${appRoot}/assets/tessdata`;
-/** Where OCR language data is served; see src/engine/ocr/browserAssets.ts. */
+/** Where OCR language data is served; see `@gladoffice/ocr/browser-assets`. */
 export const TESSDATA_PATH = 'pdf/tessdata';
 const tessdataFiles = () =>
   readdirSync(tessdata)

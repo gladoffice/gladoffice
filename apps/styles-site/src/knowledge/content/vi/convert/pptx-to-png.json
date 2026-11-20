@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bộ trang chiếu và đến một trang chiếu",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bộ trang chiếu. Nhấp trang chiếu mong muốn trong dải trang chiếu."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bản trình bày. Sau đó bấm trang chiếu mong muốn trong dải hình thu nhỏ."
     },
     {
       "title": "Chọn PNG và kích thước",
@@ -63,6 +63,10 @@
     {
       "q": "Phông chữ của tôi có hiển thị đúng trong ảnh không?",
       "a": "Có, với các phông ứng dụng có: khi xuất, các phần phông chữ mà trang chiếu cần được đưa vào ảnh. Phông ứng dụng không có được vẽ bằng phông tương tự, như trong trình chỉnh sửa."
+    },
+    {
+      "q": "Chuyển đổi hàng loạt có lưu mọi trang chiếu thành PNG không?",
+      "a": "Không. Mỗi bản trình bày chỉ tạo một PNG từ trang chiếu đầu tiên. Để xuất mọi trang chiếu, đặt **Trang** thành **Tất cả** trong hộp thoại Xuất. Các tệp được gói trong một ZIP."
     }
   ]
 }

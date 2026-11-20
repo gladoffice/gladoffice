@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Kan ik hier een SVG- of MusicXML-bestand openen?",
-      "a": "SVG opent in Code en tekst met een afbeeldingsvoorbeeld. Een `.musicxml`-partituur opent in plaats daarvan in de [app Muziek en partituren](apps/music)."
+      "a": "Een `.svg`-tekening opent in de [SVG-vectoreditor](apps/svg). Via Bestand › Openen met › Code & tekst zie je de XML-bron naast een afbeeldingsvoorbeeld. Een `.musicxml`-partituur opent in de [app Muziek & partituren](apps/music)."
     }
   ]
 }

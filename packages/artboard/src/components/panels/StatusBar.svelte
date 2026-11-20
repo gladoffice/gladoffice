@@ -147,9 +147,7 @@
     {#snippet before()}
       <IconBtn
         label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
-        title={isVideo(editor.doc)
-          ? t('Play full screen (Ctrl+Alt+P)')
-          : t('Present full screen (Ctrl+Alt+P)')}
+        title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
         onclick={() => (ui.presenting = true)}
         class="present"
         data-status-present

@@ -43,7 +43,7 @@
           "text": "Soubor načtený ve starším kódování či UTF-16 bez značky pořadí bajtů uloží jako UTF-8, pokud původní kódování nevyberete v Uložit s kódováním. Soubory UTF-8 a UTF-16 se značkou pořadí bajtů si kódování zachovají a neupravený soubor se uloží bajt po bajtu stejně."
         },
         {
-          "text": "Nabízí Najít a nahradit, Zalamovat řádky, Kontrola pravopisu a Soubor › Tisk."
+          "text": "Nabízí hledání a nahrazování, zalamování řádků, kontrolu pravopisu (zpočátku vypnutou) a Soubor › Tisk… pro tisk textu."
         },
         {
           "text": "Nový textový dokument se jmenuje `Untitled.txt`. Pokud je jeho první řádek nadpis Markdownu, pojmenuje se podle nadpisu a stane se souborem `.md`."

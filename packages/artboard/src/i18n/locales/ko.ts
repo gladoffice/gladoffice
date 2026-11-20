@@ -28,8 +28,7 @@ export default {
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
     'T를 눌러 텍스트, R을 눌러 사각형을 추가하세요 — 또는 이미지를 여기에 끌어다 놓으세요',
-  'Right-click or press Ctrl+K for every command':
-    '마우스 오른쪽 버튼 또는 Ctrl+K로 모든 명령 보기',
+  'Right-click or press ⌘K for every command': '마우스 오른쪽 버튼 또는 Ctrl+K로 모든 명령 보기',
   Zoom: '확대/축소',
   Done: '완료',
   'Upload image': '이미지 업로드',
@@ -314,12 +313,12 @@ export default {
   Pan: '화면 이동',
   'Zoom in / out': '확대 / 축소',
   'This list': '이 목록',
-  'Alt + drag': 'Alt + 드래그',
+  '⌥-drag': 'Alt + 드래그',
   'Double-click': '더블 클릭',
-  'Shift + arrows': 'Shift + 화살표',
-  'Shift + drag': 'Shift + 드래그',
-  'Ctrl + drag': 'Ctrl + 드래그',
-  'Ctrl + scroll / pinch': 'Ctrl + 스크롤 / 핀치',
+  '⇧-arrows': 'Shift + 화살표',
+  '⇧-drag': 'Shift + 드래그',
+  '⌘-drag': 'Ctrl + 드래그',
+  '⌘-scroll / pinch': 'Ctrl + 스크롤 / 핀치',
   'Space + drag / two fingers': '스페이스바 + 드래그 / 두 손가락',
   HTML: 'HTML',
   'Website folder (.zip)': '웹사이트 폴더 (.zip)',
@@ -561,7 +560,7 @@ export default {
   'Locked — unlock to edit': '잠김 — 편집하려면 잠금을 해제하세요',
   'Ungroup elements': '요소 그룹 해제',
   'Group elements': '요소 그룹화',
-  'Paste style (Ctrl+Alt+V)': '스타일 붙여넣기(Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': '스타일 붙여넣기(Ctrl+Alt+V)',
   Opacity: '불투명도',
   'Position, alignment & layer order': '위치, 정렬 및 레이어 순서',
   'Align to page': '페이지에 맞춰 정렬',
@@ -573,7 +572,7 @@ export default {
   'Layer order': '레이어 순서',
   Transform: '변형',
   Rotate: '회전',
-  'Duplicate (Ctrl+D)': '복제(Ctrl+D)',
+  'Duplicate (⌘D)': '복제(Ctrl+D)',
   Color: '색상',
   Blur: '흐림',
   Thickness: '두께',
@@ -648,7 +647,7 @@ export default {
   'All changes saved — click to save again': '모든 변경 사항이 저장되었습니다 — 클릭하여 다시 저장',
   'Unsaved changes': '저장하지 않은 변경 사항',
   Saved: '저장됨',
-  'Present full screen (Ctrl+Alt+P)': '전체 화면으로 발표(Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': '전체 화면으로 발표(Ctrl+Alt+P)',
   'Export design': '디자인 내보내기',
   'Page background color': '페이지 배경 색상',
   'Text color': '텍스트 색상',
@@ -878,9 +877,9 @@ export default {
   'Pick the effect to add.': '추가할 효과를 고르세요.',
   // ── slide show tools
   Pen: '펜',
-  'Pen (Ctrl+P)': '펜 (Ctrl+P)',
+  'Pen (⌘P)': '펜 (Ctrl+P)',
   'Laser pointer': '레이저 포인터',
-  'Laser pointer (Ctrl+L)': '레이저 포인터 (Ctrl+L)',
+  'Laser pointer (⌘L)': '레이저 포인터 (Ctrl+L)',
   'Black screen': '검은 화면',
   'Black screen (B)': '검은 화면 (B)',
   'Slide show tools': '슬라이드 쇼 도구',
@@ -911,7 +910,7 @@ export default {
   Dissolve: '디졸브',
   Random: '무작위',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': '서식 복사 (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': '서식 복사 (Ctrl+Shift+C)',
   'Reset slide': '슬라이드 원래대로',
   'Dash dot': '일점 쇄선',
   // ── find and replace
@@ -2470,8 +2469,7 @@ export default {
   'Add auto layout': '자동 레이아웃 추가',
   'Removes auto layout; every element stays where it is':
     '자동 레이아웃을 제거하며 모든 요소는 제자리에 유지됩니다',
-  'Lays out the group as a row or a column (Shift+A)':
-    '그룹을 가로 또는 세로로 배치합니다 (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': '그룹을 가로 또는 세로로 배치합니다 (Shift+A)',
   'Ungroup (keeps positions)': '그룹 해제(위치 유지)',
   'Fixes the laid-out positions first, so nothing moves':
     '먼저 배치된 위치를 확정하여 요소가 움직이지 않게 합니다',
@@ -2809,7 +2807,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     '텍스트를 추가하거나 비디오를 끌어다 놓으세요. 장면은 차례로 재생되며, 길이는 타임라인에서 설정합니다.',
   'Play full screen': '전체 화면으로 재생',
-  'Play full screen (Ctrl+Alt+P)': '전체 화면으로 재생(Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': '전체 화면으로 재생(Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': '이미지를 여기에 끌어다 놓으세요',
   'Drop your video here': '비디오를 여기에 끌어다 놓으세요',

@@ -30,6 +30,9 @@
     },
     {
       "text": "Auswählbarer, durchsuchbarer Text und anklickbare Weblinks."
+    },
+    {
+      "text": "Die Überschriften des Dokuments als verschachtelte, im PDF-Reader anklickbare Lesezeichen."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Auf Ihrem Gerät fehlende Schriften werden durch eine ähnliche Schrift ersetzt, die nach dem Export in einem Hinweis genannt wird."
-    },
-    {
-      "text": "Aus Überschriften werden keine PDF-Lesezeichen erstellt."
     }
   ],
   "sections": [

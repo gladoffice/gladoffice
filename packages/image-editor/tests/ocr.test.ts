@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Recognise text (docs/spec/image-editor.md, Recognise text): the Image menu's row, the dialog's
+// Recognize text (docs/spec/image-editor.md, Recognize text): the Image menu's row, the dialog's
 // language, area, states, Copy and Cancel, and the text layers' placement. The engine is a
 // stub: no tesseract.js and no tessdata are ever loaded here.
 import { fireEvent, render, waitFor } from '@testing-library/svelte'
@@ -36,7 +36,7 @@ const engine = {
   release: () => {},
 }
 vi.mock('../src/ocr/engine', () => ({
-  recognise: async (pixels: { width: number; height: number }, langs: string[], signal: AbortSignal, progress: (share: number) => void) => {
+  recognize: async (pixels: { width: number; height: number }, langs: string[], signal: AbortSignal, progress: (share: number) => void) => {
     engine.calls.push({ langs, width: pixels.width, height: pixels.height, signal })
     progress(0.4)
     if (engine.hold)
@@ -96,25 +96,25 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Recognise text', () => {
-  it('the Image menu has Recognise text after Remove background', async () => {
+describe('Recognize text', () => {
+  it('the Image menu has Recognize text after Remove background', async () => {
     const { $ } = mountEditor()
     await clickMenu($, 'image')
     const rows = [...document.querySelectorAll<HTMLElement>('[data-pe-menu="image"] [data-command]')].map((r) => r.dataset.command)
     expect(rows.at(-1)).toBe('image.image.recognise-text')
     expect(rows.at(-2)).toBe('image.image.remove-background')
-    expect($('[data-pe-recognise-text]')!.textContent).toContain('Recognise text (OCR)…')
+    expect($('[data-pe-recognise-text]')!.textContent).toContain('Recognize text (OCR)…')
     await fireEvent.click($('[data-pe-recognise-text]')!)
     // the dialog sits beside the canvas, like the other Image-menu dialogs
     const box = await found($, '[data-pe-dialog] [data-pe-ocr]')
-    expect(box.textContent).toContain('Recognise text')
+    expect(box.textContent).toContain('Recognize text')
     expect(box.querySelector('[data-pe-ocr-area]')!.textContent).toBe('Whole image')
   })
 
-  it('recognise text starts in the remembered language, else the UI language, with English', async () => {
+  it('recognize text starts in the remembered language, else the UI language, with English', async () => {
     const french = dialog('fr')
     expect(french.$<HTMLSelectElement>('[data-pe-ocr-language]')!.value).toBe('fra')
-    // no choice is needed before Recognise
+    // no choice is needed before Recognize
     await fireEvent.click(french.$('[data-pe-ocr-recognise]')!)
     await waitFor(() => expect(engine.calls).toHaveLength(1))
     expect(engine.calls[0]!.langs).toEqual(['fra', 'eng'])
@@ -146,7 +146,7 @@ describe('Recognise text', () => {
     expect(next.$<HTMLSelectElement>('[data-pe-ocr-language]')!.options).toHaveLength(21)
   })
 
-  it("recognise text reads the selection's box with the outside whitened, else the whole picture", () => {
+  it("recognize text reads the selection's box with the outside whitened, else the whole picture", () => {
     // a half-transparent red picture: read on white
     const doc = new PictureDoc(10, 8, solid(10, 8, [255, 0, 0, 128]))
     const whole = ocrArea(doc)
@@ -169,7 +169,7 @@ describe('Recognise text', () => {
     expect(ocrArea(doc).box).toEqual([0, 0, 10, 8])
   })
 
-  it('recognise text shows the text and Copy copies all of it', async () => {
+  it('recognize text shows the text and Copy copies all of it', async () => {
     const writeText = vi.fn(async () => {})
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
     const { $, state } = dialog()
@@ -190,7 +190,7 @@ describe('Recognise text', () => {
     await waitFor(() => expect($('[data-pe-ocr-copy]')!.textContent).toBe('Copied'))
   })
 
-  it('recognise text says when nothing was found', async () => {
+  it('recognize text says when nothing was found', async () => {
     engine.answer = pass([])
     const { $ } = dialog()
     await fireEvent.click($('[data-pe-ocr-recognise]')!)
@@ -214,7 +214,7 @@ describe('Recognise text', () => {
     await clickMenu($, 'image')
     await fireEvent.click($('[data-pe-recognise-text]')!)
     await fireEvent.click(await found($, '[data-pe-ocr-recognise]'))
-    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Recognising text… 40%'))
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Recognizing text… 40%'))
     expect($<HTMLButtonElement>('[data-pe-ocr-recognise]')!.disabled).toBe(true)
     await fireEvent.click($('[data-pe-long-cancel]')!)
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))

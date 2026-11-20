@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Proč se můj soubor TTF neotevře?",
-      "a": "Aplikace Písmo odmítá kolekci písem, která obsahuje více písem v jednom souboru a obvykle končí na `.ttc`. Poškozený soubor zobrazí „Písmo je poškozené a nelze ho přečíst.“"
+      "a": "Písmo je buď poškozené a aplikace oznámí „Písmo je poškozené a nelze ho načíst.“, nebo soubor vůbec není písmem: „Tento soubor není písmo, které GladOffice umí načíst.“ Kolekci písem nazvanou `.ttf` aplikace otevře a zobrazí první písmo, které obsahuje."
     }
   ]
 }

@@ -56,14 +56,14 @@
       "h2": "Co aplikacja Obraz robi z TIFF",
       "paragraphs": [
         "Aplikacja Obraz odczytuje TIFF własnym czytnikiem, ładowanym z witryny GladOffice przy pierwszym otwarciu takiego pliku. Dzięki temu TIFF otwiera się w każdej przeglądarce, z kompresją lub bez. W pliku wielostronicowym otwiera się największa strona; pozostałe nie są otwierane. Edytor pracuje z 8 bitami na kanał.",
-        "Zapis w TIFF tworzy jeden nieskompresowany obraz RGBA z przezroczystością. Zachowuje każdy piksel, ale daje duże pliki: obraz 4000 × 3000 px zajmuje około 48 MB. Zapisz w PNG, aby uzyskać znacznie mniejszy plik bezstratny."
+        "Zapis TIFF tworzy pojedynczy obraz RGBA z przezroczystością, bez kompresji, chyba że wybierzesz LZW lub Deflate w opcji **Kompresja** w Zapisz jako. Nieskompresowany zapis zachowuje każdy piksel, ale tworzy duże pliki: obraz 4000 × 3000 px zajmuje około 48 MB. LZW i Deflate też są bezstratne i dają znacznie mniejsze pliki."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Otwiera największą stronę TIFF w każdej przeglądarce i zapisuje nieskompresowany TIFF. Zapisuje TIFF jako PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP lub ICO."
+      "text": "Otwiera stronę o największych wymiarach z pliku TIFF w każdej przeglądarce. Zapisuje TIFF bez kompresji albo z LZW lub Deflate. Może też zapisać TIFF jako PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP lub ICO."
     }
   ],
   "compare": {

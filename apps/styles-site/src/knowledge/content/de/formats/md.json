@@ -50,10 +50,10 @@
           "text": "Zeichnet ` ```mermaid `-Blöcke als Diagramme und ` ```wavedrom `-Blöcke als Zeitdiagramme. Bei einem nicht parsebaren Block erscheint der Fehler über dem Quelltext."
         },
         {
-          "text": "**Gliederung** listet Überschriften auf und springt zu ihnen. Eine neue Datei, deren erste Zeile eine Überschrift ist, wird danach als `<heading>.md` benannt."
+          "text": "Das Menü **Gliederung** listet die Überschriften auf und springt zur ausgewählten. Ist die erste Zeile einer neuen Datei eine Überschrift, erhält sie deren Namen in der Form `<heading>.md`."
         },
         {
-          "text": "Exportiert nach Word (Datei › Als Word exportieren…) und EPUB (Datei › Als EPUB exportieren…) und druckt die gerenderte Seite über Datei › Drucken."
+          "text": "Exportiert nach Word (Datei › Als Word exportieren…) und EPUB (Datei › Als EPUB exportieren…). Datei › Drucken… (Strg+P) druckt die gerenderte Seite statt des Quelltexts."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Öffnet standardmäßig: Quelltext mit Hervorhebung, Live-Vorschau mit Formeln und Diagrammen sowie Export nach Word, EPUB und PDF."
+      "text": "Öffnet die Datei standardmäßig mit Syntaxhervorhebung im Quelltext, Live-Vorschau mit Formeln und Diagrammen sowie Export nach Word und EPUB."
     },
     {
       "app": "doc",
-      "text": "Über Datei › Öffnen mit › Dokument: Bearbeitet die Datei als formatiertes Dokument und speichert sie wieder als Markdown."
+      "text": "Über Datei › Öffnen mit › Dokument oder **Als Dokument bearbeiten** in der Leiste über dem Quelltext: Bearbeiten Sie die Datei als formatiertes Dokument und speichern Sie sie wieder als Markdown. Die formatierte Seite lässt sich auch als PDF exportieren."
     }
   ],
   "compare": {

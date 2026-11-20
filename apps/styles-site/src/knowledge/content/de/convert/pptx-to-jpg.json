@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ihre Präsentation öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie dann in der Folienleiste auf die gewünschte Folie."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus. Klicken Sie dann in der Folienleiste auf die gewünschte Folie."
     },
     {
       "title": "JPG wählen",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Kann ich die JPG-Qualität wählen?",
-      "a": "Noch nicht. Die Qualität ist fest auf 0,92 eingestellt. Die Einstellung Qualität im Dialog bestimmt die Bildgröße von 1x bis 3x."
+      "a": "Nicht im Exportdialog: Er verwendet Qualität 92 von 100; seine Qualitätseinstellung regelt die Größe von 1x bis 3x. In der Stapelkonvertierung bieten **Einstellungen** › **Seitenbilder** eine Qualität von 1 bis 100 (Vorgabe: 92) und Skalierung um 1×, 2× oder 3× (Vorgabe: 2×). Gespeichert wird immer ein ZIP, auch bei nur einer Folie."
     }
   ]
 }

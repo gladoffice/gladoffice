@@ -67,6 +67,10 @@
     {
       "q": "Kan ik in plaats daarvan CSV aan een bestaande werkmap toevoegen?",
       "a": "Ja. Selecteer in de werkmap een cel en kies Gegevens › Uit tekst/CSV. Dat importeert maximaal 50,000 cellen op de selectie."
+    },
+    {
+      "q": "Wat als twee tekensets even goed bij mijn bestand passen?",
+      "a": "Dan geeft de interfacetaal de doorslag: Japans kiest bij voorkeur Shift_JIS, vereenvoudigd Chinees GBK, traditioneel Chinees Big5 en Koreaans EUC-KR. Een markering voor bytevolgorde, geldige UTF-8 of een beter passende tekenset gaat altijd voor."
     }
   ],
   "related": [

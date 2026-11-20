@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka ODP",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail. Penukar pejabat menukarkannya kepada PowerPoint XML untuk editor; kali pertama, ia memuat turun sekitar 35 MB."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih fail. Penukar dokumen menukarnya kepada PowerPoint XML untuk editor. Penukar dimuat turun pada penggunaan pertama, kira-kira 35 MB."
     },
     {
       "title": "Simpan Sebagai PPTX",

@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
     'اضغط T لإضافة نص أو R لإضافة مستطيل — أو أفلت صورة هنا',
-  'Right-click or press Ctrl+K for every command':
+  'Right-click or press ⌘K for every command':
     'انقر بزر الماوس الأيمن أو اضغط Ctrl+K لعرض جميع الأوامر',
   Zoom: 'تكبير/تصغير',
   Done: 'تم',
@@ -314,12 +314,12 @@ export default {
   Pan: 'تحريك العرض',
   'Zoom in / out': 'تكبير / تصغير',
   'This list': 'هذه القائمة',
-  'Alt + drag': 'Alt + سحب',
+  '⌥-drag': 'Alt + سحب',
   'Double-click': 'نقر مزدوج',
-  'Shift + arrows': 'Shift + الأسهم',
-  'Shift + drag': 'Shift + سحب',
-  'Ctrl + drag': 'Ctrl + سحب',
-  'Ctrl + scroll / pinch': 'Ctrl + تمرير / قرص',
+  '⇧-arrows': 'Shift + الأسهم',
+  '⇧-drag': 'Shift + سحب',
+  '⌘-drag': 'Ctrl + سحب',
+  '⌘-scroll / pinch': 'Ctrl + تمرير / قرص',
   'Space + drag / two fingers': 'مفتاح المسافة + سحب / إصبعان',
   HTML: 'HTML',
   'Website folder (.zip)': 'مجلد موقع ويب (.zip)',
@@ -559,7 +559,7 @@ export default {
   'Locked — unlock to edit': 'مقفل — ألغِ القفل للتحرير',
   'Ungroup elements': 'فك تجميع العناصر',
   'Group elements': 'تجميع العناصر',
-  'Paste style (Ctrl+Alt+V)': 'لصق النمط (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'لصق النمط (Ctrl+Alt+V)',
   Opacity: 'العتامة',
   'Position, alignment & layer order': 'الموضع والمحاذاة وترتيب الطبقات',
   'Align to page': 'محاذاة إلى الصفحة',
@@ -571,7 +571,7 @@ export default {
   'Layer order': 'ترتيب الطبقات',
   Transform: 'تحويل',
   Rotate: 'تدوير',
-  'Duplicate (Ctrl+D)': 'تكرار (Ctrl+D)',
+  'Duplicate (⌘D)': 'تكرار (Ctrl+D)',
   Color: 'اللون',
   Blur: 'تمويه',
   Thickness: 'السماكة',
@@ -645,7 +645,7 @@ export default {
   'All changes saved — click to save again': 'تم حفظ جميع التغييرات — انقر للحفظ مرة أخرى',
   'Unsaved changes': 'تغييرات غير محفوظة',
   Saved: 'تم الحفظ',
-  'Present full screen (Ctrl+Alt+P)': 'عرض بملء الشاشة (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'عرض بملء الشاشة (Ctrl+Alt+P)',
   'Export design': 'تصدير التصميم',
   'Page background color': 'لون خلفية الصفحة',
   'Text color': 'لون النص',
@@ -875,9 +875,9 @@ export default {
   'Pick the effect to add.': 'اختر التأثير المراد إضافته.',
   // ── slide show tools
   Pen: 'قلم',
-  'Pen (Ctrl+P)': 'قلم (Ctrl+P)',
+  'Pen (⌘P)': 'قلم (Ctrl+P)',
   'Laser pointer': 'مؤشر ليزر',
-  'Laser pointer (Ctrl+L)': 'مؤشر ليزر (Ctrl+L)',
+  'Laser pointer (⌘L)': 'مؤشر ليزر (Ctrl+L)',
   'Black screen': 'شاشة سوداء',
   'Black screen (B)': 'شاشة سوداء (B)',
   'Slide show tools': 'أدوات عرض الشرائح',
@@ -907,7 +907,7 @@ export default {
   Dissolve: 'إذابة',
   Random: 'عشوائي',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'نسخ التنسيق (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'نسخ التنسيق (Ctrl+Shift+C)',
   'Reset slide': 'إعادة تعيين الشريحة',
   'Dash dot': 'شرطة ونقطة',
   // ── find and replace
@@ -2432,7 +2432,7 @@ export default {
   'Add auto layout': 'إضافة التخطيط التلقائي',
   'Removes auto layout; every element stays where it is':
     'يزيل التخطيط التلقائي؛ يبقى كل عنصر في موضعه',
-  'Lays out the group as a row or a column (Shift+A)': 'يرتّب المجموعة في صف أو عمود (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': 'يرتّب المجموعة في صف أو عمود (Shift+A)',
   'Ungroup (keeps positions)': 'فك التجميع (مع إبقاء المواضع)',
   'Fixes the laid-out positions first, so nothing moves':
     'يثبّت المواضع الناتجة عن التخطيط أولًا، فلا يتحرك أي عنصر',
@@ -2768,7 +2768,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'أضف نصًا أو أفلت فيديو. تُشغَّل المشاهد واحدًا تلو الآخر؛ اضبط مدة كل منها على الخط الزمني.',
   'Play full screen': 'تشغيل بملء الشاشة',
-  'Play full screen (Ctrl+Alt+P)': 'تشغيل بملء الشاشة (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'تشغيل بملء الشاشة (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'أفلت صورتك هنا',
   'Drop your video here': 'أفلت فيديوك هنا',

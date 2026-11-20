@@ -3,6 +3,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
+  import type { Lang } from '@gladoffice/i18n'
   import type { Key } from './i18n'
   import { SECTIONS, shownKeys, type KeyRow } from './keys'
   import { lateText } from './late/strings.svelte'
@@ -19,6 +20,7 @@
     t,
     code = 'en',
     mac,
+    lang,
     onClose,
   }: {
     rows: readonly KeyRow[]
@@ -27,6 +29,8 @@
     code?: string
     /** shows ⌘ and ⌥ for Ctrl and Alt */
     mac: boolean
+    /** the UI language, for its key names off the Mac */
+    lang?: Lang
     onClose: () => void
   } = $props()
 
@@ -41,7 +45,7 @@
           {
             id: row.id,
             label: label(row),
-            keys: row.showText ? [t(row.showText)] : shownKeys(row, mac),
+            keys: row.showText ? [t(row.showText)] : shownKeys(row, mac, lang),
           },
           // the search is quick access's, so its key is not in the editor's key table
           ...(row.id === 'shortcuts'
@@ -49,7 +53,7 @@
                 {
                   id: 'searchCommands',
                   label: lateText(code, 'searchCommands'),
-                  keys: [platformShortcuts(COMMAND_SEARCH_KEYS, 'en', mac)],
+                  keys: [platformShortcuts(COMMAND_SEARCH_KEYS, lang, mac)],
                 },
               ]
             : []),

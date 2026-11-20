@@ -50,7 +50,7 @@
           "text": "Bestand › Exporteren als Word… zet de paginaopmaak om naar een `.docx`: koppen, alinea's, lijsten en tabellen worden Word-inhoud en wat Word niet kan weergeven, zoals verlopen, wordt een afbeelding."
         },
         {
-          "text": "Bestand › Afdrukken drukt de gerenderde pagina af en het afdrukdialoogvenster van je browser kan die als PDF opslaan."
+          "text": "Bestand › Afdrukken… drukt de gerenderde pagina af. In het afdrukvenster van je browser kun je die ook opslaan als PDF."
         }
       ]
     },

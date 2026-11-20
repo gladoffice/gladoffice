@@ -53,7 +53,7 @@
     {
       "h2": "GLB v GladOffice",
       "paragraphs": [
-        "Aplikace [3D model](apps/model) otevře GLB a zobrazí ho s otáčením pohledu, drátovým modelem, mřížkou a osami, rozměry, trojúhelníky a vrcholy. GLB komprimovaný pomocí Draco, KTX2 nebo meshopt se neotevře: aplikace oznámí, že potřebuje dekodér, který není součástí. Animace se nepřehrávají.",
+        "[Editor 3D modelů](apps/model) otevře GLB a zobrazí ho s otočným pohledem, drátovým modelem, mřížkou a osami. Uvádí rozměry a počet trojúhelníků a vrcholů. Otevírá i GLB s kompresí Draco či meshopt nebo s texturami KTX2. Potřebný dekodér se načítá jen pro takový soubor. Animace se nepřehrávají.",
         "Soubor › Uložit jako… zapíše model znovu jako GLB nebo jako OBJ či STL. OBJ a STL zachovávají jen tvary, jak vysvětlují stránky převodů."
       ]
     }

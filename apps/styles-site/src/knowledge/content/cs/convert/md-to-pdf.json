@@ -34,6 +34,9 @@
     },
     {
       "text": "Webové odkazy (`http`, `https` a `mailto`) zůstanou klikací."
+    },
+    {
+      "text": "Každý nadpis `#` až `######` jako záložka vnořená podle úrovně."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Každá stránka obsahuje obrázek všeho kromě textu v rozlišení 192 dpi, takže je soubor větší než PDF obsahující jen text."
     },
     {
-      "text": "Z nadpisů nevzniknou záložky PDF."
-    },
-    {
       "text": "Vzorce jsou součástí obrázku stránky, takže jejich znaky nelze prohledávat."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Další způsoby vytvoření PDF z Markdownu",
       "paragraphs": [
-        "V [aplikaci Kód a text](apps/text) vytiskne Soubor › Tisk vykreslený náhled Markdownu včetně vzorců a diagramů. Tiskový dialog prohlížeče ho může uložit jako PDF.",
+        "V aplikaci [Kód a text](apps/text) volba Soubor › Tisk… vytiskne vykreslený náhled Markdownu včetně vzorců a grafů. V tiskovém dialogu prohlížeče ho lze uložit do PDF.",
         "[Aplikace PDF](apps/pdf) také přijímá Markdown přes Domů › Sloučit soubory, což se hodí ke spojení s dalšími soubory do jediného PDF. Každou stránku vykreslí jako obrázek, takže tam text nelze označovat."
       ]
     }

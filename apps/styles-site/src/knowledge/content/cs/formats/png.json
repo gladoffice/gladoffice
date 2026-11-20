@@ -59,7 +59,7 @@
       "h2": "Co dělá aplikace Obrázek s PNG",
       "paragraphs": [
         "Aplikace Obrázek otevírá PNG vlastním dekodérem prohlížeče a ukládá PNG bezeztrátově včetně průhlednosti. Nový obrázek se ukládá jako PNG, pokud nevyberete jiný formát, a jako PNG se ukládají i SVG, HEIC, JPEG XL a soubory fotoaparátů RAW, které aplikace Obrázek otevírá, ale nezapisuje.",
-        "Editor pracuje s 8 bity na kanál, takže 16bitový PNG se otevře v 8 bitech. Animovaný PNG se otevře jako první obrázek. Při uložení změněného obrázku se textové bloky a barevné profily nezapisují."
+        "Editor pracuje s 8 bity na kanál, takže se 16bitový PNG otevře jako 8bitový. Animovaný PNG (APNG) se otevře jako snímky s prodlevami. Animace uložená jako PNG se zapíše jako APNG. Uložit jako může zmenšit statický PNG omezením palety z 256 až na 16 barev. Při uložení upraveného obrázku se nezapisují textové bloky ani barevné profily."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Mohu zprůhlednit pozadí PNG?",
-      "a": "Ano. Použijte Obrázek › Odstranit pozadí nebo vyberte pozadí a stiskněte Delete, pak uložte jako PNG."
+      "a": "Ano. Použijte Obrázek › Odstranit pozadí… nebo vyberte pozadí a stiskněte Delete. Pak uložte jako PNG."
     }
   ]
 }

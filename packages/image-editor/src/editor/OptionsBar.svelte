@@ -27,12 +27,36 @@
   {:else if brushes(ed.tool)}
     <BrushSize brush={ed.brush} label={ed.t('size')} />
     {#if ed.tool !== 'smudge'}
-      <label>{ed.t('opacity')} <input type="range" min="1" max="100" bind:value={ed.brush.opacity} data-pe-opacity /><span class="pe-num">{ed.brush.opacity}</span></label>
-      <label>{ed.t('hardness')} <input type="range" min="0" max="100" bind:value={ed.brush.hardness} data-pe-hardness /><span class="pe-num">{ed.brush.hardness}</span></label>
+      <label
+        >{ed.t('opacity')}
+        <input type="range" min="1" max="100" bind:value={ed.brush.opacity} data-pe-opacity /><span
+          class="pe-num">{ed.brush.opacity}</span
+        ></label
+      >
+      <label
+        >{ed.t('hardness')}
+        <input
+          type="range"
+          min="0"
+          max="100"
+          bind:value={ed.brush.hardness}
+          data-pe-hardness
+        /><span class="pe-num">{ed.brush.hardness}</span></label
+      >
     {/if}
-    <label>{ed.t('smoothing')} <input type="range" min="0" max="90" bind:value={ed.brush.smoothing} /><span class="pe-num">{ed.brush.smoothing}</span></label>
+    <label
+      >{ed.t('smoothing')}
+      <input type="range" min="0" max="90" bind:value={ed.brush.smoothing} /><span class="pe-num"
+        >{ed.brush.smoothing}</span
+      ></label
+    >
     {#if ed.tool === 'smudge'}
-      <label>{ed.t('strength')} <input type="range" min="1" max="100" bind:value={ed.brush.strength} /><span class="pe-num">{ed.brush.strength}</span></label>
+      <label
+        >{ed.t('strength')}
+        <input type="range" min="1" max="100" bind:value={ed.brush.strength} /><span class="pe-num"
+          >{ed.brush.strength}</span
+        ></label
+      >
     {/if}
   {:else if ToolOptions}
     <ToolOptions {ed} />
@@ -44,8 +68,17 @@
     {/each}
     {#each ed.modes as def (def.id)}
       {#if def.tool === ed.tool}
-        {@const keys = def.shortcut?.[0] ? ` (${formatCombo(def.shortcut[0], IS_MAC)})` : ''}
-        <button type="button" class="pe-text-button" title={`${ed.t(def.name)}${keys}`} onclick={() => void startMode(ed, def)} data-pe-mode={def.id} data-command="image.mode.{def.id}">{ed.t(def.name)}</button>
+        {@const keys = def.shortcut?.[0]
+          ? ` (${formatCombo(def.shortcut[0], IS_MAC, ed.code)})`
+          : ''}
+        <button
+          type="button"
+          class="pe-text-button"
+          title={`${ed.t(def.name)}${keys}`}
+          onclick={() => void startMode(ed, def)}
+          data-pe-mode={def.id}
+          data-command="image.mode.{def.id}">{ed.t(def.name)}</button
+        >
       {/if}
     {/each}
     <!-- what comes after the modes (Move: Transform, a pending frame's Cancel and Apply, its hint) -->

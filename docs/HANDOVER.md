@@ -49,7 +49,7 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   in that order), pictures (`img0`, `img1`, then `img2`, where new pictures go since
   2026-11-19; `GLADOFFICE_IMAGES_URL` lists them in that order), templates (`tmpl0`), then the main
   site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
-  (`../convert-release-2026-10-15/convert` until it is
+  (`../convert-release-2026-11-13/convert` until it is
   a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
 - **First push.** The plan, the owner decisions and the full drop list are in the
   `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
@@ -190,7 +190,7 @@ require-corp` (`apps/web/public/_headers`). The modules are not built in CI (abo
 minutes and 4 GB each): build them on a build machine (`tools/lo-wasm/README.md`),
 keep the packaged `convert/` folder as a release asset outside git (a public GitHub
 Release asset, owner decision 2026-10-14; until the repository exists it lives in
-`../convert-release-2026-10-15/convert` on the build
+`../convert-release-2026-11-13/convert` on the build
 machine), and set `GLADOFFICE_CONVERT_DIR` for the deploy build. The 2026-10-14 package
 is preserved as the comparison baseline. All 22 converter Chromium cases pass on
 port 4241, including 20 fresh-tab workbook opens and comparisons of all OOXML parts

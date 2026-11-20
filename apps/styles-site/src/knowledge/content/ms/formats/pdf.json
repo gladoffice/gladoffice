@@ -66,7 +66,7 @@
       "h2": "PDF teks dan PDF imbasan",
       "paragraphs": [
         "PDF yang dibuat daripada dokumen mengandungi teks sebenar: anda boleh mencari, menyalin dan menukarnya. PDF imbasan hanya mengandungi imej halaman, jadi tiada teks untuk dicari atau disalin. Apabila tiada halaman awal (sehingga lima) mempunyai teks dan sekurang-kurangnya satu mempunyai imej, aplikasi PDF menunjukkan bar yang menyatakan PDF kelihatan seperti imbasan dan menawarkan **Kenal pasti teks**.",
-        "Tukar › Kenali teks membaca imej halaman dan menambah lapisan teks halimunan yang boleh dicari di atasnya. Bahasa Inggeris disertakan; bahasa antara muka lain dimuat turun dari laman GladOffice sendiri pada penggunaan pertama. Tukar › Ke Word dan Ke PowerPoint mengenali halaman imbasan secara automatik; Ke Excel tidak, jadi jalankan Kenali teks dahulu."
+        "Tukar › Kenal pasti teks membaca imej halaman dan meletakkan lapisan teks halimunan yang boleh dicari, dalam salah satu daripada 21 bahasa antara muka. Fail setiap bahasa dimuat turun daripada laman GladOffice pada penggunaan pertama dan disimpan untuk kegunaan luar talian. Dialog menggunakan bahasa terakhir yang dipilih di sini atau dalam apl Imej. Tukar › Ke Word dan Ke PowerPoint mengecam halaman imbasan secara automatik, dalam bahasa antara muka dan bahasa Inggeris. Ke Excel tidak berbuat demikian, jadi jalankan Kenal pasti teks dahulu."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Membaca, menyunting, memberi komen, mengisi dan menandatangani PDF, mengenali teks imbasan, serta menukar PDF kepada Word, Excel, PowerPoint, imej dan teks biasa."
+      "text": "Membaca, menyunting, mengulas, mengisi, menandatangani dan membuang kandungan sensitif daripada PDF; mengecam teks imbasan; serta menukar PDF kepada Word, Excel, PowerPoint, imej dan teks biasa. Laman Utama › Gabung fail menghasilkan PDF baharu daripada PDF lain, imej, fail Word, Excel dan PowerPoint, halaman web dan Markdown."
     }
   ],
   "compare": {

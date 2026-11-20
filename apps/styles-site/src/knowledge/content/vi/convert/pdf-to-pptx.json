@@ -37,6 +37,9 @@
     },
     {
       "text": "Ảnh trên trang."
+    },
+    {
+      "text": "Đầu trang và chân trang lặp lại trên mỗi trang vẫn được giữ dưới dạng văn bản trên từng trang chiếu."
     }
   ],
   "changes": [

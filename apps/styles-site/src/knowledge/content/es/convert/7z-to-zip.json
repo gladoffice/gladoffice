@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Cada archivo, byte por byte."
+      "text": "Cada archivo que se pueda descomprimir, byte por byte."
     },
     {
       "text": "Las carpetas, incluidas las vacías, y la ruta de cada archivo."
@@ -44,21 +44,21 @@
       "text": "No se conservan atributos. Las carpetas y archivos sin fecha reciben la fecha de conversión."
     },
     {
-      "text": "La conversión se detiene si un archivo no se puede descomprimir: PPMd, BZip2, BCJ2 o tamaño por encima del límite."
+      "text": "Si un archivo no se puede descomprimir por usar PPMd, BZip2 o BCJ2 o por superar los límites de tamaño, se omite del ZIP y un aviso indica su nombre."
     }
   ],
   "sections": [
     {
       "h2": "Límites",
       "paragraphs": [
-        "Todo el paquete se descomprime en tu navegador. Cada archivo puede ocupar hasta 500 MB descomprimido y el conjunto 2 GB. Los 7z cifrados no se abren ni se convierten."
+        "Todo el archivo se descomprime en tu navegador. Cada archivo puede ocupar hasta 500 MB descomprimido y el conjunto hasta 2 GB. Los bloques sólidos se descomprimen enteros, por lo que tampoco pueden superar los 500 MB. No se pueden abrir archivos 7z cifrados ni, por tanto, convertirlos."
       ]
     }
   ],
   "faq": [
     {
-      "q": "¿Por qué falló la conversión?",
-      "a": "Todos los archivos deben descomprimirse para crear el ZIP. Un archivo comprimido con un método que GladOffice no incluye (PPMd, BZip2, BCJ2) o marcado **Demasiado grande para descomprimir** detiene la conversión. Aún puedes extraer los demás archivos."
+      "q": "¿Por qué faltan algunos archivos en el ZIP?",
+      "a": "Para incluir un archivo en el ZIP hay que descomprimirlo. Se omiten los que usen un método no admitido por GladOffice (PPMd, BZip2, BCJ2) o lleven la marca **Demasiado grande para descomprimir**. El aviso que aparece tras guardar indica los nombres de los tres primeros. Los demás archivos sí se guardan."
     }
   ],
   "related": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako PNG",
-      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek PNG (.png)**. V **Možnostech PNG** se předvolí **Plné barvy**, které zachovají každý pixel. Klikněte na **OK** a zvolte umístění."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Animované WebP se otevře jen jako první snímek, takže PNG je nehybný obrázek."
+      "text": "Animovaný WebP se otevře jako snímky a uloží jako animovaný PNG (APNG) se stejnými prodlevami. Programy bez podpory APNG ukážou první snímek."
     },
     {
       "text": "PNG bývá větší než WebP, u fotografií často několikanásobně."

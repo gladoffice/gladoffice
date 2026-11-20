@@ -22,6 +22,10 @@
     {
       "label": "Modelos",
       "text": "Modelos prontos de sites e telas de apps móveis; o cartão Site e aplicativo no Início mostra quantos há"
+    },
+    {
+      "label": "Recursos compartilhados com o Design",
+      "text": "As mesmas ferramentas de texto, imagem, efeitos, filtros e bibliotecas do aplicativo [Design](apps/design), incluindo Remover fundo e Editar imagem"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Layout automático e pontos de quebra",
-      "text": "Grupos com layout automático se reorganizam como na web. Altere um elemento na largura de tablet ou celular e só essa largura muda."
+      "text": "Grupos com layout automático se reorganizam como na web. Se você mudar um elemento na largura de tablet ou celular, a alteração vale só para essa largura: oculte-o, mova-o para antes ou depois ou transforme uma linha em **Linha deslizante** ou **Acordeão**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controles de formulário",
-      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos reais de formulário HTML com rótulos. O **Resultado calculado** mostra o resultado de uma fórmula que usa os campos numéricos e se atualiza à medida que o visitante digita."
+      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos HTML reais com rótulos, que enviam o formulário ao endereço definido nas configurações do site. Um **Resultado calculado** mostra o resultado de uma fórmula com os campos numéricos e se atualiza enquanto o visitante digita."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Configurações do site",
+      "text": "Em Arquivo › Configurações do site…, defina o **Título do site**, o endereço, a descrição, a **Imagem de compartilhamento** para prévias de links, o **Favicon** e o idioma. Esses dados são exportados em cada página para que resultados de busca e links compartilhados exibam o site corretamente. **Enviar formulários para** define o destino do envio por POST ou GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Os formulários enviam dados para algum lugar?",
-      "a": "Não. Os controles são exportados como campos reais que o visitante pode preencher, mas o GladOffice não envia nem valida os dados. O único script gerado para esses campos serve para atualizar os resultados calculados. Você ou um desenvolvedor faz essa conexão depois."
+      "a": "Somente ao destino escolhido. Em Arquivo › Configurações do site…, **Enviar formulários para** aceita um endereço da web ou `mailto:` e um método, POST ou GET. Os formulários exportados enviam os dados a esse destino. Sem endereço, não enviam nada. O GladOffice não opera um serviço de formulários, e o editor nunca envia formulários por conta própria."
     },
     {
       "q": "Posso criar telas de apps móveis?",

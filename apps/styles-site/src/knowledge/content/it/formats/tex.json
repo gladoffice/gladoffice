@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "GladOffice può trasformare un .tex in PDF?",
-      "a": "No. Serve un programma TeX come pdfLaTeX. File › Stampa in Codice e testo stampa il sorgente, non il documento composto."
+      "a": "No. Per farlo serve un programma TeX come pdfLaTeX. File › Stampa… in Codice e testo stampa il sorgente, non il documento impaginato."
     },
     {
       "q": "Il controllo ortografico può saltare i comandi LaTeX?",

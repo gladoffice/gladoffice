@@ -22,6 +22,10 @@
     {
       "label": "Mẫu",
       "text": "Mẫu website và màn hình ứng dụng di động có sẵn; thẻ Trang web và ứng dụng trên Trang chủ hiển thị số lượng"
+    },
+    {
+      "label": "Dùng chung với Thiết kế",
+      "text": "Các công cụ văn bản, ảnh, hiệu ứng, bộ lọc và thư viện giống như ứng dụng [Thiết kế](apps/design), gồm Xóa nền và Chỉnh sửa ảnh"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Bố cục tự động và điểm ngắt",
-      "text": "Nhóm có bố cục tự động dàn lại như trên web. Đổi thành phần ở chiều rộng máy tính bảng hoặc điện thoại chỉ thay đổi đúng chiều rộng đó."
+      "text": "Các nhóm có bố cục tự động sẽ sắp xếp lại giống trên web. Khi chỉnh thành phần tại chiều rộng máy tính bảng hoặc điện thoại, thay đổi chỉ áp dụng ở chiều rộng đó. Bạn có thể ẩn thành phần, chuyển lên trước hoặc xuống sau, hay biến một hàng thành **Hàng vuốt ngang** hoặc **Mục đóng mở**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Điều khiển biểu mẫu",
-      "text": "Thêm ô nhập văn bản, email, số, vùng văn bản, hộp kiểm, nút chọn, danh sách chọn và nút bấm. Chúng xuất thành phần tử biểu mẫu HTML thật có nhãn. **Kết quả tính toán** hiển thị kết quả của công thức dùng các ô nhập số và tự cập nhật khi khách truy cập nhập số."
+      "text": "Thêm ô nhập văn bản, email, số, vùng văn bản nhiều dòng, ô đánh dấu, nút chọn một, danh sách chọn và nút bấm. Chúng được xuất thành các thành phần biểu mẫu HTML thực sự, có nhãn và gửi dữ liệu đến địa chỉ trong Cài đặt trang web. **Kết quả tính toán** hiển thị giá trị của công thức dùng các ô nhập số và cập nhật khi khách nhập dữ liệu."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Cài đặt trang web",
+      "text": "Tệp › Cài đặt trang web… cho phép đặt **Tiêu đề trang web**, địa chỉ, mô tả, **Ảnh chia sẻ** để xem trước liên kết, **Biểu tượng trang** và ngôn ngữ. Khi xuất, những thông tin này được ghi vào từng trang để kết quả tìm kiếm và liên kết chia sẻ hiển thị đúng trang web. **Gửi biểu mẫu đến** đặt địa chỉ nhận biểu mẫu qua POST hoặc GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Biểu mẫu có gửi dữ liệu đi đâu không?",
-      "a": "Không. Khi xuất, các thành phần biểu mẫu trở thành ô nhập mà khách truy cập có thể điền, nhưng GladOffice không thêm chức năng gửi hay kiểm tra dữ liệu. Đoạn mã duy nhất mà ứng dụng tạo cho các ô này dùng để cập nhật kết quả tính toán. Bạn hoặc nhà phát triển kết nối chúng sau."
+      "a": "Chỉ gửi đến địa chỉ bạn chỉ định. Trong Tệp › Cài đặt trang web…, nhập địa chỉ web hoặc địa chỉ `mailto:` và chọn POST hoặc GET ở **Gửi biểu mẫu đến**. Biểu mẫu đã xuất sẽ gửi tới địa chỉ đó. Nếu không có địa chỉ, biểu mẫu không gửi gì. GladOffice không vận hành dịch vụ biểu mẫu và bản thân trình chỉnh sửa không bao giờ gửi biểu mẫu."
     },
     {
       "q": "Tôi có thể thiết kế màn hình ứng dụng di động không?",

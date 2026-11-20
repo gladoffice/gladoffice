@@ -15,7 +15,7 @@
     },
     {
       "title": "Als WAV speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **WAV-Audio, 24 Bit (.wav)** und speichern Sie. Für 16-Bit-FLAC, etwa von einer CD, wählen Sie stattdessen **WAV-Audio, 16 Bit (.wav)**."
+      "text": "Wählen Sie Datei › Speichern unter und behalten Sie **WAV-Audio, 24 Bit (.wav)** oder **WAV-Audio, 16 Bit (.wav)** bei. Die zum FLAC passende Option steht an erster Stelle. Speichern Sie die Datei."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Metadaten und Coverbild werden nicht ins WAV kopiert."
     },
     {
-      "text": "Sie wählen die Bittiefe: Die Audio-App erkennt nicht, ob FLAC 16 oder 24 Bit hat."
+      "text": "„Speichern unter“ stellt die im FLAC-Dateikopf angegebene Bittiefe an die erste Stelle. Bei einem 24-Bit-FLAC wird daher sofort **WAV-Audio, 24 Bit** angeboten."
     }
   ],
   "sections": [
@@ -49,12 +49,6 @@
       "paragraphs": [
         "FLAC von einer CD hat 16 Bit; Studio- und hochauflösende Downloads meist 24 Bit. Wählen Sie im Zweifel **WAV-Audio, 24 Bit**: Es erhält auch 16-Bit-FLAC verlustfrei, bei eineinhalbfacher Größe."
       ]
-    }
-  ],
-  "faq": [
-    {
-      "q": "Warum wurde mein 24-Bit-FLAC als 16-Bit-FLAC gespeichert?",
-      "a": "Ihr Browser decodiert FLAC ohne Angabe der Bittiefe, daher schreibt Speichern 16 Bit. Nutzen Sie Datei › Speichern unter… und **WAV-Audio, 24 Bit**, um alle 24 Bit zu erhalten."
     }
   ],
   "related": [

@@ -52,7 +52,7 @@
       "h2": "GladOffice ghi gì thành FLAC",
       "paragraphs": [
         "Ứng dụng Âm thanh có bộ mã hóa FLAC riêng, dùng bộ dự đoán cố định và LPC cùng mã hóa Rice. Giữ mọi kênh, tối đa tám, và tần số lấy mẫu của tệp, ghi 16 hoặc 24 bit. Giải mã trả lại mọi mẫu.",
-        "Ghi 24 bit nếu âm thanh từ WAV 24-bit, 32-bit hoặc dấu phẩy động, còn lại ghi 16 bit. Khối siêu dữ liệu duy nhất là `STREAMINFO` với tổng kiểm MD5; không thẻ, không ảnh bìa."
+        "Lệnh Lưu giữ độ sâu bit của tệp đã mở, 16 hoặc 24 bit, đọc từ phần đầu tệp. Lưu dưới dạng liệt kê **Âm thanh FLAC, 16 bit** và **Âm thanh FLAC, 24 bit**, ưu tiên độ sâu của tệp. Khối siêu dữ liệu duy nhất là `STREAMINFO` có tổng kiểm MD5; không có thẻ hay ảnh bìa."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "FLAC 24-bit có giữ 24-bit trong GladOffice không?",
-      "a": "Không với Lưu. Trình duyệt giải mã FLAC không cho biết độ sâu bit, nên ứng dụng Âm thanh lưu FLAC ở 16 bit. Để giữ 24 bit, chọn Tệp › Lưu dưới dạng… và **Âm thanh WAV, 24-bit**."
+      "a": "Có. Bộ giải mã trình duyệt không báo độ sâu bit, nên ứng dụng Âm thanh đọc thông tin đó từ phần đầu tệp FLAC và Lưu ghi lại ở 24 bit. FLAC 16 bit giữ nguyên 16 bit trừ khi bạn chọn **Âm thanh FLAC, 24 bit** trong Lưu dưới dạng."
     },
     {
       "q": "Có giữ thẻ và ảnh bìa không?",

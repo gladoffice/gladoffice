@@ -50,7 +50,7 @@
           "text": "Datei › Als Word exportieren… wandelt das Seitenlayout in eine `.docx` um: Überschriften, Absätze, Listen und Tabellen werden zu Word-Inhalten; was Word nicht darstellen kann, etwa Verläufe, wird zu einem Bild."
         },
         {
-          "text": "Datei › Drucken druckt die gerenderte Seite; der Druckdialog Ihres Browsers kann sie als PDF speichern."
+          "text": "Datei › Drucken… druckt die gerenderte Seite. Im Druckdialog des Browsers können Sie sie als PDF speichern."
         }
       ]
     },

@@ -48,7 +48,7 @@ vi.mock('@/engine/ocr', async (load) => {
     },
   };
 });
-vi.mock('@/engine/ocr/browserAssets', () => ({ browserOcrAssets: () => ({}) }));
+vi.mock('@gladoffice/ocr/browser-assets', () => ({ browserOcrAssets: () => ({}) }));
 
 let agent: PdfAgentSurface | undefined;
 afterEach(() => {

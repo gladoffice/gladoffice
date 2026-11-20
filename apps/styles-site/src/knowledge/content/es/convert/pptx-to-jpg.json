@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu presentación",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir…, selecciona la presentación y haz clic en la diapositiva deseada en el panel lateral."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Después haz clic en la diapositiva que quieras en el panel de miniaturas."
     },
     {
       "title": "Elige JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "¿Puedo elegir la calidad JPG?",
-      "a": "Todavía no. La calidad está fijada en 0.92. El ajuste Calidad del cuadro establece el tamaño de imagen, de 1x a 3x."
+      "a": "No en el cuadro de exportación: la calidad de compresión es 92 sobre 100 y el ajuste Calidad controla el tamaño, de 1x a 3x. En **Configuración** › **Imágenes de página** de la conversión por lotes, la calidad va de 1 a 100 (92 de inicio) y la escala puede ser 1×, 2× o 3× (2× de inicio). El lote siempre se guarda en un ZIP, incluso con una sola diapositiva."
     }
   ]
 }

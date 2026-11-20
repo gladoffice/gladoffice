@@ -82,6 +82,8 @@ packages/templates/.render/
 /packages/tts/files/
 # the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
 /packages/cutout/inpaint/
+# the video templates' posters and hover clips, packed the same way (architecture.md, Motion previews)
+/packages/templates/assets/motion/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
@@ -110,13 +112,11 @@ packages/templates/.render/
 /packages/ai-web/src/locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
-/packages/image-editor/src/tools/ai-fill/locales/zh-TW.ts
 /apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts
 /apps/pdf/src/app/shortcuts/locales/zh-TW.ts
 /packages/tts-ui/src/locales/zh-TW.ts
 /packages/image-editor/src/locales/zh-TW.ts
 /packages/image-editor/src/library/locales/zh-TW.ts
-/packages/image-editor/src/ocr/locales/zh-TW.ts
 /packages/ebook/src/locales/zh-TW.ts
 /packages/viewer-archive/src/locales/zh-TW.ts
 /packages/viewer-font/src/locales/zh-TW.ts

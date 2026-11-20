@@ -6,7 +6,7 @@
 // progress is the download's.
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { downloadBytes, loadFile, readList } from '@gladoffice/heavy-files'
-import { hasGpu, openOrt, readOrt, runtimeBytes, type Backend } from '@gladoffice/heavy-files/ort'
+import { hasGpu, openOrt, readOrt, runtimeBytes, withBackend, type Backend } from '@gladoffice/heavy-files/ort'
 import { INPAINT_MODEL_FILE } from '@gladoffice/cutout/folder'
 
 export interface AiFillRequest {
@@ -56,14 +56,7 @@ export async function runFill(
   fill: typeof fillWith = fillWith,
   gpu: () => Promise<boolean> = hasGpu,
 ): Promise<Uint8Array> {
-  if (await gpu()) {
-    try {
-      return await fill('webgpu', request, progress)
-    } catch {
-      // a GPU the runtime cannot use for this model: WebAssembly instead
-    }
-  }
-  return fill('wasm', request, progress)
+  return withBackend((backend) => fill(backend, request, progress), gpu)
 }
 
 // the worker scope's class, looked up so that a page's typecheck without the WebWorker lib

@@ -37,8 +37,8 @@
     {
       "h2": "MOV en GladOffice",
       "paragraphs": [
-        "[Vídeo](apps/video) abre MOV y lo reproduce con el reproductor del navegador. Depende del códec: si no puede descodificarlo, aparece «Este vídeo no se puede reproducir en este navegador».",
-        "Si se reproduce, puedes guardarlo como MP4, WebM o GIF animado. Guardar todo como MP4 copia imagen y sonido sin recodificar si MP4 admite los códecs, como H.264, H.265 y AAC."
+        "La [aplicación Vídeo](apps/video) abre un MOV y lo reproduce con el reproductor del navegador. El resultado depende del códec: si el navegador no puede decodificar el MOV, verás «Este navegador no puede reproducir este vídeo». Si solo falla la imagen, como ocurre con ProRes, se reproduce el sonido y la aplicación indica que no puede mostrar la imagen.",
+        "Si se reproduce, puedes guardarlo como MP4, WebM o GIF animado. Al guardar como MP4 desde el principio, se copian la imagen H.264 y el sonido AAC sin volver a codificarlos. Si la imagen es H.265 o ProRes, se vuelve a codificar como H.264."
       ]
     }
   ],

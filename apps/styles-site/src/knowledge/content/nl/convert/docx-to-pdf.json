@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Open je Word-document",
-      "text": "Druk op **Document openen** op deze pagina, kies **Bestand › Openen…** of sleep het `.docx`-bestand naar de pagina. Het opent met de pagina-indeling zoals die wordt afgedrukt. Breng nu je laatste wijzigingen aan."
+      "text": "Druk op deze pagina op **Document openen** en kies **Bestand › Openen…** of sleep het `.docx`-bestand naar de pagina. Het opent met de pagina-indeling zoals die wordt afgedrukt."
     },
     {
       "title": "Exporteren als PDF",
-      "text": "Kies **Bestand › PDF exporteren**. GladOffice deelt elke pagina in en schrijft de PDF. Een document van 40 pagina's duurt op een recente computer enkele seconden."
-    },
-    {
-      "title": "Sla de PDF op",
-      "text": "Kies waar je het opslaat."
+      "text": "Kies **Bestand › PDF exporteren**. GladOffice deelt elke pagina in en schrijft de PDF. Een document van 40 pagina's kost op een recente computer enkele seconden. Kies daarna waar je het opslaat."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Web- en e-maillinks** blijven aanklikbaar."
+    },
+    {
+      "text": "**Bladwijzers** voor Kop 1 tot en met Kop 6, ingesprongen per niveau en elk gekoppeld aan de bijbehorende kop. De PDF opent met het bladwijzervenster zichtbaar."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Paginering** kan van Word verschillen: de app Document deelt het document zelf in. In een lang document met ongebruikelijke opmaak kan een regel- of pagina-einde daarom elders vallen."
+    },
+    {
+      "text": "Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Dat geldt ook voor alinea's die alleen via een genummerde lijststijl een kop zijn."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Gebruik **Combineren** in de [app PDF](apps/pdf): voeg Word-bestanden, PDF's, afbeeldingen, spreadsheets en dia's toe, zet ze in volgorde en maak één PDF."
       ]
+    },
+    {
+      "h2": "Opties in Batchconversie",
+      "paragraphs": [
+        "Batchconversie maakt hetzelfde type PDF van meerdere Word-bestanden. Onder Instellingen › PDF staat **Bladwijzers van koppen** standaard aan. Vink die optie uit voor PDF's zonder overzicht. Elke PDF behoudt de paginaformaten van het document. Je hoeft dus geen papierformaat te kiezen."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Waarom is de PDF groter dan die uit Word?",
-      "a": "GladOffice tekent elke pagina als afbeelding met hoge resolutie (192 dpi), met echte tekst erbovenop. Zo ziet de pagina er in elke browser precies uit als de schermindeling, maar een pagina met veel illustraties neemt meer ruimte in dan een volledig vector-PDF. Is grootte belangrijk, open de PDF dan in de [app PDF](apps/pdf) en gebruik **Comprimeren**."
+      "a": "GladOffice tekent elke pagina als afbeelding op hoge resolutie (192 dpi) met de echte tekst eroverheen. Daardoor ziet de PDF er in elke browser precies uit als de indeling op het scherm. Pagina's met veel illustraties nemen wel meer ruimte in dan in een zuivere vector-PDF. Wil je een kleiner bestand, open het dan in de [PDF-app](apps/pdf) en kies Start › **Comprimeren**."
     },
     {
       "q": "Zien mijn lettertypen er goed uit?",

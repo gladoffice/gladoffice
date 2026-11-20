@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Ekstrak ke folder",
-      "text": "Pilih berkas dan tekan **Ekstrak**, atau tekan **Ekstrak semua**. Jika browser dapat menulis ke folder, pilih folder tujuan; berkas disimpan dengan jalur foldernya."
+      "text": "Pilih berkas dan tekan **Ekstrak**, atau tekan **Ekstrak semua**. Jika browser dapat menulis ke folder, pilih folder tujuan. Berkas diekstrak dengan struktur foldernya. Berkas yang tidak dapat diekstrak dilewati, dan namanya ditampilkan di bilah status."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Simpan sebagai ZIP",
-      "text": "File › Simpan Sebagai… › Arsip ZIP (.zip) menyimpan arsip 7z, TAR, atau GZ sebagai ZIP dengan berkas dan folder yang sama. ZIP disimpan tanpa perubahan."
+      "text": "File › Simpan Sebagai › Arsip ZIP (.zip) menyimpan arsip 7z, TAR, atau GZ sebagai ZIP dengan berkas dan folder yang sama. Berkas yang tidak dapat diekstrak dilewati dan disebutkan dalam pemberitahuan setelah penyimpanan. ZIP disimpan tanpa perubahan."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Sebagian berkas di dalam arsip yang didukung: 7z yang dikompresi dengan PPMd, BZip2, atau BCJ2, dan berkas ZIP dengan kompresi selain Deflate atau tanpa kompresi. Berkas tetap tercantum, tetapi saat dibuka muncul \"Entri ini dikompresi dengan cara yang tidak dapat diekstrak GladOffice.\""
         },
         {
-          "text": "`.tar.gz` atau `.tgz` yang hasil ekstraksinya melebihi 2 GB ditolak dengan pesan \"Arsip ini terlalu besar untuk dibuka.\""
+          "text": "Berkas `.tar.gz` atau `.tgz` dengan hasil ekstraksi lebih dari 500 MB ditolak dengan pesan “Arsip ini terlalu besar untuk dibuka.” Seluruh TAR harus dimuat selama daftar isinya dibuat."
         },
         {
-          "text": "Dalam 7z solid, berkas dikompresi bersama dalam blok. Jika hasil ekstraksi suatu blok melebihi 2 GB, semua berkas di dalamnya tidak dapat diekstrak."
+          "text": "Dalam arsip 7z solid, berkas dikompresi bersama-sama dalam blok. Seluruh blok harus diekstrak untuk mengambil satu berkas. Jika hasil ekstraksi blok melebihi 500 MB, tidak satu pun berkas dalam blok itu dapat diekstrak."
         }
       ]
     }

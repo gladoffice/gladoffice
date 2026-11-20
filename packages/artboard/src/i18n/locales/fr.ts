@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'Votre page est vide',
   'Press T for text, R for a rectangle — or drop an image here':
     'Appuyez sur T pour du texte, R pour un rectangle — ou déposez une image ici',
-  'Right-click or press Ctrl+K for every command': 'Clic droit ou Ctrl+K pour toutes les commandes',
+  'Right-click or press ⌘K for every command': 'Clic droit ou Ctrl+K pour toutes les commandes',
   Zoom: 'Zoom',
   Done: 'Terminé',
   'Upload image': 'Importer une image',
@@ -316,12 +316,12 @@ export default {
   Pan: 'Défiler',
   'Zoom in / out': 'Zoom avant / arrière',
   'This list': 'Cette liste',
-  'Alt + drag': 'Alt + glisser',
+  '⌥-drag': 'Alt + glisser',
   'Double-click': 'Double-clic',
-  'Shift + arrows': 'Maj + flèches',
-  'Shift + drag': 'Maj + glisser',
-  'Ctrl + drag': 'Ctrl + glisser',
-  'Ctrl + scroll / pinch': 'Ctrl + molette / pincer',
+  '⇧-arrows': 'Maj + flèches',
+  '⇧-drag': 'Maj + glisser',
+  '⌘-drag': 'Ctrl + glisser',
+  '⌘-scroll / pinch': 'Ctrl + molette / pincer',
   'Space + drag / two fingers': 'Espace + glisser / deux doigts',
   HTML: 'HTML',
   'Website folder (.zip)': 'Dossier du site web (.zip)',
@@ -564,7 +564,7 @@ export default {
   'Locked — unlock to edit': 'Verrouillé — déverrouillez pour modifier',
   'Ungroup elements': 'Dissocier les éléments',
   'Group elements': 'Grouper les éléments',
-  'Paste style (Ctrl+Alt+V)': 'Coller le style (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Coller le style (Ctrl+Alt+V)',
   Opacity: 'Opacité',
   'Position, alignment & layer order': 'Position, alignement et ordre des calques',
   'Align to page': 'Aligner sur la page',
@@ -576,7 +576,7 @@ export default {
   'Layer order': 'Ordre des calques',
   Transform: 'Transformation',
   Rotate: 'Rotation',
-  'Duplicate (Ctrl+D)': 'Dupliquer (Ctrl+D)',
+  'Duplicate (⌘D)': 'Dupliquer (Ctrl+D)',
   Color: 'Couleur',
   Blur: 'Flou',
   Thickness: 'Épaisseur',
@@ -652,7 +652,7 @@ export default {
     'Tout est enregistré — cliquez pour enregistrer à nouveau',
   'Unsaved changes': 'Non enregistré',
   Saved: 'Enregistré',
-  'Present full screen (Ctrl+Alt+P)': 'Présenter en plein écran (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Présenter en plein écran (Ctrl+Alt+P)',
   'Export design': 'Exporter le design',
   'Page background color': 'Couleur de fond de la page',
   'Text color': 'Couleur du texte',
@@ -884,9 +884,9 @@ export default {
   'Pick the effect to add.': "Choisissez l'effet à ajouter.",
   // ── slide show tools
   Pen: 'Stylo',
-  'Pen (Ctrl+P)': 'Stylo (Ctrl+P)',
+  'Pen (⌘P)': 'Stylo (Ctrl+P)',
   'Laser pointer': 'Pointeur laser',
-  'Laser pointer (Ctrl+L)': 'Pointeur laser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Pointeur laser (Ctrl+L)',
   'Black screen': 'Écran noir',
   'Black screen (B)': 'Écran noir (B)',
   'Slide show tools': 'Outils du diaporama',
@@ -917,7 +917,7 @@ export default {
   Dissolve: 'Dissolution',
   Random: 'Aléatoire',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Reproduire la mise en forme (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Reproduire la mise en forme (Ctrl+Shift+C)',
   'Reset slide': 'Réinitialiser la diapositive',
   'Dash dot': 'Tiret point',
   // ── find and replace
@@ -2529,7 +2529,7 @@ export default {
   'Add auto layout': 'Ajouter une disposition automatique',
   'Removes auto layout; every element stays where it is':
     'Supprime la disposition automatique ; chaque élément reste à sa place',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Dispose le groupe en ligne ou en colonne (Shift+A)',
   'Ungroup (keeps positions)': 'Dissocier (conserver les positions)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2868,7 +2868,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Ajoutez du texte ou déposez une vidéo. Les scènes se lisent l’une après l’autre ; réglez leur durée dans la timeline.',
   'Play full screen': 'Lire en plein écran',
-  'Play full screen (Ctrl+Alt+P)': 'Lire en plein écran (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Lire en plein écran (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Déposez votre image ici',
   'Drop your video here': 'Déposez votre vidéo ici',

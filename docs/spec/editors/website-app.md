@@ -9,7 +9,8 @@ Part of [editors.md](../editors.md).
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
   and components. Home's Website & App card opens it on a blank 1440 × 1024 website
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
-  Mobile App templates or Resize.
+  Mobile App templates. Resize is not offered on a website or app (`canResize`,
+  presentation.md, Resize by kind).
 - **Form controls** (Alpha, owner decision, 2026-11-02): Elements has a Form controls
   section on websites and apps: text input, email input, number input with the browser's
   stepper, textarea, checkbox, radio, select and button. Each is one ordinary canvas

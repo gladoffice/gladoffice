@@ -34,7 +34,7 @@
       "h2": "M4V en GladOffice",
       "paragraphs": [
         "[Vídeo](apps/video) entrega M4V al navegador como MP4, así que se reproduce si el navegador admite el códec interior. Un M4V protegido no se reproduce: aparece «Este vídeo no se puede reproducir en este navegador».",
-        "Guardar todo el vídeo como MP4 copia imagen y sonido sin recodificar."
+        "Al guardar como MP4 desde el inicio, el vídeo H.264 y el sonido AAC se copian sin cambios, mientras que el vídeo H.265 se vuelve a codificar como H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "¿Puedo cambiar el nombre de M4V a MP4?",
-      "a": "A menudo sí, porque la estructura es la misma. Guardar como MP4 en Vídeo crea un MP4 nuevo; al guardar todo el vídeo, se copian imagen y sonido. Ninguna opción elimina la protección anticopia."
+      "a": "A menudo sí, porque la estructura es la misma. Si lo guardas como MP4 en la aplicación Vídeo, se crea un archivo MP4 nuevo. Ninguno de los dos métodos elimina la protección contra copia."
     }
   ]
 }

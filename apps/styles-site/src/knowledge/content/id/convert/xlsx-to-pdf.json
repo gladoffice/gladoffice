@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Bagaimana memasukkan setiap lembar buku kerja ke dalam satu PDF?",
-      "a": "Ekspor setiap lembar melalui File › Ekspor PDF…, lalu gabungkan berkas menggunakan Gabung file di [aplikasi PDF](apps/pdf). Aplikasi PDF juga dapat menerima berkas `.xlsx` langsung dan mengonversinya dengan cara yang sama."
+      "a": "Ekspor setiap lembar dengan File › Ekspor PDF…, lalu gabungkan berkas di [aplikasi PDF](apps/pdf) melalui Beranda › Buat › Gabungkan berkas. Aplikasi PDF juga dapat menerima berkas `.xlsx` secara langsung dan mengonversinya dengan cara yang sama."
     },
     {
       "q": "Ukuran kertas apa yang digunakan PDF?",

@@ -58,7 +58,11 @@
         separatorBefore: true,
         onSelect: () => void placeImageFromPicker(editor),
       },
-      { label: t('menu.file.importLottie'), command: 'svg.file.importLottie', onSelect: onImportLottie },
+      {
+        label: t('menu.file.importLottie'),
+        command: 'svg.file.importLottie',
+        onSelect: onImportLottie,
+      },
       {
         label: t('menu.file.export'),
         command: 'svg.file.export',

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { filesInApp } from '@gladoffice/heavy-files/in-app'
   import { findSubject, isStored } from './client'
   import { cornerColor, removeBackground, type Pixels } from './colour'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
@@ -226,9 +227,13 @@
   const percent = $derived(
     progress ? Math.min(100, Math.floor((progress.loaded / Math.max(progress.total, 1)) * 100)) : 0,
   )
-  /** the files are on their way (from the network the first time, else from the cache) */
+  /**
+   * the files are on their way (from the network the first time, else from the cache); the
+   * desktop app reads them from disk, which is no download
+   */
   const downloading = $derived(
-    progress ? progress.loaded < progress.total : subject === 'working' && !stored,
+    !filesInApp() &&
+      (progress ? progress.loaded < progress.total : subject === 'working' && !stored),
   )
 </script>
 

@@ -134,7 +134,6 @@ describe('settings transfer', () => {
     from.stored.set('shell.recentSort', 'name')
     from.files.push(doc('a', 'a.txt', 'A'))
     const file = await collectSettings(from.host, {
-      recent: true,
       version: '1.0.0-alpha.1',
       now: new Date('2026-11-20T10:00:00Z'),
     })
@@ -148,9 +147,8 @@ describe('settings transfer', () => {
       'gladoffice-music-accompaniment:doc-1': 'off',
     })
     expect(file.categories.updates?.updateMode).toBe('auto')
-    expect(file.recent).toEqual([
-      { name: 'a.txt', mimeType: 'text/plain', size: 1, lastModified: 1_700_000_000_000 },
-    ])
+    // the recent files are no part of the settings file
+    expect(JSON.stringify(file)).not.toContain('a.txt')
     expect(exportName(new Date('2026-11-20T10:00:00Z'), false)).toBe(
       'gladoffice-settings-2026-11-20.json',
     )
@@ -160,7 +158,11 @@ describe('settings transfer', () => {
     to.local.setItem('gladoffice-theme', 'light')
     to.local.setItem('gladoffice-docs.spellcheck', 'off')
     to.local.setItem('gladoffice-lang', 'fr')
-    const read = readBackup(strToU8(JSON.stringify(file)))!
+    // an older file's recent-files names are ignored
+    const read = readBackup(
+      strToU8(JSON.stringify({ ...file, recent: [{ name: 'a.txt', mimeType: 'text/plain' }] })),
+    )!
+    expect(read.settings).not.toHaveProperty('recent')
     expect(read.documents).toEqual({ files: [], recovery: [] })
     await applySettings(to.host, read.settings, ['appearance', 'editors', 'ai', 'updates'])
     expect(to.local.getItem('gladoffice-theme')).toBe('dark')
@@ -184,12 +186,11 @@ describe('settings transfer', () => {
     from.local.setItem('gladoffice-connect-hosts', '["evil"]')
     from.local.setItem('otp.signatures', '[]')
     from.local.setItem('gladoffice-theme', 'dark')
-    const file = await collectSettings(from.host, { recent: false, version: '1' })
+    const file = await collectSettings(from.host, { version: '1' })
     const text = JSON.stringify(file)
     expect(text).not.toContain('secret')
     expect(text).not.toContain('configuration')
     expect(text).not.toContain('connect-hosts')
-    expect(file.recent).toBeUndefined()
 
     // a hand-edited file that adds them, or puts a key under another category
     const edited = structuredClone(file) as unknown as {
@@ -232,7 +233,7 @@ describe('settings transfer', () => {
     from.recovery.push(doc('draft', 'draft.txt', 'unsaved'))
     const documents = await collectDocuments(from.host)
     expect(documents.bytes).toBe(3 + 3 + 7)
-    const settings = await collectSettings(from.host, { recent: false, version: '1' })
+    const settings = await collectSettings(from.host, { version: '1' })
     const zip = backupZip(settings, documents)
     expect(exportName(new Date('2026-11-20T10:00:00Z'), true)).toBe(
       'gladoffice-backup-2026-11-20.zip',

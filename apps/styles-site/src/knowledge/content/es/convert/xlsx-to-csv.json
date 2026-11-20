@@ -57,7 +57,7 @@
     {
       "h2": "Exportar CSV o Guardar como",
       "paragraphs": [
-        "Archivo › Exportar CSV… escribe una copia y deja abierto tu `.xlsx` para seguir editando el libro. No pregunta antes por fórmulas perdidas porque el menú ya dice CSV.",
+        "Archivo › Exportar CSV… crea una copia y deja abierto tu `.xlsx` para que puedas seguir editando el libro. No pregunta primero si aceptas perder las fórmulas porque la opción ya indica CSV. Archivo › Guardar como…, con CSV en **Tipo**, crea el mismo archivo, pero pide confirmación. La pestaña también permanece en el libro.",
         "Un archivo abierto como `.csv` es distinto: Guardar vuelve a escribir CSV y la aplicación avisa si el libro contiene más que valores. Consulta [CSV a XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Deberían verse como en pantalla porque la exportación escribe el texto mostrado. Un valor mostrado como `1,234.50` se escribe como `\"1,234.50\"`. Aplica antes un formato numérico sencillo si el otro programa necesita números sin formato."
     },
     {
-      "q": "¿Por qué Exportar CSV aún no está disponible en un libro grande?",
-      "a": "Un libro grande carga sus filas en segundo plano. La exportación espera a que se cargue entero y lo indica si lo intentas antes."
+      "q": "¿Por qué tarda en iniciarse Exportar CSV con un libro grande?",
+      "a": "La exportación necesita todas las filas. Si la eliges mientras se sigue cargando el resto del libro, la barra de estado te avisa. La exportación se inicia automáticamente al terminar la carga."
+    },
+    {
+      "q": "¿Qué hoja guarda la conversión por lotes?",
+      "a": "Una hoja por libro: la que está activa al abrir el archivo. La conversión por lotes la guarda como CSV sin mostrar el diálogo sobre la pérdida de fórmulas."
     }
   ],
   "related": [

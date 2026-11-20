@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als WebP",
-      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. In **WebP-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 90 als beginwaarde en de resulterende bestandsgrootte. Vink **Verliesvrij** aan om alle pixels te behouden. Druk op **OK** en kies waar je opslaat."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "De WebP wordt met verlies geschreven op de gekozen kwaliteit, niet verliesvrij. Kleine tekst en dunne lijnen kunnen iets zachter worden."
+      "text": "De WebP wordt gecomprimeerd met verlies op de gekozen kwaliteit, tenzij je **Verliesvrij** aanvinkt. Compressie met verlies kan fijne tekst en dunne lijnen wat zachter maken."
     },
     {
-      "text": "De eigen WebP-encoder van je browser schrijft het bestand. Chrome, Edge en Firefox hebben er een. Safari heeft er geen: daar bevat het bestand PNG-gegevens met een `.webp`-naam, dus gebruik een andere browser voor deze omzetting."
+      "text": "WebP met kwaliteitsverlies gebruikt de encoder van de browser; verliesvrije WebP gebruikt die van GladOffice. Safari kan helemaal geen WebP schrijven en toont het dus niet bij Opslaan als. Gebruik voor deze omzetting Chrome, Edge of Firefox."
     },
     {
       "text": "Een 16-bits PNG wordt opgeslagen met 8 bits per kanaal, het maximum voor WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "De Afbeelding-app schrijft WebP met verlies",
+      "h2": "WebP met of zonder kwaliteitsverlies",
       "paragraphs": [
-        "WebP heeft een verliesvrije modus, maar de Afbeelding-app schrijft WebP met verlies. Bewaar de PNG voor schermafbeeldingen van tekst en pixelkunst die exact moeten blijven."
+        "WebP met verlies levert de kleinste bestanden op voor foto's en grote illustraties. Vink **Verliesvrij** aan voor schermafbeeldingen van tekst en pixelart die exact moeten blijven: de WebP behoudt dan alle pixels van de PNG. De kwaliteitsschuifregelaar gaat uit."
       ]
     }
   ],

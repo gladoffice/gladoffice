@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Buka dokumen Word anda",
-      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih **Fail › Buka…**, atau seret dan lepaskan fail `.docx` pada halaman. Ia dibuka dengan susunan halaman seperti yang akan dicetak. Buat perubahan terakhir sekarang."
+      "text": "Tekan **Buka Dokumen** pada halaman ini lalu pilih **Fail › Buka…**, atau seret dan lepaskan fail `.docx` pada halaman. Dokumen dibuka dengan tataletak halaman seperti hasil cetakan."
     },
     {
       "title": "Eksport sebagai PDF",
-      "text": "Pilih **Fail › Eksport PDF**. GladOffice menyusun setiap halaman dan menulis PDF; dokumen 40 halaman mengambil beberapa saat pada komputer baharu."
-    },
-    {
-      "title": "Simpan PDF",
-      "text": "Pilih tempat simpanan."
+      "text": "Pilih **Fail › Eksport PDF**. GladOffice menyusun setiap halaman dan menulis PDF. Dokumen 40 halaman mengambil masa beberapa saat pada komputer terkini. Kemudian pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Pautan web dan e-mel** kekal boleh diklik."
+    },
+    {
+      "text": "**Penanda buku** daripada Tajuk 1 hingga Tajuk 6, disarang mengikut aras dan setiap satu menuju ke tajuknya. PDF dibuka dengan panel penanda buku dipaparkan."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Pembahagian halaman** mungkin berbeza daripada Word: aplikasi Dokumen menyusun dokumen sendiri, jadi dokumen panjang dengan susun atur luar biasa mungkin memisahkan baris atau halaman di tempat lain."
+    },
+    {
+      "text": "Tajuk dalam jadual, kotak teks, pengepala atau pengaki tidak mendapat penanda buku. Perenggan yang hanya dianggap tajuk kerana gaya senarai bernombor juga tidak mendapatnya."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Gunakan **Gabung fail** dalam [aplikasi PDF](apps/pdf): tambah fail Word, PDF, imej, hamparan dan slaid, susun urutannya dan cipta satu PDF."
       ]
+    },
+    {
+      "h2": "Pilihan dalam Penukaran kelompok",
+      "paragraphs": [
+        "Penukaran kelompok menghasilkan PDF dengan cara yang sama untuk banyak fail Word. Dalam Tetapan › PDF, **Penanda buku daripada tajuk** dihidupkan secara lalai. Matikannya untuk menghasilkan PDF tanpa rangka. Setiap PDF mengekalkan saiz halaman asal dokumen, jadi anda tidak perlu memilih saiz kertas."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Mengapa PDF lebih besar daripada yang dibuat oleh Word?",
-      "a": "GladOffice melukis setiap halaman sebagai imej resolusi tinggi (192 dpi) dengan teks sebenar di atasnya. Ini mengekalkan rupa halaman tepat seperti susun atur pada skrin dalam setiap pelayar, tetapi halaman dengan banyak grafik mengambil lebih banyak ruang daripada PDF vektor tulen. Jika saiz penting, buka PDF dalam [aplikasi PDF](apps/pdf) dan gunakan **Mampat**."
+      "a": "GladOffice melukis setiap halaman sebagai imej resolusi tinggi (192 dpi) dengan teks sebenar di atasnya. Ini mengekalkan rupa yang sama seperti tataletak pada skrin dalam semua pelayar, tetapi halaman yang mempunyai banyak karya grafik menggunakan lebih banyak ruang berbanding PDF vektor sepenuhnya. Jika saiz penting, buka PDF dalam [apl PDF](apps/pdf) dan pilih Laman Utama › **Mampat**."
     },
     {
       "q": "Adakah fon saya kelihatan betul?",

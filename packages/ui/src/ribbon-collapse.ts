@@ -5,16 +5,12 @@
  * command band, and the collapsed state persists per app in localStorage.
  */
 import { IS_MAC } from '@gladoffice/i18n'
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 
 export const RIBBON_TOGGLE_SHORTCUT = IS_MAC ? '⌥⌘R' : 'Ctrl+F1'
 
-export function readRibbonCollapsed(storageKey: string): boolean {
-  try {
-    return localStorage.getItem(storageKey) === '1'
-  } catch {
-    return false
-  }
-}
+export const readRibbonCollapsed = (storageKey: string): boolean =>
+  readLocalPref(storageKey) === '1'
 
 /** Ctrl+F1 (Office on Windows) or ⌥⌘R (Office for Mac); key-repeat while held does not re-toggle. */
 export function isRibbonToggleShortcut(e: KeyboardEvent): boolean {

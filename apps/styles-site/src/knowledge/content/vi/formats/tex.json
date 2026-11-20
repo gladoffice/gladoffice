@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "GladOffice có chuyển tệp .tex thành PDF được không?",
-      "a": "Không. Việc đó cần chương trình TeX như pdfLaTeX. Tệp › In trong Mã và văn bản in văn bản nguồn, không phải tài liệu đã dàn trang."
+      "a": "Không. Bạn cần chương trình TeX như pdfLaTeX. Tệp › In… trong Mã và văn bản in mã nguồn, không phải tài liệu đã dàn trang."
     },
     {
       "q": "Kiểm tra chính tả có bỏ qua lệnh LaTeX không?",

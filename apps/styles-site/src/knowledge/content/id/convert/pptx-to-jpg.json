@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka presentasi Anda",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi, kemudian klik slide yang diinginkan pada panel slide."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas presentasi. Lalu klik slide pilihan Anda di panel slide."
     },
     {
       "title": "Pilih JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bisakah saya memilih kualitas JPG?",
-      "a": "Belum. Kualitas tetap 0.92. Pengaturan Kualitas dalam dialog menetapkan ukuran gambar, 1x hingga 3x."
+      "a": "Tidak di dialog Ekspor: kualitas ditetapkan pada 92 dari 100, sedangkan pengaturan Kualitas menentukan ukuran, dari 1x hingga 3x. **Pengaturan** › **Gambar halaman** di Konversi massal menawarkan Kualitas dari 1 hingga 100 (awalnya 92) dan Skala 1×, 2×, atau 3× (awalnya 2×). Konversi massal selalu menyimpan ZIP, meski presentasi hanya memiliki satu slide."
     }
   ]
 }

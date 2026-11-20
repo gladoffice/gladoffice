@@ -47,6 +47,12 @@
           "text": "Ao converter em SRT, cabeçalho, identificadores e ajustes de blocos, além de `NOTE`, `STYLE` e `REGION`, são descartados. `<i>`, `<b>` e `<u>` são mantidos; tags de voz e classe são removidas."
         }
       ]
+    },
+    {
+      "h2": "WebVTT no editor de vídeo",
+      "paragraphs": [
+        "Um `.vtt` pode servir de legenda para um vídeo criado no editor de [Vídeo](apps/movie). Solte-o sobre o vídeo ou escolha Importar legendas… no menu da linha Legendas. Os ajustes de cada entrada e os estilos não são importados. Exportar legendas (.vtt) no mesmo menu salva as legendas como WebVTT novamente. A exportação HyperFrames inclui `captions.vtt` no ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Posso assistir ao vídeo com estas legendas no GladOffice?",
-      "a": "Não. O [app Vídeo](apps/video) reproduz o vídeo, mas não carrega arquivos de legenda."
+      "a": "Não no [aplicativo Vídeo](apps/video), que reproduz o arquivo sem carregar legendas. Legendas importadas no editor de vídeo são desenhadas sobre o vídeo que você cria nele."
     }
   ]
 }

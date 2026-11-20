@@ -37,7 +37,8 @@
     {
       "h2": "Jak GladOffice otwiera ODS",
       "paragraphs": [
-        "Aplikacja Arkusz kalkulacyjny otwiera `.ods` przez konwerter dokumentów, ten sam LibreOffice, który tworzy format, więc style, scalone komórki i szerokości kolumn są przenoszone. Skoroszyt pozostaje `.ods`: Zapisz zapisuje go z powrotem jako `.ods`."
+        "Aplikacja Arkusz kalkulacyjny otwiera `.ods` przez konwerter dokumentów, ten sam LibreOffice, który tworzy format, więc style, scalone komórki i szerokości kolumn są przenoszone. Skoroszyt pozostaje `.ods`: Zapisz zapisuje go z powrotem jako `.ods`.",
+        "Bez konwertera wbudowany prostszy czytnik tworzy nową kopię `.xlsx`. Formuły OpenFormula są przekładane na składnię Excela i nadal działają. Formuły bez odpowiednika w Excelu, np. używające funkcji dostępnej tylko w ODF lub zakresu obejmującego różne arkusze, zachowują wyłącznie wartość."
       ]
     }
   ],

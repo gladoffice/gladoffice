@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporta",
-      "text": "PowerPoint (`.pptx`), folhetos como arquivo Word, PDF, PNG, JPG, vídeo (MP4 ou WebM), GIF animado, HTML, SVG e `.glad`, por Arquivo › Exportar design"
+      "text": "PowerPoint (`.pptx`), folhetos em arquivo do Word, PDF, PNG, JPG, vídeo (MP4 ou WebM), GIF, APNG ou WebP animado, HTML, composição HyperFrames, SVG e `.glad`, em Arquivo › Exportar design"
     },
     {
       "label": "Salvar Como",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Slide Mestre e layouts",
-      "text": "Exibir › Slide Mestre edita o mestre e seus layouts, e os slides acompanham. Salvar como modelo mantém a aparência da apresentação em Meus modelos."
+      "text": "O botão **Slide Mestre** na barra de status abre o mestre e seus layouts no lugar dos slides. Ao fechá-lo, os slides refletem as alterações. Salvar como modelo preserva a aparência da apresentação em Meus modelos."
     },
     {
       "glyph": "film",
       "title": "Vídeo e GIF animado",
-      "text": "Exporte a apresentação como vídeo MP4 ou WebM ou GIF animado, que reproduz as animações e transições como na apresentação."
+      "text": "Exporte a apresentação como vídeo MP4 ou WebM com as animações e transições do modo de apresentação, incluindo na faixa de áudio os efeitos sonoros, a música de fundo e o áudio dos clipes. GIF, APNG e WebP animados preservam o movimento, mas não o som."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Comentários e Localizar e substituir",
-      "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação."
+      "title": "Imagens, comentários e o recurso Localizar e substituir",
+      "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação. A barra de ferramentas da imagem oferece **Remover fundo**: a remoção com um clique identifica o assunto com o modelo de IA U²-Net, executado no dispositivo (cerca de 5 MB, baixados uma vez do próprio site do GladOffice). **Editar imagem** abre o [aplicativo Imagem](apps/image) sobre o slide."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Salvar e exportar",
       "paragraphs": [
         "Uma nova apresentação salva como `.glad`, o formato GladOffice que mantém tudo que o editor pode fazer. Uma apresentação aberta do PowerPoint salva como PowerPoint. Você sempre pode exportar o outro formato: PowerPoint por Arquivo › Exportar design ou **Arquivo de projeto** para `.glad`.",
-        "Alguns recursos só existem em `.glad`: por exemplo, pesos de fonte diferentes de normal e negrito e a animação de máquina de escrever, que vira uma animação de varredura no PowerPoint. A exportação informa quantos elementos não conseguiu gravar."
+        "Alguns recursos só existem em `.glad`: por exemplo, pesos de fonte diferentes de normal e negrito e a animação de máquina de escrever, que vira uma animação de varredura no PowerPoint. A exportação informa quantos elementos não conseguiu gravar.",
+        "O MP4 exportado usa áudio AAC quando o navegador consegue codificá-lo; caso contrário, usa Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "O modo do apresentador precisa de duas telas?",
       "a": "Não, mas foi feito para elas. A visão do público abre em uma janela própria, que você arrasta para o projetor e onde pressiona F para tela cheia."
-    },
-    {
-      "q": "A exportação de vídeo tem som?",
-      "a": "Ainda não. Ela grava apenas a imagem, e o aviso informa isso quando a apresentação contém clipes."
     },
     {
       "q": "O público pode digitar números em um slide?",

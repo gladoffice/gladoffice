@@ -37,6 +37,9 @@
     },
     {
       "text": "Las imágenes de la página."
+    },
+    {
+      "text": "Los encabezados y pies que se repiten en todas las páginas se conservan como texto en cada diapositiva."
     }
   ],
   "changes": [

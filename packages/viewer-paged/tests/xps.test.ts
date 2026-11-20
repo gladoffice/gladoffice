@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { encodePng } from '../src/png'
+import { encodePng } from '@gladoffice/platform/png'
 import { formatOf } from '../src/paged'
 import { deobfuscateFont, pageText, readXps } from '../src/xps/package'
 import { openXpsDocument } from '../src/xps/document'

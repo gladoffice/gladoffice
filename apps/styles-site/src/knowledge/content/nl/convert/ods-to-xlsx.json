@@ -41,7 +41,7 @@
       "text": "De converter vermeldt nog niet wat niet kon worden overgenomen, dus controleer grafieken en speciale opmaak na het opslaan."
     },
     {
-      "text": "Als de converter niet kan draaien, opent het bestand als een nieuwe `.xlsx` met alleen waarden, formules en datumnotaties."
+      "text": "Als de converter niet kan draaien, opent het bestand als een nieuwe `.xlsx` zonder de stijlen. Formules worden herschreven in Excel-syntaxis en datums blijven datums. Een formule zonder equivalent in Excel, bijvoorbeeld met een functie die alleen LibreOffice heeft, behoudt alleen de waarde."
     }
   ],
   "sections": [

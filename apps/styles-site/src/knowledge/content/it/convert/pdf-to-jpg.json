@@ -58,6 +58,12 @@
         "**72 dpi** produce file piccoli per anteprime o miniature. **150 dpi**, predefinito, è nitido sulla maggior parte degli schermi e adatto a chat ed email. **300 dpi** è per stampa e ingrandimento del testo piccolo; i file hanno quattro volte i pixel di 150 dpi.",
         "Per estrarre le foto interne a un PDF alla qualità originale, usa invece Converti › Estrai immagini. Salva ogni immagine come memorizzata, con foto JPEG invariate."
       ]
+    },
+    {
+      "h2": "Più PDF in una volta",
+      "paragraphs": [
+        "La conversione in batch scrive ogni pagina di ciascun PDF come JPG, in uno ZIP per PDF (`<name>-jpg.zip`), anche se il PDF ha una sola pagina. In Impostazioni › Immagini delle pagine puoi impostare la **Qualità** da 1 a 100 (inizialmente 92) e la **Scala**: 1× corrisponde a 72 dpi, 2× (valore iniziale) a 144 dpi e 3× a 216 dpi."
+      ]
     }
   ],
   "related": [

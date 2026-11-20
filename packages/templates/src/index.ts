@@ -16,7 +16,7 @@ import shelf from './shelf.json'
 import lexiconShards from './lexicon-shards.json'
 import counts from './counts.json'
 import { resolveAssetRefs } from './assets'
-import { filesBase, pictureUrl } from './pictures'
+import { filesBase, motionPreview, pictureUrl } from './pictures'
 import { templateShardFile } from '../scripts/shards.mjs'
 import {
   applyTranslation,
@@ -26,7 +26,7 @@ import {
 } from '../scripts/translations-core.mjs'
 
 export { resolveAssetRefs } from './assets'
-export { pictureUrl } from './pictures'
+export { motionPreview, pictureUrl } from './pictures'
 /** The languages a template can be shown in (template-semantics.md, Languages of a template) */
 export { templateLanguages } from '../scripts/translations-core.mjs'
 
@@ -50,7 +50,7 @@ export const CATALOGUE_COUNTS: { templates: number; styles: number; pictures: nu
 export const SHELF_CANDIDATES: TemplateMeta[] = (shelf as Omit<TemplateMeta, 'tags'>[]).map(
   (meta) => ({ ...meta, tags: [] }),
 )
-export { SHELF_CATEGORIES, SHELF_POOL } from '../scripts/shelf-core.mjs'
+export { SHELF_CATEGORIES, SHELF_POOL, SHELF_VIDEO, withShelfVideo } from '../scripts/shelf-core.mjs'
 
 /** Hand-picked templates: they join the Home strip's rotation of their category */
 export const FEATURED = featured as {
@@ -347,4 +347,5 @@ export const templateLibrary: TemplateLibrary = {
   lexiconShards: LEXICON_SHARDS,
   loadLexicon,
   pictures,
+  motion: motionPreview,
 }

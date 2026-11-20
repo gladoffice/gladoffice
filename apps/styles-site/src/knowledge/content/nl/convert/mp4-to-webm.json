@@ -1,6 +1,6 @@
 {
   "title": "MP4 gratis naar WebM omzetten, zonder upload | GladOffice",
-  "description": "Codeer MP4 op je apparaat opnieuw als licentievrije WebM voor je webpagina. VP9-, AV1- of VP8-video met Opus-audio. Gratis, zonder upload of account.",
+  "description": "Zet MP4 op je apparaat om naar royaltyvrije WebM voor je website. VP9- of VP8-video met Opus-audio. Gratis, geen upload of account.",
   "h1": "MP4 naar WebM omzetten",
   "lead": "Maak een WebM-kopie van MP4 voor een webpagina of site die WebM vraagt.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "De beeldafmetingen van de video."
+      "text": "De afmetingen van het videobeeld. Alleen als de encoder van je browser die niet ondersteunt, worden ze verkleind tot maximaal 1920 × 1080."
     },
     {
       "text": "De duur van de video of het gemarkeerde deel."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM kan geen H.264 of H.265 bevatten. Zulk beeld wordt dus altijd opnieuw gecodeerd: als VP9 als je browser dat kan, anders AV1 en anders VP8. Er gaat wat kwaliteit verloren."
+      "text": "WebM ondersteunt geen H.264 of H.265. Beeld met die codecs wordt altijd opnieuw gecodeerd, als VP9 als de browser dat kan, anders als VP8. Dat kost wat kwaliteit."
     },
     {
       "text": "AAC-audio past evenmin in WebM. Als je browser geen Opus of Vorbis kan coderen, wordt WebM zonder geluid geschreven."
@@ -48,7 +48,7 @@
     {
       "h2": "Welke browsers WebM kunnen schrijven",
       "paragraphs": [
-        "Bij het openen vraagt de app Video je browser of die VP9, VP8 of AV1 op het videoformaat kan coderen, voor deze controle maximaal 1080p. Eerst via WebCodecs, daarna via de recorder. WebM staat alleen in Opslaan als als een van beide werkt. Geanimeerde GIF staat er altijd."
+        "Bij het openen vraagt de Video-app je browser of die VP9 of VP8 kan coderen op de afmetingen van de video (met maximaal 1080p voor deze controle). Eerst probeert de app WebCodecs, daarna de opnamefunctie. Alleen als een van beide werkt, verschijnt WebM bij Opslaan als. Geanimeerde GIF wordt altijd aangeboden."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Kan ik de kwaliteit of codec kiezen?",
-      "a": "Nee. De app Video heeft geen kwaliteits- of codecinstelling. Ze gebruikt de eerste codec die je browser codeert, in de volgorde VP9, AV1, VP8."
+      "a": "Nee. De Video-app heeft geen kwaliteits- of codecinstelling. De app gebruikt de eerste codec die je browser kan coderen, met VP9 vóór VP8."
     }
   ],
   "related": [

@@ -41,7 +41,7 @@
       "text": "Il convertitore non elenca ancora ciò che non ha trasferito, quindi controlla grafici e formattazioni speciali dopo il salvataggio."
     },
     {
-      "text": "Dove il convertitore non funziona, il file si apre come nuovo `.xlsx` con soli valori, formule e formati data."
+      "text": "Se il convertitore non può funzionare, il file si apre come un nuovo `.xlsx` senza gli stili. Le formule vengono riscritte nella sintassi di Excel e le date restano date. Di una formula senza equivalente in Excel, ad esempio per una funzione esclusiva di LibreOffice, viene mantenuto solo il valore."
     }
   ],
   "sections": [

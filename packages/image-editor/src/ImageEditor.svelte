@@ -119,7 +119,8 @@
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
   // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
   let fitted: { zoom: number; x: number; y: number } | null = null
-  const untouched = () => !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
+  const untouched = () =>
+    !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
   $effect(() => {
     if (!ed.viewport) return
     const observer = new ResizeObserver(() => {
@@ -415,6 +416,7 @@
         t={ed.t}
         code={ed.code}
         mac={IS_MAC}
+        lang={ed.code}
         onClose={() => (ed.shortcutsOpen = false)}
       />
     {/await}

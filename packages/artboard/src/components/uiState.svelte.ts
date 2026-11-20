@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { ArtboardDocument } from '../types'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
@@ -40,13 +41,7 @@ const SCENES_KEY = 'artboard:scenes-collapsed'
 /** a deck's slide rail, folded on its own: open by default whatever the window's height */
 const RAIL_KEY = 'artboard:rail-collapsed'
 
-function readRailCollapsed(): boolean {
-  try {
-    return localStorage.getItem(RAIL_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+const readRailCollapsed = (): boolean => readLocalPref(RAIL_KEY) === '1'
 
 function readPagesCollapsed(): boolean {
   try {
@@ -59,13 +54,7 @@ function readPagesCollapsed(): boolean {
   }
 }
 
-function readScenesCollapsed(): boolean {
-  try {
-    return localStorage.getItem(SCENES_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
+const readScenesCollapsed = (): boolean => readLocalPref(SCENES_KEY) !== '0'
 
 class UiState {
   dialog = $state<EditorDialog>(null)
@@ -185,11 +174,7 @@ class UiState {
     const folded = !this.pagesFolded(video)
     if (video) this.scenesCollapsed = folded
     else this.pagesCollapsed = folded
-    try {
-      localStorage.setItem(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
-    } catch {
-      /* private mode */
-    }
+    writeLocalPref(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
   }
   /**
    * The status bar's pages button and the palette's "Show or hide the page strip": a deck on
@@ -201,11 +186,7 @@ class UiState {
   }
   toggleRail() {
     this.railCollapsed = !this.railCollapsed
-    try {
-      localStorage.setItem(RAIL_KEY, this.railCollapsed ? '1' : '0')
-    } catch {
-      /* private mode */
-    }
+    writeLocalPref(RAIL_KEY, this.railCollapsed ? '1' : '0')
   }
 }
 

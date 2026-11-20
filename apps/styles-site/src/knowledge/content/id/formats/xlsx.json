@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka, mengedit, dan menyimpan buku kerja sebagai `.xlsx`. Mengekspor lembar aktif sebagai PDF, CSV, atau TSV dan buku kerja sebagai halaman web, serta menyimpan lembar aktif sebagai JSON, atau buku kerja sebagai `.xls` maupun `.ods` melalui konverter dokumen."
+      "text": "Membuka, mengedit, dan menyimpan buku kerja sebagai `.xlsx`. File › Simpan Sebagai… menulis lembar aktif sebagai CSV, TSV, atau JSON, atau seluruh buku kerja sebagai `.xls` atau `.ods` melalui konverter dokumen. File › Ekspor PDF… membuat PDF dari lembar aktif, dan Ekspor HTML… membuat halaman web berisi setiap lembar. Saat menggabungkan berkas di aplikasi PDF, XLSX (atau XLSM, XLS, ODS, atau CSV) menjadi halaman yang dihasilkan oleh ekspor PDF lembar aktif di aplikasi Spreadsheet."
     }
   ],
   "compare": {

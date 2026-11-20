@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="node" />
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import { createClassComponent } from 'svelte/legacy'
+import { platformShortcuts } from '@gladoffice/i18n'
 import {
   CLIP_MIME,
   MUSICXML_CLIP_MIME,
@@ -12,10 +12,10 @@ import {
   parseClip,
   type MusicDoc,
 } from '@gladoffice/music-core'
-import MusicEditor from '../src/MusicEditor.svelte'
-import { MusicController } from '../src/controller.svelte'
+import type { MusicController } from '../src/controller.svelte'
 import { Player } from '../src/player.svelte'
 import { en, type MusicStrings } from '../src/strings'
+import { open, score, setupEditor, unmountAll } from './editor-open'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
@@ -30,149 +30,7 @@ vi.mock('../src/notation', async (original) => ({
   loadNotationFont: async () => {},
 }))
 
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = (() => ({
-    font: '',
-    measureText: (text: string) => ({
-      width: text.length * 10,
-      actualBoundingBoxAscent: 8,
-      actualBoundingBoxDescent: 2,
-      actualBoundingBoxLeft: 0,
-      actualBoundingBoxRight: 10,
-      fontBoundingBoxAscent: 10,
-      fontBoundingBoxDescent: 3,
-    }),
-  })) as unknown as HTMLCanvasElement['getContext']
-})
-
-const mounted: { $destroy: () => void }[] = []
-afterEach(async () => {
-  for (const component of mounted.splice(0)) component.$destroy()
-  document.body.replaceChildren()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
-
-function score(): MusicDoc {
-  const doc = newScore()
-  doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
-  doc.tracks.push({ ...structuredClone(doc.tracks[0]!), id: 'low', name: 'Low melody' })
-  doc.sections[0]!.bars = [60, 64, 67].map((pitch) => ({
-    notes: {
-      melody: [pitch, pitch + 1, pitch + 2, pitch + 3].map((p) => ({ pitch: p, dur: { base: 4 } })),
-      low: [{ pitch: 48, dur: { base: 1 } }],
-    },
-  }))
-  return doc
-}
-
-async function open(doc = score(), suppliedPlayer?: Player) {
-  const observers: ((entries: { contentRect: { width: number; height?: number } }[]) => void)[] = []
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(
-        private callback: (entries: { contentRect: { width: number; height?: number } }[]) => void,
-      ) {
-        observers.push(callback)
-      }
-      observe() {
-        this.callback([{ contentRect: { width: 960 } }])
-      }
-      disconnect() {}
-    },
-  )
-  const host = document.body.appendChild(document.createElement('div'))
-  const controller = new MusicController(doc)
-  const play = vi.fn(async () => {})
-  const player =
-    suppliedPlayer ??
-    ({
-      playing: false,
-      rendering: false,
-      duration: 12,
-      lastRender: null,
-      position: () => 0,
-      play,
-      stop: vi.fn(),
-      setLoop: vi.fn(),
-      setMetronome: vi.fn(),
-    } as unknown as Player)
-  const component = createClassComponent({
-    component: MusicEditor,
-    target: host,
-    props: {
-      controller,
-      player,
-      lang: 'en',
-      strings: en as MusicStrings,
-      accompaniment: true,
-      onAccompaniment: (value: boolean): void => {
-        component.$set({ accompaniment: value })
-      },
-      onOpen: () => {},
-      onSave: () => {},
-      onSaveAs: () => {},
-      onExport: async () => {},
-      onImport: async () => {},
-      audioFormats: [],
-      onOpenExample: async () => {},
-    },
-  })
-  mounted.push(component)
-  flushSync()
-  // the first open loads VexFlow and the notation font cold: on a loaded machine that
-  // takes longer than waitFor's default second
-  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull(), {
-    timeout: 15_000,
-  })
-  const surface = host.querySelector<HTMLElement>('.music-score')!
-  const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })
-    target.dispatchEvent(event)
-    flushSync()
-    return event
-  }
-  /** the browser closes a popover (Escape, a press outside) and fires its toggle event */
-  const dismiss = (popover: HTMLElement) => {
-    popover.dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' }))
-    flushSync()
-  }
-  const button = (title: string) =>
-    [...host.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) =>
-        b.title === title ||
-        b.getAttribute('aria-label') === title ||
-        b.textContent?.trim() === title,
-    )!
-  const pick = (index: number) => {
-    host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!.click()
-    flushSync()
-  }
-  /** 100 % instead of Fit width (up to 100 %), for tests of what is drawn at 100 % */
-  const actualSize = async () => {
-    await vi.waitFor(() => expect(host.querySelector('[data-zoom-percent]')).not.toBeNull())
-    key('1', { code: 'Digit1', ctrlKey: true, altKey: true })
-  }
-  /** the score area takes a new width, and a height (a window resize) */
-  const resize = (width: number, height?: number) => {
-    for (const callback of observers) callback([{ contentRect: { width, height } }])
-    flushSync()
-  }
-  return {
-    actualSize,
-    host,
-    controller,
-    play,
-    resize,
-    update: component.$set.bind(component),
-    surface,
-    key,
-    dismiss,
-    button,
-    pick,
-  }
-}
+setupEditor()
 
 describe('music editor interaction fixes', () => {
   it('the master tab turns gentle compression off and on and sets its amount', async () => {
@@ -502,45 +360,6 @@ describe('music editor interaction fixes', () => {
     expect(musicCss).toMatch(/\.music-score \{[^}]*scrollbar-gutter: stable/)
   })
 
-  it('music zoom keys work wherever focus is in the editor, even where a control keeps its keys', async () => {
-    const { host, key, actualSize } = await open()
-    await actualSize()
-    const percent = () => host.querySelector('[data-zoom-percent]')!.textContent!.trim()
-    // the keys, and never the browser's own zoom
-    const zoomIn = key('=', { code: 'Equal', ctrlKey: true })
-    expect(zoomIn.defaultPrevented).toBe(true)
-    expect(percent()).toBe('110%')
-    const zoomOut = host.querySelector<HTMLElement>('[data-command="zoom.out"]')!
-    key('1', { code: 'Digit1', ctrlKey: true, altKey: true }, zoomOut)
-    expect(percent()).toBe('100%')
-    key('-', { code: 'Minus', ctrlKey: true })
-    expect(percent()).toBe('90%')
-    // Ctrl+0 is Fit width (up to 100 %): a full page in 960 px is 87 %
-    key('0', { code: 'Digit0', ctrlKey: true })
-    expect(percent()).toBe('87%')
-    key('1', { code: 'Digit1', ctrlKey: true, altKey: true })
-    expect(percent()).toBe('100%')
-    // a control that stops its keys on their way up (a popover's own keys) still zooms
-    const sealed = host
-      .querySelector<HTMLElement>('.music-status')!
-      .appendChild(document.createElement('button'))
-    sealed.addEventListener('keydown', (event) => event.stopPropagation())
-    const sealedKey = key('=', { code: 'NumpadAdd', ctrlKey: true }, sealed)
-    expect(sealedKey.defaultPrevented).toBe(true)
-    expect(percent()).toBe('110%')
-    // focus on nothing (the page's body) is the visible editor's
-    key('-', { code: 'Minus', ctrlKey: true }, document.body)
-    expect(percent()).toBe('100%')
-    // a text field keeps them
-    const field = host
-      .querySelector<HTMLElement>('.music-status')!
-      .appendChild(document.createElement('input'))
-    expect(key('=', { code: 'Equal', ctrlKey: true }, field).defaultPrevented).toBe(false)
-    expect(percent()).toBe('100%')
-    sealed.remove()
-    field.remove()
-  })
-
   it('music Ctrl+wheel anywhere in the editor zooms the score and never the page', async () => {
     const { host, actualSize } = await open()
     await actualSize()
@@ -585,8 +404,7 @@ describe('music editor interaction fixes', () => {
     const fine = await open(chorded())
     await vi.waitFor(() => expect(fine.host.querySelector('.music-chord')).not.toBeNull())
     expect(Math.min(...chordTops(fine.host))).toBeLessThan(66)
-    for (const component of mounted.splice(0)) component.$destroy()
-    document.body.replaceChildren()
+    unmountAll()
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(pointer: coarse)',
       addEventListener: () => {},
@@ -977,7 +795,9 @@ describe('music editor interaction fixes', () => {
     const { surface } = await open()
     expect(surface.hasAttribute('title')).toBe(false)
     const described = document.getElementById(surface.getAttribute('aria-describedby')!)
-    expect(described?.textContent).toBe(en.keyboardShortcuts)
+    // in the system's key names (Alt off the Mac, ⌥ on it)
+    expect(described?.textContent).toBe(platformShortcuts(en.keyboardShortcuts))
+    expect(described?.textContent).toContain('Alt+Up/Down')
   })
 
   it('an empty score says so instead of playing silence', async () => {
@@ -1078,7 +898,7 @@ describe('music editor interaction fixes', () => {
       row.querySelector('kbd')?.textContent,
     ])
     expect(rows[0]).toEqual(['write a note', 'A–G'])
-    expect(rows.at(-1)).toEqual(['play or stop', 'Space'])
+    expect(rows.at(-1)).toEqual(['play or pause', 'Space'])
     expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length)
     list.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()

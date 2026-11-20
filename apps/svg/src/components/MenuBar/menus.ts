@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Edit and View menus beside File (docs/spec/svg-editor.md, Menus): the shared menu bar's
 // model, which MenuBar.svelte draws and the command search reads (src/command-search.ts).
+import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
 import type { MenuBarMenu, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import type { Editor } from '../../store/editor.svelte'
 import {
@@ -30,7 +31,6 @@ import {
 } from '../../store/clip-actions'
 import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
 import { enterMode } from '../../store/mode'
-import { platformKeys } from '../../utils/platform-keys'
 
 type MenuName = 'edit' | 'view'
 type Translate = Editor['t']
@@ -48,7 +48,7 @@ export function menusIn(editor: Editor, tr: Translate = editor.t): MenuBarMenu[]
       actionsFor(editor, id, tr).map((entry) =>
         entry === 'separator' || !entry.shortcut
           ? entry
-          : { ...entry, shortcut: platformKeys(entry.shortcut) },
+          : { ...entry, shortcut: platformShortcuts(entry.shortcut, normalizeLang(editor.locale)) },
       ),
   }))
 }

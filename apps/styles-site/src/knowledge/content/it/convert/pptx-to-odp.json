@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri la presentazione",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il `.pptx`."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona il file `.pptx`."
     },
     {
       "title": "Salva come ODP",
-      "text": "Scegli File › Salva con nome e seleziona `.odp` nell'elenco Tipo di file. L'elenco avverte che la presentazione viene convertita."
+      "text": "Scegli File › Salva con nome… e seleziona `.odp` nell’elenco Tipo di file. L’elenco avvisa che la presentazione verrà convertita."
     },
     {
       "title": "Scegli dove salvare",

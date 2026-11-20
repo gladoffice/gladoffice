@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Como coloco todas as planilhas de uma pasta de trabalho em um PDF?",
-      "a": "Exporte cada uma com Arquivo › Exportar PDF… e una os arquivos com Combinar no [app PDF](apps/pdf). O app PDF também pode receber `.xlsx` diretamente e convertê-lo da mesma forma."
+      "a": "Exporte cada planilha com Arquivo › Exportar PDF… e junte os arquivos no [aplicativo PDF](apps/pdf) com Página Inicial › Criar › Combinar arquivos. O aplicativo PDF também aceita arquivos `.xlsx` diretamente e os converte da mesma forma."
     },
     {
       "q": "Qual tamanho de papel o PDF usa?",

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ihre Präsentation öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Gehen Sie für ein kurzes GIF zu einer Folie oder blenden Sie nicht benötigte Folien aus."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus. Für ein kurzes GIF wählen Sie eine einzelne Folie oder blenden nicht benötigte Folien aus."
     },
     {
       "title": "Animiertes GIF wählen",
-      "text": "Wählen Sie Datei › Design exportieren und **Animiertes GIF**. Wählen Sie eine Auflösung von 360, 480 oder 720, 10 oder 15 Bilder/s, die Sekunden pro Folie und Seiten."
+      "text": "Wählen Sie Datei › Design exportieren und **Animiertes GIF**. Belassen Sie **Exportieren als** auf GIF, wählen Sie als **Auflösung** 360p, 480p oder 720p und als **Bildrate** 10 oder 15 fps. Legen Sie dann **Sekunden pro Seite** und **Seiten** fest."
     },
     {
       "title": "Exportieren",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Wie halte ich das GIF klein?",
-      "a": "Verwenden Sie 360 oder 480 und 10 Bilder/s, exportieren Sie nur die benötigten Folien und halten Sie die Sekunden pro Folie kurz."
+      "a": "Verwenden Sie 360p oder 480p und 10 fps. Exportieren Sie nur die benötigten Folien und wählen Sie eine kurze Anzeigedauer pro Seite."
+    },
+    {
+      "q": "Verwendet die Stapelkonvertierung die Einstellungen des Dialogs?",
+      "a": "Unter **Einstellungen** › **Animiertes GIF** sind höhere Werte voreingestellt: 720 px Breite bei 15 fps statt 480p bei 10 fps im Dialog. Bei der Stapelkonvertierung bezeichnet die Größe die GIF-Breite, nicht die kürzere Folienseite. Folien ohne eigene Zeitvorgabe dauern 5 Sekunden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG und animiertes WebP",
+      "paragraphs": [
+        "Im selben Dialog stehen unter **Exportieren als** zwei weitere Animationsformate bereit. **APNG** erhält volle Farbtiefe und Transparenz, ist aber größer und wird mit der Endung `.png` gespeichert. **WebP** bietet volle Farbtiefe bei kleinerer Datei. Es ist nur in Browsern mit WebP-Encoder verfügbar, also nicht in Safari. Beide laufen wie GIF in Schleife und ohne Ton."
+      ]
     }
   ]
 }

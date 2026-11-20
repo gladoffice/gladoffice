@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu presentación",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Para un GIF corto, ve a una diapositiva u oculta las que no necesites."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Para un GIF corto, ve a una sola diapositiva u oculta las que no necesites."
     },
     {
       "title": "Elige GIF animado",
-      "text": "Elige Archivo › Exportar diseño y selecciona **GIF animado**. Elige resolución de 360, 480 o 720, 10 o 15 fps, segundos por diapositiva y Páginas."
+      "text": "Elige Archivo › Exportar diseño y selecciona **GIF animado**. Deja **Exportar como** en GIF, ajusta la **Resolución** a 360p, 480p o 720p y la **Frecuencia de fotogramas** a 10 o 15 fps. Después elige los **Segundos por página** y las **Páginas**."
     },
     {
       "title": "Exporta",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "¿Cómo mantengo pequeño el GIF?",
-      "a": "Usa 360 o 480 y 10 fps, exporta solo las diapositivas necesarias y asigna pocos segundos a cada una."
+      "a": "Usa 360p o 480p y 10 fps, exporta solo las diapositivas necesarias y reduce los segundos por página."
+    },
+    {
+      "q": "¿La conversión por lotes utiliza los ajustes del cuadro de diálogo?",
+      "a": "En **Configuración** › **GIF animado**, los valores iniciales son mayores: 720 px de ancho a 15 fps, frente a 480p y 10 fps en el cuadro de diálogo. En la conversión por lotes, el tamaño se refiere a la anchura del GIF, no al lado corto de la diapositiva. Las diapositivas sin duración propia se muestran durante 5 segundos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG y WebP animado",
+      "paragraphs": [
+        "En el mismo diálogo, **Exportar como** ofrece otros dos formatos de imagen animada. **APNG** conserva todos los colores y la transparencia, pero ocupa más y se guarda con la extensión `.png`. **WebP** conserva todos los colores y ocupa menos. Solo se ofrece si el navegador puede guardar WebP, por lo que no aparece en Safari. Al igual que el GIF, ambos se reproducen en bucle y no tienen sonido."
+      ]
     }
   ]
 }

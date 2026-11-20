@@ -99,6 +99,11 @@ jobs:
       - name: Check comments/docs are English-only
         run: bun run check:english-comments
 
+      # UI code and English strings write shortcuts in Mac notation, which
+      # platformShortcuts shows in the system's form (docs/spec/quality.md, Shortcut display).
+      - name: Check shortcuts are in Mac notation
+        run: bun run check:shortcut-notation
+
       # A workspace imports another only through its package exports, never by a relative
       # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
       - name: Check imports between workspaces

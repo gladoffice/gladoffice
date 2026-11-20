@@ -58,7 +58,7 @@
       "h2": "Come funziona il lettore 7z",
       "paragraphs": [
         "GladOffice legge 7z con il proprio codice TypeScript, scritto sulla base dell'SDK LZMA di pubblico dominio, senza WebAssembly. Il lettore si carica solo all'apertura del primo 7z.",
-        "Un blocco che decompresso supera 2 GB impedisce l'estrazione di tutti i suoi file e ogni file singolo oltre 500 MB viene elencato ma non estratto."
+        "Se un blocco decompresso supera 500 MB, nessuno dei file al suo interno può essere estratto. Anche un singolo file oltre 500 MB viene elencato, ma non estratto."
       ]
     }
   ],

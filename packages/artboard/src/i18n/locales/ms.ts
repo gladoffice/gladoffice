@@ -28,8 +28,7 @@ export default {
   'Your page is empty': 'Halaman anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tekan T untuk teks, R untuk segi empat tepat — atau lepaskan imej di sini',
-  'Right-click or press Ctrl+K for every command':
-    'Klik kanan atau tekan Ctrl+K untuk semua arahan',
+  'Right-click or press ⌘K for every command': 'Klik kanan atau tekan Ctrl+K untuk semua arahan',
   Zoom: 'Zum',
   Done: 'Selesai',
   'Upload image': 'Muat naik imej',
@@ -314,12 +313,12 @@ export default {
   Pan: 'Gerak lintas',
   'Zoom in / out': 'Zum masuk / keluar',
   'This list': 'Senarai ini',
-  'Alt + drag': 'Alt + seret',
+  '⌥-drag': 'Alt + seret',
   'Double-click': 'Klik dua kali',
-  'Shift + arrows': 'Shift + anak panah',
-  'Shift + drag': 'Shift + seret',
-  'Ctrl + drag': 'Ctrl + seret',
-  'Ctrl + scroll / pinch': 'Ctrl + tatal / cubit',
+  '⇧-arrows': 'Shift + anak panah',
+  '⇧-drag': 'Shift + seret',
+  '⌘-drag': 'Ctrl + seret',
+  '⌘-scroll / pinch': 'Ctrl + tatal / cubit',
   'Space + drag / two fingers': 'Space + seret / dua jari',
   HTML: 'HTML',
   'Website folder (.zip)': 'Folder tapak web (.zip)',
@@ -560,7 +559,7 @@ export default {
   'Locked — unlock to edit': 'Dikunci — buka kunci untuk mengedit',
   'Ungroup elements': 'Nyahkumpul elemen',
   'Group elements': 'Kumpulkan elemen',
-  'Paste style (Ctrl+Alt+V)': 'Tampal gaya (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Tampal gaya (Ctrl+Alt+V)',
   Opacity: 'Kelegapan',
   'Position, alignment & layer order': 'Kedudukan, penjajaran & susunan lapisan',
   'Align to page': 'Jajarkan ke halaman',
@@ -572,7 +571,7 @@ export default {
   'Layer order': 'Susunan lapisan',
   Transform: 'Ubah bentuk',
   Rotate: 'Putar',
-  'Duplicate (Ctrl+D)': 'Duplikasi (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplikasi (Ctrl+D)',
   Color: 'Warna',
   Blur: 'Kabur',
   Thickness: 'Ketebalan',
@@ -648,7 +647,7 @@ export default {
     'Semua perubahan telah disimpan — klik untuk simpan semula',
   'Unsaved changes': 'Perubahan belum disimpan',
   Saved: 'Disimpan',
-  'Present full screen (Ctrl+Alt+P)': 'Bentang skrin penuh (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Bentang skrin penuh (Ctrl+Alt+P)',
   'Export design': 'Eksport reka bentuk',
   'Page background color': 'Warna latar belakang halaman',
   'Text color': 'Warna teks',
@@ -881,9 +880,9 @@ export default {
   'Pick the effect to add.': 'Pilih kesan untuk ditambahkan.',
   // ── slide show tools
   Pen: 'Pen',
-  'Pen (Ctrl+P)': 'Pen (Ctrl+P)',
+  'Pen (⌘P)': 'Pen (Ctrl+P)',
   'Laser pointer': 'Penuding laser',
-  'Laser pointer (Ctrl+L)': 'Penuding laser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Penuding laser (Ctrl+L)',
   'Black screen': 'Skrin hitam',
   'Black screen (B)': 'Skrin hitam (B)',
   'Slide show tools': 'Alat tayangan slaid',
@@ -914,7 +913,7 @@ export default {
   Dissolve: 'Larut',
   Random: 'Rawak',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Penyalin Format (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Penyalin Format (Ctrl+Shift+C)',
   'Reset slide': 'Tetapkan semula slaid',
   'Dash dot': 'Sengkang titik',
   // ── find and replace
@@ -2513,7 +2512,7 @@ export default {
   'Add auto layout': 'Tambah susun atur automatik',
   'Removes auto layout; every element stays where it is':
     'Membuang susun atur automatik; setiap elemen kekal di tempatnya',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Menyusun kumpulan dalam baris atau lajur (Shift+A)',
   'Ungroup (keeps positions)': 'Nyahkumpul (kekalkan kedudukan)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2851,7 +2850,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Tambah teks atau lepaskan video di sini. Adegan dimainkan satu demi satu; tetapkan panjangnya pada garis masa.',
   'Play full screen': 'Main dalam skrin penuh',
-  'Play full screen (Ctrl+Alt+P)': 'Main dalam skrin penuh (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Main dalam skrin penuh (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Lepaskan imej anda di sini',
   'Drop your video here': 'Lepaskan video anda di sini',

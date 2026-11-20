@@ -37,7 +37,8 @@
     {
       "h2": "Wie GladOffice ODS öffnet",
       "paragraphs": [
-        "Die App Tabelle öffnet `.ods` über den Dokumentkonverter, dasselbe LibreOffice, das das Format erzeugt. Dadurch werden Formatierungen, verbundene Zellen und Spaltenbreiten übernommen. Die Arbeitsmappe bleibt eine `.ods`: Speichern schreibt sie wieder als `.ods`."
+        "Die App Tabelle öffnet `.ods` über den Dokumentkonverter, dasselbe LibreOffice, das das Format erzeugt. Dadurch werden Formatierungen, verbundene Zellen und Spaltenbreiten übernommen. Die Arbeitsmappe bleibt eine `.ods`: Speichern schreibt sie wieder als `.ods`.",
+        "Ohne den Konverter übernimmt ein einfacheres integriertes Leseverfahren und erstellt eine neue `.xlsx`-Kopie. OpenFormula-Formeln werden in Excel-Syntax übersetzt und funktionieren weiter. Bei Formeln ohne Excel-Entsprechung, etwa mit einer ODF-spezifischen Funktion oder einem blattübergreifenden Bereich, bleibt nur der Wert erhalten."
       ]
     }
   ],

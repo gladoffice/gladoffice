@@ -37,7 +37,7 @@
       "h2": "Empat cara GladOffice menangani SVG",
       "list": [
         {
-          "text": "Aplikasi **SVG** membuka SVG secara bawaan dan mengeditnya sebagai gambar: bentuk, jalur, teks, serta animasi keyframe. Aplikasi menyimpan `.svg` biasa kembali dan mengekspor PNG, Lottie, video, serta GIF animasi."
+          "text": "Aplikasi **SVG** membuka SVG secara bawaan dan mengeditnya sebagai gambar dengan bentuk, jalur, teks, dan animasi bingkai kunci. Aplikasi ini menyimpan kembali sebagai `.svg` biasa dan mengekspor PNG, PDF, Lottie, video, dan GIF animasi."
         },
         {
           "text": "**Kode & Teks** mengedit sumber SVG dengan pratinjau di sampingnya. Pratinjau dibersihkan dan dijalankan dalam lingkungan terisolasi dengan skrip nonaktif."

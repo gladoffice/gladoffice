@@ -35,6 +35,9 @@
     },
     {
       "text": "Pořadí řádků v dialogu, jedna stránka na fotografii."
+    },
+    {
+      "text": "Orientace při pořízení fotografie: pokud údaje EXIF určují otočení, fotografie se na stránce otočí nebo zrcadlí do správné polohy."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Mohu pro každou fotografii vytvořit samostatné PDF?",
+      "a": "Ano. Hromadný převod, na který vede odkaz pod postupem, vytvoří jedno PDF na obrázek. U položky **Velikost stránky** je předvoleno **Přizpůsobit obrázku**. Volba **Okraj (mm)** platí pro A4 a Letter."
+    }
   ]
 }

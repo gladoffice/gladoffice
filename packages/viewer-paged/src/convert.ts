@@ -5,7 +5,7 @@
  * the current page. Loaded on the Save As.
  */
 import type { PagedDocument, Raster } from './paged'
-import { encodePng } from './png'
+import { encodePng } from '@gladoffice/platform/png'
 
 /** whether the page has at most two colours (a scan of text or line art) */
 export function twoColours(data: Uint8ClampedArray): boolean {

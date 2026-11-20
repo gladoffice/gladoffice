@@ -1,6 +1,6 @@
 {
   "title": "Convertir MOV en MP4 gratuitement, sans envoi | GladOffice",
-  "description": "Convertissez les MOV d’iPhone et Mac en MP4 sur votre appareil. Vidéo entière : image copiée sans réencodage. Gratuit, sans envoi ni compte.",
+  "description": "Convertissez vos MOV d’iPhone ou de Mac en MP4 sur votre appareil. Si vous partez du début, l’image H.264 est copiée sans réencodage. Gratuit, sans envoi.",
   "h1": "Convertir MOV en MP4",
   "lead": "Enregistrez un QuickTime MOV en MP4 accepté par davantage d’applications et de sites.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Les dimensions d’image de la vidéo."
+      "text": "Les dimensions de la vidéo, sauf si l’encodeur H.264 de votre navigateur ne les accepte pas."
     },
     {
-      "text": "Pour une vidéo entière : l’image H.264 ou H.265 et le son AAC, copiés tels quels sans perte."
+      "text": "Si l’enregistrement commence au début de la vidéo, l’image H.264 et le son AAC sont copiés tels quels, sans perte."
     },
     {
       "text": "La piste sonore, copiée ou réencodée pour être compatible MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Un extrait ne commençant pas exactement sur une image clé est réencodé en H.264, avec une légère perte de qualité."
+      "text": "Un extrait qui ne commence pas au début de la vidéo est réencodé en H.264, avec une légère perte de qualité."
     },
     {
       "text": "Sans WebCodecs, la vidéo est enregistrée pendant sa lecture : l’enregistrement prend sa durée complète et l’image est réencodée."
     },
     {
-      "text": "Un MOV H.265 (HEVC) reste en H.265 dans le MP4 et ne se lit donc que là où H.265 est pris en charge."
+      "text": "L’image H.265 (HEVC) ou ProRes est réencodée en H.264 pour que le MP4 soit lisible presque partout, au prix d’une certaine perte de qualité."
     },
     {
       "text": "MP4 n’est proposé que si votre navigateur peut encoder H.264, même lorsque l’image est copiée."

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở ODP",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.odp`. Bộ chuyển đổi văn phòng biến thành bản trình bày trình chỉnh sửa hiển thị được; lần đầu tải khoảng 35 MB."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.odp`. Bộ chuyển đổi tài liệu tạo bản trình bày mà trình chỉnh sửa có thể hiển thị. Trong lần đầu sử dụng, bộ chuyển đổi được tải xuống, khoảng 35 MB."
     },
     {
       "title": "Xuất thành PDF",

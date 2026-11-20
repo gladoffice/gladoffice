@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Pour un GIF court, allez à une diapositive ou masquez celles à exclure."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez la présentation. Pour un GIF court, placez-vous sur une diapositive ou masquez les diapositives inutiles."
     },
     {
       "title": "Choisissez GIF animé",
-      "text": "Choisissez Fichier › Exporter le design, puis **GIF animé**. Réglez la résolution sur 360, 480 ou 720, la cadence sur 10 ou 15 images/s, les secondes par diapositive et Pages."
+      "text": "Choisissez Fichier › Exporter le design, puis **GIF animé**. Laissez **Exporter au format** sur GIF, réglez la **Résolution** sur 360p, 480p ou 720p et la **Fréquence d’images** sur 10 ou 15 images/s. Choisissez ensuite les **Secondes par page** et les **Pages**."
     },
     {
       "title": "Exportez",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Comment garder le GIF léger ?",
-      "a": "Utilisez 360 ou 480 et 10 images/s, n’exportez que les diapositives nécessaires et gardez une courte durée par diapositive."
+      "a": "Utilisez 360p ou 480p et 10 images/s, n’exportez que les diapositives utiles et choisissez une courte durée par page."
+    },
+    {
+      "q": "La conversion par lots utilise-t-elle les réglages de la boîte de dialogue ?",
+      "a": "Sous **Paramètres** › **GIF animé**, les valeurs initiales sont plus élevées : 720 px de large à 15 images/s, contre 480p et 10 images/s dans la boîte de dialogue. En mode par lots, la taille désigne la largeur du GIF et non le petit côté de la diapositive. Les diapositives sans durée définie durent 5 secondes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG et WebP animé",
+      "paragraphs": [
+        "La même boîte de dialogue propose deux autres formats animés sous **Exporter au format**. **APNG** conserve toutes les couleurs et la transparence, mais produit des fichiers plus lourds d’extension `.png`. **WebP** offre toutes les couleurs pour un fichier plus léger. Il n’est proposé que si le navigateur peut l’écrire, donc pas dans Safari. Comme le GIF, les deux formats bouclent et n’ont pas de son."
+      ]
     }
   ]
 }

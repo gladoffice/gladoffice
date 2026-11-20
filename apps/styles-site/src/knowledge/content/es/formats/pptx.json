@@ -61,7 +61,8 @@
       "h2": "Cómo trata GladOffice el PPTX",
       "paragraphs": [
         "[Presentación](apps/slides) abre PPTX para editar y guarda los cambios en el mismo paquete. Cada diapositiva y objeto sin cambiar conserva su XML exacto, incluidos patrones, diseños, gráficos, SmartArt, medios y objetos incrustados. Los objetos aún no editables muestran su imagen guardada y se conservan intactos.",
-        "Una presentación nueva mide 1920 × 1080 px, equivalente a la diapositiva PowerPoint 16:9 a 6350 EMU por píxel. Las fuentes no se incrustan."
+        "Una presentación nueva mide 1920 × 1080 px, equivalente a la diapositiva PowerPoint 16:9 a 6350 EMU por píxel. Las fuentes no se incrustan.",
+        "También puedes añadir archivos PPTX, PPTM, PPSX, PPT y ODP a un PDF. En la aplicación PDF, Inicio › Combinar archivos y Páginas › Insertar envían cada archivo a la aplicación Presentación, que devuelve una página PDF por diapositiva con su propia función de exportación a PDF."
       ]
     }
   ],

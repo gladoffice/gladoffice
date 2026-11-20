@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Extraia para uma pasta",
-      "text": "Escolha os arquivos e pressione **Extrair** ou pressione **Extrair tudo**. Quando o navegador pode gravar em uma pasta, você escolhe uma e os arquivos são colocados nela, preservando os caminhos das pastas."
+      "text": "Selecione os arquivos e clique em **Extrair**, ou clique em **Extrair tudo**. Se o navegador puder gravar em uma pasta, escolha uma: os arquivos serão extraídos com a estrutura de pastas original. O aplicativo ignora os arquivos que não consegue extrair e mostra seus nomes na linha de status."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Salve como ZIP",
-      "text": "Arquivo › Salvar Como… › Arquivo compactado ZIP (.zip) grava um pacote 7z, TAR ou GZ como ZIP com os mesmos arquivos e pastas. Um ZIP é salvo sem alterações."
+      "text": "Arquivo › Salvar como › Arquivo ZIP (.zip) salva um arquivo 7z, TAR ou GZ como ZIP, com os mesmos arquivos e pastas. Se algum arquivo não puder ser extraído, ele fica de fora e um aviso informa seu nome após o salvamento. Um ZIP é salvo sem alterações."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Alguns arquivos dentro de pacotes que podem ser abertos: um 7z compactado com PPMd, BZip2 ou BCJ2 e um arquivo ZIP compactado com qualquer método que não seja Deflate ou sem compressão. Esses arquivos aparecem na lista, mas, ao abrir um deles, o app informa \"Este item foi compactado de uma forma que o GladOffice não consegue extrair.\""
         },
         {
-          "text": "Um `.tar.gz` ou `.tgz` que ultrapasse 2 GB ao ser descompactado é recusado com \"Este arquivo compactado é grande demais para ser aberto.\""
+          "text": "Se um `.tar.gz` ou `.tgz` ultrapassar 500 MB depois de descompactado, aparece o aviso “Este arquivo é grande demais para abrir”. Isso ocorre porque o TAR inteiro fica na memória enquanto seu conteúdo é listado."
         },
         {
-          "text": "Em um 7z sólido, os arquivos são compactados juntos em blocos. Um bloco que ultrapasse 2 GB ao ser descompactado impede a descompactação de todos os arquivos nele contidos."
+          "text": "Em um 7z sólido, vários arquivos são compactados no mesmo bloco. Para acessar um deles é preciso descompactar o bloco inteiro. Se o bloco ultrapassar 500 MB depois de descompactado, nenhum arquivo dele poderá ser extraído."
         }
       ]
     }

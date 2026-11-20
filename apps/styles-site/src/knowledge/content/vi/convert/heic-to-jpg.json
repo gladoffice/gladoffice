@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng JPEG",
-      "text": "Chọn **Tệp › Lưu dưới dạng…** rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp; bấm **OK**. Chỉ **Lưu** ảnh HEIC sẽ ghi PNG nên hãy dùng Lưu dưới dạng."
+      "text": "Chọn **Tệp › Lưu dưới dạng…**, rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Thẻ **Tùy chọn JPEG** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, và dung lượng tệp tương ứng. Bấm **OK**. Nếu chỉ **Lưu** ảnh HEIC thì tệp được ghi thành PNG, nên hãy dùng Lưu dưới dạng."
     },
     {
       "title": "Chọn nơi lưu",

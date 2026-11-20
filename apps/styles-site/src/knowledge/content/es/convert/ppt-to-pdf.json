@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el PPT",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.ppt`. La primera vez se descarga el conversor ofimático (unos 35 MB); se muestra el progreso con un botón Cancelar."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo `.ppt`. La primera vez se descarga el conversor de documentos (unos 35 MB); verás el progreso y un botón Cancelar."
     },
     {
       "title": "Revisa las diapositivas",

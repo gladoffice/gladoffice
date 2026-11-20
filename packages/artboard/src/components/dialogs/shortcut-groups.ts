@@ -22,14 +22,14 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
   {
     title: 'Edit',
     rows: [
-      ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'],
-      ['Ctrl+C / Ctrl+X / Ctrl+V', 'Copy / cut / paste'],
-      ['Ctrl+D', 'Duplicate'],
-      ['Alt + drag', 'Duplicate while moving'],
-      ['Ctrl+Alt+C / Ctrl+Alt+V', 'Copy style / paste style'],
+      ['⌘Z / ⇧⌘Z', 'Undo / redo'],
+      ['⌘C / ⌘X / ⌘V', 'Copy / cut / paste'],
+      ['⌘D', 'Duplicate'],
+      ['⌥-drag', 'Duplicate while moving'],
+      ['⌥⌘C / ⌥⌘V', 'Copy style / paste style'],
       ['Del', 'Delete'],
-      ['Ctrl+A', 'Select all'],
-      ['Ctrl+G / Ctrl+Shift+G', 'Group / ungroup'],
+      ['⌘A', 'Select all'],
+      ['⌘G / ⇧⌘G', 'Group / ungroup'],
       ['Double-click', 'Edit text, crop image, fill photo frame'],
       ['Esc', 'Deselect / finish editing'],
       ['V', 'Select tool (put the pen down)'],
@@ -39,25 +39,25 @@ const SHORTCUT_GROUPS: ShortcutGroupRows[] = [
     title: 'Arrange',
     rows: [
       ['← ↑ → ↓', 'Nudge 1px'],
-      ['Shift + arrows', 'Nudge 10px'],
-      ['Shift + drag', 'Move along one axis'],
-      ['Ctrl + drag', 'Move without snapping'],
-      ['Ctrl+] / Ctrl+[', 'Bring forward / send backward'],
-      ['Ctrl+Shift+] / Ctrl+Shift+[', 'Bring to front / send to back'],
+      ['⇧-arrows', 'Nudge 10px'],
+      ['⇧-drag', 'Move along one axis'],
+      ['⌘-drag', 'Move without snapping'],
+      ['⌘] / ⌘[', 'Bring forward / send backward'],
+      ['⇧⌘] / ⇧⌘[', 'Bring to front / send to back'],
     ],
   },
   {
     title: 'View',
     rows: [
-      ['Ctrl + scroll / pinch', 'Zoom'],
+      ['⌘-scroll / pinch', 'Zoom'],
       ['Space + drag / two fingers', 'Pan'],
-      ['Ctrl+= / Ctrl+-', 'Zoom in / out'],
-      ['Ctrl+0', 'Fit width & height'],
-      ['Ctrl+Alt+0', 'Fit width'],
-      ['Ctrl+Alt+1', 'Reset zoom to 100%'],
-      ['Ctrl+Alt+P', 'Present'],
+      ['⌘= / ⌘-', 'Zoom in / out'],
+      ['⌘0', 'Fit width & height'],
+      ['⌥⌘0', 'Fit width'],
+      ['⌥⌘1', 'Reset zoom to 100%'],
+      ['⌥⌘P', 'Present'],
       // command search (docs/spec/command-search.md, Keys): Ctrl/⌘K, and Alt+Q (⌃⌘U on macOS)
-      [`Ctrl+K / ${COMMAND_SEARCH_KEYS}`, 'Search commands'],
+      [`⌘K / ${COMMAND_SEARCH_KEYS}`, 'Search commands'],
       ['?', 'This list'],
     ],
   },
@@ -69,19 +69,19 @@ const PRESENT: ShortcutGroupRows = {
   title: 'Present',
   rows: IS_MAC
     ? [
-        ['F5 / Ctrl+Shift+Enter', 'From beginning'],
-        ['Shift+F5 / Ctrl+Enter', 'From current slide'],
+        ['F5 / ⇧⌘↩', 'From beginning'],
+        ['⇧F5 / ⌘↩', 'From current slide'],
       ]
     : [
         ['F5', 'From beginning'],
-        ['Shift+F5', 'From current slide'],
+        ['⇧F5', 'From current slide'],
       ],
 }
 /** a website adds auto layout's keys (docs/spec/editors.md, Auto layout and breakpoints) */
 const AUTO_LAYOUT: ShortcutGroupRows = {
   title: 'Auto layout',
   rows: [
-    ['Shift+A', 'Add auto layout'],
+    ['⇧A', 'Add auto layout'],
     ['← ↑ → ↓', 'Move earlier or later in auto layout'],
   ],
 }
@@ -94,7 +94,7 @@ export function shortcutGroups(kind: string): ShortcutGroupRows[] {
     : [
         ...SHORTCUT_GROUPS.map((g) =>
           g.title === 'Edit' && !IS_MAC
-            ? { ...g, rows: [...g.rows, ['Ctrl+Enter', 'Next placeholder'] as [string, string]] }
+            ? { ...g, rows: [...g.rows, ['⌘↩', 'Next placeholder'] as [string, string]] }
             : g,
         ),
         PRESENT,

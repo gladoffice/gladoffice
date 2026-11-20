@@ -22,6 +22,10 @@
     {
       "label": "Šablony",
       "text": "Hotové šablony webů a obrazovek mobilních aplikací; karta Web a aplikace na úvodní stránce ukazuje jejich počet"
+    },
+    {
+      "label": "Společné s aplikací Design",
+      "text": "Stejné nástroje pro text, obrázky, efekty, filtry a knihovny jako v aplikaci [Design](apps/design), včetně Odstranit pozadí a Upravit obrázek"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Automatické rozložení a body zlomu",
-      "text": "Skupiny s automatickým rozložením se přeskupují jako na webu. Změňte prvek v šířce tabletu nebo telefonu a změní se jen tato šířka."
+      "text": "Skupiny s automatickým rozložením se přizpůsobují stejně jako na webu. Úprava prvku při šířce tabletu nebo telefonu se projeví jen při této šířce: prvek můžete skrýt, přesunout v pořadí, případně z řádku udělat **Posuvný řádek** nebo **Rozbalovací panel**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Ovládací prvky formuláře",
-      "text": "Přidávejte pole pro text, e-mail a číslo, víceřádková textová pole, zaškrtávací políčka, přepínače, výběrové seznamy a tlačítka. Exportují se jako skutečné formulářové prvky HTML s popisky. **Vypočítaný výsledek** zobrazuje hodnotu vzorce, který pracuje s číselnými poli, a přepočítává se, když do nich návštěvník píše."
+      "text": "Přidejte textová, e-mailová a číselná pole, víceřádková pole, zaškrtávací políčka, přepínače, rozbalovací seznamy a tlačítka. Export vytvoří skutečné prvky formuláře HTML s popisky. Po odeslání formuláře se data přenesou na adresu z nastavení webu. **Vypočtený výsledek** zobrazuje výsledek vzorce vypočteného ze zadaných čísel a mění se při zadávání."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Nastavení webu",
+      "text": "Soubor › Nastavení webu… nastavuje **Název webu**, adresu, popis, **Obrázek pro sdílení** v náhledech odkazů, **Ikonu webu** a jazyk. Export zapíše tyto údaje do každé stránky pro správné zobrazení ve výsledcích vyhledávání a ve sdílených odkazech. **Odesílat formuláře na** nastavuje cílovou adresu a metodu POST nebo GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Odesílají formuláře někam data?",
-      "a": "Ne. Formulářové prvky se exportují jako skutečná vstupní pole, která návštěvník může vyplnit, ale GladOffice nepřidává odesílání ani kontrolu údajů; jediný skript, který pro pole vytváří, aktualizuje vypočítané výsledky. Vy nebo vývojář je připojíte později."
+      "a": "Jen na adresu, kterou určíte. V nabídce Soubor › Nastavení webu… lze v poli **Odesílat formuláře na** nastavit webovou adresu nebo adresu `mailto:` a metodu POST nebo GET. Exportované formuláře odesílají data tam. Bez adresy nic neodesílají. GladOffice neprovozuje formulářovou službu a samotný editor formuláře nikdy neodesílá."
     },
     {
       "q": "Mohu navrhovat obrazovky mobilních aplikací?",

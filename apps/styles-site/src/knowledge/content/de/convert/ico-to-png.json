@@ -15,7 +15,7 @@
     },
     {
       "title": "Speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort. Datei › Speichern würde erneut ICO schreiben."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **PNG-Bild (.png)**. In den **PNG-Optionen** ist **Vollfarbe** voreingestellt, sodass jedes Pixel erhalten bleibt. Klicken Sie auf **OK** und wählen Sie den Speicherort. Datei › Speichern würde erneut ein ICO schreiben."
     }
   ],
   "kept": [

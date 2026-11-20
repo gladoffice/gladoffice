@@ -55,7 +55,7 @@
       "h2": "Quali WAV legge e scrive GladOffice",
       "paragraphs": [
         "L'app Audio legge WAV direttamente: PCM intero a 8, 16, 24 e 32 bit, virgola mobile a 32 e 64 bit e intestazione estensibile. Altre codifiche, come ADPCM o µ-law, passano al decodificatore del browser, che può aprirle o meno.",
-        "Scrive PCM a 16 o 24 bit con ogni canale alla frequenza originale. Un WAV a 24 bit, 32 bit o virgola mobile si salva a 24 bit; uno a 8 o 16 bit a 16 bit. Il file contiene solo intestazione e campioni, senza blocco `LIST`."
+        "Scrive PCM a 16 o 24 bit, con tutti i canali e la frequenza di campionamento del file. Un WAV a 24 bit, 32 bit o in virgola mobile viene salvato a 24 bit; un WAV a 8 o 16 bit viene salvato a 16 bit. Le etichette vengono conservate come punti di riferimento con i relativi testi e durate. Quando apri un WAV con punti di riferimento, questi riappaiono sotto forma di etichette. Non vengono scritti altri dati `LIST`, come un titolo."
       ]
     }
   ],

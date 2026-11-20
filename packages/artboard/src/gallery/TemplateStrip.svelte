@@ -44,7 +44,10 @@
     badges?: string[]
     /** the cards' height */
     rowHeight?: number
-    /** category ids shown as chips above the cards; a chip calls `onCategory` */
+    /**
+     * category ids shown as chips above the cards (or a category group's, named like the
+     * group); a chip calls `onCategory`
+     */
     chips?: string[]
     /** the host's controls in the title row, before "See all" (the shell's search box) */
     headingTools?: Snippet
@@ -53,7 +56,10 @@
   } = $props()
 
   const headingId = $props.id()
-  const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
+  /** a chip's name: its category's, or a category group's (Home's Video chip) */
+  const categoryName = (id: string) =>
+    library.categoryGroups?.find((group) => group.id === id)?.name?.() ??
+    t(library.categoryLabel?.(id) ?? id)
 
   // The row scrolls by touch, trackpad or these buttons, which show only when
   // there is more to see in that direction.

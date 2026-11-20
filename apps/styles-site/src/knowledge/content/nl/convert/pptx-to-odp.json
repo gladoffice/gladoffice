@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.pptx`."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het `.pptx`-bestand."
     },
     {
       "title": "Opslaan als ODP",
-      "text": "Kies Bestand › Opslaan als… en selecteer `.odp` in de lijst Opslaan als type. De lijst toont een waarschuwing dat de presentatie wordt omgezet."
+      "text": "Kies Bestand › Opslaan als… en selecteer `.odp` in de lijst Opslaan als type. In de lijst staat een waarschuwing dat de presentatie wordt geconverteerd."
     },
     {
       "title": "Kiezen waar je opslaat",

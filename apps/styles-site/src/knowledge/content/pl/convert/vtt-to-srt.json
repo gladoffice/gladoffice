@@ -51,6 +51,9 @@
     },
     {
       "text": "Nagłówek `WEBVTT` oraz bloki `NOTE`, `STYLE` i `REGION` są usuwane."
+    },
+    {
+      "text": "Wiersze kończą się znakiem LF. Jeśli starszy odtwarzacz wymaga CRLF z systemu Windows, otwórz nowy plik i wybierz CRLF w ustawieniach końca wierszy na pasku stanu."
     }
   ],
   "sections": [

@@ -63,16 +63,16 @@
       "h2": "Enregistrement et exportation",
       "list": [
         {
-          "text": "WebM et MP4 conservent les dimensions de la vidéo."
+          "text": "Un WebM ou un MP4 conserve les dimensions d’image de la vidéo si l’encodeur du navigateur les accepte. Sinon, la vidéo est réduite pour tenir dans 1920 × 1080 et un message vous en informe après l’enregistrement."
         },
         {
-          "text": "Avec WebCodecs, si vous enregistrez toute la vidéo et que le nouveau format accepte son codec, l’image et le son sont copiés sans réencodage."
+          "text": "Avec WebCodecs, si la partie enregistrée commence au début de la vidéo, les pistes audio ou vidéo déjà encodées avec un codec compatible avec le nouveau format sont copiées sans réencodage."
         },
         {
-          "text": "Sinon, MP4 est encodé en H.264 et WebM en VP9, AV1 ou VP8, selon le premier pris en charge par votre navigateur."
+          "text": "Sinon, un MP4 utilise la vidéo H.264 et le son AAC, ou Opus si le navigateur ne sait pas encoder en AAC. Un WebM utilise la vidéo VP9, ou VP8 si l’encodage VP9 est indisponible, avec le son Opus ou Vorbis."
         },
         {
-          "text": "Le son est conservé si le nouveau format l’accepte ou si le navigateur peut le réencoder. Sinon, le fichier est écrit sans son."
+          "text": "Si le navigateur ne sait encoder aucun codec audio compatible avec le nouveau format, le fichier est enregistré sans son et un message vous en informe."
         },
         {
           "text": "La transparence d’un WebM n’est pas conservée."
@@ -85,7 +85,8 @@
     {
       "h2": "Prise en charge des navigateurs",
       "paragraphs": [
-        "L’application Vidéo utilise le lecteur du navigateur. Les codecs lisibles dépendent du navigateur et de l’appareil. Un fichier non décodable affiche « Cette vidéo ne peut pas être lue dans ce navigateur ». Un MOV de téléphone ou d’appareil photo peut utiliser un codec absent de votre navigateur.",
+        "L’application Vidéo utilise le lecteur du navigateur. Les codecs lisibles dépendent donc du navigateur et de l’appareil. Si le navigateur ne peut pas ouvrir un fichier, l’application l’examine pour en expliquer la cause : « Cette vidéo ne peut pas être lue dans ce navigateur » si un codec manque, ou « Ce fichier semble endommagé ou n’est pas une vidéo » si le fichier est illisible.",
+        "Il arrive que le son soit lu mais que l’image ne puisse pas être décodée, par exemple avec H.265 (HEVC) ou ProRes dans de nombreux navigateurs. La vidéo s’ouvre alors avec le message « Ce navigateur ne peut pas afficher l’image de cette vidéo ; le son reste audible » et les deux boutons de défilement image par image sont désactivés.",
         "WebM et MP4 sont écrits de deux façons. Avec WebCodecs, la conversion va aussi vite que votre appareil le permet. Sinon, le navigateur enregistre le passage pendant qu’une copie masquée le lit : l’enregistrement dure donc autant que le passage. Un format impossible à écrire par les deux méthodes est absent d’Enregistrer sous."
       ]
     }

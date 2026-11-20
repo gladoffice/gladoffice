@@ -62,14 +62,15 @@
       "h2": "Cómo trata GladOffice el DOCX",
       "paragraphs": [
         "Documento lee y escribe DOCX en tu navegador. Al guardar, las partes sin modificar se escriben como estaban y cada guardado termina con una reparación que mantiene el archivo válido para Office.",
-        "Un DOCX con contraseña de apertura se descifra en el navegador tras introducirla y conserva la contraseña al guardar."
+        "Un DOCX protegido con contraseña de apertura se descifra en el navegador cuando la introduces y la conserva al guardarlo. Si lo guardas como DOC, ODT, RTF, Markdown, texto o página web, se crea una copia sin contraseña y la aplicación te avisa.",
+        "Inicio › Combinar archivos y Páginas › Insertar de la aplicación PDF también admiten DOCX, DOCM, DOC, ODT y RTF. La aplicación Documento compone cada archivo en segundo plano, y sus páginas se añaden al PDF tal como se crearían con Exportar PDF."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Abre y edita DOCX con comentarios, control de cambios y diseño de página, lo guarda de nuevo y exporta PDF, páginas PNG, HTML y EPUB."
+      "text": "Abre, edita y guarda DOCX con comentarios, control de cambios y diseño de página. Archivo › Exportar PDF crea un PDF con marcadores a partir de los títulos. Exportar páginas como imágenes y Archivo › Exportar (HTML, EPUB) crean las demás copias. Guardar como permite elegir DOC, ODT, RTF, una plantilla o Markdown."
     }
   ],
   "compare": {

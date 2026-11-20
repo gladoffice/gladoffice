@@ -61,8 +61,8 @@
       "a": "Tidak. STL tiada warna dan aplikasi menulis STL binari biasa. Format seperti 3MF menyimpan warna, tetapi aplikasi Model 3D tidak menulisnya."
     },
     {
-      "q": "GLB saya menyatakan bahawa penyahkod diperlukan. Apa yang boleh saya lakukan?",
-      "a": "Ia dimampatkan dengan Draco, meshopt atau KTX2, yang tidak dapat dibaca oleh aplikasi Model 3D. Eksport semula tanpa mampatan daripada program yang membuatnya."
+      "q": "Fail GLB saya memaparkan mesej bahawa penyahkod tidak dapat dimuatkan. Apakah yang boleh saya lakukan?",
+      "a": "Model menggunakan pemampatan Draco atau meshopt, atau tekstur KTX2. Apl memuatkan penyahkod itu apabila fail memerlukannya buat kali pertama. Jika anda di luar talian dan penyahkod itu belum pernah dimuatkan, apl memaparkan mesej seperti «Penyahkod Draco tidak dapat dimuatkan». Buka semula fail apabila anda dalam talian."
     },
     {
       "q": "Adakah model beranimasi dicetak dalam sesuatu pose?",

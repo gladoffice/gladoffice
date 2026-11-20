@@ -36,7 +36,7 @@
       "text": "Apariciones al desplazarse, efectos al pasar el puntero y animaciones, y los colores claros y oscuros."
     },
     {
-      "text": "Controles de formulario como entradas HTML reales con etiquetas, que funcionan sin JavaScript."
+      "text": "Los controles del formulario se convierten en campos HTML reales con etiquetas. Funcionan sin JavaScript y envían los datos a la dirección definida en Archivo › Configuración del sitio web…, si la hay."
     }
   ],
   "changes": [

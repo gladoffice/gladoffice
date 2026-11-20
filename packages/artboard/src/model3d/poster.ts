@@ -9,11 +9,11 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import type { Model3dElement } from '../types'
 import { posterSize, type DrawPoster } from '@gladoffice/scene3d-core/embed'
 import { posterKey } from './camera'
-import { glbBytes } from './glb'
+import { glbBytes } from '@gladoffice/scene3d-core/embed'
 
 export type { DrawPoster } from '@gladoffice/scene3d-core/embed'
 
-const drawLazily: DrawPoster = (request) => import('./draw').then((m) => m.drawPoster(request))
+const drawLazily: DrawPoster = (request) => import('@gladoffice/scene3d-core/embed/draw').then((m) => m.drawPoster(request))
 
 /** a model's identity for the cache: its length and its last bytes (it is never searched) */
 const modelKey = (el: Model3dElement) =>

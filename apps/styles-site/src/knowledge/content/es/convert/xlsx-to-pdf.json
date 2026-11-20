@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "¿Cómo pongo todas las hojas de un libro en un PDF?",
-      "a": "Exporta cada hoja con Archivo › Exportar PDF… y une los archivos con Combinar en [PDF](apps/pdf). PDF también acepta `.xlsx` directamente y los convierte del mismo modo."
+      "a": "Exporta cada hoja con Archivo › Exportar PDF… y une los archivos en la [aplicación PDF](apps/pdf) con Inicio › Crear › Combinar archivos. La aplicación PDF también admite archivos `.xlsx` directamente y los convierte del mismo modo."
     },
     {
       "q": "¿Qué tamaño de papel usa el PDF?",

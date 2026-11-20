@@ -50,10 +50,10 @@
           "text": "Tekent blokken ` ```mermaid ` als diagrammen en blokken ` ```wavedrom ` als timingdiagrammen. Een blok dat niet kan worden ontleed, toont de fout boven de bron."
         },
         {
-          "text": "**Overzicht** toont de koppen en springt ernaartoe. Een nieuw bestand waarvan de eerste regel een kop is, krijgt die als naam: `<heading>.md`."
+          "text": "Het menu **Overzicht** toont de koppen en springt naar de kop die je kiest. Een nieuw bestand met een kop op de eerste regel wordt naar die kop vernoemd: `<heading>.md`."
         },
         {
-          "text": "Exporteert naar Word (Bestand › Exporteren als Word…) en EPUB (Bestand › Exporteren als EPUB…) en drukt de gerenderde pagina af via Bestand › Afdrukken."
+          "text": "Exporteert naar Word (Bestand › Exporteren als Word…) en EPUB (Bestand › Exporteren als EPUB…). Bestand › Afdrukken… (Ctrl+P) drukt de gerenderde pagina af, niet de bron."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opent het standaard: de bron met markering, een live voorbeeld met formules en diagrammen en export naar Word, EPUB en PDF."
+      "text": "Opent dit standaard met syntaxismarkering, een livevoorbeeld met formules en diagrammen en export naar Word en EPUB."
     },
     {
       "app": "doc",
-      "text": "Via Bestand › Openen met › Document: bewerkt het bestand als opgemaakt document en slaat het terug op als Markdown."
+      "text": "Via Bestand › Openen met › Document of **Bewerken als document** in de balk boven de bron bewerk je het bestand als opgemaakt document en sla je het weer op als Markdown. Je kunt de opgemaakte pagina ook exporteren als PDF."
     }
   ],
   "compare": {

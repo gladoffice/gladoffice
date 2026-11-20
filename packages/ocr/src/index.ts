@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Text recognition shared by the PDF editor's OCR and the image editor's Recognise text
- * (docs/spec/editors/pdf.md, docs/spec/image-editor.md, Recognise text): tesseract.js, a PNG
+ * Text recognition shared by the PDF editor's OCR and the image editor's Recognize text
+ * (docs/spec/editors/pdf.md, docs/spec/image-editor.md, Recognize text): tesseract.js, a PNG
  * in, word boxes out, and the reading of the best orientation. tesseract.js loads with this
  * module, so callers import it on first use only.
  */

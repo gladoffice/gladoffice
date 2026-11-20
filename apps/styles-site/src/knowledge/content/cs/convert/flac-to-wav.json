@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako WAV",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk WAV, 24bitový (.wav)** a uložte. Pro 16bitový FLAC, například z CD, zvolte **Zvuk WAV, 16bitový (.wav)**."
+      "text": "Zvolte Soubor › Uložit jako, ponechte nabízený **Zvuk WAV, 24 bitů (.wav)** nebo **Zvuk WAV, 16 bitů (.wav)** podle bitové hloubky FLAC. Odpovídající možnost je první. Pak uložte."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Značky a obrázek obalu se do WAV nekopírují."
     },
     {
-      "text": "Bitovou hloubku volíte vy: aplikace Zvuk nepozná, zda je FLAC 16bitový, nebo 24bitový."
+      "text": "Uložit jako nabízí nejprve bitovou hloubku z hlavičky FLAC. U 24bitového FLAC tedy rovnou nabídne **Zvuk WAV, 24 bitů**."
     }
   ],
   "sections": [
@@ -49,12 +49,6 @@
       "paragraphs": [
         "FLAC z CD je 16bitový; studiové soubory a stažené nahrávky ve vysokém rozlišení bývají 24bitové. Pokud si nejste jistý, zvolte **Zvuk WAV, 24 bitů**: zachová beze ztráty i 16bitový FLAC při jedenapůlnásobné velikosti."
       ]
-    }
-  ],
-  "faq": [
-    {
-      "q": "Proč se můj 24bitový FLAC uložil jako 16bitový FLAC?",
-      "a": "Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže Uložit zapisuje 16 bitů. Použijte Soubor › Uložit jako… a **Zvuk WAV, 24 bitů**, aby zůstalo všech 24 bitů."
     }
   ],
   "related": [

@@ -13,6 +13,7 @@
   } from '@gladoffice/i18n/ocr-languages';
   import { convertActions } from '@/app/convert/convertActions';
   import { uiStore } from '@/app/stores/uiStore';
+  import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
   // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
   let lang = $state(rememberedOcrLanguage(i18n.language || 'en'));
@@ -56,7 +57,8 @@
           </option>
         {/each}
       </select>
-      {#if lang !== 'eng'}
+      <!-- every language downloads on first use in a browser; the desktop and mobile apps carry them -->
+      {#if !filesInApp()}
         <span class="pdf-hint">
           {t('dialogs.ocr.downloadHint')}
         </span>

@@ -15,11 +15,7 @@
     },
     {
       "title": "Enregistrez au format JPEG",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
-    },
-    {
-      "title": "Continuez sur le JPG",
-      "text": "L’onglet affiche maintenant le nouveau `.jpg`, qui recevra le prochain enregistrement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image JPEG (.jpg)** sous **Type de fichier**. Le volet **Options JPEG** affiche un curseur de **Qualité** de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement du fichier."
     }
   ],
   "kept": [

@@ -51,7 +51,7 @@
     {
       "h2": "Yang ditulis GladOffice sebagai MP3",
       "paragraphs": [
-        "Aplikasi Audio menulis MP3 stereo dengan laju tetap 192 kbit/s, pada 32, 44.1, atau 48 kHz. Suara dengan laju lain disampel ulang ke 48 kHz dahulu. Berkas mono disimpan dengan suara sama di kedua kanal.",
+        "Aplikasi Audio menyimpan MP3 stereo pada laju bit konstan yang dipilih di Simpan Sebagai, dari 96 hingga 320 kbit/s (awalnya 192), dengan laju sampel 32, 44,1, atau 48 kHz. Audio dengan laju sampel lain disampel ulang ke 48 kHz terlebih dahulu. Berkas mono disimpan dengan audio yang sama pada kedua kanal.",
         "Bingkai pertama mencatat penundaan encoder dan padding akhir, sehingga pemutar yang membacanya memangkas berkas ke durasi tepat. Aplikasi tidak menulis tag ID3."
       ]
     }

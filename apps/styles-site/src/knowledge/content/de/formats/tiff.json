@@ -56,14 +56,14 @@
       "h2": "Was die App Bild mit TIFF macht",
       "paragraphs": [
         "Die App Bild liest TIFF mit einem eigenen Leser, der beim ersten Öffnen von GladOffices Website geladen wird. Deshalb öffnet TIFF in jedem Browser, komprimiert oder nicht. Bei mehreren Seiten wird nur die größte geöffnet; die anderen nicht. Der Editor arbeitet mit 8 Bit pro Kanal.",
-        "Speichern als TIFF schreibt ein unkomprimiertes RGBA-Bild mit Transparenz. Jeder Pixel bleibt erhalten, die Dateien werden aber groß: Ein Bild mit 4000 × 3000 px benötigt etwa 48 MB. Speichern Sie als PNG für eine viel kleinere verlustfreie Datei."
+        "Beim Speichern als TIFF entsteht ein RGBA-Bild mit Transparenz. Es bleibt unkomprimiert, sofern Sie unter „Speichern unter“ bei **Komprimierung** nicht LZW oder Deflate wählen. Unkomprimiert bleibt jedes Pixel erhalten, die Dateien sind aber groß: Ein Bild mit 4000 × 3000 px benötigt etwa 48 MB. LZW und Deflate sind ebenfalls verlustfrei und deutlich kleiner."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Öffnet die größte TIFF-Seite in jedem Browser und speichert unkomprimiertes TIFF. Speichert TIFF als PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP oder ICO."
+      "text": "Öffnet in jedem Browser die größte Seite eines TIFF und speichert TIFF unkomprimiert oder mit LZW oder Deflate. Speichert ein TIFF als PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP oder ICO."
     }
   ],
   "compare": {

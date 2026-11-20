@@ -25,7 +25,7 @@
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import { fitOverlay } from './overlay'
   import { lyricFieldAt, type LyricField } from './lyrics'
-  import type { Params } from '@gladoffice/i18n'
+  import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
@@ -56,6 +56,7 @@
     lyricField = null,
     lyricInput,
     zoom = $bindable(1),
+    lang = 'en',
     fitted = $bindable(true),
   }: {
     controller: MusicController
@@ -100,6 +101,8 @@
     zoom?: number
     /** Fit width (up to 100 %) holds: the zoom follows the score area's width */
     fitted?: boolean
+    /** the UI language, for the key names in the key summary */
+    lang?: Lang
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -1098,7 +1101,7 @@
   }}
 >
   <!-- the key summary is the score's description, not a tooltip over the staff -->
-  <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
+  <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
   <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
     {#if renaming}
       <input

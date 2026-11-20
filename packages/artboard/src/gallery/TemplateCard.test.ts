@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { tick } from 'svelte'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { Template, TemplateMeta } from '../types'
@@ -429,5 +430,172 @@ describe('TemplateCard of an entry another editor opens', () => {
     expect(img?.getAttribute('src')).toBe('https://tmpl0.gladoffice.com/svg/thumbs/svg-ball.webp')
     expect(img?.getAttribute('loading')).toBe('lazy')
     expect(library.load).not.toHaveBeenCalled()
+  })
+})
+
+// docs/spec/shell.md, Video cards
+describe('TemplateCard of a video template', () => {
+  const film: Template = {
+    ...template,
+    id: 'film',
+    category: 'mobile-video',
+    width: 1080,
+    height: 1920,
+  }
+  const seen = globalThis.IntersectionObserver
+  beforeAll(() => {
+    globalThis.IntersectionObserver = class {
+      constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        this.report([{ isIntersecting: true }])
+      }
+      disconnect() {}
+    } as never
+  })
+  afterAll(() => {
+    globalThis.IntersectionObserver = seen
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  let renders = 0
+  function renderFilm(category = 'mobile-video') {
+    // a new id each time: the template cache would skip the load
+    const tpl = { ...film, id: `film-${++renders}`, category }
+    const motion = vi.fn((m: Pick<TemplateMeta, 'id' | 'category'>) =>
+      m.category === 'poster' ? undefined : { poster: `/m/${m.id}.webp`, clip: `/m/${m.id}.mp4` },
+    )
+    const library: TemplateLibrary = {
+      index: [],
+      loadCategory: async () => [],
+      load: vi.fn(async () => tpl),
+      motion,
+    }
+    const { container } = render(TemplateCard, {
+      meta: tpl as TemplateMeta,
+      library,
+      onPreview: vi.fn(),
+      height: 160,
+    })
+    const card = container.querySelector<HTMLElement>('[data-testid="template-card"]')!
+    const poster = () => card.querySelector<HTMLImageElement>('img[data-card-poster]')
+    const clip = () => card.querySelector<HTMLVideoElement>('video[data-card-clip]')
+    return { tpl, card, library, poster, clip }
+  }
+
+  it('a video card shows its poster instead of a live render', () => {
+    const { tpl, library, poster, clip } = renderFilm()
+    expect(poster()?.getAttribute('src')).toBe(`/m/${tpl.id}.webp`)
+    expect(poster()?.getAttribute('loading')).toBe('lazy')
+    expect(poster()?.getAttribute('decoding')).toBe('async')
+    expect(library.load).not.toHaveBeenCalled()
+    expect(clip()).toBeNull()
+  })
+
+  it('a poster that fails to load falls back to the live render', async () => {
+    const { library, poster } = renderFilm()
+    await fireEvent.error(poster()!)
+    expect(poster()).toBeNull()
+    await waitFor(() => expect(library.load).toHaveBeenCalledTimes(1))
+  })
+
+  it('hover plays the clip over the poster, and nothing is requested before', async () => {
+    const { tpl, card, poster, clip } = renderFilm()
+    expect(clip()).toBeNull()
+    await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+    const video = clip()!
+    expect(video.getAttribute('src')).toBe(`/m/${tpl.id}.mp4`)
+    expect(video.muted).toBe(true)
+    expect(video.loop).toBe(true)
+    expect(video.autoplay).toBe(true)
+    expect(video.hasAttribute('playsinline')).toBe(true)
+    expect(video.getAttribute('preload')).toBe('auto')
+    // over the poster, hidden until it actually plays
+    expect(poster()).not.toBeNull()
+    expect(video.classList.contains('shown')).toBe(false)
+    await fireEvent(video, new Event('playing'))
+    expect(video.classList.contains('shown')).toBe(true)
+  })
+
+  it('leaving stops the clip and shows the poster again', async () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const { card, poster, clip } = renderFilm()
+    await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+    const video = clip()!
+    await fireEvent(video, new Event('playing'))
+    vi.useFakeTimers()
+    await fireEvent.pointerLeave(card, { pointerType: 'mouse' })
+    expect(pause).toHaveBeenCalled()
+    // it fades out, then the element (and its download) goes
+    expect(video.classList.contains('shown')).toBe(false)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(clip()).toBeNull()
+    expect(poster()).not.toBeNull()
+    pause.mockRestore()
+  })
+
+  it('keyboard focus plays the clip and a press does not', async () => {
+    const { card, clip } = renderFilm()
+    await fireEvent.pointerDown(card, { pointerType: 'touch' })
+    card.focus()
+    await tick()
+    expect(clip()).toBeNull()
+    await fireEvent.pointerUp(card, { pointerType: 'touch' })
+    card.blur()
+    card.focus()
+    await tick()
+    expect(clip()).not.toBeNull()
+  })
+
+  it('a clip that fails to load keeps the poster', async () => {
+    const { card, poster, clip } = renderFilm()
+    await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+    await fireEvent.error(clip()!)
+    expect(clip()).toBeNull()
+    expect(poster()).not.toBeNull()
+    // and is not asked for again
+    await fireEvent.pointerLeave(card, { pointerType: 'mouse' })
+    await fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+    expect(clip()).toBeNull()
+  })
+
+  it('reduced motion never plays a clip, from the system or the Motion setting', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('reduce'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const system = renderFilm()
+    await fireEvent.pointerEnter(system.card, { pointerType: 'mouse' })
+    system.card.focus()
+    await tick()
+    expect(system.clip()).toBeNull()
+    vi.unstubAllGlobals()
+    for (const level of ['reduced', 'off']) {
+      localStorage.setItem('gladoffice-motion', level)
+      const set = renderFilm()
+      await fireEvent.pointerEnter(set.card, { pointerType: 'mouse' })
+      set.card.focus()
+      await tick()
+      expect(set.clip(), level).toBeNull()
+      expect(set.poster()).not.toBeNull()
+    }
+  })
+
+  it('a touch never plays a clip', async () => {
+    const { card, clip } = renderFilm()
+    await fireEvent.pointerEnter(card, { pointerType: 'touch' })
+    await fireEvent.pointerEnter(card, { pointerType: 'pen' })
+    expect(clip()).toBeNull()
+  })
+
+  it('other cards ask for no motion preview', () => {
+    const { library, poster } = renderFilm('poster')
+    expect(library.motion).toHaveBeenCalled()
+    expect(poster()).toBeNull()
   })
 })

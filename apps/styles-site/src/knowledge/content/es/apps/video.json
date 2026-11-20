@@ -63,16 +63,16 @@
       "h2": "Guardar y exportar",
       "list": [
         {
-          "text": "Un WebM o MP4 conserva el tamaño de imagen del vídeo."
+          "text": "Al guardar en WebM o MP4 se conserva el tamaño de imagen del vídeo si el codificador del navegador lo admite. Si no, se reduce para que quepa en 1920 × 1080 y se muestra un aviso después de guardar."
         },
         {
-          "text": "Con WebCodecs, al guardar todo el vídeo si el nuevo formato admite su códec, la imagen y el sonido se copian sin recodificar."
+          "text": "Con WebCodecs, si la parte que guardas empieza al principio del vídeo, las pistas de imagen o sonido que ya usen un códec compatible con el nuevo formato se copian sin volver a codificarse."
         },
         {
-          "text": "En otros casos, MP4 se codifica como H.264 y WebM como VP9, AV1 o VP8, el primero que codifique tu navegador."
+          "text": "En los demás casos, el MP4 usa vídeo H.264 y audio AAC, u Opus si tu navegador no codifica AAC. El WebM usa vídeo VP9, o VP8 si no se puede codificar VP9, y audio Opus o Vorbis."
         },
         {
-          "text": "El sonido se conserva si el nuevo formato lo admite o el navegador puede recodificarlo. Si no, el archivo se escribe sin sonido."
+          "text": "Si tu navegador no puede codificar el sonido en ninguno de los códecs que admite el nuevo formato, el archivo se guarda sin sonido y se muestra un aviso."
         },
         {
           "text": "No se conserva la transparencia de un WebM."
@@ -85,7 +85,8 @@
     {
       "h2": "Compatibilidad del navegador",
       "paragraphs": [
-        "La aplicación Vídeo reproduce archivos con el reproductor del navegador. Los códecs disponibles dependen del navegador y el dispositivo. Si no puede descodificar un archivo, muestra «Este vídeo no se puede reproducir en este navegador». Un MOV de móvil o cámara puede usar un códec que tu navegador no tenga.",
+        "La aplicación Vídeo utiliza el reproductor del navegador; los códecs disponibles dependen del navegador y del dispositivo. Si el navegador no puede abrir un archivo, la aplicación lo examina para indicar el motivo: «Este navegador no puede reproducir este vídeo» si falta un códec, o «Este archivo parece dañado o no es un vídeo» si no puede leerlo.",
+        "A veces se oye el sonido pero no se puede decodificar la imagen, como ocurre con H.265 (HEVC) o ProRes en muchos navegadores. En ese caso, el vídeo se abre con el aviso «Este navegador no puede mostrar la imagen del vídeo, pero el sonido se sigue reproduciendo» y se desactivan los dos botones de fotograma.",
         "WebM y MP4 se escriben de dos formas. Si el navegador tiene WebCodecs, el vídeo se convierte tan rápido como permita tu dispositivo. Si no, el navegador graba el fragmento mientras una copia oculta lo reproduce, de modo que guardar tarda lo mismo que dura el fragmento. Los formatos que el navegador no puede escribir de ninguna forma se omiten de Guardar como."
       ]
     }

@@ -37,7 +37,7 @@
       "h2": "Čtyři způsoby práce se SVG v GladOffice",
       "list": [
         {
-          "text": "Aplikace **SVG** otevírá SVG ve výchozím nastavení a upravuje ho jako kresbu: tvary, cesty, text a animaci klíčovými snímky. Ukládá opět běžný `.svg` a exportuje PNG, Lottie, video a animovaný GIF."
+          "text": "Aplikace **SVG** standardně otvírá SVG a upravuje ho jako kresbu: tvary, cesty, text a animace s klíčovými snímky. Uloží běžné `.svg` a exportuje PNG, PDF, Lottie, video a animovaný GIF."
         },
         {
           "text": "**Kód a text** upravuje zdroj SVG s náhledem vedle něj. Náhled je očištěný a běží v izolovaném prostředí s vypnutými skripty."

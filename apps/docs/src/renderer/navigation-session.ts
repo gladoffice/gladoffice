@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { MAX_HEADING_LEVEL } from '@gladoffice/docs-core/editor/nav-outline'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 export type NavTab = 'headings' | 'pages' | 'results'
 
 /** per-document-session pane state (Word keeps collapse state until the document closes) */
@@ -33,12 +34,8 @@ export const MAX_WIDTH = 560
 const DEFAULT_WIDTH = 232
 
 export const readWidth = (): number => {
-  try {
-    const n = Number(localStorage.getItem(WIDTH_KEY))
-    return n >= MIN_WIDTH && n <= MAX_WIDTH ? n : DEFAULT_WIDTH
-  } catch {
-    return DEFAULT_WIDTH
-  }
+  const n = Number(readLocalPref(WIDTH_KEY))
+  return n >= MIN_WIDTH && n <= MAX_WIDTH ? n : DEFAULT_WIDTH
 }
 
 /**
@@ -89,10 +86,5 @@ export const readNavPrefs = (): NavPrefs => {
   }
 }
 
-const writePrefs = (prefs: NavPrefs): void => {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
-  } catch {
-    // quota or storage disabled: the pane still works, it just will not remember
-  }
-}
+// quota or storage disabled: the pane still works, it just will not remember
+const writePrefs = (prefs: NavPrefs): void => writeLocalPref(PREFS_KEY, JSON.stringify(prefs))

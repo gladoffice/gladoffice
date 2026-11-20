@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Lang } from '@gladoffice/i18n'
   import type { SectionSettings, TextboxDisplay } from '@gladoffice/docx-engine'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -542,11 +543,7 @@
     returnFocus={marginButton}
     onApply={(margins, mirror) => {
       if (!applyMargins(margins, mirror, dialog)) return
-      try {
-        localStorage.setItem(LAST_CUSTOM_MARGINS_KEY, JSON.stringify(margins))
-      } catch {
-        /* Applying a margin must work when browser storage is unavailable. */
-      }
+      writeLocalPref(LAST_CUSTOM_MARGINS_KEY, JSON.stringify(margins))
       lastCustom = margins
     }}
     onClose={() => {

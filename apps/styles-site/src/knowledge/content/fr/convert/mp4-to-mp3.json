@@ -1,6 +1,6 @@
 {
   "title": "Convertir MP4 en MP3 gratuitement, sans envoi | GladOffice",
-  "description": "Extrayez le son d’un MP4 en MP3 sur votre appareil. Découpez-le d’abord si nécessaire. Stéréo à 192 kbit/s. Gratuit, sans envoi de fichier ni compte.",
+  "description": "Extrayez le son d’un MP4 et enregistrez-le en MP3 sur votre appareil, de 96 à 320 kbit/s. Vous pouvez d’abord le rogner. Gratuit, sans envoi ni compte.",
   "h1": "Convertir MP4 en MP3",
   "lead": "Enregistrez le son d’une vidéo, d’une conférence ou d’un clip en MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez au format MP3",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio MP3 (.mp3)** dans Type de fichier, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous et sélectionnez **Audio MP3 (.mp3)** comme type de fichier. Dans **Enregistrer en MP3**, choisissez un **Débit** de 96 à 320 kbit/s (192 par défaut), appuyez sur **Enregistrer**, puis choisissez l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "L’image est omise : un MP3 ne contient que du son."
     },
     {
-      "text": "Le MP3 est encodé à 192 kbit/s constants. Le son vidéo étant déjà compressé, cette deuxième compression perd encore un peu de qualité."
+      "text": "Le MP3 est encodé au débit constant choisi. Le son d’une vidéo étant déjà compressé, cette seconde compression entraîne une légère perte supplémentaire."
     },
     {
       "text": "Le son multicanal ne garde que les deux premiers canaux, avant gauche et droit. La parole du canal central d’un film 5.1 est perdue."

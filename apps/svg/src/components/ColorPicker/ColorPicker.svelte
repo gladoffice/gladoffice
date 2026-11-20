@@ -3,8 +3,8 @@
   import { on } from 'svelte/events'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
+  import { clamp } from '../../model/geometry'
   import {
-    clamp,
     defaultGradient,
     defaultRadialGradient,
     gradientAngle,

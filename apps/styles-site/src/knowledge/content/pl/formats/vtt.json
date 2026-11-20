@@ -47,6 +47,12 @@
           "text": "Przy konwersji na SRT usuwane są nagłówek, identyfikatory i ustawienia wpisów oraz bloki `NOTE`, `STYLE` i `REGION`. `<i>`, `<b>` i `<u>` pozostają; znaczniki głosu i klasy są usuwane."
         }
       ]
+    },
+    {
+      "h2": "WebVTT w edytorze Wideo",
+      "paragraphs": [
+        "Plik `.vtt` może posłużyć jako napisy filmu tworzonego w edytorze [Wideo](apps/movie). Upuść go na film lub wybierz Importuj napisy… z menu wiersza Napisy. Ustawienia bloków i style nie są przenoszone. Eksportuj napisy (.vtt) z tego samego menu zapisuje napisy z powrotem jako WebVTT. Eksport HyperFrames umieszcza plik `captions.vtt` w swoim ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Czy mogę oglądać wideo z tymi napisami w GladOffice?",
-      "a": "Nie. [Aplikacja Wideo](apps/video) odtwarza wideo, ale nie wczytuje plików napisów."
+      "a": "Nie w [aplikacji Wideo](apps/video), która odtwarza plik bez wczytywania napisów. Napisy zaimportowane do edytora Wideo są nakładane na tworzony w nim film."
     }
   ]
 }

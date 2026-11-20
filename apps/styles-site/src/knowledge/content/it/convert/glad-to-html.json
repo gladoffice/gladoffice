@@ -36,7 +36,7 @@
       "text": "Comparsa allo scorrimento, effetti al passaggio del puntatore e animazioni, con colori chiari e scuri."
     },
     {
-      "text": "Controlli modulo come veri input HTML con etichette, funzionanti senza JavaScript."
+      "text": "I controlli dei moduli diventano veri campi HTML con etichette, funzionanti senza JavaScript. I dati vengono inviati all’indirizzo indicato in File › Impostazioni del sito web…, se presente."
     }
   ],
   "changes": [

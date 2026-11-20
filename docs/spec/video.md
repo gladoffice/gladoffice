@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Video (`.glad`, kind `video`) — Beta
+# Video (`.glad`, kind `video`)
 
 Owner request, 2026-11-11 (TODO.md, "Video, a new kind on the artboard editor like Website
 & App"). Video is a kind of document of the artboard editor (`packages/artboard`), as
 Slides, Design and Website & App are: the same elements, templates, styles, Animate panel,
 auto-animate, AI and background music picker, with a timeline under the canvas, audio
-tracks and a video export with sound. It lives on the `beta` branch until the owner
-releases Beta.
+tracks and a video export with sound. It was built on the `beta` branch, merged into
+`next` (2026-11-14), and ships in Alpha behind `FEATURE_VIDEO` (Feature switch, below).
 
 Rules that shape every part: KISS; nothing of Video is in the shell's initial JavaScript
 or in another editor's first open (the timeline, the audio tracks, the HyperFrames code

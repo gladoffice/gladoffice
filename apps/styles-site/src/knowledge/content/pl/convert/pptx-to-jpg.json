@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz…, wskaż prezentację i kliknij potrzebny slajd na pasku slajdów."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż prezentację. Następnie kliknij wybrany slajd na pasku slajdów."
     },
     {
       "title": "Wybierz JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Czy mogę wybrać jakość JPG?",
-      "a": "Jeszcze nie. Jakość jest stała i wynosi 0.92. Ustawienie Jakość w oknie ustala rozmiar obrazu, od 1x do 3x."
+      "a": "Nie w oknie eksportu: zapis odbywa się z jakością 92 na 100, a tamtejsze ustawienie Jakość określa rozmiar od 1x do 3x. W sekcji **Ustawienia** › **Obrazy stron** konwersji wsadowej ustawisz jakość od 1 do 100 (domyślnie 92) i skalę 1×, 2× lub 3× (domyślnie 2×). Konwersja wsadowa zawsze zapisuje ZIP, nawet z prezentacji zawierającej tylko jeden slajd."
     }
   ]
 }

@@ -153,7 +153,7 @@ export const en = {
   dlgSlicerRemove: 'Remove slicer (restore all members)',
   dlgTimelineInsertTitle: 'Insert Timeline',
   dlgTimelinePickNote:
-    'Pick a date field; click months (Shift+click to extend the range) to filter the PivotTable by date range.',
+    'Pick a date field; click months (⇧-click to extend the range) to filter the PivotTable by date range.',
   dlgTimelineAria: 'Timeline {name}',
   dlgTimelineClear: 'Clear filter (show all)',
   dlgTimelineRemove: 'Remove timeline (restore all members)',

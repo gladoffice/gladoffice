@@ -61,7 +61,8 @@
       "h2": "Cara GladOffice menangani PPTX",
       "paragraphs": [
         "[Aplikasi Presentasi](apps/slides) membuka PPTX untuk diedit dan menyimpan perubahan ke paket yang sama. Setiap slide dan objek yang tidak diubah mempertahankan XML aslinya, sehingga master, tata letak, bagan, SmartArt, media, serta objek tertanam tetap utuh. Objek yang belum dapat diedit ditampilkan sebagai gambar tersimpannya dan dipertahankan apa adanya.",
-        "Presentasi baru berukuran 1920 × 1080 px, yaitu slide PowerPoint 16:9 pada 6350 EMU per piksel. Font tidak disematkan dalam berkas."
+        "Presentasi baru berukuran 1920 × 1080 px, yaitu slide PowerPoint 16:9 pada 6350 EMU per piksel. Font tidak disematkan dalam berkas.",
+        "Berkas PPTX, PPTM, PPSX, PPT, dan ODP juga dapat dimasukkan ke PDF. Di aplikasi PDF, Beranda › Gabungkan berkas dan Halaman › Sisipkan meneruskan setiap presentasi ke aplikasi Presentasi, yang memakai fungsi ekspor PDF-nya sendiri untuk menghasilkan satu halaman PDF per slide."
       ]
     }
   ],

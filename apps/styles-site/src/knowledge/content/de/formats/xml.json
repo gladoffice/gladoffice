@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Kann ich hier eine SVG- oder MusicXML-Datei öffnen?",
-      "a": "SVG wird in Code & Text mit Bildvorschau geöffnet. Eine `.musicxml`-Partitur öffnet sich stattdessen in der [App Musik & Noten](apps/music)."
+      "a": "Eine `.svg`-Zeichnung öffnet sich in der [SVG-Vektorgrafik-App](apps/svg). Datei › Öffnen mit › Code & Text zeigt den XML-Quelltext neben einer Bildvorschau. Eine `.musicxml`-Partitur öffnet sich in der [App „Musik & Noten“](apps/music)."
     }
   ]
 }

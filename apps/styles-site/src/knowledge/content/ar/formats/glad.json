@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "يفتح التصاميم ويصدّر PNG وJPG وPDF وSVG وHTML والفيديو وGIF المتحرك."
+      "text": "يفتح التصميمات ويصدّر PNG وJPG وPDF وSVG وHTML والفيديو وGIF أو APNG أو WebP متحركا."
     },
     {
       "app": "slides",

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporta",
-      "text": "PowerPoint (`.pptx`), documentos de apoyo en Word, PDF, PNG, JPG, vídeo (MP4 o WebM), GIF animado, HTML, SVG y `.glad`, desde Archivo › Exportar diseño"
+      "text": "PowerPoint (`.pptx`), documentos para el público en un archivo de Word, PDF, PNG, JPG, vídeo (MP4 o WebM), GIF, APNG o WebP animado, HTML, una composición HyperFrames, SVG y `.glad`, desde Archivo › Exportar diseño"
     },
     {
       "label": "Guardar como",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Patrón de diapositivas y diseños",
-      "text": "Ver › Patrón de diapositivas edita el patrón y sus diseños; las diapositivas siguen los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas."
+      "text": "El botón **Patrón de diapositivas** de la barra de estado muestra el patrón y sus diseños en lugar de las diapositivas. Al cerrarlo, las diapositivas reflejan los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas."
     },
     {
       "glyph": "film",
       "title": "Vídeo y GIF animado",
-      "text": "Exporta la presentación como vídeo MP4 o WebM o GIF animado, reproduciendo animaciones y transiciones como en la presentación."
+      "text": "Exporta la presentación como vídeo MP4 o WebM. Las animaciones y transiciones se reproducen igual que al presentar, y la pista de audio incluye los sonidos, la música de fondo y los clips de la presentación. Un GIF, APNG o WebP animado conserva el movimiento sin sonido."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Comentarios y Buscar y reemplazar",
-      "text": "Deja comentarios en diapositivas y busca o reemplaza texto en toda la presentación."
+      "title": "Imágenes, comentarios y búsqueda y reemplazo",
+      "text": "Añade comentarios a las diapositivas y busca o reemplaza texto en toda la presentación. La barra de herramientas de la imagen incluye **Quitar fondo**. Su opción Quitar con un clic detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo (unos 5 MB, descargados una sola vez del sitio de GladOffice). **Editar imagen** abre la [aplicación Imagen](apps/image) sobre la diapositiva."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Guardar y exportar",
       "paragraphs": [
         "Una presentación nueva se guarda como `.glad`, el formato de GladOffice que conserva todo lo que hace el editor. Una presentación abierta desde PowerPoint se guarda como PowerPoint. Siempre puedes exportar al otro formato: PowerPoint desde Archivo › Exportar diseño, o **Archivo de proyecto** para `.glad`.",
-        "Algunas funciones solo existen en `.glad`: por ejemplo, grosores de fuente distintos de normal y negrita, y la animación de máquina de escribir, que pasa a ser un barrido en PowerPoint. La exportación indica cuántos elementos no pudo escribir."
+        "Algunas funciones solo existen en `.glad`: por ejemplo, grosores de fuente distintos de normal y negrita, y la animación de máquina de escribir, que pasa a ser un barrido en PowerPoint. La exportación indica cuántos elementos no pudo escribir.",
+        "Al exportar a MP4 se usa audio AAC si el navegador puede codificarlo; de lo contrario, se usa Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "¿La vista del moderador necesita dos pantallas?",
       "a": "No, pero está pensada para ellas. La vista del público se abre en otra ventana; arrástrala al proyector y pulsa F allí para verla a pantalla completa."
-    },
-    {
-      "q": "¿La exportación de vídeo tiene sonido?",
-      "a": "Todavía no. La exportación de vídeo solo escribe la imagen y un aviso lo indica cuando la presentación tiene clips."
     },
     {
       "q": "¿Puede el público introducir números en una diapositiva?",

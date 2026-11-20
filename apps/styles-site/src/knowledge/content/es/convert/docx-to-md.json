@@ -48,6 +48,9 @@
     },
     {
       "text": "Una imagen que Markdown no puede incrustar se convierte en su texto alternativo y las notas lo indican."
+    },
+    {
+      "text": "Los cambios con seguimiento que queden pendientes se guardan como aceptados: se mantiene el texto insertado y desaparece el eliminado."
     }
   ],
   "sections": [

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Tô màu",
-      "text": "28 ngôn ngữ, từ Markdown, HTML, JSON, Python đến C, Go, Rust, SQL, LaTeX, cùng `Dockerfile` và `Makefile` nhận diện theo tên"
+      "text": "28 ngôn ngữ, từ Markdown, HTML, JSON và Python đến C, Go, Rust, SQL và LaTeX; nhận dạng `Dockerfile` và `Makefile` theo tên"
     },
     {
       "label": "Cũng mở",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Xem trước Markdown và HTML",
-      "text": "Tệp Markdown, HTML và SVG có bản xem trước kết xuất cạnh mã nguồn, cập nhật khi bạn gõ. Nút **Xem trước** tắt bản xem này."
+      "text": "Tệp Markdown, HTML và SVG có bản xem trước đã dựng bên cạnh mã nguồn, cập nhật khi bạn nhập. Nút **Xem trước** tắt phần xem trước. SVG mặc định mở trong [ứng dụng SVG](apps/svg); dùng Tệp › Mở bằng › Mã và văn bản để xem mã nguồn ở đây."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Dàn ý tệp Markdown",
-      "text": "**Dàn bài** liệt kê các tiêu đề Markdown và nhảy đến tiêu đề bạn chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo tiêu đề đó và trở thành Markdown."
+      "text": "Menu **Dàn ý** liệt kê tiêu đề của tệp Markdown và chuyển đến tiêu đề bạn chọn. Nếu dòng đầu của tệp mới là tiêu đề, tệp nhận tên đó và trở thành Markdown."
     },
     {
       "glyph": "printer",
       "title": "In và lưu thành PDF",
-      "text": "Tệp › In in bản xem trước kết xuất của Markdown, HTML, SVG, hoặc chính văn bản với tệp khác. Trong hộp thoại in của trình duyệt, bạn có thể chọn lưu PDF."
+      "text": "Tệp › In… in bản xem trước đã dựng cho Markdown, HTML và SVG; với tệp khác thì in chính nội dung văn bản. Trong hộp thoại in của trình duyệt, bạn có thể chọn lưu thành PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI đọc và sửa tệp",
-      "text": "Sau khi bạn thêm nhà cung cấp AI, trợ lý đọc và sửa tệp đang mở. Chỉnh sửa của AI là chỉnh sửa thông thường có thể hoàn tác."
+      "text": "Sau khi thêm khóa của nhà cung cấp AI, trợ lý có thể đọc và sửa tệp đang mở. Tác nhân bạn kết nối qua MCP hoặc dòng lệnh cũng có thể làm vậy. Bạn có thể hoàn tác các thay đổi như chỉnh sửa thông thường."
     }
   ],
   "sections": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie. Ga voor een korte GIF naar één dia of verberg de dia's die je niet nodig hebt."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie. Ga voor een korte GIF naar één dia of verberg de dia's die je niet nodig hebt."
     },
     {
       "title": "Geanimeerde GIF kiezen",
-      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Geanimeerde GIF**. Kies een resolutie van 360, 480 of 720, 10 of 15 fps, het aantal seconden per dia en Pagina's."
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Geanimeerde GIF**. Laat **Exporteren als** op GIF staan en stel **Resolutie** in op 360p, 480p of 720p en **Framesnelheid** op 10 of 15 fps. Kies daarna **Seconden per pagina** en **Pagina's**."
     },
     {
       "title": "Exporteren",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Hoe houd ik de GIF klein?",
-      "a": "Gebruik 360 of 480 en 10 fps, exporteer alleen de benodigde dia's en houd het aantal seconden per dia laag."
+      "a": "Gebruik 360p of 480p en 10 fps. Exporteer alleen de dia's die je nodig hebt en houd het aantal seconden per pagina laag."
+    },
+    {
+      "q": "Gebruikt Batchconversie de instellingen van het dialoogvenster?",
+      "a": "Bij **Instellingen** › **Geanimeerde GIF** zijn de beginwaarden groter: 720 px breed op 15 fps, tegenover 480p en 10 fps in het dialoogvenster. Bij Batchconversie gaat het om de breedte van de GIF, niet om de korte zijde van de dia. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG en geanimeerde WebP",
+      "paragraphs": [
+        "Hetzelfde dialoogvenster biedt bij **Exporteren als** nog twee geanimeerde indelingen. **APNG** behoudt alle kleuren en transparantie, maar is groter en krijgt de extensie `.png`. **WebP** behoudt alle kleuren en is kleiner. Het wordt alleen aangeboden als de browser WebP kan schrijven, dus niet in Safari. Beide herhalen en hebben net als GIF geen geluid."
+      ]
     }
   ]
 }

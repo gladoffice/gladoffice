@@ -94,7 +94,6 @@
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
   import { getEditor } from '../../store/editor.svelte'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
-  import { platformKeys } from '../../utils/platform-keys'
   const editor = getEditor()
   const { t } = editor
 
@@ -110,7 +109,7 @@
     rows: [
       ...group.rows.map(([shortcut, action]) => ({
         label: t(action),
-        keys: [platformKeys(t(shortcut))],
+        keys: [platformShortcuts(t(shortcut), normalizeLang(editor.locale))],
       })),
       // the command search's key (docs/spec/command-search.md, Keys)
       ...(group.labelKey === 'shortcuts.group.view'

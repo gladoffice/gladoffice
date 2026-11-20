@@ -55,7 +55,7 @@
     },
     {
       "q": "Czy mogę połączyć kilka CSV w jeden PDF?",
-      "a": "Tak. W [aplikacji PDF](apps/pdf) wybierz Połącz pliki i dodaj CSV; każdy zostanie skonwertowany tym samym eksportem."
+      "a": "Tak. W [aplikacji PDF](apps/pdf) wybierz Strona główna › Utwórz › Połącz pliki i dodaj pliki CSV. Każdy z nich zostanie przekonwertowany tą samą funkcją eksportu."
     }
   ],
   "related": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como JPEG",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo. Archivo › Guardar escribiría un PNG."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. En **Opciones de JPEG**, el control de **Calidad** va de 1 a 100, empieza en 90 y muestra el tamaño resultante. Pulsa **Aceptar** y elige dónde guardarlo. Archivo › Guardar crearía un PNG."
     }
   ],
   "kept": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako JPEG",
-      "text": "Zvolte **Soubor › Uložit jako…** a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost; stiskněte **OK**. Samotné **Uložit** u HEIC zapisuje PNG, proto použijte Uložit jako."
+      "text": "Zvolte **Soubor › Uložit jako…** a v poli **Typ souboru** vyberte **Obrázek JPEG (.jpg)**. **Možnosti JPEG** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 90) a výslednou velikost souboru. Klikněte na **OK**. Prosté **Uložit** by z fotografie HEIC vytvořilo PNG, proto použijte Uložit jako."
     },
     {
       "title": "Vyberte místo uložení",

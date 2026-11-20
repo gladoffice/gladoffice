@@ -47,8 +47,8 @@ import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib
 import { makeModel } from '../src/knowledge/lib/model'
 import { appNameHtml, chips, iconLinks } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
-  escapeHtml,
   linkTargets,
   renderText,
   targetKind,
@@ -380,8 +380,8 @@ describe('knowledge site', () => {
     // English stays the default, and the pages' data (.cache/knowledge.json) has the languages
     expect(APPS.nameOf('doc')).toBe(DATA.labels.docs)
     expect(APPS.nameOf('doc', 'de')).not.toBe(APPS.nameOf('doc'))
-    expect(appNameHtml('doc', 'de')).toBe(escapeHtml(APPS.nameOf('doc', 'de')))
-    expect(appNameHtml('doc')).toBe(escapeHtml(APPS.nameOf('doc')))
+    expect(appNameHtml('doc', 'de')).toBe(escapeMarkup(APPS.nameOf('doc', 'de')))
+    expect(appNameHtml('doc')).toBe(escapeMarkup(APPS.nameOf('doc')))
   })
 
   it('chips and linked format icons are left to right', () => {

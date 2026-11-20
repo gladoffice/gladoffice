@@ -811,7 +811,7 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
+  Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
   Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
@@ -1096,6 +1096,35 @@ only`, `reduced motion keeps mobile app cards on page 1`
 the gallery`, `website cards stay 16:10 and scroll through the page on hover`,
     `reduced motion keeps website cards still`, `mobile app cards cycle through their
 screens on hover`, `reduced motion keeps mobile app cards on page 1`.
+  - **Video cards** (owner decision, 2026-11-20). A card of a template that opens as a video
+    (Landscape Video, Mobile Video and Story) shows the film's **poster**, a real frame at its
+    signature moment, instead of a live render of scene 1, on Home and in the gallery. The
+    poster and a 3-second muted looping **clip** that starts at exactly that frame are data
+    files beside the template files (architecture.md, Templates, Motion previews), reached
+    through the host's template library (`TemplateLibrary.motion`, which answers only for the
+    video categories). The poster is a lazy `<img loading="lazy" decoding="async">`, drawn once
+    the card is near the screen like a live render; it fills the box like the render does
+    (cover, top), so the card keeps its shape. A poster that fails to load (not produced yet)
+    gives way to the live render exactly as before. Mouse hover (pointer type `mouse`) or
+    keyboard focus (not a press) plays the clip: only then the card creates a
+    `<video muted loop playsinline autoplay preload="auto">` over the poster (nothing is
+    requested before), which fades in once it is actually playing, so the film starts from
+    the poster's frame. Pointer leave or blur pauses it and fades it out, then drops it (it
+    stops downloading), and the poster shows again. A clip that fails to load keeps the
+    poster, without a message. Touch: no hover play and no autoplay; a tap previews as
+    before. Reduced motion (`prefers-reduced-motion: reduce`, or the Motion setting at
+    Reduced or No motion, motion.md 1.5) never plays a clip. Nothing joins Home's or the
+    gallery's first open but the card's few lines. Acceptance: `a video card shows its poster
+instead of a live render`, `a poster that fails to load falls back to the live render`,
+    `hover plays the clip over the poster, and nothing is requested before`, `leaving
+stops the clip and shows the poster again`, `keyboard focus plays the clip and a press
+does not`, `a clip that fails to load keeps the poster`, `reduced motion never plays a clip,
+from the system or the Motion setting`, `a touch never plays a clip`, `other cards ask for
+no motion preview` (`packages/artboard/src/gallery/TemplateCard.test.ts`); end to end
+    (Chromium, `e2e/web/template-motion.spec.ts`, the poster and clip served by the test):
+    `hovering a video card plays its clip over the poster`, `leaving a video card stops the
+clip and shows the poster`, `reduced motion keeps video cards on their poster`, `Home's
+Video chip opens the video templates`.
   - Home and shell navigation links use inline SVG arrows with the other icons' round
     strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
     to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG
@@ -1248,7 +1277,20 @@ sizes, Any style and Clear bring every template back`.
     app, Flyer, Resume, Invitation, Infographic, Poster, Business card, Social story,
     Certificate, Social post), in that order: presentation, website and mobile app first (owner
     decision, 2026-10-22); poster after infographic and social post last (owner decision,
-    2026-10-31). The card changes once a day: each
+    2026-10-31). Right after the Mobile app card comes one fixed vertical video example (owner
+    decision, 2026-11-20), the same every day and in every language: the template
+    `SHELF_VIDEO` in `packages/templates/scripts/shelf-core.mjs` (one constant), a 9:16
+    Mobile Video whose catalogue entry is in `src/shelf.json`; it is a video card (Video cards,
+    above). The chips gain one entry after Mobile App: **Video**, the gallery's Video group
+    (Landscape Video, Mobile Video, Story; Category groups, below), named like its Home card
+    and linking to `#/templates?category=videos`. The video card and the Video chip show only
+    with Video on (Feature switches). Acceptance: `the Home strip shows the fixed video example
+right after the mobile app card`, `the video example is a Home shelf candidate in every
+language` (`packages/templates/src/shelf-core.test.ts`), `Home's Video chip follows Mobile
+App and opens the video group` (`apps/web/tests/components/template-shelf.test.ts`), `the Video chip comes right after
+Mobile App, and only with Video on` (`apps/web/tests/template-counts.test.ts`), `a chip
+of a category group is named like the group` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
+    The other cards change once a day: each
     category and interface language has a rotation of up to 15 templates, its pool,
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
@@ -2570,7 +2612,7 @@ keep their own controls in the top bar.
   - **The file.** `gladoffice-settings-<YYYY-MM-DD>.json`, saved like an exported document
     (`platform.files.export`): `{ "gladoffice-settings": 1, "exported": <ISO time>,
     "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
-    "stored": {<key>: <value>}, "updateMode": … } }, "recent": [...] }`. The categories:
+    "stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
     **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
     name, Motion), **home** (the Home layout: card and section order and what is hidden, and
     the recent files' sort), **appearance** (theme and interface language), **ocr** (the
@@ -2586,9 +2628,6 @@ keep their own controls in the top bar.
     (connected hosts, the page bridge), signatures and trusted certificates, reading
     positions, recent-use lists, caches, the session and thumbnails. A line under the button
     says "AI provider keys are never exported."
-  - **Include the recent-files list (names only)**, a checkbox, off by default: the names,
-    kinds, sizes and dates of the recent files, for the reader's own record; an import shows
-    it and restores nothing from it (a name without its file opens nothing).
   - **Also back up documents stored in this browser**, a checkbox, off by default (the web
     app only): the export becomes a zip, `gladoffice-backup-<YYYY-MM-DD>.zip`, with
     `settings.json` and the documents of the browser's storage, each as its bytes and a
@@ -2781,7 +2820,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
     (`offlineDownloadGroups`): **App & editors** (the shell's and the editors' files,
     `gladoffice-shell-<version>` and `gladoffice-assets-<version>`), **Templates, pictures &
     fonts** (`gladoffice-templates`, `gladoffice-fonts`) and **Tool files (older formats,
-    OCR, background removal, AI fill)** (`gladoffice-convert`, `gladoffice-ocr`,
+    OCR, background removal, AI fill, speech)** (`gladoffice-convert`, `gladoffice-ocr`,
     `gladoffice-cutout`, which also holds the AI fill model, and speech's `gladoffice-tts`
     with the shared runtime's `gladoffice-ort`). A part of 0 is left out, and
     the whole breakdown where the Cache API is not available.
@@ -3184,8 +3223,9 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
   its model and launcher. Home has no dock.
-- **Editors without an agent surface** (Code, Design, Slides today) show a short note
-  in the open dock instead of a composer.
+- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
+  Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
+  show a short note in the open dock instead of a composer.
 - **Opening.** The header toggle, the palette entry and an editor's own AI action open
   the dock and focus the composer. Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from

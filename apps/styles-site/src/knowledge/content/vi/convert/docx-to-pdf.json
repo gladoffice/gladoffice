@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Mở tài liệu Word",
-      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn **Tệp › Mở…** hoặc thả `.docx` lên trang. Tệp mở với bố trí trang như khi in. Thực hiện các sửa đổi cuối lúc này."
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn **Tệp › Mở…** hoặc thả tệp `.docx` lên trang. Tài liệu mở với bố cục phân trang như lúc in."
     },
     {
       "title": "Xuất thành PDF",
-      "text": "Chọn **Tệp › Xuất PDF**. GladOffice dàn từng trang và ghi PDF; tài liệu 40 trang mất vài giây trên máy đời mới."
-    },
-    {
-      "title": "Lưu PDF",
-      "text": "Chọn nơi lưu."
+      "text": "Chọn **Tệp › Xuất PDF**. GladOffice dàn từng trang và ghi PDF; tài liệu 40 trang mất vài giây trên máy tính đời gần đây. Sau đó chọn nơi lưu."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Liên kết web và email** vẫn bấm được."
+    },
+    {
+      "text": "**Dấu trang** cho Tiêu đề 1 đến Tiêu đề 6, lồng theo cấp và trỏ đến tiêu đề tương ứng. PDF mở với bảng dấu trang hiển thị sẵn."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Phân trang** có thể khác Word: ứng dụng Tài liệu tự dàn nên tài liệu dài có bố trí đặc biệt có thể ngắt dòng hoặc trang ở vị trí khác."
+    },
+    {
+      "text": "Tiêu đề bên trong bảng, hộp văn bản, đầu trang hoặc chân trang không tạo dấu trang. Đoạn văn chỉ là tiêu đề do kiểu danh sách đánh số cũng không có dấu trang."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Dùng **Gộp tệp** trong [ứng dụng PDF](apps/pdf): thêm Word, PDF, ảnh, bảng tính và trang chiếu, sắp thứ tự rồi tạo một PDF."
       ]
+    },
+    {
+      "h2": "Tùy chọn chuyển đổi hàng loạt",
+      "paragraphs": [
+        "Khi chuyển đổi hàng loạt, mỗi tệp Word tạo thành một PDF theo cách trên. Trong Cài đặt › PDF, **Tạo dấu trang từ tiêu đề** được bật sẵn; bỏ chọn để tạo PDF không có dàn ý. Mỗi PDF giữ kích thước từng trang của tài liệu gốc, nên không cần chọn khổ giấy."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Vì sao PDF lớn hơn bản Word tạo?",
-      "a": "GladOffice vẽ mỗi trang thành ảnh độ phân giải cao (192 dpi) rồi đặt văn bản thật lên trên. Cách này giữ trang đúng như bố trí trên màn hình trong mọi trình duyệt, nhưng trang nhiều hình chiếm chỗ hơn PDF vectơ thuần. Nếu cần giảm dung lượng, mở PDF trong [ứng dụng PDF](apps/pdf) và dùng **Nén**."
+      "a": "GladOffice dựng từng trang thành ảnh độ phân giải cao (192 dpi) rồi phủ văn bản thực lên trên. Kết quả giữ nguyên bố cục trên màn hình trong mọi trình duyệt, nhưng trang nhiều hình minh họa sẽ tốn chỗ hơn PDF thuần vectơ. Nếu cần giảm dung lượng, mở PDF trong [ứng dụng PDF](apps/pdf) và chọn Trang chủ › **Nén**."
     },
     {
       "q": "Phông chữ có hiển thị đúng không?",

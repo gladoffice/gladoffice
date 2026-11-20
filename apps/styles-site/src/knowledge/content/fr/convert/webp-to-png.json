@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en PNG",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image PNG (.png)** sous **Type de fichier**. Le volet **Options PNG** propose par défaut **Toutes les couleurs**, qui préserve chaque pixel. Appuyez sur **OK** et choisissez l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Seule la première image d’un WebP animé s’ouvre : le PNG est donc une image fixe."
+      "text": "Un WebP animé s’ouvre en plusieurs images et s’enregistre en PNG animé (APNG) avec les mêmes durées. Les logiciels qui ne lisent pas l’APNG affichent sa première image."
     },
     {
       "text": "Le PNG est généralement plus gros que le WebP, souvent plusieurs fois pour les photos."

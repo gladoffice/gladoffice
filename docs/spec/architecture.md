@@ -24,7 +24,7 @@
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
 | `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
 | `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
-| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognise text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
@@ -241,7 +241,7 @@ never stall in Converting`.
   (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
   the measurements and why further data trimming and code splitting were not kept.
   The packaged release is
-  `../convert-release-2026-10-15/convert`; set
+  `../convert-release-2026-11-13/convert`; set
   `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
   remains the baseline for the browser comparison tests.
   Acceptance: `LibreOffice's main thread converts each job from its message port`,
@@ -708,7 +708,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
   the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
   (`apps/web/config/shared-helpers.ts`), with one exception:
-  middle-click/in-app-clicks/app-kind: one lazy chunk loaded after first paint by the shell and
+  middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
   the editors (coordinator, owner-delegated, 2026-11-20); `tools/check-web-build.mjs` checks
   that it is in no first open (`middleClickOpeningErrors`). Command search is one lazy chunk too
   (`command-search`, `commandSearch` in `shared-helpers.ts`; owner, 2026-11-20): the popover,
@@ -809,6 +809,11 @@ when the page finished loading before the call`). The desktop app registers none
     runtime included) as its "Tool files" part, and its **Clear offline downloads** deletes
     them with the other offline downloads (shell.md, Install › Storage); the next use
     downloads again. The browser's own site settings also clear them.
+  - The desktop and mobile apps carry all of them in their embedded build, and neither
+    service worker keeps them (desktop.md, What the app carries; mobile.md): nothing
+    downloads there, and no dialog announces a
+    first-use download or shows download progress (`filesInApp`,
+    `@gladoffice/heavy-files/in-app`; desktop.md, Web-only features).
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
 immutable` (`/convert/*.gz`, `/pdf/tessdata/*`, `/cutout/*`, `/ort/*`, `/tts/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
@@ -834,7 +839,12 @@ opens offline after the converter was used once`.
   fallback answer `index.html`), which the browser rejects as a script.
   - **Reload once.** When a lazy script or style fails to load (Vite's
     `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
-    to import), the shell reloads the page to pick up the new release. Before reloading
+    to import), the shell reloads the page to pick up the new release. Vite sends
+    `vite:preloadError` for every failed `import()`, also for a lazy module that loaded and
+    then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
+    brings such an error back and the notice below would then stay after every reload
+    (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
+release`). Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in
@@ -1286,6 +1296,42 @@ the build check`), and when a build without the variable has no `dist/templates/
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
+  - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
+    `video`, `mobile-video` and `social-story`) has two data files, made by
+    `node packages/templates/tools/motion-previews.mjs <id…> | --all` (a new video template
+    gets its pair the same way): a poster `<id>.webp` (640 px on the long side, a real frame
+    at the film's signature moment) and a 3-second muted looping clip `<id>.mp4` (H.264
+    yuv420p, 360 px on the long side, 30 fps, faststart, no audio track, starting at exactly
+    the poster's frame; its last five frames blend back into the first, so the loop returns to
+    the poster without a jump). The frames are the video export's own (the CLI's `render
+    --time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
+    cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
+    packed folder (group `motion`, optional until its first pack is published; Large files
+    outside git, below). A build copies the folder, when present, into the template files'
+    `motion/` folder (`dist-tmpl/motion/`, served from tmpl0 in a deploy, or
+    `dist/templates/motion/`); dev servers and unit tests read the package's folder, like the
+    pictures. `motionPreview` (`packages/templates/src/pictures.ts`, beside `pictureUrl`) is
+    the one place that turns an id into these URLs, and the artboard reaches it only through
+    `TemplateLibrary.motion`. In a deploy build the main site's CSP adds the template origin
+    to `media-src` (and to `img-src`, as for the pictures); the template site's CORS and
+    CORP `cross-origin` already let the main site's COEP accept them. The service worker
+    leaves the clips to the network (browsers fetch video in ranges, which a cache cannot
+    hold) and keeps the posters in the template cache. Not on `thumb0`: the style site's
+    build rebuilds that site wholesale. A missing folder, or a missing file, is no error: a
+    card without a poster draws its live render. The production run keeps its manifest in
+    `packages/templates/src/motion-previews.json` (template id → `{ t, source }`: the poster
+    time in ms and whether it came from the film's plan, automatically or was checked); the
+    app does not read it. Without an entry the tool scores frames every 0.5 s (full: detail
+    and coverage; settled: little change from the frames around it; never the opening second
+    or the last 3 s) and writes a sheet of the best candidates to `.render/motion-sheets/` for
+    a check, which records the chosen moment as `checked`. Tool tests: `the automatic poster is
+a full, settled frame, never the opening or the end`, `the clip ends fading into its first
+frame, so the loop does not jump` (`packages/templates/tools/motion-previews.test.mjs`). Acceptance: `a motion preview is a video template's poster and clip, beside
+the template files in every build mode` (`packages/templates/src/template-site.test.ts`),
+    `copies the motion previews beside the template files when there are any`, `lets the
+main site play media from the template origin only`
+    (`apps/web/tests/template-site.test.ts`), `leaves motion clips to the network and keeps
+posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and `src/shelf.json`, the Home strip's daily rotation
     pools for every interface language, reduced to what a card needs (shell.md, Home ›
@@ -1574,6 +1620,9 @@ the picture site`, `a picture's name gives its picture site`).
     template files' `svg/library/`. It is optional until its first pack is published.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
     tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
+  - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
+    clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
+    until its first pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
@@ -2262,6 +2311,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
 | `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
 | `@gladoffice/ui/svelte/lazy-part`                            | `lazyPart`: a component loaded on first use (Docs and the artboard editor dialogs)    |
+| `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |

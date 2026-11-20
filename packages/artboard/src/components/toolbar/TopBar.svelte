@@ -146,9 +146,7 @@
 
     <button
       type="button"
-      title={isVideo(editor.doc)
-        ? t('Play full screen (Ctrl+Alt+P)')
-        : t('Present full screen (Ctrl+Alt+P)')}
+      title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
       aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
       data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
       onclick={() => (ui.presenting = true)}

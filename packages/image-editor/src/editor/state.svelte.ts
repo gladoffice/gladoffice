@@ -260,7 +260,12 @@ export class EditorState {
   activeLayer = $derived.by(() => {
     void this.version
     const layer = this.doc.layers[this.doc.active]
-    return { blend: layer?.blend, group: layer?.kind === 'group', adjustment: layer?.kind === 'adjustment', mask: Boolean(layer?.mask) }
+    return {
+      blend: layer?.blend,
+      group: layer?.kind === 'group',
+      adjustment: layer?.kind === 'adjustment',
+      mask: Boolean(layer?.mask),
+    }
   })
   activeOpacity = $derived.by(() => {
     void this.version
@@ -325,7 +330,7 @@ export class EditorState {
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
-    return row ? formatCombo(row.keys[0]!, IS_MAC) : ''
+    return row ? formatCombo(row.keys[0]!, IS_MAC, this.code) : ''
   }
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!

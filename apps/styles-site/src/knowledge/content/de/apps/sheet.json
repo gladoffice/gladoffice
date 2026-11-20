@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Diagramme und Sparklines",
-      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Kombinationsdiagramme oder Empfohlene Diagramme aus der Auswahl ein. Sparklines zeichnen kleine Linien-, Säulen- oder Gewinn/Verlust-Diagramme in einer Zelle."
+      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Verbunddiagramme ein oder nutzen Sie die für Ihre Auswahl empfohlenen Diagramme. Unter „Diagrammentwurf“ ändern Sie Typ, Layout und Farben. Im **Formatbereich** stellen Sie Legende, Datenbeschriftungen, Gitternetzlinien sowie Minimum und Maximum der Wertachse ein. Sparklines zeigen ein kleines Linien-, Säulen- oder Gewinn/Verlust-Diagramm in einer Zelle."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formatierung wie in Excel",
-      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und Bedingte Formatierung. Zellen formatieren enthält dieselben Tabs wie Excel: Zahlen, Ausrichtung, Schriftart, Rahmen, Füllung und Schutz."
+      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und bedingte Formatierung mit Datenbalken, Farbskalen und Symbolsätzen. „Zellen formatieren“ enthält wie Excel die Registerkarten Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz."
     },
     {
       "glyph": "funnel",
       "title": "Daten sortieren, filtern und bereinigen",
-      "text": "Der Tab Daten enthält Sortieren, Benutzerdefiniertes Sortieren…, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis und Zielwertsuche."
+      "text": "Unter „Daten“ finden Sie Sortieren, benutzerdefiniertes Sortieren, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis, Gruppieren und Zielwertsuche. **Aus Text/CSV** importiert eine Textdatei. **Arbeitsmappen zusammenführen** fügt die Tabellenblätter anderer Excel-Dateien zur aktuellen Mappe hinzu."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON und HTML",
-      "text": "Eine `.json`-Liste von Datensätzen öffnet sich mit Datei › Öffnen mit als Tabellenblatt. Speichern schreibt sie wieder als JSON. Speichern unter… bietet JSON für das aktive Blatt. HTML exportieren… schreibt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
+      "text": "Eine Liste von Datensätzen im Format `.json` lässt sich über Datei › Öffnen mit als Tabellenblatt öffnen und als JSON zurückspeichern. „Speichern unter“ schreibt das aktive Blatt als JSON, CSV oder TSV. „HTML exportieren…“ erstellt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Blatt schützen, Arbeitsmappe schützen und Bereiche zur Bearbeitung freigeben stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
     },
     {
-      "glyph": "file-cog",
-      "title": "Makros bleiben erhalten",
-      "text": "Eine `.xlsm`-Arbeitsmappe wird als `.xlsm` mit unveränderten Makros geöffnet und gespeichert. GladOffice führt sie niemals aus."
+      "glyph": "image-minus",
+      "title": "Bilder und Hintergrundentfernung",
+      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät. **Nach Farbe** entfernt eine ausgewählte Farbe. Das Modell (etwa 5 MB) wird einmalig von der GladOffice-Website geladen und bleibt offline verfügbar. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "KI-Prüfung, KI-Analyse und Übersetzen",
-      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, erscheinen KI-Prüfung und KI-Analyse im Tab Start und Übersetzen im Tab Überprüfen."
+      "title": "KI-Assistent",
+      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, erscheinen „KI-Prüfung“ und „KI-Analyse“ unter „Start“ sowie „Übersetzen“ unter „Überprüfen“. Der Assistent oder ein per MCP oder Befehlszeile verbundener Agent kann auch Achsenintervalle festlegen, Reihen auf eine Sekundärachse legen oder eine lineare Trendlinie einfügen."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Speichern und exportieren",
       "paragraphs": [
         "Beim Speichern einer `.xlsx`-Datei werden Ihre Änderungen in die Originaldatei geschrieben. Unveränderte Bestandteile, etwa Diagramme, die die App nicht bearbeiten kann, bleiben erhalten. Am Ende prüft eine Kompatibilitätsprüfung und korrigiert, was Excel ablehnen oder reparieren würde.",
-        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob Sie das Textformat behalten oder als `.xlsx` speichern möchten."
+        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob Sie das Textformat behalten oder als `.xlsx` speichern möchten.",
+        "Eine `.xlsm`-Arbeitsmappe wird als `.xlsm` mit unveränderten Makros gespeichert. GladOffice führt diese nie aus."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Eine `.xlsb`-Datei öffnet sich als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten. Andere Formatierungen werden nicht übernommen."
         },
         {
-          "text": "Kann der Dokumentkonverter nicht laufen, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten."
+          "text": "Kann der Dokumentkonverter nicht ausgeführt werden, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie mit ihren Werten und Datumsformaten. Bei `.ods` bleiben Formeln erhalten. Bei `.xls` werden die meisten Formeln als Werte übernommen."
         },
         {
           "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Legen Sie für größere Blätter einen Druckbereich fest."
-        },
-        {
-          "text": "Apple-Numbers-Dateien werden in der Beta-Version unterstützt.",
-          "coming": true
         }
       ]
     }

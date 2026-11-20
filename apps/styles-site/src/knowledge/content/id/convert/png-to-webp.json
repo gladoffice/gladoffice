@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WebP",
-      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Gambar WebP (.webp)** di **Simpan sebagai jenis**. Kartu **Opsi WebP** menampilkan penggeser **Kualitas** dari 1 hingga 100, dengan nilai awal 90, serta ukuran berkas hasilnya. Centang **Tanpa kehilangan** untuk mempertahankan semua piksel. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "WebP ditulis lossy pada kualitas pilihan Anda, bukan lossless. Teks halus dan garis tipis mungkin sedikit melembut."
+      "text": "Kualitas WebP mengikuti pilihan Anda dan sebagian data hilang, kecuali jika Anda mencentang **Tanpa kehilangan**. Kompresi yang menghilangkan data dapat sedikit mengaburkan teks halus dan garis tipis."
     },
     {
-      "text": "Enkoder WebP bawaan browser menulis berkas. Chrome, Edge, dan Firefox memilikinya. Safari tidak: di sana berkas berupa data PNG dengan nama `.webp`, jadi pakai browser lain untuk konversi ini."
+      "text": "WebP dengan kehilangan data dibuat oleh pengode browser, sedangkan mode tanpa kehilangan data menggunakan pengode GladOffice. Safari sama sekali tidak dapat menulis WebP sehingga Simpan Sebagai tidak menawarkannya. Gunakan Chrome, Edge, atau Firefox untuk konversi ini."
     },
     {
       "text": "PNG 16-bit disimpan dengan 8 bit per kanal, batas yang dimuat WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Aplikasi Gambar menulis WebP lossy",
+      "h2": "WebP dengan atau tanpa kehilangan data",
       "paragraphs": [
-        "WebP memiliki mode lossless, tetapi aplikasi Gambar menulis WebP lossy. Untuk tangkapan layar teks dan seni piksel yang harus tetap persis, pertahankan PNG."
+        "WebP dengan kehilangan data menghasilkan berkas terkecil untuk foto dan grafik besar. Untuk tangkapan layar teks dan seni piksel yang perlu dipertahankan persis, centang **Tanpa kehilangan**. WebP akan mempertahankan setiap piksel PNG dan penggeser kualitas dinonaktifkan."
       ]
     }
   ],

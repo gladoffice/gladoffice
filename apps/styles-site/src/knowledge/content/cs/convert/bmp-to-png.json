@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte soubor",
-      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek PNG (.png)**. Samotné Soubor › Uložit by znovu zapsalo BMP."
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Typ souboru** vyberte **Obrázek PNG (.png)** a v **Možnostech PNG**, kde jsou předvoleny **Plné barvy**, klikněte na **OK**. Příkaz Soubor › Uložit by obrázek znovu zapsal jako BMP."
     },
     {
       "title": "Vyberte umístění",

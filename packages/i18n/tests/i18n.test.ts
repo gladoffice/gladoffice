@@ -236,6 +236,29 @@ describe('macShortcutsToWin', () => {
   })
 })
 
+describe('platformShortcuts', () => {
+  it('the shortcut formatter writes the Mac, Windows and Linux forms', () => {
+    // Mac: the glyphs as written, in ⌃⌥⇧⌘ order with no "+", a hyphen before a mouse word
+    expect(platformShortcuts('Save as (⇧⌘S)', 'en', true)).toBe('Save as (⇧⌘S)')
+    expect(platformShortcuts('⌃⌥⇧⌘K', 'en', true)).toBe('⌃⌥⇧⌘K')
+    expect(platformShortcuts('⌥-drag to copy', 'en', true)).toBe('⌥-drag to copy')
+    // Windows and Linux (one form: no Apple keyboard): Ctrl, Alt, Shift order and "+"
+    for (const system of ['Win32', 'Linux x86_64']) {
+      expect(isApplePlatform(undefined, system)).toBe(false)
+      expect(platformShortcuts('Save as (⇧⌘S)', 'en', false)).toBe('Save as (Ctrl+Shift+S)')
+      expect(platformShortcuts('⌃⌥⇧⌘K', 'en', false)).toBe('Ctrl+Alt+Shift+K')
+      expect(platformShortcuts('⌥-drag to copy', 'en', false)).toBe('Alt+drag to copy')
+    }
+    expect(isApplePlatform(undefined, 'MacIntel')).toBe(true)
+    // the UI language's key names off the Mac, the glyphs unchanged on it
+    expect(platformShortcuts('⇧-click, ⌘⏎', 'de', false)).toBe('Umschalt+click, Strg+Eingabetaste')
+    expect(platformShortcuts('⇧-click, ⌘⏎', 'de', true)).toBe('⇧-click, ⌘⏎')
+    // a minus key stays a key
+    // the minus and plus keys stay keys
+    expect(platformShortcuts('⌘= / ⌘- / ⌘+', 'en', false)).toBe('Ctrl+= / Ctrl+- / Ctrl++')
+  })
+})
+
 describe('shortcut rewrite order', () => {
   it('rewrites the template before interpolation so values keep their glyphs', () => {
     const template = 'Saved {name} (⌘S)'

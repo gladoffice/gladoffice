@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "¿GladOffice convierte .tex a PDF?",
-      "a": "No. Requiere un programa TeX como pdfLaTeX. Archivo › Imprimir… en Código y texto imprime el código fuente, no el documento compuesto."
+      "a": "No. Para eso hace falta un programa TeX como pdfLaTeX. Archivo › Imprimir… en Código y texto imprime el código fuente, no el documento compuesto."
     },
     {
       "q": "¿Revisar ortografía puede omitir comandos LaTeX?",

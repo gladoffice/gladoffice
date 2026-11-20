@@ -130,7 +130,7 @@
     },
     {
       "q": "Jak zmenším JPG?",
-      "a": "Uložte ho znovu jako JPEG s nižší kvalitou: dialog Kvalita zobrazuje velikost souboru při posouvání posuvníku. Obrázek › Velikost obrázku ho zmenší v pixelech."
+      "a": "Uložte obrázek znovu jako JPEG v nižší kvalitě. Panel **Možnosti JPEG** při posunu jezdce ukazuje velikost souboru. Obrázek › Velikost obrázku… zmenší rozměry v pixelech."
     }
   ],
   "related": [

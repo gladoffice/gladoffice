@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Czy mogę przekonwertować kolekcję czcionek TTC?",
-      "a": "Nie. Aplikacja Czcionka otwiera tylko pojedyncze czcionki i informuje „Kolekcje czcionek nie są obsługiwane”."
+      "a": "Tylko pierwszą czcionkę. Plik `.ttc` otwiera się jako pierwsza czcionka z kolekcji, a Zapisz jako zapisuje tylko tę czcionkę w formacie WOFF2. Pozostałe czcionki z kolekcji nie są konwertowane."
     }
   ]
 }

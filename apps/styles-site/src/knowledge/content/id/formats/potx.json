@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengedit templat itu sendiri?",
-      "a": "Tidak sebagai `.potx`: GladOffice membuka templat tetapi tidak menulisnya. Anda dapat mengubah master presentasi baru melalui Tampilan › Master Slide lalu menyimpan sebagai PPTX."
+      "a": "Tidak sebagai `.potx`: GladOffice dapat membuka templat, tetapi tidak dapat menulisnya. Anda dapat mengubah master presentasi baru dengan tombol Master Slide di bilah status dan menyimpannya sebagai PPTX."
     },
     {
       "q": "Apakah master dan tata letak dipertahankan?",

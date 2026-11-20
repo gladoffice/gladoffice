@@ -1,6 +1,6 @@
 {
   "title": "Đổi WebM sang MP4 miễn phí, không tải lên | GladOffice",
-  "description": "Lưu bản ghi WebM thành MP4 trên thiết bị. Có thể cắt đoạn trước. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và những gì có thể không phát được.",
+  "description": "Lưu bản ghi màn hình và trình duyệt WebM thành MP4 với video H.264 trên thiết bị. Có thể xén trước. Miễn phí, không tải lên, không cần tài khoản.",
   "h1": "Đổi WebM sang MP4",
   "lead": "Đổi bản ghi WebM thành tệp MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Kích thước ảnh của bản ghi."
+      "text": "Kích thước hình ảnh gốc của bản ghi, miễn là bộ mã hóa H.264 của trình duyệt hỗ trợ."
     },
     {
-      "text": "Khi lưu toàn bộ video: hình ảnh VP9, VP8 hoặc AV1 được sao chép mà không mã hóa lại."
+      "text": "Toàn bộ thời lượng video hoặc chỉ phần nằm giữa hai mốc do bạn chọn bằng “Đặt điểm đầu” và “Đặt điểm cuối”."
     },
     {
-      "text": "Âm thanh Opus hoặc Vorbis được sao chép vào MP4."
+      "text": "Âm thanh được giữ ở dạng AAC nếu trình duyệt mã hóa được, nếu không thì dùng Opus."
     }
   ],
   "changes": [
     {
-      "text": "Vì MP4 chứa được VP9, VP8 và AV1, toàn bộ video giữ codec đó thay vì thành H.264. Trình phát yêu cầu H.264, như một số điện thoại cũ, TV và trình chỉnh sửa, có thể không phát được. Hiện chưa thể chọn H.264."
+      "text": "Hình ảnh VP9, VP8 hoặc AV1 luôn được mã hóa lại thành H.264, kiểu mã hóa quen thuộc với trình phát MP4, điện thoại và trình chỉnh sửa. Chất lượng giảm phần nào."
     },
     {
-      "text": "Đoạn không bắt đầu chính xác ở khung hình chính được mã hóa lại thành H.264."
+      "text": "Nếu bộ mã hóa không hỗ trợ kích thước bản ghi, MP4 được thu nhỏ cho vừa 1920 × 1080 và ứng dụng hiển thị thông báo."
     },
     {
       "text": "Bỏ độ trong suốt trong WebM VP9 hoặc VP8."
     },
     {
       "text": "Trong trình duyệt không có WebCodecs, video được ghi trong lúc phát: lưu mất thời gian bằng video và hình ảnh được mã hóa lại."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Nếu MP4 không phát được ở đâu đó",
-      "paragraphs": [
-        "Ứng dụng Video sao chép hình ảnh của WebM vào MP4 và hiện không có thiết lập mã hóa lại toàn bộ video thành H.264. Nếu chương trình cần H.264, MP4 có thể không mở được ở đó. Hầu hết trình duyệt và nhiều trình phát phương tiện phát được chính WebM."
-      ]
     }
   ],
   "related": [

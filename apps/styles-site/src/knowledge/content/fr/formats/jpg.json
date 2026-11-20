@@ -130,7 +130,7 @@
     },
     {
       "q": "Comment réduire la taille d’un JPG ?",
-      "a": "Réenregistrez-le en JPEG avec une qualité inférieure : la boîte de dialogue Qualité affiche la taille pendant le déplacement du curseur. Image › Taille de l’image… réduit ses dimensions en pixels."
+      "a": "Réenregistrez l’image en JPEG avec une qualité inférieure : le volet **Options JPEG** indique la taille du fichier lorsque vous déplacez le curseur. Image › Taille de l’image… réduit ses dimensions en pixels."
     }
   ],
   "related": [

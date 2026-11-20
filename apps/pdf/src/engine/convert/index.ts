@@ -4,4 +4,4 @@ export { pictureToImage, type PictureDecoder } from './pictures';
 export { renderPages, renderPagesToPng } from './pdfToImages';
 export { extractImages, imagePlacements, type ExtractImagesOptions } from './extractImages';
 export { documentText } from './text';
-export { encodeRgbaAsPng } from './png';
+export { encodeRgbaAsPng } from '../text/util/externalImageEdit';

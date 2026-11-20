@@ -21,7 +21,7 @@
     },
     {
       "label": "Esportazione video",
-      "text": "MP4 o WebM a 720p, 1080p o nelle dimensioni del video, 30 o 60 fotogrammi al secondo"
+      "text": "MP4 o WebM a 720p, 1080p o nelle dimensioni originali del video, a 30 o 60 fotogrammi al secondo; anche animazioni GIF, APNG o WebP"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Gli effetti di entrata, enfasi, uscita e ciclo appaiono come segmenti nella riga di ogni elemento, dove puoi trascinarli per cambiarne i tempi. Le scene hanno transizioni e il comando Anima automaticamente questa scena imposta i tempi di un'intera scena."
     },
     {
+      "glyph": "step-forward",
+      "title": "Fotogrammi chiave",
+      "text": "**Aggiungi fotogramma chiave**, sulla riga di un elemento, imposta posizione, scala, rotazione, opacità, sfocatura, inclinazione e ritaglio nel punto della testina di riproduzione. Ogni fotogramma chiave ha la propria curva di interpolazione. Il movimento dell’elemento avviene tra un fotogramma chiave e l’altro."
+    },
+    {
       "glyph": "music",
       "title": "Musica, effetti sonori e voce",
-      "text": "Tre corsie audio: Musica dalla libreria o da un tuo file, Effetti sonori integrati e Voce, registrata dal microfono mentre il video scorre. Ogni clip ha volume, dissolvenze e ripetizione ciclica."
+      "text": "Ci sono tre tracce audio: Musica, dalla libreria musicale o da un tuo file; Effetti sonori integrati; Voce, registrata dal microfono, caricata o generata da testo. Ogni clip ha volume, dissolvenze, ripetizione in loop e velocità. Su una clip musicale, **Abbassa il volume durante il parlato** attenua la musica quando qualcuno parla."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narrazione da testo",
+      "text": "Nella traccia Voce, **+** › **Genera narrazione da testo…** legge il copione ad alta voce con il modello integrato Kokoro. Scegli tra 8 voci in cinese e 4 in inglese e imposta la velocità. Premi **Anteprima** per ascoltare l’inizio, poi **Genera**. La narrazione viene inserita nel punto della testina di riproduzione con sottotitoli sincronizzati parola per parola."
     },
     {
       "glyph": "captions",
       "title": "Sottotitoli",
-      "text": "Aggiungi righe di sottotitoli nella loro corsia o importa un file `.srt` o `.vtt`. Vengono impressi nel video esportato e **File di sottotitoli** salva anche un `.srt` accanto al video."
+      "text": "Aggiungi le righe di sottotitoli nella traccia dedicata o importa un file `.srt` o `.vtt`. Puoi esportare in entrambi i formati. **Stile sottotitoli…** imposta carattere, dimensione e colori. Con **Parole pronunciate** e **Parole rimanenti** i sottotitoli si evidenziano parola per parola. I sottotitoli vengono impressi nel video esportato; **File di sottotitoli (.srt)** salva anche un `.srt` accanto al video."
     },
     {
       "glyph": "scissors",
-      "title": "Clip video e audio",
-      "text": "Un file video o audio inserito in una scena viene riprodotto automaticamente mentre è visibile. Rifilalo, dividilo alla testina con S e imposta velocità da 0.25× a 4×, volume e dissolvenze."
+      "title": "Clip video",
+      "text": "Un file video inserito in una scena parte da solo quando appare. Puoi ritagliarlo, dividerlo con S nel punto della testina di riproduzione, silenziarlo e regolarne velocità (da 0,25× a 4×), volume e dissolvenze. Se aggiungi un file audio, va nella traccia Musica."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "La velocità di una clip ne cambia anche l'intonazione; non c'è variazione temporale a intonazione costante."
         },
         {
-          "text": "Niente chroma key né fotogrammi chiave per le proprietà sulla tela."
+          "text": "Il chroma key non è disponibile. I fotogrammi chiave animano posizione, scala, rotazione, opacità, sfocatura, inclinazione e ritaglio, ma non le altre proprietà, come i colori."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Posso aprire un MP4 e modificarlo qui?",
       "a": "Non come file autonomo. Inserisci l'MP4 in una scena come clip, poi rifilalo, dividilo e acceleralo lì. L'esportazione è un nuovo video; il tuo MP4 non viene modificato."
+    },
+    {
+      "q": "Che cosa scarica la narrazione da testo e in quali lingue parla?",
+      "a": "Parla cinese e inglese. Le parole inglesi in un copione cinese vengono pronunciate in inglese. Al primo utilizzo la finestra indica che verranno scaricati circa 60 MB dal sito di GladOffice per il modello vocale e i dati di pronuncia. I file rimangono nel browser. Ogni ulteriore voce aggiunge circa 0,5 MB. La narrazione funziona sul dispositivo, senza assistente AI o chiave di un fornitore."
     }
   ],
   "related": [

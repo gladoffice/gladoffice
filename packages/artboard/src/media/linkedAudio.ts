@@ -10,7 +10,8 @@ import { t } from '../i18n'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { MediaElement } from '../types'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
-import { blobOf, elementById } from './linked'
+import { blobOf } from '@gladoffice/platform/base64'
+import { elementById } from './linked'
 
 /** the file extension of a clip's type, as the Audio editor opens it */
 const EXTENSIONS: Record<string, string> = {

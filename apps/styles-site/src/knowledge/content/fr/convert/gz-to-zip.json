@@ -49,7 +49,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Un `.tar.gz` ou `.tgz` dépassant 2 GB après décompression est refusé : « Cette archive est trop volumineuse pour être ouverte »."
+          "text": "Un fichier `.tar.gz` ou `.tgz` de plus de 500 Mo après décompression est refusé avec le message « Cette archive est trop volumineuse pour être ouverte. »"
         },
         {
           "text": "Un `.gz` simple dépassant 500 MB après décompression est répertorié mais ne peut être ni décompressé ni converti."

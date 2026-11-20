@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso misturar WebP com JPG e PNG em um PDF?",
-      "a": "Sim. Combinar aceita imagens PNG, JPEG, GIF, BMP e WebP juntas, além de PDFs e arquivos Office."
+      "a": "Sim. A janela Combinar arquivos aceita WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC e PSD, além de PDFs e arquivos do Office."
     }
   ],
   "related": [

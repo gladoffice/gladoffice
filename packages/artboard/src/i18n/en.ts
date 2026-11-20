@@ -57,7 +57,7 @@ export const en = {
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
     'Press T for text, R for a rectangle — or drop an image here',
-  'Right-click or press Ctrl+K for every command': 'Right-click or press Ctrl+K for every command',
+  'Right-click or press ⌘K for every command': 'Right-click or press ⌘K for every command',
   Zoom: 'Zoom',
   Done: 'Done',
   'Upload image': 'Upload image',
@@ -523,12 +523,12 @@ export const en = {
   Pan: 'Pan',
   'Zoom in / out': 'Zoom in / out',
   'This list': 'This list',
-  'Alt + drag': 'Alt + drag',
+  '⌥-drag': '⌥-drag',
   'Double-click': 'Double-click',
-  'Shift + arrows': 'Shift + arrows',
-  'Shift + drag': 'Shift + drag',
-  'Ctrl + drag': 'Ctrl + drag',
-  'Ctrl + scroll / pinch': 'Ctrl + scroll / pinch',
+  '⇧-arrows': '⇧-arrows',
+  '⇧-drag': '⇧-drag',
+  '⌘-drag': '⌘-drag',
+  '⌘-scroll / pinch': '⌘-scroll / pinch',
   'Space + drag / two fingers': 'Space + drag / two fingers',
   HTML: 'HTML',
   'Website folder (.zip)': 'Website folder (.zip)',
@@ -973,7 +973,7 @@ export const en = {
   'Locked — unlock to edit': 'Locked — unlock to edit',
   'Ungroup elements': 'Ungroup elements',
   'Group elements': 'Group elements',
-  'Paste style (Ctrl+Alt+V)': 'Paste style (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Paste style (⌥⌘V)',
   Opacity: 'Opacity',
   Hue: 'Hue',
   'Saturation {s}%, brightness {v}%': 'Saturation {s}%, brightness {v}%',
@@ -987,7 +987,7 @@ export const en = {
   'Layer order': 'Layer order',
   Transform: 'Transform',
   Rotate: 'Rotate',
-  'Duplicate (Ctrl+D)': 'Duplicate (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplicate (⌘D)',
   Color: 'Color',
   Blur: 'Blur',
   Thickness: 'Thickness',
@@ -1061,7 +1061,7 @@ export const en = {
   'All changes saved — click to save again': 'All changes saved — click to save again',
   'Unsaved changes': 'Unsaved changes',
   Saved: 'Saved',
-  'Present full screen (Ctrl+Alt+P)': 'Present full screen (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Present full screen (⌥⌘P)',
   'Export design': 'Export design',
   'Page background color': 'Page background color',
   'Text color': 'Text color',
@@ -1303,9 +1303,9 @@ export const en = {
   'Pick the effect to add.': 'Pick the effect to add.',
   // ── slide show tools
   Pen: 'Pen',
-  'Pen (Ctrl+P)': 'Pen (Ctrl+P)',
+  'Pen (⌘P)': 'Pen (⌘P)',
   'Laser pointer': 'Laser pointer',
-  'Laser pointer (Ctrl+L)': 'Laser pointer (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Laser pointer (⌘L)',
   'Black screen': 'Black screen',
   'Black screen (B)': 'Black screen (B)',
   'Slide show tools': 'Slide show tools',
@@ -1339,7 +1339,7 @@ export const en = {
   Dissolve: 'Dissolve',
   Random: 'Random',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Format Painter (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Format Painter (⇧⌘C)',
   'Reset slide': 'Reset slide',
   'Dash dot': 'Dash dot',
   // ── find and replace
@@ -2520,8 +2520,7 @@ export const en = {
   'Remove auto layout': 'Remove auto layout',
   'Removes auto layout; every element stays where it is':
     'Removes auto layout; every element stays where it is',
-  'Lays out the group as a row or a column (Shift+A)':
-    'Lays out the group as a row or a column (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': 'Lays out the group as a row or a column (⇧A)',
   'Ungroup (keeps positions)': 'Ungroup (keeps positions)',
   'Fixes the laid-out positions first, so nothing moves':
     'Fixes the laid-out positions first, so nothing moves',
@@ -2865,7 +2864,7 @@ export const en = {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
   'Play full screen': 'Play full screen',
-  'Play full screen (Ctrl+Alt+P)': 'Play full screen (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Play full screen (⌥⌘P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Drop your picture here',
   'Drop your video here': 'Drop your video here',

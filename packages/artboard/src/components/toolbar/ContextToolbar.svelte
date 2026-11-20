@@ -208,8 +208,8 @@
         role="presentation"
       >
         <IconBtn
-          label={t('Format Painter (Ctrl+Shift+C)')}
-          data-command="toolbar.context.Format Painter (Ctrl+Shift+C)"
+          label={t('Format Painter (⇧⌘C)')}
+          data-command="toolbar.context.Format Painter"
           active={!!ui.painter}
           onclick={() => {
             if (ui.painter) return void (ui.painter = null)
@@ -222,7 +222,7 @@
       </span>
       {#if editor.copiedStyle}
         <IconBtn
-          label={t('Paste style (Ctrl+Alt+V)')}
+          label={t('Paste style (⌥⌘V)')}
           data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
           onclick={pasteStyleAction}
         >
@@ -395,8 +395,8 @@
         <Icon icon={LockOpen} size={15} />
       </IconBtn>
       <IconBtn
-        label={t('Duplicate (Ctrl+D)')}
-        data-command="toolbar.context.Duplicate (Ctrl+D)"
+        label={t('Duplicate (⌘D)')}
+        data-command="toolbar.context.Duplicate"
         onclick={() => editor.duplicateSelection()}
       >
         <Icon icon={Copy} size={15} />

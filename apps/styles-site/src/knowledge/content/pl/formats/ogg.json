@@ -51,7 +51,7 @@
     {
       "h2": "Jak GladOffice obsługuje OGG",
       "paragraphs": [
-        "Aplikacja Audio otwiera Ogg Vorbis i Ogg Opus w zakresie dekodowanym przez przeglądarkę. Zapisuje tylko Ogg Opus: stereo, 48 kHz i 160 kbit/s, z oznaczeniem próbek rozruchowych kodera do pominięcia przez odtwarzacze.",
+        "Aplikacja Audio otwiera Ogg Vorbis i Ogg Opus w zakresie obsługiwanym przez dekoder przeglądarki. Zapisuje tylko Ogg Opus, stereo przy 48 kHz. Przepływność ustawisz w Zapisz jako (64–256 kbit/s, domyślnie 160). Próbki rozruchowe kodera są oznaczone, aby odtwarzacze je pominęły. Polecenie Zapisz dla Ogg Vorbis otwiera okno Zapisz jako z Ogg Opus, więc oryginał nie zostanie nadpisany innym kodekiem bez twojej decyzji.",
         "Gdy edytujesz Ogg Vorbis i naciśniesz Zapisz, jest więc zapisywany jako Ogg Opus pod tą samą nazwą `.ogg`. Ogg Opus zapisuje koder WebCodecs przeglądarki; jeśli przeglądarka nie koduje Opus, Zapisz tworzy zamiast tego WAV o tej samej nazwie."
       ]
     }

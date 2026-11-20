@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Titulky v editoru videa",
+      "paragraphs": [
+        "V [editoru videa](apps/movie) otevře příkaz Importovat titulky… z nabídky stopy Titulky soubor `.srt` jako titulky videa. Totéž udělá přetažení souboru na video. Přenesou se časové údaje, text a konce řádků, nikoli značky a kódy polohy. Titulky uložíte příkazem Exportovat titulky (.srt) ve stejné nabídce."
+      ]
+    },
+    {
       "h2": "Omezení",
       "list": [
         {
           "text": "Není tu časová osa ani náhled videa: časy upravujete jako text."
         },
         {
-          "text": "Aplikace [Video](apps/video) nezobrazuje soubory titulků přes video."
+          "text": "Přehrávač [aplikace Video](apps/video) nenačítá soubory titulků uložené vedle videa."
         }
       ]
     }

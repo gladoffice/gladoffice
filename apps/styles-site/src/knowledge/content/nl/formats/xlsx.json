@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opent, bewerkt en bewaart de werkmap als `.xlsx`. Exporteert het actieve werkblad als PDF, CSV of TSV en de werkmap als webpagina en slaat het actieve werkblad op als JSON, of de werkmap als `.xls` of `.ods` via de documentconverter."
+      "text": "Opent, bewerkt en bewaart de werkmap als `.xlsx`. Bestand › Opslaan als… schrijft het actieve werkblad als CSV, TSV of JSON, of de hele werkmap als `.xls` of `.ods` via de documentconverter. Bestand › PDF exporteren… maakt een PDF van het actieve werkblad en HTML exporteren… maakt een webpagina van alle werkbladen. Als je bestanden combineert in de PDF-app, wordt XLSX (of XLSM, XLS, ODS of CSV) omgezet in de pagina's die de PDF-export voor het actieve werkblad maakt."
     }
   ],
   "compare": {

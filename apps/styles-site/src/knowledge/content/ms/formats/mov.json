@@ -37,8 +37,8 @@
     {
       "h2": "MOV dalam GladOffice",
       "paragraphs": [
-        "[Aplikasi Video](apps/video) membuka MOV dan memainkannya dengan pemain pelayar anda sendiri. Main balik bergantung pada kodek: MOV yang tidak dapat dinyahkod oleh pelayar memaparkan \"Video ini tidak dapat dimainkan dalam pelayar ini\".",
-        "Apabila boleh dimainkan, anda boleh menyimpannya sebagai MP4, WebM atau GIF animasi. Menyimpan seluruh video sebagai MP4 menyalin imej dan bunyi tanpa pengekodan semula apabila MP4 dapat memuatkan kodeknya, seperti H.264, H.265 dan AAC."
+        "[Apl Video](apps/video) membuka MOV dan memainkannya dengan pemain pelayar. Kebolehan memainkan fail bergantung pada kodek. Jika pelayar tidak boleh menyahkod MOV, mesej «Video ini tidak boleh dimainkan dalam pelayar ini» dipaparkan. Jika hanya imej yang bermasalah, seperti dengan ProRes, bunyi dimainkan dan apl memaklumkan bahawa imej tidak dapat dipaparkan.",
+        "Jika video boleh dimainkan, anda boleh menyimpannya sebagai MP4, WebM atau GIF animasi. Jika disimpan sebagai MP4 dari permulaan, imej H.264 dan audio AAC disalin tanpa pengekodan semula. Imej H.265 atau ProRes dikodkan semula sebagai H.264."
       ]
     }
   ],

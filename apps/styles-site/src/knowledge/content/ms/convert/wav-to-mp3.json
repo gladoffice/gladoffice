@@ -1,6 +1,6 @@
 {
   "title": "Tukar WAV kepada MP3 percuma dalam pelayar | GladOffice",
-  "description": "Tukar WAV kepada MP3 pada peranti anda: stereo, 192 kbit/s, kadar sampel kekal. Percuma, tanpa muat naik atau akaun. Langkah, perubahan dan jawapan.",
+  "description": "Tukar WAV kepada MP3 pada peranti anda: stereo, 96 hingga 320 kbit/s, kadar pensampelan kekal. Percuma, tanpa muat naik atau akaun. Langkah dan perubahan.",
   "h1": "Tukar WAV kepada MP3",
   "lead": "Kecilkan rakaman WAV besar supaya mudah dihantar atau diletakkan dalam talian.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, kemudian simpan."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai MP3**, pilih **Kadar bit** antara 96 hingga 320 kbit/s (nilai awal 192) dan tekan **Simpan**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 kehilangan data. Fail dikodkan pada kadar tetap 192 kbit/s, dan sesetengah butiran hilang selama-lamanya."
+      "text": "MP3 menggunakan pemampatan dengan kehilangan. Fail dikodkan pada kadar bit tetap yang anda pilih dan sebahagian perincian hilang secara kekal."
     },
     {
       "text": "Sebarang kadar sampel lain seperti 96 kHz disampel semula kepada 48 kHz."

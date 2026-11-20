@@ -59,7 +59,7 @@
       "h2": "Ứng dụng Hình ảnh làm gì với PNG",
       "paragraphs": [
         "Ứng dụng Hình ảnh mở PNG bằng bộ giải mã trình duyệt, lưu không mất dữ liệu gồm độ trong suốt. Ảnh mới lưu PNG trừ khi bạn chọn khác; SVG, HEIC, JPEG XL, RAW máy ảnh mở được nhưng không ghi được cũng lưu PNG.",
-        "Trình chỉnh sửa dùng 8 bit mỗi kênh nên PNG 16-bit mở ở 8 bit. PNG động mở ảnh đầu. Không ghi khối văn bản, cấu hình màu khi lưu ảnh đã sửa."
+        "Trình chỉnh sửa dùng 8 bit mỗi kênh nên PNG 16 bit được mở ở 8 bit. PNG động (APNG) mở thành các khung kèm thời lượng; ảnh động lưu thành PNG được ghi dưới dạng APNG. Lưu dưới dạng có thể giảm bảng màu của PNG tĩnh từ 256 xuống 16 màu để có tệp nhỏ hơn. Không ghi các khối văn bản hay hồ sơ màu khi lưu ảnh đã thay đổi."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Tôi có thể làm nền PNG trong suốt không?",
-      "a": "Có. Dùng Ảnh › Xóa nền hoặc chọn nền rồi nhấn Delete, sau đó lưu PNG."
+      "a": "Có. Dùng Ảnh › Xóa nền… hoặc chọn nền rồi nhấn Delete, sau đó lưu thành PNG."
     }
   ]
 }

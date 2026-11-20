@@ -2,7 +2,7 @@
   "title": "Ancien Word DOC en PDF gratuit, sans envoi | GladOffice",
   "description": "Créez un PDF à partir d’un ancien fichier Word 97-2003 .doc dans votre navigateur. Texte sélectionnable, formats de page et en-têtes conservés. Gratuit.",
   "h1": "Convertir DOC en PDF",
-  "lead": "Transformez un ancien document Word 97-2003 en PDF lisible partout. Le DOC est lu et le PDF écrit dans votre navigateur.",
+  "lead": "Transformez un ancien document Word 97-2003 en PDF lisible partout.",
   "app": "doc",
   "why": {
     "h2": "Pourquoi convertir DOC en PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Les liens web et e-mail restent cliquables."
+    },
+    {
+      "text": "Les titres deviennent des signets pour parcourir un ancien rapport ou manuel volumineux section par section."
     }
   ],
   "changes": [

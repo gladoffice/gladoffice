@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Otevírá návrhy a exportuje PNG, JPG, PDF, SVG, HTML, video a animovaný GIF."
+      "text": "Otevírá návrhy a exportuje PNG, JPG, PDF, SVG, HTML, video a animovaný GIF, APNG nebo WebP."
     },
     {
       "app": "slides",

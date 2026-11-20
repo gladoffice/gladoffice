@@ -28,8 +28,7 @@ export default {
   'Your page is empty': 'Trang của bạn đang trống',
   'Press T for text, R for a rectangle — or drop an image here':
     'Nhấn T để thêm văn bản, R để thêm hình chữ nhật — hoặc thả hình ảnh vào đây',
-  'Right-click or press Ctrl+K for every command':
-    'Nhấp chuột phải hoặc nhấn Ctrl+K để xem mọi lệnh',
+  'Right-click or press ⌘K for every command': 'Nhấp chuột phải hoặc nhấn Ctrl+K để xem mọi lệnh',
   Zoom: 'Thu phóng',
   Done: 'Xong',
   'Upload image': 'Tải ảnh lên',
@@ -315,12 +314,12 @@ export default {
   Pan: 'Kéo màn hình',
   'Zoom in / out': 'Phóng to / thu nhỏ',
   'This list': 'Danh sách này',
-  'Alt + drag': 'Alt + kéo',
+  '⌥-drag': 'Alt + kéo',
   'Double-click': 'Nhấp đúp',
-  'Shift + arrows': 'Shift + phím mũi tên',
-  'Shift + drag': 'Shift + kéo',
-  'Ctrl + drag': 'Ctrl + kéo',
-  'Ctrl + scroll / pinch': 'Ctrl + cuộn / chụm ngón tay',
+  '⇧-arrows': 'Shift + phím mũi tên',
+  '⇧-drag': 'Shift + kéo',
+  '⌘-drag': 'Ctrl + kéo',
+  '⌘-scroll / pinch': 'Ctrl + cuộn / chụm ngón tay',
   'Space + drag / two fingers': 'Phím cách + kéo / hai ngón tay',
   HTML: 'HTML',
   'Website folder (.zip)': 'Thư mục trang web (.zip)',
@@ -560,7 +559,7 @@ export default {
   'Locked — unlock to edit': 'Đã khóa — mở khóa để chỉnh sửa',
   'Ungroup elements': 'Bỏ nhóm các phần tử',
   'Group elements': 'Nhóm các phần tử',
-  'Paste style (Ctrl+Alt+V)': 'Dán kiểu (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Dán kiểu (Ctrl+Alt+V)',
   Opacity: 'Độ mờ đục',
   'Position, alignment & layer order': 'Vị trí, căn chỉnh & thứ tự lớp',
   'Align to page': 'Căn theo trang',
@@ -572,7 +571,7 @@ export default {
   'Layer order': 'Thứ tự lớp',
   Transform: 'Biến đổi',
   Rotate: 'Xoay',
-  'Duplicate (Ctrl+D)': 'Nhân bản (Ctrl+D)',
+  'Duplicate (⌘D)': 'Nhân bản (Ctrl+D)',
   Color: 'Màu sắc',
   Blur: 'Làm mờ',
   Thickness: 'Độ dày',
@@ -646,7 +645,7 @@ export default {
   'All changes saved — click to save again': 'Đã lưu mọi thay đổi — nhấp để lưu lại',
   'Unsaved changes': 'Thay đổi chưa lưu',
   Saved: 'Đã lưu',
-  'Present full screen (Ctrl+Alt+P)': 'Trình chiếu toàn màn hình (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Trình chiếu toàn màn hình (Ctrl+Alt+P)',
   'Export design': 'Xuất thiết kế',
   'Page background color': 'Màu nền trang',
   'Text color': 'Màu văn bản',
@@ -876,9 +875,9 @@ export default {
   'Pick the effect to add.': 'Chọn hiệu ứng để thêm.',
   // ── slide show tools
   Pen: 'Bút',
-  'Pen (Ctrl+P)': 'Bút (Ctrl+P)',
+  'Pen (⌘P)': 'Bút (Ctrl+P)',
   'Laser pointer': 'Con trỏ laser',
-  'Laser pointer (Ctrl+L)': 'Con trỏ laser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Con trỏ laser (Ctrl+L)',
   'Black screen': 'Màn hình đen',
   'Black screen (B)': 'Màn hình đen (B)',
   'Slide show tools': 'Công cụ trình chiếu',
@@ -909,7 +908,7 @@ export default {
   Dissolve: 'Hòa tan',
   Random: 'Ngẫu nhiên',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Sao chép định dạng (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Sao chép định dạng (Ctrl+Shift+C)',
   'Reset slide': 'Đặt lại trang chiếu',
   'Dash dot': 'Nét gạch chấm',
   // ── find and replace
@@ -2475,7 +2474,7 @@ export default {
   'Add auto layout': 'Thêm bố cục tự động',
   'Removes auto layout; every element stays where it is':
     'Xóa bố cục tự động; mọi phần tử vẫn ở nguyên vị trí',
-  'Lays out the group as a row or a column (Shift+A)': 'Sắp xếp nhóm thành hàng hoặc cột (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': 'Sắp xếp nhóm thành hàng hoặc cột (Shift+A)',
   'Ungroup (keeps positions)': 'Bỏ nhóm (giữ vị trí)',
   'Fixes the laid-out positions first, so nothing moves':
     'Cố định trước các vị trí đã bố trí để không phần tử nào dịch chuyển',
@@ -2810,7 +2809,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Thêm văn bản hoặc thả video vào đây. Các cảnh phát lần lượt, hết cảnh này đến cảnh khác; đặt độ dài của chúng trên dòng thời gian.',
   'Play full screen': 'Phát toàn màn hình',
-  'Play full screen (Ctrl+Alt+P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Thả ảnh của bạn vào đây',
   'Drop your video here': 'Thả video của bạn vào đây',

@@ -35,6 +35,9 @@
     },
     {
       "text": "Urutan baris dalam dialog, satu halaman setiap foto."
+    },
+    {
+      "text": "Orientasi telefon semasa foto diambil: jika data EXIF menandakan foto perlu diputar, foto diputar atau dicerminkan supaya tegak pada halaman."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya membuat PDF berasingan bagi setiap foto?",
+      "a": "Ya. Penukaran kelompok, yang dipautkan di bawah langkah, menghasilkan satu PDF bagi setiap imej. **Saiz halaman** bermula dengan **Muatkan pada imej**, dan **Margin (mm)** terpakai pada A4 dan Letter."
+    }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "title": "Đổi MOV sang MP4 miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi MOV iPhone và Mac thành MP4 trên thiết bị. Khi lưu cả video, hình được chép, không mã hóa lại. Miễn phí, không tải lên hay tài khoản.",
+  "description": "Chuyển MOV từ iPhone và Mac thành MP4 trên thiết bị. Khi lưu từ đầu, hình ảnh H.264 được sao chép, không mã hóa lại. Miễn phí, không tải lên.",
   "h1": "Đổi MOV sang MP4",
   "lead": "Lưu QuickTime MOV thành MP4 được nhiều ứng dụng và trang web nhận hơn.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Kích thước hình video."
+      "text": "Kích thước hình ảnh gốc của video, trừ khi bộ mã hóa H.264 của trình duyệt không hỗ trợ."
     },
     {
-      "text": "Khi lưu toàn bộ: hình H.264 hoặc H.265 và tiếng AAC được chép nguyên, không mất dữ liệu."
+      "text": "Khi lưu từ đầu video, hình ảnh H.264 và âm thanh AAC được sao chép nguyên trạng, không giảm chất lượng."
     },
     {
       "text": "Rãnh âm thanh, chép hoặc mã hóa lại cho phù hợp MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Đoạn không bắt đầu đúng khung hình chính được mã hóa lại H.264, mất chút chất lượng."
+      "text": "Đoạn bắt đầu sau phần đầu video sẽ được mã hóa lại thành H.264 và giảm nhẹ chất lượng."
     },
     {
       "text": "Trình duyệt không có WebCodecs ghi lại video khi phát: lưu mất bằng thời lượng video, hình được mã hóa lại."
     },
     {
-      "text": "MOV H.265 (HEVC) vẫn là H.265 trong MP4 nên chỉ phát nơi hỗ trợ H.265."
+      "text": "Hình ảnh H.265 (HEVC) hoặc ProRes được mã hóa lại thành H.264 để MP4 phát được ở hầu hết mọi nơi, đổi lại chất lượng giảm phần nào."
     },
     {
       "text": "Chỉ có MP4 khi trình duyệt mã hóa H.264 được, kể cả khi hình được chép."

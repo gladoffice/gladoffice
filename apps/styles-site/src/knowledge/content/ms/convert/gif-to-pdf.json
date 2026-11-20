@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Bolehkah saya meletakkan setiap bingkai GIF pada halaman sendiri?",
-      "a": "Bukan dalam satu langkah: hanya bingkai pertama dimasukkan ke PDF. [Aplikasi Imej](apps/image) membuka setiap bingkai GIF beranimasi sebagai lapisan; Fail › Eksport lapisan sebagai imej… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP dan tambah PNG tersebut ke PDF."
+      "a": "Bukan dalam satu langkah: hanya bingkai pertama dimasukkan ke dalam PDF. [Apl Imej](apps/image) membuka setiap bingkai GIF animasi sebagai lapisan. Fail › Eksport lapisan sebagai imej… menyimpannya sebagai fail PNG dalam ZIP. Ekstrak ZIP dan tambah fail PNG itu pada PDF."
     },
     {
       "q": "Bolehkah saya menambah GIF ke PDF sedia ada?",

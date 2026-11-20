@@ -1,6 +1,6 @@
 {
   "title": "M4A kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandeln Sie M4A vom iPhone, aus iTunes oder Sprachmemos lokal in MP3 mit 192 kbit/s um. Gratis, ohne Upload oder Konto.",
+  "description": "M4A von iPhone, iTunes oder Sprachmemos auf Ihrem Gerät in MP3 mit 96 bis 320 kbit/s umwandeln. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
   "h1": "M4A in MP3 umwandeln",
   "lead": "Wandeln Sie M4A vom iPhone, Aufnahmegerät oder aus einer Musikbibliothek in überall abspielbares MP3 um.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+      "text": "Wählen Sie Datei › Speichern unter und unter „Dateityp“ **MP3-Audio (.mp3)**. Wählen Sie im Dialog **Als MP3 speichern** eine **Bitrate** von 96 bis 320 kbit/s (Vorgabe: 192) und klicken Sie auf **Speichern**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "AAC in M4A wird decodiert und erneut als MP3 mit 192 kbit/s codiert: ein zweiter verlustbehafteter Schritt mit weiterem Detailverlust."
+      "text": "Eine M4A-Datei mit AAC wird decodiert und mit der gewählten Bitrate als MP3 neu codiert. Bei dieser zweiten verlustbehafteten Codierung gehen weitere Details verloren."
     },
     {
       "text": "Monoaufnahmen wie Sprachmemos werden zu Stereo-MP3 mit gleichem Ton auf beiden Kanälen."
@@ -63,7 +63,7 @@
     },
     {
       "q": "Welche Bitrate hat MP3?",
-      "a": "Konstant 192 kbit/s in Stereo. Das ist mehr als bei vielen Sprachmemos, deshalb kann MP3 größer sein als M4A."
+      "a": "Die im Dialog **Als MP3 speichern** gewählte konstante Stereo-Bitrate: 96, 128, 160, 192, 256 oder 320 kbit/s. Voreingestellt sind 192, mehr als für die meisten Sprachmemos nötig. Wählen Sie für eine kleine Aufnahme 96 oder 128."
     }
   ],
   "related": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **PNG-Bild (.png)**. In den **PNG-Optionen** ist **Vollfarbe** voreingestellt, sodass jedes Pixel erhalten bleibt. Klicken Sie auf **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [

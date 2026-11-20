@@ -51,7 +51,7 @@
     {
       "h2": "Wat GladOffice met OGG doet",
       "paragraphs": [
-        "De Audio-app opent Ogg Vorbis en Ogg Opus voor zover je browser ze decodeert. De app schrijft alleen Ogg Opus: stereo, 48 kHz en 160 kbit/s, met de opstartsamples van de encoder gemarkeerd zodat spelers die overslaan.",
+        "De Audio-app opent Ogg Vorbis en Ogg Opus als je browser ze kan decoderen. De app schrijft alleen Ogg Opus, stereo op 48 kHz, met de bitsnelheid van Opslaan als (64 tot 256 kbit/s, met 160 als beginwaarde). De beginsamples van de encoder worden gemarkeerd zodat spelers ze overslaan. Bij Opslaan van Ogg Vorbis opent Opslaan als met Ogg Opus geselecteerd. Het origineel wordt dus niet zonder jouw keuze overschreven met een andere codec.",
         "Als je dus een Ogg Vorbis-bestand bewerkt en op Opslaan drukt, wordt het teruggeschreven als Ogg Opus onder dezelfde `.ogg`-naam. Ogg Opus wordt geschreven met de WebCodecs-encoder van je browser; waar de browser geen Opus kan coderen, maakt Opslaan in plaats daarvan een WAV met dezelfde naam."
       ]
     }

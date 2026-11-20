@@ -199,7 +199,9 @@ self.addEventListener('fetch', event => {
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
   if (url.origin + url.pathname === STYLE_SITE.slice(0, -1) || url.href.startsWith(STYLE_SITE)) return;
-  if (request.method === 'GET' && !url.search && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
+  // a video card's clip goes to the network: browsers fetch video in ranges, which a cache
+  // cannot hold (docs/spec/architecture.md, Templates, Motion previews)
+  if (request.method === 'GET' && !url.search && !url.pathname.endsWith('.mp4') && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
     fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
     return;
   }

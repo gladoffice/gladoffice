@@ -15,8 +15,8 @@
       "text": "Chỉ tệp tự chứa: `.gltf` có `.bin` hoặc ảnh nằm trong tệp khác sẽ mở thiếu chúng hoặc không mở được"
     },
     {
-      "label": "Không kèm theo",
-      "text": "Bộ giải mã Draco, KTX2 và meshopt; mô hình cần một trong số đó sẽ báo rõ"
+      "label": "glTF nén",
+      "text": "Mở được Draco, meshopt và KTX2; chỉ tải bộ giải mã khi gặp tệp cần dùng"
     },
     {
       "label": "Cần",
@@ -83,7 +83,7 @@
       "h2": "Lưu và xuất",
       "list": [
         {
-          "text": "**GLB**: lưới, vật liệu, kết cấu, màu đỉnh và cây nút. Không lưu hoạt ảnh. Hãy tắt **Khung dây** trước: khi bật, GLB được ghi thành các đường."
+          "text": "**GLB**: lưu lưới, vật liệu, họa tiết, màu đỉnh và cây nút. Hoạt ảnh không được lưu. Dữ liệu nén bằng Draco hoặc meshopt không còn ở dạng nén đó khi lưu. Khung dây, lưới căn và các trục chỉ dùng để xem, không được ghi vào tệp."
         },
         {
           "text": "**OBJ**: hình học, tọa độ kết cấu, pháp tuyến, tên đối tượng và màu đỉnh, với vị trí được dịch vào đúng chỗ. Không ghi tệp `.mtl`, nên mất vật liệu và kết cấu."

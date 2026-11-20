@@ -30,6 +30,10 @@ Autosave never writes to the user's physical document and never overwrites the l
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. GladOffice does not request persistent storage permission silently. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
+Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
+`writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
+visit, never an error.
+
 ## Conversions and format categories
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).
@@ -44,6 +48,14 @@ each frame, chunk by chunk: `writeApng(frames: { png, delay }[], plays)` and
 `writeAnimatedWebp(frames: { webp, delay }[], width, height, plays)`, delays in ms and
 `plays` 0 for forever. The artboard's video export and the picture editor's animation
 share it; each loads it only when it writes one.
+
+## PNG
+
+`./png` writes PNG: `crc32`, `pngChunk`, `pngHeader`, `pngRows`, `concat` and `encodePng`
+(RGBA, 8 bits, no filter, fflate's zlib, optional pHYs). The fixed-page viewers and the picture
+editor's indexed PNG use it. The APNG writer keeps its own small copy because it loads without
+fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
+CompressionStream.
 
 ## Subtitles
 

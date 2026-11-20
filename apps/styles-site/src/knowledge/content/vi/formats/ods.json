@@ -37,7 +37,8 @@
     {
       "h2": "GladOffice mở ODS thế nào",
       "paragraphs": [
-        "Ứng dụng Bảng tính mở `.ods` qua bộ chuyển đổi tài liệu, chính LibreOffice tạo định dạng này, nên kiểu, ô gộp và độ rộng cột đi cùng. Sổ làm việc vẫn là `.ods`: Lưu ghi lại `.ods`."
+        "Ứng dụng Bảng tính mở `.ods` qua bộ chuyển đổi tài liệu, chính LibreOffice tạo định dạng này, nên kiểu, ô gộp và độ rộng cột đi cùng. Sổ làm việc vẫn là `.ods`: Lưu ghi lại `.ods`.",
+        "Nếu không chạy được bộ chuyển đổi, ứng dụng dùng bộ đọc tích hợp đơn giản hơn và tạo bản sao `.xlsx` mới. Công thức OpenFormula được chuyển sang cú pháp Excel và vẫn tính được. Công thức không có dạng tương đương trong Excel, như hàm chỉ có trong ODF hoặc phạm vi trải qua nhiều trang tính, chỉ giữ giá trị."
       ]
     }
   ],

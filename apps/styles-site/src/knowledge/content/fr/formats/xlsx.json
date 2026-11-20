@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Ouvre, modifie et enregistre le classeur en `.xlsx`. Exporte la feuille active en PDF, CSV ou TSV et le classeur en page web ; enregistre la feuille active en JSON, ou le classeur en `.xls` ou `.ods` via le convertisseur."
+      "text": "Ouvre, modifie et enregistre le classeur en `.xlsx`. Fichier › Enregistrer sous… exporte la feuille active en CSV, TSV ou JSON, ou tout le classeur en `.xls` ou `.ods` via le convertisseur de documents. Fichier › Exporter en PDF… produit un PDF de la feuille active ; Exporter en HTML… crée une page web regroupant toutes les feuilles. Dans l’application PDF, Combiner des fichiers transforme un XLSX (ou un XLSM, XLS, ODS ou CSV) en pages identiques à celles de l’exportation PDF de la feuille active."
     }
   ],
   "compare": {

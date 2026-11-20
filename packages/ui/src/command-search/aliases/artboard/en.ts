@@ -26,9 +26,9 @@ export default {
   'picker.color.Page background color': 'background colour, backdrop color, fill',
 
   // the selection's toolbar
-  'toolbar.context.Format Painter (Ctrl+Shift+C)': 'copy formatting, copy style, paintbrush',
+  'toolbar.context.Format Painter': 'copy formatting, copy style, paintbrush',
   'toolbar.context.Lock': 'freeze, protect',
-  'toolbar.context.Duplicate (Ctrl+D)': 'copy, clone',
+  'toolbar.context.Duplicate': 'copy, clone',
   'toolbar.context.Delete': 'remove, trash, erase',
   'toolbar.context.Group': 'combine, merge, join',
   'toolbar.flip.Flip horizontally': 'mirror, reflect',

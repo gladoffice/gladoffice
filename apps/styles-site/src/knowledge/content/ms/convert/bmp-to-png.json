@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan fail",
-      "text": "Pilih Fail › Simpan Sebagai…, kemudian pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**. Fail › Simpan sahaja akan menulis BMP semula."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**. Tekan **OK** dalam kad **Pilihan PNG**, yang bermula dengan **Warna penuh**. Jika anda hanya memilih Fail › Simpan, fail BMP ditulis semula."
     },
     {
       "title": "Pilih destinasi",

@@ -66,7 +66,7 @@
       "h2": "Text-PDFs und gescannte PDFs",
       "paragraphs": [
         "Eine aus einem Dokument erzeugte PDF enthält echten Text: Sie können ihn durchsuchen, kopieren und umwandeln. Eine gescannte PDF enthält nur Seitenbilder, daher keinen auffindbaren oder kopierbaren Text. Enthält keine der ersten bis zu fünf Seiten Text und mindestens eine ein Bild, zeigt die App PDF eine Leiste mit dem Hinweis auf einen möglichen Scan und bietet **Text erkennen** an.",
-        "Konvertieren › Text erkennen liest die Seitenbilder und legt eine unsichtbare, durchsuchbare Textebene darüber. Englisch ist enthalten; die anderen Oberflächensprachen werden bei der ersten Verwendung von GladOffices eigener Website heruntergeladen. Konvertieren › In Word und In PowerPoint erkennen gescannte Seiten selbstständig; In Excel nicht, daher führen Sie vorher Text erkennen aus."
+        "Konvertieren › Text erkennen liest die Seitenbilder in einer der 21 Oberflächensprachen und legt eine unsichtbare, durchsuchbare Textebene darüber. Jede Sprachdatei wird bei der ersten Nutzung von der GladOffice-Website geladen und bleibt offline verfügbar. Der Dialog verwendet die zuletzt hier oder in der Bild-App gewählte Sprache. Konvertieren › In Word und In PowerPoint erkennen gescannte Seiten automatisch in Ihrer Oberflächensprache und auf Englisch. „In Excel“ tut dies nicht; führen Sie vorher „Text erkennen“ aus."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Liest, bearbeitet, kommentiert, füllt und signiert PDFs, erkennt gescannten Text und wandelt PDFs in Word, Excel, PowerPoint, Bilder und reinen Text um."
+      "text": "Liest, bearbeitet, kommentiert, befüllt, signiert und schwärzt PDFs, erkennt gescannten Text und wandelt PDFs in Word, Excel, PowerPoint, Bilder und reinen Text um. Start › Dateien zusammenführen erstellt ein neues PDF aus anderen PDFs, Bildern, Word-, Excel- und PowerPoint-Dateien, Webseiten und Markdown."
     }
   ],
   "compare": {

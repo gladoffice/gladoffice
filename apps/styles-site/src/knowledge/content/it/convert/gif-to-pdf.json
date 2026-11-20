@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Posso mettere ogni fotogramma di una GIF su una pagina distinta?",
-      "a": "Non in un solo passaggio: solo il primo fotogramma entra nel PDF. L'[app Immagine](apps/image) apre ogni fotogramma di una GIF animata come livello e File › Esporta fotogrammi… li salva come PNG in uno ZIP. Decomprimi lo ZIP e aggiungi quei PNG a un PDF."
+      "a": "Non in un solo passaggio: nel PDF entra soltanto il primo fotogramma. L’[app Immagine](apps/image) apre ogni fotogramma di una GIF animata come livello. File › Esporta livelli come immagini… li salva come PNG in uno ZIP. Estrai lo ZIP e aggiungi i PNG al PDF."
     },
     {
       "q": "Posso aggiungere una GIF a un PDF esistente?",

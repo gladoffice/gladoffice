@@ -58,7 +58,7 @@
     {
       "h2": "Andere manieren om HTML naar PDF om te zetten",
       "paragraphs": [
-        "Open voor een PDF met selecteerbare tekst het HTML-bestand in de [app Code en tekst](apps/text) en kies Bestand › Afdrukken. Het afdrukdialoogvenster van je browser kan het dan als PDF opslaan. Het voorbeeld toont de pagina zonder scripts en zonder iets van andere sites te laden.",
+        "Voor een PDF met selecteerbare tekst open je het HTML-bestand in de [app Code & tekst](apps/text) en kies je Bestand › Afdrukken…. In het afdrukvenster van je browser kun je het vervolgens opslaan als PDF. Het voorbeeld toont de pagina zonder scripts en zonder iets van andere sites te laden.",
         "Wil je de inhoud eerst bewerken, open het bestand dan in de [app Document](apps/doc) via Bestand › Openen met › Document. Dat maakt er een bewerkbaar document van zonder de eigen webpagina-indeling. Bestand › PDF exporteren schrijft daarna een PDF met echte tekst."
       ]
     }

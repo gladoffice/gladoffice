@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { clamp } from '../../model/geometry'
 import type { Paint } from '../../model/types'
 
 /** Colour conversions behind the colour picker. */
@@ -13,10 +14,6 @@ interface HSV {
   h: number
   s: number
   v: number
-}
-
-export function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 function byte(value: number): string {

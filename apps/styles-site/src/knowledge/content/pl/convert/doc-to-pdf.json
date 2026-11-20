@@ -2,7 +2,7 @@
   "title": "DOC na PDF za darmo, stare pliki Word | GladOffice",
   "description": "Utwórz PDF ze starego Word 97-2003 .doc w przeglądarce. Prawdziwy zaznaczalny tekst, zachowane rozmiary stron i nagłówki. Za darmo, bez wysyłania i konta.",
   "h1": "Konwersja DOC na PDF",
-  "lead": "Zamień stary dokument Word 97-2003 na PDF otwierany wszędzie. DOC jest czytany, a PDF zapisywany w przeglądarce.",
+  "lead": "Zamień starszy dokument programu Word 97-2003 na PDF, który otworzysz wszędzie.",
   "app": "doc",
   "why": {
     "h2": "Po co konwertować DOC na PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Linki internetowe i e-mailowe pozostające klikalne."
+    },
+    {
+      "text": "Nagłówki stają się zakładkami, dzięki czemu długi starszy raport lub podręcznik możesz czytać sekcja po sekcji."
     }
   ],
   "changes": [

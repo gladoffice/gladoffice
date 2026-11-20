@@ -8,5 +8,23 @@ export const en = {
   transform: 'Transform',
   adjustments: 'Adjustments',
   imageRotation: 'Image rotation',
+  ocrMenu: 'Recognize text (OCR)',
+  ocrTitle: 'Recognize text',
+  ocrLanguage: 'Language',
+  ocrArea: 'Area',
+  ocrAreaSelection: 'Selection',
+  ocrAreaWhole: 'Whole image',
+  ocrRecognise: 'Recognize',
+  ocrRecognising: 'Recognizing text… {percent}',
+  ocrResult: 'Recognized text',
+  ocrNothing: 'No text was found.',
+  ocrFailed: 'The text could not be recognized. Check the connection and try again.',
+  ocrCopied: 'Copied',
+  ocrAddLayers: 'Add as text layers',
+  aiFill: 'AI',
+  aiFillHint:
+    'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
+  // the same tooltip in the desktop app, which carries the model: nothing to download
+  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
   searchCommands: 'Search commands',
 }

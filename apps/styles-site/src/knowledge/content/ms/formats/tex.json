@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Bolehkah GladOffice menukar fail .tex kepada PDF?",
-      "a": "Tidak. Itu memerlukan program TeX seperti pdfLaTeX. Fail › Cetak… dalam Kod & Teks mencetak teks sumber, bukan dokumen yang telah diatur huruf."
+      "a": "Tidak. Ini memerlukan program TeX seperti pdfLaTeX. Fail › Cetak… dalam Kod & Teks mencetak teks sumber, bukan dokumen yang telah diatur huruf."
     },
     {
       "q": "Bolehkah Semak ejaan melangkau arahan LaTeX?",

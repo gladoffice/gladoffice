@@ -41,7 +41,7 @@
       "text": "Pemformatan, sel gabungan, bagan, dan makro bukan bagian dari CSV."
     },
     {
-      "text": "Jika konverter tidak dapat berjalan, berkas tetap dibuka melalui pembaca yang lebih sederhana; nilai dan rumus terbawa, dan tanggal ditampilkan dalam format standar."
+      "text": "Jika konverter tidak dapat berjalan, berkas tetap dibuka melalui pembaca yang lebih sederhana. Nilai dan tanggal dipertahankan, tetapi kebanyakan rumus hanya membawa hasil terakhirnya sehingga tidak dihitung ulang sebelum diekspor."
     }
   ],
   "related": [

@@ -47,6 +47,12 @@
           "text": "Při převodu na SRT se odstraní hlavička, identifikátory a nastavení titulků i bloky `NOTE`, `STYLE` a `REGION`. `<i>`, `<b>` a `<u>` se zachovají; značky hlasů a tříd se odstraní."
         }
       ]
+    },
+    {
+      "h2": "WebVTT v editoru videa",
+      "paragraphs": [
+        "Soubor `.vtt` můžete použít jako titulky videa v [editoru videa](apps/movie). Přetáhněte ho na video nebo zvolte Importovat titulky… v nabídce stopy Titulky. Nastavení jednotlivých titulků a styly se nepřenesou. Exportovat titulky (.vtt) ve stejné nabídce zapisuje titulky zpět do WebVTT. Export HyperFrames přidá do ZIP soubor `captions.vtt`."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Mohu v GladOffice sledovat video s těmito titulky?",
-      "a": "Ne. Aplikace [Video](apps/video) video přehrává, ale soubory titulků nenačítá."
+      "a": "Ne v [aplikaci Video](apps/video), která přehrává video bez načtení titulků. Titulky importované do editoru videa se zobrazí přímo v obrazu videa, které v něm vytvoříte."
     }
   ]
 }

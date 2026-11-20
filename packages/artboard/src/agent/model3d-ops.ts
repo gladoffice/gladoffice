@@ -15,7 +15,7 @@ import {
   GLB_DATA_URL,
   MODEL3D_VIEWS,
 } from '../model3d/camera'
-import { glbBounds, glbBytes, glbJson } from '../model3d/glb'
+import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 import { glbLoadsOutside } from '../model3d/glad'
 import {
   boxFields,

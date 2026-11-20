@@ -41,7 +41,7 @@
       "text": "Pemformatan, sel bercantum, carta dan makro bukan sebahagian CSV."
     },
     {
-      "text": "Jika penukar tidak boleh berjalan, fail masih dibuka melalui pembaca lebih ringkas; nilai dan formula dibawa, dan tarikh dipaparkan dalam format standard."
+      "text": "Jika penukar tidak dapat dijalankan, fail masih boleh dibuka dengan pembaca yang lebih ringkas. Nilai dan tarikh dikekalkan, tetapi kebanyakan formula dibawa masuk sebagai hasil terakhirnya, jadi formula itu tidak dikira semula sebelum eksport."
     }
   ],
   "related": [

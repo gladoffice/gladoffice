@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Untertitel im Videoeditor",
+      "paragraphs": [
+        "Im [Videoeditor](apps/movie) liest „Untertitel importieren…“ im Menü der Untertitelspur eine `.srt`-Datei als Videountertitel ein. Sie können die Datei auch auf das Video ziehen. Zeiten, Text und Zeilenumbrüche werden übernommen, Tags und Positionscodes nicht. „Untertitel exportieren (.srt)“ im selben Menü schreibt die Untertitel wieder in eine Datei."
+      ]
+    },
+    {
       "h2": "Einschränkungen",
       "list": [
         {
           "text": "Es gibt keine Zeitleiste oder Videovorschau: Sie bearbeiten Zeiten als Text."
         },
         {
-          "text": "Die [App Video](apps/video) zeigt Untertiteldateien nicht über einem Video an."
+          "text": "Der Player der [Video-App](apps/video) lädt keine neben einem Video liegende Untertiteldatei."
         }
       ]
     }

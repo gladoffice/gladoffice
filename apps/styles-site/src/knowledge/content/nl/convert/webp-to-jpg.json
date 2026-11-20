@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als JPEG",
-      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. In **JPEG-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 90 als beginwaarde en de resulterende bestandsgrootte. Druk op **OK** en kies waar je opslaat."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Transparante gebieden, gebruikelijk in WebP-logo's en stickers, worden wit."
     },
     {
-      "text": "Een geanimeerde WebP opent alleen als het eerste frame, dus de JPG is een stilstaand beeld."
+      "text": "Een JPG bevat één stilstaand beeld. Geanimeerde WebP opent als frames. Die worden afgevlakt met het bovenste frame over de andere heen. Wil je een ander frame behouden, verberg dan de overige frames met hun oogpictogram in de framestrook."
     },
     {
       "text": "De afbeelding wordt een tweede keer gecomprimeerd op de gekozen kwaliteit. Een WebP met verlies heeft al wat detail verloren en de JPG voegt nog wat verlies toe."
@@ -47,7 +47,7 @@
     {
       "h2": "Transparantie of animatie behouden",
       "paragraphs": [
-        "Sla de WebP als PNG op als die een transparante achtergrond heeft: zie [WebP naar PNG](convert/webp-to-png). Geanimeerde WebP-bestanden kunnen momenteel hun beweging niet behouden in de Afbeelding-app, omdat alleen het eerste frame opent."
+        "Heeft de WebP een transparante achtergrond, sla die dan op als PNG. Zie [WebP naar PNG](convert/webp-to-png). Sla een geanimeerde WebP op als GIF of PNG als je de beweging wilt behouden. De app Afbeelding schrijft beide als animaties met dezelfde vertragingen."
       ]
     }
   ],

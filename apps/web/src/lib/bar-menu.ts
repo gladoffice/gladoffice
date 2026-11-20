@@ -53,16 +53,14 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
   top.list = list
   // the markup leaves the list open to the native disclosure, for a page without a script
   reflect(button, list, false)
-  const off: (() => void)[] = []
+  // every listener goes with one abort
+  const wiring = new AbortController()
   const on = <K extends keyof HTMLElementEventMap>(
     target: HTMLElement | Window,
     type: K,
     listener: (event: HTMLElementEventMap[K]) => void,
     capture = false,
-  ) => {
-    target.addEventListener(type, listener as EventListener, capture)
-    off.push(() => target.removeEventListener(type, listener as EventListener, capture))
-  }
+  ) => target.addEventListener(type, listener as EventListener, { capture, signal: wiring.signal })
 
   on(root, 'pointerenter', top.enter)
   on(root, 'pointerleave', top.leave)
@@ -144,7 +142,5 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
     },
     true,
   )
-  return () => {
-    for (const undo of off) undo()
-  }
+  return () => wiring.abort()
 }

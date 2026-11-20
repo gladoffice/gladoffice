@@ -1,6 +1,6 @@
 {
   "title": "免费将WAV转为OGG（Opus），无需上传 | GladOffice",
-  "description": "在自己的设备上将WAV转为Ogg Opus：立体声、48kHz、160kbit/s。免费，无需上传。适合游戏和网页。了解保留内容与变化。",
+  "description": "在自己的设备上将WAV转为立体声Ogg Opus，采样率48 kHz，比特率64至256 kbit/s。免费，无需上传，适合游戏和网页。了解哪些内容保留、哪些会改变。",
   "h1": "将WAV转为OGG",
   "lead": "将WAV压缩为小型Ogg Opus文件，用于游戏、网页或应用。",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "另存为Ogg Opus",
-      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频(.ogg)**，然后保存。如果列表中没有此选项，说明浏览器无法编码Opus。"
+      "text": "选择“文件 › 另存为”，在“保存类型”中选择**Ogg Opus音频（.ogg）**。在**另存为Ogg Opus**对话框中选择**比特率**（64至256 kbit/s，默认为160），然后按**保存**。如果列表中没有此项，说明浏览器无法编码Opus。"
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Opus是有损格式。WAV以160kbit/s编码。"
+      "text": "Opus是有损格式。WAV会按所选比特率编码，默认为160 kbit/s。"
     },
     {
       "text": "声音重采样为48kHz。"

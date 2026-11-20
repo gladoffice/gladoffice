@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Comment réunir toutes les feuilles d’un classeur dans un PDF ?",
-      "a": "Exportez chaque feuille avec Fichier › Exporter en PDF…, puis réunissez les fichiers avec Combiner dans [l’application PDF](apps/pdf). L’application PDF peut aussi accepter directement les `.xlsx` et les convertir de la même manière."
+      "a": "Exportez chaque feuille avec Fichier › Exporter en PDF…, puis réunissez les fichiers dans l’[application PDF](apps/pdf) avec Accueil › Créer › Combiner des fichiers. L’application PDF peut aussi importer directement les `.xlsx` et les convertir de la même manière."
     },
     {
       "q": "Quel format de papier le PDF utilise-t-il ?",

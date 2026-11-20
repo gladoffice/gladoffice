@@ -49,7 +49,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "`.tar.gz` atau `.tgz` yang diekstrak kepada lebih 2 GB ditolak: \"Arkib ini terlalu besar untuk dibuka.\""
+          "text": "Fail `.tar.gz` atau `.tgz` yang saiznya melebihi 500 MB selepas dinyahmampat ditolak: «Arkib ini terlalu besar untuk dibuka»."
         },
         {
           "text": "Satu fail `.gz` yang diekstrak kepada lebih 500 MB disenaraikan tetapi tidak boleh diekstrak atau ditukar."

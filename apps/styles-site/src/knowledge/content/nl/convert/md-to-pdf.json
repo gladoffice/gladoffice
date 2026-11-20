@@ -34,6 +34,9 @@
     },
     {
       "text": "Weblinks (`http`, `https` en `mailto`) blijven aanklikbaar."
+    },
+    {
+      "text": "Elke kop van `#` tot en met `######` wordt een bladwijzer, ingesprongen per niveau."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Elke pagina bevat een afbeelding van 192 dpi van alles behalve de tekst. Het bestand is daardoor groter dan een PDF met alleen tekst."
     },
     {
-      "text": "Koppen worden geen PDF-bladwijzers."
-    },
-    {
       "text": "Formules zijn deel van de pagina-afbeelding, dus de tekens zijn niet doorzoekbaar."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Andere manieren om Markdown naar PDF om te zetten",
       "paragraphs": [
-        "In de [app Code en tekst](apps/text) drukt Bestand › Afdrukken… het gerenderde Markdown-voorbeeld af, met formules en diagrammen. Het afdrukdialoogvenster van je browser kan dat als PDF opslaan.",
+        "In de [app Code & tekst](apps/text) drukt Bestand › Afdrukken… het gerenderde Markdown-voorbeeld af, met formules en diagrammen. In het afdrukvenster van je browser kun je het als PDF opslaan.",
         "De [app PDF](apps/pdf) accepteert ook Markdown via Start › Combineren, handig om het met andere bestanden in één PDF te zetten. Daar wordt elke pagina als afbeelding getekend, dus tekst is niet selecteerbaar."
       ]
     }

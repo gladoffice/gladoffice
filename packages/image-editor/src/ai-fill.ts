@@ -9,6 +9,7 @@ import type { AiFillRequest } from './ai-fill.worker'
 import type { Picture } from './patchmatch'
 import { fillIn, type Fill, type Progress } from './patch'
 import type { Pixels } from './pixels'
+import { bounds } from './selection'
 import { resizePixels } from './size/resize'
 
 /** the model's side */
@@ -24,20 +25,9 @@ type Box = [number, number, number, number]
  * to the model's square keeps shapes
  */
 export function aiRegion(hole: Uint8Array, width: number, height: number): Box | null {
-  let x0 = width
-  let y0 = height
-  let x1 = -1
-  let y1 = -1
-  for (let q = 0; q < hole.length; q++)
-    if (hole[q]) {
-      const x = q % width
-      const y = (q / width) | 0
-      if (x < x0) x0 = x
-      if (x > x1) x1 = x
-      if (y < y0) y0 = y
-      if (y > y1) y1 = y
-    }
-  if (x1 < 0) return null
+  const found = bounds(hole, width, height)
+  if (!found) return null
+  const [x0, y0, x1, y1] = [found[0], found[1], found[2] - 1, found[3] - 1]
   const m = Math.max(AI_MARGIN, Math.ceil(Math.max(x1 - x0 + 1, y1 - y0 + 1) / 2))
   let box: Box = [x0 - m, y0 - m, x1 + 1 + m, y1 + 1 + m]
   const side = Math.max(box[2] - box[0], box[3] - box[1])
@@ -144,7 +134,7 @@ const inWorker: RunModel = async (request, onProgress, signal) => {
 }
 
 /** a `Fill` (src/patch.ts) by the model: the whole crop, filled where `hole` is set */
-export function aiFill(
+function aiFill(
   run: RunModel = inWorker,
   folders: () => { folder: string; ort: string } = () => ({
     folder: modelFolder(),

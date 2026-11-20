@@ -19,7 +19,7 @@
     },
     {
       "title": "Opslaan als JPEG",
-      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan. Gewoon Bestand › Opslaan zou een PNG schrijven."
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. In **JPEG-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 90 als beginwaarde en de resulterende bestandsgrootte. Druk op **OK** en kies waar je opslaat. Via Bestand › Opslaan zou je een PNG opslaan."
     }
   ],
   "kept": [

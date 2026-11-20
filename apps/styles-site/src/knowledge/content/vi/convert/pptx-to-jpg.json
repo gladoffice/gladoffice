@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bộ trang chiếu",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bộ trang chiếu, sau đó nhấp trang chiếu mong muốn trong dải trang chiếu."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bản trình bày. Sau đó bấm trang chiếu mong muốn trong dải hình thu nhỏ."
     },
     {
       "title": "Chọn JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Tôi có chọn được chất lượng JPG không?",
-      "a": "Chưa. Chất lượng cố định ở 0.92. Thiết lập Chất lượng trong hộp thoại đặt kích thước ảnh từ 1x đến 3x."
+      "a": "Không chỉnh được trong hộp thoại Xuất: chất lượng luôn là 92 trên 100, còn mục Chất lượng chỉ đặt kích thước từ 1x đến 3x. Trong **Cài đặt** › **Ảnh trang** của chuyển đổi hàng loạt, chất lượng từ 1 đến 100 (mặc định 92) và tỷ lệ là 1×, 2× hoặc 3× (mặc định 2×). Chuyển hàng loạt luôn tạo ZIP, dù bản trình bày chỉ có một trang chiếu."
     }
   ]
 }

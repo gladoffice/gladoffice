@@ -37,7 +37,7 @@
       "h2": "Empat cara GladOffice mengendalikan SVG",
       "list": [
         {
-          "text": "Aplikasi **SVG** membuka SVG secara lalai dan menyuntingnya sebagai lukisan: bentuk, laluan, teks dan animasi bingkai utama. Ia menyimpan `.svg` biasa semula serta mengeksport PNG, Lottie, video dan GIF beranimasi."
+          "text": "Apl **SVG** membuka SVG secara lalai dan menyuntingnya sebagai lukisan: bentuk, laluan, teks dan animasi bingkai utama. Ia menyimpan semula `.svg` biasa serta mengeksport PNG, PDF, Lottie, video dan GIF animasi."
         },
         {
           "text": "**Kod & Teks** menyunting sumber SVG, dengan pratonton bersebelahan. Pratonton dibersihkan dan berjalan dalam kotak pasir dengan skrip dimatikan."

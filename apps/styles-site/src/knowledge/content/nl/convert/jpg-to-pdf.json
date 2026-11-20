@@ -35,6 +35,9 @@
     },
     {
       "text": "De rijvolgorde in het dialoogvenster, één pagina per foto."
+    },
+    {
+      "text": "De stand van de telefoon tijdens het fotograferen: als de EXIF-gegevens een gedraaide stand aangeven, wordt de foto gedraaid of gespiegeld zodat die rechtop op de pagina staat."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik van elke foto een aparte PDF maken?",
+      "a": "Ja. Gebruik de link naar Batchconversie onder de stappen om één PDF per afbeelding te maken. **Paginaformaat** begint op **Aanpassen aan afbeelding**. **Marge (mm)** geldt voor A4 en Letter."
+    }
   ]
 }

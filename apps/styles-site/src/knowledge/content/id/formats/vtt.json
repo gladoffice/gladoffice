@@ -47,6 +47,12 @@
           "text": "Dalam konversi ke SRT, header, pengenal dan pengaturan entri, serta blok `NOTE`, `STYLE`, dan `REGION` dibuang. `<i>`, `<b>`, dan `<u>` dipertahankan; tag suara dan kelas dihapus."
         }
       ]
+    },
+    {
+      "h2": "WebVTT di editor Video",
+      "paragraphs": [
+        "Berkas `.vtt` dapat menjadi takarir video yang Anda buat di editor [Video](apps/movie). Seret dan lepas berkas pada video atau pilih Impor subtitel… dari menu baris Takarir. Pengaturan dan gaya tiap entri takarir tidak disertakan. Ekspor subtitel (.vtt) di menu itu menyimpan kembali takarir sebagai WebVTT, dan ekspor HyperFrames menyertakan berkas `captions.vtt` dalam ZIP-nya."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Bisakah saya menonton video dengan subtitel ini di GladOffice?",
-      "a": "Tidak. [Aplikasi Video](apps/video) memutar video tetapi tidak memuat berkas subtitel."
+      "a": "Tidak di [aplikasi Video](apps/video), yang memutar berkas video tanpa memuat takarir. Takarir yang Anda impor ke editor Video ditampilkan di atas gambar video yang Anda buat di sana."
     }
   ]
 }
