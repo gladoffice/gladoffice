@@ -24,7 +24,7 @@ export interface MenuModel {
 
 /** The selector of a control by its command id (`data-command`). */
 export function commandSelector(id: string, attribute = 'data-command'): string {
-  return `[${attribute}="${CSS.escape(id)}"]`
+  return `[${attribute}="${id.replace(/["\\]/g, '\\$&')}"]`
 }
 
 /** Whether a control is shown: not inside a hidden or inert part, and drawn where it can be. */

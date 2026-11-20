@@ -14,7 +14,7 @@ import { aliasesFor } from './aliases'
 import { buildIndex } from './build'
 import { revealFileMenuRow, sharedCommands } from './file-menu'
 import { recentFor, remember } from './recent'
-import { frame } from './reveal'
+import { commandSelector, frame } from './reveal'
 import { searchStrings, type SearchStrings } from './strings'
 import type { CommandSearchProvider, SearchCommand } from './types'
 
@@ -137,7 +137,7 @@ function place(command: SearchCommand, strings: SearchStrings, lang: string): st
 }
 
 async function revealShared(group: Element, id: string): Promise<Element | null> {
-  const quick = group.querySelector(`:scope > [data-command="${CSS.escape(id)}"]`)
+  const quick = group.querySelector(`:scope > ${commandSelector(id)}`)
   return quick ?? revealFileMenuRow(group, id)
 }
 

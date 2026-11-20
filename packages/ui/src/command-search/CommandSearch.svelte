@@ -43,7 +43,7 @@
 
   // the active row stays in sight
   $effect(() => {
-    list?.querySelector(`#${CSS.escape(`${id}-${active}`)}`)?.scrollIntoView?.({ block: 'nearest' })
+    list?.children[active]?.scrollIntoView?.({ block: 'nearest' })
   })
 
   function where(command: SearchCommand): string {
