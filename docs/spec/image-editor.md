@@ -648,7 +648,7 @@ step: the second counts from the end of the last`.
   outline), as the hint says, and presses the button only when nothing is.
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
-  above always works (Ctrl+Alt+Shift+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and
+  above always works (Ctrl+Alt+Shift+T, Ctrl+Alt+Shift+N, Ctrl+Alt+1, as Photoshop and
   Photopea have the last two); the first works where the page gets it (the installed app's
   window, the desktop app, Safari). Free transform's second key is Ctrl/⌘+Alt+Shift+T
   (owner decision, 2026-11-20), not Photoshop's Ctrl+Alt+T: GNOME, Ubuntu and KDE open a
@@ -1999,7 +1999,7 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`
 - `the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom`
-  (several shortcuts in one test: letters, Shift+letter, X, D, `[`, Ctrl+Alt+0, Alt+Backspace, `?`)
+  (several shortcuts in one test: letters, Shift+letter, X, D, `[`, Ctrl+Alt+1, Alt+Backspace, `?`)
 - `image-editor-select.spec.ts`: `crop with an aspect preset changes the picture's size and undo restores it`
 - `image-editor-paint.spec.ts`: `a gradient and a shape are drawn and each undoes in one step`
 - `image-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
