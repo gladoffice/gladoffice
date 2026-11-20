@@ -3,8 +3,8 @@
      shared list with the rows Sheets binds, loaded when the status bar's button is first
      pressed. -->
 <script lang="ts">
-  import { IS_MAC, platformShortcuts, type Lang } from '@gladoffice/i18n'
-  import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
+  import { IS_MAC, type Lang } from '@gladoffice/i18n'
+  import ShortcutsDialog, { shortcutGroups } from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import type { SheetsKey, Translate } from '../i18n'
   import { GROUPS, sheetsShortcutRows, type ShortcutLabel } from './rows'
   import { shortcutStrings } from './strings'
@@ -26,19 +26,7 @@
 
   const name = (label: ShortcutLabel | SheetsKey) =>
     label in en ? shortcutStrings.text(lang, label as ShortcutLabel) : t(label as SheetsKey)
-  const groups = $derived.by(() => {
-    const rows = sheetsShortcutRows(inApp, IS_MAC)
-    return GROUPS.map((group) => ({
-      title: name(group),
-      rows: rows
-        .filter((row) => row.group === group)
-        .map((row) => ({
-          id: row.id,
-          label: name(row.label),
-          keys: row.keys.map((keys) => platformShortcuts(keys, lang)),
-        })),
-    }))
-  })
+  const groups = $derived(shortcutGroups(GROUPS, sheetsShortcutRows(inApp, IS_MAC), name, lang))
 </script>
 
 <ShortcutsDialog title={t('appKeyboardShortcuts')} closeLabel={t('appClose')} {groups} {onClose} />
