@@ -8,10 +8,10 @@
  */
 import { downloadBytes, loadFile, readList, type FileSizes } from '@gladoffice/heavy-files'
 import {
-  hasGpu,
   openOrt,
   readOrt,
   runtimeBytes,
+  withBackend,
   type Backend,
   type OrtFolder,
 } from '@gladoffice/heavy-files/ort'
@@ -51,14 +51,7 @@ async function open(
   progress: (loaded: number, total: number) => void,
 ) {
   const [sizes, runtime] = await Promise.all([readList(folder), readOrt(ort)])
-  if (await hasGpu()) {
-    try {
-      return await openWith('webgpu', folder, sizes, runtime, progress)
-    } catch {
-      // a GPU the runtime cannot use: WebAssembly instead
-    }
-  }
-  return openWith('wasm', folder, sizes, runtime, progress)
+  return withBackend((backend) => openWith(backend, folder, sizes, runtime, progress))
 }
 
 const handle = cutoutHandler(open, (reply, transfer) => self.postMessage(reply, { transfer }))
