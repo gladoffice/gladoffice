@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isEditableTarget as isField } from '@gladoffice/ui/editable-target';
 import { stepRow } from './spread';
 
+/** a field (the shared check) or an ARIA text or value widget (docs/spec/editors/pdf.md) */
 export function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  return !!target.closest(
-    'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="slider"], [role="spinbutton"]',
+  return (
+    isField(target) ||
+    (target instanceof Element &&
+      !!target.closest('[role="textbox"], [role="combobox"], [role="slider"], [role="spinbutton"]'))
   );
 }
 export function hasKeyboardOwner(
