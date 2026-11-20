@@ -628,38 +628,71 @@ describe('music editor interaction fixes', () => {
     }
   })
 
-  it('the Play/Pause toggle holds both labels so its width never changes', async () => {
+  it('Play/Pause, Stop and Loop are icon-only square buttons named by their state', async () => {
     const player = new Player()
-    const { host } = await open(score(), player)
-    const toggle = host.querySelector<HTMLButtonElement>('.music-play')!
-    const labels = () =>
-      [...toggle.querySelectorAll<HTMLElement>('.music-play-label > span')].map((span) => ({
-        text: span.textContent,
-        hidden: span.getAttribute('aria-hidden'),
-      }))
-    // both words share one grid cell (MusicToolbar.svelte), so the wider one sets the width in every language
-    expect(labels()).toEqual([
-      { text: en.play, hidden: null },
-      { text: en.pause, hidden: 'true' },
-    ])
-    expect(toggle.getAttribute('aria-label')).toBe(en.play)
+    const { host, button } = await open(score(), player)
+    const transport = host.querySelector<HTMLElement>('.music-transport')!
+    const play = transport.querySelector<HTMLButtonElement>('.music-play')!
+    const stop = button(en.stop)
+    const loop = button(en.loop)
+    for (const control of [play, stop, loop]) {
+      // owner, 2026-11-20: no visible text at any width, the shared square icon button
+      expect(control.textContent?.trim()).toBe('')
+      expect(control.querySelector('svg')).not.toBeNull()
+      expect(control.classList.contains('gladoffice-tool-button')).toBe(true)
+      expect(control.closest('.music-transport')).toBe(transport)
+    }
+    expect(play.getAttribute('aria-label')).toBe(en.play)
+    expect(play.title).toBe(`${en.play} (${en.spaceKey})`)
+    expect(play.getAttribute('aria-pressed')).toBe('false')
+    expect(stop.getAttribute('aria-label')).toBe(en.stop)
+    expect(stop.title).toBe(en.stop)
+    expect(loop.getAttribute('aria-label')).toBe(en.loop)
+    expect(loop.title).toBe(en.loopTooltip)
+    expect(loop.getAttribute('aria-pressed')).toBe('false')
     player.playing = true
     flushSync()
-    expect(labels()).toEqual([
-      { text: en.play, hidden: 'true' },
-      { text: en.pause, hidden: null },
-    ])
-    expect(toggle.getAttribute('aria-label')).toBe(en.pause)
+    expect(play.getAttribute('aria-label')).toBe(en.pause)
+    expect(play.title).toBe(`${en.pause} (${en.spaceKey})`)
+    expect(play.getAttribute('aria-pressed')).toBe('true')
+    expect(play.textContent?.trim()).toBe('')
     player.playing = false
     flushSync()
-    expect(toggle.getAttribute('aria-label')).toBe(en.play)
-    const css = readFileSync(
+    expect(play.getAttribute('aria-label')).toBe(en.play)
+    loop.click()
+    flushSync()
+    expect(loop.getAttribute('aria-pressed')).toBe('true')
+    expect(loop.getAttribute('aria-label')).toBe(en.loop)
+    // the stacked-label code is gone (fix/music-play-width)
+    const source = readFileSync(
       resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicToolbar.svelte'),
       'utf8',
     )
-    expect(css).toMatch(/\.music-play-label\s*\{[^}]*display:\s*inline-grid/)
-    expect(css).toMatch(/\.music-play-label > \*\s*\{[^}]*grid-area:\s*1 \/ 1/)
-    expect(css).toMatch(/\.music-play-label > \[aria-hidden='true'\]\s*\{[^}]*visibility:\s*hidden/)
+    expect(source).not.toContain('music-play-label')
+  })
+
+  it('the Play button shows a spinner while sound is preparing', async () => {
+    const player = new Player()
+    const { host } = await open(score(), player)
+    const play = host.querySelector<HTMLButtonElement>('.music-play')!
+    expect(play.querySelector('.music-spinner')).toBeNull()
+    player.playing = true
+    player.waiting = true
+    flushSync()
+    // the same square button: a spinner for its icon, still no visible text
+    expect(host.querySelector('.music-play')).toBe(play)
+    expect(play.querySelector('svg.music-spinner')).not.toBeNull()
+    expect(play.querySelectorAll('svg')).toHaveLength(1)
+    expect(play.textContent?.trim()).toBe('')
+    expect(play.getAttribute('aria-label')).toBe(en.preparingSound)
+    expect(play.title).toBe(en.preparingSound)
+    expect(play.getAttribute('aria-busy')).toBe('true')
+    expect(play.classList.contains('gladoffice-tool-button')).toBe(true)
+    player.waiting = false
+    flushSync()
+    expect(play.querySelector('.music-spinner')).toBeNull()
+    expect(play.getAttribute('aria-label')).toBe(en.pause)
+    expect(play.getAttribute('aria-busy')).toBe('false')
   })
 
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {

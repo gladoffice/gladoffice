@@ -117,7 +117,8 @@ Part of [music.md](../music.md).
   are the SVG family's (shell.md, Editor families): no border box at rest, the kind colour
   for a pressed one, menus with the File menu's surface and rows. Music's toolbar buttons
   keep their text labels beside their icons (narrow screens below), so they take the
-  shared look rather than the 28 px square: no border at rest, `--hover` on hover, the
+  shared look rather than the 28 px square, except the transport's Play/Pause, Stop and
+  Loop (Transport below): no border at rest, `--hover` on hover, the
   kind colour on its 14 % fill when pressed (Accompaniment, Play while playing, Loop,
   Metronome, Marks, Suggest chords); a pressed button's label and icon take the kind's hover
   shade (`--kind-music-accent-hover`), which reaches 4.5:1 on that fill in both themes where
@@ -154,16 +155,21 @@ Part of [music.md](../music.md).
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
-  Play and Space toggle playback and pause. The toggle's icon, tooltip and accessible
-  name change between Play and Pause. The visible label holds both words in one grid
-  cell, the inactive one `visibility: hidden` and `aria-hidden`, so the toggle is always as
-  wide as the wider word and the toolbar never reflows when it switches. Pause silences every current and scheduled source
+  Play/Pause, Stop and Loop show no visible text, at any width (owner, 2026-11-20):
+  everyone knows these three icons. Each is the toolbar's square icon button
+  (`.gladoffice-tool-button`, 28 px; 44 px on a touch screen) with its state in its
+  tooltip and accessible name: Play/Pause is “Play (Space)” or “Pause (Space)” as tooltip
+  and “Play” or “Pause” as name, pressed while playing; Stop is “Stop”; Loop is named
+  “Loop”, with `aria-pressed` and the loop tooltip. The width never changes, so the
+  toolbar never reflows when playback starts. Play and Space toggle playback and pause.
+  Pause silences every current and scheduled source
   and metronome click, keeps the exact position, and leaves the cursor visible and
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the
   active loop's start, and leaves the cursor visible and draggable there too.
   Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
-  Tests (`apps/music/tests/editor.test.ts`): `the Play/Pause toggle holds both labels so
-its width never changes`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
+  Tests (`apps/music/tests/editor.test.ts`): `Play/Pause, Stop and Loop are icon-only
+square buttons named by their state`, `the Play button shows a spinner while sound is
+preparing`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
 position and resumes without overlapping sources`, `music player pause cancels pending
 playback and count-in`; (`apps/music/tests/player.test.ts`): `music player cancels Play
 waiting for audio activation (pause)`. Browser tests (`e2e/web/music.spec.ts`): `music Play and Space
@@ -274,9 +280,9 @@ whole piece before the first sample played. Now:
   old audio plays on.
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
-  the Play button shows a busy state: a spinner, `aria-busy`, and the label and name
-  “Preparing sound…”. Sound starts by itself when it is ready; pressing the button
-  again pauses at the pending position. Play is never silent without this indication.
+  the Play button shows a busy state: a spinner in place of its icon, in the same square
+  button, `aria-busy`, and the name and tooltip “Preparing sound…”. Sound starts by itself
+  when it is ready; pressing the button again pauses at the pending position. Play is never silent without this indication.
 - **Targets.** From Play to sound under 300 ms with the data files cached, and under
   about 1 s on first use (Performance).
 
