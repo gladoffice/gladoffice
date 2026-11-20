@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert OPUS to MP3",
     "text": "Voice messages from chat apps and some recorders are saved as `.opus`. Many media players, email programs and older devices do not play Opus, while MP3 plays almost everywhere.",
-    "src": [
-      "general: Opus in messaging apps; player support for Opus"
-    ]
+    "src": ["general: Opus in messaging apps; player support for Opus"]
   },
   "steps": [
     {
@@ -26,18 +24,18 @@
     {
       "title": "Edit it if you like",
       "text": "Cut out pauses with Effects › Remove silence, or make speech clearer with Effects › Noise reduction.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts trim, effects"]
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type. In the **Save as MP3** dialog, pick a **Bitrate** from 96 to 320 kbit/s (192 to start) and press **Save**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
@@ -60,34 +58,34 @@
     },
     {
       "text": "Your edits, such as removed silence.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save mix(doc)",
-        "packages/audio-core/src/mix.ts mix"
-      ]
+      "src": ["apps/audio/src/mount.svelte.ts save mix(doc)", "packages/audio-core/src/mix.ts mix"]
     }
   ],
   "changes": [
     {
-      "text": "The sound is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step.",
+      "text": "The sound is decoded and encoded again as MP3 at the bitrate you pick: a second lossy step.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
         "apps/audio/src/encode/stereo.ts stereo",
-        "general: generation loss in lossy codecs"
+        "general: generation loss in lossy codecs",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
       "text": "A mono voice message becomes a stereo MP3 with the same sound in both channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
-      "text": "Voice messages are often encoded at a low bit rate, so the 192 kbit/s MP3 is usually several times larger than the `.opus` file.",
+      "text": "Voice messages are often encoded at a low bit rate, so the MP3 is usually several times larger than the `.opus` file, even at 96 kbit/s.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "general: typical Opus bit rates for speech, RFC 6716"
+        "general: typical Opus bit rates for speech, RFC 6716",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
@@ -122,10 +120,7 @@
     {
       "q": "Can I convert several voice messages into one MP3?",
       "a": "Yes. Open the first one, press Join to add each next one after the end, then save as MP3.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/controller.svelte.ts join"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/controller.svelte.ts join"]
     }
   ]
 }

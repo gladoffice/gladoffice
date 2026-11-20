@@ -3,13 +3,7 @@
   "description": "Edit photos with layers, selections, brushes, retouch tools and curves. Opens PSD, HEIC, TIFF and AVIF. Free, no upload, no account, works offline.",
   "h1": "Edit photos and images in your browser, with layers",
   "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Saved as PNG",
@@ -21,35 +15,48 @@
       ]
     },
     {
-      "label": "Quality",
-      "text": "Save As JPEG, WebP or AVIF asks for a quality from 1 to 100 and shows the file size it makes. It starts at 90, or 60 for AVIF.",
+      "label": "Save options",
+      "text": "Save As shows the options of the chosen format and the size of the file they make, before anything is written.",
       "src": [
-        "packages/image-editor/src/formats/Quality.svelte",
-        "packages/image-editor/src/codec.ts QUALITY_START",
-        "packages/image-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+        "packages/image-editor/src/locales/en.ts saveOptions fileSize"
       ]
     },
     {
       "label": "Largest image",
       "text": "4096 px on the longer side. A larger image is scaled down when it opens.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "docs/spec/image-editor.md › Document"
-      ]
+      "src": ["packages/image-editor/src/doc.ts MAX_SIDE", "docs/spec/image-editor.md › Document"]
     },
     {
       "label": "New image",
-      "text": "White, 1200 × 800 px.",
+      "text": "A start card sets the width and height (up to 4096 px, or one of five presets) and a white or transparent background.",
       "src": [
-        "packages/image-editor/src/shell.svelte.ts blankDoc"
+        "docs/spec/image-editor.md › Start card and canvas size",
+        "packages/image-editor/src/locales/en.ts newImage startDrawing transparent"
+      ]
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % to 3200 %. Ctrl+wheel or a pinch zooms at the pointer, Ctrl+= and Ctrl+− step, Ctrl+0 fits the image, Ctrl+Alt+0 its width, Ctrl+Alt+1 shows 100 %.",
+      "src": [
+        "docs/spec/image-editor.md › Document (Zoom and pan, Zoom keys, Status bar)",
+        "packages/image-editor/src/keys.ts fit fitWidth actualSize zoomIn zoomOut"
+      ]
+    },
+    {
+      "label": "Undo",
+      "text": "The History panel lists the last 100 steps by name. Click one to go back to it.",
+      "src": [
+        "docs/spec/image-editor.md › History panel",
+        "packages/image-editor/src/history.ts maxSteps = 100"
       ]
     },
     {
       "label": "Also inside other apps",
-      "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
+      "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor. **Open in a new tab** moves the edit to an Image tab whose Save puts the image back.",
       "src": [
         "docs/spec/image-editor.md › Picture editor (intro)",
+        "docs/spec/image-editor.md › Linked tab",
         "apps/sheets/src/renderer/WorkbookVisuals.tsx openImageEditor",
         "apps/docs/src/web-svelte/Ribbon.svelte editPicture",
         "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openImageEditor",
@@ -60,11 +67,13 @@
   "features": [
     {
       "glyph": "layers",
-      "title": "Layers, masks and blend modes",
-      "text": "Add, duplicate, reorder, hide and merge layers, each with its own opacity. Layers can have masks, 16 blend modes, groups and adjustment layers.",
+      "title": "Layers, masks and layer styles",
+      "text": "Add, duplicate, reorder, hide, group and merge layers, each with its own opacity and one of 16 blend modes. Layers take masks and adjustment layers, and **Layer style** adds a drop shadow, stroke, outer glow or colour overlay that follows every later edit.",
       "src": [
         "docs/spec/image-editor.md › Document",
         "docs/spec/image-editor.md › Layer model",
+        "docs/spec/image-editor.md › Layer styles (audit P8)",
+        "packages/image-editor/src/locales/en.ts layerStyle dropShadow outerGlow colorOverlay",
         "packages/image-editor/tests/layers.test.ts"
       ]
     },
@@ -94,44 +103,74 @@
     {
       "glyph": "bandage",
       "title": "Retouch and remove objects",
-      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Draw round something and it is filled from the rest of the image.",
+      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Select something and Content-aware fill rebuilds the area from the texture round it, at full resolution.",
       "src": [
         "docs/spec/image-editor.md › Retouch tools",
-        "docs/spec/image-editor.md › Tools",
+        "docs/spec/image-editor.md › Tools (Content-aware fill)",
         "packages/image-editor/src/packs/retouch.ts",
         "e2e/web/image-editor.spec.ts"
       ]
     },
     {
-      "glyph": "crop",
-      "title": "Crop, transform and warp",
-      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective. Mesh warp bends the image with a grid of points, and Filter › Liquify pushes, twirls, puckers and bloats it.",
+      "glyph": "sparkles",
+      "title": "AI fill for objects and blemishes",
+      "text": "Tick **AI** in the options of Content-aware fill or the Spot healing brush, then select or paint over what should go. A built-in model (MI-GAN) paints in the area and follows lines and edges that cross it, where the texture fill can break them. It suits small and medium areas: a large hole in a large photo comes back softer, so leave **AI** off there.",
       "src": [
-        "docs/spec/image-editor.md › Selection tools Crop",
-        "docs/spec/image-editor.md › Tools Transform",
-        "packages/image-editor/src/packs/warp.ts",
-        "packages/image-editor/src/locales/en.ts meshWarp liquify push twirl pucker bloat"
-      ]
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Colour adjustments",
-      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds Gaussian blur, Unsharp mask, Add noise, Reduce noise and Pixelate.",
-      "src": [
-        "packages/image-editor/src/packs/adjust.ts commands",
-        "packages/image-editor/src/adjust/registry.ts",
-        "packages/image-editor/src/packs/filters.ts commands",
-        "packages/image-editor/src/locales/en.ts",
-        "packages/image-editor/tests/layers.test.ts"
+        "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)",
+        "packages/image-editor/src/tools/ai-fill/locales/en.ts aiFill aiFillHint",
+        "packages/image-editor/tests/ai-fill-mode.test.ts",
+        "e2e/web/image-editor-ai-fill.spec.ts"
       ]
     },
     {
       "glyph": "scissors",
       "title": "Remove the background",
-      "text": "Image › Remove background cuts the subject out on your device. The colours keep their full resolution.",
+      "text": "**Image › Remove background…** opens a dialog where **One-click remove** finds the subject with a built-in model (U²-Net) and clears the rest, or **By color** clears a colour you click, with no model. The cut keeps the layer's full resolution. **Select › Select subject** uses the same model to make a selection instead.",
       "src": [
         "docs/spec/image-editor.md › Tools Remove background",
-        "packages/image-editor/src/locales/en.ts removeBackground"
+        "docs/spec/image-editor.md › More selection tools (Select subject)",
+        "docs/spec/editors/design-slide-tools.md › Remove Background (Slides P3)",
+        "packages/cutout/src/locales/en.ts oneClick byColor",
+        "packages/image-editor/src/locales/en.ts removeBackground selectSubject"
+      ]
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Recognise text (OCR)",
+      "text": "**Image › Recognise text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. The language you pick is remembered, and the PDF app's OCR starts with it too.",
+      "src": [
+        "docs/spec/image-editor.md › Recognise text",
+        "packages/image-editor/src/ocr/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
+        "packages/i18n/src/ocr-languages.ts OCR_LANGUAGE_KEY",
+        "packages/image-editor/tests/ocr.test.ts",
+        "e2e/web/image-ocr.spec.ts"
+      ]
+    },
+    {
+      "glyph": "crop",
+      "title": "Crop, rotate, resize and warp",
+      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. **Image › Rotate by angle…** turns the image by any angle and grows the canvas to fit, and Image size…, Canvas size… and Fit canvas to content set its size. With the Move tool, **Transform** (Ctrl+Alt+Shift+T) scales a layer or drags its corners for perspective, **Warp** bends it with a grid, and Filter › Liquify pushes, twirls, puckers and bloats it.",
+      "src": [
+        "docs/spec/image-editor.md › Selection tools Crop",
+        "docs/spec/image-editor.md › Tools Transform",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Rotate by angle…, Fit canvas to content)",
+        "docs/spec/image-editor.md › Start card and canvas size (Canvas size…)",
+        "docs/spec/image-editor.md › Warps",
+        "packages/image-editor/src/keys.ts freeTransform",
+        "packages/image-editor/src/late/locales/en.ts rotateAngle transform"
+      ]
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Colour adjustments and filters",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges.",
+      "src": [
+        "packages/image-editor/src/packs/adjust.ts commands",
+        "packages/image-editor/src/adjust/registry.ts",
+        "docs/spec/image-editor.md › Further adjustments (audit P10)",
+        "docs/spec/image-editor.md › Further filters (audit P10)",
+        "packages/image-editor/src/packs/filters.ts commands",
+        "packages/image-editor/src/locales/en.ts"
       ]
     },
     {
@@ -145,12 +184,13 @@
       ]
     },
     {
-      "glyph": "file-image",
-      "title": "Photoshop files with their layers",
-      "text": "A PSD opens with its layers, groups, masks and blend modes, and saves back the same way, with the flattened image included.",
+      "glyph": "film",
+      "title": "Animated GIF, APNG and WebP",
+      "text": "An animation opens as frames in a strip under the canvas, each with its delay in ms. Play it, turn on **Onion skin**, drag frames to reorder them, add, skip or delete frames and set the loop. Layers outside the frames show in every frame, and **Make animation** turns your layers into frames.",
       "src": [
-        "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
-        "e2e/web/image-editor-layers.spec.ts"
+        "docs/spec/image-editor.md › Animation",
+        "packages/image-editor/src/locales/en.ts animation makeAnimation onionSkin addFrame deleteFrame skipFrame loop",
+        "e2e/web/image-editor-animation.spec.ts"
       ]
     },
     {
@@ -164,27 +204,6 @@
         "packages/image-editor/src/packs/library.ts",
         "packages/image-editor/src/locales/en.ts libraryOpen libraryInsert"
       ]
-    },
-    {
-      "glyph": "history",
-      "title": "History panel",
-      "text": "Every change is a named step, and the last 100 are kept. Click a step to go back to it.",
-      "src": [
-        "docs/spec/image-editor.md › History panel",
-        "packages/image-editor/src/history.ts maxSteps = 100"
-      ]
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Image size and quality",
-      "text": "Image › Image size… sets the width and height in pixels or as a percent, with Keep proportions, and resizes every layer in one step.",
-      "src": [
-        "packages/image-editor/src/packs/size.ts",
-        "packages/image-editor/src/size/ImageSize.svelte",
-        "packages/image-editor/src/locales/en.ts imageSize percent keepProportions quality",
-        "packages/image-editor/src/formats/Quality.svelte",
-        "e2e/web/image-convert.spec.ts Image size halves a picture"
-      ]
     }
   ],
   "sections": [
@@ -192,49 +211,55 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "[PNG](formats/png) keeps transparency and loses nothing.",
+          "text": "[PNG](formats/png) keeps transparency and loses nothing at Full color; **Colors** can cut it to a palette of 256 down to 16, with **Dithering** if you like. An animation saved as PNG becomes an APNG.",
           "src": [
-            "packages/image-editor/src/codec.ts encode"
+            "packages/image-editor/src/codec.ts encode",
+            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: PNG)",
+            "docs/spec/image-editor.md › Animation (Formats out: APNG)"
           ]
         },
         {
-          "text": "[JPEG](formats/jpg) is written on a white background, because JPEG has no transparency, at the quality you choose in Save As.",
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) and [AVIF](formats/avif) take a Quality from 1 to 100, starting at 90, or 60 for AVIF. JPEG is written on a white background, because it has no transparency. WebP also has **Lossless**.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
             "packages/image-editor/src/codec.ts QUALITY_START",
-            "docs/spec/image-editor.md › Formats"
+            "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+            "packages/image-editor/src/locales/en.ts quality lossless"
           ]
         },
         {
-          "text": "[AVIF](formats/avif) is written with GladOffice's own encoder in every browser, [WebP](formats/webp) with the browser's own.",
+          "text": "AVIF and lossless WebP are written with GladOffice's own encoders in every browser; lossy WebP uses the browser's.",
           "src": [
-            "packages/image-editor/src/codec.ts encode",
             "packages/image-editor/src/formats/avif-encode.ts avifBytes",
-            "packages/image-editor/src/codec.ts QUALITY_START",
-            "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+            "packages/image-editor/src/formats/webp-lossless.ts",
+            "docs/spec/image-editor.md › Full picture editor › Formats (WebP: Lossless)"
           ]
         },
         {
-          "text": "Every format but [PSD](formats/psd) saves the image as you see it, with the layers flattened.",
+          "text": "[PSD](formats/psd) keeps the layers, groups, masks and blend modes, with a flattened copy for other programs, and a PSD you open comes in with them. Every other format but GIF saves the image as you see it, flattened.",
           "src": [
-            "packages/image-editor/src/codec.ts encodeLayers"
+            "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
+            "packages/image-editor/src/codec.ts encodeLayers",
+            "packages/image-editor/src/locales/en.ts savedFlat",
+            "e2e/web/image-editor-layers.spec.ts"
           ]
         },
         {
-          "text": "[GIF](formats/gif) turns each visible layer into a frame of a looping animation, from the bottom up, 100 ms apart. File › Export frames… saves every layer as a PNG in one ZIP.",
+          "text": "[GIF](formats/gif) keeps an animation's frame delays and loop count, with 16 to 256 colours a frame and optional dithering. A picture with plain layers becomes a looping GIF, one frame a visible layer. File › Export layers as images… saves every layer as a PNG in one ZIP.",
           "src": [
             "packages/image-editor/src/formats/gif.ts encodeGif",
-            "docs/spec/image-editor.md › Formats GIF out",
-            "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+            "docs/spec/image-editor.md › Animation (Formats out)",
+            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: GIF; Export frames…)",
             "packages/image-editor/src/formats/frames.ts framesZip",
-            "packages/image-editor/src/locales/en.ts exportFrames",
-            "apps/web/src/i18n/en.ts saveFormat_gif"
+            "packages/image-editor/src/locales/en.ts exportLayers originalTiming frameDelay"
           ]
         },
         {
-          "text": "[TIFF](formats/tiff) is written uncompressed, so the files are large.",
+          "text": "[TIFF](formats/tiff) is uncompressed unless you pick LZW or Deflate under **Compression**.",
           "src": [
-            "packages/image-editor/src/formats/tiff.ts encodeTiff"
+            "packages/image-editor/src/formats/tiff.ts encodeTiff",
+            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: TIFF)",
+            "packages/image-editor/src/formats/lzw.ts"
           ]
         },
         {
@@ -259,12 +284,11 @@
           ]
         },
         {
-          "text": "WebP is written with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name.",
+          "text": "Safari has no WebP encoder, so Save As does not list WebP there, and a WebP you edit is saved as a PNG beside it.",
           "src": [
-            "packages/image-editor/src/codec.ts encode",
-            "packages/image-editor/src/formats/avif-encode.ts avifBytes",
-            "packages/image-editor/src/codec.ts QUALITY_START",
-            "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+            "docs/spec/image-editor.md › Formats (Never a wrong label: WebP only where the browser encodes it)",
+            "packages/image-editor/src/shell.svelte.ts formats (WebP only where canvasWrites)",
+            "general: WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
           ]
         },
         {
@@ -273,6 +297,14 @@
             "docs/spec/image-editor.md › Full picture editor › Formats",
             "packages/image-editor/src/formats/raw-preview.ts",
             "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
+          ]
+        },
+        {
+          "text": "AI fill and One-click remove run on the graphics card through WebGPU where the browser has it, and on WebAssembly elsewhere, which is slower.",
+          "src": [
+            "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode: Backends)",
+            "docs/spec/editors/design-slide-tools.md › Remove Background (One-click remove)",
+            "packages/image-editor/tests/ai-fill-worker.test.ts"
           ]
         }
       ]
@@ -296,10 +328,10 @@
           ]
         },
         {
-          "text": "An animated WebP, PNG or AVIF opens as its first frame. An animated GIF opens with every frame, but the frame timing is not kept.",
+          "text": "An animated AVIF opens as its first frame.",
           "src": [
+            "docs/spec/image-editor.md › Animation (Formats in: GIF, APNG and animated WebP)",
             "packages/image-editor/src/codec.ts decode createImageBitmap sniff",
-            "packages/image-editor/src/formats/gif-frames.ts gifFrames",
             "general: createImageBitmap takes the default or first frame of an animated image, HTML Living Standard"
           ]
         },
@@ -310,6 +342,13 @@
             "packages/image-editor/src/formats/raw-preview.ts",
             "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
           ]
+        },
+        {
+          "text": "Recognise text reads printed text best. A blurred, small or handwritten text, or a language other than the one picked, gives poor results.",
+          "src": [
+            "docs/spec/image-editor.md › Recognise text (Engine: Tesseract tessdata_fast; Language)",
+            "general: Tesseract's accuracy depends on image quality and the trained language data, tesseract-ocr documentation (ImproveQuality)"
+          ]
         }
       ]
     }
@@ -317,10 +356,37 @@
   "comingConversions": [
     {
       "text": "Opening OpenEXR and Radiance HDR images is coming.",
-      "src": [
-        "docs/spec/image-editor.md › Full picture editor › Formats"
-      ],
+      "src": ["docs/spec/image-editor.md › Full picture editor › Formats"],
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "What do AI fill, Remove background and Recognise text download, and from where?",
+      "a": "Each downloads its own files once, from GladOffice's own site, the first time you use it, and then keeps them on your device so it works without a connection. One-click remove fetches about 5 MB (the 2.4 MB U²-Net model and its runtime), AI fill about 14 MB for the MI-GAN model and the same runtime, and Recognise text its engine and the file of the language you picked, about 0.4 to 3 MB each. A progress bar shows the download.",
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use (cutout/<hash>/, ort/<hash>/, pdf/tessdata/)",
+        "docs/spec/editors/design-slide-tools.md › Remove Background (Downloads about 5 MB, once)",
+        "packages/cutout/src/locales/en.ts firstUse downloading",
+        "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode: about 14 MB)",
+        "docs/spec/image-editor.md › Recognise text (Engine)",
+        "apps/pdf/assets/tessdata/*.traineddata.gz (0.42 to 2.96 MB)"
+      ]
+    },
+    {
+      "q": "Do the AI tools need an AI provider key?",
+      "a": "No. AI fill, One-click remove, Select subject and Recognise text run models built into GladOffice on your device. The AI assistant is a separate thing: it works only with your own provider key or an agent you connect, and stays hidden until then.",
+      "src": [
+        "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)",
+        "docs/spec/image-editor.md › Recognise text",
+        "docs/spec/ai.md",
+        "AGENTS.md › UI rules (AI controls hidden until a provider is configured)"
+      ]
+    },
+    {
+      "q": "When should I use AI fill instead of Content-aware fill?",
+      "a": "Use **AI** when the object to remove crosses lines or edges, such as a person in front of a fence. Leave it off for large textured areas like grass or gravel and for small spots: the texture fill keeps full resolution there, while the model works on a 512 px square round the area.",
+      "src": ["docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)"]
     }
   ],
   "related": ["apps/design", "apps/pdf", "apps/svg"]

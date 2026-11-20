@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.glad`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.design"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.design"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.gladoffice+json`",
-      "src": [
-        "docs/spec/editors.md › Design › Storage",
-        "apps/web/src/file-kind.ts mime map"
-      ]
+      "src": ["docs/spec/editors.md › Design › Storage", "apps/web/src/file-kind.ts mime map"]
     },
     {
       "label": "Made by",
       "value": "GladOffice",
-      "src": [
-        "docs/spec/editors.md › Design › Storage"
-      ]
+      "src": ["docs/spec/editors.md › Design › Storage"]
     },
     {
       "label": "Kind of file",
       "value": "JSON text, a snapshot of the document",
-      "src": [
-        "packages/artboard/src/export/gladoffice-file.ts serializeDoc"
-      ]
+      "src": ["packages/artboard/src/export/gladoffice-file.ts serializeDoc"]
     },
     {
       "label": "Version",
       "value": "Schema 3",
-      "src": [
-        "packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"
-      ]
+      "src": ["packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"]
     },
     {
       "label": "Specification",
@@ -69,15 +58,11 @@
       "list": [
         {
           "text": "`schema` (always 3), `name`, `width`, `height` and `kind`.",
-          "src": [
-            "apps/web/public/agents.md › The document"
-          ]
+          "src": ["apps/web/public/agents.md › The document"]
         },
         {
           "text": "`pages`, each with its background, size and elements: text, images, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
-          "src": [
-            "packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"
-          ]
+          "src": ["packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"]
         },
         {
           "text": "Images, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.",
@@ -94,18 +79,17 @@
       "paragraphs": [
         "GladOffice treats every `.glad` file as untrusted. When it reads one, colours, numbers, font names and image sources are checked, so a crafted file cannot inject markup or load anything from another site. A value that fails the check takes its default."
       ],
-      "src": [
-        "docs/spec/editors.md › Design › Storage (A file is untrusted)"
-      ]
+      "src": ["docs/spec/editors.md › Design › Storage (A file is untrusted)"]
     }
   ],
   "apps": [
     {
       "app": "design",
-      "text": "Opens designs and exports PNG, JPG, PDF, SVG, HTML, video and animated GIF.",
+      "text": "Opens designs and exports PNG, JPG, PDF, SVG, HTML, video and an animated GIF, APNG or WebP.",
       "src": [
         "apps/web/src/file-kind.ts editors.design",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS",
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte Export as"
       ]
     },
     {
@@ -134,44 +118,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Keeps everything",
-      "Opens in",
-      "Best for"
-    ],
+    "columns": ["Format", "Keeps everything", "Opens in", "Best for"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Yes",
-          "GladOffice",
-          "Your working file"
-        ]
+        "cells": ["Yes", "GladOffice", "Your working file"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Most of a deck",
-          "PowerPoint and most slide apps",
-          "Sharing a deck to edit"
-        ]
+        "cells": ["Most of a deck", "PowerPoint and most slide apps", "Sharing a deck to edit"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "The look, not the editing",
-          "Any PDF reader",
-          "Sending and printing"
-        ]
+        "cells": ["The look, not the editing", "Any PDF reader", "Sending and printing"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "The look, as vectors",
-          "Browsers and vector editors",
-          "One page as a drawing"
-        ]
+        "cells": ["The look, as vectors", "Browsers and vector editors", "One page as a drawing"]
       }
     ],
     "src": [
@@ -192,9 +155,7 @@
     {
       "q": "Can I rename a .glad file to .json?",
       "a": "You can read it as JSON, but GladOffice will not save a design under another extension, because renaming is not converting.",
-      "src": [
-        "docs/spec/shell.md › Saving (a design stays a design)"
-      ]
+      "src": ["docs/spec/shell.md › Saving (a design stays a design)"]
     }
   ],
   "related": ["formats/svg", "formats/pptx", "formats/pdf"]

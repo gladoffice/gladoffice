@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why export a design as HTML",
     "text": "A web host serves HTML, not design files. Exporting gives you a working site, a landing page or a clickable prototype that anyone can open in a browser.",
-    "src": [
-      "general: HTML and web hosting, WHATWG HTML"
-    ]
+    "src": ["general: HTML and web hosting, WHATWG HTML"]
   },
   "steps": [
     {
@@ -48,26 +46,21 @@
     },
     {
       "text": "Pages with auto layout reflow with flexbox and media queries at tablet and phone widths.",
-      "src": [
-        "docs/spec/editors.md › Website & App design › Export"
-      ]
+      "src": ["docs/spec/editors.md › Website & App design › Export"]
     },
     {
       "text": "Fonts, images and clips, copied into the folder with their licences kept.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats (fonts keep their licences)"
-      ]
+      "src": ["docs/spec/editors.md › Design › HTML export formats (fonts keep their licences)"]
     },
     {
       "text": "Scroll reveals, hover effects and animations, and both light and dark colours.",
-      "src": [
-        "docs/spec/editors.md › Website & App design (Still when idle, Light and dark)"
-      ]
+      "src": ["docs/spec/editors.md › Website & App design (Still when idle, Light and dark)"]
     },
     {
-      "text": "Form controls as real, labelled HTML inputs that work without JavaScript.",
+      "text": "Form controls as real, labelled HTML inputs that work without JavaScript, sent to the address set in File › Website settings… when there is one.",
       "src": [
-        "docs/spec/editors.md › Website & App design › Form controls"
+        "docs/spec/editors.md › Website & App design › Form controls",
+        "docs/spec/editors/website-app.md › Form submission"
       ]
     }
   ],
@@ -127,9 +120,7 @@
     {
       "q": "Which language does the page declare?",
       "a": "The language of the design's text, detected without AI, so screen readers and search engines read it right.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export language"
-      ]
+      "src": ["docs/spec/editors.md › Design › HTML export language"]
     },
     {
       "q": "Can I export a design that is not a website?",
@@ -141,10 +132,7 @@
     {
       "q": "Do embedded videos and maps work in the export?",
       "a": "Yes. In the exported site they load from their own sites, as embeds do on the web. In the editor they load only after you press Preview.",
-      "src": [
-        "docs/spec/editors.md › Embeds",
-        "AGENTS.md › No third-party requests at runtime"
-      ]
+      "src": ["docs/spec/editors.md › Embeds", "AGENTS.md › No third-party requests at runtime"]
     }
   ],
   "related": [
