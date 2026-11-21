@@ -7,6 +7,7 @@ import { renderSynth, SYNTH_PARAM_NAMES, SYNTH_RECIPES } from '@gladoffice/music
 import { AudioDoc } from '../src/model'
 import { applyAudioOps, audioOpCatalogBody, type AudioOpsApplied } from '../src/ops'
 import { SYNTH_RECIPE_NAMES } from '../src/ops-sound'
+import { soundGuide } from '../src/ops-sound-guide'
 import { seedOf, variation } from '../src/sound-shape'
 import { peak, sine } from './helpers'
 
@@ -33,7 +34,10 @@ const placed = (doc: AudioDoc, r: AudioOpsApplied) =>
 describe('placed and synthesized sounds', () => {
   it('the op schema lists the recipes and their parameters', () => {
     expect(SYNTH_RECIPE_NAMES).toEqual([...SYNTH_RECIPES])
-    const entry = audioOpCatalogBody().ops.find((e) => e.op === 'insertSynth')!
+    // the hosts pass the full parameters; the editor's own catalogue keeps a plain object
+    const entry = audioOpCatalogBody([], [], soundGuide(undefined, [])).ops.find(
+      (e) => e.op === 'insertSynth',
+    )!
     expect(Object.keys(entry.schema!.properties!.params!.properties!).sort()).toEqual(
       [...SYNTH_PARAM_NAMES].sort(),
     )

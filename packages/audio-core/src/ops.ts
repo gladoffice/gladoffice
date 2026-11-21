@@ -32,7 +32,6 @@ import {
   removeSilence,
   reverse,
 } from './effects'
-import { gateTrack } from './gate'
 import { mix } from './mix'
 import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
@@ -80,7 +79,7 @@ export function audioOpCatalogBody(
     ops: GROUPS.flatMap((g) =>
       AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name).map((op) => {
         const spec: OpSpec = OPS[op]
-        const schema = withIds(schemaOf(op))
+        const schema = withParams(withIds(schemaOf(op)), op, sound)
         return {
           op,
           group: g.name,
@@ -106,6 +105,16 @@ function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
     fieldAliases: (OPS[op] as OpSpec).fieldAliases,
   }))
   return normalizeOps(opAliasIndex(aliasEntries), ops)
+}
+
+/** insertSynth's schema with every recipe parameter, when the host's guide has them */
+function withParams(schema: JsonSchema, op: string, sound?: SoundGuide): JsonSchema {
+  const params = schema.properties?.params
+  if (op !== 'insertSynth' || !params || !sound?.params) return schema
+  return {
+    ...schema,
+    properties: { ...schema.properties, params: { ...params, properties: { ...sound.params } } },
+  }
 }
 
 const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`
@@ -145,6 +154,8 @@ function checkValue(path: string, schema: JsonSchema, value: unknown): string | 
     return typeof value === 'boolean' ? undefined : `${path}: must be true or false (${got})`
   if (type === 'object') {
     if (typeName(value) !== 'object') return `${path}: must be an object (${got})`
+    // an object without listed fields (insertSynth's params) is checked by its op
+    if (!schema.properties) return undefined
     return checkObject(path, schema, value as Record<string, unknown>)
   }
   return undefined
@@ -259,7 +270,9 @@ export interface AudioOpModules {
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
   /** loudnessMatch's true-peak ceiling (./loudness-ceiling) */
-  fitLoudness?: typeof import('./loudness-ceiling').fitLoudness
+  ceiling?: typeof import('./loudness-ceiling').loudnessWithCeiling
+  /** gate and setLength (./gate) */
+  length?: typeof import('./gate').applyLengthOp
   /** the lazily loaded effects the batch uses (./ops-effects) */
   effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
@@ -430,47 +443,24 @@ function scaleSound(doc: AudioDoc, fn: (part: Channels, at: number) => Channels)
   }
 }
 
-/**
- * loudnessMatch with `truePeakCeilingDb`: on the range, or with no track, range or
- * selection on the mix, where the limiter's gain moves every track's clips together
- */
-function loudnessWithCeiling(state: State, op: AudioOp, target: number, whole: boolean): string {
-  const { doc } = state
-  const fit = need(state.modules.fitLoudness, op)
-  const ceiling = op.truePeakCeilingDb as number
-  const silent = () =>
-    new OpError(
-      `the ${whole ? 'mix' : 'range'} is silent or shorter than 0.4 s: loudness cannot be measured`,
-      'op_rejected',
-    )
-  let result: ReturnType<typeof fit> | undefined
-  const reached = () =>
-    `${Math.round(result!.lufs * 10) / 10} LUFS, true peak ${Math.round(result!.truePeakDb * 10) / 10} dBTP`
-  if (whole) {
-    const all = mix(doc)
-    if (!Number.isFinite(loudness(all, doc.sampleRate))) throw silent()
-    result = fit(all, doc.sampleRate, target, ceiling)
-    const { gains } = result
-    scaleSound(doc, (part, at) => {
-      for (const c of part) for (let i = 0; i < c.length; i++) c[i]! *= gains[at + i] ?? 1
-      return part
-    })
-    return `loudness to ${target} LUFS with the true peak at most ${ceiling} dBTP on the mix (every track): ${reached()}`
-  }
-  const label = effect(
-    state,
-    op,
-    `loudness to ${target} LUFS, true peak at most ${ceiling} dBTP, on`,
-    (c, r) => {
-      if (!Number.isFinite(loudness(c, r))) throw silent()
-      result = fit(c, r, target, ceiling)
-      const { gains } = result
-      for (const x of c) for (let i = 0; i < x.length; i++) x[i]! *= gains[i]!
-      return c
-    },
-  )
-  return `${label}: ${reached()}`
+/** what the lazily loaded ops (./gate, ./loudness-ceiling) use of the batch */
+export interface FilmHelpers {
+  trackOf(op: AudioOp): string
+  nameOf(id: string): string
+  usageOf(op: AudioOp): string
+  /** an effect on the op's range, one result in its place; its record */
+  effect(op: AudioOp, label: string, fn: (channels: Channels, rate: number) => Channels): string
+  /** `fn` on every stretch of sound of every track, in place */
+  scaleSound(fn: (part: Channels, at: number) => Channels): void
 }
+
+const filmHelpers = (state: State): FilmHelpers => ({
+  trackOf: (o) => trackOf(state, o),
+  nameOf: (id) => nameOf(state.doc, id),
+  usageOf: (o) => usageOf(o.op),
+  effect: (o, label, fn) => effect(state, o, label, fn),
+  scaleSound: (fn) => scaleSound(state.doc, fn),
+})
 
 function need<T>(value: T | undefined, op: AudioOp): T {
   if (!value) throw new OpError(`${op.op} is not loaded`, 'op_rejected')
@@ -604,7 +594,8 @@ function applyOne(state: State, op: AudioOp): string {
       const target = (op.lufs as number | undefined) ?? -16
       const whole = op.track === undefined && op.from === undefined && op.to === undefined
       const onMix = whole && state.range.start >= state.range.end
-      if (op.truePeakCeilingDb !== undefined) return loudnessWithCeiling(state, op, target, onMix)
+      if (op.truePeakCeilingDb !== undefined)
+        return need(state.modules.ceiling, op)(state, op, target, onMix, filmHelpers(state))
       if (onMix) return loudnessOfMix(state, target)
       return effect(state, op, `loudness to ${target} LUFS on`, (c, r) => {
         if (!Number.isFinite(loudness(c, r)))
@@ -684,41 +675,9 @@ function applyOne(state: State, op: AudioOp): string {
       state.range = { track: added.id, start: at, end: at }
       return `added track ${name} (${added.id})${channels ? ` with ${seconds(length, rate)} s` : ''}`
     }
-    case 'setLength': {
-      if (!doc.tracks.length)
-        throw new OpError('the document has no tracks: addTrack first', 'target_not_found')
-      const frames = Math.round((op.seconds as number) * rate)
-      const sounding = doc.tracks.filter((t) => t.clips.length)
-      for (const t of doc.tracks)
-        if (
-          t.clips.length ||
-          (!sounding.length && t === doc.tracks[0]) ||
-          doc.trackEnd(t.id) > frames
-        )
-          doc.setTrackLength(t.id, frames)
-      return `length set to ${seconds(frames, rate)} s`
-    }
-    case 'gate': {
-      const ids = op.track === undefined ? doc.tracks.map((t) => t.id) : [trackOf(state, op)]
-      const a = Math.round((op.from as number) * rate)
-      const b = Math.round((op.to as number) * rate)
-      const end = op.track === undefined ? doc.length : doc.trackEnd(ids[0]!)
-      if (a > end + Math.round(rate / 1000) || b <= a)
-        throw new OpError(
-          b <= a
-            ? `to: must be after from (${span(a, b, rate)})`
-            : `from: ${op.from as number} s is past the end (${seconds(end, rate)} s)`,
-          'out_of_range',
-          { valid_range: [0, seconds(end, rate)], usage: usageOf(op.op) },
-        )
-      const ms = (key: string, fallback: number) =>
-        Math.round((((op[key] as number | undefined) ?? fallback) / 1000) * rate)
-      const fall = ms('fadeMs', 30)
-      const rise = ms('riseMs', 0)
-      const gated = ids.filter((id) => gateTrack(doc, id, a, b, fall, rise))
-      const where = op.track === undefined ? 'the mix (every track)' : nameOf(doc, ids[0]!)
-      return `gated ${span(a, Math.min(b, end), rate)} of ${where}${gated.length ? '' : ' (no sound there)'}`
-    }
+    case 'setLength':
+    case 'gate':
+      return need(state.modules.length, op)(state, op, filmHelpers(state))
     case 'removeTrack': {
       const id = trackOf(state, op)
       const label = nameOf(doc, id)
@@ -873,7 +832,9 @@ export async function applyAudioOps(
   for (const name of names)
     if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
   if (ops.some((op) => op.op === 'loudnessMatch' && op.truePeakCeilingDb !== undefined))
-    modules.fitLoudness = (await import('./loudness-ceiling')).fitLoudness
+    modules.ceiling = (await import('./loudness-ceiling')).loudnessWithCeiling
+  if (names.has('gate') || names.has('setLength'))
+    modules.length = (await import('./gate')).applyLengthOp
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

@@ -6,9 +6,12 @@
  * a gain per frame, so the caller can put it on one range or on every track of a mix.
  * Loaded with the batch that needs it.
  */
+import { OpError } from '@gladoffice/platform/op-catalog'
 import { limiterGains } from './dynamics'
 import { loudness } from './effects'
-import type { Channels } from './model'
+import { mix } from './mix'
+import type { AudioDoc, Channels } from './model'
+import type { AudioOp, FilmHelpers } from './ops'
 import { truePeak } from './true-peak'
 
 const fromDb = (db: number) => 10 ** (db / 20)
@@ -76,4 +79,50 @@ export function fitLoudness(
     out = applied(x, gains)
   }
   return { gains, lufs: loudness(out, rate), truePeakDb: toDb(truePeak(out)) }
+}
+
+/**
+ * loudnessMatch with `truePeakCeilingDb`: on the range, or with no track, range or
+ * selection on the mix, where the limiter's gain moves every track's clips together
+ */
+export function loudnessWithCeiling(
+  state: { doc: AudioDoc },
+  op: AudioOp,
+  target: number,
+  whole: boolean,
+  h: FilmHelpers,
+): string {
+  const { doc } = state
+  const ceiling = op.truePeakCeilingDb as number
+  const silent = () =>
+    new OpError(
+      `the ${whole ? 'mix' : 'range'} is silent or shorter than 0.4 s: loudness cannot be measured`,
+      'op_rejected',
+    )
+  let result: CeilingFit | undefined
+  const reached = () =>
+    `${Math.round(result!.lufs * 10) / 10} LUFS, true peak ${Math.round(result!.truePeakDb * 10) / 10} dBTP`
+  if (whole) {
+    const all = mix(doc)
+    if (!Number.isFinite(loudness(all, doc.sampleRate))) throw silent()
+    result = fitLoudness(all, doc.sampleRate, target, ceiling)
+    const { gains } = result
+    h.scaleSound((part, at) => {
+      for (const c of part) for (let i = 0; i < c.length; i++) c[i]! *= gains[at + i] ?? 1
+      return part
+    })
+    return `loudness to ${target} LUFS with the true peak at most ${ceiling} dBTP on the mix (every track): ${reached()}`
+  }
+  const label = h.effect(
+    op,
+    `loudness to ${target} LUFS, true peak at most ${ceiling} dBTP, on`,
+    (c, r) => {
+      if (!Number.isFinite(loudness(c, r))) throw silent()
+      result = fitLoudness(c, r, target, ceiling)
+      const { gains } = result
+      for (const x of c) for (let i = 0; i < x.length; i++) x[i]! *= gains[i]!
+      return c
+    },
+  )
+  return `${label}: ${reached()}`
 }

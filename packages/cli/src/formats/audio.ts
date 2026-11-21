@@ -17,6 +17,7 @@ import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
+import { soundGuide } from '@gladoffice/audio-core/ops-sound-guide'
 import { SFX_META } from '@gladoffice/music-core/sfx-meta'
 import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
 import { VOICES } from '@gladoffice/tts'
@@ -119,7 +120,7 @@ export function audioOpCatalog(): OpCatalog {
     audioOpCatalogBody(
       SFX_IDS,
       VOICES.map((v) => v.id),
-      { meta: SFX_META, recipes: synthGuideLines() },
+      soundGuide(SFX_META, synthGuideLines()),
     ),
   )
   return catalogCache
