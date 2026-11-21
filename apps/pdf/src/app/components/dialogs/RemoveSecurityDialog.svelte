@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { documentStore } from '@/app/stores/documentStore';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const needsOwner = $derived.by(() => {
     void document.current;
     return protectActions.needsOwnerPassword();

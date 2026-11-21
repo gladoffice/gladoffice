@@ -11,7 +11,7 @@ import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { selectionRects } from '@/engine/pdfium/textsel';

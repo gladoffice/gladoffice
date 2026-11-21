@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { currentDocumentBytes } from '@/app/editor/editorSession';
@@ -22,7 +22,7 @@
   import { field, input } from './form';
 
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   let page = $state(viewStore.getState().currentPage);
   let kind = $state<MeasureKind>('distance');
   let unit = $state<MeasureUnit>('mm');

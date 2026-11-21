@@ -13,7 +13,7 @@ import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { selectionRects } from '@/engine/pdfium/textsel';
 import { rectToDevice } from '@/engine/pdfium/coords';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import type { AgentHostPort } from '@gladoffice/platform';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 
@@ -23,9 +23,7 @@ const requestAgent = vi.fn();
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  await documentStore
-    .getState()
-    .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
   viewStore.setState({ tool: 'select', tab: 'home', ribbonCollapsed: false });
   surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({

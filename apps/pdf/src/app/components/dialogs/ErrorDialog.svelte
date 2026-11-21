@@ -9,11 +9,11 @@
     issueUrl,
     type ErrorReport,
   } from '@gladoffice/platform/error-report';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
   import { uiStore } from '@/app/stores/uiStore';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  const ui = watch(uiStore);
+  const ui = uiStore;
   const error = $derived(ui.current.errorDialog);
   const clear = () => uiStore.getState().clearError();
   // docs/spec/quality.md, Bug reports: Report on GitHub opens a prefilled issue page, in

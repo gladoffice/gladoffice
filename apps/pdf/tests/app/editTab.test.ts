@@ -4,7 +4,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/dom';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 describe('EditTab', () => {
   beforeAll(() => initI18n());

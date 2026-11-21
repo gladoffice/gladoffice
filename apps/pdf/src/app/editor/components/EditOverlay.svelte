@@ -36,7 +36,7 @@
     getState: () => editorStore.selection.highlight.get(),
     subscribe: (update) => editorStore.selection.highlight.subscribe(update),
   });
-  const view = watch(viewStore);
+  const view = viewStore;
   const page = $derived(editor.current.pages[pageIndex]);
   const display = $derived(page?.display);
   const transform = $derived(display ? DisplayTransform.fromData(display) : null);

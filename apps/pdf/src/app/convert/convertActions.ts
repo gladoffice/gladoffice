@@ -19,7 +19,7 @@ import {
 } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
-import i18n, { t } from 'i18next';
+import { lang, t } from '@/app/i18n.svelte';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -118,7 +118,7 @@ export const convertActions = {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
-        ocrLangs: ocrLanguagesFor(i18n.language),
+        ocrLangs: ocrLanguagesFor(lang()),
       }),
     );
     if (!result || !source.isCurrent()) return false;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
 import type { OpenedFile } from '@/platform/types';
 
 interface Toast {

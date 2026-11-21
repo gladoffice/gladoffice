@@ -89,7 +89,7 @@ export const SETS = [
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
-  { en: 'apps/pdf/src/locales/en.json', dir: 'apps/pdf/src/locales' },
+  { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
   {
     en: 'apps/pdf/src/app/shortcuts/locales/en.ts',
     dir: 'apps/pdf/src/app/shortcuts/locales',

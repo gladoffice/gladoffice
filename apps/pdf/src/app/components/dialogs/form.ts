@@ -2,11 +2,10 @@
 import { parsePageRanges } from '@/engine/pdfium/pages';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { watch } from '@/web-svelte/reactive';
 import './form.css';
 
-const document = watch(documentStore);
-const view = watch(viewStore);
+const document = documentStore;
+const view = viewStore;
 
 /** Class of a dialog text field, select or number input (form.css). */
 export const input = 'pdf-input';

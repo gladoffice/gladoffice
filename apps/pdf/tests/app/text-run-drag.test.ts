@@ -10,16 +10,14 @@ import { attachToCurrentDocument, editorStore } from '@/app/editor/editorSession
 import { readPage } from '@/engine/text/session';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 import { documentStore } from '@/app/stores/documentStore';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
 beforeEach(async () => {
   vi.stubGlobal('PointerEvent', MouseEvent);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   await initI18n();
-  await documentStore
-    .getState()
-    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await attachToCurrentDocument();
 });
 

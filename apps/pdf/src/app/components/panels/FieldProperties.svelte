@@ -4,10 +4,10 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { formActions, pageFields, formStore } from '@/app/forms/formActions';
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
-  const form = watch(formStore);
+  const document = documentStore;
+  const form = formStore;
   const selected = $derived(form.current.selected);
   const f = $derived(
     selected && document.current.doc

@@ -22,7 +22,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { readAnnotations } from '@/engine/pdfium/annots';
 import { annotationStore } from '@/app/stores/annotationStore';
-import { changeLanguage } from '@/app/i18n';
+import { changeLanguage } from '@/app/i18n.svelte';
 import { pdfToolSummary } from '@/app/ai/summaries';
 
 let surface: PdfAgentSurface | undefined;

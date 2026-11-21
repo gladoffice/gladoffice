@@ -17,7 +17,7 @@ import {
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import EditOverlay from '@/app/editor/components/EditOverlay.svelte';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { installCutoutCanvas } from '../../../../packages/cutout/tests/canvas';
 
 const mounted: ReturnType<typeof mount>[] = [];
@@ -90,16 +90,14 @@ it.each(['toolbar', 'right-click'] as const)(
     if (entry === 'toolbar') click('[data-testid="edit-image-cutout"]');
     else {
       flushSync(() =>
-        document
-          .querySelector('[data-testid^="pdf-editor-image-"]')!
-          .dispatchEvent(
-            new MouseEvent('contextmenu', {
-              bubbles: true,
-              cancelable: true,
-              clientX: 100,
-              clientY: 100,
-            }),
-          ),
+        document.querySelector('[data-testid^="pdf-editor-image-"]')!.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            clientX: 100,
+            clientY: 100,
+          }),
+        ),
       );
       click('[role="menuitem"]');
     }

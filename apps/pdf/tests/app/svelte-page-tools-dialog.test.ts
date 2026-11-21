@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { LANGS, htmlDir } from '@gladoffice/i18n';
-import { initI18n, changeLanguage, i18next } from '@/app/i18n';
+import { initI18n, changeLanguage, t } from '@/app/i18n.svelte';
 import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import type { PageToolsDialogProps } from '@/app/pages/page-tools-dialog';
@@ -145,7 +145,7 @@ it(
         props.lang = lang;
       });
       expect(ui.getByRole('dialog')).toHaveAttribute('dir', htmlDir(lang));
-      expect(ui.getByRole('spinbutton', { name: i18next.t('pageTools.perSheet') })).toBe(count);
+      expect(ui.getByRole('spinbutton', { name: t('pageTools.perSheet') })).toBe(count);
       expect(count).toHaveValue(13);
       expect(count).toHaveFocus();
     }
