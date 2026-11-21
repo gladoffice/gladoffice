@@ -1826,6 +1826,9 @@ export default {
   'Text pop': 'Tekstpop',
   'Words pop up with a springy bounce.': 'Woorden springen op met een veerkrachtige stuiter.',
   'Word swap': 'Woordwissel',
+  'Text stream': 'Tekststroom',
+  'Streams in like an AI answer, a few letters at a time.':
+    'De tekst verschijnt als een AI-antwoord, een paar letters tegelijk.',
   'Shows other words in turn in its place, then its own text.':
     'Toont op zijn plaats om de beurt andere woorden en daarna de eigen tekst.',
   'Words before the text, separated by a vertical bar':
@@ -1858,6 +1861,9 @@ export default {
   'Characters flip through like a departures board.': 'Tekens klappen door als op een vertrekbord.',
   'Flip time': 'Klaptijd',
   'Chart grow': 'Grafiek laten groeien',
+  'Chart focus': 'Focus op grafiek',
+  'Points at each category as the rest dims.':
+    'Wijst de categorieën een voor een aan terwijl de rest donkerder wordt.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Balken stijgen, lijnen worden getekend en taartpunten vegen rond, categorie voor categorie.',
   'Progress fill': 'Voortgang vullen',

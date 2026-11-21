@@ -264,6 +264,7 @@ export async function runFrames(
     for (const l of page.drawn.layers) {
       close(l.picture?.image)
       for (const p of l.boil?.values() ?? []) close(p.image)
+      for (const p of l.tints?.values() ?? []) close(p.image)
     }
     for (const p of page.drawn.samples?.values() ?? []) close(p?.image)
     for (const r of page.readers.values()) r?.close()

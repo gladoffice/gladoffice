@@ -87,6 +87,8 @@ export const ANIMATION_EFFECTS = new Set([
   'text-pop',
   // one text showing several words in turn (docs/spec/motion.md, 9.35)
   'word-swap',
+  // an AI answer streaming in (docs/spec/motion.md, 9.37)
+  'text-stream',
   'track-in',
   'odometer',
   'flip-board',
@@ -112,6 +114,7 @@ export const ANIMATION_EFFECTS = new Set([
   'chart-grow',
   'progress-fill',
   'bar-race',
+  'chart-focus',
   'card-flip',
   'confetti',
   'fall-loop',

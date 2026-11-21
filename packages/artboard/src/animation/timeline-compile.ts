@@ -4,6 +4,7 @@
 // One effect compiled for one target, with its members, chart parts and paragraphs (split from timeline.ts).
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
 import { splitSubpaths } from '../utils/pathCommands'
+import { comboLayout } from '../chart/data'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import {
   cssEasing,
@@ -22,6 +23,7 @@ import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
+import { paintedFrames, paintOf } from './effects/keyframes-colour'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
@@ -244,6 +246,7 @@ export function compileEffect(
   | 'pieces'
   | 'parts'
   | 'drag'
+  | 'paint'
   | keyof RuntimePlan
 > & {
   /** a loop whose period follows from the element (MotionEffect.period) */
@@ -372,6 +375,10 @@ export function compileEffect(
       delete out.ease
     }
   } else if (frames.length) Object.assign(out, play(frames))
+  // colour keyframes paint what the element has paint for, nothing else (12.9)
+  const paint = out.kf && paintOf(el as CanvasElement, out.kf)
+  if (out.kf) out.kf = paintedFrames(out.kf, paint)
+  if (paint) out.paint = paint
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
@@ -444,10 +451,14 @@ export function chartOf(
   paragraph: number | undefined,
 ): { chart?: EffectContext['chart']; part?: { index: number; count: number } } {
   if (el.type !== 'chart') return {}
+  const data = el.chart
+  const combo = data.type === 'combo' ? comboLayout(data) : []
   const chart = {
-    type: el.chart.type,
-    categories: el.chart.categories.length,
-    values: el.chart.series[0]?.values ?? [],
+    type: data.type,
+    categories: data.categories.length,
+    values: data.series[0]?.values ?? [],
+    series: data.series.map((s) => s.values),
+    lines: data.series.flatMap((_, k) => (data.type === 'line' || combo[k]?.line ? [k] : [])),
   }
   if (paragraph === undefined) return { chart }
   return { chart, part: { index: paragraph, count: chart.categories } }

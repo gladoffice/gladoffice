@@ -50,9 +50,9 @@
     {
       "id": "motion-camera",
       "files": [
-        "packages/artboard/src/animation/catalogue.ts"
+        "packages/artboard/src/animation/catalogue-camera.ts"
       ],
-      "pattern": "\\brow\\(\\s*'([\\w-]+)',\\s*'camera'",
+      "pattern": "\\bcam\\(\\s*'([\\w-]+)'",
       "prefix": "camera.",
       "min": 4
     },
@@ -1892,6 +1892,18 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/batch2.test.ts › bar-race reorders the bars period by period and ends on the chart as drawn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.chart-focus",
+      "label": "Chart focus",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus without stops points at each category in turn",
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus dims the other categories to 30 % and lights the pointed one",
+        "packages/artboard/src/animation/chart-focus.test.ts › the player plays chart-focus on the chart's parts as the sampler says"
       ],
       "status": "covered"
     },
@@ -5435,6 +5447,18 @@
       "status": "covered",
       "manual": true,
       "label": "Pause timer / Resume timer"
+    },
+    {
+      "id": "effect.text-stream",
+      "label": "Text stream",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts hold 1-4 graphemes",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts come 40-85 ms apart and a line break pauses",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › a grapheme is half in focus 70 ms into its burst"
+      ],
+      "status": "covered"
     }
   ]
 }

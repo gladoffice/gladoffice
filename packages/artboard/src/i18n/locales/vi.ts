@@ -1814,6 +1814,9 @@ export default {
   'Text pop': 'Chữ bật lên',
   'Words pop up with a springy bounce.': 'Các từ bật lên với độ nảy đàn hồi.',
   'Word swap': 'Hoán đổi từ',
+  'Text stream': 'Luồng văn bản',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Văn bản hiện dần như câu trả lời của AI, mỗi lần vài ký tự.',
   'Shows other words in turn in its place, then its own text.':
     'Lần lượt hiện các từ khác tại vị trí của nó, rồi đến chữ của chính nó.',
   'Words before the text, separated by a vertical bar':
@@ -1846,6 +1849,9 @@ export default {
     'Các ký tự lật qua như bảng thông tin chuyến bay.',
   'Flip time': 'Thời gian lật',
   'Chart grow': 'Biểu đồ lớn dần',
+  'Chart focus': 'Tiêu điểm biểu đồ',
+  'Points at each category as the rest dims.':
+    'Lần lượt trỏ vào từng danh mục, đồng thời làm tối phần còn lại của biểu đồ.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Cột mọc lên, đường được vẽ và hình tròn quét ra, theo từng danh mục.',
   'Progress fill': 'Tô tiến độ',

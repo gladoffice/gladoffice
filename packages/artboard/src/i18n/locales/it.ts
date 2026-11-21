@@ -1826,6 +1826,9 @@ export default {
   'Text pop': 'Testo che salta',
   'Words pop up with a springy bounce.': 'Le parole saltano fuori con un rimbalzo elastico.',
   'Word swap': 'Cambio di parole',
+  'Text stream': 'Flusso di testo',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Il testo appare come una risposta dell’AI, poche lettere alla volta.',
   'Shows other words in turn in its place, then its own text.':
     'Mostra a turno altre parole al suo posto, poi il proprio testo.',
   'Words before the text, separated by a vertical bar':
@@ -1860,6 +1863,9 @@ export default {
     'I caratteri scorrono come su un tabellone delle partenze.',
   'Flip time': 'Tempo di scatto',
   'Chart grow': 'Crescita del grafico',
+  'Chart focus': 'Focus sul grafico',
+  'Points at each category as the rest dims.':
+    'Indica ogni categoria a turno, mentre il resto si scurisce.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Le barre salgono, le linee si tracciano e i grafici a torta si aprono, categoria per categoria.',
   'Progress fill': 'Riempimento di avanzamento',

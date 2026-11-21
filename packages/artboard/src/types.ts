@@ -239,6 +239,8 @@ export type AnimationEffect =
   | 'text-pop'
   /** one text showing several words in turn (docs/spec/motion.md, 9.35) */
   | 'word-swap'
+  /** an AI answer streaming in: uneven bursts, a blur-in each, a head dot (motion.md, 9.37) */
+  | 'text-stream'
   | 'track-in'
   | 'odometer'
   | 'flip-board'
@@ -264,6 +266,8 @@ export type AnimationEffect =
   | 'chart-grow'
   | 'progress-fill'
   | 'bar-race'
+  /** a pointer tour on a chart's parts (docs/spec/motion/build-batches.md, Chart focus) */
+  | 'chart-focus'
   | 'card-flip'
   | 'confetti'
   | 'fall-loop'

@@ -220,6 +220,35 @@ describe('gladoffice design: video', () => {
     ).toEqual([['w']])
   })
 
+  it('cursorPath moves a pointer picture through its stops in the CLI', async () => {
+    const dir = tempDir()
+    const { file } = await newVideo(dir)
+    const r = await apply(file, [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'cur', x: 0, y: 0, width: 32, height: 43 },
+      },
+      {
+        op: 'cursorPath',
+        id: 'cur',
+        stops: [
+          { x: 1600, y: 900, at: 1000 },
+          { x: 809, y: 587, click: true },
+          { x: 1146, y: 863, click: true },
+        ],
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(JSON.stringify(r.json())).toContain('"clicks":[')
+    const read = (await run(['design', 'read', file, '--json'])).json().detail
+    const cur = read.video.scenes[0].elements.find((e: { id: string }) => e.id === 'cur')
+    expect(cur.motions.map((m: { effect: string; start: number }) => [m.effect, m.start])).toEqual([
+      ['keyframes', 1000],
+      ['keyframes', 1000],
+    ])
+  })
+
   it('the CLI sets captions from a subtitle file and checks them', async () => {
     const dir = tempDir()
     const { file } = await newVideo(dir)

@@ -1803,6 +1803,9 @@ export default {
   'Text pop': 'قفزة النص',
   'Words pop up with a springy bounce.': 'تقفز الكلمات بارتداد نابضي.',
   'Word swap': 'تبديل الكلمات',
+  'Text stream': 'تدفّق النص',
+  'Streams in like an AI answer, a few letters at a time.':
+    'يظهر النص تدريجيًا مثل ردّ من AI، بضعة أحرف في كل مرة.',
   'Shows other words in turn in its place, then its own text.':
     'يعرض كلمات أخرى بالتتابع في مكانه، ثم نصه الخاص.',
   'Words before the text, separated by a vertical bar': 'الكلمات قبل النص، مفصولة بخط عمودي (|)',
@@ -1832,6 +1835,9 @@ export default {
   'Characters flip through like a departures board.': 'تتقلب الأحرف مثل لوحة مواعيد المغادرة.',
   'Flip time': 'زمن القلب',
   'Chart grow': 'نمو المخطط',
+  'Chart focus': 'التركيز على المخطط',
+  'Points at each category as the rest dims.':
+    'يشير المؤشر إلى كل فئة على حدة، بينما يخفت باقي المخطط.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'ترتفع الأعمدة وتُرسم الخطوط وتتسع القطاعات، فئة بعد فئة.',
   'Progress fill': 'تعبئة التقدم',

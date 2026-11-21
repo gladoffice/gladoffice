@@ -1813,6 +1813,9 @@ export default {
   'Text pop': 'テキストポップ',
   'Words pop up with a springy bounce.': '単語が弾むように飛び出します。',
   'Word swap': '単語の入れ替え',
+  'Text stream': 'テキストストリーム',
+  'Streams in like an AI answer, a few letters at a time.':
+    'AIの回答のように、テキストが数文字ずつ表示されます。',
   'Shows other words in turn in its place, then its own text.':
     'その場所に他の単語を順番に表示し、最後に自身のテキストを表示します。',
   'Words before the text, separated by a vertical bar':
@@ -1844,6 +1847,9 @@ export default {
     '発着案内板のように文字がパタパタ切り替わります。',
   'Flip time': '切り替え時間',
   'Chart grow': 'グラフの成長',
+  'Chart focus': 'グラフにフォーカス',
+  'Points at each category as the rest dims.':
+    'グラフの各カテゴリを順に指し示し、ほかの部分を暗くします。',
   'Bars rise, lines draw and pies sweep, category by category.':
     '系列ごとに、棒が伸び、線が描かれ、円が広がります。',
   'Progress fill': '進行状況の塗り',

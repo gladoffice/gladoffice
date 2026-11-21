@@ -64,6 +64,10 @@ export const NATIVE_FIELDS: ReadonlySet<string> = new Set([
   'rx',
   'ry',
   'pz',
+  // colour keyframes: a picture a colour (tint.ts, custom-motion-extras.md 12.9)
+  'fc',
+  'sc',
+  'gc',
 ])
 
 /** the parts the compositor draws as layers of their own (single marked nodes) */

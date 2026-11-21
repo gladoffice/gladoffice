@@ -1045,4 +1045,63 @@ describe('validator: Custom motion extras', () => {
     expect(errors.find((e) => /\bb0\b/.test(e))).toMatch(/origin/)
     expect(errors.find((e) => /\bb7\b/.test(e))).toMatch(/opacity/)
   })
+
+  it('the validator checks colour keyframes and links', () => {
+    const kf = (list: object[], params: Record<string, unknown> = {}) =>
+      fx({ effect: 'keyframes', params: { kf: JSON.stringify(list), ...params } })
+    const good = [
+      kf([
+        { offset: 0, fillColor: '#3a3f4c', strokeColor: '#fff' },
+        { offset: 1, fillColor: '#ffb04a80', stopColors: ['#000', '#ffffff'] },
+      ]),
+    ]
+    expect(errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))), 'good').toEqual([])
+    const bad = [
+      kf([{ offset: 0, fillColor: 'red' }]),
+      kf([{ offset: 0, strokeColor: '#12345' }]),
+      kf([{ offset: 0, stopColors: '#000' }]),
+      kf([
+        { offset: 0, stopColors: ['#000', '#fff'] },
+        { offset: 1, stopColors: ['#000', '#fff', '#888'] },
+      ]),
+      kf([{ offset: 0, fillColor: '#000' }], { add: true }),
+    ]
+    const errors = errorsOf(doc(bad.map((a, i) => shape(`b${i}`, { animation: a }))))
+    for (let i = 0; i < bad.length; i++)
+      expect(
+        errors.some((e) => new RegExp(`\\bb${i}\\b`).test(e)),
+        `b${i}: ${JSON.stringify(bad[i])}`,
+      ).toBe(true)
+    expect(errors.find((e) => /\bb0\b/.test(e))).toMatch(/fillColor must be a hex colour/)
+    expect(errors.find((e) => /\bb3\b/.test(e))).toMatch(/stopColors lists 3/)
+
+    // links: a shape problem on the step, one level and sources on the page per page
+    const link = (spec: unknown) => kf([{ offset: 0 }], { link: JSON.stringify(spec) })
+    const spin = kf([
+      { offset: 0, rotate: 0 },
+      { offset: 1, rotate: 360 },
+    ])
+    const linked = [
+      shape('gearA', { animation: spin }),
+      shape('gearB', { animation: link({ rotate: { from: 'gearA.rotate', ratio: -2 } }) }),
+    ]
+    expect(errorsOf(doc(linked)), 'gears').toEqual([])
+    const wrong = errorsOf(
+      doc([
+        ...linked,
+        shape('l0', { animation: link({ colour: { from: 'gearA.rotate' } }) }),
+        shape('l1', { animation: link({ rotate: { from: 'gearA' } }) }),
+        shape('l2', { animation: link({ rotate: { from: 'gearA.rotate', ratio: 5000 } }) }),
+        shape('l3', { animation: link({ rotate: { from: 'gearB.rotate' } }) }),
+        shape('l4', { animation: link({ rotate: { from: 'l4.rotate' } }) }),
+        shape('l5', { animation: link({ rotate: { from: 'nobody.rotate' } }) }),
+      ]),
+    )
+    for (let i = 0; i < 6; i++)
+      expect(
+        wrong.some((e) => new RegExp(`\\bl${i}\\b`).test(e)),
+        `l${i}`,
+      ).toBe(true)
+    expect(wrong.find((e) => /\bl3\b/.test(e))).toMatch(/one level/)
+  })
 })

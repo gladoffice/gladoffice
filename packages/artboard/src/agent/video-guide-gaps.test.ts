@@ -12,6 +12,8 @@ import { sampleTimeline } from '../animation/sample'
 import { artboardPlayer } from '../animation/player'
 import { EASING_IDS, SHAPED_EASINGS } from '../animation/easing'
 import { KEYFRAME_PROPS } from '../animation/effects/keyframes'
+import { COLOUR_FIELDS } from '../animation/effects/keyframes-colour'
+import { LINK_FIELDS } from '../animation/effects/keyframes-link'
 import { CLIP_KINDS } from '../template-rules/composite-rules.mjs'
 import { planVideo } from '../export/video/plan'
 import { sampleAt } from '../export/video/scene'
@@ -25,8 +27,20 @@ const guide = keyframesGuide()
 
 describe('the keyframes guide', () => {
   it('the keyframes guide names every field the parser keeps', () => {
-    for (const field of [...KEYFRAME_PROPS, ...CLIP_KINDS, 'round', 'offset', 'ease'])
+    for (const field of [
+      ...KEYFRAME_PROPS,
+      ...CLIP_KINDS,
+      ...Object.keys(COLOUR_FIELDS),
+      'round',
+      'offset',
+      'ease',
+    ])
       expect(guide, field).toMatch(new RegExp(`(^|\\W)${field}\\W`, 'm'))
+  })
+
+  it('the keyframes guide names params.link and its fields', () => {
+    expect(guide).toMatch(/^- link: /m)
+    for (const field of LINK_FIELDS) expect(guide, field).toMatch(new RegExp(`\\b${field}\\b`))
   })
 
   it('the keyframes guide names every param the effect reads', () => {

@@ -63,8 +63,17 @@ export interface EffectContext {
    */
   ease?: string
   // batch 2 (docs/spec/motion.md, 9.10)
-  /** a chart's type, number of categories and first series (its parts are `part`) */
-  chart?: { type: string; categories: number; values: (number | null)[] }
+  /**
+   * a chart's type, number of categories and first series (its parts are `part`); every
+   * series' values and the series drawn as lines (chart-focus)
+   */
+  chart?: {
+    type: string
+    categories: number
+    values: (number | null)[]
+    series?: (number | null)[][]
+    lines?: number[]
+  }
   // batch 4 (docs/spec/motion.md, 9.14)
   /** the element's id (a shader's noise offset: every renderer draws it without the document) */
   id?: string

@@ -25,6 +25,7 @@ import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './sc
 import { sampleTimeline } from '../../animation/sample'
 import { extentOf, planCapture, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
+import { planTints, tintElement } from './tint'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { livingClip, livingReader, type LivingClip } from './living'
@@ -467,7 +468,9 @@ export async function openPage(
       local,
       ops: pageOps(meta, sampleTimeline(timeline, local, { clicks }), new Map(), local),
     }))
-    const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0))
+    // a colour step's layer: a picture a colour, or the player's past MAX_TINTS (tint.ts)
+    planTints(meta.layers, frameOps)
+    const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0) + (lm.tints?.length ?? 0))
     const plan = planCapture(meta, frameOps, boxes.map(extentOf), opts.scale, copies)
     plan.deep.forEach((windows, i) => {
       if (windows.length) meta.layers[i]!.sampled = [...(meta.layers[i]!.sampled ?? []), ...windows]
@@ -542,6 +545,16 @@ export async function openPage(
           if (p) pictures.boil.set(k, p)
         }
         node.style.filter = was
+      }
+      // its element in each colour it shows, painted by the player (tint.ts)
+      if (lm.tints?.length && last) {
+        pictures.tints = new Map()
+        for (const k of lm.tints) {
+          const undo = tintElement(artboardPlayer, root, timeline, last, k)
+          const p = await capture(false, rect, scale)
+          undo()
+          if (p) pictures.tints.set(k, p)
+        }
       }
       layers.push(pictures)
     }
