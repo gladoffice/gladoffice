@@ -1816,6 +1816,9 @@ export default {
   'Text pop': 'קפיצת טקסט',
   'Words pop up with a springy bounce.': 'מילים קופצות עם ניתור קפיצי.',
   'Word swap': 'החלפת מילים',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'מציג בזו אחר זו מילים אחרות במקומו, ואז את הטקסט שלו.',
   'Words before the text, separated by a vertical bar': 'מילים לפני הטקסט, מופרדות בקו אנכי (|)',

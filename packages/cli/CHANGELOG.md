@@ -56,6 +56,8 @@
 
 - Design op `cursorPath` (video): a pointer picture moved like a hand through `stops` (`x`, `y`, `at`, `move`, `hold`, `click`, `appear`, `bend`), with `tip`, `camera`, `seed`, `bend`, `overshoot`, `settle`, `fade`, `press`, `hideAfter`, `counter` and `tremor`; it writes Custom motion steps and returns `clicks`.
 
+- The design animation effect `text-stream` (text boxes): an AI answer streaming in uneven bursts with a blur-in and a head dot (`params.color`, `size`, `pause`).
+
 ### Changed
 
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.

@@ -286,6 +286,20 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row(
+    'text-stream',
+    'text',
+    'Text stream',
+    'Streams in like an AI answer, a few letters at a time.',
+    {
+      preview: 'text',
+      params: [
+        color('color'),
+        range('size', 'Size', 0, 40, 1, 'px'),
+        range('pause', 'Pause', 0, 2000, 10, 'ms'),
+      ],
+    },
+  ),
   row('track-in', 'text', 'Tracking in', 'Letter spacing closes up while it fades in.', {
     preview: 'text',
     params: [range('from', 'Spacing', 0, 1, 0.05, 'em')],

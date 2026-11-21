@@ -1842,6 +1842,9 @@ export default {
   'Text pop': 'Testo che salta',
   'Words pop up with a springy bounce.': 'Le parole saltano fuori con un rimbalzo elastico.',
   'Word swap': 'Cambio di parole',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Mostra a turno altre parole al suo posto, poi il proprio testo.',
   'Words before the text, separated by a vertical bar':

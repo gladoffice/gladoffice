@@ -43,6 +43,12 @@ export interface SegmentPlan {
   per?: SegmentCell[]
   /** a caret follows the typed segments (typewriter) */
   caret?: true
+  /**
+   * a glowing dot rides just after the last segment shown (text stream, 9.37): its colour,
+   * size in px, the share of the effect each segment shows from, and the shares it fades
+   * out between
+   */
+  dot?: { c: string; s: number; t: number[]; end: number; out: number }
   /** parts laid in courses: bands by their bottom edges, lowest first (build-up, 9.12) */
   co?: true
   /**
@@ -512,6 +518,69 @@ export function artboardPieces(
           if (k) for (const node of u) play(node, frames(k), D, 0)
         })
       }
+      /** where a rider (the caret, the dot) sits at a segment's start or end, in the box */
+      const place = () => {
+        const box = el.getBoundingClientRect()
+        const k = box.width ? el.offsetWidth / box.width : 1
+        const rtl = getComputedStyle(el).direction === 'rtl'
+        return {
+          k,
+          rtl,
+          at: (r: DOMRect, end: boolean, dx: number, dy: number) =>
+            'translate(' +
+            (((end !== rtl ? r.right : r.left) - box.left) * k + (rtl ? -dx : dx)) +
+            'px,' +
+            ((r.top - box.top) * k + dy) +
+            'px)',
+        }
+      }
+      const rect = (u: Element[]) => (u[0] as HTMLElement).getBoundingClientRect()
+      if (seg.dot && n) {
+        // the stream's dot: hidden until the first segment shows, then just after the last
+        // one shown, fading once the text is in
+        const d = seg.dot
+        const p = place()
+        const dot = document.createElement('span')
+        dot.setAttribute('aria-hidden', 'true')
+        const line = rect(units[0]!).height * p.k
+        const look: [string, string][] = [
+          ['position', 'absolute'],
+          ['left', '0'],
+          ['top', '0'],
+          ['pointer-events', 'none'],
+          ['border-radius', '50%'],
+          ['width', d.s + 'px'],
+          ['height', d.s + 'px'],
+          ['background', d.c],
+          ['box-shadow', '0 0 ' + d.s * 1.5 + 'px ' + d.c],
+        ]
+        for (const [k, v] of look) dot.style.setProperty(k, v)
+        el.appendChild(dot)
+        undos.push(() => dot.remove())
+        const moves: Keyframe[] = units.map((u, i) => ({
+          offset: Math.min(1, d.t[i] ?? 0),
+          transform: p.at(rect(u), true, d.s * 0.5, (line - d.s) / 2),
+          easing: 'steps(1,end)',
+        }))
+        const first = Math.min(1, d.t[0] ?? 0)
+        const last = Math.min(1, d.t[n - 1] ?? 0)
+        if (first > 0) moves.unshift({ ...moves[0]!, offset: 0 })
+        if (last < 1) moves.push({ ...moves[moves.length - 1]!, offset: 1 })
+        play(dot, moves, D, 0)
+        const t0 = first
+        play(
+          dot,
+          [
+            { offset: 0, opacity: 0, easing: 'steps(1,end)' },
+            ...(t0 > 0 ? [{ offset: t0, opacity: 1 }] : []),
+            { offset: Math.max(t0, Math.min(1, d.end)), opacity: 1 },
+            { offset: Math.max(t0, Math.min(1, d.out)), opacity: 0 },
+            ...(d.out < 1 ? [{ offset: 1, opacity: 0 }] : []),
+          ],
+          D,
+          0,
+        )
+      }
       if (seg.per)
         units.forEach((u, i) => {
           const cell = seg.per![i]
@@ -554,31 +623,23 @@ export function artboardPieces(
         })
         if (seg.caret) {
           // a 2 px caret after the last typed grapheme, blinking at 1 Hz
-          const box = el.getBoundingClientRect()
-          const k = box.width ? el.offsetWidth / box.width : 1
-          const rtl = getComputedStyle(el).direction === 'rtl'
+          const p = place()
           const caret = document.createElement('span')
           caret.setAttribute('aria-hidden', 'true')
-          const first = (units[0]![0] as HTMLElement).getBoundingClientRect()
+          const first = rect(units[0]!)
           caret.style.cssText =
             'position:absolute;left:0;top:0;width:2px;background:currentColor;height:' +
-            first.height * k +
+            first.height * p.k +
             'px'
           el.appendChild(caret)
           undos.push(() => caret.remove())
-          const at = (r: DOMRect, end: boolean) =>
-            'translate(' +
-            ((end !== rtl ? r.right : r.left) - box.left) * k +
-            'px,' +
-            (r.top - box.top) * k +
-            'px)'
           const moves: Keyframe[] = [
-            { offset: 0, transform: at(first, false), easing: 'steps(1,end)' },
+            { offset: 0, transform: p.at(first, false, 0, 0), easing: 'steps(1,end)' },
           ]
           units.forEach((u, i) =>
             moves.push({
               offset: Math.min(1, (i * st + d) / D),
-              transform: at((u[0] as HTMLElement).getBoundingClientRect(), true),
+              transform: p.at(rect(u), true, 0, 0),
               easing: 'steps(1,end)',
             }),
           )

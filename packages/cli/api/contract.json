@@ -2134,6 +2134,7 @@
               "text-blur",
               "text-pop",
               "word-swap",
+              "text-stream",
               "keyframes",
               "draw-on"
             ],
@@ -3740,6 +3741,7 @@
               "text-blur",
               "text-pop",
               "word-swap",
+              "text-stream",
               "keyframes",
               "draw-on"
             ],

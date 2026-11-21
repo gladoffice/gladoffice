@@ -1834,6 +1834,9 @@ export default {
   'Text pop': 'Vyskočení textu',
   'Words pop up with a springy bounce.': 'Slova vyskakují s pružným odrazem.',
   'Word swap': 'Střídání slov',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Na svém místě postupně ukazuje jiná slova a nakonec vlastní text.',
   'Words before the text, separated by a vertical bar':

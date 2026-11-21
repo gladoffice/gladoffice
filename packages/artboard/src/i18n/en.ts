@@ -1870,6 +1870,9 @@ export const en = {
   'Text pop': 'Text pop',
   'Words pop up with a springy bounce.': 'Words pop up with a springy bounce.',
   'Word swap': 'Word swap',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Shows other words in turn in its place, then its own text.',
   'Words before the text, separated by a vertical bar':

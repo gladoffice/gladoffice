@@ -1806,6 +1806,9 @@ export default {
   'Text pop': '文字弹出',
   'Words pop up with a springy bounce.': '文字带着弹性跳出。',
   'Word swap': '词语轮换',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     '在原位置依次显示其他词语，最后显示自身文字。',
   'Words before the text, separated by a vertical bar': '文字前的词语，用竖线（|）分隔',

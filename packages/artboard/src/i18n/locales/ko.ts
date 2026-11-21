@@ -1828,6 +1828,9 @@ export default {
   'Text pop': '텍스트 팝',
   'Words pop up with a springy bounce.': '단어가 탄력 있게 튀어 오릅니다.',
   'Word swap': '단어 교체',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     '제자리에서 다른 단어를 차례로 보여 준 뒤 자신의 텍스트를 표시합니다.',
   'Words before the text, separated by a vertical bar':
