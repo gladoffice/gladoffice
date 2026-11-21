@@ -356,7 +356,8 @@ const targets: Record<string, Target> = {
     open: { link: /^New (Image|Picture)$/ },
     entries: {
       New: { newTab: /^Untitled (picture|image)/ },
-      'New from image library…': { newTab: /^Untitled (picture|image)/ },
+      // it opens the shared image library at #/pictures, not a new tab (docs/spec/libraries.md, 2)
+      'New from image library…': { dialog: /^Image library/ },
       'Open…': { chooser: true },
       Save: { download: true, name: 'Untitled.png', magic: png },
       'Save As…': {
