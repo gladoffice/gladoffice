@@ -9,6 +9,8 @@ import { createDocument } from '../utils/factory'
 import { applyDesignOps } from './design-ops'
 import { registerVideoOps } from './video-ops'
 import { probeMedia } from '../media/probe'
+import { createMedia } from '../media/media'
+import { mediaClipMessage, mediaClips } from './media-report'
 
 const REPO = join(__dirname, '../../../..')
 /** a 1 s 160 x 120 H.264 clip with an AAC track (the conversion matrix's own) */
@@ -40,7 +42,9 @@ describe('a video file added through the ops', () => {
       },
       { op: 'setMediaClip', id: 'hero', fadeIn: 200 },
     ])
-    expect(out, JSON.stringify((out as { failure?: unknown }).failure)).not.toHaveProperty('failure')
+    expect(out, JSON.stringify((out as { failure?: unknown }).failure)).not.toHaveProperty(
+      'failure',
+    )
     const el = (out as { doc: ArtboardDocument }).doc.pages[0]!.elements[0] as MediaElement
     expect(el).toMatchObject({
       id: 'hero',
@@ -60,7 +64,43 @@ describe('a video file added through the ops', () => {
 
 describe('a clip read from its container', () => {
   it('a clip from outside is read for its length, size and sound', async () => {
-    expect(await probeMedia(CLIP_MP4)).toEqual({ duration: 1000, width: 160, height: 120, audio: true })
+    expect(await probeMedia(CLIP_MP4)).toEqual({
+      duration: 1000,
+      width: 160,
+      height: 120,
+      audio: true,
+    })
     expect(await probeMedia('data:video/mp4;base64,AAAA')).toBeNull()
+  })
+})
+
+describe('design check: the clips of a document', () => {
+  it('design check reports each clip and that its frames are not checked', async () => {
+    const doc = video()
+    doc.pages[0]!.elements = [
+      {
+        ...createMedia({ kind: 'video', src: CLIP_MP4, mimeType: 'video/mp4' }),
+        id: 'hero',
+        name: 'Hero shot',
+      },
+    ]
+    const [clip, ...rest] = await mediaClips(doc)
+    expect(rest).toEqual([])
+    expect(clip).toMatchObject({
+      id: 'hero',
+      page: 0,
+      kind: 'video',
+      duration: 1000,
+      width: 160,
+      height: 120,
+      audio: true,
+    })
+    expect(clip!.bytes).toBe(
+      readFileSync(join(REPO, 'e2e/fixtures/conversion-matrix/viewers/clip.mp4')).length,
+    )
+    expect(clip!.stored).toBe(CLIP_MP4.length)
+    expect(mediaClipMessage(clip!)).toMatch(
+      /^video hero \(Hero shot\): 1\.0 s, 160x120, with sound, 9 KB \(12 KB in the \.glad\); design check does not look inside a clip: its frames and its sound are not checked/,
+    )
   })
 })

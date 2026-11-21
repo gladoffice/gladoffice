@@ -51,4 +51,13 @@ describe('gladoffice design: clips from outside', () => {
     })
     expect(el.src).toMatch(/^data:video\/mp4;base64,/)
   })
+
+  it('design check reports each clip and that its frames are not checked', async () => {
+    const file = await heroVideo(tempDir())
+    const r = await run(['design', 'check', file, '--json'])
+    const clip = r.json().detail.issues.find((i: { code: string }) => i.code === 'media_clip')
+    expect(clip, r.stdout).toMatchObject({ level: 'info', path: 'page 0' })
+    expect(clip.message).toMatch(/^video hero: 1\.0 s, 160x120, with sound, 9 KB/)
+    expect(clip.message).toContain('its frames and its sound are not checked')
+  })
 })

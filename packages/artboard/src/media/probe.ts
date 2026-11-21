@@ -46,7 +46,7 @@ export async function probeMedia(src: string): Promise<MediaProbe | null> {
 }
 
 /** every media element of the document, groups included */
-export function mediaElements(doc: ArtboardDocument): MediaElement[] {
+function mediaElements(doc: ArtboardDocument): MediaElement[] {
   const out: MediaElement[] = []
   for (const page of doc.pages)
     forEachElement(page, (el) => {

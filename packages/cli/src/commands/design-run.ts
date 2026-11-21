@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { checkResult } from '../check'
+import { checkResult, type IssueDraft } from '../check'
 import {
   applyDesignOps,
   newErrors,
@@ -275,8 +275,8 @@ async function check(
   // a video's motion (docs/spec/motion/checker.md)
   const motion = motionHints(doc, ctx.env)
   const drafts = [
-    // a video's timeline (docs/spec/video.md, 6)
-    ...[...videoHints(doc), ...motion.issues].filter(
+    // a video's timeline (docs/spec/video.md, 6) and its clips (11, Clips from outside)
+    ...[...videoHints(doc), ...motion.issues, ...(await mediaHints(doc))].filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
     ),
     // with a page, the validator's findings of other pages stay out
@@ -324,6 +324,34 @@ async function check(
     result.outputPath = out
   }
   return result
+}
+
+/** the codes `design check` gives a clip (docs/spec/video.md, 11, Clips from outside) */
+export const MEDIA_ISSUE_CODES = ['media_clip', 'media_size'] as const
+
+/**
+ * Each video and audio clip (docs/spec/video.md, 11, Clips from outside): its length, size,
+ * sound and bytes as an info line, which says its frames are not checked; a warning when its
+ * file is over the media budget.
+ */
+async function mediaHints(doc: ArtboardDocument): Promise<IssueDraft[]> {
+  const { MEDIA_BUDGET, mediaClipMessage, mediaClips, overMediaBudget } =
+    await import('@gladoffice/artboard/agent/media-report')
+  return (await mediaClips(doc)).map((c) => {
+    const over = overMediaBudget(c)
+    return {
+      code: over ? 'media_size' : 'media_clip',
+      level: over ? 'warning' : 'info',
+      path: `page ${c.page}`,
+      message: over
+        ? `${mediaClipMessage(c)}; its file is over the ${MEDIA_BUDGET} a clip may have`
+        : mediaClipMessage(c),
+      ids: [c.id],
+      ...(over
+        ? { fix: 'compress or trim the file before you add it (a lower resolution or bit rate)' }
+        : {}),
+    }
+  })
 }
 
 const CRITIC_NOTE =

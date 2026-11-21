@@ -53,6 +53,7 @@
 - `merge` mail merge: `data` (CLI `--data`) takes an array of records (one document of a section per record for .docx, or `--split` / MCP `split` for a file per record; a docx table row naming an array field repeats per entry).
 - Design ops `setGrain` (film grain or halftone on a picture or a page) and `setSiteSettings` (a website's title, description, share picture, favicon and language); `setEffects` `glow` takes an `opacity`.
 - Sheets ops without the app: `group_rows`, `group_cols`, `subtotal` and `text_to_columns` run headless with their fields (`sheet`, `range`, …); `add_conditional_format` rules take icon sets and colour-scale / data-bar thresholds; `edit_chart` takes `valueAxis`, `seriesAxis` and `trendlines`.
+- `design check` reports each video and audio clip (`media_clip`: its length, size, sound and bytes, and that its frames and sound are not checked; `media_size` over the 50 MB media budget), and `design apply` makes a video file added with `addElement` a video element with its length, as `updateElement` does.
 
 ### Changed
 

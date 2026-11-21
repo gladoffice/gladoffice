@@ -1937,9 +1937,19 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
     (`media/probe.ts`, Mediabunny, nothing decoded). No poster: the CLI decodes no frames.
   - **Storage.** The format holds a clip only inside the `.glad`, as a data URL (about 4/3
     of the file's size), as Insert › Video stores it; there is no second format.
+  - **design check** (CLI and MCP) cannot see inside a clip, and says so: each video and
+    audio clip (library music left out) is an info line `media_clip` with its length,
+    picture size, whether its file has sound, and its bytes (the file's and in the
+    `.glad`), ending "design check does not look inside a clip: its frames and its sound
+    are not checked, and the motion findings see a video as one still picture"
+    (`agent/media-report.ts`). A file over the media budget, the 50 MB an audio clip may
+    have (`CLIP_MAX_BYTES`), is a warning `media_size` instead, with the fix to compress
+    or trim it first. No exemption from the motion findings: a hero shot's scene still
+    reads as a hold, and the line says why.
   - Acceptance (`agent/video-media.test.ts`, `packages/cli/tests/design-video-media.test.ts`):
     `addElement with a video src makes a video element`, `a video file path in addElement
-is a video element with its length`.
+is a video element with its length`, `a clip from outside is read for its length, size
+and sound`, `design check reports each clip and that its frames are not checked`.
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.

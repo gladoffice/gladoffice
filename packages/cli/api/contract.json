@@ -914,6 +914,8 @@
     "heading_skip",
     "leading-silence",
     "loudness",
+    "media_clip",
+    "media_size",
     "missing_image",
     "missing_sheet_ref",
     "motion_camera_kinds",
