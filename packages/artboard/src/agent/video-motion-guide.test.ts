@@ -18,6 +18,8 @@ import {
   LIGHT_FIELD_RECIPES,
   LIGHT_FIELDS_SECTION,
   VIDEO_MOTION_GUIDE,
+  VIDEO_RECIPES_GUIDE,
+  VIDEO_RECIPES_SOURCE,
   VIDEO_MOTION_NEUTRAL,
   VIDEO_MOTION_NEUTRAL_SOURCE,
   VIDEO_MOTION_SOURCE,
@@ -25,6 +27,9 @@ import {
 
 const asset = (id: string) =>
   readFileSync(new URL(`../../../../apps/svg/samples/files/${id}.svg`, import.meta.url), 'utf8')
+
+/** both topics: the core guide and its recipes */
+const GUIDE = `${VIDEO_MOTION_GUIDE}\n${VIDEO_RECIPES_GUIDE}`
 
 describe('the video motion guide', () => {
   it('is a guide topic of a video document only', () => {
@@ -36,10 +41,15 @@ describe('the video motion guide', () => {
       expect(readGuide(artboardGuideTopics(), { topic: 'video-motion' }).output).toBe(
         VIDEO_MOTION_GUIDE,
       )
+      expect(names()).toContain('video-recipes')
+      expect(readGuide(artboardGuideTopics(), { topic: 'video-recipes' }).output).toBe(
+        VIDEO_RECIPES_GUIDE,
+      )
     } finally {
       dropVideoOps()
     }
     expect(names()).not.toContain('video-motion')
+    expect(names()).not.toContain('video-recipes')
   })
 
   it('covers treatment, shots, beats, easing, density, cuts, type, photos, footage and a demo', () => {
@@ -73,11 +83,15 @@ describe('the video motion guide', () => {
       'never freezes',
       'Card flip',
     ])
-      expect(VIDEO_MOTION_GUIDE).toContain(part)
+      expect(GUIDE).toContain(part)
     // about 60-90 lines of guidance, plus the two pointer pictures
-    const lines = VIDEO_MOTION_GUIDE.split('\n').filter((l) => l.trim()).length
-    expect(lines).toBeGreaterThanOrEqual(50)
-    expect(lines).toBeLessThanOrEqual(90)
+    // each topic has its own cap (the final pass split the recipes out of the core guide):
+    // the core at most 90 lines, the recipes with the light field section at most 120
+    const lines = (text: string) => text.split('\n').filter((l) => l.trim()).length
+    expect(lines(VIDEO_MOTION_GUIDE)).toBeGreaterThanOrEqual(50)
+    expect(lines(VIDEO_MOTION_GUIDE)).toBeLessThanOrEqual(90)
+    expect(lines(VIDEO_RECIPES_GUIDE)).toBeGreaterThanOrEqual(20)
+    expect(lines(VIDEO_RECIPES_GUIDE)).toBeLessThanOrEqual(120)
   })
 
   it('holds the research round', () => {
@@ -102,7 +116,7 @@ describe('the video motion guide', () => {
       // a5: sound
       'contact or settling',
       'one beat or event time',
-      'most actions silent',
+      'effects respect the music',
       'earlier accent',
       // a7: charts
       'shared zero baseline',
@@ -116,9 +130,9 @@ describe('the video motion guide', () => {
       // a10: the report
       'passed, failed or not_run',
     ])
-      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+      expect(GUIDE, part).toContain(part)
     // the shot table names the observe column among its columns
-    expect(VIDEO_MOTION_GUIDE).toMatch(/One row per shot:[^\n]*what to observe/)
+    expect(GUIDE).toMatch(/One row per shot:[^\n]*what to observe/)
   })
 
   it('holds round 2', () => {
@@ -141,9 +155,9 @@ describe('the video motion guide', () => {
       'sound on unless',
       'Never describe media you have not looked at',
     ])
-      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+      expect(GUIDE, part).toContain(part)
     // the evidence goes with the passed/failed/not_run report
-    expect(VIDEO_MOTION_GUIDE).toMatch(/must-have[^\n]*time[^\n]*FAIL/)
+    expect(GUIDE).toMatch(/must-have[^\n]*time[^\n]*FAIL/)
   })
 
   it('holds the hero round', () => {
@@ -194,12 +208,12 @@ describe('the video motion guide', () => {
       // the light field, one cross-reference only
       'addLightField',
     ])
-      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+      expect(GUIDE, part).toContain(part)
     // one pointer: the light field's own section (feat/scene3d-light-field) is appended after the source
     expect(VIDEO_MOTION_SOURCE.split('addLightField')).toHaveLength(2)
     // the old advice the evidence calls generated is gone
-    expect(VIDEO_MOTION_GUIDE).not.toContain('Each click gets a ripple')
-    expect(VIDEO_MOTION_GUIDE).not.toContain('keeps a held subject or end card alive')
+    expect(GUIDE).not.toContain('Each click gets a ripple')
+    expect(GUIDE).not.toContain('keeps a held subject or end card alive')
   })
 
   it('holds the v2 round', () => {
@@ -217,7 +231,7 @@ describe('the video motion guide', () => {
       '5-7 px past the target',
       'within 0.35 s',
       '0.85 in 90 ms',
-      'zoom^-0.4',
+      'zoom^-0.57',
       // the card flip in the Pivot slot; the hinge maths live in guide keyframes
       'cubic-bezier(1/3, 0.04, 2/3, 0.96)',
       '1.5, 1.0, 1.0, 0.75 s',
@@ -235,9 +249,9 @@ describe('the video motion guide', () => {
       // impact over a light ground
       'only 0.16-0.30',
     ])
-      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
-    expect(VIDEO_MOTION_GUIDE).not.toContain('**Pivot**')
-    expect(VIDEO_MOTION_GUIDE).not.toContain('a reveal into each target')
+      expect(GUIDE, part).toContain(part)
+    expect(GUIDE).not.toContain('**Pivot**')
+    expect(GUIDE).not.toContain('a reveal into each target')
     expect(keyframesGuide()).toContain('x = px - (px cos a - py sin a)')
   })
 
@@ -267,9 +281,54 @@ describe('the video motion guide', () => {
       'a tick per 30° of turn',
       'pentatonic',
     ])
-      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
-    expect(VIDEO_MOTION_GUIDE).not.toContain('a sound clip has no pitch of its own')
-    expect(VIDEO_MOTION_GUIDE).not.toContain('no synthesiser')
+      expect(GUIDE, part).toContain(part)
+    expect(GUIDE).not.toContain('a sound clip has no pitch of its own')
+    expect(GUIDE).not.toContain('no synthesiser')
+  })
+
+  it("holds the final pass: a core, a recipes topic and the outside AIs' block", () => {
+    // owner-approved 2026-11-21 (tmp/final36/FREEZE-STEPS.md 17-17d)
+    // the core names the recipes in one line and says when to read them
+    expect(VIDEO_MOTION_GUIDE).toMatch(
+      /Recipes with numbers are in guide video-recipes; read the one you build/,
+    )
+    for (const recipe of [
+      '### 10. Cuts with a cause',
+      '### 11. Recipe: a software demo',
+      '### 12.',
+      '### 13. Recipes: sound',
+    ])
+      expect(VIDEO_RECIPES_GUIDE, recipe).toContain(recipe)
+    expect(VIDEO_MOTION_GUIDE).not.toContain('A score of its own, in seven steps')
+    // how to make it: the tool-neutral twin only
+    for (const part of [
+      'How to make it',
+      'npx -y gladoffice setup',
+      'pure function of time',
+      'ffmpeg',
+      'cannot run code',
+    ])
+      expect(VIDEO_MOTION_NEUTRAL, part).toContain(part)
+    expect(GUIDE).not.toContain('How to make it')
+    for (const part of [
+      // 17b: one film-wide bloom, never blur on shapes, lifted by a flash
+      'setFilm bloom {threshold 0.6, gain 0.15-0.25}',
+      'never blur on shapes',
+      '{at: hit+33, value: 0.28, ease: "ease-out"}',
+      // 17c: the light field only for light, energy or speed
+      'only when the subject really is about light, energy or speed; never add it to show off',
+      'a light-field opener stuck onto an unrelated subject',
+      // 17d: effects respect the music
+      'in its gaps or on its beats, in a compatible pitch and register, thinned or ducked',
+      'never left out on purpose',
+      // the video ops of the final batch
+      'cursorPath {id, stops',
+      'fillColor, strokeColor, stopColors',
+      'params.link',
+      'text-stream',
+      'chart-focus',
+    ])
+      expect(GUIDE, part).toContain(part)
   })
 
   it('names only ops the video catalog has', () => {
@@ -286,8 +345,10 @@ describe('the video motion guide', () => {
         'setCaptions',
         'addCaption',
         'resizeDocument',
+        'cursorPath',
+        'addLightField',
       ]) {
-        expect(VIDEO_MOTION_GUIDE).toContain(op)
+        expect(GUIDE).toContain(op)
         expect(ops.has(op), op).toBe(true)
       }
     } finally {
@@ -296,7 +357,8 @@ describe('the video motion guide', () => {
   })
 
   it('has a light field section whose three recipes apply as given', () => {
-    expect(VIDEO_MOTION_GUIDE.endsWith(LIGHT_FIELDS_SECTION)).toBe(true)
+    expect(VIDEO_RECIPES_GUIDE.endsWith(LIGHT_FIELDS_SECTION)).toBe(true)
+    expect(VIDEO_MOTION_GUIDE).not.toContain('### Light fields')
     expect(VIDEO_MOTION_NEUTRAL).not.toContain('Light fields')
     for (const part of [
       '### Light fields',
@@ -347,8 +409,8 @@ describe('the video motion guide', () => {
       expect(asset(id)).toContain(`d="${path}"`)
       expect(src).toMatch(/^data:image\/svg\+xml;base64,/)
       expect(Buffer.from(src.split(',')[1]!, 'base64').toString()).toContain(`d="${path}"`)
-      expect(VIDEO_MOTION_GUIDE).toContain(src)
-      expect(VIDEO_MOTION_GUIDE).toContain(id)
+      expect(GUIDE).toContain(src)
+      expect(GUIDE).toContain(id)
     }
   })
 
@@ -361,21 +423,26 @@ describe('the video motion guide', () => {
         const lines = part.split('\n').filter((l) => /^(?:- |\d+\. )/.test(l)).length
         return { number: heading.match(/^\d+\./)?.[0] ?? '', numbers: [...numbers].sort(), lines }
       })
-    const ops = sections(VIDEO_MOTION_SOURCE)
-    const neutral = sections(VIDEO_MOTION_NEUTRAL_SOURCE)
+    // the twin is one text: its "How to make it" block (outside AIs only: GladOffice, code or
+    // a plan; owner-approved 2026-11-21), then the core sections and the recipes in one
+    const opText = `${VIDEO_MOTION_SOURCE}\n${VIDEO_RECIPES_SOURCE}`
+    const how = VIDEO_MOTION_NEUTRAL_SOURCE.indexOf('Motion for a video:')
+    expect(VIDEO_MOTION_NEUTRAL_SOURCE.startsWith('How to make it')).toBe(true)
+    const neutralText = VIDEO_MOTION_NEUTRAL_SOURCE.slice(how)
+    const ops = sections(opText)
+    const neutral = sections(neutralText)
     expect(neutral.map((s) => s.number)).toEqual(ops.map((s) => s.number))
-    expect(ops).toHaveLength(12)
+    expect(ops).toHaveLength(14)
     neutral.forEach((s, i) => {
       expect(s.numbers, `section ${s.number}`).toEqual(ops[i]!.numbers)
       expect(s.lines, `section ${s.number}`).toBe(ops[i]!.lines)
     })
-    expect(VIDEO_MOTION_NEUTRAL_SOURCE.split('\n')).toHaveLength(
-      VIDEO_MOTION_SOURCE.split('\n').length,
-    )
+    expect(neutralText.split('\n')).toHaveLength(opText.split('\n').length)
     // GladOffice's ops, fields, easing names, effects, assets and checks stay in the op guide
     const names =
       /\b(?:setTransition|addAnimation|groupElements|setFilm|clipShape|setMediaClip|splitElement|updateElement|setCaptions|addCaption|resizeDocument|setElementTime|params\.\w+|video\.beats|design (?:check|read)|guide (?:video|animation)|spring-gentle|text-(?:rise|blur|pop)|word-swap|svg-cursor-\w+|reveal:|leave:|glide:)/
     expect(VIDEO_MOTION_SOURCE).toMatch(names)
+    expect(VIDEO_RECIPES_SOURCE).toMatch(names)
     expect(VIDEO_MOTION_NEUTRAL_SOURCE).not.toMatch(names)
     expect(VIDEO_MOTION_NEUTRAL).toContain(ARROW_POINTER_SRC)
     expect(VIDEO_MOTION_NEUTRAL).toContain(HAND_POINTER_SRC)

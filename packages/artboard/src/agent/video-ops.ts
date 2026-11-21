@@ -12,7 +12,7 @@ import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
-import { VIDEO_MOTION_GUIDE } from './video-motion-guide'
+import { VIDEO_MOTION_GUIDE, VIDEO_RECIPES_GUIDE } from './video-motion-guide'
 import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
@@ -611,6 +611,12 @@ const VIDEO_OPS: DesignOpGroup = {
       summary:
         'motion craft for a video: shots, beats, easing, cuts, photos, footage, a software demo',
       text: () => VIDEO_MOTION_GUIDE,
+    },
+    {
+      name: 'video-recipes',
+      summary:
+        'video recipes with numbers: caused cuts, a software demo, a subject that acts, a score of its own, light fields',
+      text: () => VIDEO_RECIPES_GUIDE,
     },
     {
       name: 'video-explainer',
