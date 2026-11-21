@@ -5,7 +5,14 @@
  * of the editor's history; a run is undone while its steps are still the latest ones.
  * Loaded with the first agent call (`./lazy`).
  */
-import { AudioDoc, remap, resample, type Channels, type Track } from '@gladoffice/audio-core'
+import {
+  AudioDoc,
+  isSilent,
+  remap,
+  resample,
+  type Channels,
+  type Track,
+} from '@gladoffice/audio-core'
 import { checkAudio, describeAudio } from '@gladoffice/audio-core/inspect'
 import { SFX_IDS, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { VOICES } from '@gladoffice/tts'
@@ -100,8 +107,9 @@ export function audioTools(): AgentToolCapability[] {
   return tools
 }
 
-/** the sound in a track's clips, frames */
-const content = (track: Track) => track.clips.reduce((n, c) => n + c.length, 0)
+/** the sound in a track's clips, frames (a silent clip holds none) */
+const content = (track: Track) =>
+  track.clips.reduce((n, c) => n + (isSilent(c.source) ? 0 : c.length), 0)
 
 /**
  * What an audio_apply batch takes away, for the dock's confirm (docs/spec/ai.md): the batch
@@ -136,6 +144,11 @@ function deletedSeconds(
       sfx: { renderSfx: () => new Float32Array(0), SFX_IDS, sfxInfo },
       speech: () => ({ audio: new Float32Array(0), sampleRate: doc.sampleRate, words: [] }),
       effects: Object.fromEntries(LAZY_EFFECT_NAMES.map((name) => [name, same])),
+      fitLoudness: (x) => ({
+        gains: new Float32Array(x[0]?.length ?? 0).fill(1),
+        lufs: 0,
+        truePeakDb: 0,
+      }),
       files,
     },
   )

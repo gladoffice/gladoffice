@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every module's warning and issue code list (docs/spec/agent-connector.md, Op names and
 // compatibility), for issue-codes.test.ts and the contract snapshot (api-contract.ts).
+import { AUDIO_WARNING_CODES } from '../src/commands/audio-run'
 import { CONVERT_BATCH_WARNING_CODES } from '../src/commands/convert-batch'
 import { CONVERT_WARNING_CODES } from '../src/commands/convert-run'
 import { CREATE_WARNING_CODES } from '../src/commands/create-run'
@@ -47,6 +48,7 @@ export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
 
 /** The codes a result carries as `warnings[].code`, by list (`parse` there is a file that does not read). */
 export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
+  AUDIO_WARNING_CODES,
   CONVERT_BATCH_WARNING_CODES,
   CONVERT_WARNING_CODES,
   CREATE_WARNING_CODES,

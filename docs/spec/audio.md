@@ -649,6 +649,8 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
   it, leave silent clips there, so silencing up to the end keeps the track's length (a
   16.0 s file silenced from 15.9 s stays 16.0 s). The silent clips point at one shared buffer of zeros (64 Ki
   frames, mono; a longer stretch is several clips), so silence costs no memory per second.
+  A silent clip holds no sound: the agent's `delete-content` question counts what `silence`
+  and `gate` take, at the end too.
 - **The end, shown rounded.** Times are shown to 1 ms. A `from`, `to` or `at` at most 1 ms
   past a track's end is that end (`delete {to: 13.547}` on a track of 13.5467 s deletes up
   to its end); further past is refused as before.
@@ -701,7 +703,7 @@ overlapping clips once` (with and without the ceiling: clips that overlap are on
 `packages/cli/tests/audio.test.ts`: `audio apply --quiet gives counts and no records`,
 `audio apply warns when the batch lengthens the sound`, `a failed addTrack reports its
 dependent ops once`; `apps/audio/tests/agent.test.ts`: `silence at the end keeps the
-length in the editor`.
+length in the editor`, `deleting most of a track asks first` (silence and gate count).
 
 ## Linked tabs
 
