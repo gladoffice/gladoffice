@@ -484,14 +484,16 @@
                   ? t('templateCount', { n: number.format(counts[id]) })
                   : t('templateGallery')}</a
               >
-            {:else if id === 'svg' && counts.svg}
+            {:else if id === 'svg'}
               <!-- the libraries' counts link to their addresses (docs/spec/libraries.md, 2) -->
               <a
                 class="card-templates svg"
                 href={overlayRoute('svg-assets')}
                 title={t('openSvgAssets')}
                 onclick={(event) => follow(event, () => openLibrary('svg-assets'))}
-                >{t('assetCount', { n: number.format(counts.svg) })}</a
+                >{counts.svg
+                  ? t('assetCount', { n: number.format(counts.svg) })
+                  : t('svgAssets')}</a
               >
             {:else if id === 'image'}
               <a
@@ -501,13 +503,15 @@
                 onclick={(event) => follow(event, () => openLibrary('pictures'))}
                 >{t('imageCount', { n: number.format(catalogueCounts.pictures) })}</a
               >
-            {:else if id === 'audio' && counts.audio}
+            {:else if id === 'audio'}
               <a
                 class="card-templates audio"
                 href={overlayRoute('sounds')}
                 title={t('openSoundEffects')}
                 onclick={(event) => follow(event, () => openLibrary('sounds'))}
-                >{t('soundEffectCount', { n: number.format(counts.audio) })}</a
+                >{counts.audio
+                  ? t('soundEffectCount', { n: number.format(counts.audio) })
+                  : t('librarySounds')}</a
               >
             {:else if id === 'music'}
               <button

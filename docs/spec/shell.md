@@ -991,7 +991,10 @@ editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
     length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
     a few KiB without any signal code), read when Home loads its counts (idle, not in the
-    first paint; until then the card has no count link, as the SVG Vector card). Acceptance:
+    first paint). The SVG Vector and Audio count links, like the others, are there from the
+    first paint and show the library's name ("SVG assets", `svgAssets`; "Sound effects
+    library", `librarySounds`) until the count loads, so the card does not jump (owner,
+    2026-11-21; the tests below and `the svg card counts assets`). Acceptance:
     `the audio card counts the sound effects and links to them`
     (`apps/web/tests/components/home.test.ts`), `Home's sound effects count opens the Audio
 editor with the sound effects list` (`e2e/web/audio.spec.ts`).
