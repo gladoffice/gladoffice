@@ -472,6 +472,7 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
       #ai-button,
       .info-menu,
       #download-button,
+      #settings-button,
       #github-link
     ) {
     display: none;

@@ -78,7 +78,8 @@ async function fitsAPhone(page: Page, kind: (typeof EDITORS)[number], width: num
   if (kind !== 'code') expect(await misfits(frame)).toEqual([])
 
   await trigger.click()
-  const menu = frame.locator('[role="menu"]').first()
+  // the File menu's own panel: the shell page also holds the narrow bar's Menu (shell.md, Narrow bar)
+  const menu = frame.locator('.gladoffice-file-menu-panel[role="menu"]').first()
   await expect(menu).toBeVisible()
   const box = (await menu.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(-1)

@@ -938,7 +938,8 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     }
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(button).toHaveAttribute('aria-haspopup', 'menu')
-    await expect(button).toHaveAccessibleName('Menu')
+    // named in the page's language (shell.md, Header › Narrow bar: `menu`)
+    await expect(button).toHaveAccessibleName(rtl ? 'תפריט' : 'Menu')
     const list = await openBarMenu(page)
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     // the rows: the site links (the current page marked), Language, the theme switch,

@@ -82,6 +82,7 @@ it('at 650 px and narrower every icon of the bar gives way to the one Menu', () 
     '#ai-button',
     '.info-menu',
     '#download-button',
+    '#settings-button',
     '#github-link',
   ])
   // wider, the Menu is not shown
@@ -276,4 +277,33 @@ it("a static page's Menu lists the site's pages first and no app rows", () => {
     true,
   )
   expect(document.querySelectorAll('#bar-menu-language a')).toHaveLength(0)
+})
+
+it('a long submenu scrolls inside the window, whatever row it hangs from', () => {
+  open()
+  vi.stubGlobal('innerHeight', 640)
+  const submenu = document.getElementById('bar-menu-language')!
+  // a submenu 600 px tall that the CSS hangs 150 px down, from the Language row
+  // (opening, it is scaled down: its box is shorter than its height)
+  vi.spyOn(submenu, 'getBoundingClientRect').mockReturnValue(
+    DOMRect.fromRect({ x: 20, y: 150, width: 160, height: 480 }),
+  )
+  vi.spyOn(submenu, 'offsetHeight', 'get').mockReturnValue(600)
+  pointer('pointerenter', document.querySelector('.bar-menu')!)
+  pointer('pointerenter', row('Language').parentElement!)
+  expect(submenu.hidden).toBe(false)
+  expect(submenu.style.maxHeight).toBe(`${640 - 8 - 150}px`)
+  vi.unstubAllGlobals()
+})
+
+it('the keyboard enters the Language submenu on the checked language, not the first', async () => {
+  open({ lang: 'fr' })
+  fireEvent.keyDown(window, { key: 'Tab' })
+  button().focus()
+  flushSync()
+  row('Language').focus()
+  key(row('Language'), 'ArrowRight')
+  await Promise.resolve()
+  expect(document.activeElement?.textContent).toBe('Français')
+  expect(document.activeElement?.getAttribute('aria-checked')).toBe('true')
 })

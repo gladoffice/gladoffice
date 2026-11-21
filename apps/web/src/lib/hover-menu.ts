@@ -29,13 +29,19 @@ export class HoverMenu {
 
   /**
    * `items` selects the menu's items, `button` its button inside `root`, `first` the item
-   * that takes the focus when the keyboard opens the menu.
+   * that takes the focus when the keyboard opens the menu: the first selector that matches
+   * one wins (the checked language before the first language).
    */
   readonly items: string
   readonly button: string
-  readonly first: string
+  readonly first: readonly string[]
   readonly changed: (open: boolean) => void
-  constructor(items: string, button: string, first = items, changed = (_open: boolean) => {}) {
+  constructor(
+    items: string,
+    button: string,
+    first: readonly string[] = [items],
+    changed = (_open: boolean) => {},
+  ) {
     this.items = items
     this.button = button
     this.first = first
@@ -45,7 +51,13 @@ export class HoverMenu {
   show(focusFirst = false): void {
     clearTimeout(this.#closeTimer)
     this.open = true
-    if (focusFirst) queueMicrotask(() => this.list?.querySelector<HTMLElement>(this.first)?.focus())
+    if (focusFirst)
+      queueMicrotask(() => {
+        for (const selector of this.first) {
+          const item = this.list?.querySelector<HTMLElement>(selector)
+          if (item) return item.focus()
+        }
+      })
   }
   hide = (): void => {
     clearTimeout(this.#closeTimer)
