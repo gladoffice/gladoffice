@@ -1883,6 +1883,8 @@ export default {
     'Os caracteres vão mudando como em um painel de partidas.',
   'Flip time': 'Tempo de troca',
   'Chart grow': 'Crescimento do gráfico',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'As barras sobem, as linhas são traçadas e as pizzas se abrem, categoria por categoria.',
   'Progress fill': 'Preenchimento de progresso',

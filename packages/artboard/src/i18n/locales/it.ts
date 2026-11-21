@@ -1879,6 +1879,8 @@ export default {
     'I caratteri scorrono come su un tabellone delle partenze.',
   'Flip time': 'Tempo di scatto',
   'Chart grow': 'Crescita del grafico',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Le barre salgono, le linee si tracciano e i grafici a torta si aprono, categoria per categoria.',
   'Progress fill': 'Riempimento di avanzamento',

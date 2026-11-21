@@ -1872,6 +1872,8 @@ export default {
     'Символы перелистываются, как на табло вылетов.',
   'Flip time': 'Время перелистывания',
   'Chart grow': 'Рост диаграммы',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Столбцы растут, линии рисуются, секторы разворачиваются: категория за категорией.',
   'Progress fill': 'Заполнение шкалы',

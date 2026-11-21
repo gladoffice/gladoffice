@@ -1870,6 +1870,8 @@ export default {
     'Znaky se překlápějí jako na odletové tabuli.',
   'Flip time': 'Doba překlopení',
   'Chart grow': 'Růst grafu',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Sloupce rostou, čáry se kreslí a výseče se rozbíhají, kategorii po kategorii.',
   'Progress fill': 'Výplň průběhu',

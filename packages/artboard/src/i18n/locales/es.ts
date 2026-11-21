@@ -1880,6 +1880,8 @@ export default {
     'Los caracteres van cambiando como en un panel de salidas.',
   'Flip time': 'Tiempo de cambio',
   'Chart grow': 'Crecimiento del gráfico',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Las barras suben, las líneas se trazan y los sectores se despliegan, categoría por categoría.',
   'Progress fill': 'Relleno de progreso',

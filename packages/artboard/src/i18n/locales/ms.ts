@@ -1875,6 +1875,8 @@ export default {
     'Aksara berbalik silih berganti seperti papan jadual berlepas.',
   'Flip time': 'Masa balik',
   'Chart grow': 'Carta tumbuh',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Bar naik, garisan dilukis dan carta pai tersapu, kategori demi kategori.',
   'Progress fill': 'Isian kemajuan',

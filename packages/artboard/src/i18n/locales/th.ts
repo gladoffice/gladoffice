@@ -1854,6 +1854,8 @@ export default {
     'ตัวอักษรพลิกผ่านไปเหมือนป้ายแสดงเที่ยวบินออก',
   'Flip time': 'เวลาพลิก',
   'Chart grow': 'แผนภูมิเติบโต',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'แท่งสูงขึ้น เส้นถูกวาด และวงกลมกวาดไป ทีละหมวดหมู่',
   'Progress fill': 'แถบความคืบหน้า',

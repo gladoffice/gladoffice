@@ -1871,6 +1871,8 @@ export default {
     'Karakter berbalik silih berganti seperti papan jadwal keberangkatan.',
   'Flip time': 'Waktu balik',
   'Chart grow': 'Bagan tumbuh',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Batang naik, garis tergambar, dan diagram lingkaran tersapu, kategori demi kategori.',
   'Progress fill': 'Isi progres',

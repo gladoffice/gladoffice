@@ -1850,6 +1850,8 @@ export default {
   'Characters flip through like a departures board.': 'تتقلب الأحرف مثل لوحة مواعيد المغادرة.',
   'Flip time': 'زمن القلب',
   'Chart grow': 'نمو المخطط',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'ترتفع الأعمدة وتُرسم الخطوط وتتسع القطاعات، فئة بعد فئة.',
   'Progress fill': 'تعبئة التقدم',
