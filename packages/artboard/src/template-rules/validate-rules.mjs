@@ -16,8 +16,10 @@ import { elementKind, isDecorative } from './decorative.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
+  keyframesLinks,
   keyframesProblem,
   keyframesSlide,
+  linkProblems,
   pathExtrasProblem,
   stepEasing,
 } from './motion-rules.mjs'
@@ -108,7 +110,7 @@ const validParams = (v) =>
       ([k, x]) =>
         Number.isFinite(x) ||
         typeof x === 'boolean' ||
-        (typeof x === 'string' && (k === 'kf' || x.length <= 200)),
+        (typeof x === 'string' && (k === 'kf' || x.length <= (k === 'link' ? 2000 : 200))),
     ))
 
 /** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
@@ -1484,6 +1486,15 @@ function checkMotionLimits(errors, elements, i, size) {
     for (const a of effects(el))
       if (typeof a?.sync === 'string' && !ids.has(a.sync))
         errors.push(`page ${i}: ${el.id} syncs with "${a.sync}", which is not on the page`)
+  // linked values: one level, sources on the page (custom-motion-extras.md 12.10)
+  const linking = all.map((el) => ({
+    id: el.id,
+    links: effects(el).flatMap((a) => {
+      const l = a?.effect === 'keyframes' ? keyframesLinks(a.params?.link) : []
+      return Array.isArray(l) ? l : []
+    }),
+  }))
+  for (const problem of linkProblems(linking)) errors.push(`page ${i}: ${problem}`)
   const sections = elements.filter((el) => el.role === 'section')
   const layers = new Map()
   for (const el of all) {

@@ -17,6 +17,7 @@ import {
   type KeyframeProp,
 } from '../animation/effects/keyframes'
 import { COLOUR_FIELDS, MAX_STOPS } from '../animation/effects/keyframes-colour'
+import { LINK_FIELDS, LINK_RATIO } from '../animation/effects/keyframes-link'
 
 /** what each field means and an example keyframe naming it */
 const FIELDS: Record<KeyframeProp, [string, string]> = {
@@ -124,6 +125,7 @@ export function keyframesGuide(): string {
     '- A turn without origin is about the centre. To turn about a hinge at (px, py) from the centre in a step that also moves, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each keyframe, one keyframe per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.',
     '- add true: the step adds to the element\'s other steps: x, y and rotate add, scale multiplies, other fields are ignored. A handheld hold over the whole scene: {"add":true,"noise":6,"noiseTurn":0.6,"kf":"[{\\"offset\\":0}]"}',
     '- noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7), seed (a whole number; default the element\'s): a smooth seeded drift on x, y and the turn, easing in and out over the first and last 10 % (at most 400 ms). {"noise":8,"noiseHz":0.5,"seed":3,"kf":"[{\\"offset\\":0}]"}',
+    `- link: JSON text {"field":{"from":"elementId.field","ratio":r,"offset":o}}: during the step its field is the source element's own sampled field times ratio (default 1, ${LINK_RATIO[0]} to ${LINK_RATIO[1]}) plus offset (default 0), whatever its keyframes say for it; fields ${LINK_FIELDS.join(', ')} (bright is brightness). Gears meshing (B has half A's teeth, turns the other way, twice as fast): on B {"kf":"[{\\"offset\\":0}]","link":"{\\"rotate\\":{\\"from\\":\\"gearA.rotate\\",\\"ratio\\":-2}}"} with B's duration and start those of A's turn. Eyes that follow a card: {"x":{"from":"card.x","ratio":0.5,"offset":10}}. One level only: a source that is itself linked, the element itself or an id not on the page is ignored (validate names it). It reads the source's own steps, not its group's or the camera's; a linked turn is about the centre (origin does not move it), and in a click group it reads a source in the same click.`,
     'A curved route is the effect "path" instead: its path field is SVG path data (M, L, C, Z) in page px from where the element is; params.orient true turns the element along the path, params.facing the way the drawing points at rest (degrees, 0 right, -90 up). {"effect":"path","path":"M0 0 C200 -150 400 -150 600 0","params":{"orient":true,"facing":0}}',
     '',
     'Timing:',

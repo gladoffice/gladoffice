@@ -202,6 +202,8 @@ export function keyframesExtrasProblem(params) {
     const problem = outOfRange(params, field, range, field === 'seed')
     if (problem) return problem
   }
+  const links = keyframesLinks(params.link)
+  if (typeof links === 'string') return links
   if (params.add === undefined) return null
   if (typeof params.add !== 'boolean') return 'params.add must be true or false'
   if (!params.add) return null
@@ -210,6 +212,74 @@ export function keyframesExtrasProblem(params) {
       if (!ADDITIVE.has(field))
         return `params.kf keyframe ${i}: an additive step (params.add) moves only x, y, rotate and scale, not ${field}`
   return null
+}
+
+// linked values (animation/link.ts LINK_FIELDS; custom-motion-extras.md 12.10)
+const LINK_FIELDS = new Set([
+  'x',
+  'y',
+  'scale',
+  'rotate',
+  'opacity',
+  'rx',
+  'ry',
+  'sx',
+  'sy',
+  'blur',
+  'saturate',
+  'bright',
+])
+
+/** a keyframes step's `params.link` as [field, source id, source field] triples, or a problem */
+export function keyframesLinks(link) {
+  if (link === undefined) return []
+  let v
+  try {
+    v = typeof link === 'string' ? JSON.parse(link) : null
+  } catch {
+    v = null
+  }
+  if (!v || typeof v !== 'object' || Array.isArray(v))
+    return 'params.link must be JSON text of {"field": {"from": "id.field", "ratio": n, "offset": n}}'
+  const out = []
+  for (const [field, spec] of Object.entries(v)) {
+    const at = `params.link ${field}:`
+    if (!LINK_FIELDS.has(field))
+      return `${at} not a field a link moves (${[...LINK_FIELDS].join(', ')})`
+    const from = typeof spec?.from === 'string' ? spec.from : ''
+    const dot = from.lastIndexOf('.')
+    if (dot <= 0 || !LINK_FIELDS.has(from.slice(dot + 1)))
+      return `${at} from must be "elementId.field" with a field of ${[...LINK_FIELDS].join(', ')}`
+    for (const [k, [lo, hi]] of [
+      ['ratio', [-1000, 1000]],
+      ['offset', [-100000, 100000]],
+    ])
+      if (spec[k] !== undefined && !(Number.isFinite(spec[k]) && spec[k] >= lo && spec[k] <= hi))
+        return `${at} ${k} must be a number in ${lo}–${hi}`
+    out.push([field, from.slice(0, dot), from.slice(dot + 1)])
+  }
+  return out
+}
+
+/**
+ * A page's linked values that cannot play (custom-motion-extras.md 12.10): `steps` are the
+ * page's elements' ids with their keyframes steps' links; one level only, no link to the
+ * element itself or to an element not on the page
+ */
+export function linkProblems(steps) {
+  const ids = new Set(steps.map((s) => s.id))
+  const linked = new Set(steps.filter((s) => s.links.length).map((s) => s.id))
+  const out = []
+  for (const { id, links } of steps)
+    for (const [field, from] of links)
+      if (from === id) out.push(`${id}: params.link ${field} reads its own element`)
+      else if (!ids.has(from))
+        out.push(`${id}: params.link ${field} reads "${from}", which is not on the page`)
+      else if (linked.has(from))
+        out.push(
+          `${id}: params.link ${field} reads "${from}", itself linked; links go one level deep`,
+        )
+  return out
 }
 
 /** what is wrong with a motion path's orient params, or null (custom-motion-extras.md 12.4) */

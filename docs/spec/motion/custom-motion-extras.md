@@ -169,7 +169,29 @@ over a card); before this they were faked with stacked copies cross-faded by opa
 - The template validator accepts the three fields (a hex colour, a list of hex colours) and
   refuses them in an additive step.
 
-### 12.10 Acceptance (12.9)
+### 12.10 Linked values (`params.link`)
+
+From the dissection (gap 6: gears meshing by their teeth, eyes that follow a card, a glint
+that follows a turn): one keyed value that several elements read.
+
+- A Custom motion step's `params.link` is JSON text of `{ "<field>": { "from": "<id>.<field>",
+"ratio": <number>, "offset": <number> } }`: during the step, its `<field>` is the source
+element's sampled `<field>` times `ratio` (default 1, −1000–1000) plus `offset` (default 0,
+  ±100000), whatever its own keyframes say for that field. Fields, on both sides: `x`, `y`,
+  `scale`, `rotate`, `opacity`, `rx`, `ry`, `sx`, `sy`, `blur`, `saturate` and `bright` (the
+  frame's name for a keyframe's `brightness`).
+- It is resolved when the timeline is built: the source element's own steps are sampled
+  (the sampler, the source alone) at every keyframe of the linked step and written into it,
+  so the player, the sampler, the video export and the HyperFrames writer play the same
+  numbers. The source's value is its own steps' (not its group's or the camera's). A
+  linked step without keyframes of its own gets them at 60 a second; a pivot (`origin`) is
+  worked out from the step's own keyframes, so a linked turn is about the centre.
+- One level only: a step whose source is itself linked, a link to its own element, an
+  unknown element or field are ignored, and the template validator refuses them by name.
+  A linked step in a click group reads a source in the same group; elsewhere it reads the
+  source's automatic sequence, loops and camera steps.
+
+### 12.11 Acceptance (12.9, 12.10)
 
 - `animation/effects/keyframes-colour.test.ts`: `the parser keeps hex colours and drops the
 rest`, `colours mix in OKLab (#3a3f4c to #ffb04a at the midpoint)`, `a colour holds its
@@ -184,7 +206,10 @@ colour at that frame`, `past 64 colours the layer is drawn as the player shows i
 - `export/hyperframes/write.test.ts`: `colour keyframes become CSS fill and color tracks`,
   `gradient stop colours are listed as left out`.
 - `export/remotion/write.test.ts`: `colour keyframes are listed as left out`.
-- `packages/templates/src/motion-validate.test.ts`: `the validator checks colour
-keyframes`.
+- `animation/link.test.ts`: `a linked rotate follows its source times the ratio (gears at
+−2)`, `a link with an offset`, `links are deterministic`, `a chained, self or unknown link
+is ignored`, `the player and the sampler play the linked numbers`.
+- `packages/templates/src/motion-validate.test.ts`: `the validator checks colour keyframes
+and links`.
 - `agent/video-guide-gaps.test.ts`: `the keyframes guide names every field the parser keeps`
-  (now with the colours).
+  (now with the colours), `the keyframes guide names params.link and its fields`.
