@@ -92,7 +92,7 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'otp.signatures',
   'gladoffice-pdf-trusted-certificates-v1',
   'gladoffice-pdf-reading-v1',
-  // the names each editor kept before Settings › You (read once, never written)
+  // the names each editor kept before Settings › Comments (read once, never written)
   'gladoffice-comment-author',
   'otp.author',
   // lists of recent use and history

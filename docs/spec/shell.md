@@ -2607,15 +2607,6 @@ read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without stora
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
 keep their own controls in the top bar.
 
-- **You** (owner decision, 2026-11-20): **Your name**, a text field, empty by default
-  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
-  you author: the PDF editor's annotations and the Design and Slides comments, which each
-  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
-  read the name moves over: the comment author's name if it is set (the stores keep no
-  time, so the comment author wins when both differ), else the PDF annotation author's; it
-  is then written under the new key, and the old keys are no longer written. The Comments
-  panel's name box edits the same name, and an open editor follows a change made elsewhere
-  (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decision, 2026-11-20): **Follow the system** (the default, nothing
   stored), **Full motion**, **Reduced motion** or **No motion**: radio buttons for the
   player's levels (`gladoffice-motion` = `full`, `reduced` or `off`; motion/principles.md,
@@ -2638,6 +2629,16 @@ keep their own controls in the top bar.
     hint come back and the cards and sections return to their default order (the layout of
     a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
+- **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
+  on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
+  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
+  you author: the PDF editor's annotations and the Design and Slides comments, which each
+  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
+  read the name moves over: the comment author's name if it is set (the stores keep no
+  time, so the comment author wins when both differ), else the PDF annotation author's; it
+  is then written under the new key, and the old keys are no longer written. The Comments
+  panel's name box edits the same name, and an open editor follows a change made elsewhere
+  (the `storage` event). Names already in documents and exported files stay as they were.
 
 - **Back up** (owner decision, 2026-11-20): **Export settings** and **Import settings…**,
   everything in the code loaded with the dialog (`apps/web/src/settings/transfer.ts`, the

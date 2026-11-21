@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The one name the app puts on what you author (docs/spec/shell.md, Settings › You): the PDF
+ * The one name the app puts on what you author (docs/spec/shell.md, Settings › Comments): the PDF
  * editor's annotations and the Design and Slides comments. Set in Settings and in the
  * Comments panel; read by every editor's frame from this origin's localStorage.
  */

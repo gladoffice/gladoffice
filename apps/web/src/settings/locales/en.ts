@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Settings dialog's own strings (docs/spec/shell.md, Settings), loaded with the dialog.
 export const en = {
-  settingsYou: 'You',
-  settingsName: 'Your name',
+  settingsComments: 'Comments',
+  settingsCommentName: 'Name on comments',
   settingsMotion: 'Motion',
   settingsMotion_system: 'Follow the system',
   settingsMotion_full: 'Full motion',
