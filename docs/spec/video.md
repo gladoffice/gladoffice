@@ -2069,12 +2069,12 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
 - **The element.** `LightFieldElement` (`type: 'lightfield'`, `types-lightfield.ts`): a box
   like any element (selected, moved, resized, rotated, timed, animated) holding a `field`:
   `layers` (at most 8), a `camera`, `bloom`, `exposure`, `flash`, a `background` colour
-  (absent: see-through), a `seed`, a `still` moment and `keys`. Only the video ops add one
-  (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
+  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment
+  and `keys`. Only the video ops add one (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
   shows its picture. Its name in the UI: "Light field" (the only new string).
 - **Layers.** `strands` (`count` strands of `points` points, drawn as lines), `dust`
   (`count` seeded specks) and `glow` (a soft round light at a point). A strands layer's
-  `form` is one of four formulas (`lightfield/forms.ts`), each a pure function of the
+  `form` is one of five formulas (`lightfield/forms.ts`), each a pure function of the
   strand, the point along it, the layer's numbers and the seconds:
   - `ribbon`: strands side by side across `spread`, `length` long, waving (`amp`, `freq`,
     `phase`, `flow`, `phaseSpread`) and twisting about their length (`twist`, `spin`); seen
@@ -2086,7 +2086,21 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
     the centre `depth` behind;
   - `rings`: orbit rings of `radius` (the rings fill `spread` of it) whose planes lean
     apart by `tilt`, each turning at its own seeded speed (`turn`), waving round (`wobble`);
-    with `tilt` 0 and `radius` keyed up from 0 they burst out to a ring.
+    with `tilt` 0 and `radius` keyed up from 0 they burst out to a ring;
+  - `grid` (`lightfield/grid.ts`): a straight-line wireframe tube along z with a rectangular
+    cross-section, `spread` half its width and `radius` half its height, `length` half its
+    length. Of its `count` strands, `freq` rings a 1000 units (`round(2 × length × freq /
+    1000)`, at most `count` − 4) are cross rings (closed rectangles, corners kept) evenly
+    along z; the rest are straight longitudinal lines spread evenly round the rectangle's
+    four walls from a corner, by its written size (keyed `spread` and `radius` move the
+    walls and their lines with them: the floor keeps its lines as it narrows; 68 strands,
+    640 × 360, `length` 2680, `freq` 3.36: 50 lines and 18 rings, as film 01). The rings travel `phase` + `flow` × seconds units towards +z
+    and come back at the far end (one ring gap apart, fading in and out within 170 units of
+    either end), so `phase` keyed with the camera's speed curve is the rush; `reveal`
+    scales the cross-section (0: every line on the axis, seen end on a dot), `spin` and
+    `turn` turn it about z; `amp`, `twist`, `wobble` are not read. Keying `spread` down
+    squeezes it into a slit (then key `alpha` down too, about 0.22 + 0.78 × share^0.7, as
+    the lines pile up).
   Every form takes `reveal`, `stagger` (each strand's reveal lags the one before),
   `gather` (everything drawn into the layer's centre: converge to a point), `blast`
   (thrown out from it), the layer's centre `x y z` and turn `rx ry rz`. Dust lies in a
@@ -2117,6 +2131,11 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
   the preview, the editor and every export.
+- **Ink** (`blend: 'ink'`; absent `light`): a light field drawn on a pale ground (a paper
+  page, film 05's glass fibres on #e7e3e2), where added light washes pale colours to white
+  and multiply turns them black. Its layers are drawn normal-over (`source-over`, never
+  `lighter`), each piece's alpha capped at 0.6 (hero strands and `exposure` included), and
+  no bloom; its `background`, `flash` and keys are as for light.
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
   numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
@@ -2141,11 +2160,14 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   field's fields given replace its own; `camera` merges) and `keyLightField` (one number's
   keys by path; null removes them). `design read` lists a light field with its layers' kinds
   and forms. The `video-motion` guide has a section on when to use one (hero, abstract, light
-  and energy shots; never behind text that must be read) with three recipes with numbers:
-  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
+  and energy shots; never behind text that must be read) with four recipes with numbers:
+  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring,
+  and the grid tunnel (unfold from a dot, rush, squeeze to a slit), with a line on ink.
 - **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
-  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
+  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s;
+  the grid rush, 68 × 29 points but about 650 strokes as its lines fade with depth: about
+  0.15 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
   export and the element's picture load `lightfield/draw.ts` with `import()`
   (`tools/check-web-build.mjs`).
@@ -2154,8 +2176,12 @@ Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capp
 keys kept to known paths`, `a keyframed number eases between its keys and holds outside them`;
 (`lightfield/forms.test.ts`) `each form puts its strands where its formula says`,
 `gather draws a layer into its centre and reveal 0 is a point`;
+(`lightfield/grid.test.ts`) `a grid's lines lie on its rectangle's walls and its rings are
+closed rectangles`, `a grid's rings travel with phase and come back at the far end`, `a grid
+unfolds from a dot and squeezes to a slit`;
 (`lightfield/draw.test.ts`) `the same moment draws the same frame` (the canvas calls hashed),
-`a light field draws with lighter and two bloom levels`;
+`a light field draws with lighter and two bloom levels`, `ink never uses lighter, draws no
+bloom and caps its alpha`;
 (`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
 element's clock over its box`; (`export/video/lightfield.test.ts`) `a light field in a video
 is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLightField adds

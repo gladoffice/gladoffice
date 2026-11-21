@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Drawing a light field (docs/spec/video.md, 14): its layers projected through the camera
- * and added together (`lighter`) on a see-through layer, then two levels of bloom (the
+ * and added together (`lighter`; ink: laid normal-over, its alpha capped, no bloom) on a
+ * see-through layer, then two levels of bloom (the
  * layer made smaller, blurred, added back), the flash, all on Canvas 2D. A pure function
  * of the field and the moment: the preview stage, the editor's picture and every export
  * call it, in a page or in the export's worker. Loaded on use only.
@@ -24,6 +25,8 @@ const CHUNKS = 28
 const ALPHA_STEPS = 16
 /** a camera distance: the depth at which widths and fades are as written */
 const REST = 1400
+/** ink (a pale ground): the most alpha a piece is drawn with, so glass stays see-through */
+const INK_ALPHA = 0.6
 
 const defaultMake: MakeCanvas = (w, h) => {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)
@@ -142,8 +145,9 @@ function drawStrands(
   const sd = layerSeeds(layer, f.seed, index)
   const place = placer(layer, f.seconds)
   const base = layer.alpha * f.exposure
+  const cap = f.blend === 'ink' ? INK_ALPHA : 1
   // the brightest a piece can be: alphas step in shares of it
-  const top = Math.min(1, base * 1.55)
+  const top = Math.min(cap, base * 1.55)
   if (top < 0.004) return
   g.lineCap = 'butt'
   g.lineJoin = 'round'
@@ -155,7 +159,7 @@ function drawStrands(
       place(world, j * 3, h)
       cam.project(world[j * 3]!, world[j * 3 + 1]!, world[j * 3 + 2]!, screen, j * 3)
       const d = screen[j * 3 + 2]!
-      alphas[j] = d < NEAR ? 0 : Math.min(1, base * (hero ? 1.55 : 1) * along[j]! * depthFade(d))
+      alphas[j] = d < NEAR ? 0 : Math.min(cap, base * (hero ? 1.55 : 1) * along[j]! * depthFade(d))
     }
     const [r, gg, b] = paletteAt(layer.colors, n > 1 ? i / (n - 1) : 0.5)
     const rgb = `${r | 0},${gg | 0},${b | 0}`
@@ -240,6 +244,7 @@ function drawDust(
   const p = new Float32Array(3)
   const q = new Float32Array(3)
   const base = layer.alpha * f.exposure
+  const cap = f.blend === 'ink' ? INK_ALPHA : 1
   const t = f.seconds
   for (let i = 0; i < n; i++) {
     p.set(sd.pos.subarray(i * 3, i * 3 + 3))
@@ -249,7 +254,7 @@ function drawDust(
     const d = q[2]!
     if (d < NEAR) continue
     const tw = 1 - layer.twinkle * (0.5 + 0.5 * Math.sin(t * 2.6 * (1 + h) + h * 40))
-    const a = Math.min(1, base * tw * depthFade(d) * (0.4 + 0.6 * sd.amp[i]!))
+    const a = Math.min(cap, base * tw * depthFade(d) * (0.4 + 0.6 * sd.amp[i]!))
     if (a < 0.004) continue
     const size = Math.max(0.6, layer.size * unit * Math.min(4, REST / d) * (0.55 + 0.8 * h))
     const [r, gg, b] = paletteAt(layer.colors, h)
@@ -264,7 +269,8 @@ function drawGlow(g: Ctx2D, layer: ResolvedLayer, f: ResolvedField, cam: Project
   const d = q[2]!
   if (d < NEAR) return
   const r = (layer.size * cam.focal) / d
-  const a = Math.min(1, layer.alpha * f.exposure)
+  const cap = f.blend === 'ink' ? INK_ALPHA : 1
+  const a = Math.min(cap, layer.alpha * f.exposure)
   if (r < 0.5 || a < 0.004) return
   const [cr, cg, cb] = rgbOf(layer.colors[0]!)
   const rgb = `${cr | 0},${cg | 0},${cb | 0}`
@@ -277,7 +283,7 @@ function drawGlow(g: Ctx2D, layer: ResolvedLayer, f: ResolvedField, cam: Project
   // a white-hot core
   const c = r * 0.22
   const core = g.createRadialGradient(q[0]!, q[1]!, 0, q[0]!, q[1]!, c)
-  core.addColorStop(0, `rgba(255,255,255,${Math.min(1, a * 1.1).toFixed(3)})`)
+  core.addColorStop(0, `rgba(255,255,255,${Math.min(cap, a * 1.1).toFixed(3)})`)
   core.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = core
   g.fillRect(q[0]! - c, q[1]! - c, c * 2, c * 2)
@@ -369,7 +375,9 @@ export function drawResolved(
   lay.globalCompositeOperation = 'source-over'
   lay.globalAlpha = 1
   lay.clearRect(0, 0, w, h)
-  lay.globalCompositeOperation = 'lighter'
+  // light adds up (lighter) on a dark ground; ink is laid normal-over on a pale one
+  const op = f.blend === 'ink' ? 'source-over' : 'lighter'
+  lay.globalCompositeOperation = op
   const cam = projector(f.camera, w, h)
   const unit = h / 1080
   f.layers.forEach((layer, i) => {
@@ -378,9 +386,9 @@ export function drawResolved(
     else if (layer.kind === 'dust') drawDust(lay, layer, f, i, cam, unit)
     else drawGlow(lay, layer, f, cam)
   })
-  ctx.globalCompositeOperation = 'lighter'
+  ctx.globalCompositeOperation = op
   ctx.drawImage(s.lay, 0, 0)
-  if (f.bloom > 0) {
+  if (f.bloom > 0 && op === 'lighter') {
     bloomLevel(ctx, s.lay, s.b1, s.b1b, (3 * s.b1.width) / 480, 0.78 * f.bloom, w, h)
     bloomLevel(ctx, s.lay, s.b2, s.b2b, (2.2 * s.b2.width) / 160, 0.95 * f.bloom, w, h)
   }

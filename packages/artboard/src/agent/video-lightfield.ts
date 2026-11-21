@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { EASING_IDS, isEasingId } from '../animation/easing'
 import {
+  BLENDS,
   CAMERA_PARAMS,
   DUST_SHAPES,
   FIELD_PARAMS,
@@ -139,6 +140,13 @@ const fieldShape = (patch: boolean) => {
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)
         .describe('#rrggbb under the light; absent: see-through'),
+    ),
+    blend: opt(
+      z
+        .enum(BLENDS)
+        .describe(
+          'light (default): light adds up and blooms, for a dark ground; ink: laid normal-over, alpha at most 0.6, no bloom, for a pale ground',
+        ),
     ),
     camera: patch ? cameraShape(true).nullable().optional() : cameraShape(false).optional(),
     ...(Object.fromEntries(

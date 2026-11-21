@@ -2708,6 +2708,13 @@
               "background": {
                 "type": "string"
               },
+              "blend": {
+                "enum": [
+                  "light",
+                  "ink"
+                ],
+                "type": "string"
+              },
               "bloom": {
                 "maximum": 4,
                 "minimum": 0,
@@ -2817,7 +2824,8 @@
                         "ribbon",
                         "tunnel",
                         "vortex",
-                        "rings"
+                        "rings",
+                        "grid"
                       ],
                       "type": "string"
                     },
@@ -5155,6 +5163,20 @@
                   }
                 ]
               },
+              "blend": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "light",
+                      "ink"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "bloom": {
                 "anyOf": [
                   {
@@ -5355,7 +5377,8 @@
                         "ribbon",
                         "tunnel",
                         "vortex",
-                        "rings"
+                        "rings",
+                        "grid"
                       ],
                       "type": "string"
                     },

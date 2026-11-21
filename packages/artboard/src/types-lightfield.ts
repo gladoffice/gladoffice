@@ -5,7 +5,7 @@
 import type { ElementBase } from './types'
 
 /** the formula a strands layer draws its strands with (docs/spec/video.md, 14, Forms) */
-export type StrandForm = 'ribbon' | 'tunnel' | 'vortex' | 'rings'
+export type StrandForm = 'ribbon' | 'tunnel' | 'vortex' | 'rings' | 'grid'
 
 /** where a dust layer's specks lie */
 export type DustShape = 'sphere' | 'shell' | 'disc' | 'burst'
@@ -91,6 +91,11 @@ export interface LightField {
   /** a colour under the light (#rrggbb); absent: see-through */
   background?: string
   camera?: FieldCamera
+  /**
+   * how the light is laid down: `light` (absent) adds up and blooms, for a dark ground;
+   * `ink` is drawn normal-over with its alpha capped and no bloom, for a pale ground
+   */
+  blend?: 'light' | 'ink'
   /** at most 8 layers, drawn in order, added together (light adds) */
   layers: FieldLayer[]
   /** the glow around bright light, 0 to 4 (absent 1) */

@@ -577,6 +577,74 @@ export const LIGHT_FIELD_RECIPES = {
       ],
     },
   ],
+  /** film 01's wireframe rush: a pinhole, the grid tube unfolding from a dot, rings rushing past on the camera's speed curve (phase), then squeezed to a slit (scene #000000) */
+  grid: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'grid',
+      field: {
+        seed: 1,
+        bloom: 1,
+        camera: { z: 0, tz: -1000, fov: 62 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'grid',
+            count: 68,
+            points: 29,
+            spread: 640,
+            radius: 360,
+            length: 2680,
+            freq: 3.36,
+            z: -2920,
+            reveal: 0,
+            alpha: 0,
+            width: 1.5,
+            colors: ['#93b47b', '#b5cfa2', '#e0ead7'],
+          },
+          { kind: 'glow', z: -1000, size: 60, alpha: 0, colors: ['#e0ead7'] },
+        ],
+        keys: {
+          'layers.0.reveal': [
+            { at: 1000, value: 0.012, ease: 'cubic-bezier(0.215,0.61,0.355,1)' },
+            { at: 3600, value: 1 },
+          ],
+          'layers.0.alpha': [
+            { at: 980, value: 0 },
+            { at: 1050, value: 0.8 },
+            { at: 5000, value: 0.8, ease: 'cubic-bezier(0.645,0.045,0.355,1)' },
+            { at: 6500, value: 0.3 },
+          ],
+          'layers.0.spread': [
+            { at: 5000, value: 640, ease: 'cubic-bezier(0.645,0.045,0.355,1)' },
+            { at: 6500, value: 64 },
+          ],
+          'layers.1.alpha': [
+            { at: 500, value: 0 },
+            { at: 1000, value: 0.9, ease: 'cubic-bezier(0.5,0,0.75,0)' },
+            { at: 1900, value: 0 },
+          ],
+          'layers.1.size': [
+            { at: 500, value: 40 },
+            { at: 1000, value: 70 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'grid',
+      path: 'layers.0.phase',
+      keys: [
+        { at: 1000, value: 0, ease: 'cubic-bezier(0.45,0,0.6,0.2)' },
+        { at: 3600, value: 3250, ease: 'cubic-bezier(0.33,0.3,0.67,0.63)' },
+        { at: 5000, value: 7205 },
+        { at: 6000, value: 10355, ease: 'cubic-bezier(0.33,0.36,0.67,0.72)' },
+        { at: 6500, value: 11802 },
+      ],
+    },
+  ],
 }
 
 const recipe = (ops: readonly object[]) => ops.map((op) => JSON.stringify(op)).join(' then ')
@@ -589,6 +657,8 @@ export const LIGHT_FIELDS_SECTION = `
 - **Keys and clock**: keys are by path (layers.0.reveal, camera.z, exposure, flash) in ms on the element's clock, which starts at its time start (setElementTime) or its group's; between two keys the number eases with the first key's ease, outside them it holds. keyLightField replaces one path's keys (null removes them); setLightField replaces the fields given (camera merges).
 - **Silk ribbon** (a point, a hair line, then silk over 1.85 s; the scene's background #070a1c): ${recipe(LIGHT_FIELD_RECIPES.silk)}
 - **Vortex and tunnel fly-through** (the silk's next shot: it turns end on, twists, the camera flies down it, its target tz moving with z or it turns round, then all converges to a point and flares; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.tunnel)}
+- **Wireframe grid rush** (film 01: a pinhole at 0.5 s, the grid unfolds from a dot over 2.6 s, rings rush past as phase follows the camera's speed curve, 0 to 3150 units a second, then the tube squeezes to a slit over 1.5 s with alpha down to 0.375 of itself; #000000): ${recipe(LIGHT_FIELD_RECIPES.grid)}
+- **Ink on a pale ground**: a field on paper (#f3f0ea) or a light page takes blend ink (normal-over, alpha at most 0.6, no bloom; light would wash pale colours to white): setLightField {"blend":"ink","background":"#f3f0ea"} with mid tints (#6a68c8, #8f80d8, #aa94dc, #cec0f0), alpha 0.5-0.6 and width 3-4 for glass fibres.
 - **Orbit field, collapse, white flash, ring** (rings round a glowing core in a dust shell, the camera going round; they gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens; #030406): ${recipe(LIGHT_FIELD_RECIPES.orbit)}
 `
 

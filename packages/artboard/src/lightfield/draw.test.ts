@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { fnv1a } from '../animation/random'
 import type { LightField } from '../types-lightfield'
 import { drawField, type AnyCanvas, type Ctx2D } from './draw'
+import { sanitizeField } from './params'
 
 /** where the contexts write: the log of the draw under way (scratch canvases are kept between draws) */
 let log: string[] = []
@@ -81,6 +82,20 @@ describe('drawField', () => {
     expect(log.filter((l) => l.startsWith('out.drawImage')).length).toBe(1 + 2 + 2)
     expect(log).toContain('out.fillStyle=#000010')
     expect(log).toContain('out.fillStyle=rgba(255,248,236,0.500)')
+  })
+
+  it('ink never uses lighter, draws no bloom and caps its alpha', () => {
+    const ink = sanitizeField({ ...FIELD, blend: 'ink', bloom: 2, exposure: 8 })!
+    expect(ink.blend).toBe('ink')
+    expect(sanitizeField({ ...FIELD, blend: 'add' })).not.toHaveProperty('blend')
+    const log = draw({ ...ink, background: '#f3f0ea' }, 700)
+    expect(log.some((l) => /globalCompositeOperation=lighter/.test(l))).toBe(false)
+    expect(log.some((l) => /\.filter=blur\(/.test(l))).toBe(false)
+    // the sharp layer only, over the paper
+    expect(log.filter((l) => l.startsWith('out.drawImage')).length).toBe(1)
+    const alphas = log.flatMap((l) => [...l.matchAll(/rgba\([\d.]+,[\d.]+,[\d.]+,([\d.]+)\)/g)])
+    expect(alphas.length).toBeGreaterThan(10)
+    for (const m of alphas) expect(Number(m[1])).toBeLessThanOrEqual(0.6)
   })
 
   it('bloom 0 adds no level and hidden layers draw nothing', () => {

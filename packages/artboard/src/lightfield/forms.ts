@@ -6,6 +6,7 @@
  */
 import { mulberry32 } from '../animation/random'
 import type { ResolvedLayer } from './params'
+import { gridPoints } from './grid'
 
 const TAU = Math.PI * 2
 const RAD = Math.PI / 180
@@ -124,6 +125,7 @@ export function strandPoints(
   const M = layer.points
   const v = n > 1 ? i / (n - 1) - 0.5 : 0
   const rev = strandReveal(layer, i, n)
+  if (layer.form === 'grid') return gridPoints(layer, i, n, rev, seconds, out, along)
   const phi = layer.phase + layer.flow * seconds
   const spin = layer.spin + layer.turn * RAD * seconds
   const k1 = 0.0042 * layer.freq
