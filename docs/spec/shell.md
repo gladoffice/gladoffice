@@ -114,7 +114,9 @@ icon of the bar gives way to the one Menu`, `the Menu lists every icon of the ba
 with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
 `arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
 Menu's rows are the File menu's rows; on a touch screen 44 px and no more`, `in right-to-left
-text ArrowLeft enters a submenu and ArrowRight leaves it`, `a tap opens the Menu and a
+text ArrowLeft enters a submenu and ArrowRight leaves it`, `a long submenu scrolls inside the
+window, whatever row it hangs from`, `the keyboard enters the Language submenu on the checked
+language, not the first`, `a tap opens the Menu and a
 submenu, and a press outside closes them`, `a static page's Menu lists the site's pages
 first and no app rows`; (`apps/web/tests/site-pages.test.ts`) `a static page's Menu takes
 the language menu's links and opens its submenus like the app`; (`e2e/web/site-pages.spec.ts`)

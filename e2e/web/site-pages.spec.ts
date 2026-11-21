@@ -551,6 +551,10 @@ test('the site language dropdown fits phone screens in both themes and text dire
       // the Language submenu: every language, inside the window
       const list = await openBarSubmenu(page, 'language')
       await expect(list.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
+      // measured once its pop has settled (the pop overshoots its size on the way)
+      await list.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
       const box = (await list.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(320)
@@ -938,7 +942,8 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     }
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(button).toHaveAttribute('aria-haspopup', 'menu')
-    await expect(button).toHaveAccessibleName('Menu')
+    // named in the page's language (shell.md, Header › Narrow bar: `menu`)
+    await expect(button).toHaveAccessibleName(rtl ? 'תפריט' : 'Menu')
     const list = await openBarMenu(page)
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     // the rows: the site links (the current page marked), Language, the theme switch,

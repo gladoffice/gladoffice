@@ -18,7 +18,14 @@ test('AI fill removes the selected object in one undo step, from our own origin'
   page,
 }) => {
   const requests: string[] = []
-  page.context().on('request', (request) => requests.push(request.url()))
+  // the page's and its workers' own requests: in a build the service worker keeps the model
+  // (docs/spec/image-editor.md, AI mode: "the offline cache keeps them"; architecture.md, Heavy
+  // files on use), and its fetch of a file the page asked for is reported again, as its own
+  const own: string[] = []
+  page.context().on('request', (request) => {
+    requests.push(request.url())
+    if (!request.serviceWorker()) own.push(request.url())
+  })
   await page.goto('/#/new/image')
   const origin = new URL(page.url()).origin
   const root = await editor(page, 'image')
@@ -89,8 +96,9 @@ test('AI fill removes the selected object in one undo step, from our own origin'
   const [r, g, b] = await colour(0, 0)
   expect(Math.min(r, g, b)).toBeGreaterThan(200)
 
-  // the model and the runtime came from our own origin's versioned folder
-  const model = requests.filter((url) => url.endsWith('/migan_pipeline_fp16.onnx'))
+  // the model and the runtime came from our own origin's versioned folder, the model asked
+  // for once (docs/spec/image-editor.md, Content-aware fill, AI mode: "download then (once")
+  const model = own.filter((url) => url.endsWith('/migan_pipeline_fp16.onnx'))
   expect(model).toHaveLength(1)
   expect(model[0]!.startsWith(`${origin}/cutout/`)).toBe(true)
   expect(

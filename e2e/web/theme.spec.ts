@@ -135,6 +135,13 @@ test('static page themes spread from the toggle with Home timing', async ({ page
         await page.goto(path)
         // on a phone the theme switch is a row of the bar's Menu (shell.md, Header › Narrow bar)
         const button = await themeControl(page)
+        // the Menu pops open (scale 0.8 to 1, topbar.css .menu-pop): measure its row where it
+        // settles, as the click does, not mid-pop
+        await button.evaluate((element) =>
+          Promise.all(
+            (element.closest('.menu-pop') ?? element).getAnimations().map((a) => a.finished),
+          ),
+        )
         const box = (await button.boundingBox())!
         await button.click()
         const next = colorScheme === 'light' ? 'dark' : 'light'

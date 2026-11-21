@@ -316,9 +316,11 @@ Home › Zoom menu keeps its steps).
   mode custom and releases both.
 - Tooltips are the PDF editor's ScreenTips (`data-tip`), with the shortcut in
   `data-tip-kbd` for the fits. Below `sm` the slider is hidden, as in the
-  artboard editors; below 420 px Fit width is hidden too, so the bar
-  still fits a 320 px window with page navigation, facing pages and night display (their
-  shortcuts keep working).
+  artboard editors; below 420 px Fit width is hidden too, the bar's gaps and side
+  padding halve and the page counter is the compact "N / M" in every language (no "of"
+  word; coordinator decision for the owner, 2026-11-21), so the bar still fits a 320 px window with page navigation, facing pages,
+  night display and the Keyboard shortcuts button (editors.md, Keyboard shortcuts button;
+  the hidden controls' shortcuts keep working).
 - **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
   & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
   `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is
@@ -335,6 +337,7 @@ Home › Zoom menu keeps its steps).
   - `PDF fit buttons set the zoom mode and show pressed while it holds`
   - `PDF fit tooltips show their shortcuts`
   - `PDF facing pages is disabled for a one-page PDF with a tooltip`
+  - `below 420 px the page counter reads N / M in every language`
   - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
 Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the

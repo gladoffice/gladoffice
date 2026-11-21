@@ -81,12 +81,14 @@ test('a doc opens offline after the converter was used once', async ({
   await context.setOffline(false)
 
   // Install › Storage shows what the kept files take, and Clear offline downloads frees
-  // it (docs/spec/shell.md, Install › Storage)
+  // it (docs/spec/shell.md, Install › Storage); speech's files joined the Tool files part
+  // (owner decision, amended 2026-11-20: "Tool files (older formats, OCR, background
+  // removal, AI fill, speech)")
   await page.locator('#download-button').click()
   const install = page.getByRole('dialog', { name: 'Download & storage' })
   const parts = install.locator('#install-storage-parts')
   await expect(parts).toContainText(
-    /Tool files \(older formats, OCR, background removal, AI fill\): about [\d.,]+\s?MB/,
+    /Tool files \(older formats, OCR, background removal, AI fill, speech\): about [\d.,]+\s?MB/,
   )
   await install.locator('#install-clear-offline').click()
   await expect(install.locator('#install-storage-parts li', { hasText: 'Tool files' })).toHaveCount(

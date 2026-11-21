@@ -396,6 +396,9 @@
     font-weight: 600;
   }
   .install-table-wrap {
+    /* the containing block of the cells' visually hidden column names, which would otherwise
+       escape the scroller and widen the dialog on a phone */
+    position: relative;
     margin-top: 16px;
     overflow-x: auto;
     border: 1px solid var(--border);
