@@ -32,8 +32,9 @@ import {
   removeSilence,
   reverse,
 } from './effects'
+import { gateTrack } from './gate'
 import { mix } from './mix'
-import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
@@ -257,6 +258,8 @@ export interface AudioOpModules {
   files?: Map<string, Channels>
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
+  /** loudnessMatch's true-peak ceiling (./loudness-ceiling) */
+  fitLoudness?: typeof import('./loudness-ceiling').fitLoudness
   /** the lazily loaded effects the batch uses (./ops-effects) */
   effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
@@ -268,6 +271,8 @@ export interface AudioOpsApplied {
   clipboard: Clipboard | undefined
   /** whether the batch made an undo step */
   changed: boolean
+  /** the batch left the document longer than it began (seconds), and what to do about it */
+  lengthened?: { from: number; to: number; note: string }
 }
 export type AudioOpsResult = AudioOpsApplied | { failure: OpFailure }
 
@@ -306,11 +311,12 @@ function trackOf(state: State, op: AudioOp): string {
 
 const nameOf = (doc: AudioDoc, id: string) => `${doc.track(id).name} (${id})`
 
-/** a time on the track, at most its end */
+/** a time on the track, at most its end; up to 1 ms past it (the end shown rounded) is the end */
 function frameAt(state: State, op: AudioOp, field: string, id: string, value: number): number {
   const { doc } = state
   const frame = Math.round(value * doc.sampleRate)
   const end = doc.trackEnd(id)
+  if (frame > end && frame <= end + Math.round(doc.sampleRate / 1000)) return end
   if (frame > end)
     throw new OpError(
       `${field}: ${value} s is past the end of track ${id} (${seconds(end, doc.sampleRate)} s)`,
@@ -402,11 +408,68 @@ function loudnessOfMix(state: State, target: number): string {
       'op_rejected',
     )
   const db = Math.round((target - now) * 100) / 100
-  // clip by clip, the same length in place, so the clips keep their positions
-  for (const t of doc.tracks)
-    for (const { at, length } of t.clips)
-      doc.replace(t.id, at, at + length, gain(doc.renderTrack(t.id, at, at + length), db))
+  scaleSound(doc, (part) => gain(part, db))
   return `loudness to ${target} LUFS on the mix (gain ${db} dB on every track)`
+}
+
+/**
+ * `fn` on every stretch of sound of every track, in place and the same length, so the
+ * clips keep their positions: clips that overlap are one stretch (each sample changed once),
+ * silent clips are left as they are
+ */
+function scaleSound(doc: AudioDoc, fn: (part: Channels, at: number) => Channels): void {
+  for (const t of doc.tracks) {
+    const sorted = t.clips.filter((c) => !isSilent(c.source)).sort((x, y) => x.at - y.at)
+    const stretches: [number, number][] = []
+    for (const { at, length } of sorted) {
+      const last = stretches.at(-1)
+      if (last && at < last[1]) last[1] = Math.max(last[1], at + length)
+      else stretches.push([at, at + length])
+    }
+    for (const [a, b] of stretches) doc.replace(t.id, a, b, fn(doc.renderTrack(t.id, a, b), a))
+  }
+}
+
+/**
+ * loudnessMatch with `truePeakCeilingDb`: on the range, or with no track, range or
+ * selection on the mix, where the limiter's gain moves every track's clips together
+ */
+function loudnessWithCeiling(state: State, op: AudioOp, target: number, whole: boolean): string {
+  const { doc } = state
+  const fit = need(state.modules.fitLoudness, op)
+  const ceiling = op.truePeakCeilingDb as number
+  const silent = () =>
+    new OpError(
+      `the ${whole ? 'mix' : 'range'} is silent or shorter than 0.4 s: loudness cannot be measured`,
+      'op_rejected',
+    )
+  let result: ReturnType<typeof fit> | undefined
+  const reached = () =>
+    `${Math.round(result!.lufs * 10) / 10} LUFS, true peak ${Math.round(result!.truePeakDb * 10) / 10} dBTP`
+  if (whole) {
+    const all = mix(doc)
+    if (!Number.isFinite(loudness(all, doc.sampleRate))) throw silent()
+    result = fit(all, doc.sampleRate, target, ceiling)
+    const { gains } = result
+    scaleSound(doc, (part, at) => {
+      for (const c of part) for (let i = 0; i < c.length; i++) c[i]! *= gains[at + i] ?? 1
+      return part
+    })
+    return `loudness to ${target} LUFS with the true peak at most ${ceiling} dBTP on the mix (every track): ${reached()}`
+  }
+  const label = effect(
+    state,
+    op,
+    `loudness to ${target} LUFS, true peak at most ${ceiling} dBTP, on`,
+    (c, r) => {
+      if (!Number.isFinite(loudness(c, r))) throw silent()
+      result = fit(c, r, target, ceiling)
+      const { gains } = result
+      for (const x of c) for (let i = 0; i < x.length; i++) x[i]! *= gains[i]!
+      return c
+    },
+  )
+  return `${label}: ${reached()}`
 }
 
 function need<T>(value: T | undefined, op: AudioOp): T {
@@ -540,7 +603,9 @@ function applyOne(state: State, op: AudioOp): string {
     case 'loudnessMatch': {
       const target = (op.lufs as number | undefined) ?? -16
       const whole = op.track === undefined && op.from === undefined && op.to === undefined
-      if (whole && state.range.start >= state.range.end) return loudnessOfMix(state, target)
+      const onMix = whole && state.range.start >= state.range.end
+      if (op.truePeakCeilingDb !== undefined) return loudnessWithCeiling(state, op, target, onMix)
+      if (onMix) return loudnessOfMix(state, target)
       return effect(state, op, `loudness to ${target} LUFS on`, (c, r) => {
         if (!Number.isFinite(loudness(c, r)))
           throw new OpError(
@@ -618,6 +683,41 @@ function applyOne(state: State, op: AudioOp): string {
       // the new track is the selected one, with no range: later ops act on all of it
       state.range = { track: added.id, start: at, end: at }
       return `added track ${name} (${added.id})${channels ? ` with ${seconds(length, rate)} s` : ''}`
+    }
+    case 'setLength': {
+      if (!doc.tracks.length)
+        throw new OpError('the document has no tracks: addTrack first', 'target_not_found')
+      const frames = Math.round((op.seconds as number) * rate)
+      const sounding = doc.tracks.filter((t) => t.clips.length)
+      for (const t of doc.tracks)
+        if (
+          t.clips.length ||
+          (!sounding.length && t === doc.tracks[0]) ||
+          doc.trackEnd(t.id) > frames
+        )
+          doc.setTrackLength(t.id, frames)
+      return `length set to ${seconds(frames, rate)} s`
+    }
+    case 'gate': {
+      const ids = op.track === undefined ? doc.tracks.map((t) => t.id) : [trackOf(state, op)]
+      const a = Math.round((op.from as number) * rate)
+      const b = Math.round((op.to as number) * rate)
+      const end = op.track === undefined ? doc.length : doc.trackEnd(ids[0]!)
+      if (a > end + Math.round(rate / 1000) || b <= a)
+        throw new OpError(
+          b <= a
+            ? `to: must be after from (${span(a, b, rate)})`
+            : `from: ${op.from as number} s is past the end (${seconds(end, rate)} s)`,
+          'out_of_range',
+          { valid_range: [0, seconds(end, rate)], usage: usageOf(op.op) },
+        )
+      const ms = (key: string, fallback: number) =>
+        Math.round((((op[key] as number | undefined) ?? fallback) / 1000) * rate)
+      const fall = ms('fadeMs', 30)
+      const rise = ms('riseMs', 0)
+      const gated = ids.filter((id) => gateTrack(doc, id, a, b, fall, rise))
+      const where = op.track === undefined ? 'the mix (every track)' : nameOf(doc, ids[0]!)
+      return `gated ${span(a, Math.min(b, end), rate)} of ${where}${gated.length ? '' : ' (no sound there)'}`
     }
     case 'removeTrack': {
       const id = trackOf(state, op)
@@ -710,6 +810,7 @@ export function applyAudioOpsSync(
     progress: env.progress,
   }
   const summary: string[] = []
+  const before = doc.length
   for (let index = 0; index < rawOps.length; index++) {
     try {
       summary.push(applyOne(state, parseAudioOp(rawOps[index])))
@@ -720,8 +821,26 @@ export function applyAudioOpsSync(
   }
   const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
   if (changed) doc.commit(scratch.tracks, scratch.labels)
-  return { summary, selection: state.selection, clipboard: state.clipboard, changed }
+  const after = doc.length
+  const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
+  const lengthened =
+    before > 0 && after > before && !sized
+      ? lengthNote(seconds(before, doc.sampleRate), seconds(after, doc.sampleRate))
+      : undefined
+  return {
+    summary,
+    selection: state.selection,
+    clipboard: state.clipboard,
+    changed,
+    ...(lengthened ? { lengthened } : {}),
+  }
 }
+
+const lengthNote = (from: number, to: number) => ({
+  from,
+  to,
+  note: `the batch made the sound longer, ${from} s to ${to} s (a sound ran past the end); to keep ${from} s, end the batch with {"op":"setLength","seconds":${from}} (or trim)`,
+})
 
 /** Checks every op, loads what the batch needs (code, files), then runs it as one undo step. */
 export async function applyAudioOps(
@@ -753,6 +872,8 @@ export async function applyAudioOps(
     modules.reverb = (await import('./space')).reverb
   for (const name of names)
     if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
+  if (ops.some((op) => op.op === 'loudnessMatch' && op.truePeakCeilingDb !== undefined))
+    modules.fitLoudness = (await import('./loudness-ceiling')).fitLoudness
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

@@ -184,6 +184,19 @@ describe('audio agent', () => {
     expect(await savedSeconds(h)).toBe(2)
   })
 
+  it('silence at the end keeps the length in the editor', async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', { ops: [{ op: 'silence', from: 1.5, to: 2 }] })
+    expect(result.isError).toBeFalsy()
+    expect(await savedSeconds(h)).toBe(2)
+    const file = await h.save({ format: 'wav' })
+    const tail = readWav(file.bytes).channels[0]!.subarray(1.5 * RATE)
+    expect(Math.max(...tail.map(Math.abs))).toBe(0)
+    await agent.endRun({ runId: 'r1' })
+  })
+
   it("audio_apply inserts a built-in sound by id through the editor's undo", async () => {
     const { renderSfx } = await import('@gladoffice/music-core/sfx')
     const pop = renderSfx('pop', RATE).length / RATE
@@ -267,6 +280,16 @@ describe('audio agent', () => {
     expect(await assess([{ op: 'removeTrack' }])).toMatchObject({
       value: { kind: 'delete-content' },
     })
+    // silence keeps the length, but the sound it takes counts, also at the end
+    expect(await assess([{ op: 'silence', from: 0.5, to: 2 }])).toMatchObject({
+      value: { kind: 'delete-content' },
+    })
+    expect(
+      await assess([
+        { op: 'loudnessMatch', truePeakCeilingDb: -1 },
+        { op: 'gate', from: 0.2, to: 2 },
+      ]),
+    ).toMatchObject({ value: { kind: 'delete-content' } })
     // a small cut, an effect, or a batch the editor refuses anyway is not asked about
     expect(await assess([{ op: 'delete', from: 0, to: 0.5 }])).toEqual({ ok: true, value: null })
     expect(await assess([{ op: 'tempo', speed: 200 }])).toEqual({ ok: true, value: null })

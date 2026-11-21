@@ -17,15 +17,39 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { opSuggestion } from '../op-errors'
-import { runApplyBatch } from '../batch'
+import { opSuggestion, type OpFailure } from '../op-errors'
+import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 
 const VERBS = ['read', 'apply', 'check', 'render']
 /** what `audio apply` writes: the lossless formats, and MP3 at 192 kbit/s */
 const APPLY_FORMATS = ['wav', 'flac', 'mp3'] as const
+/** The warning codes `audio apply` gives (docs/spec/audio.md, Length, gaps and the loudness ceiling). */
+export const AUDIO_WARNING_CODES = ['lengthened'] as const
+
+/**
+ * The rejections with those that only follow from an earlier one left out: an op aimed at
+ * a track the document did not start with ("no track "t3"", after a rejected addTrack)
+ * once another op was rejected before it. They are counted in `dependent` instead.
+ */
+function withoutCascade(
+  failures: readonly OpFailure[],
+  tracks: readonly string[],
+): { failures: OpFailure[]; dependent?: { count: number; indexes: number[]; note: string } } {
+  const roots: OpFailure[] = []
+  const indexes: number[] = []
+  for (const f of failures) {
+    const missing = /no track "([^"]+)"/.exec(f.message)?.[1]
+    if (roots.length && f.code === 'target_not_found' && missing && !tracks.includes(missing))
+      indexes.push(f.index)
+    else roots.push(f)
+  }
+  if (!indexes.length) return { failures: roots }
+  const note = `${indexes.length} later op(s) failed only because op ${roots[0]!.index} (${roots[0]!.op}) did (a track it would have made): fix it and resend the batch`
+  return { failures: roots, dependent: { count: indexes.length, indexes, note } }
+}
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -112,15 +136,16 @@ async function apply(
   const { path, doc, format, bits } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
+  const tracks = doc.tracks.map((t) => t.id)
+  const quiet = flagBool(args, 'quiet')
+  // the ops of the run that applied, for the counts by name
+  let ran: unknown[] = []
   // a rejected batch changes nothing (the ops run on a scratch copy), so each run starts clean
-  const {
-    outcome: result,
-    applied,
-    done,
-  } = await runApplyBatch(
+  const batch = await runApplyBatch(
     args,
     ops,
     async (some) => {
+      ran = some
       const r = await applyAudioOps(doc, some, {
         load: async (name) => {
           const input = resolveInput(name, ctx)
@@ -132,16 +157,64 @@ async function apply(
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     (f) => opSuggestion(f, 'audio'),
-  )
+  ).catch((err: unknown) => {
+    if (!(err instanceof CliError)) throw err
+    const failures = err.detail?.failures as OpFailure[] | undefined
+    if (!failures?.length) throw err
+    const folded = withoutCascade(failures, tracks)
+    if (!folded.dependent) throw err
+    const refused = rejectedBatch(folded.failures, ops.length, (f) => opSuggestion(f, 'audio'), {
+      dependent: folded.dependent,
+    })
+    refused.detail!.batch = err.detail?.batch
+    throw refused
+  })
+  const { outcome: result, applied } = batch
+  const done = (r: CommandResult) => {
+    const out = batch.done(r)
+    const failures = out.detail?.failures as OpFailure[] | undefined
+    if (!failures?.length) return out
+    const folded = withoutCascade(failures, tracks)
+    return folded.dependent
+      ? {
+          ...out,
+          detail: { ...out.detail, failures: folded.failures, dependent: folded.dependent },
+        }
+      : out
+  }
+  const warnings: Warning[] = result.lengthened
+    ? [
+        {
+          code: 'lengthened',
+          message: result.lengthened.note,
+          suggestion: `add {"op":"setLength","seconds":${result.lengthened.from}} at the end of the batch`,
+        },
+      ]
+    : []
   const issues = audioIssueDrafts(doc)
   const check = {
     errors: issues.filter((i) => i.level === 'error').length,
     warnings: issues.filter((i) => i.level === 'warning').length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
   }
-  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.summary, check }
+  const counts: Record<string, number> = {}
+  for (const op of ran) {
+    const name = String((op as { op?: unknown }).op)
+    counts[name] = (counts[name] ?? 0) + 1
+  }
+  const detail = {
+    ops: ops.length,
+    ...aliasedDetail(aliased),
+    ...(quiet ? { counts } : { records: result.summary }),
+    seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
+    check,
+  }
   if (flagBool(args, 'dry-run'))
-    return done({ summary: `dry run: ${applied} op(s) applied, nothing written`, detail })
+    return done({
+      summary: `dry run: ${applied} op(s) applied, nothing written`,
+      detail,
+      ...(warnings.length ? { warnings } : {}),
+    })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -169,6 +242,7 @@ async function apply(
     summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
     detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
+    ...(warnings.length ? { warnings } : {}),
   })
 }
 

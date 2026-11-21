@@ -117,8 +117,15 @@ const BASE_OPS = {
   },
   silence: {
     group: 'edit',
-    note: "Make the range silent; the length stays. audio_read's sections show where each part is; clicks: true marks a burst of clicks.",
+    note: "Make the range silent; the length stays, also when the range reaches the track's end. audio_read's sections show where each part is; clicks: true marks a burst of clicks. For a gap in the whole mix (every track, a fall before it), use gate.",
     fields: RANGE,
+  },
+  setLength: {
+    group: 'edit',
+    note: "Make the document exactly `seconds` long: every track's sound past it is cut, and a shorter document gets silence at its end. A batch that makes the document longer (a sound placed near the end runs past it) says so in its result (lengthened); end such a batch with setLength to keep the film's length. A time at most 1 ms past a track's end (the end is shown rounded) means that end.",
+    fields: { seconds: num('the length, seconds', 0.01) },
+    required: ['seconds'],
+    example: '{"op":"setLength","seconds":13.2}',
   },
   gain: {
     group: 'level',
@@ -143,7 +150,32 @@ const BASE_OPS = {
   loudnessMatch: {
     group: 'level',
     note: "One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14). Without track, from and to, and with no range selected, it acts on the mix (what is saved): one gain on every track. For one part only, take its range from audio_read's sections.",
-    fields: { ...RANGE, lufs: num('LUFS', -36, -6) },
+    fields: {
+      ...RANGE,
+      lufs: num('LUFS', -36, -6),
+      truePeakCeilingDb: num(
+        'dBTP, -9 to 0: a limiter keeps the true peak (4x oversampled) at or under it and the gain is corrected for what it took, so the result meets both (within 0.3 LU)',
+        -9,
+        0,
+      ),
+    },
+    example: '{"op":"loudnessMatch","lufs":-16,"truePeakCeilingDb":-1.5}',
+  },
+  gate: {
+    group: 'level',
+    note: 'Digital silence from `from` to `to` seconds on the track, or without `track` on every track (a gap in the mix before a lock-up or a hit): the level falls over `fadeMs` (default 30) ending at `from`, and comes back over `riseMs` (default 0) from `to`, so a hit at `to` is at full level from its first sample. The length stays; a `to` past the end gates up to the end. Do it after every sound is placed (it silences what is there).',
+    fields: {
+      track: {
+        type: 'string',
+        description: 'track id from audio_read (default: every track)',
+      },
+      from: num('start of the silence, seconds', 0),
+      to: num('end of the silence, seconds', 0),
+      fadeMs: num('ms the level falls before from, 0 to 1000 (default 30)', 0, 1000),
+      riseMs: num('ms the level comes back after to, 0 to 1000 (default 0)', 0, 1000),
+    },
+    required: ['from', 'to'],
+    example: '{"op":"gate","from":11.45,"to":11.9467,"fadeMs":40}',
   },
   noiseReduction: {
     group: 'repair',
@@ -252,8 +284,7 @@ export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 export const GROUPS: { name: string; summary: string }[] = [
   {
     name: 'edit',
-    summary:
-      'selection, clipboard, delete, trim, split, crossfade, join, speech, silence',
+    summary: 'selection, clipboard, delete, trim, split, crossfade, join, speech, silence, length',
   },
   {
     name: 'sound',
@@ -262,7 +293,8 @@ export const GROUPS: { name: string; summary: string }[] = [
   },
   {
     name: 'level',
-    summary: 'gain, normalize, fades, loudness, compressor, limiter, volume envelope',
+    summary:
+      'gain, normalize, fades, loudness (with a true-peak ceiling), gate, compressor, limiter, volume envelope',
   },
   {
     name: 'repair',

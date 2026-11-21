@@ -87,6 +87,34 @@ function without(clips: readonly Clip[], from: number, to: number, close: boolea
     .map((c) => (c.at >= to && shift ? { ...c, at: c.at - shift } : c))
 }
 
+/** frames in the one buffer of zeros every silent clip points at */
+export const SILENT_BLOCK = 65536
+let zeros: Channels | undefined
+
+/** whether a clip's source is the shared buffer of zeros (a silent stretch) */
+export const isSilent = (source: Channels) => source === zeros
+
+/** silent clips covering [at, at + length): slices of one shared buffer of zeros */
+export function silentClips(at: number, length: number): Clip[] {
+  zeros ??= [new Float32Array(SILENT_BLOCK)]
+  const out: Clip[] = []
+  for (let done = 0; done < length; done += SILENT_BLOCK)
+    out.push({
+      source: zeros,
+      offset: 0,
+      length: Math.min(SILENT_BLOCK, length - done),
+      at: at + done,
+    })
+  return out
+}
+
+/** the clips ending at `frames` at the latest; a track that ends sooner gets silence up to it */
+export function clipsTo(clips: readonly Clip[], frames: number): Clip[] {
+  const last = Math.max(0, ...clips.map(end))
+  if (last > frames) return without(clips, frames, last, false)
+  return [...clips, ...silentClips(last, frames - last)]
+}
+
 /** the clips with room made at `at` for `length` frames */
 function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
   return splitAt(clips, at).map((c) => (c.at >= at ? { ...c, at: c.at + length } : c))
@@ -252,9 +280,15 @@ export class AudioDoc {
     this.#withClips(id, splitAt(this.track(id).clips, at))
   }
 
-  /** the range becomes silent and keeps its length */
+  /** the range becomes silent and keeps its length, also at the track's end (a silent clip) */
   silence(id: string, from: number, to: number): void {
-    this.#withClips(id, without(this.track(id).clips, from, to, false))
+    const clips = this.track(id).clips
+    this.#withClips(id, clipsTo(without(clips, from, to, false), this.trackEnd(id)))
+  }
+
+  /** the track ends at `frames`: the sound past it cut, or silence added up to it */
+  setTrackLength(id: string, frames: number): void {
+    this.#withClips(id, clipsTo(this.track(id).clips, frames))
   }
 
   /** new samples at `at` (an import, a join at the end, a recording) */

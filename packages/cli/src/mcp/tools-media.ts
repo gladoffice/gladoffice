@@ -360,6 +360,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
+      {
+        key: 'quiet',
+        kind: 'boolean',
+        description: 'counts of the ops by name instead of one record per op',
+      },
       { key: 'out', description: '.wav, .flac or .mp3 (default: in place)' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
