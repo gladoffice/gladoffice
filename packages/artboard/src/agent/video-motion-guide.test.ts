@@ -231,7 +231,7 @@ describe('the video motion guide', () => {
       '5-7 px past the target',
       'within 0.35 s',
       '0.85 in 90 ms',
-      'zoom^-0.4',
+      'zoom^-0.57',
       // the card flip in the Pivot slot; the hinge maths live in guide keyframes
       'cubic-bezier(1/3, 0.04, 2/3, 0.96)',
       '1.5, 1.0, 1.0, 0.75 s',

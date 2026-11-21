@@ -1357,7 +1357,8 @@ initial JS or another kind's first open.
   - **a cursor with a hand** (section 10, item 3, replacing glide-reveal-hold): a shallow arc
     bent 15-20 % of the distance, 0.5-1.2 s a move slowing late, 5-7 px overshoot settled
     within 0.35 s, about 1 px seeded tremor, a 90 ms press to 0.85, shown only while it works,
-    counter-scaled by zoom^-0.4 under a camera push;
+    counter-scaled by zoom^-0.57 under a camera push (was 0.4 until fix/cursor-numbers: at a
+    2× zoom the cursor grows about 1.35×);
   - **card flip** (section 11, in place of Pivot; film 08): ry keyed once per half turn with
     `cubic-bezier(1/3, 0.04, 2/3, 0.96)`, flips shortening 1.5 → 0.75 s, a 23° wind-up and a
     full turn on `spring(0.65,7)` on a beat, the faces swapped at 90°, an edge glint side-on.
