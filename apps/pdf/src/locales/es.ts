@@ -488,7 +488,7 @@ export default {
   'edit.paragraph.wrapOff': 'Ajuste: desactivado',
   'edit.case.upper': 'MAYÚSCULAS',
   'edit.case.lower': 'minúsculas',
-  'edit.case.title': 'Tipo Título',
+  'edit.case.title': 'Tipo título',
   'edit.case.menu': 'Cambiar mayúsculas y minúsculas',
   'edit.case.sentence': 'Tipo oración',
   'edit.image.insert': 'Imagen',

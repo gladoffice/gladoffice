@@ -1,7 +1,7 @@
 ---
 id: new-wave-85
 dimension: style
-name: "Pintura racionalista de la Nueva Ola del 85"
+name: "Pintura racionalista de la nueva ola del 85"
 summary: "Una corriente de la vanguardia china de mediados de los ochenta: pintura racionalista en grises azulados fríos, llanuras vacías, formas escultóricas y quietud filosófica."
 swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []

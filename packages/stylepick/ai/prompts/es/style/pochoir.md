@@ -20,4 +20,4 @@ Toma solo una forma coloreada con plantilla, con un degradado suave aplicado a t
 Niebla de aerosol fuera del contorno, contornos negros gruesos de grafiti, rellenos planos digitales, colores turbios, composiciones recargadas.
 
 ## Plantilla de prompt de imagen
-`Estampa pochoir de {subject}: dibujo fino de línea negra coloreado a mano a través de plantillas, formas planas de gouache con suaves degradados aplicados a toques en su interior, bordes de plantilla nítidos, turquesa, coral y azafrán con pequeños toques de oro, elegancia Art Déco, fondo crema despejado. Sin texto, sin logotipos, sin rostros en primer plano.`
+`Estampa pochoir de {subject}: dibujo fino de línea negra coloreado a mano a través de plantillas, formas planas de gouache con suaves degradados aplicados a toques en su interior, bordes de plantilla nítidos, turquesa, coral y azafrán con pequeños toques de oro, elegancia art déco, fondo crema despejado. Sin texto, sin logotipos, sin rostros en primer plano.`

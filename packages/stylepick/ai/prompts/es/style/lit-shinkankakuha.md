@@ -1,7 +1,7 @@
 ---
 id: lit-shinkankakuha
 dimension: style
-name: "Shinkankakuha (Nueva Sensibilidad)"
+name: "Shinkankakuha (nueva sensibilidad)"
 summary: "El Tokio de los años veinte, con tranvías y paneles luminosos sin letras cortados en franjas de montaje y primeros planos sensoriales tajantes."
 swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
