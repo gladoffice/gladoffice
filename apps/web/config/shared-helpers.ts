@@ -96,3 +96,13 @@ export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
  */
 export const commandSearch =
   /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+
+/**
+ * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)
+ * kept with its reverb (`synth/reverb.ts`) in one chunk, as Rollup grouped them before the
+ * sound tools: the placed and synthesized sounds (`sound-place`, `sfx-synth`, loaded on use)
+ * import the PRNG too, which otherwise cut it into a chunk of its own, one request more in
+ * Music's first open (docs/spec/sound-effects.md, Loading and performance). Neither imports
+ * anything at run time.
+ */
+export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.ts$/

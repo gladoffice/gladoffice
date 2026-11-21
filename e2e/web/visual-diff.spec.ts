@@ -469,6 +469,15 @@ for (const kind of kinds)
         ? []
         : ([
             [
+              // the colour picker (@gladoffice/ui HsvPicker in the artboard's shell)
+              'background picker',
+              async (page) => {
+                const frame = await newDocument(page, kind.link)
+                await frame.getByRole('button', { name: 'Page background color' }).first().click()
+                await expect(frame.getByRole('slider', { name: 'Hue' })).toBeVisible()
+              },
+            ],
+            [
               'hover button',
               async (page) => {
                 const frame = await template(page, kind.category)
@@ -562,6 +571,16 @@ test.describe('svg', () => {
         await frame.getByRole('tab', { name: 'Layers', exact: true }).click()
         await frame.locator('.layer-row').first().click({ button: 'right' })
         await expect(frame.getByRole('menu')).toBeVisible()
+      },
+    ],
+    [
+      'fill picker',
+      async (page, at) => {
+        test.skip(at.phone, 'the properties panel is folded on a phone')
+        const frame = await svgDrawing(page)
+        await frame.getByRole('tab', { name: 'Properties', exact: true }).click()
+        await frame.getByRole('button', { name: 'Edit Fill', exact: true }).first().click()
+        await expect(frame.locator('.color-popover')).toBeVisible()
       },
     ],
     ['rtl new', async (page) => void (await svgDrawing(page, 'ar'))],

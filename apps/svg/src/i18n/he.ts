@@ -183,6 +183,8 @@ export default {
 
   'color.hue': 'גוון',
   'color.alpha': 'אלפא',
+  'color.field': 'צבע',
+  'color.fieldValue': 'רוויה {s}%, בהירות {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'דוגמיות צבע',
   'color.setColor': 'הגדר צבע {color}',

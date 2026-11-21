@@ -187,6 +187,8 @@ export default {
 
   'color.hue': 'Teinte',
   'color.alpha': 'Alpha',
+  'color.field': 'Couleur',
+  'color.fieldValue': 'Saturation {s} %, luminosité {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Nuancier',
   'color.setColor': 'Appliquer la couleur {color}',

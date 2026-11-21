@@ -226,6 +226,8 @@ export const en = {
 
   'color.hue': 'Hue',
   'color.alpha': 'Alpha',
+  'color.field': 'Color',
+  'color.fieldValue': 'Saturation {s}%, brightness {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Color swatches',
   'color.setColor': 'Set color {color}',

@@ -183,6 +183,8 @@ export default {
 
   'color.hue': 'درجة اللون',
   'color.alpha': 'ألفا',
+  'color.field': 'اللون',
+  'color.fieldValue': 'التشبع {s}%، السطوع {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'عينات الألوان',
   'color.setColor': 'تعيين اللون {color}',

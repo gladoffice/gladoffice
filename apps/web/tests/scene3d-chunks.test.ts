@@ -57,7 +57,7 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
       '/r/packages/ui/src/shape-clip.ts',
       '/r/packages/ui/src/svelte/Dropdown.svelte',
       '/r/packages/ui/src/svelte/MenuSelect.svelte',
-      '/r/packages/ui/src/color-picker.tsx',
+      '/r/packages/ui/src/svelte/HsvPicker.svelte',
     ])
       expect(scene3dChunk(id), id).toBeUndefined()
   })

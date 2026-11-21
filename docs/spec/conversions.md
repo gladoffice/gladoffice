@@ -1419,4 +1419,4 @@ legacy text reader (`packages/platform/src/text-legacy.ts`) and the unknown-file
 viewer's first open, except the magic table in the hex viewer's, which names a file's type
 with it. Code & Text loads the legacy reader only for a file that is not UTF-8 or UTF-16
 with a BOM, Docs only for such a file, Sheets only with its CSV import.
-`FIRST_OPEN_REQUESTS` gets `hex` at its measured count plus one or two.
+`FIRST_OPEN_MS` gets `hex` at its modelled first-open time plus 3 % (quality.md, Budgets, First-open time).

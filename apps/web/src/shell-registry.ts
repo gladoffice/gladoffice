@@ -557,12 +557,14 @@ export interface KindBuild {
   /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
   mount: 'island' | 'page'
   /**
-   * the files its first open downloads, one request each (`editor-preload.json` →
-   * `opening`, the editor's own files after the shell and the editor bootstrap). Set on
-   * 2026-11-10 at the measured count plus one or two; a new chunk that pushes an editor
-   * over is merged or deferred, never budgeted in.
+   * its first open's modelled time in ms on the reference profile (quality.md, Budgets,
+   * First-open time; `editor-preload.json` → `opening`, the editor's own files after the
+   * shell and the editor bootstrap). Set on 2026-11-21 at the batch36 build's value plus
+   * 3 %, rounded down to 10 ms; a change that pushes an editor over is trimmed or
+   * deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
+   * off in every Alpha build): its first build with it on fails until it is set.
    */
-  firstOpenRequests: number
+  firstOpenMs?: number
   /** a viewer's, Audio's or the 3D editor's own code (viewers.md and audio.md, Budgets) */
   ownCode?: RegExp
   /** first-open code of that own code, Brotli (viewers.md, Budgets) */
@@ -614,7 +616,7 @@ export const kindBuild = {
   docs: {
     source: '/apps/docs/src/web/index.ts',
     mount: 'island',
-    firstOpenRequests: 70,
+    firstOpenMs: 5570,
     likelyAfterOpen: [
       {
         module: /\/apps\/docs\/src\/web\/pdf-export\//,
@@ -646,7 +648,7 @@ export const kindBuild = {
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
-    firstOpenRequests: 34,
+    firstOpenMs: 15420,
     likelyAfterOpen: [
       { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
       {
@@ -675,7 +677,7 @@ export const kindBuild = {
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenRequests: 128,
+    firstOpenMs: 8440,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -688,7 +690,7 @@ export const kindBuild = {
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
     mount: 'island',
-    firstOpenRequests: 42,
+    firstOpenMs: 11270,
     likelyAfterOpen: [
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
@@ -699,7 +701,7 @@ export const kindBuild = {
   design: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenRequests: 128,
+    firstOpenMs: 8440,
     likelyAfterOpen: [
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
@@ -713,13 +715,13 @@ export const kindBuild = {
   code: {
     source: '/apps/code/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 21,
+    firstOpenMs: 1650,
     likelyAfterOpen: [],
   },
   music: {
     source: '/apps/music/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 25,
+    firstOpenMs: 2390,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
@@ -731,7 +733,7 @@ export const kindBuild = {
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
-    firstOpenRequests: 20,
+    firstOpenMs: 860,
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/codec\.ts$/,
@@ -739,62 +741,62 @@ export const kindBuild = {
       },
     ],
   },
-  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
-  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenRequests: 14 },
-  // the viewers and Audio (viewers.md, Budgets): requests measured 2026-11-12 plus two, at most 12
+  // the SVG editor (svg-editor.md, Shell)
+  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenMs: 1270 },
+  // the viewers and Audio (viewers.md, Budgets)
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 12,
+    firstOpenMs: 860,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
   ebook: {
     source: '/packages/ebook/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 10,
+    firstOpenMs: 630,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
   },
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 11,
+    firstOpenMs: 660,
     ownCode: /packages\/viewer-archive\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   font: {
     source: '/packages/viewer-font/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 11,
+    firstOpenMs: 670,
     ownCode: /packages\/viewer-font\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   email: {
     source: '/packages/viewer-email/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 12,
+    firstOpenMs: 650,
     ownCode: /packages\/viewer-email\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   calendar: {
     source: '/packages/viewer-calendar/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 11,
+    firstOpenMs: 680,
     ownCode: /packages\/viewer-calendar\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   notebook: {
     source: '/packages/viewer-notebook/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 12,
+    firstOpenMs: 660,
     ownCode: /packages\/viewer-notebook\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   video: {
     source: '/packages/viewer-video/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 10,
+    firstOpenMs: 630,
     ownCode: /packages\/viewer-video\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
@@ -802,31 +804,29 @@ export const kindBuild = {
   model: {
     source: '/packages/viewer-model/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 10,
+    firstOpenMs: 630,
     ownCode: /packages\/viewer-model\/src\//,
     firstOpenBrotli: 250 * 1024,
   },
-  // the Beta viewers (viewers.md, Budgets): requests measured 8 each on 2026-11-12, plus
-  // two; DjVu & XPS with the DjVu decoder, CAD drawing
+  // the Beta viewers (viewers.md, Budgets): DjVu & XPS with the DjVu decoder, CAD drawing
   paged: {
     source: '/packages/viewer-paged/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 10,
+    firstOpenMs: 630,
     ownCode: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   cad: {
     source: '/packages/viewer-cad/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 10,
+    firstOpenMs: 630,
     ownCode: /packages\/viewer-cad\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
-  // the 3D editor (scene3d.md, Budgets): requests measured 12 and code 189.8 KiB on 2026-11-12
+  // the 3D editor (scene3d.md, Budgets): code 189.8 KiB on 2026-11-12; no time budget yet
   scene3d: {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 12,
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     firstOpenBrotli: 200 * 1024,
@@ -835,7 +835,7 @@ export const kindBuild = {
   hex: {
     source: '/packages/viewer-hex/src/index.ts',
     mount: 'page',
-    firstOpenRequests: 20,
+    firstOpenMs: 650,
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,
   },

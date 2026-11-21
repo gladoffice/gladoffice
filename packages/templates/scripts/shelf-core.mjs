@@ -23,7 +23,7 @@ export const SHELF_CATEGORIES = [
  * The strip's fixed vertical video example, right after the mobile app card, the same every
  * day and in every language (shell.md, Home strip; owner decision, 2026-11-20).
  */
-export const SHELF_VIDEO = 'mobile-video-30-day-plank-challenge-g35326'
+export const SHELF_VIDEO = 'mobile-video-were-engaged-g35310'
 
 /**
  * The strip's cards `items` with the video example (`SHELF_VIDEO`, from `candidates`) right

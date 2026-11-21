@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Rona',
   'color.alpha': 'Alfa',
+  'color.field': 'Warna',
+  'color.fieldValue': 'Ketepuan {s}%, kecerahan {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Swatch warna',
   'color.setColor': 'Tetapkan warna {color}',

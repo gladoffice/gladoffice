@@ -184,6 +184,8 @@ export default {
 
   'color.hue': '色相',
   'color.alpha': 'アルファ',
+  'color.field': '色',
+  'color.fieldValue': '彩度{s}%、明度{v}%',
   'color.hex': 'HEX',
   'color.swatches': 'カラースウォッチ',
   'color.setColor': 'カラー{color}を設定',

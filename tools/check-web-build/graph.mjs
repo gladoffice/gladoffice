@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The module graph rules of quality.md (Budgets) and the patterns and budgets they share, split out of
 // tools/check-web-build.mjs.
-import { kindBuild } from '../../apps/web/src/shell-registry.ts'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -39,14 +38,6 @@ export function slidesCssErrors(preload, sizeOf) {
     ? [`Slides first-open CSS is ${brotli} bytes Brotli, over ${SLIDES_FIRST_OPEN_CSS_BROTLI}.`]
     : []
 }
-
-/**
- * quality.md (Budgets): the files an editor's first open downloads, one request each
- * (`firstOpenRequests` of each kind in apps/web/src/shell-registry.ts).
- */
-export const FIRST_OPEN_REQUESTS = Object.fromEntries(
-  Object.entries(kindBuild).map(([kind, { firstOpenRequests }]) => [kind, firstOpenRequests]),
-)
 
 /**
  * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
@@ -231,20 +222,6 @@ export function featureLivingOffErrors(report) {
     for (const id of ids)
       if (featureLivingOnly.test(id.replaceAll('\\', '/')))
         errors.push(`Living Photo is off but ${file} holds ${id}.`)
-  return errors
-}
-
-/**
- * Each editor's first open within its request budget (quality.md, Budgets): the distinct
- * files of its opening list.
- */
-export function firstOpenRequestErrors(preload, budgets = FIRST_OPEN_REQUESTS) {
-  const errors = []
-  for (const [kind, budget] of Object.entries(budgets)) {
-    const files = new Set(preload.opening?.[kind] ?? [])
-    if (files.size > budget)
-      errors.push(`${kind} first open downloads ${files.size} files, over ${budget} requests.`)
-  }
   return errors
 }
 

@@ -184,6 +184,8 @@ export default {
 
   'color.hue': 'Odstín',
   'color.alpha': 'Alfa',
+  'color.field': 'Barva',
+  'color.fieldValue': 'Sytost {s} %, jas {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Vzorníky barev',
   'color.setColor': 'Nastavit barvu {color}',

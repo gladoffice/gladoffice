@@ -858,8 +858,25 @@ describe('validator: film post (docs/spec/motion/film-post.md, 11.5)', () => {
       temperature: 0.2,
       grain: 0.3,
       vignette: 0.3,
+      bloom: {
+        threshold: 0.6,
+        radius: 12,
+        gain: 0.2,
+        keys: [{ at: 0, value: 0.3, ease: 'ease-out' }],
+      },
     }
     expect(film(errorsOf(doc([shape('a')], {}, { kind: 'video', film: good })))).toEqual([])
+    // a film's bloom (11.8)
+    const bloom = (b: unknown) => film(errorsOf(doc([shape('a')], {}, { film: { bloom: b } })))
+    expect(bloom({ threshold: 1, glow: 1, keys: [{ at: -1, value: 3 }, 'x'] })).toEqual([
+      'film.bloom.threshold must be a number in 0–0.95',
+      'film.bloom: unknown field "glow"',
+      'film.bloom.keys 0 must be {at ≥ 0, value 0–2, ease?}',
+      'film.bloom.keys 1 must be {at ≥ 0, value 0–2, ease?}',
+    ])
+    expect(bloom('on')).toEqual([
+      'film.bloom must be an object {threshold?, radius?, gain?, keys?}',
+    ])
     expect(
       film(
         errorsOf(

@@ -171,4 +171,32 @@ describe('mcp music workflow', () => {
     const read = await ok('music_read', { file: out })
     expect(read.detail.key).toBe('C# minor')
   })
+
+  it('mcp music_conform plans and applies over the protocol', async () => {
+    const song = join(dir, 'cue.gladmusic')
+    await ok('music_create', { out: song })
+    const anchors = [
+      { t: 1.5, role: 'hit' },
+      { t: 2.1, role: 'hit' },
+      { t: 3, role: 'hit' },
+      { t: 4.67, role: 'stop', silenceBefore: 0.4 },
+    ]
+    const plan = await ok('music_conform', { file: song, anchors })
+    expect(plan.detail.tempo).toBe(100)
+    expect(plan.detail.anchors.every((a: { errorMs: number }) => Math.abs(a.errorMs) <= 0.1)).toBe(
+      true,
+    )
+    await ok('music_conform', { file: song, anchors, apply: true })
+    const read = await ok('music_read', { file: song, timeline: true })
+    const starts = read.detail.timeline.bars.map((b: { start: number }) => b.start)
+    expect(starts.some((s: number) => Math.abs(s - 4.67) < 1e-6)).toBe(true)
+    const quiet = await ok('music_apply', {
+      file: song,
+      ops: [{ op: 'set_meta', title: 'Cue' }],
+      quiet: true,
+    })
+    expect(quiet.detail.applied).toEqual({ set_meta: 1 })
+    const wav = await ok('music_render', { file: song, out: join(dir, 'cue.wav') })
+    expect(Math.abs(wav.detail.seconds - read.detail.timeline.end)).toBeLessThan(0.001)
+  }, 120_000)
 })

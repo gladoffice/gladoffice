@@ -183,6 +183,8 @@ export default {
 
   'color.hue': '색조',
   'color.alpha': '알파',
+  'color.field': '색상',
+  'color.fieldValue': '채도 {s}%, 명도 {v}%',
   'color.hex': 'Hex',
   'color.swatches': '색상 견본',
   'color.setColor': '{color} 색상으로 설정',

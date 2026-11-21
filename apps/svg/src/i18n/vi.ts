@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Sắc độ',
   'color.alpha': 'Alpha',
+  'color.field': 'Màu sắc',
+  'color.fieldValue': 'Độ bão hòa {s}%, độ sáng {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Bảng màu mẫu',
   'color.setColor': 'Đặt màu {color}',

@@ -85,6 +85,25 @@ describe('implicit targets', () => {
     expect(Math.abs(loudness(mix(doc), RATE) - -16)).toBeLessThan(0.5)
   })
 
+  it('loudnessMatch on the mix changes overlapping clips once', async () => {
+    // two clips overlapping on one track (a sound laid over another)
+    const source = [sine(440, 2, RATE, 0.1)]
+    const clips = [
+      { source, offset: 0, length: 2 * RATE, at: 0 },
+      { source, offset: 0, length: 2 * RATE, at: RATE },
+    ]
+    const doc = new AudioDoc(RATE, 1, [AudioDoc.newTrack('Layers', clips)])
+    for (const ceiling of [undefined, -1]) {
+      const copy = new AudioDoc(RATE, 1, doc.tracks)
+      const result = await applyAudioOps(copy, [
+        { op: 'loudnessMatch', lufs: -20, ...(ceiling ? { truePeakCeilingDb: ceiling } : {}) },
+      ])
+      if ('failure' in result) throw new Error(result.failure.error)
+      expect(Math.abs(loudness(mix(copy), RATE) - -20)).toBeLessThan(0.3)
+      expect(copy.length).toBe(3 * RATE)
+    }
+  })
+
   it('loudnessMatch on a selection acts on that range only', async () => {
     const doc = voice(6, 0.1)
     const result = await applyAudioOps(doc, [
