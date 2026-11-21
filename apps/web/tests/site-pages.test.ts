@@ -153,6 +153,9 @@ const creditDestinations = [
   ['Lucide', 'https://lucide.dev/'],
   ['ISC', 'https://opensource.org/license/isc-license-txt'],
   ['three.js', 'https://threejs.org/'],
+  ['Humaaans', 'https://www.humaaans.com/'],
+  ['Open Peeps', 'https://www.openpeeps.com/'],
+  ['Kenney', 'https://kenney.nl/'],
   ['OpenScore', 'https://github.com/OpenScore'],
   ['PDMX', 'https://github.com/pnlong/PDMX'],
   ['Mutopia', 'https://www.mutopiaproject.org/'],
@@ -1135,9 +1138,6 @@ describe('site pages', () => {
     // the people sets of the SVG asset library (svg-asset-library.md, 14 Credits)
     expect(html).toContain('re-cut and rigged for GladOffice')
     expect(html).toContain('coloured with its official palette')
-    expect(html).toContain(
-      '<a href="https://www.humaaans.com/" target="_blank" rel="noopener noreferrer">Humaaans</a>',
-    )
   })
 
   it('About points to Licences instead of repeating licence details', () => {
