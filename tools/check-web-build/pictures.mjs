@@ -22,7 +22,8 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // before Alpha: further growth is offset.
 // owner 2026-11-20 (command search; coordinator 2026-11-21: tip value + its growth): the
 // quick-access Search commands button with its key handler and the editor's data-command ids
-// (94 → 94.75 KiB, 96,256 → 97,024 B); the search itself loads on use
+// (94 → 94.75 KiB, 96,256 → 97,024 B; measured 94.5 KiB on the tip of 2026-11-21); the search
+// itself loads on use
 export const PICTURE_FIRST_OPEN_BROTLI = 94.75 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//

@@ -762,7 +762,8 @@ fails the build check, except app icons and share pictures`.
   fonts, each repeated word laid out once.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
-  the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
+  the xlsx engine WASM) is at most 1,665 KiB Brotli (1,664 KiB until command search's button,
+  key and ribbon command ids, 1,704,016 B, owner, 2026-11-20). On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
   count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)
