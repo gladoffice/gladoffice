@@ -4,7 +4,7 @@
   import { artboardPlayer, type Player } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
   import type { Timeline } from '../../animation/timeline'
-  import { provideShowMedia } from '../../media/playing.svelte'
+  import { provideShowMedia, provideSlotHints } from '../../media/playing.svelte'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { syncStageMedia } from './stage-media'
@@ -40,6 +40,7 @@
     animation?: string
   } = $props()
 
+  provideSlotHints()
   provideShowMedia({
     get muted() {
       return view.muted
