@@ -2798,7 +2798,7 @@
                       "type": "array"
                     },
                     "count": {
-                      "maximum": 2000,
+                      "maximum": 30000,
                       "minimum": 1,
                       "type": "integer"
                     },
@@ -5336,7 +5336,7 @@
                       "type": "array"
                     },
                     "count": {
-                      "maximum": 2000,
+                      "maximum": 30000,
                       "minimum": 1,
                       "type": "integer"
                     },
