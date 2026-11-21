@@ -2,6 +2,7 @@
 // A light field's records (types.ts re-exports them; docs/spec/video.md, 14): glowing
 // strands, dust and glows in 3D, a perspective camera, bloom and keyframes. Data only: the
 // shapes come from a fixed set of formulas (lightfield/forms.ts), never from a document's code.
+import type { ElementBase } from './types'
 
 /** the formula a strands layer draws its strands with (docs/spec/video.md, 14, Forms) */
 export type StrandForm = 'ribbon' | 'tunnel' | 'vortex' | 'rings'
@@ -104,4 +105,17 @@ export interface LightField {
    * last it holds
    */
   keys?: Record<string, FieldKey[]>
+}
+
+/**
+ * a light field (docs/spec/video.md, 14): glowing strands, dust and glows in 3D drawn for
+ * each moment of its clock, in a video; a picture of its `still` moment everywhere else
+ */
+export interface LightFieldElement extends ElementBase {
+  type: 'lightfield'
+  field: LightField
+  /** a PNG of the `still` moment, drawn by the editor: what pictures-only exports show */
+  poster?: string
+  /** what the poster was drawn from (`lightfield/poster.ts posterKey`); another: stale */
+  posterOf?: string
 }
