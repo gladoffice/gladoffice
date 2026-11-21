@@ -1632,7 +1632,7 @@ sheet`.
     distance); and optional `tip` ([x %, y %] of the picture; default from the picture: the
     arrow 14.6, 7.8, the hand 43.8, 7, else the arrow's), `camera` (the group whose zoom it
     counters; default every group it is in), `seed`, `bend` (0.17), `overshoot` (6 px),
-    `settle` (350 ms), `fade` (300 ms), `press` (0.85), `hideAfter` (1500 ms), `counter` (0.4)
+    `settle` (350 ms), `fade` (300 ms), `press` (0.85), `hideAfter` (1500 ms), `counter` (0.57)
     and `tremor` (1 px). An `at` not after the stop before, or a move under 150 ms, is refused
     (`out_of_range`), as is a `camera` the cursor is not in.
     - The motion: each move a quadratic arc whose control point is `bend × d` off the chord's
@@ -1645,7 +1645,7 @@ sheet`.
       `hideAfter` between the end of a stop's action (its settle, or its press coming back) and
       the next move. Inside a camera group its scale is multiplied by zoom^−counter, the zoom
       read from the groups' own sampled scale (`sampleTimeline`) at each moment, so a 2× camera
-      draws it 2^0.6 ≈ 1.5× as large instead of 2×; the press multiplies on top. The tip, not
+      draws it 2^0.43 ≈ 1.35× as large instead of 2×; the press multiplies on top. The tip, not
       the picture's corner, lands on each stop: the step's `origin` is the tip, so its scale
       keeps the tip still. Stops are page px: inside groups the groups' own places are added
       to the cursor's (a group's children are placed relative to its top-left corner).
@@ -1657,8 +1657,8 @@ sheet`.
       remain), and one additive noise step (`params.cursorPath: "tremor"`, `add`, `noise` =
       `tremor`, `noiseHz` 7, the op's `seed`) over the same span (none with `tremor` 0). Both
       are automatic steps with `at`, so every renderer plays them as any Custom motion (the
-      sampler resamples a step at 60 fps, at most 240 frames, so a step longer than 4 s is
-      drawn from fewer frames). Calling the op again on the same cursor replaces the steps
+      sampler resamples a step at 60 fps, a key at most 1/60 s apart for a step of up to one
+      minute: motion/principles.md 1.4). Calling the op again on the same cursor replaces the steps
       marked `params.cursorPath`, never another step. The op returns `clicks`: the ms of each
       press, where the agent puts a click sound and any ripple. Same input, same steps.
     - Acceptance (`agent/video-cursor.test.ts`, `packages/cli/tests/design-video.test.ts`,
@@ -1668,7 +1668,8 @@ picture corner`, `lands the tip on the page stop when the cursor sits in a moved
 approach and settles within 0.35 s`, `dips the scale to 0.85 at 90 ms into a click and comes
 back`, `fades in before the first move and out after the last action, and hides in a long
 rest`, `an appear stop shows it at a new place after a hidden gap`, `counter-scales by
-zoom^-0.4 inside a 2x camera`, `takes the hand pointer tip from its picture`, `writes at most
+zoom^-0.57 inside a 2x camera: about 35 % larger`, `a cursor window longer than 4 s plays from keys
+at most 1/60 s apart`, `takes the hand pointer tip from its picture`, `writes at most
 64 keyframes, even for many stops`, `replaces the steps it wrote before and keeps the
 others`, `is deterministic and adds about 1 px of seeded tremor`, `refuses an arrival before
 the stop before is reached and a camera it is not in`, `the video catalog and guide list

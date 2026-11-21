@@ -141,7 +141,7 @@ describe('cursorPath', () => {
       { x: 900, y: 700, at: 7000 },
     ]
     const { at } = run(video(), { stops, tremor: 0 })
-    // the steps are played as the sampler resamples them (60 fps, at most 240 frames a step)
+    // the steps are played as the sampler resamples them (60 fps)
     expect(at(990).opacity).toBe(0)
     expect(at(1150).opacity).toBeGreaterThan(0.2)
     expect(at(1150).opacity).toBeLessThan(0.8)
@@ -158,6 +158,22 @@ describe('cursorPath', () => {
     expect(at(7710).opacity).toBeLessThan(0.02)
   })
 
+  it('a cursor window longer than 4 s plays from keys at most 1/60 s apart', () => {
+    const stops = [
+      { x: 1600, y: 900, at: 1000 },
+      { x: 800, y: 600 },
+      { x: 1200, y: 800, at: 4000, click: true },
+      { x: 600, y: 500, at: 5600 },
+    ]
+    const { doc } = run(video(), { stops, tremor: 0 })
+    const page = doc.pages[0]!
+    const timeline = buildTimeline(page, pageContext(doc, page))
+    const move = timeline.auto.find((s) => s.id === 'cur' && !s.add)!
+    expect(move.duration).toBeGreaterThan(4500)
+    const gaps = move.kf!.slice(1).map((k, i) => (k.o - move.kf![i]!.o) * move.duration)
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(1000 / 60 + 1e-6)
+  })
+
   it('an appear stop shows it at a new place after a hidden gap', () => {
     const stops = [
       { x: 1600, y: 900, at: 1000 },
@@ -167,13 +183,13 @@ describe('cursorPath', () => {
     ]
     const { at } = run(video(), { stops, tremor: 0 })
     expect(at(5000).opacity).toBeLessThan(0.03)
-    const s = at(6300)
-    expect(s.opacity).toBeGreaterThan(0.98)
-    const [x, y] = tipAt(s)
+    // it fades in at the new place, then moves on to the next stop
+    expect(at(6300).opacity).toBeGreaterThan(0.98)
+    const [x, y] = tipAt(at(6200))
     expect([Math.round(x), Math.round(y)]).toEqual([1700, 760])
   })
 
-  it('counter-scales by zoom^-0.4 inside a 2x camera', () => {
+  it('counter-scales by zoom^-0.57 inside a 2x camera: about 35 % larger', () => {
     const camera: ElementAnimation = {
       effect: 'keyframes',
       trigger: 'auto',
@@ -195,7 +211,9 @@ describe('cursorPath', () => {
       ],
       tremor: 0,
     })
-    expect(at(3000).scale).toBeCloseTo(2 ** -0.4, 2)
+    expect(at(3000).scale).toBeCloseTo(2 ** -0.57, 2)
+    // on screen: 2 × 2^-0.57 ≈ 1.35
+    expect(2 * at(3000).scale!).toBeCloseTo(1.35, 1)
     // its tip still lands on the stop as laid out
     const [x, y] = tipAt(at(3500))
     expect([Math.round(x), Math.round(y)]).toEqual([1000, 600])
