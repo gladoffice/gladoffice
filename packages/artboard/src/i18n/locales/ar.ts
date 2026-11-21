@@ -1275,7 +1275,6 @@ export default {
   'Your text here': 'النص الخاص بك هنا',
   'Left-to-right': 'من اليسار إلى اليمين',
   'Right-to-left': 'من اليمين إلى اليسار',
-  Themes: 'نُسق',
   'Rectangle: Single Corner Snipped': 'مستطيل: زاوية واحدة مقطوعة',
   'Rectangle: Top Corners Snipped': 'مستطيل: زوايا علوية مقطوعة',
   'Rectangle: Diagonal Corners Snipped': 'مستطيل: زوايا قطرية مقطوعة',

@@ -1283,7 +1283,6 @@ export default {
   'Your text here': 'Ihr Text hier',
   'Left-to-right': 'Von links nach rechts',
   'Right-to-left': 'Von rechts nach links',
-  Themes: 'Designs',
   'Rectangle: Single Corner Snipped': 'Rechteck: Eine Ecke abgeschnitten',
   'Rectangle: Top Corners Snipped': 'Rechteck: Obere Ecken abgeschnitten',
   'Rectangle: Diagonal Corners Snipped': 'Rechteck: Diagonale Ecken abgeschnitten',

@@ -1280,7 +1280,6 @@ export default {
   'Your text here': 'Sem zadejte text',
   'Left-to-right': 'Zleva doprava',
   'Right-to-left': 'Zprava doleva',
-  Themes: 'Motivy',
   'Rectangle: Single Corner Snipped': 'Obdélník: jeden seříznutý roh',
   'Rectangle: Top Corners Snipped': 'Obdélník: seříznuté horní rohy',
   'Rectangle: Diagonal Corners Snipped': 'Obdélník: seříznuté protilehlé rohy',

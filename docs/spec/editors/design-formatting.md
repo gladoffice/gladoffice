@@ -231,11 +231,24 @@ colours`, `the fill popover sets a pattern fill` (E2E).
 
 ### Themes (Slides P3)
 
-- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
-  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
-  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
-  self-hosted families). The current one is marked.
-- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+- **No Themes button** (owner decision, 2026-11-21): the deck's page toolbar has no Themes
+  gallery; like the other three artboard editors it has only **Colors**. The gallery
+  duplicated Colors › Try a palette and did nothing visible on template-made decks, whose
+  colours and fonts are not the theme's slots and families.
+- **`doc.theme` stays as data** (12 colour slots, heading and body fonts): PPTX export writes
+  it as the PowerPoint theme, and the theme colour grid, WordArt, Shape Styles and the text
+  panel's heading and body fonts read it (`themeOf`, Office's when a deck has none).
+- **The theme follows Colors** (owner decision, 2026-11-21; `mapThemeColors` in
+  `utils/theme.ts`), in the same undo step as the slides: a palette applied from Colors
+  (Whole design or Accents only), Shuffle and the agent's `restyle_design` palette map the theme's accent slots (accent1–6) with
+  the same colour mapping as the slides; a swatch edit moves every theme slot of the colour
+  it replaces. Slots are stored opaque. A deck without a theme starts from Office's once one
+  of its slots moves; other kinds keep none. Fonts do not follow: they change with the font
+  tools.
+- **The agent's `applyTheme`** (one undo step, `applyTheme` in `utils/theme.ts`) keeps the
+  eight built-in themes (Office, Ocean, Sunset, Forest, Berry, Terracotta, Royal, Earth),
+  each a colour scheme and a heading and body font pair (Office keeps PowerPoint's Calibri
+  Light and Calibri; the others use self-hosted families). It sets
   `doc.theme` and, on every slide and master page: each colour equal to one of the old
   theme's slots becomes the new theme's colour for that slot; text in the old heading
   font, and title placeholders, take the new heading font; text in the old body font,
@@ -248,7 +261,12 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   Export writes `doc.theme` into the new deck's theme;
   saving onto the original rewrites the masters' theme parts only when the theme
   changed (`patchThemeXml`).
-- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+- **Acceptance:** `a deck's page toolbar has Colors and no Themes button`, `a palette from
+Colors moves the deck theme accents with the slides, and undo restores both`, `Shuffle moves
+the deck theme accents with the slides`, `restyle with a palette moves the deck theme accents`, `a swatch change of a theme colour moves that theme
+slot`, `the deck theme follows a recolour: the matching slots only, the fonts stay`, `a deck
+without a theme starts from Office's when a theme colour moves; a design gets none`, `a theme
+recolours theme colours and swaps theme fonts on every
 slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and highlights`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
 unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
 through saves`.

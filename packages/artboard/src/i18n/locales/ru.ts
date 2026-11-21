@@ -1282,7 +1282,6 @@ export default {
   'Your text here': 'Ваш текст здесь',
   'Left-to-right': 'Слева направо',
   'Right-to-left': 'Справа налево',
-  Themes: 'Темы',
   'Rectangle: Single Corner Snipped': 'Прямоугольник: один усеченный угол',
   'Rectangle: Top Corners Snipped': 'Прямоугольник: усеченные верхние углы',
   'Rectangle: Diagonal Corners Snipped': 'Прямоугольник: усеченные противолежащие углы',

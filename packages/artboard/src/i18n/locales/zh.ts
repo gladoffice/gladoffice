@@ -1269,7 +1269,6 @@ export default {
   'Your text here': '在此处输入文字',
   'Left-to-right': '从左到右',
   'Right-to-left': '从右到左',
-  Themes: '主题',
   'Rectangle: Single Corner Snipped': '矩形：剪去单角',
   'Rectangle: Top Corners Snipped': '矩形：剪去顶角',
   'Rectangle: Diagonal Corners Snipped': '矩形：剪去对角',

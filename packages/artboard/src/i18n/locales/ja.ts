@@ -1279,7 +1279,6 @@ export default {
   'Your text here': 'ここにテキストを入力',
   'Left-to-right': '左から右',
   'Right-to-left': '右から左',
-  Themes: 'テーマ',
   'Rectangle: Single Corner Snipped': '四角形: 1つの角を切り取る',
   'Rectangle: Top Corners Snipped': '四角形: 上の2つの角を切り取る',
   'Rectangle: Diagonal Corners Snipped': '四角形: 対角する2つの角を切り取る',

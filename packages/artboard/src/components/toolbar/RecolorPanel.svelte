@@ -16,6 +16,7 @@
     wholePaletteMapping,
   } from '../../utils/recolor'
   import { colorKey } from '../../utils/color'
+  import { ACCENT_SLOTS, mapThemeColors } from '../../utils/theme'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -42,6 +43,8 @@
     if (!map.size) return
     editor.mapDocument((d) => {
       mapDocColors(d, mappingFn(map))
+      // a deck's theme accents follow, so new slides and the PPTX theme match
+      mapThemeColors(d, mappingFn(map), ACCENT_SLOTS)
       if (mode === 'whole') fixTextContrast(d, extendedPalette(palette))
     })
     refresh()
@@ -51,7 +54,10 @@
     const accents = designPalette(editor.doc).filter((c) => !isNeutral(c))
     if (accents.length < 2) return
     const map = new Map(accents.map((c, i) => [c, accents[(i + 1) % accents.length]]))
-    editor.mapDocument((d) => mapDocColors(d, mappingFn(map)))
+    editor.mapDocument((d) => {
+      mapDocColors(d, mappingFn(map))
+      mapThemeColors(d, mappingFn(map), ACCENT_SLOTS)
+    })
     refresh()
   }
 
@@ -73,9 +79,14 @@
             if (typeof fill !== 'string') return
             const from = colorKey(live[c] ?? c) ?? c
             live[c] = fill
-            editor.mapDocument((d) => mapDocColors(d, replaceColorFn(from, fill)), {
-              transient: true,
-            })
+            editor.mapDocument(
+              (d) => {
+                mapDocColors(d, replaceColorFn(from, fill))
+                // a theme slot of this colour moves with it
+                mapThemeColors(d, replaceColorFn(from, fill))
+              },
+              { transient: true },
+            )
           }}
         />
       {/each}

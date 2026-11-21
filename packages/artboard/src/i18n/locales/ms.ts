@@ -1281,7 +1281,6 @@ export default {
   'Your text here': 'Teks anda di sini',
   'Left-to-right': 'Kiri ke kanan',
   'Right-to-left': 'Kanan ke kiri',
-  Themes: 'Tema',
   'Rectangle: Single Corner Snipped': 'Segi Empat Tepat: Satu Sudut Dipotong',
   'Rectangle: Top Corners Snipped': 'Segi Empat Tepat: Sudut Atas Dipotong',
   'Rectangle: Diagonal Corners Snipped': 'Segi Empat Tepat: Sudut Pepenjuru Dipotong',

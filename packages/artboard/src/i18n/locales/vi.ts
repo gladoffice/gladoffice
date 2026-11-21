@@ -1276,7 +1276,6 @@ export default {
   'Your text here': 'Văn bản của bạn ở đây',
   'Left-to-right': 'Trái sang phải',
   'Right-to-left': 'Phải sang trái',
-  Themes: 'Chủ đề',
   'Rectangle: Single Corner Snipped': 'Hình chữ nhật: Một góc bị cắt',
   'Rectangle: Top Corners Snipped': 'Hình chữ nhật: Hai góc trên bị cắt',
   'Rectangle: Diagonal Corners Snipped': 'Hình chữ nhật: Hai góc chéo bị cắt',

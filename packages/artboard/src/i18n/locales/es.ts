@@ -1287,7 +1287,6 @@ export default {
   'Your text here': 'Tu texto aquí',
   'Left-to-right': 'De izquierda a derecha',
   'Right-to-left': 'De derecha a izquierda',
-  Themes: 'Temas',
   'Rectangle: Single Corner Snipped': 'Rectángulo: una esquina recortada',
   'Rectangle: Top Corners Snipped': 'Rectángulo: esquinas superiores recortadas',
   'Rectangle: Diagonal Corners Snipped': 'Rectángulo: esquinas opuestas recortadas',

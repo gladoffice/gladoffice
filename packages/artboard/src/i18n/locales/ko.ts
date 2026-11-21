@@ -1278,7 +1278,6 @@ export default {
   'Your text here': '여기에 텍스트 입력',
   'Left-to-right': '왼쪽에서 오른쪽으로',
   'Right-to-left': '오른쪽에서 왼쪽으로',
-  Themes: '테마',
   'Rectangle: Single Corner Snipped': '사각형: 한쪽 모서리가 잘린',
   'Rectangle: Top Corners Snipped': '사각형: 위쪽 모서리가 잘린',
   'Rectangle: Diagonal Corners Snipped': '사각형: 대각선 방향의 모서리가 잘린',

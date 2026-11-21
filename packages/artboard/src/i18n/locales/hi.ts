@@ -1282,7 +1282,6 @@ export default {
   'Your text here': 'आपका टेक्स्ट यहाँ',
   'Left-to-right': 'बाएँ से दाएँ',
   'Right-to-left': 'दाएँ से बाएँ',
-  Themes: 'थीम',
   'Rectangle: Single Corner Snipped': 'आयत: एक कोना कटा हुआ',
   'Rectangle: Top Corners Snipped': 'आयत: ऊपरी कोने कटे हुए',
   'Rectangle: Diagonal Corners Snipped': 'आयत: विकर्ण कोने कटे हुए',
