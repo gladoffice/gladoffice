@@ -20,4 +20,4 @@ Toma solo una superficie lisa como esmalte con un objeto frío y aislado.
 Pinceladas sueltas y pictóricas, luz dorada cálida, tono sentimental, patrones decorativos, bruma atmosférica.
 
 ## Plantilla de prompt de imagen
-`Pintura de la Nueva Objetividad de {subject}: realismo frío y de enfoque nítido con todos los bordes definidos, superficie de óleo lisa como esmalte sin pincelada visible, unos pocos objetos aislados y algo rígidos en un espacio poco profundo y sin aire, luz plana y uniforme, gris sobrio, pizarra, oliva y un solo rojo óxido. Sin texto, sin logotipos, sin rostros.`
+`Pintura de la nueva objetividad de {subject}: realismo frío y de enfoque nítido con todos los bordes definidos, superficie de óleo lisa como esmalte sin pincelada visible, unos pocos objetos aislados y algo rígidos en un espacio poco profundo y sin aire, luz plana y uniforme, gris sobrio, pizarra, oliva y un solo rojo óxido. Sin texto, sin logotipos, sin rostros.`

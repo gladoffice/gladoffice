@@ -20,4 +20,4 @@ Toma solo un cuadro de detección fino y vacío alrededor de un objeto, sin etiq
 Etiquetas o texto de interfaz legible, hologramas luminosos de ciencia ficción, neón ciberpunk, separación RGB de glitch como efecto principal, logotipos de aplicaciones o mapas reales.
 
 ## Plantilla de prompt de imagen
-`Imagen de la Nueva Estética de {subject}: el mundo físico visto a través de la visión artificial, teselas de mapa de satélite, partes pixeladas en bloques de un objeto real, finos recuadros de detección vacíos, patrones de camuflaje deslumbrante y fantasmas de render, azules y grises digitales planos. Sin texto, sin etiquetas, sin logotipos, sin rostros.`
+`Imagen de la nueva estética de {subject}: el mundo físico visto a través de la visión artificial, teselas de mapa de satélite, partes pixeladas en bloques de un objeto real, finos recuadros de detección vacíos, patrones de camuflaje deslumbrante y fantasmas de render, azules y grises digitales planos. Sin texto, sin etiquetas, sin logotipos, sin rostros.`

@@ -1,7 +1,7 @@
 ---
 id: dark-tech
 dimension: style
-name: "minimalismo tecnológico oscuro"
+name: "Minimalismo tecnológico oscuro"
 summary: "Fondo casi negro, texto blanco nítido, degradados sutiles, líneas y órbitas finas luminosas y pequeños indicadores del producto: el aspecto sereno de un producto de AI o SaaS."
 swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]

@@ -17,7 +17,7 @@ Divide la superficie en una retícula estricta de cuadrados y rectángulos y lle
 Toma solo una banda de damero blanco y negro o de espirales cuadradas con un toque de oro plano.
 
 ## Evita
-Curvas de látigo del Art Nouveau, degradados suaves, oro por todas partes, sombreado realista y ornamentación sin campos lisos.
+Curvas de látigo del art nouveau, degradados suaves, oro por todas partes, sombreado realista y ornamentación sin campos lisos.
 
 ## Plantilla de prompt de imagen
 `Gráfico de la Secesión de Viena que muestra {subject}: pan de oro plano junto a negro y blanco roto, cuadrícula cuadrada estricta, tableros de ajedrez y espirales cuadradas, tallos verticales estilizados, grandes campos lisos. Sin texto, sin logotipos, sin rostros.`

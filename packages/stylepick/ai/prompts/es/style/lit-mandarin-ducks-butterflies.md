@@ -11,10 +11,10 @@ source: {"prompt":"84614f49"}
 ---
 
 ## Cómo funciona
-Diseña una portada de revista popular de Shanghái de los años veinte: una pareja de patos mandarines en un estanque de lotos, dos mariposas, una puerta de luna y sauces. Imprime en suaves pasteles litográficos, rosa, jade y azul empolvado, con una fina trama de puntos. Enmarca con una cenefa decorativa que combine curvas de Art Nouveau y grecas chinas, y deja un recuadro vacío para el título en la parte superior.
+Diseña una portada de revista popular de Shanghái de los años veinte: una pareja de patos mandarines en un estanque de lotos, dos mariposas, una puerta de luna y sauces. Imprime en suaves pasteles litográficos, rosa, jade y azul empolvado, con una fina trama de puntos. Enmarca con una cenefa decorativa que combine curvas de art nouveau y grecas chinas, y deja un recuadro vacío para el título en la parte superior.
 
 ## Como acento
-Toma solo una cenefa pastel que combine curvas de Art Nouveau con grecas chinas.
+Toma solo una cenefa pastel que combine curvas de art nouveau con grecas chinas.
 
 ## Evita
 Bellezas de carteles de calendario, disfraces de qipao, rojo revolucionario y gráficos modernos de líneas tajantes.

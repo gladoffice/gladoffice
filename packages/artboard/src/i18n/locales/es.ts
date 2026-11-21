@@ -900,7 +900,7 @@ export default {
   'Press {key} to paste': 'Pulsa {key} para pegar',
   // ── slide master
   'Slide Master': 'Patrón de diapositivas',
-  'Close Master View': 'Cerrar vista Patrón',
+  'Close Master View': 'Cerrar vista patrón',
   'Changes reach the slides when you close the view.':
     'Los cambios se aplican a las diapositivas al cerrar la vista.',
   // ── slide show menu
