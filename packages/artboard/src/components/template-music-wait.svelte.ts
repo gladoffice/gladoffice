@@ -9,7 +9,7 @@ import type { ArtboardDocument, AudioClip } from '../types'
  * one apply's music still to come: its clips, the state that applied the template, and the
  * history then (its length and last state)
  */
-export interface MusicWait {
+interface MusicWait {
   clips: readonly AudioClip[]
   base: ArtboardDocument
   depth: number
