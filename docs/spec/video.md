@@ -223,7 +223,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
   `""`, never as bytes. Every element keeps its `time` (section 1, element times).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
-    video document without audio or captions of its own: the template's clips and cues come
+    video document: every audio track (music, sound effects, voice) and the captions are
+    cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come
     with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
     first open, as New from template needs it at once). A library piece is rendered on
     use as the background music picker renders it (the music library's preview
@@ -236,8 +237,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
     was undone before it arrived, or another template was applied since (a token from
     `templateApplied`, `editor.amendFrom`); the document is then unsaved.
-  - **Keeping content**, and a video that already has audio or captions: the document's
-    own audio and captions stay; the template's are not added.
+  - **Keeping content**: the document's own audio and captions stay; the template's are
+    not added.
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
     `design_apply_template`) take a template's sound effects and captions the same way, and its
