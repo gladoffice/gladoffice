@@ -8,7 +8,7 @@ import type { SearchCommand } from './types'
  * A row of a `MenuBar` model (`MenuBarAction` or `MenuBarSubmenu`, svelte/MenuBar.svelte), as
  * far as the search reads it; a submenu row has `entries`.
  */
-export interface MenuModelRow {
+interface MenuModelRow {
   label: string
   command?: string
   shortcut?: string

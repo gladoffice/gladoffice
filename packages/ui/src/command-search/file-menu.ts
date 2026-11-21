@@ -6,7 +6,7 @@ import type { SearchCommand } from './types'
 import { commandSelector, waitForElement } from './reveal'
 
 /** The File menu of the editor that holds the quick-access `group`: the nearest one up. */
-export function fileMenuOf(group: Element): HTMLElement | null {
+function fileMenuOf(group: Element): HTMLElement | null {
   for (let at = group.parentElement; at; at = at.parentElement) {
     const menu = at.querySelector<HTMLElement>('.gladoffice-file-menu')
     if (menu) return menu

@@ -4,7 +4,7 @@
   import type { MusicKey } from './strings'
 
   /** The palette's values (MuseScore's number keys); 32nd and 64th sit in the overflow. */
-  export const VALUES: { base: Duration['base']; key: MusicKey; digit: string }[] = [
+  const VALUES: { base: Duration['base']; key: MusicKey; digit: string }[] = [
     { base: 1, key: 'durWhole', digit: '7' },
     { base: 2, key: 'durHalf', digit: '6' },
     { base: 4, key: 'durQuarter', digit: '5' },

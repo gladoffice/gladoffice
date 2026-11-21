@@ -21,7 +21,7 @@ import { SHORTCUTS, shortcutKeys } from '../../renderer/shortcuts'
 import { ribbonDrawers, type RibbonDrawer } from '../ribbon-drawer'
 import { ribbonTabs } from '../ribbon-tabs'
 
-export interface DocsSearchContext {
+interface DocsSearchContext {
   /** the element that holds the ribbon (`.docs-ribbon`) */
   root: () => Element | null | undefined
   lang: () => Lang
@@ -77,7 +77,7 @@ const idOf = (control: HTMLElement): string | undefined =>
     : undefined
 
 /** The control `id` names: `<command>` or the menu row `<command>=<value>`. */
-export function locate(root: ParentNode, id: string): HTMLElement | null {
+function locate(root: ParentNode, id: string): HTMLElement | null {
   const at = id.indexOf('=')
   if (at > 0) {
     const value = id.slice(at + 1).replace(/["\\]/g, '\\$&')

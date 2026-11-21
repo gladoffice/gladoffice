@@ -85,7 +85,7 @@ function fuzzyGaps(query: string, text: string): number {
 }
 
 /** The fields a command is matched by, each with its weight. */
-export interface MatchFields {
+interface MatchFields {
   /** the name in the interface language (weight 3) */
   name: string
   /** the name in English (weight 2) */

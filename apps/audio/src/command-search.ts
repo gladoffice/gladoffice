@@ -7,7 +7,7 @@ import { domSource } from '@gladoffice/ui/command-search'
 import type { AudioController } from './controller.svelte'
 import { en } from './i18n'
 
-export interface AudioSearchContext {
+interface AudioSearchContext {
   root: () => HTMLElement | undefined
   controller: () => AudioController
   menus: () => readonly MenuBarMenu[]

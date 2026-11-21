@@ -7,7 +7,7 @@ import type { MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import { domSource } from '@gladoffice/ui/command-search'
 import { en, type CodeStrings } from './strings'
 
-export interface CodeSearchContext {
+interface CodeSearchContext {
   root: () => HTMLElement | undefined
   lang: () => string
   strings: () => CodeStrings

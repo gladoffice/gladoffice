@@ -18,7 +18,7 @@ import { MORE_VALUES } from './NotePalette.svelte'
 import { shortcutRows } from './shortcut-rows'
 import { en, type MusicKey } from './strings'
 
-export interface MusicSearchContext {
+interface MusicSearchContext {
   /** the File row (MusicToolbar), inside the editor's root */
   row(): HTMLElement | undefined
   t(key: MusicKey, params?: Params): string

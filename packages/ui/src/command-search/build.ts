@@ -43,7 +43,7 @@ export function buildIndex(
 }
 
 /** At most this many rows show. */
-export const MAX_RESULTS = 50
+const MAX_RESULTS = 50
 
 /**
  * The results for `query`, best first: the matcher's tiers, then a small boost for the
