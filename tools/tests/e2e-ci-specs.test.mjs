@@ -12,6 +12,7 @@ import {
   SLOW,
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
+import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
@@ -211,4 +212,15 @@ test('*.nightly.spec.ts files run in the full tier only, never on push', () => {
 test('the push tier checks the feature coverage map', () => {
   const checks = job(workflow('ci.yml'), 'checks')
   assert.match(checks, /^\s+run: bun run check:coverage-map$/m)
+})
+
+test('the picture-site mode serves every picture site up to the one new pictures go to', () => {
+  const mode = workflow('full.yml').split('- mode: picture-site')[1]?.split('- mode:')[0] ?? ''
+  const sites = NEW_PICTURE_SITE + 1
+  for (const name of ['GLADOFFICE_IMAGES_URL', 'GLADOFFICE_TEST_IMAGES_URL']) {
+    const urls = new RegExp(`${name}=(\\S+)`).exec(mode)?.[1].split(',') ?? []
+    assert.equal(urls.length, sites, name)
+  }
+  for (let n = 0; n < sites; n++)
+    assert.match(mode, new RegExp(`serve-static\\.mjs dist-img${n || ''} \\d`), `dist-img${n || ''}`)
 })

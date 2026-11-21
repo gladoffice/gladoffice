@@ -277,10 +277,10 @@ jobs:
             test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/
             specs: e2e/web/template-site.spec.ts
           - mode: picture-site
-            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/
-            servers: node tools/serve-static.mjs dist-tmpl 4175 & node tools/serve-static.mjs dist-img 4177 & node tools/serve-static.mjs dist-img1 4178
-            waits: http://127.0.0.1:4175/ http://127.0.0.1:4177/ http://127.0.0.1:4178/
-            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/
+            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/
+            servers: node tools/serve-static.mjs dist-tmpl 4175 & node tools/serve-static.mjs dist-img 4177 & node tools/serve-static.mjs dist-img1 4178 & node tools/serve-static.mjs dist-img2 4188
+            waits: http://127.0.0.1:4175/ http://127.0.0.1:4177/ http://127.0.0.1:4178/ http://127.0.0.1:4188/
+            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/
             specs: e2e/web/template-site.spec.ts
           - mode: font-site
             build-env: GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/

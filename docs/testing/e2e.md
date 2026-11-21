@@ -31,17 +31,20 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
-  way, with two picture sites on ports 4177 and 4178; set it together with the template
+  way, with one picture site per site the picture names use (site 0 up to `NEW_PICTURE_SITE`
+  in `packages/templates/scripts/picture-sites.mjs`; three now, on ports 4177, 4178 and 4188;
+  the build refuses a picture whose site is not listed); set it together with the template
   site, as a deploy does:
 
   ```bash
   GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ bun run build:web
+    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/ bun run build:web
   node tools/serve-static.mjs dist-tmpl 4175 &
   node tools/serve-static.mjs dist-img 4177 &
   node tools/serve-static.mjs dist-img1 4178 &
+  node tools/serve-static.mjs dist-img2 4188 &
   GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ \
+    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/ \
     GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
   ```
