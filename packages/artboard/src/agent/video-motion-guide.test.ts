@@ -190,7 +190,8 @@ describe('the video motion guide', () => {
       'addLightField',
     ])
       expect(VIDEO_MOTION_GUIDE, part).toContain(part)
-    expect(VIDEO_MOTION_GUIDE.split('addLightField')).toHaveLength(2)
+    // one pointer: the light field's own section (feat/scene3d-light-field) is appended after the source
+    expect(VIDEO_MOTION_SOURCE.split('addLightField')).toHaveLength(2)
     // the old advice the evidence calls generated is gone
     expect(VIDEO_MOTION_GUIDE).not.toContain('Each click gets a ripple')
     expect(VIDEO_MOTION_GUIDE).not.toContain('keeps a held subject or end card alive')
