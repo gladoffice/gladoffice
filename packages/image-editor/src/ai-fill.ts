@@ -134,7 +134,7 @@ const inWorker: RunModel = async (request, onProgress, signal) => {
 }
 
 /** a `Fill` (src/patch.ts) by the model: the whole crop, filled where `hole` is set */
-export function aiFill(
+function aiFill(
   run: RunModel = inWorker,
   folders: () => { folder: string; ort: string } = () => ({
     folder: modelFolder(),

@@ -3,7 +3,7 @@
 // the counts on Home's Presentation, Design, Website & App and Video cards; the SVG Vector
 // card counts its SVG assets instead (svg-editor.md, SVG assets).
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
-import { isVideoCategory } from '@gladoffice/artboard/utils/video-categories'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** the editors templates open in */
 type TemplateEditor = 'slides' | 'web' | 'movie' | 'design'

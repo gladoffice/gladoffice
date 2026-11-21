@@ -91,7 +91,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * A settings file read back, with only the keys each category may hold (a key never
  * exported, or one of another category, is dropped); undefined when it is not one.
  */
-export function parseSettings(value: unknown): SettingsFile | undefined {
+function parseSettings(value: unknown): SettingsFile | undefined {
   if (!isRecord(value) || value[FORMAT_FIELD] !== FORMAT || !isRecord(value.categories))
     return undefined
   const categories: SettingsFile['categories'] = {}

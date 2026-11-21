@@ -3,7 +3,7 @@
 // Where template files and pictures are served (docs/spec/architecture.md, Templates and
 // Pictures site), without the catalogue: `@gladoffice/templates/pictures` serves hosts
 // that need picture URLs only (the style picker), so they never load the template index.
-import { isVideoCategory } from '@gladoffice/artboard/utils/video-categories'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 import { pictureSite } from '../scripts/picture-sites.mjs'
 
 // variables, not literals: the bundler must not resolve the folders as assets

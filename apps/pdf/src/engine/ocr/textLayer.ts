@@ -7,7 +7,7 @@ import type { OcrWord } from '@gladoffice/ocr';
 
 const TEXT_RENDER_MODE_INVISIBLE = 3;
 
-export type ImageRotation = 0 | 1 | 2 | 3;
+type ImageRotation = 0 | 1 | 2 | 3;
 
 /**
  * Matrix from "image space" (the recognised bitmap in points, origin

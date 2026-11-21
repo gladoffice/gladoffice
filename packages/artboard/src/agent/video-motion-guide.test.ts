@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { readGuide } from '@gladoffice/platform/op-catalog'
 import { designOpCatalogBody } from './design-ops'
 import { artboardGuideTopics } from './tools'
+import { keyframesGuide } from './keyframes-guide'
 import { dropVideoOps, registerVideoOps } from './video-ops'
 import {
   ARROW_POINTER_PATH,
@@ -66,7 +67,7 @@ describe('the video motion guide', () => {
       'Something turns',
       'Cross, then land',
       'never freezes',
-      'Pivot',
+      'Card flip',
     ])
       expect(VIDEO_MOTION_GUIDE).toContain(part)
     // about 60-90 lines of guidance, plus the two pointer pictures
@@ -139,6 +140,101 @@ describe('the video motion guide', () => {
       expect(VIDEO_MOTION_GUIDE, part).toContain(part)
     // the evidence goes with the passed/failed/not_run report
     expect(VIDEO_MOTION_GUIDE).toMatch(/must-have[^\n]*time[^\n]*FAIL/)
+  })
+
+  it('holds the hero round', () => {
+    // owner-approved 2026-11-21 (tmp/openmotion-compare, tmp/hero-experiment): aim for stunning
+    for (const part of [
+      // the story step: three different story lines, one bold; forms and techniques
+      'three story lines',
+      'one of them bold',
+      '| Form | Suits | Shots |',
+      'Techniques, for any form',
+      'becomes numbers',
+      // the hero form and its exemption, declared in the notes
+      'Hero form',
+      'the line hero',
+      // one anchor table for picture and sound
+      'anchors',
+      'One anchor table drives the picture and the sound',
+      // the frame-check loop, transitions at rest in rendered frames, the final output
+      'Frame-check loop, after every change',
+      '3-5',
+      'page transitions at rest',
+      'frames of the exported MP4 itself',
+      // the impact recipe
+      '80 ms of near-silence',
+      'for 2 frames',
+      'vignette and grain at 0',
+      'then stays still',
+      // springs, the user's words, generated tells (no ripple, no idle noise by default)
+      'damping',
+      'When the user says',
+      '0.7×',
+      'Looks generated',
+      'No ripple by default',
+      'only on a living thing',
+      // caused transitions with numbers
+      'through a button',
+      'object becomes the world',
+      'dip to dark',
+      'iris from the click',
+      'Worlds never cross-fade',
+      // video facts, data and captions
+      'H.264',
+      '15-25 %',
+      'one series in the accent',
+      '1.2-1.6 s',
+      'Group the words by tone',
+      'never a full-width bar',
+      // the light field, one cross-reference only
+      'addLightField',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    // one pointer: the light field's own section (feat/scene3d-light-field) is appended after the source
+    expect(VIDEO_MOTION_SOURCE.split('addLightField')).toHaveLength(2)
+    // the old advice the evidence calls generated is gone
+    expect(VIDEO_MOTION_GUIDE).not.toContain('Each click gets a ripple')
+    expect(VIDEO_MOTION_GUIDE).not.toContain('keeps a held subject or end card alive')
+  })
+
+  it('holds the v2 round', () => {
+    // owner-approved 2026-11-21 (tmp/openmotion-compare/DISSECTION.md, A: films 03, 06, 07, 08)
+    for (const part of [
+      // the match-cut relay: one circle, the cut kit, one spin across cuts
+      'match the circle',
+      'same centre and radius',
+      '2-frame dissolve of the subject only',
+      '4-frame flash from 0.22 to 0.02',
+      '6-frame thin echo ring',
+      'cubic-bezier(1/3, ω0·D/(3Δθ), 2/3, 1 − ω1·D/(3Δθ))',
+      // the hand-feel cursor
+      'bent 15-20 % of the distance',
+      '5-7 px past the target',
+      'within 0.35 s',
+      '0.85 in 90 ms',
+      'zoom^-0.4',
+      // the card flip in the Pivot slot; the hinge maths live in guide keyframes
+      'cubic-bezier(1/3, 0.04, 2/3, 0.96)',
+      '1.5, 1.0, 1.0, 0.75 s',
+      'wind-up of 23°',
+      'spring(0.65,7)',
+      'edge glint',
+      // the chart hover tour
+      'A hover tour: 3-5 stops of 0.5-1.0 s',
+      'drop to 30 %',
+      'to 17 %',
+      'one shared highlight bar',
+      'about 0.1 s late',
+      'tabular figures',
+      'at least 1.5 s',
+      // impact over a light ground
+      'only 0.16-0.30',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    expect(VIDEO_MOTION_GUIDE).not.toContain('**Pivot**')
+    expect(VIDEO_MOTION_GUIDE).not.toContain('a reveal into each target')
+    expect(keyframesGuide()).toContain('x = px - (px cos a - py sin a)')
   })
 
   it('names only ops the video catalog has', () => {

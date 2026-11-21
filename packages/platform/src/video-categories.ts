@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The template categories that open as a video document (docs/spec/video.md, 1), in a
-// module of their own so a host's card code (Home, the template library) reads them
-// without the page helpers.
+// The template categories that open as a video document (docs/spec/video.md, 1), in the
+// platform package so the shell's own code (Home's counts and cards) and the artboard
+// share one list without the editor entering the initial shell.
 
 /** the template categories that open as a video document */
 export const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
