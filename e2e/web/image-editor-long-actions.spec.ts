@@ -44,11 +44,15 @@ async function setup(page: Page) {
       },
       [ox + dx, oy + dy],
     )
-  /** a drag through the points given */
-  const path = async (...points: [number, number][]) => {
+  /** a press and a drag through the points given, the button still down */
+  const drag = async (...points: [number, number][]) => {
     await page.mouse.move(...(await at(...points[0]!)))
     await page.mouse.down()
     for (const point of points.slice(1)) await page.mouse.move(...(await at(...point)), { steps: 6 })
+  }
+  /** a drag through the points given */
+  const path = async (...points: [number, number][]) => {
+    await drag(...points)
     await page.mouse.up()
   }
   /** the History panel's names up to the current state */
@@ -78,13 +82,13 @@ async function setup(page: Page) {
   await path([-200, -110], [-120, -30])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
-  return { root, colour, path, done, choose, throttled }
+  return { root, colour, drag, path, done, choose, throttled }
 }
 
 test('image Patch shows a percentage and Cancel leaves the picture and its undo history unchanged', async ({
   page,
 }) => {
-  const { root, colour, path, done, choose, throttled } = await setup(page)
+  const { root, colour, drag, done, choose, throttled } = await setup(page)
   await choose('healing', 'patch')
   // the whole picture selected, so the blend takes a while
   await root.locator('[data-pe-canvas]').focus()
@@ -103,9 +107,11 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
     }).observe(notice, { childList: true, characterData: true, subtree: true })
   })
   const events = () => page.evaluate(() => (window as { longEvents?: string[] }).longEvents)
+  // dragged inside the selection: the source is to the right; the slowdown starts once the
+  // drag is done, so it slows the fill, not the pointer (coordinator decision, 2026-11-21)
+  await drag([-160, -70], [40, -70], [140, -70])
   await throttled(20, async () => {
-    // dragged inside the selection: the source is to the right
-    await path([-160, -70], [40, -70], [140, -70])
+    await page.mouse.up()
     await expect.poll(events, { timeout: 30_000 }).toEqual([expect.stringMatching(/^Filling… \d+\s?%$/), 'cancel'])
     await expect(root.locator('.pe-notice')).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
