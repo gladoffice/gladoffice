@@ -2135,9 +2135,10 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   the blur); its colour in eighths of the palette, one pre-drawn sprite each. Glows are
   drawn as they are. With `aperture` 0 nothing of it runs and the frame is drawn exactly as
   without it. Cost: at most three blur classes (the lesson of a six-layer depth of field
-  whose stroke batches multiplied), about 1 to 1.5 times the frame without it, never over
-  3 times (measured at 1080p: silk with a rack focus about the same, the orbit field 1.3
-  times, a 12 000-speck dust disc with bokeh 1.4 times).
+  whose stroke batches multiplied), never over 3 times the frame without it (measured at
+  1080p, mean over frames: silk with a rack focus 0.8 times, with its pieces split between
+  classes 1.2 times, the orbit field 1.6 times, a 12 000-speck dust disc with bokeh 1.6
+  times; the most for one frame 1.9 times).
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
   numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
