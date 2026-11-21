@@ -367,6 +367,8 @@
 
   .template-preview-stage {
     display: flex;
+    /* a flex item: without min-width 0 a long page strip (a video's scenes) widens it past the dialog */
+    min-width: 0;
     min-height: 0;
     flex: 1;
     flex-direction: column;
