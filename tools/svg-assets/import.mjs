@@ -217,8 +217,10 @@ function writeProvenance(provenanceFile, modificationsFile, entries) {
   const end = text.indexOf(LIST_END)
   if (start === -1 || end < start)
     throw new Error(`${modificationsFile} has no ${LIST_START} … ${LIST_END} list`)
-  const lines = Object.entries(sorted).map(([id, p]) => `${modificationLine(id, p)}\n`)
-  const next = `${text.slice(0, start + LIST_START.length)}\n${lines.join('')}${text.slice(end)}`
+  // a blank line on each side of the list, as Prettier writes Markdown
+  const lines = Object.entries(sorted).map(([id, p]) => modificationLine(id, p))
+  const list = lines.length ? `\n${lines.join('\n')}\n\n` : ''
+  const next = `${text.slice(0, start + LIST_START.length)}\n${list}${text.slice(end)}`
   if (writeIfChanged(modificationsFile, next)) wrote.push(modificationsFile)
   return wrote
 }

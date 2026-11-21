@@ -484,8 +484,10 @@ test('import records the provenance of a set-style asset and lists it in ASSET-M
     before.replace(
       '<!-- svg-set-styles:start -->\n',
       `<!-- svg-set-styles:start -->
+
 - \`${peeps.id}\` (RG2-D00): Open Peeps by Pablo Stanley (https://example.org/set/, CC0-1.0), \`Templates/Standing/hijab-woman.svg\`; re-cut and rigged for GladOffice, coloured with its official palette.
 - \`${humaaans.id}\` (RG2-D00): Humaaans by Pablo Stanley (https://example.org/set/, CC0-1.0), \`Templates/Standing/walker.svg\`; re-cut and rigged for GladOffice.
+
 `,
     ),
   )
