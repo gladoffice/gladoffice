@@ -49,6 +49,11 @@ export interface DomSourceOptions {
   /** controls left out (a selector): what is no command of its own */
   skip?: string
   /**
+   * A control's command id where its `data-command` is not its own: the rows of a menu that
+   * share one command and tell themselves apart by a `data-value` (Docs' Margins ▸ Normal)
+   */
+  idOf?: (control: HTMLElement) => string | undefined
+  /**
    * Commands with no control drawn now: shortcut-only and right-click-only ones, and controls
    * of parts not drawn (another ribbon tab), with `reveal` for those that have a place
    */
@@ -65,6 +70,12 @@ const SHARED =
  * a menu's or popover's button (`aria-haspopup` menu or true), whose click only opens what
  * holds the commands, as a submenu parent.
  */
+/** Whether a control is in a shared part inside `root` (a menu that `root` is itself is read). */
+function shared(control: Element, root: Element): boolean {
+  const part = control.closest(SHARED)
+  return !!part && part !== root && root.contains(part)
+}
+
 const PICKER =
   'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [data-picker]'
 
@@ -185,10 +196,10 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
         for (const command of menuBarCommands(menus).commands)
           add(noRun.has(command.id) ? { ...command, direct: false } : command, bar)
       for (const control of root?.querySelectorAll<HTMLElement>('[data-command]') ?? []) {
-        const id = control.dataset.command!
+        const id = options.idOf?.(control) ?? control.dataset.command!
         if (
           places.has(id) ||
-          control.closest(SHARED) ||
+          shared(control, root!) ||
           (options.skip && control.matches(options.skip)) ||
           !listed(control)
         )
