@@ -1548,6 +1548,61 @@ draws the video at each step and a labelled contact sheet`, `render --around dra
 action strip around a moment`, `render --every refuses more than 240 frames and a design
 that is not a video without --page`, `the MCP render takes every and attaches only the
 sheet`.
+  - **Cursor path** (video ops for the Alpha, 2026-11-21; a UI film's pointer moved like a
+    hand took about 25 hand-made steps). `cursorPath` (`agent/video-cursor.ts`, the motion in
+    `video/cursor-path.ts`) is a generator, not an element type: it writes a pointer's moves
+    as ordinary Custom motion steps (section 5, Keyframes effect) the user edits afterwards in
+    the keyframe lane. Fields: `id` (the cursor, usually the SVG asset `svg-cursor-arrow` or
+    `svg-cursor-hand`; any element), `stops` (2-32, in order), each `{x, y}` the tip in page px
+    as laid out (inside a camera group: before the camera moves it, so it lands on the button
+    at any zoom) with `at` (ms on the scene's clock the tip arrives; the first stop's and an
+    `appear` stop's: when it shows), `move` (ms the move takes; default from the distance `d`,
+    `450 + 0.7·d` within 500-1200), `hold` (ms it rests before the next move; default 400, 600
+    with a click, 300 on the first stop), `click` (a press 60 ms after it arrives), `appear` (it
+    shows there after a hidden gap instead of moving there) and `bend` (signed, −0.5-0.5 of the
+    distance); and optional `tip` ([x %, y %] of the picture; default from the picture: the
+    arrow 14.6, 7.8, the hand 43.8, 7, else the arrow's), `camera` (the group whose zoom it
+    counters; default every group it is in), `seed`, `bend` (0.17), `overshoot` (6 px),
+    `settle` (350 ms), `fade` (300 ms), `press` (0.85), `hideAfter` (1500 ms), `counter` (0.4)
+    and `tremor` (1 px). An `at` not after the stop before, or a move under 150 ms, is refused
+    (`out_of_range`), as is a `camera` the cursor is not in.
+    - The motion: each move a quadratic arc whose control point is `bend × d` off the chord's
+      middle, perpendicular, the sign alternating move by move (the path passes `bend/2 × d` off
+      the chord at its middle), its progress eased `lerp(smootherstep(u), easeOutCubic(u),
+      0.45)` so it slows late; it ends `overshoot` px past the stop along its approach (at most
+      5 % of the move) and eases back onto it within `settle`. A click's scale dips to `press`
+      over 90 ms (smoothstep) and comes back as e^(−15 s). It fades in over `fade` when it shows,
+      out `fade` after its last stop's hold, and out and in again around a rest longer than
+      `hideAfter` between the end of a stop's action (its settle, or its press coming back) and
+      the next move. Inside a camera group its scale is multiplied by zoom^−counter, the zoom
+      read from the groups' own sampled scale (`sampleTimeline`) at each moment, so a 2× camera
+      draws it 2^0.6 ≈ 1.5× as large instead of 2×; the press multiplies on top. The tip, not
+      the picture's corner, lands on each stop: the step's `origin` is the tip, so its scale
+      keeps the tip still.
+    - What it writes: one `keyframes` step (`params.cursorPath: "move"`, `origin` the tip) from
+      the first fade's start to the last fade's end, the motion sampled every 1/60 s and at
+      each change, then thinned (Ramer-Douglas-Peucker in time: linear keys within 0.75 px,
+      0.01 of scale and 0.03 of opacity; place and size do not count where it is hidden; the
+      fades' ends and the arrivals stay exact keys; the tolerance grows until at most 64 keys
+      remain), and one additive noise step (`params.cursorPath: "tremor"`, `add`, `noise` =
+      `tremor`, `noiseHz` 7, the op's `seed`) over the same span (none with `tremor` 0). Both
+      are automatic steps with `at`, so every renderer plays them as any Custom motion (the
+      sampler resamples a step at 60 fps, at most 240 frames, so a step longer than 4 s is
+      drawn from fewer frames). Calling the op again on the same cursor replaces the steps
+      marked `params.cursorPath`, never another step. The op returns `clicks`: the ms of each
+      press, where the agent puts a click sound and any ripple. Same input, same steps.
+    - Acceptance (`agent/video-cursor.test.ts`, `packages/cli/tests/design-video.test.ts`,
+      `packages/cli/tests/guide-completeness.test.ts`): `lands the tip on each stop, not the
+picture corner`, `bends each arc off the chord at mid-move`, `overshoots 5-7 px along the
+approach and settles within 0.35 s`, `dips the scale to 0.85 at 90 ms into a click and comes
+back`, `fades in before the first move and out after the last action, and hides in a long
+rest`, `an appear stop shows it at a new place after a hidden gap`, `counter-scales by
+zoom^-0.4 inside a 2x camera`, `takes the hand pointer tip from its picture`, `writes at most
+64 keyframes, even for many stops`, `replaces the steps it wrote before and keeps the
+others`, `is deterministic and adds about 1 px of seeded tremor`, `refuses an arrival before
+the stop before is reached and a camera it is not in`, `the video catalog and guide list
+cursorPath with its notes`, `cursorPath moves a pointer picture through its stops in the
+CLI`, `every numeric op field documents its unit and range`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 

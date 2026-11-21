@@ -3155,6 +3155,122 @@
         },
         "group": "arrange"
       },
+      "cursorPath": {
+        "fields": {
+          "bend": {
+            "maximum": 0.5,
+            "minimum": 0,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "camera": {
+            "type": "string"
+          },
+          "counter": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "fade": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "hideAfter": {
+            "maximum": 60000,
+            "minimum": 300,
+            "type": "number",
+            "unit": "ms"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "overshoot": {
+            "maximum": 40,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "press": {
+            "maximum": 1,
+            "minimum": 0.3,
+            "type": "number"
+          },
+          "seed": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "settle": {
+            "maximum": 2000,
+            "minimum": 50,
+            "type": "number",
+            "unit": "ms"
+          },
+          "stops": {
+            "items": {
+              "properties": {
+                "appear": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "bend": {
+                  "maximum": 0.5,
+                  "minimum": -0.5,
+                  "type": "number"
+                },
+                "click": {
+                  "type": "boolean"
+                },
+                "hold": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "move": {
+                  "maximum": 5000,
+                  "minimum": 150,
+                  "type": "number"
+                },
+                "x": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "required": true,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          },
+          "tip": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "unit": "%"
+          },
+          "tremor": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "video"
+      },
       "distributeElements": {
         "fields": {
           "axis": {
