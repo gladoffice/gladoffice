@@ -409,7 +409,7 @@ export function artboardPlayer(
         }
         return k
       }),
-      timing(time ? { ...s, add: undefined } : s, local, 'both'),
+      timing(time ? { ...s, add: undefined } : s, local, s.fwd ? 'forwards' : 'both'),
     )
     if (pausedAt !== null) a.pause()
     return a

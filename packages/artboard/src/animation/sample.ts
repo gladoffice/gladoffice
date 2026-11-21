@@ -201,7 +201,8 @@ export function sampleTimeline(
     const end = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
     const done = local >= end
     if (done && s.kind === 'exit') st.visible = false
-    if (!done || s.hold) {
+    // a step in sequence waits at the earlier step's frames (12.12)
+    if ((!done || s.hold) && !(s.fwd && local < 0)) {
       push(s, stepFrame(s, local))
       parts(s, local)
     }

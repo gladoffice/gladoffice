@@ -15,7 +15,8 @@ import {
 } from '../animation/effects'
 import { AT_MAX, validParams } from '../animation/params'
 import { stopsProblem } from '../animation/effects/chart-focus'
-import { listedSteps, moveStep } from '../animation/timeline'
+import { buildTimeline, listedSteps, moveStep, pageContext } from '../animation/timeline'
+import { sequenceClashes } from '../animation/sequence'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
@@ -27,6 +28,7 @@ import type {
   CanvasElement,
   DocTheme,
   ElementAnimation,
+  Page,
   ThemeColorSlot,
   TransitionEffect,
 } from '../types'
@@ -393,6 +395,13 @@ export function applySlideOp(
   const lenient = { bestEffort: !!context.bestEffort, warnings: [] as string[] }
   const warned = (r: OpRecord): OpRecord =>
     lenient.warnings.length ? { ...r, warnings: lenient.warnings } : r
+  /** a keyframes step that would show its first frame over an earlier step (custom-motion-extras.md 12.12) */
+  const clashes = (page: Page, el: CanvasElement) => {
+    for (const c of sequenceClashes(buildTimeline(page, pageContext(doc, page)).auto, el.id))
+      lenient.warnings.push(
+        `"${el.id}" step ${c.index} moves ${c.shared.join(', ')} like an earlier step and also ${c.fresh.join(', ')}: until it starts it shows its first frame over the earlier step; give it only the earlier step's fields, or move ${c.fresh.join(', ')} in a step of its own or on a wrapper group`,
+      )
+  }
   switch (op.op) {
     case 'setTransition': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -418,10 +427,11 @@ export function applySlideOp(
         ...effects,
         focusChecked(el, timed(fresh, timing, el.type, el.type === 'text', lenient)),
       ])
+      clashes(page, el)
       return warned({ op: op.op, id: el.id, index: effects.length })
     }
     case 'setAnimation': {
-      const { el } = element(doc, op.id)
+      const { el, page } = element(doc, op.id)
       const effects = effectsOf(el).map((a) => ({ ...a }))
       const was = effects[op.index]
       if (!was)
@@ -440,6 +450,7 @@ export function applySlideOp(
         timed(base, timing, el.type, el.type === 'text', lenient),
       )
       setEffects(el, effects)
+      clashes(page, el)
       return warned({ op: op.op, id: el.id })
     }
     case 'removeAnimation': {

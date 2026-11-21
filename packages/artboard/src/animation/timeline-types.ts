@@ -40,6 +40,11 @@ export interface Step {
   base?: number
   /** its end state stays once played (motion paths, the camera, scroll parallax) */
   hold?: true
+  /**
+   * it only moves fields an earlier step of its element moves: it waits at that step's frames,
+   * not at its own first frame (sequence.ts; custom-motion-extras.md 12.12)
+   */
+  fwd?: true
   /** its move adds to the other effects' (the camera, scroll parallax) */
   add?: true
   /**

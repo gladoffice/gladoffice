@@ -130,6 +130,7 @@ export function keyframesGuide(): string {
     '',
     'Timing:',
     "- Before its step starts, the element shows the step's first frame (the values at offset 0; a field first named later is at rest there), and after the step it keeps the last frame, as CSS animation-fill-mode both. The player, the preview, render --time and the video export agree. So an element that must look untouched until the motion names its rest values at offset 0, and one that must be unseen until then names opacity 0 at offset 0.",
+    "- Steps in sequence on one element: a later keyframes step that moves only fields an earlier step of the element moves waits at that step's frames until it starts. A later step that also moves a new field shows its first frame over the earlier step from the start (the op warns): move the new field in a step of its own or on a wrapper group.",
     '- In a video, outside its element time (setElementTime) the element is not drawn at all, whatever its steps.',
     "- at is ms on the scene's clock, from the scene's start, not from the element's time start: an element with time start 2000 and a step at 2500 moves 500 ms after it appears. Give at at or after the element's start; a step without at counts its delay from the element's start (or from the step before it).",
   ].join('\n')

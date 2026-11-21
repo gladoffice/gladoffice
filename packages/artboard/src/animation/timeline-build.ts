@@ -18,6 +18,7 @@ import { fnv1a } from './random'
 import { strokeOf, strokeRoute } from './parts'
 import { pathPoints } from './effects/path'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
+import { sequenceSteps } from './sequence'
 import { pressGroups, pressOrigin } from './press'
 import { isEffectSound, soundKey } from '../sound/sounds'
 import { DEFAULT_CONTEXT, type Step, type Timeline, type TimelineContext } from './timeline-types'
@@ -269,6 +270,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   // an effect sounds once: never again on its later paragraphs, members or chart parts
   for (const s of [...timeline.auto, ...timeline.clicks.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
+  // keyframes in sequence on one element wait at the earlier step's frames (12.12)
+  sequenceSteps(timeline.auto)
   const camera = [
     ...cameraSteps(page, ctx, autoEnd, clipped),
     ...transitionSteps(page, ctx),

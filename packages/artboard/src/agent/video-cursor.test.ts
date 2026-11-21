@@ -92,6 +92,40 @@ describe('cursorPath', () => {
     near(90 + y, 600)
   })
 
+  it('lands the tip on the page stop inside a camera group with an oversize ground', () => {
+    const doc: ArtboardDocument = {
+      ...createDocument({ name: 'Demo', width: 1920, height: 1080 }),
+      kind: 'video',
+    }
+    doc.pages[0]!.advanceAfter = 6000
+    const built = applyDesignOps(doc, [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'ground', x: -240, y: -140, width: 2400, height: 1360 },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'image', id: 'cur', x: 1500, y: 800, width: 32, height: 43 },
+      },
+      { op: 'groupElements', ids: ['ground', 'cur'], id: 'cam' },
+    ])
+    if ('failure' in built) throw new Error(JSON.stringify(built.failure))
+    // the group starts at the ground's corner; its children are placed from there
+    expect(built.doc.pages[0]!.elements[0]).toMatchObject({ x: -240, y: -140 })
+    const { at } = run(built.doc, {
+      stops: [
+        { x: 1500 + TIP[0]! + 16, y: 800 + TIP[1]! + 21.5, at: 500 },
+        { x: 960, y: 540, at: 1500, hold: 800 },
+      ],
+      tremor: 0,
+    })
+    const [x, y] = tipAt(at(2000))
+    near(1500 + x, 960)
+    near(800 + y, 540)
+  })
+
   it('bends each arc off the chord at mid-move', () => {
     const { at } = run(video(), { stops: TWO, tremor: 0 })
     const dur = moveTime(Math.hypot(800, 300))
