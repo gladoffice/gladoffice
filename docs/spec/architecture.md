@@ -1318,7 +1318,10 @@ the build check`), and when a build without the variable has no `dist/templates/
     leaves the clips to the network (browsers fetch video in ranges, which a cache cannot
     hold) and keeps the posters in the template cache. Not on `thumb0`: the style site's
     build rebuilds that site wholesale. A missing folder, or a missing file, is no error: a
-    card without a poster draws its live render. The production run keeps its manifest in
+    card without a poster draws its live render. A build (or dev server) whose checkout has no
+    poster in the folder asks for none (`GLADOFFICE_MOTION` empty, `hasMotionPreviews` in
+    `apps/web/config/template-site.ts`), so a build without the motion pack makes no request
+    that would 404 (batch36 E2E, 2026-11-21). The production run keeps its manifest in
     `packages/templates/src/motion-previews.json` (template id → `{ t, source }`: the poster
     time in ms and whether it came from the film's plan, automatically or was checked); the
     app does not read it. Without an entry the tool scores frames every 0.5 s (full: detail

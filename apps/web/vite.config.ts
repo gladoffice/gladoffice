@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
-import { templateSiteBase } from './config/template-site'
+import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -49,7 +49,13 @@ import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
-import { aiFillShipped, cutoutFiles, heavyFilesDev, ortFiles, speechFiles } from './config/heavy-files'
+import {
+  aiFillShipped,
+  cutoutFiles,
+  heavyFilesDev,
+  ortFiles,
+  speechFiles,
+} from './config/heavy-files'
 
 const require = createRequire(import.meta.url)
 // a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
@@ -106,6 +112,10 @@ export default defineConfig(({ command }) => ({
   define: {
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
+    ),
+    // the video templates' posters and clips are there (the motion pack); empty: none asked for
+    'import.meta.env.GLADOFFICE_MOTION': JSON.stringify(
+      hasMotionPreviews(resolve(repoRoot, 'packages/templates')) ? 'on' : '',
     ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),

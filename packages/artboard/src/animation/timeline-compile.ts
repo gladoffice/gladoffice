@@ -28,6 +28,8 @@ import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
 const SAMPLE_FPS = 60
+/** at most this many sampled keyframes a step: one minute at 60 fps (motion/principles.md 1.4) */
+const MAX_SAMPLES = 3600
 
 type CompileInput = Parameters<typeof compileEffect>
 
@@ -313,10 +315,10 @@ export function compileEffect(
   const segment = effect.curve ? easing('linear') : ease
   const whole = effect.curve ? ease : undefined
   const rate = fps || SAMPLE_FPS
-  const n = Math.max(2, Math.min(240, Math.ceil((a.duration / 1000) * rate)))
+  const n = Math.max(2, Math.min(MAX_SAMPLES, Math.ceil((a.duration / 1000) * rate)))
   // stepped: one keyframe at the start of each held frame (and the end), so a frame
   // shows for its whole 1/12 or 1/8 s whatever the duration
-  const frame = fps && n < 240 && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
+  const frame = fps && n < MAX_SAMPLES && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
