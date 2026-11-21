@@ -274,12 +274,12 @@ details:not([open]) > .menu-pop {
   }
 }
 /* Keep the native disclosure's contents painted throughout the popup's exit. */
-:is(.language-menu, .info-menu)::details-content {
+:is(.language-menu, .info-menu, .bar-menu)::details-content {
   transition: content-visibility 0.2s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-pop,
-  :is(.language-menu, .info-menu)::details-content {
+  :is(.language-menu, .info-menu, .bar-menu)::details-content {
     transition: none;
   }
 }
