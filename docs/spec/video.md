@@ -1236,7 +1236,8 @@ initial JS or another kind's first open.
   the user's material (footage as the hero, lower thirds, callouts, captions,
   picture-in-picture, device frames); and a software demo recipe (a screenshot in a camera
   group pushed to the area explained, a pointer moving along a keyframed path with holds,
-  click ripples). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
+  the interface's own reaction as the click's proof; a ripple only where that reaction is too
+  small to see, since the hero round). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
   `guide design video-motion`, the MCP `guide("design", "video-motion")` and the
   `gladoffice://guide/design/video-motion` resource (`guide design` and the MCP instructions
   point to it; the guide tool's topic list names it, within the tool-list budget), and as the
@@ -1276,6 +1277,58 @@ initial JS or another kind's first open.
     10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
     Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
     before it is described (`video-motion-guide.test.ts`: `holds round 2`).
+  Hero round (owner-approved 2026-11-21; `tmp/openmotion-compare/REPORT.md` and
+  `GAP-MATRIX.md` top-10 items 1-4, 9 and 10, `tmp/hero-experiment/RESULT.md`: a film made
+  by the old guide read as "animated slides"; more look-and-fix rounds lifted it, a one-shot
+  form had no place). The guide aims for a film a stranger stops for, not one that only passes
+  the lint, within its line budget (at most 90 lines with the light field section):
+  - **story step** (section 1): three story lines that are three different films, one bold,
+    one recommended; a form table (cuts between shots, the hero form, an object-to-object
+    chain or endless zoom or a frame that rebuilds: what each suits and how many shots) and a
+    list of techniques for any form; every adjective of the brief turned into numbers
+    (premium, energetic, calm, playful, cinematic);
+  - **hero form**: one continuous shot or one continuous transformation, declared with a
+    `hero` line in a scene's notes; the motion checker then leaves out `shot-length`,
+    `transition-kinds`, `hard-cuts`, `camera-kinds` and `camera-repeat` (motion/checker.md);
+    the shot table has a row per phase. A line points to the light field (section 14) for
+    glowing abstract light; that element's own section and recipes are its own;
+  - **anchors**: a column of the shot table, the ms where picture and sound meet; one anchor
+    table drives both;
+  - **frame-check loop** (section 2), mandatory: after every change, frames at the anchor
+    times (`render --time`, `render --around` across a seam) looked at before the next
+    change, until a cold look finds nothing (a hero film 3-5 rounds); rendered frames show
+    page transitions at rest (below, CLI), so seams are judged in the MP4 or built inside the
+    shots; before delivery, frames of the exported MP4 itself;
+  - **impact** (section 3): about 80 ms of near-silence before the hit, a full-frame white
+    flash for 2 frames decaying in about 60 ms, its sound peaking on the first white frame;
+    because the film look (section 11 of motion/film-post.md) draws over every element, a film
+    with a flash keeps the film's vignette and grain at 0 and draws its vignette as an element
+    under the flash; the title then stays still and the world behind it moves;
+  - **motion defaults** (section 4): spring damping ratios (1 none, 0.7-0.85 premium, 0.4-0.6
+    playful, under 0.3 cartoon; text, interface and opacity never bounce) and "when the user
+    says" changes ("too fast": camera moves at 0.7× speed; "like slides": enter through an
+    object; …);
+  - **looks generated** (section 5): loops on objects and text, creeping scale, bounce on
+    interface or text, a ring on every click, the same fade on every element, glow on what is
+    not light, filler particles, a gradient blob behind a centred title, pictograms of basic
+    shapes. Two of our own tips are reconciled with it: the additive noise step is for a living
+    thing only (was: keeps a held subject or end card alive), and the demo click has no ripple
+    by default (was: every click);
+  - **caused cuts with numbers** (section 6), all from groups, clip shapes and keyframes:
+    through a button, object becomes the world, carry across, colour flood, iris from the
+    click, dip to dark (brightness 1 to 0.6 over the last 3 frames, then a plain cut), whip;
+    worlds never cross-fade;
+  - **video facts** (section 8): a full-frame linear gradient on dark bands under H.264; a 5 %
+    accent vanishes after compression, so atmosphere layers sit at 15-25 %;
+  - **captions** (section 9): grouped by tone (2-3, 3-5, 4-6 words; a new caption at a pause
+    of 150 ms or more), the style chosen by the brightness behind, never a full-width bar;
+  - **data** (section 11, Chart): one series in the accent, labels on the data and no legend,
+    a count-up of 1.2-1.6 s that then holds, the chart as the next shot's ground.
+  The tool-neutral twin carries the same rules; its translations are made again from it
+  (styles-site.md, Prompt). The explainer guide calls a single-shot explainer the hero form
+  for an argument and adds the highlighted series (`video-motion-guide.test.ts`: `holds the
+  hero round`; `motion-check.test.ts`: `a declared hero film is not warned for shot length,
+  camera or transition variety`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a

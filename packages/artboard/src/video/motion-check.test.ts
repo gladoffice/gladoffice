@@ -332,6 +332,30 @@ describe('warnings', () => {
     expect(of(d, 'camera-repeat')).toMatchObject([{ scene: 2 }])
   })
 
+  it('a declared hero film is not warned for shot length, camera or transition variety', () => {
+    // video-motion guide 1, Hero form: one continuous shot (here 7 s) and a cut into the end card
+    const take = (notes?: string): Scene => ({
+      advanceAfter: 7000,
+      ...(notes ? { notes } : {}),
+      elements: [mover('a', 0, 7000)],
+    })
+    const checks = ['shot-length', 'transition-kinds', 'hard-cuts', 'camera-kinds', 'camera-repeat']
+    const found = (d: ReturnType<typeof doc>) =>
+      run(d)
+        .findings.filter((f) => checks.includes(f.check))
+        .map((f) => f.check)
+    const plain = found(doc([take(), take(), endCard()]))
+    expect(plain).toEqual(
+      expect.arrayContaining(['shot-length', 'transition-kinds', 'camera-kinds']),
+    )
+    expect(found(doc([take('hero'), take(), endCard()]))).toEqual([])
+    // the word in a sentence is not the line
+    expect(found(doc([take('a hero shot'), take(), endCard()]))).toEqual(plain)
+    // the rest still holds: a still stretch fails
+    const still: Scene = { advanceAfter: 4000, notes: 'hero', elements: [shape('s', 100)] }
+    expect(of(doc([still, endCard()]), 'still')).toMatchObject([{ level: 'fail' }])
+  })
+
   it('the same entrance on most texts warns', () => {
     const texts = [0, 1, 2, 3].map((i) =>
       text(`t${i}`, 'Word', [step({ effect: 'rise', at: i * 200 })], 100 + i * 150),

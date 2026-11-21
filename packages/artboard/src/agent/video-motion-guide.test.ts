@@ -141,6 +141,61 @@ describe('the video motion guide', () => {
     expect(VIDEO_MOTION_GUIDE).toMatch(/must-have[^\n]*time[^\n]*FAIL/)
   })
 
+  it('holds the hero round', () => {
+    // owner-approved 2026-11-21 (tmp/openmotion-compare, tmp/hero-experiment): aim for stunning
+    for (const part of [
+      // the story step: three different story lines, one bold; forms and techniques
+      'three story lines',
+      'one of them bold',
+      '| Form | Suits | Shots |',
+      'Techniques, for any form',
+      'becomes numbers',
+      // the hero form and its exemption, declared in the notes
+      'Hero form',
+      'the line hero',
+      // one anchor table for picture and sound
+      'anchors',
+      'One anchor table drives the picture and the sound',
+      // the frame-check loop, transitions at rest in rendered frames, the final output
+      'Frame-check loop, after every change',
+      '3-5',
+      'page transitions at rest',
+      'frames of the exported MP4 itself',
+      // the impact recipe
+      '80 ms of near-silence',
+      'for 2 frames',
+      'vignette and grain at 0',
+      'then stays still',
+      // springs, the user's words, generated tells (no ripple, no idle noise by default)
+      'damping',
+      'When the user says',
+      '0.7×',
+      'Looks generated',
+      'No ripple by default',
+      'only on a living thing',
+      // caused transitions with numbers
+      'through a button',
+      'object becomes the world',
+      'dip to dark',
+      'iris from the click',
+      'Worlds never cross-fade',
+      // video facts, data and captions
+      'H.264',
+      '15-25 %',
+      'one series in the accent',
+      '1.2-1.6 s',
+      'Group the words by tone',
+      'never a full-width bar',
+      // the light field, one cross-reference only
+      'addLightField',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    expect(VIDEO_MOTION_GUIDE.split('addLightField')).toHaveLength(2)
+    // the old advice the evidence calls generated is gone
+    expect(VIDEO_MOTION_GUIDE).not.toContain('Each click gets a ripple')
+    expect(VIDEO_MOTION_GUIDE).not.toContain('keeps a held subject or end card alive')
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {

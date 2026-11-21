@@ -28,7 +28,7 @@ export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
  * The guide with `{arrowSrc}` and `{handSrc}` where the pointer pictures go: the English a
  * translation is made from (the styles site's guide files, styles-site.md, Prompt).
  */
-export const VIDEO_MOTION_SOURCE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
+export const VIDEO_MOTION_SOURCE = `Motion for a video: read this before you make or rework a video's motion. Aim for a film a stranger stops for and would watch again, not one that only passes the lint. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
 
 ### 1. Treatment, before any op
 
@@ -36,7 +36,19 @@ Settle the brief first: who watches, where it plays, how long, and a must-have l
 
 A request of one sentence: pick the defaults and state them in the treatment instead of asking: social 10-20 s, promo 15-45 s, explainer 45-120 s; Douyin, Xiaohongshu, TikTok, Reels or Shorts mean vertical 9:16; sound on unless the user asks for silence. Never describe media you have not looked at: read the user's pictures and clips first.
 
+Story first: sketch three story lines that are three different films (each its own technique and form, not three wordings of one idea), make one of them bold (a form nobody asked for, a scale jump, a single shot), recommend one in a line and build that one. Techniques, for any form: an object becomes the next world, a scale jump (a detail to the whole), a mask reveal, a carry across the cut, type as the object, a count-up made physical, light that gathers and breaks.
+
+| Form | Suits | Shots |
+| --- | --- | --- |
+| cuts between shots (the default) | a promo, a demo, a list of points | 6-10 per 20 s |
+| hero: one continuous shot or one continuous transformation | an opener, a brand or abstract film, one reveal | 1, plus the end card |
+| object-to-object chain, endless zoom, or one frame that rebuilds | a process, a journey, a change of scale, a place over time | one per object, or 1-2 |
+
+Every adjective of the brief becomes numbers before the first op: premium = eases of 500-700 ms, springs damped 0.7-0.85, two colours and one accent, one move at a time; energetic = shots of 0.8-1.5 s, a cut on every bar, whips of 130-300 ms; calm = shots of 3-5 s, glides of 1.5-2.5 s, no overshoot; playful = springs damped 0.4-0.6, turns of 8-20°; cinematic = one light direction, vignette 0.3-0.4, camera moves of 1.5-3 s, three depth layers or more.
+
 Write six lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening; what changes for the viewer (what they grasp or feel after it that the words alone would not give).
+
+Hero form (one continuous shot or one continuous transformation from the opening to the end card): write the line hero in the first scene's notes (setNotes); design check then leaves out shot length, camera kinds, transition kinds and the plain-cut share, and the shot table gets one row per phase (build, gather, hit, release) instead of one per shot. Every other rule holds. Glowing abstract light: a light field (addLightField), if your ops have it (its own section, at the end).
 
 Four rules decide whether it reads as a film:
 - **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
@@ -46,21 +58,22 @@ Four rules decide whether it reads as a film:
 
 ### 2. Shot table, then lint it
 
-One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out, what to observe (what you watch for at normal speed to know the shot works; check each shot against it after design check). Lint:
+One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out, what to observe (what you watch for at normal speed to know the shot works; check each shot against it after design check), and its anchors (the ms where picture and sound meet: a landing and its hit, the silence before an impact). One anchor table drives the picture and the sound. Lint:
 - shots 1.5-4 s (warn over 6 s); a 20 s video has 6-10 shots, not 4 scenes;
 - at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
 - at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
-- 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots. An explainer or diagram video (one point proven by one diagram) follows guide video-explainer; built as a single shot, it is exempt from these shot rules.
+- 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots. An explainer or diagram video (one point proven by one diagram) follows guide video-explainer; built as a single shot, it is exempt from these shot rules, and a hero film from all but the third.
 
 Content right, motion still weak (rework these): a move in and out of equal size and length, so nothing lands; only a thumbnail or an icon moves while the frame stays a layout; the main action ends early and a slow push fills the rest of the shot.
 
-Order of work: build the riskiest shot first as a sample, then a rough pass of the whole film, then polish. In the rough pass, ask of every shot what the rest of it does after its main action ends.
+Order of work: build the riskiest shot first as a sample, then a rough pass of the whole film, then polish. In the rough pass, ask of every shot what the rest of it does after its main action ends. Frame-check loop, after every change: render the frames at the anchor times (render --time at each anchor, render --around across a seam or a fast move), look at them, and only then make the next change; stop when a cold look finds nothing to fix, not after a set number of rounds (a hero film takes 3-5). Rendered frames show page transitions at rest: a setTransition seam looks like a hard cut in them, so judge it in the exported MP4, or build a transition you must see inside the shots (a mask, a dive). Before delivery, look again at frames of the exported MP4 itself at the anchors.
 
 ### 3. Beat map
 
 With a library piece on the music lane, design read shows video.beats { bpm, beatsPerBar, firstBeat }: beat n is at firstBeat + n × 60000 / bpm ms on the video clock (subtract the scene's start for its own clock). Scene lengths are whole bars; cuts fall on a bar, landings on a beat. A move that must land on a hit starts 40-190 ms before it. Plan one acceleration (shots halving on the beat before the payoff) and one breath (a 0.3-0.75 s hold just before it). Give every step its absolute start with at.
 Sound: put a hit on the moment of contact or settling, not where the move starts; take a move and its sound from one beat or event time, never two separate numbers; keep most actions silent, and check that no earlier accent steals the target hit.
 Sound design: the timbre matches the material (paper, wood, metal, glass, water); a near-silence before a key moment lets it land; sound carries a cut (a pre-lap of the next shot's sound, or a tail across the cut); the instrument palette follows the style; the same sound on every hit reads as a machine gun, so vary each repeat with a sibling sound or a volume step, decided once by the hit's order, never at random per render (a sound clip has no pitch of its own).
+Impact (build, gather, hit, release): gather to one point over 0.6-1.2 s with leave; about 80 ms of near-silence right before the hit (no effect there, the hit on a rest of the music or the music ending at the gap); on the hit a full-frame white rect at opacity 1 for 2 frames, then down to 0 in about 60 ms (a soft glow at the centre fades over about 120 ms), its sound peaking on the first white frame. The film look draws over every element, so a film with a flash keeps setFilm vignette and grain at 0 and draws its vignette as an element under the flash (a full-frame rect, radial gradient fill, clear in the middle, black at 30-40 % in the corners). The title lands after the release and then stays still; the world behind it carries the motion.
 
 ### 4. Easing by role
 
@@ -71,18 +84,20 @@ In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment 
 - overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
-Keyframes extras (every field, easing and param: guide keyframes): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
+Keyframes extras (every field, easing and param: guide keyframes): params.origin turns a lid, a sign or a seesaw about its hinge; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce. A spring's damping z: 1 no bounce (text, interface and opacity never bounce), 0.7-0.85 a premium hint, 0.4-0.6 playful, under 0.3 a cartoon. An additive noise step (params.add, noise 4-8, noiseTurn 0.5-1) only on a living thing (a character breathing, a flame); on a held object, a title or an end card it looks generated.
+When the user says: "too fast": every push, pull and glide at 0.7× its speed (its length × 1.4), the cuts still on the bar; "too slow" or "boring": cut the waiting, not the moves (end a shot 0.3-0.5 s after its main action; one acceleration before the payoff); "like slides": enter the next shot through an object (section 6) and give every shot a subject that acts; "too busy": one hero move per shot, the rest smaller and 100-200 ms later, or gone; "cheap" or "bouncy": no overshoot on text or interface, springs damped 0.8-1; "no punch": the impact recipe (section 3).
 
 ### 5. Density
 
 - One hero move per shot; secondary moves smaller and 100-200 ms later; at most a third of the elements in motion at once.
-- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes: the subject drifts 1-2 % or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes, but its title does not move: the ground or the light behind it drifts 1-2 % or turns 1-3°, so nothing is still for more than about 1.2 s.
 - A landed phrase stays still: no float, pulse or creep. Hold means the phrase holds while the subject keeps moving; the life comes from the subject, the camera or the world behind.
+- Looks generated (avoid unless the brief asks for it): a float, breathe or pulse loop on an object or on text (characters excepted); a slow creeping scale over a held frame; bounce on interface or text; a ring on every click; every element fading up the same way; glow, bloom or a lens flare on what is not light; drifting particles as filler; a soft gradient blob behind a centred title and subline; a pictogram of a few basic shapes.
 
 ### 6. Transitions with a cause
 
 - The camera is a group (groupElements) with keyframes; its children move as one. A dive pushes it into an object in the last 20-30 % of the shot with leave: for a group centred at (gx, gy) and a target centred at (cx, cy), the last keyframe has x = (gx - cx) × Z, y = (gy - cy) × Z, with Z large enough that the target covers the frame; the next shot starts on the target's colour or picture.
-- An object of the shot grows past the frame, or a shape of the world (a page edge, a sail, a bar of the palette) crosses it, then a plain cut (setTransition none) on the beat.
+- Caused cuts from groups, clipShape and keyframes: **through a button** (the camera pushes to it for about 0.6 s, then the button scales up about 25 times in 0.35 s with leave, its fill the next shot's ground; cut once it covers the frame); **object becomes the world** (an object of the shot, or a shape of the world such as a page edge or a sail, grows over the frame in 0.5-0.7 s while the rest blurs to about 15 px; the next shot starts on its colour or picture); **carry across** (the subject leaves by one edge, its blur peaking at 6 px, and enters the next shot by the opposite edge at the same speed); **colour flood** (a circle of the next ground grows from the subject, r 0 to 142, in about 0.4 s); **iris from the click** (the next shot's full-frame group opens as a circle from the click point, cx and cy in %, in 150-250 ms); **dip to dark** (the outgoing camera group's brightness from 1 to 0.6 over the shot's last 3 frames, then setTransition none); **whip** (setTransition whip-pan, 130-300 ms, with a move the same way on both sides). Worlds never cross-fade.
 - setTransition push, wipe, circle (an iris from the middle), zoom, cover or uncover, each where something on screen already moves that way. Use fade and dissolve only into the end card or not at all.
 - A fast move is a blur: give its middle keyframe a blur of 8-16 px.
 - Masks: an element's clipShape (circle [r,cx,cy], ellipse [rx,ry,cx,cy], polygon, inset with round, in % of its box) animates in keyframes; on a full-frame group holding the next shot, a circle growing from r 0 to 142 is an iris from any point, moving cx and cy slides a window, a slanted polygon is a split screen.
@@ -98,20 +113,19 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 - A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
 - Keep a photo's scale under about 1.15 times its frame: library photos are 1536 px wide and go soft past it. Dive into a shape or a drawing, not into photo pixels.
-- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
-- One grade and grain for the whole film: setFilm (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.04-0.1, only over photos: on flat drawings it costs export time and file size for little), not filters photo by photo. Motion blur is on in the export: fast moves smear, so a whip needs no blur keyframes; setFilm sharp keeps text crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
+- One grade and grain for the whole film: setFilm (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.04-0.1, only over photos: on flat drawings it costs export time and file size for little), not filters photo by photo. Motion blur is on in the export: fast moves smear, so a whip needs no blur keyframes; setFilm sharp keeps text crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight. Video facts: a full-frame linear gradient on a dark ground bands after H.264 compression, so use a radial gradient or a solid ground with a local glow; an accent at 5 % opacity is gone after compression, so haze, light and texture layers sit at 15-25 %.
 - A drawn subject must look drawn by an illustrator, not a child, unless a naive style is the choice: name its style (editorial line art, technical or isometric at 45°/30°, naive), use at most three stroke weights (silhouette heaviest, details lightest), real proportions in one view, the two or three features that make each part recognisable, clean arcs and smooth curves (no lumpy circles), and draw silhouette first, details last.
-- Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes) or from real footage, so ask the user for footage when the subject has it.
+- Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes), from real footage (ask the user for it when the subject has it) or from a hero form (section 1).
 
 ### 9. The user's material
 
 - **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(video slot, sample: …)" or "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
-- **Captions**: setCaptions or addCaption, never typed into text boxes. The film must read with the sound off: nothing key is only heard, and narration always has captions.
+- **Captions**: setCaptions or addCaption, never typed into text boxes. The film must read with the sound off: nothing key is only heard, and narration always has captions. Group the words by tone (2-3 a caption for high energy, 3-5 for talk, 4-6 for calm, a new caption at each pause of 150 ms or more); pick the style by the brightness behind: plain white on dark, an outline on mid tones, a plate sized to the text at 30-40 % on a bright or busy ground, never a full-width bar.
 - **Vertical (9:16)**: resize the video (resizeDocument), then recompose each shot for the tall frame; never crop the wide one.
-- **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction.
-- **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
+- **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction. **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
 
 ### 10. Recipe: a software demo
 
@@ -120,19 +134,17 @@ Name every property a keyframes step animates in its first keyframe: one named l
    arrow: {arrowSrc}
    hand: {handSrc}
 3. One keyframes step moves the cursor along its path: a glide between stops, a reveal into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
-4. Each click gets a ripple: a circle shape with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (reveal, 500-600 ms), its at the click's time.
-5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened.
+4. The interface's reaction is the click's proof, on the next frame: the button presses to 0.96 for 120 ms, a menu opens, a value changes (a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened. No ripple by default; only where the reaction is too small to see, a circle outline centred on the tip, keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 (reveal, 500-600 ms), at the click's time.
 
 ### 11. Recipes: a subject that acts
 
 - **Travel**: x and y keys across 40-70 % of the frame with glide, turning 8-20° on the way; a follower (a tag, a shadow, a second part) takes the same keys 80-120 ms later and ends on an overshoot key.
-- **Tilted arrival**: rotate from -8° to 0° with settle as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: keyframes rotate 0 to 360 with linear over the shot.
+- **Tilted arrival**: rotate from -8° to 0° with settle as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: keyframes rotate 0 to 360 with linear over the shot. **Landing with overshoot**, keys only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
 - **Pivot**: a turn is about the element's centre. To turn about a hinge at (px, py) from the centre, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each key, one key per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.
-- **Landing with overshoot**, keys only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
-- **Chart**: bars grow from one shared zero baseline to their exact values, the numbers shown; reveal a comparison one item at a time; the motion never changes what the proportions say.
+- **Chart**: one series in the accent, the others grey; labels on the data (at a bar's end, a line's last point), no legend; bars grow from one shared zero baseline to their exact values, the numbers shown; a count-up runs 1.2-1.6 s, then holds; reveal a comparison one item at a time; the chart may become the next shot's ground; the motion never changes what the proportions say.
 - **Text as an object**: the one phrase rides with the subject or sits beside it; word-swap, text-rise or text-pop on that phrase; a camera rush over one giant word is a keyframed full-frame group.
 
-design check reports motion problems for videos; read its findings before you call the video done. Then look at the frames, one per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
+design check reports motion problems for videos; read its findings before you call the video done. Then go through the frame-check loop (section 2), one frame per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read, what just happened), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `
 
 /**
@@ -142,7 +154,7 @@ design check reports motion problems for videos; read its findings before you ca
  * the in-app agent and `guide design video-motion` keep the op-named guide. Change both
  * together: `video-motion-guide.test.ts` holds them to the same headings and numbers.
  */
-export const VIDEO_MOTION_NEUTRAL_SOURCE = `Motion for a video: read this before you make or rework a video's motion, whatever tool or code you animate with. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief.
+export const VIDEO_MOTION_NEUTRAL_SOURCE = `Motion for a video: read this before you make or rework a video's motion, whatever tool or code you animate with. Aim for a film a stranger stops for and would watch again, not one that only follows the rules. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief.
 
 ### 1. Treatment, before you animate
 
@@ -150,7 +162,19 @@ Settle the brief first: who watches, where it plays, how long, and a must-have l
 
 A request of one sentence: pick the defaults and state them in the treatment instead of asking: social 10-20 s, promo 15-45 s, explainer 45-120 s; Douyin, Xiaohongshu, TikTok, Reels or Shorts mean vertical 9:16; sound on unless the user asks for silence. Never describe media you have not looked at: read the user's pictures and clips first.
 
+Story first: sketch three story lines that are three different films (each its own technique and form, not three wordings of one idea), make one of them bold (a form nobody asked for, a scale jump, a single shot), recommend one in a line and build that one. Techniques, for any form: an object becomes the next world, a scale jump (a detail to the whole), a mask reveal, a carry across the cut, type as the object, a count-up made physical, light that gathers and breaks.
+
+| Form | Suits | Shots |
+| --- | --- | --- |
+| cuts between shots (the default) | a promo, a demo, a list of points | 6-10 per 20 s |
+| hero: one continuous shot or one continuous transformation | an opener, a brand or abstract film, one reveal | 1, plus the end card |
+| object-to-object chain, endless zoom, or one frame that rebuilds | a process, a journey, a change of scale, a place over time | one per object, or 1-2 |
+
+Every adjective of the brief becomes numbers before you animate: premium = eases of 500-700 ms, springs damped 0.7-0.85, two colours and one accent, one move at a time; energetic = shots of 0.8-1.5 s, a cut on every bar, whips of 130-300 ms; calm = shots of 3-5 s, glides of 1.5-2.5 s, no overshoot; playful = springs damped 0.4-0.6, turns of 8-20°; cinematic = one light direction, vignette 0.3-0.4, camera moves of 1.5-3 s, three depth layers or more.
+
 Write six lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening; what changes for the viewer (what they grasp or feel after it that the words alone would not give).
+
+Hero form (one continuous shot or one continuous transformation from the opening to the end card): say so in the treatment; the shot-length, camera-variety, transition-variety and plain-cut rules below then do not apply, and the shot table gets one row per phase (build, gather, hit, release) instead of one per shot. Every other rule holds.
 
 Four rules decide whether it reads as a film:
 - **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
@@ -160,21 +184,22 @@ Four rules decide whether it reads as a film:
 
 ### 2. Shot table, then lint it
 
-One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out, what to observe (what you watch for at normal speed to know the shot works; check each shot against it once the film plays). Lint:
+One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out, what to observe (what you watch for at normal speed to know the shot works; check each shot against it once the film plays), and its anchors (the ms where picture and sound meet: a landing and its hit, the silence before an impact). One anchor table drives the picture and the sound. Lint:
 - shots 1.5-4 s (warn over 6 s); a 20 s video has 6-10 shots, not 4 scenes;
 - at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
 - at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
-- 3-5 kinds of transition, at most a third plain cuts, no cross-fade or dissolve between two shots.
+- 3-5 kinds of transition, at most a third plain cuts, no cross-fade or dissolve between two shots. A hero film is exempt from all of these but the third.
 
 Content right, motion still weak (rework these): a move in and out of equal size and length, so nothing lands; only a thumbnail or an icon moves while the frame stays a layout; the main action ends early and a slow push fills the rest of the shot.
 
-Order of work: build the riskiest shot first as a sample, then a rough pass of the whole film, then polish. In the rough pass, ask of every shot what the rest of it does after its main action ends.
+Order of work: build the riskiest shot first as a sample, then a rough pass of the whole film, then polish. In the rough pass, ask of every shot what the rest of it does after its main action ends. Frame-check loop, after every change: render the frames at the anchor times (one frame at each anchor, a strip of frames across a seam or a fast move), look at them, and only then make the next change; stop when a cold look finds nothing to fix, not after a set number of rounds (a hero film takes 3-5). A tool that renders single frames may show page transitions at rest, so a seam looks like a hard cut in them: judge it in the exported video, or build a transition you must see inside the shots (a mask, a dive). Before delivery, look again at frames of the exported video file itself at the anchors.
 
 ### 3. Beat map
 
 With music, find its tempo (bpm), its beats per bar and the time of its first beat: beat n is at firstBeat + n × 60000 / bpm ms on the video's clock (subtract a scene's start for its own clock). Scene lengths are whole bars; cuts fall on a bar, landings on a beat. A move that must land on a hit starts 40-190 ms before it. Plan one acceleration (shots halving on the beat before the payoff) and one breath (a 0.3-0.75 s hold just before it). Give every move its absolute start time from the beat map.
 Sound: put a hit on the moment of contact or settling, not where the move starts; take a move and its sound from one beat or event time, never two separate numbers; keep most actions silent, and check that no earlier accent steals the target hit.
 Sound design: the timbre matches the material (paper, wood, metal, glass, water); a near-silence before a key moment lets it land; sound carries a cut (a pre-lap of the next shot's sound, or a tail across the cut); the instrument palette follows the style; the same sound on every hit reads as a machine gun, so vary each repeat with a sibling sound or a volume step, decided once by the hit's order, never at random per render.
+Impact (build, gather, hit, release): gather to one point over 0.6-1.2 s with an ease-in; about 80 ms of near-silence right before the hit (no effect there, the hit on a rest of the music or the music ending at the gap); on the hit a full-frame white layer at opacity 1 for 2 frames, then down to 0 in about 60 ms (a soft glow at the centre fades over about 120 ms), its sound peaking on the first white frame. Draw the flash above everything, the vignette and the grain included: under them it turns grey (where a tool's film look draws over every layer, set its vignette and grain to 0 and draw the vignette as a layer under the flash: a full-frame radial gradient, clear in the middle, black at 30-40 % in the corners). The title lands after the release and then stays still; the world behind it carries the motion.
 
 ### 4. Easing by role
 
@@ -185,22 +210,24 @@ Ease each segment of a move by its role (in most tools the easing on a keyframe 
 - a slight overshoot or a gentle spring: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (ease-in out of one shot, ease-out into the next) so the speed matches.
-More: turn a lid, a sign or a seesaw about its hinge (put the transform origin there); a small noise added on top (4-8 px, 0.5-1° of turn) keeps a held subject or end card alive; something flying along a path turns to point where it flies (a rocket, an arrow); spring, back and elastic easings only for the few landings that bounce.
+More: turn a lid, a sign or a seesaw about its hinge (put the transform origin there); something flying along a path turns to point where it flies (a rocket, an arrow); spring, back and elastic easings only for the few landings that bounce. A spring's damping ratio: 1 no bounce (text, interface and opacity never bounce), 0.7-0.85 a premium hint, 0.4-0.6 playful, under 0.3 a cartoon. A small noise added on top (4-8 px, 0.5-1° of turn) only on a living thing (a character breathing, a flame); on a held object, a title or an end card it looks generated.
+When the user says: "too fast": every push, pull and glide at 0.7× its speed (its length × 1.4), the cuts still on the bar; "too slow" or "boring": cut the waiting, not the moves (end a shot 0.3-0.5 s after its main action; one acceleration before the payoff); "like slides": enter the next shot through an object (section 6) and give every shot a subject that acts; "too busy": one hero move per shot, the rest smaller and 100-200 ms later, or gone; "cheap" or "bouncy": no overshoot on text or interface, springs damped 0.8-1; "no punch": the impact recipe (section 3).
 
 ### 5. Density
 
 - One hero move per shot; secondary moves smaller and 100-200 ms later; at most a third of the elements in motion at once.
-- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes: the subject drifts 1-2 % or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes, but its title does not move: the ground or the light behind it drifts 1-2 % or turns 1-3°, so nothing is still for more than about 1.2 s.
 - A landed phrase stays still: no float, pulse or creep. Hold means the phrase holds while the subject keeps moving; the life comes from the subject, the camera or the world behind.
+- Looks generated (avoid unless the brief asks for it): a float, breathe or pulse loop on an object or on text (characters excepted); a slow creeping scale over a held frame; bounce on interface or text; a ring on every click; every element fading up the same way; glow, bloom or a lens flare on what is not light; drifting particles as filler; a soft gradient blob behind a centred title and subline; a pictogram of a few basic shapes.
 
 ### 6. Transitions with a cause
 
 - The camera is a group that holds the whole shot and moves as one. A dive pushes it into an object in the last 20-30 % of the shot with an ease-in: for a group centred at (gx, gy), scaled by Z about its centre, and a target centred at (cx, cy), the last keyframe moves it by x = (gx - cx) × Z, y = (gy - cy) × Z, with Z large enough that the target covers the frame; the next shot starts on the target's colour or picture.
-- An object of the shot grows past the frame, or a shape of the world (a page edge, a sail, a bar of the palette) crosses it, then a hard cut on the beat.
+- Caused cuts from groups, clip shapes and keyframes: **through a button** (the camera pushes to it for about 0.6 s, then the button scales up about 25 times in 0.35 s with an ease-in, its fill the next shot's ground; cut once it covers the frame); **object becomes the world** (an object of the shot, or a shape of the world such as a page edge or a sail, grows over the frame in 0.5-0.7 s while the rest blurs to about 15 px; the next shot starts on its colour or picture); **carry across** (the subject leaves by one edge, its blur peaking at 6 px, and enters the next shot by the opposite edge at the same speed); **colour flood** (a circle of the next ground grows from the subject, radius 0 to 142 %, in about 0.4 s); **iris from the click** (the next shot's full-frame group opens as a circle from the click point, its centre in %, in 150-250 ms); **dip to dark** (the outgoing shot's brightness from 1 to 0.6 over its last 3 frames, then a hard cut); **whip** (a whip-pan transition, 130-300 ms, with a move the same way on both sides). Worlds never cross-fade.
 - Push, wipe, iris (a circle opening from the middle), zoom, cover or uncover transitions, each where something on screen already moves that way. Use a cross-fade or dissolve only into the end card or not at all.
 - A fast move is a blur: give its middle keyframe a blur of 8-16 px.
 - Masks: an animated clip shape (a circle, an ellipse, a polygon, a rounded inset, in % of the element's box); on a full-frame group holding the next shot, a circle growing from radius 0 to 142 % is an iris from any point, moving its centre slides a window, a slanted polygon is a split screen.
-- Blend: screen for light leaks and glows, multiply for duotones, overlay or soft-light for washes.
+- Blend: screen for light leaks and glows, additive (plus-lighter) for overlapping beams and rays, multiply for duotones, overlay or soft-light for washes.
 
 ### 7. Type as motion
 
@@ -212,20 +239,19 @@ Give every property a move animates a value in its first keyframe: one that firs
 
 - A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
 - Keep a photo's scale under about 1.15 times its frame: a photo about 1536 px wide goes soft past it. Dive into a shape or a drawing, not into photo pixels.
-- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
-- One grade and grain for the whole film (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.04-0.1, only over photos: on flat drawings it costs export time and file size for little), not filters photo by photo. Export with motion blur where you can: fast moves smear, so a whip needs no blur keyframes; keep text out of the grade and the blur so it stays crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
+- One grade and grain for the whole film (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.04-0.1, only over photos: on flat drawings it costs export time and file size for little), not filters photo by photo. Export with motion blur where you can: fast moves smear, so a whip needs no blur keyframes; keep text out of the grade and the blur so it stays crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight. Video facts: a full-frame linear gradient on a dark ground bands after H.264 compression, so use a radial gradient or a solid ground with a local glow; an accent at 5 % opacity is gone after compression, so haze, light and texture layers sit at 15-25 %.
 - A drawn subject must look drawn by an illustrator, not a child, unless a naive style is the choice: name its style (editorial line art, technical or isometric at 45°/30°, naive), use at most three stroke weights (silhouette heaviest, details lightest), real proportions in one view, the two or three features that make each part recognisable, clean arcs and smooth curves (no lumpy circles), and draw silhouette first, details last.
-- Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart) or from real footage, so ask the user for footage when the subject has it.
+- Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart), from real footage (ask the user for it when the subject has it) or from a hero form (section 1).
 
 ### 9. The user's material
 
 - **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim it (in point, speed, fades) and cut it into shots; a clip plays by itself while it shows. A place left for the user's own picture or clip gets their material, never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (an inset clip, top, right, bottom, left in %, from [0, 100, 0, 0] to [0, 0, 0, 0], ease-out, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
-- **Captions**: real captions (a subtitle track or the tool's captions), never typed into text boxes. The film must read with the sound off: nothing key is only heard, and narration always has captions.
+- **Captions**: real captions (a subtitle track or the tool's captions), never typed into text boxes. The film must read with the sound off: nothing key is only heard, and narration always has captions. Group the words by tone (2-3 a caption for high energy, 3-5 for talk, 4-6 for calm, a new caption at each pause of 150 ms or more); pick the style by the brightness behind: plain white on dark, an outline on mid tones, a plate sized to the text at 30-40 % on a bright or busy ground, never a full-width bar.
 - **Vertical (9:16)**: make the video vertical, then recompose each shot for the tall frame; never crop the wide one.
-- **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction.
-- **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
+- **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction. **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
 
 ### 10. Recipe: a software demo
 
@@ -234,19 +260,17 @@ Give every property a move animates a value in its first keyframe: one that firs
    arrow: {arrowSrc}
    hand: {handSrc}
 3. One animation moves the cursor along its path: an ease-in-out glide between stops, an ease-out into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
-4. Each click gets a ripple: a circle with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (ease-out, 500-600 ms), starting at the click's time.
-5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text appears at that moment), and a caption or a label of a few words names what just happened.
+4. The interface's reaction is the click's proof, on the next frame: the button presses to 0.96 for 120 ms, a menu opens, a value changes (a new picture or text appears at that moment), and a caption or a label of a few words names what just happened. No ripple by default; only where the reaction is too small to see, a circle outline centred on the tip, keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 (ease-out, 500-600 ms), starting at the click's time.
 
 ### 11. Recipes: a subject that acts
 
 - **Travel**: x and y keyframes across 40-70 % of the frame with an ease-in-out glide, turning 8-20° on the way; a follower (a tag, a shadow, a second part) takes the same keyframes 80-120 ms later and ends on an overshoot.
-- **Tilted arrival**: rotate from -8° to 0° with an ease-out as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: rotate 0 to 360 linearly over the shot.
+- **Tilted arrival**: rotate from -8° to 0° with an ease-out as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: rotate 0 to 360 linearly over the shot. **Landing with overshoot**, keyframes only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
 - **Pivot**: a turn is about the element's centre. To turn about a hinge at (px, py) from the centre, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each keyframe, one keyframe per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.
-- **Landing with overshoot**, keyframes only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
-- **Chart**: bars grow from one shared zero baseline to their exact values, the numbers shown; reveal a comparison one item at a time; the motion never changes what the proportions say.
+- **Chart**: one series in the accent, the others grey; labels on the data (at a bar's end, a line's last point), no legend; bars grow from one shared zero baseline to their exact values, the numbers shown; a count-up runs 1.2-1.6 s, then holds; reveal a comparison one item at a time; the chart may become the next shot's ground; the motion never changes what the proportions say.
 - **Text as an object**: the one phrase rides with the subject or sits beside it; a swap, rise or pop on that phrase; a camera rush over one giant word is a full-frame group moving past it.
 
-Check the film before you call it done: look for the motion problems above, then at the frames, one per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: your checks of the motion, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
+Check the film before you call it done: look for the motion problems above, then go through the frame-check loop (section 2), one frame per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read, what just happened), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: your checks of the motion, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `
 
 /** a text of the guide, English or translated, with its pointer pictures in place */
