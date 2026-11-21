@@ -38,7 +38,7 @@ import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
-import { videoTemplateTaken } from '../components/video/template-taken'
+import { videoTemplateTaken } from '../utils/template-taken'
 import {
   contentDeck,
   decidedRoles,

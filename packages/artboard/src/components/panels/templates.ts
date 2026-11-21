@@ -19,7 +19,7 @@ import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../
 import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
-import { videoTemplateTaken } from '../video/template-taken'
+import { videoTemplateTaken } from '../../utils/template-taken'
 
 // ───────────────────────────── apply template
 
