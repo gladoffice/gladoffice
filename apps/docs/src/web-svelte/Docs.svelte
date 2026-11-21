@@ -157,7 +157,6 @@
         m.source({
           root: () => root,
           lang: () => lang,
-          ai: () => aiAvailable,
           documentCommands: () => vm.documentCommands,
         }),
       )}

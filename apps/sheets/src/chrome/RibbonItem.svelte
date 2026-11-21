@@ -117,6 +117,7 @@
         <MenuSelect
           cover
           command={dataCommand(item)}
+          picker={item.values}
           label={text(item.label)}
           options={menu(item.options)}
           onPick={pickWith(item.pick)}
@@ -147,6 +148,7 @@
       <MenuSelect
         cover
         command={dataCommand(item)}
+        picker={item.values}
         label={text(item.label)}
         options={menu(item.options)}
         onPick={pickWith(item.pick)}
@@ -173,6 +175,7 @@
   {:else if item.kind === 'select'}
     <MenuSelect
       command={dataCommand(item)}
+      picker={item.values}
       className={item.wide ? 'select-like' : 'select-like compact'}
       label={text(item.label)}
       tip={text(item.tip)}

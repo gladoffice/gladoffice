@@ -601,6 +601,7 @@
           disabled={!writable}
           aria-label={t('ribbonHighlightColors')}
           aria-expanded={menu === 'highlight'}
+          aria-haspopup="true"
           data-command="home.highlight"
           onclick={() => toggleMenu('highlight')}><ReviewIcon kind="Caret" size={10} /></button
         >
