@@ -14,15 +14,3 @@ export function isEditableTarget(target: EventTarget | null | undefined): boolea
   const host = el.closest('[contenteditable]')
   return !!host && host.getAttribute('contenteditable')?.toLowerCase() !== 'false'
 }
-
-/**
- * Whether an editor mounted in the shell page (Music, the picture editor, SVG) takes a key
- * press: focus inside `root` or on nothing (the page's body), the editor shown (no other tab
- * in front), not in a modal dialog, and no handler took the press before.
- */
-export function editorKeyTarget(event: KeyboardEvent, root: Element | null | undefined): boolean {
-  if (event.defaultPrevented || !root?.isConnected || root.checkVisibility?.() === false) return false
-  const target = event.target
-  if (target instanceof Node && target !== root.ownerDocument.body && !root.contains(target)) return false
-  return !(target instanceof Element && target.closest('[aria-modal="true"]'))
-}
