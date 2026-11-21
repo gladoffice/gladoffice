@@ -5,24 +5,28 @@
  * the background music picker does (BackgroundMusicDialog). Browser only; loaded on use.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
+import type { AudioClip } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, stereo } from '../media/backgroundMusic'
 import { tempoOf } from '../video/beats'
 import type { ResolvedAudio } from './op-common'
 
-export async function libraryPieceAudio(id: string): Promise<ResolvedAudio> {
+/** piece `id` as MP3, whole or only its first `seconds` */
+export async function libraryPieceAudio(id: string, seconds?: number): Promise<ResolvedAudio> {
   const [{ LibraryFiles }, { PreviewPlayer }, { encodeAudio }] = await Promise.all([
     import('@gladoffice/music-library/files'),
     import('@gladoffice/music-library/view'),
     import('@gladoffice/music/audio-encode'),
   ])
   const files = new LibraryFiles()
-  const meta = (await files.catalog()).pieces.find((p) => p.id === id)
+  // the piece is fetched beside the catalog, not after it
+  const [catalog, text] = await Promise.all([files.catalog(), files.piece(id)])
+  const meta = catalog.pieces.find((p) => p.id === id)
   if (!meta) throw new Error(`no music library piece "${id}"`)
-  const doc = JSON.parse(await files.piece(id)) as MusicDoc
+  const doc = JSON.parse(text) as MusicDoc
   const player = new PreviewPlayer()
   try {
-    const { left, right, sampleRate } = await player.render(doc)
+    const { left, right, sampleRate } = await player.render(doc, undefined, seconds)
     const bytes = await encodeAudio(stereo([left, right], sampleRate), 'mp3')
     return {
       src: `data:${MUSIC_MIME};base64,${toBase64(bytes)}`,
@@ -34,3 +38,22 @@ export async function libraryPieceAudio(id: string): Promise<ResolvedAudio> {
     player.dispose()
   }
 }
+
+/**
+ * The seconds of `piece` that `clips` play (docs/spec/video.md, 1, Templates with sound and
+ * captions): to the furthest clip end in the source (`offset + duration × rate`), rounded up
+ * to a second; undefined, the whole piece, when a clip of it loops (a loop repeats the
+ * source's end).
+ */
+export function pieceSeconds(clips: readonly AudioClip[], piece: string): number | undefined {
+  const of = clips.filter((c) => c.piece === piece)
+  if (!of.length || of.some((c) => c.loop)) return undefined
+  const rate = (c: AudioClip) => (c.rate && c.rate > 0 ? c.rate : 1)
+  return Math.ceil(Math.max(...of.map((c) => (c.offset ?? 0) + c.duration * rate(c))) / 1000)
+}
+
+/** a template's library pieces, each rendered only as far as its clips in `music` play */
+export const templatePieceAudio =
+  (music: readonly AudioClip[]) =>
+  (piece: string): Promise<ResolvedAudio> =>
+    libraryPieceAudio(piece, pieceSeconds(music, piece))

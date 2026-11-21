@@ -31,6 +31,7 @@
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
+  import { templateMusicReady } from '../template-music-wait.svelte'
   import { FORMATS, PPTX, videoNotice, type Format } from './export-formats'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
@@ -316,6 +317,8 @@
     try {
       // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
       await nextPaint()
+      // a template's music still on its way joins first: never a silent video (video.md, 1)
+      await templateMusicReady()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       const name = safeFileName(doc.name)

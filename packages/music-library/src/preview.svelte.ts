@@ -155,14 +155,18 @@ export class PreviewPlayer implements PreviewControl {
   private renderId = 0
 
   /**
-   * Renders a piece whole, in the preview's Worker (background music); `progress` hears
-   * the share done (0 to 1) as it goes.
+   * Renders a piece whole, in the preview's Worker (background music), or only its first
+   * `seconds`; `progress` hears the share done (0 to 1) as it goes.
    */
-  render(doc: MusicDoc, progress?: (done: number) => void): Promise<RenderedPiece> {
+  render(
+    doc: MusicDoc,
+    progress?: (done: number) => void,
+    seconds?: number,
+  ): Promise<RenderedPiece> {
     const id = ++this.renderId
     return new Promise((resolve, reject) => {
       this.renders.set(id, { resolve, reject, progress })
-      this.send({ type: 'render', id, doc })
+      this.send({ type: 'render', id, doc, ...(seconds !== undefined ? { seconds } : {}) })
     })
   }
 

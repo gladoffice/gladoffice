@@ -231,13 +231,33 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     use as the background music picker renders it (the music library's preview
     synthesizer, MP3, `agent/video-audio.ts`, through `video/template-music.ts` and
     `components/video/template-music.ts`), loaded only when the template has one, never
-    in Design's or Slides' first open (2, Budgets); until it is ready the clip is not in the document, and when it cannot be
+    in Design's or Slides' first open (2, Budgets). A piece renders only as far as its clips
+    play (`offset + duration × rate`, rounded up to a second; the whole piece when a clip of
+    it loops), and the catalog and the piece are fetched together, which cuts the render and
+    the MP3 encoding by the share of the piece left out (2026-11-21: a 28 s clip of a 69 s
+    piece took 27 s in a dev server, over half of it rendering and encoding the 41 s no one
+    hears). Until it is ready the clip is not in the document, but from the moment the
+    template is applied the Music lane shows it at its place, its name on the same block,
+    dimmed and pulsing with a spinner, busy, not selectable
+    (`components/template-music-wait.svelte.ts`, `components/template-taken.ts`
+    `startTemplateMusic`, for every music the template takes on use), and while the state
+    that applied the template is in the history. Play started before it is ready plays the
+    rest, and the clip joins the sound at the playhead when it arrives (`previewAudio().join`:
+    any clip that joins the document while it plays is scheduled from the playhead). An
+    export (the Export dialog, the workspace control's `exportAs`) waits for it first, so a
+    video is never exported without its music. When it cannot be
     rendered it stays out and the editor says "The music could not be added." The
     rendered clip joins the step that applied the template (2026-11-13): that state and
     every state after it in the history take it, each clip once, so undoing the apply
     takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
     was undone before it arrived, or another template was applied since (a token from
-    `templateApplied`, `editor.amendFrom`); the document is then unsaved.
+    `templateApplied`, `editor.amendFrom`); the document is then unsaved. Tests: `shows the
+template music clip loading in its lane at once, until it joins`, `an undone apply shows no
+loading music` (`components/template-taken.test.ts`), `a clip that joins while playing is
+scheduled from the playhead` (`video/preview-audio.test.ts`), `an export waits for the
+template music and exports it` (`components/dialogs/ExportDialog-motion.test.ts`), `renders a
+library piece only as far as the clip plays` (`agent/video-audio.test.ts`), `renders a library
+piece only as far as it is asked` (`packages/music-library/tests/preview.test.ts`).
   - **Keeping content**: a video does not keep its content in a template (owner
     decision, 2026-11-21): another template's scenes, timing and music do not fit it. A
     video with content asks "Use this template" with two choices only: "Replace the whole

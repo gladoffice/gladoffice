@@ -117,12 +117,16 @@ export function clipGain(clip: AudioClip, t: number): number {
 
 /**
  * The preview's audio: `start(clips, playhead)` schedules what plays from the playhead (ms,
- * moved on by the time decoding takes), `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
+ * moved on by the time decoding takes), `join(clips, playhead)` schedules only the clips
+ * this play has not (one that joined the document while it plays: a template's music
+ * arriving), `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
  */
 export function previewAudio() {
   let ctx: AudioContext | null = null
   let playing: { source: AudioBufferSourceNode; gains: GainNode[] }[] = []
   let run = 0
+  /** the clips this play has scheduled, by id */
+  let scheduled = new Set<string>()
   const buffers = new WeakMap<ClipSamples, AudioBuffer>()
   const bufferOf = (c: AudioContext, s: ClipSamples): AudioBuffer => {
     let b = buffers.get(s)
@@ -145,74 +149,82 @@ export function previewAudio() {
       }
     }
     playing = []
+    scheduled = new Set()
+  }
+  /** what plays of `clips` (those this play has not scheduled) from `playhead` */
+  async function join(all: readonly AudioClip[], playhead: number) {
+    const mine = run
+    const clips = all.filter((c) => !scheduled.has(c.id))
+    if (!clips.length) return
+    for (const clip of clips) scheduled.add(clip.id)
+    const asked = performance.now()
+    try {
+      ctx ??= new AudioContext()
+    } catch {
+      return
+    }
+    const c = ctx
+    if (c.state === 'suspended') void c.resume().catch(() => undefined)
+    const sources = new Map<string, ClipSamples | null>()
+    for (const clip of clips) sources.set(clip.src, await clipSamples(clip.src))
+    // stopped or started again while decoding
+    if (mine !== run) return
+    // the playhead went on while the sources were decoded
+    const from = playhead + (performance.now() - asked)
+    const length = (src: string) => {
+      const s = sources.get(src)
+      return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
+    }
+    const now = c.currentTime
+    // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
+    const ducks = new Map(clips.map((clip) => [clip, duckEnvelope(clip, all)]))
+    for (const part of clipParts(clips, from, length)) {
+      const samples = sources.get(part.clip.src)
+      if (!samples) continue
+      const source = c.createBufferSource()
+      source.buffer = bufferOf(c, samples)
+      const gain = c.createGain()
+      const at = now + part.when / 1000
+      // the clip's gain over this stretch: its value now, then linear to each fade's edge
+      const into = part.when + from - part.clip.start
+      gain.gain.setValueAtTime(clipGain(part.clip, into), at)
+      const fadeIn = part.clip.fadeIn ?? 0
+      const fadeOut = part.clip.fadeOut ?? 0
+      const end = into + part.duration
+      if (fadeIn > into && fadeIn < end)
+        gain.gain.linearRampToValueAtTime(part.clip.volume ?? 1, at + (fadeIn - into) / 1000)
+      const outFrom = part.clip.duration - fadeOut
+      if (fadeOut > 0 && end > outFrom) {
+        if (outFrom > into)
+          gain.gain.setValueAtTime(clipGain(part.clip, outFrom), at + (outFrom - into) / 1000)
+        gain.gain.linearRampToValueAtTime(clipGain(part.clip, end), at + part.duration / 1000)
+      }
+      const rate = clipRate(part.clip)
+      if (rate !== 1) source.playbackRate.value = rate
+      const gains = [gain]
+      let out: AudioNode = source.connect(gain)
+      const duck = ducks.get(part.clip) ?? []
+      if (duck.length) {
+        const dip = c.createGain()
+        const first = from + part.when
+        dip.gain.setValueAtTime(duckGain(duck, first), at)
+        for (const [t, g] of duck)
+          if (t > first && t < first + part.duration)
+            dip.gain.linearRampToValueAtTime(g, now + (t - from) / 1000)
+        out = out.connect(dip)
+        gains.push(dip)
+      }
+      out.connect(c.destination)
+      source.start(at, part.offset / 1000, (part.duration * rate) / 1000)
+      playing.push({ source, gains })
+    }
   }
   return {
-    async start(clips: readonly AudioClip[], playhead: number) {
+    start(clips: readonly AudioClip[], playhead: number) {
       stop()
-      const mine = run
-      if (!clips.length) return
-      const asked = performance.now()
-      try {
-        ctx ??= new AudioContext()
-      } catch {
-        return
-      }
-      const c = ctx
-      if (c.state === 'suspended') void c.resume().catch(() => undefined)
-      const sources = new Map<string, ClipSamples | null>()
-      for (const clip of clips) sources.set(clip.src, await clipSamples(clip.src))
-      // stopped or started again while decoding
-      if (mine !== run) return
-      // the playhead went on while the sources were decoded
-      const from = playhead + (performance.now() - asked)
-      const length = (src: string) => {
-        const s = sources.get(src)
-        return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
-      }
-      const now = c.currentTime
-      // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
-      const ducks = new Map(clips.map((clip) => [clip, duckEnvelope(clip, clips)]))
-      for (const part of clipParts(clips, from, length)) {
-        const samples = sources.get(part.clip.src)
-        if (!samples) continue
-        const source = c.createBufferSource()
-        source.buffer = bufferOf(c, samples)
-        const gain = c.createGain()
-        const at = now + part.when / 1000
-        // the clip's gain over this stretch: its value now, then linear to each fade's edge
-        const into = part.when + from - part.clip.start
-        gain.gain.setValueAtTime(clipGain(part.clip, into), at)
-        const fadeIn = part.clip.fadeIn ?? 0
-        const fadeOut = part.clip.fadeOut ?? 0
-        const end = into + part.duration
-        if (fadeIn > into && fadeIn < end)
-          gain.gain.linearRampToValueAtTime(part.clip.volume ?? 1, at + (fadeIn - into) / 1000)
-        const outFrom = part.clip.duration - fadeOut
-        if (fadeOut > 0 && end > outFrom) {
-          if (outFrom > into)
-            gain.gain.setValueAtTime(clipGain(part.clip, outFrom), at + (outFrom - into) / 1000)
-          gain.gain.linearRampToValueAtTime(clipGain(part.clip, end), at + part.duration / 1000)
-        }
-        const rate = clipRate(part.clip)
-        if (rate !== 1) source.playbackRate.value = rate
-        const gains = [gain]
-        let out: AudioNode = source.connect(gain)
-        const duck = ducks.get(part.clip) ?? []
-        if (duck.length) {
-          const dip = c.createGain()
-          const first = from + part.when
-          dip.gain.setValueAtTime(duckGain(duck, first), at)
-          for (const [t, g] of duck)
-            if (t > first && t < first + part.duration)
-              dip.gain.linearRampToValueAtTime(g, now + (t - from) / 1000)
-          out = out.connect(dip)
-          gains.push(dip)
-        }
-        out.connect(c.destination)
-        source.start(at, part.offset / 1000, (part.duration * rate) / 1000)
-        playing.push({ source, gains })
-      }
+      return join(clips, playhead)
     },
+    join,
     stop,
     close() {
       stop()

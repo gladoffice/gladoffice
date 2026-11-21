@@ -13,6 +13,8 @@
   import SpeedField from './SpeedField.svelte'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
+  import { editor } from '../../store/editorStore.svelte'
+  import { templateMusicWait } from '../template-music-wait.svelte'
 
   /**
    * The audio rows (docs/spec/video.md, 3, Audio rows): Music, Sound effects and Voice,
@@ -42,6 +44,17 @@
     voice: { name: 'Voice', icon: Mic },
   } as const
   const HEIGHT = 40
+
+  /**
+   * a template's music still on its way, shown loading at its place (video.md, 1, Templates
+   * with sound and captions) while the state that applied the template is in the history
+   */
+  const waiting = $derived.by(() => {
+    const wait = templateMusicWait.current
+    if (!wait || (editor.doc !== wait.base && !editor.past.includes(wait.base))) return []
+    const have = new Set((editor.doc.audio ?? []).map((c) => c.id))
+    return wait.clips.filter((c) => !have.has(c.id))
+  })
 
   const msOf = (dx: number) => (dx * 1000) / timeline.zoom
   /** every clip edge but those of `except`, the scene ends and the playhead */
@@ -327,6 +340,24 @@
           </div>
         {/if}
       {/each}
+      {#each waiting.filter((c) => c.track === lane.track) as clip (clip.id)}
+        <div
+          class="clip loading"
+          style:left="{px(clip.start)}px"
+          style:width="{Math.max(6, px(clip.duration))}px"
+          role="status"
+          aria-busy="true"
+          aria-label={t('{name} from {start} s for {length} s', {
+            name: clip.name,
+            start: seconds(clip.start),
+            length: seconds(clip.duration),
+          })}
+          data-clip-loading={clip.id}
+        >
+          <span class="clip-name">{clip.name}</span>
+          <span class="spin" aria-hidden="true"></span>
+        </div>
+      {/each}
     </div>
   </div>
 {/each}
@@ -492,6 +523,24 @@
   .clip:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 1px;
+  }
+  /* a template's music on its way: the same block, dimmed and pulsing, with a spinner */
+  .clip.loading {
+    cursor: progress;
+    opacity: 0.6;
+    animation: ab-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .spin {
+    position: absolute;
+    top: 50%;
+    right: 0.375rem;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: calc(infinity * 1px);
+    border: 2px solid color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+    border-top-color: var(--color-brand-500);
+    animation: ab-spin 1s linear infinite;
   }
   .edge {
     position: absolute;

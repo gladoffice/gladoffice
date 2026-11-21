@@ -289,6 +289,23 @@ describe('a library piece renders whole for background music', () => {
     player.dispose()
   })
 
+  it('renders a library piece only as far as it is asked', async () => {
+    const doc = piece(shortPiece.id)
+    const player = new PreviewPlayer((receive) => {
+      const handle = previewService(loadData, receive, racing())
+      return { post: (r: PreviewRequest) => void handle(r), dispose() {} }
+    })
+    const progress: number[] = []
+    const rendered = await player.render(doc, (done) => progress.push(done), 3)
+    const whole = new MusicRenderer().update(doc)
+    // the first 3 s of the full render, to the sample
+    expect(rendered.left.length).toBe(3 * SAMPLE_RATE)
+    expect(rendered.left[2 * SAMPLE_RATE]).toBe(whole.left[2 * SAMPLE_RATE])
+    expect(rendered.right[100]).toBe(whole.right[100])
+    expect(progress.at(-1)).toBe(1)
+    player.dispose()
+  })
+
   it('a whole render reports rising progress', async () => {
     const doc = piece(shortPiece.id)
     const player = new PreviewPlayer((receive) => {

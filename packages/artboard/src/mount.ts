@@ -26,6 +26,8 @@ import { exportSettingsFor } from '@gladoffice/platform/export-settings'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
+import { startTemplateMusic } from './components/template-taken'
+import { templateMusicReady } from './components/template-music-wait.svelte'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
@@ -527,7 +529,7 @@ export async function mountEditor(
   // a template's library music joins the document as the template made it (video.md, 1)
   if (music?.length) {
     const apply = { token: templateApplied(), base: editor.doc }
-    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music, apply))
+    startTemplateMusic(music, apply)
   }
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
@@ -644,6 +646,8 @@ export async function mountEditor(
     // the Export dialog's formats, written nowhere (export/formats.ts)
     exportFormats: () => exportFormats(resolveKind(editor.documentNow), !!toPptx, !!source),
     async exportAs(format, options) {
+      // a template's music still on its way joins first: an export is never silent for it
+      await templateMusicReady()
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
       let blob: Blob
