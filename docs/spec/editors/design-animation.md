@@ -476,6 +476,13 @@ one at a time`.
     machine and load): the kinetic-intro proof reel 315 s before, 293 s after; the
     data-explainer reel 906 s before, 791 s after (no growth beyond noise: the page-sized
     captures became captures of each layer's own part, which offsets the dive's frames).
+  - **Clone cost** (2026-11-21, `video-new-years-eve-party-g35341`): a capture clones only
+    the elements its layer paints and the groups that hold them; the elements hidden in it
+    (absolutely placed, so leaving them out moves nothing) are not cloned. Before, every
+    capture cloned the whole page with each style computed, about 1 s a capture on a page
+    of 147 elements, so its scene took minutes to open and the CLI export stopped at its
+    first frame ("no progress for 120 s"). Acceptance (`export/video/layers.test.ts`): `a
+layer's capture leaves out the elements that paint nothing in it`.
   - Everything stays in `export/video`, loaded only on export.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
 captured in full`, `a layer's capture scale is the largest scale its steps and its
