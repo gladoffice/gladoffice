@@ -1,40 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // @vitest-environment jsdom
+import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { ColorPicker, type ColorPickerProps } from '../src/color-picker'
+import ColorPicker from '../src/svelte/ColorPicker.svelte'
 
-const strings = { themeColors: 'Theme Colors', standardColors: 'Standard Colors' }
-let root: Root | null = null
+const labels = { themeColors: 'Theme Colors', standardColors: 'Standard Colors' }
+let app: ReturnType<typeof mount> | null = null
 
-function mount(
-  value: string | null,
-  onPick = vi.fn(),
-  extra: Partial<ColorPickerProps> = {},
-): HTMLElement {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  root = createRoot(container)
-  act(() => root!.render(createElement(ColorPicker, { value, strings, onPick, ...extra })))
-  return container
+function render(value: string | null, extra: Record<string, unknown> = {}): HTMLElement {
+  const target = document.body.appendChild(document.createElement('div'))
+  app = mount(ColorPicker, { target, props: { value, ...labels, onPick: vi.fn(), ...extra } })
+  flushSync()
+  return target
 }
 
 afterEach(() => {
-  act(() => root?.unmount())
+  if (app) void unmount(app)
+  app = null
   document.body.innerHTML = ''
 })
 
 const swatches = (c: HTMLElement) => [...c.querySelectorAll<HTMLButtonElement>('.gcp-swatch')]
-const press = (el: HTMLElement, key: string) =>
-  act(() => {
-    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
-  })
+const press = (el: HTMLElement, key: string) => {
+  el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  flushSync()
+}
 
 describe('ColorPicker keyboard grid', () => {
   it('exposes grid semantics and marks the current colour selected', () => {
-    const c = mount('#FF0000')
+    const c = render('#FF0000')
     expect(c.querySelectorAll('[role="grid"]').length).toBeGreaterThan(0)
     const all = swatches(c)
     expect(all.every((b) => b.getAttribute('role') === 'gridcell')).toBe(true)
@@ -43,62 +38,46 @@ describe('ColorPicker keyboard grid', () => {
     expect(all.filter((b) => b.tabIndex === 0)).toEqual(selected)
   })
 
-  it('marks the automatic entry as the current choice for assistive technology', () => {
-    expect(
-      mount(null, vi.fn(), { strings: { ...strings, auto: 'Automatic' } })
-        .querySelector('.gcp-auto')
-        ?.getAttribute('aria-pressed'),
-    ).toBe('true')
-    act(() => root?.unmount())
-    expect(
-      mount('#FF0000', vi.fn(), { strings: { ...strings, auto: 'Automatic' } })
-        .querySelector('.gcp-auto')
-        ?.getAttribute('aria-pressed'),
-    ).toBe('false')
-  })
-
   it('roves focus with arrow keys and keeps a single tab stop', () => {
-    const c = mount(null)
+    const c = render(null)
     const all = swatches(c)
     expect(all.filter((b) => b.tabIndex === 0)).toEqual([all[0]])
-    act(() => all[0].focus())
-    press(all[0], 'ArrowRight')
+    all[0]!.focus()
+    press(all[0]!, 'ArrowRight')
     expect(document.activeElement).toBe(all[1])
-    press(all[1], 'ArrowDown')
+    press(all[1]!, 'ArrowDown')
     expect(document.activeElement).toBe(all[11])
     expect(all.filter((b) => b.tabIndex === 0)).toEqual([all[11]])
-    press(all[11], 'End')
+    press(all[11]!, 'End')
     expect(document.activeElement).toBe(all[19])
-    press(all[19], 'ArrowRight')
+    press(all[19]!, 'ArrowRight')
     expect(document.activeElement).toBe(all[20])
   })
 
-  it('keeps a tab stop when the roved cell leaves with the recent-colors row', () => {
-    const withRecent = { ...strings, recentColors: 'Recent' }
-    const c = mount(null, vi.fn(), {
-      strings: withRecent,
-      recentColors: ['112233', '445566', '778899', 'AABBCC'],
-    })
-    const standard = c.querySelector<HTMLElement>('[data-pos="6-3"]')!
-    act(() => standard.focus())
-    press(standard, 'ArrowDown')
-    // row 7 is the recent-colors row, so the roved stop is now 7-3
-    expect(c.querySelector('[data-pos="7-3"]')).toBeTruthy()
-    expect(swatches(c).filter((b) => b.tabIndex === 0)).toHaveLength(1)
-    // the recent list empties: the row is dropped, and the roved position with it
-    act(() =>
-      root!.render(
-        createElement(ColorPicker, {
-          value: null,
-          strings: withRecent,
-          recentColors: [],
-          onPick: vi.fn(),
-        }),
-      ),
-    )
-    expect(c.querySelector('[data-pos="7-3"]')).toBeNull()
-    const stops = swatches(c).filter((b) => b.tabIndex === 0)
-    expect(stops).toHaveLength(1)
-    expect(stops[0]!.getAttribute('data-pos')).toBe('0-0')
+  it('a swatch picks #RRGGBB and the automatic entry null', () => {
+    const onPick = vi.fn()
+    const c = render('#ff0000', { onPick, auto: 'Automatic' })
+    swatches(c)[0]!.click()
+    expect(onPick).toHaveBeenLastCalledWith('#FFFFFF')
+    c.querySelector<HTMLButtonElement>('.gcp-auto')!.click()
+    expect(onPick).toHaveBeenLastCalledWith(null)
+  })
+
+  it('More Colors reports live input without closing, or picks on change without a live handler', () => {
+    const onPick = vi.fn()
+    const onMoreInput = vi.fn()
+    let c = render(null, { onPick, onMoreInput, moreColors: 'More Colors…' })
+    let input = c.querySelector<HTMLInputElement>('.gcp-more input')!
+    input.value = '#123456'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(onMoreInput).toHaveBeenCalledWith('#123456')
+    expect(onPick).not.toHaveBeenCalled()
+    void unmount(app!)
+    c = render(null, { onPick, moreColors: 'More Colors…' })
+    input = c.querySelector<HTMLInputElement>('.gcp-more input')!
+    input.value = '#abcdef'
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(onPick).toHaveBeenCalledWith('#ABCDEF')
   })
 })

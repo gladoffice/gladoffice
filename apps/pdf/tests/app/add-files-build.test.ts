@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { addFilesActions } from '@/app/add-files/actions';
 import { buildPdf, preparePieces } from '@/app/add-files/build';
 import {

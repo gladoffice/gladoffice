@@ -4,7 +4,7 @@
  * pages): every entry is made a PDF first, then the pages go into the open document
  * (Insert) or a new one (Create). Converters load on first use.
  */
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { deletePages, importPages, insertBlankPage } from '@/engine/pdfium/pages';

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/dom';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import Modal from '@/app/components/dialogs/Modal.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];

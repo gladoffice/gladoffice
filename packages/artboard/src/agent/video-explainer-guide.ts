@@ -125,11 +125,11 @@ export const VIDEO_EXPLAINER_GUIDE = `Explainer and diagram videos: read this wi
 
 - One colour per quantity, the same in every shot (each wavelength its own colour, input and output in two). A page whose colours each stand for a quantity says so with a notes line palette spectrum or palette data (setNotes), so design check does not count them as too many colours.
 - Labels appear on the word that names them: take the time each word is spoken from the narration's word timings and land the label 40-120 ms before it (its at). A label sits beside what it names, never on it, with a short leader if needed.
-- Captions carry the narration (setCaptions); on-screen words are only labels and the one key phrase.
+- Captions carry the narration (setCaptions); on-screen words are only labels and the one key phrase. A chart highlights the one series that proves the point in its colour and greys the rest; its labels sit on the data, never in a legend.
 
 ### 4. A single-shot explainer
 
-One diagram built up over the whole film, under one camera, is a single-shot explainer. Shot length, camera variety and transition rules relax for it: put the line explainer in the scene's notes (setNotes) and design check does not ask you to split it. The rest still holds: nothing still for more than 1.5 s (the diagram keeps building), the end holds a tenth of the film (1-2 s) after the last arrival, and the camera may push once to the detail that proves the point (name that moment with key <ms> in the notes).
+One diagram built up over the whole film, under one camera, is a single-shot explainer. Shot length, camera variety and transition rules relax for it: put the line explainer in the scene's notes (setNotes) and design check does not ask you to split it. The rest still holds: nothing still for more than 1.5 s (the diagram keeps building), the end holds a tenth of the film (1-2 s) after the last arrival, and the camera may push once to the detail that proves the point (name that moment with key <ms> in the notes). It is the hero form of guide video-motion for an argument: after every change, look at frames at each key moment (its frame-check loop).
 
 ### 5. Worked example
 

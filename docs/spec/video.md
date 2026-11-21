@@ -1236,7 +1236,8 @@ initial JS or another kind's first open.
   the user's material (footage as the hero, lower thirds, callouts, captions,
   picture-in-picture, device frames); and a software demo recipe (a screenshot in a camera
   group pushed to the area explained, a pointer moving along a keyframed path with holds,
-  click ripples). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
+  the interface's own reaction as the click's proof; a ripple only where that reaction is too
+  small to see, since the hero round). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
   `guide design video-motion`, the MCP `guide("design", "video-motion")` and the
   `gladoffice://guide/design/video-motion` resource (`guide design` and the MCP instructions
   point to it; the guide tool's topic list names it, within the tool-list budget), and as the
@@ -1276,6 +1277,107 @@ initial JS or another kind's first open.
     10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
     Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
     before it is described (`video-motion-guide.test.ts`: `holds round 2`).
+  Hero round (owner-approved 2026-11-21; `tmp/openmotion-compare/REPORT.md` and
+  `GAP-MATRIX.md` top-10 items 1-4, 9 and 10, `tmp/hero-experiment/RESULT.md`: a film made
+  by the old guide read as "animated slides"; more look-and-fix rounds lifted it, a one-shot
+  form had no place). The guide aims for a film a stranger stops for, not one that only passes
+  the lint, within its line budget (at most 90 lines with the light field section):
+  - **story step** (section 1): three story lines that are three different films, one bold,
+    one recommended; a form table (cuts between shots, the hero form, an object-to-object
+    chain or endless zoom or a frame that rebuilds: what each suits and how many shots) and a
+    list of techniques for any form; every adjective of the brief turned into numbers
+    (premium, energetic, calm, playful, cinematic);
+  - **hero form**: one continuous shot or one continuous transformation, declared with a
+    `hero` line in a scene's notes; the motion checker then leaves out `shot-length`,
+    `transition-kinds`, `hard-cuts`, `camera-kinds` and `camera-repeat` (motion/checker.md);
+    the shot table has a row per phase. A line points to the light field (section 14) for
+    glowing abstract light; that element's own section and recipes are its own;
+  - **anchors**: a column of the shot table, the ms where picture and sound meet; one anchor
+    table drives both;
+  - **frame-check loop** (section 2), mandatory: after every change, frames at the anchor
+    times (`render --time`, `render --around` across a seam) looked at before the next
+    change, until a cold look finds nothing (a hero film 3-5 rounds); rendered frames show
+    page transitions at rest (below, CLI), so seams are judged in the MP4 or built inside the
+    shots; before delivery, frames of the exported MP4 itself;
+  - **impact** (section 3): about 80 ms of near-silence before the hit, a full-frame white
+    flash for 2 frames decaying in about 60 ms, its sound peaking on the first white frame;
+    because the film look (section 11 of motion/film-post.md) draws over every element, a film
+    with a flash keeps the film's vignette and grain at 0 and draws its vignette as an element
+    under the flash; the title then stays still and the world behind it moves;
+  - **motion defaults** (section 4): spring damping ratios (1 none, 0.7-0.85 premium, 0.4-0.6
+    playful, under 0.3 cartoon; text, interface and opacity never bounce) and "when the user
+    says" changes ("too fast": camera moves at 0.7× speed; "like slides": enter through an
+    object; …);
+  - **looks generated** (section 5): loops on objects and text, creeping scale, bounce on
+    interface or text, a ring on every click, the same fade on every element, glow on what is
+    not light, filler particles, a gradient blob behind a centred title, pictograms of basic
+    shapes. Two of our own tips are reconciled with it: the additive noise step is for a living
+    thing only (was: keeps a held subject or end card alive), and the demo click has no ripple
+    by default (was: every click);
+  - **caused cuts with numbers** (section 6), all from groups, clip shapes and keyframes:
+    through a button, object becomes the world, carry across, colour flood, iris from the
+    click, dip to dark (brightness 1 to 0.6 over the last 3 frames, then a plain cut), whip;
+    worlds never cross-fade;
+  - **video facts** (section 8): a full-frame linear gradient on dark bands under H.264; a 5 %
+    accent vanishes after compression, so atmosphere layers sit at 15-25 %;
+  - **captions** (section 9): grouped by tone (2-3, 3-5, 4-6 words; a new caption at a pause
+    of 150 ms or more), the style chosen by the brightness behind, never a full-width bar;
+  - **data** (section 11, Chart): one series in the accent, labels on the data and no legend,
+    a count-up of 1.2-1.6 s that then holds, the chart as the next shot's ground.
+  The tool-neutral twin carries the same rules; its translations are made again from it
+  (styles-site.md, Prompt). The explainer guide calls a single-shot explainer the hero form
+  for an argument and adds the highlighted series (`video-motion-guide.test.ts`: `holds the
+  hero round`; `motion-check.test.ts`: `a declared hero film is not warned for shot length,
+  camera or transition variety`).
+  Guide v2 round (owner-approved 2026-11-21; `tmp/openmotion-compare/DISSECTION.md` A, from
+  eight OpenMotion films taken apart). The recipes replace older text, so the line budget
+  holds (84 lines, 90 with the light field section):
+  - **match the circle** (section 6, a caused cut; film 07): one circle has the same centre and
+    radius on both sides of each cut while the camera alternates pull and push (0.6-1.6); the
+    cut kit is a 2-frame dissolve of the subject only, a 4-frame flash 0.22 → 0.02 and a
+    6-frame echo ring 1 → 1.06;
+  - **one spin across cuts** (section 11, Spinning prop): each shot's rotation eased with
+    `cubic-bezier(1/3, ω0·D/(3Δθ), 2/3, 1 − ω1·D/(3Δθ))`, exact for a steady change of speed,
+    so the angle and the angular speed match at every cut;
+  - **a cursor with a hand** (section 10, item 3, replacing glide-reveal-hold): a shallow arc
+    bent 15-20 % of the distance, 0.5-1.2 s a move slowing late, 5-7 px overshoot settled
+    within 0.35 s, about 1 px seeded tremor, a 90 ms press to 0.85, shown only while it works,
+    counter-scaled by zoom^-0.4 under a camera push;
+  - **card flip** (section 11, in place of Pivot; film 08): ry keyed once per half turn with
+    `cubic-bezier(1/3, 0.04, 2/3, 0.96)`, flips shortening 1.5 → 0.75 s, a 23° wind-up and a
+    full turn on `spring(0.65,7)` on a beat, the faces swapped at 90°, an edge glint side-on.
+    The Pivot hinge formula moves to the keyframes reference (`guide design keyframes`, beside
+    `origin`);
+  - **chart hover tour** (section 11, Chart; film 06): 3-5 stops of 0.5-1.0 s, the rest at
+    30 % (other series 17 %), one shared highlight bar, the tooltip about 0.1 s late in
+    tabular figures, never a zoom of the whole chart, the conclusion held at least 1.5 s;
+  - **impact over a light ground** (section 3): full white only over a dark ground; over a
+    light or cream one the flash peaks at 0.16-0.30 and is gone in about 0.2 s. The impact's
+    sound waits for an owner decision.
+  The twin and its translations follow (`video-motion-guide.test.ts`: `holds the v2 round`).
+  Sound round (owner-approved 2026-11-21; the audio proof of concept in
+  `tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07/RUN.md` 6, 7.5 and 7.6,
+  and `DISSECTION.md` A 8-9), section 3 in the same four lines:
+  - **the rule** (owner's words): library music or a built-in sound only where it fits really
+    well; otherwise the AI composes the score on the anchor table with the music tools and
+    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+  - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
+    anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
+    gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar
+    and a short rest bar; hits on percussive voices, never a pad; `music_render` with `end` the
+    film's length; effects in the audio editor at the anchor minus the sound's peak offset, the
+    built-ins (peaking near −1 dBFS) at track volumes 0.02-0.16, on rotating tracks because
+    `insertSound` inserts and moves what follows; a deliberate silence as an `envelope` on the
+    flattened mix, because a muted music section keeps its reverb tails; `loudnessMatch` at the
+    target + 0.3, then `limiter` at −1.7 dBFS, near −16.8 LUFS; the file on the music lane;
+  - **sound that follows the motion**: a tick per 30° of turn; landings climbing a pentatonic
+    scale (the audio editor's `pitch` 0, 2, 4, 7, 9, 12 semitones), 20-30 dB under the bed.
+    Round 2's note that per-hit variation is only a sibling sound or a volume step holds for a
+    sound clip on the video; in the audio editor `pitch` moves a range;
+  - **the impact's sound**: about 80 ms of near-silence (the envelope), then a sub thump on the
+    first flash frame falling from 90-100 to 40-48 Hz over 0.3 s (a sub808 note, or `thud`
+    pitched 6-12 semitones down).
+  (`video-motion-guide.test.ts`: `holds the sound round`.)
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
@@ -1309,7 +1411,12 @@ of a video document only`, `guide design video-explainer returns the explainer g
   yuv420p video stream; the size (the document's, or `--size`) and frame rate (`--fps`, 30);
   the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
   to the first, middle and last frame that decodes; the audio policy (required when the
-  document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
+  export plans any sound, `planAudio`: effect and transition sounds, music, audio clips, and
+  a video clip whose own file carries a sound track, read by `media/probe.ts`; else silent;
+  AAC or Opus, the two the export writes (Opus where the browser has no AAC encoder, as
+  Chromium on Linux), unless `--audio-codec` names one; since 2026-11-21, so that a correct
+  hybrid film passes without flags: before, a film whose sound came from its clip was
+  expected silent and a Linux export failed on Opus). It prints
   each check as passed, warning or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
   skipped where ffmpeg is missing).
   Signal checks (motion round 2, owner-approved 2026-11-18), all by ffmpeg filters
@@ -1328,11 +1435,17 @@ of a video document only`, `guide design video-explainer returns the explainer g
   warning where a design may mean it (loudness, silence, black, a still frame).
   (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
   SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
-  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`, `a clip
+with its own sound needs sound, and an Opus mix passes the defaults`.)
 - **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
   `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
   sound effect, transition sound and clip of the sfx lane at its start on the video's clock,
-  from the export's own sound plan (`planAudio`); events closer than 60 ms are one.
+  from the export's own sound plan (`planAudio`); events closer than 60 ms are one. The
+  sound inside a clip (a video or audio element's own file: a shot made elsewhere brings its
+  own sound) is no event: the table lists it as not checked (`clipSounds`, a video clip only
+  when its file has a sound track), and `verify-mp4 --sync` reports it as **not checked**,
+  never passed: with no events and such a clip, the sync check itself is not checked (since
+  2026-11-21; before, it passed on "0 events" without measuring anything).
   `verify-mp4 --sync` finds each event in the MP4's decoded mix by its **own waveform**: the
   event's sounds (a built-in sound rendered at the export's 48 kHz, a clip's own file decoded
   by ffmpeg) are laid on a silent track at their planned times and volumes, trimmed, cut and
@@ -1361,7 +1474,8 @@ of a video document only`, `guide design video-explainer returns the explainer g
   clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
   music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
   reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
-  sound is late fails the sync check`).
+  sound is late fails the sync check`, `the sound inside a clip is reported not checked, never
+  passed`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
@@ -1414,8 +1528,15 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     moment (`--time` on the video's clock, or with `--page` on that page's), as the
     preview stage shows it and as the MP4 export captures what it cannot draw from one
     picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
-    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
-    clicks of a page that is not a video's are not played.
+    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest
+    unless `--transitions` (MCP `transitions`, 2026-11-21, from the hero experiment: an
+    agent never saw its `setTransition` work) asks for them, with `--time`, `--every` or
+    `--around` on the video's clock (refused without one, or with `--page`): a frame inside
+    a scene's transition draws the scene before at its own moment under this one, the
+    transition placed at its moment, as the preview stage draws it (`videoAt`,
+    `transitionAnimation` paused; the caption and the film look move with the incoming
+    scene there) (`packages/cli/tests/design-video-media.test.ts`: `render --transitions
+draws a frame inside a transition`); clicks of a page that is not a video's are not played.
   - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
     through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
     `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,
@@ -1800,8 +1921,14 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
     the clip plays, each frame sets the volume to its own volume times a linear ramp
     from `data-media-start` over the fade in and down to the clip's end (else the
     source's end) over the fade out, both scaled by the rate; silent past the end.
-  - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
-    video without new dependencies).
+  - `render --time`, `--every` and `--around` (CLI and MCP) draw each video clip's own frame
+    at that moment, decoded as the MP4 export decodes it (`clipReader`, WebCodecs through
+    Mediabunny, already a dependency; the page opens with a secure context for it) and
+    placed in its box contained or covering it (`fit`); a page rendered at rest in a video
+    shows the frame its scene opens on (its offset). A clip that cannot be decoded keeps its
+    poster, as in the export. Before 2026-11-21 render showed the poster, or a play icon
+    when there was none (`packages/cli/tests/design-video-media.test.ts`: `render draws a
+clip at its moment, as the export does`).
 - **Slots for the user's material** (owner-approved, 2026-11-15). A template or a design
   leaves a frame for the user's own clip, picture or screenshot. One model, the editor's
   existing empty picture frame (`src: ""`, `components/canvas/placeholders.ts`), marked as
@@ -1862,6 +1989,31 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
   - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
     video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
     applying a template to kept content still drops an unused slot (`keep/fill.ts`).
+- **Clips from outside** (owner-approved 2026-11-21, from the hybrid-film experiment): a
+  shot made elsewhere (an MP4 from another tool) goes into a video as the video element
+  Insert › Video makes.
+  - **Ops.** `addElement` with an image whose `src` is a video (a `data:video/…` URL; in
+    the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) adds a video element from the
+    start, as `updateElement` turns an image into one (Slots, above): `type: 'media'`,
+    `kind: 'video'`, its box, name and effects; `setMediaClip` takes it in the same batch.
+    The CLI gives each clip without a length its file's (`duration`, ms), as Insert ›
+    Video reads it on import, from the container by the export's own reader
+    (`media/probe.ts`, Mediabunny, nothing decoded). No poster: the CLI decodes no frames.
+  - **Storage.** The format holds a clip only inside the `.glad`, as a data URL (about 4/3
+    of the file's size), as Insert › Video stores it; there is no second format.
+  - **design check** (CLI and MCP) cannot see inside a clip, and says so: each video and
+    audio clip (library music left out) is an info line `media_clip` with its length,
+    picture size, whether its file has sound, and its bytes (the file's and in the
+    `.glad`), ending "design check does not look inside a clip: its frames and its sound
+    are not checked, and the motion findings see a video as one still picture"
+    (`agent/media-report.ts`). A file over the media budget, the 50 MB an audio clip may
+    have (`CLIP_MAX_BYTES`), is a warning `media_size` instead, with the fix to compress
+    or trim it first. No exemption from the motion findings: a hero shot's scene still
+    reads as a hold, and the line says why.
+  - Acceptance (`agent/video-media.test.ts`, `packages/cli/tests/design-video-media.test.ts`):
+    `addElement with a video src makes a video element`, `a video file path in addElement
+is a video element with its length`, `a clip from outside is read for its length, size
+and sound`, `design check reports each clip and that its frames are not checked`.
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.

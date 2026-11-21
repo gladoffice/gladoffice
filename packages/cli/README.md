@@ -150,6 +150,7 @@ gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate r
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times
 gladoffice render clip.glad --out shots/ --around 2600 --step 100 --span 600   # an action strip around 2.6 s
+gladoffice render clip.glad --out shots/ --every 250 --transitions   # frames inside a transition show it (default: each scene at rest)
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force

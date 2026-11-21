@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope, type PageScopeValue } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
@@ -15,7 +15,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   const preset = untrack(() => payload?.pages as number[] | undefined);
   let scope: PageScopeValue = $state(

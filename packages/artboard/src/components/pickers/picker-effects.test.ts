@@ -198,44 +198,66 @@ function bars() {
   render(HexAlphaPicker, { props: { color: '#ff0000', onChange, height: 120 } })
   flushSync()
   const bar = (name: string) =>
-    document.querySelector<HTMLElement>(`[data-command="picker.hex-alpha.${name}"]`)!
+    [...document.querySelectorAll<HTMLElement>('[role="slider"]')].find(
+      (el) => el.getAttribute('aria-label') === name,
+    )!
   return { onChange, bar }
 }
 
 it('the colour square sets saturation and brightness, by keyboard and by pointer', async () => {
   const { onChange, bar } = bars()
-  await fireEvent.keyDown(bar('Color'), { key: 'ArrowLeft' })
-  // saturation 95 %: the other channels 5 % up
-  expect(onChange).toHaveBeenLastCalledWith('#ff0d0d')
-  await fireEvent.keyDown(bar('Color'), { key: 'ArrowDown' })
-  expect(onChange).toHaveBeenLastCalledWith('#f20c0c')
-  // a click at the middle of the square: half saturation, half brightness
   const square = bar('Color')
+  await fireEvent.keyDown(square, { key: 'ArrowLeft' })
+  // saturation 99 %: the other channels 1 % up
+  expect(onChange).toHaveBeenLastCalledWith('#ff0303')
+  // Shift takes ten steps
+  await fireEvent.keyDown(square, { key: 'ArrowLeft', shiftKey: true })
+  expect(onChange).toHaveBeenLastCalledWith('#ff1c1c')
+  await fireEvent.keyDown(square, { key: 'ArrowDown' })
+  expect(onChange).toHaveBeenLastCalledWith('#fc1c1c')
+  // Home and End: no and full saturation
+  await fireEvent.keyDown(square, { key: 'Home' })
+  expect(onChange).toHaveBeenLastCalledWith('#fcfcfc')
+  await fireEvent.keyDown(square, { key: 'End' })
+  expect(onChange).toHaveBeenLastCalledWith('#fc0000')
+  // a click at the middle of the square: half saturation, half brightness
   square.setPointerCapture = () => {}
   square.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
   await fireEvent.pointerDown(square, { clientX: 100, clientY: 50, pointerId: 1 })
   expect(onChange).toHaveBeenLastCalledWith('#804040')
   expect(square.getAttribute('aria-valuetext')).toBe('Saturation 50%, brightness 50%')
+  expect(square.getAttribute('aria-valuemin')).toBe('0')
+  expect(square.getAttribute('aria-valuemax')).toBe('100')
 })
 
 it('the hue bar turns the hue, keeping saturation and brightness', async () => {
   const { onChange, bar } = bars()
-  await fireEvent.keyDown(bar('Hue'), { key: 'ArrowRight' })
-  // 18°
-  expect(onChange).toHaveBeenLastCalledWith('#ff4d00')
   const hue = bar('Hue')
+  await fireEvent.keyDown(hue, { key: 'ArrowRight' })
+  // 1°
+  expect(onChange).toHaveBeenLastCalledWith('#ff0400')
+  // Page Up: 10° more
+  await fireEvent.keyDown(hue, { key: 'PageUp' })
+  expect(onChange).toHaveBeenLastCalledWith('#ff2f00')
   hue.setPointerCapture = () => {}
   hue.getBoundingClientRect = () => ({ left: 0, top: 0, width: 360, height: 10 }) as DOMRect
   await fireEvent.pointerDown(hue, { clientX: 240, clientY: 5, pointerId: 1 })
   expect(onChange).toHaveBeenLastCalledWith('#0000ff')
   expect(hue.getAttribute('aria-valuenow')).toBe('240')
+  // End: the end of the circle, red again
+  await fireEvent.keyDown(hue, { key: 'End' })
+  expect(onChange).toHaveBeenLastCalledWith('#ff0000')
+  expect(hue.getAttribute('aria-valuenow')).toBe('360')
 })
 
 it('the opacity bar sets the alpha of the colour', async () => {
   const { onChange, bar } = bars()
-  await fireEvent.keyDown(bar('Opacity'), { key: 'ArrowLeft' })
-  expect(onChange).toHaveBeenLastCalledWith('#ff0000f2')
   const alpha = bar('Opacity')
+  await fireEvent.keyDown(alpha, { key: 'ArrowLeft' })
+  expect(onChange).toHaveBeenLastCalledWith('#ff0000fc')
+  await fireEvent.keyDown(alpha, { key: 'ArrowDown', shiftKey: true })
+  expect(onChange).toHaveBeenLastCalledWith('#ff0000e3')
+  expect(alpha.getAttribute('aria-valuetext')).toBe('89%')
   alpha.setPointerCapture = () => {}
   alpha.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 10 }) as DOMRect
   await fireEvent.pointerDown(alpha, { clientX: 50, clientY: 5, pointerId: 1 })
@@ -243,4 +265,6 @@ it('the opacity bar sets the alpha of the colour', async () => {
   // fully opaque again
   await fireEvent.pointerDown(alpha, { clientX: 100, clientY: 5, pointerId: 1 })
   expect(onChange).toHaveBeenLastCalledWith('#ff0000')
+  await fireEvent.keyDown(alpha, { key: 'Home' })
+  expect(onChange).toHaveBeenLastCalledWith('#ff000000')
 })

@@ -4,7 +4,7 @@
  * (docs/spec/pdf-agent.md, Context, summaries and confirmations).
  */
 
-import { t } from 'i18next';
+import { t, type Key } from '@/app/i18n.svelte';
 
 type Input = Record<string, unknown>;
 
@@ -15,7 +15,9 @@ export function pageList(pages: unknown): string | null {
   return numbers.length ? numbers.sort((a, b) => a - b).join(', ') : null;
 }
 /** A step summary string in the interface language (src/locales, aiSteps). */
-const say = (key: string, params?: Record<string, unknown>) => t(`aiSteps.${key}`, params);
+type Within<K, P extends string> = K extends `${P}${infer R}` ? R : never;
+type StepKey = Within<Key, 'aiSteps.'>;
+const say = (key: StepKey, params?: Record<string, unknown>) => t(`aiSteps.${key}`, params);
 /** "page 3" or "pages 1, 9"; an empty string when the input names no page. */
 function pagesOf(input: Input): string {
   if (Number.isSafeInteger(input.page)) return say('pageOne', { pages: input.page });
@@ -28,10 +30,10 @@ const withPages = (input: Input, step: string) => {
   const pages = pagesOf(input);
   return pages ? say('onPages', { step, pages }) : step;
 };
-const on = (input: Input, key: string, params?: Record<string, unknown>) =>
+const on = (input: Input, key: StepKey, params?: Record<string, unknown>) =>
   withPages(input, say(key, params));
 /** The step with the input's pages, or `whole` when it names none. */
-const at = (input: Input, key: string, whole: string) => {
+const at = (input: Input, key: StepKey, whole: StepKey) => {
   const pages = pagesOf(input);
   return pages ? say(key, { pages }) : say(whole);
 };
@@ -48,7 +50,7 @@ export function redactionTargets(input: Input): [string, number] {
   return [phrases.join(', '), targets.length];
 }
 
-const named = (input: Input, key: string, any: string) =>
+const named = (input: Input, key: StepKey, any: StepKey) =>
   typeof input.name === 'string' ? say(key, { name: input.name }) : say(any);
 
 const SUMMARIES: Record<string, (input: Input) => string> = {

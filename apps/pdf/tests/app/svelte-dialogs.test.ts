@@ -5,7 +5,7 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { unzipSync } from 'fflate';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';

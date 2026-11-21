@@ -215,7 +215,9 @@ export const moves = (s: Step): boolean =>
 
 /**
  * The scene's camera layers (docs/spec/motion/checker.md, Camera): every group, picture or
- * clip whose box covers the frame and that its own steps move, scale, turn or blur, and of
+ * clip whose box covers the frame and that its own steps move, scale, turn or blur, the
+ * layers of a parallax (two or more at one level, wider than the frame, each moved by its
+ * own steps), and of
  * the elements the page camera moves those that cover the frame, else the largest.
  */
 function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: number): Set<string> {
@@ -229,6 +231,17 @@ function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: nu
   const out = new Set<string>()
   let largest: { id: string; area: number } | undefined
   const walk = (els: CanvasElement[], dx: number, dy: number) => {
+    // a parallax camera: two or more layers wider than the frame, each moved by its own
+    // steps (by its own amount), at one level
+    const wide = els.filter(
+      (el) =>
+        !el.hidden &&
+        el.type !== 'text' &&
+        own.has(el.id) &&
+        el.x + dx <= 0 &&
+        el.x + dx + el.width >= width,
+    )
+    if (wide.length >= 2) for (const el of wide) out.add(el.id)
     for (const el of els) {
       if (el.hidden) continue
       const layer =

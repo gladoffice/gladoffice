@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import NumberInput from './NumberInput.svelte';
@@ -11,8 +11,8 @@
   import { viewStore } from '@/app/stores/viewStore';
   let { onClose }: { onClose: () => void } = $props();
   type Unit = 'pt' | 'mm' | 'in';
-  const view = watch(viewStore);
-  const document = watch(documentStore);
+  const view = viewStore;
+  const document = documentStore;
   const TO_PT: Record<Unit, number> = { pt: 1, mm: 72 / 25.4, in: 72 };
   const currentPage = $derived(view.current.currentPage);
   const current = $derived(document.current.pages[currentPage]);

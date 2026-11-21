@@ -10,7 +10,7 @@ import { fromPdfDate, writeMetadata } from '@/engine/pdfium/metadata';
 import PropertiesDialog from '@/app/components/dialogs/PropertiesDialog.svelte';
 import CommentsPanel from '@/app/components/panels/CommentsPanel.svelte';
 import { documentStore } from '@/app/stores/documentStore';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 
 let comments: ReturnType<typeof mount>;
 const DATE = 'D:20260304050607Z';

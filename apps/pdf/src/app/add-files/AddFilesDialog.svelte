@@ -15,7 +15,7 @@
     X,
     type IconNode,
   } from 'lucide';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { getPlatform, type OpenedFile } from '@/platform';
   import { documentStore } from '@/app/stores/documentStore';
@@ -70,7 +70,7 @@
   };
   const ROW_MIME = 'application/x-gladoffice-add-files-row';
 
-  const docState = watch(documentStore);
+  const docState = documentStore;
   // the request is read once, when the dialog opens
   const request = untrack(() => payload ?? {});
   const mode = request.mode ?? 'insert';

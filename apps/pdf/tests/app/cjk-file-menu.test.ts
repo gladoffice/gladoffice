@@ -4,7 +4,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { getCjkRegion, setCjkRegion } from '@/engine/text/config';
 import CjkRegionMenu from '@/web-svelte/CjkRegionMenu.svelte';
@@ -48,7 +48,7 @@ it('PDF Svelte file controls preserve preference and focus across live language 
   const trigger = view.getByRole('button', { name: 'File' });
   fireEvent.click(trigger);
   flushSync();
-  fireEvent.click(await view.findByRole('menuitem', { name: i18next.t('file.cjkRegion') }));
+  fireEvent.click(await view.findByRole('menuitem', { name: t('file.cjkRegion') }));
   flushSync();
   const select = await view.findByRole('combobox');
   expect(select).toHaveFocus();
@@ -62,7 +62,7 @@ it('PDF Svelte file controls preserve preference and focus across live language 
   expect(view.getByRole('combobox')).toBe(select);
   expect(select).toHaveFocus();
   expect(select).toHaveValue('JP');
-  expect(view.getByRole('dialog')).toHaveAccessibleName(i18next.t('file.cjkRegion'));
+  expect(view.getByRole('dialog')).toHaveAccessibleName(t('file.cjkRegion'));
   expect(getCjkRegion()).toBe('JP');
   fireEvent(view.getByRole('dialog'), new Event('cancel', { cancelable: true }));
   flushSync();
@@ -140,7 +140,6 @@ it('PDF CJK dialog closes on a backdrop click but not on a click in its padding'
   });
   const onClose = vi.fn();
   const view = renderSvelte(CjkRegionMenu, {
-    lang: 'en',
     preference: 'auto',
     onPreference: vi.fn(),
     onClose,

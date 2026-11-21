@@ -33,9 +33,6 @@
   --svg-text-edit-bg: rgb(255 255 255 / 94%);
   --svg-thumb: #ffffff;
   --svg-thumb-ring: rgb(0 0 0 / 60%);
-  --svg-ramp-black: #000000;
-  --svg-ramp-white: #ffffff;
-  --svg-hue-ramp: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
   --svg-checker-dark: #c9ced6;
   --svg-checker-light: #ffffff;
 

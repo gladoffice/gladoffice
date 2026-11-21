@@ -186,6 +186,8 @@ export default {
 
   'color.hue': 'Tono',
   'color.alpha': 'Alfa',
+  'color.field': 'Color',
+  'color.fieldValue': 'Saturación {s} %, brillo {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Muestras de color',
   'color.setColor': 'Establecer el color {color}',

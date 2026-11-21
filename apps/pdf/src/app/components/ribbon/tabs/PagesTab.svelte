@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import {
     ArrowDownUp,
     Bookmark,
@@ -33,9 +33,9 @@
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import { pageActions, rotateEntries } from '@/app/document/pageActions';
 
-  const document = watch(documentStore);
-  const ui = watch(uiStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const ui = uiStore;
+  const view = viewStore;
   const hasDoc = $derived(document.current.doc !== null);
   const pageCount = $derived(document.current.pages.length);
   const openDialog = uiStore.getState().openDialog;

@@ -13,7 +13,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 
 async function open() {
   await documentStore
@@ -78,11 +78,11 @@ it('PDF chosen mark labels follow a live language switch', async () => {
   expect(await formActions.chooseStaticMark('check')).toBe(true);
   const view = renderSvelte(ReviewTab, {});
   const stamp = view.getByTestId('tool-stamp');
-  expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
+  expect(stamp).toHaveTextContent(t('forms.fill.check'));
   await changeLanguage('de');
   flushSync();
-  expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
-  expect(i18next.t('forms.fill.check')).not.toBe('Check mark');
+  expect(stamp).toHaveTextContent(t('forms.fill.check'));
+  expect(t('forms.fill.check')).not.toBe('Check mark');
   await changeLanguage('en');
   flushSync();
 });
@@ -97,9 +97,9 @@ it('PDF built-in stamp names follow a live language switch', async () => {
   flushSync();
   for (const stamp of BUILTIN_STAMPS) {
     expect(stamp.labelKey).toBeTruthy();
-    expect(await view.findByRole('menuitem', { name: i18next.t(stamp.labelKey!) })).toBeTruthy();
+    expect(await view.findByRole('menuitem', { name: t(stamp.labelKey!) })).toBeTruthy();
   }
-  expect(i18next.t(BUILTIN_STAMPS[0]!.labelKey!)).not.toBe('Approved');
+  expect(t(BUILTIN_STAMPS[0]!.labelKey!)).not.toBe('Approved');
   await changeLanguage('en');
   flushSync();
 });

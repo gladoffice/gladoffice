@@ -47,10 +47,14 @@ describe('editor styles', () => {
       )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
       // the exceptions: the shared pieces' own hooks (the File row's gap in
-      // packages/ui/src/file-menu.css, the menu bar's kind colour in menu-bar.css) and the
-      // suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
+      // packages/ui/src/file-menu.css, the menu bar's kind colour in menu-bar.css, the colour
+      // picker core's sizes in HsvPicker.svelte) and the suite's accent, which every editor
+      // sets to its kind colour (shell.md, UI consistency)
       const allowed = [
         '--file-row-gap',
+        '--hsv-bar',
+        '--hsv-pointer',
+        '--hsv-radius',
         '--tool-accent',
         '--accent',
         '--accent-dark',

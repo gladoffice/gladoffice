@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { getPlatform, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
 import { documentStore } from '@/app/stores/documentStore';

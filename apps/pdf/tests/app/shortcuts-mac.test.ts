@@ -20,7 +20,7 @@ const { default: StatusBar } = await import('@/app/components/StatusBar.svelte')
 const { default: ShortcutsList } = await import('@/app/shortcuts/ShortcutsList.svelte');
 const { documentStore } = await import('@/app/stores/documentStore');
 const { createBlankDocument } = await import('@/engine/pdfium/create');
-const { changeLanguage, initI18n } = await import('@/app/i18n');
+const { changeLanguage, initI18n } = await import('@/app/i18n.svelte');
 
 beforeEach(async () => {
   await initI18n();

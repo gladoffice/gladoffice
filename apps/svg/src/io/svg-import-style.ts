@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // SVG import, part 1 (svg-import.ts): element and attribute tables, the import context types,
 // transforms, colours and the cascaded style of an element.
+import { formatColor, parseColor as parseCssColor } from '@gladoffice/ui/color'
 import type { TranslationMessage, TranslationVars } from '../i18n'
-import { clamp, cleanNumber, decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
+import {
+  clamp,
+  cleanNumber,
+  decomposeMatrix,
+  multiplyMatrices,
+  type Matrix,
+} from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
@@ -199,30 +206,6 @@ export const DEFAULT_STYLE: StyleState = {
   fontSize: 16,
   fontWeight: 400,
   textAnchor: 'start',
-}
-
-const NAMED_COLORS: Record<string, string> = {
-  black: '#000000',
-  white: '#ffffff',
-  red: '#ff0000',
-  green: '#008000',
-  blue: '#0000ff',
-  yellow: '#ffff00',
-  cyan: '#00ffff',
-  aqua: '#00ffff',
-  magenta: '#ff00ff',
-  fuchsia: '#ff00ff',
-  gray: '#808080',
-  grey: '#808080',
-  silver: '#c0c0c0',
-  maroon: '#800000',
-  olive: '#808000',
-  lime: '#00ff00',
-  teal: '#008080',
-  navy: '#000080',
-  purple: '#800080',
-  orange: '#ffa500',
-  transparent: 'rgba(0,0,0,0)',
 }
 
 export function translation(x: number, y: number): Matrix {
@@ -424,57 +407,14 @@ export function numeric(
   return parsed
 }
 
-function colorByte(value: number): string {
-  return Math.round(clamp(value, 0, 255))
-    .toString(16)
-    .padStart(2, '0')
-}
-
 /** `#rrggbb` / `rgba()` for the colors the model can represent, null for the rest. */
 export function parseColor(value: string): string | null {
-  const color = value.trim().toLowerCase()
-  const named = NAMED_COLORS[color]
-  if (named) return named
-
-  const hex = color.match(/^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i)
-  if (hex) {
-    let digits = hex[1]
-    if (digits.length === 3 || digits.length === 4) {
-      digits = digits
-        .split('')
-        .map((digit) => digit + digit)
-        .join('')
-    }
-    if (digits.length === 6) return `#${digits}`
-    const alpha = Number.parseInt(digits.slice(6, 8), 16) / 255
-    return alpha >= 0.999
-      ? `#${digits.slice(0, 6)}`
-      : `rgba(${Number.parseInt(digits.slice(0, 2), 16)},${Number.parseInt(digits.slice(2, 4), 16)},${Number.parseInt(digits.slice(4, 6), 16)},${cleanNumber(alpha)})`
-  }
-
-  const rgb = color.match(
-    /^rgba?\(\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/,
-  )
-  if (rgb) {
-    const component = (part: string) =>
-      part.endsWith('%')
-        ? clamp(Number.parseFloat(part), 0, 100) * 2.55
-        : clamp(Number.parseFloat(part), 0, 255)
-    const alpha =
-      rgb[4] === undefined
-        ? 1
-        : rgb[4].endsWith('%')
-          ? clamp(Number.parseFloat(rgb[4]) / 100)
-          : clamp(Number(rgb[4]))
-    const red = component(rgb[1])
-    const green = component(rgb[2])
-    const blue = component(rgb[3])
-    return alpha >= 0.999
-      ? `#${colorByte(red)}${colorByte(green)}${colorByte(blue)}`
-      : `rgba(${Math.round(red)},${Math.round(green)},${Math.round(blue)},${cleanNumber(alpha)})`
-  }
-
-  return null
+  if (value.trim().toLowerCase() === 'transparent') return 'rgba(0,0,0,0)'
+  const color = parseCssColor(value)
+  if (!color) return null
+  return color.a >= 0.999
+    ? formatColor({ ...color, a: 1 })
+    : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${cleanNumber(color.a)})`
 }
 
 /** Gradient stops have nowhere to preserve an unsupported color, so they warn. */

@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Tint',
   'color.alpha': 'Alfa',
+  'color.field': 'Kleur',
+  'color.fieldValue': 'Verzadiging {s}%, helderheid {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Kleurstalen',
   'color.setColor': 'Kleur {color} instellen',

@@ -215,9 +215,12 @@ export function motionCheck(
       fix: 'give the two scenes different grounds, or pick another transition',
     })
   })
+  // a declared hero film (one continuous shot or transformation, guide video-motion 1) is not
+  // held to the shot, camera and transition variety of a film of cuts
+  const hero = film.scenes.some((scene) => /^\s*hero\s*$/im.test(scene.page.notes ?? ''))
   const kinds = new Set(seams)
   const hardCuts = seams.filter((k) => k === 'cut').length
-  if (seams.length >= 2) {
+  if (seams.length >= 2 && !hero) {
     const want = Math.min(L.transitionKindsMin, seams.length)
     if (kinds.size < want || kinds.size > L.transitionKindsMax)
       add({
@@ -257,7 +260,7 @@ export function motionCheck(
   }
   const cameraKinds = new Set(camera.flat())
   for (const k of seams) if (k === 'whip-pan') cameraKinds.add('whip')
-  if (film.scenes.length >= 2) {
+  if (film.scenes.length >= 2 && !hero) {
     const want = Math.min(L.cameraKindsMin, film.scenes.length)
     if (cameraKinds.size < want)
       add({
@@ -267,7 +270,7 @@ export function motionCheck(
         fix: 'mix holds, pushes, pulls, lateral glides, whips, dives and rack focus',
       })
   }
-  for (let k = L.cameraRepeat - 1; k < camera.length; k++) {
+  for (let k = L.cameraRepeat - 1; k < (hero ? 0 : camera.length); k++) {
     const run = camera.slice(k - L.cameraRepeat + 1, k + 1).map((c) => c.join('+'))
     if (
       run[0] !== 'hold' &&
@@ -288,6 +291,7 @@ export function motionCheck(
   for (const scene of film.scenes) {
     // a declared single-shot explainer builds one diagram over its whole length
     const explainer = /^\s*explainer\s*$/im.test(scene.page.notes ?? '')
+    if (hero) continue
     if ((scene.length > L.shotLong && !explainer) || scene.length < L.shotShort)
       add({
         check: 'shot-length',

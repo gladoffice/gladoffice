@@ -186,6 +186,8 @@ export default {
 
   'color.hue': 'Matiz',
   'color.alpha': 'Alfa',
+  'color.field': 'Cor',
+  'color.fieldValue': 'Saturação {s}%, brilho {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Amostras de cor',
   'color.setColor': 'Definir cor {color}',

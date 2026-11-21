@@ -6,7 +6,7 @@ import type ImageTools from '@/web-svelte/ImageTools.svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { uiStore } from '@/app/stores/uiStore';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import Toasts from '@/app/components/Toasts.svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';

@@ -6,7 +6,7 @@ import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
 import { viewStore } from '@/app/stores/viewStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { formStore } from '@/app/forms/formActions';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 beforeEach(async () => {
   await initI18n();

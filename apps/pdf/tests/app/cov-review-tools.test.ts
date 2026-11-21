@@ -23,7 +23,7 @@ import { annotationStore } from '@/app/stores/annotationStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { annotationActions, rgbToHex } from '@/app/annotations/annotationActions';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 const defaultStyle = { ...annotationStore.getState().style };
 // The blank fixture is an A4 portrait page: at zoom 1, device (x, y) is page (x, 842 - y).

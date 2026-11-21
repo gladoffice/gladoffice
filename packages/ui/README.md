@@ -12,7 +12,7 @@ Many subpath exports (see `package.json`); the ones that matter:
 
 - `./tokens.css`: the light and dark chrome colour tokens, including `--kind-<kind>*`.
 - `./FileMenu.svelte`, `./QuickAccess.svelte`, `./file-menu-host`: the shared File menu.
-- `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `ZoomGroup`, `Icon`, `menu`, `reactive-strings` (a lazy
+- `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `HsvPicker`, `HexField`, `ZoomGroup`, `Icon`, `menu`, `reactive-strings` (a lazy
   dictionary whose labels follow when their language arrives).
 - `./svelte/ShortcutsButton.svelte` and `./svelte/ShortcutsDialog.svelte`: every editor's Keyboard
   shortcuts button (the last control before Zoom out) and the list it opens, loaded on use

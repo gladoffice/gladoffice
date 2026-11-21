@@ -6,8 +6,8 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { getPlatform } from '@/platform';
 
-  import { t, watch } from '@/web-svelte/reactive';
-  const documentState = watch(documentStore);
+  import { t } from '@/web-svelte/reactive';
+  const documentState = documentStore;
 
   /** Clickable hot-spots for the page's link annotations (viewer mode). */
   let {

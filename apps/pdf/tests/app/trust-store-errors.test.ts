@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeAll, expect, it } from 'vitest';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { UserFacingError } from '@/app/error-message';
 import { inspectCertificates, trustStore } from '@/app/protect/trustStore';
 
@@ -21,10 +21,10 @@ const refusal = async (work: () => unknown) => {
 it('PDF trust store refusals are translated, never engine text', async () => {
   const unreadable = await refusal(() => inspectCertificates(new Uint8Array([1, 2, 3])));
   expect(unreadable).toBeInstanceOf(UserFacingError);
-  expect((unreadable as Error).message).toBe(i18next.t('signatures.certificateUnreadable'));
+  expect((unreadable as Error).message).toBe(t('signatures.certificateUnreadable'));
 
   const large = await refusal(() => inspectCertificates(new Uint8Array(2_000_001)));
-  expect((large as Error).message).toBe(i18next.t('signatures.certificateTooLarge'));
+  expect((large as Error).message).toBe(t('signatures.certificateTooLarge'));
 
   const many = Array.from({ length: 101 }, (_, i) => ({
     fingerprint: String(i),
@@ -34,6 +34,6 @@ it('PDF trust store refusals are translated, never engine text', async () => {
   }));
   const full = await refusal(() => trustStore.getState().add(many));
   expect(full).toBeInstanceOf(UserFacingError);
-  expect((full as Error).message).toBe(i18next.t('signatures.tooManyCertificates'));
-  expect(i18next.t('signatures.tooManyCertificates')).not.toMatch(/^signatures\./);
+  expect((full as Error).message).toBe(t('signatures.tooManyCertificates'));
+  expect(t('signatures.tooManyCertificates')).not.toMatch(/^signatures\./);
 });

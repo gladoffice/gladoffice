@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { FIELD, type FormField } from '@/engine/pdfium/forms';
   import { signatureFieldMatches } from '@/engine/pdfium/visual-signatures';
   import { documentStore } from '@/app/stores/documentStore';
@@ -28,7 +28,7 @@
     signatureTarget: VisualSignatureTarget | null;
     onSignField?: (target: VisualSignatureTarget) => void;
   } = $props();
-  const documentState = watch(documentStore);
+  const documentState = documentStore;
   const document = $derived(documentState.current.doc);
   const generation = $derived(documentState.current.sourceGeneration);
   const loading = $derived(documentState.current.loading);

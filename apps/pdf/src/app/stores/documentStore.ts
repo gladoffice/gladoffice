@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import type { OpenedFile } from '@/platform/types';
 import { historyStore } from './historyStore';

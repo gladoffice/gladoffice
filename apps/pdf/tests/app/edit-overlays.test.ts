@@ -16,7 +16,7 @@ import { readPage } from '@/engine/text/session';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 import { extractPageText } from '@/engine/pdfium/text';
 import { undoEditorOp, redoEditorOp } from '@/app/document/runDocumentOp';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { readOverlayText, plainCaretOffset } from '@/engine/text/util/overlayPainter';
 import { setSpellcheckPreference } from '@/engine/text/util/spellcheck';
 
@@ -26,9 +26,7 @@ beforeEach(async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   await initI18n();
   await changeLanguage('en');
-  await documentStore
-    .getState()
-    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await attachToCurrentDocument();
   viewStore.getState().setTool('edit');
 });

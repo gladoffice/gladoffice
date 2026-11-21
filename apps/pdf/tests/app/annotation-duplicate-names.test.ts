@@ -8,7 +8,7 @@ import { createAnnotation } from '@/engine/pdfium/annots';
 import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
 import CommentsPanel from '@/app/components/panels/CommentsPanel.svelte';
 import { documentStore } from '@/app/stores/documentStore';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
 

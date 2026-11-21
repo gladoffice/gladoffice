@@ -56,7 +56,7 @@ export function sniffMagic(bytes: Uint8Array): MagicFormat | undefined {
   if (at(bytes, 0, [0x49, 0x49, 0x2a, 0]) || at(bytes, 0, [0x4d, 0x4d, 0, 0x2a]))
     return format('tiff', 'TIFF', 'tif')
   if (at(bytes, 0, ascii('8BPS'))) return format('psd', 'PSD')
-  if (at(bytes, 4, ascii('ftyp'))) return isoFormat(String.fromCharCode(...bytes.subarray(8, 12)))
+  if (at(bytes, 4, ascii('ftyp'))) return isoFormat(bytes)
   if (
     ['moov', 'mdat', 'wide', 'free'].some((box) => at(bytes, 4, ascii(box))) &&
     u32be(bytes, 0) >= 8
@@ -119,10 +119,20 @@ function isGlb(bytes: Uint8Array): boolean {
   )
 }
 
-/** ISO base media files (MP4, MOV, M4A, HEIC, AVIF) by their major brand */
-function isoFormat(brand: string): MagicFormat {
-  if (/^(?:avif|avis)$/.test(brand)) return format('avif', 'AVIF')
-  if (/^(?:heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(brand)) return format('heic', 'HEIC')
+/**
+ * ISO base media files (MP4, MOV, M4A, HEIC, AVIF): AVIF or HEIC when any brand in the
+ * `ftyp` box says so (a HEIF image's major brand may be the generic `mif1`), AVIF first,
+ * else by the major brand
+ */
+function isoFormat(bytes: Uint8Array): MagicFormat {
+  const text = (from: number) => String.fromCharCode(...bytes.subarray(from, from + 4))
+  const brand = text(8)
+  const brands = [brand]
+  const size = Math.min(bytes.length, u32be(bytes, 0))
+  for (let offset = 16; offset + 4 <= size; offset += 4) brands.push(text(offset))
+  if (brands.some((b) => /^(?:avif|avis)$/.test(b))) return format('avif', 'AVIF')
+  if (brands.some((b) => /^(?:heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(b)))
+    return format('heic', 'HEIC')
   if (brand === 'qt  ') return format('mov', 'QuickTime', 'mov')
   if (/^M4[AB] $/.test(brand)) return format('m4a', 'M4A')
   return format('mp4', 'MP4')

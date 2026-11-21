@@ -328,7 +328,8 @@
         "span": "value",
         "step": "value",
         "tile": "value",
-        "time": "value"
+        "time": "value",
+        "transitions": "switch"
       },
       "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
     },
@@ -842,6 +843,9 @@
       },
       "time": {
         "type": "number"
+      },
+      "transitions": {
+        "type": "boolean"
       }
     },
     "svg_create": {
@@ -914,6 +918,8 @@
     "heading_skip",
     "leading-silence",
     "loudness",
+    "media_clip",
+    "media_size",
     "missing_image",
     "missing_sheet_ref",
     "motion_camera_kinds",
@@ -3718,6 +3724,9 @@
       },
       "groupElements": {
         "fields": {
+          "id": {
+            "type": "string"
+          },
           "ids": {
             "items": {
               "type": "string"
@@ -23666,6 +23675,9 @@
         },
         "time": {
           "type": "number"
+        },
+        "transitions": {
+          "type": "boolean"
         }
       }
     },

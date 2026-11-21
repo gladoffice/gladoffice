@@ -5,7 +5,7 @@ import { watch } from '@/web-svelte/reactive';
 import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import SidebarResize from '@/web-svelte/SidebarResize.svelte';
-import { i18next, initI18n } from '@/app/i18n';
+import { initI18n, t } from '@/app/i18n.svelte';
 import { viewStore } from '@/app/stores/viewStore';
 import { loadViewPreferences } from '@/app/preferences/view-preferences';
 import { documentStore } from '@/app/stores/documentStore';
@@ -30,7 +30,7 @@ it('PDF sidebar resize is keyboard accessible, clamped and restored after reopen
     },
     onResize: viewStore.getState().setSidebarWidth,
   });
-  const divider = view.getByRole('separator', { name: i18next.t('view.resizeSidebar') });
+  const divider = view.getByRole('separator', { name: t('view.resizeSidebar') });
   divider.focus();
   fireEvent.keyDown(divider, { key: 'ArrowRight' });
   expect(viewStore.getState().sidebarWidth).toBe(178);
@@ -46,7 +46,7 @@ it('PDF sidebar resize is keyboard accessible, clamped and restored after reopen
 it('PDF sidebar pointer cancellation restores width and releases its capture', async () => {
   await initI18n();
   const resize = vi.fn();
-  const view = renderSvelte(SidebarResize, { lang: 'en', width: 168, onResize: resize });
+  const view = renderSvelte(SidebarResize, { width: 168, onResize: resize });
   const divider = view.getByRole('separator');
   const capture = vi.fn();
   const release = vi.fn();
@@ -78,7 +78,7 @@ it('PDF facing display updates live without replacing the focused control', asyn
     .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
   viewStore.setState({ facing: false, currentPage: 0 });
   const view = renderSvelte(StatusBar, {});
-  const button = view.getByRole('button', { name: i18next.t('view.facingPages') });
+  const button = view.getByRole('button', { name: t('view.facingPages') });
   button.focus();
   fireEvent.click(button);
   flushSync();
@@ -86,10 +86,10 @@ it('PDF facing display updates live without replacing the focused control', asyn
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(button).toHaveFocus();
   // the status bar also moves between pages
-  fireEvent.click(view.getByRole('button', { name: i18next.t('status.nextPage') }));
+  fireEvent.click(view.getByRole('button', { name: t('status.nextPage') }));
   flushSync();
   expect(viewStore.getState().currentPage).toBe(1);
-  expect(view.getByRole('button', { name: i18next.t('status.nextPage') })).toBeDisabled();
+  expect(view.getByRole('button', { name: t('status.nextPage') })).toBeDisabled();
   documentStore.getState().close();
 });
 

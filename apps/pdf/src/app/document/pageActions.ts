@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
 import { zipSync } from 'fflate';
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
 import {
