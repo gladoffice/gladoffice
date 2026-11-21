@@ -18,7 +18,7 @@
 
   /**
    * Format Background (docs/spec/editors.md, Format Background): a picture over the
-   * page's colour, stretched or tiled, its transparency, the master's background
+   * page's colour, filling, stretched or tiled, its transparency, the master's background
    * graphics, reset and apply to all. The colour itself is the swatch beside it.
    */
   const image = $derived(editor.page.backgroundImage)
@@ -90,6 +90,11 @@
   {#if image}
     <Segmented
       options={[
+        {
+          value: 'fill',
+          label: t('Fill|picture covers the page'),
+          command: 'toolbar.background.Fill|picture covers the page',
+        },
         { value: 'stretch', label: t('Stretch'), command: 'toolbar.background.Stretch' },
         { value: 'tile', label: t('Tile'), command: 'toolbar.background.Tile' },
       ]}

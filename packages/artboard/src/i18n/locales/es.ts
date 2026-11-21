@@ -855,6 +855,7 @@ export default {
   'Insert image': 'Insertar imagen',
   'Remove image': 'Quitar imagen',
   'Background image': 'Imagen de fondo',
+  'Fill|picture covers the page': 'Rellenar',
   Stretch: 'Estirar',
   Tile: 'Mosaico',
   Transparency: 'Transparencia',

@@ -63,7 +63,16 @@ import {
   placed,
   round,
 } from './import-context'
-import { effects, fill, fxOf, pictureFill, shadow, strokeLook, strokeStyle } from './import-fill'
+import {
+  effects,
+  fill,
+  filledPicture,
+  fxOf,
+  pictureFill,
+  shadow,
+  strokeLook,
+  strokeStyle,
+} from './import-fill'
 import { runStyle, textElement } from './import-text'
 
 function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
@@ -113,7 +122,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (!exact && node.fill.kind !== 'none' && (node.fillPathData || node.strokePathData))
     note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
-  const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
+  const filled = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
+  const picture = filled && filledPicture(filled, src?.anchor.originalXml ?? '', w, h)
   // a pattern fill: PowerPoint's preset in its two colours
   const pattern =
     node.fill.kind === 'pattern'

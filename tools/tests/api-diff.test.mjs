@@ -142,3 +142,16 @@ test('a breaking change needs an api bump and a Breaking line; an addition an Ad
     [],
   )
 })
+
+test('a value added to the enum of one anyOf choice is an addition, not a removal', () => {
+  const picture = (modes) => ({
+    anyOf: [{ properties: { mode: { enum: modes, type: 'string' } } }, { type: 'null' }],
+  })
+  const field = (modes) =>
+    contract({ ops: { design: { setBackground: { fields: { picture: picture(modes) } } } } })
+  const changes = classify(field(['stretch', 'tile']), field(['fill', 'stretch', 'tile']))
+  assert.deepEqual(
+    changes.map((c) => [c.kind, c.class, c.value]),
+    [['added', 'additive', 'fill']],
+  )
+})

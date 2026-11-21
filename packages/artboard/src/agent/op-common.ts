@@ -92,7 +92,10 @@ export const picture = z
     image: elementId
       .optional()
       .describe('or the id of an image element whose picture to use (it stays where it is)'),
-    mode: z.enum(['stretch', 'tile']).optional().describe('default stretch'),
+    mode: z
+      .enum(['fill', 'stretch', 'tile'])
+      .optional()
+      .describe('default fill: cover the page or shape, cropping the overflow'),
     transparency: z
       .number()
       .min(0)
@@ -320,7 +323,7 @@ export function pictureOf(doc: ArtboardDocument, input: z.infer<typeof picture>)
   }
   return {
     src: src!,
-    mode: input.mode ?? 'stretch',
+    mode: input.mode ?? 'fill',
     ...(input.transparency ? { transparency: input.transparency } : {}),
   }
 }

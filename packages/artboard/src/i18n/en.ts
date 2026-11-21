@@ -1273,6 +1273,8 @@ export const en = {
   'Insert image': 'Insert image',
   'Remove image': 'Remove image',
   'Background image': 'Background image',
+  // a background picture scaled proportionally to cover the page, its overflow cropped
+  'Fill|picture covers the page': 'Fill|picture covers the page',
   Stretch: 'Stretch',
   Tile: 'Tile',
   Transparency: 'Transparency',

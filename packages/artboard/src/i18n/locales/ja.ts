@@ -848,6 +848,7 @@ export default {
   'Insert image': '画像を挿入',
   'Remove image': '画像を削除',
   'Background image': '背景画像',
+  'Fill|picture covers the page': '塗りつぶし',
   Stretch: '引き伸ばし',
   Tile: '並べて表示',
   Transparency: '透明度',

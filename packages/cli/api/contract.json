@@ -4906,6 +4906,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],
@@ -5721,6 +5722,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],
@@ -6675,6 +6677,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],
@@ -6735,6 +6738,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],

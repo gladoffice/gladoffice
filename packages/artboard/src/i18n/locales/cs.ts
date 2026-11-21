@@ -849,6 +849,7 @@ export default {
   'Insert image': 'Vložit obrázek',
   'Remove image': 'Odebrat obrázek',
   'Background image': 'Obrázek na pozadí',
+  'Fill|picture covers the page': 'Vyplnit',
   Stretch: 'Roztáhnout',
   Tile: 'Dlaždicově',
   Transparency: 'Průhlednost',

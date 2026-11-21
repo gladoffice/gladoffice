@@ -63,7 +63,7 @@ const press = async (b: HTMLElement) => {
 describe('Format background', () => {
   const PICTURE = 'data:image/png;base64,iVBORw0KGgo='
 
-  function withPicture(mode: 'stretch' | 'tile') {
+  function withPicture(mode: 'fill' | 'stretch' | 'tile') {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.backgroundImage = {
       src: PICTURE,
@@ -95,6 +95,40 @@ describe('Format background', () => {
       expect(editor.page.backgroundImage).toMatchObject({
         mode: 'tile',
         tile: { width: 64, height: 32 },
+      }),
+    )
+  })
+
+  it('Fill, Stretch and Tile in that order, Fill for a new picture', async () => {
+    withPicture('stretch')
+    await openPanel()
+    const choices = [
+      'background.Fill|picture covers the page',
+      'background.Stretch',
+      'background.Tile',
+    ].map((id) => command(id))
+    expect(choices.map((b) => b.textContent?.trim())).toEqual(['Fill', 'Stretch', 'Tile'])
+    const order = [...document.querySelectorAll('[data-command^="toolbar.background."]')]
+    expect(choices.map((b) => order.indexOf(b))).toEqual(
+      [...choices.map((b) => order.indexOf(b))].sort((a, b) => a - b),
+    )
+    await press(command('background.Fill|picture covers the page'))
+    await vi.waitFor(() => expect(editor.page.backgroundImage?.mode).toBe('fill'))
+    expect(editor.page.backgroundImage?.tile).toBeUndefined()
+
+    // a first picture on a page without one: Fill
+    bar?.unmount()
+    document.body.replaceChildren()
+    open(createDocument({ width: 800, height: 600 }))
+    await openPanel()
+    const input = document.querySelector<HTMLInputElement>('[data-background-file]')!
+    const file = new File([Uint8Array.from([137, 80, 78, 71])], 'sky.png', { type: 'image/png' })
+    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    await fireEvent.change(input)
+    await vi.waitFor(() =>
+      expect(editor.page.backgroundImage).toMatchObject({
+        src: expect.stringMatching(/^data:image\/png/),
+        mode: 'fill',
       }),
     )
   })

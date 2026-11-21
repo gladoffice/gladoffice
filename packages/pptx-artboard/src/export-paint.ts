@@ -75,9 +75,38 @@ export function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null 
 }
 
 /**
- * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` or
- * `a:tile` at the tile's size, translucent through `alphaModFix`; a stretched SVG also
- * carries the SVG itself (`svgFill`).
+ * Fill's crop (docs/spec/editors/design-slides-more.md, Format Background): the share of the
+ * picture (`size`, its pixels) cut from each side, in OOXML's 1/1000 %, so that the rest has
+ * the box's aspect and keeps the picture's centre; a stretched `a:srcRect` with it covers the
+ * box. Only the sides that are cut are named.
+ */
+export function coverCrop(
+  size: { w: number; h: number },
+  boxW: number,
+  boxH: number,
+): { l?: number; t?: number; r?: number; b?: number } {
+  const box = boxW / Math.max(boxH, 1e-9)
+  const picture = size.w / Math.max(size.h, 1e-9)
+  // the share of the width (a wider picture) or of the height (a taller one) that is cut
+  const cut = Math.round(((1 - Math.min(box, picture) / Math.max(box, picture)) / 2) * 100000)
+  if (cut <= 0) return {}
+  return picture > box ? { l: cut, r: cut } : { t: cut, b: cut }
+}
+
+/** a stretched `<a:blipFill>` cropped to cover the box (Fill), as `coverCrop` cuts it */
+function coverLook(xml: string, bytes: Uint8Array, boxW: number, boxH: number): string {
+  const size = imageSizeFromBytes(bytes)
+  if (!size) return xml
+  const crop = Object.entries(coverCrop(size, boxW, boxH))
+  if (!crop.length) return xml
+  const rect = `<a:srcRect ${crop.map(([k, v]) => `${k}="${v}"`).join(' ')}/>`
+  return xml.replace('<a:stretch>', () => `${rect}<a:stretch>`)
+}
+
+/**
+ * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` (Fill
+ * cropped by `a:srcRect` to cover the slide) or `a:tile` at the tile's size, translucent
+ * through `alphaModFix`; a stretched SVG also carries the SVG itself (`svgFill`).
  */
 export async function backgroundImage(
   opened: OpenedPptx,
@@ -90,7 +119,10 @@ export async function backgroundImage(
   if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
   const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
   if (!bg) return true
-  const after = svgFill(opened, slide, blipLook(bg, image, picture.bytes), image)
+  let look = blipLook(bg, image, picture.bytes)
+  if (image.mode === 'fill')
+    look = coverLook(look, picture.bytes, opened.deck.size.cx, opened.deck.size.cy)
+  const after = svgFill(opened, slide, look, image)
   if (after !== bg) slide.bodyPrefix = slide.bodyPrefix.replace(bg, () => after)
   return true
 }
@@ -118,7 +150,8 @@ function blipLook(xml: string, image: BackgroundImage, bytes: Uint8Array, opacit
   return xml
 }
 
-/** a shape's picture or texture fill as its `<a:blipFill>`; false when the picture is missing */
+/** a shape's picture or texture fill as its `<a:blipFill>` (Fill cropped to cover `box`, the
+ * shape's size); false when the picture is missing */
 export async function shapePicture(
   opened: OpenedPptx,
   slide: Slide,
@@ -126,29 +159,28 @@ export async function shapePicture(
   image: BackgroundImage,
   load: LoadImage,
   opacity: number,
+  box: { width: number; height: number },
 ): Promise<boolean> {
   const picture = await load(image.src).catch(() => null)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
     return false
   const live = slide.elements.find((e) => e.id === id)
-  if (live)
-    live.anchor.originalXml = svgFill(
-      opened,
-      slide,
-      blipLook(live.anchor.originalXml, image, picture.bytes, opacity),
-      image,
-    )
+  if (live) {
+    let look = blipLook(live.anchor.originalXml, image, picture.bytes, opacity)
+    if (image.mode === 'fill') look = coverLook(look, picture.bytes, box.width, box.height)
+    live.anchor.originalXml = svgFill(opened, slide, look, image)
+  }
   return true
 }
 
 /**
- * A stretched SVG picture fill with its SVG beside the PNG, as an SVG picture has. A tiled
+ * A stretched (or filled) SVG picture fill with its SVG beside the PNG, as an SVG picture has. A tiled
  * one stays the PNG alone: `a:tile sx sy` scale the PNG's pixel size, which an SVG does not
  * share, and the SVG would come back without its tile size.
  */
 const svgFill = (opened: OpenedPptx, slide: Slide, xml: string, image: BackgroundImage) =>
-  (image.mode === 'stretch' && withSvgBlip(opened, slide, xml, image.src)) || xml
+  (image.mode !== 'tile' && withSvgBlip(opened, slide, xml, image.src)) || xml
 
 export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
   if (typeof fill === 'string') {

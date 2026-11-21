@@ -843,6 +843,7 @@ export default {
   'Insert image': 'แทรกรูปภาพ',
   'Remove image': 'ลบรูปภาพ',
   'Background image': 'รูปภาพพื้นหลัง',
+  'Fill|picture covers the page': 'เติม',
   Stretch: 'ยืด',
   Tile: 'เรียงต่อกัน',
   Transparency: 'ความโปร่งใส',

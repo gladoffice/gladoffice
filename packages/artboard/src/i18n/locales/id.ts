@@ -848,6 +848,7 @@ export default {
   'Insert image': 'Sisipkan gambar',
   'Remove image': 'Hapus gambar',
   'Background image': 'Gambar latar belakang',
+  'Fill|picture covers the page': 'Isi',
   Stretch: 'Regangkan',
   Tile: 'Berulang',
   Transparency: 'Transparansi',

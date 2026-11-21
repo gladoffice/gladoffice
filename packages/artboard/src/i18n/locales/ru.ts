@@ -851,6 +851,7 @@ export default {
   'Insert image': 'Вставить изображение',
   'Remove image': 'Удалить изображение',
   'Background image': 'Фоновое изображение',
+  'Fill|picture covers the page': 'Заполнить',
   Stretch: 'Растянуть',
   Tile: 'Плитка',
   Transparency: 'Прозрачность',

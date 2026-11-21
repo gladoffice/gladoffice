@@ -45,13 +45,14 @@ export const naturalTile = (src: string) =>
 
 /**
  * The picture as the page's background picture (Format Background's Insert image): the
- * current mode (a tile at the picture's own size) and transparency kept; one undo step.
+ * current mode (a tile at the picture's own size; Fill for a first picture) and
+ * transparency kept; one undo step.
  */
 export async function setBackgroundPicture(file: File | undefined): Promise<void> {
   const src = await readPicture(file)
   if (!src) return
   const image = editor.page.backgroundImage
-  const mode = image?.mode ?? 'stretch'
+  const mode = image?.mode ?? 'fill'
   editor.setPageBackgroundImage({
     src,
     mode,

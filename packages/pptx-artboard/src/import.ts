@@ -59,7 +59,7 @@ import {
   note,
   round,
 } from './import-context'
-import { fill, pictureFill } from './import-fill'
+import { filledPicture, fill, ownBackground, pictureFill } from './import-fill'
 import { forEachImage, glueConnectors, nodeElement } from './import-nodes'
 import { importAnimations, transition } from './import-motion'
 
@@ -296,6 +296,13 @@ export async function importPptx(
     let backgroundImage: BackgroundImage | undefined
     if (render.background.kind === 'image') {
       backgroundImage = pictureFill(render.background, ctx, 'background')
+      if (backgroundImage)
+        backgroundImage = filledPicture(
+          backgroundImage,
+          ownBackground(slide.bodyPrefix),
+          deck.size.cx,
+          deck.size.cy,
+        )
     } else if (render.background.kind !== 'none') {
       background = fill(render.background, ctx)
     }
@@ -403,7 +410,13 @@ export async function importPptx(
     const page: Page = { id: uid(), background: '#ffffff', elements }
     if (render.background.kind === 'image') {
       const image = pictureFill(render.background, ctx, 'background')
-      if (image) page.backgroundImage = image
+      if (image)
+        page.backgroundImage = filledPicture(
+          image,
+          ownBackground(archive.readText(part.partPath) ?? ''),
+          deck.size.cx,
+          deck.size.cy,
+        )
     } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
     const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
     if (part.kind === 'layout') {

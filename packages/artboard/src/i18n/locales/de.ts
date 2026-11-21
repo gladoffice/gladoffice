@@ -852,6 +852,7 @@ export default {
   'Insert image': 'Bild einfügen',
   'Remove image': 'Bild entfernen',
   'Background image': 'Hintergrundbild',
+  'Fill|picture covers the page': 'Füllen',
   Stretch: 'Strecken',
   Tile: 'Kacheln',
   Transparency: 'Transparenz',

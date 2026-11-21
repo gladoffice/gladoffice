@@ -847,6 +847,7 @@ export default {
   'Insert image': '이미지 삽입',
   'Remove image': '이미지 제거',
   'Background image': '배경 이미지',
+  'Fill|picture covers the page': '채우기',
   Stretch: '늘이기',
   Tile: '바둑판식',
   Transparency: '투명도',
