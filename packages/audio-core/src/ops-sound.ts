@@ -26,13 +26,19 @@ const oneOf = (values: string[], description: string): JsonSchema => ({
 /** the recipes `insertSynth` takes (music-core `sfx/synth-spec.ts`; a test keeps them equal) */
 export const SYNTH_RECIPE_NAMES = ['tone', 'noise', 'pluck', 'bell', 'impact', 'tick']
 
+const SEED: JsonSchema = {
+  type: 'integer',
+  description: 'the randomness (default: from the op)',
+  minimum: 0,
+}
+
 const PLACE: Record<string, JsonSchema> = {
   track: text('track id from audio_read (default: the selected track, else the first)'),
   at: num('where, seconds (default: the cursor)', 0),
   align: oneOf(['onset', 'peak', 'end'], 'what lands on at (default onset)'),
   pan: num('-1 left to 1 right (stereo only)', -1, 1),
   vary: num('0 to 1: seeded small level, pitch and pan variation', 0, 1),
-  seed: { type: 'integer', description: 'the randomness (default: from the op)', minimum: 0 },
+  seed: SEED,
   reverbSend: num('0 to 1: the clip carries its own reverb tail', 0, 1),
   name: text("the new track's name, when there is no track"),
 }
