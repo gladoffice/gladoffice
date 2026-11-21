@@ -16,6 +16,7 @@ import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowSiteFetch,
   allowTemplateImages,
+  hasMotionPreviews,
   templateSiteBase,
   writeTemplateFiles,
   writeTemplateSite,
@@ -397,6 +398,13 @@ describe('template site build', () => {
     rmSync(join(pkg, 'assets', 'motion'), { recursive: true })
     expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(TEMPLATE_SHARDS)
     expect(readdirSync(own)).not.toContain('motion')
+    // the build asks for posters only when the checkout has them
+    expect(hasMotionPreviews(pkg)).toBe(false)
+    mkdirSync(join(pkg, 'assets', 'motion'))
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.mp4'), 'c')
+    expect(hasMotionPreviews(pkg)).toBe(false)
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.webp'), 'p')
+    expect(hasMotionPreviews(pkg)).toBe(true)
   })
 
   it('writes the template files without pictures when a picture site serves them', () => {

@@ -9,11 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
-import {
-  TEMPLATE_FOLDER,
-  templateShardOf,
-  templateShards,
-} from '@gladoffice/templates/shards'
+import { TEMPLATE_FOLDER, templateShardOf, templateShards } from '@gladoffice/templates/shards'
 
 /**
  * The template site (docs/spec/architecture.md, Templates): the template shards and
@@ -123,6 +119,12 @@ export function writeTemplateFiles(
     }
   }
   return files
+}
+
+/** Whether the checkout has the video templates' motion previews (any poster in `assets/motion/`). */
+export function hasMotionPreviews(templatesPackage: string): boolean {
+  const motion = resolve(templatesPackage, 'assets', 'motion')
+  return existsSync(motion) && readdirSync(motion).some((name) => name.endsWith('.webp'))
 }
 
 /** The template site: the template files and public headers. Returns the number of files. */

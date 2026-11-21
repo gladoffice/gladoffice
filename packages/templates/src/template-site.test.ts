@@ -22,8 +22,11 @@ afterEach(() => {
 
 describe('template site', () => {
   // architecture.md, Templates, Motion previews
-  it('a motion preview is a video template\'s poster and clip, beside the template files in every build mode', () => {
+  it("a motion preview is a video template's poster and clip, beside the template files in every build mode", () => {
     const film = { id: 'mobile-video-a b', category: 'mobile-video' }
+    // a build without the motion pack asks for nothing (no 404 a card)
+    expect(motionPreview(film)).toBeUndefined()
+    vi.stubEnv('GLADOFFICE_MOTION', 'on')
     // a dev server or unit test: the package's own folder
     const own = motionPreview(film)!
     expect(own.poster).toMatch(/\/packages\/templates\/assets\/motion\/mobile-video-a%20b\.webp$/)
@@ -103,7 +106,9 @@ describe('template site', () => {
     // every open fetches the shard again and gets its own copy, never another open's
     const second = await loadTemplate('poster-x')
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(String((fetch.mock.calls[1] as unknown[])[0])).toBe(`${site}${templateShardFile('poster-x')}`)
+    expect(String((fetch.mock.calls[1] as unknown[])[0])).toBe(
+      `${site}${templateShardFile('poster-x')}`,
+    )
     expect(second).not.toBe(first)
     expect(second.id).toBe('poster-x')
     // a shard without the id: the template is not on the site
