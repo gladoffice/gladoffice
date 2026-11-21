@@ -551,6 +551,10 @@ test('the site language dropdown fits phone screens in both themes and text dire
       // the Language submenu: every language, inside the window
       const list = await openBarSubmenu(page, 'language')
       await expect(list.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
+      // measured once its pop has settled (the pop overshoots its size on the way)
+      await list.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
       const box = (await list.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(320)

@@ -153,7 +153,8 @@ test('a middle click on a Home card opens a new document in the app unless the b
   const popup = context.waitForEvent('page')
   await page.locator('a.create-card.docs').click({ button: 'middle' })
   const tab = await popup
-  await tab.waitForLoadState()
+  // a background tab starts at about:blank before it navigates to the link
+  await tab.waitForURL((url) => url.protocol !== 'about:')
   expect(new URL(tab.url()).origin).toBe(new URL(page.url()).origin)
   await tab.close()
   await page.waitForTimeout(500)

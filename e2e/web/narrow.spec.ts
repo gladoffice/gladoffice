@@ -431,8 +431,11 @@ for (const viewport of [
         await page.reload()
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'en' ? 'ltr' : 'rtl')
         await expectLanguageMenuInside(page)
-        // a window shorter than the menu: the menu scrolls, the page does not
+        // a window shorter than the menu: the menu scrolls, the page does not. Escape closes
+        // the submenu only; the pointer then rests on the Menu button, so the Menu stays open
+        // under a hover that the closed submenu or the resize would otherwise leave
         await page.keyboard.press('Escape')
+        await page.locator('#bar-menu-button').hover()
         await page.setViewportSize({ width: viewport.width, height: 360 })
         const list = await expectLanguageMenuInside(page)
         expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true)
