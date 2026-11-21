@@ -20,7 +20,9 @@
   import { RibbonCollapse } from './ribbon-collapse.svelte'
   import RibbonItem from './RibbonItem.svelte'
   import StatusBar from './StatusBar.svelte'
-  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
+  import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part'
+  // the shared toast, loaded with the first toast (shell.md, One editor toast)
+  const toastHost = lazyToastHost()
 
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
@@ -319,4 +321,4 @@
     {t('appOpeningWorkbook')}
   </div>
 {/if}
-<ToastHost copyErrorLabel={t('appCopyErrorDetails')} />
+{#if toastHost.component}<toastHost.component copyErrorLabel={t('appCopyErrorDetails')} />{/if}

@@ -2550,7 +2550,9 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   `@gladoffice/ui/toast-bus`): Docs, Sheets, PDF, SVG Vector and the artboard editors
   (Design, Slides, Website and App, Video). No editor keeps a toast of its own. An editor
   frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
-  outside the tabs' containers (a hidden tab hides what it holds). It is a
+  outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
+  (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
+  toast waits for it and shows. It is a
   pill at the top centre of the editor's frame; one toast shows at a time and a new one
   replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
   error toast is announced at once (role `alert`), the others politely (role `status`).
@@ -2560,7 +2562,7 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   takes the pointer, the button runs the action and closes the toast. A success toast
   shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
   and one with an action for 5 s; a caller may ask for longer (the artboard's missing
-  pictures notice, 8 s; spelling's Undo, 10 s). Tests: `an error toast is an alert and
+  pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
 the others are a status`, `a toast shows in the top layer`, `a toast's action button runs
 its action and closes the toast`, `notices raised together are one toast, one per line`
   (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`

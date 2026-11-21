@@ -18,10 +18,21 @@ export interface ToastData {
 }
 
 let emit: ((toast: ToastData) => void) | null = null
+let load: (() => void) | null = null
+let waiting: ToastData | null = null
 
-/** Registered by ToastHost on mount; null while unmounted. */
+/** Registered by ToastHost as it starts, which shows the toast that loaded it; null while
+ * unmounted. */
 export function setToastEmitter(fn: ((toast: ToastData) => void) | null): void {
   emit = fn
+  if (fn && waiting) fn(waiting)
+  waiting = null
+}
+
+/** How an editor loads its host on the first toast (`lazyToastHost`): no first open holds
+ * it. Called once; the latest toast waits for the host. */
+export function setToastLoader(fn: (() => void) | null): void {
+  load = fn
 }
 
 export function showToast(
@@ -30,5 +41,12 @@ export function showToast(
   error?: unknown,
   more: Pick<ToastData, 'action' | 'duration'> = {},
 ): void {
-  emit?.({ text, kind, ...(error === undefined ? {} : { error }), ...more })
+  const toast = { text, kind, error, ...more }
+  if (emit) emit(toast)
+  else if (load || waiting) {
+    waiting = toast
+    const run = load
+    load = null
+    run?.()
+  }
 }

@@ -12,9 +12,8 @@ afterEach(() => setToastEmitter(null))
 
 it('SVG toasts go through the shared toast', () => {
   // the tabs share one host in the page; the editor keeps no toast of its own
-  expect(read('mount.ts')).toContain(
-    "import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'",
-  )
+  expect(read('mount.ts')).toContain("import('@gladoffice/ui/svelte/ToastHost.svelte')")
+  expect(read('mount.ts')).toContain('setToastLoader(loadToastHost)')
   expect(read('App.svelte')).not.toContain('Toasts')
   const seen: ToastData[] = []
   setToastEmitter((toast) => seen.push(toast))

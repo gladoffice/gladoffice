@@ -86,3 +86,12 @@ export const shellEditorShared =
  * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
  */
 export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+
+/**
+ * The editors' modal contract (`@gladoffice/ui/modal`), the Tab wrap it uses (`dialog-tab`)
+ * and the in-view attachments (`in-view`), each well under 1 KB Brotli, as one chunk: PDF,
+ * Slides and Design open with all three (the PDF dialogs take the shared modal since
+ * 2026-11-20; quality.md, Web platform), which were three requests in PDF's first open and two
+ * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
+ */
+export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/

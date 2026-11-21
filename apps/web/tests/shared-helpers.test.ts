@@ -2,7 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { editorHelpers, opCatalog, sharedHelpers, uiShapes } from '../config/shared-helpers'
+import {
+  dialogShared,
+  editorHelpers,
+  opCatalog,
+  sharedHelpers,
+  uiShapes,
+} from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
 
 const repo = resolve(__dirname, '../../..')
@@ -152,5 +158,16 @@ describe('the Keyboard shortcuts button', () => {
     expect(
       sharedLibraryChunk('/repo/packages/ui/src/svelte/ShortcutsDialog.svelte'),
     ).toBeUndefined()
+  })
+})
+
+describe('the dialog chunk', () => {
+  it('the modal contract, its Tab wrap and the in-view attachments are one chunk', () => {
+    for (const name of ['modal', 'dialog-tab', 'in-view']) {
+      expect(dialogShared.test(`/repo/packages/ui/src/${name}.ts`)).toBe(true)
+      expect(sharedLibraryChunk(`/repo/packages/ui/src/${name}.ts`)).toBe('dialog-tab')
+    }
+    expect(dialogShared.test('/repo/packages/ui/tests/modal.test.ts')).toBe(false)
+    expect(dialogShared.test('/repo/packages/ui/src/svelte/ToastHost.svelte')).toBe(false)
   })
 })

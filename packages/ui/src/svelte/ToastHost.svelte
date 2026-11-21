@@ -15,6 +15,7 @@
   // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
   const reportable = $derived(!!copyErrorLabel && toast?.kind === 'error' && canCopyEditorError())
   let visible = $state(false)
+  let pill: HTMLElement | undefined
   let hideTimer = 0,
     clearTimer = 0,
     frame = 0
@@ -35,6 +36,9 @@
   setToastEmitter((next) => {
     cancel()
     toast = next
+    // shown again: on top of the top layer, over a modal opened since the last one
+    pill?.hidePopover()
+    pill?.showPopover()
     // Mount hidden first: transitions do not run on insertion, so the show class
     // lands a frame later for the fade and slide to play.
     visible = false
@@ -62,54 +66,58 @@
 
 {#if toast}
   {@const { action } = toast}
-  <!-- a new toast is a new node, shown on top of the top layer (over a modal opened since) -->
-  {#key toast}
-    <div
-      class={['app-toast', toast.kind, action && 'has-action']}
-      class:show={visible}
-      role={toast.kind === 'error' ? 'alert' : 'status'}
-      popover="manual"
-      {@attach (node) => node.showPopover()}
+  <div
+    bind:this={pill}
+    class={['app-toast', toast.kind, action && 'has-action']}
+    class:show={visible}
+    role={toast.kind === 'error' ? 'alert' : 'status'}
+    popover="manual"
+    {@attach (node) => node.showPopover()}
+  >
+    <svg
+      class="app-toast-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
     >
-      <svg
-        class="app-toast-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <circle cx="12" cy="12" r="9" />
+      {#if toast.kind === 'success'}<path d="m8.2 12.3 2.6 2.6 5-5" />{:else}<path
+          d="M12 7.5v5.3M12 16.4v.1"
+        />{/if}
+    </svg>
+    <span class="app-toast-text">{toast.text}</span>
+    {#if action}
+      <button
+        type="button"
+        class="app-toast-action"
+        onclick={() => {
+          hide()
+          action.onClick()
+        }}>{action.label}</button
       >
-        <circle cx="12" cy="12" r="9" />
-        {#if toast.kind === 'success'}<path d="m8.2 12.3 2.6 2.6 5-5" />{:else}<path
-            d="M12 7.5v5.3M12 16.4v.1"
-          />{/if}
-      </svg>
-      <span class="app-toast-text">{toast.text}</span>
-      {#if action}
-        <button
-          type="button"
-          class="app-toast-action"
-          onclick={() => {
-            hide()
-            action.onClick()
-          }}>{action.label}</button
-        >
-      {/if}
-      {#if reportable}
-        <button
-          type="button"
-          class="app-toast-action"
-          onclick={() => copyEditorError(toast?.error ?? toast?.text)}>{copyErrorLabel}</button
-        >
-      {/if}
-    </div>
-  {/key}
+    {/if}
+    {#if reportable}
+      <button
+        type="button"
+        class="app-toast-action"
+        onclick={() => copyEditorError(toast?.error ?? toast?.text)}>{copyErrorLabel}</button
+      >
+    {/if}
+  </div>
 {/if}
 
 <style>
   .app-toast {
+    /* the same dark pill in both themes; only its shadow deepens in the dark theme */
+    --app-toast-bg: rgb(35 35 37 / 92%);
+    --app-toast-error-bg: rgb(196 49 75 / 95%);
+    --app-toast-ink: #fff;
+    --app-toast-ok: #34c759;
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
     position: fixed;
     /* the popover's own box (inset 0, margin auto, border, padding) gives way to the pill */
     inset: 64px auto auto 50%;
@@ -153,6 +161,16 @@
   .app-toast.show {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+
+  :global([data-theme='dark']) .app-toast {
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .app-toast {
+      --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+    }
   }
 
   .app-toast.error {
