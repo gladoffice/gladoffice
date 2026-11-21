@@ -133,7 +133,9 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
   `symbols` (section 5), and `tiles` for pixel assets only. `style`: `flat-cut`,
-  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), or `pixel` (section 15).
+  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), one of the four set styles
+  `humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape` (section 4, Set styles), or
+  `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
   perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
@@ -200,7 +202,7 @@ draws correctly anywhere without any tooling.
 
 ## 4. Styles
 
-Four styles, and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
+Four styles, the four set styles below and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
@@ -261,6 +263,26 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   radial gradients, more than three tones per material, shading that crosses a joint.
   Trial in the pilot (5–10 assets, characters and creatures); the owner decides after the
   pilot whether it becomes a family of 100–200.
+
+### Set styles (owner, 2026-11-21)
+
+Four styles keep the look of an outside CC0 illustration set: the set's own drawings,
+re-cut for the rigs by Dot (the RG1 pilot and the RG2 batches; owner decision after the
+RG1 report). They are not our own styles, so the rules that measure our own style do not
+apply to them: no proportion rows (head and leg shares, landmarks, `wrist-crotch`,
+`arm-frame`), no hand size, `hand-hang` or `shoulder-width` (craft), and no
+`skin-consistency` or `skin-blob` for the styles that shade with gradients. Every rule of
+the format, the rig, the joints and the size applies. The list is one table in the checker
+(`tools/svg-assets/lib/styles.mjs`, `SET_STYLES`).
+
+| Style          | Set (author)                                                   | Rule family                                                              | Gradients             | Size limit |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | ---------- |
+| `humaaans`     | Humaaans (Pablo Stanley)                                       | flat-cut's: no outline round a filled shape, at most three stroke widths | no                    | 40 KB      |
+| `open-peeps`   | Open Peeps (Pablo Stanley), coloured with its official palette | flat-cut's                                                               | no                    | 80 KB      |
+| `kenney-toon`  | Toon Characters 1 (Kenney)                                     | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
+| `kenney-shape` | Shape Characters (Kenney)                                      | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
+
+Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2).
 
 ## 5. Categories and the scale chart
 
@@ -802,7 +824,8 @@ within tolerance, pivots on the drawing (inside the parts of the bone or its par
 parts on the required bones, extra bones' ids and parents, poses known, sizes, more than
 one decimal, the ground line, the scale class and range, a humanoid's drawn height against
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
-filled shapes beyond three widths, no gradients outside shaded-game), padding (section 5),
+filled shapes beyond three widths, no gradients outside shaded-game and the two Kenney set
+styles; the `humaaans` and `open-peeps` set styles follow flat-cut's), padding (section 5),
 exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
@@ -812,7 +835,8 @@ that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent 
 (`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
-Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
+Warnings: proportions by style (head ÷ height, legs ÷ height; none for the set styles,
+section 4), limb pair lengths, a
 file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
 contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent the other
 way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
@@ -1095,8 +1119,9 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   git; optional, as the model library's, until its first pack is published):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
-  2026-11-17), so the folder holds at most 7 × 4 bundles, the pixel style's 8 (section 15),
-  the index and the 21 translation files (58 files), however many assets it has; the template site's file cap
+  2026-11-17), so the folder holds at most 7 × 8 bundles (the four styles and the four set
+  styles, section 4), the pixel style's 8 (section 15), the index and the 21 translation
+  files (86 files), however many assets it has; the template site's file cap
   (`tools/check-web-build.mjs`) never grows with the library.
 - **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
 "<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
@@ -1193,7 +1218,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
-bundles`, `the library adds at most 58 files, whatever its size`, `import refuses an asset with checker
+bundles`, `the library adds at most 86 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
@@ -1319,8 +1344,8 @@ data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every o
   frame in no clip), `size` (over 24 KB; 40 KB fails), `pixel-moss`, `tile-seam` on a lone
   `fill` or `wrap-x` tile.
 - **Library** (section 14): pixel assets go into `<category>--pixel.json` bundles like any
-  style; `tiles` exists only in pixel, so the library holds at most 7 × 5 + 1 bundles, the
-  index and the translations: 58 files. The import tool also requires `<id>.px` beside
+  style; `tiles` exists only in pixel, so the library holds at most 7 × 9 + 1 bundles, the
+  index and the translations: 86 files (section 14). The import tool also requires `<id>.px` beside
   `<id>.svg`, refuses an SVG that is not the build of that `.px`, and copies the `.px` to
   `apps/svg/pixel-sources/`.
 - **Hosts.** No new control anywhere (owner, 2026-11-19); a pixel asset is placed at whole
@@ -1361,7 +1386,7 @@ built by the converter passes the checker`, `a pixel SVG that is not the convert
 build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
 set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
 differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
-and the tiles category raise the library to 58 files`, `import requires the .px beside a
+and the tiles category raise the library to 86 files`, `import requires the .px beside a
 pixel SVG, refuses a mismatch and copies the .px to the sources`;
   (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
   round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
@@ -1390,6 +1415,11 @@ pixel tile at a whole scale`.
 - `mono-line with two stroke widths fails`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
+- `the four set styles are styles: a person in each passes`
+- `humaaans and open-peeps follow flat-cut's outline and gradient rules; the Kenney set styles allow linear gradients`
+- `the set styles skip the proportion rows and the hand and shoulder rules`
+- `the set styles' size limits: 40 KB for humaaans, 80 KB for the other three`
+- `the gradient set styles skip the skin rules`
 - `an outline that rings a limb joint fails as an exposed joint cap`
 - `in a shipped pose nothing but a foot goes below the ground`
 - `a posed preview stands on its lowest foot`

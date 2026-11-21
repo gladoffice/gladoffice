@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Skin rules (owner, 2026-11-18, the 6.2 A/B redraws): one skin across the figure, and no
 // small patches of another skin tone on the hands and arms (docs/spec/svg-asset-library.md).
+import { SET_STYLES } from './styles.mjs'
 
 /** How far a skin fill may sit from the base skin: CIE L* and hue angle (degrees). */
 const SKIN_L = 12
@@ -47,7 +48,8 @@ function area(points) {
  */
 export function checkSkin({ m, shapes, colours, warn }) {
   // shaded-game models form through value and rim light, with its own tone rules.
-  if (m?.style === 'shaded-game') return
+  // Set styles that shade with gradients model form through value too (lib/styles.mjs).
+  if (m?.style === 'shaded-game' || SET_STYLES[m?.style]?.gradients) return
   const base = colours.get('skin')
   if (!base || !HEX.test(base)) return
   const skin = shapes.filter(

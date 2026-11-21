@@ -150,11 +150,11 @@ test('a new batch adds to the existing bundles', async () => {
   )
 })
 
-test('the library adds at most 58 files, whatever its size', async () => {
-  // 7 categories × 4 styles of bundles, the pixel style's 8 (section 15), the index,
-  // 19 translated languages, zh-TW and pending
-  assert.equal(MAX_LIBRARY_FILES, 7 * 4 + 8 + 1 + TARGETS.length + 2)
-  assert.equal(MAX_LIBRARY_FILES, 58)
+test('the library adds at most 86 files, whatever its size', async () => {
+  // 7 categories × 8 styles (the four styles and the four set styles) of bundles, the pixel
+  // style's 8 (section 15), the index, 19 translated languages, zh-TW and pending
+  assert.equal(MAX_LIBRARY_FILES, 7 * 8 + 8 + 1 + TARGETS.length + 2)
+  assert.equal(MAX_LIBRARY_FILES, 86)
   const files = {}
   for (const id of [PERSON, DOG, CAT, GOBLIN])
     for (let n = 0; n < 40; n++) {
