@@ -38,11 +38,8 @@ async function openAsNew(template: Template, openNew: OpenNew) {
   const doc = docFromTemplate(template)
   const music = templateMusicFor(doc, template)
   if (music.length) {
-    const [{ renderTemplateMusic }, { libraryPieceAudio }] = await Promise.all([
-      import('../../video/template-music'),
-      import('../../agent/video-audio'),
-    ])
-    const { clips, failed } = await renderTemplateMusic(music, libraryPieceAudio)
+    const { editorTemplateMusic } = await import('../video/template-music')
+    const { clips, failed } = await editorTemplateMusic(music)
     doc.audio = [...(doc.audio ?? []), ...clips]
     if (failed) toast(t('The music could not be added.'))
   }

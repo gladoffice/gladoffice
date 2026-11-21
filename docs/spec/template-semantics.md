@@ -793,7 +793,38 @@ top level, after `pages`:
   (ms, ≥ 0), `volume` (0 to 1), `fadeIn` and `fadeOut` (ms, ≥ 0) and `loop`. Its source is
   either a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`) or a music
   library piece: `piece` its id (`packages/music-library/library/catalog.json`) and `src`
-  `""`. No bytes: a data URL, an `asset:` or any other address in `src` is an error.
+  `""`; or the template's own **sound file** (below). No bytes: a data URL, an address
+  or any other `asset:` in `src` is an error.
+- **Sound file** (owner decision, 2026-11-21): a template may carry its own pre-mixed sound
+  (a composed score with its sound effects, mastered to about -16.8 LUFS) as one file
+  beside its pictures, never as bytes in the JSON: one `music` clip whose `src` is
+  `asset:<file>.mp3` (no `piece`), its other fields as any clip's. The file lives in the
+  pictures' folder, `assets/img/` (name a lowercase slug, by convention the template's id:
+  `<id>.mp3`), so it travels as a picture does: in the `img` pack (`bun run assets:pack`),
+  copied with the pictures into the template site's `img/` or onto the picture site its
+  name gives, and resolved by `pictureUrl` (`resolveAssetRefs` points the clip at it, and
+  drops the clip when the file cannot be named). It is not a picture: it has no record in
+  `assets/manifest.json` or the picture library. It is GladOffice's own work (composed and
+  synthesized with our tools); a sound from elsewhere follows assets-sources.md.
+  - **Format: MP3**, LAME VBR V2, 44.1 kHz stereo (`ffmpeg -i mix.wav -c:a libmp3lame
+    -q:a 2 -ar 44100 <id>.mp3`): on the Ferro Light mix (2026-11-21) it kept the master's
+    -16.8 LUFS within 0.1 LU at 610 KB for 24 s, where CBR 160 and 192 kbps cut the bright
+    top and lost 0.6 and 0.4 LU. Every browser's `decodeAudioData` and `<audio>` decode
+    MP3 (Opus in WebM or Ogg is not decoded by every Safari the app supports), the app's own
+    music already reaches documents as MP3 (library pieces, `music render`), and the MP4
+    export decodes every clip and encodes AAC (or Opus) from the samples, so the stored codec
+    never reaches an export. About 25 KB a second: a 30-second film is about 750 KB.
+  - **Applying** a template takes the file as it takes library music (video.md, 1): fetched
+    on use, only when the template has one (nothing in any first open), and put into the
+    document as an ordinary clip whose `src` is the file's bytes as a `data:audio/mpeg` URL,
+    so a saved video stays self-contained; the CLI reads it from the template library's
+    `assets/img/`. A file that cannot be fetched leaves the clip out, as a piece that cannot
+    be rendered ("The music could not be added."; the CLI warns `music_missing`).
+  - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the
+    name a slug ending `.mp3`; the file in `assets/img/` (when the catalogue holds the
+    pictures), an MP3 (an ID3 tag or an MPEG audio frame first) of at most
+    `ASSET_LIMITS.soundBytes` (1,500,000 bytes, about 60 s). It does not count towards the
+    template's picture total (`templateBytes`). A template without one works as before.
 - **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
   200 ms after `start`, cues in order and not overlapping) and `text` (at most 500
   characters, `\n` breaks a line); `style` optional, as video.md, 10 has it (`font` a
@@ -806,7 +837,12 @@ top level, after `pages`:
 
 Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator accepts sound
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
-`the validator rejects malformed clips and cues`.
+`the validator rejects malformed clips and cues`, `the validator accepts one sound file on the music lane`, `the validator rejects
+a missing, misnamed, second or oversized sound file`; (`packages/templates/src/assets-runtime.test.ts`)
+`a template's sound file points at its picture URL`; (`packages/artboard/src/utils/template-sound.test.ts`)
+`a template's sound file is taken with its bytes, as library music is`;
+(`packages/cli/tests/design-video.test.ts`) `apply-template puts a template's sound file
+into the video with its bytes`.
 
 ### Design templates from video templates (owner decisions, 2026-11-15 and 2026-11-16)
 

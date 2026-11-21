@@ -17,6 +17,7 @@ import {
   serializeDesign,
   type ArtboardDocument,
   type ElementSummary,
+  type LoadedTemplate,
   type PageSummary,
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
@@ -405,7 +406,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     if (kind) doc.kind = kind as ArtboardDocument['kind']
     detail.template = t.id
     // a video template's library music, rendered into the file (docs/spec/video.md, 1)
-    if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
+    if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx, t)
     if (made.missingAssets.length) {
       detail.missingAssets = made.missingAssets
       ctx.warn({
@@ -621,19 +622,23 @@ function aspectOf(text: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null
 }
 
-/** a template's library music rendered into `doc`; a piece left out warns and is named */
+/**
+ * a template's library music rendered, and its sound file read, into `doc`; one left out
+ * warns and is named
+ */
 async function withTemplateMusic(
   doc: ArtboardDocument,
   music: readonly AudioClip[],
   detail: Record<string, unknown>,
   ctx: CommandContext,
+  template: LoadedTemplate,
 ) {
-  const leftOut = await addTemplateMusic(doc, music, ctx.env)
+  const leftOut = await addTemplateMusic(doc, music, ctx.env, template)
   if (!leftOut.length) return
   detail.musicLeftOut = leftOut
   ctx.warn({
     code: 'music_missing',
-    message: `${leftOut.length} music library piece(s) of the template could not be rendered and were left out`,
+    message: `${leftOut.length} music library piece(s) or sound file(s) of the template could not be had and were left out`,
     suggestion:
       'add music with addAudioClip { "track": "music", "piece": "<id>" } (music search lists pieces)',
   })
@@ -651,7 +656,7 @@ async function applyTemplate(
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
-  await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
+  await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx, template)
   const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   return dryRun(
