@@ -809,7 +809,10 @@ top level, after `pages`:
   - **Format: MP3**, LAME VBR V2, 44.1 kHz stereo (`ffmpeg -i mix.wav -c:a libmp3lame
     -q:a 2 -ar 44100 <id>.mp3`): on the Ferro Light mix (2026-11-21) it kept the master's
     -16.8 LUFS within 0.1 LU at 610 KB for 24 s, where CBR 160 and 192 kbps cut the bright
-    top and lost 0.6 and 0.4 LU. Every browser's `decodeAudioData` and `<audio>` decode
+    top and lost 0.6 and 0.4 LU. A mix V2 cannot keep (loudness more than 0.1 LU off the
+    master, or a true peak above -2 dBTP) is encoded at V0 instead (`-q:a 0`), when that
+    passes and stays under the cap (coordinator decision, 2026-11-21: SR2's brightest mix
+    lost 0.2 LU at V2 and none at V0, 586 KB for 18 s). Every browser's `decodeAudioData` and `<audio>` decode
     MP3 (Opus in WebM or Ogg is not decoded by every Safari the app supports), the app's own
     music already reaches documents as MP3 (library pieces, `music render`), and the MP4
     export decodes every clip and encodes AAC (or Opus) from the samples, so the stored codec
@@ -824,7 +827,8 @@ top level, after `pages`:
     template): `packages/templates/tools/import-sound.mjs`, one command a batch
     (`tools/README-sound-import.md`; tool tests `replaces every old clip with the one sound
 file, changing nothing else in the file`, `a film made from the template is untouched whatever
-its ids; a moved element is not`, `tools/import-sound.test.mjs`). It holds a template whose film
+its ids; a moved element is not`, `an encoding passes within 0.1 LU, -2 dBTP and the size cap;
+V2 is tried before V0`, `tools/import-sound.test.mjs`). It holds a template whose film
 differs from the template outside the audio, whose MP3 drifts more than 0.1 LU from the master
 or peaks above -2 dBTP, or that fails the sound checks or makes its translations staler.
   - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the

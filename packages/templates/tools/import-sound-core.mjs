@@ -70,6 +70,23 @@ export function untouchedProblem(fresh, film) {
   return first
 }
 
+/** the LAME VBR qualities tried in order: V2, then V0 for a mix V2 cannot keep (Sound file) */
+export const ENCODINGS = ['2', '0']
+
+/**
+ * Why an encoding of the master (`master`: {lufs, peak}) cannot be the template's sound
+ * file (`mp3`: {lufs, peak, bytes}): loudness off by more than `tolerance` LU, true peak above
+ * `maxPeak` dBTP, or over `maxBytes`; empty when it can
+ */
+export function encodingProblems(master, mp3, { tolerance, maxPeak, maxBytes }) {
+  const out = []
+  if (Math.abs(master.lufs - mp3.lufs) > tolerance + 1e-9)
+    out.push(`${mp3.lufs} LUFS vs master ${master.lufs} (over ${tolerance} LU)`)
+  if (mp3.peak > maxPeak) out.push(`true peak ${mp3.peak} dBTP > ${maxPeak}`)
+  if (mp3.bytes > maxBytes) out.push(`${mp3.bytes} bytes > ${maxBytes}`)
+  return out
+}
+
 /** `text` (a template's JSON) with its top-level `audio` block replaced by `audio` */
 export function replaceAudio(text, audio) {
   const start = text.indexOf('\n  "audio": [')

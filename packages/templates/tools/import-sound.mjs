@@ -6,7 +6,7 @@
  * the template (its `template` names the template id; its one music clip gives the clip's
  * name and timing). For each folder: the film must equal a video made from the template now,
  * but for its audio (ids aside: the delivery's verify-untouched, done here again); the mix is
- * encoded as the spec says (LAME VBR V2, 44.1 kHz), its integrated loudness must stay within
+ * encoded as the spec says (LAME VBR V2, else V0 when V2 misses a check; 44.1 kHz), its integrated loudness must stay within
  * `--tolerance` LU of the master and its true peak at or below `--peak` (-2 dBTP); the
  * file is written to `assets/img/<id>.mp3`; the template's `audio` is replaced by the one
  * clip `asset:<id>.mp3` (only that block of the JSON changes: visuals, texts and ids stay as
@@ -35,7 +35,14 @@ import { copyFileUnshared } from '../../../tools/packs/unshared.mjs'
 import { ASSET_LIMITS } from '../scripts/assets-core.mjs'
 import { loadCatalog, soundProblems } from '../scripts/validate-core.mjs'
 import { staleTranslations } from '../scripts/translation-sources.mjs'
-import { loudness, replaceAudio, soundClip, untouchedProblem } from './import-sound-core.mjs'
+import {
+  ENCODINGS,
+  encodingProblems,
+  loudness,
+  replaceAudio,
+  soundClip,
+  untouchedProblem,
+} from './import-sound-core.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TEMPLATES = join(root, 'templates')
@@ -88,37 +95,49 @@ for (const folder of folders) {
     if (made.status !== 0) throw new Error(`design create: ${made.stdout}${made.stderr}`)
     const changed = untouchedProblem(JSON.parse(readFileSync(fresh, 'utf8')), doc)
     if (changed) throw new Error(`not untouched: ${changed}`)
+    // LAME V2 first; V0 when V2 misses the loudness or peak check (template-semantics.md,
+    // Sound file, Format)
+    const master = loudness(wav)
     const mp3 = join(work, `${id}.mp3`)
-    const enc = spawnSync(
-      'ffmpeg',
-      [
-        '-hide_banner',
-        '-loglevel',
-        'error',
-        '-y',
-        '-i',
-        wav,
-        '-c:a',
-        'libmp3lame',
-        '-q:a',
-        '2',
-        '-ar',
-        '44100',
-        mp3,
-      ],
-      {
-        encoding: 'utf8',
-      },
-    )
-    if (enc.status !== 0) throw new Error(`ffmpeg: ${enc.stderr}`)
-    const [master, encoded] = [loudness(wav), loudness(mp3)]
-    const bytes = statSync(mp3).size
-    if (Math.abs(master.lufs - encoded.lufs) > tolerance + 1e-9)
-      throw new Error(`MP3 ${encoded.lufs} LUFS vs master ${master.lufs} (over ${tolerance} LU)`)
-    if (encoded.peak > maxPeak)
-      throw new Error(`MP3 true peak ${encoded.peak} dBTP > ${maxPeak} (master ${master.peak})`)
-    if (bytes > ASSET_LIMITS.soundBytes)
-      throw new Error(`MP3 ${bytes} bytes > ${ASSET_LIMITS.soundBytes}`)
+    let encoded = { lufs: NaN, peak: NaN }
+    let bytes = 0
+    let quality
+    const misses = []
+    for (const q of ENCODINGS) {
+      const enc = spawnSync(
+        'ffmpeg',
+        [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-y',
+          '-i',
+          wav,
+          '-c:a',
+          'libmp3lame',
+          '-q:a',
+          q,
+          '-ar',
+          '44100',
+          mp3,
+        ],
+        { encoding: 'utf8' },
+      )
+      if (enc.status !== 0) throw new Error(`ffmpeg: ${enc.stderr}`)
+      encoded = loudness(mp3)
+      bytes = statSync(mp3).size
+      const problems = encodingProblems(
+        master,
+        { ...encoded, bytes },
+        { tolerance, maxPeak, maxBytes: ASSET_LIMITS.soundBytes },
+      )
+      if (!problems.length) {
+        quality = q
+        break
+      }
+      misses.push(`V${q}: ${problems.join(', ')}`)
+    }
+    if (quality === undefined) throw new Error(misses.join('; '))
     const c = music[0]
     const clip = soundClip(id, c)
     const text = readFileSync(file, 'utf8')
@@ -138,7 +157,7 @@ for (const folder of folders) {
       writeFileSync(file, next)
     }
     console.log(
-      `${dry ? 'checked' : 'imported'} ${folder} -> ${id}: ${(bytes / 1000).toFixed(0)} KB, ${encoded.lufs} LUFS / ${encoded.peak} dBTP (master ${master.lufs} / ${master.peak}), ${c.duration} ms, untouched, replaced ${JSON.parse(text).audio?.length ?? 0} clip(s)`,
+      `${dry ? 'checked' : 'imported'} ${folder} -> ${id}: V${quality}, ${(bytes / 1000).toFixed(0)} KB, ${encoded.lufs} LUFS / ${encoded.peak} dBTP (master ${master.lufs} / ${master.peak}), ${c.duration} ms, untouched, replaced ${JSON.parse(text).audio?.length ?? 0} clip(s)`,
     )
   } catch (err) {
     failed++
