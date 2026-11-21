@@ -85,7 +85,7 @@ const PICKER =
  * parentheses a lone key); a parenthesis that holds no key ("Header (first page)") stays in
  * the name.
  */
-const KEY = String.raw`(?:\S*[⌘⇧⌥⌃]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
+const KEY = String.raw`(?:\S*[⌃⌥⇧⌘]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
 /** in parentheses a lone key is a key too: a tool's letter "Brush (B)", "(?)", "(Delete)" */
 const PAREN_KEY = String.raw`(?:${KEY}|[^\s()]|Delete|Backspace|Escape|Enter|Space|Tab)`
 const TRAILING_KEY = new RegExp(

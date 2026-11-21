@@ -7748,6 +7748,245 @@
       "status": "covered",
       "note": "Save in place of an .html opened in Docs (exportMarkdownFile then markdownToHtml).",
       "manual": true
+    },
+    {
+      "id": "home.paste-menu",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Clipboard.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "design.watermark-custom",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Design.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.change-case",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/FontGroup.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "hf.datetime",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/HeaderFooterTools.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "insert.table-dialog",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "insert.page-number-format",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "layout.margins-custom",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Layout.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "layout.paper-more",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Layout.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.define-list",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/ParagraphGroup.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.set-numbering-value",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/ParagraphGroup.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.line-spacing-options",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/ParagraphGroup.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.border",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/ParagraphGroup.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "picture.ribbonLockAspectRatio",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "references.add-source",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/References.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "references.mark-entry",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/References.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "references.insert-index",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/References.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.find",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Ribbon.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.replace",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Ribbon.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.select-all",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Ribbon.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.more-styles",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/StyleGallery.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "table-design.borders",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/TableDesign.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "table-layout.select",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "table-layout.autofit",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte",
+      "tests": [
+        "apps/docs/tests/command-search.test.ts › docs: every searchable command can be located in the UI"
+      ],
+      "status": "exempt",
+      "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "shortcut.command-search",
+      "surface": "shortcut",
+      "defined": "apps/docs/src/renderer/shortcuts.ts",
+      "tests": [
+        "packages/ui/tests/command-search.test.ts › Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not"
+      ],
+      "status": "covered"
     }
   ]
 }

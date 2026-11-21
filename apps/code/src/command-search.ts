@@ -32,7 +32,7 @@ export const source = (ctx: CodeSearchContext) =>
         name: ctx.strings().goToLine,
         path: [],
         // CodeMirror's searchKeymap: Mod-Alt-g
-        shortcut: platformShortcuts('⌘⌥G', normalizeLang(ctx.lang())),
+        shortcut: platformShortcuts('⌥⌘G', normalizeLang(ctx.lang())),
         place: 'shortcut',
       },
     ],
