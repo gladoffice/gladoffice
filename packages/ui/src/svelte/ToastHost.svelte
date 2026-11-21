@@ -14,7 +14,7 @@
   // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
   const reportable = $derived(toast?.kind === 'error' && !!copyError?.can())
   let visible = $state(false)
-  let pill: HTMLElement | undefined
+  let pill = $state<HTMLElement>()
   let hideTimer = 0,
     clearTimer = 0,
     frame = 0
