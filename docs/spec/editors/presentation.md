@@ -94,10 +94,17 @@ video sizes`.
     Designs and websites keep their bottom page strip, and phones the strip, with no
     rail handle;
   - the status bar's "Page n / total" button hides and shows the rail as it does the
-    strip; the rail keeps its own setting (`artboard:rail-collapsed`), open by default
-    whatever the window's height, unlike the strip, which starts folded on a short
-    window (owner report, 2026-11-09: it changed state but the rail stayed;
+    strip (owner report, 2026-11-09: it changed state but the rail stayed;
     `the status bar's page button hides and shows the slide rail`);
+  - every deck opens or is created with its slides shown: the rail on a wide window, the
+    bottom strip on a phone, whatever the window's height and however the last deck was
+    left. Folding them holds for the open document only; nothing is saved in the browser.
+    Designs, websites and social posts keep their remembered strip
+    (`artboard:pages-collapsed`) and videos their scenes bar
+    (`artboard:scenes-collapsed`); a deck never reads or writes either (owner decision,
+    2026-11-21; `a deck opened after the rail was folded shows the rail`,
+    `folding the rail holds within the open deck`,
+    `a design keeps its remembered page strip after a deck opens`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
     travel in `.glad`;

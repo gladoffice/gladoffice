@@ -16,22 +16,9 @@
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
-  /** a phone-width window (the editor's own breakpoint); read from the width so test
-   * environments without matchMedia work */
-  let width = $state(typeof window === 'undefined' ? 1280 : window.innerWidth)
-  $effect(() => {
-    const read = () => (width = window.innerWidth)
-    window.addEventListener('resize', read)
-    return () => window.removeEventListener('resize', read)
-  })
-  const narrow = {
-    get current() {
-      return width < 640
-    },
-  }
-  /** a deck on a wide window folds its slide rail; elsewhere the page strip */
-  const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
-  const folded = $derived(railed ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
+  /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
+  const folded = $derived(deck ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
   const tip = (label: string, keys?: string) => ({
@@ -44,7 +31,7 @@
 <div class="status-bar" role="group" aria-label={t('Status bar')}>
   <button
     type="button"
-    onclick={() => ui.toggleStrip(railed, scenes)}
+    onclick={() => ui.toggleStrip(deck, scenes)}
     aria-pressed={!folded}
     data-command="panel.status.Pages"
     title={scenes
