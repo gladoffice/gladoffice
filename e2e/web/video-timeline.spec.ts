@@ -185,15 +185,30 @@ test.describe('video timeline', () => {
     const timeline = frame.locator('[data-video-timeline]')
     const play = timeline.locator('[data-play]')
     const clock = timeline.locator('[data-clock]')
+    // each scene is current for 1 s: the order is recorded in the page as it happens, so a
+    // slow poll cannot miss a scene's turn
+    await timeline.evaluate((root) => {
+      const seen: string[] = []
+      const note = () => {
+        const now = root.querySelector('[data-scene][aria-current="true"]')
+        const scene = now?.getAttribute('data-scene')
+        if (scene != null && seen.at(-1) !== scene) seen.push(scene)
+      }
+      note()
+      new MutationObserver(note).observe(root, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-current'],
+      })
+      ;(window as Window & { __scenes?: string[] }).__scenes = seen
+    })
     await play.click()
-    await expect(timeline.locator('[data-scene="1"]')).toHaveAttribute('aria-current', 'true', {
-      timeout: 5000,
-    })
-    await expect(timeline.locator('[data-scene="2"]')).toHaveAttribute('aria-current', 'true', {
-      timeout: 5000,
-    })
-    await expect(play).toHaveAttribute('aria-pressed', 'false', { timeout: 5000 })
+    await expect(play).toHaveAttribute('aria-pressed', 'false', { timeout: 8000 })
     await expect(clock).toHaveText('0:03.0 / 0:03.0')
+    const scenes = await timeline.evaluate(
+      () => (window as Window & { __scenes?: string[] }).__scenes ?? [],
+    )
+    expect(scenes).toEqual(['0', '1', '2'])
     // Play full screen from the start: on to the end, still full screen there
     await frame.getByRole('button', { name: 'Back to start' }).click()
     await frame.locator('[data-preview-stage]').click()
