@@ -5447,6 +5447,18 @@
       "status": "covered",
       "manual": true,
       "label": "Pause timer / Resume timer"
+    },
+    {
+      "id": "effect.text-stream",
+      "label": "Text stream",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts hold 1-4 graphemes",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts come 40-85 ms apart and a line break pauses",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › a grapheme is half in focus 70 ms into its burst"
+      ],
+      "status": "covered"
     }
   ]
 }

@@ -54,6 +54,18 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.cursorPath",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-cursor.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-cursor.test.ts › lands the tip on each stop, not the picture corner",
+        "packages/artboard/src/agent/video-cursor.test.ts › bends each arc off the chord at mid-move",
+        "packages/artboard/src/agent/video-cursor.test.ts › dips the scale to 0.85 at 90 ms into a click and comes back"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.tts",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-speech.ts",
