@@ -6,14 +6,13 @@
      shows over an open modal dialog. Colours come from the `--app-toast-*` tokens. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
-  import { setToastEmitter, type ToastData } from '../toast-bus'
+  import { setToastEmitter, type ToastData, type ToastReport } from '../toast-bus'
 
-  /** copyErrorLabel: the error toast's Copy error details button; none without it */
-  let { copyErrorLabel }: { copyErrorLabel?: string } = $props()
+  /** copyError: the error toast's Copy error details button; none without it */
+  let { copyError }: { copyError?: ToastReport } = $props()
   let toast = $state.raw<ToastData | null>(null)
   // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
-  const reportable = $derived(!!copyErrorLabel && toast?.kind === 'error' && canCopyEditorError())
+  const reportable = $derived(toast?.kind === 'error' && !!copyError?.can())
   let visible = $state(false)
   let pill: HTMLElement | undefined
   let hideTimer = 0,
@@ -53,7 +52,7 @@
         ? 5000
         : next.kind === 'success'
           ? 2000
-          : next.kind === 'error' && copyErrorLabel && canCopyEditorError()
+          : next.kind === 'error' && copyError?.can()
             ? 8000
             : 4000)
     hideTimer = window.setTimeout(hide, shownMs)
@@ -104,7 +103,7 @@
       <button
         type="button"
         class="app-toast-action"
-        onclick={() => copyEditorError(toast?.error ?? toast?.text)}>{copyErrorLabel}</button
+        onclick={() => copyError?.copy(toast?.error ?? toast?.text)}>{copyError?.label}</button
       >
     {/if}
   </div>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Component } from 'svelte'
-import { setToastLoader, showToast } from '@gladoffice/ui/toast-bus'
+import { setToastLoader, showToast, type ToastReport } from '@gladoffice/ui/toast-bus'
 
 /**
  * A component an editor loads on first use, never at its opening (editors/document.md,
@@ -49,7 +49,7 @@ export function lazyPart<C>(importer: () => Promise<{ default: C }>): LazyPart<C
  * The editors' shared toast host, loaded with the first toast (docs/spec/shell.md, One
  * editor toast): an editor draws `component` once it is there, and that toast shows.
  */
-export function lazyToastHost(): LazyPart<Component<{ copyErrorLabel?: string }>> {
+export function lazyToastHost(): LazyPart<Component<{ copyError?: ToastReport }>> {
   const host = lazyPart(() => import('./ToastHost.svelte'))
   // a failed load is tried again with the next toast
   const load = (): void => void host.load().catch(() => setToastLoader(load))
