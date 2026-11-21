@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Templates inside the editor (docs/spec/editors.md, Design: Templates).
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, Template } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
@@ -423,4 +423,14 @@ it('applies the template in the chosen language', async () => {
   finishDialog('add')
   await applying
   expect(loads).toEqual(['fr'])
+})
+
+it('a template replacing a video puts the playhead back at the start', async () => {
+  const { timeline } = await import('../video/state.svelte')
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  timeline.length = 10_000
+  timeline.seek(4_000)
+  await chooseAndApply(template('video'))
+  await vi.waitFor(() => expect(timeline.playhead).toBe(0))
+  expect(timeline.previewing).toBe(false)
 })

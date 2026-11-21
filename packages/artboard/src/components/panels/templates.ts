@@ -34,6 +34,8 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     const apply = { token: templateApplied(), base: editor.doc }
     if (music.length)
       void import('../video/template-music').then((m) => m.addTemplateMusic(music, apply))
+    if (editor.doc.kind === 'video')
+      void import('../video/state.svelte').then(({ timeline }) => timeline.rewind())
     editor.setPageIndex(0)
     editor.fit()
   } else {

@@ -1305,6 +1305,10 @@ export function createArtboardAgentSurface(
               void import('../components/video/template-music').then((m) =>
                 m.addTemplateMusic(music, apply),
               )
+            if (store.doc.kind === 'video')
+              void import('../components/video/state.svelte').then(({ timeline }) =>
+                timeline.rewind(),
+              )
             store.setPageIndex(0)
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)

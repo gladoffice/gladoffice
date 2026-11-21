@@ -510,7 +510,9 @@ dimmed`.
   there with sound (Web Audio, clips scheduled from the playhead) through every following
   scene to the end of the video and stops there, the audio lanes and captions running on
   across the scene changes; there is no Play for one scene alone (owner request,
-  2026-11-18). Esc, a click on the stage or any edit returns to the editing canvas, which
+  2026-11-18). A template that replaces the whole video (the Templates panel or the agent's
+  `apply_template`) puts the playhead back at the start and shows the editing canvas
+  (owner request, 2026-11-21). Esc, a click on the stage or any edit returns to the editing canvas, which
   always shows the scene's whole layout. An edit is a change the user makes (it stamps
   `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
   next scene under the stage (a text box's measured height, a picture's natural aspect,
