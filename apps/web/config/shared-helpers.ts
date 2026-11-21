@@ -86,3 +86,13 @@ export const shellEditorShared =
  * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
  */
 export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+
+/**
+ * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)
+ * kept with its reverb (`synth/reverb.ts`) in one chunk, as Rollup grouped them before the
+ * sound tools: the placed and synthesized sounds (`sound-place`, `sfx-synth`, loaded on use)
+ * import the PRNG too, which otherwise cut it into a chunk of its own, one request more in
+ * Music's first open (docs/spec/sound-effects.md, Loading and performance). Neither imports
+ * anything at run time.
+ */
+export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.ts$/
