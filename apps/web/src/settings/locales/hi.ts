@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'व्यक्तिगत',
-  settingsName: 'आपका नाम',
+  settingsComments: 'टिप्पणियाँ',
+  settingsCommentName: 'टिप्पणियों में दिखने वाला नाम',
   settingsMotion: 'ऐनिमेशन',
   settingsMotion_system: 'सिस्टम के अनुसार',
   settingsMotion_full: 'सभी ऐनिमेशन',

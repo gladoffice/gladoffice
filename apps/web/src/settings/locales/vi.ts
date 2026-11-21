@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'Cá nhân',
-  settingsName: 'Tên của bạn',
+  settingsComments: 'Nhận xét',
+  settingsCommentName: 'Tên hiển thị trong nhận xét',
   settingsMotion: 'Hiệu ứng chuyển động',
   settingsMotion_system: 'Theo hệ thống',
   settingsMotion_full: 'Đầy đủ hiệu ứng',

@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'Persoonlijk',
-  settingsName: 'Je naam',
+  settingsComments: 'Opmerkingen',
+  settingsCommentName: 'Weergavenaam bij opmerkingen',
   settingsMotion: 'Animaties',
   settingsMotion_system: 'Systeeminstelling volgen',
   settingsMotion_full: 'Alle animaties',

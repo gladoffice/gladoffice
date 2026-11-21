@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'ข้อมูลของคุณ',
-  settingsName: 'ชื่อของคุณ',
+  settingsComments: 'ข้อคิดเห็น',
+  settingsCommentName: 'ชื่อที่แสดงในข้อคิดเห็น',
   settingsMotion: 'การเคลื่อนไหว',
   settingsMotion_system: 'ตามการตั้งค่าระบบ',
   settingsMotion_full: 'เปิดทั้งหมด',

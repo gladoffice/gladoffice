@@ -66,10 +66,10 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
   expect(document.getElementById('settings-title')?.textContent).toBe('Settings')
   expect([...dialog.querySelectorAll('h3, legend')].map((h) => h.textContent)).toEqual([
-    'You',
     'Motion',
     'Links',
     'Home',
+    'Comments',
     'Back up',
   ])
   // the defaults
@@ -95,17 +95,18 @@ it('the desktop app has no Links section', async () => {
   const dialog = await open()
   expect(document.getElementById('settings-middle-click')).toBeNull()
   expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
-    'You',
     'Home',
+    'Comments',
     'Back up',
   ])
 })
 
-it('Your name and Motion are stored at once and Follow the system stores nothing', async () => {
+it('Name on comments and Motion are stored at once and Follow the system stores nothing', async () => {
   // the comment author's old name moves over
   localStorage.setItem('gladoffice-comment-author', 'Ada')
   await open()
   const name = box('settings-name')
+  expect(name.closest('label')?.textContent).toBe('Name on comments')
   expect(name.value).toBe('Ada')
   name.value = 'Grace'
   fireEvent.input(name)

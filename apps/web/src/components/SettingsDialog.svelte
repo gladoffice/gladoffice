@@ -59,18 +59,6 @@
     ></button>
   </div>
   <div class="shell-dialog-body">
-    <section class="settings-section" aria-labelledby="settings-you">
-      <h3 id="settings-you">{s('settingsYou')}</h3>
-      <label class="settings-field"
-        >{s('settingsName')}<input
-          type="text"
-          id="settings-name"
-          autocomplete="name"
-          bind:value={name}
-          oninput={() => writeUserName(name)}
-        /></label
-      >
-    </section>
     <fieldset class="settings-section" id="settings-motion">
       <legend>{s('settingsMotion')}</legend>
       {#each MOTION_LEVELS as level (level)}
@@ -128,6 +116,19 @@
         class="quiet-button settings-restore"
         id="settings-restore-layout"
         onclick={restoreLayout}>{s('settingsRestoreLayout')}</button
+      >
+    </section>
+    <!-- the one name on comments and PDF annotations (shell.md, Settings › Comments) -->
+    <section class="settings-section" aria-labelledby="settings-comments">
+      <h3 id="settings-comments">{s('settingsComments')}</h3>
+      <label class="settings-field"
+        >{s('settingsCommentName')}<input
+          type="text"
+          id="settings-name"
+          autocomplete="name"
+          bind:value={name}
+          oninput={() => writeUserName(name)}
+        /></label
       >
     </section>
     <SettingsBackup />

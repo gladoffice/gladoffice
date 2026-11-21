@@ -125,7 +125,7 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
   editing: null,
   textSelection: null,
   imageSelection: null,
-  // the one name of Settings › You (docs/spec/shell.md), which annotations carry
+  // the one name of Settings › Comments (docs/spec/shell.md), which annotations carry
   author: readUserName(),
   findOpen: false,
   findQuery: '',

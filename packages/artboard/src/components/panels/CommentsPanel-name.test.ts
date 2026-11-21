@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The Comments panel's name is the app's one name (docs/spec/shell.md, Settings › You).
+// The Comments panel's name is the app's one name (docs/spec/shell.md, Settings › Comments).
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'

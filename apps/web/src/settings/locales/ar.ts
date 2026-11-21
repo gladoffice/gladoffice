@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'إعداداتك',
-  settingsName: 'اسمك',
+  settingsComments: 'التعليقات',
+  settingsCommentName: 'الاسم الظاهر في التعليقات',
   settingsMotion: 'الحركة',
   settingsMotion_system: 'اتباع إعداد النظام',
   settingsMotion_full: 'حركة كاملة',

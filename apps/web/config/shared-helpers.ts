@@ -28,7 +28,7 @@ export const sharedHelpers =
  * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
  * speech dialog's frame share joined them too, so it is no request of its own. The one author name (`@gladoffice/ui/user-name`, about
- * 0.3 KB; shell.md, Settings › You), which the PDF editor and the artboard's Comments read,
+ * 0.3 KB; shell.md, Settings › Comments), which the PDF editor and the artboard's Comments read,
  * joins it too rather than becoming a request of its own, and so does the lazy dictionary whose
  * labels follow their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which
  * the shell's Settings and the editors' late strings and shortcut lists share.
