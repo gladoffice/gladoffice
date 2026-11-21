@@ -115,6 +115,8 @@ export interface CatalogueRow {
   triggers?: readonly Trigger[]
 }
 
+/** the chart effects' preview and target (motion.md 9.10) */
+const CHART = { preview: 'chart', only: ['chart'] } as const
 const row = (
   id: string,
   group: MotionGroup,
@@ -339,11 +341,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'data',
     'Chart grow',
     'Bars rise, lines draw and pies sweep, category by category.',
-    {
-      preview: 'chart',
-      only: ['chart'],
-      params: [stagger],
-    },
+    { ...CHART, params: [stagger] },
   ),
   row('progress-fill', 'data', 'Progress fill', 'A bar fills along its length, a ring clockwise.', {
     preview: 'bar',
@@ -362,8 +360,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'Bar race',
     'Bars race through earlier values, then settle on the chart.',
     {
-      preview: 'chart',
-      only: ['chart'],
+      ...CHART,
       categories: ['video', 'presentation'],
       params: [
         { key: 'periods', label: 'Earlier values', control: 'text', placeholder: '1,2,3;2,3,4' },
@@ -371,6 +368,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row('chart-focus', 'data', 'Chart focus', 'Points at each category as the rest dims.', CHART),
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),

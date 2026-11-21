@@ -7,6 +7,7 @@ import { frameCss } from '../../animation/keyframes'
 import type { MotionFrame } from '../../animation/frame'
 import { sampleTimeline, type ElementState } from '../../animation/sample'
 import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
+import { chartPartRest, chartPartSelector } from '../../animation/chart-parts'
 import type { Timeline } from '../../animation/timeline'
 
 /** keyframes a second the export samples motion at */
@@ -102,7 +103,8 @@ function sampleTimes(duration: number): number[] {
 
 /** what a sampled state moves that CSS keyframes do not carry */
 export function lossOf(key: string, st: ElementState): Lossy | null {
-  if (key.includes('@')) return 'parts'
+  // a chart's focus parts are carried (chart-parts.ts chartPartSelector); other parts are not
+  if (key.includes('@') && !chartPartSelector(key.split('@')[1]!)) return 'parts'
   if (st.segments?.length) return 'segments'
   if (st.pieces?.length) return 'pieces'
   if (st.text !== undefined) return 'count'
@@ -173,8 +175,10 @@ export function sceneMotion(
   }
   let n = 0
   for (const key of [...keys].sort()) {
-    if (key.includes('@')) continue
-    const [id, para] = key.split('#') as [string, string | undefined]
+    const [owner, part] = key.split('@') as [string, string | undefined]
+    const partSel = part === undefined ? '' : chartPartSelector(part)
+    if (partSel === null) continue
+    const [id, para] = owner.split('#') as [string, string | undefined]
     const win = opts.windowOf?.(id) ?? scene
     const own = win !== scene
     const frames = sampleTimes(win.duration).map((t, i) => ({
@@ -184,7 +188,7 @@ export function sceneMotion(
     // every property any frame names, in every frame (missing: at rest)
     const props = new Set(frames.flatMap((f) => Object.keys(f.css)))
     if (!props.size) continue
-    const base = opacityBase(timeline, id)
+    const base = part === undefined ? opacityBase(timeline, id) : chartPartRest(part)
     for (const f of frames)
       for (const p of props) f.css[p] ??= p === 'opacity' ? String(base) : REST[p]!
     // nothing moves: the element is as the markup draws it
@@ -199,7 +203,8 @@ export function sceneMotion(
     css.push(keyframesRule(name, frames))
     const target =
       `${opts.scope} [data-el-id="${cssString(id)}"]` +
-      (para !== undefined ? ` [data-para-index="${cssString(para)}"]` : '')
+      (para !== undefined ? ` [data-para-index="${cssString(para)}"]` : '') +
+      (partSel ? ` ${partSel}` : '')
     css.push(`${target}{animation:${name} ${Math.round(win.duration)}ms linear 0ms 1 both}`)
   }
   return { css: css.join('\n'), lossy }

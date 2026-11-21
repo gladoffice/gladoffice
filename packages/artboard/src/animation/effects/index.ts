@@ -99,6 +99,7 @@ import { barRace } from './bar-race'
 import { breeze } from './breeze'
 import { cardFlip } from './card-flip'
 import { chartGrow } from './chart-grow'
+import { chartFocus } from './chart-focus'
 import { confetti } from './confetti'
 import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
@@ -283,6 +284,7 @@ const ALL: MotionEffect[] = [
   chartGrow,
   progressFill,
   barRace,
+  chartFocus,
   cardFlip,
   confetti,
   fallLoop,

@@ -140,6 +140,7 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   // data
   'chart-grow': 'chart',
   'bar-race': 'race',
+  'chart-focus': 'chart',
   'progress-fill': 'bar',
   'stuck-progress': 'bar',
   'needle-sweep': 'gauge',

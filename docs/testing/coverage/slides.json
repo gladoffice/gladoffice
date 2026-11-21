@@ -1896,6 +1896,18 @@
       "status": "covered"
     },
     {
+      "id": "effect.chart-focus",
+      "label": "Chart focus",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus without stops points at each category in turn",
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus dims the other categories to 30 % and lights the pointed one",
+        "packages/artboard/src/animation/chart-focus.test.ts › the player plays chart-focus on the chart's parts as the sampler says"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "effect.pulse",
       "label": "Pulse",
       "surface": "panel",

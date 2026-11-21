@@ -262,6 +262,8 @@ export type AnimationEffect =
   | 'chart-grow'
   | 'progress-fill'
   | 'bar-race'
+  /** a pointer tour on a chart's parts (docs/spec/motion/build-batches.md, Chart focus) */
+  | 'chart-focus'
   | 'card-flip'
   | 'confetti'
   | 'fall-loop'

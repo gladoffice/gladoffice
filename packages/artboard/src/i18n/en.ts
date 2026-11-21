@@ -1913,6 +1913,8 @@ export const en = {
   'Bars race through earlier values, then settle on the chart.':
     'Bars race through earlier values, then settle on the chart.',
   'Earlier values': 'Earlier values',
+  'Chart focus': 'Chart focus',
+  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
   'Time per period': 'Time per period',
   'Grows a little and back.': 'Grows a little and back.',
   'Turns around once.': 'Turns around once.',

@@ -112,6 +112,7 @@ export const ANIMATION_EFFECTS = new Set([
   'chart-grow',
   'progress-fill',
   'bar-race',
+  'chart-focus',
   'card-flip',
   'confetti',
   'fall-loop',
