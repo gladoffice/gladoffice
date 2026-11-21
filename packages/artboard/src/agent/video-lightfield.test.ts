@@ -182,7 +182,7 @@ describe('light field ops', () => {
       }
     ).properties.field.properties.layers.items.properties
     expect(layer.reveal?.maximum).toBe(1)
-    expect(layer.count?.maximum).toBe(2000)
+    expect(layer.count?.maximum).toBe(30000)
   })
 })
 
