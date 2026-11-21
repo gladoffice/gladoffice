@@ -184,6 +184,8 @@ export default {
 
   'color.hue': 'ह्यू',
   'color.alpha': 'ऐल्फ़ा',
+  'color.field': 'रंग',
+  'color.fieldValue': 'संतृप्ति {s}%, चमक {v}%',
   'color.hex': 'हेक्स',
   'color.swatches': 'रंग स्वैच',
   'color.setColor': 'रंग {color} सेट करें',
@@ -386,6 +388,7 @@ export default {
   'shortcuts.group.timeline': 'टाइमलाइन',
   'shortcuts.group.path': 'पाथ',
   'shortcuts.open': 'कीबोर्ड शॉर्टकट खोलें',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'पूर्ववत करें',
   'shortcuts.redo': 'फिर से करें',
   'shortcuts.save': 'प्रोजेक्ट सहेजें',

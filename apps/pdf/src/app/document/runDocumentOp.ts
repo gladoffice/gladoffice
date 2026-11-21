@@ -5,7 +5,7 @@
  * Works whether or not the editor is attached (its edits are flushed first).
  */
 import { nextPaint } from '@gladoffice/platform/yield-to-main';
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore, type Snapshot } from '@/app/stores/historyStore';

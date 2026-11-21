@@ -151,6 +151,11 @@ class TimelineState {
     this.pause()
     this.previewing = false
   }
+  /** a new video in the editor (a template replaced it): the playhead back at its start */
+  rewind() {
+    this.stopPreview()
+    this.playhead = 0
+  }
 }
 
 export const timeline = new TimelineState()

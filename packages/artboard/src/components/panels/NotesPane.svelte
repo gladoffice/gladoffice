@@ -41,6 +41,7 @@
     <button
       type="button"
       aria-expanded={open}
+      data-command="notes.toggle"
       title={open ? t('Hide notes') : t('Show notes')}
       aria-label={open ? t('Hide notes') : t('Show notes')}
       onclick={() => (open = !open)}

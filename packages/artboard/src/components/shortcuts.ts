@@ -133,10 +133,11 @@ export function bindShortcuts(
       return
     }
 
-    // ── palettes & modes
+    // ── command search & modes: Ctrl/⌘K opens the search as its quick-access button does
+    // (docs/spec/command-search.md, Keys)
     if (mod && e.key.toLowerCase() === 'k') {
       e.preventDefault()
-      ui.dialog = 'commands'
+      root.querySelector<HTMLButtonElement>('[data-command="quick.search"]')?.click()
       return
     }
     if (!mod && (e.key === '?' || (e.shiftKey && e.key === '/'))) {

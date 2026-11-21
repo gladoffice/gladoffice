@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Tint',
   'color.alpha': 'Alfa',
+  'color.field': 'Kleur',
+  'color.fieldValue': 'Verzadiging {s}%, helderheid {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Kleurstalen',
   'color.setColor': 'Kleur {color} instellen',
@@ -390,6 +392,7 @@ export default {
   'shortcuts.group.timeline': 'Tijdlijn',
   'shortcuts.group.path': 'Pad',
   'shortcuts.open': 'Sneltoetsen openen',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Ongedaan maken',
   'shortcuts.redo': 'Opnieuw',
   'shortcuts.save': 'Het project opslaan',

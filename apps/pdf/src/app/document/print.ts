@@ -6,7 +6,7 @@ import { blocked, readDocument } from './runDocumentOp';
 import { uiStore } from '@/app/stores/uiStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { errorMessage } from '@/app/error-message';
 
 function toDataUrl(rgba: Uint8ClampedArray, width: number, height: number): string {

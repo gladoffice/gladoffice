@@ -184,6 +184,8 @@ export default {
 
   'color.hue': 'Rona',
   'color.alpha': 'Alfa',
+  'color.field': 'Warna',
+  'color.fieldValue': 'Saturasi {s}%, kecerahan {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Swatch warna',
   'color.setColor': 'Atur warna {color}',
@@ -387,6 +389,7 @@ export default {
   'shortcuts.group.timeline': 'Timeline',
   'shortcuts.group.path': 'Path',
   'shortcuts.open': 'Buka pintasan keyboard',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Urungkan',
   'shortcuts.redo': 'Ulangi',
   'shortcuts.save': 'Simpan proyek',

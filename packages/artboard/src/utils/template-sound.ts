@@ -39,19 +39,21 @@ export function templateMusic(t: Sound): AudioClip[] {
 }
 
 /**
- * A video taking a template whole (an immer draft or a copy) takes its sound and captions
- * when it has none of its own.
+ * A video taking a template whole (an immer draft or a copy): every audio track and the
+ * captions are cleared, then the template's come (owner request, 2026-11-21).
  */
 export function takeTemplateSound(d: ArtboardDocument, t: Sound): void {
-  if (d.kind !== 'video' || !isVideoTemplate(t)) return
+  if (d.kind !== 'video') return
   const { audio, captions } = templateSound(t)
-  if (audio && !d.audio?.length) d.audio = audio
-  if (captions && !d.captions?.cues.length) d.captions = captions
+  if (audio) d.audio = audio
+  else delete d.audio
+  if (captions) d.captions = captions
+  else delete d.captions
 }
 
-/** the library music a video takes with `t` (before taking it): none when it has audio */
+/** the library music a video takes with `t` (read before taking it) */
 export const templateMusicFor = (d: ArtboardDocument, t: Sound): AudioClip[] =>
-  d.kind === 'video' && !d.audio?.length ? templateMusic(t) : []
+  d.kind === 'video' ? templateMusic(t) : []
 
 /** how many times a template has been taken whole in this editor (its music's token) */
 let applies = 0

@@ -10,6 +10,7 @@
   import MediaBody from './MediaBody.svelte'
   import EmbedBody from './EmbedBody.svelte'
   import Model3dBody from '../../model3d/Model3dBody.svelte'
+  import LightFieldBody from '../../lightfield/LightFieldBody.svelte'
   import FormBody from './FormBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
@@ -166,6 +167,8 @@
       <EmbedBody {el} />
     {:else if el.type === 'model3d'}
       <Model3dBody {el} />
+    {:else if el.type === 'lightfield'}
+      <LightFieldBody {el} />
     {:else if el.type === 'form'}
       <FormBody {el} />
     {:else}

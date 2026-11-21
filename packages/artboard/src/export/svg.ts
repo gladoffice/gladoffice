@@ -817,8 +817,8 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
   else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
   else if (el.type === 'embed') body = embedPlaceholderSvg(el, undefined, true)
-  // a 3D model is its poster (docs/spec/scene3d-embed.md)
-  else if (el.type === 'model3d' && el.poster)
+  // a 3D model is its poster (scene3d-embed.md), a light field its still moment's (video.md, 14)
+  else if ((el.type === 'model3d' || el.type === 'lightfield') && el.poster)
     body = `<image href="${escapeMarkup(el.poster)}" width="${n(el.width)}" height="${n(el.height)}" preserveAspectRatio="none"/>`
   else if (el.type === 'form') body = formSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`

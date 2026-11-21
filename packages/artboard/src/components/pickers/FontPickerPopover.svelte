@@ -14,7 +14,13 @@
 
 <Popover width={300}>
   {#snippet trigger(open)}
-    <button type="button" title={t('Font family')} class="trigger" class:open>
+    <button
+      type="button"
+      title={t('Font family')}
+      data-command="picker.font.Font family"
+      class="trigger"
+      class:open
+    >
       <span class="name" style:font-family="'{value}', sans-serif">{value}</span>
       <Icon icon={ChevronDown} size={14} class="chevron" />
     </button>

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import FormFillControls from '@/web-svelte/FormFillControls.svelte';
   import { uiStore } from '@/app/stores/uiStore';
   import { canFillForms, formStore } from '@/app/forms/formActions';
@@ -26,8 +26,8 @@
   import { formActions } from '@/app/forms/formActions';
   import { hasFormScripts } from '@/engine/forms/scripts';
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const hasDoc = $derived(document.current.doc !== null);
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
@@ -44,8 +44,8 @@
       return false;
     }
   });
-  const ui = watch(uiStore);
-  const forms = watch(formStore);
+  const ui = uiStore;
+  const forms = formStore;
   const pageRevisions = $derived(document.current.pageRevisions);
   const loading = $derived(document.current.loading);
   const focusRevision = $derived(forms.current.focusRevision);

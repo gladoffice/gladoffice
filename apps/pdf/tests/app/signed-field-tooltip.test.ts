@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -12,7 +12,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { FIELD, createField } from '@/engine/pdfium/forms';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { isPdfError } from '@/engine/errors';
-import en from '@/locales/en.json';
+import { en } from '@/locales/en';
 
 let signed: Uint8Array;
 
@@ -53,7 +53,7 @@ describe('field tooltips on signed documents', () => {
     const [field] = pageFields(doc, 0, documentStore.getState().pageRevisions[0] ?? 0);
     expect(field).toBeDefined();
     expect(await formActions.update(0, field!.index, { alternateName: 'Changed' })).toBe(false);
-    expect(uiStore.getState().errorDialog?.message).toBe(en.forms.tooltipSigned);
+    expect(uiStore.getState().errorDialog?.message).toBe(en['forms.tooltipSigned']);
     expect(historyStore.getState().past).toHaveLength(0);
     expect(documentStore.getState().dirty).toBe(false);
     const bytes = documentStore.getState().file!.bytes;

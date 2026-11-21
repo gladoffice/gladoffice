@@ -197,6 +197,80 @@ describe('audio command', () => {
     expect(bad.text).toContain('coin')
   })
 
+  it('audio apply --quiet gives counts and no records', async () => {
+    const path = voice(dir, 'quiet.wav')
+    const ops = [
+      { op: 'gain', db: -3 },
+      { op: 'gain', from: 0, to: 1, db: -3 },
+      { op: 'fadeOut', from: 2.5, to: 3 },
+    ]
+    const r = await call('audio_apply', { file: path, ops, quiet: true, dry_run: true })
+    expect(r.isError, r.text).toBe(false)
+    const detail = r.json().detail
+    expect(detail.records).toBeUndefined()
+    expect(detail.counts).toEqual({ gain: 2, fadeOut: 1 })
+    expect(detail).toMatchObject({ ops: 3, seconds: 3, batch: { applied: 3 } })
+    expect(detail.check).toBeDefined()
+    // without it the records are there, as before
+    const loud = await call('audio_apply', { file: path, ops, dry_run: true })
+    expect(loud.json().detail.records).toHaveLength(3)
+    const opsFile = join(dir, 'quiet-ops.json')
+    writeFileSync(opsFile, JSON.stringify(ops))
+    const flag = await cli(['audio', 'apply', path, '--ops', opsFile, '--quiet', '--dry-run'], dir)
+    expect(flag.code, flag.stdout).toBe(0)
+    expect(flag.json().detail.records).toBeUndefined()
+    expect(flag.json().detail.counts).toEqual({ gain: 2, fadeOut: 1 })
+  })
+
+  it('audio apply warns when the batch lengthens the sound', async () => {
+    const path = voice(dir, 'long.wav')
+    const hit = voice(dir, 'hit.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [{ op: 'addTrack', name: 'Hit', file: hit, at: 2.5 }],
+      dry_run: true,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const out = r.json()
+    expect(out.warnings).toEqual([
+      expect.objectContaining({
+        code: 'lengthened',
+        message: expect.stringContaining('setLength'),
+      }),
+    ])
+    expect(out.detail.seconds).toBe(5.5)
+    const kept = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'addTrack', name: 'Hit', file: hit, at: 2.5 },
+        { op: 'setLength', seconds: 3 },
+      ],
+      dry_run: true,
+    })
+    expect(kept.json().warnings).toBeUndefined()
+    expect(kept.json().detail.seconds).toBe(3)
+  })
+
+  it('a failed addTrack reports its dependent ops once', async () => {
+    const path = voice(dir, 'cascade.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'addTrack', name: 'Music', file: join(dir, 'missing.wav') },
+        { op: 'gain', track: 't2', db: -6 },
+        { op: 'fadeIn', track: 't2', to: 1 },
+        { op: 'fadeOut', from: 9, to: 10 },
+      ],
+    })
+    expect(r.isError).toBe(true)
+    const err = r.json()
+    // the root cause and the independent fault are listed; the two dependent ops are counted
+    expect(err.detail.failures.map((f: { index: number }) => f.index)).toEqual([0, 3])
+    expect(err.detail.dependent).toMatchObject({ count: 2, indexes: [1, 2] })
+    expect(err.message).toContain('op 0 (addTrack)')
+    expect(err.message).not.toContain('op 1 (gain)')
+  })
+
   it('an MP3 encoder failure exits with the conversion code', async () => {
     const silence = [new Float32Array(1152), new Float32Array(1152)]
     const error = await encodeSound(silence, 44100, 'mp3', {

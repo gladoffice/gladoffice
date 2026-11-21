@@ -12,7 +12,7 @@ import { command } from './helpers/commands';
 import { viewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 
 async function open(pages: number) {
   await documentStore
@@ -212,4 +212,20 @@ it('the shortcuts button is the last control before Zoom out and opens the list'
   expect(list.querySelectorAll('h3').length).toBe(6);
   click(list.querySelector<HTMLButtonElement>('[data-close]')!);
   expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull();
+});
+
+it('below 420 px the page counter reads N / M in every language', async () => {
+  await changeLanguage('ms');
+  await open(3);
+  const count = document.querySelector<HTMLElement>('[data-testid="page-count"]')!;
+  // the language's word ("daripada") and the compact slash, one of which CSS shows
+  const word = count.querySelector<HTMLElement>('.page-of')!;
+  const slash = count.querySelector<HTMLElement>('.page-slash')!;
+  expect(word.textContent).not.toBe('/');
+  expect(slash.textContent).toBe('/');
+  expect(count.textContent).toContain('3');
+  const css = (await import('node:fs')).readFileSync('src/app/components/StatusBar.svelte', 'utf8');
+  const narrow = css.slice(css.lastIndexOf('@media (width < 420px)'));
+  expect(narrow).toMatch(/\.page-of\s*\{\s*display: none;/);
+  expect(narrow).toMatch(/\.page-slash\s*\{\s*display: inline;/);
 });

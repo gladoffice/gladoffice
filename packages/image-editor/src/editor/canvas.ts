@@ -179,7 +179,11 @@ export function marqueeQuad(ed: EditorState, m: NonNullable<EditorState['marquee
 
 // Patch's preview: the selected area shows the pixels the outline is over, unblended. It is
 // built again only when the offset moves: the marching ants redraw every 120 ms, and a
-// whole-picture selection's loop at each of those starved the pointer.
+// whole-picture selection's loop at each of those starved the pointer. The selection's box and
+// runs are found once per selection, and each run is one block copy, so a whole-picture
+// preview keeps up with the pointer on a slow device too.
+let patchCode: typeof import('../patch') | undefined
+let patchLoading: Promise<void> | undefined
 function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
   const { doc, patchDrag, preview, view } = ed
   if (!doc.selection || !patchDrag) return
@@ -194,36 +198,27 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
     built.selection !== doc.selection ||
     built.pixels !== doc.layer.pixels
   ) {
-    const box = bounds(doc.selection, doc.width, doc.height)
+    const box = built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
     if (!box) return
-    buildPatchPreview(ed, box, dx, dy)
-    built = ed.previewOf = { drag: patchDrag, dx, dy, selection: doc.selection, pixels: doc.layer.pixels, box }
+    // the preview's code loads with the Patch tool's (src/patch.ts), not at the editor's first open
+    if (!patchCode) {
+      patchLoading ??= import('../patch').then((code) => {
+        patchCode = code
+        draw(ed)
+      })
+      return
+    }
+    const { selectionRuns, patchPreviewPixels } = patchCode
+    const shape = built?.selection === doc.selection ? built : { box, ...selectionRuns(doc.selection, doc.width, box) }
+    const [x0, y0, x1, y1] = box
+    const out = new Uint8ClampedArray((x1 - x0) * (y1 - y0) * 4)
+    patchPreviewPixels(doc.layer.pixels, doc.selection, shape, dx, dy, out)
+    preview.width = x1 - x0
+    preview.height = y1 - y0
+    preview.getContext('2d')!.putImageData(new ImageData(out, x1 - x0, y1 - y0), 0, 0)
+    built = ed.previewOf = { drag: patchDrag, dx, dy, selection: doc.selection, pixels: doc.layer.pixels, box, full: shape.full, partial: shape.partial }
   }
   const [x0, y0, x1, y1] = built.box
   ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, (x1 - x0) * view.zoom, (y1 - y0) * view.zoom)
 }
 
-function buildPatchPreview(ed: EditorState, [x0, y0, x1, y1]: readonly [number, number, number, number], dx: number, dy: number) {
-  const { doc, preview } = ed
-  const w = x1 - x0
-  const h = y1 - y0
-  const { data, width, height } = doc.layer.pixels
-  const out = new ImageData(w, h)
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const m = doc.selection![(y0 + y) * width + x0 + x]!
-      if (!m) continue
-      const sx = Math.min(width - 1, Math.max(0, x0 + x + dx))
-      const sy = Math.min(height - 1, Math.max(0, y0 + y + dy))
-      const from = (sy * width + sx) * 4
-      const to = (y * w + x) * 4
-      const o = out.data
-      o[to] = data[from]!
-      o[to + 1] = data[from + 1]!
-      o[to + 2] = data[from + 2]!
-      o[to + 3] = (data[from + 3]! * m) / 255
-    }
-  preview.width = w
-  preview.height = h
-  preview.getContext('2d')!.putImageData(out, 0, 0)
-}

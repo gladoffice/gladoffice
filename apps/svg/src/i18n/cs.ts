@@ -184,6 +184,8 @@ export default {
 
   'color.hue': 'Odstín',
   'color.alpha': 'Alfa',
+  'color.field': 'Barva',
+  'color.fieldValue': 'Sytost {s} %, jas {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Vzorníky barev',
   'color.setColor': 'Nastavit barvu {color}',
@@ -388,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Časová osa',
   'shortcuts.group.path': 'Cesta',
   'shortcuts.open': 'Otevřít klávesové zkratky',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Zpět',
   'shortcuts.redo': 'Znovu',
   'shortcuts.save': 'Uložit projekt',

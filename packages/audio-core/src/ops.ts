@@ -32,11 +32,10 @@ import {
   removeSilence,
   reverse,
 } from './effects'
-// types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
-import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { mix } from './mix'
-import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
+import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
@@ -45,19 +44,24 @@ import { AUDIO_OP_NAMES, type AudioOpName, GROUPS, OPS, type OpSpec, schemaOf } 
 export { AUDIO_OP_NAMES, type AudioOpName }
 export { LAZY_EFFECT_NAMES } from './ops-effects'
 
-let cached: { ids: readonly string[]; voices: readonly string[]; body: OpCatalogBody } | undefined
+let cached:
+  | { ids: readonly string[]; voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody }
+  | undefined
 
 /**
  * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
  * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
  * agent surface and the CLI pass them; this module imports no list, so the editor's first
- * open carries none.
+ * open carries none. `sound`, the recipes' parameters and the built-ins' lengths, peaks and
+ * bands, joins the sound ops' notes (`soundNote`).
  */
 export function audioOpCatalogBody(
   sfxIds: readonly string[] = [],
   voiceIds: readonly string[] = [],
+  sound?: SoundGuide,
 ): OpCatalogBody {
-  if (cached?.ids === sfxIds && cached.voices === voiceIds) return cached.body
+  if (cached?.ids === sfxIds && cached.voices === voiceIds && cached.sound === sound)
+    return cached.body
   const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
     const prop = schema.properties?.[field]
     return prop && ids.length
@@ -75,12 +79,12 @@ export function audioOpCatalogBody(
     ops: GROUPS.flatMap((g) =>
       AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name).map((op) => {
         const spec: OpSpec = OPS[op]
-        const schema = withIds(schemaOf(op))
+        const schema = withParams(withIds(schemaOf(op)), op, sound)
         return {
           op,
           group: g.name,
           signature: signatureOf(schema),
-          note: spec.note,
+          note: soundNote(op, spec.note, sound),
           schema,
           ...(spec.example ? { examples: [spec.example] } : {}),
           ...(spec.fieldAliases ? { fieldAliases: spec.fieldAliases } : {}),
@@ -88,7 +92,7 @@ export function audioOpCatalogBody(
       }),
     ),
   }
-  cached = { ids: sfxIds, voices: voiceIds, body }
+  cached = { ids: sfxIds, voices: voiceIds, sound, body }
   return body
 }
 
@@ -101,6 +105,16 @@ function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
     fieldAliases: (OPS[op] as OpSpec).fieldAliases,
   }))
   return normalizeOps(opAliasIndex(aliasEntries), ops)
+}
+
+/** insertSynth's schema with every recipe parameter, when the host's guide has them */
+function withParams(schema: JsonSchema, op: string, sound?: SoundGuide): JsonSchema {
+  const params = schema.properties?.params
+  if (op !== 'insertSynth' || !params || !sound?.params) return schema
+  return {
+    ...schema,
+    properties: { ...schema.properties, params: { ...params, properties: { ...sound.params } } },
+  }
 }
 
 const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`
@@ -140,6 +154,8 @@ function checkValue(path: string, schema: JsonSchema, value: unknown): string | 
     return typeof value === 'boolean' ? undefined : `${path}: must be true or false (${got})`
   if (type === 'object') {
     if (typeName(value) !== 'object') return `${path}: must be an object (${got})`
+    // an object without listed fields (insertSynth's params) is checked by its op
+    if (!schema.properties) return undefined
     return checkObject(path, schema, value as Record<string, unknown>)
   }
   return undefined
@@ -244,9 +260,19 @@ export interface AudioOpModules {
   pitch?: typeof import('./stretch').pitch
   /** the synthesizer and its list of sounds, for insertSound */
   sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
+  /** places insertSound's and insertSynth's sounds (./sound-place) */
+  place?: typeof import('./sound-place').applySoundOp
+  /** the recipes, for insertSynth */
+  synth?: Pick<typeof import('@gladoffice/music-core/sfx-synth'), 'renderSynth'>
+  /** the reverb, for a sound op's reverbSend */
+  reverb?: typeof import('./space').reverb
   files?: Map<string, Channels>
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
+  /** loudnessMatch's true-peak ceiling (./loudness-ceiling) */
+  ceiling?: typeof import('./loudness-ceiling').loudnessWithCeiling
+  /** gate and setLength (./gate) */
+  length?: typeof import('./gate').applyLengthOp
   /** the lazily loaded effects the batch uses (./ops-effects) */
   effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
@@ -258,6 +284,8 @@ export interface AudioOpsApplied {
   clipboard: Clipboard | undefined
   /** whether the batch made an undo step */
   changed: boolean
+  /** the batch left the document longer than it began (seconds), and what to do about it */
+  lengthened?: { from: number; to: number; note: string }
 }
 export type AudioOpsResult = AudioOpsApplied | { failure: OpFailure }
 
@@ -296,11 +324,12 @@ function trackOf(state: State, op: AudioOp): string {
 
 const nameOf = (doc: AudioDoc, id: string) => `${doc.track(id).name} (${id})`
 
-/** a time on the track, at most its end */
+/** a time on the track, at most its end; up to 1 ms past it (the end shown rounded) is the end */
 function frameAt(state: State, op: AudioOp, field: string, id: string, value: number): number {
   const { doc } = state
   const frame = Math.round(value * doc.sampleRate)
   const end = doc.trackEnd(id)
+  if (frame > end && frame <= end + Math.round(doc.sampleRate / 1000)) return end
   if (frame > end)
     throw new OpError(
       `${field}: ${value} s is past the end of track ${id} (${seconds(end, doc.sampleRate)} s)`,
@@ -392,12 +421,46 @@ function loudnessOfMix(state: State, target: number): string {
       'op_rejected',
     )
   const db = Math.round((target - now) * 100) / 100
-  // clip by clip, the same length in place, so the clips keep their positions
-  for (const t of doc.tracks)
-    for (const { at, length } of t.clips)
-      doc.replace(t.id, at, at + length, gain(doc.renderTrack(t.id, at, at + length), db))
+  scaleSound(doc, (part) => gain(part, db))
   return `loudness to ${target} LUFS on the mix (gain ${db} dB on every track)`
 }
+
+/**
+ * `fn` on every stretch of sound of every track, in place and the same length, so the
+ * clips keep their positions: clips that overlap are one stretch (each sample changed once),
+ * silent clips are left as they are
+ */
+function scaleSound(doc: AudioDoc, fn: (part: Channels, at: number) => Channels): void {
+  for (const t of doc.tracks) {
+    const sorted = t.clips.filter((c) => !isSilent(c.source)).sort((x, y) => x.at - y.at)
+    const stretches: [number, number][] = []
+    for (const { at, length } of sorted) {
+      const last = stretches.at(-1)
+      if (last && at < last[1]) last[1] = Math.max(last[1], at + length)
+      else stretches.push([at, at + length])
+    }
+    for (const [a, b] of stretches) doc.replace(t.id, a, b, fn(doc.renderTrack(t.id, a, b), a))
+  }
+}
+
+/** what the lazily loaded ops (./gate, ./loudness-ceiling) use of the batch */
+export interface FilmHelpers {
+  trackOf(op: AudioOp): string
+  nameOf(id: string): string
+  usageOf(op: AudioOp): string
+  /** an effect on the op's range, one result in its place; its record */
+  effect(op: AudioOp, label: string, fn: (channels: Channels, rate: number) => Channels): string
+  /** `fn` on every stretch of sound of every track, in place */
+  scaleSound(fn: (part: Channels, at: number) => Channels): void
+}
+
+const filmHelpers = (state: State): FilmHelpers => ({
+  trackOf: (o) => trackOf(state, o),
+  nameOf: (id) => nameOf(state.doc, id),
+  usageOf: (o) => usageOf(o.op),
+  effect: (o, label, fn) => effect(state, o, label, fn),
+  scaleSound: (fn) => scaleSound(state.doc, fn),
+})
 
 function need<T>(value: T | undefined, op: AudioOp): T {
   if (!value) throw new OpError(`${op.op} is not loaded`, 'op_rejected')
@@ -498,20 +561,14 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'insertSynth':
     case 'insertSound': {
-      const sfx = need(state.modules.sfx, op)
-      const id = op.sound as SfxId
-      if (!sfx.SFX_IDS.includes(id)) {
-        const guess = didYouMean(id, [...sfx.SFX_IDS])
-        throw new OpError(
-          `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${sfx.SFX_IDS.join(', ')}`,
-          'op_rejected',
-          { ...(guess ? { did_you_mean: guess } : {}), usage: usageOf(op.op) },
-        )
-      }
-      // a copy: the synthesizer keeps its render, and the document owns its samples
-      const target = insertMono(state, op, sfx.renderSfx(id, rate).slice(), sfx.sfxInfo(id).label)
-      return `inserted ${id} (${seconds(state.selection.end - state.selection.start, rate)} s) at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}`
+      const place = need(state.modules.place, op)
+      return place(state, op, {
+        trackOf: (o) => trackOf(state, o),
+        nameOf: (id) => nameOf(doc, id),
+        usageOf: (o) => usageOf(o.op),
+      })
     }
     case 'tts': {
       const spoken = state.modules.speech?.(op)
@@ -536,7 +593,10 @@ function applyOne(state: State, op: AudioOp): string {
     case 'loudnessMatch': {
       const target = (op.lufs as number | undefined) ?? -16
       const whole = op.track === undefined && op.from === undefined && op.to === undefined
-      if (whole && state.range.start >= state.range.end) return loudnessOfMix(state, target)
+      const onMix = whole && state.range.start >= state.range.end
+      if (op.truePeakCeilingDb !== undefined)
+        return need(state.modules.ceiling, op)(state, op, target, onMix, filmHelpers(state))
+      if (onMix) return loudnessOfMix(state, target)
       return effect(state, op, `loudness to ${target} LUFS on`, (c, r) => {
         if (!Number.isFinite(loudness(c, r)))
           throw new OpError(
@@ -615,6 +675,9 @@ function applyOne(state: State, op: AudioOp): string {
       state.range = { track: added.id, start: at, end: at }
       return `added track ${name} (${added.id})${channels ? ` with ${seconds(length, rate)} s` : ''}`
     }
+    case 'setLength':
+    case 'gate':
+      return need(state.modules.length, op)(state, op, filmHelpers(state))
     case 'removeTrack': {
       const id = trackOf(state, op)
       const label = nameOf(doc, id)
@@ -706,6 +769,7 @@ export function applyAudioOpsSync(
     progress: env.progress,
   }
   const summary: string[] = []
+  const before = doc.length
   for (let index = 0; index < rawOps.length; index++) {
     try {
       summary.push(applyOne(state, parseAudioOp(rawOps[index])))
@@ -716,8 +780,26 @@ export function applyAudioOpsSync(
   }
   const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
   if (changed) doc.commit(scratch.tracks, scratch.labels)
-  return { summary, selection: state.selection, clipboard: state.clipboard, changed }
+  const after = doc.length
+  const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
+  const lengthened =
+    before > 0 && after > before && !sized
+      ? lengthNote(seconds(before, doc.sampleRate), seconds(after, doc.sampleRate))
+      : undefined
+  return {
+    summary,
+    selection: state.selection,
+    clipboard: state.clipboard,
+    changed,
+    ...(lengthened ? { lengthened } : {}),
+  }
 }
+
+const lengthNote = (from: number, to: number) => ({
+  from,
+  to,
+  note: `the batch made the sound longer, ${from} s to ${to} s (a sound ran past the end); to keep ${from} s, end the batch with {"op":"setLength","seconds":${from}} (or trim)`,
+})
 
 /** Checks every op, loads what the batch needs (code, files), then runs it as one undo step. */
 export async function applyAudioOps(
@@ -743,8 +825,16 @@ export async function applyAudioOps(
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
+  if ([...names].some(isSoundOp)) modules.place = (await import('./sound-place')).applySoundOp
+  if (names.has('insertSynth')) modules.synth = await import('@gladoffice/music-core/sfx-synth')
+  if (ops.some((op) => isSoundOp(op.op) && op.reverbSend))
+    modules.reverb = (await import('./space')).reverb
   for (const name of names)
     if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
+  if (ops.some((op) => op.op === 'loudnessMatch' && op.truePeakCeilingDb !== undefined))
+    modules.ceiling = (await import('./loudness-ceiling')).loudnessWithCeiling
+  if (names.has('gate') || names.has('setLength'))
+    modules.length = (await import('./gate')).applyLengthOp
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

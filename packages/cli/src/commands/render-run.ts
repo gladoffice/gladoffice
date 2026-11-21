@@ -34,6 +34,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     range: { flag: 'page', oneBased: base === 1 },
     ...timeFlag(flagString(args, 'time'), design),
     ...framesFlag(args, design),
+    ...transitionsFlag(args),
     log: ctx.log,
   }
   const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
@@ -165,6 +166,20 @@ function framesFlag(
       span: ms(flagString(args, 'span'), 'span', 600, 0),
     },
   }
+}
+
+/** `--transitions`: a video's frames inside a transition draw it (docs/spec/video.md, 6) */
+function transitionsFlag(args: Parameters<CommandDef['run']>[0]): { transitions?: true } {
+  if (!flagBool(args, 'transitions')) return {}
+  const timed = ['time', 'every', 'around'].some((f) => flagString(args, f) !== undefined)
+  if (!timed || flagString(args, 'page') !== undefined)
+    throw new CliError(
+      EXIT.usage,
+      "--transitions draws frames on a video's clock: give --time, --every or --around, without --page",
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  return { transitions: true }
 }
 
 /** ms as seconds for a label: 2.6, 0, 12.25 */

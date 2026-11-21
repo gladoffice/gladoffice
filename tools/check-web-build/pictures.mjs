@@ -16,7 +16,15 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // the FileMenu chunk measured 95,458 B; the list itself loads on use)
 // owner 2026-11-20: Settings button and AI rotate (93.25 → 93.75 KiB: the middle-click setting
 // and in-app clicks in the FileMenu chunk, and the AI rotate's interface language, measured 93.7 KiB)
-export const PICTURE_FIRST_OPEN_BROTLI = 93.75 * 1024
+// owner 2026-11-20 ("the picture editor and the other editors may raise their first-open
+// caps a little"), applied by the coordinator 2026-11-21: shared toast tokens + lazy Patch
+// loader stub (93.75 → 94 KiB, 96,000 → 96,256 B; candidate measured 96,111 B). The last raise
+// before Alpha: further growth is offset.
+// owner 2026-11-20 (command search; coordinator 2026-11-21: tip value + its growth): the
+// quick-access Search commands button with its key handler and the editor's data-command ids
+// (94 → 94.75 KiB, 96,256 → 97,024 B; measured 94.5 KiB on the tip of 2026-11-21); the search
+// itself loads on use
+export const PICTURE_FIRST_OPEN_BROTLI = 94.75 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
@@ -129,7 +137,7 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser

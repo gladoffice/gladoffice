@@ -344,6 +344,7 @@
               data-tip={t(gallery.label)}
               aria-label={t(gallery.label)}
               aria-pressed={gallery.kind === 'bullets' ? format.listBullet : format.listOrdered}
+              data-command={`home.${gallery.kind === 'bullets' ? 'bullets' : 'numbering'}`}
               onclick={() => {
                 close()
                 lists.toggle(gallery.kind === 'bullets' ? 'bullet' : 'ordered')
@@ -361,6 +362,7 @@
             aria-haspopup="true"
             aria-expanded={props.dropdown === gallery.name}
             data-paragraph-menu={gallery.name}
+            data-command={`home.${gallery.kind === 'bullets' ? 'bullets-menu' : gallery.kind === 'numbers' ? 'numbering-menu' : 'multilevel'}`}
             onclick={() => toggle(gallery.name)}
             ><Icon kind={gallery.kind === 'multi' ? gallery.icon : 'Caret'} /></button
           >
@@ -417,6 +419,8 @@
                 class="list-gallery-define"
                 disabled={!bodyWritable}
                 data-opens={`dialog.define-${gallery.dialog === 'multi' ? 'multilevel' : gallery.dialog === 'number' ? 'number-format' : 'bullet'}`}
+                data-command="home.define-list"
+                data-value={gallery.dialog}
                 onclick={() => listDialog(gallery.dialog)}>{t(gallery.define)}…</button
               >
               {#if gallery.kind === 'numbers'}<button
@@ -424,6 +428,7 @@
                   class="list-gallery-define"
                   disabled={!bodyWritable || !format.listOrdered}
                   data-opens="dialog.set-numbering-value"
+                  data-command="home.set-numbering-value"
                   onclick={() => listDialog('value')}>{t('ribbonSetNumberingValue')}…</button
                 >{/if}
             </div>
@@ -511,6 +516,7 @@
             aria-haspopup="true"
             aria-expanded={props.dropdown === menu.name}
             data-paragraph-menu={menu.name}
+            data-command={`home.${menu.name}`}
             onclick={() => toggle(menu.name as ParagraphMenu)}
             ><Icon kind={menu.icon as IconKind} /><span class="rb-caret-inline"
               ><Icon kind="Caret" /></span
@@ -541,12 +547,20 @@
                       >{spacing.toFixed(2).replace(/0+$/, '').replace(/\.$/, '.0')}</button
                     >{/each}
                   <div class="spacing-menu-sep"></div>
-                  <button type="button" disabled={!writable} onclick={() => space('spaceBefore')}
+                  <button
+                    type="button"
+                    disabled={!writable}
+                    data-command="home.spaceBefore"
+                    onclick={() => space('spaceBefore')}
                     >{t(
                       format.spaceBefore > 0 ? 'ribbonRemoveSpaceBefore' : 'ribbonAddSpaceBefore',
                     )}</button
                   >
-                  <button type="button" disabled={!writable} onclick={() => space('spaceAfter')}
+                  <button
+                    type="button"
+                    disabled={!writable}
+                    data-command="home.spaceAfter"
+                    onclick={() => space('spaceAfter')}
                     >{t(
                       format.spaceAfter > 0 ? 'ribbonRemoveSpaceAfter' : 'ribbonAddSpaceAfter',
                     )}</button
@@ -554,6 +568,7 @@
                   {#if props.onParagraphDialog}<button
                       type="button"
                       disabled={!writable}
+                      data-command="home.line-spacing-options"
                       onclick={() => pick(() => props.onParagraphDialog?.(launcher('spacing')))}
                       >{t('ribbonLineSpacingOptions')}</button
                     >{/if}
@@ -561,6 +576,8 @@
                   {#each [['ribbonBorderBottom', 'b'], ['ribbonBorderTop', 't'], ['ribbonBorderLeft', 'l'], ['ribbonBorderRight', 'r'], ['ribbonBorderBox', 'tblr'], ['ribbonNoBorders', null]] as [label, borders]}<button
                       type="button"
                       disabled={!writable}
+                      data-command="home.border"
+                      data-value={borders ?? 'none'}
                       onclick={() => attrs({ borders })}>{t(label as StringKey)}</button
                     >{/each}
                 {/if}

@@ -11,7 +11,7 @@ import ribbonSource from '@/app/components/ribbon/Ribbon.svelte?raw';
 import ribbonButtonSource from '@/app/components/ribbon/RibbonButton.svelte?raw';
 import colorButtonSource from '@/app/components/ribbon/ColorButton.svelte?raw';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { viewStore } from '@/app/stores/viewStore';
 
 describe('Ribbon', () => {

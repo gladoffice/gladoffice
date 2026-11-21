@@ -183,6 +183,8 @@ export default {
 
   'color.hue': 'גוון',
   'color.alpha': 'אלפא',
+  'color.field': 'צבע',
+  'color.fieldValue': 'רוויה {s}%, בהירות {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'דוגמיות צבע',
   'color.setColor': 'הגדר צבע {color}',
@@ -380,6 +382,7 @@ export default {
   'shortcuts.group.timeline': 'ציר זמן',
   'shortcuts.group.path': 'נתיב',
   'shortcuts.open': 'פתח את קיצורי המקלדת',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'בטל',
   'shortcuts.redo': 'בצע שוב',
   'shortcuts.save': 'שמור את הפרויקט',

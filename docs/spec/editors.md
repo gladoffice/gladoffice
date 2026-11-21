@@ -165,8 +165,8 @@ from one button, in one place, with one look:
 - The list loads when first opened, never in an editor's first open; the button is a few
   hundred bytes in the editors' shared `FileMenu` chunk (quality.md, Budgets).
 - No menu holds the list any more (Docs' File menu and SVG's Help menu lose their entry);
-  each editor's key (`?`, Docs' Ctrl/⌘+/) and the design editor's command palette still
-  open it.
+  each editor's key (`?`, Docs' Ctrl/⌘+/) still opens it, and command search points at
+  its button (command-search.md).
 - **Sheets and PDF** (owner decision, 2026-11-20) list only the keys they really handle,
   each row checked by a test against the code that binds it: Sheets against its own key
   tables (`global-shortcuts.ts`, `excel-format-shortcuts.ts`, `excel-shortcuts.ts`), the

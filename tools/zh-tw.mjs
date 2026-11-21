@@ -30,7 +30,7 @@ export const SOURCES = [
   'apps/scene3d/src/locales/zh.ts',
   'apps/svg/src/i18n/zh.ts',
   'packages/music-library/src/i18n/zh.ts',
-  'apps/pdf/src/locales/zh.json',
+  'apps/pdf/src/locales/zh.ts',
   'apps/pdf/src/app/shortcuts/locales/zh.ts',
   'apps/sheets/src/chrome/i18n/zh.ts',
   'apps/sheets/src/chrome/shortcuts/locales/zh.ts',
@@ -50,6 +50,7 @@ export const SOURCES = [
   'packages/cutout/src/locales/zh.ts',
   'packages/tts-ui/src/locales/zh.ts',
   'packages/image-editor/src/locales/zh.ts',
+  'packages/ui/src/command-search/locales/zh.ts',
   'packages/image-editor/src/library/locales/zh.ts',
   'apps/web/src/settings/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
@@ -543,7 +544,7 @@ export function convertModule(source, path = 'zh.ts') {
   return out
 }
 
-/** The zh-TW form of a zh JSON dictionary (i18next): string values converted, keys kept */
+/** The zh-TW form of a zh JSON dictionary: string values converted, keys kept */
 export function convertJson(source, path = 'zh.json') {
   const walk = (value) =>
     typeof value === 'string'

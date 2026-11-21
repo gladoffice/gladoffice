@@ -15,7 +15,6 @@
   import { viewStore, isFormTool } from '@/app/stores/viewStore';
   import { formActions, pageFields, TOOL_FIELD_TYPE, formStore } from '@/app/forms/formActions';
   import FillControl from './FormFillControl.svelte';
-  import { watch } from '@/web-svelte/reactive';
 
   const HANDLES = ['nw', 'ne', 'se', 'sw'] as const;
 
@@ -36,9 +35,9 @@
     design: boolean;
     onSignField?: (target: VisualSignatureTarget) => void;
   } = $props();
-  const documentState = watch(documentStore);
-  const view = watch(viewStore);
-  const form = watch(formStore);
+  const documentState = documentStore;
+  const view = viewStore;
+  const form = formStore;
   const doc = $derived(documentState.current.doc);
   const generation = $derived(documentState.current.sourceGeneration);
   const tool = $derived(view.current.tool);

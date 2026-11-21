@@ -72,7 +72,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
 | lyrics     | `set_lyric`, `set_lyrics`                                                                                                                                                         |
 | clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
-| harmony    | `set_chord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                  |
+| harmony    | `set_chord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
@@ -82,7 +82,8 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   text `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
   text after `t1: ` on a bar's line, and `|` starts the next bar, so
   `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars `bar` and `bar + 1`. A note is
-  `pitch/duration`: the pitch a note name (`F#5`, `Bb3`, `C-1`), `r` a rest, `C4+E4+G4`
+  `pitch/duration`: the pitch a note name (`F#5`, `Bb3`, `C-1`) or a MIDI number 0-127
+  (`36/4`, as `set_note` and `paste` take; 2026-11-21, sound tools), `r` a rest, `C4+E4+G4`
   a chord (lowest first), `(D5)` a grace note; the duration `1`, `2`, `4`, `8`, `16`, `32`
   or `64` with up to two dots (`4.`, `8..`; whole = 1); `~` after it ties to the next
   note. After a note come its marks exactly as `music_read` prints them: `v2` (its voice),
@@ -97,7 +98,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   replaced and the text carries no `v` marks. Each voice must fit its bar (the bar's own
   length: time signature or pickup): a shorter voice is filled with rests to the bar line,
   a longer one is refused with how many beats were free (`bar 2: G4/2 needs 2 beats, 1
-  beat is free`). A text running past the section's last bar, an empty bar between `|`,
+beat is free`). A text running past the section's last bar, an empty bar between `|`,
   an unknown pitch, duration or mark, and an unclosed tuplet are refused; every refusal
   names the field (`notes`), the bar and note, what was expected and what was given.
   What `music_read` does not print (velocities, an arpeggio, pedal changes inside an
@@ -146,16 +147,38 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
-- `set_section_mix {section, track, gainDb?, mute?}` sets a track's level and mute in one
+- `set_section_mix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
   section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
-  `0` removes it; `mute: false` removes the mute; at least one of the two is given. Deleting
+  `0` removes it; `mute: false` removes the mute; at least one of the three is given.
+  `cutTails: true` (2026-11-21, sound tools; stage 2 run 07 found that rests and `mute`
+  leave the release and the reverb ringing into a gap, −1.4 dB) stops, at the section's
+  start, the sound still ringing from before: with `track`, that track's notes from
+  earlier bars fade out over the 5 ms before the section's start (`CUT_FADE_SECONDS`) and
+  are silent from it; without `track` (stored as the section's own `cutTails`), every
+  track's, tracks added later included, and the master reverb's tail too: the reverb's
+  output fades out over the same 5 ms, the network starts again at rest at the section's
+  start, and so it takes only the section's own sound (a rest section is digital
+  silence). The fade ends at the start so nothing from before reaches the new state. The reverb is also cut
+  where every track has its own `cutTails` there. `cutTails: false` removes it (without
+  `track`: the section's and every track's). `gainDb` and `mute` need a `track`. Audio
+  renders (`renderScore`), the CLI and the editor's playback (`MusicRenderer`, both its
+  full and its progressive render) share the cut points (`tailCuts`,
+  `packages/music-core/src/synth/cuts.ts`), so they agree. The file stores
+  `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true` (schema 4, like the
+  section mix). Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
+cutTails sets and clears the cut for one track or the whole section`, `a gap section with
+cutTails after a ringing pad renders at digital silence after the fade`, `without cutTails
+the pad's release and the reverb tail ring into the gap`, `cutTails on one track cuts only
+that track's notes`, `the reverb takes the section's own sound after a cut`, `the editor's
+renderer and its progressive render match renderScore with cut tails`, `a file with
+cutTails round-trips and an older file reads unchanged`. Deleting
   a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
   section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
-  sets and clears a track's level and mute in one section`, `a section mix follows its track
-  when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
+sets and clears a track's level and mute in one section`, `a section mix follows its track
+when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
   `a section mix mutes or lowers a track in that section only`;
   (`packages/music-core/tests/file.test.ts`): `a section mix is schema 4 and names known
-  tracks`.
+tracks`.
 - `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
 - `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
@@ -245,12 +268,13 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   - The score PDF and images draw the same clefs as the editor.
 
   Tests (`packages/music-core/tests/tracks.test.ts`): `set_track_clef sets, clears and
-  rejects a clef`, `a track without a clef takes it from its notes or its instrument's
-  range`; (`packages/music-core/tests/musicxml.test.ts`) `MusicXML writes and reads each
-  track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
-  voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw notes
-  and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
-  Clef choice sets and clears its clef`.
+rejects a clef`, `a track without a clef takes it from its notes or its instrument's
+range`; (`packages/music-core/tests/musicxml.test.ts`) `MusicXML writes and reads each
+track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
+voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw notes
+and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
+Clef choice sets and clears its clef`.
+
 - **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the
   lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
@@ -304,7 +328,7 @@ nothing), so a later app can change the payload without misreading.
   and durations as the short form (`"4"`, `"8."`), as `set_note` takes them (audit U9);
   they are stored as MIDI numbers and `{base, dots?}`. A wrong one is refused as
   `clip.events.0.pitch: expected a MIDI number 0-127 or a note name such as "F#5", got
-  "H4"`. The clipboard file format itself is unchanged.
+"H4"`. The clipboard file format itself is unchanged.
 - `paste {section, bar, note?, track?, voice?, tracks?, mode?, clip}`, `mode`
   `overwrite` (default) or `insert`:
   - a **notes clip** goes into one voice of one track at `note` (default 1). Overwrite

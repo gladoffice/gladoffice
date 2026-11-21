@@ -64,7 +64,6 @@
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { editorKeyTarget } from '@gladoffice/ui/editable-target'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -755,8 +754,14 @@
     const key = event.key.toLowerCase()
     const redo = key === 'y' || (key === 'z' && event.shiftKey)
     if (key !== 'z' && !redo) return
-    if (!editorKeyTarget(event, editor)) return
-    if (event.target instanceof HTMLElement && isTextField(event.target)) return
+    if (!editor?.isConnected || editor.checkVisibility?.() === false) return
+    const target = event.target
+    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
+    if (
+      target instanceof HTMLElement &&
+      (isTextField(target) || target.closest('[aria-modal="true"]'))
+    )
+      return
     event.preventDefault()
     if (redo) controller.redo()
     else controller.undo()
@@ -1484,7 +1489,7 @@
       <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
       >
     {/if}
-    <span class="music-status-end">
+    <span class="music-status-end" role="group" aria-label={t('scoreView')}>
       {#if controller.issues.length}
         <!-- a button: keyboard and screen-reader users reach the list (Problems list) -->
         <button
@@ -1601,6 +1606,8 @@
         title={t('shortcutsHelp')}
         closeLabel={t('close')}
         summary={shortcut(t('keyboardShortcuts'))}
+        search={t('searchCommands')}
+        {lang}
         onClose={() => (shortcutsOpen = false)}
       />
     {/await}

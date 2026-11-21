@@ -226,6 +226,8 @@ export const en = {
 
   'color.hue': 'Hue',
   'color.alpha': 'Alpha',
+  'color.field': 'Color',
+  'color.fieldValue': 'Saturation {s}%, brightness {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Color swatches',
   'color.setColor': 'Set color {color}',
@@ -423,6 +425,7 @@ export const en = {
   'shortcuts.group.timeline': 'Timeline',
   'shortcuts.group.path': 'Path',
   'shortcuts.open': 'Open keyboard shortcuts',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Undo',
   'shortcuts.redo': 'Redo',
   'shortcuts.save': 'Save the project',

@@ -26,4 +26,5 @@ export default {
   aiFillHint:
     'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA. Il se télécharge à la première utilisation (environ 14 MB).',
   aiFillHintInApp: 'Remove an object or blemish with an AI model.',
+  searchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>

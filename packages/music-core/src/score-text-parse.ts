@@ -40,7 +40,12 @@ const MARK_EXPECTED =
   'a mark (v2, t3:2 unit=8, acciaccatura, appoggiatura, blend, dyn=, hairpin=, art=, pedal=, slur=, hairpinText=, trem=, orn=, tech=, ottava=, words=, rehearsal=, lyric=)'
 const DURATION_EXPECTED =
   'a duration 1, 2, 4, 8, 16, 32 or 64 (whole = 1) with up to two dots, such as "4" or "8."'
-const PITCH_EXPECTED = 'a note name such as "F#5" or "Bb3", or "r" for a rest'
+const PITCH_EXPECTED =
+  'a MIDI number 0-127 or a note name such as "F#5" or "Bb3", or "r" for a rest'
+
+/** A pitch of the bar text: a MIDI number (as set_note and paste take) or a note name. */
+const pitchOf = (text: string): number | undefined =>
+  /^\d{1,3}$/.test(text) ? (Number(text) <= 127 ? Number(text) : undefined) : parsePitchName(text)
 
 /** Words split on spaces, a JSON string ("…") kept whole with what is glued to it. */
 const tokens = (text: string) => text.match(/(?:"(?:[^"\\]|\\.)*"|\S)+/g) ?? []
@@ -88,7 +93,7 @@ function noteOf(
   let pitch: number | null = null
   const chord: number[] = []
   if (pitches !== 'r') {
-    const midi = pitches!.split('+').map((name) => parsePitchName(name))
+    const midi = pitches!.split('+').map(pitchOf)
     if (midi.some((m) => m === undefined)) fail(PITCH_EXPECTED, quoted(token))
     pitch = midi[0]!
     chord.push(...(midi.slice(1) as number[]))

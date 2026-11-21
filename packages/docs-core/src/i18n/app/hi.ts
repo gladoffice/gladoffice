@@ -19,6 +19,7 @@ export const hi = {
   appScAlignRight: 'दाएँ संरेखित करें',
   appScJustify: 'दोनों ओर संरेखित',
   appScClearPara: 'अनुच्छेद स्वरूपण साफ़ करें',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'लटकता हुआ इंडेंट',
   appScHangingIndentOff: 'लटकता हुआ इंडेंट हटाएँ',
   appScMoveUp: 'अनुच्छेद ऊपर ले जाएँ',

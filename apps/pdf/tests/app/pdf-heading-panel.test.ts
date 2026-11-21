@@ -11,9 +11,9 @@ import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import headingOutlineSource from '@/web-svelte/HeadingOutline.svelte?raw';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
-import en from '@/locales/en.json';
+import { en } from '@/locales/en';
 
 const mounted: ReturnType<typeof mount>[] = [];
 function setup() {
@@ -120,16 +120,16 @@ it('PDF heading outline toggles have their own name and indent on the logical st
   const target = document.createElement('div');
   document.body.append(target);
   mounted.push(
-    mount(HeadingOutline, { target, props: { lang: 'en', nodes, onNavigate: vi.fn() } }),
+    mount(HeadingOutline, { target, props: { nodes, onNavigate: vi.fn() } }),
   );
   flushSync();
   const view = { ...within(target), container: target };
   expect(view.getAllByRole('button', { name: 'Introduction' })).toHaveLength(1);
-  expect(view.getByRole('button', { name: en.view.subheadings })).toHaveAttribute(
+  expect(view.getByRole('button', { name: en['view.subheadings'] })).toHaveAttribute(
     'aria-expanded',
     'true',
   );
-  expect(view.getByRole('region', { name: en.view.headingOutline })).toBeInTheDocument();
+  expect(view.getByRole('region', { name: en['view.headingOutline'] })).toBeInTheDocument();
   for (const list of view.container.querySelectorAll('ul')) expect(list).toHaveClass('tree');
   expect(view.getByTestId('heading-.0')).toHaveClass('heading-link');
   // indent and alignment on the logical start side (HeadingOutline's styles)

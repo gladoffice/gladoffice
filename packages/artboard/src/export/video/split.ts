@@ -329,9 +329,11 @@ export function splitLayers(
       const outset = clipOutset(el)
       const clip = el.clipShape ? clipOf(el.clipShape, el.width, el.height, outset) : null
       if (clip || el.blend) targets.add(el.id)
-      // a 3D clip's clock starts with its time, else its group's (video.md, 12)
+      // a 3D clip's or a light field's clock starts with its time, else its group's
+      // (video.md, 12 and 14)
       const start = el.time?.start ?? from
-      const model = video && el.type === 'model3d' && movingModel(el)
+      const model =
+        video && ((el.type === 'model3d' && movingModel(el)) || el.type === 'lightfield')
       // an SVG editor picture plays on its own clock, in a design as in a video
       const art = artworkOf(el)
       const artwork = !!art?.animated && art.sampled

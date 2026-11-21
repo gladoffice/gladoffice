@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
   import CommentMargin from '@/web-svelte/CommentMargin.svelte';
   import DecorationSelection from '@/web-svelte/DecorationSelection.svelte';
   import type { DecorationSelectionProps } from '@/web-svelte/decoration-selection';
@@ -49,10 +49,10 @@
     editing: boolean;
     commentMargin?: CommentMarginProps;
   } = $props();
-  const documentState = watch(documentStore);
-  const decoration = watch(decorationSelectionStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const documentState = documentStore;
+  const decoration = decorationSelectionStore;
+  const view = viewStore;
+  const annotation = annotationStore;
   const doc = $derived(documentState.current.doc);
   const tool = $derived(view.current.tool);
   const tab = $derived(view.current.tab);

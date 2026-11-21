@@ -184,6 +184,8 @@ export default {
 
   'color.hue': '色相',
   'color.alpha': 'アルファ',
+  'color.field': '色',
+  'color.fieldValue': '彩度{s}%、明度{v}%',
   'color.hex': 'HEX',
   'color.swatches': 'カラースウォッチ',
   'color.setColor': 'カラー{color}を設定',
@@ -387,6 +389,7 @@ export default {
   'shortcuts.group.timeline': 'タイムライン',
   'shortcuts.group.path': 'パス',
   'shortcuts.open': 'キーボードショートカットを開く',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '元に戻す',
   'shortcuts.redo': 'やり直し',
   'shortcuts.save': 'プロジェクトを保存',

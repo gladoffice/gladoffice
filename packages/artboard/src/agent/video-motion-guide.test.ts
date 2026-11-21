@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readGuide } from '@gladoffice/platform/op-catalog'
-import { designOpCatalogBody } from './design-ops'
+import { applyDesignOps, designOpCatalogBody } from './design-ops'
+import { createDocument } from '../utils/factory'
+import type { LightFieldElement } from '../types'
 import { artboardGuideTopics } from './tools'
 import { keyframesGuide } from './keyframes-guide'
 import { dropVideoOps, registerVideoOps } from './video-ops'
@@ -13,6 +15,8 @@ import {
   ARROW_POINTER_SRC,
   HAND_POINTER_PATH,
   HAND_POINTER_SRC,
+  LIGHT_FIELD_RECIPES,
+  LIGHT_FIELDS_SECTION,
   VIDEO_MOTION_GUIDE,
   VIDEO_MOTION_NEUTRAL,
   VIDEO_MOTION_NEUTRAL_SOURCE,
@@ -237,6 +241,37 @@ describe('the video motion guide', () => {
     expect(keyframesGuide()).toContain('x = px - (px cos a - py sin a)')
   })
 
+  it('holds the sound round', () => {
+    // owner-approved 2026-11-21 (tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07)
+    for (const part of [
+      // library music and built-ins only when they fit; else a score of its own
+      'only where it fits really well',
+      'compose the score yourself on the anchor table',
+      '101 built-in sounds',
+      // the seven steps, with the sound tools (2026-11-21)
+      'music_conform with the anchor table',
+      '5/8 (2+3) or 6/8 (3+3)',
+      'ritardando bar',
+      'short rest bar whose section cuts the tails (cutTails)',
+      'never a pad',
+      'music_render, which stops at the score',
+      'an insertSynth per event at its anchor',
+      'align peak',
+      'insertSynth overlays, so nothing moves',
+      'a gate over the rest bar',
+      'truePeakCeilingDb −1.5',
+      'addAudioClip file',
+      // impact sound and sound that follows the motion
+      '80 ms of near-silence',
+      'from 90-100 to 40-48 Hz over 0.3 s',
+      'a tick per 30° of turn',
+      'pentatonic',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    expect(VIDEO_MOTION_GUIDE).not.toContain('a sound clip has no pitch of its own')
+    expect(VIDEO_MOTION_GUIDE).not.toContain('no synthesiser')
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {
@@ -254,6 +289,50 @@ describe('the video motion guide', () => {
       ]) {
         expect(VIDEO_MOTION_GUIDE).toContain(op)
         expect(ops.has(op), op).toBe(true)
+      }
+    } finally {
+      dropVideoOps()
+    }
+  })
+
+  it('has a light field section whose three recipes apply as given', () => {
+    expect(VIDEO_MOTION_GUIDE.endsWith(LIGHT_FIELDS_SECTION)).toBe(true)
+    expect(VIDEO_MOTION_NEUTRAL).not.toContain('Light fields')
+    for (const part of [
+      '### Light fields',
+      'Never behind text that must be read',
+      'one per scene',
+      '30 000',
+      "on the element's clock",
+      'Silk ribbon',
+      'Vortex and tunnel',
+      'white flash',
+    ])
+      expect(LIGHT_FIELDS_SECTION, part).toContain(part)
+    registerVideoOps()
+    try {
+      for (const [name, ops] of Object.entries(LIGHT_FIELD_RECIPES)) {
+        // printed as compact JSON, one op after another
+        for (const op of ops) expect(LIGHT_FIELDS_SECTION).toContain(JSON.stringify(op))
+        const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+        const r = applyDesignOps(doc, [...ops])
+        if ('failure' in r) throw new Error(`${name}: ${r.failure.error}`)
+        const el = r.doc.pages[0]!.elements[0] as LightFieldElement
+        // every key kept: no path or easing the field drops
+        const keyed = ops.flatMap((op) =>
+          op.op === 'keyLightField'
+            ? [op.path]
+            : Object.keys((op.field as { keys?: object }).keys ?? {}),
+        )
+        expect(Object.keys(el.field.keys ?? {}).sort(), name).toEqual([...new Set(keyed)].sort())
+        // and every easing an easing id the field keeps
+        const eases = (o: unknown) => JSON.stringify(o).split('"ease"').length - 1
+        expect(eases(el.field.keys), name).toBe(eases(ops))
+        // strands × points at most about 30 000
+        const points = el.field.layers
+          .filter((l) => l.kind === 'strands')
+          .reduce((n, l) => n + (l.count ?? 120) * (l.points ?? 220), 0)
+        expect(points, name).toBeLessThanOrEqual(30_000)
       }
     } finally {
       dropVideoOps()

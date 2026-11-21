@@ -20,9 +20,10 @@ import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
 import { livingReader } from './living'
+import { lightFieldReader } from '../../lightfield/clip'
 import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
-import { grainCell, type Film } from '../../video/film'
+import { grainCell, type Bloom, type Film } from '../../video/film'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 
 export interface VideoJob {
@@ -38,10 +39,10 @@ export interface VideoJob {
   /** captions burned in over the scenes (docs/spec/video.md, 10), on the export's clock */
   captions?: CaptionSpan[]
   /**
-   * the film post (docs/spec/motion/film-post.md): motion blur, and the look over every
-   * frame (`grain` false: without its grain)
+   * the film post (docs/spec/motion/film-post.md): motion blur, the look over every
+   * frame (`grain` false: without its grain) and the bloom (11.8)
    */
-  film?: { blur?: BlurOptions; look?: Film; grain?: boolean }
+  film?: { blur?: BlurOptions; look?: Film; grain?: boolean; bloom?: Bloom }
   /** the encoder's quality (the media library's preset); absent: high */
   quality?: VideoQuality
 }
@@ -234,7 +235,9 @@ export async function runFrames(
                     : null))
                 : c.model3d
                   ? await model3dReader(c.blob, c.model3d)
-                  : await clipReader(c.blob, c.loop),
+                  : c.lightfield
+                    ? lightFieldReader(c.lightfield)
+                    : await clipReader(c.blob, c.loop),
           )
         const page: Loaded = {
           drawn: {
@@ -280,6 +283,8 @@ export async function runFrames(
     film?.look && film.grain && film.look.grain > 0
       ? grainTile(grainCell(Math.min(job.width, job.height)))
       : null
+  // the bloom's code loads only for a film with bloom (11.8)
+  const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
   const sceneAt = (s: number) => {
     const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)
@@ -337,6 +342,8 @@ export async function runFrames(
       // with a grade the frame is drawn aside and comes onto the frame through it (look.ts)
       const graded = gradedCanvas(film?.look, scratch)
       drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      // the bloom before the grade, so the grade takes the glow too (11.8)
+      if (bloom) bloom(graded?.ctx ?? ctx, film!.bloom!, t)
       if (film?.look) drawLook(ctx, film.look, n, tile, graded?.canvas)
       const caption = await captions?.at(t)
       if (caption) drawCaption(ctx, caption)

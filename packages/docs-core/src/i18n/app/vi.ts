@@ -19,6 +19,7 @@ export const vi = {
   appScAlignRight: 'Căn phải',
   appScJustify: 'Căn đều hai bên',
   appScClearPara: 'Xóa định dạng đoạn văn',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Thụt lề treo',
   appScHangingIndentOff: 'Bỏ thụt lề treo',
   appScMoveUp: 'Di chuyển đoạn văn lên',

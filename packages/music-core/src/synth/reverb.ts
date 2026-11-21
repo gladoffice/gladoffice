@@ -292,23 +292,3 @@ export function reverberate(
   const count = outFrom + outL.length
   run(plan, freshState(plan), sendL, sendR, 0, count, outL, outR, outFrom, gain)
 }
-
-/**
- * The reverb of a send that is silent outside `count` samples starting at the piece's
- * sample `at`, added `gain ×` into the out arrays from `at`, for `count` samples plus
- * 1.5 × the decay (by then the response is below −90 dB).
- */
-export function reverberateRange(
-  plan: ReverbPlan,
-  sendL: ArrayLike<number>,
-  sendR: ArrayLike<number>,
-  count: number,
-  outL: Float32Array | Float64Array,
-  outR: Float32Array | Float64Array,
-  at: number,
-  gain: number,
-): number {
-  const length = Math.min(outL.length - at, count + Math.ceil(plan.tail * 1.5))
-  if (length > 0) run(plan, freshState(plan), sendL, sendR, 0, length, outL, outR, -at, gain)
-  return Math.max(0, length)
-}

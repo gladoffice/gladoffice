@@ -12,8 +12,7 @@ import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
 import { setFormScriptRunner } from '@/engine/forms/scriptRunner';
 import { allFields } from '@/engine/pdfium/forms';
-import i18next from 'i18next';
-import en from '@/locales/en.json';
+import { en } from '@/locales/en';
 
 const values = () =>
   Object.fromEntries(
@@ -23,12 +22,6 @@ const index = (name: string) =>
   allFields(documentStore.getState().doc!).find((f) => f.field.name === name)!.field.index;
 
 beforeAll(async () => {
-  if (!i18next.isInitialized)
-    await i18next.init({
-      lng: 'en',
-      resources: { en: { translation: en } },
-      interpolation: { escapeValue: false },
-    });
   const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
   setFormScriptRunner(async (req) => evaluateFormScript(quickjs, req));
 });
@@ -49,7 +42,7 @@ describe('form scripts in the app', () => {
     expect(await formActions.setValue(0, index('a'), '10')).toBe(true);
     expect(values()).toMatchObject({ a: '10', total: '' });
     expect(uiStore.getState().toasts.map((t) => t.message)).toEqual([
-      en.forms.scripts.available,
+      en['forms.scripts.available'],
     ]);
     expect(await formActions.setValue(0, index('b'), '4')).toBe(true);
     expect(uiStore.getState().toasts).toHaveLength(1);

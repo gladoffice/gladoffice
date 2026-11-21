@@ -11,12 +11,17 @@ import {
   feature3dOffErrors,
   featureLivingOffErrors,
   featureSvgOffErrors,
-  FIRST_OPEN_REQUESTS,
-  firstOpenRequestErrors,
   middleClickOpeningErrors,
   preloadErrors,
   slidesCssErrors,
 } from './check-web-build/graph.mjs'
+import {
+  FIRST_OPEN_MS,
+  firstOpenLine,
+  firstOpenModels,
+  firstOpenTimeErrors,
+  manifestGraph,
+} from './check-web-build/first-open-time.mjs'
 import {
   brotli11,
   engineChecks,
@@ -45,6 +50,7 @@ import {
   decoderErrors,
   decoderFile,
   MODEL3D_VIEWER_BROTLI,
+  lightfieldLazyErrors,
   model3dLazyErrors,
   model3dViewerChecks,
   pictureBatchErrors,
@@ -72,7 +78,6 @@ import {
 export {
   SHEETS_FIRST_OPEN_BROTLI,
   DOCS_FIRST_OPEN_BROTLI,
-  FIRST_OPEN_REQUESTS,
   WORKER_FILES,
   checkModuleGraph,
   preloadErrors,
@@ -81,9 +86,16 @@ export {
   feature3dOffErrors,
   featureLivingOffErrors,
   featureSvgOffErrors,
-  firstOpenRequestErrors,
   middleClickOpeningErrors,
 } from './check-web-build/graph.mjs'
+export {
+  FIRST_OPEN_MS,
+  REFERENCE_PROFILE,
+  firstOpenTimeErrors,
+  manifestGraph,
+  modelFirstOpen,
+  openingLevels,
+} from './check-web-build/first-open-time.mjs'
 export {
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
@@ -114,6 +126,7 @@ export {
 export {
   VIEWER_FIRST_OPEN_BROTLI,
   model3dLazyErrors,
+  lightfieldLazyErrors,
   MODEL3D_VIEWER_BROTLI,
   model3dViewerChecks,
   decoderErrors,
@@ -189,6 +202,7 @@ async function main() {
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
+  errors.push(...lightfieldLazyErrors(report))
   errors.push(...designMdErrors(report))
   const viewer3d = model3dViewerChecks(report)
   errors.push(...viewer3d.errors)
@@ -242,17 +256,20 @@ async function main() {
   errors.push(...slidesCssErrors(preload, (file) => brotliOf.get(file)))
   for (const kind of Object.keys(preload.editors))
     if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
-  errors.push(...firstOpenRequestErrors(preload))
   errors.push(...middleClickOpeningErrors(preload))
-  for (const [kind, files] of Object.entries(preload.opening ?? {}))
-    console.log(
-      `${kind} first open: ${new Set(files).size} files (budget ${FIRST_OPEN_REQUESTS[kind] ?? 'none'}), ${(
-        [...new Set(files)].reduce(
-          (total, file) => total + (report.sizes.find((entry) => entry.file === file)?.brotli ?? 0),
-          0,
-        ) / 1024
-      ).toFixed(1)} KiB Brotli.`,
-    )
+  // each first open's modelled time (quality.md, Budgets, First-open time)
+  const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
+  const models = firstOpenModels(
+    preload,
+    manifestGraph(JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))),
+    (file) => ({
+      brotli: sizeOf.get(file)?.brotli ?? 0,
+      raw: preload.sizes?.[file] ?? sizeOf.get(file)?.raw ?? 0,
+    }),
+  )
+  errors.push(...firstOpenTimeErrors(models))
+  for (const [kind, model] of Object.entries(models))
+    console.log(firstOpenLine(kind, model, FIRST_OPEN_MS[kind]))
   const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
   const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
   if (!shellList) errors.push('Service worker shell precache list not found')

@@ -12,7 +12,8 @@ import { voiceOf } from './instruments/index'
 import { applyMaster, compressorFor } from './master'
 import { renderMetronome, type MetronomeOptions } from '../metronome'
 import { hash32, mulberry32 } from './prng'
-import { reverbPlan, reverberate } from './reverb'
+import { reverbPlan } from './reverb'
+import { CutReverb, fadeOut, fadeSamples, segmentCut, tailCuts } from './cuts'
 
 export const SAMPLE_RATE = 44_100
 
@@ -38,6 +39,8 @@ export interface SegmentSpec {
     recover?: number
   }[]
   params: Record<string, number>
+  /** a cut tail's fade, [from, to) samples from the segment's start; it ends at the cut */
+  cut?: [number, number]
 }
 
 const dbToGain = (db: number) => 10 ** (db / 20)
@@ -51,6 +54,7 @@ function panGains(pan: number): [number, number] {
 /** The segments of every track, in track then bar order. */
 export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number): SegmentSpec[] {
   const specs: SegmentSpec[] = []
+  const cuts = tailCuts(doc, arrangement, sr).tracks
   for (const { track, events } of arrangement.tracks) {
     const params = effectiveParams(track)
     const legato = voiceOf(track.instrument.preset)?.legato
@@ -89,22 +93,26 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
           vel: e.vel,
         }
       })
-      const length = Math.max(
+      let length = Math.max(
         ...placed.map(
           (e) =>
             e.offset +
             Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold, !!e.pizz) * sr),
         ),
       )
-      const key = JSON.stringify([track.instrument.preset, params, sr, doc.seed, placed])
+      const start = Math.round(secondsAt(arrangement, barStart) * sr)
+      const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))
+      if (cut) length = cut[1]
+      const key = JSON.stringify([track.instrument.preset, params, sr, doc.seed, placed, cut])
       specs.push({
         key,
         track,
         section: arrangement.bars[bar]!.section.id,
-        start: Math.round(secondsAt(arrangement, barStart) * sr),
+        start,
         length,
         events: placed,
         params,
+        ...(cut ? { cut } : {}),
       })
     }
   }
@@ -181,7 +189,7 @@ export function renderSegment(spec: SegmentSpec, seed: number, sr: number): Floa
     const n = Math.min(voice.length, out.length - event.offset)
     for (let i = 0; i < n; i++) out[event.offset + i] = out[event.offset + i]! + voice[i]!
   }
-  return out
+  return spec.cut ? fadeOut(out, spec.cut) : out
 }
 
 export interface TrackGains {
@@ -197,7 +205,8 @@ export interface TrackGains {
  */
 export function trackGains(doc: MusicDoc, track: Track, section?: string): TrackGains {
   const soloed = doc.tracks.some((t) => t.mix.solo)
-  const own = section === undefined ? undefined : doc.sections.find((s) => s.id === section)?.mix?.[track.id]
+  const own =
+    section === undefined ? undefined : doc.sections.find((s) => s.id === section)?.mix?.[track.id]
   const audible = !track.mix.mute && !own?.mute && (!soloed || track.mix.solo)
   const gain = audible ? dbToGain(track.mix.gainDb + (own?.gainDb ?? 0)) : 0
   const [l, r] = panGains(track.mix.pan)
@@ -270,7 +279,16 @@ export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoB
     }
   }
   if (doc.master.reverb.wet > 0)
-    reverberate(plan, sendL, sendR, left, right, s0, doc.master.reverb.wet)
+    new CutReverb(plan, tailCuts(doc, arrangement, sr).reverb, 0, sr).process(
+      sendL,
+      sendR,
+      0,
+      s0 + left.length,
+      left,
+      right,
+      s0,
+      doc.master.reverb.wet,
+    )
   applyMaster(doc.master, left, right, sr)
   const skip = Math.min(from, s1) - s0
   const out =

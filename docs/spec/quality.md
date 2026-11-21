@@ -598,25 +598,70 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
-- **Requests per first open** (owner decision, 2026-11-10). Each request costs a round
-  trip and a cache entry; a first open made hundreds (Docs 191 distinct files and 632
-  requests with Save-Data, against 8–59 for comparable web editors). An editor's first
-  open downloads at most this many files of its own (`editor-preload.json` → `opening`,
-  after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
-  `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
-  Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
-  each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
-  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12; DjVu & XPS
-  and CAD drawing (Beta) 10 each, measured 8 on 2026-11-12
-  ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
-  their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
-  budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
-  cold profile, local preview, with Save-Data, until two seconds after the editor is
-  ready (`requests`: every request of the page and its service worker, HTTP cache and
-  worker answers included; `files`: distinct downloads; Brotli of those files, WASM
-  uncompressed as the preview serves it). Before: `next` with the WOFF2 faces and no
-  editor before the first open; after: this change on top. The opened editor's likely
-  parts (shell.md) load within those two seconds and count:
+- **First-open time** (owner decision, 2026-11-21; it replaces the request budgets of
+  2026-11-10). Each editor's first open has a budget of modelled milliseconds on a
+  reference profile, the first open of an uncached browser tab. The desktop app and the
+  installed app read their files from disk or the service worker and pay no network cost;
+  the model does not cover them. `tools/check-web-build/first-open-time.mjs` computes, for
+  `editor-preload.json` → `opening` (the editor's own files after the shell and the editor
+  bootstrap):
+
+  `time ≈ depth × RTT + transfer ÷ bandwidth + js × parse cost`
+
+  - **depth**: the network round-trip levels until the editor can start. The shell first
+    reads `editor-preload.json` (level 1; `getManifest` in `apps/web/src/prefetch.ts`), then
+    fetches the whole opening list at once (`downloadEditor`, level 2) and starts the editor
+    when every file is in (`tab.downloaded`), so its own `import()` calls read the HTTP cache.
+    The editor frame (`editor.html`, its bootstrap and the `modulepreload` links Vite emits
+    for it; no import map) loads in parallel with these two levels. The levels come from
+    Vite's manifest (`dist/.vite/manifest.json`): a static import missing from the batch is
+    fetched when its importer is imported, one level later, together with its own static
+    imports (Vite's preload list); an `import()` of a file of the opening fetches it one level
+    after the last of its importer's static imports, since the importer must run first. An
+    `import()` of a file outside the opening is a part loaded on use and off the path. Every
+    editor of the 2026-11-21 builds has depth 2: the batch download makes the number of files
+    cost bytes, not round trips.
+  - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
+    path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
+    counts, not the largest.
+  - **js**: the uncompressed JavaScript on the path (`editor-preload.json` → `sizes`), for the
+    parse and compile cost on a mid-range phone. CSS and WebAssembly count as bytes only
+    (WebAssembly compiles while it streams).
+  - **The reference profile** (`REFERENCE_PROFILE`, in one place): RTT 150 ms and
+    1,638.4 kbit/s (204,800 B/s) down, Lighthouse's mobile "Slow 4G" preset
+    (github.com/GoogleChrome/lighthouse, `docs/throttling.md`), and 1 ms per 10 KB
+    (10,000 B) of JavaScript to parse and compile (the owner's reference; V8 streams and
+    compiles scripts off the main thread, v8.dev/blog/cost-of-javascript-2019). HTTP/2 or 3
+    is assumed (Cloudflare): the requests of one level share one round trip.
+
+  The budgets (`firstOpenMs` of each kind in `apps/web/src/shell-registry.ts`, read as
+  `FIRST_OPEN_MS`) are each editor's value on the batch36 build plus 3 %, rounded down to
+  10 ms (2026-11-21; the owner build `b36-owner2`, PDF from candidate `dda59f0f7f`, which
+  holds the PDF editor's own dictionaries merged after it): Docs 5,570, Sheets 15,420,
+  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Picture 860, SVG 1,270,
+  Audio 860, Hex 650, Calendar 680, Font 670, Archive and Notebook 660, Email 650, and
+  E-book, Video, 3D model, DjVu & XPS and CAD drawing 630. The 3D editor has none yet (it is
+  off in every Alpha build): the first build with it on fails until its measured value plus
+  3 % is set. A change that pushes an editor over its time budget is trimmed, merged or
+  deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
+  first-open Brotli (below), Slides' first-open CSS, the picture editor's first open
+  (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
+  files is still printed for each editor (`node tools/check-web-build.mjs`: depth, files,
+  Brotli, JavaScript and modelled ms) but fails nothing. Acceptance
+  (`tools/tests/check-web-build-time.test.mjs`): `the files of the shell download share one
+level after the preload list`, `parallel chunks share a level: static imports load
+together with their importer`, `a late dynamic import adds one level`, `the model: round
+trips, the bytes on the wire and the JavaScript to parse`, `each editor first open stays
+within its time budget`.
+
+  Fewer files still help (each one is a cache entry, and many small files compress worse
+  than one), and the means below were taken for the request budgets of 2026-11-10. Measured
+  then on a blank document from its deep link, Chromium, cold profile, local preview, with
+  Save-Data, until two seconds after the editor is ready (`requests`: every request of the
+  page and its service worker, HTTP cache and worker answers included; `files`: distinct
+  downloads; Brotli of those files, WASM uncompressed as the preview serves it). Before:
+  `next` with the WOFF2 faces and no editor before the first open; after: that change on
+  top. The opened editor's likely parts (shell.md) load within those two seconds and count:
 
   | Save-Data | Before: requests / files / KiB | After: requests / files / KiB |
   | --------- | ------------------------------ | ----------------------------- |
@@ -693,11 +738,11 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
     a deployment). `node tools/measure-first-open.mjs <preview URL> [dist] [--save-data]`
     measures each editor's blank first open in a cold Chromium profile: every request the
     page and its service worker make, those that downloaded a body, the distinct files and
-    their Brotli size. Acceptance: `each editor first open stays within its request
-budget` (`tools/tests/check-web-build.test.mjs`).
+    their Brotli size.
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  at most 947.5 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %; 946 KiB
+  until command search's button, key and ribbon command ids, owner, 2026-11-20).
   On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
   to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
   from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
@@ -761,7 +806,8 @@ fails the build check, except app icons and share pictures`.
   fonts, each repeated word laid out once.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
-  the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
+  the xlsx engine WASM) is at most 1,665 KiB Brotli (1,664 KiB until command search's button,
+  key and ribbon command ids, 1,704,016 B, owner, 2026-11-20). On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
   count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)

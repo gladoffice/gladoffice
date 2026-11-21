@@ -25,4 +25,5 @@ export default {
   scMerge: 'De geselecteerde tekstvakken samenvoegen',
   scDeleteText: 'De geselecteerde tekst of afbeelding verwijderen',
   scLeave: 'De selectie opheffen of stoppen met tekst bewerken',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

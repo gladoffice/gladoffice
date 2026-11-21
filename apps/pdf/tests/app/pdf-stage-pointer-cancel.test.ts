@@ -11,7 +11,7 @@ import { uiStore } from '@/app/stores/uiStore';
 import { protectActions } from '@/app/protect/protectActions';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 
 // Preserve the production stage and real PDFium geometry; painting requires a browser worker.
 vi.mock('@/app/render/renderQueue', () => ({

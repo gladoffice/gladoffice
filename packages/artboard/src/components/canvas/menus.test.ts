@@ -10,7 +10,6 @@ import { builtinLayouts } from '../../layouts/layouts'
 import { overlays, type MenuItem } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { preview } from '../responsive/preview.svelte'
-import { lazyParts } from '../lazy-parts'
 import { openCanvasMenu, openTextMenu } from './contextMenu'
 import { closeEditor, cmd, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
 import type { CanvasElement, GroupElement, Page, ShapeElement, TextElement } from '../../types'
@@ -293,15 +292,6 @@ describe('the page menu', () => {
     expect(ui.presenting).toBe(false)
     await choose(null, 'context.Present')
     expect(ui.presenting).toBe(true)
-  })
-
-  it('All commands… opens the command palette, ready to search', async () => {
-    await lazyParts.commands.load()
-    await openEditor([box('a')])
-    expect(document.querySelector('[role="dialog"] input')).toBeNull()
-    await choose(null, 'context.All commands…')
-    expect(ui.dialog).toBe('commands')
-    await vi.waitFor(() => expect(document.querySelector('[role="dialog"] input')).not.toBeNull())
   })
 
   it('Format background… opens the background panel with nothing selected', async () => {

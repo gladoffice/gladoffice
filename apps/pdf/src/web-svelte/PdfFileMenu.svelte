@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte';
-  import { i18next } from '@/app/i18n';
+  import { t } from '@/app/i18n.svelte';
   import type { CjkPreference } from '@/app/preferences/cjk-region';
   import CjkRegionMenu from './CjkRegionMenu.svelte';
 
@@ -30,7 +30,6 @@
     preference: CjkPreference;
     onPreference(preference: CjkPreference): void;
   } = $props();
-  const t = $derived(i18next.getFixedT(lang));
   let root: HTMLDivElement;
   let cjkOpen = $state(false);
 
@@ -53,14 +52,21 @@
     extraItems={[
       {
         label: t('file.print'),
+        command: 'file.print',
         shortcut: '⌘P',
         disabled: !hasDoc,
         separatorBefore: true,
         onSelect: onPrint,
       },
-      { label: t('file.properties'), disabled: !hasDoc, onSelect: onProperties },
+      {
+        label: t('file.properties'),
+        command: 'file.properties',
+        disabled: !hasDoc,
+        onSelect: onProperties,
+      },
       {
         label: t('file.cjkRegion'),
+        command: 'file.cjkRegion',
         separatorBefore: true,
         onSelect: () => (cjkOpen = true),
       },
@@ -69,5 +75,5 @@
 </div>
 
 {#if cjkOpen}
-  <CjkRegionMenu {lang} {preference} {onPreference} onClose={closeCjk} />
+  <CjkRegionMenu {preference} {onPreference} onClose={closeCjk} />
 {/if}

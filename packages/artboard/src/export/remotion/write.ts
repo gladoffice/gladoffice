@@ -33,7 +33,7 @@ export interface LeftOut {
   id: string
   /** the element's layer name, its type, or `Scene n` */
   name: string
-  what: Lossy | 'transition' | 'model3d'
+  what: Lossy | 'transition' | 'model3d' | 'lightfield'
 }
 
 const WHY: Record<LeftOut['what'], string> = {
@@ -44,6 +44,7 @@ const WHY: Record<LeftOut['what'], string> = {
   other: 'an effect beyond fade, move, scale and rotate: shown still',
   transition: 'a scene transition beyond fade, move, scale and rotate: the scene cuts in',
   model3d: 'a moving 3D model: shows its poster picture',
+  lightfield: 'a light field: shows its poster picture, still',
 }
 
 interface ProjectOptions {
@@ -149,6 +150,8 @@ function sceneFile(
   for (const el of els.values())
     if (el.type === 'model3d' && movingModel(el))
       leftOut.push({ id: el.id, name: names.get(el.id) ?? el.type, what: 'model3d' })
+    else if (el.type === 'lightfield')
+      leftOut.push({ id: el.id, name: names.get(el.id) ?? el.type, what: 'lightfield' })
   const starts = stepStarts(p.timeline, p.clicks)
   const body = markupJsx(
     markup,

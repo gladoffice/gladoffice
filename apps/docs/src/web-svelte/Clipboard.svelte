@@ -115,6 +115,7 @@
       class="rb-big"
       disabled={!editable}
       aria-label={translate(lang, 'ribbonPaste')}
+      data-command="home.paste"
       onclick={() => paste()}
     >
       <span class="rb-big-icon"><Icon kind="paste" size={28} /></span>
@@ -125,6 +126,7 @@
       aria-haspopup="menu"
       aria-expanded={open}
       data-testid="ribbon-paste-menu"
+      data-command="home.paste-menu"
       bind:this={trigger}
       onclick={() => onOpen(!open)}
     >
@@ -170,6 +172,7 @@
       disabled={!editable}
       data-tip={translate(lang, 'ribbonCutTip')}
       aria-label={translate(lang, 'ribbonCutTip')}
+      data-command="home.cut"
       onclick={() => clipboard('cut')}><Icon kind="cut" /></button
     >
     <button
@@ -177,6 +180,7 @@
       disabled={!hasDoc || !live}
       data-tip={translate(lang, 'ribbonCopyTip')}
       aria-label={translate(lang, 'ribbonCopyTip')}
+      data-command="home.copy"
       onclick={() => clipboard('copy')}><Icon kind="copy" /></button
     >
     <button
@@ -185,6 +189,7 @@
       aria-pressed={!!painter}
       data-tip={painterLabel}
       aria-label={painterLabel}
+      data-command="home.format-painter"
       onclick={onPainterClick}
       ondblclick={onPainterDoubleClick}><Icon kind="painter" /></button
     >

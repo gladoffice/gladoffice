@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Тон',
   'color.alpha': 'Альфа',
+  'color.field': 'Цвет',
+  'color.fieldValue': 'Насыщенность {s}%, яркость {v}%',
   'color.hex': 'HEX',
   'color.swatches': 'Образцы цвета',
   'color.setColor': 'Задать цвет {color}',
@@ -389,6 +391,7 @@ export default {
   'shortcuts.group.timeline': 'Временная шкала',
   'shortcuts.group.path': 'Контур',
   'shortcuts.open': 'Открыть сочетания клавиш',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Отменить',
   'shortcuts.redo': 'Повторить',
   'shortcuts.save': 'Сохранить проект',

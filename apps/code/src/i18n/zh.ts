@@ -20,6 +20,8 @@ export default {
   editorLabel: '{name}的文本',
   notText: '“{name}”不是文本文件，因此无法在此编辑。',
   copyErrorDetails: '在GitHub上报告',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: '文件过大，无法预览（上限为{limit}MB）。',
   previewTooComplex: '文件过于复杂，无法预览：嵌套过深或读取时间过长。',
   searchFind: '查找',

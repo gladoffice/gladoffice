@@ -1,14 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script lang="ts">
-  import { getEditor } from '../../store/editor.svelte'
+<script lang="ts" module>
   import type { ToolName } from '../../store/editor.svelte'
-  import Icon from '../Icon.svelte'
-  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { IconName } from '../Icon.svelte'
-  const editor = getEditor()
-  const { t } = editor
 
-  const tools = [
+  /** the drawing tools, top first; the command search reads them too (src/command-search.ts) */
+  export const tools = [
     {
       name: 'select',
       labelKey: 'tool.select',
@@ -40,6 +36,14 @@
     { name: 'bone', labelKey: 'bones.tool', icon: 'bone', shortcutKey: 'bones.toolKey' },
     { name: 'hand', labelKey: 'tool.pan', icon: 'hand', shortcutKey: 'shortcuts.keys.hand' },
   ] satisfies Array<{ name: ToolName; labelKey: string; icon: IconName; shortcutKey: string }>
+</script>
+
+<script lang="ts">
+  import { getEditor } from '../../store/editor.svelte'
+  import Icon from '../Icon.svelte'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
+  const editor = getEditor()
+  const { t } = editor
 
   const active = $derived(editor.tool.active)
   // The Bone tool draws the setup pose: Design mode only (docs/spec/svg-bones.md, Editing).
@@ -52,6 +56,7 @@
       <button
         class={['tool-button gladoffice-tool-button', active === tool.name && 'is-active']}
         type="button"
+        data-command="svg.tool.{tool.name}"
         aria-label={t(tool.labelKey)}
         disabled={tool.name === 'bone' && animate}
         title={t(tool.name === 'bone' && animate ? 'bones.toolDesignOnly' : 'tool.tooltip', {

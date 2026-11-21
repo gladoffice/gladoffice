@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import {
   applyMusicOps,
+  arrange,
+  secondsAt,
   BPM_RANGE,
   checkScore,
   encodeWav,
@@ -105,6 +107,7 @@ const MUSIC_GUIDE_INTRO = [
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
   'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track ("G4/4 B4/4 D5/2 | C5/2. r/4": | between bars, r a rest, C4+E4 a chord, ~ a tie, (D5)/8 a grace note, marks such as dyn=p after a note); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
+  'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; set_section_mix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
@@ -365,7 +368,12 @@ interface RenderOptions {
   kbps?: number
   start?: number
   end?: number
+  /** without `end`: keep the release and reverb tail after the score's end */
+  tail?: boolean
 }
+
+/** seconds a render without `end` fades out over at the score's end (cli-and-acceptance.md, Film timing) */
+const RENDER_END_FADE_SECONDS = 0.02
 
 const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : -Infinity)
 
@@ -375,10 +383,23 @@ export async function renderMusic(
   options: RenderOptions,
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
+  const arrangement = arrange(doc)
+  const scoreEnd = secondsAt(arrangement, arrangement.totalBeats)
+  const atEnd = options.end === undefined && !options.tail
   const buffer = renderScore(doc, {
     ...(options.start !== undefined ? { from: options.start } : {}),
-    ...(options.end !== undefined ? { to: options.end } : {}),
+    ...(options.end !== undefined ? { to: options.end } : atEnd ? { to: scoreEnd } : {}),
   })
+  if (atEnd) {
+    // the score's end with a short fade, so a cue is exactly as long as its bars
+    const fade = Math.min(
+      buffer.left.length,
+      Math.round(RENDER_END_FADE_SECONDS * buffer.sampleRate),
+    )
+    for (const ch of [buffer.left, buffer.right])
+      for (let i = 0, k = ch.length - fade; i < fade; i++, k++)
+        ch[k] = ch[k]! * ((fade - i - 1) / fade)
+  }
   let peak = 0
   let sum = 0
   for (const ch of [buffer.left, buffer.right])

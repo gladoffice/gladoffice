@@ -356,6 +356,62 @@ describe('warnings', () => {
     expect(of(d, 'camera-repeat')).toMatchObject([{ scene: 2 }])
   })
 
+  it('a parallax camera, layers wider than the frame each moving its own amount, is a camera move', () => {
+    /** a ridge as wide as the frame and more, gliding `dx` px over the scene */
+    const ridge = (id: string, y: number, dx: number) =>
+      createShape({
+        id,
+        x: -300,
+        y,
+        width: W + 600,
+        height: H - y,
+        fill: '#336699',
+        animations: [
+          kf(
+            [
+              { offset: 0, x: 0 },
+              { offset: 1, x: dx },
+            ],
+            0,
+            1500,
+          ),
+        ],
+      })
+    const layers = [ridge('far', 500, 80), ridge('mid', 650, 160), ridge('near', 800, 300)]
+    const loose: Scene = { advanceAfter: 1500, elements: layers }
+    expect(run(doc([loose, endCard()])).measures.camera[0]).toEqual(['lateral'])
+    // the same layers in a group over the whole frame
+    const group = {
+      ...createShape({ id: 'g', x: 0, y: 0, width: W, height: H }),
+      type: 'group',
+      children: [ridge('far', 500, 80), ridge('mid', 650, 160), ridge('near', 800, 300)],
+    } as unknown as GroupElement
+    const grouped: Scene = { advanceAfter: 1500, elements: [group] }
+    expect(run(doc([grouped, endCard()])).measures.camera[0]).toEqual(['lateral'])
+    // one wide layer moving is no camera
+    const one: Scene = { advanceAfter: 1500, elements: [ridge('near', 800, 300)] }
+    expect(run(doc([one, endCard()])).measures.camera[0]).toEqual(['hold'])
+  })
+
+  it('a camera move that also blurs keeps its kind, and a blur alone is a rack', () => {
+    const blurred = (frames: Record<string, unknown>[]): Scene => ({
+      advanceAfter: 2000,
+      elements: [photo('plate', [kf(frames, 0, 2000)])],
+    })
+    const push = blurred([
+      { offset: 0, scale: 1, blur: 0 },
+      { offset: 1, scale: 1.2, blur: 6 },
+    ])
+    const rack = blurred([
+      { offset: 0, blur: 0 },
+      { offset: 1, blur: 6 },
+    ])
+    expect(run(doc([push, rack, endCard()])).measures.camera.slice(0, 2)).toEqual([
+      ['push'],
+      ['rack'],
+    ])
+  })
+
   it('the same entrance on most texts warns', () => {
     const texts = [0, 1, 2, 3].map((i) =>
       text(`t${i}`, 'Word', [step({ effect: 'rise', at: i * 200 })], 100 + i * 150),

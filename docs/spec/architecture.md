@@ -131,7 +131,7 @@ given switches has): no `import()`, no imports but types, so the shell's initial
   entry module whose chunk is the kind's editor (`editorSources` in
   `apps/web/config/build-env.ts`), where it mounts (`island`: an editor frame, loaded by
   `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), its
-  first-open request budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
+  first-open time budget (`firstOpenMs`, read as `FIRST_OPEN_MS`; [quality.md](quality.md), Budgets, First-open time), and for the viewers, Audio, the 3D editor and the hex view
   its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
   [quality.md](quality.md), Budgets), and for the editors the lazy parts an opened editor
   fetches while idle and those it loads on first use (`likelyAfterOpen`, `onUseAfterOpen`;
@@ -710,7 +710,10 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   (`apps/web/config/shared-helpers.ts`), with one exception:
   middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
   the editors (coordinator, owner-delegated, 2026-11-20); `tools/check-web-build.mjs` checks
-  that it is in no first open (`middleClickOpeningErrors`). `static-output.ts` runs after the bundle:
+  that it is in no first open (`middleClickOpeningErrors`). Command search is one lazy chunk too
+  (`command-search`, `commandSearch` in `shared-helpers.ts`; owner, 2026-11-20): the popover,
+  matcher, index, generic adapter and Run, for every editor, on the first click or key; only the
+  button and its key handler are in a first open (docs/spec/command-search.md). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
   (`asset-sites.ts`), the licences and notices (`licenses-output.ts`), the service worker
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
@@ -1301,7 +1304,7 @@ the build check`), and when a build without the variable has no `dist/templates/
     yuv420p, 360 px on the long side, 30 fps, faststart, no audio track, starting at exactly
     the poster's frame; its last five frames blend back into the first, so the loop returns to
     the poster without a jump). The frames are the video export's own (the CLI's `render
-    --time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
+--time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
     cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
     packed folder (group `motion`, optional until its first pack is published; Large files
     outside git, below). A build copies the folder, when present, into the template files'
@@ -2305,6 +2308,8 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
 | `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
+| `@gladoffice/ui/svelte/HsvPicker.svelte`                     | The colour picker core: saturation square, hue and opacity bars (Colour picker core)  |
+| `@gladoffice/ui/svelte/HexField.svelte`                      | The pickers' hex field: #rgb, #rgba, #rrggbb, #rrggbbaa (Colour picker core)          |
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
 | `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
 | `@gladoffice/ui/svelte/lazy-part`                            | `lazyPart`: a component loaded on first use (Docs and the artboard editor dialogs)    |
@@ -2312,7 +2317,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color`                                       | `parseHexColor` and the pickers' HSV conversions (loaded on use)                      |
+| `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
@@ -2343,3 +2348,44 @@ current colour with `aria-selected` and the automatic entry with `aria-pressed`,
 only by colour. Acceptance (`apps/sheets/tests/shared-controls-a11y.test.ts`):
 `arrow keys move through an open ribbon menu and Enter picks`,
 `the palette marks the current choice for assistive technology, not only by colour`.
+
+### Colour picker core
+
+One colour model and one picker core serve every editor (owner decision, 2026-11-20).
+`@gladoffice/ui/color` reads every CSS colour the editors meet: `#rgb`, `#rgba`, `#rrggbb`,
+`#rrggbbaa`, `rgb()`/`rgba()` and `hsl()`/`hsla()` (commas or spaces, an optional `/ alpha`,
+numbers or percentages; a channel percentage is of 255, an alpha percentage of 1) and the CSS
+colour names, in any case. Channels come out 0-255 and alpha 0-1, clamped, not rounded; null
+for anything else, `transparent` and `currentColor` included. `formatColor` writes `#rrggbb`,
+or `#rrggbbaa` when translucent. The artboard's colour utilities and the SVG editor's picker,
+SVG import, Lottie export and keyframe interpolation are adapters on it, each keeping its own
+output form (the import's `rgba()` string, Lottie's 0-1 channels).
+
+`HsvPicker` is the saturation and brightness square with hue and opacity bars. Each is a
+`role="slider"` with its name, range and value (the square's value text comes from the
+editor, the opacity's is a percentage) and the suite's focus ring. Arrows move one unit (1 %
+of saturation, brightness or opacity, 1° of hue), Shift with an arrow and Page Up/Down ten,
+Home and End go to the ends; a pointer drags. It keeps its own hue and saturation through
+black, white and grey, and takes a colour back from outside only when it is not the one it
+just produced. It emits channels rounded and the alpha it was given (in hundredths once the
+opacity bar moved); a focus, or a press on a focused control, calls `onStart`, so a drag or
+a keyboard session is one undo step. `HexField` is the hex field: valid input applies as it
+is typed, other characters are dropped, and a half-typed value shows the colour again on
+blur. Both carry no strings; sizes come from `--hsv-bar`, `--hsv-pointer` and
+`--hsv-radius`. The editors keep their own shells: the artboard its tabs, document, theme and
+default swatches, eyedropper, shades, gradients, patterns and textures; the SVG editor its
+paint types, gradient stops and fields, swatch row and alpha readout. The Word-style palette
+(`ColorPicker.svelte`) is the one palette of Sheets, Docs' shared controls and the 3D editor,
+the Sheets chart editor's React panel included (it mounts the Svelte palette).
+
+Acceptance (`packages/ui/tests/color.test.ts`, `packages/ui/tests/hsv-picker.test.ts`,
+`apps/svg/src/io/colour-adapters.test.ts`):
+`reads rgb() and rgba() with commas, spaces, a slash and percentages`,
+`reads hsl() and hsla(), the hue in degrees`,
+`refuses everything else, transparent and currentColor included`,
+`names each control as a slider with its range and value`,
+`the opacity bar steps in hundredths: arrows one, Shift and Page keys ten, Home and End the ends`,
+`keeps its hue through black and grey`,
+`a pointer press or a focus starts an edit; an unchanged colour emits nothing`,
+`applies #rgb, #rgba, #rrggbb and #rrggbbaa as typed and drops other characters`,
+`every CSS name, not only the basic ones`.

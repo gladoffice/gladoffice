@@ -278,7 +278,14 @@ keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate
   to where the replacement should come from: while dragging, the outline follows the
   pointer and the area under it shows in place as a preview (built again only when the
   offset moves, not at every redraw of the marching ants; `the Patch preview is built once
-per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
+per offset, not at every redraw`, `tests/long-actions.test.ts`; and cheaply, so a
+whole-picture selection keeps up with the pointer on a slow device: the selection's box and
+its runs of fully selected pixels are found once per selection, not per offset, and the part
+of a run whose source is inside the picture is copied as one block (its code loads with the
+Patch blend's, `src/patch.ts`, at the first drag, not at the editor's first open); `the Patch preview is the
+layer under the moved outline, clamped at the edges and faded by the selection`, `the Patch
+preview finds the selection's box and runs once per selection, not at every offset`,
+`tests/patch-preview.test.ts`); on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -1504,9 +1511,11 @@ with a permissive licence); load everything on use.
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 93.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  stays within 94.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
-  owner's Settings button and AI rotate, 2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
+  owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
+  the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,
+  key and command ids, 2026-11-21); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.

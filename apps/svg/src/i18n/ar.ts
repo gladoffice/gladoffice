@@ -183,6 +183,8 @@ export default {
 
   'color.hue': 'درجة اللون',
   'color.alpha': 'ألفا',
+  'color.field': 'اللون',
+  'color.fieldValue': 'التشبع {s}%، السطوع {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'عينات الألوان',
   'color.setColor': 'تعيين اللون {color}',
@@ -382,6 +384,7 @@ export default {
   'shortcuts.group.timeline': 'الخط الزمني',
   'shortcuts.group.path': 'مسار',
   'shortcuts.open': 'فتح اختصارات لوحة المفاتيح',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'تراجع',
   'shortcuts.redo': 'إعادة',
   'shortcuts.save': 'حفظ المشروع',

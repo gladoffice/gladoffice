@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
@@ -8,7 +8,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { pageActions } from '@/app/document/pageActions';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   let scope = $state(defaultScope());
   const pages = $derived(resolveScope(scope));

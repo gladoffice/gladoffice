@@ -186,6 +186,8 @@ export default {
 
   'color.hue': 'Tono',
   'color.alpha': 'Alfa',
+  'color.field': 'Color',
+  'color.fieldValue': 'Saturación {s} %, brillo {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Muestras de color',
   'color.setColor': 'Establecer el color {color}',
@@ -390,6 +392,7 @@ export default {
   'shortcuts.group.timeline': 'Línea de tiempo',
   'shortcuts.group.path': 'Trazado',
   'shortcuts.open': 'Abrir los atajos de teclado',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Deshacer',
   'shortcuts.redo': 'Rehacer',
   'shortcuts.save': 'Guardar el proyecto',

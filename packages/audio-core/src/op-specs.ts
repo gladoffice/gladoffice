@@ -7,6 +7,7 @@ import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { EQ_BANDS } from './effects'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
+import { SOUND_OPS } from './ops-sound'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -99,18 +100,6 @@ const BASE_OPS = {
     fields: { track, file },
     required: ['file'],
   },
-  insertSound: {
-    group: 'edit',
-    note: "Insert a built-in sound effect (`sound`, its id) as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. In a document without tracks it goes on a new track named `name` (default: the sound's name).",
-    fields: {
-      sound: { type: 'string', description: "the sound effect's id" },
-      track,
-      at: num('where, seconds', 0),
-      name: { type: 'string', description: "the new track's name, when there is no track" },
-    },
-    required: ['sound'],
-    example: '{"op":"insertSound","sound":"whoosh","at":3.5}',
-  },
   tts: {
     group: 'edit',
     note: 'Speak `text` offline (Chinese and English) and insert it as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. `voice` is a voice id (default: the first of the text\'s language), `speed` 0.5 to 2 (default 1), `lang` zh or en (default: from the text). In a document without tracks it goes on a new track named `name` (default "Speech"). The summary gives the word times on the document\'s clock.',
@@ -128,8 +117,15 @@ const BASE_OPS = {
   },
   silence: {
     group: 'edit',
-    note: "Make the range silent; the length stays. audio_read's sections show where each part is; clicks: true marks a burst of clicks.",
+    note: "Make the range silent; the length stays, also when the range reaches the track's end. audio_read's sections show where each part is; clicks: true marks a burst of clicks. For a gap in the whole mix (every track, a fall before it), use gate.",
     fields: RANGE,
+  },
+  setLength: {
+    group: 'edit',
+    note: "Make the document exactly `seconds` long: every track's sound past it is cut, and a shorter document gets silence at its end. A batch that makes the document longer (a sound placed near the end runs past it) says so in its result (lengthened); end such a batch with setLength to keep the film's length. A time at most 1 ms past a track's end (the end is shown rounded) means that end.",
+    fields: { seconds: num('the length, seconds', 0.01) },
+    required: ['seconds'],
+    example: '{"op":"setLength","seconds":13.2}',
   },
   gain: {
     group: 'level',
@@ -154,7 +150,32 @@ const BASE_OPS = {
   loudnessMatch: {
     group: 'level',
     note: "One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14). Without track, from and to, and with no range selected, it acts on the mix (what is saved): one gain on every track. For one part only, take its range from audio_read's sections.",
-    fields: { ...RANGE, lufs: num('LUFS', -36, -6) },
+    fields: {
+      ...RANGE,
+      lufs: num('LUFS', -36, -6),
+      truePeakCeilingDb: num(
+        'dBTP, -9 to 0: a limiter keeps the true peak (4x oversampled) at or under it and the gain is corrected for what it took, so the result meets both (within 0.3 LU)',
+        -9,
+        0,
+      ),
+    },
+    example: '{"op":"loudnessMatch","lufs":-16,"truePeakCeilingDb":-1.5}',
+  },
+  gate: {
+    group: 'level',
+    note: 'Digital silence from `from` to `to` seconds on the track, or without `track` on every track (a gap in the mix before a lock-up or a hit): the level falls over `fadeMs` (default 30) ending at `from`, and comes back over `riseMs` (default 0) from `to`, so a hit at `to` is at full level from its first sample. The length stays; a `to` past the end gates up to the end. Do it after every sound is placed (it silences what is there).',
+    fields: {
+      track: {
+        type: 'string',
+        description: 'track id from audio_read (default: every track)',
+      },
+      from: num('start of the silence, seconds', 0),
+      to: num('end of the silence, seconds', 0),
+      fadeMs: num('ms the level falls before from, 0 to 1000 (default 30)', 0, 1000),
+      riseMs: num('ms the level comes back after to, 0 to 1000 (default 0)', 0, 1000),
+    },
+    required: ['from', 'to'],
+    example: '{"op":"gate","from":11.45,"to":11.9467,"fadeMs":40}',
   },
   noiseReduction: {
     group: 'repair',
@@ -254,6 +275,7 @@ export const OPS = {
   ...BASE_OPS,
   ...withRange(LAZY_EFFECTS),
   ...(LABEL_OPS satisfies Record<string, OpSpec>),
+  ...(SOUND_OPS satisfies Record<string, OpSpec>),
 }
 
 export type AudioOpName = keyof typeof OPS
@@ -262,12 +284,17 @@ export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 export const GROUPS: { name: string; summary: string }[] = [
   {
     name: 'edit',
+    summary: 'selection, clipboard, delete, trim, split, crossfade, join, speech, silence, length',
+  },
+  {
+    name: 'sound',
     summary:
-      'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, speech, silence',
+      'sound effects placed by seconds: built-in ones (insertSound) and synthesized ones (insertSynth)',
   },
   {
     name: 'level',
-    summary: 'gain, normalize, fades, loudness, compressor, limiter, volume envelope',
+    summary:
+      'gain, normalize, fades, loudness (with a true-peak ceiling), gate, compressor, limiter, volume envelope',
   },
   {
     name: 'repair',

@@ -46,7 +46,11 @@ export const CHART_DESIGN: RibbonTab = {
               { value: 'chart-layout:4', label: c.t('appLayout4', { labels }) },
             ]
           },
-          { disabled: (c) => !canEditChart(c), disabledDetail: 'appSelectEditableChart' },
+          {
+            values: true,
+            disabled: (c) => !canEditChart(c),
+            disabledDetail: 'appSelectEditableChart',
+          },
         ),
         largeMenu(
           'appChangeColors',
@@ -61,6 +65,7 @@ export const CHART_DESIGN: RibbonTab = {
               ['chart-colors:gray', 'appColorsGray'],
             ]),
           {
+            values: true,
             disabled: (c) => {
               const chart = c.s.selectedChart
               const count = (chart?.isPie ? chart.categoryCount : chart?.seriesCount) ?? 0

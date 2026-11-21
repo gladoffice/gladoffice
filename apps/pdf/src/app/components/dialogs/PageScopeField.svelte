@@ -2,11 +2,11 @@
 <script lang="ts">
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { input, type PageScopeValue } from './form';
   let { value = $bindable() }: { value: PageScopeValue } = $props();
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const pages = $derived(document.current.pages.length);
   const selected = $derived(view.current.selectedPages.length);
 </script>

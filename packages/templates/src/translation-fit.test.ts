@@ -4,7 +4,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
-import { check, checkTemplate, newCollisions } from '../tools/translations.mjs'
+import { check, checkTemplate } from '../tools/translations.mjs'
+import {
+  acceptedCollisions,
+  filmCollisions,
+  newCollisions,
+  readAccepted,
+} from '../tools/lib/ink-collisions.mjs'
 import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
 import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
@@ -301,6 +307,119 @@ describe('translation fit in real exports', () => {
     expect(Object.keys(found)).toEqual(['title'])
     expect(found.title!.map((o) => o.id)).toEqual(['lead'])
   })
+
+  it('a film counts an overlap only between elements on screen together', () => {
+    // the paused page: the title wraps onto the next line and onto a badge
+    const paused = {
+      title: [
+        { id: 'next', more: 0.2 },
+        { id: 'badge', more: 0.1 },
+      ],
+    }
+    // the film shows the title with the badge, the next line only later
+    const shown = [['title', 'badge'], ['next']]
+    expect(filmCollisions(paused, shown)).toEqual({ title: [{ id: 'badge', more: 0.1 }] })
+    expect(filmCollisions(paused, [['title'], ['next', 'badge']])).toEqual({})
+    expect(filmCollisions(paused, [['title', 'next', 'badge']])).toEqual(paused)
+  })
+
+  it('an accepted overlap is skipped and an unlisted one still fails', () => {
+    const accepted = [
+      {
+        template: 'film',
+        element: 'title',
+        with: ['sky'],
+        langs: ['fr'],
+        reason: 'on the sky band',
+      },
+    ]
+    const found = {
+      title: [
+        { id: 'sky', more: 0.2 },
+        { id: 'badge', more: 0.1 },
+      ],
+      lead: [{ id: 'sky', more: 0.1 }],
+    }
+    // the listed pair goes; the same text on another element, and another text, stay
+    expect(acceptedCollisions(found, accepted, 'film', 'fr')).toEqual({
+      title: [{ id: 'badge', more: 0.1 }],
+      lead: [{ id: 'sky', more: 0.1 }],
+    })
+    expect(
+      acceptedCollisions({ title: [{ id: 'sky', more: 0.2 }] }, accepted, 'film', 'fr'),
+    ).toEqual({})
+    // another language or another template keeps the collision
+    expect(acceptedCollisions(found, accepted, 'film', 'es')).toEqual(found)
+    expect(acceptedCollisions(found, accepted, 'other', 'fr')).toEqual(found)
+  })
+
+  it('accepted overlaps name existing templates and elements', () => {
+    type El = { id: string; children?: El[] }
+    const ids = (els: El[]): string[] => els.flatMap((el) => [el.id, ...ids(el.children ?? [])])
+    for (const entry of readAccepted()) {
+      const template = readTemplate(entry.template)
+      const all = template.pages.flatMap((p) => ids(p.elements as El[]))
+      for (const id of [entry.element, ...entry.with])
+        expect(all, `${entry.template} ${id}`).toContain(id)
+      expect(entry.reason.trim()).not.toBe('')
+      expect(entry.langs.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('the fit check of a film ignores texts the film never shows together', async () => {
+    // a film scene: a title that fades out, then a caption where its second line would be
+    const template = fixture('video')
+    delete (template.pages[0] as { autoLayout?: unknown }).autoLayout
+    Object.assign(template, { width: 1080, height: 1080 })
+    const fades = (from: number, to: number) => ({
+      effect: 'keyframes',
+      duration: 1000,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      at: 0,
+      params: {
+        kf: JSON.stringify([
+          { offset: 0, opacity: from },
+          { offset: 0.8, opacity: from },
+          { offset: 1, opacity: to },
+        ]),
+      },
+    })
+    Object.assign(template.pages[0]!.elements[0]!, {
+      text: 'A place to land.',
+      y: 100,
+      width: 1000,
+      height: 400,
+      fontSize: 90,
+      autoHeight: false,
+      animation: fades(1, 0),
+    })
+    const elements = template.pages[0]!.elements as Record<string, unknown>[]
+    const caption = {
+      ...elements[0]!,
+      id: 'caption',
+      role: 'subtitle',
+      text: 'Later.',
+      y: 240,
+      height: 100,
+      animation: { effect: 'fade', duration: 300, delay: 0, trigger: 'auto', order: 1, at: 1200 },
+    }
+    elements.push(caption)
+    const [film] = await check(store(template, 'Un lugar donde llegar al fin.'))
+    expect(film.remaining).toEqual([])
+    expect(film.dropped).toBe(1)
+    // the same caption on screen with the title from the start: the overlap is real
+    caption.animation = { ...fades(1, 1), order: 1 }
+    const [shown] = await check(store(template, 'Un lugar donde llegar al fin.'))
+    expect(shown.remaining).toEqual([
+      expect.objectContaining({
+        key: 'p1/title',
+        problem: expect.stringMatching(/^runs into caption/),
+      }),
+    ])
+    expect(shown.dropped).toBe(0)
+  }, 300_000)
 
   it('exported CTA copies report their source text', async () => {
     const template = fixture()

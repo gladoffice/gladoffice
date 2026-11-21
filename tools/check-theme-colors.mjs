@@ -32,12 +32,7 @@ const ENGINES = [
 const SKIP = new RegExp(`^packages/(?:${ENGINES.join('|')})/|/fonts/(?!src/)|/vendor/`)
 
 /** Files whose raw colors are intended, with the reason. */
-const ALLOWED = new Map([
-  [
-    'packages/artboard/src/components/pickers/HexAlphaPicker.svelte',
-    'a color picker: its hue, saturation and alpha gradients are the colors themselves',
-  ],
-])
+const ALLOWED = new Map()
 
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/
 const TOKEN_DEF = /^\s*--[\w-]+:/

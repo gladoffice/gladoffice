@@ -9,7 +9,8 @@ async function startLanguage(page: Page, lang: string) {
 
 async function switchToRussian(page: Page) {
   await page.locator('#language-button').click()
-  await page.locator('[role="menuitemradio"][lang="ru-RU"]').click()
+  // the bar's list; the narrow Menu holds the same list (docs/spec/shell.md, Narrow bar)
+  await page.locator('.language-menu [role="menuitemradio"][lang="ru-RU"]').click()
 }
 
 test('artboard shortcuts wrap translated labels and key caps without horizontal scrolling', async ({

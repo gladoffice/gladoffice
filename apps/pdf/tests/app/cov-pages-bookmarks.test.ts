@@ -9,7 +9,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';

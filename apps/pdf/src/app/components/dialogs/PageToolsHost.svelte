@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { lang, watch } from '@/web-svelte/reactive';
+  import { lang } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import { pageActions } from '@/app/document/pageActions';
@@ -8,7 +8,7 @@
   import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
 
   let { request }: { request: DialogRequest } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const doc = $derived(document.current.doc);
   const pages = $derived(document.current.pages);
   // Bind each modal to the exact document and request that opened it.

@@ -11,7 +11,7 @@ import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { formStore } from '@/app/forms/formActions';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');

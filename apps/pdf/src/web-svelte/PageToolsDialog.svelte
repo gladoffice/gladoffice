@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import i18next from 'i18next';
+  import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
   import { PAPER_PRESETS, nupCell, nupSheet, pageGrid } from '@/engine/pdfdoc/page-tools-layout';
   import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
@@ -20,7 +20,6 @@
   }: PageToolsDialogProps = $props();
   const owner = untrack(() => documentKey);
   const id = $props.id();
-  const t = $derived(i18next.getFixedT(lang));
   const allowed = $derived(canApply && documentKey === owner && pageCount > 0);
   const title = $derived(
     t(

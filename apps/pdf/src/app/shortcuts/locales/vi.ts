@@ -25,4 +25,5 @@ export default {
   scMerge: 'Gộp các hộp văn bản đã chọn',
   scDeleteText: 'Xóa văn bản hoặc ảnh đã chọn',
   scLeave: 'Bỏ chọn hoặc thoát chế độ sửa văn bản',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

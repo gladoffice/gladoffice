@@ -26,4 +26,5 @@ export const en = {
     'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
   // the same tooltip in the desktop app, which carries the model: nothing to download
   aiFillHintInApp: 'Remove an object or blemish with an AI model.',
+  searchCommands: 'Search commands',
 }

@@ -17,9 +17,9 @@
     getState: () => editorStore.selection.value,
     subscribe: (listener) => editorStore.selection.subscribe(listener),
   });
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
-  const form = watch(formStore);
+  const view = viewStore;
+  const annotation = annotationStore;
+  const form = formStore;
   const editing = $derived(view.current.tool === 'edit' || view.current.tool === 'addText');
   const mode = $derived(
     !editing && view.current.tab === 'forms' && form.current.selected

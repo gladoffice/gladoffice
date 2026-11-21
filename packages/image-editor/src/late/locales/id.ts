@@ -25,4 +25,5 @@ export default {
   aiFillHint:
     'Hapus objek atau noda pada gambar dengan model AI. Model diunduh saat pertama kali digunakan (sekitar 14 MB).',
   aiFillHintInApp: 'Remove an object or blemish with an AI model.',
+  searchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>

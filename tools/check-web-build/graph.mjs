@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The module graph rules of quality.md (Budgets) and the patterns and budgets they share, split out of
 // tools/check-web-build.mjs.
-import { kindBuild } from '../../apps/web/src/shell-registry.ts'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -11,9 +10,14 @@ const editorCode =
   /apps\/(?:docs|sheets|pdf|code|music|svg)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
-export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+// owner 2026-11-20: command search (1664 → 1665 KiB: the quick-access Search commands button
+// with its key handler and the ribbon's command ids and labels, measured 1,704,016 B)
+export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 /** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
-export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+// owner 2026-11-20: command search (946 → 947.5 KiB: the quick-access Search commands button
+// with its key handler and the ribbon's data-command ids, measured 946.7 KiB on the tip of
+// 2026-11-21; the search loads on use)
+export const DOCS_FIRST_OPEN_BROTLI = 947.5 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
@@ -34,14 +38,6 @@ export function slidesCssErrors(preload, sizeOf) {
     ? [`Slides first-open CSS is ${brotli} bytes Brotli, over ${SLIDES_FIRST_OPEN_CSS_BROTLI}.`]
     : []
 }
-
-/**
- * quality.md (Budgets): the files an editor's first open downloads, one request each
- * (`firstOpenRequests` of each kind in apps/web/src/shell-registry.ts).
- */
-export const FIRST_OPEN_REQUESTS = Object.fromEntries(
-  Object.entries(kindBuild).map(([kind, { firstOpenRequests }]) => [kind, firstOpenRequests]),
-)
 
 /**
  * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
@@ -226,20 +222,6 @@ export function featureLivingOffErrors(report) {
     for (const id of ids)
       if (featureLivingOnly.test(id.replaceAll('\\', '/')))
         errors.push(`Living Photo is off but ${file} holds ${id}.`)
-  return errors
-}
-
-/**
- * Each editor's first open within its request budget (quality.md, Budgets): the distinct
- * files of its opening list.
- */
-export function firstOpenRequestErrors(preload, budgets = FIRST_OPEN_REQUESTS) {
-  const errors = []
-  for (const [kind, budget] of Object.entries(budgets)) {
-    const files = new Set(preload.opening?.[kind] ?? [])
-    if (files.size > budget)
-      errors.push(`${kind} first open downloads ${files.size} files, over ${budget} requests.`)
-  }
   return errors
 }
 

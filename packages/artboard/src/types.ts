@@ -11,16 +11,18 @@ import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
-export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
+export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { SiteDoc } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
-import type { AudioClip, Captions } from './types-video'
+import type { AudioClip, Captions, MusicTrim } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
-export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
+export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
+import type { LightFieldElement } from './types-lightfield'
+export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
 
@@ -1439,15 +1441,6 @@ export interface MediaClip {
   fadeOut?: number
 }
 
-/** background music's trim and fades over the piece's whole `length`, in seconds */
-export interface MusicTrim {
-  start: number
-  end: number
-  fadeIn: number
-  fadeOut: number
-  length: number
-}
-
 /**
  * content from another site, from the embed code the site gives (docs/spec/editors.md,
  * Embeds): an iframe, or a script snippet run in a frame of its own. The editor never
@@ -1507,6 +1500,7 @@ export interface Model3dElement extends ElementBase {
 
 export type CanvasElement =
   | MediaElement
+  | LightFieldElement
   | EmbedElement
   | FormControlElement
   | TextElement

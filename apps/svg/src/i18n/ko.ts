@@ -183,6 +183,8 @@ export default {
 
   'color.hue': '색조',
   'color.alpha': '알파',
+  'color.field': '색상',
+  'color.fieldValue': '채도 {s}%, 명도 {v}%',
   'color.hex': 'Hex',
   'color.swatches': '색상 견본',
   'color.setColor': '{color} 색상으로 설정',
@@ -383,6 +385,7 @@ export default {
   'shortcuts.group.timeline': '타임라인',
   'shortcuts.group.path': '패스',
   'shortcuts.open': '키보드 단축키 열기',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '실행 취소',
   'shortcuts.redo': '다시 실행',
   'shortcuts.save': '프로젝트 저장',

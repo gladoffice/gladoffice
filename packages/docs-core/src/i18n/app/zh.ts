@@ -18,6 +18,7 @@ export const zh = {
   appScAlignRight: '右对齐',
   appScJustify: '两端对齐',
   appScClearPara: '清除段落格式',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: '悬挂缩进',
   appScHangingIndentOff: '取消悬挂缩进',
   appScMoveUp: '上移段落',

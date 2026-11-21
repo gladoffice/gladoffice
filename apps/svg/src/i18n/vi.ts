@@ -185,6 +185,8 @@ export default {
 
   'color.hue': 'Sắc độ',
   'color.alpha': 'Alpha',
+  'color.field': 'Màu sắc',
+  'color.fieldValue': 'Độ bão hòa {s}%, độ sáng {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Bảng màu mẫu',
   'color.setColor': 'Đặt màu {color}',
@@ -388,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Dòng thời gian',
   'shortcuts.group.path': 'Đường dẫn',
   'shortcuts.open': 'Mở phím tắt',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Hoàn tác',
   'shortcuts.redo': 'Làm lại',
   'shortcuts.save': 'Lưu dự án',

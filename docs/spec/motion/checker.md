@@ -50,14 +50,23 @@ count up's text).
   still: the uniform slow push is judged on its own (Fails).
 - **Camera layers.** A group, picture or clip (not a cut-out, nor a group whose pictures are all cut-outs: those carry a subject) whose box covers the frame (over 85 % of its
   area, reaching every edge) and that its own steps move, scale, turn or blur; the elements
-  the page camera (`Page.camera`) moves, those covering the frame, else the largest. A
+  the page camera (`Page.camera`) moves, those covering the frame, else the largest; and the
+  layers of a **parallax** (2026-11-21): two or more elements at one level (top level, or
+  inside one group) wider than the frame (reaching both side edges), not text, each moved
+  by its own steps (usually by its own amount): each one is a camera layer, and their overlapping
+  moves are one. A
   camera move is a run of frames in which a layer moves (its slow, eased ends included),
   with its scale change, travel, turn, blur change, top speed and how many times its
   speed rises and falls (on a curve smoothed over 0.1 s each side, 15 % of its top as
-  hysteresis). Its kind: **rack** (blur changes by 3 px), **whip** (1.5 frame widths a
+  hysteresis). Its kind, the first that applies: **whip** (1.5 frame widths a
   second, at most 600 ms), **dive** (scales by 1.5), **push** / **pull** (scales by 2 %),
-  **lateral** (travels 3 % of the width), **roll** (turns 3°); a scene without one is a
-  **hold**. Moves of different layers overlapping by 80 % are one move.
+  **lateral** (travels 3 % of the width), **roll** (turns 3°), **rack** (blur changes by
+  3 px and nothing else counts: a push that also blurs is a push; before 2026-11-21 any blur
+  made it a rack); a scene without one is a **hold** (`video/motion-check.test.ts`: `a
+  parallax camera, layers wider than the frame each moving its own amount, is a camera
+  move`, `a camera move that also blurs keeps its kind, and a blur alone is a rack`). Not
+  checked: a layer's edge coming into the frame during a move (a parallax layer travelling
+  too far); the frames show it. Moves of different layers overlapping by 80 % are one move.
 - **Units.** Below the camera layers each top element is a unit (a lower third, a picture,
   a shape); a unit moves when it or anything in it moves by its own steps (without the
   page camera's).

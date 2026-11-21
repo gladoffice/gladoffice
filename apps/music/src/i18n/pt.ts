@@ -594,6 +594,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemas',
   shortcutsHelp: 'Atalhos de teclado',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Colar como novos compassos',
   pasteNothing: 'Copie primeiro notas ou compassos e depois cole-os.',
   // owner decision #5, 2026-11-14

@@ -169,7 +169,13 @@ A file no editor or viewer claims is never just refused.
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
   own, so viewers that merge later are picked up without a change here). As built, the
   byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
-  decompression), so the hex viewer names the type without importing the shell;
+  decompression), so the hex viewer names the type without importing the shell, and the
+  picture editor's decoder reads TIFF, PSD, GIF and HEIC from it too (`sniff` in
+  `packages/image-editor/src/codec.ts`). An ISO file (`ftyp`) is AVIF when any of its brands
+  (the major one and the compatible ones inside the `ftyp` box) is `avif` or `avis`, else
+  HEIC when any is a HEIF brand (`heic`, `heix`, `hevc`, `hevx`, `heim`, `heis`, `mif1`,
+  `msf1`), else named by its major brand (test "an ISO file is HEIC or AVIF by any of its
+  brands, AVIF first");
   `routeFile(file)` applies the order below and is what Open, a drop, a recent file and
   the agent's `openBytes` and recent list call. As built (Budgets): `routeFile` is a few
   lines in `apps/web/src/route-file.ts`, async; it answers step 1 itself and loads
@@ -1178,7 +1184,11 @@ page (`files`, read by `localFile`, never outside their folder); any other addre
 refused. `packages/cli/src/formats/headless-export.ts` runs the export:
 `runPageExport(browser, call, opts)` calls the page's export function on a page already
 open, passes its progress on, fails an export with no progress for 120 s
-(`conversion_failed`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
+(`conversion_failed`; only that window decides: a page slow to answer the progress question,
+a frame holding it under a heavy blur on a loaded machine, is waited for within it; until
+2026-11-21 a progress answer later than 10 s failed the export as "the browser did not
+answer", `tests/headless-export.test.ts`: `a page answering after more than 10 s still
+completes`, `an export without progress for the stall window fails`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
 fn, args, opts)` opens the design page with the document and its fonts first and closes it
 after. Without a browser a route that needs one answers `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome,
 Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` and `lottie` need none.
@@ -1409,4 +1419,4 @@ legacy text reader (`packages/platform/src/text-legacy.ts`) and the unknown-file
 viewer's first open, except the magic table in the hex viewer's, which names a file's type
 with it. Code & Text loads the legacy reader only for a file that is not UTF-8 or UTF-16
 with a BOM, Docs only for such a file, Sheets only with its CSV import.
-`FIRST_OPEN_REQUESTS` gets `hex` at its measured count plus one or two.
+`FIRST_OPEN_MS` gets `hex` at its modelled first-open time plus 3 % (quality.md, Budgets, First-open time).

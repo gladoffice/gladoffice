@@ -57,4 +57,5 @@ export default {
   scTime: 'मौजूदा समय',
   scNote: 'नोट',
   scSheet: 'नई शीट',
+  scCommandSearch: 'Search commands',
 } satisfies Record<keyof typeof en, string>

@@ -13,6 +13,7 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import { lightFieldErrors, model3dErrors } from './embedded-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
@@ -1137,19 +1138,12 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'form': // a form control (website-app.md; a deck's number input): checked above
       break
-    // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
-    case 'model3d': {
-      if (typeof el.src !== 'string' || !/^data:model\/gltf-binary;base64,/.test(el.src))
-        errors.push(`${where}: model3d src must be a GLB data URL`)
-      if (!el.camera || typeof el.camera !== 'object')
-        errors.push(`${where}: model3d needs a camera`)
-      if (
-        el.poster !== undefined &&
-        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
-      )
-        errors.push(`${where}: model3d poster must be an embedded picture`)
+    case 'model3d': // its GLB and its picture (embedded-rules.mjs)
+      model3dErrors(errors, el, where)
       break
-    }
+    case 'lightfield': // its field and its picture
+      lightFieldErrors(errors, el, where)
+      break
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)
         errors.push(`${where}: group needs children`)

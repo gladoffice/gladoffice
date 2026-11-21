@@ -186,6 +186,8 @@ export default {
 
   'color.hue': 'Matiz',
   'color.alpha': 'Alfa',
+  'color.field': 'Cor',
+  'color.fieldValue': 'Saturação {s}%, brilho {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Amostras de cor',
   'color.setColor': 'Definir cor {color}',
@@ -389,6 +391,7 @@ export default {
   'shortcuts.group.timeline': 'Linha do tempo',
   'shortcuts.group.path': 'Traçado',
   'shortcuts.open': 'Abrir atalhos de teclado',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Desfazer',
   'shortcuts.redo': 'Refazer',
   'shortcuts.save': 'Salvar o projeto',

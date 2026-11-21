@@ -118,14 +118,14 @@ export function createRibbonLayout(context: LayoutContext) {
         }
         node.id ||= `${context.id}-group-${key}`
         node.dataset.ribbonGroup = key
-        return {
-          node,
-          key,
-          label:
-            node.dataset.ribbonLabel ??
-            node.querySelector('.ribbon-group-label')?.textContent?.trim() ??
-            context.label(node),
-        }
+        const label =
+          node.dataset.ribbonLabel ??
+          node.querySelector('.ribbon-group-label')?.textContent?.trim() ??
+          context.label(node)
+        // a named group for assistive tech and for command search's paths (command-search.md)
+        node.setAttribute('role', 'group')
+        node.setAttribute('aria-label', label)
+        return { node, key, label }
       })
   }
   async function fit() {

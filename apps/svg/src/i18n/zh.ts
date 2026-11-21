@@ -183,6 +183,8 @@ export default {
 
   'color.hue': '色相',
   'color.alpha': 'Alpha',
+  'color.field': '颜色',
+  'color.fieldValue': '饱和度{s}%，亮度{v}%',
   'color.hex': '十六进制',
   'color.swatches': '色板',
   'color.setColor': '设置颜色{color}',
@@ -379,6 +381,7 @@ export default {
   'shortcuts.group.timeline': '时间轴',
   'shortcuts.group.path': '路径',
   'shortcuts.open': '打开键盘快捷键',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '撤销',
   'shortcuts.redo': '重做',
   'shortcuts.save': '保存项目',

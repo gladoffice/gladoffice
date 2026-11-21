@@ -9,7 +9,7 @@ import '../engine/helpers/pdfium';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';

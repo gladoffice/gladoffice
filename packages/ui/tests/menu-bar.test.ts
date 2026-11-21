@@ -206,7 +206,9 @@ it('a submenu row opens its menu beside it on hover, click or the arrow key, and
   expect(submenu()!.querySelector('kbd')!.textContent).toBe('Ctrl+L')
   expect(submenu()!.querySelectorAll('[role="separator"]')).toHaveLength(1)
   // pointing at another row of the menu closes it
-  const other = [...panel()!.querySelectorAll<HTMLButtonElement>(':scope > button')].find((b) => b.textContent?.trim() === 'Image size…')!
+  const other = [...panel()!.querySelectorAll<HTMLButtonElement>(':scope > button')].find(
+    (b) => b.textContent?.trim() === 'Image size…',
+  )!
   other.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
   flushSync()
   expect(submenu()).toBeNull()
