@@ -20,6 +20,8 @@ const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 /** the pieces a strand is stroked in, each with its own alpha from end to end */
 const CHUNKS = 28
+/** a strand's alpha steps (of its square root) and so at most its strokes per piece run */
+const ALPHA_STEPS = 16
 /** a camera distance: the depth at which widths and fades are as written */
 const REST = 1400
 
@@ -140,6 +142,9 @@ function drawStrands(
   const sd = layerSeeds(layer, f.seed, index)
   const place = placer(layer, f.seconds)
   const base = layer.alpha * f.exposure
+  // the brightest a piece can be: alphas step in shares of it
+  const top = Math.min(1, base * 1.55)
+  if (top < 0.004) return
   g.lineCap = 'butt'
   g.lineJoin = 'round'
   for (let i = 0; i < n; i++) {
@@ -156,8 +161,9 @@ function drawStrands(
     const rgb = `${r | 0},${gg | 0},${b | 0}`
     const chunks = Math.max(1, Math.min(CHUNKS, M - 1))
     const per = (M - 1) / chunks
-    // neighbouring pieces of the same alpha and width are one polyline, one stroke: the cost
-    // of a frame is its stroke calls far more than its points
+    // neighbouring pieces of the same alpha step and width are one polyline, one stroke (the
+    // cost of a frame grows with its stroke calls); alphas step by their square root (fine
+    // where the light is faint), each strand at its own offset so no step lines up across strands
     let open = false
     let key = ''
     const flush = () => {
@@ -178,14 +184,32 @@ function drawStrands(
         unit *
         Math.min(3.7, Math.max(0.76, Math.pow(REST / dm, 0.55))) *
         (hero ? 1.35 : 1)
-      // alpha in steps of 1/128, width in quarter pixels
-      const qa = Math.max(1, Math.round(a * 128)) / 128
-      const qw = Math.max(0.25, Math.round(width * 4) / 4)
-      const k = `${qa}|${qw}`
-      if (!open || k !== key) {
+      const level = Math.min(
+        ALPHA_STEPS,
+        Math.max(1, Math.floor(Math.sqrt(a / top) * ALPHA_STEPS + h)),
+      )
+      const qa = (level / ALPHA_STEPS) ** 2 * top
+      const qw = Math.max(0.125, Math.round(width * 8) / 8)
+      // a piece whose ends differ much (a strand's fading end, light leaving the camera) keeps
+      // its alpha gradient, alone: a step there would line up across strands seen end on
+      const a0 = alphas[j0]!
+      const a1 = alphas[j1]!
+      const fades = Math.abs(a1 - a0) > top / 6
+      const k = fades ? '' : `${qa}|${qw}`
+      if (!open || fades || k !== key) {
         flush()
         key = k
-        g.strokeStyle = `rgba(${rgb},${qa.toFixed(4)})`
+        if (fades) {
+          const gr = g.createLinearGradient(
+            screen[j0 * 3]!,
+            screen[j0 * 3 + 1]!,
+            screen[j1 * 3]!,
+            screen[j1 * 3 + 1]!,
+          )
+          gr.addColorStop(0, `rgba(${rgb},${a0.toFixed(4)})`)
+          gr.addColorStop(1, `rgba(${rgb},${a1.toFixed(4)})`)
+          g.strokeStyle = gr
+        } else g.strokeStyle = `rgba(${rgb},${qa.toFixed(4)})`
         g.lineWidth = qw
         g.beginPath()
         g.moveTo(screen[j0 * 3]!, screen[j0 * 3 + 1]!)

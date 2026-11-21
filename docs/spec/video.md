@@ -2107,9 +2107,12 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   effect, time) work on its box as on any element.
 - **Drawing** (`lightfield/draw.ts`, Canvas 2D): each layer projected through the camera
   onto a see-through layer the size of the output, strands as polylines whose alpha follows
-  them in steps (a strand's neighbouring pieces of the same alpha, in steps of 1/128, and width,
-  in quarter pixels, are one stroke: the cost of a frame is its stroke calls far more than its
-  points), added together (`lighter`); then bloom in two levels (the layer drawn a
+  them in steps (a strand's neighbouring pieces of the same alpha step, 16 steps of the
+  alpha's square root with a per-strand offset so no step lines up across strands, and of the
+  same width, in eighth pixels, are one stroke; a piece whose ends differ by more than a sixth
+  of the brightest keeps its gradient, alone, as a step there would line up across strands
+  seen end on). Strokes are never shared between strands: overlapping strands must add up
+  added together (`lighter`); then bloom in two levels (the layer drawn a
   quarter and a twelfth of its size, blurred, added back over the sharp layer, `bloom` times
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
@@ -2142,7 +2145,7 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
 - **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
-  (the silk recipe, 26 400 points: about 0.5 s a 1080p frame; the orbit field about 0.26 s).
+  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
   export and the element's picture load `lightfield/draw.ts` with `import()`
   (`tools/check-web-build.mjs`).
