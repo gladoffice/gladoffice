@@ -281,7 +281,8 @@ keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate
 per offset, not at every redraw`, `tests/long-actions.test.ts`; and cheaply, so a
 whole-picture selection keeps up with the pointer on a slow device: the selection's box and
 its runs of fully selected pixels are found once per selection, not per offset, and the part
-of a run whose source is inside the picture is copied as one block; `the Patch preview is the
+of a run whose source is inside the picture is copied as one block (its code loads with the
+Patch blend's, `src/patch.ts`, at the first drag, not at the editor's first open); `the Patch preview is the
 layer under the moved outline, clamped at the edges and faded by the selection`, `the Patch
 preview finds the selection's box and runs once per selection, not at every offset`,
 `tests/patch-preview.test.ts`); on release the selected

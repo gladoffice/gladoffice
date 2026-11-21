@@ -4,7 +4,7 @@
 // once per offset and cheaply, so a whole-picture selection keeps up with the pointer.
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { patchPreviewPixels, selectionRuns } from '../src/editor/canvas'
+import { patchPreviewPixels, selectionRuns } from '../src/patch'
 import { mountEditor, press, stubBrowser } from './harness'
 
 const boxes = vi.hoisted(() => ({ count: 0 }))

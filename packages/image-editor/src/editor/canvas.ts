@@ -182,6 +182,8 @@ export function marqueeQuad(ed: EditorState, m: NonNullable<EditorState['marquee
 // whole-picture selection's loop at each of those starved the pointer. The selection's box and
 // runs are found once per selection, and each run is one block copy, so a whole-picture
 // preview keeps up with the pointer on a slow device too.
+let patchCode: typeof import('../patch') | undefined
+let patchLoading: Promise<void> | undefined
 function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
   const { doc, patchDrag, preview, view } = ed
   if (!doc.selection || !patchDrag) return
@@ -198,6 +200,15 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
   ) {
     const box = built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
     if (!box) return
+    // the preview's code loads with the Patch tool's (src/patch.ts), not at the editor's first open
+    if (!patchCode) {
+      patchLoading ??= import('../patch').then((code) => {
+        patchCode = code
+        draw(ed)
+      })
+      return
+    }
+    const { selectionRuns, patchPreviewPixels } = patchCode
     const shape = built?.selection === doc.selection ? built : { box, ...selectionRuns(doc.selection, doc.width, box) }
     const [x0, y0, x1, y1] = box
     const out = new Uint8ClampedArray((x1 - x0) * (y1 - y0) * 4)
@@ -211,79 +222,3 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
   ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, (x1 - x0) * view.zoom, (y1 - y0) * view.zoom)
 }
 
-/** a selection's shape in its box: the runs of fully selected pixels, and the partly selected pixels */
-export interface SelectionRuns {
-  /** y, first x, end x for each run of fully selected pixels */
-  full: Int32Array
-  /** the indexes of the partly selected pixels */
-  partial: Int32Array
-}
-
-export function selectionRuns(
-  selection: Uint8Array,
-  width: number,
-  [x0, y0, x1, y1]: readonly [number, number, number, number],
-): SelectionRuns {
-  const full: number[] = []
-  const partial: number[] = []
-  for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; ) {
-      const m = selection[y * width + x]!
-      if (m !== 255) {
-        if (m) partial.push(y * width + x)
-        x++
-        continue
-      }
-      const start = x
-      while (x < x1 && selection[y * width + x] === 255) x++
-      full.push(y, start, x)
-    }
-  return { full: Int32Array.from(full), partial: Int32Array.from(partial) }
-}
-
-/**
- * Patch's preview pixels in `box` (into `out`, zeroed, the box's size): the layer's pixels
- * `dx`, `dy` away, clamped at the picture's edges, their alpha faded by the selection. The part
- * of a run whose source is inside the picture is one block copy, and each clamped stretch beside
- * it one fill (`out` is the caller's own, aligned to whole pixels).
- */
-export function patchPreviewPixels(
-  { data, width, height }: { data: Uint8ClampedArray; width: number; height: number },
-  selection: Uint8Array,
-  { box: [x0, y0, x1], full, partial }: SelectionRuns & { box: readonly [number, number, number, number] },
-  dx: number,
-  dy: number,
-  out: Uint8ClampedArray,
-): void {
-  const w = x1 - x0
-  // whole pixels at once, for the clamped stretches beside a run (one source pixel each)
-  const pixels = new Uint32Array(out.buffer, out.byteOffset, out.length >> 2)
-  const one = (x: number, y: number) => {
-    const from = (Math.min(height - 1, Math.max(0, y + dy)) * width + Math.min(width - 1, Math.max(0, x + dx))) * 4
-    const to = ((y - y0) * w + x - x0) * 4
-    out[to] = data[from]!
-    out[to + 1] = data[from + 1]!
-    out[to + 2] = data[from + 2]!
-    out[to + 3] = (data[from + 3]! * selection[y * width + x]!) / 255
-  }
-  for (let i = 0; i < full.length; i += 3) {
-    const y = full[i]!
-    const start = full[i + 1]!
-    const end = full[i + 2]!
-    // the run's part whose source is inside the picture, and the clamped pixels on either side
-    const a = Math.min(end, Math.max(start, -dx))
-    const b = Math.max(a, Math.min(end, width - dx))
-    const row = (y - y0) * w - x0
-    if (a > start) {
-      one(start, y)
-      pixels.fill(pixels[row + start]!, row + start + 1, row + a)
-    }
-    const source = Math.min(height - 1, Math.max(0, y + dy)) * width + dx
-    if (b > a) out.set(data.subarray((source + a) * 4, (source + b) * 4), (row + a) * 4)
-    if (end > b) {
-      one(b, y)
-      pixels.fill(pixels[row + b]!, row + b + 1, row + end)
-    }
-  }
-  for (const q of partial) one(q % width, Math.floor(q / width))
-}

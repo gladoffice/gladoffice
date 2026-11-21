@@ -35,7 +35,7 @@ import {
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
-import type { SelectionRuns } from './canvas'
+import type { SelectionRuns } from '../patch'
 
 /** what the editor reads from its props, as they are when read */
 interface Host {
