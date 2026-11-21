@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'Вы',
-  settingsName: 'Ваше имя',
+  settingsComments: 'Комментарии',
+  settingsCommentName: 'Имя в комментариях',
   settingsMotion: 'Анимация',
   settingsMotion_system: 'Как в системе',
   settingsMotion_full: 'Полная',

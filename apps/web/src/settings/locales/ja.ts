@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'あなた',
-  settingsName: '名前',
+  settingsComments: 'コメント',
+  settingsCommentName: 'コメントに表示する名前',
   settingsMotion: 'アニメーション',
   settingsMotion_system: 'システム設定に従う',
   settingsMotion_full: 'すべての動きを表示',

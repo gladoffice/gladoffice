@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'Anda',
-  settingsName: 'Nama Anda',
+  settingsComments: 'Komentar',
+  settingsCommentName: 'Nama yang tampil di komentar',
   settingsMotion: 'Gerakan',
   settingsMotion_system: 'Ikuti sistem',
   settingsMotion_full: 'Gerakan penuh',
