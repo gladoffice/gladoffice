@@ -311,6 +311,67 @@ function run(make: typeof artboardPlayer) {
     vi.advanceTimersByTime(20)
     expect(p.time()).toBeGreaterThanOrEqual(0)
   })
+
+  it("colour keyframes animate fill, stroke, text colour and stops on the element's own nodes", () => {
+    vi.useFakeTimers()
+    const svgAnimate = Object.getOwnPropertyDescriptor(SVGElement.prototype, 'animate')
+    Object.assign(SVGElement.prototype, { animate: HTMLElement.prototype.animate })
+    try {
+      const root = document.createElement('div')
+      root.innerHTML =
+        '<div data-el-id="k"><svg><defs><linearGradient id="g1"><stop stop-color="#000"></stop>' +
+        '<stop stop-color="#fff"></stop></linearGradient></defs>' +
+        '<path data-shape-d fill="url(#g1)" stroke="#101010"></path>' +
+        '<path fill="#3A3F4C"></path><mask><path fill="#3a3f4c" stroke="#101010"></path></mask></svg></div>' +
+        '<div data-el-id="t"><div style="font-size:20px;color:#222222">Hi ' +
+        '<span data-run="{}" style="color:#222222">x</span></div></div>' +
+        '<div data-el-id="l"><svg><line stroke="#f00"></line><path fill="#ff0000"></path></svg></div>'
+      const kf = (c: number[]) => [
+        { o: 0, fc: [58, 63, 76, 1], sc: [0, 0, 0, 1], gc: [0, 0, 0, 1, 255, 255, 255, 1] },
+        { o: 1, fc: c, sc: c, gc: [...c, ...c] },
+      ]
+      const colour = (id: string, paint: Step['paint']): Step => ({
+        id,
+        effect: 'keyframes',
+        duration: 200,
+        delay: 0,
+        kind: 'emphasis',
+        hold: true,
+        kf: kf([255, 176, 74, 1]),
+        ease: 'linear',
+        paint,
+      })
+      const p = make(root, {
+        auto: [
+          colour('k', { fill: '#3a3f4c', stroke: '#101010', stops: 2 }),
+          colour('t', { fill: '#222222', text: true }),
+          colour('l', { stroke: '#ff0000', line: true }),
+        ],
+        clicks: [],
+      })
+      p.reset()
+      void p.playAuto()
+      const props = animations
+        .map((a) => Object.keys(a.keyframes[0]!).find((k) => k !== 'offset' && k !== 'easing'))
+        .filter(Boolean)
+      // the shape: its fill-coloured path, its outline and its two stops (not the mask's paths);
+      // the text: its box, not the run with a colour of its own; the line and its cap
+      expect(props.sort()).toEqual(
+        ['fill', 'stroke', 'stopColor', 'stopColor', 'color', 'stroke', 'fill'].sort(),
+      )
+      const fill = animations.find((a) => 'fill' in a.keyframes[0]!)!
+      expect(fill.keyframes.map((k) => k.fill)).toEqual(['rgba(58,63,76,1)', 'rgba(255,176,74,1)'])
+      expect(fill.options).toMatchObject({ duration: 200, fill: 'both' })
+      const stops = animations.filter((a) => 'stopColor' in a.keyframes[0]!)
+      expect(stops.map((a) => a.keyframes[0]!.stopColor)).toEqual([
+        'rgba(0,0,0,1)',
+        'rgba(255,255,255,1)',
+      ])
+    } finally {
+      if (svgAnimate) Object.defineProperty(SVGElement.prototype, 'animate', svgAnimate)
+      else delete (SVGElement.prototype as { animate?: unknown }).animate
+    }
+  })
 }
 
 describe('artboardPlayer', () => run(artboardPlayer))

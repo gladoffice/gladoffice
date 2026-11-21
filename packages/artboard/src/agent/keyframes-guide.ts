@@ -16,6 +16,8 @@ import {
   MAX_KEYFRAMES,
   type KeyframeProp,
 } from '../animation/effects/keyframes'
+import { COLOUR_FIELDS, MAX_STOPS } from '../animation/effects/keyframes-colour'
+import { LINK_FIELDS, LINK_RATIO } from '../animation/effects/keyframes-link'
 
 /** what each field means and an example keyframe naming it */
 const FIELDS: Record<KeyframeProp, [string, string]> = {
@@ -37,6 +39,22 @@ const FIELDS: Record<KeyframeProp, [string, string]> = {
 
 const stepped = (id: keyof typeof STEPPED_FPS) =>
   `a step's own easing, the whole step held at ${STEPPED_FPS[id]} fps; refused as a keyframe ease (it would play linear there): use steps(n)`
+
+/** what each colour field paints and an example keyframe naming it (custom-motion-extras.md 12.9) */
+const COLOURS: Record<keyof typeof COLOUR_FIELDS, [string, string]> = {
+  fillColor: [
+    "a shape's solid fill, or a text box's text colour (a run with its own colour keeps it)",
+    '{"offset":1,"fillColor":"#ffb04a"}',
+  ],
+  strokeColor: [
+    "a shape's solid outline, or a line's or connector's line and its end caps",
+    '{"offset":1,"strokeColor":"#ffffff80"}',
+  ],
+  stopColors: [
+    `the stops of a shape's gradient fill, one colour per stop in their order along it, exactly as many as it has (1-${MAX_STOPS})`,
+    '{"offset":1,"stopColors":["#c9a227","#fff4c2","#c9a227"]}',
+  ],
+}
 
 /** what each named easing is for */
 const EASES: Record<(typeof EASING_IDS)[number], string> = {
@@ -91,6 +109,12 @@ export function keyframesGuide(): string {
     `- polygon [x, y, ...]: ${plo}-${phi} points, % of the box; every polygon of the list has as many points. {"offset":0,"polygon":[50,0,100,100,0,100]}`,
     'circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last (no rest).',
     '',
+    'Colours, hex "#rgb", "#rrggbb" or "#rrggbbaa" (anything else is dropped):',
+    ...(Object.keys(COLOUR_FIELDS) as (keyof typeof COLOUR_FIELDS)[]).map(
+      (f) => `- ${f}: ${COLOURS[f][0]}. ${COLOURS[f][1]}`,
+    ),
+    'They mix in OKLab (even lightness, the hue kept) and, like the clip shapes, hold their nearest keyframe before the first and after the last (no rest): name the element\'s own colour at offset 0 to start from it. A toggle knob grey to amber in 0.2 s: duration 200, [{"offset":0,"fillColor":"#3a3f4c","ease":"glide"},{"offset":1,"fillColor":"#ffb04a"}] (glow: add an emphasis or a second step). Ignored: on pictures, groups, charts and other elements, a field the element has no such paint for (a picture or pattern fill, a gradient outline, fillColor on a gradient fill), a By Paragraph step and an additive step. The player, the preview, render --time, the MP4/WebM export and HyperFrames (not gradient stops) play them; Remotion leaves them out; still exports (PNG, PDF, PPTX) show the element\'s own colours.',
+    '',
     'ease: eases the segment that starts at its keyframe, up to the next (as in CSS); absent: linear. An unknown ease is dropped. {"offset":0,"x":-300,"ease":"glide"}',
     ...EASING_IDS.map((id) => `- ${id}: ${EASES[id]}`),
     '- CSS: ease, ease-in, ease-out, ease-in-out, cubic-bezier(x1,y1,x2,y2) (x1 and x2 0-1), steps(n) or steps(n, start|end) (n held values).',
@@ -101,6 +125,7 @@ export function keyframesGuide(): string {
     '- A turn without origin is about the centre. To turn about a hinge at (px, py) from the centre in a step that also moves, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each keyframe, one keyframe per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.',
     '- add true: the step adds to the element\'s other steps: x, y and rotate add, scale multiplies, other fields are ignored. A handheld hold over the whole scene: {"add":true,"noise":6,"noiseTurn":0.6,"kf":"[{\\"offset\\":0}]"}',
     '- noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7), seed (a whole number; default the element\'s): a smooth seeded drift on x, y and the turn, easing in and out over the first and last 10 % (at most 400 ms). {"noise":8,"noiseHz":0.5,"seed":3,"kf":"[{\\"offset\\":0}]"}',
+    `- link: JSON text {"field":{"from":"elementId.field","ratio":r,"offset":o}}: during the step its field is the source element's own sampled field times ratio (default 1, ${LINK_RATIO[0]} to ${LINK_RATIO[1]}) plus offset (default 0), whatever its keyframes say for it; fields ${LINK_FIELDS.join(', ')} (bright is brightness). Gears meshing (B has half A's teeth, turns the other way, twice as fast): on B {"kf":"[{\\"offset\\":0}]","link":"{\\"rotate\\":{\\"from\\":\\"gearA.rotate\\",\\"ratio\\":-2}}"} with B's duration and start those of A's turn. Eyes that follow a card: {"x":{"from":"card.x","ratio":0.5,"offset":10}}. One level only: a source that is itself linked, the element itself or an id not on the page is ignored (validate names it). It reads the source's own steps, not its group's or the camera's; a linked turn is about the centre (origin does not move it), and in a click group it reads a source in the same click.`,
     'A curved route is the effect "path" instead: its path field is SVG path data (M, L, C, Z) in page px from where the element is; params.orient true turns the element along the path, params.facing the way the drawing points at rest (degrees, 0 right, -90 up). {"effect":"path","path":"M0 0 C200 -150 400 -150 600 0","params":{"orient":true,"facing":0}}',
     '',
     'Timing:',

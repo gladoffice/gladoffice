@@ -33,6 +33,9 @@ import {
   textOf,
 } from './timeline-compile'
 import { autoInTurn, fromAt, startAt } from './timeline-starts'
+import { unpainted } from './effects/keyframes-colour'
+import { resolveLinks } from './link'
+import { parseLinks } from './effects/keyframes-link'
 
 /** the page band a scroll step scrubs over: the section holding the element, else its own box */
 function scrollRange(page: Page, el: CanvasElement): { top: number; height: number } {
@@ -230,6 +233,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
         },
       ),
     )
+    // colour keyframes paint the whole element, never one paragraph (custom-motion-extras.md 12.9)
+    if (step.paragraph !== undefined && step.paint) unpainted(step)
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
@@ -248,6 +253,10 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       timeline[group] = own[group]
     }
   presses?.()
+  // linked values read their source's own steps (custom-motion-extras.md 12.10)
+  resolveLinks(timeline, (s) =>
+    s.effect === 'keyframes' ? parseLinks(source.get(s)?.a.params?.link) : [],
+  )
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)
   if (plan.scrub.length) timeline.scrub = plan.scrub
   if (plan.pins.length) timeline.pins = plan.pins

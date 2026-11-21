@@ -131,7 +131,8 @@ export function sceneStyles(
     for (let f = 0; f < states.length && !loss; f++) {
       const st = at(f)
       if (!st) continue
-      loss = lossOf(key, st) ?? (complex(stateCss(st)) ? 'other' : null)
+      // colour keyframes are not written as interpolate() calls (custom-motion-extras.md 12.9)
+      loss = lossOf(key, st) ?? (complex(stateCss(st)) || st.fc || st.sc ? 'other' : null)
     }
     if (loss) {
       lose(id, loss)
