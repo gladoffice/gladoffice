@@ -4,6 +4,7 @@
  * stable serializer and the zod schema the published JSON Schema is generated from.
  */
 import { z } from 'zod'
+import { sectionMixFields, writeSectionMix } from './section-mix'
 import {
   ARTICULATIONS,
   BASIC_DYNAMICS,
@@ -17,7 +18,6 @@ import {
   SCHEMA_VERSION,
   SCHEMA_VERSIONS,
   SCHEMA4_ARTICULATIONS,
-  SECTION_GAIN_RANGE,
   TRACK_CLEFS,
   VOICE_NUMBERS,
   barTicks,
@@ -242,15 +242,7 @@ const sectionSchema = z.strictObject({
   name: z.string().max(80),
   bars: z.array(barSchema).min(1).max(MAX_BARS),
   patterns: overridesSchema.optional(),
-  mix: z
-    .record(
-      z.string(),
-      z.strictObject({
-        gainDb: z.number().min(SECTION_GAIN_RANGE.min).max(SECTION_GAIN_RANGE.max).optional(),
-        mute: z.literal(true).optional(),
-      }),
-    )
-    .optional(),
+  ...sectionMixFields,
 })
 
 const trackSchema = z.strictObject({
@@ -485,6 +477,7 @@ export function schema4Path(doc: MusicDoc): string | undefined {
   if (clef >= 0) return `tracks[${clef}].clef`
   for (const [s, section] of doc.sections.entries()) {
     if (section.mix) return `sections[${s}].mix`
+    if (section.cutTails) return `sections[${s}].cutTails`
     const contexts = sectionContexts(doc, section)
     for (const [b, bar] of section.bars.entries()) {
       const at = `sections[${s}].bars[${b}]`
@@ -908,19 +901,7 @@ function canonical(doc: MusicDoc): MusicDoc {
       name: s.name,
       bars: s.bars.map(bar),
       ...overrides(s.patterns),
-      ...(s.mix
-        ? {
-            mix: Object.fromEntries(
-              Object.entries(byTracks(s.mix)).map(([k, v]) => [
-                k,
-                {
-                  ...(v.gainDb !== undefined ? { gainDb: v.gainDb } : {}),
-                  ...(v.mute ? { mute: v.mute } : {}),
-                },
-              ]),
-            ),
-          }
-        : {}),
+      ...writeSectionMix(s, byTracks),
     })),
     form: [...doc.form],
     tracks: doc.tracks.map((t) => ({

@@ -17,6 +17,7 @@
     "./data": "./src/synth/load-data.ts",
     "./flac": "./src/flac.ts",
     "./score-text": "./src/score-text.ts",
+    "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
     "./synth/prng": "./src/synth/prng.ts"
   },

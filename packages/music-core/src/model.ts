@@ -284,11 +284,15 @@ export interface Section {
   patterns?: PatternOverrides
   /** schema 4: per track, its level and mute in this section only (Score model, Section mix) */
   mix?: Record<string, SectionMix>
+  /** every track's sound from before, and the reverb's tail, stop at the section's start */
+  cutTails?: true
 }
 /** A track's mix in one section: `gainDb` is added to the track's own level. */
 export interface SectionMix {
   gainDb?: number
   mute?: true
+  /** the track's notes from before stop at the section's start */
+  cutTails?: true
 }
 export interface TrackMix {
   gainDb: number

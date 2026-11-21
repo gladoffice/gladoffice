@@ -19,7 +19,9 @@ import {
   type RenderFormat,
 } from '../formats/music'
 import {
+  arrange,
   importAbc,
+  secondsAt,
   scoreText,
   serialize,
   suggestChords,
@@ -27,13 +29,23 @@ import {
   type VoiceNo,
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { opSuggestion } from '../op-errors'
+import { opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
-const VERBS = ['read', 'apply', 'check', 'create', 'render', 'harmonize', 'search', 'open']
+const VERBS = [
+  'read',
+  'apply',
+  'check',
+  'create',
+  'render',
+  'harmonize',
+  'search',
+  'open',
+  'conform',
+]
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -54,6 +66,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return search(file, args, ctx)
     case 'open':
       return open(file, args, ctx)
+    case 'conform':
+      return import('./music-film').then((m) => m.conform(file, args, ctx))
     default:
       throw new CliError(
         EXIT.usage,
@@ -122,15 +136,30 @@ function secondsFlag(args: ParsedArgs, name: string): number | undefined {
   return n
 }
 
-function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+/** The score's length to the bar line, in seconds (3 decimals). */
+function scoreSeconds(doc: MusicDoc): number {
+  const arrangement = arrange(doc)
+  return Math.round(secondsAt(arrangement, arrangement.totalBeats) * 1000) / 1000
+}
+
+async function read(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const section = sectionFlag(args, doc)
   const s = musicSummary(doc)
-  const head = `${basename(path)}: "${s.title}"${s.composer ? ` by ${s.composer}` : ''}, ${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${s.issues} issue(s)`
-  const text = scoreText(doc, section)
+  const head = `${basename(path)}: "${s.title}"${s.composer ? ` by ${s.composer}` : ''}, ${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${scoreSeconds(doc)} s, ${s.issues} issue(s)`
+  const score = scoreText(doc, section)
+  const film = flagBool(args, 'timeline')
+    ? (await import('./music-film')).timelineText(doc)
+    : undefined
+  const text = film ? `${score}\n${film.text}` : score
+  const extra = film ? { timeline: film.timeline } : {}
   // the score text is the human output; --json carries it as detail.text
-  if (flagBool(args, 'json')) return { summary: head, detail: { ...s, text } }
-  return { summary: `${head}\n${text}` }
+  if (flagBool(args, 'json')) return { summary: head, detail: { ...s, text, ...extra } }
+  return { summary: `${head}\n${text}`, ...(film ? { detail: extra } : {}) }
 }
 
 async function apply(
@@ -141,19 +170,34 @@ async function apply(
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
-  const {
-    outcome: result,
-    applied,
-    done,
-  } = await runApplyBatch(
+  const suggest = (f: OpFailure) => opSuggestion(f, 'music')
+  const film = await import('./music-film')
+  const batch = await runApplyBatch(
     args,
     ops,
     (some) => {
       const r = applyMusicOps(doc, some)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
-    (f) => opSuggestion(f, 'music'),
-  )
+    suggest,
+  ).catch((err: unknown) => {
+    // a cascade from one rejected op is reported once (cli-and-acceptance.md, Film timing)
+    throw film.collapsedRefusal(err, ops, suggest)
+  })
+  const { outcome: result, applied } = batch
+  const done = (r: CommandResult): CommandResult => {
+    const answer = batch.done(r)
+    const failures = answer.detail?.failures as OpFailure[] | undefined
+    let detail = answer.detail ?? {}
+    if (failures?.length) detail = { ...detail, failures: film.collapseCascade(failures, ops) }
+    if (flagBool(args, 'quiet'))
+      detail = film.quietDetail(
+        detail,
+        ops,
+        (failures ?? []).map((f) => f.index),
+      )
+    return { ...answer, detail }
+  }
   const issues = musicIssueDrafts(result.doc)
   const errors = issues.filter((i) => i.level === 'error').length
   const check = {
@@ -338,6 +382,7 @@ async function render(
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),
+    ...(flagBool(args, 'tail') ? { tail: true } : {}),
   })
   await writeChecked(output, result.bytes)
   if (result.detail.silent)

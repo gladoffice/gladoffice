@@ -99,12 +99,14 @@ export function scoreText(doc: MusicDoc, only?: string): string {
               track,
               m.mute ? 'muted' : '',
               m.gainDb ? `${m.gainDb > 0 ? '+' : ''}${m.gainDb} dB` : '',
+              m.cutTails ? 'tails cut' : '',
             ]
               .filter(Boolean)
               .join(' '),
           )
           .join(', ')}`,
       )
+    if (s.cutTails) lines.push('  tails cut at its start: every track and the reverb')
     const contexts = sectionContexts(doc, s)
     s.bars.forEach((bar, i) => {
       const key = parseKey(contexts[i]!.key) ?? parseKey('C major')!

@@ -80,7 +80,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(20000)
         .describe(
-          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3, r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
+          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3 or a MIDI number (36), r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
         ),
     })
     .describe(
@@ -463,7 +463,11 @@ export const OP_SCHEMAS = {
     .strictObject({
       op: z.literal('set_section_mix'),
       section: sectionRef,
-      track: z.string().min(1),
+      track: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('the track; none (cutTails only): every track and the reverb'),
       gainDb: z
         .number()
         .min(SECTION_GAIN_RANGE.min)
@@ -471,8 +475,16 @@ export const OP_SCHEMAS = {
         .optional()
         .describe("added to the track's level in this section; 0 removes it"),
       mute: z.boolean().optional().describe('silent in this section; false removes it'),
+      cutTails: z
+        .boolean()
+        .optional()
+        .describe(
+          "at the section's start the sound ringing from before stops (5 ms fade): the track's notes, or without track every track's and the reverb tail; false removes it",
+        ),
     })
-    .describe("A track's level and mute in one section only (mute the drums in the intro)"),
+    .describe(
+      "A track's level and mute in one section only (mute the drums in the intro); cutTails makes a clean silent gap",
+    ),
   set_track_pattern: z
     .strictObject({
       op: z.literal('set_track_pattern'),
