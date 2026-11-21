@@ -27,7 +27,8 @@ export interface LossyItem {
   id: string
   /** the element's layer name, or its type */
   name: string
-  what: Lossy
+  /** what CSS keyframes could not carry, or a light field: its poster, still (video.md, 14) */
+  what: Lossy | 'lightfield'
 }
 
 interface Composition {
@@ -201,6 +202,10 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
     const names = namesOf(page)
     for (const [id, what] of motion.lossy)
       lossy.push({ id, name: names.get(id.split('#')[0]!) ?? id, what })
+    forEachElement(page, (el) => {
+      if (el.type === 'lightfield')
+        lossy.push({ id: el.id, name: names.get(el.id) ?? el.type, what: 'lightfield' })
+    })
     if (motion.css) css.push(motion.css)
     if (p.transition) css.push(transitionCss(`#${sceneId}`, `hf${k + 1}-in`, p.transition))
     const height = pageHeight(doc, page)

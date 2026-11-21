@@ -273,10 +273,353 @@ Give every property a move animates a value in its first keyframe: one that firs
 Check the film before you call it done: look for the motion problems above, then go through the frame-check loop (section 2), one frame per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read, what just happened), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: your checks of the motion, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `
 
+/**
+ * The light field recipes (docs/spec/video.md, 14): each one the ops of one shot, as the
+ * guide prints them. Numbers to tune after looking at frames; `video-motion-guide.test.ts`
+ * applies each recipe as given.
+ */
+export const LIGHT_FIELD_RECIPES = {
+  /** a point, a hair line, then silk: reveal, then amp, spread and phase spread over 1.85 s, a glow flaring at the start (scene #070a1c) */
+  silk: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'silk',
+      field: {
+        seed: 8080,
+        layers: [
+          {
+            kind: 'strands',
+            form: 'ribbon',
+            count: 120,
+            points: 220,
+            reveal: 0,
+            amp: 0,
+            spread: 0,
+            phaseSpread: 0,
+            twist: 2.1,
+            turn: 31.5,
+            rx: 180,
+          },
+          { kind: 'glow', size: 120, alpha: 0, colors: ['#d2e8ff'] },
+        ],
+        keys: {
+          'layers.0.amp': [
+            { at: 550, value: 0, ease: 'settle' },
+            { at: 1850, value: 215 },
+          ],
+          'layers.0.spread': [
+            { at: 550, value: 0, ease: 'settle' },
+            { at: 1850, value: 300 },
+          ],
+          'layers.0.phaseSpread': [
+            { at: 550, value: 0, ease: 'settle' },
+            { at: 1850, value: 5.2 },
+          ],
+          'layers.1.alpha': [
+            { at: 150, value: 0 },
+            { at: 220, value: 1.6, ease: 'settle' },
+            { at: 700, value: 0.9, ease: 'glide' },
+            { at: 1500, value: 0.03 },
+          ],
+          'layers.1.size': [
+            { at: 150, value: 110 },
+            { at: 700, value: 95 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'silk',
+      path: 'layers.0.reveal',
+      keys: [
+        { at: 300, value: 0, ease: 'reveal' },
+        { at: 900, value: 1 },
+      ],
+    },
+  ],
+  /** the silk ribbon's next shot: it turns end on into a vortex, twists, the camera flies down it (z with its target tz, or it turns round), then all converges to a point and flares (scene #070a1c) */
+  tunnel: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'tunnel',
+      field: {
+        seed: 8080,
+        camera: { roll: -3 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'ribbon',
+            count: 120,
+            points: 220,
+            reveal: 1,
+            amp: 215,
+            spread: 300,
+            phaseSpread: 5.2,
+            twist: 2.1,
+            turn: 31.5,
+            rx: 180,
+            ry: 11.5,
+          },
+          { kind: 'glow', size: 95, alpha: 0.03, colors: ['#d2e8ff'] },
+        ],
+        keys: {
+          'layers.0.ry': [
+            { at: 0, value: 11.5, ease: 'glide' },
+            { at: 2230, value: 88.7 },
+          ],
+          'layers.0.twist': [
+            { at: 0, value: 2.1, ease: 'glide' },
+            { at: 2230, value: 7.9 },
+          ],
+          'layers.0.phase': [
+            { at: 0, value: 0, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2230, value: 3.4 },
+          ],
+          'layers.0.spin': [
+            { at: 0, value: 0, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2230, value: 2.8 },
+          ],
+          'layers.0.amp': [
+            { at: 0, value: 215, ease: 'glide' },
+            { at: 2230, value: 43, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 0 },
+          ],
+          'layers.0.spread': [
+            { at: 0, value: 300, ease: 'glide' },
+            { at: 2230, value: 810, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 0 },
+          ],
+          'layers.0.phaseSpread': [
+            { at: 0, value: 5.2, ease: 'glide' },
+            { at: 2230, value: 1.04 },
+          ],
+          'camera.tz': [
+            { at: 0, value: 0, ease: 'leave' },
+            { at: 2230, value: -1700 },
+          ],
+          'camera.roll': [
+            { at: 0, value: -3, ease: 'leave' },
+            { at: 2230, value: -54 },
+          ],
+          exposure: [
+            { at: 0, value: 1, ease: 'glide' },
+            { at: 2230, value: 1.75, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 3.4 },
+          ],
+          bloom: [
+            { at: 0, value: 1, ease: 'glide' },
+            { at: 2230, value: 1.5, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 2.3 },
+          ],
+          'layers.1.alpha': [
+            { at: 2230, value: 0.03, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 1.6 },
+          ],
+          'layers.1.size': [
+            { at: 2230, value: 360, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2450, value: 190 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'tunnel',
+      path: 'camera.z',
+      keys: [
+        { at: 0, value: 1400, ease: 'leave' },
+        { at: 2230, value: -300 },
+      ],
+    },
+  ],
+  /** rings round a glowing core in a dust shell, the camera going round at 1900; the rings gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens (scene #030406) */
+  orbit: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'orbit',
+      field: {
+        seed: 7,
+        bloom: 0.9,
+        camera: { y: 150, z: 1900, fov: 38 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'rings',
+            count: 75,
+            points: 128,
+            radius: 400,
+            spread: 0.56,
+            tilt: 62,
+            rx: 88,
+            width: 0.8,
+            alpha: 0.22,
+            colors: ['#ff9a3c', '#ffc27a', '#ffe9c8'],
+          },
+          {
+            kind: 'strands',
+            form: 'rings',
+            count: 75,
+            points: 128,
+            radius: 400,
+            spread: 0.56,
+            tilt: 62,
+            rx: 88,
+            width: 0.8,
+            alpha: 0,
+            colors: ['#4fb4ff', '#9fd4ff', '#e8f4ff'],
+          },
+          { kind: 'glow', size: 45, alpha: 0.6, colors: ['#ffb35c'] },
+          { kind: 'glow', size: 40, alpha: 0, colors: ['#8fd0ff'] },
+          {
+            kind: 'dust',
+            shape: 'shell',
+            count: 2000,
+            radius: 410,
+            spread: 0.25,
+            size: 1.2,
+            alpha: 0.28,
+            twinkle: 0.6,
+            turn: 8,
+            rx: 88,
+            colors: ['#ffd29a', '#cfe6ff'],
+          },
+          {
+            kind: 'strands',
+            form: 'ribbon',
+            count: 6,
+            points: 60,
+            length: 330,
+            amp: 3,
+            freq: 9,
+            spread: 10,
+            flow: 12,
+            rz: 90,
+            width: 3,
+            alpha: 0,
+            reveal: 0,
+            colors: ['#ff8a2a', '#fff6ea'],
+          },
+        ],
+        keys: {
+          exposure: [
+            { at: 0, value: 1 },
+            { at: 4790, value: 1 },
+            { at: 4800, value: 0 },
+            { at: 4950, value: 0 },
+            { at: 4951, value: 1 },
+          ],
+          'layers.0.gather': [
+            { at: 4300, value: 0, ease: 'glide' },
+            { at: 4800, value: 0.26 },
+            { at: 4950, value: 0.38 },
+          ],
+          'layers.0.blast': [
+            { at: 4950, value: 0 },
+            { at: 4955, value: 520, ease: 'settle' },
+            { at: 5700, value: 160 },
+          ],
+          'layers.0.alpha': [
+            { at: 5060, value: 0.22, ease: 'glide' },
+            { at: 5660, value: 0 },
+          ],
+          'layers.1.alpha': [
+            { at: 5020, value: 0, ease: 'glide' },
+            { at: 5750, value: 0.26 },
+          ],
+          'layers.1.reveal': [
+            { at: 5000, value: 0.62, ease: 'glide' },
+            { at: 5700, value: 1 },
+            { at: 8000, value: 1.05 },
+          ],
+          'layers.2.alpha': [
+            { at: 0, value: 0.55, ease: 'glide' },
+            { at: 3000, value: 0.6, ease: 'glide' },
+            { at: 4700, value: 1.1 },
+            { at: 5300, value: 0.9, ease: 'glide' },
+            { at: 6400, value: 0 },
+          ],
+          'layers.3.alpha': [
+            { at: 5300, value: 0, ease: 'glide' },
+            { at: 6400, value: 0.9 },
+          ],
+          'layers.4.blast': [
+            { at: 4950, value: 0 },
+            { at: 4955, value: 300, ease: 'settle' },
+            { at: 5800, value: 60 },
+          ],
+          'layers.5.alpha': [
+            { at: 4950, value: 0, ease: 'settle' },
+            { at: 5050, value: 2.5 },
+            { at: 5850, value: 2.5, ease: 'glide' },
+            { at: 6600, value: 0 },
+          ],
+          'layers.5.reveal': [
+            { at: 4950, value: 0, ease: 'reveal' },
+            { at: 5400, value: 1 },
+          ],
+          flash: [
+            { at: 4950, value: 0 },
+            { at: 4955, value: 1, ease: 'settle' },
+            { at: 5150, value: 0.06, ease: 'settle' },
+            { at: 5400, value: 0 },
+          ],
+          bloom: [
+            { at: 4900, value: 0.9 },
+            { at: 4955, value: 2.4, ease: 'settle' },
+            { at: 5600, value: 0.9 },
+          ],
+          'layers.0.spin': [
+            { at: 0, value: 0 },
+            { at: 8000, value: 3.06 },
+          ],
+          'layers.1.spin': [
+            { at: 0, value: 0 },
+            { at: 8000, value: 3.06 },
+          ],
+          'camera.x': [
+            { at: 0, value: 0, ease: 'settle' },
+            { at: 3000, value: 1900, ease: 'leave' },
+            { at: 5000, value: 0, ease: 'settle' },
+            { at: 7000, value: -1900 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'orbit',
+      path: 'camera.z',
+      keys: [
+        { at: 0, value: 1900, ease: 'leave' },
+        { at: 3000, value: 0, ease: 'settle' },
+        { at: 5000, value: -1900, ease: 'leave' },
+        { at: 7000, value: 0 },
+      ],
+    },
+  ],
+}
+
+const recipe = (ops: readonly object[]) => ops.map((op) => JSON.stringify(op)).join(' then ')
+
+/** the guide's light field section (GladOffice's own element: not in the tool-neutral twin) */
+export const LIGHT_FIELDS_SECTION = `
+### Light fields
+
+- **When**: a light field (addLightField) is glowing strands, dust and glows in 3D for a hero or abstract shot: light, energy, a logo reveal's lead-in, the bed a title lands on. Never behind text that must be read (the text comes after it calms, or beside it); one per scene; keep strands × points (count × points over its strands layers) at most about 30 000 so the export stays fast (about 0.5 s a 1080p frame; a field is capped at 60 000 points, about 1 s a frame). Strands flow by themselves, so a held field still moves.
+- **Keys and clock**: keys are by path (layers.0.reveal, camera.z, exposure, flash) in ms on the element's clock, which starts at its time start (setElementTime) or its group's; between two keys the number eases with the first key's ease, outside them it holds. keyLightField replaces one path's keys (null removes them); setLightField replaces the fields given (camera merges).
+- **Silk ribbon** (a point, a hair line, then silk over 1.85 s; the scene's background #070a1c): ${recipe(LIGHT_FIELD_RECIPES.silk)}
+- **Vortex and tunnel fly-through** (the silk's next shot: it turns end on, twists, the camera flies down it, its target tz moving with z or it turns round, then all converges to a point and flares; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.tunnel)}
+- **Orbit field, collapse, white flash, ring** (rings round a glowing core in a dust shell, the camera going round; they gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens; #030406): ${recipe(LIGHT_FIELD_RECIPES.orbit)}
+`
+
 /** a text of the guide, English or translated, with its pointer pictures in place */
 export const withPointers = (text: string) =>
   text.replace(/\{arrowSrc\}/g, ARROW_POINTER_SRC).replace(/\{handSrc\}/g, HAND_POINTER_SRC)
 
-export const VIDEO_MOTION_GUIDE = withPointers(VIDEO_MOTION_SOURCE)
+export const VIDEO_MOTION_GUIDE = withPointers(VIDEO_MOTION_SOURCE) + LIGHT_FIELDS_SECTION
 /** the tool-neutral guide with its pointer pictures in place */
 export const VIDEO_MOTION_NEUTRAL = withPointers(VIDEO_MOTION_NEUTRAL_SOURCE)

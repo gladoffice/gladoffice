@@ -2610,6 +2610,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'نماذج ثلاثية الأبعاد',
   '3D model': 'نموذج ثلاثي الأبعاد',
+  'Light field': 'Light field',
   'Insert 3D model': 'إدراج نموذج ثلاثي الأبعاد',
   'Turn|3D model': 'تدوير',
   'View|3D model': 'عرض',

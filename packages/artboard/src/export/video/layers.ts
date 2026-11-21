@@ -28,6 +28,7 @@ import { allSteps, boxOf, splitLayers } from './split'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { livingClip, livingReader, type LivingClip } from './living'
+import { lightFieldClip, type LightFieldClip } from '../../lightfield/clip'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
@@ -40,7 +41,8 @@ export interface CapturedPage {
    * each playing clip's bytes, by element id; a 3D clip's GLB with its view (video.md, 12);
    * an SVG editor picture's file with its clock's length, ms (its frames come from the page);
    * a living picture's plan, size and look (its frames come from the Living Photo runtime,
-   * living-photo.md, 5; `blob` is empty)
+   * living-photo.md, 5; `blob` is empty); a light field's field and output size (video.md,
+   * 14; `blob` is empty)
    */
   clips: {
     id: string
@@ -49,6 +51,7 @@ export interface CapturedPage {
     model3d?: Model3dClip
     artwork?: { duration: number }
     living?: LivingClip
+    lightfield?: LightFieldClip
   }[]
 }
 
@@ -576,6 +579,15 @@ export async function openPage(
             loop: false,
             model3d: model3dClip(el, opts.scale),
           })
+        continue
+      }
+      if (el?.type === 'lightfield') {
+        clipList.push({
+          id: el.id,
+          blob: new Blob(),
+          loop: false,
+          lightfield: lightFieldClip(el, opts.scale),
+        })
         continue
       }
       if (el?.type !== 'media') continue

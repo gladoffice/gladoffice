@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readGuide } from '@gladoffice/platform/op-catalog'
-import { designOpCatalogBody } from './design-ops'
+import { applyDesignOps, designOpCatalogBody } from './design-ops'
+import { createDocument } from '../utils/factory'
+import type { LightFieldElement } from '../types'
 import { artboardGuideTopics } from './tools'
 import { keyframesGuide } from './keyframes-guide'
 import { dropVideoOps, registerVideoOps } from './video-ops'
@@ -13,6 +15,8 @@ import {
   ARROW_POINTER_SRC,
   HAND_POINTER_PATH,
   HAND_POINTER_SRC,
+  LIGHT_FIELD_RECIPES,
+  LIGHT_FIELDS_SECTION,
   VIDEO_MOTION_GUIDE,
   VIDEO_MOTION_NEUTRAL,
   VIDEO_MOTION_NEUTRAL_SOURCE,
@@ -286,6 +290,50 @@ describe('the video motion guide', () => {
       ]) {
         expect(VIDEO_MOTION_GUIDE).toContain(op)
         expect(ops.has(op), op).toBe(true)
+      }
+    } finally {
+      dropVideoOps()
+    }
+  })
+
+  it('has a light field section whose three recipes apply as given', () => {
+    expect(VIDEO_MOTION_GUIDE.endsWith(LIGHT_FIELDS_SECTION)).toBe(true)
+    expect(VIDEO_MOTION_NEUTRAL).not.toContain('Light fields')
+    for (const part of [
+      '### Light fields',
+      'Never behind text that must be read',
+      'one per scene',
+      '30 000',
+      "on the element's clock",
+      'Silk ribbon',
+      'Vortex and tunnel',
+      'white flash',
+    ])
+      expect(LIGHT_FIELDS_SECTION, part).toContain(part)
+    registerVideoOps()
+    try {
+      for (const [name, ops] of Object.entries(LIGHT_FIELD_RECIPES)) {
+        // printed as compact JSON, one op after another
+        for (const op of ops) expect(LIGHT_FIELDS_SECTION).toContain(JSON.stringify(op))
+        const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+        const r = applyDesignOps(doc, [...ops])
+        if ('failure' in r) throw new Error(`${name}: ${r.failure.error}`)
+        const el = r.doc.pages[0]!.elements[0] as LightFieldElement
+        // every key kept: no path or easing the field drops
+        const keyed = ops.flatMap((op) =>
+          op.op === 'keyLightField'
+            ? [op.path]
+            : Object.keys((op.field as { keys?: object }).keys ?? {}),
+        )
+        expect(Object.keys(el.field.keys ?? {}).sort(), name).toEqual([...new Set(keyed)].sort())
+        // and every easing an easing id the field keeps
+        const eases = (o: unknown) => JSON.stringify(o).split('"ease"').length - 1
+        expect(eases(el.field.keys), name).toBe(eases(ops))
+        // strands × points at most about 30 000
+        const points = el.field.layers
+          .filter((l) => l.kind === 'strands')
+          .reduce((n, l) => n + (l.count ?? 120) * (l.points ?? 220), 0)
+        expect(points, name).toBeLessThanOrEqual(30_000)
       }
     } finally {
       dropVideoOps()

@@ -388,6 +388,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   media: ['loop', 'volume'],
   embed: [],
   model3d: [],
+  lightfield: [],
   form: [],
   chart: [],
   group: [],

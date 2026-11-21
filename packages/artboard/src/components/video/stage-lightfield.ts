@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// The light fields on the preview stage (docs/spec/video.md, 14, Preview): the drawing
+// (lightfield/draw.ts, imported only when a scene has one) paints a canvas over each light
+// field's node at the element's clock for the stage's time, on every seek and while playing.
+import type { drawField as DrawField } from '../../lightfield/draw'
+import type { Page } from '../../types'
+import { clockedOf, elementNode } from './stage-model3d'
+
+/** the longest side of a light field's canvas on the stage, pixels */
+const MAX_SIDE = 2048
+
+type Load = () => Promise<typeof DrawField>
+
+const loadDraw: Load = async () => (await import('../../lightfield/draw')).drawField
+
+const scratch = (width: number, height: number) =>
+  Object.assign(document.createElement('canvas'), { width, height })
+
+interface StageLightFields {
+  /** draws every light field of `page` under `root` at `local` ms into the scene */
+  sync(root: HTMLElement, page: Page, local: number, scale: number): void
+  close(): void
+}
+
+/** The light fields of one stage scene; `load` imports the drawing (tests pass a fake). */
+export function stageLightFields(load: Load = loadDraw): StageLightFields {
+  const canvases = new Map<string, HTMLCanvasElement>()
+  let draw: typeof DrawField | null = null
+  let loading = false
+  let closed = false
+  /** the last sync, drawn again once the drawing has loaded */
+  let last: Parameters<StageLightFields['sync']> | null = null
+
+  const drop = (id: string) => {
+    canvases.get(id)?.remove()
+    canvases.delete(id)
+  }
+
+  const paint = (root: HTMLElement, page: Page, local: number, scale: number) => {
+    const seen = new Set<string>()
+    const ratio = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1
+    for (const { el, clock } of clockedOf(page.elements, 'lightfield')) {
+      const node = elementNode(root, el.id)
+      if (!node) continue
+      seen.add(el.id)
+      const w = Math.max(1, el.width * scale * ratio)
+      const h = Math.max(1, el.height * scale * ratio)
+      const down = Math.min(1, MAX_SIDE / Math.max(w, h))
+      const width = Math.round(w * down)
+      const height = Math.round(h * down)
+      let canvas = canvases.get(el.id)
+      if (!canvas) {
+        canvas = document.createElement('canvas')
+        canvas.setAttribute('data-lightfield-clip', '')
+        canvas.setAttribute('aria-hidden', 'true')
+        Object.assign(canvas.style, {
+          position: 'absolute',
+          inset: '0',
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
+        })
+        canvases.set(el.id, canvas)
+      }
+      if (canvas.parentElement !== node) node.appendChild(canvas)
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (ctx) draw!(ctx, el.field, Math.max(0, local - clock), width, height, scratch)
+    }
+    for (const id of [...canvases.keys()]) if (!seen.has(id)) drop(id)
+  }
+
+  return {
+    sync(root, page, local, scale) {
+      if (closed) return
+      last = [root, page, local, scale]
+      if (draw) return paint(root, page, local, scale)
+      if (loading || !clockedOf(page.elements, 'lightfield').length) return
+      loading = true
+      void load()
+        .then((d) => {
+          draw = d
+          if (!closed && last) paint(...last)
+        })
+        // a drawing that cannot load leaves the element's picture
+        .catch(() => undefined)
+    },
+    close() {
+      closed = true
+      for (const id of [...canvases.keys()]) drop(id)
+    },
+  }
+}

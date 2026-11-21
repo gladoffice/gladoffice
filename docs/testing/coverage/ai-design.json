@@ -547,6 +547,36 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.addLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › addLightField adds a light field filling the scene"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.keyLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › keyLightField refuses an unknown path and clamps values"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › setLightField replaces the fields given, merges the camera and drops keys of a gone layer"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.setHidden",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",

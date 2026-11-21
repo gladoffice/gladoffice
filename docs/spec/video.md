@@ -1629,7 +1629,9 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 - Video clips on a track of their own with cuts and speed; keyframing arbitrary
   properties on the canvas; chroma key; multiple simultaneous scenes; importing GSAP
   compositions. (Captions, SRT/VTT, are section 10.)
-- 3D scenes in a video beyond a 3D model element as a clip (section 12).
+- Cancelled (owner decision, 2026-11-21): the rule "no 3D scenes beyond a 3D model element".
+  A video has the 3D model as a clip (section 12) and the light field (section 14). Still
+  not in a document: GSAP, or any script channel (a light field is data only).
 - The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
   has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
@@ -2208,3 +2210,107 @@ windows`, `what does not map is left out and listed`, `media and fonts are copie
 public`, `the generated TSX parses`; E2E (`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a
 Remotion project of a video` (its files, the composition's length, and the page root's size
 and background in the scene, which jsdom does not serialise).
+
+## 14. Light fields
+
+Owner request, 2026-11-21 (`tmp/openmotion-compare/REPORT.md`): the abstract hero shots
+outside AI films make (many glowing lines whose shape changes every frame, a camera flying
+through them, light that adds up and blooms) as a document element, declarative and
+deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
+
+- **The element.** `LightFieldElement` (`type: 'lightfield'`, `types-lightfield.ts`): a box
+  like any element (selected, moved, resized, rotated, timed, animated) holding a `field`:
+  `layers` (at most 8), a `camera`, `bloom`, `exposure`, `flash`, a `background` colour
+  (absent: see-through), a `seed`, a `still` moment and `keys`. Only the video ops add one
+  (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
+  shows its picture. Its name in the UI: "Light field" (the only new string).
+- **Layers.** `strands` (`count` strands of `points` points, drawn as lines), `dust`
+  (`count` seeded specks) and `glow` (a soft round light at a point). A strands layer's
+  `form` is one of four formulas (`lightfield/forms.ts`), each a pure function of the
+  strand, the point along it, the layer's numbers and the seconds:
+  - `ribbon`: strands side by side across `spread`, `length` long, waving (`amp`, `freq`,
+    `phase`, `flow`, `phaseSpread`) and twisting about their length (`twist`, `spin`); seen
+    end on (`ry` 90) it is a vortex and a tunnel the camera flies down; `reveal` grows it
+    from a point (0) through a hair line (all strands on one line while `spread` and `amp`
+    are 0) to its whole length;
+  - `tunnel`: strands round a tube of `radius` along z, waving and twisting;
+  - `vortex`: strands spiralling from a rim of `radius` into its centre, `twist` turns,
+    the centre `depth` behind;
+  - `rings`: orbit rings of `radius` (the rings fill `spread` of it) whose planes lean
+    apart by `tilt`, each turning at its own seeded speed (`turn`), waving round (`wobble`);
+    with `tilt` 0 and `radius` keyed up from 0 they burst out to a ring.
+  Every form takes `reveal`, `stagger` (each strand's reveal lags the one before),
+  `gather` (everything drawn into the layer's centre: converge to a point), `blast`
+  (thrown out from it), the layer's centre `x y z` and turn `rx ry rz`. Dust lies in a
+  `sphere`, on a `shell`, on a `disc` or flies out in a `burst` (`blast`), twinkling.
+  Colours: 1 to 8 stops spread over the strands (or specks). A strand's light fades at its
+  ends and close to the camera; its width follows its depth. Every ninth strand is brighter
+  (the "hero" strands of the reference film).
+- **Camera.** A perspective camera at `x y z` looking at `tx ty tz` with a vertical `fov`
+  and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
+  origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
+  element size (the drawing scales with the box's height).
+- **Keys.** Every number but `count`, `points` and `seed` keyframes: `keys` maps a path
+  (`camera.z`, `bloom`, `exposure`, `flash`, `layers.<n>.<number>`) to keys `{ at, value,
+  ease? }`, `at` in ms on the element's clock (from its `time.start`, else its group's,
+  else the scene's start, as a 3D clip's clock, section 12); between two keys the value
+  eases with the first key's `ease` (an easing id of the motion engine, `easing()`), before
+  the first and after the last it holds. The element's own effects (entrances, keyframes
+  effect, time) work on its box as on any element.
+- **Drawing** (`lightfield/draw.ts`, Canvas 2D): each layer projected through the camera
+  onto a see-through layer the size of the output, strands as polylines whose alpha follows
+  them in steps (a strand's neighbouring pieces of the same alpha step, 16 steps of the
+  alpha's square root with a per-strand offset so no step lines up across strands, and of the
+  same width, in eighth pixels, are one stroke; a piece whose ends differ by more than a sixth
+  of the brightest keeps its gradient, alone, as a step there would line up across strands
+  seen end on). Strokes are never shared between strands: overlapping strands add up
+  (`lighter`), which one stroke over several would lose; then bloom in two levels (the layer drawn a
+  quarter and a twelfth of its size, blurred, added back over the sharp layer, `bloom` times
+  as strong); then `flash` (a warm white over everything). Randomness only from `seed`
+  (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
+  the preview, the editor and every export.
+- **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
+  numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
+  8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
+- **Picture.** Where nothing plays (the editing canvas, decks and designs, PNG, JPEG, PDF,
+  SVG, PPTX, the HTML export's static frame), the element is its `still` moment: the editing
+  canvas draws it and stores it as `poster` (a PNG, no undo step, `posterOf` the key it was
+  drawn for), as a 3D model's poster; a page drawn without the editor (the CLI's render and
+  exports) draws the still moment itself. An export that only takes pictures and finds no
+  poster leaves the element out with its notice.
+- **Preview** (`components/video/stage-lightfield.ts`, from `StageScene.svelte`): the stage
+  loads the drawing with `import()` when the scene shown has a light field, puts a canvas
+  over the element (its size on the stage times the device pixel ratio, at most 2048 a side)
+  and draws it at the element's clock for the stage's time on every seek and while playing.
+- **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
+  model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
+  size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or
+  on the page; MP4, WebM and GIF alike.
+- **HyperFrames and Remotion exports**: the poster as a picture, listed as left out (it does
+  not move there); no script is added.
+- **AI, the CLI and MCP** (the video op group, `agent/video-lightfield.ts`): `addLightField`
+  (a page, an optional box, default the whole scene, and the field), `setLightField` (the
+  field's fields given replace its own; `camera` merges) and `keyLightField` (one number's
+  keys by path; null removes them). `design read` lists a light field with its layers' kinds
+  and forms. The `video-motion` guide has a section on when to use one (hero, abstract, light
+  and energy shots; never behind text that must be read) with three recipes with numbers:
+  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
+- **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
+  about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
+  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
+- **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
+  export and the element's picture load `lightfield/draw.ts` with `import()`
+  (`tools/check-web-build.mjs`).
+
+Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capped and its
+keys kept to known paths`, `a keyframed number eases between its keys and holds outside them`;
+(`lightfield/forms.test.ts`) `each form puts its strands where its formula says`,
+`gather draws a layer into its centre and reveal 0 is a point`;
+(`lightfield/draw.test.ts`) `the same moment draws the same frame` (the canvas calls hashed),
+`a light field draws with lighter and two bloom levels`;
+(`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
+element's clock over its box`; (`export/video/lightfield.test.ts`) `a light field in a video
+is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLightField adds
+a light field filling the scene`, `keyLightField refuses an unknown path and clamps values`;
+(`e2e/web/video-lightfield.spec.ts`) `a light field plays in a video and the exported MP4's
+frames change`.

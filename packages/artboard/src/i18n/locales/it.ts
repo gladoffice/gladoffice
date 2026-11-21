@@ -2702,6 +2702,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'Modelli 3D',
   '3D model': 'Modello 3D',
+  'Light field': 'Light field',
   'Insert 3D model': 'Inserisci modello 3D',
   'Turn|3D model': 'Ruota',
   'View|3D model': 'Visualizza',
