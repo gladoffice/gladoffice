@@ -246,6 +246,8 @@ const targets: Record<string, Target> = {
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled website') },
+      // website documents only (docs/spec/editors/website-app.md, Website settings)
+      'Website settings…': { dialog: /^Website settings/ },
     },
   },
   pdf: {

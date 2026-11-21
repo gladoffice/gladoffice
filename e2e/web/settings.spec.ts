@@ -43,7 +43,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await button.click()
   const dialog = settingsDialog(page)
   await expect(dialog).toBeVisible()
-  await expect(page).toHaveURL(/#\/settings$/)
+  // a click opens it in place, as AI settings does, and leaves the address alone; the address
+  // itself opens it from a cold load, checked at the end (docs/spec/shell.md, Header › Settings)
   const heading = dialog.locator('#settings-home-heading')
   const descriptions = dialog.locator('#settings-home-descriptions')
   const middle = dialog.locator('#settings-middle-click')
