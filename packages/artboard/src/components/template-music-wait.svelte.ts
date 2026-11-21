@@ -5,11 +5,30 @@
 // as loading, and an export waits for them. Light: in every first open, nothing but state.
 import type { ArtboardDocument, AudioClip } from '../types'
 
-/** one apply's music still to come: its clips and the state that applied the template */
+/**
+ * one apply's music still to come: its clips, the state that applied the template, and the
+ * history then (its length and last state)
+ */
 export interface MusicWait {
   clips: readonly AudioClip[]
   base: ArtboardDocument
+  depth: number
+  before: ArtboardDocument | undefined
 }
+
+/**
+ * whether the music of `wait` still has a state to join (as components/video/template-music.ts
+ * joins it): the applied state is current or in the history, or a sync without an undo step
+ * replaced it and no step was made or undone since
+ */
+export const waitJoins = (
+  wait: MusicWait,
+  doc: ArtboardDocument,
+  past: readonly ArtboardDocument[],
+): boolean =>
+  doc === wait.base ||
+  past.includes(wait.base) ||
+  (past.length === wait.depth && past.at(-1) === wait.before)
 
 class Wait {
   /** the latest apply's music still loading, if any (a later apply replaces it); raw, so
@@ -20,14 +39,18 @@ export const templateMusicWait = new Wait()
 
 let pending: Promise<unknown>[] = []
 
-/** `clips` shown loading from now until `job` settles (it adds them, or gives up) */
+/**
+ * `clips` shown loading from now until `job` settles (it adds them, or gives up); `base` and
+ * `past`: the editor's state and history as the apply left them
+ */
 export function waitForTemplateMusic(
   clips: readonly AudioClip[],
   base: ArtboardDocument,
+  past: readonly ArtboardDocument[],
   job: Promise<unknown>,
 ): void {
   if (!clips.length) return
-  const wait: MusicWait = { clips, base }
+  const wait: MusicWait = { clips, base, depth: past.length, before: past.at(-1) }
   templateMusicWait.current = wait
   const settled = job.then(
     () => undefined,

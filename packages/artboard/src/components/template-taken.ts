@@ -6,6 +6,7 @@
 // a first open (check-web-build bans video code there); it is UI code, so not in utils/
 // (check:layers).
 import type { ArtboardDocument, AudioClip } from '../types'
+import { editor } from '../store/editorStore.svelte'
 import { waitForTemplateMusic } from './template-music-wait.svelte'
 
 /**
@@ -20,7 +21,7 @@ export function startTemplateMusic(
   const job = Promise.all([import('./video/template-music'), import('../agent/video-audio')]).then(
     ([m, { templatePieceAudio }]) => m.addTemplateMusic(music, apply, templatePieceAudio(music)),
   )
-  waitForTemplateMusic(music, apply.base, job)
+  waitForTemplateMusic(music, apply.base, editor.past, job)
 }
 
 export function videoTemplateTaken(

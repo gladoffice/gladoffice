@@ -240,8 +240,9 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     template is applied the Music lane shows it at its place, its name on the same block,
     dimmed and pulsing with a spinner, busy, not selectable
     (`components/template-music-wait.svelte.ts`, `components/template-taken.ts`
-    `startTemplateMusic`, for every music the template takes on use), and while the state
-    that applied the template is in the history. Play started before it is ready plays the
+    `startTemplateMusic`, for every music the template takes on use), while the music still
+    has a state to join (`waitJoins`: the applied state is current or in the history, or a
+    sync without an undo step replaced it and no step was made or undone since). Play started before it is ready plays the
     rest, and the clip joins the sound at the playhead when it arrives (`previewAudio().join`:
     any clip that joins the document while it plays is scheduled from the playhead). An
     export (the Export dialog, the workspace control's `exportAs`) waits for it first, so a
@@ -253,7 +254,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     was undone before it arrived, or another template was applied since (a token from
     `templateApplied`, `editor.amendFrom`); the document is then unsaved. Tests: `shows the
 template music clip loading in its lane at once, until it joins`, `an undone apply shows no
-loading music` (`components/template-taken.test.ts`), `a clip that joins while playing is
+loading music`, `a sync without an undo step keeps the music loading, a new step drops it`
+(`components/template-taken.test.ts`), `a clip that joins while playing is
 scheduled from the playhead` (`video/preview-audio.test.ts`), `an export waits for the
 template music and exports it` (`components/dialogs/ExportDialog-motion.test.ts`), `renders a
 library piece only as far as the clip plays` (`agent/video-audio.test.ts`), `renders a library

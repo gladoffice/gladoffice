@@ -110,7 +110,7 @@ it('an export waits for the template music and exports it', async () => {
       d.audio = [...(d.audio ?? []), { ...tune, src: 'data:audio/mpeg;base64,AA==' }]
     })
   })
-  waitForTemplateMusic([tune], base, job)
+  waitForTemplateMusic([tune], base, editor.past, job)
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
   await new Promise((r) => setTimeout(r, 20))
   // nothing is exported while the music renders

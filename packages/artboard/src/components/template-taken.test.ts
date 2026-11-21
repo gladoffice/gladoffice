@@ -108,3 +108,19 @@ it('an undone apply shows no loading music', async () => {
   held.finish!()
   await templateMusicReady()
 })
+
+it('a sync without an undo step keeps the music loading, a new step drops it', async () => {
+  video()
+  startTemplateMusic([MUSIC], { token: templateApplied(), base: editor.doc })
+  // text measured after the first draw replaces the applied state without a step
+  editor.mapDocument((d) => void (d.name = 'Measured'), { noHistory: true })
+  flushSync()
+  expect(loading()).not.toBeNull()
+  // a step made since: the music would not join it (components/video/template-music.ts)
+  editor.mapDocument((d) => void (d.name = 'Edited'))
+  flushSync()
+  expect(loading()).toBeNull()
+  await vi.waitFor(() => expect(held.finish).toBeTypeOf('function'), { timeout: 20_000 })
+  held.finish!()
+  await templateMusicReady()
+})
