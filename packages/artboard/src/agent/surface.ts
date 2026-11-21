@@ -38,6 +38,7 @@ import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
+import { videoTemplateTaken } from '../components/video/template-taken'
 import {
   contentDeck,
   decidedRoles,
@@ -1302,15 +1303,7 @@ export function createArtboardAgentSurface(
               takeTemplate(d as ArtboardDocument, template, store.untitledName),
             )
             edit(run.id, () => install(next))
-            const apply = { token: templateApplied(), base: store.doc }
-            if (music.length)
-              void import('../components/video/template-music').then((m) =>
-                m.addTemplateMusic(music, apply),
-              )
-            if (store.doc.kind === 'video')
-              void import('../components/video/state.svelte').then(({ timeline }) =>
-                timeline.rewind(),
-              )
+            videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
             store.setPageIndex(0)
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)

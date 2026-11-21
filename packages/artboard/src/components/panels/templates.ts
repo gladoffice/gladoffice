@@ -19,6 +19,7 @@ import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../
 import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
+import { videoTemplateTaken } from '../video/template-taken'
 
 // ───────────────────────────── apply template
 
@@ -58,11 +59,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     const music = templateMusicFor(editor.doc, template)
     // undoable, unlike loading a new document
     editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
-    const apply = { token: templateApplied(), base: editor.doc }
-    if (music.length)
-      void import('../video/template-music').then((m) => m.addTemplateMusic(music, apply))
-    if (editor.doc.kind === 'video')
-      void import('../video/state.svelte').then(({ timeline }) => timeline.rewind())
+    videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
     editor.setPageIndex(0)
     editor.fit()
   } else {
