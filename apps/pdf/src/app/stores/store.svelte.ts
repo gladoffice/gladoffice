@@ -11,7 +11,7 @@ type SetState<S> = (
   replace?: boolean,
 ) => void;
 
-export interface Store<S> {
+interface Store<S> {
   getState(): S;
   setState: SetState<S>;
   subscribe(listener: Listener<S>): () => void;
