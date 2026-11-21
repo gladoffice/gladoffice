@@ -38,12 +38,49 @@ import {
 
 type Range = readonly [number, number, number] | readonly [number, number, number, 'int']
 
-/** a number of the table: its range, and what it is for */
-const number = (range: Range, what: string) =>
+/** a number of the table: its range, its unit, and what it is for */
+const number = (range: Range, unit: string, what: string) =>
   (range[3] === 'int' ? z.number().int() : z.number())
     .min(range[0])
     .max(range[1])
-    .describe(`${range[0]} to ${range[1]}: ${what}`)
+    .describe(`${range[0]} to ${range[1]} ${unit}: ${what}`)
+
+/**
+ * each layer number's unit (world units: 1 unit at the origin is 1 px of a 1080 px frame from
+ * the default camera)
+ */
+const LAYER_UNIT: Record<LayerParam, string> = {
+  count: 'count',
+  points: 'count',
+  length: 'units',
+  reveal: 'fraction',
+  amp: 'units',
+  freq: 'multiple',
+  phase: 'radians',
+  flow: 'radians a second',
+  phaseSpread: 'radians',
+  spread: 'units (rings, dust: a fraction)',
+  twist: 'radians per 1000 units (vortex: turns)',
+  spin: 'radians',
+  turn: 'degrees a second',
+  radius: 'units',
+  depth: 'units',
+  tilt: 'degrees',
+  wobble: 'units',
+  stagger: 'fraction',
+  gather: 'fraction',
+  blast: 'units',
+  twinkle: 'fraction',
+  size: 'px (glow: units)',
+  width: 'px of a 1080 px frame',
+  alpha: 'multiple',
+  x: 'units',
+  y: 'units',
+  z: 'units',
+  rx: 'degrees',
+  ry: 'degrees',
+  rz: 'degrees',
+}
 
 /** the kinds that read a layer number, with their defaults: "strands 120, dust 400" */
 const defaults = (p: LayerParam) =>
@@ -68,7 +105,11 @@ const layerSchema = z
     ...(Object.fromEntries(
       (Object.keys(LAYER_PARAMS) as LayerParam[]).map((p) => [
         p,
-        number(LAYER_PARAMS[p].range, `${LAYER_PARAMS[p].use} (default ${defaults(p)})`).optional(),
+        number(
+          LAYER_PARAMS[p].range,
+          LAYER_UNIT[p],
+          `${LAYER_PARAMS[p].use} (default ${defaults(p)})`,
+        ).optional(),
       ]),
     ) as Record<LayerParam, z.ZodOptional<z.ZodNumber>>),
   })
@@ -77,7 +118,9 @@ const layerSchema = z
 const keySchema = z
   .object({
     at: z.number().min(0).describe("ms on the element's clock"),
-    value: z.number().describe("the number then (clamped to the path's range)"),
+    value: z
+      .number()
+      .describe("the number then, in the path's own unit; any, clamped to the path's range"),
     ease: z
       .string()
       .optional()
@@ -94,7 +137,11 @@ const keysSchema = z
   .describe(`at most ${MAX_KEYS} keys; before the first and after the last the value holds`)
 
 const cameraNumber = (k: keyof typeof CAMERA_PARAMS, what: string) =>
-  number(CAMERA_PARAMS[k], `${what} (default ${CAMERA_PARAMS[k][2]})`)
+  number(
+    CAMERA_PARAMS[k],
+    k === 'fov' || k === 'roll' ? 'degrees' : 'units',
+    `${what} (default ${CAMERA_PARAMS[k][2]})`,
+  )
 const CAMERA_WHAT: Record<keyof typeof CAMERA_PARAMS, string> = {
   x: 'the camera',
   y: 'the camera (up is +y)',
@@ -130,7 +177,9 @@ const FIELD_WHAT: Record<keyof typeof FIELD_PARAMS, string> = {
 const fieldShape = (patch: boolean) => {
   const opt = <T extends z.ZodType>(t: T) => (patch ? t.nullable().optional() : t.optional())
   return {
-    seed: opt(z.number().int().min(0).describe('the seed of every random choice (default 1)')),
+    seed: opt(
+      z.number().int().min(0).describe('0 or more: the seed of every random choice (default 1)'),
+    ),
     still: opt(
       z.number().min(0).describe("ms on its clock the element's picture shows (default 0)"),
     ),
@@ -144,7 +193,13 @@ const fieldShape = (patch: boolean) => {
     ...(Object.fromEntries(
       (Object.keys(FIELD_PARAMS) as (keyof typeof FIELD_PARAMS)[]).map((k) => [
         k,
-        opt(number(FIELD_PARAMS[k], `${FIELD_WHAT[k]} (default ${FIELD_PARAMS[k][2]})`)),
+        opt(
+          number(
+            FIELD_PARAMS[k],
+            k === 'flash' ? 'fraction' : 'multiple',
+            `${FIELD_WHAT[k]} (default ${FIELD_PARAMS[k][2]})`,
+          ),
+        ),
       ]),
     ) as Record<keyof typeof FIELD_PARAMS, z.ZodOptional<z.ZodNumber>>),
     keys: opt(
