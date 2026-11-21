@@ -118,7 +118,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 6. Splitting a Svelte component: a child's CSS loads before the parent's, so a specificity tie flips to the parent; compare compiled selectors before and after, and run the visual-diff harness (e2e/web/visual-diff.spec.ts).
 7. Splitting a module: a module-level `let` stays one binding in one module, and no top-level statement may read a sibling inside an import cycle; keep the old path as the re-export entry so imports and `vi.mock` paths keep working.
 8. Builds and E2E runs go through the shared locks (`flock ../tmp/build.lock`, `../tmp/e2e.lock`); workers never build; every Playwright run uses `--workers=1`.
-9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open request budget in kindBuild must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
+9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open time budget in kindBuild (`firstOpenMs`) must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
 10. Test helpers and fixtures are never package exports; upstream engine packages keep upstream's `exports`; publishable packages are packed by `bun run pack:packages`, never by editing package.json for publishing.
 11. E2E selectors use component classes or data attributes, never styling utility classes (the Tailwind removal broke 14 tests that selected `group`).
 
