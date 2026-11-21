@@ -54,7 +54,7 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
   const doc = createDocument({ name: 'Silk', width: 1920, height: 1080 })
   doc.kind = 'video'
   const scene = doc.pages[0]!
-  scene.advanceAfter = 2000
+  scene.advanceAfter = 4000
   scene.background = '#070a1c'
   const field: LightFieldElement = {
     id: 'silk',
@@ -93,17 +93,18 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
   )
   const frame = await editor(page, 'design')
   const timeline = frame.locator('[data-video-timeline]')
-  await expect(timeline.locator('[data-clock]')).toHaveText('0:00.0 / 0:02.0')
+  await expect(timeline.locator('[data-clock]')).toHaveText('0:00.0 / 0:04.0')
 
-  // the preview: the stage draws the light field over the element and it changes as it plays
-  // the stage draws the field at the playhead before playing; the frame then changes as it
-  // plays (taken before Play, so a slow start cannot let the 2 s scene end unseen)
+  // the stage draws it over the element and its frame changes while it plays (two different
+  // frames seen; the scene lasts 4 s so a slow start under load still leaves it playing)
   const play = timeline.getByRole('button', { name: 'Play', exact: true })
+  await play.click()
   const stage = frame.locator('.stage-scene canvas[data-lightfield-clip]').first()
   await expect(stage).toBeAttached({ timeout: 30_000 })
-  const first = await stagePixels(frame)
-  await play.click()
-  await expect.poll(() => stagePixels(frame), { timeout: 10_000 }).not.toBe(first)
+  const seen = new Set<string>()
+  await expect
+    .poll(async () => seen.add(await stagePixels(frame)).size, { timeout: 10_000 })
+    .toBeGreaterThan(1)
   // something is drawn at all
   expect(Number((await stagePixels(frame)).split(':')[1])).toBeGreaterThan(0)
   await expect(play).toBeVisible({ timeout: 10_000 })
@@ -138,7 +139,7 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
         const canvas = (await sink.getCanvas(t))!.canvas as HTMLCanvasElement
         return [...canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data]
       }
-      const [early, late] = [await at(0.2), await at(1.8)]
+      const [early, late] = [await at(0.2), await at(3.6)]
       let changed = 0
       let lit = 0
       for (let i = 0; i < early.length; i += 4) {
@@ -162,7 +163,7 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
     { b64: bytes.toString('base64') },
   )
   expect(got.mime).toContain('video/mp4')
-  expect(got.duration).toBeCloseTo(2, 0)
+  expect(got.duration).toBeCloseTo(4, 0)
   expect(got.lit).toBeGreaterThan(0.005)
   expect(got.changed).toBeGreaterThan(0.005)
 })

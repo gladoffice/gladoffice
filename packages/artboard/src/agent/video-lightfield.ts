@@ -108,7 +108,13 @@ const targetSchema = z
       .max(80)
       .optional()
       .describe('its font family, one the document uses (default Inter)'),
-    weight: z.number().int().min(100).max(900).optional().describe('100 to 900 (default 700)'),
+    weight: z
+      .number()
+      .int()
+      .min(100)
+      .max(900)
+      .optional()
+      .describe('100 to 900, the font weight level (default 700)'),
     size: z
       .number()
       .min(4)
@@ -127,9 +133,9 @@ const targetSchema = z
       .optional()
       .describe('a picture or SVG as a data URL (its opaque pixels); never a web address'),
     width: z.number().min(1).optional().describe("the picture's box, units (default 540 high)"),
-    height: z.number().min(1).optional(),
-    x: z.number().optional().describe("units from the layer's centre"),
-    y: z.number().optional().describe("units from the layer's centre, up +y"),
+    height: z.number().min(1).optional().describe("the picture's box, units, at least 1"),
+    x: z.number().optional().describe("units from the layer's centre, any (default 0)"),
+    y: z.number().optional().describe("units from the layer's centre, up +y, any (default 0)"),
   })
   .strict()
   .describe('a text or a picture (one of the two)')
