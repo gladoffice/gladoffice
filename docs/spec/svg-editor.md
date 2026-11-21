@@ -281,7 +281,7 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   bars and hex field are the suite's picker core (@gladoffice/ui `HsvPicker` and `HexField`,
   architecture.md, Colour picker core), loaded on the first opening, not with the editor;
   the popover is placed again once they are in (`the colour controls load on the first
-  opening`).
+opening`).
 - **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
@@ -859,8 +859,9 @@ format: [svg-asset-library.md](svg-asset-library.md).
   (`artworkStill`) in every still export, as Artwork in Design and Video says; nothing
   new is built for it. Edit in the SVG Vector editor works on it as on any SVG picture.
 - **The AI** (the artboard's agent surface, Design, Slides, Website & App and Video):
-  `svg_asset_search` (`query`; up to 20 hits: `id`, `name`, `tags`, `animated`,
-  `aspect`) and `svg_asset_insert` (`asset`; `id`, an image element whose picture it
+  `svg_asset_search` (`query`; up to 20 hits: `id`, `name`, `tags`, `style` (a library
+  asset's), `animated`, `aspect`; the set styles' assets first; its description gives the
+  owner's rule for people, svg-asset-library.md 4, The AI and the people sets) and `svg_asset_insert` (`asset`; `id`, an image element whose picture it
   becomes, cropped as `picture_replace` does; else a new picture element on the current
   page, centred, `width` px wide, default 40 % of the page) as one undo step. They are
   offered in every build, like the source.
@@ -894,10 +895,12 @@ pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset
   loads its template counts (idle, not in the first paint). With `FEATURE_SVG` off there is no SVG card.
 - **Acceptance:** (`apps/svg/src/samples.test.ts`) `assets load with names and tags in the
 reader's language`, `search finds every word in the names or tags, in the reader's
-language or English`, `every asset says whether it moves, as its file does`, `an asset file
+language or English`, `a search with words lists the set styles' assets first, each group in
+its own order`, `every asset says whether it moves, as its file does`, `an asset file
 is fetched with a name in the reader's language`; (`packages/artboard`)
   `an SVG asset is placed as a new svg picture with its own bytes`, `an SVG asset fills the
-selected placeholder`, `svg_asset_search finds assets by name and tag`,
+selected placeholder`, `svg_asset_search finds assets by name and tag`, `svg_asset_search puts the set styles' people
+first, names each hit's style and gives the rule for people`,
   `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
 an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
   `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`, `the svg

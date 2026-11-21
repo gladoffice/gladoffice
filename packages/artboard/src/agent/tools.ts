@@ -194,7 +194,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'svg_asset_search',
-        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit): every query word matches names or tags. Each hit: id, name, tags, animated (it moves: plays in shows, videos and websites, still in other exports), aspect. Then svg_asset_insert.',
+        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit): every query word matches names or tags. Each hit: id, name, tags, style (a library asset), animated (it moves: plays in shows, videos and websites, still in other exports), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both. Users still see and can use the old people in the library. Hits of the new sets come first.',
         {
           type: 'object',
           properties: {

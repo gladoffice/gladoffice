@@ -286,6 +286,16 @@ page for the credits (section 14, Credits).
 Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). Each
 asset of a set style records its source (section 14, Provenance of the set styles).
 
+**The AI and the people sets** (owner decision, 2026-11-21). The owner's words:
+"需要人物时，先用新的四套；不建议使用旧的，只有新的里没有合适的角色、职业或风格，并且旧的角色/职业和风格都匹配，才用旧的。用户自己在素材库里照样能看到、能用旧人物。"
+In English, as the AI is told (the `svg_asset_search` description, svg-editor.md, SVG
+assets): for people, use the four new sets first; an old people style is a fallback, used
+only when no new set has a fitting character, profession or style and the old one matches
+both. Users still see and use the old people in the library: no old people asset is
+deleted or hidden, and an old set may be deleted only when every character in it has a
+one-to-one replacement. A search with words lists the assets of the set styles first, each
+group in its own order (`searchSvgAssets`), and each hit names its `style`.
+
 ## 5. Categories and the scale chart
 
 Categories (about 1,200 in all): `people` (people and characters, ~250), `animals`
@@ -1211,8 +1221,10 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   bundle is fetched at most once a session (a failed request is tried again on the next
   use). Names and tags come from
   `translations/<lang>.json` (English for `en`, a language without a file, a failed load
-  and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
-  the names or tags, the reader's language or English).
+  and any id or tag the file lacks). `searchSvgAssets` finds every query word in the names
+  or tags (the reader's language or English) and, for a query with words, lists the assets
+  of the set styles first, each group in its own order (section 4, The AI and the people
+  sets).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
   **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, the four
   set styles Humaaans, Open Peeps, Kenney Toon and Kenney Shape (section 4; their names are

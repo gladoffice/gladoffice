@@ -903,10 +903,11 @@ export function createArtboardAgentSurface(
           const { loadSvgAssets, searchSvgAssets } = await svgSamples()
           const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
             .slice(0, n)
-            .map(({ id, name, tags, animated, width, height }) => ({
+            .map(({ id, name, tags, style, animated, width, height }) => ({
               id,
               name,
               tags,
+              style,
               animated,
               aspect: Math.round((width / height) * 100) / 100,
             }))
