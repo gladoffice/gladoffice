@@ -2797,10 +2797,25 @@
                       "minItems": 1,
                       "type": "array"
                     },
+                    "converge": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "count": {
                       "maximum": 30000,
                       "minimum": 1,
                       "type": "integer"
+                    },
+                    "curl": {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "curlScale": {
+                      "maximum": 5000,
+                      "minimum": 20,
+                      "type": "number"
                     },
                     "depth": {
                       "maximum": 100000,
@@ -2826,6 +2841,54 @@
                       "minimum": 0,
                       "type": "number"
                     },
+                    "from": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "front": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
                     "gather": {
                       "maximum": 1,
                       "minimum": 0,
@@ -2848,6 +2911,11 @@
                       "maximum": 100000,
                       "minimum": 0,
                       "type": "number"
+                    },
+                    "octaves": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "type": "integer"
                     },
                     "phase": {
                       "maximum": 100000,
@@ -2889,6 +2957,11 @@
                       "minimum": -3600,
                       "type": "number"
                     },
+                    "scatter": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "shape": {
                       "enum": [
                         "sphere",
@@ -2908,6 +2981,11 @@
                       "minimum": -100000,
                       "type": "number"
                     },
+                    "spiral": {
+                      "maximum": 50,
+                      "minimum": -50,
+                      "type": "number"
+                    },
                     "spread": {
                       "maximum": 100000,
                       "minimum": -100000,
@@ -2918,8 +2996,61 @@
                       "minimum": 0,
                       "type": "number"
                     },
+                    "swirl": {
+                      "maximum": 5000,
+                      "minimum": -5000,
+                      "type": "number"
+                    },
                     "tilt": {
                       "maximum": 180,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "to": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "trail": {
+                      "maximum": 0.5,
                       "minimum": 0,
                       "type": "number"
                     },
@@ -2941,6 +3072,11 @@
                     "width": {
                       "maximum": 40,
                       "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "wind": {
+                      "maximum": 8,
+                      "minimum": 0,
                       "type": "number"
                     },
                     "wobble": {
@@ -5335,10 +5471,25 @@
                       "minItems": 1,
                       "type": "array"
                     },
+                    "converge": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "count": {
                       "maximum": 30000,
                       "minimum": 1,
                       "type": "integer"
+                    },
+                    "curl": {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "curlScale": {
+                      "maximum": 5000,
+                      "minimum": 20,
+                      "type": "number"
                     },
                     "depth": {
                       "maximum": 100000,
@@ -5364,6 +5515,54 @@
                       "minimum": 0,
                       "type": "number"
                     },
+                    "from": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "front": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
                     "gather": {
                       "maximum": 1,
                       "minimum": 0,
@@ -5386,6 +5585,11 @@
                       "maximum": 100000,
                       "minimum": 0,
                       "type": "number"
+                    },
+                    "octaves": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "type": "integer"
                     },
                     "phase": {
                       "maximum": 100000,
@@ -5427,6 +5631,11 @@
                       "minimum": -3600,
                       "type": "number"
                     },
+                    "scatter": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "shape": {
                       "enum": [
                         "sphere",
@@ -5446,6 +5655,11 @@
                       "minimum": -100000,
                       "type": "number"
                     },
+                    "spiral": {
+                      "maximum": 50,
+                      "minimum": -50,
+                      "type": "number"
+                    },
                     "spread": {
                       "maximum": 100000,
                       "minimum": -100000,
@@ -5456,8 +5670,61 @@
                       "minimum": 0,
                       "type": "number"
                     },
+                    "swirl": {
+                      "maximum": 5000,
+                      "minimum": -5000,
+                      "type": "number"
+                    },
                     "tilt": {
                       "maximum": 180,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "to": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "trail": {
+                      "maximum": 0.5,
                       "minimum": 0,
                       "type": "number"
                     },
@@ -5479,6 +5746,11 @@
                     "width": {
                       "maximum": 40,
                       "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "wind": {
+                      "maximum": 8,
+                      "minimum": 0,
                       "type": "number"
                     },
                     "wobble": {
