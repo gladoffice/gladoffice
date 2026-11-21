@@ -9,7 +9,9 @@ const narrowBar = (page: Page) => page.locator('#bar-menu-button').isVisible()
 /** opens the Menu and returns its list */
 export async function openBarMenu(page: Page): Promise<Locator> {
   const list = page.locator('#bar-menu-list')
-  if (!(await list.isVisible())) await page.locator('#bar-menu-button').click()
+  // a closing Menu stays painted through its exit, so ask the button whether it is open
+  const button = page.locator('#bar-menu-button')
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click()
   await expect(list).toBeVisible()
   return list
 }
@@ -18,7 +20,8 @@ export async function openBarMenu(page: Page): Promise<Locator> {
 export async function openBarSubmenu(page: Page, id: 'info' | 'language'): Promise<Locator> {
   const list = await openBarMenu(page)
   const submenu = page.locator(`#bar-menu-${id}`)
-  if (!(await submenu.isVisible())) await list.locator(`[aria-controls="bar-menu-${id}"]`).click()
+  const row = list.locator(`[aria-controls="bar-menu-${id}"]`)
+  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
   await expect(submenu).toBeVisible()
   return submenu
 }
