@@ -107,6 +107,8 @@ function editor(extra: SearchCommand[] = []) {
   async function open() {
     button.click()
     await until(() => expect(document.activeElement).toBe(field()), WAIT)
+    // the field takes the focus at once; the rows follow when the index is read
+    await until(() => expect(rows().length).toBeGreaterThan(0), WAIT)
   }
   function type(text: string) {
     const input = field()!
