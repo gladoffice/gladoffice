@@ -119,7 +119,7 @@ export default {
   deleteBar: 'Takt löschen',
   addEditChord: 'Akkord hinzufügen/bearbeiten',
   keyboardShortcuts:
-    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; L: Liedtext; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
+    'A–G: Note eingeben; 1–7: Notenwert; Hoch/Runter: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; L: Liedtext; ⌥Hoch/Runter: Spur wechseln; Leertaste: abspielen oder pausieren.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Wähle einen Notenwert und klicke dann ins Notensystem, um Noten zu schreiben, oder tippe A–G. Ziehe eine Note, um ihre Tonhöhe zu ändern.',
@@ -594,7 +594,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Probleme',
   shortcutsHelp: 'Tastaturkürzel',
-  searchCommands: 'Search commands',
+  searchCommands: 'Befehle suchen',
   pasteAsNewBars: 'Als neue Takte einfügen',
   pasteNothing: 'Kopieren Sie zuerst Noten oder Takte und fügen Sie sie dann ein.',
   // owner decision #5, 2026-11-14

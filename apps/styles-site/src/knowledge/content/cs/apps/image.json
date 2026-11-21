@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` a soubory RAW z fotoaparátů (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se otevřou a Uložit zapíše PNG vedle originálu."
     },
     {
-      "label": "Kvalita",
-      "text": "Uložit jako JPEG, WebP nebo AVIF požádá o kvalitu od 1 do 100 a ukáže výslednou velikost souboru. Začíná na 90, u AVIF na 60."
+      "label": "Možnosti uložení",
+      "text": "Příkaz Uložit jako ukáže možnosti vybraného formátu i výslednou velikost souboru ještě před uložením."
     },
     {
       "label": "Největší obrázek",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Nový obrázek",
-      "text": "Bílý, 1200 × 800 px."
+      "text": "Na úvodní kartě nastavíte šířku a výšku (až 4096 px nebo jednu z pěti předvoleb) a bílé či průhledné pozadí."
+    },
+    {
+      "label": "Přiblížení",
+      "text": "Od 10 % do 3200 %. Ctrl+kolečko nebo sevření či roztažení prstů změní měřítko kolem ukazatele. Ctrl+= a Ctrl+− mění měřítko po krocích, Ctrl+0 přizpůsobí celý obrázek oknu, Ctrl+Alt+0 jej přizpůsobí šířce okna a Ctrl+Alt+1 jej zobrazí při 100 %."
+    },
+    {
+      "label": "Zpět",
+      "text": "Panel Historie uvádí názvy posledních 100 kroků. Kliknutím na krok se k němu vrátíte."
     },
     {
       "label": "Také uvnitř dalších aplikací",
-      "text": "**Upravit obrázek** u obrázku v aplikacích Dokument, Tabulka, Prezentace, Design, Web a aplikace a PDF otevře stejný editor."
+      "text": "Příkaz **Upravit obrázek** otevře stejný editor u obrázku v aplikacích Dokument, Tabulka, Prezentace, Návrh, Web a aplikace a PDF. Volbou **Otevřít na nové kartě** přesunete úpravy na kartu Obrázek; příkaz Uložit pak obrázek vrátí na původní místo."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Vrstvy, masky a režimy prolnutí",
-      "text": "Přidávejte, duplikujte, přeuspořádávejte, skrývejte a slučujte vrstvy, každou s vlastním krytím. Vrstvy mohou mít masky, 16 režimů prolnutí, skupiny a vrstvy úprav."
+      "title": "Vrstvy, masky a styly vrstev",
+      "text": "Vrstvy můžete přidávat, duplikovat, přesouvat, skrývat, seskupovat i slučovat. Každá má vlastní krytí a jeden ze 16 režimů prolnutí. Můžete používat masky a vrstvy úprav. Příkaz **Styl vrstvy** přidá vržený stín, obrys, vnější záři nebo překrytí barvou; efekt se zachová i při dalších úpravách."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retušujte a odstraňujte objekty",
-      "text": "Razítko, Retušovací štětec, Bodový retušovací štětec, Záplata a Výplň podle obsahu. Obkreslete objekt a vyplní se ze zbytku obrázku."
+      "text": "K dispozici máte Klonovací razítko, Retušovací štětec, Bodový retušovací štětec, Záplata a Výplň podle obsahu. Vyberte oblast a Výplň podle obsahu ji obnoví z okolní textury v plném rozlišení."
     },
     {
-      "glyph": "crop",
-      "title": "Ořez, transformace a deformace",
-      "text": "Ořízněte na volný nebo pevný poměr stran a narovnejte až o 45°. Překlopte, otočte o 90°, změňte měřítko nebo tažením čtyř rohů změňte perspektivu. Deformace mřížkou ohýbá obrázek pomocí bodů a Filtr › Zkapalnit jej posouvá, víří, smršťuje a nafukuje."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Barevné úpravy",
-      "text": "Nabídka Obrázek obsahuje Jas/Kontrast, Odstín/Sytost, Křivky, Úrovně, Vyvážení barev, Černobílá, Práh, Mapa přechodu, Invertovat barvy a Odbarvit, s živým náhledem. Většina funguje i jako vrstvy úprav, které lze později měnit. Nabídka Filtr přidává Gaussovské rozostření, Maska doostření, Přidat šum, Redukovat šum a Mozaika."
+      "glyph": "sparkles",
+      "title": "Výplň pomocí AI k odstranění objektů a vad",
+      "text": "V možnostech Výplně podle obsahu nebo Bodového retušovacího štětce zapněte **AI** a vyberte nebo přetřete, co chcete odstranit. Vestavěný model (MI-GAN) oblast vyplní a naváže na čáry a hrany, které jí procházejí. Obyčejná výplň texturou je může přerušit. Nástroj se hodí na malé a střední oblasti. Velká vyplněná plocha na velké fotografii bývá méně ostrá, proto v takovém případě **AI** vypněte."
     },
     {
       "glyph": "scissors",
       "title": "Odstraňte pozadí",
-      "text": "Obrázek › Odstranit pozadí vyřízne objekt na vašem zařízení. Barvy si zachovají plné rozlišení."
+      "text": "Příkaz **Obrázek › Odstranit pozadí…** otevře dialog. **Odstranit jedním kliknutím** najde hlavní objekt pomocí vestavěného modelu (U²-Net) a zbytek odstraní. **Podle barvy** vymaže barvu, na kterou kliknete, bez modelu. Výřez zachová plné rozlišení vrstvy. **Výběr › Vybrat hlavní objekt** stejným modelem místo mazání vytvoří výběr."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Rozpoznat text (OCR)",
+      "text": "Příkaz **Obrázek › Rozpoznat text (OCR)…** přečte text ve výběru nebo v celém obrázku v jednom z 21 jazyků; angličtinu rozpozná vždy také. Výsledek zkopírujete jedním kliknutím. Volba **Přidat jako textové vrstvy** vytvoří pro každý řádek upravitelnou textovou vrstvu nad původním obrázkem na stejném místě. Zvolený jazyk se uloží a předvyplní se i v OCR aplikace PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Oříznutí, otočení, změna velikosti a deformace",
+      "text": "Ořízněte obrázek s volným nebo pevným poměrem stran a vyrovnejte jej až o 45°. Příkaz **Obrázek › Otočit o zadaný úhel…** otočí obrázek o libovolný úhel a zvětší plátno tak, aby se na něj vešel. Rozměry upravíte příkazy Velikost obrázku…, Velikost plátna… a Přizpůsobit plátno obsahu. S nástrojem Přesun můžete pomocí volby **Transformovat** (Ctrl+Alt+Shift+T) změnit měřítko vrstvy nebo tažením za rohy upravit perspektivu. **Deformovat** ji ohýbá pomocí mřížky; Filtr › Zkapalnit umožňuje části posunout, zkroutit, stáhnout či roztáhnout."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Úpravy barev a filtry",
+      "text": "Nabídka Obrázek obsahuje Jas/Kontrast, Odstín/Sytost, Křivky, Úrovně, Vyvážení barev, Černobíle, Fotografický filtr, Směšovač kanálů, Selektivní barvu, Teplotu a zabarvení, HSL podle barvy, Práh, Mapu přechodu, Invertovat barvy a Odbarvit. Výsledek vidíte průběžně. Většina voleb funguje i jako později upravitelné vrstvy úprav. Nabídka Filtr přidává rozostření, Doostření maskou, Horní propust, šum, Medián, Mozaiku, Reliéf a Najít hrany."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Klikněte a pište libovolným písmem ze seznamu, v libovolné velikosti a barvě, tučně či běžně, vodorovně nebo shora dolů, s obrysem a stínem. Text vytvoří vlastní vrstvu."
     },
     {
-      "glyph": "file-image",
-      "title": "Soubory Photoshop s vrstvami",
-      "text": "PSD se otevře s vrstvami, skupinami, maskami a režimy prolnutí a stejně se uloží zpět, včetně sloučeného obrázku."
+      "glyph": "film",
+      "title": "Animované GIF, APNG a WebP",
+      "text": "Animace se otevře jako pás snímků pod plátnem. U každého je prodleva v ms. Animaci můžete přehrát, zapnout **Průsvitku**, tažením změnit pořadí snímků, snímky přidat, přeskočit či smazat a nastavit opakování. Vrstvy mimo snímky jsou vidět ve všech snímcích. Příkaz **Vytvořit animaci** převádí vrstvy na snímky."
     },
     {
       "glyph": "images",
       "title": "Knihovna obrázků",
       "text": "Příkazem Soubor › Nový z knihovny obrázků… můžete v knihovně GladOffice hledat podle tématu, stylu nebo barvy či procházet tematické skupiny a vybraný obrázek otevřít na nové kartě. Tlačítko **Knihovna obrázků** i příkaz Obrázek › Vložit z knihovny obrázků vloží obrázek jako novou vrstvu."
-    },
-    {
-      "glyph": "history",
-      "title": "Panel Historie",
-      "text": "Každá změna je pojmenovaný krok a uchovává se posledních 100. Kliknutím na krok se k němu vrátíte."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Velikost a kvalita obrázku",
-      "text": "Obrázek › Velikost obrázku nastavuje šířku a výšku v pixelech nebo procentech, s volbou Zachovat proporce, a mění velikost všech vrstev v jednom kroku."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Ukládání a export",
       "list": [
         {
-          "text": "[PNG](formats/png) zachovává průhlednost a nic neztrácí."
+          "text": "[PNG](formats/png) zachová průhlednost a při volbě Plné barvy je bezeztrátový. Volba **Barvy** umožňuje zmenšit paletu z 256 až na 16 barev, případně zapnout **Rozklad barev**. Animace uložená jako PNG se stane souborem APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) se zapisuje na bílém pozadí, protože nemá průhlednost, v kvalitě zvolené v Uložit jako."
+          "text": "U formátů [JPEG](formats/jpg), [WebP](formats/webp) a [AVIF](formats/avif) lze nastavit Kvalitu od 1 do 100. Výchozí je 90, u AVIF 60. JPEG se ukládá na bílém pozadí, protože nepodporuje průhlednost. WebP nabízí také volbu **Bezeztrátově**."
         },
         {
-          "text": "[AVIF](formats/avif) se v každém prohlížeči zapisuje vlastním kodérem GladOffice, [WebP](formats/webp) kodérem prohlížeče."
+          "text": "AVIF a bezeztrátový WebP zapisuje GladOffice ve všech prohlížečích vlastními kodéry. Ztrátový WebP používá kodér prohlížeče."
         },
         {
-          "text": "Každý formát kromě [PSD](formats/psd) ukládá obrázek tak, jak jej vidíte, se sloučenými vrstvami."
+          "text": "[PSD](formats/psd) zachovává vrstvy, skupiny, masky a režimy prolnutí a přidává sloučenou kopii pro jiné programy. Při otevření PSD zůstávají tyto prvky zachovány. Všechny ostatní formáty kromě GIF uloží obrázek tak, jak ho vidíte, se sloučenými vrstvami."
         },
         {
-          "text": "[GIF](formats/gif) mění každou viditelnou vrstvu na snímek opakující se animace, zdola nahoru, po 100 ms. Soubor › Exportovat vrstvy jako obrázky uloží každou vrstvu jako PNG do jednoho ZIP."
+          "text": "[GIF](formats/gif) zachová prodlevy snímků a počet opakování animace. Každý snímek má 16 až 256 barev, případně s rozkladem barev. Z obrázku s běžnými vrstvami vznikne GIF přehrávaný ve smyčce, s jedním snímkem na viditelnou vrstvu. Soubor › Exportovat vrstvy jako obrázky… uloží každou vrstvu jako PNG do jednoho ZIPu."
         },
         {
-          "text": "[TIFF](formats/tiff) se zapisuje bez komprese, takže soubory jsou velké."
+          "text": "[TIFF](formats/tiff) se ukládá bez komprese, pokud v nabídce **Komprese** nezvolíte LZW nebo Deflate."
         },
         {
           "text": "[ICO](formats/ico) obsahuje obrázek ve velikostech 16, 32, 48 a 256 px, vždy přizpůsobený do čtverce. [BMP](formats/bmp) je 32bitový a nekomprimovaný. TGA je 32bitový, nebo 24bitový bez průhlednosti, s kompresí opakujících se hodnot."
@@ -128,10 +136,13 @@
           "text": "HEIC se otevře v Safari a v Chrome nebo Edge na Windows či macOS. Firefox a většina prohlížečů na Linux jej neotevřou."
         },
         {
-          "text": "WebP se zapisuje kodérem prohlížeče, který mají Chrome, Edge a Firefox. Safari jej nemá, takže soubor obsahuje data PNG pod názvem `.webp`."
+          "text": "Safari nemá kodér WebP, takže v tomto prohlížeči volba Uložit jako formát WebP nenabízí. WebP upravený v Safari se uloží jako PNG vedle původního souboru."
         },
         {
           "text": "JPEG XL se otevře jen tam, kde jej prohlížeč dekóduje, což dnes znamená Safari."
+        },
+        {
+          "text": "Pokud prohlížeč podporuje WebGPU, Výplň pomocí AI a Odstranit jedním kliknutím běží na grafické kartě. Jinak využívají pomalejší WebAssembly."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Změněný obrázek se uloží jen se svými pixely. Údaje fotoaparátu, poloha a barevné profily se nezapisují. Nezměněný obrázek se uloží stejně jako původní soubor."
         },
         {
-          "text": "Animovaný WebP, PNG nebo AVIF se otevře jako první snímek. Animovaný GIF se otevře se všemi snímky, ale jejich časování se nezachová."
+          "text": "Animovaný AVIF se otevře jen jako první snímek."
         },
         {
           "text": "Soubor RAW z fotoaparátu se otevře jako náhledový obrázek uložený fotoaparátem, nikoli jako úplná data RAW, a editor to oznámí."
+        },
+        {
+          "text": "Funkce Rozpoznat text funguje nejlépe u tištěného textu. Rozmazaný, drobný či ručně psaný text nebo text v jiném než zvoleném jazyce rozpoznává hůř."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "Otevírání obrázků OpenEXR a Radiance HDR se připravuje.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co si nástroje Výplň pomocí AI, Odstranit pozadí a Rozpoznat text stahují a odkud?",
+      "a": "Každý nástroj si při prvním použití jednou stáhne vlastní soubory z webu GladOffice a ponechá je v zařízení, aby fungoval bez připojení. Odstranit jedním kliknutím potřebuje asi 5 MB (model U²-Net o velikosti 2,4 MB a jeho běhové prostředí), Výplň pomocí AI asi 14 MB pro model MI-GAN a stejné prostředí. Rozpoznat text stáhne svůj modul a soubor pro zvolený jazyk, každý o velikosti přibližně 0,4 až 3 MB. Průběh stahování vidíte na ukazateli."
+    },
+    {
+      "q": "Potřebují nástroje AI klíč od poskytovatele AI?",
+      "a": "Ne. Výplň pomocí AI, Odstranit jedním kliknutím, Vybrat hlavní objekt a Rozpoznat text spouštějí modely vestavěné v GladOffice přímo ve vašem zařízení. Asistent AI je samostatná funkce: funguje jen s vaším klíčem od poskytovatele nebo s připojeným agentem a do té doby se nezobrazuje."
+    },
+    {
+      "q": "Kdy místo Výplně podle obsahu použít Výplň pomocí AI?",
+      "a": "Zapněte **AI**, pokud odstraňovaný objekt překrývá čáry nebo hrany, například když člověk stojí před plotem. U velkých ploch s texturou, jako je tráva či štěrk, a malých skvrn ji vypněte. Výplň texturou tam zachová plné rozlišení, zatímco model pracuje se čtvercem o straně 512 px kolem vybrané oblasti."
     }
   ],
   "related": [

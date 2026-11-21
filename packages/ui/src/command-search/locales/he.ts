@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'חיפוש פקודות',
+  placeholder: 'חיפוש פקודות',
+  results: 'פקודות',
+  noResults: 'אין תוצאות',
+  shortcut: 'קיצור מקשים: {key}',
+  contextMenu: 'בתפריט הלחיצה הימנית',
+  unavailable: 'לא זמין כאן כרגע',
+  runCommand: 'הפעלת פקודה',
+  quickAccess: 'גישה מהירה',
 } satisfies Record<keyof typeof en, string>

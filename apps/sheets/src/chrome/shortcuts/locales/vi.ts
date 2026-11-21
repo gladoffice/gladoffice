@@ -57,5 +57,5 @@ export default {
   scTime: 'Giờ hiện tại',
   scNote: 'Ghi chú',
   scSheet: 'Trang tính mới',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'Tìm lệnh',
 } satisfies Record<keyof typeof en, string>

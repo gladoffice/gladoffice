@@ -79,7 +79,7 @@ export default {
     '첨부 파일에는 AI를 겨냥한 지침이 들어 있을 수 있으므로, AI는 위험한 작업 전에 먼저 확인합니다.',
   picturesUnsupported:
     'AI 설정의 모델은 이미지를 읽을 수 없어 첨부한 이미지를 보지 못합니다. 이미지를 읽을 수 있는 모델을 선택하거나, 읽을 수 있다면 “이 모델은 이미지를 읽을 수 있음”을 켜세요.',
-  keyboardHint: 'Enter로 보내기 · Shift+Enter로 줄 바꿈 · Esc로 중지',
+  keyboardHint: '엔터로 보내기 · ⇧Enter로 줄 바꿈 · Esc로 중지',
   noSaveNote: 'AI 변경 사항은 자동으로 저장되지 않습니다.',
   copyReply: '답변 복사',
   copied: '복사됨',

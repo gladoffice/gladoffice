@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'ค้นหาคำสั่ง',
+  placeholder: 'ค้นหาคำสั่ง',
+  results: 'คำสั่ง',
+  noResults: 'ไม่พบผลลัพธ์',
+  shortcut: 'ปุ่มลัด: {key}',
+  contextMenu: 'ในเมนูคลิกขวา',
+  unavailable: 'ยังใช้ในส่วนนี้ไม่ได้',
+  runCommand: 'เรียกใช้คำสั่ง',
+  quickAccess: 'เข้าถึงด่วน',
 } satisfies Record<keyof typeof en, string>

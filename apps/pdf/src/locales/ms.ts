@@ -203,7 +203,7 @@ export default {
   'status.fitWidth': 'Muat pada lebar',
   'status.fitWidthHeight': 'Muat pada lebar dan ketinggian',
   'status.shortcuts': 'Pintasan papan kekunci',
-  'status.bar': 'Status bar',
+  'status.bar': 'Bar status',
   'dialogs.password.title': 'Kata laluan diperlukan',
   'dialogs.password.body': '"{name}" dilindungi. Masukkan kata laluan untuk membukanya.',
   'dialogs.password.wrong': 'Kata laluan tidak betul. Cuba lagi.',
@@ -853,8 +853,7 @@ export default {
   'addFiles.passwordWrong': 'Kata laluan salah. Cuba lagi.',
   'addFiles.thisDocument': 'Dokumen ini',
   'addFiles.remove': 'Alih keluar {name}',
-  'addFiles.reorder':
-    'Seret untuk menyusun semula, atau tekan Alt+Anak panah atas atau Alt+Anak panah bawah',
+  'addFiles.reorder': 'Seret untuk menyusun semula atau tekan ⌥↑ atau ⌥↓',
   'addFiles.blankCount': 'Bilangan halaman',
   'addFiles.blankSize': 'Saiz halaman',
   'addFiles.sizeCurrent': 'Sama seperti halaman semasa',

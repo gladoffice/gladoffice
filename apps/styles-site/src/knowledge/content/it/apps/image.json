@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` e file RAW di fotocamere (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) si aprono e Salva scrive un PNG accanto all'originale."
     },
     {
-      "label": "Qualità",
-      "text": "Salva con nome in JPEG, WebP o AVIF chiede una qualità da 1 a 100 e mostra le dimensioni risultanti. Parte da 90, o 60 per AVIF."
+      "label": "Opzioni di salvataggio",
+      "text": "Salva con nome mostra le opzioni del formato scelto e le dimensioni del file risultante prima di scriverlo."
     },
     {
       "label": "Immagine massima",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Nuova immagine",
-      "text": "Bianca, 1200 × 800 px."
+      "text": "Una scheda iniziale permette di impostare larghezza e altezza (fino a 4096 px, oppure con una delle cinque preimpostazioni) e uno sfondo bianco o trasparente."
+    },
+    {
+      "label": "Zoom",
+      "text": "Dal 10% al 3200%. Ctrl+rotellina o il gesto con due dita ingrandisce o riduce intorno al puntatore. Ctrl+= e Ctrl+− cambiano lo zoom a scatti, Ctrl+0 adatta l’immagine intera, Ctrl+Alt+0 la adatta in larghezza e Ctrl+Alt+1 la mostra al 100%."
+    },
+    {
+      "label": "Annulla",
+      "text": "Il pannello Cronologia elenca per nome gli ultimi 100 passaggi. Fai clic su un passaggio per tornarci."
     },
     {
       "label": "Anche dentro altre app",
-      "text": "**Modifica immagine** su un'immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app e PDF apre lo stesso editor."
+      "text": "Seleziona **Modifica immagine** su un’immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app o PDF per aprire lo stesso editor. **Apri in una nuova scheda** sposta la modifica in una scheda di Immagine. Salva da quella scheda per aggiornare l’immagine nel documento di origine."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Livelli, maschere e metodi di fusione",
-      "text": "Aggiungi, duplica, riordina, nascondi e unisci livelli, ciascuno con la sua opacità. I livelli possono avere maschere, 16 metodi di fusione, gruppi e livelli di regolazione."
+      "title": "Livelli, maschere e stili di livello",
+      "text": "Aggiungi, duplica, riordina, nascondi, raggruppa e unisci i livelli. Ognuno ha la sua opacità e usa uno dei 16 metodi di fusione. Puoi aggiungere maschere e livelli di regolazione. Con **Stile livello** puoi applicare un’ombra esterna, una traccia, un bagliore esterno o una sovrapposizione di colore che si adatta alle modifiche successive."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Ritocca e rimuovi oggetti",
-      "text": "Timbro clone, pennello correttivo, pennello correttivo al volo, Toppa e Riempimento in base al contenuto. Delinea qualcosa e l'area viene riempita usando il resto dell'immagine."
+      "text": "Timbro clone, pennello correttivo, pennello correttivo al volo, Toppa e Riempimento in base al contenuto. Seleziona un elemento: Riempimento in base al contenuto ricostruisce l’area usando la texture circostante, alla risoluzione originale."
     },
     {
-      "glyph": "crop",
-      "title": "Ritaglia, trasforma e deforma",
-      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. Rifletti, ruota di 90°, ridimensiona o trascina i quattro angoli per cambiare prospettiva. La Deformazione a griglia piega l'immagine con una griglia di punti e Filtro › Fluidifica la spinge, torce, contrae ed espande."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Regolazioni colore",
-      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Soglia, Mappa gradiente, Inverti colori e Desatura, con anteprima dal vivo. Quasi tutte funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro aggiunge Sfocatura gaussiana, Maschera di contrasto, Aggiungi disturbo, Riduci disturbo ed Pixella."
+      "glyph": "sparkles",
+      "title": "Riempimento con IA per oggetti e imperfezioni",
+      "text": "Attiva **IA** nelle opzioni di Riempimento in base al contenuto o del pennello correttivo al volo, poi seleziona o dipingi sull’area da rimuovere. Un modello integrato (MI-GAN) riempie l’area mantenendo continue le linee e i bordi che la attraversano. Il riempimento basato sulla texture può invece interromperli. L’opzione è adatta ad aree piccole e medie: se la lacuna è ampia e la foto è grande, il risultato è meno nitido, quindi lascia **IA** disattivata."
     },
     {
       "glyph": "scissors",
       "title": "Rimuovi lo sfondo",
-      "text": "Immagine › Rimuovi sfondo scontorna il soggetto sul tuo dispositivo. I colori mantengono la risoluzione completa."
+      "text": "**Immagine › Rimuovi sfondo…** apre una finestra. **Rimuovi con un clic** trova il soggetto con un modello integrato (U²-Net) e cancella il resto; **Per colore** cancella il colore su cui fai clic, senza usare un modello. Lo scontorno non riduce la risoluzione del livello. **Seleziona › Seleziona soggetto** usa lo stesso modello per selezionare il soggetto senza rimuovere lo sfondo."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Riconosci testo (OCR)",
+      "text": "**Immagine › Riconosci testo (OCR)…** legge il testo nella selezione o nell’intera immagine. Puoi scegliere una delle 21 lingue disponibili. Il testo in inglese viene comunque riconosciuto. Copia il risultato con un clic oppure scegli **Aggiungi come livelli di testo** per ottenere un livello di testo modificabile per riga, sovrapposto all’originale. La lingua scelta viene memorizzata e proposta anche dall’OCR dell’app PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Ritaglia, ruota, ridimensiona e deforma",
+      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. **Immagine › Ruota di un angolo…** ruota l’immagine dell’angolo che vuoi e allarga l’area di lavoro quanto basta. Dimensioni immagine…, Dimensioni area di lavoro… e Adatta area di lavoro al contenuto permettono di regolarne le dimensioni. Con lo strumento Sposta, **Trasforma** (Ctrl+Alt+Shift+T) ridimensiona un livello o ne modifica la prospettiva trascinando gli angoli; **Deforma** lo piega con una griglia. Filtro › Fluidifica permette di spingere, torcere, contrarre o gonfiare l’immagine."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Regolazioni del colore e filtri",
+      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Temperatura e tinta, HSL per colore, Soglia, Mappa gradiente, Inverti colori e Desatura, con anteprima in tempo reale. La maggior parte di queste regolazioni si possono applicare come livelli di regolazione, modificabili in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, disturbo, Mediana, Pixella, Effetto rilievo e Trova bordi."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Fai clic per scrivere con qualsiasi carattere dell'elenco, in ogni dimensione e colore, in grassetto o meno, in orizzontale o dall'alto in basso, con traccia e ombra. Il testo diventa un livello autonomo."
     },
     {
-      "glyph": "file-image",
-      "title": "File Photoshop con i loro livelli",
-      "text": "Un PSD si apre con livelli, gruppi, maschere e metodi di fusione e si salva allo stesso modo, includendo l'immagine appiattita."
+      "glyph": "film",
+      "title": "GIF, APNG e WebP animati",
+      "text": "Un’animazione si apre come una striscia di fotogrammi sotto l’area di lavoro, con la durata di ciascuno in ms. Riproducila, attiva **Pelle di cipolla**, trascina i fotogrammi per riordinarli, aggiungili, saltali o eliminali e imposta la ripetizione. I livelli esterni ai fotogrammi sono visibili in ogni fotogramma. **Crea animazione** converte i livelli in fotogrammi."
     },
     {
       "glyph": "images",
       "title": "Libreria immagini",
       "text": "Con File › Nuovo dalla libreria di immagini… puoi cercare per soggetto, stile o colore nella libreria di immagini di GladOffice, oppure sfogliare le categorie tematiche e aprire l’immagine scelta in una nuova scheda. Il pulsante **Libreria immagini** e il comando Immagine › Inserisci dalla libreria di immagini aggiungono un’immagine su un nuovo livello."
-    },
-    {
-      "glyph": "history",
-      "title": "Pannello Cronologia",
-      "text": "Ogni modifica è un passaggio con un nome e vengono conservati gli ultimi 100. Fai clic su un passaggio per tornarvi."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Dimensioni e qualità dell'immagine",
-      "text": "Immagine › Dimensione immagine… imposta larghezza e altezza in pixel o percentuale, con Mantieni proporzioni, e ridimensiona ogni livello in un passaggio."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
-          "text": "[PNG](formats/png) mantiene la trasparenza e non perde nulla."
+          "text": "[PNG](formats/png) conserva la trasparenza e non perde informazioni in modalità Colore completo. Con **Colori** puoi ridurre la tavolozza da 256 fino a 16 colori e, se vuoi, attivare il **Dithering**. Un’animazione salvata in PNG diventa un APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) viene scritto su sfondo bianco, perché non supporta la trasparenza, alla qualità scelta in Salva con nome."
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) e [AVIF](formats/avif) hanno un’impostazione Qualità da 1 a 100. Il valore iniziale è 90, o 60 per AVIF. JPEG viene salvato su sfondo bianco perché non supporta la trasparenza. WebP ha anche l’opzione **Senza perdita**."
         },
         {
-          "text": "[AVIF](formats/avif) viene scritto con il codificatore GladOffice in ogni browser, [WebP](formats/webp) con quello del browser."
+          "text": "AVIF e WebP senza perdita si salvano con i codificatori di GladOffice in tutti i browser. Per WebP con perdita si usa il codificatore del browser."
         },
         {
-          "text": "Ogni formato tranne [PSD](formats/psd) salva l'immagine come la vedi, con i livelli appiattiti."
+          "text": "[PSD](formats/psd) mantiene livelli, gruppi, maschere e metodi di fusione e include una copia appiattita per gli altri programmi. Quando apri un PSD, ritrovi tutti questi elementi. Gli altri formati, a eccezione di GIF, salvano l’immagine come la vedi, con i livelli appiattiti."
         },
         {
-          "text": "[GIF](formats/gif) trasforma ogni livello visibile in un fotogramma di un'animazione ciclica, dal basso verso l'alto, a intervalli di 100 ms. File › Esporta fotogrammi… salva ogni livello come PNG in un unico ZIP."
+          "text": "[GIF](formats/gif) mantiene la durata dei fotogrammi e il numero di ripetizioni, con 16–256 colori per fotogramma e dithering facoltativo. Un’immagine con livelli normali diventa una GIF in ripetizione, con un fotogramma per ogni livello visibile. File › Esporta livelli come immagini… salva ogni livello come PNG in un unico ZIP."
         },
         {
-          "text": "[TIFF](formats/tiff) viene scritto senza compressione, quindi i file sono grandi."
+          "text": "[TIFF](formats/tiff) non viene compresso, a meno che tu non scelga LZW o Deflate in **Compressione**."
         },
         {
           "text": "[ICO](formats/ico) contiene l'immagine a 16, 32, 48 e 256 px, ogni volta adattata a un quadrato. [BMP](formats/bmp) è a 32 bit e non compresso. TGA è a 32 bit, o 24 bit senza trasparenza, con codifica run-length."
@@ -128,10 +136,13 @@
           "text": "HEIC si apre in Safari e in Chrome o Edge su Windows o macOS. Firefox e la maggior parte dei browser Linux non possono aprirlo."
         },
         {
-          "text": "WebP viene scritto con il codificatore del browser, presente in Chrome, Edge e Firefox. Safari non ne ha uno, quindi il file contiene dati PNG sotto il nome `.webp`."
+          "text": "Safari non ha un codificatore WebP, quindi Salva con nome non propone WebP. Se modifichi un WebP, viene salvato come PNG accanto al file originale."
         },
         {
           "text": "JPEG XL si apre solo dove il browser lo decodifica, oggi in Safari."
+        },
+        {
+          "text": "Riempimento con IA e Rimuovi con un clic funzionano sulla scheda grafica tramite WebGPU nei browser che lo supportano. Negli altri usano WebAssembly, che è più lento."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Un'immagine modificata viene salvata solo con i suoi pixel. Dati della fotocamera, posizione e profili colore non vengono scritti. Un'immagine non modificata viene salvata come il file originale."
         },
         {
-          "text": "Un WebP, PNG o AVIF animato si apre sul primo fotogramma. Una GIF animata si apre con tutti i fotogrammi, ma i tempi non vengono mantenuti."
+          "text": "Un AVIF animato si apre mostrando il primo fotogramma."
         },
         {
           "text": "Un file RAW di fotocamera si apre come immagine di anteprima memorizzata al suo interno, non con i dati RAW completi, e l'editor lo segnala."
+        },
+        {
+          "text": "Riconosci testo dà i risultati migliori con testo stampato. Se il testo è sfocato, piccolo, scritto a mano o in una lingua diversa da quella scelta, i risultati sono meno affidabili."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "L'apertura di immagini OpenEXR e Radiance HDR è in arrivo.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Che cosa scaricano Riempimento con IA, Rimuovi sfondo e Riconosci testo, e da dove?",
+      "a": "Al primo utilizzo ogni strumento scarica una sola volta i propri file dal sito di GladOffice e li conserva sul dispositivo per funzionare senza connessione. Rimuovi con un clic scarica circa 5 MB, tra cui il modello U²-Net da 2,4 MB e il relativo ambiente di esecuzione. Riempimento con IA scarica circa 14 MB per il modello MI-GAN e lo stesso ambiente di esecuzione. Riconosci testo scarica il motore e il file della lingua scelta, circa 0,4–3 MB ciascuno. Una barra mostra l’avanzamento del download."
+    },
+    {
+      "q": "Per gli strumenti di IA serve una chiave del fornitore?",
+      "a": "No. Riempimento con IA, Rimuovi con un clic, Seleziona soggetto e Riconosci testo eseguono sul dispositivo i modelli integrati in GladOffice. L’assistente IA è una funzione a parte: funziona solo con la tua chiave del fornitore o con un agente che colleghi e, fino ad allora, resta nascosto."
+    },
+    {
+      "q": "Quando uso Riempimento con IA invece di Riempimento in base al contenuto?",
+      "a": "Usa **IA** se l’oggetto da rimuovere attraversa linee o bordi, come nel caso di una persona davanti a una recinzione. Lasciala disattivata per aree ampie con una texture (per esempio erba o ghiaia) e per piccoli punti. In questi casi il riempimento basato sulla texture conserva la risoluzione originale, mentre il modello opera su un quadrato di 512 px di lato intorno all’area."
     }
   ],
   "related": [

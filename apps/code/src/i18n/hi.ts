@@ -20,8 +20,8 @@ export default {
   editorLabel: '{name} का टेक्स्ट',
   notText: '“{name}” टेक्स्ट फ़ाइल नहीं है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।',
   copyErrorDetails: 'GitHub पर रिपोर्ट करें',
-  toolbar: 'Toolbar',
-  statusBar: 'Status bar',
+  toolbar: 'टूलबार',
+  statusBar: 'स्टेटस बार',
   previewTooLarge: 'फ़ाइल पूर्वावलोकन के लिए बहुत बड़ी है (सीमा: {limit} MB)।',
   previewTooComplex:
     'फ़ाइल पूर्वावलोकन के लिए बहुत जटिल है: नेस्टिंग बहुत गहरी है या पढ़ने में बहुत समय लगता है।',

@@ -235,7 +235,7 @@ export default {
   tlPlay: 'Reproduzir',
   tlPause: 'Pausar',
   tlSpace: 'Espaço',
-  tlWheel: 'Ctrl + roda',
+  tlWheel: '⌘-roda do mouse',
   tlLoop: 'Repetir',
   tlTime: '{seconds} s · quadro {frame}',
   tlDuration: 'Duração (s)',

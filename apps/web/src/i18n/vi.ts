@@ -330,8 +330,8 @@ export default {
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
   safariKeepsCopies: 'Safari giữ bản sao chưa lưu trong 7 ngày; hãy cài ứng dụng để giữ lâu hơn.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
-  updateReady: 'Đã có bản cập nhật GladOffice.',
-  newVersionReload: 'Đã có phiên bản mới. Hãy tải lại để tiếp tục.',
+  updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
+  newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',
   reloadConfirm:
     'Một số tệp có thay đổi chưa lưu. Hãy lưu công việc trước khi tải lại. Vẫn tải lại?',
@@ -507,7 +507,8 @@ export default {
   installStorageUsed: 'Đã dùng khoảng {size}',
   installStorageApp: 'Ứng dụng và trình chỉnh sửa',
   installStorageContent: 'Mẫu, hình ảnh và phông chữ',
-  installStorageTools: 'Tệp công cụ (định dạng cũ, OCR, xóa nền, lấp đầy bằng AI)',
+  installStorageTools:
+    'Tệp công cụ (định dạng cũ, OCR, xóa nền, lấp đầy bằng AI, tổng hợp giọng nói)',
   installStoragePart: '{name}: khoảng {size}',
   installClearOffline: 'Xóa nội dung tải xuống ngoại tuyến',
   installClearOfflineWithSize: 'Xóa nội dung tải xuống ngoại tuyến (khoảng {size})',

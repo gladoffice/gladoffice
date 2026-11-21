@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` i pliki RAW aparatu (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) są otwierane, a Zapisz tworzy PNG obok oryginału."
     },
     {
-      "label": "Jakość",
-      "text": "Zapisz jako JPEG, WebP lub AVIF pyta o jakość od 1 do 100 i pokazuje wynikowy rozmiar pliku. Wartość początkowa to 90 lub 60 dla AVIF."
+      "label": "Opcje zapisu",
+      "text": "Polecenie Zapisz jako pokazuje opcje wybranego formatu i przewidywany rozmiar pliku przed zapisaniem."
     },
     {
       "label": "Największy obraz",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Nowy obraz",
-      "text": "Biały, 1200 × 800 px."
+      "text": "Na karcie startowej ustaw szerokość i wysokość (do 4096 px lub wybierz jedno z pięciu ustawień) oraz białe albo przezroczyste tło."
+    },
+    {
+      "label": "Powiększenie",
+      "text": "Od 10% do 3200%. Ctrl+kółko myszy lub gest zsunięcia lub rozsunięcia palców zmienia powiększenie wokół wskaźnika. Ctrl+= i Ctrl+− zmieniają je skokowo. Ctrl+0 dopasowuje cały obraz do okna, Ctrl+Alt+0 dopasowuje go do szerokości okna, a Ctrl+Alt+1 wyświetla obraz w powiększeniu 100%."
+    },
+    {
+      "label": "Cofnij",
+      "text": "Panel Historia pokazuje 100 ostatnich kroków wraz z nazwami. Kliknij krok, aby do niego wrócić."
     },
     {
       "label": "Także wewnątrz innych aplikacji",
-      "text": "**Edytuj obraz** przy obrazie w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt, Witryna i aplikacja oraz PDF otwiera ten sam edytor."
+      "text": "Polecenie **Edytuj obraz** dostępne przy obrazie w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt, Witryna i aplikacja oraz PDF otwiera ten sam edytor. **Otwórz w nowej karcie** pozwala kontynuować edycję w karcie Obraz. Tam polecenie Zapisz wstawia zmieniony obraz z powrotem."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Warstwy, maski i tryby mieszania",
-      "text": "Dodawaj, powielaj, przestawiaj, ukrywaj i scalaj warstwy, każdą z własnym kryciem. Warstwy mogą mieć maski, 16 trybów mieszania, grupy i warstwy dopasowania."
+      "title": "Warstwy, maski i style warstw",
+      "text": "Dodawaj, powielaj, przestawiaj, ukrywaj, grupuj i scalaj warstwy. Każda ma własne krycie i jeden z 16 trybów mieszania. Możesz używać masek i warstw dopasowania. **Styl warstwy** dodaje cień zewnętrzny, obrys, poświatę zewnętrzną lub nakładkę koloru. Każdy z tych efektów pozostaje na warstwie przy dalszych zmianach."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retusz i usuwanie obiektów",
-      "text": "Stempel, pędzel korygujący, punktowy pędzel korygujący, Łatka i Wypełnienie z uwzględnieniem zawartości. Obrysuj obiekt, a zostanie wypełniony na podstawie reszty obrazu."
+      "text": "Stempel, pędzel korygujący, punktowy pędzel korygujący, Łatka i Wypełnienie z uwzględnieniem zawartości. Zaznacz obszar, a wypełnienie z uwzględnieniem zawartości odtworzy go w pełnej rozdzielczości na podstawie otaczającej tekstury."
     },
     {
-      "glyph": "crop",
-      "title": "Kadrowanie, przekształcanie i deformowanie",
-      "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj do 45°. Odbijaj, obracaj o 90°, skaluj lub przeciągaj cztery rogi, aby zmienić perspektywę. Wypaczanie siatki wygina obraz za pomocą siatki punktów, a Filtr › Skraplanie pozwala go przesuwać, skręcać, ściągać i wybrzuszać."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Dopasowania kolorów",
-      "text": "Menu Obraz zawiera Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie, z podglądem na żywo. Większość działa też jako warstwy dopasowania do późniejszej zmiany. Menu Filtr dodaje Rozmycie gaussowskie, Maska wyostrzająca, Dodaj szum, Redukuj szum i Mozaika."
+      "glyph": "sparkles",
+      "title": "Usuwanie obiektów i niedoskonałości z użyciem AI",
+      "text": "Zaznacz opcję **AI** w ustawieniach narzędzia Wypełnienie z uwzględnieniem zawartości lub Punktowy pędzel korygujący. Następnie zaznacz lub zamaluj to, co chcesz usunąć. Wbudowany model MI-GAN uzupełnia obszar i odtwarza biegnące przez niego linie i krawędzie, które wypełnienie teksturą może przerwać. Sprawdza się na małych i średnich obszarach. Na dużym zdjęciu wynik wypełnienia dużego ubytku będzie mniej ostry, więc nie włączaj tam opcji **AI**."
     },
     {
       "glyph": "scissors",
       "title": "Usuwanie tła",
-      "text": "Obraz › Usuń tło wycina obiekt na Twoim urządzeniu. Kolory zachowują pełną rozdzielczość."
+      "text": "**Obraz › Usuń tło…** otwiera okno dialogowe. **Usuń jednym kliknięciem** wykrywa główny obiekt wbudowanym modelem U²-Net i usuwa resztę. **Według koloru** usuwa kolor, który klikniesz, bez użycia modelu. Wycięty obiekt zachowuje pełną rozdzielczość warstwy. Polecenie **Zaznaczenie › Zaznacz obiekt** wykorzystuje ten sam model, ale tworzy zaznaczenie."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Rozpoznaj tekst (OCR)",
+      "text": "**Obraz › Rozpoznaj tekst (OCR)…** odczytuje tekst z zaznaczenia lub całego obrazu w jednym z 21 języków. Angielski jest zawsze rozpoznawany dodatkowo. Skopiuj wynik jednym kliknięciem lub użyj opcji **Dodaj jako warstwy tekstowe**, aby otrzymać po jednej edytowalnej warstwie na wiersz, nad oryginałem. Wybrany język jest zapamiętywany i podpowiadany również przy uruchomieniu OCR w aplikacji PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Kadrowanie, obracanie, zmiana rozmiaru i deformowanie",
+      "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj obraz o maksymalnie 45°. **Obraz › Obróć o kąt…** obraca obraz o dowolny kąt i powiększa obszar roboczy, aby go pomieścić. Polecenia Rozmiar obrazu…, Rozmiar obszaru roboczego… i Dopasuj obszar roboczy do zawartości pozwalają je dostosować. W narzędziu Przesunięcie polecenie **Przekształć** (Ctrl+Alt+Shift+T) skaluje warstwę lub zmienia perspektywę przez przeciągnięcie narożników. **Deformuj** wygina warstwę za pomocą siatki, a Filtr › Skraplanie pozwala przesuwać piksele, tworzyć wiry, zwężać i wybrzuszać obraz."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Korekcja kolorów i filtry",
+      "text": "Menu Obraz zawiera polecenia Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Filtr fotograficzny, Mikser kanałów, Kolor selektywny, Temperatura i zabarwienie, HSL według koloru, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie, z podglądem na żywo. Większość jest dostępna również jako warstwy dopasowania, które można później edytować. Menu Filtr udostępnia rozmycia, maskę wyostrzającą, filtr górnoprzepustowy, szum, medianę, mozaikę, wytłoczenie i wykrywanie krawędzi."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Kliknij i pisz dowolną czcionką z listy, w dowolnym rozmiarze i kolorze, z pogrubieniem lub bez, poziomo lub pionowo, z obrysem i cieniem. Tekst tworzy osobną warstwę."
     },
     {
-      "glyph": "file-image",
-      "title": "Pliki Photoshop z warstwami",
-      "text": "PSD otwiera się z warstwami, grupami, maskami i trybami mieszania, a zapis zachowuje je wraz ze spłaszczonym obrazem."
+      "glyph": "film",
+      "title": "Animowane pliki GIF, APNG i WebP",
+      "text": "Po otwarciu animacji pod obszarem roboczym pojawia się pasek klatek z czasem wyświetlania każdej z nich w ms. Odtwórz animację, włącz **Podgląd sąsiednich klatek**, przeciągaj klatki, aby zmieniać ich kolejność, dodawaj je, pomijaj lub usuwaj i ustaw pętlę. Warstwy spoza klatek pojawiają się w każdej klatce. **Utwórz animację** zamienia warstwy w klatki."
     },
     {
       "glyph": "images",
       "title": "Biblioteka obrazów",
       "text": "Polecenie Plik › Nowy z biblioteki obrazów… pozwala przeszukiwać bibliotekę obrazów GladOffice według tematu, stylu lub koloru albo przeglądać grupy tematyczne. Wybrany obraz otwiera się na nowej karcie. Aby dodać obraz jako nową warstwę, użyj przycisku **Biblioteka obrazów** lub polecenia Obraz › Wstaw z biblioteki obrazów."
-    },
-    {
-      "glyph": "history",
-      "title": "Panel historii",
-      "text": "Każda zmiana jest nazwanym krokiem; zachowywanych jest ostatnich 100. Kliknij krok, aby do niego wrócić."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Rozmiar i jakość obrazu",
-      "text": "Obraz › Rozmiar obrazu… ustawia szerokość i wysokość w pikselach lub procentach, z opcją Zachowaj proporcje, i zmienia wszystkie warstwy w jednym kroku."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "[PNG](formats/png) zachowuje przezroczystość i niczego nie traci."
+          "text": "W trybie Pełny kolor [PNG](formats/png) zachowuje przezroczystość i nie powoduje utraty jakości. Opcja **Kolory** pozwala ograniczyć paletę z 256 do 16 kolorów, w razie potrzeby z opcją **Dithering**. Animacja zapisana jako PNG staje się plikiem APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) jest zapisywany na białym tle, ponieważ nie obsługuje przezroczystości, z jakością wybraną w Zapisz jako."
+          "text": "W formatach [JPEG](formats/jpg), [WebP](formats/webp) i [AVIF](formats/avif) można ustawić jakość od 1 do 100. Domyślnie wynosi ona 90, a dla AVIF 60. JPEG jest zapisywany na białym tle, ponieważ nie obsługuje przezroczystości. WebP ma też opcję **Bezstratnie**."
         },
         {
-          "text": "[AVIF](formats/avif) jest zapisywany własnym koderem GladOffice w każdej przeglądarce, a [WebP](formats/webp) koderem przeglądarki."
+          "text": "GladOffice zapisuje AVIF i bezstratny WebP za pomocą własnych koderów we wszystkich przeglądarkach. Przy zapisie stratnego WebP używa kodera przeglądarki."
         },
         {
-          "text": "Każdy format oprócz [PSD](formats/psd) zapisuje widoczny obraz ze spłaszczonymi warstwami."
+          "text": "[PSD](formats/psd) zachowuje warstwy, grupy, maski i tryby mieszania oraz zawiera spłaszczoną kopię do użytku w innych programach. Otwarty plik PSD również zachowuje te elementy. Pozostałe formaty poza GIF zapisują spłaszczony obraz w takiej postaci, w jakiej jest widoczny."
         },
         {
-          "text": "[GIF](formats/gif) zmienia każdą widoczną warstwę w klatkę zapętlonej animacji, od dołu, co 100 ms. Plik › Eksportuj warstwy jako obrazy… zapisuje wszystkie warstwy jako PNG w jednym ZIP."
+          "text": "[GIF](formats/gif) zachowuje czasy wyświetlania klatek i liczbę powtórzeń animacji. Każda klatka ma od 16 do 256 kolorów, z opcjonalnym ditheringiem. Obraz ze zwykłymi warstwami staje się zapętlonym GIF-em z jedną klatką na każdą widoczną warstwę. Plik › Eksportuj warstwy jako obrazy… zapisuje każdą warstwę jako PNG w jednym pliku ZIP."
         },
         {
-          "text": "[TIFF](formats/tiff) jest zapisywany bez kompresji, więc pliki są duże."
+          "text": "[TIFF](formats/tiff) jest zapisywany bez kompresji, chyba że w ustawieniu **Kompresja** wybierzesz LZW lub Deflate."
         },
         {
           "text": "[ICO](formats/ico) przechowuje obraz w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do kwadratu. [BMP](formats/bmp) jest 32-bitowy i nieskompresowany. TGA jest 32-bitowy lub 24-bitowy bez przezroczystości, z kodowaniem długości serii."
@@ -128,10 +136,13 @@
           "text": "HEIC otwiera się w Safari oraz Chrome lub Edge na Windows i macOS. Firefox i większość przeglądarek Linuksa nie potrafią go otworzyć."
         },
         {
-          "text": "WebP jest zapisywany koderem przeglądarki, dostępnym w Chrome, Edge i Firefox. Safari go nie ma, więc plik otrzymuje tam dane PNG pod nazwą `.webp`."
+          "text": "Safari nie ma kodera WebP, więc polecenie Zapisz jako nie oferuje tam tego formatu. Edytowany plik WebP jest zapisywany jako PNG obok oryginału."
         },
         {
           "text": "JPEG XL otwiera się tylko tam, gdzie przeglądarka go dekoduje, czyli obecnie w Safari."
+        },
+        {
+          "text": "Wypełnianie z użyciem AI i polecenie Usuń jednym kliknięciem działają na karcie graficznej przez WebGPU, jeśli przeglądarka je obsługuje. W przeciwnym razie korzystają z wolniejszego WebAssembly."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Zmieniony obraz jest zapisywany tylko z pikselami. Dane aparatu, lokalizacja i profile kolorów nie są zapisywane. Niezmieniony obraz jest zapisywany w oryginalnej postaci."
         },
         {
-          "text": "Animowany WebP, PNG lub AVIF otwiera się jako pierwsza klatka. Animowany GIF otwiera wszystkie klatki, ale ich czasy nie są zachowywane."
+          "text": "Po otwarciu animowanego pliku AVIF widać tylko jego pierwszą klatkę."
         },
         {
           "text": "Plik RAW aparatu otwiera zapisany przez aparat podgląd, nie pełne dane RAW; edytor o tym informuje."
+        },
+        {
+          "text": "Rozpoznawanie tekstu najlepiej radzi sobie z drukiem. Rozmyty, drobny lub odręczny tekst albo tekst w innym języku niż wybrany daje słabsze wyniki."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "Otwieranie obrazów OpenEXR i Radiance HDR pojawi się wkrótce.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jakie pliki pobierają Wypełnianie z użyciem AI, Usuń tło i Rozpoznaj tekst? Skąd je pobierają?",
+      "a": "Każde narzędzie pobiera swoje pliki raz, z witryny GladOffice przy pierwszym użyciu, i przechowuje je na urządzeniu, aby działać bez połączenia. Polecenie Usuń jednym kliknięciem pobiera około 5 MB (model U²-Net o rozmiarze 2,4 MB i jego środowisko uruchomieniowe). Wypełnianie z użyciem AI pobiera około 14 MB na model MI-GAN i to samo środowisko. Narzędzie Rozpoznaj tekst pobiera mechanizm rozpoznawania i plik wybranego języka, po około 0,4 do 3 MB. Pasek pokazuje postęp pobierania."
+    },
+    {
+      "q": "Czy narzędzia AI wymagają klucza dostawcy AI?",
+      "a": "Nie. Wypełnianie z użyciem AI oraz narzędzia Usuń jednym kliknięciem, Zaznacz obiekt i Rozpoznaj tekst uruchamiają wbudowane modele GladOffice na Twoim urządzeniu. Asystent AI działa niezależnie. Wymaga własnego klucza dostawcy lub podłączenia agenta i do tego czasu pozostaje ukryty."
+    },
+    {
+      "q": "Kiedy użyć wypełniania z użyciem AI zamiast wypełnienia z uwzględnieniem zawartości?",
+      "a": "Włącz **AI**, gdy obiekt do usunięcia przecina linie lub krawędzie, np. gdy ktoś stoi przed ogrodzeniem. Pozostaw tę opcję wyłączoną przy dużych powierzchniach o wyraźnej teksturze, takich jak trawa lub żwir, oraz przy małych plamach. Wypełnianie teksturą zachowuje tam pełną rozdzielczość, podczas gdy model bierze pod uwagę kwadrat o boku 512 px wokół danego obszaru."
     }
   ],
   "related": [

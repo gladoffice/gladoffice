@@ -80,7 +80,7 @@ export default {
     '添付ファイルには、AIに向けた指示が含まれている場合があります。そのため、AIは危険な操作の前に確認します。',
   picturesUnsupported:
     'AI設定のモデルは画像を読み取れないため、添付した画像は見えません。画像を読み取れるモデルを選ぶか、読み取れる場合は「このモデルは画像を読み取れます」をオンにしてください。',
-  keyboardHint: 'Enterで送信 · Shift+Enterで改行 · Escで停止',
+  keyboardHint: 'Enterで送信 · ⇧Enterで改行 · Escで停止',
   noSaveNote: 'AIによる変更は自動保存されません。',
   copyReply: '回答をコピー',
   copied: 'コピーしました',

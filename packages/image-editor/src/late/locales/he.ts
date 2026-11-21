@@ -23,6 +23,6 @@ export default {
   ocrAddLayers: 'הוספה כשכבות טקסט',
   aiFill: 'AI',
   aiFillHint: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI. המודל יורד בשימוש הראשון (כ־14 MB).',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
+  searchCommands: 'חיפוש פקודות',
 } satisfies Record<keyof typeof en, string>

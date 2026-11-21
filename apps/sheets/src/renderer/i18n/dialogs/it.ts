@@ -156,7 +156,7 @@ export const it = {
   dlgSlicerRemove: 'Rimuovi filtro dati (ripristina tutti i membri)',
   dlgTimelineInsertTitle: 'Inserisci sequenza temporale',
   dlgTimelinePickNote:
-    "Scegli un campo data; facendo clic sui mesi (Maiusc+clic per estendere l'intervallo) si filtra la tabella pivot per intervallo di date.",
+    'Scegli un campo data. Fai clic sui mesi (⇧-clic per estendere l’intervallo) per filtrare la tabella pivot in base alle date.',
   dlgTimelineAria: 'Sequenza temporale {name}',
   dlgTimelineClear: 'Cancella filtro (mostra tutto)',
   dlgTimelineRemove: 'Rimuovi sequenza temporale (ripristina tutti i membri)',

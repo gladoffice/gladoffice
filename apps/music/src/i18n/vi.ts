@@ -112,7 +112,7 @@ export default {
   deleteBar: 'Xóa ô nhịp',
   addEditChord: 'Thêm/sửa hợp âm',
   keyboardShortcuts:
-    'A–G: viết nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối; R: chùm ba; K: ký hiệu hợp âm; L: lời bài hát; Alt+Lên/Xuống: chuyển track; Dấu cách: phát hoặc dừng.',
+    'A–G: nhập nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối trường độ; R: chùm ba; K: ký hiệu hợp âm; L: lời bài hát; ⌥Lên/Xuống: đổi rãnh; Phím cách: phát hoặc tạm dừng.',
   editChord: 'Chỉnh sửa hợp âm',
   hintSelect:
     'Chọn trường độ nốt, rồi nhấp vào khuông nhạc để viết nốt, hoặc gõ A–G. Kéo một nốt để đổi cao độ.',
@@ -580,7 +580,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Vấn đề',
   shortcutsHelp: 'Phím tắt',
-  searchCommands: 'Search commands',
+  searchCommands: 'Tìm lệnh',
   pasteAsNewBars: 'Dán thành ô nhịp mới',
   pasteNothing: 'Hãy sao chép nốt hoặc ô nhịp trước, rồi dán.',
   // owner decision #5, 2026-11-14

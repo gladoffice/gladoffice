@@ -204,7 +204,7 @@ export default {
   'status.fitWidth': 'Вписать по ширине',
   'status.fitWidthHeight': 'Вписать по ширине и высоте',
   'status.shortcuts': 'Сочетания клавиш',
-  'status.bar': 'Status bar',
+  'status.bar': 'Строка состояния',
   'dialogs.password.title': 'Требуется пароль',
   'dialogs.password.body': 'Файл «{name}» защищён. Введите пароль, чтобы открыть его.',
   'dialogs.password.wrong': 'Неверный пароль. Попробуйте ещё раз.',
@@ -852,8 +852,7 @@ export default {
   'addFiles.passwordWrong': 'Неверный пароль. Повторите попытку.',
   'addFiles.thisDocument': 'Этот документ',
   'addFiles.remove': 'Убрать {name}',
-  'addFiles.reorder':
-    'Перетащите для изменения порядка или нажмите Alt+Стрелка вверх либо Alt+Стрелка вниз',
+  'addFiles.reorder': 'Перетащите, чтобы изменить порядок, или нажмите ⌥↑ либо ⌥↓',
   'addFiles.blankCount': 'Число страниц',
   'addFiles.blankSize': 'Размер страницы',
   'addFiles.sizeCurrent': 'Как у текущей страницы',

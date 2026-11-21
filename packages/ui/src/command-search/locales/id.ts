@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'Cari perintah',
+  placeholder: 'Cari perintah',
+  results: 'Perintah',
+  noResults: 'Tidak ada hasil',
+  shortcut: 'Pintasan: {key}',
+  contextMenu: 'Di menu klik kanan',
+  unavailable: 'Saat ini tidak tersedia di sini',
+  runCommand: 'Jalankan perintah',
+  quickAccess: 'Akses cepat',
 } satisfies Record<keyof typeof en, string>

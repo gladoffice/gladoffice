@@ -29,10 +29,10 @@ export default {
   font: 'Fuente',
   fontSize: 'Tamaño de fuente',
   bold: 'Negrita',
-  textHint: 'Escribe y pulsa Ctrl+Entrar o haz clic fuera',
+  textHint: 'Escribe y luego pulsa ⌘↩ o haz clic fuera',
   selectRect: 'Selección rectangular',
   lasso: 'Lazo',
-  selectHint: 'Mayús añade a la selección, Alt resta',
+  selectHint: '⇧ añade a la selección, ⌥ resta',
   patchSourceHint:
     'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar el lienzo al contenido',
   transformHint:
-    'Arrastra una esquina para deformar, Mayús+arrastrar para escalar, arrastra dentro para mover',
+    'Arrastra una esquina para deformar, ⇧-arrastrar para cambiar la escala y arrastra desde dentro para mover',
   layers: 'Capas',
   newLayer: 'Nueva capa',
   addPicture: 'Añadir imagen como capa',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Mover 1 px',
   nudgeMore: 'Mover 10 px',
   toolNext: 'Siguiente herramienta del grupo',
-  toolNextKeys: 'Mayús + letra de la herramienta',
+  toolNextKeys: '⇧ y la letra de la herramienta',
   brushSize: 'Tamaño del pincel',
   stepBackward: 'Paso atrás',
   commit: 'Confirmar',
@@ -180,7 +180,7 @@ export default {
   aligned: 'Alineado',
   sample: 'Muestra',
   currentLayer: 'Capa actual',
-  sourceHint: 'Alt+clic para definir el origen',
+  sourceHint: '⌥-clic para definir el origen',
   // adjustments and history
   brightnessContrast: 'Brillo/Contraste',
   brightness: 'Brillo',
@@ -236,7 +236,7 @@ export default {
   layerMask: 'Máscara de capa',
   layerPixels: 'Píxeles de la capa',
   maskThumbHint:
-    'Haz clic para pintar en la máscara. Mayús+clic la desactiva o la activa, Alt+clic la muestra sola, Ctrl+clic la selecciona.',
+    'Haz clic para pintar en la máscara. ⇧-clic la desactiva o activa, ⌥-clic la muestra sola y ⌘-clic la selecciona.',
   groupLayers: 'Agrupar capas',
   ungroupLayers: 'Desagrupar capas',
   groupName: 'Grupo {n}',

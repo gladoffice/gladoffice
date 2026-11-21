@@ -25,6 +25,6 @@ export default {
   aiFill: 'AI',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
+  searchCommands: 'Tìm lệnh',
 } satisfies Record<keyof typeof en, string>

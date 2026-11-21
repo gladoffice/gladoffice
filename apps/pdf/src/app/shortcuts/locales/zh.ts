@@ -25,5 +25,5 @@ export default {
   scMerge: '合并所选文本框',
   scDeleteText: '删除所选文字或图片',
   scLeave: '取消选择或退出文字编辑',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: '搜索命令',
 } satisfies Record<keyof typeof en, string>;

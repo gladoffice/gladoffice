@@ -23,6 +23,6 @@ export default {
   ocrAddLayers: 'เพิ่มเป็นเลเยอร์ข้อความ',
   aiFill: 'AI',
   aiFillHint: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI ระบบจะดาวน์โหลดโมเดลเมื่อใช้งานครั้งแรก (ประมาณ 14 MB)',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
+  searchCommands: 'ค้นหาคำสั่ง',
 } satisfies Record<keyof typeof en, string>

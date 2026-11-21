@@ -424,3 +424,25 @@ test('the Knowledge pages get zh-TW from zh, git-ignored, with the app word kept
   assert.ok(OPTIONAL_UI_SOURCES.includes(strings))
   assert.equal(toTraditional('所有应用，选择高级', strings), '所有應用，選擇進階')
 })
+
+test("the command search's alias files get zh-TW from zh, git-ignored", () => {
+  const ignore = readFileSync(join(ROOT, '.gitignore'), 'utf8')
+  const targets = new Set(generated().map(([path]) => path))
+  for (const editor of [
+    'artboard',
+    'audio',
+    'code',
+    'docs',
+    'image',
+    'music',
+    'pdf',
+    'sheets',
+    'svg',
+  ]) {
+    const source = `packages/ui/src/command-search/aliases/${editor}/zh.ts`
+    const target = source.replace(/zh\.ts$/, 'zh-TW.ts')
+    assert.ok(SOURCES.includes(source), source)
+    assert.ok(targets.has(target), target)
+    assert.ok(ignore.includes(`/${target}`), target)
+  }
+})

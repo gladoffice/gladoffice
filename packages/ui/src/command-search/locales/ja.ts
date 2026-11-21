@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'コマンドを検索',
+  placeholder: 'コマンドを検索',
+  results: 'コマンド',
+  noResults: '該当する結果がありません',
+  shortcut: 'ショートカット：{key}',
+  contextMenu: '右クリックメニュー内',
+  unavailable: 'ここでは現在利用できません',
+  runCommand: 'コマンドを実行',
+  quickAccess: 'クイックアクセス',
 } satisfies Record<keyof typeof en, string>

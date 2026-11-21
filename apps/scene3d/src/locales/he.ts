@@ -234,7 +234,7 @@ export default {
   tlPlay: 'הפעלה',
   tlPause: 'השהיה',
   tlSpace: 'רווח',
-  tlWheel: 'Ctrl + גלגלת',
+  tlWheel: '⌘-גלגלת',
   tlLoop: 'לולאה',
   tlTime: '{seconds} s · פריים {frame}',
   tlDuration: 'אורך (s)',

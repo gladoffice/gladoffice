@@ -25,5 +25,5 @@ export default {
   scMerge: 'Объединить выбранные текстовые поля',
   scDeleteText: 'Удалить выделенный текст или изображение',
   scLeave: 'Снять выделение или выйти из режима редактирования текста',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Поиск команд',
 } satisfies Record<keyof typeof en, string>;

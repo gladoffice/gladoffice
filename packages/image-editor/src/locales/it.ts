@@ -29,10 +29,10 @@ export default {
   font: 'Carattere',
   fontSize: 'Dimensione carattere',
   bold: 'Grassetto',
-  textHint: 'Digita, poi premi Ctrl+Invio o fai clic all’esterno',
+  textHint: 'Digita, poi premi ⌘↩ o fai clic all’esterno',
   selectRect: 'Selezione rettangolare',
   lasso: 'Lazo',
-  selectHint: 'Maiusc aggiunge alla selezione, Alt sottrae',
+  selectHint: '⇧ aggiunge alla selezione, ⌥ sottrae dalla selezione',
   patchSourceHint:
     'Disegna attorno a ciò che va eliminato, oppure usa la selezione, poi trascinala sull’area da cui copiare',
   contentAwareFill: 'Riempimento in base al contenuto',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Ruota di 180°',
   fitCanvas: 'Adatta la tela al contenuto',
   transformHint:
-    'Trascina un angolo per deformare, Maiusc+trascina per ridimensionare, trascina all’interno per spostare',
+    'Trascina un angolo per deformare, usa ⇧-trascina per ridimensionare o trascina all’interno per spostare.',
   layers: 'Livelli',
   newLayer: 'Nuovo livello',
   addPicture: 'Aggiungi immagine come livello',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Sposta di 1 px',
   nudgeMore: 'Sposta di 10 px',
   toolNext: 'Strumento successivo del gruppo',
-  toolNextKeys: 'Maiusc + lettera dello strumento',
+  toolNextKeys: '⇧ e la lettera dello strumento',
   brushSize: 'Dimensione del pennello',
   stepBackward: 'Passo indietro',
   commit: 'Conferma',
@@ -180,7 +180,7 @@ export default {
   aligned: 'Allineato',
   sample: 'Campione',
   currentLayer: 'Livello corrente',
-  sourceHint: 'Alt+clic per impostare l’origine',
+  sourceHint: '⌥-clic per impostare il punto di origine',
   // adjustments and history
   brightnessContrast: 'Luminosità/Contrasto',
   brightness: 'Luminosità',
@@ -236,7 +236,7 @@ export default {
   layerMask: 'Maschera di livello',
   layerPixels: 'Pixel del livello',
   maskThumbHint:
-    'Fai clic per dipingere sulla maschera. Maiusc+clic la disattiva o la attiva, Alt+clic la mostra da sola, Ctrl+clic la seleziona.',
+    'Fai clic per dipingere sulla maschera. Con ⇧-clic la disattivi o riattivi, con ⌥-clic mostri solo la maschera e con ⌘-clic la selezioni.',
   groupLayers: 'Raggruppa livelli',
   ungroupLayers: 'Separa livelli',
   groupName: 'Gruppo {n}',

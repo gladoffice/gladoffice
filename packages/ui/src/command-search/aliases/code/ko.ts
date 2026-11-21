@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Korean aliases of the code command search (docs/spec/command-search.md, Search quality):
+// what people type when they do not know our name, keyed by command id.
+export default {
+  'toolbar.find': '찾기, 검색, 바꾸기, 찾아 바꾸기',
+  'toolbar.wrap': '자동 줄 바꿈, 줄바꿈, 긴 줄 접기, 소프트 랩',
+  'toolbar.checkSpelling': '맞춤법 검사, 오타 검사, 철자 검사, 교정',
+  'toolbar.preview': '미리보기, 렌더링 보기, 분할 보기, 실시간 미리보기',
+  'toolbar.syntax.plain': '일반 텍스트, 서식 없는 텍스트, 구문 강조 끄기, TXT',
+  'toolbar.syntax.markdown': '마크다운, MD, README',
+  'toolbar.syntax.html': '웹 페이지, HTML, HTM',
+  'toolbar.syntax.css': '스타일시트, 스타일 시트, CSS',
+  'toolbar.syntax.javascript': '자바스크립트, JS, ECMAScript',
+  'toolbar.syntax.typescript': '타입스크립트, TS, TSX',
+  'toolbar.syntax.yaml': 'YAML, YML',
+  'toolbar.syntax.python': '파이썬, PY',
+  'toolbar.syntax.batch': '배치 파일, 배치 스크립트, BAT, CMD',
+  'toolbar.syntax.cpp': 'C++, CXX, HPP, 씨플플',
+  'toolbar.syntax.csharp': 'C#, C Sharp, 씨샵, CS, .NET',
+  'toolbar.syntax.go': 'Go, Golang, 고 언어',
+  'toolbar.syntax.latex': '레이텍, 라텍, TeX',
+  'toolbar.syntax.powershell': '파워셸, PowerShell, PS1, pwsh',
+  'toolbar.syntax.ruby': '루비, RB',
+  'toolbar.syntax.rust': '러스트, RS',
+  'status.encoding': '문자 인코딩, 문자 집합, UTF-8, UTF8, GBK, Shift JIS, BOM, 인코딩 바꿔 열기',
+  'status.lineEnding': '줄 끝, 개행 문자, 줄바꿈 형식, EOL, CRLF, LF',
+  'shortcut.gotoLine': '줄로 이동, 줄 번호로 이동, 행 번호, goto',
+  'file.exportWord': '워드 문서로 내보내기, 워드로 변환, DOCX',
+  'file.exportEpub': '전자책으로 내보내기, 이북, EPUB',
+  'file.print': '인쇄, 프린트, 프린터, PDF로 인쇄',
+}

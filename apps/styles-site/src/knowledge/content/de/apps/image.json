@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` und Kamera-RAW-Dateien (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) werden geöffnet. Speichern schreibt ein PNG neben das Original."
     },
     {
-      "label": "Qualität",
-      "text": "Speichern unter… JPEG, WebP oder AVIF fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße. Der Startwert ist 90, bei AVIF 60."
+      "label": "Speicheroptionen",
+      "text": "Unter „Speichern unter“ sehen Sie die Optionen des gewählten Formats und die resultierende Dateigröße, bevor Sie die Datei speichern."
     },
     {
       "label": "Maximale Bildgröße",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Neues Bild",
-      "text": "Weiß, 1200 × 800 px."
+      "text": "Auf der Startkarte legen Sie Breite und Höhe (bis 4096 px oder eine von fünf Vorgaben) sowie einen weißen oder transparenten Hintergrund fest."
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % bis 3200 %. Mit Strg und dem Mausrad oder mit zwei Fingern zoomen Sie an der Zeigerposition. Strg+= und Strg+− zoomen stufenweise. Strg+0 passt das Bild ein, Strg+Alt+0 passt es an die Breite an und Strg+Alt+1 zeigt es bei 100 %."
+    },
+    {
+      "label": "Rückgängig",
+      "text": "Das Protokoll listet die letzten 100 Schritte mit ihren Namen auf. Klicken Sie auf einen Schritt, um dorthin zurückzukehren."
     },
     {
       "label": "Auch in anderen Apps",
-      "text": "**Bild bearbeiten** bei einem Bild in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF öffnet denselben Editor."
+      "text": "Mit **Bild bearbeiten** öffnen Sie für Bilder in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF denselben Editor. **In neuem Tab öffnen** setzt die Bearbeitung in einem Bild-Tab fort. Dort übernimmt „Speichern“ das bearbeitete Bild wieder am ursprünglichen Ort."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Ebenen, Masken und Mischmodi",
-      "text": "Fügen Sie Ebenen hinzu, duplizieren, sortieren, verstecken und verbinden Sie sie, jeweils mit eigener Deckkraft. Ebenen unterstützen Masken, 16 Mischmodi, Gruppen und Einstellungsebenen."
+      "title": "Ebenen, Masken und Ebenenstile",
+      "text": "Sie können Ebenen hinzufügen, duplizieren, umsortieren, ausblenden, gruppieren und zusammenführen. Jede Ebene hat ihre eigene Deckkraft und einen von 16 Mischmodi. Ebenen unterstützen Masken und Einstellungsebenen. Mit **Ebenenstil** fügen Sie einen Schlagschatten, eine Kontur, einen Schein nach außen oder eine Farbüberlagerung hinzu, die auch bei späteren Änderungen erhalten bleiben."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retuschieren und Objekte entfernen",
-      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Umranden Sie ein Objekt, und der Bereich wird aus dem übrigen Bild gefüllt."
+      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Wählen Sie einen Bereich aus. „Inhaltsbasiert füllen“ stellt ihn anhand der umgebenden Struktur in voller Auflösung wieder her."
     },
     {
-      "glyph": "crop",
-      "title": "Zuschneiden, transformieren und verformen",
-      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie um bis zu 45° gerade aus. Spiegeln, drehen Sie um 90°, skalieren oder ziehen Sie an den vier Ecken, um die Perspektive zu ändern. Die Gitterverformung biegt das Bild mit einem Punktraster. Filter › Verflüssigen verschiebt, dreht, zieht zusammen und bläht auf."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Farbanpassungen",
-      "text": "Das Menü Bild enthält Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern mit Live-Vorschau. Die meisten funktionieren auch als später änderbare Einstellungsebenen. Das Menü Filter ergänzt Gaußscher Weichzeichner, Unscharf maskieren, Rauschen hinzufügen, Rauschen reduzieren und Mosaik."
+      "glyph": "sparkles",
+      "title": "Objekte und Bildfehler mit KI-Füllung entfernen",
+      "text": "Aktivieren Sie **KI** in den Optionen von „Inhaltsbasiert füllen“ oder beim Bereichsreparaturpinsel. Wählen Sie dann aus, was verschwinden soll, oder übermalen Sie es. Das integrierte Modell MI-GAN füllt den Bereich neu und setzt hindurchlaufende Linien und Kanten fort, die bei strukturbasierter Füllung unterbrochen werden können. Es eignet sich für kleine und mittlere Bereiche. Große Fehlstellen in großen Fotos werden weicher aufgefüllt; lassen Sie **KI** dort ausgeschaltet."
     },
     {
       "glyph": "scissors",
       "title": "Hintergrund entfernen",
-      "text": "Bild › Hintergrund entfernen schneidet das Motiv auf Ihrem Gerät frei. Die Farben behalten ihre volle Auflösung."
+      "text": "**Bild › Hintergrund entfernen…** öffnet einen Dialog. **Mit einem Klick entfernen** erkennt das Motiv mit dem integrierten Modell U²-Net und entfernt den Rest. **Nach Farbe** entfernt die angeklickte Farbe ohne Modell. Die Ebene behält ihre volle Auflösung. **Auswahl › Motiv auswählen** erzeugt mit demselben Modell stattdessen eine Auswahl."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Text erkennen (OCR)",
+      "text": "**Bild › Text erkennen (OCR)…** liest den Text in der Auswahl oder im ganzen Bild in einer von 21 Sprachen. Englisch wird immer mit erkannt. Kopieren Sie das Ergebnis mit einem Klick oder wählen Sie **Als Textebenen hinzufügen**, um für jede Zeile eine bearbeitbare Textebene über dem Original anzulegen. Die gewählte Sprache wird gespeichert und auch für die Texterkennung in der PDF-App voreingestellt."
+    },
+    {
+      "glyph": "crop",
+      "title": "Zuschneiden, drehen, Größe ändern und verformen",
+      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie ein schiefes Bild um bis zu 45° gerade. **Bild › Um Winkel drehen…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen ändern die Größe. Beim Verschieben-Werkzeug können Sie mit **Transformieren** (Strg+Alt+Umschalt+T) eine Ebene skalieren oder für die Perspektive an den Ecken ziehen. **Verformen** biegt die Ebene mit einem Gitter. Filter › Verflüssigen verschiebt, verdreht, zieht zusammen und bläht auf."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Farbkorrekturen und Filter",
+      "text": "Das Menü „Bild“ bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, Selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern mit Live-Vorschau. Die meisten Korrekturen gibt es auch als Einstellungsebenen, die Sie später ändern können. Im Menü „Filter“ finden Sie außerdem Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Konturen finden."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Klicken Sie zum Schreiben mit einer beliebigen Schrift aus der Liste, in jeder Größe und Farbe, fett oder normal, horizontal oder von oben nach unten, mit Kontur und Schatten. Der Text wird zu einer eigenen Ebene."
     },
     {
-      "glyph": "file-image",
-      "title": "Photoshop-Dateien mit ihren Ebenen",
-      "text": "Eine PSD-Datei öffnet sich mit Ebenen, Gruppen, Masken und Mischmodi und wird genauso zurückgespeichert, einschließlich des zusammengefügten Bildes."
+      "glyph": "film",
+      "title": "Animierte GIF, APNG und WebP",
+      "text": "Eine Animation öffnet sich als Leiste mit Einzelbildern unter der Arbeitsfläche, jeweils mit der Anzeigedauer in ms. Sie können die Animation abspielen, die **Zwiebelhaut** einschalten, Einzelbilder durch Ziehen umsortieren, hinzufügen, überspringen oder löschen und die Wiederholung einstellen. Ebenen außerhalb der Einzelbilder erscheinen in jedem Einzelbild. **Animation erstellen** wandelt Ihre Ebenen in Einzelbilder um."
     },
     {
       "glyph": "images",
       "title": "Bildbibliothek",
       "text": "Unter Datei › Neu aus der Bildbibliothek… können Sie die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe durchsuchen oder ihre Themengruppen durchsehen. Das gewählte Bild öffnet sich in einem neuen Tab. Mit der Schaltfläche **Bildbibliothek** oder dem Befehl Bild › Aus der Bildbibliothek einfügen legen Sie das Bild als neue Ebene an."
-    },
-    {
-      "glyph": "history",
-      "title": "Protokollbereich",
-      "text": "Jede Änderung ist ein benannter Schritt. Die letzten 100 bleiben erhalten. Klicken Sie auf einen Schritt, um zu ihm zurückzukehren."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Bildgröße und Qualität",
-      "text": "Bild › Bildgröße… legt Breite und Höhe in Pixeln oder Prozent mit Proportionen beibehalten fest und skaliert alle Ebenen in einem Schritt."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
-          "text": "[PNG](formats/png) erhält Transparenz ohne Verluste."
+          "text": "[PNG](formats/png) erhält die Transparenz und ist bei voller Farbtiefe verlustfrei. Mit **Farben** können Sie die Palette von 256 auf bis zu 16 Farben verkleinern und auf Wunsch **Dithering** verwenden. Eine als PNG gespeicherte Animation wird zu einer APNG-Datei."
         },
         {
-          "text": "[JPEG](formats/jpg) wird auf weißem Hintergrund geschrieben, da JPEG keine Transparenz hat, mit der unter Speichern unter… gewählten Qualität."
+          "text": "Für [JPEG](formats/jpg), [WebP](formats/webp) und [AVIF](formats/avif) können Sie eine Qualität von 1 bis 100 wählen. Die Voreinstellung ist 90, bei AVIF 60. JPEG wird mit weißem Hintergrund gespeichert, weil es keine Transparenz unterstützt. Für WebP gibt es außerdem die Option **Verlustfrei**."
         },
         {
-          "text": "[AVIF](formats/avif) wird in jedem Browser mit dem eigenen Encoder von GladOffice geschrieben, [WebP](formats/webp) mit dem browserinternen Encoder."
+          "text": "Für AVIF und verlustfreies WebP verwendet GladOffice in jedem Browser eigene Encoder. Verlustbehaftetes WebP verwendet den Encoder des Browsers."
         },
         {
-          "text": "Alle Formate außer [PSD](formats/psd) speichern das sichtbare Bild mit zusammengefügten Ebenen."
+          "text": "[PSD](formats/psd) behält Ebenen, Gruppen, Masken und Mischmodi bei und enthält eine zusammengeführte Kopie für andere Programme. Beim Öffnen einer PSD bleiben diese Eigenschaften erhalten. Alle anderen Formate außer GIF speichern das Bild so, wie Sie es sehen, mit zusammengeführten Ebenen."
         },
         {
-          "text": "[GIF](formats/gif) macht jede sichtbare Ebene von unten nach oben zu einem Einzelbild einer Endlosschleife im Abstand von 100 ms. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."
+          "text": "[GIF](formats/gif) behält Anzeigedauer und Wiederholungsanzahl einer Animation bei. Jedes Einzelbild hat 16 bis 256 Farben, auf Wunsch mit Dithering. Aus einem Bild mit normalen Ebenen wird ein GIF mit Wiederholung und je einem Einzelbild pro sichtbarer Ebene. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."
         },
         {
-          "text": "[TIFF](formats/tiff) wird unkomprimiert geschrieben, daher sind die Dateien groß."
+          "text": "[TIFF](formats/tiff) wird unkomprimiert gespeichert, sofern Sie unter **Komprimierung** nicht LZW oder Deflate wählen."
         },
         {
           "text": "[ICO](formats/ico) enthält das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
@@ -128,10 +136,13 @@
           "text": "HEIC öffnet sich in Safari sowie in Chrome oder Edge unter Windows oder macOS. Firefox und die meisten Linux-Browser können es nicht öffnen."
         },
         {
-          "text": "WebP wird mit dem browserinternen Encoder geschrieben, den Chrome, Edge und Firefox haben. Safari hat keinen. Dort erhält die Datei deshalb PNG-Daten unter dem Namen `.webp`."
+          "text": "Safari hat keinen WebP-Encoder. Deshalb fehlt WebP dort unter „Speichern unter“, und ein bearbeitetes WebP wird als PNG neben der Originaldatei gespeichert."
         },
         {
           "text": "JPEG XL öffnet sich nur, wenn der Browser es decodieren kann, derzeit also in Safari."
+        },
+        {
+          "text": "KI-Füllung und „Mit einem Klick entfernen“ nutzen auf der Grafikkarte WebGPU, sofern der Browser es unterstützt. Andernfalls laufen sie über WebAssembly, was langsamer ist."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Ein geändertes Bild wird nur mit seinen Pixeln gespeichert. Kameradaten, Standort und Farbprofile werden nicht geschrieben. Ein unverändertes Bild wird wie die Originaldatei gespeichert."
         },
         {
-          "text": "Animiertes WebP, PNG oder AVIF öffnet sich mit dem ersten Einzelbild. Ein animiertes GIF öffnet sich mit allen Einzelbildern, aber deren Zeitabstände bleiben nicht erhalten."
+          "text": "Animierte AVIF-Dateien öffnen sich mit ihrem ersten Einzelbild."
         },
         {
           "text": "Eine Kamera-RAW-Datei öffnet sich als das von der Kamera darin gespeicherte Vorschaubild, nicht mit den vollständigen RAW-Daten. Der Editor weist darauf hin."
+        },
+        {
+          "text": "Die Texterkennung funktioniert am besten mit gedrucktem Text. Unscharfer, kleiner oder handgeschriebener Text und Texte in einer anderen als der ausgewählten Sprache liefern schlechtere Ergebnisse."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "Das Öffnen von OpenEXR- und Radiance-HDR-Bildern ist in Vorbereitung.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was laden KI-Füllung, „Hintergrund entfernen“ und „Text erkennen“ herunter, und woher stammen die Dateien?",
+      "a": "Jedes Werkzeug lädt seine Dateien beim ersten Einsatz einmal von der Website von GladOffice herunter und speichert sie auf Ihrem Gerät, damit es ohne Verbindung funktioniert. „Mit einem Klick entfernen“ lädt etwa 5 MB (das 2,4 MB große Modell U²-Net und seine Laufzeitumgebung), die KI-Füllung etwa 14 MB für das Modell MI-GAN und dieselbe Laufzeitumgebung. „Text erkennen“ lädt die Texterkennungssoftware und die Datei für die gewählte Sprache, jeweils etwa 0,4 bis 3 MB. Ein Fortschrittsbalken zeigt den Download an."
+    },
+    {
+      "q": "Brauchen die KI-Werkzeuge einen Schlüssel eines KI-Anbieters?",
+      "a": "Nein. KI-Füllung, „Mit einem Klick entfernen“, „Motiv auswählen“ und „Text erkennen“ führen in GladOffice integrierte Modelle auf Ihrem Gerät aus. Der KI-Assistent ist davon unabhängig: Er funktioniert nur mit Ihrem eigenen Anbieterschlüssel oder einem verbundenen Agenten und bleibt bis dahin ausgeblendet."
+    },
+    {
+      "q": "Wann sollte ich die KI-Füllung statt „Inhaltsbasiert füllen“ verwenden?",
+      "a": "Aktivieren Sie **KI**, wenn das zu entfernende Objekt Linien oder Kanten kreuzt, etwa eine Person vor einem Zaun. Lassen Sie die Option bei kleinen Flecken und bei großen strukturierten Flächen wie Gras oder Kies aus. Dort behält die strukturbasierte Füllung die volle Auflösung bei, während das Modell einen quadratischen Ausschnitt mit 512 px Seitenlänge um den Bereich verarbeitet."
     }
   ],
   "related": [

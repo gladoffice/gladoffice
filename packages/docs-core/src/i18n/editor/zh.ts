@@ -31,7 +31,7 @@ export const zh = {
   editorOlePdf: 'PDF文档（嵌入对象）',
   editorOleGeneric: '嵌入对象',
   editorPageBreak: '分页符',
-  editorJumpHintMac: '按住 ⌘ 并单击跳转到对应标题',
+  editorJumpHintMac: '⌘-单击可跳转到对应标题',
   editorJumpHintWin: '按住Ctrl并单击跳转到对应标题',
   editorChartSeries: '系列{num}',
   editorInsertedBy: '插入：{author}',
