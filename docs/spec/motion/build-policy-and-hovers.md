@@ -573,3 +573,47 @@ it starts`, `a second entrance still waits at its first frame, drawn by the play
 round-capped draw-on paints nothing before it starts`, `an arc path draws no dashes before
 its start`, `a length measured short still shows no second dash before the start`, `%s:
 hidden with its strips until its step starts, shown from then on`.
+
+### 9.37 Text stream (2026-11-21)
+
+An AI answer arriving, as in the peer's UI film (its streamed answer): uneven bursts of
+letters, each coming into focus, with a small glowing dot at its head. The typewriter types at
+an even rate with a caret; this is its own effect (`text-stream`, `animation/effects/
+text-stream.ts`, label "Text stream", group text, text boxes only), built on the segment
+machinery: each grapheme has its own keyframes (`SegmentPlan.per`), the dot is a runtime
+piece (`SegmentPlan.dot`, pieces.ts).
+
+- **Bursts.** The animated graphemes (spaces left out; a word of a shaping script stays whole,
+  as 1.9 splits them) arrive in bursts of 1-4, seeded by the element's seed
+  (`mulberry32`), the next burst 40-85 ms after the one before; every grapheme of a burst
+  shows at the same moment. A burst never runs past a line break, and the burst after one
+  waits `params.pause` ms more (0-2000, default 100).
+- **Each grapheme** goes from opacity 0 and 3 px of blur to opacity 1 and none over 140 ms,
+  eased out (`cubic-bezier(0.5,1,0.89,1)`), and stays.
+- **Duration.** The bursts keep their own pace (about 25 ms a grapheme) from the step's
+  start and the text then holds to the step's end; when the last grapheme would come into
+  focus after the step's end, every time is scaled so that it does so at the end (a long
+  text streams faster, never cut). Default duration 1600 ms.
+- **Head dot.** `params.size` px (0-40, default 8; 0: none), `params.color` (a plain CSS
+  colour, default the text's colour), a round dot with a soft glow (`box-shadow` 1.5 × its
+  size). It shows when the first grapheme does, sits half its size after the last grapheme
+  shown, centred on its line, and fades over 300 ms once the last grapheme is in focus
+  (ending by the step's end).
+- **Every path.** The sampler gives each grapheme's frame (`segments`); the player, the HTML
+  export and the MP4/WebM export (which captures the player's segmented steps frame by
+  frame) draw the same graphemes and the dot; the dot, like the typewriter's caret, is laid
+  out by the player and is not in the sampler's state. HyperFrames carries the end state with
+  the existing notice for text segments (5, as the typewriter's). Reduced motion: a fade, as
+  the typewriter. PowerPoint: a fade, listed as lossy.
+- **AI and templates.** `addAnimation` takes `text-stream` for text boxes only (refused on
+  other elements, as the text effects); `guide animation` describes its params; the
+  template validator checks `size`, `pause` and `color`.
+- **UI.** The Animate panel's text group lists it with its colour, size and pause
+  (the labels Color, Size and Pause exist); its label and description are new English strings
+  (translation queue TR12).
+
+Acceptance (`animation/effects/text-stream.test.ts`): `bursts hold 1-4 graphemes`, `bursts
+come 40-85 ms apart and a line break pauses`, `a grapheme is half in focus 70 ms into its
+burst`, `a long text is paced to end with the step`, `the dot rides after the last grapheme
+shown and fades when the text is in`, `the same seed streams the same`, `reduced motion fades
+it in as the typewriter`, `addAnimation takes text-stream for a text box only`.

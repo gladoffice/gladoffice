@@ -1833,6 +1833,9 @@ export default {
   'Text pop': 'टेक्स्ट पॉप',
   'Words pop up with a springy bounce.': 'शब्द स्प्रिंग जैसे उछाल के साथ उभरते हैं।',
   'Word swap': 'शब्द अदला-बदली',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'अपनी जगह पर बारी-बारी से दूसरे शब्द दिखाता है, फिर अपना टेक्स्ट।',
   'Words before the text, separated by a vertical bar':

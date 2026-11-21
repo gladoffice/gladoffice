@@ -1829,6 +1829,9 @@ export default {
   'Text pop': 'テキストポップ',
   'Words pop up with a springy bounce.': '単語が弾むように飛び出します。',
   'Word swap': '単語の入れ替え',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'その場所に他の単語を順番に表示し、最後に自身のテキストを表示します。',
   'Words before the text, separated by a vertical bar':

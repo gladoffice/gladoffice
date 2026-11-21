@@ -91,6 +91,7 @@ import { spotlight } from './spotlight'
 import { textBlur } from './text-blur'
 import { textPop } from './text-pop'
 import { wordSwap } from './word-swap'
+import { textStream } from './text-stream'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
@@ -259,6 +260,7 @@ const ALL: MotionEffect[] = [
   textBlur,
   textPop,
   wordSwap,
+  textStream,
   trackIn,
   odometer,
   flipBoard,

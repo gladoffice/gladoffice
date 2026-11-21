@@ -73,6 +73,13 @@ import {
   isClipOp,
   type ClipOp,
 } from './video-clips'
+import {
+  CURSOR_NOTES,
+  CURSOR_SCHEMAS,
+  applyCursorOp,
+  isCursorOp,
+  type CursorOp,
+} from './video-cursor'
 
 const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -184,11 +191,13 @@ const SCHEMAS = {
   ...FILM_SCHEMAS,
   // speech on the Voice lane (docs/spec/tts.md, 9)
   ...SPEECH_SCHEMAS,
+  // a pointer moved like a hand (docs/spec/video.md, 6, Cursor path)
+  ...CURSOR_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp | SpeechOp
+  CaptionOp | ClipOp | FilmOp | SpeechOp | CursorOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -346,10 +355,11 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp,
+  op: VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp | CursorOp,
   context: OpContext,
 ): OpRecord {
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
+  if (isCursorOp(op)) return applyCursorOp(doc, op)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isClipOp(op)) return applyClipOp(doc, op)
@@ -562,6 +572,7 @@ const NOTES = [
   ...CAPTION_NOTES,
   ...CLIP_NOTES,
   ...FILM_NOTES,
+  ...CURSOR_NOTES,
 ]
 
 const PROMPT =
@@ -576,7 +587,7 @@ const VIDEO_OPS: DesignOpGroup = {
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
   apply: (doc, op, context) =>
-    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp, context),
+    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp | CursorOp, context),
   describe: describeVideo,
   notes: NOTES,
   topics: [

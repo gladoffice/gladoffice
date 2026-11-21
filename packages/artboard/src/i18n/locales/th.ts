@@ -1819,6 +1819,9 @@ export default {
   'Text pop': 'ข้อความเด้ง',
   'Words pop up with a springy bounce.': 'คำต่างๆ เด้งขึ้นด้วยแรงสปริง',
   'Word swap': 'สลับคำ',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'แสดงคำอื่นทีละคำในตำแหน่งเดิม แล้วจึงแสดงข้อความของตัวเอง',
   'Words before the text, separated by a vertical bar':

@@ -1829,6 +1829,9 @@ export default {
   'Text pop': 'Chữ bật lên',
   'Words pop up with a springy bounce.': 'Các từ bật lên với độ nảy đàn hồi.',
   'Word swap': 'Hoán đổi từ',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Lần lượt hiện các từ khác tại vị trí của nó, rồi đến chữ của chính nó.',
   'Words before the text, separated by a vertical bar':

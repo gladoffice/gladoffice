@@ -1835,6 +1835,9 @@ export default {
   'Text pop': 'Teks muncul',
   'Words pop up with a springy bounce.': 'Kata-kata muncul dengan pantulan yang lentur.',
   'Word swap': 'Pertukaran kata',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Menampilkan kata-kata lain secara bergiliran di tempatnya, lalu teksnya sendiri.',
   'Words before the text, separated by a vertical bar':

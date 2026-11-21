@@ -1842,6 +1842,9 @@ export default {
   'Text pop': 'Tekstpop',
   'Words pop up with a springy bounce.': 'Woorden springen op met een veerkrachtige stuiter.',
   'Word swap': 'Woordwissel',
+  'Text stream': 'Text stream',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Streams in like an AI answer, a few letters at a time.',
   'Shows other words in turn in its place, then its own text.':
     'Toont op zijn plaats om de beurt andere woorden en daarna de eigen tekst.',
   'Words before the text, separated by a vertical bar':

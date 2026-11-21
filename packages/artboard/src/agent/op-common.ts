@@ -118,6 +118,8 @@ export interface OpRecord {
   duration?: number
   /** addPage with duplicate: each original element id with its copy's id */
   copies?: Record<string, string>
+  /** cursorPath: ms each press starts on the scene's clock (video-cursor.ts) */
+  clicks?: number[]
   /** best effort: what the op dropped to apply (kf-step-ease.ts) */
   warnings?: string[]
 }
