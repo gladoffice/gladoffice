@@ -42,7 +42,7 @@ export const CURSOR_DEFAULTS: CursorSettings = {
   fade: 300,
   press: 0.85,
   hideAfter: 1500,
-  counter: 0.4,
+  counter: 0.57,
 }
 
 /** the press: 90 ms down (smoothstep), then back as e^(−15 s) */

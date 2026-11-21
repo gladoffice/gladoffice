@@ -111,7 +111,8 @@ Presets: `spring-gentle` (ζ 0.85, ω 8 rad/s, about 1.0 s), `spring-bouncy` (ζ
 The decay envelope is at 0.1 % at the settle time; the position is within 0.2 % and the
 last frame snaps to rest. A spring named as an element's `easing` is fitted to the
 element's duration (an effect whose default easing is a spring defaults to its settle
-time). CSS has no spring: the browser plays keyframes sampled at 60 fps. `on-twos` and
+time). CSS has no spring: the browser plays keyframes sampled at 60 fps, one keyframe a frame
+for a step of up to one minute (at most 3,600; a longer step is sampled more coarsely). `on-twos` and
 `on-threes` step the effect's own easing; the browser plays one keyframe per held frame
 with `steps(1, end)` between them. They are a step's easing only: inside a keyframes step's `params.kf` a keyframe's
 `ease` of `on-twos` or `on-threes` is refused by the agent ops, and use `steps(n)` there
