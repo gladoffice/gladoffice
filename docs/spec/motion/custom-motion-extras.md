@@ -176,7 +176,7 @@ that follows a turn): one keyed value that several elements read.
 
 - A Custom motion step's `params.link` is JSON text of `{ "<field>": { "from": "<id>.<field>",
 "ratio": <number>, "offset": <number> } }`: during the step, its `<field>` is the source
-element's sampled `<field>` times `ratio` (default 1, −1000–1000) plus `offset` (default 0,
+  element's sampled `<field>` times `ratio` (default 1, −1000–1000) plus `offset` (default 0,
   ±100000), whatever its own keyframes say for that field. Fields, on both sides: `x`, `y`,
   `scale`, `rotate`, `opacity`, `rx`, `ry`, `sx`, `sy`, `blur`, `saturate` and `bright` (the
   frame's name for a keyframe's `brightness`).
@@ -213,3 +213,24 @@ is ignored`, `the player and the sampler play the linked numbers`.
 and links`.
 - `agent/video-guide-gaps.test.ts`: `the keyframes guide names every field the parser keeps`
   (now with the colours), `the keyframes guide names params.link and its fields`.
+
+### 12.12 Steps in sequence on one element
+
+A step shows its first frame before it starts (fill-mode both), so a later keyframes step that
+named a field an earlier step of the same element moves used to override that step for its
+whole run (the 20 s fast-cut film, 2026-11-21: a note's drop against its sort, a mascot's drop
+against its hop). Now an emphasis step that moves only fields an earlier-starting step of its
+element already moves is **in sequence** (`Step.fwd`, `animation/sequence.ts`, set when the
+timeline is built): it waits at the earlier step's frames and takes over when it starts. The
+player fills it forwards only, the sampler (and so the video, HyperFrames and frame exports)
+leaves it out until it starts. Additive steps, steps with parts, segments or pieces, and
+entrances keep fill-mode both. A step that moves a shared field and also a field no earlier
+step moves keeps fill-mode both (it must show its new field's first frame); `addAnimation` and
+`setAnimation` then warn, naming the shared and the new fields and the remedy (only the earlier
+step's fields, or the new field in a step of its own or on a wrapper group). The keyframes
+guide says so.
+
+Acceptance (`animation/effects/keyframes-sequence.test.ts`): `a later step on the same field
+does not override an earlier one before it starts`, `a later step that also moves a new field
+still shows its first frame before it starts`, `the player fills a step in sequence forwards
+only`, `addAnimation warns when a step would show its first frame over an earlier step`.
