@@ -50,9 +50,9 @@
     {
       "id": "motion-camera",
       "files": [
-        "packages/artboard/src/animation/catalogue.ts"
+        "packages/artboard/src/animation/catalogue-camera.ts"
       ],
-      "pattern": "\\brow\\(\\s*'([\\w-]+)',\\s*'camera'",
+      "pattern": "\\bcam\\(\\s*'([\\w-]+)'",
       "prefix": "camera.",
       "min": 4
     },
