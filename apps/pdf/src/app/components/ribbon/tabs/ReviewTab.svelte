@@ -158,6 +158,7 @@
         <select
           class="stroke-select"
           data-command="ribbon.review.strokeWidth"
+          aria-label={t('review.width')}
           value={style.strokeWidth}
           onchange={(e) => setStyle({ strokeWidth: Number(e.currentTarget.value) })}
           disabled={d}
@@ -172,6 +173,7 @@
         <select
           class="stroke-select"
           data-command="ribbon.review.opacity"
+          aria-label={t('review.opacity')}
           value={style.opacity}
           onchange={(e) => setStyle({ opacity: Number(e.currentTarget.value) })}
           disabled={d}

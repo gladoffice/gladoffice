@@ -204,6 +204,7 @@
     <button
       type="button"
       title={t('Upload images, video or audio')}
+      data-command="panel.uploads.Upload"
       onclick={() => fileInput?.click()}
       class="drop-zone"
       class:drag-over={dragOver}

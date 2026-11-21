@@ -12,6 +12,7 @@ import {
   type AutoPattern,
   type InstrumentPreset,
   type MusicDoc,
+  type Section,
   type Track,
 } from '../model'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
@@ -206,10 +207,22 @@ export function applyStructureOp(
     }
     case 'set_section_mix': {
       const section = findSection(doc, op.section)
+      if (op.gainDb === undefined && op.mute === undefined && op.cutTails === undefined)
+        throw rejected('give gainDb, mute, cutTails or more', op.op)
+      if (op.track === undefined) {
+        if (op.gainDb !== undefined || op.mute !== undefined)
+          throw rejected(
+            'gainDb and mute need a track; only cutTails applies to a whole section',
+            op.op,
+          )
+        return sectionCut(section, op.cutTails!)
+      }
       const track = findTrack(doc, op.track)
-      if (op.gainDb === undefined && op.mute === undefined)
-        throw rejected('give gainDb, mute or both', op.op)
       const entry = { ...section.mix?.[track.id] }
+      if (op.cutTails !== undefined) {
+        if (op.cutTails) entry.cutTails = true
+        else delete entry.cutTails
+      }
       if (op.gainDb !== undefined) {
         if (op.gainDb) entry.gainDb = op.gainDb
         else delete entry.gainDb
@@ -223,7 +236,7 @@ export function applyStructureOp(
       else delete mix[track.id]
       if (Object.keys(mix).length) section.mix = mix
       else delete section.mix
-      return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}`
+      return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}${entry.cutTails ? ', tails cut at its start' : ''}`
     }
     case 'set_track_pattern': {
       const track = findTrack(doc, op.track, 'auto')
@@ -379,4 +392,18 @@ export function applyStructureOp(
       }
     }
   }
+}
+
+/** `set_section_mix {section, cutTails}` without a track: the section's own cut (format-ops.md). */
+function sectionCut(section: Section, cut: boolean): string {
+  if (cut) section.cutTails = true
+  else {
+    delete section.cutTails
+    for (const [id, entry] of Object.entries(section.mix ?? {})) {
+      delete entry.cutTails
+      if (!Object.keys(entry).length) delete section.mix![id]
+    }
+    if (section.mix && !Object.keys(section.mix).length) delete section.mix
+  }
+  return `${section.name}: ${cut ? 'every track and the reverb tail cut at its start' : 'no tails cut'}`
 }

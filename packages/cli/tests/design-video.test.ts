@@ -16,7 +16,7 @@ import {
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { createMedia } from '@gladoffice/artboard/media/media'
 import { findBrowser } from '../src/formats/diagrams'
-import { writeContentTo } from '../src/formats/design-templates'
+import { applyTemplateTo, writeContentTo } from '../src/formats/design-templates'
 import { frameAt } from '../src/formats/design-video'
 import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'
@@ -352,6 +352,30 @@ describe('gladoffice design: video', () => {
       template as unknown as Parameters<typeof writeContentTo>[2],
     )
     expect(result.doc.pages.length).toBeGreaterThan(0)
+  })
+
+  it('apply-template takes a template whole into a video with content', () => {
+    const doc = createDocument({ width: 1080, height: 1920 })
+    doc.kind = 'video'
+    doc.pages[0]!.elements = [createText({ text: 'My own reel', x: 10, y: 10 })]
+    const template = {
+      id: 'story',
+      name: 'Story',
+      category: 'social-story',
+      width: 1080,
+      height: 1920,
+      pages: [{ ...doc.pages[0]!, elements: [createText({ text: 'Title', x: 10, y: 10 })] }],
+      assetDir: '',
+    }
+    const result = applyTemplateTo(
+      doc,
+      template as unknown as Parameters<typeof applyTemplateTo>[1],
+      false,
+    )
+    expect(result.detail).toMatchObject({ keptContent: false })
+    expect(result.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+      'Title',
+    ])
   })
 
   it('render --time picks the scene on the video clock', () => {

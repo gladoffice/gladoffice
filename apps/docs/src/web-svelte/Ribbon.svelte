@@ -1,7 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte'
+  import {
+    flushSync,
+    mount,
+    onDestroy,
+    onMount,
+    tick,
+    unmount,
+    untrack,
+    type Snippet,
+  } from 'svelte'
   import { openRemoveBackground } from '@gladoffice/cutout'
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -41,6 +50,8 @@
   import { docsDialogs } from './docs-dialogs'
   import Icon from './RibbonIcon.svelte'
   import ViewIcon from './ViewIcon.svelte'
+  import { ribbonDrawers } from './ribbon-drawer'
+  import Self from './Ribbon.svelte'
   import './ribbon.css'
 
   let props: RibbonProps & { quickActions?: Snippet; trailingActions?: Snippet } = $props()
@@ -82,7 +93,9 @@
   let trailingHost: HTMLDivElement
   let disposed = false
   let tab = $state<Tab>('home')
-  let density = $state<RibbonDensity>(untrack(readRibbonDensity))
+  let density = $state<RibbonDensity>(
+    untrack(() => (props.drawOnly ? 'full' : readRibbonDensity())),
+  )
   let internalDropdown = $state<string | null>(null)
   let penColor = $state<string | null>('FF0000')
   let penHighlight = $state('yellow')
@@ -620,6 +633,28 @@
     )
   }
   onMount(() => {
+    if (props.drawOnly) return
+    // command search draws a tab not shown as this ribbon draws it (ribbon-drawer.ts)
+    ribbonDrawers.set(root, (name, target, lang) => {
+      const copy = mount(Self, {
+        target,
+        props: {
+          ...props,
+          ...(lang ? { lang: lang as typeof props.lang } : {}),
+          drawOnly: true,
+          tabRequest: { tab: name, nonce: 1 },
+          dropdown: undefined,
+          onDropdownChange: undefined,
+          onActionsChange: undefined,
+          onSlotHosts: undefined,
+          quickActions: undefined,
+          trailingActions: undefined,
+          onInkTool: () => {},
+        },
+      })
+      flushSync()
+      return () => void unmount(copy)
+    })
     const keydown = (event: KeyboardEvent) => {
       if (!active) return
       const shortcut = ribbonDensityShortcut(event, isMac)
@@ -722,6 +757,8 @@
     class="ribbon-body"
     data-ribbon-body=""
     id={`${id}-body`}
+    role="tabpanel"
+    aria-label={t(labels[tab])}
     hidden={density === 'collapsed'}
     aria-busy={tabLoading || undefined}
     style:min-height={tabLoading && loadingHeight ? `${loadingHeight}px` : undefined}
@@ -734,6 +771,8 @@
               <button
                 class="rb-big ai-entry"
                 disabled={!active}
+                data-command="home.ai-open"
+                aria-label={t('ribbonAiPanel')}
                 data-tip={t('aiOpenAssistant')}
                 onclick={() => ai('open')}
                 ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -744,6 +783,8 @@
                 <button
                   class="rb-big ai-entry"
                   disabled={!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)}
+                  data-command={`home.ai-${kind}`}
+                  aria-label={t(key as StringKey)}
                   data-tip={t(key as StringKey)}
                   onclick={() => ai(kind as 'summarize' | 'polish' | 'tidy')}
                   ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -808,18 +849,24 @@
               class="rb-small"
               disabled={!loaded || !props.onFind}
               data-tip={t('ribbonFindTip')}
+              data-command="home.find"
+              aria-label={t('ribbonFind')}
               onclick={() => editing('find')}><Icon kind="find" />{t('ribbonFind')}</button
             >
             <button
               class="rb-small"
               disabled={!canEdit || !props.onReplace}
               data-tip={t('ribbonReplaceTip')}
+              data-command="home.replace"
+              aria-label={t('ribbonReplace')}
               onclick={() => editing('replace')}><Icon kind="replace" />{t('ribbonReplace')}</button
             >
             <button
               class="rb-small"
               disabled={!loaded}
               data-tip={t('ribbonSelectAllTip')}
+              data-command="home.select-all"
+              aria-label={t('ribbonSelectAll')}
               onclick={() => editing('select-all')}
               ><Icon kind="select-all" />{t('ribbonSelectAll')}</button
             >

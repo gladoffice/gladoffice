@@ -5,11 +5,20 @@
     {
       "id": "menus",
       "files": [
+        "apps/svg/src/components/MenuBar/menus.ts"
+      ],
+      "pattern": "row\\('([\\w.]+)'",
+      "prefix": "menu.",
+      "min": 20
+    },
+    {
+      "id": "file-menu-rows",
+      "files": [
         "apps/svg/src/components/MenuBar/MenuBar.svelte"
       ],
       "pattern": "label: t\\('(?:menu\\.)?([\\w.]+)'\\)",
       "prefix": "menu.",
-      "min": 20
+      "min": 3
     },
     {
       "id": "boolean-modes",
@@ -416,7 +425,7 @@
       "status": "covered"
     },
     {
-      "id": "menu.bones.showBones",
+      "id": "menu.view.showBones",
       "label": "Show bones",
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",

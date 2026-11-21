@@ -13,7 +13,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, chords as symbol@beat, notes as pitch/duration (r rest, ~ tie). music_apply targets its section ids and 1-based bars and notes.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
-    options: [{ key: 'section', description: 'only this section id' }],
+    options: [
+      { key: 'section', description: 'only this section id' },
+      {
+        key: 'timeline',
+        kind: 'boolean',
+        description: "each played bar's start second, meter and tempo, in form order",
+      },
+    ],
   },
   {
     name: 'music_apply',
@@ -33,6 +40,34 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
+      {
+        key: 'quiet',
+        kind: 'boolean',
+        description: 'counts by op name instead of one record per op',
+      },
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'music_conform',
+    command: 'music',
+    verb: 'conform',
+    description:
+      "A bar plan for a film's anchors (seconds): every hit on a downbeat, close hits and accents on the 2+3 group starts of eighth-note bars (5/8, 6/8…), an off-grid stop reached by a ritardando bar, silenceBefore as a rest bar whose tails are cut. Returns per bar its start and end seconds, meter, grouping and tempo, each anchor's beat and error, and the music_apply ops that write it as new sections; apply writes them into file.",
+    positionals: [
+      { key: 'file', description: 'path of the .gladmusic (needed for apply)', optional: true },
+    ],
+    options: [
+      {
+        key: 'anchors',
+        kind: OPS_JSON,
+        description: 'JSON array [{t, role: "hit"|"accent"|"stop", silenceBefore?}], t in seconds',
+        required: true,
+      },
+      { key: 'pulse', kind: 'number', description: 'an eighth note, seconds (default: found)' },
+      { key: 'tempo', kind: 'number', description: 'quarter notes a minute (default: found)' },
+      { key: 'apply', kind: 'boolean', description: 'write the plan into file, all ops or none' },
       'out',
       'force',
     ],
@@ -142,7 +177,16 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       },
       { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
       { key: 'start', kind: 'number', description: 'seconds' },
-      { key: 'end', kind: 'number', description: 'seconds' },
+      {
+        key: 'end',
+        kind: 'number',
+        description: "seconds (default: the score's end, with a 20 ms fade)",
+      },
+      {
+        key: 'tail',
+        kind: 'boolean',
+        description: "without end: keep the release and reverb tail after the score's end",
+      },
       'force',
     ],
   },
@@ -360,6 +404,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
+      {
+        key: 'quiet',
+        kind: 'boolean',
+        description: 'counts of the ops by name instead of one record per op',
+      },
       { key: 'out', description: '.wav, .flac or .mp3 (default: in place)' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',

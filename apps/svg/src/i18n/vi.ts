@@ -390,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Dòng thời gian',
   'shortcuts.group.path': 'Đường dẫn',
   'shortcuts.open': 'Mở phím tắt',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Hoàn tác',
   'shortcuts.redo': 'Làm lại',
   'shortcuts.save': 'Lưu dự án',

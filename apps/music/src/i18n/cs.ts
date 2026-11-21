@@ -587,6 +587,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problémy',
   shortcutsHelp: 'Klávesové zkratky',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Vložit jako nové takty',
   pasteNothing: 'Nejprve zkopírujte noty nebo takty, potom je vložte.',
   // owner decision #5, 2026-11-14

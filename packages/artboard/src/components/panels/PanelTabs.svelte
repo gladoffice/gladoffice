@@ -14,6 +14,7 @@
     <button
       type="button"
       aria-pressed={active}
+      data-command="panel.tab.{tab.id}"
       onclick={() => (editor.activePanel = active ? null : tab.id)}
       class="tab"
       class:active

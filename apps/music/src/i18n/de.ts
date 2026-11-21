@@ -594,6 +594,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Probleme',
   shortcutsHelp: 'Tastaturkürzel',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Als neue Takte einfügen',
   pasteNothing: 'Kopieren Sie zuerst Noten oder Takte und fügen Sie sie dann ein.',
   // owner decision #5, 2026-11-14

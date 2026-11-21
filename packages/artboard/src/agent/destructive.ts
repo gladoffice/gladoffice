@@ -12,6 +12,7 @@ import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import { sectionRanges } from '../sections/sections'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { holdsContent } from '../utils/take-template'
+import { resolveKind } from '../export/html/kind'
 import { designOpCatalogBody } from './design-ops'
 
 /**
@@ -123,7 +124,8 @@ export function destructiveDesignCall(
     case 'write_content':
       return hasContent(doc) && userContent() ? { kind: 'replace-document' } : null
     case 'apply_template':
-      return input.sampleContent === true &&
+      // a video takes a template whole (docs/spec/video.md, 1)
+      return (input.sampleContent === true || resolveKind(doc) === 'video') &&
         typeof input.id === 'string' &&
         templateExists(input.id) &&
         hasContent(doc) &&

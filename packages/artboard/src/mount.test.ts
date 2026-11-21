@@ -188,7 +188,6 @@ describe('mountEditor', () => {
       'Print…',
       'Resize design',
       'Bulk create',
-      'Commands',
     ])
     const pick = (label: string) => {
       host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
@@ -212,7 +211,6 @@ describe('mountEditor', () => {
       ['Print…', 'print'],
       ['Resize design', 'resize'],
       ['Bulk create', 'bulk'],
-      ['Commands', 'commands'],
     ] as const) {
       ui.dialog = null
       pick(label)

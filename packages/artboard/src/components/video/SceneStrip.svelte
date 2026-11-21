@@ -163,6 +163,7 @@
     title={t('Add scene')}
     aria-label={t('Add scene')}
     data-scene-add
+    data-command="scene.add"
     onclick={() => {
       timeline.stopPreview()
       addScene()

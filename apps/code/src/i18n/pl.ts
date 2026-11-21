@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Tekst: {name}',
   notText: '„{name}” nie jest plikiem tekstowym, więc nie można go tu edytować.',
   copyErrorDetails: 'Zgłoś na GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Plik jest za duży do podglądu (limit: {limit} MB).',
   previewTooComplex:
     'Plik jest zbyt złożony do podglądu: zbyt głębokie zagnieżdżenie lub zbyt długi odczyt.',

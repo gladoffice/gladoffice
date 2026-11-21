@@ -204,6 +204,7 @@ export default {
   'status.fitWidth': 'Вписать по ширине',
   'status.fitWidthHeight': 'Вписать по ширине и высоте',
   'status.shortcuts': 'Сочетания клавиш',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Требуется пароль',
   'dialogs.password.body': 'Файл «{name}» защищён. Введите пароль, чтобы открыть его.',
   'dialogs.password.wrong': 'Неверный пароль. Попробуйте ещё раз.',

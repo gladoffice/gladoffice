@@ -3,19 +3,9 @@
   "strict": true,
   "sources": [
     {
-      "id": "palette",
-      "files": [
-        "packages/artboard/src/components/dialogs/commands.ts"
-      ],
-      "pattern": "^\\s*(?:\\{ )?id: '([a-z0-9-]+)'",
-      "flags": "m",
-      "prefix": "palette.",
-      "min": 50
-    },
-    {
       "id": "shortcut-sheet",
       "files": [
-        "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte"
+        "packages/artboard/src/components/dialogs/shortcut-groups.ts"
       ],
       "pattern": "\\['[^']+', '([^']+)'\\]",
       "prefix": "shortcut.",
@@ -478,15 +468,6 @@
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
       "prefix": "dialog.zoom.",
-      "min": 1
-    },
-    {
-      "id": "dialog.commands",
-      "files": [
-        "packages/artboard/src/components/dialogs/CommandPalette.svelte"
-      ],
-      "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
-      "prefix": "dialog.commands.",
       "min": 1
     },
     {
@@ -1087,564 +1068,10 @@
   ],
   "commands": [
     {
-      "id": "palette.text",
-      "label": "Add text",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Add text adds a text box"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.rect",
-      "label": "Add rectangle",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.circle",
-      "label": "Add circle",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.line",
-      "label": "Add line",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.qr",
-      "label": "Add QR code",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Add QR code puts a QR code picture"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.icons",
-      "label": "Browse icons",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Browse icons opens the Elements panel"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.upload",
-      "label": "Upload images",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › uploads are kept by the host between sessions and insert on click"
-      ],
-      "status": "covered",
-      "note": "via the rail button, same activePanel=uploads assignment"
-    },
-    {
-      "id": "palette.templates",
-      "label": "Browse templates",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/myTemplates.test.ts › my templates head the Slides Templates panel"
-      ],
-      "status": "covered",
-      "note": "same activePanel=templates assignment"
-    },
-    {
-      "id": "palette.export",
-      "label": "Export…",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "packages/artboard/src/components/dialogs/ExportDialog.test.ts"
-      ],
-      "status": "covered",
-      "note": "same ui.dialog=export assignment as File > Export design"
-    },
-    {
-      "id": "palette.resize",
-      "label": "Resize design…",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Resize design… opens the Resize dialog, run from the palette",
-        "e2e/web/file-menu-actions.spec.ts › every File entry of"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.present",
-      "label": "Present",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Present starts the show",
-        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+Alt+P starts the show"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.play-full-screen",
-      "label": "Play full screen",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Present starts the show; a video lists Play full screen instead"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.custom-shows",
-      "label": "Custom slide show…",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › the Custom Shows dialog defines a show from picked slides"
-      ],
-      "status": "covered",
-      "note": "same ui.dialog=custom-shows assignment"
-    },
-    {
-      "id": "palette.bulk",
-      "label": "Bulk create from spreadsheet…",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "e2e/web/file-menu-actions.spec.ts › every File entry of"
-      ],
-      "status": "covered",
-      "note": "same ui.dialog=bulk assignment as File > Bulk create"
-    },
-    {
-      "id": "palette.animate",
-      "label": "Animate…",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Animate… opens the Animate panel"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.autoanimate",
-      "label": "Auto-animate all pages",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › gives the texts of every page an entrance, in one undo step"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.layers",
-      "label": "Show layers",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
-      ],
-      "status": "covered",
-      "note": "via the rail button, same activePanel=layers assignment"
-    },
-    {
-      "id": "palette.shortcuts",
-      "label": "Keyboard shortcuts",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "e2e/web/i18n-layout.spec.ts › artboard shortcuts wrap translated labels"
-      ],
-      "status": "covered",
-      "note": "via the ? key, same ui.dialog=shortcuts assignment"
-    },
-    {
-      "id": "palette.undo",
-      "label": "Undo",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › undo/redo restores documents exactly"
-      ],
-      "status": "covered",
-      "note": "via editor.undo"
-    },
-    {
-      "id": "palette.redo",
-      "label": "Redo",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › undo/redo restores documents exactly"
-      ],
-      "status": "covered",
-      "note": "via editor.redo"
-    },
-    {
-      "id": "palette.all",
-      "label": "Select all",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Select all selects every element"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.dup",
-      "label": "Duplicate",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › copy, paste, duplicate, group and ungroup keep roles",
-        "packages/artboard/src/utils/custom.test.ts › duplicating, copying, grouping and ungrouping keep the style fields"
-      ],
-      "status": "covered",
-      "note": "via duplicateSelection"
-    },
-    {
-      "id": "palette.del",
-      "label": "Delete",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › keys typed in presenter view leave the deck behind it alone"
-      ],
-      "status": "covered",
-      "note": "via deleteWithUndo(selection), the Delete key path"
-    },
-    {
-      "id": "palette.copystyle",
-      "label": "Copy style",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/utils/custom.test.ts › a look pasted on a group marks its children",
-        "packages/artboard/src/utils/style.test.ts › copies the look of text but not its content or geometry"
-      ],
-      "status": "covered",
-      "note": "via editor.copyStyle"
-    },
-    {
-      "id": "palette.pastestyle",
-      "label": "Paste style",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/utils/custom.test.ts › a look pasted on a group marks its children",
-        "packages/artboard/src/utils/style.test.ts › copies the look of text but not its content or geometry"
-      ],
-      "status": "covered",
-      "note": "via editor.pasteStyle"
-    },
-    {
-      "id": "palette.resetdesign",
-      "label": "Reset design",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/restyle/restyle.test.ts › reset design clears custom only for the selection"
-      ],
-      "status": "covered",
-      "note": "via editor.resetDesign"
-    },
-    {
-      "id": "palette.group",
-      "label": "Group",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › group keeps page-space positions, ungroup restores them"
-      ],
-      "status": "covered",
-      "note": "via groupSelection"
-    },
-    {
-      "id": "palette.ungroup",
-      "label": "Ungroup",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › group keeps page-space positions, ungroup restores them",
-        "packages/artboard/src/store/editorStore.test.ts › ungrouping a rotated group preserves child page positions"
-      ],
-      "status": "covered",
-      "note": "via ungroupSelection"
-    },
-    {
-      "id": "palette.lock",
-      "label": "Lock",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Lock locks the selection, one undo step",
-        "packages/artboard/src/restyle/restyle.test.ts › reset design skips locked elements",
-        "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
-      ],
-      "status": "covered",
-      "note": "via updateElements locked: true"
-    },
-    {
-      "id": "palette.unlock",
-      "label": "Unlock",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Unlock unlocks the selection"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.front",
-      "label": "Bring to front",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › reorders front/back/forward/backward"
-      ],
-      "status": "covered",
-      "note": "via reorderElements front"
-    },
-    {
-      "id": "palette.back",
-      "label": "Send to back",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › reorders front/back/forward/backward"
-      ],
-      "status": "covered",
-      "note": "via reorderElements back"
-    },
-    {
-      "id": "palette.al",
-      "label": "Align left",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.ac",
-      "label": "Align center",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
-      ],
-      "status": "covered",
-      "note": "via alignSelection centerH"
-    },
-    {
-      "id": "palette.ar",
-      "label": "Align right",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/agent/surface-ops.test.ts › changes the document and undo run restores it"
-      ],
-      "status": "covered",
-      "note": "via alignElements mode right (design_apply alignElements case)"
-    },
-    {
-      "id": "palette.at",
-      "label": "Align top",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.am",
-      "label": "Align middle",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.ab",
-      "label": "Align bottom",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
-      ],
-      "status": "covered",
-      "note": "via alignSelection bottom"
-    },
-    {
-      "id": "palette.dh",
-      "label": "Distribute horizontally",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › distributes three elements evenly"
-      ],
-      "status": "covered",
-      "note": "via distributeSelection h"
-    },
-    {
-      "id": "palette.dv",
-      "label": "Distribute vertically",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Distribute vertically spaces three elements"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.addpage",
-      "label": "Add page",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages"
-      ],
-      "status": "covered",
-      "note": "via addPage"
-    },
-    {
-      "id": "palette.duppage",
-      "label": "Duplicate page",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages"
-      ],
-      "status": "covered",
-      "note": "via duplicatePage"
-    },
-    {
-      "id": "palette.delpage",
-      "label": "Delete page",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Delete page removes the current page",
-        "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages",
-        "packages/artboard/src/components/video/wording.test.ts › a video says scene where a design says page"
-      ],
-      "status": "covered",
-      "note": "via deletePage; deletePageWithUndo toast wording tested, its Undo button not"
-    },
-    {
-      "id": "palette.next",
-      "label": "Next page",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › the rail adds slides and moves through them with the arrow keys"
-      ],
-      "status": "covered",
-      "note": "via setPageIndex"
-    },
-    {
-      "id": "palette.prev",
-      "label": "Previous page",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › the rail adds slides and moves through them with the arrow keys"
-      ],
-      "status": "covered",
-      "note": "via setPageIndex"
-    },
-    {
-      "id": "palette.strip",
-      "label": "Show or hide the page strip",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › folds and shows the page strip of a design",
-        "packages/artboard/src/components/dialogs/palette.test.ts › folds and shows the slide rail of a deck on a wide window"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.zin",
-      "label": "Zoom in",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › keys pressed while annotating leave the document alone"
-      ],
-      "status": "covered",
-      "note": "Ctrl+= runs the same zoomBy(1.25); zoom asserted to change"
-    },
-    {
-      "id": "palette.zout",
-      "label": "Zoom out",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/dialogs/palette.test.ts › Zoom out zooms out by the step"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.fit",
-      "label": "Fit width & height",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › Ctrl+0 fits width and height"
-      ],
-      "status": "covered",
-      "note": "same fitCanvas('page')"
-    },
-    {
-      "id": "palette.fitw",
-      "label": "Fit width",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Alt+0 fits the width, matched by key code"
-      ],
-      "status": "covered",
-      "note": "same fitCanvas('width')"
-    },
-    {
-      "id": "palette.z100",
-      "label": "Reset zoom to 100%",
-      "surface": "palette",
-      "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Alt+1 resets the zoom to 100"
-      ],
-      "status": "covered",
-      "note": "same zoomTo(1)"
-    },
-    {
       "id": "shortcut.Add text",
       "label": "Add text",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › T makes 96 px text at a 1080 px short side",
         "e2e/web/video-shortcuts.spec.ts › T as soon as the editor shows opens a text box"
@@ -1655,7 +1082,7 @@
       "id": "shortcut.Add rectangle",
       "label": "Add rectangle",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
       ],
@@ -1665,7 +1092,7 @@
       "id": "shortcut.Add circle",
       "label": "Add circle",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
       ],
@@ -1675,7 +1102,7 @@
       "id": "shortcut.Add line",
       "label": "Add line",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
       ],
@@ -1685,7 +1112,7 @@
       "id": "shortcut.Undo / redo",
       "label": "Undo / redo",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "e2e/web/linked-tabs.spec.ts › Save updates the picture in the design, and undo there restores it",
         "packages/artboard/src/store/editorStore.test.ts › undo/redo restores documents exactly"
@@ -1697,7 +1124,7 @@
       "id": "shortcut.Copy / cut / paste",
       "label": "Copy / cut / paste",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+X cuts the selection",
         "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+C copies on the canvas",
@@ -1709,7 +1136,7 @@
       "id": "shortcut.Duplicate",
       "label": "Duplicate",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/store/editorStore.test.ts › copy, paste, duplicate, group and ungroup keep roles"
       ],
@@ -1720,7 +1147,7 @@
       "id": "shortcut.Duplicate while moving",
       "label": "Duplicate while moving",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › an Alt-drag moves a copy"
       ],
@@ -1730,7 +1157,7 @@
       "id": "shortcut.Copy style / paste style",
       "label": "Copy style / paste style",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/utils/custom.test.ts › a look pasted on a group marks its children",
         "packages/artboard/src/utils/style.test.ts › copies the look of text but not its content or geometry"
@@ -1742,7 +1169,7 @@
       "id": "shortcut.Delete",
       "label": "Delete",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › keys typed in presenter view leave the deck behind it alone",
         "packages/artboard/src/components/shortcuts.test.ts › keys pressed while annotating leave the document alone"
@@ -1753,7 +1180,7 @@
       "id": "shortcut.Select all",
       "label": "Select all",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+A selects every element"
       ],
@@ -1763,7 +1190,7 @@
       "id": "shortcut.Group / ungroup",
       "label": "Group / ungroup",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/store/editorStore.test.ts › group keeps page-space positions, ungroup restores them"
       ],
@@ -1774,7 +1201,7 @@
       "id": "shortcut.Edit text, crop image, fill photo frame",
       "label": "Edit text, crop image, fill photo frame",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a double-click on a picture crops it",
         "e2e/web/deep-select.spec.ts › double-clicks reach a text deep in a website section and edit it in place"
@@ -1785,7 +1212,7 @@
       "id": "shortcut.Deselect / finish editing",
       "label": "Deselect / finish editing",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "e2e/web/deep-select.spec.ts › double-clicks reach a text deep in a website section and edit it in place",
         "e2e/web/slides-editing.spec.ts › Shift keeps it square; Esc cancels"
@@ -1796,7 +1223,7 @@
       "id": "shortcut.Select tool (put the pen down)",
       "label": "Select tool (put the pen down)",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › V puts an armed tool down"
       ],
@@ -1806,7 +1233,7 @@
       "id": "shortcut.Nudge 1px",
       "label": "Nudge 1px",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › an arrow moves the selection 1 px"
       ],
@@ -1816,7 +1243,7 @@
       "id": "shortcut.Nudge 10px",
       "label": "Nudge 10px",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "e2e/web/slides-editing.spec.ts › an elbow connector glues to a shape and follows it",
         "e2e/web/slides-master.spec.ts › slide master view edits a layout and the slides follow"
@@ -1827,7 +1254,7 @@
       "id": "shortcut.Move along one axis",
       "label": "Move along one axis",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag with Shift held moves along the axis"
       ],
@@ -1837,7 +1264,7 @@
       "id": "shortcut.Move without snapping",
       "label": "Move without snapping",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves without snapping"
       ],
@@ -1847,7 +1274,7 @@
       "id": "shortcut.Bring forward / send backward",
       "label": "Bring forward / send backward",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/store/editorStore.test.ts › reorders front/back/forward/backward"
       ],
@@ -1858,7 +1285,7 @@
       "id": "shortcut.Bring to front / send to back",
       "label": "Bring to front / send to back",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/store/editorStore.test.ts › reorders front/back/forward/backward"
       ],
@@ -1869,7 +1296,7 @@
       "id": "shortcut.Zoom",
       "label": "Zoom",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Ctrl+wheel zooms about the pointer",
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a two-finger pinch zooms"
@@ -1880,7 +1307,7 @@
       "id": "shortcut.Pan",
       "label": "Pan",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Space+drag pans the canvas",
         "e2e/web/middle-paste.spec.ts › Design: a middle-button drag pans"
@@ -1891,7 +1318,7 @@
       "id": "shortcut.Zoom in / out",
       "label": "Zoom in / out",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+- zooms out by the step"
       ],
@@ -1901,7 +1328,7 @@
       "id": "shortcut.Fit width & height",
       "label": "Fit width & height",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › Ctrl+0 fits width and height",
         "e2e/web/status-zoom.spec.ts › Design: the status bar fits width and page and the slider zooms"
@@ -1912,7 +1339,7 @@
       "id": "shortcut.Fit width",
       "label": "Fit width",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Alt+0 fits the width, matched by key code"
       ],
@@ -1922,7 +1349,7 @@
       "id": "shortcut.Reset zoom to 100%",
       "label": "Reset zoom to 100%",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Alt+1 resets the zoom to 100",
         "e2e/web/status-zoom.spec.ts › Design: the status bar fits width and page and the slider zooms"
@@ -1933,28 +1360,17 @@
       "id": "shortcut.Present",
       "label": "Present",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+Alt+P starts the show"
       ],
       "status": "covered"
     },
     {
-      "id": "shortcut.All commands",
-      "label": "All commands",
-      "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [
-        "e2e/web/i18n.spec.ts › own Ctrl+K wins over the command palette"
-      ],
-      "status": "covered",
-      "note": "asserts the design editor opens its Commands dialog"
-    },
-    {
       "id": "shortcut.This list",
       "label": "This list",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "e2e/web/i18n-layout.spec.ts › artboard shortcuts wrap translated labels"
       ],
@@ -1964,7 +1380,7 @@
       "id": "shortcut.From beginning",
       "label": "From beginning",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › F5, Shift+F5 and Cmd+Return start the show on a Mac",
         "packages/artboard/src/components/shortcuts.test.ts › F5 and Shift+F5 start the show elsewhere"
@@ -1975,7 +1391,7 @@
       "id": "shortcut.From current slide",
       "label": "From current slide",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts.test.ts › F5, Shift+F5 and Cmd+Return start the show on a Mac",
         "packages/artboard/src/components/shortcuts.test.ts › F5 and Shift+F5 start the show elsewhere"
@@ -1986,7 +1402,7 @@
       "id": "shortcut.Add auto layout",
       "label": "Add auto layout",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › Shift+A groups two selected elements"
       ],
@@ -1996,7 +1412,7 @@
       "id": "shortcut.Move earlier or later in auto layout",
       "label": "Move earlier or later in auto layout",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/shortcuts-keys.test.ts › an arrow moves a child of an auto layout frame later"
       ],
@@ -2006,7 +1422,7 @@
       "id": "shortcut.Next placeholder",
       "label": "Next placeholder",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
       "tests": [
         "packages/artboard/src/components/actions.test.ts › Ctrl+Enter moves to the next placeholder and adds a slide after the last",
         "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Enter moves to the next placeholder"
@@ -2760,17 +2176,6 @@
       ],
       "status": "covered",
       "note": "via ui.presenting = true (same assignment)"
-    },
-    {
-      "id": "context.All commands…",
-      "label": "All commands…",
-      "surface": "context-menu",
-      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [
-        "packages/artboard/src/components/canvas/menus.test.ts › All commands… opens the command palette",
-        "packages/artboard/src/components/panels/panels.test.ts › the command palette finds and runs a command"
-      ],
-      "status": "covered"
     },
     {
       "id": "text-context.Cut",
@@ -4729,33 +4134,12 @@
       "status": "covered"
     },
     {
-      "id": "toolbar.top.Commands",
-      "label": "Commands",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [
-        "packages/artboard/src/mount.test.ts › the shared File menu routes file actions and opens editor dialogs"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "toolbar.top.Save as template",
       "label": "Save as template",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/top-bar.test.ts › Save as template keeps the deck in My templates"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "toolbar.top.Search all commands (⌘K)",
-      "label": "Search all commands (⌘K)",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [
-        "e2e/web/visual-diff.spec.ts › dialog commands",
-        "packages/artboard/src/components/panels/panels.test.ts › the command palette finds and runs a command"
       ],
       "status": "covered"
     },
@@ -5247,36 +4631,6 @@
       ],
       "status": "covered",
       "note": "slide zooms only; section zooms untested"
-    },
-    {
-      "id": "dialog.commands.Commands",
-      "label": "Commands",
-      "surface": "dialog",
-      "defined": "packages/artboard/src/components/dialogs/CommandPalette.svelte",
-      "tests": [],
-      "status": "exempt",
-      "note": "dialog name; covered by dialog.commands.Search commands"
-    },
-    {
-      "id": "dialog.commands.Search commands",
-      "label": "Search commands",
-      "surface": "dialog",
-      "defined": "packages/artboard/src/components/dialogs/CommandPalette.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the command palette finds and runs a command",
-        "e2e/web/narrow-design-dialogs.spec.ts › Design phone image cutout and bulk creation edit real content"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "dialog.commands.Close",
-      "label": "Close",
-      "surface": "dialog",
-      "defined": "packages/artboard/src/components/dialogs/CommandPalette.svelte",
-      "tests": [
-        "e2e/web/narrow-design-dialogs.spec.ts › phone templates and command dialogs remain operable"
-      ],
-      "status": "covered"
     },
     {
       "id": "panel.comments.Delete comment",
@@ -8165,6 +7519,42 @@
         "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text"
       ],
       "status": "covered"
+    },
+    {
+      "id": "toolbar.context.Toolbar",
+      "label": "Toolbar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "toolbar.top.Top bar",
+      "label": "Top bar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "panel.rail.Side panel",
+      "label": "Side panel",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PanelRail.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "panel.status.Status bar",
+      "label": "Status bar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
     }
   ]
 }

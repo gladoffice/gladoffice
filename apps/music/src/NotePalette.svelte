@@ -1,10 +1,27 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  import type { Duration } from '@gladoffice/music-core'
+  import type { MusicKey } from './strings'
+
+  /** The palette's values (MuseScore's number keys); 32nd and 64th sit in the overflow. */
+  const VALUES: { base: Duration['base']; key: MusicKey; digit: string }[] = [
+    { base: 1, key: 'durWhole', digit: '7' },
+    { base: 2, key: 'durHalf', digit: '6' },
+    { base: 4, key: 'durQuarter', digit: '5' },
+    { base: 8, key: 'durEighth', digit: '4' },
+    { base: 16, key: 'dur16th', digit: '3' },
+  ]
+  export const MORE_VALUES: typeof VALUES = [
+    { base: 32, key: 'dur32nd', digit: '2' },
+    { base: 64, key: 'dur64th', digit: '1' },
+  ]
+</script>
+
 <script lang="ts">
-  import type { Duration, VoiceNo } from '@gladoffice/music-core'
+  import type { VoiceNo } from '@gladoffice/music-core'
   import { toggleTie, toggleTriplet, type EditResult } from './entry'
   import type { Address, MusicController } from './controller.svelte'
   import type { Params } from '@gladoffice/i18n'
-  import type { MusicKey } from './strings'
 
   /** The note palette under the toolbar (docs/spec/music.md): voice, values, accidentals, rhythm, entry sound. */
   let {
@@ -50,19 +67,6 @@
     setPlayOnEntry: (on: boolean) => void
     togglePiano: () => void
   } = $props()
-
-  /** The palette's values (MuseScore's number keys); 32nd and 64th sit in the overflow. */
-  const VALUES: { base: Duration['base']; key: MusicKey; digit: string }[] = [
-    { base: 1, key: 'durWhole', digit: '7' },
-    { base: 2, key: 'durHalf', digit: '6' },
-    { base: 4, key: 'durQuarter', digit: '5' },
-    { base: 8, key: 'durEighth', digit: '4' },
-    { base: 16, key: 'dur16th', digit: '3' },
-  ]
-  const MORE_VALUES: typeof VALUES = [
-    { base: 32, key: 'dur32nd', digit: '2' },
-    { base: 64, key: 'dur64th', digit: '1' },
-  ]
 </script>
 
 {#snippet noteIcon(base: Duration['base'])}
@@ -82,6 +86,7 @@
       <button
         type="button"
         class="music-tool music-voice"
+        data-command={`music.voiceN.${v}`}
         aria-pressed={inputVoice === v}
         aria-label={t('voiceN', { n: v })}
         title={`${t('voiceN', { n: v })} (V)`}
@@ -95,6 +100,7 @@
       <button
         type="button"
         class="music-tool music-duration"
+        data-command={`music.${d.key}`}
         aria-pressed={inputDur.base === d.base}
         aria-label={t(d.key)}
         title={`${t(d.key)} (${d.digit})`}
@@ -112,6 +118,8 @@
         aria-expanded={moreValues}
         aria-label={t('moreValues')}
         title={t('moreValues')}
+        data-command="music.moreValues"
+        data-picker
         disabled={!editable}
         onclick={() => (moreValues = !moreValues)}
       >
@@ -130,6 +138,7 @@
             <button
               type="button"
               class="music-tool music-duration"
+              data-command={`music.${d.key}`}
               aria-pressed={inputDur.base === d.base}
               aria-label={t(d.key)}
               title={`${t(d.key)} (${d.digit})`}
@@ -146,6 +155,7 @@
       class="music-tool"
       aria-pressed={!!inputDur.dots}
       aria-label={t('dot')}
+      data-command="music.dot"
       title={`${t('dot')} (.)`}
       disabled={!editable}
       onclick={toggleDot}
@@ -158,6 +168,7 @@
       class="music-tool"
       aria-pressed={!!firstEvent && firstEvent.pitch === null}
       aria-label={t('makeRest')}
+      data-command="music.makeRest"
       title={`${t('makeRest')} (0)`}
       disabled={!editable}
       onclick={rest}
@@ -170,6 +181,7 @@
       type="button"
       class="music-tool"
       aria-label={t('sharpen')}
+      data-command="music.sharpen"
       title={`${t('sharpen')} (+)`}
       disabled={!editable}
       onclick={() => transposeBy({ semitones: 1 })}
@@ -182,6 +194,7 @@
       type="button"
       class="music-tool"
       aria-label={t('flatten')}
+      data-command="music.flatten"
       title={`${t('flatten')} (-)`}
       disabled={!editable}
       onclick={() => transposeBy({ semitones: -1 })}
@@ -197,6 +210,7 @@
       class="music-tool"
       aria-pressed={!!firstEvent?.tie}
       aria-label={t('tie')}
+      data-command="music.tie"
       title={`${t('tie')} (T)`}
       disabled={!editable}
       onclick={() => first && run(toggleTie(controller.doc, track(), first))}
@@ -208,6 +222,7 @@
       class="music-tool"
       aria-pressed={!!firstEvent?.tuplet}
       aria-label={t('triplet')}
+      data-command="music.triplet"
       title={`${t('triplet')} (${shortcut('⌘3')}, R)`}
       disabled={!editable}
       onclick={() => first && run(toggleTriplet(controller.doc, track(), first))}
@@ -223,6 +238,7 @@
       class="music-tool"
       aria-pressed={playOnEntry}
       aria-label={t('playOnEntry')}
+      data-command="music.playOnEntry"
       title={t('playOnEntryTooltip')}
       onclick={() => setPlayOnEntry(!playOnEntry)}
     >
@@ -238,6 +254,7 @@
       class="music-tool music-piano-toggle"
       aria-expanded={piano}
       aria-label={t('pianoKeyboard')}
+      data-command="music.pianoKeyboard"
       title={t('pianoKeyboardTooltip')}
       onclick={togglePiano}
     >

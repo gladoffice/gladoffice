@@ -114,7 +114,9 @@ icon of the bar gives way to the one Menu`, `the Menu lists every icon of the ba
 with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
 `arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
 Menu's rows are the File menu's rows; on a touch screen 44 px and no more`, `in right-to-left
-text ArrowLeft enters a submenu and ArrowRight leaves it`, `a tap opens the Menu and a
+text ArrowLeft enters a submenu and ArrowRight leaves it`, `a long submenu scrolls inside the
+window, whatever row it hangs from`, `the keyboard enters the Language submenu on the checked
+language, not the first`, `a tap opens the Menu and a
 submenu, and a press outside closes them`, `a static page's Menu lists the site's pages
 first and no app rows`; (`apps/web/tests/site-pages.test.ts`) `a static page's Menu takes
 the language menu's links and opens its submenus like the app`; (`e2e/web/site-pages.spec.ts`)
@@ -3185,7 +3187,9 @@ Acceptance: `never lists keys a browser keeps` (Docs registry),
 ## Command palette
 
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
-Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
+Sheets insert a link; Design, Slides, Website & App and Video open their command search,
+command-search.md, which replaced the design editor's own Commands palette on 2026-11-20):
+the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
@@ -3501,7 +3505,10 @@ quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
-- in right-to-left languages the group follows File on the right and keeps its order.
+- in right-to-left languages the group follows File on the right and keeps its order;
+- a fourth button, **Search commands** (Alt+Q; ⌃⌘U on macOS), comes last, after Redo, in every
+  editor that has a command search: it finds a command and shows it in its menu, toolbar or
+  ribbon without running it ([command-search.md](command-search.md), owner, 2026-11-20).
 
 The Undo and Redo buttons the editors had elsewhere in their toolbars are gone (PDF's
 Edit tab, the design editors' top bar, Music's Edit group); Docs' and Sheets' own

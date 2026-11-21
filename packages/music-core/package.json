@@ -11,9 +11,13 @@
     "./sfx": "./src/sfx/index.ts",
     "./sfx-ids": "./src/sfx/ids.ts",
     "./sfx-search": "./src/sfx/search.ts",
+    "./sfx-synth": "./src/sfx/synth.ts",
+    "./sfx-measure": "./src/sfx/measure.ts",
+    "./sfx-meta": "./src/sfx/meta.ts",
     "./data": "./src/synth/load-data.ts",
     "./flac": "./src/flac.ts",
     "./score-text": "./src/score-text.ts",
+    "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
     "./synth/prng": "./src/synth/prng.ts"
   },

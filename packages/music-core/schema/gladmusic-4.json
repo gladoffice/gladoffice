@@ -1308,10 +1308,18 @@
                 "mute": {
                   "type": "boolean",
                   "const": true
+                },
+                "cutTails": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "additionalProperties": false
             }
+          },
+          "cutTails": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [

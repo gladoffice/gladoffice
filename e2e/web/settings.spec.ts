@@ -43,7 +43,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await button.click()
   const dialog = settingsDialog(page)
   await expect(dialog).toBeVisible()
-  await expect(page).toHaveURL(/#\/settings$/)
+  // a click opens it in place, as AI settings does, and leaves the address alone; the address
+  // itself opens it from a cold load, checked at the end (docs/spec/shell.md, Header › Settings)
   const heading = dialog.locator('#settings-home-heading')
   const descriptions = dialog.locator('#settings-home-descriptions')
   const middle = dialog.locator('#settings-middle-click')
@@ -152,7 +153,8 @@ test('a middle click on a Home card opens a new document in the app unless the b
   const popup = context.waitForEvent('page')
   await page.locator('a.create-card.docs').click({ button: 'middle' })
   const tab = await popup
-  await tab.waitForLoadState()
+  // a background tab starts at about:blank before it navigates to the link
+  await tab.waitForURL((url) => url.protocol !== 'about:')
   expect(new URL(tab.url()).origin).toBe(new URL(page.url()).origin)
   await tab.close()
   await page.waitForTimeout(500)

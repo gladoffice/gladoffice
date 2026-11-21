@@ -71,7 +71,7 @@ gesture closes`.
   a deck whose default did not change keeps its theme part as it was.
 - **Slide background:** Paste, Select All; Ruler, Gridlines and Guides (Add Vertical and
   Add Horizontal Guide while guides show); New Slide, Layout, Reset Slide, Duplicate and
-  Delete; Format Background; New Comment; then Resize, Present and All Commands.
+  Delete; Format Background; New Comment; then Resize and Present.
 - **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the

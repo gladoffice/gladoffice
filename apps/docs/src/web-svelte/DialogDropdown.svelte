@@ -10,6 +10,7 @@
     ariaLabel,
     disabled = false,
     field,
+    command,
   }: {
     value: string
     options: readonly { value: string; label: string; disabled?: boolean }[]
@@ -19,6 +20,8 @@
     disabled?: boolean
     /** a stable name for tests (data-field), docs/testing/coverage.md */
     field?: string
+    /** the button's command id (`data-command`), by which command search finds it */
+    command?: string
   } = $props()
   const id = $props.id()
   let wrap: HTMLSpanElement
@@ -99,6 +102,7 @@
     class="gs-dd-btn"
     {disabled}
     data-field={field}
+    data-command={command}
     data-value={value}
     aria-haspopup="listbox"
     aria-expanded={open}

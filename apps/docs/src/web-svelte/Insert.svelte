@@ -422,6 +422,7 @@
     aria-haspopup="true"
     aria-expanded={props.dropdown === id}
     data-opens={`insert.${id}`}
+    data-command={`insert.${id}`}
     onclick={() => {
       if (supports(label)) toggle(id)
     }}
@@ -453,6 +454,7 @@
                   })}><Cover {preset} /><span class="cover-card-name">{preset.name}</span></button
               >{/each}<button
               class="cover-gallery-remove"
+              data-command="insert.remove-cover-page"
               disabled={!writable || !coverPageRange(props.editor.state.doc)}
               onclick={() => documentCommand(removeCoverPage)}>{t('ribbonRemoveCoverPage')}</button
             >
@@ -501,6 +503,7 @@
             </div>
             <button
               class="table-picker-custom"
+              data-command="insert.table-dialog"
               disabled={!writable}
               onclick={() => openDialog('table')}>{t('ribbonTableInsertDialog')}</button
             >
@@ -704,6 +707,8 @@
         )}{#if props.dropdown === 'dropCap'}<div data-rb-panel="" class="dropcap-menu">
             {#each dropOptions as [value, label, description] (value)}<button
                 class="dropcap-option"
+                data-command="insert.dropCap"
+                data-value={value ?? 'none'}
                 aria-label={t(label)}
                 disabled={!writable}
                 data-tip={t(description)}
@@ -739,6 +744,8 @@
         )}{#if props.dropdown === 'field'}<div data-rb-panel="" class="layout-menu">
             {#each fields as [instruction, label] (instruction)}<button
                 disabled={!writable}
+                data-command="insert.field"
+                data-value={instruction}
                 onclick={() => command(() => props.onInsertField(instruction))}>{t(label)}</button
               >{/each}
           </div>{/if}
@@ -786,6 +793,7 @@
           (props.isProtected && !props.commentsAllowed)}
         data-tip={t(props.canComment ? 'ribbonNewCommentTip' : 'ribbonNewCommentSelectTip')}
         data-command="insert.comment"
+        aria-label={t('ribbonComment')}
         onclick={() => {
           if (
             props.canComment &&
@@ -853,6 +861,7 @@
               >{/each}<button
               disabled={!writable}
               data-opens="dialog.page-number-format"
+              data-command="insert.page-number-format"
               onclick={() => command(() => props.onPageNumFormat())}>{t('ribbonPnFormat')}</button
             ><button
               disabled={!writable}

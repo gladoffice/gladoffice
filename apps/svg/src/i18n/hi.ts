@@ -388,6 +388,7 @@ export default {
   'shortcuts.group.timeline': 'टाइमलाइन',
   'shortcuts.group.path': 'पाथ',
   'shortcuts.open': 'कीबोर्ड शॉर्टकट खोलें',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'पूर्ववत करें',
   'shortcuts.redo': 'फिर से करें',
   'shortcuts.save': 'प्रोजेक्ट सहेजें',

@@ -27,12 +27,13 @@
   }
 </script>
 
-<div class="timeline-transport" aria-label={t('timeline.playbackControls')}>
+<div class="timeline-transport" role="toolbar" aria-label={t('timeline.playbackControls')}>
   <div class="transport-buttons">
     <button
       type="button"
       aria-label={t('timeline.goToStart')}
       title={t('timeline.goToStartShortcut')}
+      data-command="svg.timeline.start"
       onclick={() => editor.playback.seek(0)}><Icon name="start" /></button
     >
     <button
@@ -40,6 +41,7 @@
       type="button"
       aria-label={t(playing ? 'timeline.pauseAnimation' : 'timeline.playAnimation')}
       title={t(playing ? 'timeline.pauseShortcut' : 'timeline.playShortcut')}
+      data-command="svg.timeline.play"
       onclick={togglePlayback}><Icon name={playing ? 'pause' : 'play'} /></button
     >
     <button
@@ -48,6 +50,7 @@
       aria-label={t('timeline.loopPlayback')}
       aria-pressed={loop}
       title={t('timeline.loopPlayback')}
+      data-command="svg.timeline.loop"
       onclick={() => editor.playback.setLoop(!loop)}><Icon name="loop" /></button
     >
     <button
@@ -56,6 +59,7 @@
       aria-label={t('timeline.autoKey')}
       aria-pressed={autoKey}
       title={t('timeline.autoKeyHint')}
+      data-command="svg.timeline.autoKey"
       onclick={() => editor.timeline.setAutoKey(!autoKey)}
       ><Icon name="record" /><span>{t('timeline.autoKey')}</span></button
     >

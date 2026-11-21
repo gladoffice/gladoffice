@@ -68,6 +68,7 @@
     <button
       type="button"
       data-eraser
+      data-command="panel.draw.Eraser"
       aria-pressed={ui.pen === 'eraser'}
       title={t('Eraser')}
       aria-label={t('Eraser')}
@@ -125,6 +126,7 @@
   <button
     type="button"
     data-erase-all
+    data-command="panel.draw.Erase all ink on the slide"
     disabled={!inkOnSlide.length}
     onclick={() => editor.deleteElements(inkOnSlide)}
     class="erase-all"

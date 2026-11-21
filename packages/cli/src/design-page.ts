@@ -26,6 +26,7 @@ import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hy
 import { documentText } from '@gladoffice/artboard/layout/direction'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { captionAt, captionStyle } from '@gladoffice/artboard/video/captions'
 import { captionPage } from '@gladoffice/artboard/export/video/captions'
 import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
@@ -44,6 +45,7 @@ import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/an
 import type { ParamValue } from '@gladoffice/artboard/animation/registry'
 import type { TransitionEffect } from '@gladoffice/artboard/types'
 import { filmCss, filmOf, hasLook, previewGrainFrame } from '@gladoffice/artboard/video/film'
+import { bloomFilter, bloomGain } from '@gladoffice/artboard/video/bloom'
 import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
@@ -252,18 +254,26 @@ async function drawClips(
 
 /**
  * A video's film look over the frame (docs/spec/motion/film-post.md, 11.3), as the preview
- * stage draws it: the grade on the page, the wash, vignette and grain over it, under the
- * caption. No motion blur (10.2).
+ * stage draws it: the bloom and the grade on the page, the wash, vignette and grain over it,
+ * under the caption (11.8: the bloom as the stage's SVG filter). No motion blur (10.2).
  */
 function drawFilm(doc: ArtboardDocument, index: number, t: number): void {
   const film = filmOf(doc)
-  if (!shown || !hasLook(film)) return
+  if (!shown || (!hasLook(film) && !film.bloom)) return
   const start = sceneBlocks(doc).find((b) => b.index === index)?.start ?? 0
   const tile = film.grain > 0 ? grainTileUrl() : undefined
   const height = pageHeight(doc, doc.pages[index]!)
   const look = filmCss(film, previewGrainFrame(start + t), doc.width, height, tile)
   const page = shown.host.firstElementChild as HTMLElement | null
-  if (page && look.filter) page.style.filter = look.filter
+  let filter = look.filter
+  if (film.bloom) {
+    const holder = document.createElement('div')
+    const gain = bloomGain(film.bloom, start + t)
+    holder.innerHTML = trustedHtml(bloomFilter('film-bloom', film.bloom, gain, height))
+    shown.host.append(holder)
+    filter = `url(#film-bloom) ${filter}`.trim()
+  }
+  if (page && filter) page.style.filter = filter
   for (const css of look.layers) {
     const layer = document.createElement('div')
     layer.style.cssText = css

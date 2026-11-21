@@ -25,4 +25,5 @@ export default {
   scMerge: 'Unisci le caselle di testo selezionate',
   scDeleteText: 'Elimina il testo o l’immagine selezionati',
   scLeave: 'Deseleziona o esci dalla modifica del testo',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

@@ -20,9 +20,10 @@
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
     },
     "bridge-host": {
       "options": {},
@@ -256,6 +257,8 @@
     "music": {
       "options": {
         "abc": "value",
+        "anchors": "value",
+        "apply": "switch",
         "bar": "value",
         "bits": "value",
         "bpm": "value",
@@ -277,19 +280,23 @@
         "ops": "value",
         "out": "value",
         "place": "value",
+        "pulse": "value",
+        "quiet": "switch",
         "section": "value",
         "sort": "value",
         "start": "value",
         "style": "value",
         "tag": "value",
+        "tail": "switch",
         "tempo": "value",
+        "timeline": "switch",
         "title": "value",
         "to-bar": "value",
         "track": "value",
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
     },
     "notebook": {
       "options": {
@@ -784,6 +791,9 @@
       },
       "start": {
         "type": "number"
+      },
+      "tail": {
+        "type": "boolean"
       }
     },
     "render": {
@@ -1389,6 +1399,38 @@
         },
         "group": "level"
       },
+      "gate": {
+        "fields": {
+          "fadeMs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "from": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "riseMs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "to": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "level"
+      },
       "highPass": {
         "fields": {
           "frequency": {
@@ -1421,13 +1463,48 @@
       },
       "insertSound": {
         "fields": {
+          "align": {
+            "enum": [
+              "onset",
+              "peak",
+              "end"
+            ],
+            "type": "string"
+          },
           "at": {
             "minimum": 0,
             "type": "number",
             "unit": "seconds"
           },
+          "gainDb": {
+            "maximum": 12,
+            "minimum": -60,
+            "type": "number",
+            "unit": "dB"
+          },
+          "mode": {
+            "enum": [
+              "insert",
+              "overlay"
+            ],
+            "type": "string"
+          },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "reverbSend": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
           },
           "sound": {
             "enum": [
@@ -1538,9 +1615,209 @@
           },
           "track": {
             "type": "string"
+          },
+          "vary": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           }
         },
-        "group": "edit"
+        "group": "sound"
+      },
+      "insertSynth": {
+        "fields": {
+          "align": {
+            "enum": [
+              "onset",
+              "peak",
+              "end"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "gainDb": {
+            "maximum": 12,
+            "minimum": -60,
+            "type": "number",
+            "unit": "dBFS"
+          },
+          "mode": {
+            "enum": [
+              "insert",
+              "overlay"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "params": {
+            "properties": {
+              "amDepth": {
+                "type": "number"
+              },
+              "amHz": {
+                "type": "number"
+              },
+              "amps": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "attack": {
+                "type": "number"
+              },
+              "curve": {
+                "enum": [
+                  "linear",
+                  "exp",
+                  "smooth"
+                ],
+                "type": "string"
+              },
+              "decay": {
+                "type": "number"
+              },
+              "filter": {
+                "enum": [
+                  "band",
+                  "low",
+                  "high"
+                ],
+                "type": "string"
+              },
+              "freq": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "glide": {
+                "type": "number"
+              },
+              "harmonics": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "length": {
+                "type": "number"
+              },
+              "noiseDecay": {
+                "type": "number"
+              },
+              "noiseHigh": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "noiseLevel": {
+                "type": "number"
+              },
+              "noiseLow": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "partials": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "pitchDecay": {
+                "type": "number"
+              },
+              "q": {
+                "type": "number"
+              },
+              "ratios": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "release": {
+                "type": "number"
+              },
+              "toFreq": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "vibratoCents": {
+                "type": "number"
+              },
+              "vibratoHz": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "recipe": {
+            "enum": [
+              "tone",
+              "noise",
+              "pluck",
+              "bell",
+              "impact",
+              "tick"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "reverbSend": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "vary": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "sound"
       },
       "join": {
         "fields": {
@@ -1610,6 +1887,11 @@
           },
           "track": {
             "type": "string"
+          },
+          "truePeakCeilingDb": {
+            "maximum": 0,
+            "minimum": -9,
+            "type": "number"
           }
         },
         "group": "level"
@@ -1879,6 +2161,17 @@
           }
         },
         "group": "labels"
+      },
+      "setLength": {
+        "fields": {
+          "seconds": {
+            "minimum": 0.01,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          }
+        },
+        "group": "edit"
       },
       "setTrack": {
         "fields": {
@@ -5001,6 +5294,56 @@
       },
       "setFilm": {
         "fields": {
+          "bloom": {
+            "anyOf": [
+              {
+                "properties": {
+                  "gain": {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "keys": {
+                    "items": {
+                      "properties": {
+                        "at": {
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        },
+                        "ease": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "maximum": 2,
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "radius": {
+                    "maximum": 48,
+                    "minimum": 2,
+                    "type": "number"
+                  },
+                  "threshold": {
+                    "maximum": 0.95,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "brightness": {
             "anyOf": [
               {
@@ -13438,6 +13781,10 @@
       },
       "set_section_mix": {
         "fields": {
+          "cutTails": {
+            "type": "boolean",
+            "unit": "ms"
+          },
           "gainDb": {
             "maximum": 12,
             "minimum": -24,
@@ -13451,7 +13798,6 @@
             "type": "string"
           },
           "track": {
-            "required": true,
             "type": "string"
           }
         },
@@ -22066,6 +22412,9 @@
         },
         "out": {
           "type": "string"
+        },
+        "quiet": {
+          "type": "boolean"
         }
       }
     },
@@ -23284,6 +23633,9 @@
         },
         "out": {
           "type": "string"
+        },
+        "quiet": {
+          "type": "boolean"
         }
       }
     },
@@ -23296,6 +23648,44 @@
         "file": {
           "required": true,
           "type": "string"
+        }
+      }
+    },
+    "music_conform": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "anchors": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "required": true
+        },
+        "apply": {
+          "type": "boolean"
+        },
+        "file": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "type": "string"
+        },
+        "pulse": {
+          "type": "number"
+        },
+        "tempo": {
+          "type": "number"
         }
       }
     },
@@ -23463,6 +23853,9 @@
         },
         "section": {
           "type": "string"
+        },
+        "timeline": {
+          "type": "boolean"
         }
       }
     },
@@ -23507,6 +23900,9 @@
         },
         "start": {
           "type": "number"
+        },
+        "tail": {
+          "type": "boolean"
         }
       }
     },
@@ -24315,6 +24711,7 @@
     "formulas_not_cached",
     "html_folder",
     "images_missing",
+    "lengthened",
     "lottie_export",
     "music_deviations",
     "music_missing",

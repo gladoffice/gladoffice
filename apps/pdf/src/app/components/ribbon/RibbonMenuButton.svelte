@@ -4,6 +4,7 @@
   import RibbonButton from './RibbonButton.svelte';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
+  import { ribbonMenuRows } from './ribbon-collapse';
   let {
     icon,
     label,
@@ -24,6 +25,11 @@
     command?: string;
   } = $props();
   const id = $props.id();
+  // the command search reads the rows (docs/spec/command-search.md)
+  const rows = ribbonMenuRows();
+  $effect.pre(() => {
+    if (rows && command) rows.set(command, () => entries);
+  });
   let menu: ActionMenu;
   let open = $state(false);
 </script>

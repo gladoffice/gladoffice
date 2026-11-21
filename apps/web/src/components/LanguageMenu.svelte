@@ -19,11 +19,10 @@
   } = $props()
 
   // Opens on mouse hover, on tap or click, and on keyboard focus (docs/spec/shell.md).
-  const menu = new HoverMenu(
+  const menu = new HoverMenu('[role="menuitemradio"]', '.language-button', [
+    '[aria-checked="true"]',
     '[role="menuitemradio"]',
-    '.language-button',
-    '[aria-checked="true"], [role="menuitemradio"]',
-  )
+  ])
   // The menu's three columns: the two long names (Bahasa Indonesia, Bahasa Melayu) trade
   // places with Tiếng Việt and Hebrew so both land in the last column (owner, 2026-10-26).
   const swaps: [Lang, Lang][] = [

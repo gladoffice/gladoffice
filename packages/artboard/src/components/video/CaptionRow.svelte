@@ -297,6 +297,7 @@
       title={t('Add a caption at the playhead')}
       aria-label={t('Add a caption at the playhead')}
       data-add-caption
+      data-command="timeline.add-caption"
       onclick={add}
     >
       <Icon icon={Plus} size={13} />
@@ -308,6 +309,7 @@
       aria-label={t('Captions menu')}
       aria-haspopup="menu"
       data-caption-menu
+      data-command="timeline.captions-menu"
       onclick={openMenu}
     >
       <Icon icon={Ellipsis} size={13} />

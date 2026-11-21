@@ -20,7 +20,11 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // caps a little"), applied by the coordinator 2026-11-21: shared toast tokens + lazy Patch
 // loader stub (93.75 → 94 KiB, 96,000 → 96,256 B; candidate measured 96,111 B). The last raise
 // before Alpha: further growth is offset.
-export const PICTURE_FIRST_OPEN_BROTLI = 94 * 1024
+// owner 2026-11-20 (command search; coordinator 2026-11-21: tip value + its growth): the
+// quick-access Search commands button with its key handler and the editor's data-command ids
+// (94 → 94.75 KiB, 96,256 → 97,024 B; measured 94.5 KiB on the tip of 2026-11-21); the search
+// itself loads on use
+export const PICTURE_FIRST_OPEN_BROTLI = 94.75 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
@@ -133,7 +137,7 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser

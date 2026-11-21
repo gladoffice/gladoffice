@@ -112,6 +112,23 @@ describe('music ops set_bar_notes', () => {
     expect(bad('C5/8 t3:2 unit=8 D5/8')).toMatch(/tuplet/)
   })
 
+  it('music ops set_bar_notes takes MIDI numbers as set_note and paste do', () => {
+    const doc = newScore()
+    const byName = undoable(doc, [
+      { op: 'set_bar_notes', section: 'a', bar: 1, notes: 'C2/4 E4+G4/4 r/2' },
+    ])
+    const byNumber = undoable(doc, [
+      { op: 'set_bar_notes', section: 'a', bar: 1, notes: '36/4 64+67/4 r/2' },
+    ])
+    expect(byNumber.sections[0]!.bars[0]!.notes).toEqual(byName.sections[0]!.bars[0]!.notes)
+    // a mixed chord, and the refusal names both forms
+    const mixed = undoable(doc, [{ op: 'set_bar_notes', section: 'a', bar: 1, notes: '60+E4/1' }])
+    expect(mixed.sections[0]!.bars[0]!.notes.melody![0]).toMatchObject({ pitch: 60, chord: [64] })
+    const bad = (notes: string) =>
+      rejected(doc, [{ op: 'set_bar_notes', section: 'a', bar: 1, notes }]).error
+    expect(bad('128/4')).toMatch(/expected a MIDI number 0-127 or a note name .*got "128\/4"/)
+  })
+
   it("music ops set_bar_notes refuses text past the section's end", () => {
     const doc = newScore()
     const bars = doc.sections[0]!.bars.length

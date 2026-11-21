@@ -812,6 +812,16 @@
       "status": "covered"
     },
     {
+      "id": "cli.music.conform",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-film.ts",
+      "tests": [
+        "packages/cli/tests/music-conform.test.ts › music conform prints the plan and its ops and writes nothing without --apply",
+        "packages/cli/tests/music-conform.test.ts › music conform --apply writes the plan into the file atomically"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.music.open",
       "surface": "command",
       "defined": "packages/cli/src/commands/music-run.ts",
@@ -1534,6 +1544,15 @@
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_conform",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music_conform plans and applies over the protocol"
       ],
       "status": "covered"
     },

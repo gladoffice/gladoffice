@@ -24,19 +24,24 @@ const EDGE = 8
  * edge kept inside the window.
  */
 function place(wrapper: HTMLElement, panel: HTMLElement): void {
-  panel.style.left = panel.style.right = panel.style.top = ''
+  panel.style.left = panel.style.right = panel.style.top = panel.style.maxHeight = ''
   const row = wrapper.getBoundingClientRect()
   const box = panel.getBoundingClientRect()
-  if (box.left >= EDGE && box.right <= innerWidth - EDGE) return
-  // below its row, so the row stays readable, and inside the window
-  panel.style.top = `${row.height}px`
-  if (box.left < EDGE) {
-    panel.style.right = 'auto'
-    panel.style.left = `${EDGE - row.left}px`
-  } else {
-    panel.style.left = 'auto'
-    panel.style.right = `${row.right - (innerWidth - EDGE)}px`
+  if (box.left < EDGE || box.right > innerWidth - EDGE) {
+    // below its row, so the row stays readable, and inside the window
+    panel.style.top = `${row.height}px`
+    if (box.left < EDGE) {
+      panel.style.right = 'auto'
+      panel.style.left = `${EDGE - row.left}px`
+    } else {
+      panel.style.left = 'auto'
+      panel.style.right = `${row.right - (innerWidth - EDGE)}px`
+    }
   }
+  // a long submenu scrolls inside the window, whatever row it hangs from (its height
+  // untransformed: it opens scaled down, growing from its top)
+  const room = innerHeight - EDGE - panel.getBoundingClientRect().top
+  if (panel.offsetHeight > room) panel.style.maxHeight = `${Math.max(room, 0)}px`
 }
 
 /** Wires `root` (the `.bar-menu` disclosure); returns what undoes it. */
@@ -44,7 +49,7 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
   const button = root.querySelector<HTMLElement>('.bar-menu-button')!
   const list = root.querySelector<HTMLElement>('.bar-menu-list')!
   const subs: HoverMenu[] = []
-  const top = new HoverMenu('[data-bar-item]', '.bar-menu-button', '[data-bar-item]', (open) => {
+  const top = new HoverMenu('[data-bar-item]', '.bar-menu-button', ['[data-bar-item]'], (open) => {
     root.open = open
     reflect(button, list, open)
     if (!open) for (const sub of subs) sub.hide()
@@ -71,10 +76,12 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
     event.preventDefault()
     top.press(event)
   })
-  // a row that acts closes the menu; a submenu's own row only opens its submenu
+  // a row that acts closes the menu; a submenu's own row only opens its submenu. It closes
+  // once the click is handled: the row's own handler, delegated to the document, still finds
+  // it in place (the theme reveal starts from its centre)
   on(list, 'click', (event) => {
     const item = (event.target as Element).closest('a, button')
-    if (item && !item.hasAttribute('aria-haspopup')) top.hide()
+    if (item && !item.hasAttribute('aria-haspopup')) setTimeout(top.hide)
   })
 
   for (const wrapper of root.querySelectorAll<HTMLElement>('[data-bar-sub]')) {
@@ -83,7 +90,7 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
     const sub: HoverMenu = new HoverMenu(
       '[data-sub-item]',
       '[data-bar-item]',
-      '[aria-checked="true"], [data-sub-item]',
+      ['[aria-checked="true"]', '[data-sub-item]'],
       (open) => {
         reflect(trigger, panel, open)
         if (!open) return

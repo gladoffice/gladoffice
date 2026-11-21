@@ -202,6 +202,7 @@ export default {
   'status.fitWidth': 'Ajustar à largura',
   'status.fitWidthHeight': 'Ajustar à largura e à altura',
   'status.shortcuts': 'Atalhos de teclado',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Senha necessária',
   'dialogs.password.body': '"{name}" está protegido. Digite a senha para abri-lo.',
   'dialogs.password.wrong': 'A senha está incorreta. Tente novamente.',

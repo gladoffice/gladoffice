@@ -19,6 +19,7 @@ export const ru = {
   appScAlignRight: 'По правому краю',
   appScJustify: 'По ширине',
   appScClearPara: 'Очистить форматирование абзаца',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Выступ',
   appScHangingIndentOff: 'Убрать выступ',
   appScMoveUp: 'Переместить абзац вверх',

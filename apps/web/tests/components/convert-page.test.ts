@@ -203,6 +203,8 @@ it('options show only for chosen targets that have them', async () => {
   expect(vi.mocked(engine.convertFiles).mock.calls[0]![1].settings).toEqual({
     pdf: { pageSize: 'a4', margin: 10 },
     bitrate: 192,
+    // the Docs PDF's Bookmarks from headings, on (conversions.md 10.7, `pdf` (Docs))
+    export: { pdf: { bookmarks: true } },
   })
 })
 
@@ -253,9 +255,14 @@ it('Settings is collapsed and shows only for targets with options', async () => 
     [...target.querySelectorAll<HTMLElement>('[data-convert-group]')].map(
       (group) => group.dataset.convertGroup,
     )
-  choose('docs', 'pdf')
+  // an ODT and a Slides PDF have no options: no Settings
+  choose('docs', 'odt')
   choose('slides', 'pdf')
   expect(settings()).toBeNull()
+  // a Docs PDF takes its Bookmarks group (conversions.md 10.7, `pdf` (Docs)), collapsed
+  choose('docs', 'pdf')
+  expect(settings()!.open).toBe(false)
+  expect(groups()).toEqual(['pdf'])
   // a Docs EPUB takes the EPUB group, collapsed
   choose('docs', 'epub')
   expect(settings()!.open).toBe(false)
@@ -267,7 +274,7 @@ it('Settings is collapsed and shows only for targets with options', async () => 
   expect(settings()!.open).toBe(false)
   choose('docs', 'pdf')
   choose('slides', 'jpg')
-  expect(groups()).toEqual(['images'])
+  expect(groups()).toEqual(['images', 'pdf'])
 })
 
 it("Settings starts at each group's defaults and passes the chosen values to the run", async () => {

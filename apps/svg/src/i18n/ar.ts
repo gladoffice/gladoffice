@@ -384,6 +384,7 @@ export default {
   'shortcuts.group.timeline': 'الخط الزمني',
   'shortcuts.group.path': 'مسار',
   'shortcuts.open': 'فتح اختصارات لوحة المفاتيح',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'تراجع',
   'shortcuts.redo': 'إعادة',
   'shortcuts.save': 'حفظ المشروع',

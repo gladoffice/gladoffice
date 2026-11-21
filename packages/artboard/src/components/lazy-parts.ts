@@ -21,7 +21,6 @@ export const lazyParts = {
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
   bulk: lazyPart(() => import('./dialogs/BulkCreateDialog.svelte')),
-  commands: lazyPart(() => import('./dialogs/CommandPalette.svelte')),
   shortcuts: lazyPart(() => import('./dialogs/ShortcutsDialog.svelte')),
   present: lazyPart(() => import('./dialogs/PresentMode.svelte')),
   webPresent: lazyPart(() => import('./dialogs/WebPresent.svelte')),

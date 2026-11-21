@@ -389,6 +389,7 @@ export default {
   'shortcuts.group.timeline': 'Timeline',
   'shortcuts.group.path': 'Path',
   'shortcuts.open': 'Buka pintasan keyboard',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Urungkan',
   'shortcuts.redo': 'Ulangi',
   'shortcuts.save': 'Simpan proyek',

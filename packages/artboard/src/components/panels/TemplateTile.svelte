@@ -31,7 +31,8 @@
   }: { meta: TemplateMeta; template?: Template; withContent?: boolean } = $props()
 
   /** one of the user's own templates comes whole; the library's load on demand */
-  const libraryLoad = getEditorConfig().templates?.load
+  const { templates, onCreateDocument } = getEditorConfig()
+  const libraryLoad = templates?.load
   const loadTemplate = $derived(own ? async () => own : libraryLoad)
   /** the language the tile shows the template's text in (its own: '') */
   const lang = $derived(templateLang(meta, locale.current))
@@ -124,17 +125,21 @@
       return
     }
     const load = loadTemplate
-    await chooseAndApply(await inlineTemplateImages(full, fetch, missingPictures), {
-      meta,
-      loaded: lang,
-      // another of the template's languages, chosen in the dialog
-      load: async (code) =>
-        inlineTemplateImages(
-          await fetchTemplate(meta.id, templateLang(meta, code), load),
-          fetch,
-          missingPictures,
-        ),
-    })
+    await chooseAndApply(
+      await inlineTemplateImages(full, fetch, missingPictures),
+      {
+        meta,
+        loaded: lang,
+        // another of the template's languages, chosen in the dialog
+        load: async (code) =>
+          inlineTemplateImages(
+            await fetchTemplate(meta.id, templateLang(meta, code), load),
+            fetch,
+            missingPictures,
+          ),
+      },
+      onCreateDocument,
+    )
   }
 </script>
 

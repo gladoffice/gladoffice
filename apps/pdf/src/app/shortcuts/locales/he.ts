@@ -25,4 +25,5 @@ export default {
   scMerge: 'מיזוג תיבות הטקסט שנבחרו',
   scDeleteText: 'מחיקת הטקסט או התמונה שנבחרו',
   scLeave: 'ביטול הבחירה או יציאה מעריכת טקסט',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

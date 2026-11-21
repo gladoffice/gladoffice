@@ -50,6 +50,7 @@ export function createCommandRegistry(definitions: readonly DocsCommand[]) {
     const command = get(id)
     return {
       id,
+      labelKey: command.labelKey,
       label: t(command.labelKey),
       enabled: command.enabled?.() ?? true,
       checked: command.checked?.(),

@@ -58,7 +58,6 @@ export default {
   'Delete page': 'Supprimer la page',
   'Resize design': 'Redimensionner le design',
   Present: 'Présenter',
-  'All commands…': 'Toutes les commandes…',
   left: 'gauche',
   right: 'droite',
   arrow: 'flèche',
@@ -190,11 +189,7 @@ export default {
   'Create {count} pages': 'Créer {count} pages',
   'Paste data with matching column names':
     'Collez des données avec les noms de colonnes correspondants',
-  Commands: 'Commandes',
-  'Type a command — “text”, “align”, “export”…':
-    'Tapez une commande — « texte », « aligner », « exporter »…',
   'Search commands': 'Rechercher des commandes',
-  'No matching commands': 'Aucune commande correspondante',
   'Exporting page {n}/{total}…': 'Export de la page {n}/{total}…',
   Exported: 'Exporté',
   'Export failed: {error}': 'Échec de l’export : {error}',
@@ -255,7 +250,6 @@ export default {
   'Smaller file': 'Fichier plus léger',
   'Print & multi-page': 'Impression et multipage',
   'Re-editable .glad': 'Fichier .glad modifiable',
-  Redo: 'Rétablir',
   Insert: 'Insérer',
   Edit: 'Édition',
   Arrange: 'Disposition',
@@ -265,9 +259,6 @@ export default {
   'Add rectangle': 'Ajouter un rectangle',
   'Add circle': 'Ajouter un cercle',
   'Add line': 'Ajouter une ligne',
-  'Add QR code': 'Ajouter un code QR',
-  'Browse icons': 'Parcourir les icônes',
-  'Browse templates': 'Parcourir les modèles',
   'Scroll back': 'Défiler en arrière',
   'Scroll forward': 'Défiler en avant',
   'Generate semantic code': 'Générer du code sémantique',
@@ -307,10 +298,6 @@ export default {
   'Editable slides (.pptx)': 'Diapositives modifiables (.pptx)',
   '{count} elements could not be exported to PowerPoint':
     '{count} éléments n’ont pas pu être exportés vers PowerPoint',
-  'Export…': 'Exporter…',
-  'Resize design…': 'Redimensionner le design…',
-  'Bulk create from spreadsheet…': 'Création en masse depuis un tableur…',
-  'Show layers': 'Afficher les calques',
   'Show or hide the page strip': 'Afficher ou masquer la bande des pages',
   'Undo / redo': 'Annuler / rétablir',
   'Copy / cut / paste': 'Copier / couper / coller',
@@ -328,7 +315,6 @@ export default {
   'Bring to front / send to back': 'Mettre au premier plan / à l’arrière-plan',
   Pan: 'Défiler',
   'Zoom in / out': 'Zoom avant / arrière',
-  'All commands': 'Toutes les commandes',
   'This list': 'Cette liste',
   '⌥-drag': 'Alt + glisser',
   'Double-click': 'Double-clic',
@@ -337,7 +323,6 @@ export default {
   '⌘-drag': 'Ctrl + glisser',
   '⌘-scroll / pinch': 'Ctrl + molette / pincer',
   'Space + drag / two fingers': 'Espace + glisser / deux doigts',
-  'Animate…': 'Animer…',
   HTML: 'HTML',
   'Website folder (.zip)': 'Dossier du site web (.zip)',
   'Single HTML file': 'Fichier HTML unique',
@@ -488,7 +473,6 @@ export default {
   'Some parts of {name} could not be imported.':
     'Impossible d’importer certaines parties de {name}.',
   Uploads: 'Imports',
-  'Upload images': 'Importer des images',
   'or drop files here': 'ou déposez des fichiers ici',
   'Remove upload': "Supprimer l'import",
   'Laid out to fit your current size': 'Remis en page pour votre format actuel',
@@ -497,6 +481,7 @@ export default {
   'Replace the current page': 'Remplacer la page actuelle',
   'Add as new pages': 'Ajouter comme nouvelles pages',
   'Replace the whole design': 'Remplacer tout le design',
+  'New file': 'Nouveau fichier',
   'Changes the size to {width} × {height} px': 'Change la taille en {width} × {height} px',
   'Template applied': 'Modèle appliqué',
   center: 'centré',
@@ -662,7 +647,6 @@ export default {
   Uppercase: 'Majuscules',
   'Bulleted list': 'Liste à puces',
   'Numbered list': 'Liste numérotée',
-  'Search all commands (⌘K)': 'Rechercher une commande (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Modifications non enregistrées — cliquez pour enregistrer',
   'All changes saved — click to save again':
@@ -3000,4 +2984,8 @@ export default {
   'Site address': 'Adresse du site',
   'Enter an https:// or http:// address':
     'Saisissez une adresse commençant par https:// ou http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

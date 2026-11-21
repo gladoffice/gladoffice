@@ -9,7 +9,15 @@
   import { getChrome } from '../context'
   import { applyFontFamily, loadFontPicker, pickerTranslate } from '../font-family'
 
-  let { label, value }: { label: string; value: string } = $props()
+  let {
+    label,
+    value,
+    command,
+  }: {
+    label: string
+    value: string
+    /** the box's command id (`data-command`) */ command?: string | undefined
+  } = $props()
 
   const chrome = getChrome()
   let open = $state(false)
@@ -34,6 +42,7 @@
   <button
     type="button"
     class="select-like font-name"
+    data-command={command}
     aria-label={label}
     data-tip={label}
     aria-haspopup="listbox"

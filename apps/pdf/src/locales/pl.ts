@@ -204,6 +204,7 @@ export default {
   'status.fitWidth': 'Dopasuj do szerokości',
   'status.fitWidthHeight': 'Dopasuj do szerokości i wysokości',
   'status.shortcuts': 'Skróty klawiaturowe',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Wymagane hasło',
   'dialogs.password.body': 'Plik „{name}” jest chroniony. Wprowadź hasło, aby go otworzyć.',
   'dialogs.password.wrong': 'Hasło jest nieprawidłowe. Spróbuj ponownie.',

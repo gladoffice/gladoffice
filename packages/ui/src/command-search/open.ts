@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: Apache-2.0
+// Command search's entry (docs/spec/command-search.md): the quick-access button imports this
+// module on first use, so the popover, the matcher, the index, the strings and the aliases
+// are in no first open.
+import { mount, unmount } from 'svelte'
+import { format, isLang } from '@gladoffice/i18n'
+import { installPopoverDismiss } from '../popover-dismiss'
+import { dropdownOf } from '../menu-position'
+import { scrollIntoViewGently } from '../scroll-into-view'
+import { stylesOnce } from '../styles-once'
+import css from './command-search.css?inline'
+import CommandSearch from './CommandSearch.svelte'
+import { aliasesFor } from './aliases'
+import { buildIndex } from './build'
+import { revealFileMenuRow, sharedCommands } from './file-menu'
+import { recentFor, remember } from './recent'
+import { commandSelector, frame } from './reveal'
+import { searchStrings, type SearchStrings } from './strings'
+import type { CommandSearchProvider, SearchCommand } from './types'
+
+export interface OpenOptions {
+  /** the quick-access Search commands button */
+  button: HTMLButtonElement
+  provider: CommandSearchProvider
+  lang: string
+  /** told when the popover opens and closes (the button's `aria-expanded`) */
+  onchange?: (open: boolean) => void
+}
+
+/** The open search: one at a time in a document. */
+let current: {
+  close: (restore: boolean) => void
+  field: HTMLInputElement
+  button: HTMLButtonElement
+} | null = null
+
+/** The button's name in `lang` ("Search commands"), fetched with the dictionary. */
+export async function searchName(lang: string): Promise<string> {
+  return (await searchStrings.stringsFor(lang)).search
+}
+
+/** Opens the search below `button`; when it is open already, its field takes the focus. */
+export async function openCommandSearch(options: OpenOptions): Promise<void> {
+  // one whose editor went away (its tab closed) is let go
+  if (current && !current.field.isConnected) current.close(false)
+  if (current) {
+    current.field.focus()
+    return
+  }
+  const { button, provider, lang, onchange } = options
+  const group = button.parentElement!
+  // where the person was working: a command that runs acts there (a text selection, a shape)
+  const previous = button.ownerDocument.activeElement as HTMLElement | null
+  stylesOnce(button, 'data-gladoffice-command-search', css)
+  const strings = await searchStrings.stringsFor(lang)
+  // closed meanwhile (another search opened, or the editor went away)
+  if (current || !group.isConnected) return
+  // the popover opens at once and takes what is typed; the index follows (an editor may draw
+  // a ribbon tab off screen to read it)
+  const ready = (async () => {
+    const source = await provider()
+    const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
+    const shared = sharedCommands(group, strings.quickAccess)
+    return {
+      source,
+      sharedIds: new Set(shared.map((command) => command.id)),
+      entries: buildIndex([...own, ...shared], aliases),
+      recent: recentFor(source.editor),
+    }
+  })()
+
+  const host = button.ownerDocument.createElement('div')
+  host.className = 'gladoffice-command-search-host'
+  group.append(host)
+  const component = mount(CommandSearch, {
+    target: host,
+    props: {
+      anchor: button,
+      index: ready,
+      strings,
+      lang,
+      onact: (command: SearchCommand) => act(command, show),
+      onrun: (command: SearchCommand) => act(command, run),
+    },
+  })
+  const panel = host.firstElementChild as HTMLElement
+  const field = panel.querySelector('input')!
+  const stopDismiss = installPopoverDismiss(() => close(false), {
+    inside: () => [panel, button],
+  })
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    close(true)
+  }
+  panel.addEventListener('keydown', escape)
+
+  function close(restore: boolean) {
+    if (current?.close !== close) return
+    current = null
+    stopDismiss()
+    panel.removeEventListener('keydown', escape)
+    void unmount(component)
+    host.remove()
+    onchange?.(false)
+    if (restore) button.focus()
+  }
+  current = { close, field, button }
+  onchange?.(true)
+  await frame()
+  field.focus()
+
+  /** A row was chosen (its rows exist once the index is ready): show it or run it. */
+  async function act(command: SearchCommand, then: (command: SearchCommand) => Promise<void>) {
+    close(false)
+    remember((await ready).source.editor, command.id)
+    await then(command)
+  }
+
+  /** The command's control, opened where it lives (a menu, a ribbon tab, a More menu). */
+  async function locate(command: SearchCommand) {
+    const { source, sharedIds } = await ready
+    return sharedIds.has(command.id) ? revealShared(group, command.id) : source.reveal(command.id)
+  }
+
+  /**
+   * Run (docs/spec/command-search.md, Run): the very control the search shows is activated, as
+   * a click on it would, after the focus goes back to where the person was working; never a
+   * second path to the command, so it is undone like any edit.
+   */
+  async function run(command: SearchCommand) {
+    const element = (await locate(command)) as HTMLElement | null | undefined
+    if (!element) {
+      note(button, strings.unavailable)
+      return
+    }
+    if (previous?.isConnected && previous !== button.ownerDocument.body)
+      previous.focus({ preventScroll: true })
+    element.click()
+  }
+
+  async function show(command: SearchCommand) {
+    if (command.place === 'shortcut' || command.place === 'context') {
+      note(button, place(command, strings, lang))
+      button.focus()
+      return
+    }
+    const element = await locate(command)
+    if (element) await highlight(element)
+    else {
+      note(button, strings.unavailable)
+      button.focus()
+    }
+  }
+}
+
+/** Closes the search `button` opened, if it is open (a second click on the button). */
+export function closeCommandSearch(button: HTMLButtonElement): boolean {
+  if (current?.button !== button) return false
+  current.close(true)
+  return true
+}
+
+function place(command: SearchCommand, strings: SearchStrings, lang: string): string {
+  return command.place === 'shortcut'
+    ? format(strings.shortcut, { key: command.shortcut ?? '' }, isLang(lang) ? lang : 'en')
+    : strings.contextMenu
+}
+
+async function revealShared(group: Element, id: string): Promise<Element | null> {
+  const quick = group.querySelector(`:scope > ${commandSelector(id)}`)
+  return quick ?? revealFileMenuRow(group, id)
+}
+
+const PULSE = 'gladoffice-command-search-pulse'
+
+/**
+ * Brings a revealed control into view, gives it the focus and pulses it for about 1.5 s
+ * (a steady outline with reduced motion, command-search.css). Waits a frame first, so a menu
+ * that has just opened has placed itself and moved its own focus.
+ */
+export async function highlight(element: Element): Promise<void> {
+  await frame()
+  const target = element as HTMLElement
+  scrollIntoViewGently(target, { block: 'nearest', inline: 'nearest' })
+  target.focus?.({ preventScroll: true })
+  // a field drawn by its label or button (a colour well) pulses there
+  const shown = (target.matches('input') && target.closest<HTMLElement>('label, button')) || target
+  shown.classList.remove(PULSE)
+  void shown.offsetWidth
+  shown.classList.add(PULSE)
+  setTimeout(() => shown.classList.remove(PULSE), 1500)
+}
+
+let lastNote: HTMLElement | null = null
+
+/** A short `role="status"` bubble under the button for about 3 s. */
+function note(button: HTMLElement, text: string): void {
+  lastNote?.remove()
+  const bubble = button.ownerDocument.createElement('div')
+  bubble.className = 'gladoffice-command-search-note'
+  bubble.setAttribute('role', 'status')
+  bubble.setAttribute('popover', 'manual')
+  bubble.textContent = text
+  button.parentElement!.append(bubble)
+  bubble.showPopover?.()
+  const stop = dropdownOf(button)(bubble)
+  lastNote = bubble
+  setTimeout(() => {
+    stop()
+    bubble.remove()
+    if (lastNote === bubble) lastNote = null
+  }, 3000)
+}

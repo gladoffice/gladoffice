@@ -31,7 +31,10 @@ async function held(p: { data: Uint8ClampedArray }, onProgress?: (share: number)
   p.data[0] = 77
   return true
 }
-vi.mock('../src/patch', () => ({
+vi.mock('../src/patch', async (actual) => ({
+  // the drag's preview is the real one; the blends are held
+  selectionRuns: (await actual<typeof import('../src/patch')>()).selectionRuns,
+  patchPreviewPixels: (await actual<typeof import('../src/patch')>()).patchPreviewPixels,
   fillSelection: async (
     p: { data: Uint8ClampedArray },
     _mask: unknown,

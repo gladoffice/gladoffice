@@ -13,6 +13,8 @@ import {
   type ShortcutDef,
 } from '../src/renderer/shortcuts'
 import { strings } from '@gladoffice/docs-core/i18n/strings'
+import { platformShortcuts } from '@gladoffice/i18n'
+import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
 
 // alternates are listed as "A / B"; the separator has to keep ⌘/ itself intact
 const chords = (def: ShortcutDef, isMac: boolean) => shortcutKeys(def, isMac).split(' / ')
@@ -75,5 +77,13 @@ describe('shortcut registry', () => {
     expect(shortcutKeys(byId.get('hanging-indent-off')!, true)).toBe('⌥⇧⌘[')
     expect(shortcutKeys(byId.get('hanging-indent')!, false)).toBe('Ctrl+Alt+Shift+]')
     expect(shortcutKeys(byId.get('hanging-indent-off')!, false)).toBe('Ctrl+Alt+Shift+[')
+  })
+
+  it('lists the Search commands key as quick access binds it', () => {
+    // docs/spec/command-search.md, Keys: ⌃⌘U on macOS, Alt+Q on Windows and Linux
+    const def = SHORTCUTS.find((entry) => entry.id === 'command-search')!
+    expect(shortcutKeys(def, true)).toBe('⌃⌘U')
+    expect(shortcutKeys(def, false)).toBe('Alt+Q')
+    expect(shortcutKeys(def)).toBe(platformShortcuts(COMMAND_SEARCH_KEYS, 'en'))
   })
 })

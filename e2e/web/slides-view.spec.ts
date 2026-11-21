@@ -90,6 +90,14 @@ for (const size of [
     const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : undefined
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 6 })
     await page.reload()
+    // at a sixth of the speed the shell and the editor take longer than an expect's 30 s to
+    // come back (on a busy machine about 26 s until the panel's frame exists); what is
+    // tested is where the deck lands, not how fast, so they get the time a slow CPU needs
+    const active = page.locator('.editor-panel:not([hidden])')
+    await expect(active.locator('iframe[data-editor-kind="slides"]')).toBeVisible({
+      timeout: 120_000,
+    })
+    await expect(active.locator('.editor-loading')).toHaveCount(0, { timeout: 120_000 })
     let restored = await editor(page, 'slides')
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)

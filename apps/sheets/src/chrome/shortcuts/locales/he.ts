@@ -57,4 +57,5 @@ export default {
   scTime: 'השעה הנוכחית',
   scNote: 'הערה',
   scSheet: 'גיליון חדש',
+  scCommandSearch: 'Search commands',
 } satisfies Record<keyof typeof en, string>

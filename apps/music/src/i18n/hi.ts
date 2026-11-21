@@ -582,6 +582,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'समस्याएँ',
   shortcutsHelp: 'कीबोर्ड शॉर्टकट',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'नए बार के रूप में चिपकाएँ',
   pasteNothing: 'पहले नोट या बार कॉपी करें, फिर उन्हें चिपकाएँ।',
   // owner decision #5, 2026-11-14

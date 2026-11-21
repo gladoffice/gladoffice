@@ -51,6 +51,7 @@
   {disabled}
   popovertarget={id}
   aria-haspopup="dialog"
+  data-picker
   aria-expanded={open}
   onclick={(event) => {
     event.preventDefault();

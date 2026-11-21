@@ -99,6 +99,7 @@
     <button
       type="button"
       title={t('Crop image')}
+      data-command="toolbar.image.Crop"
       class={GHOST_BTN}
       onclick={() => editor.startCrop(img.id)}
     >
@@ -170,7 +171,12 @@
   />
   <Popover width={232}>
     {#snippet trigger(open)}
-      <IconBtn data-crop-to-shape label={t('Crop to shape')} active={open || !!maskChoice(img)}>
+      <IconBtn
+        data-crop-to-shape
+        data-command="toolbar.image.Crop to shape"
+        label={t('Crop to shape')}
+        active={open || !!maskChoice(img)}
+      >
         <Icon icon={Squircle} size={15} />
       </IconBtn>
     {/snippet}
@@ -269,6 +275,7 @@
   <button
     type="button"
     data-remove-background-open
+    data-command="toolbar.image.Remove background"
     class={GHOST_BTN}
     onclick={() => (ui.dialog = 'remove-background')}>{t('Remove background')}</button
   >
@@ -286,6 +293,7 @@
   <button
     type="button"
     data-edit-equation
+    data-command="toolbar.image.Edit equation"
     class={GHOST_BTN}
     onclick={() => (ui.dialog = 'equation')}>{t('Edit equation')}</button
   >
@@ -295,6 +303,7 @@
   <button
     type="button"
     data-zoom-return-toggle
+    data-command="toolbar.image.Return to zoom"
     aria-pressed={!!img.zoom.return}
     class={GHOST_BTN}
     onclick={() =>

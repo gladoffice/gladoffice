@@ -24,7 +24,7 @@ export const gradedCanvas = (film: Film | undefined, scratch: Scratch) =>
   film && gradeFilter(film) ? scratch('film') : null
 
 /** a canvas of `w` × `h` with its 2D context, on the page or in a worker */
-function canvasOf(w: number, h: number) {
+export function canvasOf(w: number, h: number) {
   const canvas =
     typeof OffscreenCanvas !== 'undefined'
       ? new OffscreenCanvas(w, h)
@@ -123,9 +123,9 @@ export function drawLook(
 }
 
 /**
- * What an export of `film` draws (10.2, 10.3): motion blur in MP4 and WebM through
- * WebCodecs (not in an animated image, not while recording in real time); the look in every
- * format, its grain not in an animated image; undefined: nothing
+ * What an export of `film` draws (10.2, 10.3, 11.8): motion blur in MP4 and WebM through
+ * WebCodecs (not in an animated image, not while recording in real time); the look and the
+ * bloom in every format, the grain not in an animated image; undefined: nothing
  */
 export function filmJob(
   film: Film,
@@ -139,7 +139,9 @@ export function filmJob(
     out.look = film
     out.grain = !how.animatedImage
   }
-  return out.blur || out.look ? out : undefined
+  // the bloom in every format: it is part of the picture (11.8)
+  if (film.bloom) out.bloom = film.bloom
+  return out.blur || out.look || out.bloom ? out : undefined
 }
 
 let tileUrl: string | undefined

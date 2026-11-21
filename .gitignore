@@ -92,6 +92,7 @@ packages/templates/.render/
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
+/packages/ui/src/command-search/locales/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
 /packages/viewer-model/src/locales/zh-TW.ts
 /apps/pdf/src/locales/zh-TW.ts

@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Testo di {name}',
   notText: '“{name}” non è un file di testo, quindi non può essere modificato qui.',
   copyErrorDetails: 'Segnala su GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Il file è troppo grande per l’anteprima (limite: {limit} MB).',
   previewTooComplex:
     'Il file è troppo complesso per l’anteprima: troppi livelli di annidamento o lettura troppo lenta.',

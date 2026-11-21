@@ -19,6 +19,7 @@ export const de = {
   appScAlignRight: 'Rechtsbündig',
   appScJustify: 'Blocksatz',
   appScClearPara: 'Absatzformatierung löschen',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Hängender Einzug',
   appScHangingIndentOff: 'Hängenden Einzug entfernen',
   appScMoveUp: 'Absatz nach oben verschieben',
