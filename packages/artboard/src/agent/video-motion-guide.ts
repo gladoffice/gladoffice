@@ -577,6 +577,59 @@ export const LIGHT_FIELD_RECIPES = {
       ],
     },
   ],
+  /** film 04: a word blown into specks by a wind front, riding a flow, landing left to right on a new word (night #04060e behind; the old text clipped away by the front) */
+  word: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'word',
+      field: {
+        seed: 404,
+        bloom: 0.55,
+        layers: [
+          {
+            kind: 'dust',
+            count: 30000,
+            from: { text: 'NORTHWIND', font: 'Inter', weight: 700, size: 252, tracking: 4 },
+            to: { text: 'HALCYON', font: 'Inter', weight: 600, size: 190, tracking: 54 },
+            y: 42,
+            colors: ['#78d6ff', '#76a0ff', '#b88aff', '#ff8cba', '#ffc47c'],
+            size: 1.3,
+            alpha: 0.5,
+            twinkle: 0.15,
+            curl: 380,
+            curlScale: 600,
+            swirl: -420,
+            radius: 380,
+            scatter: 120,
+            trail: 0.12,
+            stagger: 0.5,
+            spiral: 1.5,
+          },
+        ],
+        keys: {
+          'layers.0.front': [
+            { at: 2000, value: -1100 },
+            { at: 3550, value: 1100 },
+          ],
+          'layers.0.wind': [
+            { at: 1900, value: 0, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2800, value: 1 },
+            { at: 4400, value: 1, ease: 'cubic-bezier(0.42,0,0.58,1)' },
+            { at: 6600, value: 0.12 },
+          ],
+          'layers.0.converge': [
+            { at: 4300, value: 0, ease: 'cubic-bezier(0.3,0,0.8,0.8)' },
+            { at: 7000, value: 1 },
+          ],
+          'layers.0.alpha': [
+            { at: 5600, value: 0.5 },
+            { at: 7000, value: 0.8 },
+          ],
+        },
+      },
+    },
+  ],
 }
 
 const recipe = (ops: readonly object[]) => ops.map((op) => JSON.stringify(op)).join(' then ')
@@ -590,6 +643,7 @@ export const LIGHT_FIELDS_SECTION = `
 - **Silk ribbon** (a point, a hair line, then silk over 1.85 s; the scene's background #070a1c): ${recipe(LIGHT_FIELD_RECIPES.silk)}
 - **Vortex and tunnel fly-through** (the silk's next shot: it turns end on, twists, the camera flies down it, its target tz moving with z or it turns round, then all converges to a point and flares; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.tunnel)}
 - **Orbit field, collapse, white flash, ring** (rings round a glowing core in a dust shell, the camera going round; they gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens; #030406): ${recipe(LIGHT_FIELD_RECIPES.orbit)}
+- **Word to word through a wind** (dust sampled from the old word: a wind \`front\` keyed left to right releases it into a curl flow round a clockwise \`swirl\`, \`scatter\` turns it to cloud, \`trail\` streaks it; \`converge\` lands it on the new word left to right by \`stagger\`, turning \`spiral\`; \`from\`/\`to\` take a text in a font the document has or a picture data URL; the old text is a text element whose clip follows the front, the night a rect wiped in with it; ≤30 000 specks, about 0.2 s a 1080p frame): ${recipe(LIGHT_FIELD_RECIPES.word)}
 `
 
 /** a text of the guide, English or translated, with its pointer pictures in place */

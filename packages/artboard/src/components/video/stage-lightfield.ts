@@ -3,7 +3,9 @@
 // (lightfield/draw.ts, imported only when a scene has one) paints a canvas over each light
 // field's node at the element's clock for the stage's time, on every seek and while playing.
 import type { drawField as DrawField } from '../../lightfield/draw'
-import type { Page } from '../../types'
+import { needsSamples } from '../../lightfield/clip'
+import type { FieldSamples } from '../../lightfield/targets'
+import type { LightField, Page } from '../../types'
 import { clockedOf, elementNode } from './stage-model3d'
 
 /** the longest side of a light field's canvas on the stage, pixels */
@@ -12,6 +14,12 @@ const MAX_SIDE = 2048
 type Load = () => Promise<typeof DrawField>
 
 const loadDraw: Load = async () => (await import('../../lightfield/draw')).drawField
+
+/** samples a field's targets (`lightfield/sample.ts`; tests pass a fake) */
+type Sample = (field: LightField) => Promise<FieldSamples>
+
+const loadSample: Sample = async (field) =>
+  (await import('../../lightfield/sample')).sampleField(field)
 
 const scratch = (width: number, height: number) =>
   Object.assign(document.createElement('canvas'), { width, height })
@@ -23,8 +31,13 @@ interface StageLightFields {
 }
 
 /** The light fields of one stage scene; `load` imports the drawing (tests pass a fake). */
-export function stageLightFields(load: Load = loadDraw): StageLightFields {
+export function stageLightFields(
+  load: Load = loadDraw,
+  sample: Sample = loadSample,
+): StageLightFields {
   const canvases = new Map<string, HTMLCanvasElement>()
+  /** each field's sampled targets, by element: the field they were sampled for */
+  const sampled = new Map<string, { field: LightField; samples?: FieldSamples }>()
   let draw: typeof DrawField | null = null
   let loading = false
   let closed = false
@@ -34,6 +47,23 @@ export function stageLightFields(load: Load = loadDraw): StageLightFields {
   const drop = (id: string) => {
     canvases.get(id)?.remove()
     canvases.delete(id)
+    sampled.delete(id)
+  }
+
+  /** the field's samples, or null while they are being sampled (drawn again when they come) */
+  const samplesOf = (id: string, field: LightField): FieldSamples | undefined | null => {
+    if (!needsSamples(field)) return undefined
+    const hit = sampled.get(id)
+    if (hit?.field === field) return hit.samples ?? null
+    const entry: { field: LightField; samples?: FieldSamples } = { field }
+    sampled.set(id, entry)
+    void sample(field)
+      .catch(() => ({}))
+      .then((s) => {
+        entry.samples = s
+        if (!closed && last && sampled.get(id) === entry) paint(...last)
+      })
+    return null
   }
 
   const paint = (root: HTMLElement, page: Page, local: number, scale: number) => {
@@ -65,8 +95,10 @@ export function stageLightFields(load: Load = loadDraw): StageLightFields {
       if (canvas.parentElement !== node) node.appendChild(canvas)
       if (canvas.width !== width) canvas.width = width
       if (canvas.height !== height) canvas.height = height
+      const samples = samplesOf(el.id, el.field)
+      if (samples === null) continue
       const ctx = canvas.getContext('2d')
-      if (ctx) draw!(ctx, el.field, Math.max(0, local - clock), width, height, scratch)
+      if (ctx) draw!(ctx, el.field, Math.max(0, local - clock), width, height, scratch, samples)
     }
     for (const id of [...canvases.keys()]) if (!seen.has(id)) drop(id)
   }
