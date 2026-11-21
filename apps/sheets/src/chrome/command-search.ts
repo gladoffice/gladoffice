@@ -222,7 +222,7 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
       label in shortcutEnglish
         ? inEnglish
           ? shortcutEnglish[label as ShortcutLabel]
-          : shortcutStrings.text(own, lang, label as ShortcutLabel)
+          : shortcutStrings.textIn(own, lang, label as ShortcutLabel)
         : (inEnglish ? translator('en') : chrome.t)(label as SheetsKey)
     for (const row of sheetsShortcutRows(chrome.inApp, IS_MAC)) {
       if (SHARED_ROWS.has(row.id) || row.id === 'command-search') continue
