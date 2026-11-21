@@ -8,6 +8,7 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { syncStageMedia } from './stage-media'
+  import { stageLightFields } from './stage-lightfield'
   import { stageModels } from './stage-model3d'
   import { timeline as view } from './state.svelte'
 
@@ -90,6 +91,14 @@
     untrack(() => node && models.sync(node, page, at, s))
   })
   $effect(() => () => models.close())
+  // the light fields (video.md, 14): drawn at their clock for the stage's time
+  const fields = stageLightFields()
+  $effect(() => {
+    const at = Math.max(0, local)
+    const s = scale
+    untrack(() => node && fields.sync(node, page, at, s))
+  })
+  $effect(() => () => fields.close())
 </script>
 
 <div

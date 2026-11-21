@@ -38,6 +38,7 @@
 - `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
+- Design ops on a video: `addLightField`, `setLightField` and `keyLightField` (the light field element: glowing strands, dust and glows in 3D, keyframed); the `video-motion` guide's Light fields section.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
 - Image `rotate` takes `angle` (degrees, -359.9 to 359.9, clockwise; the canvas grows to the turned picture, new corners transparent) beside `direction`, which is no longer required: give one of the two.
 - The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.

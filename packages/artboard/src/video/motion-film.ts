@@ -67,7 +67,7 @@ export interface FilmFrame {
       cam?: { corners: number[]; scale: number; blur: number; rotate: number }
     }
   >
-  /** a video clip plays on screen */
+  /** a video clip or a light field plays on screen */
   playing: boolean
 }
 
@@ -428,7 +428,8 @@ function frameOf(
     alpha[i] = Math.max(0, Math.min(1, p.alpha))
     blur[i] = p.blur
     rest.push(own.get(leaf.id)!.full)
-    if (p.alpha > 0.02 && autoplays(leaf.el)) playing = true
+    // a clip plays by itself; a light field moves every frame (video.md, 14)
+    if (p.alpha > 0.02 && (autoplays(leaf.el) || leaf.el.type === 'lightfield')) playing = true
   })
   for (const id of scene.elements.keys()) place(id)
   return { t, vt, transition, corners, alpha, blur, clip, rest, own, playing }
