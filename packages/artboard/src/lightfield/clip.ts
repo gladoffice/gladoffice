@@ -36,6 +36,9 @@ export function lightFieldReader(view: LightFieldClip) {
   let ctx: Ctx2D | null = null
   return {
     async frame(seconds: number): Promise<AnyCanvas | null> {
+      // a new task each frame: drawing is synchronous work, and an export of only light fields
+      // would otherwise never let the page answer anything else (the CLI's progress checks)
+      await new Promise((resolve) => setTimeout(resolve, 0))
       const { drawField } = await import('./draw')
       if (!canvas) {
         canvas = makeCanvas(view.width, view.height)
