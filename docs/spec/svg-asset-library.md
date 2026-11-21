@@ -1214,8 +1214,10 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
   the names or tags, the reader's language or English).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Pixel
-  art, section 15) and **Category** (All categories and the eight categories, Tiles
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, the four
+  set styles Humaaans, Open Peeps, Kenney Toon and Kenney Shape (section 4; their names are
+  the sets' and may stay untranslated), Pixel art, section 15; a style no asset has is not
+  offered) and **Category** (All categories and the eight categories, Tiles
   included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
@@ -1223,7 +1225,7 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the thirteen option names (five styles, eight categories),
+  inflect "all" by the noun) and the seventeen option names (nine styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
@@ -1256,7 +1258,7 @@ category, style and rig`, `listing the library loads no bundle; a tile's thumbna
 only its own bundle, once`, `fetchSvgAsset reads a library asset from its bundle`, `the
 picker loads the bundles of the tiles it shows only`, `a missing library index gives the samples alone`, `library
 names and tags come from the language's translations, English where missing`, `the picker
-filters by style and category together with the search`, `the style and category selects
+filters by style and category together with the search`, `the style select offers only the styles the assets have`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
 opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E, skipped
   when the build has no library: the pack is not in git);

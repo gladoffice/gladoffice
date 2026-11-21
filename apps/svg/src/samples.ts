@@ -117,12 +117,19 @@ async function loadSampleTranslations(lang: string): Promise<SampleTranslations 
 const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
+/**
+ * The styles of the four CC0 people sets (svg-asset-library.md, 4. Set styles), which a search
+ * lists first (The AI and the people sets; owner decision, 2026-11-21)
+ */
+const SET_STYLES = ['humaaans', 'open-peeps', 'kenney-toon', 'kenney-shape'] as const
+
 /** The library's styles, in the picker's order (svg-asset-library.md, Styles) */
 export const SVG_ASSET_STYLES = [
   'flat-cut',
   'mono-line',
   'rounded-cartoon',
   'shaded-game',
+  ...SET_STYLES,
   'pixel',
 ] as const
 export type SvgAssetStyle = (typeof SVG_ASSET_STYLES)[number]

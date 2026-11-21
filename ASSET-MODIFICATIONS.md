@@ -418,6 +418,18 @@ Each asset's source files, licence and changes are in `apps/svg/library-provenan
 import writes the list below from it, one line per asset.
 
 <!-- svg-set-styles:start -->
+
+- `people-adventurer-man-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Male adventurer/Vector/character_maleAdventurer.svg`; re-cut and rigged for GladOffice.
+- `people-bearded-man-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-19.svg`; re-cut and rigged for GladOffice.
+- `people-bun-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-16.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-casual-woman-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Female person/Vector/character_femalePerson.svg`; re-cut and rigged for GladOffice.
+- `people-hijab-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-5.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-older-man-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-30.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-ponytail-woman-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-1.svg`; re-cut and rigged for GladOffice.
+- `people-wheelchair-user-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-7.svg`, `Single Pieces/Bottom/Sitting/Wheelchair.svg`; re-cut and rigged for GladOffice.
+- `people-young-person-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-12.svg`; re-cut and rigged for GladOffice.
+- `people-zombie-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Zombie/Vector/character_zombie.svg`; re-cut and rigged for GladOffice.
+
 <!-- svg-set-styles:end -->
 
 ## PDF editor assets (apps/pdf/assets)

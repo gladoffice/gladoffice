@@ -564,6 +564,10 @@
                     'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
                     'rounded-cartoon': t('ribbonSvgAssetsStyleRoundedCartoon'),
                     'shaded-game': t('ribbonSvgAssetsStyleShadedGame'),
+                    humaaans: t('ribbonSvgAssetsStyleHumaaans'),
+                    'open-peeps': t('ribbonSvgAssetsStyleOpenPeeps'),
+                    'kenney-toon': t('ribbonSvgAssetsStyleKenneyToon'),
+                    'kenney-shape': t('ribbonSvgAssetsStyleKenneyShape'),
                     pixel: t('ribbonSvgAssetsStylePixel'),
                   },
                   categories: {

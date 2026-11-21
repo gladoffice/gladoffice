@@ -110,8 +110,8 @@ svg-editor.md, SVG assets, and svg-asset-library.md, 14, change as follows.
   the rest → objects. The samples contract checks it.
 - **The rail:** the eight categories (people, animals, objects, vehicles, buildings,
   nature, symbols, tiles), each with its count; All first.
-- **The top bar:** the search box, then **Style** (a select: All styles and the five
-  styles; shown when any asset has a style) and **Animated or rigged** (a toggle: the
+- **The top bar:** the search box, then **Style** (a select: All styles and the nine
+  styles, each only when some asset has it; shown when any asset has a style) and **Animated or rigged** (a toggle: the
   assets that move or stand on a rig, `animated` or `rig` other than `none`).
 - **Search:** every word of the query in the names or tags, in the interface language
   with English as the fallback (as before).
