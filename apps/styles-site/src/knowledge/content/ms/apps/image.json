@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` dan fail RAW kamera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) boleh dibuka, dan Simpan menulis PNG di sebelah fail asal."
     },
     {
-      "label": "Kualiti",
-      "text": "Simpan Sebagai JPEG, WebP atau AVIF meminta kualiti dari 1 hingga 100 dan menunjukkan saiz fail yang terhasil. Ia bermula pada 90, atau 60 untuk AVIF."
+      "label": "Pilihan simpan",
+      "text": "Simpan Sebagai memaparkan tetapan untuk format pilihan dan saiz fail yang akan terhasil sebelum menyimpannya."
     },
     {
       "label": "Imej terbesar",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Imej baharu",
-      "text": "Putih, 1200 × 800 px."
+      "text": "Tetapkan lebar dan tinggi pada kad permulaan (sehingga 4096 px atau pilih satu daripada lima pratetap) dan pilih latar putih atau lutsinar."
+    },
+    {
+      "label": "Zum",
+      "text": "10 % hingga 3200 %. Ctrl dengan roda tetikus atau gerak isyarat cubit mengezum pada kedudukan penuding. Ctrl+= dan Ctrl+− mengubah zum setahap demi setahap. Ctrl+0 memuatkan seluruh imej, Ctrl+Alt+0 memuatkan lebarnya dan Ctrl+Alt+1 memaparkan saiz 100 %."
+    },
+    {
+      "label": "Buat asal",
+      "text": "Panel Sejarah menyenaraikan 100 langkah terakhir mengikut nama. Klik mana-mana langkah untuk kembali kepadanya."
     },
     {
       "label": "Juga dalam aplikasi lain",
-      "text": "**Sunting imej** pada imej dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk, Laman Web & Apl dan PDF membuka editor yang sama."
+      "text": "**Sunting imej** membuka editor imej yang sama dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk, Laman Web & Apl dan PDF. **Buka dalam tab baharu** memindahkan suntingan ke tab Imej. Klik Simpan di tab itu untuk meletakkan imej semula di tempat asal."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Lapisan, topeng dan mod adunan",
-      "text": "Tambah, gandakan, susun semula, sembunyikan dan gabungkan lapisan, setiap satu dengan kelegapan sendiri. Lapisan boleh mempunyai topeng, 16 mod adunan, kumpulan dan lapisan pelarasan."
+      "title": "Lapisan, topeng dan gaya lapisan",
+      "text": "Tambah, gandakan, susun semula, sembunyikan, kumpulkan dan gabungkan lapisan. Setiap lapisan mempunyai kelegapannya sendiri dan satu daripada 16 mod adunan. Lapisan menyokong topeng dan lapisan pelarasan. **Gaya lapisan** menambah bayang jatuh, strok, cahaya luar atau tindanan warna yang mengikut setiap suntingan seterusnya."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retus dan buang objek",
-      "text": "Setem klon, Berus penyembuh, Berus penyembuh bintik, Tampalan dan Isian sedar kandungan. Lukis mengelilingi sesuatu dan kawasan itu diisi daripada bahagian imej yang lain."
+      "text": "Setem klon, Berus penyembuh, Berus penyembuh bintik, Tampalan dan Isian sedar kandungan. Pilih sesuatu dan Isian sedar kandungan membina semula kawasan itu daripada tekstur sekeliling pada resolusi penuh."
     },
     {
-      "glyph": "crop",
-      "title": "Pangkas, transformasi dan herot",
-      "text": "Pangkas kepada nisbah bidang bebas atau tetap dan luruskan sehingga 45°. Balikkan, putar 90°, skalakan atau seret empat penjuru untuk mengubah perspektif. Herotan jejaring melenturkan imej dengan grid titik, manakala Penapis › Cecairkan menolak, memutar, mengecutkan dan mengembungkannya."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Pelarasan warna",
-      "text": "Menu Imej mempunyai Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga berfungsi sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menambah Kabur Gaussian, Topeng nyahtajam, Tambah hingar, Kurangkan hingar dan Pikselkan."
+      "glyph": "sparkles",
+      "title": "Isian AI untuk membuang objek atau cela",
+      "text": "Tandakan **AI** dalam pilihan Isian sedar kandungan atau Berus penyembuh bintik, kemudian pilih atau sapu kawasan yang hendak dibuang. Model terbina dalam (MI-GAN) mengisi kawasan itu sambil meneruskan garisan dan tepi yang merentasinya, yang mungkin terputus dengan isian tekstur. Model ini sesuai untuk kawasan kecil dan sederhana. Lubang besar pada foto besar akan kelihatan lebih lembut selepas diisi, jadi biarkan **AI** tidak aktif dalam keadaan itu."
     },
     {
       "glyph": "scissors",
       "title": "Alih keluar latar belakang",
-      "text": "Imej › Alih keluar latar belakang memisahkan subjek pada peranti anda. Warna mengekalkan resolusi penuh."
+      "text": "**Imej › Alih keluar latar belakang…** membuka dialog. **Buang dengan satu klik** mencari subjek menggunakan model terbina dalam (U²-Net) dan membuang selebihnya. **Mengikut warna** membuang warna yang anda klik, tanpa model. Potongan itu mengekalkan resolusi penuh lapisan. **Pilih › Pilih subjek** menggunakan model yang sama untuk membuat pilihan, bukan memotong."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Kenal pasti teks (OCR)",
+      "text": "**Imej › Kenal pasti teks (OCR)…** membaca teks pada kawasan pilihan atau seluruh imej dalam satu daripada 21 bahasa, serta sentiasa membaca bahasa Inggeris. Salin hasilnya dengan satu klik atau pilih **Tambah sebagai lapisan teks** untuk meletakkan satu lapisan teks yang boleh disunting bagi setiap baris di atas imej asal. Bahasa pilihan anda diingati dan digunakan juga apabila OCR dibuka dalam aplikasi PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Pangkas, putar, ubah saiz dan herotkan",
+      "text": "Pangkas mengikut nisbah aspek bebas atau tetap dan luruskan sehingga 45°. **Imej › Putar mengikut sudut…** memutar imej pada sebarang sudut dan membesarkan kanvas supaya imej muat. Ubah saiznya melalui Saiz imej…, Saiz kanvas… atau Muatkan kanvas pada kandungan. Dengan alat Alih, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala lapisan atau membolehkan anda menyeret sudutnya untuk mengubah perspektif. **Herotkan** melenturkan lapisan dengan grid, manakala Penapis › Cecairkan menolak, memulas, mengecutkan dan mengembungkan imej."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Pelarasan warna dan penapis",
+      "text": "Menu Imej menawarkan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Suhu dan seri warna, HSL mengikut warna, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga boleh digunakan sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menyediakan kabur, Topeng nyahtajam, Lulus tinggi, hingar, Median, Pikselkan, Timbul dan Cari tepi."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Klik untuk menaip dengan sebarang fon dalam senarai fon, pada sebarang saiz dan warna, tebal atau tidak, melintang atau dari atas ke bawah, dengan strok dan bayang. Teks menjadi lapisannya sendiri."
     },
     {
-      "glyph": "file-image",
-      "title": "Fail Photoshop dengan lapisannya",
-      "text": "PSD dibuka dengan lapisan, kumpulan, topeng dan mod adunannya, dan disimpan semula dengan cara yang sama, termasuk imej diratakan."
+      "glyph": "film",
+      "title": "GIF, APNG dan WebP beranimasi",
+      "text": "Animasi dibuka sebagai bingkai pada jalur di bawah kanvas. Setiap bingkai mempunyai tempoh paparan tersendiri dalam ms. Mainkan animasi, hidupkan **Paparan bingkai bersebelahan**, seret bingkai untuk menyusun semula atau tambah, langkau dan padam bingkai serta tetapkan ulangan. Lapisan di luar bingkai kelihatan pada setiap bingkai, dan **Cipta animasi** menukar lapisan anda menjadi bingkai."
     },
     {
       "glyph": "images",
       "title": "Pustaka imej",
       "text": "Melalui Fail › Baharu daripada pustaka imej…, anda boleh mencari imej dalam pustaka GladOffice mengikut subjek, gaya atau warna. Anda juga boleh menyemak imbas koleksi mengikut subjek. Imej yang dipilih akan dibuka dalam tab baharu. Butang **Pustaka imej** dan arahan Imej › Sisip daripada pustaka imej menambahkan imej sebagai lapisan baharu."
-    },
-    {
-      "glyph": "history",
-      "title": "Panel sejarah",
-      "text": "Setiap perubahan ialah langkah bernama dan 100 langkah terakhir disimpan. Klik langkah untuk kembali kepadanya."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Saiz dan kualiti imej",
-      "text": "Imej › Saiz gambar… menetapkan lebar dan tinggi dalam piksel atau peratus, dengan Kekalkan kadar, dan mengubah saiz setiap lapisan dalam satu langkah."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
-          "text": "[PNG](formats/png) mengekalkan ketelusan tanpa kehilangan data."
+          "text": "[PNG](formats/png) mengekalkan ketelusan tanpa kehilangan data dalam mod Warna penuh. **Warna** boleh mengurangkan palet daripada 256 hingga serendah 16 warna, dengan pilihan **Resap warna**. Animasi yang disimpan sebagai PNG menjadi APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) ditulis pada latar putih kerana JPEG tiada ketelusan, pada kualiti yang anda pilih dalam Simpan Sebagai."
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) dan [AVIF](formats/avif) menawarkan Kualiti dari 1 hingga 100, dengan nilai awal 90 atau 60 bagi AVIF. JPEG disimpan dengan latar putih kerana tidak menyokong ketelusan. WebP juga mempunyai pilihan **Tanpa kehilangan**."
         },
         {
-          "text": "[AVIF](formats/avif) ditulis dengan pengekod milik GladOffice dalam setiap pelayar, [WebP](formats/webp) dengan pengekod pelayar sendiri."
+          "text": "AVIF dan WebP tanpa kehilangan menggunakan pengekod GladOffice dalam setiap pelayar. WebP yang dimampatkan dengan kehilangan data menggunakan pengekod pelayar."
         },
         {
-          "text": "Setiap format kecuali [PSD](formats/psd) menyimpan imej seperti yang anda lihat, dengan lapisan diratakan."
+          "text": "[PSD](formats/psd) menyimpan lapisan, kumpulan, topeng dan mod adunan, serta salinan yang diratakan untuk program lain. Ciri-ciri itu dikekalkan apabila anda membuka PSD. Format selain PSD dan GIF menyimpan imej seperti yang anda lihat, dengan lapisan diratakan."
         },
         {
-          "text": "[GIF](formats/gif) menukar setiap lapisan yang kelihatan kepada bingkai animasi berulang, dari bawah ke atas, berselang 100 ms. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) mengekalkan tempoh paparan bingkai dan bilangan ulangan animasi, dengan 16 hingga 256 warna setiap bingkai dan pilihan resap warna. Imej berlapisan biasa menjadi GIF berulang, dengan satu bingkai bagi setiap lapisan yang kelihatan. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
         },
         {
-          "text": "[TIFF](formats/tiff) ditulis tanpa mampatan, jadi failnya besar."
+          "text": "[TIFF](formats/tiff) tidak dimampatkan melainkan anda memilih LZW atau Deflate di bawah **Mampatan**."
         },
         {
           "text": "[ICO](formats/ico) mengandungi imej pada 16, 32, 48 dan 256 px, setiap satu dimuatkan ke segi empat sama. [BMP](formats/bmp) ialah 32 bit tanpa mampatan. TGA ialah 32 bit, atau 24 bit tanpa ketelusan, dikodkan dengan pengekodan panjang larian."
@@ -128,10 +136,13 @@
           "text": "HEIC dibuka dalam Safari, dan dalam Chrome atau Edge pada Windows atau macOS. Firefox dan kebanyakan pelayar Linux tidak dapat membukanya."
         },
         {
-          "text": "WebP ditulis dengan pengekod pelayar sendiri yang tersedia dalam Chrome, Edge dan Firefox. Safari tiada pengekod itu, jadi fail mendapat data PNG di bawah nama `.webp`."
+          "text": "Safari tiada pengekod WebP, jadi Simpan Sebagai tidak menyenaraikan WebP dalam pelayar itu. WebP yang anda sunting disimpan sebagai PNG dalam folder yang sama dengan fail asal."
         },
         {
           "text": "JPEG XL hanya dibuka apabila pelayar menyahkodnya, yang pada masa ini bermaksud Safari."
+        },
+        {
+          "text": "Isian AI dan Buang dengan satu klik menggunakan kad grafik melalui WebGPU jika disokong oleh pelayar. Jika tidak, kedua-duanya menggunakan WebAssembly yang lebih perlahan."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Imej yang diubah hanya disimpan dengan pikselnya. Data kamera, lokasi dan profil warna tidak ditulis. Imej yang tidak diubah disimpan seperti fail asal."
         },
         {
-          "text": "WebP, PNG atau AVIF beranimasi dibuka sebagai bingkai pertama. GIF beranimasi dibuka dengan setiap bingkai, tetapi pemasaan bingkai tidak dikekalkan."
+          "text": "AVIF beranimasi dibuka dengan bingkai pertama sahaja."
         },
         {
           "text": "Fail RAW kamera dibuka sebagai imej pratonton yang disimpan kamera, bukan data RAW penuh, dan editor menyatakannya."
+        },
+        {
+          "text": "Kenal pasti teks paling tepat untuk teks bercetak. Hasilnya kurang baik jika teks kabur, kecil atau bertulis tangan, atau jika bahasanya bukan bahasa yang dipilih."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "Sokongan membuka imej OpenEXR dan Radiance HDR akan datang.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah yang dimuat turun oleh Isian AI, Alih keluar latar belakang dan Kenal pasti teks, dan dari mana?",
+      "a": "Setiap alat memuat turun failnya sekali daripada laman GladOffice sendiri apabila digunakan buat kali pertama. Fail kekal pada peranti anda supaya alat boleh digunakan di luar talian. Buang dengan satu klik memuat turun kira-kira 5 MB (model U²-Net berukuran 2.4 MB dan persekitaran pelaksanaannya). Isian AI memuat turun kira-kira 14 MB bagi model MI-GAN dan persekitaran pelaksanaan yang sama. Kenal pasti teks memuat turun enjin dan fail bahasa pilihan anda, masing-masing sekitar 0.4 hingga 3 MB. Bar kemajuan menunjukkan status muat turun."
+    },
+    {
+      "q": "Adakah alat AI memerlukan kunci penyedia AI?",
+      "a": "Tidak. Isian AI, Buang dengan satu klik, Pilih subjek dan Kenal pasti teks menjalankan model yang terbina dalam GladOffice pada peranti anda. Pembantu AI ialah ciri berasingan. Ia hanya berfungsi dengan kunci penyedia anda sendiri atau ejen yang anda sambungkan, dan kekal tersembunyi sehingga itu."
+    },
+    {
+      "q": "Bilakah saya patut menggunakan Isian AI dan bukannya Isian sedar kandungan?",
+      "a": "Gunakan **AI** apabila objek yang hendak dibuang merentasi garisan atau tepi, seperti seseorang di hadapan pagar. Biarkan AI tidak aktif untuk kawasan bertekstur yang luas seperti rumput atau batu kerikil, serta untuk bintik kecil. Isian tekstur mengekalkan resolusi penuh pada kawasan tersebut, manakala model hanya memproses kawasan berbentuk segi empat sama bersisi 512 px di sekelilingnya."
     }
   ],
   "related": [

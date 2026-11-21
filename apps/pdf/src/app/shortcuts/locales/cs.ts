@@ -25,5 +25,5 @@ export default {
   scMerge: 'Sloučit vybraná textová pole',
   scDeleteText: 'Odstranit vybraný text nebo obrázek',
   scLeave: 'Zrušit výběr nebo ukončit úpravu textu',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Hledat příkazy',
 } satisfies Record<keyof typeof en, string>;

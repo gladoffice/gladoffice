@@ -57,5 +57,5 @@ export default {
   scTime: '現在の時刻',
   scNote: 'メモ',
   scSheet: '新しいシート',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'コマンドを検索',
 } satisfies Record<keyof typeof en, string>

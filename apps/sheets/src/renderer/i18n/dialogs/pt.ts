@@ -155,7 +155,7 @@ export const pt = {
   dlgSlicerRemove: 'Remover segmentação (restaurar todos os membros)',
   dlgTimelineInsertTitle: 'Inserir Linha do Tempo',
   dlgTimelinePickNote:
-    'Escolha um campo de data; clicar nos meses (Shift+clique para estender o intervalo) filtra a Tabela Dinâmica por intervalo de datas.',
+    'Escolha um campo de data e clique nos meses (⇧-clique para ampliar o intervalo) para filtrar a Tabela Dinâmica por intervalo de datas.',
   dlgTimelineAria: 'Linha do tempo {name}',
   dlgTimelineClear: 'Limpar filtro (mostrar tudo)',
   dlgTimelineRemove: 'Remover linha do tempo (restaurar todos os membros)',

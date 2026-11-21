@@ -235,7 +235,7 @@ export default {
   tlPlay: 'Main',
   tlPause: 'Jeda',
   tlSpace: 'Space',
-  tlWheel: 'Ctrl + roda',
+  tlWheel: '⌘-roda tetikus',
   tlLoop: 'Ulang',
   tlTime: '{seconds} s · bingkai {frame}',
   tlDuration: 'Panjang (s)',

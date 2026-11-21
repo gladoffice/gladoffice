@@ -25,5 +25,5 @@ export default {
   scMerge: 'Combinar los cuadros de texto seleccionados',
   scDeleteText: 'Eliminar el texto o la imagen seleccionados',
   scLeave: 'Anular la selección o salir de la edición de texto',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Buscar comandos',
 } satisfies Record<keyof typeof en, string>;

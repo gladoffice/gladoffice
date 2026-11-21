@@ -6,6 +6,67 @@
     "lead": "Qué hace cada aplicación de GladOffice, qué archivos abre y guarda, qué es un formato de archivo y cómo convertir de un formato a otro.",
     "sections": [
       {
+        "h2": "Trabajar con distintas aplicaciones",
+        "list": [
+          {
+            "text": "Abre un archivo con Ctrl+O (⌘O en Mac) o arrástralo a cualquier parte de la ventana. Se abre en la aplicación que corresponde a su extensión, en una pestaña propia. Si ocultas el encabezado de Inicio, un botón **+** después de las pestañas hace lo mismo."
+          },
+          {
+            "text": "Ctrl+K (⌘K) abre **Comandos**: crear un documento de cada tipo, convertir por lotes, abrir, guardar, cambiar de pestaña y elegir el tema o el idioma. En Documento y Hoja de cálculo, Ctrl+K inserta un enlace; en Diseño, abre los comandos propios de Diseño."
+          },
+          {
+            "text": "Los editores con una lista de atajos (Documento, Hoja de cálculo, Presentación, PDF, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras) tienen un botón **Atajos de teclado** en la barra inferior, justo antes de los controles de zoom. La ayuda del botón indica la tecla que abre la lista, cuando la hay: `?`, o Ctrl+/ (⌘/) en Documento."
+          },
+          {
+            "text": "Los atajos de zoom son los mismos en PDF y en los editores con lienzo (Presentación, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras): Ctrl+= acerca, Ctrl+− aleja, Ctrl+0 ajusta toda la página o el lienzo, Ctrl+Alt+0 ajusta el ancho y Ctrl+Alt+1 muestra el 100 %. También puedes usar Ctrl+rueda o pellizcar el panel táctil. En Mac, usa ⌘ en lugar de Ctrl."
+          },
+          {
+            "text": "**Convertir por lotes**, la última tarjeta de Inicio, convierte varios archivos a la vez, a un solo formato o a un formato por tipo."
+          },
+          {
+            "text": "**Otros visores**, en Inicio, incluye los diez visores y **Hex**, que muestra cualquier archivo como bytes, sea cual sea su tipo (**Abrir un archivo en hexadecimal**)."
+          },
+          {
+            "text": "Puedes ocultar o mover cada tarjeta y sección de Inicio. Las ocultas quedan en el menú **Ocultos**. Configuración › **Restaurar la disposición predeterminada de Inicio** recupera la disposición de la primera visita."
+          },
+          {
+            "text": "**Configuración**, el engranaje de la barra superior, contiene opciones que se aplican al instante: **Tu nombre**, el mismo que aparece en tus anotaciones de PDF y en tus comentarios de Diseño y Presentación; **Movimiento** (seguir al sistema, completo, reducido o ninguno); si Inicio muestra el encabezado y las descripciones de las tarjetas; y, en el navegador, si el clic central abre los enlaces en una pestaña nueva del navegador."
+          },
+          {
+            "text": "Configuración › **Copia de seguridad** tiene **Exportar configuración**, que guarda tus opciones, la disposición de Inicio, el tema, el idioma y las preferencias de cada editor en un archivo, e **Importar configuración…**, que las recupera aquí o en otro dispositivo. Las claves de proveedores de IA nunca se exportan. En el navegador, la exportación también puede incluir los documentos guardados en ese navegador."
+          },
+          {
+            "text": "**Información**, en la barra superior, enlaza a las páginas de Estilos, Conocimiento, Licencias, Privacidad y Acerca de; cada una se abre en una pestaña nueva para conservar tus archivos abiertos."
+          },
+          {
+            "text": "**Descargas y almacenamiento** compara la aplicación de escritorio con las instalaciones completa y ligera de la aplicación web. También muestra cuánto ocupan los archivos sin conexión de GladOffice, con la opción **Borrar descargas sin conexión**. En la aplicación de escritorio, el botón abre **Actualizaciones y almacenamiento**."
+          },
+          {
+            "text": "En una pantalla de 650 px de ancho o menos, los botones de la barra superior se agrupan en un botón **Menú**."
+          }
+        ]
+      },
+      {
+        "h2": "Modelos de IA integrados",
+        "paragraphs": [
+          "Algunas herramientas ejecutan un modelo de IA en tu dispositivo. En el navegador, cada modelo se descarga una sola vez desde el sitio de GladOffice al usar su herramienta por primera vez. Después funciona sin conexión. La aplicación de escritorio ya los incluye. No requieren un proveedor de IA y son independientes del asistente de IA."
+        ],
+        "list": [
+          {
+            "text": "**Quitar fondo** recorta el sujeto de una imagen tanto en la [aplicación Imagen](apps/image) como en Documento, Hoja de cálculo, Presentación, Diseño y PDF."
+          },
+          {
+            "text": "La opción **IA** de Relleno según el contenido y del Pincel corrector puntual en la [aplicación Imagen](apps/image) borra un objeto o una mancha."
+          },
+          {
+            "text": "El reconocimiento de texto (OCR) detecta el texto en una imagen escaneada: **Reconocer texto** en la [aplicación PDF](apps/pdf) y **Reconocer texto (OCR)** en la [aplicación Imagen](apps/image)."
+          },
+          {
+            "text": "La función de texto a voz en chino e inglés lee tu texto en voz alta: **Insertar voz…** en la [aplicación Audio](apps/audio) y **Generar narración a partir de texto…** en la pista Voz de [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Cómo se escriben estas páginas",
         "paragraphs": [
           "Cada página indica lo que GladOffice hace hoy. Las funciones previstas se marcan como **próximamente**. La información sobre qué aplicación abre cada archivo procede de la propia aplicación, así que ambas coinciden.",

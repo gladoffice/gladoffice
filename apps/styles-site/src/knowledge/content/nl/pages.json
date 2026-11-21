@@ -6,6 +6,67 @@
     "lead": "Wat elke GladOffice-app doet, welke bestanden deze opent en bewaart, wat een bestandsformaat is en hoe je het ene formaat naar het andere omzet.",
     "sections": [
       {
+        "h2": "Werken met de verschillende apps",
+        "list": [
+          {
+            "text": "Open een bestand met Ctrl+O (⌘O op een Mac) of sleep het naar een willekeurige plek in het venster. Het opent in een eigen tabblad van de app die bij de bestandsextensie hoort. Verberg je de kop van Start, dan doet de knop **+** na de tabbladen hetzelfde."
+          },
+          {
+            "text": "Ctrl+K (⌘K) opent **Opdrachten**: een nieuw document van elk type maken, Batchconversie, openen, opslaan, wisselen van tabblad, thema en taal. In Document en Spreadsheet voeg je met Ctrl+K een link in. In Ontwerp opent die toets de opdrachten van Ontwerp zelf."
+          },
+          {
+            "text": "De editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren) hebben onderaan de knop **Sneltoetsen**, direct vóór de zoomknoppen. De knopinfo vermeldt de sneltoets als die er is: `?`, of Ctrl+/ (⌘/) in Document."
+          },
+          {
+            "text": "De zoomtoetsen zijn gelijk in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren). Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 laat de hele pagina of het hele canvas passen, Ctrl+Alt+0 past de breedte aan het venster aan en Ctrl+Alt+1 toont 100%. Je kunt ook zoomen met Ctrl+muiswiel of door op een trackpad te knijpen. Gebruik op een Mac ⌘ in plaats van Ctrl."
+          },
+          {
+            "text": "Met **Batchconversie**, de laatste kaart op Start, zet je meerdere bestanden tegelijk om naar één indeling voor alle bestanden of naar een indeling per bestandstype."
+          },
+          {
+            "text": "Onder **Andere viewers** op Start staan tien viewers en **Hex**. Daarmee bekijk je elk type bestand als bytes (**Bestand openen als hex**)."
+          },
+          {
+            "text": "Je kunt elke kaart en sectie op Start verbergen of verplaatsen. Verborgen onderdelen vind je in het menu **Verborgen**. Met Instellingen › **Standaardindeling van Start herstellen** keer je terug naar de indeling van het eerste bezoek."
+          },
+          {
+            "text": "**Instellingen**, het tandwiel in de bovenbalk, bevat opties die meteen ingaan: **Je naam**, voor je PDF-annotaties en voor opmerkingen in Ontwerp en Presentatie; **Beweging** (systeem volgen, volledig, minder of geen); of Start de kop en kaartbeschrijvingen toont; en in de browser of een klik met de middelste muisknop links in een nieuw browsertabblad opent."
+          },
+          {
+            "text": "Bij Instellingen › **Back-up** slaat **Instellingen exporteren** je keuzes, de indeling van Start, je thema, taal en voorkeuren per editor op in een bestand. Met **Instellingen importeren…** zet je die hier of op een ander apparaat terug. Sleutels van AI-aanbieders worden nooit geëxporteerd. In een browser kan het exportbestand ook de documenten bevatten die in die browser zijn opgeslagen."
+          },
+          {
+            "text": "**Informatie** in de bovenbalk verwijst naar Stijlen, Kennis, Licenties, Privacy en Over. Elke pagina opent in een nieuw tabblad, zodat je bestanden open blijven."
+          },
+          {
+            "text": "**Downloads en opslag** vergelijkt de desktopapp met de volledige en lichte installatie van de webapp en toont hoeveel ruimte de offlinebestanden van GladOffice innemen. Kies **Offlinedownloads wissen** om die bestanden te verwijderen. In de desktopapp opent de knop **Updates en opslag**."
+          },
+          {
+            "text": "Bij een schermbreedte van 650 px of minder komen de knoppen in de bovenbalk samen onder één knop **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Ingebouwde AI-modellen",
+        "paragraphs": [
+          "Sommige functies gebruiken een AI-model op je apparaat. In de browser download je bij het eerste gebruik van een functie het bijbehorende model één keer van de eigen website van GladOffice. Daarna werkt het offline. In de desktopapp zijn de modellen ingebouwd. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
+        ],
+        "list": [
+          {
+            "text": "**Achtergrond verwijderen** snijdt het onderwerp uit een afbeelding in de [app Afbeelding](apps/image), maar ook in Document, Spreadsheet, Presentatie, Ontwerp en PDF."
+          },
+          {
+            "text": "Met de optie **AI** bij Inhoudsbewust vullen en de Spotreparatiekwast in de [app Afbeelding](apps/image) verwijder je een object of oneffenheid."
+          },
+          {
+            "text": "Tekstherkenning (OCR) leest de tekst in een scan: kies **Tekst herkennen** in de [PDF-app](apps/pdf) of **Tekst herkennen (OCR)** in de [app Afbeelding](apps/image)."
+          },
+          {
+            "text": "Met tekst-naar-spraak laat je Chinese en Engelse tekst voorlezen: kies **Spraak invoegen…** in de [app Audio](apps/audio) of **Voice-over genereren uit tekst…** op het spoor Spraak van [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Hoe deze pagina's zijn geschreven",
         "paragraphs": [
           "Elke pagina beschrijft wat GladOffice nu doet. Geplande functies zijn gemarkeerd als **binnenkort**. Welke app welk bestand opent, komt uit de app zelf, zodat deze pagina's en de app overeenkomen.",

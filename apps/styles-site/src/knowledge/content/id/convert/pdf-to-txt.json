@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Bahasa apa yang bisa dibaca Kenali teks?",
-      "a": "Bahasa Inggris disertakan, dan bahasa antarmuka lain diunduh dari situs GladOffice sendiri saat pertama dipakai."
+      "a": "Alat ini mengenali 21 bahasa, satu per proses. Berkas tiap bahasa, termasuk bahasa Inggris, diunduh dari situs GladOffice saat pertama kali digunakan dan disimpan untuk penggunaan offline. Dialog memakai bahasa terakhir yang Anda pilih di sini atau di Kenali teks (OCR) pada [aplikasi Gambar](apps/image)."
     }
   ]
 }

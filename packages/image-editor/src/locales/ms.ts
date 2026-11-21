@@ -29,10 +29,10 @@ export default {
   font: 'Fon',
   fontSize: 'Saiz fon',
   bold: 'Tebal',
-  textHint: 'Taip, kemudian tekan Ctrl+Enter atau klik di luar',
+  textHint: 'Taip, kemudian tekan ⌘↩ atau klik di luar',
   selectRect: 'Pilihan segi empat tepat',
   lasso: 'Lasso',
-  selectHint: 'Shift menambah pada pilihan, Alt menolak',
+  selectHint: '⇧ menambah pada pilihan, ⌥ mengurangkannya',
   patchSourceHint:
     'Bulatkan bahagian yang perlu dibuang, atau gunakan pilihan, kemudian seret ke kawasan yang hendak disalin',
   contentAwareFill: 'Isian sedar kandungan',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Putar 180°',
   fitCanvas: 'Suaikan kanvas dengan kandungan',
   transformHint:
-    'Seret sudut untuk memesongkan, Shift+seret untuk menskala, seret di dalam untuk mengalihkan',
+    'Seret sudut untuk mengherotkan, ⇧-seret untuk mengubah skala, seret bahagian dalam untuk mengalihkan',
   layers: 'Lapisan',
   newLayer: 'Lapisan baharu',
   addPicture: 'Tambah imej sebagai lapisan',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Alih 1 px',
   nudgeMore: 'Alih 10 px',
   toolNext: 'Alat seterusnya dalam kumpulan',
-  toolNextKeys: 'Shift + huruf alat',
+  toolNextKeys: 'Tekan ⇧ dan kekunci huruf alat',
   brushSize: 'Saiz berus',
   stepBackward: 'Langkah ke belakang',
   commit: 'Sahkan',
@@ -180,7 +180,7 @@ export default {
   aligned: 'Sejajar',
   sample: 'Sampel',
   currentLayer: 'Lapisan semasa',
-  sourceHint: 'Alt+klik untuk menetapkan sumber',
+  sourceHint: '⌥-klik untuk menetapkan sumber',
   // adjustments and history
   brightnessContrast: 'Kecerahan/Kontras',
   brightness: 'Kecerahan',
@@ -236,7 +236,7 @@ export default {
   layerMask: 'Topeng lapisan',
   layerPixels: 'Piksel lapisan',
   maskThumbHint:
-    'Klik untuk melukis pada topeng. Shift+klik mematikan atau menghidupkannya, Alt+klik memaparkannya sahaja, Ctrl+klik memilihnya.',
+    'Klik untuk melukis pada topeng. ⇧-klik untuk menyahaktifkan atau mengaktifkannya, ⌥-klik untuk memaparkannya sahaja, ⌘-klik untuk memilihnya.',
   groupLayers: 'Kumpulkan lapisan',
   ungroupLayers: 'Nyahkumpul lapisan',
   groupName: 'Kumpulan {n}',

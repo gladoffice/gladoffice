@@ -235,7 +235,7 @@ export default {
   tlPlay: 'تشغيل',
   tlPause: 'إيقاف مؤقت',
   tlSpace: 'المسافة',
-  tlWheel: 'Ctrl + العجلة',
+  tlWheel: '⌘-عجلة التمرير',
   tlLoop: 'تكرار',
   tlTime: '{seconds} ث · الإطار {frame}',
   tlDuration: 'المدة (ث)',

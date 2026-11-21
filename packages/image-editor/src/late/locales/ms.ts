@@ -25,6 +25,6 @@ export default {
   aiFill: 'AI',
   aiFillHint:
     'Buang objek atau cela pada imej menggunakan model AI. Model akan dimuat turun ketika digunakan buat kali pertama (kira-kira 14 MB).',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'Buang objek atau cela pada imej menggunakan model AI.',
+  searchCommands: 'Cari arahan',
 } satisfies Record<keyof typeof en, string>

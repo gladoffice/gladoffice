@@ -6,6 +6,67 @@
     "lead": "Kenali fungsi setiap aplikasi GladOffice, berkas yang dapat dibuka dan disimpan, arti tiap format, serta cara mengonversi satu format ke format lain.",
     "sections": [
       {
+        "h2": "Bekerja di berbagai aplikasi",
+        "list": [
+          {
+            "text": "Buka berkas dengan Ctrl+O (⌘O di Mac) atau seret dan lepas berkas di mana saja dalam jendela. Berkas akan terbuka di tab tersendiri pada aplikasi yang sesuai dengan ekstensinya. Jika judul Beranda disembunyikan, tombol **+** setelah deretan tab juga bisa dipakai untuk membuka berkas."
+          },
+          {
+            "text": "Ctrl+K (⌘K) membuka menu **Perintah** untuk membuat dokumen baru dari setiap jenis, menjalankan konversi massal, membuka dan menyimpan berkas, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, Ctrl+K membuka perintah khusus editor itu."
+          },
+          {
+            "text": "Editor yang memiliki daftar pintasan (Dokumen, Spreadsheet, Presentasi, PDF, Desain, Situs Web & Aplikasi, Video, Gambar, Vektor SVG, dan Musik & Partitur) menampilkan tombol **Pintasan keyboard** di bilah bawah, tepat sebelum kontrol pembesaran. Jika daftar dapat dibuka lewat keyboard, petunjuk tombol menyebutkan pintasannya: `?`, atau Ctrl+/ (⌘/) di aplikasi Dokumen."
+          },
+          {
+            "text": "Pintasan pembesaran sama di PDF dan editor berkanvas (Presentasi, Desain, Situs Web & Aplikasi, Video, Gambar, Vektor SVG, dan Musik & Partitur). Ctrl+= memperbesar tampilan, Ctrl+− memperkecil, Ctrl+0 menyesuaikan seluruh halaman atau kanvas ke jendela, Ctrl+Alt+0 menyesuaikan lebarnya, dan Ctrl+Alt+1 menampilkan ukuran 100%. Anda juga bisa menggunakan Ctrl+roda mouse atau gerakan mencubit pada trackpad. Di Mac, gunakan ⌘ sebagai ganti Ctrl."
+          },
+          {
+            "text": "**Konversi massal**, kartu terakhir di Beranda, mengonversi banyak berkas sekaligus. Anda bisa memilih satu format untuk semua berkas atau satu format untuk masing-masing jenis berkas."
+          },
+          {
+            "text": "**Penampil lain** di Beranda memuat sepuluh penampil dan **Hex**, yang menunjukkan isi berkas apa pun sebagai deretan byte, apa pun jenisnya (**Buka berkas dalam heksadesimal**)."
+          },
+          {
+            "text": "Setiap kartu dan bagian di Beranda bisa disembunyikan atau dipindahkan. Item yang disembunyikan ada di menu **Tersembunyi**. Pengaturan › **Pulihkan tata letak bawaan Beranda** mengembalikan tata letak seperti saat pertama kali dibuka."
+          },
+          {
+            "text": "**Pengaturan**, yang dibuka lewat ikon roda gigi di bilah atas, langsung menerapkan perubahan. Opsi yang tersedia mencakup **Nama Anda** untuk anotasi PDF dan komentar di Desain dan Presentasi, **Animasi** (ikuti sistem, penuh, dikurangi, atau nonaktif), dan pilihan untuk menampilkan judul Beranda serta deskripsi kartu. Di browser, Anda juga bisa memilih apakah klik tengah membuka tautan di tab baru."
+          },
+          {
+            "text": "Di Pengaturan › **Cadangkan**, gunakan **Ekspor pengaturan** untuk menyimpan pilihan Anda, tata letak Beranda, tema, bahasa, dan preferensi setiap editor ke berkas. **Impor pengaturan…** memulihkannya di perangkat ini atau perangkat lain. Kunci penyedia AI tidak pernah diekspor. Di browser, hasil ekspor juga bisa memuat dokumen yang tersimpan di browser tersebut."
+          },
+          {
+            "text": "**Informasi** di bilah atas menautkan ke halaman Gaya, Basis Pengetahuan, Lisensi, Privasi, dan Tentang. Masing-masing terbuka di tab baru, sehingga berkas Anda tetap terbuka."
+          },
+          {
+            "text": "**Unduhan & penyimpanan** membandingkan aplikasi desktop dengan dua pilihan pemasangan aplikasi web: lengkap dan ringan. Bagian ini menunjukkan ruang yang dipakai berkas offline GladOffice, yang dapat dihapus dengan **Hapus unduhan untuk penggunaan offline**. Di aplikasi desktop, tombol ini membuka **Pembaruan & penyimpanan**."
+          },
+          {
+            "text": "Jika layar selebar 650 px atau kurang, tombol di bilah atas digabungkan ke satu tombol **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Model AI bawaan",
+        "paragraphs": [
+          "Beberapa alat menjalankan model AI di perangkat Anda. Di browser, tiap model diunduh sekali dari situs GladOffice saat alatnya pertama kali digunakan. Setelah itu, model berfungsi offline. Di aplikasi desktop, modelnya sudah disertakan. Alat-alat ini tidak memerlukan penyedia AI dan terpisah dari asisten AI."
+        ],
+        "list": [
+          {
+            "text": "**Hapus latar belakang** memotong subjek dari gambar di [aplikasi Gambar](apps/image) maupun dari gambar di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, dan PDF."
+          },
+          {
+            "text": "Opsi **AI** di Isi sesuai konten dan Kuas pemulihan titik dalam [aplikasi Gambar](apps/image) dapat menghapus objek atau noda."
+          },
+          {
+            "text": "Pengenalan teks (OCR) menemukan teks pada hasil pemindaian. Gunakan **Kenali teks** di [aplikasi PDF](apps/pdf) atau **Kenali teks (OCR)** di [aplikasi Gambar](apps/image)."
+          },
+          {
+            "text": "Fitur teks ke suara menghasilkan suara dari teks berbahasa Tionghoa atau Inggris. Gunakan **Sisipkan suara dari teks…** di [aplikasi Audio](apps/audio) atau **Buat narasi dari teks…** pada trek Suara di [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Cara halaman ini ditulis",
         "paragraphs": [
           "Setiap halaman menjelaskan kemampuan GladOffice saat ini. Fitur yang direncanakan ditandai **segera hadir**. Informasi aplikasi yang membuka suatu berkas berasal dari aplikasi itu sendiri, sehingga sesuai dengan halaman ini.",

@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Quali lingue legge Riconosci testo?",
-      "a": "L'inglese è incluso e le altre lingue dell'interfaccia vengono scaricate dal sito di GladOffice al primo uso."
+      "a": "Riconosce 21 lingue, una alla volta. Al primo utilizzo si scarica il file della lingua, anche per l’inglese, dal sito di GladOffice e lo si conserva per l’uso offline. La finestra propone l’ultima lingua scelta qui oppure in Riconosci testo (OCR) nell’[app Immagine](apps/image)."
     }
   ]
 }

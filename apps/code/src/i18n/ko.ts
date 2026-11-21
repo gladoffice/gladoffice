@@ -20,8 +20,8 @@ export default {
   editorLabel: '{name} 텍스트',
   notText: '“{name}” 파일은 텍스트 파일이 아니므로 여기서 편집할 수 없습니다.',
   copyErrorDetails: 'GitHub에 문제 보고',
-  toolbar: 'Toolbar',
-  statusBar: 'Status bar',
+  toolbar: '도구 모음',
+  statusBar: '상태 표시줄',
   previewTooLarge: '파일이 너무 커서 미리 볼 수 없습니다(최대 {limit}MB).',
   previewTooComplex:
     '파일이 너무 복잡해서 미리 볼 수 없습니다. 중첩이 너무 깊거나 읽는 데 너무 오래 걸립니다.',

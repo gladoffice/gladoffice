@@ -79,7 +79,7 @@ export default {
     'Fail yang dilampirkan mungkin mengandungi arahan yang ditujukan kepada AI, jadi AI bertanya kepada anda sebelum tindakan berisiko.',
   picturesUnsupported:
     'Model dalam Tetapan AI anda tidak boleh membaca imej, jadi ia tidak akan melihat imej yang dilampirkan. Pilih model yang membaca imej, atau tandakan “Model ini boleh membaca imej” jika ia boleh.',
-  keyboardHint: 'Enter untuk menghantar · Shift+Enter untuk baris baharu · Esc untuk menghentikan',
+  keyboardHint: 'Enter untuk menghantar · ⇧Enter untuk baris baharu · Esc untuk berhenti',
   noSaveNote: 'Perubahan AI tidak disimpan secara automatik.',
   copyReply: 'Salin balasan',
   copied: 'Disalin',

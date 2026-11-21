@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Welke talen kan Tekst herkennen lezen?",
-      "a": "Engels is inbegrepen en de andere interfacetalen worden de eerste keer dat je ze gebruikt van GladOffice's eigen site gedownload."
+      "a": "De functie herkent 21 talen, één per keer. Elk taalbestand, ook dat voor Engels, wordt bij het eerste gebruik van de eigen site van GladOffice gedownload en blijft beschikbaar voor offline gebruik. Het venster opent met de taal die je het laatst koos, hier of bij Tekst herkennen (OCR) in de [app Afbeelding](apps/image)."
     }
   ]
 }

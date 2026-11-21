@@ -156,7 +156,7 @@ export const pl = {
   dlgSlicerRemove: 'Usuń fragmentator (przywróć wszystkie elementy)',
   dlgTimelineInsertTitle: 'Wstaw oś czasu',
   dlgTimelinePickNote:
-    'Wybierz pole daty; klikanie miesięcy (Shift+kliknięcie rozszerza zakres) filtruje tabelę przestawną według zakresu dat.',
+    'Wybierz pole daty, a następnie kliknij miesiące (⇧-kliknięcie rozszerza zakres), aby przefiltrować tabelę przestawną według zakresu dat.',
   dlgTimelineAria: 'Oś czasu {name}',
   dlgTimelineClear: 'Wyczyść filtr (pokaż wszystko)',
   dlgTimelineRemove: 'Usuń oś czasu (przywróć wszystkie elementy)',

@@ -236,7 +236,7 @@ export default {
   tlPlay: 'Afspelen',
   tlPause: 'Pauzeren',
   tlSpace: 'Spatie',
-  tlWheel: 'Ctrl + wiel',
+  tlWheel: '⌘-muiswiel',
   tlLoop: 'Herhalen',
   tlTime: '{seconds} s · frame {frame}',
   tlDuration: 'Lengte (s)',

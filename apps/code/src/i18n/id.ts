@@ -20,8 +20,8 @@ export default {
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan file teks, jadi tidak dapat diedit di sini.',
   copyErrorDetails: 'Laporkan di GitHub',
-  toolbar: 'Toolbar',
-  statusBar: 'Status bar',
+  toolbar: 'Bilah alat',
+  statusBar: 'Bilah status',
   previewTooLarge: 'File terlalu besar untuk pratinjau (batas {limit} MB).',
   previewTooComplex:
     'File terlalu rumit untuk pratinjau: susunan terlalu dalam atau terlalu lama dibaca.',

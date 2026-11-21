@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "¿Qué idiomas lee Reconocer texto?",
-      "a": "El inglés está incluido y los demás idiomas de la interfaz se descargan del propio sitio de GladOffice la primera vez que los usas."
+      "a": "Reconoce 21 idiomas, uno por ejecución. Cada archivo de idioma, incluido el inglés, se descarga del sitio de GladOffice al usarlo por primera vez y se conserva para usarlo sin conexión. El cuadro de diálogo se abre en el último idioma que elegiste ahí o en Reconocer texto (OCR) de la [aplicación Imagen](apps/image)."
     }
   ]
 }

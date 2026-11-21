@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'Cerca comandi',
+  placeholder: 'Cerca comandi',
+  results: 'Comandi',
+  noResults: 'Nessun risultato',
+  shortcut: 'Scorciatoia: {key}',
+  contextMenu: 'Nel menu del tasto destro',
+  unavailable: 'Non disponibile qui al momento',
+  runCommand: 'Esegui comando',
+  quickAccess: 'Accesso rapido',
 } satisfies Record<keyof typeof en, string>

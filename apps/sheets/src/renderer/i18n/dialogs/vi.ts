@@ -153,7 +153,7 @@ export const vi = {
   dlgSlicerRemove: 'Xóa bộ cắt dữ liệu (khôi phục tất cả các mục)',
   dlgTimelineInsertTitle: 'Chèn Dòng thời gian',
   dlgTimelinePickNote:
-    'Chọn một trường ngày tháng; nhấp vào các tháng (Shift+nhấp để mở rộng khoảng) để lọc PivotTable theo khoảng thời gian.',
+    'Chọn trường ngày tháng, rồi nhấp các tháng (⇧-nhấp để mở rộng khoảng) để lọc bảng tổng hợp theo khoảng ngày.',
   dlgTimelineAria: 'Dòng thời gian {name}',
   dlgTimelineClear: 'Xóa bộ lọc (hiển thị tất cả)',
   dlgTimelineRemove: 'Xóa dòng thời gian (khôi phục tất cả các mục)',

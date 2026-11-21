@@ -234,7 +234,7 @@ export default {
   tlPlay: '재생',
   tlPause: '일시정지',
   tlSpace: '스페이스바',
-  tlWheel: 'Ctrl + 휠',
+  tlWheel: '⌘-휠',
   tlLoop: '반복',
   tlTime: '{seconds} s · 프레임 {frame}',
   tlDuration: '길이 (s)',

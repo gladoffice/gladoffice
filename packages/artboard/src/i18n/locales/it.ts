@@ -28,7 +28,8 @@ export default {
   'Your page is empty': 'La tua pagina è vuota',
   'Press T for text, R for a rectangle — or drop an image here':
     'Premi T per il testo, R per un rettangolo — oppure trascina qui un’immagine',
-  'Right-click or press ⌘K for every command': 'Clic destro o Ctrl+K per tutti i comandi',
+  'Right-click or press ⌘K for every command':
+    'Fai clic con il tasto destro o premi ⌘K per vedere tutti i comandi',
   Zoom: 'Zoom',
   Done: 'Fine',
   'Upload image': 'Carica immagine',
@@ -315,12 +316,12 @@ export default {
   Pan: 'Panoramica',
   'Zoom in / out': 'Ingrandisci / riduci',
   'This list': 'Questo elenco',
-  '⌥-drag': 'Alt + trascina',
+  '⌥-drag': '⌥-trascina',
   'Double-click': 'Doppio clic',
-  '⇧-arrows': 'Maiusc + frecce',
-  '⇧-drag': 'Maiusc + trascina',
-  '⌘-drag': 'Ctrl + trascina',
-  '⌘-scroll / pinch': 'Ctrl + scorrimento / pizzico',
+  '⇧-arrows': '⇧-frecce',
+  '⇧-drag': '⇧-trascina',
+  '⌘-drag': '⌘-trascina',
+  '⌘-scroll / pinch': '⌘-scorri / avvicina o allontana due dita',
   'Space + drag / two fingers': 'Barra spaziatrice + trascina / due dita',
   HTML: 'HTML',
   'Website folder (.zip)': 'Cartella del sito web (.zip)',
@@ -563,7 +564,7 @@ export default {
   'Locked — unlock to edit': 'Bloccato — sblocca per modificare',
   'Ungroup elements': 'Separa elementi',
   'Group elements': 'Raggruppa elementi',
-  'Paste style (⌥⌘V)': 'Incolla stile (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Incolla stile (⌥⌘V)',
   Opacity: 'Opacità',
   'Position, alignment & layer order': 'Posizione, allineamento e ordine dei livelli',
   'Align to page': 'Allinea alla pagina',
@@ -575,7 +576,7 @@ export default {
   'Layer order': 'Ordine dei livelli',
   Transform: 'Trasforma',
   Rotate: 'Ruota',
-  'Duplicate (⌘D)': 'Duplica (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplica (⌘D)',
   Color: 'Colore',
   Blur: 'Sfocatura',
   Thickness: 'Spessore',
@@ -651,7 +652,7 @@ export default {
     'Tutte le modifiche sono salvate — clicca per salvare di nuovo',
   'Unsaved changes': 'Modifiche non salvate',
   Saved: 'Salvato',
-  'Present full screen (⌥⌘P)': 'Presenta a schermo intero (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Presenta a schermo intero (⌥⌘P)',
   'Export design': 'Esporta design',
   'Page background color': 'Colore di sfondo della pagina',
   'Text color': 'Colore del testo',
@@ -884,9 +885,9 @@ export default {
   'Pick the effect to add.': 'Scegli l’effetto da aggiungere.',
   // ── slide show tools
   Pen: 'Penna',
-  'Pen (⌘P)': 'Penna (Ctrl+P)',
+  'Pen (⌘P)': 'Penna (⌘P)',
   'Laser pointer': 'Puntatore laser',
-  'Laser pointer (⌘L)': 'Puntatore laser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Puntatore laser (⌘L)',
   'Black screen': 'Schermo nero',
   'Black screen (B)': 'Schermo nero (B)',
   'Slide show tools': 'Strumenti presentazione',
@@ -917,7 +918,7 @@ export default {
   Dissolve: 'Dissolvi',
   Random: 'Casuale',
   // ── more commands
-  'Format Painter (⇧⌘C)': 'Copia formato (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Copia formato (⇧⌘C)',
   'Reset slide': 'Reimposta diapositiva',
   'Dash dot': 'Tratto-punto',
   // ── find and replace
@@ -2528,7 +2529,7 @@ export default {
   'Removes auto layout; every element stays where it is':
     'Rimuove il layout automatico; ogni elemento resta al suo posto',
   'Lays out the group as a row or a column (⇧A)':
-    'Dispone il gruppo in una riga o una colonna (Shift+A)',
+    'Dispone il gruppo in una riga o in una colonna (⇧A)',
   'Ungroup (keeps positions)': 'Separa (mantieni le posizioni)',
   'Fixes the laid-out positions first, so nothing moves':
     'Fissa prima le posizioni del layout, così nulla si sposta',
@@ -2692,7 +2693,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'Modelli 3D',
   '3D model': 'Modello 3D',
-  'Light field': 'Light field',
+  'Light field': 'Campo luminoso',
   'Insert 3D model': 'Inserisci modello 3D',
   'Turn|3D model': 'Ruota',
   'View|3D model': 'Visualizza',
@@ -2868,7 +2869,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Aggiungi testo o trascina qui un video. Le scene vengono riprodotte una dopo l’altra; imposta la loro durata sulla timeline.',
   'Play full screen': 'Riproduci a schermo intero',
-  'Play full screen (⌥⌘P)': 'Riproduci a schermo intero (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Riproduci a schermo intero (⌥⌘P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Trascina qui la tua immagine',
   'Drop your video here': 'Trascina qui il tuo video',
@@ -2980,8 +2981,8 @@ export default {
   'Without an address the forms send nothing': 'Senza indirizzo i moduli non inviano dati',
   'Site address': 'Indirizzo del sito',
   'Enter an https:// or http:// address': 'Inserisci un indirizzo che inizi con https:// o http://',
-  'Top bar': 'Top bar',
-  Toolbar: 'Toolbar',
-  'Status bar': 'Status bar',
-  'Side panel': 'Side panel',
+  'Top bar': 'Barra superiore',
+  Toolbar: 'Barra degli strumenti',
+  'Status bar': 'Barra di stato',
+  'Side panel': 'Pannello laterale',
 } satisfies Record<MessageKey, string>

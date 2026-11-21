@@ -337,8 +337,8 @@ export default {
   safariKeepsCopies:
     'Safari garde les copies non enregistrées 7 jours ; installez l’app pour les conserver.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
-  updateReady: 'Une mise à jour de GladOffice est prête.',
-  newVersionReload: 'Une nouvelle version est disponible. Rechargez pour continuer.',
+  updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
+  newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',
   reloadConfirm:
     'Certains fichiers ont des modifications non enregistrées. Enregistrez votre travail avant de recharger. Recharger quand même ?',
@@ -519,7 +519,7 @@ export default {
   installStorageApp: 'Application et éditeurs',
   installStorageContent: 'Modèles, images et polices',
   installStorageTools:
-    'Fichiers d’outils (anciens formats, OCR, suppression d’arrière-plan, remplissage par IA)',
+    'Fichiers d’outils (anciens formats, OCR, suppression d’arrière-plan, remplissage par IA, synthèse vocale)',
   installStoragePart: '{name} : environ {size}',
   installClearOffline: 'Effacer les téléchargements hors ligne',
   installClearOfflineWithSize: 'Effacer les téléchargements hors ligne (environ {size})',

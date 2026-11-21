@@ -57,5 +57,5 @@ export default {
   scTime: 'الوقت الحالي',
   scNote: 'ملاحظة',
   scSheet: 'ورقة جديدة',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'البحث عن الأوامر',
 } satisfies Record<keyof typeof en, string>

@@ -332,8 +332,10 @@ export default {
   safariKeepsCopies:
     'Safari uchovává neuložené kopie 7 dní; nainstalujte aplikaci, aby zůstaly uložené.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
-  updateReady: 'Je připravena aktualizace GladOffice.',
-  newVersionReload: 'Je dostupná nová verze. Pokračujte opětovným načtením.',
+  updateReady:
+    'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
+  newVersionReload:
+    'Je k dispozici nová verze GladOffice. Chcete-li pokračovat, načtěte stránku znovu.',
   reload: 'Načíst znovu',
   reloadConfirm:
     'Některé soubory mají neuložené změny. Před opětovným načtením svou práci uložte. Přesto načíst znovu?',
@@ -511,7 +513,8 @@ export default {
   installStorageUsed: 'Využito asi {size}',
   installStorageApp: 'Aplikace a editory',
   installStorageContent: 'Šablony, obrázky a písma',
-  installStorageTools: 'Soubory nástrojů (starší formáty, OCR, odstranění pozadí, výplň pomocí AI)',
+  installStorageTools:
+    'Soubory nástrojů (starší formáty, OCR, odstranění pozadí, výplň pomocí AI, syntéza řeči)',
   installStoragePart: '{name}: asi {size}',
   installClearOffline: 'Vymazat soubory stažené pro offline',
   installClearOfflineWithSize: 'Vymazat soubory stažené pro offline (asi {size})',

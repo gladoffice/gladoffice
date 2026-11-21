@@ -25,5 +25,5 @@ export default {
   scMerge: 'Ausgewählte Textfelder zusammenführen',
   scDeleteText: 'Ausgewählten Text oder ausgewähltes Bild löschen',
   scLeave: 'Auswahl aufheben oder Textbearbeitung beenden',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Befehle suchen',
 } satisfies Record<keyof typeof en, string>;

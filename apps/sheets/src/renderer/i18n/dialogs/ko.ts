@@ -150,7 +150,7 @@ export const ko = {
   dlgSlicerRemove: '슬라이서 제거(모든 항목 복원)',
   dlgTimelineInsertTitle: '시간 표시 막대 삽입',
   dlgTimelinePickNote:
-    '날짜 필드를 선택하세요. 월을 클릭(Shift+클릭으로 범위 확장)하면 날짜 범위로 피벗 테이블이 필터링됩니다.',
+    '날짜 필드를 선택하세요. 월을 클릭(범위를 늘리려면 ⇧-클릭)하면 피벗 테이블이 해당 날짜 범위로 필터링됩니다.',
   dlgTimelineAria: '시간 표시 막대 {name}',
   dlgTimelineClear: '필터 지우기(모두 표시)',
   dlgTimelineRemove: '시간 표시 막대 제거(모든 항목 복원)',

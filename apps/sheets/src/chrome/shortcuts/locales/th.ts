@@ -57,5 +57,5 @@ export default {
   scTime: 'เวลาปัจจุบัน',
   scNote: 'บันทึกย่อ',
   scSheet: 'แผ่นงานใหม่',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'ค้นหาคำสั่ง',
 } satisfies Record<keyof typeof en, string>

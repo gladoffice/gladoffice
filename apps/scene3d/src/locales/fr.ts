@@ -237,7 +237,7 @@ export default {
   tlPlay: 'Lecture',
   tlPause: 'Pause',
   tlSpace: 'Espace',
-  tlWheel: 'Ctrl + molette',
+  tlWheel: '⌘-molette',
   tlLoop: 'Boucle',
   tlTime: '{seconds} s · image {frame}',
   tlDuration: 'Durée (s)',

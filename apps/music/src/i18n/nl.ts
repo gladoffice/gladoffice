@@ -118,7 +118,7 @@ export default {
   deleteBar: 'Maat verwijderen',
   addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; L: songtekst; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
+    'A–G: noot invoeren; 1–7: nootduur; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: overbindingsboog; R: triool; K: akkoordsymbool; L: liedtekst; ⌥Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of pauzeren.',
   editChord: 'Akkoord bewerken',
   hintSelect:
     'Kies een nootlengte en klik op de notenbalk om noten te schrijven, of typ A–G. Sleep een noot om de toonhoogte te wijzigen.',
@@ -591,7 +591,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemen',
   shortcutsHelp: 'Sneltoetsen',
-  searchCommands: 'Search commands',
+  searchCommands: 'Opdrachten zoeken',
   pasteAsNewBars: 'Plakken als nieuwe maten',
   pasteNothing: 'Kopieer eerst noten of maten en plak ze daarna.',
   // owner decision #5, 2026-11-14

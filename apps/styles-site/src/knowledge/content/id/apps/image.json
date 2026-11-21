@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl`, dan berkas RAW kamera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) dapat dibuka; Simpan menulis PNG di samping berkas asli."
     },
     {
-      "label": "Kualitas",
-      "text": "Simpan Sebagai JPEG, WebP, atau AVIF meminta kualitas dari 1 hingga 100 dan menampilkan ukuran hasil berkas. Nilai awalnya 90, atau 60 untuk AVIF."
+      "label": "Opsi penyimpanan",
+      "text": "Simpan sebagai menampilkan opsi untuk format pilihan dan ukuran berkas hasilnya sebelum berkas disimpan."
     },
     {
       "label": "Gambar terbesar",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Gambar baru",
-      "text": "Putih, 1200 × 800 px."
+      "text": "Di kartu awal, atur lebar dan tinggi (hingga 4096 px atau pilih salah satu dari lima preset) dan gunakan latar putih atau transparan."
+    },
+    {
+      "label": "Pembesaran",
+      "text": "Dari 10% hingga 3200%. Ctrl+roda mouse atau gerakan mencubit memperbesar atau memperkecil tampilan di sekitar penunjuk. Ctrl+= dan Ctrl+− mengubah pembesaran satu tingkat. Ctrl+0 menyesuaikan seluruh gambar ke jendela, Ctrl+Alt+0 menyesuaikan lebarnya, dan Ctrl+Alt+1 menampilkannya pada 100%."
+    },
+    {
+      "label": "Urungkan",
+      "text": "Panel Riwayat menampilkan nama 100 langkah terakhir. Klik sebuah langkah untuk kembali ke sana."
     },
     {
       "label": "Juga di dalam aplikasi lain",
-      "text": "**Edit gambar** pada gambar di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, Situs Web & Aplikasi, dan PDF membuka editor yang sama."
+      "text": "Perintah **Edit gambar** pada gambar di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, Situs Web & Aplikasi, dan PDF membuka editor yang sama. **Buka di tab baru** memindahkan pengeditan ke tab Gambar. Perintah Simpan di tab tersebut mengembalikan gambar yang telah diedit ke tempat semula."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Lapisan, masker, dan mode campuran",
-      "text": "Tambahkan, duplikasi, urutkan, sembunyikan, dan gabungkan lapisan, masing-masing dengan opasitasnya sendiri. Lapisan mendukung masker, 16 mode campuran, grup, dan lapisan penyesuaian."
+      "title": "Lapisan, masker, dan gaya lapisan",
+      "text": "Anda bisa menambah, menggandakan, mengubah urutan, menyembunyikan, mengelompokkan, dan menggabungkan lapisan. Setiap lapisan memiliki opasitas sendiri dan menggunakan salah satu dari 16 mode pencampuran. Anda juga bisa memakai masker dan lapisan penyesuaian. **Gaya lapisan** bisa menambahkan bayangan, garis tepi, pendar luar, atau lapisan warna. Efeknya tetap mengikuti lapisan saat diedit lagi."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retus dan hapus objek",
-      "text": "Stempel klon, Kuas penyembuh, Kuas penyembuh bintik, Tambalan, dan Isi sadar konten. Gambar mengelilingi sesuatu untuk mengisinya dari bagian gambar lainnya."
+      "text": "Ada Stempel klon, Kuas pemulihan, Kuas pemulihan titik, Tambalan, dan Isi sesuai konten. Pilih area, lalu gunakan Isi sesuai konten untuk mengisinya kembali berdasarkan tekstur di sekitar area, dengan resolusi penuh."
     },
     {
-      "glyph": "crop",
-      "title": "Pangkas, transformasi, dan lengkungkan",
-      "text": "Pangkas dengan rasio bebas atau tetap dan luruskan hingga 45°. Balik, putar 90°, ubah skala, atau seret empat sudut untuk mengubah perspektif. Lengkungan jaring membengkokkan gambar memakai kisi titik, dan Filter › Cairkan mendorong, memutar, mengerutkan, serta menggembungkannya."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Penyesuaian warna",
-      "text": "Menu Gambar memiliki Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga dapat dipakai sebagai lapisan penyesuaian yang bisa diubah nanti. Menu Filter menambahkan Buram Gaussian, Masker tak tajam, Tambah noise, Kurangi noise, dan Piksel."
+      "glyph": "sparkles",
+      "title": "Pengisian dengan AI untuk menghapus objek dan noda",
+      "text": "Centang **AI** pada opsi Isi sesuai konten atau Kuas pemulihan titik, lalu pilih atau sapukan kuas pada bagian yang ingin dihapus. Model bawaan MI-GAN mengisi area dan meneruskan garis atau tepi yang melintasinya, yang bisa terputus jika area diisi berdasarkan tekstur. Cara ini cocok untuk area kecil hingga sedang. Isian untuk area yang luas pada foto besar bisa tampak kurang tajam, jadi biarkan **AI** nonaktif dalam kasus itu."
     },
     {
       "glyph": "scissors",
       "title": "Hapus latar belakang",
-      "text": "Gambar › Hapus latar belakang memisahkan subjek di perangkat Anda. Warna mempertahankan resolusi penuhnya."
+      "text": "**Gambar › Hapus latar belakang…** membuka dialog dengan dua pilihan. **Hapus sekali klik** menemukan subjek dengan model bawaan U²-Net dan menghapus bagian lainnya. **Berdasarkan warna** menghapus warna yang Anda klik tanpa menggunakan model. Hasil potongan tetap memiliki resolusi penuh lapisan. **Pilih › Pilih subjek** menggunakan model yang sama untuk memilih subjek tanpa menghapus apa pun."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Kenali teks (OCR)",
+      "text": "**Gambar › Kenali teks (OCR)…** membaca teks di area pilihan atau seluruh gambar dalam salah satu dari 21 bahasa. Teks berbahasa Inggris juga selalu dikenali. Salin hasilnya dalam sekali klik atau pilih **Tambahkan sebagai lapisan teks** untuk membuat satu lapisan yang dapat diedit bagi setiap baris, tepat di atas teks aslinya. Bahasa yang Anda pilih diingat dan juga digunakan saat membuka OCR di aplikasi PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Pangkas, putar, ubah ukuran, dan ubah bentuk",
+      "text": "Pangkas gambar dengan rasio aspek bebas atau tetap, lalu luruskan hingga 45°. **Gambar › Putar dengan sudut…** memutar gambar pada sudut yang Anda tentukan dan memperluas kanvas agar gambar muat. Gunakan Ukuran gambar…, Ukuran kanvas…, dan Sesuaikan kanvas dengan isi untuk mengatur ukurannya. Pada alat Pindah, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala lapisan atau memungkinkan Anda menyeret sudutnya untuk menyesuaikan perspektif. **Ubah bentuk** membengkokkannya dengan kisi. Filter › Liquify memungkinkan Anda mendorong, memuntir, mengerutkan, atau menggembungkan bagian gambar."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Penyesuaian warna dan filter",
+      "text": "Menu Gambar menyediakan Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Suhu dan nuansa, HSL per warna, Ambang, Peta gradien, Balik warna, dan Kurangi saturasi, dengan pratinjau langsung. Sebagian besar juga tersedia sebagai lapisan penyesuaian yang bisa diedit nanti. Menu Filter menyediakan berbagai efek buram, Masker penajaman, Lolos tinggi, Derau, Median, Pikselasi, Embos, dan Deteksi tepi."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Klik untuk mengetik dengan font apa pun dari daftar, dalam ukuran dan warna apa pun, tebal atau tidak, mendatar atau dari atas ke bawah, dengan garis luar dan bayangan. Teks menjadi lapisan tersendiri."
     },
     {
-      "glyph": "file-image",
-      "title": "Berkas Photoshop beserta lapisannya",
-      "text": "PSD dibuka dengan lapisan, grup, masker, dan mode campurannya, lalu disimpan kembali dengan cara yang sama, termasuk gambar hasil perataan lapisan."
+      "glyph": "film",
+      "title": "GIF, APNG, dan WebP beranimasi",
+      "text": "Animasi dibuka sebagai deretan frame di bawah kanvas, dengan durasi tampil setiap frame dalam ms. Anda bisa memutar animasi, menyalakan **Tampilkan frame sekitar**, menyeret frame untuk mengubah urutannya, menambah, melewati, atau menghapus frame, serta mengatur pengulangan pemutaran. Lapisan yang berada di luar frame terlihat dalam setiap frame. **Buat animasi** mengubah lapisan menjadi frame."
     },
     {
       "glyph": "images",
       "title": "Pustaka gambar",
       "text": "Melalui File › Baru dari pustaka gambar…, Anda dapat mencari gambar di pustaka GladOffice berdasarkan topik, gaya, atau warna. Anda juga dapat menelusuri koleksi menurut topik. Gambar yang Anda pilih akan terbuka di tab baru. Untuk menambahkan gambar sebagai lapisan baru, gunakan tombol **Pustaka gambar** atau pilih Gambar › Sisipkan dari pustaka gambar."
-    },
-    {
-      "glyph": "history",
-      "title": "Panel Riwayat",
-      "text": "Setiap perubahan menjadi langkah bernama, dan 100 langkah terakhir disimpan. Klik langkah untuk kembali ke sana."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Ukuran dan kualitas gambar",
-      "text": "Gambar › Ukuran gambar… mengatur lebar dan tinggi dalam piksel atau persentase, dengan Pertahankan proporsi, dan mengubah ukuran semua lapisan dalam satu langkah."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "[PNG](formats/png) mempertahankan transparansi tanpa kehilangan data."
+          "text": "[PNG](formats/png) mempertahankan transparansi tanpa kehilangan kualitas pada mode Warna penuh. **Warna** bisa mengurangi palet dari 256 hingga 16 warna, dengan opsi **Dithering**. Menyimpan animasi sebagai PNG menghasilkan APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) ditulis dengan latar putih karena tidak mendukung transparansi, pada kualitas pilihan Anda di Simpan Sebagai."
+          "text": "Untuk [JPEG](formats/jpg), [WebP](formats/webp), dan [AVIF](formats/avif), kualitas dapat diatur dari 1 hingga 100. Nilai awalnya 90, atau 60 untuk AVIF. JPEG disimpan dengan latar putih karena tidak mendukung transparansi. WebP juga memiliki opsi **Tanpa kehilangan kualitas**."
         },
         {
-          "text": "[AVIF](formats/avif) ditulis dengan encoder GladOffice sendiri di semua browser, [WebP](formats/webp) dengan encoder browser."
+          "text": "GladOffice menggunakan pengode miliknya sendiri untuk menyimpan AVIF dan WebP tanpa kehilangan kualitas di semua browser. Untuk WebP dengan kehilangan kualitas, GladOffice menggunakan pengode browser."
         },
         {
-          "text": "Semua format selain [PSD](formats/psd) menyimpan gambar sesuai tampilan, dengan lapisan diratakan."
+          "text": "[PSD](formats/psd) mempertahankan lapisan, grup, masker, dan mode pencampuran, serta menyertakan salinan dengan lapisan yang sudah diratakan untuk program lain. Saat membuka PSD, semua elemen itu ikut terbawa. Semua format lain selain GIF menyimpan gambar sesuai tampilannya, dengan lapisan yang sudah diratakan."
         },
         {
-          "text": "[GIF](formats/gif) mengubah setiap lapisan terlihat menjadi bingkai animasi berulang, dari bawah ke atas, dengan jeda 100 ms. File › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) mempertahankan durasi setiap frame dan jumlah pengulangan. Tiap frame dapat memuat 16 hingga 256 warna dengan opsi dithering. Jika gambar hanya berisi lapisan biasa, hasilnya adalah GIF berulang dengan satu frame untuk setiap lapisan yang terlihat. Berkas › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
         },
         {
-          "text": "[TIFF](formats/tiff) ditulis tanpa kompresi, sehingga ukuran berkasnya besar."
+          "text": "[TIFF](formats/tiff) tidak dikompresi kecuali Anda memilih LZW atau Deflate di opsi **Kompresi**."
         },
         {
           "text": "[ICO](formats/ico) memuat gambar pada 16, 32, 48, dan 256 px, masing-masing disesuaikan dalam persegi. [BMP](formats/bmp) memakai 32-bit tanpa kompresi. TGA memakai 32-bit, atau 24-bit tanpa transparansi, dengan pengodean panjang runtun."
@@ -128,10 +136,13 @@
           "text": "HEIC dapat dibuka di Safari, serta Chrome atau Edge pada Windows atau macOS. Firefox dan sebagian besar browser Linux tidak dapat membukanya."
         },
         {
-          "text": "WebP ditulis dengan encoder browser yang tersedia di Chrome, Edge, dan Firefox. Safari tidak memilikinya, sehingga berkas di sana berisi data PNG dengan nama `.webp`."
+          "text": "Safari tidak memiliki pengode WebP, jadi WebP tidak tercantum di Simpan sebagai. WebP yang Anda edit disimpan sebagai PNG di folder yang sama dengan berkas asli."
         },
         {
           "text": "JPEG XL hanya terbuka jika browser dapat mendekodenya, yang saat ini berarti Safari."
+        },
+        {
+          "text": "Pengisian dengan AI dan Hapus sekali klik berjalan di kartu grafis melalui WebGPU jika browser mendukungnya. Jika tidak, keduanya memakai WebAssembly yang lebih lambat."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Gambar yang diubah disimpan hanya dengan pikselnya. Data kamera, lokasi, dan profil warna tidak ditulis. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."
         },
         {
-          "text": "WebP, PNG, atau AVIF animasi dibuka pada bingkai pertama. GIF animasi dibuka dengan semua bingkai, tetapi waktu antarbingkainya tidak dipertahankan."
+          "text": "Saat AVIF animasi dibuka, hanya frame pertama yang ditampilkan."
         },
         {
           "text": "Berkas RAW kamera dibuka sebagai gambar pratinjau yang disimpan kamera di dalamnya, bukan data RAW lengkap; editor memberitahukannya."
+        },
+        {
+          "text": "Kenali teks bekerja paling baik pada teks cetak. Hasilnya kurang baik jika teks buram, kecil, ditulis tangan, atau memakai bahasa yang berbeda dari pilihan Anda."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "Dukungan untuk membuka gambar OpenEXR dan Radiance HDR segera hadir.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa yang diunduh oleh Pengisian dengan AI, Hapus latar belakang, dan Kenali teks? Dari mana unduhannya?",
+      "a": "Setiap alat mengunduh berkasnya sendiri dari situs GladOffice pada penggunaan pertama dan menyimpannya di perangkat agar bisa dipakai tanpa koneksi. Hapus sekali klik mengunduh sekitar 5 MB (model U²-Net sebesar 2,4 MB dan lingkungan eksekusinya). Pengisian dengan AI mengunduh sekitar 14 MB untuk model MI-GAN dan lingkungan eksekusi yang sama. Kenali teks mengunduh mesin pengenal dan berkas bahasa pilihan Anda, masing-masing sekitar 0,4 hingga 3 MB. Bilah kemajuan menunjukkan proses unduhan."
+    },
+    {
+      "q": "Apakah alat AI memerlukan kunci dari penyedia AI?",
+      "a": "Tidak. Pengisian dengan AI, Hapus sekali klik, Pilih subjek, dan Kenali teks memakai model bawaan GladOffice yang berjalan di perangkat Anda. Asisten AI adalah fitur berbeda. Asisten hanya berfungsi dengan kunci penyedia milik Anda atau agen yang Anda hubungkan; sebelum itu asisten tidak ditampilkan."
+    },
+    {
+      "q": "Kapan sebaiknya memakai Pengisian dengan AI alih-alih Isi sesuai konten?",
+      "a": "Gunakan **AI** jika objek yang ingin dihapus melintasi garis atau tepi, misalnya orang di depan pagar. Biarkan nonaktif pada area luas bertekstur seperti rumput atau kerikil, dan untuk noda kecil. Pengisian berdasarkan tekstur mempertahankan resolusi penuh pada bagian itu, sedangkan model memproses area persegi dengan sisi 512 px di sekitar bagian yang dipilih."
     }
   ],
   "related": [

@@ -6,6 +6,67 @@
     "lead": "Fungsi setiap aplikasi GladOffice, fail yang dibuka dan disimpan, maksud format fail, dan cara menukar satu format kepada format lain.",
     "sections": [
       {
+        "h2": "Bekerja merentas aplikasi",
+        "list": [
+          {
+            "text": "Buka fail dengan Ctrl+O (⌘O pada Mac) atau lepaskannya di mana-mana dalam tetingkap. Fail dibuka dalam tab tersendiri dalam aplikasi yang sesuai dengan sambungannya. Jika tajuk Laman Utama disembunyikan, butang **+** selepas tab melakukan perkara yang sama."
+          },
+          {
+            "text": "Ctrl+K (⌘K) membuka **Arahan** untuk mencipta dokumen baharu daripada setiap jenis, menukar format secara kelompok, membuka dan menyimpan fail, serta menukar tab, tema dan bahasa. Dalam aplikasi Dokumen dan Hamparan, Ctrl+K menyisipkan pautan; dalam Reka bentuk, ia membuka arahan reka bentuk."
+          },
+          {
+            "text": "Editor dengan senarai pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka bentuk, Laman Web & Apl, Video, Imej, SVG Vektor dan Muzik & Skor) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Jika ada kekunci untuk membuka senarai, petua alat menunjukkan kekunci itu: `?` atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
+          },
+          {
+            "text": "Kekunci zum adalah sama dalam aplikasi PDF dan editor berkanvas (Persembahan, Reka bentuk, Laman Web & Apl, Video, Imej, SVG Vektor, Muzik & Skor): Ctrl+= zum masuk, Ctrl+− zum keluar, Ctrl+0 memuatkan seluruh halaman atau kanvas, Ctrl+Alt+0 memuatkan lebarnya dan Ctrl+Alt+1 memaparkan saiz 100 %. Anda juga boleh mengezum dengan Ctrl dan roda tetikus atau isyarat cubit pada pad sentuh. Pada Mac, gunakan ⌘ sebagai ganti Ctrl."
+          },
+          {
+            "text": "**Tukar format secara kelompok**, kad terakhir pada Laman Utama, menukar banyak fail serentak. Gunakan satu format untuk semua fail atau pilih format mengikut jenis fail."
+          },
+          {
+            "text": "**Pemapar lain** pada Laman Utama menyenaraikan sepuluh pemapar dan **Heks**, yang menunjukkan sebarang fail sebagai bait tanpa mengira jenisnya (**Buka fail sebagai heks**)."
+          },
+          {
+            "text": "Setiap kad dan bahagian pada Laman Utama boleh disembunyikan atau dialihkan. Item yang disembunyikan kekal dalam menu **Tersembunyi**. Tetapan › **Pulihkan susun atur lalai Laman Utama** mengembalikan susun atur lawatan pertama."
+          },
+          {
+            "text": "**Tetapan**, iaitu butang gear pada bar atas, menyediakan pilihan yang digunakan serta-merta: **Nama anda**, yang digunakan pada anotasi PDF dan ulasan dalam Reka bentuk serta Persembahan; **Gerakan** (ikut sistem, penuh, dikurangkan atau tiada); pilihan untuk memaparkan tajuk dan huraian kad pada Laman Utama; dan, dalam pelayar, pilihan untuk membuka pautan dalam tab pelayar baharu dengan klik tengah."
+          },
+          {
+            "text": "Tetapan › **Sandarkan** menyediakan **Eksport tetapan**, yang menyimpan pilihan, susun atur Laman Utama, tema, bahasa dan keutamaan setiap editor ke dalam fail. **Import tetapan…** mengembalikannya di sini atau pada peranti lain. Kunci penyedia AI tidak pernah dieksport. Dalam pelayar, fail eksport juga boleh merangkumi dokumen yang disimpan dalam pelayar tersebut."
+          },
+          {
+            "text": "**Maklumat** pada bar atas menyediakan pautan ke halaman Gaya, Pengetahuan, Lesen, Privasi dan Perihal. Setiap halaman dibuka dalam tab baharu supaya fail yang sedang anda gunakan kekal terbuka."
+          },
+          {
+            "text": "**Muat turun & storan** membandingkan aplikasi desktop dengan pemasangan versi penuh dan ringan aplikasi web. Ia menunjukkan ruang yang digunakan oleh fail GladOffice di luar talian dan menawarkan **Kosongkan muat turun luar talian**. Dalam aplikasi desktop, butang ini membuka **Kemas kini & storan**."
+          },
+          {
+            "text": "Pada skrin selebar 650 px atau kurang, butang pada bar atas digabungkan dalam satu butang **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Model AI terbina dalam",
+        "paragraphs": [
+          "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman GladOffice sendiri ketika alatnya mula digunakan dan kemudian berfungsi di luar talian. Model itu sudah terbina dalam aplikasi desktop. Alat ini tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
+        ],
+        "list": [
+          {
+            "text": "**Alih keluar latar belakang** memisahkan subjek daripada gambar dalam [aplikasi Imej](apps/image) dan pada gambar dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF."
+          },
+          {
+            "text": "Pilihan **AI** pada Isian sedar kandungan dan Berus penyembuh bintik dalam [aplikasi Imej](apps/image) membuang objek atau cela."
+          },
+          {
+            "text": "Pengecaman aksara optik (OCR) mencari teks dalam imbasan: **Kenal pasti teks** dalam [aplikasi PDF](apps/pdf) dan **Kenal pasti teks (OCR)** dalam [aplikasi Imej](apps/image)."
+          },
+          {
+            "text": "Teks ke pertuturan menukarkan teks anda kepada suara dalam bahasa Cina dan Inggeris. Pilih **Sisipkan pertuturan…** dalam [aplikasi Audio](apps/audio) atau **Jana narasi daripada teks…** pada trek Suara dalam [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Cara halaman ini ditulis",
         "paragraphs": [
           "Setiap halaman menerangkan keupayaan GladOffice hari ini. Ciri dirancang ditandakan **akan datang**. Maklumat aplikasi yang membuka setiap fail datang daripada aplikasi itu sendiri, jadi halaman dan aplikasi selaras.",

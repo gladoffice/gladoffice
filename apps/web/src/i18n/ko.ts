@@ -329,8 +329,8 @@ export default {
   safariKeepsCopies:
     'Safari는 저장하지 않은 사본을 7일간 보관합니다. 계속 보관하려면 앱을 설치하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',
-  updateReady: 'GladOffice 업데이트가 준비되었습니다.',
-  newVersionReload: '새 버전이 있습니다. 계속하려면 새로고침하세요.',
+  updateReady: 'GladOffice 새 버전을 사용할 수 있습니다. 새 버전을 사용하려면 새로고침하세요.',
+  newVersionReload: 'GladOffice 새 버전을 사용할 수 있습니다. 계속하려면 새로고침하세요.',
   reload: '새로고침',
   reloadConfirm:
     '저장되지 않은 변경 내용이 있는 파일이 있습니다. 새로고침하기 전에 저장하세요. 그래도 새로고침할까요?',
@@ -507,7 +507,7 @@ export default {
   installStorageUsed: '사용량: 약 {size}',
   installStorageApp: '앱 및 편집기',
   installStorageContent: '템플릿, 이미지 및 글꼴',
-  installStorageTools: '도구 파일(이전 파일 형식 지원, OCR, 배경 제거, AI 채우기)',
+  installStorageTools: '도구 파일(이전 파일 형식 지원, OCR, 배경 제거, AI 채우기, 음성 합성)',
   installStoragePart: '{name}: 약 {size}',
   installClearOffline: '오프라인 다운로드 지우기',
   installClearOfflineWithSize: '오프라인 다운로드 지우기(약 {size})',

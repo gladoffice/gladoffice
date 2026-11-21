@@ -220,8 +220,9 @@ listed.
 - **Fields matched:** the name in the interface language, the English name, and the
   aliases in both languages.
 - **Aliases** are keyed by command id in one file per editor,
-  `packages/ui/src/command-search/aliases/<lang>/<editor>.ts` (English written by us; other
-  languages translated later, Translation process in i18n.md), each value a comma-separated
+  `packages/ui/src/command-search/aliases/<editor>/<lang>.ts` (English written by us; other
+  languages translated, Translation process in i18n.md; zh-TW is generated from zh by
+  `tools/zh-tw.mjs` and git-ignored), each value a comma-separated
   list: `'image.rotate': 'turn, angle, tilt'`. Only the open editor's English file and its
   interface language's file load.
 - **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,

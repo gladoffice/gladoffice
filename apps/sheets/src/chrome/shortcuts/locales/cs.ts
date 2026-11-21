@@ -57,5 +57,5 @@ export default {
   scTime: 'Aktuální čas',
   scNote: 'Poznámka',
   scSheet: 'Nový list',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'Hledat příkazy',
 } satisfies Record<keyof typeof en, string>

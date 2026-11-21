@@ -29,10 +29,10 @@ export default {
   font: 'Font',
   fontSize: 'Ukuran font',
   bold: 'Tebal',
-  textHint: 'Ketik, lalu tekan Ctrl+Enter atau klik di luar',
+  textHint: 'Ketik, lalu tekan ⌘↩ atau klik di luar',
   selectRect: 'Pilihan persegi panjang',
   lasso: 'Lasso',
-  selectHint: 'Shift menambah ke pilihan, Alt mengurangi',
+  selectHint: '⇧ menambah area pilihan, ⌥ menguranginya',
   patchSourceHint:
     'Lingkari bagian yang akan dihapus, atau gunakan pilihan, lalu seret ke area yang akan disalin',
   contentAwareFill: 'Isi sadar konten',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Putar 180°',
   fitCanvas: 'Sesuaikan kanvas dengan konten',
   transformHint:
-    'Seret sudut untuk mendistorsi, Shift+seret untuk mengubah skala, seret di dalam untuk memindahkan',
+    'Seret sudut untuk mengubah bentuk, ⇧-seret untuk mengubah skala, atau seret bagian dalam untuk memindahkan.',
   layers: 'Lapisan',
   newLayer: 'Lapisan baru',
   addPicture: 'Tambahkan gambar sebagai lapisan',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Geser 1 px',
   nudgeMore: 'Geser 10 px',
   toolNext: 'Alat berikutnya dalam grup',
-  toolNextKeys: 'Shift + huruf alat',
+  toolNextKeys: '⇧ dan tombol huruf alat',
   brushSize: 'Ukuran kuas',
   stepBackward: 'Langkah mundur',
   commit: 'Konfirmasi',
@@ -180,7 +180,7 @@ export default {
   aligned: 'Sejajar',
   sample: 'Sampel',
   currentLayer: 'Lapisan saat ini',
-  sourceHint: 'Alt+klik untuk menetapkan sumber',
+  sourceHint: '⌥-klik untuk menentukan sumber',
   // adjustments and history
   brightnessContrast: 'Kecerahan/Kontras',
   brightness: 'Kecerahan',
@@ -236,7 +236,7 @@ export default {
   layerMask: 'Masker lapisan',
   layerPixels: 'Piksel lapisan',
   maskThumbHint:
-    'Klik untuk melukis pada masker. Shift+klik menonaktifkan atau mengaktifkannya, Alt+klik menampilkannya sendiri, Ctrl+klik memilihnya.',
+    'Klik untuk melukis pada masker. ⇧-klik untuk menonaktifkan atau mengaktifkan masker, ⌥-klik untuk menampilkan masker saja, dan ⌘-klik untuk memilihnya.',
   groupLayers: 'Kelompokkan lapisan',
   ungroupLayers: 'Pisahkan kelompok lapisan',
   groupName: 'Grup {n}',

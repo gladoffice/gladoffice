@@ -25,5 +25,5 @@ export default {
   scMerge: 'Fusionner les zones de texte sélectionnées',
   scDeleteText: 'Supprimer la sélection (texte ou image)',
   scLeave: 'Annuler la sélection ou quitter la modification du texte',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Rechercher des commandes',
 } satisfies Record<keyof typeof en, string>;

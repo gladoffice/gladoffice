@@ -29,7 +29,7 @@ export default {
   'Press T for text, R for a rectangle — or drop an image here':
     'Нажмите T для текста, R для прямоугольника — или перетащите сюда изображение',
   'Right-click or press ⌘K for every command':
-    'Щёлкните правой кнопкой мыши или нажмите Ctrl+K, чтобы увидеть все команды',
+    'Щёлкните правой кнопкой мыши или нажмите ⌘K, чтобы увидеть все команды',
   Zoom: 'Масштаб',
   Done: 'Готово',
   'Upload image': 'Загрузить изображение',
@@ -316,12 +316,12 @@ export default {
   Pan: 'Панорамирование',
   'Zoom in / out': 'Увеличить / уменьшить',
   'This list': 'Этот список',
-  '⌥-drag': 'Alt + перетаскивание',
+  '⌥-drag': '⌥-перетаскивание',
   'Double-click': 'Двойной щелчок',
-  '⇧-arrows': 'Shift + стрелки',
-  '⇧-drag': 'Shift + перетаскивание',
-  '⌘-drag': 'Ctrl + перетаскивание',
-  '⌘-scroll / pinch': 'Ctrl + прокрутка / щипок',
+  '⇧-arrows': '⇧-стрелки',
+  '⇧-drag': '⇧-перетаскивание',
+  '⌘-drag': '⌘-перетаскивание',
+  '⌘-scroll / pinch': '⌘-прокрутка / щипок',
   'Space + drag / two fingers': 'Пробел + перетаскивание / два пальца',
   HTML: 'HTML',
   'Website folder (.zip)': 'Папка сайта (.zip)',
@@ -563,7 +563,7 @@ export default {
   'Locked — unlock to edit': 'Заблокировано — разблокируйте для редактирования',
   'Ungroup elements': 'Разгруппировать элементы',
   'Group elements': 'Сгруппировать элементы',
-  'Paste style (⌥⌘V)': 'Вставить стиль (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Вставить стиль (⌥⌘V)',
   Opacity: 'Непрозрачность',
   'Position, alignment & layer order': 'Положение, выравнивание и порядок слоёв',
   'Align to page': 'Выровнять по странице',
@@ -575,7 +575,7 @@ export default {
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',
-  'Duplicate (⌘D)': 'Дублировать (Ctrl+D)',
+  'Duplicate (⌘D)': 'Дублировать (⌘D)',
   Color: 'Цвет',
   Blur: 'Размытие',
   Thickness: 'Толщина',
@@ -651,7 +651,7 @@ export default {
     'Все изменения сохранены — нажмите, чтобы сохранить снова',
   'Unsaved changes': 'Несохранённые изменения',
   Saved: 'Сохранено',
-  'Present full screen (⌥⌘P)': 'Презентация на весь экран (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Показать презентацию на весь экран (⌥⌘P)',
   'Export design': 'Экспортировать дизайн',
   'Page background color': 'Цвет фона страницы',
   'Text color': 'Цвет текста',
@@ -883,9 +883,9 @@ export default {
   'Pick the effect to add.': 'Выберите эффект для добавления.',
   // ── slide show tools
   Pen: 'Перо',
-  'Pen (⌘P)': 'Перо (Ctrl+P)',
+  'Pen (⌘P)': 'Перо (⌘P)',
   'Laser pointer': 'Лазерная указка',
-  'Laser pointer (⌘L)': 'Лазерная указка (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Лазерная указка (⌘L)',
   'Black screen': 'Чёрный экран',
   'Black screen (B)': 'Чёрный экран (B)',
   'Slide show tools': 'Инструменты показа слайдов',
@@ -916,7 +916,7 @@ export default {
   Dissolve: 'Растворение',
   Random: 'Случайно',
   // ── more commands
-  'Format Painter (⇧⌘C)': 'Формат по образцу (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Формат по образцу (⇧⌘C)',
   'Reset slide': 'Сбросить слайд',
   'Dash dot': 'Штрихпунктирная',
   // ── find and replace
@@ -2504,7 +2504,7 @@ export default {
   'Removes auto layout; every element stays where it is':
     'Удаляет автокомпоновку; все элементы остаются на своих местах',
   'Lays out the group as a row or a column (⇧A)':
-    'Располагает группу в строку или столбец (Shift+A)',
+    'Располагает элементы группы в строку или столбец (⇧A)',
   'Ungroup (keeps positions)': 'Разгруппировать (сохранить позиции)',
   'Fixes the laid-out positions first, so nothing moves':
     'Сначала фиксирует позиции после компоновки, чтобы ничего не сдвинулось',
@@ -2667,7 +2667,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': '3D-модели',
   '3D model': '3D-модель',
-  'Light field': 'Light field',
+  'Light field': 'Световые шлейфы',
   'Insert 3D model': 'Вставить 3D-модель',
   'Turn|3D model': 'Повернуть',
   'View|3D model': 'Вид',
@@ -2845,7 +2845,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Добавьте текст или перетащите сюда видео. Сцены воспроизводятся одна за другой; задайте их длительность на временной шкале.',
   'Play full screen': 'Воспроизвести на весь экран',
-  'Play full screen (⌥⌘P)': 'Воспроизвести на весь экран (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Воспроизвести на весь экран (⌥⌘P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Перетащите сюда своё изображение',
   'Drop your video here': 'Перетащите сюда своё видео',
@@ -2954,8 +2954,8 @@ export default {
   'Without an address the forms send nothing': 'Без адреса формы не отправляют данные',
   'Site address': 'Адрес сайта',
   'Enter an https:// or http:// address': 'Введите адрес, начинающийся с https:// или http://',
-  'Top bar': 'Top bar',
-  Toolbar: 'Toolbar',
-  'Status bar': 'Status bar',
-  'Side panel': 'Side panel',
+  'Top bar': 'Верхняя панель',
+  Toolbar: 'Панель инструментов',
+  'Status bar': 'Строка состояния',
+  'Side panel': 'Боковая панель',
 } satisfies Record<MessageKey, string>

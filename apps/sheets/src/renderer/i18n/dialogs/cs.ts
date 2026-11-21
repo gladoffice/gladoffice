@@ -154,7 +154,7 @@ export const cs = {
   dlgSlicerRemove: 'Odebrat průřez (obnovit všechny položky)',
   dlgTimelineInsertTitle: 'Vložit časovou osu',
   dlgTimelinePickNote:
-    'Vyberte pole s datem; kliknutím na měsíce (Shift+kliknutí rozšíří rozsah) filtrujete kontingenční tabulku podle období.',
+    'Vyberte pole s datem. Kliknutím na měsíce vyfiltrujete kontingenční tabulku podle období (⇧-kliknutí rozsah rozšíří).',
   dlgTimelineAria: 'Časová osa {name}',
   dlgTimelineClear: 'Vymazat filtr (zobrazit vše)',
   dlgTimelineRemove: 'Odebrat časovou osu (obnovit všechny položky)',

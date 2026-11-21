@@ -204,7 +204,7 @@ export default {
   'status.fitWidth': 'Dopasuj do szerokości',
   'status.fitWidthHeight': 'Dopasuj do szerokości i wysokości',
   'status.shortcuts': 'Skróty klawiaturowe',
-  'status.bar': 'Status bar',
+  'status.bar': 'Pasek stanu',
   'dialogs.password.title': 'Wymagane hasło',
   'dialogs.password.body': 'Plik „{name}” jest chroniony. Wprowadź hasło, aby go otworzyć.',
   'dialogs.password.wrong': 'Hasło jest nieprawidłowe. Spróbuj ponownie.',
@@ -856,8 +856,7 @@ export default {
   'addFiles.passwordWrong': 'Nieprawidłowe hasło. Spróbuj ponownie.',
   'addFiles.thisDocument': 'Ten dokument',
   'addFiles.remove': 'Usuń {name}',
-  'addFiles.reorder':
-    'Przeciągnij, aby zmienić kolejność, lub naciśnij Alt+Strzałka w górę albo Alt+Strzałka w dół',
+  'addFiles.reorder': 'Przeciągnij, aby zmienić kolejność, lub naciśnij ⌥↑ albo ⌥↓',
   'addFiles.blankCount': 'Liczba stron',
   'addFiles.blankSize': 'Rozmiar strony',
   'addFiles.sizeCurrent': 'Jak bieżąca strona',

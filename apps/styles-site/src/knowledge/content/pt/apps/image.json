@@ -16,8 +16,8 @@
       "text": "`svg`, `heic`, `heif`, `jxl` e arquivos RAW de câmera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) abrem, e Salvar grava um PNG ao lado do original."
     },
     {
-      "label": "Qualidade",
-      "text": "Salvar Como JPEG, WebP ou AVIF pede uma qualidade de 1 a 100 e mostra o tamanho do arquivo resultante. O valor inicial é 90, ou 60 para AVIF."
+      "label": "Opções de salvamento",
+      "text": "A opção Salvar Como mostra as opções do formato escolhido e o tamanho do arquivo resultante antes de gravá-lo."
     },
     {
       "label": "Imagem máxima",
@@ -25,18 +25,26 @@
     },
     {
       "label": "Nova imagem",
-      "text": "Branca, 1200 × 800 px."
+      "text": "No cartão inicial, defina a largura e a altura (até 4096 px ou uma das cinco predefinições) e escolha um fundo branco ou transparente."
+    },
+    {
+      "label": "Zoom",
+      "text": "De 10 % a 3200 %. Ctrl com a roda do mouse ou um gesto de pinça aplica zoom no ponto indicado pelo ponteiro. Ctrl+= e Ctrl+− ajustam o zoom por etapas; Ctrl+0 encaixa a imagem inteira, Ctrl+Alt+0 encaixa a largura e Ctrl+Alt+1 exibe em 100 %."
+    },
+    {
+      "label": "Desfazer",
+      "text": "O painel Histórico lista as últimas 100 etapas pelo nome. Clique em uma delas para voltar até lá."
     },
     {
       "label": "Também dentro de outros apps",
-      "text": "**Editar imagem** em uma imagem nos apps Documento, Planilha, Apresentação, Design, Site e aplicativo e PDF abre o mesmo editor."
+      "text": "**Editar imagem** abre o mesmo editor para imagens nos apps Documento, Planilha, Apresentação, Design, Site e aplicativo e PDF. **Abrir em uma nova guia** transfere a edição para uma guia do app Imagem. Ao salvar nessa guia, a imagem editada volta ao local de origem."
     }
   ],
   "features": [
     {
       "glyph": "layers",
-      "title": "Camadas, máscaras e modos de mesclagem",
-      "text": "Adicione, duplique, reordene, oculte e mescle camadas, cada uma com sua própria opacidade. As camadas podem ter máscaras, 16 modos de mesclagem, grupos e camadas de ajuste."
+      "title": "Camadas, máscaras e estilos de camada",
+      "text": "Adicione, duplique, reordene, oculte, agrupe e mescle camadas, cada uma com sua própria opacidade e um dos 16 modos de mesclagem. As camadas aceitam máscaras e camadas de ajuste. **Estilo de camada** adiciona sombra projetada, traçado, brilho externo ou sobreposição de cor que acompanha as alterações feitas depois."
     },
     {
       "glyph": "lasso",
@@ -51,22 +59,32 @@
     {
       "glyph": "bandage",
       "title": "Retoque e remova objetos",
-      "text": "Carimbo de clone, Pincel de recuperação, Pincel de recuperação de manchas, Remendo e Preenchimento com reconhecimento de conteúdo. Contorne algo para preencher a área com base no restante da imagem."
+      "text": "Carimbo de clone, Pincel de recuperação, Pincel de recuperação de manchas, Remendo e Preenchimento com reconhecimento de conteúdo. Selecione um trecho da imagem. O preenchimento reconstrói a área usando a textura ao redor, em resolução total."
     },
     {
-      "glyph": "crop",
-      "title": "Recorte, transforme e deforme",
-      "text": "Recorte com proporção livre ou fixa e endireite em até 45°. Espelhe, gire 90°, redimensione ou arraste os quatro cantos para alterar a perspectiva. A deformação por malha dobra a imagem com uma grade de pontos, e Filtro › Liquidificar empurra, gira, contrai e expande."
-    },
-    {
-      "glyph": "sliders-horizontal",
-      "title": "Ajustes de cor",
-      "text": "O menu Imagem tem Brilho/Contraste, Matiz/Saturação, Curvas, Níveis, Equilíbrio de cores, Preto e branco, Limiar, Mapa de gradiente, Inverter cores e Dessaturar, com prévia ao vivo. A maioria também funciona como camada de ajuste que você pode alterar depois. O menu Filtro acrescenta Desfoque gaussiano, Máscara de nitidez, Adicionar ruído, Reduzir ruído e Pixelizar."
+      "glyph": "sparkles",
+      "title": "Preenchimento por IA para objetos e imperfeições",
+      "text": "Marque **IA** nas opções do Preenchimento com reconhecimento de conteúdo ou do Pincel de recuperação de manchas. Depois, selecione ou pinte sobre o que quer remover. O modelo integrado MI-GAN preenche a área e preserva a continuidade de linhas e bordas que a atravessam, algo que o preenchimento pela textura pode interromper. Funciona bem em áreas pequenas e médias. Em uma área grande de uma foto grande, o resultado fica menos nítido; nesse caso, deixe **IA** desativada."
     },
     {
       "glyph": "scissors",
       "title": "Remova o fundo",
-      "text": "Imagem › Remover plano de fundo recorta o assunto no seu dispositivo. As cores mantêm a resolução total."
+      "text": "**Imagem › Remover fundo…** abre uma caixa de diálogo. **Remover com um clique** identifica o assunto com o modelo integrado U²-Net e apaga o resto. Já **Por cor** remove a cor em que você clicar, sem usar um modelo. O recorte preserva a resolução total da camada. **Selecionar › Selecionar assunto** usa o mesmo modelo para criar uma seleção."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconhecer texto (OCR)",
+      "text": "**Imagem › Reconhecer texto (OCR)…** lê o texto da seleção ou da imagem inteira em um de 21 idiomas. O inglês também é reconhecido em qualquer caso. Copie o resultado com um clique ou escolha **Adicionar como camadas de texto** para criar uma camada de texto editável por linha sobre o original. O idioma escolhido fica salvo e também é usado como padrão pelo OCR do app PDF."
+    },
+    {
+      "glyph": "crop",
+      "title": "Recortar, girar, redimensionar e deformar",
+      "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar por ângulo…** gira a imagem em qualquer ângulo e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem alterar as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) redimensiona uma camada ou permite arrastar seus cantos para mudar a perspectiva. **Deformar** curva a camada com uma grade. Filtro › Liquidificar empurra, faz girar em espiral, contrai e expande."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Ajustes de cor e filtros",
+      "text": "O menu Imagem traz Brilho/Contraste, Matiz/Saturação, Curvas, Níveis, Equilíbrio de cores, Preto e branco, Filtro de fotos, Misturador de canais, Cor seletiva, Temperatura e tonalidade, HSL por cor, Limiar, Mapa de gradiente, Inverter cores e Dessaturar, com prévia ao vivo. A maioria também funciona como camada de ajuste que você pode editar depois. No menu Filtro, há desfoques, Máscara de nitidez, Alta frequência, ruído, Mediana, Pixelizar, Relevo e Localizar bordas."
     },
     {
       "glyph": "type",
@@ -74,24 +92,14 @@
       "text": "Clique para digitar com qualquer fonte da lista, em qualquer tamanho e cor, com ou sem negrito, na horizontal ou de cima para baixo, com contorno e sombra. O texto vira uma camada própria."
     },
     {
-      "glyph": "file-image",
-      "title": "Arquivos Photoshop com suas camadas",
-      "text": "Um PSD abre com camadas, grupos, máscaras e modos de mesclagem e salva da mesma forma, incluindo a imagem achatada."
+      "glyph": "film",
+      "title": "GIF, APNG e WebP animados",
+      "text": "Uma animação se abre com os quadros em uma faixa abaixo da tela, cada um com sua duração em ms. Reproduza a animação, ative **Pele de cebola**, arraste os quadros para mudar a ordem, adicione, pule ou exclua quadros e configure a repetição. Camadas fora dos quadros aparecem em todos eles. **Criar animação** converte as camadas em quadros."
     },
     {
       "glyph": "images",
       "title": "Biblioteca de imagens",
       "text": "Em Arquivo › Novo a partir da biblioteca de imagens…, você pode pesquisar a biblioteca do GladOffice por assunto, estilo ou cor, ou navegar pelos grupos de assuntos e abrir a imagem escolhida em uma nova aba. Tanto o botão **Biblioteca de imagens** quanto Imagem › Inserir da biblioteca de imagens adicionam a imagem como uma nova camada."
-    },
-    {
-      "glyph": "history",
-      "title": "Painel Histórico",
-      "text": "Cada alteração é uma etapa nomeada, e as últimas 100 são mantidas. Clique em uma etapa para voltar a ela."
-    },
-    {
-      "glyph": "maximize-2",
-      "title": "Tamanho e qualidade da imagem",
-      "text": "Imagem › Tamanho da imagem… define largura e altura em pixels ou porcentagem, com Manter proporções, e redimensiona todas as camadas em uma etapa."
     }
   ],
   "sections": [
@@ -99,22 +107,22 @@
       "h2": "Salvar e exportar",
       "list": [
         {
-          "text": "[PNG](formats/png) mantém a transparência e não perde nada."
+          "text": "[PNG](formats/png) preserva a transparência e não tem perdas no modo de cores completas. **Cores** pode reduzir a paleta de 256 a 16 cores, com **Pontilhamento** opcional. Uma animação salva como PNG vira um APNG."
         },
         {
-          "text": "[JPEG](formats/jpg) é gravado sobre fundo branco, pois JPEG não tem transparência, na qualidade escolhida em Salvar Como."
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) e [AVIF](formats/avif) aceitam uma qualidade de 1 a 100. O valor inicial é 90, ou 60 para AVIF. JPEG é gravado sobre fundo branco, pois não admite transparência. WebP também oferece a opção **Sem perdas**."
         },
         {
-          "text": "[AVIF](formats/avif) é gravado com o codificador do próprio GladOffice em todos os navegadores; [WebP](formats/webp), com o codificador do navegador."
+          "text": "AVIF e WebP sem perdas são gravados com os codificadores do próprio GladOffice em todos os navegadores. WebP com perdas usa o codificador do navegador."
         },
         {
-          "text": "Todos os formatos, exceto [PSD](formats/psd), salvam a imagem como você a vê, com as camadas achatadas."
+          "text": "[PSD](formats/psd) preserva camadas, grupos, máscaras e modos de mesclagem, com uma cópia achatada para outros programas. Ao abrir um PSD, esses elementos também são mantidos. Nos demais formatos, exceto GIF, a imagem é salva como você a vê, com as camadas achatadas."
         },
         {
-          "text": "[GIF](formats/gif) transforma cada camada visível em um quadro de uma animação em loop, de baixo para cima, com intervalo de 100 ms. Arquivo › Exportar quadros… salva cada camada como PNG em um ZIP."
+          "text": "[GIF](formats/gif) mantém a duração de cada quadro e o número de repetições de uma animação. Cada quadro tem de 16 a 256 cores, com pontilhamento opcional. Uma imagem com camadas comuns vira um GIF em loop, com um quadro por camada visível. Arquivo › Exportar camadas como imagens… salva cada camada como PNG em um único ZIP."
         },
         {
-          "text": "[TIFF](formats/tiff) é gravado sem compressão, portanto os arquivos ficam grandes."
+          "text": "[TIFF](formats/tiff) fica sem compressão, a menos que você escolha LZW ou Deflate em **Compressão**."
         },
         {
           "text": "[ICO](formats/ico) contém a imagem em 16, 32, 48 e 256 px, cada uma ajustada a um quadrado. [BMP](formats/bmp) é de 32 bits e sem compressão. TGA é de 32 bits, ou 24 bits sem transparência, com codificação por comprimento de sequência."
@@ -128,10 +136,13 @@
           "text": "HEIC abre no Safari e no Chrome ou Edge no Windows ou macOS. O Firefox e a maioria dos navegadores Linux não conseguem abri-lo."
         },
         {
-          "text": "WebP é gravado com o codificador do navegador, presente no Chrome, Edge e Firefox. O Safari não tem um, então nele o arquivo recebe dados PNG sob o nome `.webp`."
+          "text": "O Safari não tem codificador WebP, por isso o formato não aparece em Salvar Como. Se você editar um WebP nesse navegador, a imagem será salva como PNG ao lado do original."
         },
         {
           "text": "JPEG XL só abre onde o navegador o decodifica, o que hoje significa Safari."
+        },
+        {
+          "text": "O preenchimento por IA e a opção Remover com um clique usam a placa de vídeo via WebGPU quando o navegador oferece suporte. Nos demais casos, usam WebAssembly, que é mais lento."
         }
       ]
     },
@@ -145,10 +156,13 @@
           "text": "Uma imagem alterada é salva apenas com seus pixels. Dados da câmera, localização e perfis de cor não são gravados. Uma imagem que você não alterou é salva como o arquivo original."
         },
         {
-          "text": "Um WebP, PNG ou AVIF animado abre no primeiro quadro. Um GIF animado abre com todos os quadros, mas os tempos dos quadros não são mantidos."
+          "text": "Um AVIF animado é aberto no primeiro quadro."
         },
         {
           "text": "Um arquivo RAW de câmera abre como a imagem de prévia armazenada pela câmera, não como os dados RAW completos, e o editor informa isso."
+        },
+        {
+          "text": "A ferramenta Reconhecer texto funciona melhor com texto impresso. Texto desfocado, pequeno, manuscrito ou em outro idioma que não o selecionado produz resultados piores."
         }
       ]
     }
@@ -157,6 +171,20 @@
     {
       "text": "A abertura de imagens OpenEXR e Radiance HDR está prevista para breve.",
       "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "O que as ferramentas Preenchimento por IA, Remover fundo e Reconhecer texto baixam e de onde?",
+      "a": "Cada ferramenta baixa seus próprios arquivos uma única vez, do próprio site do GladOffice, no primeiro uso. Os arquivos ficam no dispositivo para que a ferramenta funcione sem conexão. Remover com um clique baixa cerca de 5 MB (o modelo U²-Net de 2,4 MB e seu ambiente de execução); o preenchimento por IA baixa cerca de 14 MB para o modelo MI-GAN e o mesmo ambiente. Reconhecer texto baixa o mecanismo e o arquivo do idioma escolhido, com cerca de 0,4 a 3 MB cada. Uma barra mostra o progresso do download."
+    },
+    {
+      "q": "As ferramentas de IA precisam de uma chave de provedor?",
+      "a": "Não. Preenchimento por IA, Remover com um clique, Selecionar assunto e Reconhecer texto executam modelos integrados ao GladOffice no seu dispositivo. O assistente de IA é separado: só funciona com sua própria chave de provedor ou um agente que você conectar e fica oculto até lá."
+    },
+    {
+      "q": "Quando devo usar o preenchimento por IA em vez do Preenchimento com reconhecimento de conteúdo?",
+      "a": "Use **IA** quando o objeto a remover estiver sobre linhas ou bordas, como uma pessoa em frente a uma cerca. Deixe a opção desativada em áreas extensas com textura, como grama ou cascalho, e em manchas pequenas. O preenchimento pela textura mantém a resolução total nesses casos, enquanto o modelo trabalha em um quadrado de 512 px de lado ao redor da área."
     }
   ],
   "related": [
