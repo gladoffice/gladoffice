@@ -35,6 +35,7 @@ import {
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
+import type { SelectionRuns } from './canvas'
 
 /** what the editor reads from its props, as they are when read */
 interface Host {
@@ -129,15 +130,17 @@ export class EditorState {
   squareMarquee = false
   // Patch's preview: the selected area shows the pixels the outline is over, unblended
   readonly preview: HTMLCanvasElement
-  /** what `preview` was last built from (the drag, its offset, the selection and the layer) and its box */
-  previewOf: {
-    drag: object
-    dx: number
-    dy: number
-    selection: Uint8Array
-    pixels: object
-    box: readonly [number, number, number, number]
-  } | null = null
+  /** what `preview` was last built from (the drag, its offset, the selection and the layer), and the selection's box and runs */
+  previewOf:
+    | ({
+        drag: object
+        dx: number
+        dy: number
+        selection: Uint8Array
+        pixels: object
+        box: readonly [number, number, number, number]
+      } & SelectionRuns)
+    | null = null
 
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
