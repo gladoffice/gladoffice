@@ -84,7 +84,7 @@ export const SOUND_OPS = {
   },
   insertSynth: {
     group: 'sound',
-    note: `Place a synthesized sound: \`recipe\` (tone, noise, pluck, bell, impact, tick) with its \`params\` (each recipe takes its own; defaults sound right alone; frequencies in Hz, or a note name "A4" or MIDI number "69" as a string), the same placement fields as insertSound; \`mode\` overlay by default (nothing moves); \`gainDb\` is the dry sound's peak in dBFS (default -6). In a document without tracks it goes on a new track named \`name\` (default: the recipe). ${PLACEMENT}`,
+    note: `Place a synthesized sound: \`recipe\` (tone, noise, pluck, bell, impact, tick) with its \`params\` (each recipe takes its own; defaults sound right alone; frequencies in Hz, or a note name "A4" or MIDI number "69" as a string), the same placement fields as insertSound; \`mode\` overlay by default (nothing moves); \`gainDb\` is the dry sound's peak in dBFS (default -6). In a document without tracks it goes on a new track named \`name\` (default: the recipe). ${PLACEMENT} A film's sound in one batch over the rendered score (music_conform, then music_render): one insertSynth per event at its time (a swell into a cut with align peak), gate for a held silence before a lock-up, setLength to the film's length, then loudnessMatch with truePeakCeilingDb.`,
     fields: {
       recipe: oneOf(SYNTH_RECIPE_NAMES, 'the recipe'),
       params: {
