@@ -81,6 +81,16 @@ const LAYER_UNIT: Record<LayerParam, string> = {
   rx: 'degrees',
   ry: 'degrees',
   rz: 'degrees',
+  converge: 'fraction',
+  spiral: 'radians',
+  curl: 'units a second',
+  curlScale: 'units',
+  octaves: 'count',
+  swirl: 'units a second',
+  wind: 'multiple',
+  front: 'units',
+  scatter: 'units',
+  trail: 'seconds',
 }
 
 /** the kinds that read a layer number, with their defaults: "strands 120, dust 400" */
@@ -181,7 +191,7 @@ const keysSchema = z
 const cameraNumber = (k: keyof typeof CAMERA_PARAMS, what: string) =>
   number(
     CAMERA_PARAMS[k],
-    k === 'fov' || k === 'roll' ? 'degrees' : 'units',
+    k === 'fov' || k === 'roll' ? 'degrees' : k === 'aperture' ? 'px of a 1080 px frame' : 'units',
     `${what} (default ${CAMERA_PARAMS[k][2]})`,
   )
 const CAMERA_WHAT: Record<keyof typeof CAMERA_PARAMS, string> = {

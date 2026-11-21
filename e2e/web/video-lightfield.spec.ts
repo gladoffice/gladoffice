@@ -96,11 +96,13 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
   await expect(timeline.locator('[data-clock]')).toHaveText('0:00.0 / 0:02.0')
 
   // the preview: the stage draws the light field over the element and it changes as it plays
+  // the stage draws the field at the playhead before playing; the frame then changes as it
+  // plays (taken before Play, so a slow start cannot let the 2 s scene end unseen)
   const play = timeline.getByRole('button', { name: 'Play', exact: true })
-  await play.click()
   const stage = frame.locator('.stage-scene canvas[data-lightfield-clip]').first()
   await expect(stage).toBeAttached({ timeout: 30_000 })
   const first = await stagePixels(frame)
+  await play.click()
   await expect.poll(() => stagePixels(frame), { timeout: 10_000 }).not.toBe(first)
   // something is drawn at all
   expect(Number((await stagePixels(frame)).split(':')[1])).toBeGreaterThan(0)
