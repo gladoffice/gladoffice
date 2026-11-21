@@ -13,7 +13,7 @@ const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 
 /** what each strand or speck of a layer draws from the seed, made once per layer */
-interface LayerSeeds {
+export interface LayerSeeds {
   /** per item: a wave amplitude factor (0.86–1.14) */
   amp: Float32Array
   /** per item: 0–1, a second free choice (spin speed, blast reach, twinkle phase) */

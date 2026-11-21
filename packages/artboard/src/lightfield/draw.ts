@@ -18,7 +18,7 @@ import type { FieldSamples } from './targets'
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 /** makes a scratch canvas (the drawing keeps a few for the bloom) */
-type MakeCanvas = (width: number, height: number) => AnyCanvas
+export type MakeCanvas = (width: number, height: number) => AnyCanvas
 
 const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
