@@ -618,16 +618,21 @@ export const LIGHT_FIELD_RECIPES = {
             { at: 4400, value: 1, ease: 'cubic-bezier(0.42,0,0.58,1)' },
             { at: 6600, value: 0.12 },
           ],
-          'layers.0.converge': [
-            { at: 4300, value: 0, ease: 'cubic-bezier(0.3,0,0.8,0.8)' },
-            { at: 7000, value: 1 },
-          ],
           'layers.0.alpha': [
             { at: 5600, value: 0.5 },
             { at: 7000, value: 0.8 },
           ],
         },
       },
+    },
+    {
+      op: 'keyLightField',
+      id: 'word',
+      path: 'layers.0.converge',
+      keys: [
+        { at: 4300, value: 0, ease: 'cubic-bezier(0.3,0,0.8,0.8)' },
+        { at: 7000, value: 1 },
+      ],
     },
   ],
 }

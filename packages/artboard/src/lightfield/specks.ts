@@ -12,6 +12,7 @@ import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, type LayerSeeds } from './forms'
 import { flowClock, flowPaths, knotsFor, pathAt } from './flow'
 import { convergePoint, rankByX, sampleKey, speckConverge, type FieldSamples } from './targets'
+import type { FieldTarget } from '../types-lightfield'
 
 /** units of a speck's release spread about the front, and of its fade in */
 const RELEASE_JITTER = 60

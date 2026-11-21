@@ -51,7 +51,7 @@ async function textMask(t: FieldTarget, n: number, loadFont: LoadFont) {
   g.textAlign = 'center'
   g.fillStyle = '#fff'
   const track = (t.tracking ?? 0) * k
-  const spaced = 'letterSpacing' in g
+  const spaced = 'letterSpacing' in (g as object)
   if (spaced) (g as unknown as { letterSpacing: string }).letterSpacing = `${track}px`
   lines.forEach((line, i) => {
     const y = size * k * (1 + i * 1.2)
