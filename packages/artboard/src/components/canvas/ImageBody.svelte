@@ -17,7 +17,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../../i18n'
   import { embedPlace } from '../../embed/preview.svelte'
-  import { mediaIsStill } from '../../media/playing.svelte'
+  import { mediaIsStill, slotHints } from '../../media/playing.svelte'
   import { isSlot } from '../../media/slot'
   import { canvasHost } from './host'
   import GrainLayer from './GrainLayer.svelte'
@@ -51,8 +51,10 @@
   )
 
   /** a slot for the user's material (docs/spec/video.md, 11, Slots): its icon and label on
-   * the editing canvas, a quiet neutral frame in every picture of the page and the show */
+   * the editing canvas, the preview stage and the template preview, a quiet neutral frame
+   * in every picture of the page and the show */
   const editing = embedPlace() === 'canvas' && !mediaIsStill()
+  const hinted = editing || slotHints()
   const slot = $derived(isSlot(el) ? el.slot : null)
   const slotSize = $derived(Math.min(el.width, el.height))
   const slotIcon = $derived(
@@ -177,7 +179,7 @@
     style:border={border && !outline ? `${border}px solid ${el.borderColor}` : undefined}
     style:background={el.src
       ? undefined
-      : slot && !editing
+      : slot && !hinted
         ? '#eef0f4'
         : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px'}
   >
@@ -228,7 +230,7 @@
         </div>
       {/each}
       {#if el.grain}<GrainLayer grain={el.grain} />{/if}
-    {:else if slot && editing}
+    {:else if slot && hinted}
       <div
         data-slot={slot}
         style:position="absolute"

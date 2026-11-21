@@ -157,6 +157,7 @@
               width={template.width}
               height={pageHeight(template, currentPage)}
               targetWidth={stageW}
+              hints
             />
           </div>
         {:else if template && fitW > 0}
@@ -166,6 +167,7 @@
               width={template.width}
               height={template.height}
               targetWidth={fitW}
+              hints
             />
           </div>
         {:else if !failed}

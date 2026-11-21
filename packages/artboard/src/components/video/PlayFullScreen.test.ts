@@ -76,3 +76,26 @@ it('Play full screen plays the video from the playhead over the window and Escap
   view.unmount()
   expect(timeline.fullscreen).toBe(false)
 })
+
+it("the preview stage shows an empty video slot's icon and label", async () => {
+  // the Tern daypack promo's empty video slot (video-tern-daypack-promo-g34332)
+  const { createImage } = await import('../../utils/factory')
+  load('video')
+  editor.doc.pages[0]!.elements = [createImage({ src: '', slot: 'video', width: 720, height: 840 })]
+  timeline.length = 4000
+  timeline.seek(1500)
+  timeline.stopPreview()
+  ui.presenting = true
+  // a window-sized stage (jsdom lays nothing out)
+  const sizes = ['clientWidth', 'clientHeight'] as const
+  for (const k of sizes)
+    Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => 1000 })
+  const view = render(PlayFullScreen)
+  await new Promise((r) => setTimeout(r, 0))
+  flushSync()
+  for (const k of sizes) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[k]
+  const stage = view.container.querySelector('[data-preview-stage]')!
+  expect(stage.querySelector('[data-slot="video"]')?.textContent).toContain('Drop your video here')
+  expect(stage.querySelector('[data-slot="video"] svg')).toBeTruthy()
+  view.unmount()
+})

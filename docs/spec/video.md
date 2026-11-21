@@ -518,7 +518,8 @@ dimmed`.
     50 MB) is said in a toast. Pure part: `video/narration.ts` `addNarration`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
-  renderer and the player's `seek`, the same frames the export draws); Play plays from
+  renderer and the player's `seek`, the same frames the export draws, except that an empty
+  slot keeps its icon and label: section 11, Slots); Play plays from
   there with sound (Web Audio, clips scheduled from the playhead) through every following
   scene to the end of the video and stops there, the audio lanes and captions running on
   across the scene changes; there is no Play for one scene alone (owner request,
@@ -2074,11 +2075,16 @@ clip at its moment, as the export does`).
     rest, and the label beside the icon while it is selected or hovered. A slot's Upload
     button (shown while it is selected, a sample slot's too) and an empty slot's
     double-click open a file chooser for pictures and videos; a sample slot's double-click
-    crops its picture, as any picture's does.
+    crops its picture, as any picture's does. The timeline's preview stage (paused,
+    scrubbed or playing), Play full screen and the template preview's page draw an empty
+    slot the same way, its checkerboard, icon and label (owner request, 2026-11-21: a plain
+    frame there read as a white box, not as a place for the user's video); a sample slot's
+    badge stays on the editing canvas (`provideSlotHints`, `media/playing.svelte.ts`).
   - **Everywhere else** (thumbnails, the gallery card, the show, PNG, PDF, print, the HTML
     export, the MP4 export, `gladoffice render`, SVG): an empty slot is a quiet neutral frame
     (`#eef0f4`, the SVG export's empty frame) with no icon and no text, a sample slot its
-    picture. UI words never reach an export.
+    picture. UI words never reach an export: the MP4, HTML and PNG exports draw what they
+    drew before the preview stage showed the label.
   - **Filling.** A picture or a video dropped on the frame, pasted while it is selected,
     placed from Uploads or chosen with its Upload button fills it in one undo step, the
     same for any empty frame and for a sample slot (its sample goes). A picture: Replace's
@@ -2108,7 +2114,7 @@ sample: <name>)` (its kind; the library picture's name, else the src summary). N
 effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
 slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
 video element in place in one undo step`, `the reader keeps a slot only on an image`,
-    `a sample slot draws its picture and shows its badge in the editor`, `a sample slot is
+    `a sample slot draws its picture and shows its badge in the editor`, `an empty slot keeps its icon and label on the preview stage and the template preview`, `the preview stage shows an empty video slot's icon and label` (`components/video/PlayFullScreen.test.ts`), `a sample slot is
 replaced in place`, `a video template may hold a named sample slot`, `a video template may leave a named slot for the user's material`, `a slot
 outside a video template fails validation`, `a slot is not an empty frame`, `design
 read lists a slot and a video src fills it in place`, `a cover clip fills its box in
