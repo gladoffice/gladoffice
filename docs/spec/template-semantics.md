@@ -820,6 +820,10 @@ top level, after `pages`:
     so a saved video stays self-contained; the CLI reads it from the template library's
     `assets/img/`. A file that cannot be fetched leaves the clip out, as a piece that cannot
     be rendered ("The music could not be added."; the CLI warns `music_missing`).
+  - **Import** of a delivery of re-scored templates (a `master.wav` and the `.glad` per
+    template): `packages/templates/tools/import-sound.mjs`, one command a batch
+    (`tools/README-sound-import.md`; tool test `replaces every old clip with the one sound
+file, changing nothing else in the file`, `tools/import-sound.test.mjs`).
   - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the
     name a slug ending `.mp3`; the file in `assets/img/` (when the catalogue holds the
     pictures), an MP3 (an ID3 tag or an MPEG audio frame first) of at most
