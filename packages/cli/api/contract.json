@@ -2715,6 +2715,16 @@
               },
               "camera": {
                 "properties": {
+                  "aperture": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "focus": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "number"
+                  },
                   "fov": {
                     "maximum": 150,
                     "minimum": 5,
@@ -5171,6 +5181,30 @@
                 "anyOf": [
                   {
                     "properties": {
+                      "aperture": {
+                        "anyOf": [
+                          {
+                            "maximum": 200,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "focus": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "fov": {
                         "anyOf": [
                           {
