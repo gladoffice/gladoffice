@@ -1,11 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { i18next } from '@/app/i18n';
+  import { t } from '@/app/i18n.svelte';
   import { clampSidebarWidth, sidebarBounds } from '@/app/preferences/view-preferences';
-  let { lang, width, onResize }: { lang: string; width: number; onResize(width: number): void } =
-    $props();
-  const t = $derived(i18next.getFixedT(lang));
+  let { width, onResize }: { width: number; onResize(width: number): void } = $props();
   let viewport = $state(window.innerWidth);
   const bounds = $derived(sidebarBounds(viewport));
   let divider: HTMLDivElement;

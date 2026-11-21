@@ -1,10 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { i18next } from '@/app/i18n';
+  import { t } from '@/app/i18n.svelte';
   import './view-controls.css';
-  let { lang, collapsed, onToggle }: { lang: string; collapsed: boolean; onToggle(): void } =
-    $props();
-  const t = $derived(i18next.getFixedT(lang));
+  let { collapsed, onToggle }: { collapsed: boolean; onToggle(): void } = $props();
   const label = $derived(t(collapsed ? 'view.expandRibbon' : 'view.collapseRibbon'));
 </script>
 

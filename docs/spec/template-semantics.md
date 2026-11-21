@@ -1790,7 +1790,17 @@ flags a translated text that runs into a picture or another text`.
     line counts the texts this clears (`n paused-frame overlap(s) dropped`). A page with
     click steps keeps the paused page's rule. Acceptance (`src/translation-fit.test.ts`):
     `a film counts an overlap only between elements on screen together`, `the fit check of
-    a film ignores texts the film never shows together`.
+a film ignores texts the film never shows together`.
+    **Accepted overlaps** (2026-11-21): an overlap accepted as the design (a title
+    on a backdrop band, a legend over soft glows, an overlay meant to cover a text) is
+    listed in `packages/templates/tools/accepted-overlaps.json`, one entry per template
+    id, text element id and the elements it may cover (`with`), the languages it holds
+    for and one line of reason. `check` drops those elements from that text's collisions
+    in those languages; a collision with any other element, or in another language, is
+    still reported. Templates are never changed only to satisfy the check, and the check
+    gets no heuristic for these cases. Acceptance (`src/translation-fit.test.ts`): `an
+accepted overlap is skipped and an unlisted one still fails`, `accepted overlaps name
+existing templates and elements`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
     Every auto-layout page is checked, including pages whose text stays unchanged

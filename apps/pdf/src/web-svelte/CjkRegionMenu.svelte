@@ -1,20 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { CjkPreference } from '@/app/preferences/cjk-region';
-  import { i18next } from '@/app/i18n';
+  import { t } from '@/app/i18n.svelte';
 
   let {
-    lang,
     preference,
     onPreference,
     onClose,
   }: {
-    lang: string;
     preference: CjkPreference;
     onPreference(preference: CjkPreference): void;
     onClose(): void;
   } = $props();
-  const t = $derived(i18next.getFixedT(lang));
   const titleId = $props.id();
   let dialog: HTMLDialogElement;
   let select: HTMLSelectElement;

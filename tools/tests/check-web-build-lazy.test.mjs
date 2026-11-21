@@ -24,6 +24,7 @@ import {
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
   model3dLazyErrors,
+  lightfieldLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
@@ -1190,4 +1191,55 @@ test('a build with Living Photo off holds no living runtime, analysis, brush or 
     }),
     [],
   )
+})
+
+test("a light field's drawing stays out of every first open", () => {
+  // video.md, 14 (Budgets): the element's picture, the stage and the export load it with import()
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/lightfield/LightFieldBody.svelte',
+        '/r/packages/artboard/src/lightfield/poster.ts',
+        '/r/packages/artboard/src/lightfield/params.ts',
+      ],
+      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+      'assets/field-draw.js': [
+        '/r/packages/artboard/src/lightfield/draw.ts',
+        '/r/packages/artboard/src/lightfield/forms.ts',
+      ],
+      'worker:assets/video.worker.js': [
+        '/r/packages/artboard/src/components/video/stage-lightfield.ts',
+        '/r/packages/artboard/src/lightfield/draw.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'], docs: [] },
+  }
+  assert.deepEqual(lightfieldLazyErrors(report), [])
+  for (const kind of ['design', 'slides'])
+    assert.deepEqual(
+      lightfieldLazyErrors({
+        ...report,
+        firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/field-draw.js'] },
+      }),
+      [
+        `A part of the light field's drawing loaded on use entered ${kind}: /r/packages/artboard/src/lightfield/draw.ts`,
+        `A part of the light field's drawing loaded on use entered ${kind}: /r/packages/artboard/src/lightfield/forms.ts`,
+      ],
+    )
+  // a video's first open: the chunks holding the timeline and its stage
+  const video = lightfieldLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        '/r/packages/artboard/src/components/video/Timeline.svelte',
+        '/r/packages/artboard/src/lightfield/draw.ts',
+      ],
+    },
+  })
+  assert.deepEqual(video, [
+    "A part of the light field's drawing loaded on use entered video: /r/packages/artboard/src/lightfield/draw.ts",
+  ])
 })

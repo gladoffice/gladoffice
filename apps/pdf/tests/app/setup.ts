@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import '@testing-library/jest-dom/vitest';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 if (!HTMLElement.prototype.showPopover)
   HTMLElement.prototype.showPopover = function () {

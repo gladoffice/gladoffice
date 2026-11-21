@@ -4,7 +4,7 @@
 // canvas lies over the poster and is drawn at the element's clock for the stage's time.
 import type { ClipRequest, ModelClip } from '@gladoffice/scene3d-core/embed/clip'
 import { glbBytes, modelMoves } from '../../model3d/moves'
-import type { CanvasElement, Model3dElement, Page } from '../../types'
+import type { CanvasElement, Page } from '../../types'
 
 /** the longest side of a clip on the stage, pixels */
 const MAX_SIDE = 2048
@@ -14,20 +14,31 @@ type Open = (request: ClipRequest) => Promise<ModelClip>
 const openClip: Open = async (request) =>
   (await import('@gladoffice/scene3d-core/embed/clip')).openModelClip(request)
 
-/** the page's moving 3D models with the start of their clock, groups included */
-function modelsOf(
+/**
+ * The page's elements of one type with the start of their clock: its time's start, else its
+ * group's, else 0 (video.md, 12); groups included, hidden ones skipped. The 3D clips and the
+ * light fields (stage-lightfield.ts) share it.
+ */
+export function clockedOf<T extends CanvasElement['type']>(
   els: readonly CanvasElement[],
+  type: T,
   from = 0,
-  out: { el: Model3dElement; clock: number }[] = [],
+  out: { el: Extract<CanvasElement, { type: T }>; clock: number }[] = [],
 ) {
   for (const el of els) {
     if (el.hidden) continue
     const start = el.time?.start ?? from
-    if (el.type === 'model3d') out.push({ el, clock: start })
-    else if (el.type === 'group') modelsOf(el.children, start, out)
+    if (el.type === type) out.push({ el: el as Extract<CanvasElement, { type: T }>, clock: start })
+    else if (el.type === 'group') clockedOf(el.children, type, start, out)
   }
   return out
 }
+
+/** the stage's node of element `id` under `root` (ids need no CSS escaping this way) */
+export const elementNode = (root: HTMLElement, id: string): HTMLElement | null =>
+  [...root.querySelectorAll<HTMLElement>('[data-el-id]')].find(
+    (n) => n.getAttribute('data-el-id') === id,
+  ) ?? null
 
 interface Entry {
   key: string
@@ -81,7 +92,7 @@ export function stageModels(open: Open = openClip): StageModels {
     sync(root, page, local, scale) {
       const seen = new Set<string>()
       const ratio = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1
-      for (const { el, clock } of modelsOf(page.elements)) {
+      for (const { el, clock } of clockedOf(page.elements, 'model3d')) {
         const w = Math.max(1, el.width * scale * ratio)
         const h = Math.max(1, el.height * scale * ratio)
         const down = Math.min(1, MAX_SIDE / Math.max(w, h))
@@ -128,10 +139,7 @@ export function stageModels(open: Open = openClip): StageModels {
         seen.add(el.id)
         if (!entry.moves) continue
         entry.seconds = Math.max(0, local - clock) / 1000
-        entry.node =
-          [...root.querySelectorAll<HTMLElement>('[data-el-id]')].find(
-            (n) => n.getAttribute('data-el-id') === el.id,
-          ) ?? null
+        entry.node = elementNode(root, el.id)
         draw(entry)
       }
       for (const id of [...entries.keys()]) if (!seen.has(id)) drop(id)

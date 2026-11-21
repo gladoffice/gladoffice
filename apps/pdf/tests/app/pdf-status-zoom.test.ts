@@ -12,7 +12,7 @@ import { command } from './helpers/commands';
 import { viewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 
 async function open(pages: number) {
   await documentStore

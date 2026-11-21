@@ -71,9 +71,11 @@ import {
 import { setI18nMembers } from './delivery/jobs-core.mjs'
 import {
   FILMS,
+  acceptedCollisions,
   filmCollisions,
   inkInPage,
   newCollisions,
+  readAccepted,
   shownOverTime,
 } from './lib/ink-collisions.mjs'
 
@@ -876,6 +878,7 @@ export async function checkTemplate(
   { fixSizes, shots, inline, exported },
 ) {
   const sizes = { ...(translation.sizes ?? {}) }
+  const accepted = readAccepted()
   const turns = new Set(translation.turns ?? [])
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
   const shown = () => ({ ...translation, sizes, turns: [...turns] })
@@ -985,6 +988,7 @@ export async function checkTemplate(
         // a turned box runs across its column by design
         elementIds.filter((id) => !turns.has(keyOf.get(id))),
       )
+      collisions = acceptedCollisions(collisions, accepted, template.id, lang)
       if (film && onScreen === undefined)
         onScreen = await shownOverTime(page, inline(template), index)
       if (onScreen) {

@@ -28,7 +28,7 @@ import {
 } from '@/engine/fonts/fallback';
 import { uiStore } from '@/app/stores/uiStore';
 import { historyStore } from '@/app/stores/historyStore';
-import i18next from 'i18next';
+import { t } from '@/app/i18n.svelte';
 
 export const editorStore = new EditorStore();
 
@@ -86,9 +86,9 @@ export function withTextFonts(
   })().catch((error: unknown) => {
     if (editorStore.document === doc)
       ui.showError(
-        i18next.t('dialogs.error.title'),
+        t('dialogs.error.title'),
         error instanceof FallbackFontError
-          ? i18next.t(
+          ? t(
               error.reason === 'download'
                 ? 'dialogs.error.fontDownload'
                 : 'dialogs.error.fontCoverage',

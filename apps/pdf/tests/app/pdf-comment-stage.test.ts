@@ -9,7 +9,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { historyStore } from '@/app/stores/historyStore';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -31,20 +31,6 @@ vi.mock('@/app/render/renderQueue', () => ({
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  i18next.addResourceBundle(
-    'en',
-    'translation',
-    {
-      comments: {
-        marginLabel: 'Page comments',
-        edit: 'Edit comment',
-        saveFailed: 'The comment could not be saved. Your draft is still here.',
-        unnamedThread: 'This imported comment has no persistent ID. You can read it here.',
-      },
-    },
-    true,
-    true,
-  );
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -125,7 +111,7 @@ it('PDF mounted page comments preserve drafts through real stage layout and docu
     'data-selected',
     'true',
   );
-  expect(first.textContent).toContain(i18next.t('common.cancel'));
+  expect(first.textContent).toContain(t('common.cancel'));
   flushSync(() => {
     const stage = view.getByTestId('page-stage');
     stage.scrollTop = 10000;

@@ -1,9 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { uiStore } from '@/app/stores/uiStore';
-  import { watch } from '@/web-svelte/reactive';
 
-  const ui = watch(uiStore);
+  const ui = uiStore;
 </script>
 
 {#if ui.current.toasts.length}

@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { watch } from '@/web-svelte/reactive';
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { deviceRectToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
   import { documentStore } from '@/app/stores/documentStore';
@@ -37,9 +36,9 @@
     zoom: number;
     revision: number;
   } = $props();
-  const documentState = watch(documentStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const documentState = documentStore;
+  const view = viewStore;
+  const annotation = annotationStore;
   const doc = $derived(documentState.current.doc);
   const tool = $derived(view.current.tool);
   const selected = $derived(annotation.current.selected);

@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { watch } from '@/web-svelte/reactive';
   import { charIndexAt, selectionRects, wordAt } from '@/engine/pdfium/textsel';
   import { deviceToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
   import { ANNOT } from '@/engine/pdfium/annots';
@@ -24,9 +23,9 @@
     squiggly: ANNOT.SQUIGGLY,
   };
 
-  const documentState = watch(documentStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const documentState = documentStore;
+  const view = viewStore;
+  const annotation = annotationStore;
 
   /** Text selection by dragging; markup tools apply on release. */
   let { pageIndex, zoom }: { pageIndex: number; zoom: number } = $props();

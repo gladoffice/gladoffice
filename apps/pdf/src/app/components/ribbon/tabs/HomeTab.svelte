@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import {
     Combine,
     FileText,
@@ -31,9 +31,9 @@
   import { rotateEntries } from '@/app/document/pageActions';
   import { openEditTab } from '@/app/editor/editorSession';
 
-  const view = watch(viewStore);
-  const document = watch(documentStore);
-  const annotation = watch(annotationStore);
+  const view = viewStore;
+  const document = documentStore;
+  const annotation = annotationStore;
   const tool = $derived(view.current.tool);
   const zoom = $derived(view.current.zoom);
   const zoomMode = $derived(view.current.zoomMode);

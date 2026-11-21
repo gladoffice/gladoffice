@@ -4,6 +4,8 @@
  * (template-semantics.md, Translations, Collisions and Films), for `translations.mjs check`.
  * Types: @import { Canvas2D } from '../translations.types'
  */
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 /**
  * Where the rendered page puts ink (run in the page): each shown text's line boxes, a
@@ -230,6 +232,30 @@ export function filmCollisions(paused, shown) {
       shown.some((ids) => ids.includes(id) && ids.includes(hit.id)),
     )
     if (together.length) out[id] = together
+  }
+  return out
+}
+
+/** The overlaps accepted as the design (template-semantics.md, Accepted overlaps). */
+const ACCEPTED_FILE = fileURLToPath(new URL('../accepted-overlaps.json', import.meta.url))
+
+/** @returns {{ template: string, element: string, with: string[], langs: string[], reason: string }[]} */
+export const readAccepted = () => JSON.parse(readFileSync(ACCEPTED_FILE, 'utf8')).overlaps
+
+/**
+ * `collisions` (newCollisions) without the overlaps `accepted` lists for template `id` in
+ * `lang`: a listed text keeps its collisions with every element its entry does not name.
+ */
+export function acceptedCollisions(collisions, accepted, id, lang) {
+  const out = {}
+  for (const [el, hits] of Object.entries(collisions)) {
+    const ok = new Set(
+      accepted
+        .filter((a) => a.template === id && a.element === el && a.langs.includes(lang))
+        .flatMap((a) => a.with),
+    )
+    const left = hits.filter((hit) => !ok.has(hit.id))
+    if (left.length) out[el] = left
   }
   return out
 }

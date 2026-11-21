@@ -31,11 +31,11 @@ test('the shortcut scan reports Windows chords, Cmd and glyphs out of order', ()
 
 test('the shortcut scan reads UI code and English dictionaries only', () => {
   assert.ok(scanned('packages/artboard/src/i18n/en.ts'))
-  assert.ok(scanned('apps/pdf/src/locales/en.json'))
+  assert.ok(scanned('apps/pdf/src/locales/en.ts'))
   assert.ok(scanned('apps/svg/src/components/MenuBar/MenuBar.svelte'))
   assert.ok(!scanned('packages/artboard/src/i18n/locales/de.ts'))
   assert.ok(!scanned('packages/ai-web/src/agent-panel-locales/fr.ts'))
-  assert.ok(!scanned('apps/pdf/src/locales/ja.json'))
+  assert.ok(!scanned('apps/pdf/src/locales/ja.ts'))
   assert.ok(!scanned('packages/artboard/src/components/shortcuts.test.ts'))
   assert.ok(!scanned('packages/cli/src/cli.ts'))
   assert.ok(!scanned('packages/pptx-engine/src/animation.ts'))

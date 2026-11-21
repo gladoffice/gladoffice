@@ -12,7 +12,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { renderPage } from '@/engine/pdfium/render';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { loadViewPreferences } from '@/app/preferences/view-preferences';
 
 beforeEach(async () => {
@@ -46,7 +46,7 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
   renderSvelte(StatusBar, {});
   renderSvelte(PageStage, {});
   const view = within(document.body);
-  fireEvent.click(view.getByRole('button', { name: i18next.t('view.night') }));
+  fireEvent.click(view.getByRole('button', { name: t('view.night') }));
   flushSync();
   await waitFor(() =>
     expect(view.getByTestId('page-stage')).toHaveAttribute('data-pdf-night', 'true'),
@@ -67,7 +67,7 @@ it('PDF active-tab click collapses and restores the ribbon without losing its co
   expect(view.queryByRole('tabpanel')).toBeNull();
   expect(command.isConnected).toBe(true);
   expect(loadViewPreferences().ribbonCollapsed).toBe(true);
-  fireEvent.click(view.getByRole('button', { name: i18next.t('view.expandRibbon') }));
+  fireEvent.click(view.getByRole('button', { name: t('view.expandRibbon') }));
   flushSync();
   await waitFor(() => expect(view.getByRole('tabpanel')).toBeVisible());
   expect(view.getByTestId('tool-hand')).toBe(command);

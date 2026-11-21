@@ -17,7 +17,7 @@ conversions and printing. Everything runs in the browser through WebAssembly.
   file instead of replacing the open document.
 - `save()` serializes the current bytes; an unchanged document saves byte-identically
   (signatures stay valid). Every content change is reported through `onDirty(true)`.
-- `setLang(lang)` switches i18next live; `setTheme('light' | 'dark')` sets
+- `setLang(lang)` switches the language live (`src/app/i18n.svelte.ts`); `setTheme('light' | 'dark')` sets
   `data-theme`. Components use plain scoped CSS with the GladOffice tokens; the palette
   in `src/web/theme.css` maps onto them, and page surfaces (`.pdf-paper`) keep their own
   colours.

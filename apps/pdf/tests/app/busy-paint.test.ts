@@ -16,7 +16,7 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { readDocument } from '@/app/document/runDocumentOp';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 describe('PDF busy overlay', () => {
   beforeAll(async () => {

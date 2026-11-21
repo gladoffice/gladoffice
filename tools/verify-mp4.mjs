@@ -100,7 +100,7 @@ function decodesAt(file, seconds) {
  * checks: [{ name, status: 'passed' | 'warning' | 'failed', detail }], sync?, ok }; `sync` is
  * the offset of each sound event (soundEvents) when `options.events` is given.
  * @param {string} file
- * @param {ReturnType<typeof expectedFromDocument>} expected
+ * @param {Awaited<ReturnType<typeof expectedFromDocument>>} expected
  * `options.clips` (av-sync.mjs `clipSounds`) the clips whose own sound plays: the sync check
  * says it does not measure them ('not checked'), and passes nothing it did not measure.
  * @param {{ maxSilence?: number, maxFreeze?: number, events?: Parameters<typeof syncOffsets>[0], clips?: { time: number, name: string }[] }} [options]

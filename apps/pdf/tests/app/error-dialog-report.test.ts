@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
 
@@ -55,12 +55,12 @@ it('the PDF error dialog opens the issue page and copies an error report without
   await waitFor(() => expect(clipboard).toHaveLength(1));
   expect(clipboard[0]).toContain('Editor: pdf');
   expect(clipboard[0]).toContain('Language: en');
-  expect(clipboard[0]).toContain(
-    'Error: Something went wrong: "<file>" is not a valid PDF file.',
-  );
+  expect(clipboard[0]).toContain('Error: Something went wrong: "<file>" is not a valid PDF file.');
   expect(clipboard[0]).not.toContain('scan');
   await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent('A GitHub issue with the error details opened in a new tab.'),
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'A GitHub issue with the error details opened in a new tab.',
+    ),
   );
   // the dialog still closes with OK
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));

@@ -11,7 +11,7 @@ import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
 import LinkDialog from '@/app/components/dialogs/LinkDialog.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';

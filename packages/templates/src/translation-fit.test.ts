@@ -5,7 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
 import { check, checkTemplate } from '../tools/translations.mjs'
-import { filmCollisions, newCollisions } from '../tools/lib/ink-collisions.mjs'
+import {
+  acceptedCollisions,
+  filmCollisions,
+  newCollisions,
+  readAccepted,
+} from '../tools/lib/ink-collisions.mjs'
 import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
 import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
@@ -316,6 +321,49 @@ describe('translation fit in real exports', () => {
     expect(filmCollisions(paused, shown)).toEqual({ title: [{ id: 'badge', more: 0.1 }] })
     expect(filmCollisions(paused, [['title'], ['next', 'badge']])).toEqual({})
     expect(filmCollisions(paused, [['title', 'next', 'badge']])).toEqual(paused)
+  })
+
+  it('an accepted overlap is skipped and an unlisted one still fails', () => {
+    const accepted = [
+      {
+        template: 'film',
+        element: 'title',
+        with: ['sky'],
+        langs: ['fr'],
+        reason: 'on the sky band',
+      },
+    ]
+    const found = {
+      title: [
+        { id: 'sky', more: 0.2 },
+        { id: 'badge', more: 0.1 },
+      ],
+      lead: [{ id: 'sky', more: 0.1 }],
+    }
+    // the listed pair goes; the same text on another element, and another text, stay
+    expect(acceptedCollisions(found, accepted, 'film', 'fr')).toEqual({
+      title: [{ id: 'badge', more: 0.1 }],
+      lead: [{ id: 'sky', more: 0.1 }],
+    })
+    expect(
+      acceptedCollisions({ title: [{ id: 'sky', more: 0.2 }] }, accepted, 'film', 'fr'),
+    ).toEqual({})
+    // another language or another template keeps the collision
+    expect(acceptedCollisions(found, accepted, 'film', 'es')).toEqual(found)
+    expect(acceptedCollisions(found, accepted, 'other', 'fr')).toEqual(found)
+  })
+
+  it('accepted overlaps name existing templates and elements', () => {
+    type El = { id: string; children?: El[] }
+    const ids = (els: El[]): string[] => els.flatMap((el) => [el.id, ...ids(el.children ?? [])])
+    for (const entry of readAccepted()) {
+      const template = readTemplate(entry.template)
+      const all = template.pages.flatMap((p) => ids(p.elements as El[]))
+      for (const id of [entry.element, ...entry.with])
+        expect(all, `${entry.template} ${id}`).toContain(id)
+      expect(entry.reason.trim()).not.toBe('')
+      expect(entry.langs.length).toBeGreaterThan(0)
+    }
   })
 
   it('the fit check of a film ignores texts the film never shows together', async () => {

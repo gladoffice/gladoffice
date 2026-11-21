@@ -2,13 +2,13 @@
 <script lang="ts">
   import { ScanText, X } from 'lucide';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { looksScanned } from '@/engine/pdfium/page-content';
 
   // A scanned PDF (no text layer) offers OCR until it is closed for this document.
-  const docState = watch(documentStore);
+  const docState = documentStore;
   let closedFor = $state(-1);
   const scanned = $derived.by(() => {
     const { doc, loading, revision } = docState.current;

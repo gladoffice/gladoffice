@@ -21,7 +21,7 @@ import { annotationStore } from '@/app/stores/annotationStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { annotationActions, rgbToHex } from '@/app/annotations/annotationActions';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 const defaultStyle = { ...annotationStore.getState().style };
 

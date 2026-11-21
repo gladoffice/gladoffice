@@ -15,8 +15,8 @@ import {
 } from '@/app/document/runDocumentOp';
 import { uiStore } from '@/app/stores/uiStore';
 import { PdfError } from '@/engine/errors';
-import en from '@/locales/en.json';
-import { initI18n } from '@/app/i18n';
+import { en } from '@/locales/en';
+import { initI18n } from '@/app/i18n.svelte';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 
 describe('document operations pipeline', () => {
@@ -86,9 +86,7 @@ describe('document operations pipeline', () => {
     expect(await pageActions.delete([1, 2])).toBe(true);
     expect(documentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 595]);
     expect(await pageActions.duplicate([0])).toBe(true);
-    expect(documentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([
-      842, 842, 595,
-    ]);
+    expect(documentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 842, 595]);
   });
 
   it('PDF document operations never run under another busy overlay or clear it', async () => {
@@ -125,7 +123,7 @@ describe('document operations pipeline', () => {
         throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
       }),
     ).toBe(false);
-    expect(uiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    expect(uiStore.getState().errorDialog?.message).toBe(en['dialogs.error.unexpected']);
     quiet.mockRestore();
   });
 });

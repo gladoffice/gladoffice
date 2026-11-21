@@ -20,7 +20,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import {

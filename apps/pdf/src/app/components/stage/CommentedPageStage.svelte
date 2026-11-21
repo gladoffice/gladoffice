@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
   import type { PdfDocument } from '@/engine/pdfium/document';
   import { rectToDevice } from '@/engine/pdfium/coords';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
@@ -33,9 +33,9 @@
   }
 
   /** Production annotation view; all PDF mutations stay in annotationActions. */
-  const documentState = watch(documentStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const documentState = documentStore;
+  const view = viewStore;
+  const annotation = annotationStore;
   const doc = $derived(documentState.current.doc);
   const pages = $derived(documentState.current.pages);
   const revisions = $derived(documentState.current.pageRevisions);
