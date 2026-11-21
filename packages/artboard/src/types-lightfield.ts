@@ -72,6 +72,13 @@ export interface FieldCamera {
   fov?: number
   /** degrees about the line of sight, clockwise */
   roll?: number
+  /** depth of field: the distance from the camera that is sharp, units (absent 1400) */
+  focus?: number
+  /**
+   * depth of field: the blur, in px of a 1080 px frame, of light far behind the focus; light
+   * nearer than the focus blurs more (absent 0: everything sharp)
+   */
+  aperture?: number
 }
 
 /** a keyframe of one number: its value `at` ms on the element's clock */

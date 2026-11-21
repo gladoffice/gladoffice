@@ -23,6 +23,10 @@ export const CAMERA_PARAMS = {
   tz: [-BIG, BIG, 0],
   fov: [5, 150, 42],
   roll: [-3600, 3600, 0],
+  /** depth of field (lightfield/dof.ts): the distance in focus, units */
+  focus: [1, BIG, 1400],
+  /** the blur, px of a 1080 px frame, of light far behind the focus (0: all sharp) */
+  aperture: [0, 200, 0],
 } as const satisfies Record<string, Range>
 
 /** the field's own numbers */

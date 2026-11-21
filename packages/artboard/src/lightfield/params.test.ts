@@ -103,4 +103,21 @@ describe('keys', () => {
     expect(f.layers[0]!.count).toBe(120)
     expect(f.seconds).toBe(0.5)
   })
+
+  it('the camera focus and aperture key, clamp and default to all sharp', () => {
+    const f = sanitizeField({
+      layers: [{ kind: 'dust' }],
+      camera: { aperture: 900, focus: -5 },
+      keys: {
+        'camera.focus': [
+          { at: 0, value: 500 },
+          { at: 1000, value: 1500 },
+        ],
+      },
+    })!
+    expect(f.camera).toEqual({ aperture: 200, focus: 1 })
+    expect(fieldAt(f, 500).camera.focus).toBe(1000)
+    const plain = fieldAt({ layers: [{ kind: 'dust' }] }, 0).camera
+    expect([plain.aperture, plain.focus]).toEqual([0, 1400])
+  })
 })

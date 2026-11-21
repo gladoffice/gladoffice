@@ -2117,6 +2117,27 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
   the preview, the editor and every export.
+- **Depth of field** (`lightfield/dof.ts`, the camera's `focus` and `aperture`, both keyed:
+  `camera.focus`, `camera.aperture`). `focus` is the distance from the camera that is sharp
+  (default 1400); `aperture` the blur, in px of a 1080 px frame, of light far behind it
+  (0 to 200, default 0). Light `d` from the camera has a circle of confusion of
+  `aperture × |d − focus| / d` px, so nearer light blurs more. Each strand piece (by its
+  middle's depth) and each speck goes into one of three blur classes: sharp (the full-size
+  layer, as without depth of field), soft (circle 6 px: a layer half the size) and very
+  soft (circle 0.7 × aperture, from 18 to 64 px: a quarter the size). A piece in the middle
+  half of the way between two classes' circles is drawn in both, its light split by weight,
+  so nothing pops as the focus moves. Strokes stay per strand: a strand's runs go to the
+  class of their piece, each class's runs merged as on the sharp layer. Each smaller layer
+  is blurred once (σ its circle over 3) and added to the sharp layer before the bloom. A
+  speck whose circle is over 1.5 px is a bokeh: a round sprite (a flat disc with a faint
+  bright rim) of diameter `hypot(size, circle)` on the half-size layer, its alpha spread so
+  its light stays the square speck's (a small one, up to 6 px, a square there, rounded by
+  the blur); its colour in eighths of the palette, one pre-drawn sprite each. Glows are
+  drawn as they are. With `aperture` 0 nothing of it runs and the frame is drawn exactly as
+  without it. Cost: at most three blur classes (the lesson of a six-layer depth of field
+  whose stroke batches multiplied), about 1 to 1.5 times the frame without it, never over
+  3 times (measured at 1080p: silk with a rack focus about the same, the orbit field 1.3
+  times, a 12 000-speck dust disc with bokeh 1.4 times).
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
   numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
@@ -2141,8 +2162,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   field's fields given replace its own; `camera` merges) and `keyLightField` (one number's
   keys by path; null removes them). `design read` lists a light field with its layers' kinds
   and forms. The `video-motion` guide has a section on when to use one (hero, abstract, light
-  and energy shots; never behind text that must be read) with three recipes with numbers:
-  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
+  and energy shots; never behind text that must be read) with recipes with numbers:
+  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring,
+  and rack focus (depth of field).
 - **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
   (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
@@ -2155,7 +2177,12 @@ keys kept to known paths`, `a keyframed number eases between its keys and holds 
 (`lightfield/forms.test.ts`) `each form puts its strands where its formula says`,
 `gather draws a layer into its centre and reveal 0 is a point`;
 (`lightfield/draw.test.ts`) `the same moment draws the same frame` (the canvas calls hashed),
-`a light field draws with lighter and two bloom levels`;
+`a light field draws with lighter and two bloom levels`, `aperture 0 draws exactly as without
+depth of field`, `depth of field draws out-of-focus light on two smaller layers, each blurred
+once`; (`lightfield/dof.test.ts`) `the circle of confusion is 0 at the focus and grows away from
+it, faster in front`, `a piece between two blur classes is split by weight, and only near the
+middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
+(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
 (`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
 element's clock over its box`; (`export/video/lightfield.test.ts`) `a light field in a video
 is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLightField adds
