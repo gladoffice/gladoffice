@@ -91,10 +91,10 @@ async function openSearch() {
   await open(soundFile([left, left.slice()]))
   ui.host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click()
   await vi.waitFor(
-    () => expect(ui.host.querySelector('.gladoffice-command-search-field')).toBeTruthy(),
+    () => expect(ui.host.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
     { timeout: 10000 },
   )
-  return ui.host.querySelector<HTMLInputElement>('.gladoffice-command-search-field')!
+  return ui.host.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!
 }
 
 const press = (target: Element, key: string) => {

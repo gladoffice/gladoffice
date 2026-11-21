@@ -222,7 +222,7 @@ async function open() {
   statusBar = flushSync(() => mount(StatusBar, { target: view.container }));
   view.container.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click();
   const field = () =>
-    view.container.querySelector<HTMLInputElement>('.gladoffice-command-search-field');
+    view.container.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field');
   await vi.waitFor(() => expect(field()).toBeTruthy(), { timeout: 10000 });
   return { view, field: field()! };
 }

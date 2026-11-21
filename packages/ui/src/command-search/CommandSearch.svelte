@@ -91,6 +91,7 @@
   class="gladoffice-command-search"
   role="dialog"
   aria-label={strings.search}
+  aria-busy={loaded ? undefined : 'true'}
   popover="manual"
   {@attach (node: HTMLElement) => {
     node.showPopover?.()

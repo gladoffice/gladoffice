@@ -105,7 +105,7 @@ for (const kind of ['Design', 'Web'] as const) {
     // the command search (docs/spec/command-search.md), which Ctrl/⌘K opens too
     await clickReachable(frame.locator('[data-command="quick.search"]'))
     const commands = frame.locator('.gladoffice-command-search')
-    await commands.locator('.gladoffice-command-search-field').fill('PhoneUnmatchedCommand')
+    await commands.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill('PhoneUnmatchedCommand')
     await inspectPhoneDialog(commands)
     await page.keyboard.press('Escape')
     await expect(commands).toHaveCount(0)

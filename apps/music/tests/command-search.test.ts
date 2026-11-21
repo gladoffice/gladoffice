@@ -29,10 +29,10 @@ async function openSearch(host: HTMLElement) {
   const button = host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!
   flushSync(() => button.click())
   await vi.waitFor(
-    () => expect(document.querySelector('.gladoffice-command-search-field')).toBeTruthy(),
+    () => expect(document.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
     { timeout: 20_000 },
   )
-  return document.querySelector<HTMLInputElement>('.gladoffice-command-search-field')!
+  return document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!
 }
 /** the commands Run offers in the test's editor (with the music library, no AI provider) */
 const DIRECT = [

@@ -298,7 +298,7 @@ describe('command search', () => {
     expect(button.parentElement!.lastElementChild?.matches('[data-command="quick.search"], .gladoffice-quick-access-separator')).toBe(true)
     await fireEvent.click(button)
     const field = await waitFor(() => {
-      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search-field')
+      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
       expect(found).not.toBeNull()
       return found!
     }, { timeout: 10_000 })
