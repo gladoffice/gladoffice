@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Page } from '../../types'
   import PageRenderer from './PageRenderer.svelte'
-  import { provideStillMedia } from '../../media/playing.svelte'
+  import { provideSlotHints, provideStillMedia } from '../../media/playing.svelte'
   import { pageAbove } from '../../utils/geometry'
   import { flushSync, untrack } from 'svelte'
   import { inView } from '@gladoffice/ui/in-view'
@@ -18,6 +18,7 @@
     class: className,
     number,
     defer = false,
+    hints = false,
   }: {
     page: Page
     width: number
@@ -30,6 +31,8 @@
      * editor's pages bar and template tiles; docs/spec/editors.md, Canvas performance)
      */
     defer?: boolean
+    /** an empty slot keeps its icon and label (the template preview's page; video.md, 11) */
+    hints?: boolean
   } = $props()
 
   const scale = $derived(targetWidth / width)
@@ -58,6 +61,7 @@
   })
   // a thumbnail shows a clip's poster, never a second player
   provideStillMedia()
+  if (untrack(() => hints)) provideSlotHints()
   // set once: a `dir` attribute would be written again at every update of this box's style,
   // and Chromium then restyles every element of the page (docs/spec/editors.md, Canvas
   // performance)
