@@ -180,7 +180,7 @@ const cases: Case[] = [
       }
     },
   },
-  artboard('Slides', 'slides', 'New Slides'),
+  artboard('Slides', 'slides', 'New presentation'),
   artboard('Design', 'design', 'New Design'),
   artboard('Website & App', 'design', 'New Website'),
   { ...artboard('Video', 'design', 'New Video'), skip: !featureVideo && 'Video is off' },

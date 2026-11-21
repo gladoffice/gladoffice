@@ -76,7 +76,7 @@ for (const kind of ['slides', 'design'] as const) {
     ])
     await configureProvider(page)
     await page
-      .getByRole('link', { name: kind === 'slides' ? 'New Slides' : 'New Design', exact: true })
+      .getByRole('link', { name: kind === 'slides' ? 'New presentation' : 'New Design', exact: true })
       .click()
     const frame = await editor(page, kind)
     await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible({

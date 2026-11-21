@@ -31,7 +31,7 @@ async function keepsTab(dialog: Locator, frame: FrameLocator) {
 test('an artboard modal keeps Tab inside the editor frame (Slides, Insert table)', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-open-table-dialog]').click()

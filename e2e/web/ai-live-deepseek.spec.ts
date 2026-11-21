@@ -161,7 +161,7 @@ test('Sheets writes values and a SUM formula, and Undo run clears them', async (
 })
 
 test('Slides sets the title and Undo run restores it', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await configure(page)
   await closeSettings(page)

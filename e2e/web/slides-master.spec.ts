@@ -25,7 +25,7 @@ async function drawnThumb(thumb: Locator): Promise<string> {
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
 })
 
 test('slide master view edits a layout and the slides follow', async ({ page }) => {

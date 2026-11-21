@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('search, preview, apply, change a parameter and undo', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
@@ -49,7 +49,7 @@ test('search, preview, apply, change a parameter and undo', async ({ page }) => 
 })
 
 test("Draw on's Direction, Start and End set the step's params", async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
@@ -87,7 +87,7 @@ test("Draw on's Direction, Start and End set the step's params", async ({ page }
 })
 
 test('the transitions picker previews and applies a transition', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
@@ -103,7 +103,7 @@ test('the transitions picker previews and applies a transition', async ({ page }
 })
 
 test('the Animate tab and Auto-animate show the running figure', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await page.keyboard.press('Escape')
   const tab = frame.getByRole('button', { name: 'Animate', exact: true }).first()

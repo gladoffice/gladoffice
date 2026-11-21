@@ -10,7 +10,6 @@ import {
   OPTIONAL_SOURCES,
   OPTIONAL_UI_SOURCES,
   OVERRIDES,
-  PRESENTATION_KEYS,
   README,
   ROOT,
   SOURCES,
@@ -76,6 +75,7 @@ test('s2twp converts vocabulary', () => {
   assert.equal(s2twp('网络'), '網路')
   assert.equal(s2twp('保存'), '儲存')
   assert.equal(s2twp('默认设置'), '預設設定')
+  assert.equal(s2twp('演示文稿'), '簡報')
 })
 
 test("overrides replace OpenCC's phrase", () => {
@@ -196,65 +196,43 @@ test("the glossary's Taiwan terms come out of the generator", () => {
   const terms = glossary()
   assert.ok(terms.length >= 15)
   const web = 'apps/web/src/i18n/zh.ts'
-  for (const { english, zh, tw } of terms) {
-    const key = english.startsWith('Presentation') ? 'label_slides' : ''
-    assert.equal(toTraditional(zh, web, key), tw, english)
-  }
-  // Retired words stay out of interface values, except the owner's Home description.
+  for (const { english, zh, tw } of terms) assert.equal(toTraditional(zh, web), tw, english)
   for (const source of SOURCES) {
     const text = readFileSync(join(ROOT, source), 'utf8')
     for (const [key, value] of Object.entries(strings(source, text))) {
-      for (const retired of ['演示文稿', '手机应用', '跟踪']) {
-        if (source === web && key === '.description_slides' && retired === '演示文稿') continue
-        // The original six prompt outputs are frozen; this source value predates the UI glossary.
-        if (
-          source === 'packages/stylepick/src/prompt/strings-zh.ts' &&
-          key === '.deck' &&
-          retired === '演示文稿'
-        )
-          continue
+      for (const retired of ['手机应用', '跟踪'])
         assert.ok(!value.includes(retired), `${source} ${key} ${retired}`)
-      }
     }
   }
 })
 
 test("a presentation and a slide get Taiwan's two words", () => {
   const artboard = 'packages/artboard/src/i18n/locales/zh.ts'
-  assert.equal(toTraditional('新建幻灯片', artboard, 'New slide'), '新增投影片')
-  assert.equal(toTraditional('{size}幻灯片', artboard, '{size} presentation'), '{size}簡報')
-  assert.equal(toTraditional('幻灯片'), '投影片')
-  // every listed key exists in its dictionary and holds the word for a slide
-  for (const [source, keys] of Object.entries(PRESENTATION_KEYS)) {
-    assert.ok(SOURCES.includes(source), source)
-    const zh = Object.fromEntries(
-      Object.entries(strings(source, readFileSync(join(ROOT, source), 'utf8'))).map(([k, v]) => [
-        k.slice(1),
-        v,
-      ]),
-    )
-    for (const key of keys) assert.match(zh[key] ?? '', /幻灯片/, `${source} ${key}`)
-  }
-  // and the generated dictionaries carry it through
+  assert.equal(toTraditional('新建幻灯片', artboard), '新增投影片')
+  assert.equal(toTraditional('{size}演示文稿', artboard), '{size}簡報')
+  assert.equal(toTraditional('打开演示文稿，编辑幻灯片'), '開啟簡報，編輯投影片')
+  const targets = new Map(generated())
   const tw = (source) => {
     const target = source.replace(/\/zh\.ts$/, '/zh-TW.ts')
-    const text = generated().find(([path]) => path === target)[1]
-    return Object.fromEntries(
-      Object.entries(strings(target, text)).map(([k, v]) => [k.slice(1), v]),
-    )
+    return strings(target, targets.get(target))
   }
-  const web = tw('apps/web/src/i18n/zh.ts')
-  assert.equal(web.label_slides, '簡報')
-  assert.equal(web.untitled_slides, '未命名簡報')
-  // Batch convert's formats map names the category, the documents (conversions.md 10.8)
-  assert.equal(web.convertMapCat_presentation, '簡報')
-  // a slide stays a slide
-  assert.match(web.importSlides, /投影片/)
+  const webSource = 'apps/web/src/i18n/zh.ts'
+  const zh = strings(webSource, readFileSync(join(ROOT, webSource), 'utf8'))
+  assert.equal(zh['.label_slides'], '演示文稿')
+  assert.equal(zh['.action_slides'], '新建演示文稿')
+  assert.equal(zh['.description_slides'], '幻灯片、模板和动画，兼容PowerPoint')
+  const web = tw(webSource)
+  assert.equal(web['.label_slides'], '簡報')
+  assert.equal(web['.action_slides'], '新增簡報')
+  assert.equal(web['.untitled_slides'], '未命名簡報')
+  assert.equal(web['.description_slides'], '投影片、範本和動畫，相容PowerPoint')
+  assert.equal(web['.convertMapCat_presentation'], '簡報')
+  assert.match(web['.importSlides'], /投影片/)
   const board = tw(artboard)
-  assert.equal(board.Presentation, '簡報')
-  assert.equal(board.Slides, '投影片')
-  assert.equal(board['Mobile App'], '手機App')
-  assert.equal(board.Newsletter, '電子報')
+  assert.equal(board['.Presentation'], '簡報')
+  assert.equal(board['.Slides'], '投影片')
+  assert.equal(board['.Mobile App'], '手機App')
+  assert.equal(board['.Newsletter'], '電子報')
 })
 
 test('interface words leave template text alone', () => {
@@ -410,7 +388,7 @@ test('the Knowledge pages get zh-TW from zh, git-ignored, with the app word kept
       JSON.stringify({
         app: 'pdf',
         related: ['apps/doc'],
-        lead: '在[幻灯片应用](apps/slides)中选择高级，再应用滤镜。',
+        lead: '在[演示文稿应用](apps/slides)中选择高级，再应用滤镜。',
       }),
       page,
     ),

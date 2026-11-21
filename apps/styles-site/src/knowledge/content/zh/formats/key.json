@@ -1,9 +1,9 @@
 {
   "title": "KEY文件：在Windows或Linux上打开Keynote | GladOffice",
-  "description": "KEY是Apple Keynote幻灯片格式。在任何电脑的浏览器中免费打开Keynote文件，保存为PowerPoint PPTX或导出PDF。",
+  "description": "KEY是Apple Keynote演示文稿格式。在任何电脑的浏览器中免费打开Keynote文件，保存为PowerPoint PPTX或导出PDF。",
   "h1": "KEY",
-  "name": "Apple Keynote幻灯片",
-  "lead": "KEY是Apple Keynote创建的幻灯片。除Mac或iPhone外，很少有程序能够打开。",
+  "name": "Apple Keynote演示文稿",
+  "lead": "KEY是Apple Keynote创建的演示文稿。除Mac或iPhone外，很少有程序能够打开。",
   "facts": [
     {
       "label": "扩展名",
@@ -30,13 +30,13 @@
     {
       "h2": "什么是KEY文件",
       "paragraphs": [
-        "Keynote是Apple在macOS、iOS和iPadOS上的幻灯片应用，使用`.key`保存。Apple未公布该格式，因此其他程序通过逆向工程的导入器读取。Keynote自身可导出PowerPoint或PDF，如果你有Mac，这是最能保留原效果的方式。"
+        "Keynote是Apple在macOS、iOS和iPadOS上的演示文稿应用，使用`.key`保存。Apple未公布该格式，因此其他程序通过逆向工程的导入器读取。Keynote自身可导出PowerPoint或PDF，如果你有Mac，这是最能保留原效果的方式。"
       ]
     },
     {
       "h2": "GladOffice如何打开KEY",
       "paragraphs": [
-        "[幻灯片应用](apps/slides)通过浏览器版LibreOffice办公文档转换器打开Keynote，其幻灯片模块包含Keynote导入筛选器。文件始终打开为新的PowerPoint副本（`.pptx`），不会更改原`.key`。",
+        "[演示文稿应用](apps/slides)通过浏览器版LibreOffice办公文档转换器打开Keynote，其演示文稿模块包含Keynote导入筛选器。文件始终打开为新的PowerPoint副本（`.pptx`），不会更改原`.key`。",
         "首次打开这类文件时，会下载约35 MB的转换器，只需下载一次。如果当前环境无法使用，应用会说明情况，不会打开文件。"
       ]
     },
@@ -44,7 +44,7 @@
       "h2": "限制",
       "list": [
         {
-          "text": "GladOffice不能保存`.key`，可以将幻灯片保存为PPTX、PPT或ODP。"
+          "text": "GladOffice不能保存`.key`，可以将演示文稿保存为PPTX、PPT或ODP。"
         },
         {
           "text": "转换器尚不会列出Keynote中未能保留的内容，请与原件比较结果。"
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "将Keynote幻灯片打开为可编辑、放映和保存为PPTX的新PowerPoint副本，也可导出PDF。"
+      "text": "将Keynote演示文稿打开为可编辑、放映和保存为PPTX的新PowerPoint副本，也可导出PDF。"
     }
   ],
   "compare": {

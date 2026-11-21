@@ -61,7 +61,7 @@ test('a narrow window folds ribbon groups instead of scrolling them away', async
 
 for (const [kind, action] of [
   ['sheets', 'New Sheet'],
-  ['slides', 'New Slides'],
+  ['slides', 'New presentation'],
 ] as const) {
   test(`a new ${kind} document is not marked unsaved before any edit`, async ({ page }) => {
     await page.goto('/')

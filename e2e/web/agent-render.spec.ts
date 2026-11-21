@@ -150,7 +150,7 @@ test('render shows the AI a slide', async ({ page }) => {
       stop_reason: 'tool_use',
     }
   })
-  const slides = await newDocument(page, 'New Slides', 'slides')
+  const slides = await newDocument(page, 'New presentation', 'slides')
   await expect(slides.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible()
   const { text, images } = await render(page, requests)
   expect(text).toContain('page 0')

@@ -25,7 +25,7 @@ async function dragOver(page: Page, from: Locator, to: Locator, fx: number, fy: 
 }
 
 async function slides(page: Page, count: number) {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   for (let i = 1; i < count; i++) await frame.locator('[data-add-slide]').click()
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')

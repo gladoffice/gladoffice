@@ -223,7 +223,7 @@ const targets: Record<string, Target> = {
     },
   },
   slides: {
-    open: { link: /^New Slides$/ },
+    open: { link: /^New presentation$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled presentation') },
