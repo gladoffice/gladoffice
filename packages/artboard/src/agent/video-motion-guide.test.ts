@@ -248,21 +248,19 @@ describe('the video motion guide', () => {
       'only where it fits really well',
       'compose the score yourself on the anchor table',
       '101 built-in sounds',
-      // the seven steps
-      'greatest common divisor of the anchor times',
+      // the seven steps, with the sound tools (2026-11-21)
+      'music_conform with the anchor table',
       '5/8 (2+3) or 6/8 (3+3)',
       'ritardando bar',
-      'short rest bar',
+      'short rest bar whose section cuts the tails (cutTails)',
       'never a pad',
-      'music_render with end = the film',
-      'at = anchor − its peak offset',
-      '0.02-0.16',
-      'insertSound inserts and moves what follows later',
-      'envelope on the flattened mix',
-      'keeps its reverb tails',
-      'loudnessMatch at the target + 0.3',
-      'limiter at −1.7 dBFS',
-      '−16.8 LUFS',
+      'music_render, which stops at the score',
+      'an insertSynth per event at its anchor',
+      'align peak',
+      'insertSynth overlays, so nothing moves',
+      'a gate over the rest bar',
+      'truePeakCeilingDb −1.5',
+      'addAudioClip file',
       // impact sound and sound that follows the motion
       '80 ms of near-silence',
       'from 90-100 to 40-48 Hz over 0.3 s',
@@ -271,6 +269,7 @@ describe('the video motion guide', () => {
     ])
       expect(VIDEO_MOTION_GUIDE, part).toContain(part)
     expect(VIDEO_MOTION_GUIDE).not.toContain('a sound clip has no pitch of its own')
+    expect(VIDEO_MOTION_GUIDE).not.toContain('no synthesiser')
   })
 
   it('names only ops the video catalog has', () => {

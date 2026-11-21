@@ -9,23 +9,44 @@ export type MusicStyle = (typeof MUSIC_STYLES)[number]
 export const musicCommand: CommandDef = {
   name: 'music',
   summary:
-    'Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV, MP3 and FLAC audio, the score as PDF, SVG or PNG, chord suggestions, and the music library (search, open a copy).',
+    "Read, edit, check, create and render GladOffice music (.gladmusic): the score as text, every op of the music editor, the checker, a new song from the starter, WAV, MP3 and FLAC audio, the score as PDF, SVG or PNG, chord suggestions, a bar plan that puts a film's anchors on downbeats (conform), and the music library (search, open a copy).",
   usage:
-    'music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
+    'music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
   options: [
     {
       name: 'section',
       value: 'id',
       description: 'read: only this section; harmonize: the section (required)',
     },
+    {
+      name: 'timeline',
+      description: "read: each played bar's start second, meter and tempo, in form order",
+    },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate the ops without writing' },
+    { name: 'quiet', description: 'apply: counts by op name instead of one record per op' },
+    {
+      name: 'anchors',
+      value: 'file',
+      description:
+        'conform: JSON [{t, role: hit|accent|stop, silenceBefore?}] (seconds), a file or "-" for stdin',
+    },
+    {
+      name: 'pulse',
+      value: 'seconds',
+      description: 'conform: an eighth note in seconds (default: found from the anchors)',
+    },
+    {
+      name: 'apply',
+      description:
+        'conform: write the plan into the file, all ops or none; without it nothing is written',
+    },
     ...BATCH_OPTIONS,
     {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio or score file (required)',
+        'apply, conform --apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio or score file (required)',
     },
     { name: 'force', description: 'overwrite the output file' },
     { name: 'title', value: 'text', description: 'create: the song title (default Untitled)' },
@@ -80,7 +101,11 @@ export const musicCommand: CommandDef = {
     {
       name: 'end',
       value: 'seconds',
-      description: 'render: up to this time (default the end, with the reverb tail)',
+      description: "render: up to this time (default: the score's end, with a 20 ms fade)",
+    },
+    {
+      name: 'tail',
+      description: "render without --end: keep the release and reverb tail after the score's end",
     },
     { name: 'bar', value: 'n', description: 'harmonize: first bar, 1-based (default 1)' },
     { name: 'to-bar', value: 'n', description: 'harmonize: last bar (default the last)' },
@@ -119,7 +144,8 @@ export const musicCommand: CommandDef = {
     {
       name: 'tempo',
       value: 'list',
-      description: 'search: tempo bands, comma-separated (slow, medium, fast)',
+      description:
+        'search: tempo bands, comma-separated (slow, medium, fast); conform: quarter notes a minute (an eighth = 30 / tempo s)',
     },
     {
       name: 'length',

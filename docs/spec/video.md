@@ -1378,6 +1378,18 @@ initial JS or another kind's first open.
   - **the impact's sound**: about 80 ms of near-silence (the envelope), then a sub thump on the
     first flash frame falling from 90-100 to 40-48 Hz over 0.3 s (a sub808 note, or `thud`
     pitched 6-12 semitones down).
+  Sound tools update (2026-11-21, sound-effects.md › Placed and synthesized sounds; audio.md
+  › Length, gaps and the loudness ceiling; music/cli-and-acceptance.md › Film timing): the
+  rule's effects are built with `insertSynth` or the built-ins, and the agent's seven steps
+  use the new ops: `music_conform` writes the bars from the anchor table (the rest bar's
+  section with `cutTails`), `music_read` timeline gives the bar starts, `music_render` stops
+  at the score's end, one `audio_apply` over the rendered score places an `insertSynth` per
+  event (overlay, `align` peak into a cut, `pan`, `reverbSend`, `vary`), a `gate` makes the
+  silence, `setLength` the film's length and `loudnessMatch` with `truePeakCeilingDb` −1.5
+  the level in one step. The tool-neutral twin says the same without op names, and its
+  three changed lines are retranslated. Measured on film 07
+  (`tmp/sound-tools/measure/TIMING.md`): 9 commands instead of about 42 calls, digital
+  silence in the gap, −16.8 LUFS at −1.5 dBTP.
   (`video-motion-guide.test.ts`: `holds the sound round`.)
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).

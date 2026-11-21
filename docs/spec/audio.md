@@ -516,6 +516,10 @@ user's.
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),
+  `insertSynth` (a sound made from a recipe: tone, noise, pluck, bell, impact, tick; both
+  sound ops place by `at`, `align`, `gainDb`, `pan`, `vary`, `seed`, `reverbSend` and
+  `mode`, insertSound inserting and insertSynth overlaying by default:
+  sound-effects.md, Placed and synthesized sounds),
   `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
   batch by the host's `speak`; [tts.md](tts.md), 9).
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
@@ -637,6 +641,73 @@ without a browser is refused as unavailable, naming WAV and FLAC and the next st
 `packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
 cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:
 `audio_apply inserts a built-in sound by id through the editor's undo`.
+
+### Length, gaps and the loudness ceiling (sound tools, 2026-11-21)
+
+Film sound made by an agent (anchors, a gap before a lock-up, a mix at a loudness target)
+needs a length that stays put, a real silence and one loudness op that also keeps the
+peaks down (the audio POC of 2026-11-20 and its stage 2).
+
+- **A silent end still counts.** A track's end is the end of its last clip, and silence at
+  the end is a clip too: `silence` and `gate` up to a track's end, and `setLength` past
+  it, leave silent clips there, so silencing up to the end keeps the track's length (a
+  16.0 s file silenced from 15.9 s stays 16.0 s). The silent clips point at one shared buffer of zeros (64 Ki
+  frames, mono; a longer stretch is several clips), so silence costs no memory per second.
+  A silent clip holds no sound: the agent's `delete-content` question counts what `silence`
+  and `gate` take, at the end too.
+- **The end, shown rounded.** Times are shown to 1 ms. A `from`, `to` or `at` at most 1 ms
+  past a track's end is that end (`delete {to: 13.547}` on a track of 13.5467 s deletes up
+  to its end); further past is refused as before.
+- **`setLength {seconds}`** (group `edit`): the document becomes exactly that long. Every
+  track's sound past it is cut; a track that ends sooner (and has clips; with none, the
+  first track) gets silence up to it. Without tracks it is refused (`addTrack first`).
+- **A batch that lengthens the document says so.** When a batch without `setLength` leaves
+  the document longer than it began (a sound placed near the end runs past it), the result
+  carries `lengthened: {from, to, note}` (seconds; the note names `setLength` and `trim`);
+  `audio apply` and `audio_apply` show it as the warning `lengthened`. A document that began
+  empty gives no note.
+- **`gate {track?, from, to, fadeMs?, riseMs?}`** (group `level`): from `from` to `to` the
+  sound is digital silence (every sample 0), on that track or, without `track`, on every
+  track (a gap in the mix before a lock-up). The level falls over `fadeMs` (default 30,
+  0 to 1000) ending at `from`, and comes back over `riseMs` (default 0, 0 to 1000) starting
+  at `to`, so a hit at `to` plays at full level from its first sample. The fall is a cosine
+  (smooth at both ends). The length stays. A `to` past a track's end gates up to its end;
+  a track that ends before `from` is left alone. It replaces the four-point `envelope`
+  the stage-2 film needed.
+- **`loudnessMatch {…, truePeakCeilingDb}`** (-9 to 0 dBTP): one gain to `lufs`, then a
+  limiter (the `limiter`'s, release 50 ms) keeps the true peak at or under the ceiling, then
+  the loudness is measured again and the gain corrected for what the limiter took, until it
+  is within 0.1 LU (at most six rounds, each gain step divided by how much loudness the last step bought; a last plain gain keeps the ceiling if the limiter
+  alone did not). True peak is measured as ITU-R BS.1770-4 asks: 4× oversampled with its
+  48-tap interpolation filter (`packages/audio-core/src/true-peak.ts`). The result is
+  within 0.3 LU of the target with the true peak at or under the ceiling, on the mix (no
+  track or range: the limiter's gain moves every track's clips together, so the mix is
+  limited, not each track) and on a range alike. The record gives the gain, the loudness
+  and the true peak reached. The limiter and the meter load with the batch that needs them.
+- **`quiet: true`** (`audio apply --quiet`, MCP `audio_apply` `quiet`): the result gives
+  the op counts by name (`detail.counts`), the batch counts, the warnings, the length and
+  the check, but no `records`. Without it the result is as before.
+- **No cascade of errors.** A batch is atomic and the CLI lists every rejected op; an op
+  that fails only because an earlier rejected op did not run (a track the failed op would
+  have made: `track: no track "t3"` after a rejected `addTrack`) is not listed on its own:
+  `detail.dependent` counts them under the first rejection (`{count, indexes, note}`).
+
+Acceptance: `packages/audio-core/tests/length.test.ts`: `silence up to the end keeps the
+length`, `silent clips share one buffer of zeros`, `a time within 1 ms past the end is the
+end`, `setLength cuts every track and pads a shorter document with silence`, `a batch that
+lengthens the document says so, and setLength keeps it quiet`;
+`packages/audio-core/tests/gate.test.ts`: `gate silences every track between from and to
+with a fall before and full level at to`, `gate on one track leaves the others and keeps
+the length`, `gate riseMs brings the level back gradually`;
+`packages/audio-core/tests/true-peak.test.ts`: `true peak finds the peak between samples`,
+`loudnessMatch with a true-peak ceiling lands within 0.3 LU and under the ceiling on a peaky
+mix`, `loudnessMatch with a ceiling on a range limits only the range`;
+`packages/audio-core/tests/implicit-target.test.ts`: `loudnessMatch on the mix changes
+overlapping clips once` (with and without the ceiling: clips that overlap are one stretch);
+`packages/cli/tests/audio.test.ts`: `audio apply --quiet gives counts and no records`,
+`audio apply warns when the batch lengthens the sound`, `a failed addTrack reports its
+dependent ops once`; `apps/audio/tests/agent.test.ts`: `silence at the end keeps the
+length in the editor`, `deleting most of a track asks first` (silence and gate count).
 
 ## Linked tabs
 

@@ -6,6 +6,7 @@ import {
   opCatalog,
   sharedHelpers,
   shellEditorShared,
+  synthPrng,
   uiShapes,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -36,6 +37,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (opCatalog.test(path)) return 'op-catalog'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
+  // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
+  if (synthPrng.test(path)) return 'reverb'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component

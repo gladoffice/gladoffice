@@ -74,8 +74,22 @@ const LIMITER_LOOKAHEAD_MS = 5
  * value the average takes covers the frame itself, so no sample ends above the ceiling.
  */
 export function limit(channels: Channels, rate: number, s: LimiterSettings): Channels {
+  const gains = limiterGains(channels, rate, s)
+  const ceiling = fromDb(s.ceilingDb)
+  for (let i = 0; i < gains.length; i++)
+    for (const c of channels) {
+      const v = c[i]! * gains[i]!
+      // float rounding never pushes a sample past the ceiling
+      c[i] = v > ceiling ? ceiling : v < -ceiling ? -ceiling : v
+    }
+  return channels
+}
+
+/** the limiter's gain for each frame (the pre-gain included), without changing the channels */
+export function limiterGains(channels: Channels, rate: number, s: LimiterSettings): Float32Array {
   const length = channels[0]?.length ?? 0
-  if (!length) return channels
+  const gains = new Float32Array(length)
+  if (!length) return gains
   const pre = fromDb(s.gainDb)
   const ceiling = fromDb(s.ceilingDb)
   const ahead = Math.max(1, Math.round((LIMITER_LOOKAHEAD_MS / 1000) * rate))
@@ -110,12 +124,7 @@ export function limit(channels: Channels, rate: number, s: LimiterSettings): Cha
     const mean = sum / Math.min(i + 1, ahead + 1)
     // down at once to the mean, back up with the release
     gain = Math.min(mean, 1 - (1 - gain) * release)
-    const g = Math.min(gain, need[i]!) * pre
-    for (const c of channels) {
-      const v = c[i]! * g
-      // float rounding never pushes a sample past the ceiling
-      c[i] = v > ceiling ? ceiling : v < -ceiling ? -ceiling : v
-    }
+    gains[i] = Math.min(gain, need[i]!) * pre
   }
-  return channels
+  return gains
 }

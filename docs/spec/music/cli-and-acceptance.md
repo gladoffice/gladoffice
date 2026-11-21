@@ -11,18 +11,18 @@ and designs: a `music` command in `packages/cli` and one MCP tool per verb, ever
 running in the CLI process on the same `music-core` the editor uses. Nothing is sent
 anywhere. The loop is the other domains' loop: read → guide → apply → check → render.
 
-| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                                                                  |
-| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                                                      |
-| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                                                             |
-| `music_create`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`) |
-| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM through audio-core's `encodeAudio`, the encode path the app's export uses; stereo CBR 192 kbit/s, or `kbps` where `renderMusic` is given one), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF                                |
-| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                                                          |
-| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                                                             |
-| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                                                    |
-| `convert`              | `convert <file> --to musicxml\|mid\|abc\|gladmusic`                                                                                           | `.gladmusic` → MusicXML (`.musicxml`), MIDI (`.mid`) or ABC (`.abc`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi`, `.abc` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                                        |
-| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                                                           |
+| MCP tool               | Command                                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `music_read`           | `music read <file> [--section id]`                                                                                                            | A one-line summary (title, tempo, key, meter, sections, bars, tracks, seconds, issues) and the score text the in-app AI reads (`scoreText`, now in `music-core`)                                                                                                                                                                                                                                                                                                                         |
+| `music_apply`          | `music apply <file> --ops <file\|-> [--dry-run] [--out p] [--force]`                                                                          | One atomic batch of `applyMusicOps`: every op of the catalog; a rejected op answers the other `*_apply` tools' envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`); `detail.check` counts the checker's findings after the batch                                                                                                                                                                                                             |
+| `music_check`          | `music check <file>`                                                                                                                          | `checkScore` as the shared check envelope (`issues[]` with `code`, `level`, `path` "section a bar 3", `message`; `counts`; `checks`); a file that does not parse is one `parse` error                                                                                                                                                                                                                                                                                                    |
+| `music_create`         | `music create --out <p> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G \| Am F"] [--style s] [--abc f]`                         | A new song from the editor's starter (`apps/music/src/starter.ts`): eight bars C–G–Am–F twice, or the given chords (one bar per chord, or bars split by `\|` with their chords spread over the beats); key, tempo and meter through `set_global`; `style` is `pop` (the starter's band), `ballad`, `ambient` or `piano`, each an op batch on the starter; or the song from ABC notation (`--abc`)                                                                                        |
+| `music_render`         | `music render <file> --out <p> [--format f] [--bits 16\|24] [--start s] [--end s]`                                                            | Audio rendered with the editor's synthesizer and master: WAV 16/24-bit, MP3 (the editor's `rusty_mp3` WASM through audio-core's `encodeAudio`, the encode path the app's export uses; stereo CBR 192 kbit/s, or `kbps` where `renderMusic` is given one), FLAC 24-bit (16 with `--bits 16`), and the score as PDF, SVG or PNG (Score PDF and image; `--no-accompaniment` leaves the auto tracks out). `detail` has seconds, sample rate, peak and RMS in dBFS for audio, pages for a PDF |
+| `music_harmonize`      | `music harmonize <file> --section id [--bar n] [--to-bar n] [--track id] [--voice n]`                                                         | `suggestChords`: one chord per slot with its degree, score and up to three alternatives; nothing is written (`harmonize` and `set_chord` ops apply them)                                                                                                                                                                                                                                                                                                                                 |
+| `music_library_search` | `music search [query] [--style l] [--mood l] [--use l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--limit n] [--lang x]` | The library view's search and filters (`queryLibrary`, music-library.md › Agent tools): lists are comma-separated, a piece matching any value of each                                                                                                                                                                                                                                                                                                                                    |
+| `music_library_open`   | `music open <id> --out <p> [--force]`                                                                                                         | Copies a library piece into a new `.gladmusic`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `convert`              | `convert <file> --to musicxml\|mid\|abc\|gladmusic`                                                                                           | `.gladmusic` → MusicXML (`.musicxml`), MIDI (`.mid`) or ABC (`.abc`); `.musicxml`, `.mxl`, `.xml`, `.mid`, `.midi`, `.abc` → `.gladmusic`. The import or export report is `detail.report` and a `music_deviations` warning                                                                                                                                                                                                                                                               |
+| `guide`                | `guide music [group\|op]`                                                                                                                     | The op groups (notes, expression, lyrics, clipboard, harmony, structure, tracks, sound, song) and each op's typed fields, generated from the zod schemas `applyMusicOps` validates with                                                                                                                                                                                                                                                                                                  |
 
 - `info` on a `.gladmusic` gives the `music read` summary (title, tempo, key, meter,
   sections, bars, tracks, issues), as for the other formats (2026-10-28).
@@ -92,6 +92,80 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
   (`packages/cli/tests/mcp.test.ts`)
 - `the MCP server lists the same tools as the in-app catalog`
   (`packages/cli/tests/agent-catalog-parity.test.ts`, now with music)
+
+## Film timing: anchors, bar times and clean stops (sound tools, 2026-11-21)
+
+Owner-approved Alpha work (2026-11-21) from the stage 2 run 07 (an anchor table of a matched
+cut: a score written by hand with 5/8 and 6/8 bars, a ritardando bar and a rest bar so every
+cut is on a downbeat; the bar times learnt by rendering a click track). Time is in seconds
+from the score's start.
+
+- **`music_conform`** (`music conform [file] --anchors <json|file> [--pulse s] [--tempo bpm]
+[--apply] [--out p] [--force]`; `conformPlan(anchors, options)` in
+  `packages/music-core/src/conform.ts`, pure): a bar plan from the film's anchors
+  `[{t, role: "hit"|"accent"|"stop", silenceBefore?}]`.
+  - The pulse is an eighth note. Given `pulse` (s) or `tempo` (quarter notes a minute, pulse =
+    30 / tempo), it is used; otherwise it is the longest pulse, with a tempo from 60 to 180,
+    on whose grid from the first anchor the most anchors sit within 2 ms (`grid`).
+  - Bars count eighths, grouped in 2s and 3s with the 3s last (4 = 2+2, 5 = 2+3, 6 = 3+3,
+    7 = 2+2+3, 8 = 2+3+3), at most 8 eighths a bar (a longer span is several bars). Every
+    `hit` starts a bar; a hit less than 4 eighths after the bar's start, and every `accent`,
+    starts a group inside it (an accent one eighth from a group start cannot, and says so).
+    A pickup bar (or bars) runs from 0 s to the first anchor; one closing bar of 6 eighths
+    follows the last anchor.
+  - An anchor off the grid (a `hit` or `stop`, such as a lock-up at 11.9467 s): the bar before
+    it slows (a ritardando bar: its tempo is computed so the next bar line lands on the
+    anchor), and the grid goes on from it. `silenceBefore` (s) puts a rest bar of that length
+    right before the anchor; its section gets `set_section_mix {cutTails: true}` so the
+    gap is silent (Format › set_section_mix), and with `file` the score's auto tracks rest
+    there (`set_track_pattern {pattern: null}`), since they would go on with the chord. On the grid within 2 ms, a span's tempo is set so
+    its bar lines are exact.
+  - The answer: `pulse`, `tempo`, per bar its number, section, start and end seconds, time
+    signature, grouping, tempo, `rest` and `rit` flags and its anchors (`beat`: the eighth of
+    the bar, from 1; `group`: the group it starts, or none; `errorMs`), and `ops`: the
+    `music_apply` batch that writes the plan as new sections (`cue1`, `gap1`, `cue2`… or the
+    next free ids; bars added, `set_bar` time signature and tempo where they change, the form
+    set to them; the score's other sections stay in the file, out of the form). Without
+    `file` the ops are for a new score (`music_create`); with `apply` (and `file`) they are
+    applied as one atomic batch (all ops or none), in place or to `out`, and `detail.check` counts the
+    checker's findings, as `music_apply`. Every anchor's error is 0 by construction (tempo
+    stored to 6 decimals: under 0.001 ms over a minute).
+  - Anchors not increasing, a `t` below 0, a role outside the three, a `silenceBefore` longer
+    than the span before its anchor or a tempo outside 20-300 BPM are refused with the anchor's
+    index and `reason: "invalid_argument"`.
+- **`music_read` timeline** (`music read --timeline`, MCP `timeline: true`;
+  `scoreTimeline(doc)` in `packages/music-core/src/conform.ts`): each played bar in form
+  order (repeats written out) with its section, bar, start second, tempo at its start and
+  meter, one line each (`3 a/3 3.000 s 6/8 100 bpm`), plus the score's end second; JSON in
+  `detail.timeline`. Without the flag the summary gives only the score's length in seconds.
+- **`music_render` end.** Without `end`, a render stops at the score's end (its last bar
+  line) with a 20 ms fade (`RENDER_END_FADE_SECONDS`), so a 2-bar score of 4 s renders 4 s, not
+  7 s with the reverb tail; `tail: true` (`--tail`) keeps the release and reverb tail as
+  before. `end` renders exactly to that second, as before.
+- **`music_apply` cascades and quiet.** An op rejected only because an earlier op of the batch
+  was rejected (it names a track or section id the earlier `add_track`, `add_section` or
+  `duplicate_*` op would have made) is not reported on its own: the root failure says
+  `N later ops refer to it` with their indexes (`dependents`), and `detail.batch` still
+  counts them as failed. `quiet: true` (`--quiet`) leaves out `detail.records` (one line per
+  op) and gives `detail.applied` counts by op name instead.
+
+Acceptance (`packages/music-core/tests/conform.test.ts` for the planner and the timeline,
+`packages/cli/tests/music-conform.test.ts` for the commands):
+
+- `conform finds the 0.3 s pulse of the stage 2-07 anchors and puts every hit on a downbeat`
+- `conform puts close hits and accents on group starts of 2+3 bars`
+- `conform reaches an off-grid stop with a ritardando bar and a rest bar of silenceBefore`
+- `conform plan written with its ops lands every anchor within 0.1 ms of the score's bar times`
+- `conform takes a given pulse or tempo and groups long spans into bars of at most 8 eighths`
+- `conform refuses anchors that do not increase, unknown roles and a silence longer than its span`
+- `scoreTimeline gives each played bar's start second, tempo and meter in form order`
+- `music conform prints the plan and its ops and writes nothing without --apply`
+- `music conform --apply writes the plan into the file atomically`
+- `mcp music_conform plans and applies over the protocol` (`packages/cli/tests/mcp-workflows-music.test.ts`)
+- `music read --timeline lists each bar's start second`
+- `music render without --end stops at the score's end with a short fade; --tail keeps the tail`
+- `music apply reports a cascade failure once with the count of later ops that refer to it`
+- `music apply --quiet gives counts instead of per-op records`
 
 ## Performance (measured)
 
@@ -238,6 +312,7 @@ Decided by the owner, not built yet:
 - `music ops set_bar_notes pads a short bar with rests`
 - `music ops set_bar_notes refuses an overfull bar and says how many beats are free`
 - `music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got`
+- `music ops set_bar_notes takes MIDI numbers as set_note and paste do` (the refusal names both forms)
 - `music ops set_bar_notes refuses text past the section's end`
 - `music score text round-trips through set_bar_notes over the test fixtures`
 - `music ops paste takes note names and duration strings in a clip`
