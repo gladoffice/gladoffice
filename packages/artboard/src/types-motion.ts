@@ -50,4 +50,18 @@ export interface FilmSettings {
    * most −1 dBTP (docs/spec/video.md, 4, Loudness); absent: off
    */
   loudness?: number
+  /** light that glows over the whole frame (motion/film-post.md, 11.8); absent: off */
+  bloom?: FilmBloom
+}
+
+/** a film's bloom (docs/spec/motion/film-post.md, 11.8); an absent field is its default */
+export interface FilmBloom {
+  /** 0–0.95; absent 0.6: a channel above it blooms */
+  threshold?: number
+  /** 2–48, the near level's blur in output px of a 1080-line frame; absent 12 */
+  radius?: number
+  /** 0–2; absent 0.2 */
+  gain?: number
+  /** the gain keyframed on the film's clock (ms), at most 64; with keys `gain` is not used */
+  keys?: { at: number; value: number; ease?: string }[]
 }

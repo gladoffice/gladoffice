@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createShape, docFromTemplate } from '../utils/factory'
 import type { Template } from '../types'
 import type { ArtboardDocument } from '../types'
-import { FILM_DEFAULTS, filmOf, hasLook } from './film'
+import { BLOOM_KEYS, FILM_DEFAULTS, filmOf, hasLook } from './film'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 
 const video = (film?: unknown): ArtboardDocument =>
@@ -47,6 +47,37 @@ describe('film settings', () => {
     expect(hasLook(f)).toBe(true)
     expect(filmOf(video({ motionBlur: false })).motionBlur).toBe(false)
     expect(filmOf(video('broken'))).toEqual(FILM_DEFAULTS)
+  })
+
+  it("bloom is off unless set and a file's bloom is clamped, its keys sorted and capped", () => {
+    expect(filmOf(video()).bloom).toBeNull()
+    expect(filmOf(video({ bloom: 'on' })).bloom).toBeNull()
+    expect(filmOf(video({ bloom: {} })).bloom).toEqual({
+      threshold: 0.6,
+      radius: 12,
+      gain: 0.2,
+      keys: [],
+    })
+    const keys = Array.from({ length: 80 }, (_, i) => ({ at: (80 - i) * 10, value: 9 }))
+    const b = filmOf(
+      video({
+        bloom: {
+          threshold: 1,
+          radius: 0,
+          gain: '1',
+          keys: [...keys, { at: 'x', value: 1 }, null, { at: -5, value: 0.3, ease: 'ease-out' }],
+        },
+      }),
+    ).bloom!
+    expect(b).toMatchObject({ threshold: 0.95, radius: 2, gain: 0.2 })
+    expect(b.keys).toHaveLength(BLOOM_KEYS)
+    expect(b.keys[0]).toEqual({ at: 0, value: 0.3, ease: 'ease-out' })
+    expect(b.keys[1]).toEqual({ at: 10, value: 2 })
+    expect(b.keys.every((k, i) => !i || k.at >= b.keys[i - 1]!.at)).toBe(true)
+    // bloom alone is not the look (the grade, wash, vignette and grain)
+    expect(hasLook(filmOf(video({ bloom: {} })))).toBe(false)
+    // another kind keeps the field and ignores it
+    expect(filmOf({ ...video({ bloom: {} }), kind: 'deck' }).bloom).toBeNull()
   })
 
   it('a video template gives its film settings to the document made from it', () => {

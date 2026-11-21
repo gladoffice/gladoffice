@@ -127,8 +127,9 @@ survives save and reopen`, `a malformed at or one on another trigger is dropped 
 step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
 every start`, `PowerPoint gets at steps as a chain`.
 - **Film post** (2026-11-15). `ArtboardDocument.film` (motion blur in the MP4 and WebM
-  export, on by default; one grade, vignette and grain over every frame) and
-  `ElementBase.motionBlur: false`: [motion/film-post.md](motion/film-post.md).
+  export, on by default; one grade, vignette and grain over every frame; an opt-in bloom
+  with keyframable gain, 2026-11-21) and `ElementBase.motionBlur: false`:
+  [motion/film-post.md](motion/film-post.md) (bloom: 11.8).
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Motion: film post (motion blur, one grade and grain)
+# Motion: film post (motion blur, one grade and grain, bloom)
 
 Part of [motion.md](../motion.md).
 
@@ -31,7 +31,8 @@ never breaks an export.
 | `temperature` | −1–1            | 0       | warm (+) or cool (−) light: channel gains multiplied over the frame (11.3)     |
 | `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 % |
 | `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                   |
-| `loudness`    | −24–−10 (LUFS)  | off     | the export's mix normalised to it, true peak at most −1 dBTP (video.md, 4)    |
+| `loudness`    | −24–−10 (LUFS)  | off     | the export's mix normalised to it, true peak at most −1 dBTP (video.md, 4)     |
+| `bloom`       | object          | off     | light that glows over the whole frame, in two levels (11.8)                    |
 
 **Default: motion blur is on for every video** (absent `motionBlur`), new or old: the rule
 is that fast moves need blur, still and slow layers cost nothing (11.2), and an author who
@@ -133,7 +134,7 @@ HyperFrames' `frameCss`).
 ### 11.5 AI ops and the validator
 
 - `setFilm {motionBlur?, shutter?, samples?, brightness?, contrast?, saturation?,
-temperature?, grain?, vignette?, loudness?, sharp?}` in the video op group (`agent/video-film.ts`,
+temperature?, grain?, vignette?, loudness?, bloom?, sharp?}` in the video op group (`agent/video-film.ts`,
   registered with `agent/video-ops.ts`): the fields given are set (null removes one, back
   to its default); out-of-range values are rejected with the range. `sharp` lists the
   elements kept sharp (`motionBlur: false` on exactly those; `[]` clears every opt-out).
@@ -211,3 +212,85 @@ Unit tests (`export/video/blur.test.ts`, `export/video/look.test.ts`, `video/fil
 - `the keyframes effect samples brightness and saturate`
 - `setFilm sets and resets the film settings and rejects out-of-range values`
 - `the validator accepts film settings and rejects unknown or out-of-range ones`
+
+Bloom (11.8; `video/film.test.ts`, `video/bloom.test.ts`, `export/video/bloom.test.ts`,
+`agent/video-ops.test.ts`, `packages/templates/src/motion-validate.test.ts`, E2E
+`e2e/web/video-export.spec.ts`):
+
+- `bloom is off unless set and a file's bloom is clamped, its keys sorted and capped`
+- `the bloom's gain eases between its keys and holds outside them`
+- `the far level is three times smaller and blurred wider than the near one`
+- `the export adds the bloom in one scaled lighter copy of a quarter-size glow`
+- `the bloom pass draws the same calls every time and follows its gain keys`
+- `a film with bloom carries it into the export job, in every format`
+- `the preview's bloom filter has the export's threshold, blur and gain`
+- `setFilm sets, merges and removes the bloom and rejects out-of-range values`
+- `a film with bloom exports with its bright pixels spread and its gain keys followed`
+
+### 11.8 Bloom (2026-11-21)
+
+Owner request after the OpenMotion comparison (`tmp/openmotion-compare/DISSECTION.md` §B,
+films 01, 02 and 07: bloom at 480 × 270 and 160 × 90, gains 0.16 to 0.22; `REPORT.md` §6C).
+A glow over the whole frame from its bright parts, as light on film or a lens spreads:
+one post pass a frame, not a blur per element (a blurred large shape is redrawn every frame
+and once made exports time out: `tmp/video-v4/LESSONS.md`).
+
+- **The document.** `film.bloom?: { threshold?, radius?, gain?, keys? }`, off when absent.
+  `threshold` 0–0.95 (default 0.6): a channel brighter than it blooms, by how far it is
+  above it (`(c − threshold) / (1 − threshold)`, each of red, green and blue, so a
+  coloured light blooms in its colour). `radius` 2–48 (default 12): the near level's blur,
+  output px of a 1080-line frame (it scales with the frame's height). `gain` 0–2 (default
+  0.2): how strongly the glow is added. `keys`: the gain keyframed, at most 64 keys
+  `{ at, value, ease? }`, `at` ms on the film's clock (the export's frame time, the
+  preview's playhead), `value` 0–2: between two keys the gain eases with the first key's
+  `ease` (an easing id of the motion engine, `easing()`; absent linear), before the first and
+  after the last it holds; with keys, `gain` is not used. A flash raising the glow: keys
+  `0.2` at the hit, `0.28` one frame later and back to `0.2` 200 ms after. The reader
+  (`filmOf`) clamps the numbers, drops a key that is not a finite `at` and `value`, sorts
+  the keys by `at` and keeps the first 64.
+- **The levels.** Two, as in the reference films (480 × 270 and 160 × 90 at 1080p, blurs 3
+  and 2.2 px there): the near level a blur of σ `radius × height / 1080` output px, the far
+  level `2.2 ×` wider; their sum times the gain is the glow, added over the frame. Their
+  numbers (`bloomSigmas`, `bloomGain`) are in `video/bloom.ts`, pure, shared by the export
+  and the preview.
+- **In the export** (`export/video/bloom.ts`, from the frame loop, `run.ts`): once a frame,
+  on the canvas the frame was drawn on (every scene, transition and blurred layer; with a
+  grade, the one aside, so the grade takes the glow too; under the captions), all in canvas
+  operations, nothing read back (a read-back stalls a GPU; 2026-11-21, a pixel pass in
+  JavaScript at the quarter size measured 3 to 5 times the canvas pass without a GPU):
+  1. the frame made a quarter of its size in two halvings (smoothed: each pixel the average
+     of 4 × 4, so a thin bright line is not skipped);
+  2. the bright pass there: a copy aside with the threshold's grey drawn over it with
+     `darken` (`min(c, threshold)`), taken from the picture with `difference`
+     (`max(0, c − threshold)`), each channel;
+  3. the near level: the bright pass through `brightness(1 / (1 − threshold)) blur(σ / 4)`,
+     at the gain (`globalAlpha`);
+  4. the far level: the near level made a twelfth of the frame and blurred on to the far σ
+     (`blur(√(σ_far² − σ_near²) / 12)`: blurs add as squares), added to the near level with
+     `lighter`;
+  5. the sum drawn over the frame once with `lighter`, made full size by the canvas
+     (smoothed); a gain above 1 draws it a second time at the rest.
+     MP4, WebM, the real-time recorder, GIF, APNG and animated WebP alike (it is part of the
+     picture). The module loads with `import()` only for a film with bloom. The same film and
+     moment make the same canvas calls (the unit tests hash them); the pixels are the browser's
+     canvas.
+- **In the preview** (the preview stage and `render --time`). The stage draws the DOM, whose
+  pixels a script cannot read back, so the same numbers run as an SVG filter on the scenes'
+  wrapper, before the grade (`filter: url(#…) brightness(…)…`): `feComponentTransfer` (the
+  same linear bright pass per channel), two `feGaussianBlur` at the two levels' σ in stage
+  px, and `feComposite arithmetic` adding them times the gain; no downsampling (the GPU
+  blurs at full size). The gain follows its keys at the playhead. The filter's markup comes
+  from `video/bloom.ts` (`bloomFilter`), loaded with `import()` only when the film has
+  bloom. The picture is the export's within the levels' resampling: the same threshold, σ
+  and gain (see-through outside the frame, as the canvas blur); the export's small copies
+  only soften the glow's finest detail.
+- **Not carried** by the HTML, HyperFrames and Remotion exports (as the rest of the look).
+- **Cost** (2026-11-21, a 1920 × 1080 OffscreenCanvas in headless Chromium, the pass alone,
+  ms a frame): with the GPU (ANGLE) within the measurement's noise (under 2); without a GPU
+  80 to 130 on this machine under a load of 25 to 50, where the grade's one filtered copy
+  (11.6: 26 on a quiet machine) measured 190 to 215 in the same runs: the bloom costs
+  0.5 to 0.6 of the grade, about 14 ms on the quiet machine; at a load of 8, 47 to 54 (the
+  grade 78 to 103). Budget: at most +30 ms a 1080p frame. The template film (Lantern Keep's
+  first two scenes, 193 frames at 1080p30, MP4, headless without a GPU, candidate build of
+  batch 36): 594 s and 315 s without bloom, 336 s and 244 s with it (runs alternated): the
+  machine's load moves an export by minutes, the bloom by less than that shows.
