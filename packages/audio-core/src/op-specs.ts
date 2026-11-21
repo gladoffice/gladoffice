@@ -7,6 +7,7 @@ import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { EQ_BANDS } from './effects'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
+import { SOUND_OPS } from './ops-sound'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -98,18 +99,6 @@ const BASE_OPS = {
     note: 'Add a sound file after the end of the track.',
     fields: { track, file },
     required: ['file'],
-  },
-  insertSound: {
-    group: 'edit',
-    note: "Insert a built-in sound effect (`sound`, its id) as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. In a document without tracks it goes on a new track named `name` (default: the sound's name).",
-    fields: {
-      sound: { type: 'string', description: "the sound effect's id" },
-      track,
-      at: num('where, seconds', 0),
-      name: { type: 'string', description: "the new track's name, when there is no track" },
-    },
-    required: ['sound'],
-    example: '{"op":"insertSound","sound":"whoosh","at":3.5}',
   },
   tts: {
     group: 'edit',
@@ -254,6 +243,7 @@ export const OPS = {
   ...BASE_OPS,
   ...withRange(LAZY_EFFECTS),
   ...(LABEL_OPS satisfies Record<string, OpSpec>),
+  ...(SOUND_OPS satisfies Record<string, OpSpec>),
 }
 
 export type AudioOpName = keyof typeof OPS
@@ -263,7 +253,12 @@ export const GROUPS: { name: string; summary: string }[] = [
   {
     name: 'edit',
     summary:
-      'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, speech, silence',
+      'selection, clipboard, delete, trim, split, crossfade, join, speech, silence',
+  },
+  {
+    name: 'sound',
+    summary:
+      'sound effects placed by seconds: built-in ones (insertSound) and synthesized ones (insertSynth)',
   },
   {
     name: 'level',

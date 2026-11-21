@@ -32,11 +32,10 @@ import {
   removeSilence,
   reverse,
 } from './effects'
-// types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
-import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { mix } from './mix'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
+import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
@@ -244,6 +243,8 @@ export interface AudioOpModules {
   pitch?: typeof import('./stretch').pitch
   /** the synthesizer and its list of sounds, for insertSound */
   sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
+  /** places insertSound's and insertSynth's sounds (./sound-place) */
+  place?: typeof import('./sound-place').applySoundOp
   files?: Map<string, Channels>
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
@@ -499,19 +500,13 @@ function applyOne(state: State, op: AudioOp): string {
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
     case 'insertSound': {
-      const sfx = need(state.modules.sfx, op)
-      const id = op.sound as SfxId
-      if (!sfx.SFX_IDS.includes(id)) {
-        const guess = didYouMean(id, [...sfx.SFX_IDS])
-        throw new OpError(
-          `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${sfx.SFX_IDS.join(', ')}`,
-          'op_rejected',
-          { ...(guess ? { did_you_mean: guess } : {}), usage: usageOf(op.op) },
-        )
-      }
-      // a copy: the synthesizer keeps its render, and the document owns its samples
-      const target = insertMono(state, op, sfx.renderSfx(id, rate).slice(), sfx.sfxInfo(id).label)
-      return `inserted ${id} (${seconds(state.selection.end - state.selection.start, rate)} s) at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}`
+      const place = need(state.modules.place, op)
+      return place(state, op, {
+        trackOf: (o) => trackOf(state, o),
+        nameOf: (id) => nameOf(doc, id),
+        usageOf: (o) => usageOf(o.op),
+        insertMono: (o, mono, fallback) => insertMono(state, o, mono, fallback),
+      })
     }
     case 'tts': {
       const spoken = state.modules.speech?.(op)
@@ -743,6 +738,7 @@ export async function applyAudioOps(
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
+  if ([...names].some(isSoundOp)) modules.place = (await import('./sound-place')).applySoundOp
   for (const name of names)
     if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
   if (names.has('tempo') || names.has('pitch')) {
