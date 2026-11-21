@@ -227,12 +227,49 @@ export function filmProblems(film) {
     const range = FILM_RANGES[key]
     if (key === 'motionBlur') {
       if (typeof v !== 'boolean') out.push('film.motionBlur must be true or false')
-    } else if (!range) out.push(`film: unknown field "${key}"`)
+    } else if (key === 'bloom') out.push(...bloomProblems(v))
+    else if (!range) out.push(`film: unknown field "${key}"`)
     else if (
       !(Number.isFinite(v) && v >= range[0] && v <= range[1]) ||
       (key === 'samples' && !Number.isInteger(v))
     )
       out.push(`film.${key} must be a number in ${range[0]}–${range[1]}`)
+  }
+  return out
+}
+
+// a film's bloom (BLOOM_RANGES and BLOOM_KEYS in packages/artboard/src/video/film.ts;
+// docs/spec/motion/film-post.md, 11.8)
+const BLOOM_RANGES = { threshold: [0, 0.95], radius: [2, 48], gain: [0, 2] }
+const BLOOM_KEYS = 64
+
+/** what is wrong with a film's `bloom` */
+function bloomProblems(bloom) {
+  if (!bloom || typeof bloom !== 'object' || Array.isArray(bloom))
+    return ['film.bloom must be an object {threshold?, radius?, gain?, keys?}']
+  const out = []
+  for (const [key, v] of Object.entries(bloom)) {
+    const range = BLOOM_RANGES[key]
+    if (key === 'keys') {
+      if (!Array.isArray(v) || v.length > BLOOM_KEYS) {
+        out.push(`film.bloom.keys must be a list of at most ${BLOOM_KEYS} keys`)
+        continue
+      }
+      v.forEach((k, i) => {
+        const ok =
+          k &&
+          typeof k === 'object' &&
+          Number.isFinite(k.at) &&
+          k.at >= 0 &&
+          Number.isFinite(k.value) &&
+          k.value >= 0 &&
+          k.value <= 2 &&
+          (k.ease === undefined || typeof k.ease === 'string')
+        if (!ok) out.push(`film.bloom.keys ${i} must be {at ≥ 0, value 0–2, ease?}`)
+      })
+    } else if (!range) out.push(`film.bloom: unknown field "${key}"`)
+    else if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
+      out.push(`film.bloom.${key} must be a number in ${range[0]}–${range[1]}`)
   }
   return out
 }

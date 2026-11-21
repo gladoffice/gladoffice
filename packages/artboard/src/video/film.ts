@@ -4,10 +4,13 @@
 // at their defaults; only a video document reads them. And the look's numbers and CSS (10.3).
 // Pure.
 import { fnv1a, mulberry32 } from '../animation/random'
-import type { ArtboardDocument, FilmSettings } from '../types'
+import type { ArtboardDocument, FilmBloom, FilmSettings } from '../types'
 
-/** the film post's settings, filled in (the loudness is the mix's: video.md, 4) */
-export type Film = Required<Omit<FilmSettings, 'loudness'>>
+/** a film's bloom, filled in: its keys sorted by time (11.8) */
+export type Bloom = Required<Omit<FilmBloom, 'keys'>> & { keys: NonNullable<FilmBloom['keys']> }
+
+/** the film post's settings, filled in (the loudness is the mix's: video.md, 4); bloom null: off */
+export type Film = Required<Omit<FilmSettings, 'loudness' | 'bloom'>> & { bloom: Bloom | null }
 
 /** each number's range and default */
 export const FILM_RANGES = {
@@ -19,12 +22,25 @@ export const FILM_RANGES = {
   temperature: [-1, 1, 0],
   grain: [0, 1, 0],
   vignette: [0, 1, 0],
-} as const satisfies Record<Exclude<keyof FilmSettings, 'motionBlur' | 'loudness'>, readonly number[]>
+} as const satisfies Record<
+  Exclude<keyof FilmSettings, 'motionBlur' | 'loudness' | 'bloom'>,
+  readonly number[]
+>
+
+/** the bloom's ranges and defaults (11.8); a key's value has the gain's range */
+export const BLOOM_RANGES = {
+  threshold: [0, 0.95, 0.6],
+  radius: [2, 48, 12],
+  gain: [0, 2, 0.2],
+} as const satisfies Record<Exclude<keyof FilmBloom, 'keys'>, readonly number[]>
+/** the most gain keys a bloom keeps */
+export const BLOOM_KEYS = 64
 
 export type FilmNumber = keyof typeof FILM_RANGES
 
 export const FILM_DEFAULTS: Film = {
   motionBlur: true,
+  bloom: null,
   ...(Object.fromEntries(Object.entries(FILM_RANGES).map(([k, r]) => [k, r[2]])) as Record<
     FilmNumber,
     number
@@ -42,7 +58,35 @@ export function filmOf(doc: Pick<ArtboardDocument, 'kind' | 'film'>): Film {
     if (typeof v === 'number' && Number.isFinite(v)) out[key] = Math.min(hi!, Math.max(lo!, v))
   }
   out.samples = Math.round(out.samples)
+  out.bloom = bloomOf(raw.bloom)
   return out
+}
+
+const clampTo = (v: unknown, [lo, hi, rest]: readonly number[]) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(hi!, Math.max(lo!, v)) : rest!
+
+/** a file's bloom, clamped (11.8): null when absent or not an object */
+function bloomOf(raw: unknown): Bloom | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const b = raw as Record<string, unknown>
+  const keys = (Array.isArray(b.keys) ? b.keys : [])
+    .filter(
+      (k): k is { at: number; value: number; ease?: unknown } =>
+        !!k && Number.isFinite(k.at) && Number.isFinite(k.value),
+    )
+    .map((k) => ({
+      at: Math.max(0, k.at),
+      value: clampTo(k.value, BLOOM_RANGES.gain),
+      ...(typeof k.ease === 'string' ? { ease: k.ease } : {}),
+    }))
+    .sort((a, c) => a.at - c.at)
+    .slice(0, BLOOM_KEYS)
+  return {
+    threshold: clampTo(b.threshold, BLOOM_RANGES.threshold),
+    radius: clampTo(b.radius, BLOOM_RANGES.radius),
+    gain: clampTo(b.gain, BLOOM_RANGES.gain),
+    keys,
+  }
 }
 
 /** whether the film has a look to draw over its frames (a grade, a wash, a vignette, grain) */
