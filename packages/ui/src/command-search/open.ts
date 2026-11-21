@@ -52,13 +52,22 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   // where the person was working: a command that runs acts there (a text selection, a shape)
   const previous = button.ownerDocument.activeElement as HTMLElement | null
   stylesOnce(button, 'data-gladoffice-command-search', css)
-  const [strings, source] = await Promise.all([searchStrings.stringsFor(lang), provider()])
-  const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
-  const shared = sharedCommands(group, strings.quickAccess)
-  const sharedIds = new Set(shared.map((command) => command.id))
-  const entries = buildIndex([...own, ...shared], aliases)
+  const strings = await searchStrings.stringsFor(lang)
   // closed meanwhile (another search opened, or the editor went away)
   if (current || !group.isConnected) return
+  // the popover opens at once and takes what is typed; the index follows (an editor may draw
+  // a ribbon tab off screen to read it)
+  const ready = (async () => {
+    const source = await provider()
+    const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
+    const shared = sharedCommands(group, strings.quickAccess)
+    return {
+      source,
+      sharedIds: new Set(shared.map((command) => command.id)),
+      entries: buildIndex([...own, ...shared], aliases),
+      recent: recentFor(source.editor),
+    }
+  })()
 
   const host = button.ownerDocument.createElement('div')
   host.className = 'gladoffice-command-search-host'
@@ -67,20 +76,11 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     target: host,
     props: {
       anchor: button,
-      entries,
-      recent: recentFor(source.editor),
+      index: ready,
       strings,
       lang,
-      onact: (command: SearchCommand) => {
-        close(false)
-        remember(source.editor, command.id)
-        void show(command)
-      },
-      onrun: (command: SearchCommand) => {
-        close(false)
-        remember(source.editor, command.id)
-        void run(command)
-      },
+      onact: (command: SearchCommand) => act(command, show),
+      onrun: (command: SearchCommand) => act(command, run),
     },
   })
   const panel = host.firstElementChild as HTMLElement
@@ -111,8 +111,16 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   await frame()
   field.focus()
 
+  /** A row was chosen (its rows exist once the index is ready): show it or run it. */
+  async function act(command: SearchCommand, then: (command: SearchCommand) => Promise<void>) {
+    close(false)
+    remember((await ready).source.editor, command.id)
+    await then(command)
+  }
+
   /** The command's control, opened where it lives (a menu, a ribbon tab, a More menu). */
-  function locate(command: SearchCommand) {
+  async function locate(command: SearchCommand) {
+    const { source, sharedIds } = await ready
     return sharedIds.has(command.id) ? revealShared(group, command.id) : source.reveal(command.id)
   }
 

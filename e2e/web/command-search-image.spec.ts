@@ -22,7 +22,7 @@ async function open(page: Page): Promise<Locator> {
 
 /** types `query` in the open search and waits for its rows */
 async function search(root: Locator, query: string): Promise<void> {
-  const field = root.locator('.gladoffice-command-search-field')
+  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
   await expect(field).toBeFocused()
   await field.fill(query)
   await expect(root.locator('.gladoffice-command-search-list [role="option"]').first()).toBeVisible()

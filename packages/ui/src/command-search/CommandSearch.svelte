@@ -14,8 +14,7 @@
 
   let {
     anchor,
-    entries,
-    recent,
+    index,
     strings,
     lang,
     onact,
@@ -23,9 +22,8 @@
   }: {
     /** the quick-access button */
     anchor: HTMLElement
-    entries: readonly IndexEntry[]
-    /** recently used command ids, most recent first */
-    recent: readonly string[]
+    /** the editor's commands and its recently used ids (most recent first), when read */
+    index: Promise<{ entries: readonly IndexEntry[]; recent: readonly string[] }>
     strings: SearchStrings
     lang: string
     /** a row was chosen: show the command */
@@ -38,7 +36,11 @@
   let query = $state('')
   let active = $state(0)
   let list = $state<HTMLElement>()
-  const results = $derived(search(entries, query, recent))
+  let loaded = $state.raw<{ entries: readonly IndexEntry[]; recent: readonly string[] }>()
+  $effect(() => {
+    void index.then((value) => (loaded = value))
+  })
+  const results = $derived(loaded ? search(loaded.entries, query, loaded.recent) : [])
   const language = $derived(isLang(lang) ? lang : 'en')
   const runTip = $derived(`${strings.runCommand} (${platformShortcuts('⇧↩', language)})`)
   /** Run is offered on a command that acts at once and can now */
@@ -89,6 +91,7 @@
   class="gladoffice-command-search"
   role="dialog"
   aria-label={strings.search}
+  aria-busy={loaded ? undefined : 'true'}
   popover="manual"
   {@attach (node: HTMLElement) => {
     node.showPopover?.()
@@ -157,7 +160,7 @@
         {/if}
       </div>
     {:else}
-      <div class="gladoffice-command-search-empty">{strings.noResults}</div>
+      {#if loaded}<div class="gladoffice-command-search-empty">{strings.noResults}</div>{/if}
     {/each}
   </div>
 </div>

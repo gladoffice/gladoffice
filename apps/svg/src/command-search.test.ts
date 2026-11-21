@@ -192,7 +192,7 @@ describe('command search', () => {
     const before = editor.document.project
     view.container.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click()
     const field = await vi.waitFor(() => {
-      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search-field')
+      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
       if (!found) throw new Error('no search field')
       return found
     }, LOAD)

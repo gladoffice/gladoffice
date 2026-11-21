@@ -164,6 +164,7 @@ const DIRECT: string[] = [
   'ribbon.review.comments',
   'ribbon.signatures.trustStore',
   'ribbon.tabs.edit',
+  'shortcuts.list',
   'status.facingPages',
   'status.nextPage',
   'status.night',
@@ -193,6 +194,8 @@ const DIRECT: string[] = [
   'tool.strikeout',
   'tool.textbox',
   'tool.underline',
+  'zoom.fit-page',
+  'zoom.fit-width',
   'zoom.in',
   'zoom.out',
 ];
@@ -222,7 +225,9 @@ async function open() {
   statusBar = flushSync(() => mount(StatusBar, { target: view.container }));
   view.container.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click();
   const field = () =>
-    view.container.querySelector<HTMLInputElement>('.gladoffice-command-search-field');
+    view.container.querySelector<HTMLInputElement>(
+      '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+    );
   await vi.waitFor(() => expect(field()).toBeTruthy(), { timeout: 10000 });
   return { view, field: field()! };
 }

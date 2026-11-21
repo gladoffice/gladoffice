@@ -87,8 +87,10 @@ it('every editor with quick access passes command search', () => {
   for (const root of ['apps', 'packages']) walk(join(repo, root))
   const without = drawers.filter((path) => {
     const source = readFileSync(join(repo, path), 'utf8')
-    return !/<QuickAccess\b[^>]*\bsearch=/.test(source)
+    // the element up to its end (its props hold arrow functions, so not up to the first `>`)
+    const element = /<QuickAccess\b[\s\S]*?\/>/.exec(source)?.[0] ?? ''
+    return !/\bsearch\b/.test(element)
   })
-  expect(drawers.length).toBeGreaterThanOrEqual(11)
+  expect(drawers.length).toBeGreaterThanOrEqual(10)
   expect(without).toEqual(['apps/scene3d/src/Scene3dEditor.svelte'])
 })

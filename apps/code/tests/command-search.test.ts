@@ -43,14 +43,14 @@ async function open() {
   const button = host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!
   button.click()
   await vi.waitFor(
-    () => expect(host.querySelector('.gladoffice-command-search-field')).toBeTruthy(),
+    () => expect(host.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
     { timeout: 10000 },
   )
   return {
     host,
     handle,
     button,
-    field: host.querySelector<HTMLInputElement>('.gladoffice-command-search-field')!,
+    field: host.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!,
   }
 }
 

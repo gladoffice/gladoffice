@@ -66,7 +66,7 @@ async function open(page: Page, item: Case): Promise<EditorRoot> {
 
 /** types `query` into the open search, presses Enter and checks the command is shown */
 async function find(page: Page, root: EditorRoot, [query, id]: [string, string]) {
-  const field = root.locator('.gladoffice-command-search-field')
+  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
   await expect(field).toBeFocused()
   await field.fill(query)
   await expect(root.locator('.gladoffice-command-search [role="option"]').first()).toBeVisible()
@@ -106,7 +106,7 @@ for (const item of cases)
 /** the result row of `query`'s first result */
 async function search(root: EditorRoot, query: string) {
   await root.locator('[data-command="quick.search"]').click()
-  await root.locator('.gladoffice-command-search-field').fill(query)
+  await root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill(query)
   const row = root.locator('.gladoffice-command-search [role="option"]').first()
   await expect(row).toBeVisible()
   return row

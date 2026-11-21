@@ -52,7 +52,9 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
 
 - Opens below the button (the dropdown placement, `dropdownOf`), kept in the window, 360 px
   wide or the window less its margins. A search field (placeholder **Search commands**)
-  takes the focus; the results list is below it.
+  takes the focus at once, so nothing typed is lost; the results list is below it and fills
+  when the editor's commands are read (an editor may draw a ribbon tab off screen to read it);
+  until then the popover is `aria-busy`.
 - Esc closes it and gives the button the focus back; a press outside closes it (the shared
   `installPopoverDismiss`).
 - ↑ ↓ move through the results (wrapping), Home and End go to the first and last, the
