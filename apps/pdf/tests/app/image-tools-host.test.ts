@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import { initI18n } from '@/app/i18n.svelte';
-import Toasts from '@/app/components/Toasts.svelte';
+import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { openForEditing, readPage, type EditSession } from '@/engine/text/session';
@@ -80,7 +80,6 @@ it('PDF image dialogs bind the exact captured session and localized mode', () =>
   expect(uiStore.getState().dialog).toBeNull();
 });
 it('PDF reports an unreadable picture and tells the user to select it again', async () => {
-  uiStore.setState({ toasts: [] });
   const apply = vi.fn();
   const session = {
     isCurrent: () => true,
@@ -91,12 +90,10 @@ it('PDF reports an unreadable picture and tells the user to select it again', as
   };
   uiStore.getState().openDialog('imageTools', { session, mode: 'cutout' });
   setup();
-  mounted.push(mount(Toasts, { target: document.body }));
+  mounted.push(mount(ToastHost, { target: document.body }));
   await vi.waitFor(() =>
     expect(
-      screen.getByRole('button', {
-        name: 'The image can no longer be edited. Select it again and retry.',
-      }),
+      screen.getByText('The image can no longer be edited. Select it again and retry.'),
     ).toBeVisible(),
   );
   expect(apply).not.toHaveBeenCalled();

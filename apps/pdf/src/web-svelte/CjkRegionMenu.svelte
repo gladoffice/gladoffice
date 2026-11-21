@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { CjkPreference } from '@/app/preferences/cjk-region';
+  import { modal, onBackdrop } from '@gladoffice/ui/modal';
   import { t } from '@/app/i18n.svelte';
 
   let {
@@ -13,40 +14,15 @@
     onClose(): void;
   } = $props();
   const titleId = $props.id();
-  let dialog: HTMLDialogElement;
-  let select: HTMLSelectElement;
-  $effect(() => {
-    dialog.showModal();
-    select.focus();
-    return () => dialog.close();
-  });
-
-  function close(): void {
-    dialog.close();
-    onClose();
-  }
 </script>
 
+<!-- the editors' shared modal contract (quality.md, Web platform); the list takes the focus -->
 <dialog
-  bind:this={dialog}
+  use:modal={() => onClose()}
   class="gladoffice-dialog"
   aria-labelledby={titleId}
-  oncancel={(event) => {
-    event.preventDefault();
-    close();
-  }}
   onclick={(event) => {
-    // The dialog's own padding is the dialog element too: only a click outside its box
-    // is on the backdrop.
-    const box = dialog.getBoundingClientRect();
-    if (
-      event.target === dialog &&
-      (event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom)
-    )
-      close();
+    if (onBackdrop(event.currentTarget, event)) onClose();
   }}
 >
   <div class="gladoffice-dialog-header">
@@ -56,11 +32,10 @@
       class="gladoffice-dialog-close"
       data-close
       aria-label={t('common.close')}
-      onclick={close}
+      onclick={onClose}
     ></button>
   </div>
   <select
-    bind:this={select}
     aria-label={t('file.cjkRegion')}
     value={preference}
     onchange={(event) => onPreference(event.currentTarget.value as CjkPreference)}
@@ -71,7 +46,7 @@
     <option value="JP">{t('file.cjkJP')}</option>
   </select>
   <footer class="gladoffice-dialog-actions">
-    <button type="button" class="gladoffice-dialog-primary" onclick={close}
+    <button type="button" class="gladoffice-dialog-primary" onclick={onClose}
       >{t('common.close')}</button
     >
   </footer>

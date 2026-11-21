@@ -399,8 +399,6 @@ export const en = {
   'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
   'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
 
-  'toast.notifications': 'Notifications',
-  'toast.dismiss': 'Dismiss notification',
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.placeImageFailed': 'Unable to place that picture.',

@@ -8,9 +8,10 @@ import { createDocument, createPage, createShape, createText } from '../../utils
 import { finishDialog, overlays, pickInDialog } from '../overlays.svelte'
 import { chooseAndApply, previewPage, type TemplateLanguages } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 afterEach(() => {
-  overlays.toast = null
+  clearToast()
 })
 
 const template = (category: string): Template => ({
@@ -58,7 +59,7 @@ it('templates in master view preserve slide dimensions and the previous undo ste
     expect(saved.width).toBe(1920)
     expect(saved.pages[0]!.elements[0]!.x).toBe(1700)
     expect(editor.doc).toBe(before)
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
     editor.undo()
     expect(editor.page.elements[0]!.x).toBe(x)
     editor.closeMasterView()
@@ -128,7 +129,7 @@ it('applying a template is one undo step', async () => {
   expect(first!.notes).toBe('A third text')
   expect(second!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual(['Second slide'])
   expect(editor.doc.pages.map((p) => p.id)).toEqual(doc.pages.map((p) => p.id))
-  expect(overlays.toast?.message).toBe('Template applied. Moved to the notes: 1.')
+  expect(lastToast()?.text).toBe('Template applied. Moved to the notes: 1.')
   editor.undo()
   expect(editor.doc).toBe(before)
 
@@ -295,9 +296,7 @@ it('applying a template to one page of a design is one undo step', async () => {
   expect(texts(0)).toEqual(['Jazz night', 'Doors at seven'])
   expect(texts(1)).toEqual([long])
   expect(editor.doc.pages[2]).toBe(before.pages[1])
-  expect(overlays.toast?.message).toBe(
-    'Template applied. Text with no place in it is on new pages: 1.',
-  )
+  expect(lastToast()?.text).toBe('Template applied. Text with no place in it is on new pages: 1.')
   editor.undo()
   expect(editor.doc).toBe(before)
 })

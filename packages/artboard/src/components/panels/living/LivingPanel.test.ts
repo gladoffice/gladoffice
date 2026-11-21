@@ -16,6 +16,7 @@ import { closeEditor, openEditor, stubBrowser } from '../../test-editor'
 import { openLivingPanel } from '../living-open'
 import LivingPanel from './LivingPanel.svelte'
 import { session } from './session.svelte'
+import { clearToast, lastToast } from '../../../../dev/src/toasts'
 
 // the build's own constant too, which lazy-parts.ts tests before FEATURE_LIVING (architecture.md,
 // Feature switches: workers fold at the import)
@@ -225,23 +226,23 @@ describe('the Living Photo panel', () => {
     const before = editor.past.length
     await fireEvent.click(button)
     await vi.waitFor(() =>
-      expect(overlays.toast?.message).toBe('No subject was found next to the water or the sky.'),
+      expect(lastToast()?.text).toBe('No subject was found next to the water or the sky.'),
     )
     expect(editor.past.length).toBe(before)
     // a failure is a message, never silence
-    overlays.toast = null
+    clearToast()
     subject.fail = true
     await vi.waitFor(() => expect(button.disabled).toBe(false))
     await fireEvent.click(button)
-    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Freeze subject could not run.'))
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Freeze subject could not run.'))
     subject.fail = false
     // a subject in the lower half (the default water): frozen, one undo step
-    overlays.toast = null
+    clearToast()
     subject.mask = new Uint8ClampedArray(16).fill(255, 8)
     await vi.waitFor(() => expect(button.disabled).toBe(false))
     await fireEvent.click(button)
     await vi.waitFor(() => expect(editor.past.length).toBe(before + 1))
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
     expect(session.masks!.data[(3 * 4 + 1) * 4 + 2]).toBe(255)
   })
 

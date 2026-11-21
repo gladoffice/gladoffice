@@ -1301,7 +1301,7 @@ the build check`), and when a build without the variable has no `dist/templates/
     yuv420p, 360 px on the long side, 30 fps, faststart, no audio track, starting at exactly
     the poster's frame; its last five frames blend back into the first, so the loop returns to
     the poster without a jump). The frames are the video export's own (the CLI's `render
-    --time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
+--time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
     cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
     packed folder (group `motion`, optional until its first pack is published; Large files
     outside git, below). A build copies the folder, when present, into the template files'
@@ -2306,10 +2306,10 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
 | `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
-| `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
+| `@gladoffice/ui/svelte/ToastHost.svelte`                     | Every editor's one toast; optional Copy error label, `--app-toast-*` colours          |
 | `@gladoffice/ui/svelte/lazy-part`                            | `lazyPart`: a component loaded on first use (Docs and the artboard editor dialogs)    |
 | `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
-| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
+| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info; action, duration), `setToastEmitter`; per frame    |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
 | `@gladoffice/ui/color`                                       | `parseHexColor` and the pickers' HSV conversions (loaded on use)                      |

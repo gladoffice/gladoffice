@@ -1288,54 +1288,6 @@
   background: var(--hover);
 }
 
-/* above the export dialog and the shortcuts sheet: a notice from inside a dialog can be
-   read and dismissed while it is open */
-.gladoffice-svg .toast-list {
-  position: fixed;
-  z-index: 60;
-  inset-inline-end: 12px;
-  bottom: 12px;
-  display: grid;
-  width: min(390px, calc(100vw - 24px));
-  gap: 7px;
-  pointer-events: none;
-}
-
-.gladoffice-svg .toast {
-  display: grid;
-  min-height: 42px;
-  grid-template-columns: 22px minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 7px;
-  padding-block: 7px;
-  padding-inline: 10px 7px;
-  border-inline-start: 3px solid var(--svg-accent);
-  pointer-events: auto;
-}
-
-.gladoffice-svg .toast-mark {
-  font-weight: 700;
-  text-align: center;
-}
-
-.gladoffice-svg .toast button {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  background: transparent;
-  font-size: 18px;
-}
-
-.gladoffice-svg .toast button:hover:where(:not(:disabled)) {
-  color: var(--text);
-  background: var(--hover);
-}
-
 /* --------------------------------------------------------------------------
    SVG editor visual system
    -------------------------------------------------------------------------- */
@@ -2543,32 +2495,6 @@
   font-size: var(--text-sm);
 }
 
-/* Status and transient surfaces */
-
-.gladoffice-svg .toast {
-  border-color: var(--border-strong);
-  border-inline-start-color: var(--text-secondary);
-  color: var(--text);
-}
-
-.gladoffice-svg .toast.is-warning {
-  border-inline-start-color: var(--text-secondary);
-}
-
-.gladoffice-svg .toast.is-error {
-  border-inline-start-color: var(--danger);
-}
-
-.gladoffice-svg .toast-mark {
-  display: grid;
-  color: var(--text-secondary);
-  place-items: center;
-}
-
-.gladoffice-svg .toast.is-error .toast-mark {
-  color: var(--danger);
-}
-
 /* Export dialog: centred and never taller than the window (or the editor it covers);
    the body scrolls and the footer with Download stays in sight. */
 .gladoffice-svg .export-dialog-backdrop {
@@ -3607,15 +3533,6 @@
 
 .gladoffice-svg .timeline-timecode {
   font-family: var(--font-ui);
-  font-size: var(--text-md);
-}
-
-/* Toasts and dialogs */
-.gladoffice-svg .toast {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-8);
-  background: var(--surface);
-  box-shadow: var(--shadow-menu);
   font-size: var(--text-md);
 }
 

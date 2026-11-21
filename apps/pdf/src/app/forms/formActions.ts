@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Form field mutations through the document pipeline, plus a per-revision read cache. */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import {
   allFields,
   createField,
@@ -158,17 +159,18 @@ function report(outcome: ScriptOutcome | null): void {
     );
     return;
   }
-  for (const text of outcome.alerts.slice(0, 3)) ui.toast('info', alertText(text));
+  // the alerts and the first error say so together, one per line (shell.md, One editor toast)
+  const lines = outcome.alerts.slice(0, 3).map(alertText).filter(Boolean);
   const [first] = outcome.errors;
   if (first)
-    ui.toast(
-      'error',
+    lines.push(
       t('forms.scripts.error', {
         field: first.field,
         message: first.message,
         count: outcome.errors.length,
       }),
     );
+  if (lines.length) showToast(lines.join('\n'), first ? 'error' : 'info');
 }
 
 /** Once per document: point out scripts that are not running yet. */
@@ -177,7 +179,7 @@ function hintAvailableScripts(): void {
   if (st.formScriptsHinted || !st.doc) return;
   documentStore.setState({ formScriptsHinted: true });
   try {
-    if (hasFormScripts(st.doc)) uiStore.getState().toast('info', t('forms.scripts.available'));
+    if (hasFormScripts(st.doc)) showToast(t('forms.scripts.available'), 'info');
   } catch {
     /* a hint is optional */
   }
@@ -488,7 +490,7 @@ export const formActions = {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });
-    if (ok) uiStore.getState().toast('success', t('forms.imported', { count: applied }));
+    if (ok) showToast(t('forms.imported', { count: applied }), 'success');
     report(outcome);
     return ok;
   },

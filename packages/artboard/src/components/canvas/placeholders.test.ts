@@ -8,7 +8,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ImageElement } from '../../types'
 import { createDocument, createImage } from '../../utils/factory'
 import { createMedia } from '../../media/media'
-import { overlays } from '../overlays.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 const picked = vi.hoisted(() => ({ file: null as File | null }))
 vi.mock('../../export/images', async (importOriginal) => ({
@@ -53,10 +53,10 @@ const image = (id: string) =>
   editor.doc.pages[0]!.elements.find((el): el is ImageElement => el.id === id)!
 
 /** read through a call: an assignment above must not narrow it */
-const toastMessage = () => overlays.toast?.message
+const toastMessage = () => lastToast()?.text
 
 afterEach(() => {
-  overlays.toast = null
+  clearToast()
   picked.file = null
 })
 
@@ -67,14 +67,14 @@ describe('could not import on Replace image and a placeholder', () => {
     expect(toastMessage()).toBe('Could not import broken.svg')
     expect(image('full').src).toBe('data:image/png;base64,AAAA')
 
-    overlays.toast = null
+    clearToast()
     picked.file = broken()
     await pickAndFillImage('empty')
     expect(toastMessage()).toBe('Could not import broken.svg')
     expect(image('empty').src).toBe('')
 
     // a readable one goes in, on both paths, with no toast
-    overlays.toast = null
+    clearToast()
     expect(await replaceImageFromFile(['full'], good())).toBe(true)
     expect(image('full').src.startsWith('data:image/svg+xml;base64,')).toBe(true)
     expect(image('full').naturalAspect).toBe(2)

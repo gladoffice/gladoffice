@@ -355,8 +355,6 @@ export default {
   'export.text.namesHint': '文件最小。缺少字体的设备上外观可能不同。',
   'export.text.notCarried': '已保留为字体名称，其他设备可能显示其他字体：{fonts}',
 
-  'toast.notifications': '通知',
-  'toast.dismiss': '关闭通知',
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
   'toast.placeImageFailed': '无法置入该图片。',

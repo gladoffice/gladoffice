@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { DeleteImageCommand } from '@/engine/text/commands/DeleteImageCommand';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
@@ -132,14 +133,14 @@ export function selectionActions(store: EditorStore) {
     }
     // Not embedded: the text takes the nearest standard face, and says so.
     if (refusal) {
-      ui.toast(
-        'info',
+      showToast(
         t(
           refusal === 'restricted-license'
             ? 'edit.font.restrictedLicense'
             : 'edit.font.notEmbedded',
           { family },
         ),
+        'info',
       );
     }
     withTextFonts(

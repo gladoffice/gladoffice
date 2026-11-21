@@ -356,8 +356,6 @@ export default {
   'export.text.namesHint': 'ไฟล์เล็กที่สุด อาจแสดงผลต่างออกไปในที่ที่ไม่มีฟอนต์',
   'export.text.notCarried': 'เก็บไว้เป็นชื่อฟอนต์ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
 
-  'toast.notifications': 'การแจ้งเตือน',
-  'toast.dismiss': 'ปิดการแจ้งเตือน',
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
   'toast.placeImageFailed': 'ไม่สามารถแทรกรูปภาพนั้นได้',

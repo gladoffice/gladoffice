@@ -7,6 +7,7 @@ import {
   type EditorHandle,
   type OfficeFile,
 } from '@gladoffice/platform'
+import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
 import { SVG_EXPORT_FORMATS } from './io/export-formats'
@@ -19,6 +20,10 @@ import './styles/theme.css'
 import './styles/global.css'
 
 const newFileName = 'Untitled.svg'
+
+// The tabs share the shell page, so they share one toast host there, outside every tab's
+// container: a hidden tab hides what it holds (docs/spec/shell.md, One editor toast).
+let toastHost: ReturnType<typeof mount> | null = null
 const SVG_MIME = 'image/svg+xml'
 
 function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
@@ -32,6 +37,8 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
+  // ready before the file opens: its warnings are a toast
+  toastHost ??= mount(ToastHost, { target: container.ownerDocument.body })
   // what is on disk: replaced by each save, which may also rename the file
   let original = context.file
   let name = original?.name ?? newFileName

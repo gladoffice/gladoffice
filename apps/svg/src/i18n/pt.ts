@@ -365,8 +365,6 @@ export default {
   'export.text.notCarried':
     'Mantidas como nomes de fontes, por isso outros dispositivos podem mostrar uma fonte diferente: {fonts}',
 
-  'toast.notifications': 'Notificações',
-  'toast.dismiss': 'Dispensar notificação',
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
   'toast.placeImageFailed': 'Não foi possível inserir essa imagem.',

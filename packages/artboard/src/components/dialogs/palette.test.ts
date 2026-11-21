@@ -191,14 +191,15 @@ describe('page commands', () => {
     expect(editor.doc.pages.map((p) => p.id)).toEqual([pages[0]])
     // the toast says so and offers Undo
     await tick()
-    const toast = document.querySelector<HTMLButtonElement>('.toast-action')!
+    const toast = document.querySelector<HTMLButtonElement>('.app-toast-action')!
     expect(toast.textContent?.trim()).toBe('Undo')
     expect(toast.parentElement!.textContent).toContain('Page deleted')
     toast.click()
     flushSync()
     expect(editor.doc.pages.map((p) => p.id)).toEqual(pages)
     expect(JSON.stringify(editor.doc.pages[1])).toBe(kept)
-    expect(document.querySelector('.toast-action')).toBeNull()
+    // the toast fades out
+    expect(document.querySelector('.app-toast')?.classList.contains('show')).toBe(false)
   })
 
   it('Resize design… opens the Resize dialog, run from the palette', async () => {

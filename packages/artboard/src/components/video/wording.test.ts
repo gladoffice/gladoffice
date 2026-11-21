@@ -12,7 +12,6 @@ import { createDocument, createPage } from '../../utils/factory'
 import { deletePageWithUndo } from '../actions'
 import ExportDialog from '../dialogs/ExportDialog.svelte'
 import ResizeDialog from '../dialogs/ResizeDialog.svelte'
-import { overlays } from '../overlays.svelte'
 import AnimatePanel from '../panels/AnimatePanel.svelte'
 import ElementsPanel from '../panels/ElementsPanel.svelte'
 import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
@@ -20,6 +19,7 @@ import StatusBar from '../panels/StatusBar.svelte'
 import TextPanel from '../panels/TextPanel.svelte'
 import MediaControls from '../toolbar/MediaControls.svelte'
 import { ui } from '../uiState.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
@@ -107,9 +107,9 @@ describe('scene wording in a video', () => {
         .filter((b) => b.startsWith('Auto-animate')),
     )
     animate.unmount()
-    overlays.toast = null
+    clearToast()
     deletePageWithUndo(1)
-    out.push(overlays.toast!.message)
+    out.push(lastToast()!.text)
     load(kind, 2)
     const exp = render(ExportDialog)
     ui.dialog = 'export'

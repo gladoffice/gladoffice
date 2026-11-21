@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { modal, onBackdrop } from '@gladoffice/ui/modal';
   import { t } from '@/web-svelte/reactive';
 
   let {
@@ -19,20 +20,13 @@
     children: Snippet;
   } = $props();
   const id = $props.id();
-  const launcher = document.activeElement as HTMLElement | null;
-  let dialog: HTMLDialogElement;
-  $effect(() => {
-    dialog.showModal();
-    if (!dialog.contains(document.activeElement)) dialog.querySelector('button')?.focus();
-    return () => {
-      dialog.close();
-      if (launcher?.isConnected) launcher.focus({ preventScroll: true });
-    };
-  });
 </script>
 
+<!-- A native modal <dialog> through the editors' shared `modal` action (quality.md, Web
+     platform): Tab wraps inside the editor frame, Escape closes, the opener gets the focus
+     back; a press on the backdrop closes, one on the padding does not. -->
 <dialog
-  bind:this={dialog}
+  use:modal={() => onClose()}
   data-testid={testId}
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-description`}
@@ -44,21 +38,8 @@
     width === 'md' && 'md',
     width === 'lg' && 'lg',
   ]}
-  oncancel={(event) => {
-    event.preventDefault();
-    onClose();
-  }}
   onclick={(event) => {
-    // Padding belongs to the dialog too; only clicks outside its box dismiss it.
-    const box = dialog.getBoundingClientRect();
-    if (
-      event.target === dialog &&
-      (event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom)
-    )
-      onClose();
+    if (onBackdrop(event.currentTarget, event)) onClose();
   }}
 >
   <div class="gladoffice-dialog-header">

@@ -20,7 +20,7 @@ export const sharedHelpers =
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
- * it reports to (`@gladoffice/ui/toast-bus`, which Docs and Sheets open with). Each was a tiny chunk of its own (one
+ * it reports to (`@gladoffice/ui/toast-bus`, which every editor opens with). Each was a tiny chunk of its own (one
  * request more in many first opens); in the `svelte` chunk they cost the shell's first load
  * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).

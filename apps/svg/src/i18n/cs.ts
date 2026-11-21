@@ -364,8 +364,6 @@ export default {
   'export.text.notCarried':
     'Ponecháno jako názvy písem, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
 
-  'toast.notifications': 'Oznámení',
-  'toast.dismiss': 'Zavřít oznámení',
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
   'toast.placeImageFailed': 'Tento obrázek se nepodařilo vložit.',

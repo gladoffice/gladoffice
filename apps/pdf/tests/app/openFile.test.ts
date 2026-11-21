@@ -7,6 +7,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { LARGE_FILE_BYTES, fileActions } from '@/app/hooks/fileActions';
 import { initI18n } from '@/app/i18n.svelte';
 import { en } from '@/locales/en';
+import { recordToasts } from './toasts';
 
 /** A file that reports `size` bytes without allocating them. */
 const fileOfSize = (size: number): OpenedFile => ({
@@ -19,8 +20,10 @@ const saveAs = vi.fn<Platform['saveAs']>();
 
 beforeAll(() => initI18n());
 
+let toasts = recordToasts();
 beforeEach(() => {
-  uiStore.setState({ toasts: [], errorDialog: null });
+  toasts = recordToasts();
+  uiStore.setState({ errorDialog: null });
   documentStore.setState({ doc: null, openBytes });
   setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn() });
 });
@@ -35,11 +38,10 @@ describe('opening large files', () => {
     openBytes.mockResolvedValue();
     const actions = fileActions();
     await actions.openFile(fileOfSize(LARGE_FILE_BYTES - 1));
-    expect(uiStore.getState().toasts).toHaveLength(0);
+    expect(toasts).toHaveLength(0);
     await actions.openFile(fileOfSize(300 * 2 ** 20));
-    const toasts = uiStore.getState().toasts;
     expect(toasts).toHaveLength(1);
-    expect(toasts[0]!.message).toContain('300 MB');
+    expect(toasts[0]).toMatchObject({ kind: 'info', text: expect.stringContaining('300 MB') });
   });
 
   it('explains a failed wasm allocation instead of showing the raw error', async () => {

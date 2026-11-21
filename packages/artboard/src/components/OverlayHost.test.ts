@@ -9,11 +9,12 @@ import { chooseAndApply } from './panels/templates'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind, Template } from '../types'
 import { createDocument, createPage, createText } from '../utils/factory'
+import { clearToast } from '../../dev/src/toasts'
 
 const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
   for (const app of apps.splice(0)) void unmount(app)
-  overlays.toast = null
+  clearToast()
   overlays.dialog = null
   vi.restoreAllMocks()
 })
@@ -27,7 +28,8 @@ it("a toast's action button runs its action and closes the toast", () => {
   button.click()
   flushSync()
   expect(onClick).toHaveBeenCalledTimes(1)
-  expect(overlays.toast).toBeNull()
+  // the toast fades out
+  expect(document.querySelector('.app-toast')?.classList.contains('show')).toBe(false)
 })
 
 it('a destructive choice that is not the default shows the danger colour without a fill', async () => {

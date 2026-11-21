@@ -114,7 +114,7 @@ Completed batches, leaves first. The temporary component adapter was removed in 
    `PDF Find searches real text again after query, option and document changes`,
    `PDF busy progress stays above dialogs and cancels the operation`,
    `PDF welcome actions ask the host to create and open documents`,
-   `PDF error and success toasts and the danger button keep light text in both themes`,
+   `PDF danger button keeps light text in both themes`,
    `mounted XFA host accepts the current save request and removes its modal`.
 2. B2: dialogs (modal chrome, form controls, the dialog host, every dialog,
    password and error dialogs). B2a converts the first 23 dialogs and their shared

@@ -11,9 +11,9 @@ import { PRESET_PALETTES, designPalette, isNeutral } from '../../utils/recolor'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { SCENE_MAX, videoFull } from '../../video/model'
 import { loadLazyParts } from '../lazy-parts'
-import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import ContextToolbar from './ContextToolbar.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 beforeAll(() => loadLazyParts(), 120_000)
 
@@ -210,7 +210,7 @@ describe('pages', () => {
     expect(videoFull(editor.doc)).toBe(true)
     await press(command('page.Add scene'))
     expect(editor.doc.pages).toHaveLength(full)
-    expect(overlays.toast?.message).toBe('A video is at most 30 minutes long.')
+    expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
   })
 
   it('Bulk create opens the bulk dialog on a page with {{fields}}', async () => {

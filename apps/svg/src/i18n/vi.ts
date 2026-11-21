@@ -364,8 +364,6 @@ export default {
   'export.text.notCarried':
     'Giữ dưới dạng tên phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
 
-  'toast.notifications': 'Thông báo',
-  'toast.dismiss': 'Đóng thông báo',
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
   'toast.placeImageFailed': 'Không thể chèn hình ảnh đó.',

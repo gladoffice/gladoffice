@@ -6,12 +6,14 @@ import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import FormsTab from '@/app/components/ribbon/tabs/FormsTab.svelte';
 import { documentStore } from '@/app/stores/documentStore';
-import { uiStore } from '@/app/stores/uiStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { formStore } from '@/app/forms/formActions';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
+import { recordToasts } from './toasts';
+
+const toasts = recordToasts();
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
@@ -21,7 +23,6 @@ beforeEach(async () => {
 });
 afterEach(() => {
   documentStore.getState().close();
-  uiStore.setState({ toasts: [] });
   formStore.setState({ filling: false });
 });
 it('PDF Forms ribbon exposes fill navigation and completion on flat documents', async () => {
@@ -30,9 +31,7 @@ it('PDF Forms ribbon exposes fill navigation and completion on flat documents', 
   fireEvent.click(screen.getByTestId('forms-finish'));
   flushSync();
   await waitFor(() =>
-    expect(
-      uiStore.getState().toasts.some((x) => x.message === 'All required fields are complete.'),
-    ).toBe(true),
+    expect(toasts.some((x) => x.text === 'All required fields are complete.')).toBe(true),
   );
 });
 it('PDF Forms ribbon offers annotation-based check marks for flat documents', async () => {

@@ -3,6 +3,7 @@
   import { X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { t, locale } from '../i18n'
@@ -75,36 +76,8 @@
   })
 </script>
 
-{#if overlays.toast}
-  {@const { action } = overlays.toast}
-  {#key overlays.toast.id}
-    <!-- a manual popover: in the top layer, so it shows over an open modal -->
-    <div
-      role="status"
-      popover="manual"
-      {@attach (node) => node.showPopover()}
-      class="artboard-toast artboard-pop"
-      style:padding-right={action ? '6px' : '16px'}
-      style:pointer-events={action ? 'auto' : 'none'}
-    >
-      <span>{overlays.toast.message}</span>
-      {#if action}
-        <button
-          type="button"
-          onclick={() => {
-            // `action` derives from the toast: read it before the toast goes
-            const run = action.onClick
-            overlays.toast = null
-            run()
-          }}
-          class="toast-action"
-        >
-          {action.label}
-        </button>
-      {/if}
-    </div>
-  {/key}
-{/if}
+<!-- the editors' shared toast (docs/spec/shell.md, One editor toast) -->
+<ToastHost copyErrorLabel={t('Report on GitHub')} />
 
 {#if overlays.dialog}
   {@const dialog = overlays.dialog}
@@ -244,54 +217,6 @@
 
 <style>
   /* the browser's popover and dialog boxes, reset to what the editor draws */
-  .artboard-toast {
-    position: fixed;
-    top: auto;
-    right: auto;
-    bottom: 5rem;
-    left: 50%;
-    z-index: 100;
-    display: flex;
-    translate: -50% 0;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
-    border: 0;
-    overflow: visible;
-    border-radius: calc(infinity * 1px);
-    background-color: color-mix(in oklab, var(--color-scrim) 90%, transparent);
-    padding-block: 0.5rem;
-    padding-left: 1rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 500;
-    color: var(--color-on-scrim);
-    box-shadow:
-      0 10px 15px -3px var(--ab-black-10),
-      0 4px 6px -4px var(--ab-black-10);
-  }
-
-  .toast-action {
-    border-radius: calc(infinity * 1px);
-    background-color: color-mix(in oklab, var(--color-on-scrim) 15%, transparent);
-    padding-inline: 0.75rem;
-    padding-block: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-on-scrim);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .toast-action:hover {
-      background-color: color-mix(in oklab, var(--color-on-scrim) 25%, transparent);
-    }
-  }
-
   /* the one dialog frame (docs/spec/shell.md, UI consistency), stated here: the island
      does not load packages/ui/src/dialog-frame.css (ui/Modal-frame.test.ts) */
   .artboard-choice {

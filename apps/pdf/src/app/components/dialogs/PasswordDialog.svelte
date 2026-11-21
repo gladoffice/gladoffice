@@ -28,10 +28,9 @@
       >
         <label class="label">
           {t('dialogs.password.label')}
-          <!-- svelte-ignore a11y_autofocus -->
           <input
             bind:this={passwordInput}
-            autofocus
+            data-autofocus
             type="password"
             data-testid="password-input"
             class="password"

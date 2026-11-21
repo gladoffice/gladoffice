@@ -6,10 +6,10 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import EquationDialog from './EquationDialog.svelte'
 import { mathml } from './equation'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 vi.mock('./equation', async (original) => ({
   ...(await original<object>()),
@@ -20,7 +20,7 @@ vi.mock('./equation', async (original) => ({
 
 afterEach(() => {
   ui.dialog = null
-  overlays.toast = null
+  clearToast()
   document.body.replaceChildren()
 })
 
@@ -47,7 +47,7 @@ it('a formula the parser rejects says so in the UI language, not the parser’s'
 it('an equation that cannot be drawn says so and keeps the dialog open', async () => {
   await openDialog('a^2 + b^2 = c^2')
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-equation-apply]')!)
-  await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not draw the equation'))
+  await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not draw the equation'))
   expect(ui.dialog).toBe('equation')
   expect(editor.doc.pages[0]!.elements).toHaveLength(0)
 })

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Boolean operations from the Edit menu and Properties (docs/spec/svg-editor.md, Editing).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { makeProject } from '../bones/testing'
 import { createEllipse, createImage, createRect, createText } from '../model/factories'
 import type { PathNode, SceneNode } from '../model/types'
@@ -98,12 +98,13 @@ describe('boolean operations', () => {
   it('an empty intersection changes nothing and says so', async () => {
     const far = createRect({ id: 'far', width: 10, height: 10, transform: { x: 500 } })
     const editor = editorWith([low, far], ['low', 'far'])
+    const toasts = vi.spyOn(editor, 'showToasts')
     const before = editor.document.project
     await booleanSelection(editor, 'intersect')
     expect(editor.document.project).toBe(before)
     expect(editor.document.canUndo()).toBe(false)
-    expect(editor.toasts.messages).toEqual([
-      expect.objectContaining({ message: expect.objectContaining({ key: 'boolean.empty' }) }),
+    expect(toasts.mock.calls).toEqual([
+      [[expect.objectContaining({ key: 'boolean.empty' })], 'info'],
     ])
   })
 })

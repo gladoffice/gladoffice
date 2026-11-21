@@ -11,7 +11,7 @@
   import Dialogs from './components/dialogs/Dialogs.svelte';
   import FindBar from './components/FindBar.svelte';
   import ScannedBar from './components/ScannedBar.svelte';
-  import Toasts from './components/Toasts.svelte';
+  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte';
   import Busy from './components/Busy.svelte';
   import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
   import { uiStore } from './stores/uiStore';
@@ -73,7 +73,7 @@
   <Dialogs />
   <XfaWarningHost />
   <Busy />
-  <Toasts />
+  <ToastHost />
 </div>
 
 <style>

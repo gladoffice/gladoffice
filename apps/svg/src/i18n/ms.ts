@@ -364,8 +364,6 @@ export default {
   'export.text.notCarried':
     'Disimpan sebagai nama fon, jadi peranti lain mungkin memaparkan fon yang berbeza: {fonts}',
 
-  'toast.notifications': 'Pemberitahuan',
-  'toast.dismiss': 'Tutup pemberitahuan',
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan imej itu.',

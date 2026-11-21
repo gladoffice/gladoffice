@@ -7,8 +7,8 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage, createShape } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({}) }))
 vi.mock('@gladoffice/platform/error-report', () => ({
@@ -48,7 +48,7 @@ function panelOnVideo() {
   doc.pages[0]!.elements = [createShape({ id: 'mine' })]
   editor.loadDoc(doc)
   editor.setPageIndex(0)
-  overlays.toast = null
+  clearToast()
   const panel = render(UploadsPanel)
   flushSync()
   const choose = async (file: File) => {
@@ -72,7 +72,7 @@ it('the button opens the file chooser, and the composition becomes a scene after
   expect(editor.doc.pages.slice(0, 2).map((p) => p.id)).toEqual(before)
   expect(editor.doc.pages[2]!.elements.map((e) => e.id)).toContain('imported')
   expect(editor.pageIndex).toBe(2)
-  expect(overlays.toast?.message).toBe(
+  expect(lastToast()?.text).toBe(
     'Imported as a new scene. Left out: Scripted motion (GSAP and other scripts)',
   )
   // one undo step takes the scene away again
@@ -86,7 +86,7 @@ it('a file with no composition changes nothing and says so', async () => {
   const { panel, choose } = panelOnVideo()
   await choose(new File(['x'], 'notes.zip', { type: 'application/zip' }))
   await vi.waitFor(() =>
-    expect(overlays.toast?.message).toBe('This file holds no HyperFrames composition.'),
+    expect(lastToast()?.text).toBe('This file holds no HyperFrames composition.'),
   )
   expect(editor.doc.pages).toHaveLength(2)
   panel.unmount()

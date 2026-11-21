@@ -9,10 +9,10 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import BulkCreateDialog from './BulkCreateDialog.svelte'
 import ResizeDialog from './ResizeDialog.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 const created = vi.hoisted(() => [] as { width: number; height: number; name: string }[])
 vi.mock('../config', () => ({
@@ -24,7 +24,7 @@ vi.mock('../config', () => ({
 
 afterEach(() => {
   ui.dialog = null
-  overlays.toast = null
+  clearToast()
   created.length = 0
   document.body.replaceChildren()
 })
@@ -66,7 +66,7 @@ it('W and H typed in Resize this design are the size the design gets', async () 
     height: 150,
   })
   expect(ui.dialog).toBe(null)
-  expect(overlays.toast?.message).toBe('Resized')
+  expect(lastToast()?.text).toBe('Resized')
   // one undo step back
   editor.undo()
   expect([editor.doc.width, editor.doc.height]).toEqual([1000, 500])
@@ -118,10 +118,10 @@ it("Bulk create's toast Undo takes the created pages back and restores the origi
   flushSync()
   const texts = () => editor.doc.pages.map((p) => (p.elements[0] as TextElement).text)
   expect(texts()).toEqual(['Hello Ada', 'Hello Grace'])
-  expect(overlays.toast?.message).toBe('2 pages created')
+  expect(lastToast()?.text).toBe('2 pages created')
   // the toast's Undo (OverlayHost runs a toast's action on its button)
-  expect(overlays.toast?.action?.label).toBe('Undo')
-  overlays.toast!.action!.onClick()
+  expect(lastToast()?.action?.label).toBe('Undo')
+  lastToast()!.action!.onClick()
   flushSync()
   expect(texts()).toEqual(['Hello {{Name}}'])
 })

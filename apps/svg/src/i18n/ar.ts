@@ -358,8 +358,6 @@ export default {
   'export.text.namesHint': 'أصغر حجم للملف. قد يبدو مختلفًا حيث يكون الخط غير متوفر.',
   'export.text.notCarried': 'بقيت كأسماء خطوط، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
 
-  'toast.notifications': 'الإشعارات',
-  'toast.dismiss': 'إغلاق الإشعار',
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
   'toast.placeImageFailed': 'تعذّر إدراج تلك الصورة.',

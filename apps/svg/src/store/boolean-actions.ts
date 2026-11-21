@@ -63,7 +63,7 @@ export async function booleanSelection(editor: Editor, mode: BooleanMode): Promi
   try {
     after = engine.booleanShapes(before, ids, mode, clip, { id })
   } catch {
-    editor.showToast(msg('boolean.empty'), 'warning')
+    editor.showToast(msg('boolean.empty'))
     return null
   }
   const command: Command = {
