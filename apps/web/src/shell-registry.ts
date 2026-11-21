@@ -747,7 +747,8 @@ export const kindBuild = {
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
-    firstOpenMs: 860,
+    // 860 -> 865 ms: command search (button, key handler, command ids; owner-allowed 2026-11-20)
+    firstOpenMs: 865,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
