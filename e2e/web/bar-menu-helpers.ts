@@ -9,7 +9,7 @@ const narrowBar = (page: Page) => page.locator('#bar-menu-button').isVisible()
 /** opens the Menu and returns its list */
 export async function openBarMenu(page: Page): Promise<Locator> {
   const list = page.locator('#bar-menu-list')
-  // a closing Menu stays painted through its exit, so ask the button whether it is open
+  // the button says whether it is open (the list can still be fading out)
   const button = page.locator('#bar-menu-button')
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click()
   await expect(list).toBeVisible()
