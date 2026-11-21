@@ -1200,6 +1200,15 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   characters, when two approved assets get the same id, or when the id is a library asset's
   that came under another delivered id; a redraw delivered under the same numbered id
   replaces its renamed asset.
+- **Names of the set styles** (coordinator rule, 2026-11-21, every batch, the assets already
+  imported included): a delivered name is put in the sentence case of section 2 on import.
+  The first word keeps its capital; every later word is lower-cased unless it is a proper
+  noun or an abbreviation: a word with a capital after its first letter (`DJ`, `iPhone`), a
+  single capital before a hyphen (`T-shirt`, `X-ray`), or a word of the import's list
+  (`PROPER_NOUNS`: the sets' names and the names of peoples, faiths and holidays, `Sikh`,
+  `Viking`, `Christmas`…; add to it when a batch needs one). "Person in a Red Turtleneck"
+  becomes "Person in a red turtleneck". Only the metadata's `"name"` changes, so a renamed
+  set-style file differs from the delivery in its `id` and `name` alone.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
@@ -1280,7 +1289,8 @@ holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry 
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
 nothing`, `import records the provenance of a set-style asset and lists it in
 ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
-numbered set-style id from its name and keeps the delivered id`
+numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
+in sentence case and keeps proper nouns`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
