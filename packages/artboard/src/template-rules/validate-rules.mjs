@@ -13,6 +13,7 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import { lightFieldErrors, model3dErrors } from './embedded-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
@@ -753,10 +754,13 @@ function checkElement(errors, el, W, H, path, cat) {
   checkRole(errors, el, where)
   checkStyleFields(errors, el, where, cat)
   for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity'])
-    if (typeof el[k] !== 'number' || Number.isNaN(el[k])) errors.push(`${where}: ${k} must be a number`)
+    if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
+      errors.push(`${where}: ${k} must be a number`)
   if (el.opacity < 0 || el.opacity > 1) errors.push(`${where}: opacity out of [0,1]`)
-  const side = el.type === 'line' && el.connector ? el.width + el.height : Math.min(el.width, el.height)
-  if (side <= 0 || el.width < 0 || el.height < 0) errors.push(`${where}: non-positive size (a connector: one side may be 0)`)
+  const side =
+    el.type === 'line' && el.connector ? el.width + el.height : Math.min(el.width, el.height)
+  if (side <= 0 || el.width < 0 || el.height < 0)
+    errors.push(`${where}: non-positive size (a connector: one side may be 0)`)
   // layout sanity: allow bleed of 60% page size for decorative shapes
   if (el.x + el.width < -0.6 * W || el.x > 1.6 * W || el.y + el.height < -0.6 * H || el.y > 1.6 * H)
     cat.warnings.push({
@@ -1124,34 +1128,12 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'form': // a form control (website-app.md; a deck's number input): checked above
       break
-    // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
-    case 'model3d': {
-      if (typeof el.src !== 'string' || !/^data:model\/gltf-binary;base64,/.test(el.src))
-        errors.push(`${where}: model3d src must be a GLB data URL`)
-      if (!el.camera || typeof el.camera !== 'object')
-        errors.push(`${where}: model3d needs a camera`)
-      if (
-        el.poster !== undefined &&
-        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
-      )
-        errors.push(`${where}: model3d poster must be an embedded picture`)
+    case 'model3d': // its GLB and its picture (embedded-rules.mjs)
+      model3dErrors(errors, el, where)
       break
-    }
-    // a light field carries its field and maybe its picture (docs/spec/video.md, 14); a file's
-    // field is made safe when it is read (lightfield/params.ts sanitizeField)
-    case 'lightfield': {
-      const layers = el.field?.layers
-      if (!Array.isArray(layers) || !layers.length || layers.length > 8)
-        errors.push(`${where}: lightfield needs 1 to 8 layers`)
-      else if (layers.some((l) => !['strands', 'dust', 'glow'].includes(l?.kind)))
-        errors.push(`${where}: lightfield layer kind must be strands, dust or glow`)
-      if (
-        el.poster !== undefined &&
-        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
-      )
-        errors.push(`${where}: lightfield poster must be an embedded picture`)
+    case 'lightfield': // its field and its picture
+      lightFieldErrors(errors, el, where)
       break
-    }
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)
         errors.push(`${where}: group needs children`)
