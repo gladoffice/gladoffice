@@ -1329,6 +1329,32 @@ initial JS or another kind's first open.
   for an argument and adds the highlighted series (`video-motion-guide.test.ts`: `holds the
   hero round`; `motion-check.test.ts`: `a declared hero film is not warned for shot length,
   camera or transition variety`).
+  Guide v2 round (owner-approved 2026-11-21; `tmp/openmotion-compare/DISSECTION.md` A, from
+  eight OpenMotion films taken apart). The recipes replace older text, so the line budget
+  holds (84 lines, 90 with the light field section):
+  - **match the circle** (section 6, a caused cut; film 07): one circle has the same centre and
+    radius on both sides of each cut while the camera alternates pull and push (0.6-1.6); the
+    cut kit is a 2-frame dissolve of the subject only, a 4-frame flash 0.22 → 0.02 and a
+    6-frame echo ring 1 → 1.06;
+  - **one spin across cuts** (section 11, Spinning prop): each shot's rotation eased with
+    `cubic-bezier(1/3, ω0·D/(3Δθ), 2/3, 1 − ω1·D/(3Δθ))`, exact for a steady change of speed,
+    so the angle and the angular speed match at every cut;
+  - **a cursor with a hand** (section 10, item 3, replacing glide-reveal-hold): a shallow arc
+    bent 15-20 % of the distance, 0.5-1.2 s a move slowing late, 5-7 px overshoot settled
+    within 0.35 s, about 1 px seeded tremor, a 90 ms press to 0.85, shown only while it works,
+    counter-scaled by zoom^-0.4 under a camera push;
+  - **card flip** (section 11, in place of Pivot; film 08): ry keyed once per half turn with
+    `cubic-bezier(1/3, 0.04, 2/3, 0.96)`, flips shortening 1.5 → 0.75 s, a 23° wind-up and a
+    full turn on `spring(0.65,7)` on a beat, the faces swapped at 90°, an edge glint side-on.
+    The Pivot hinge formula moves to the keyframes reference (`guide design keyframes`, beside
+    `origin`);
+  - **chart hover tour** (section 11, Chart; film 06): 3-5 stops of 0.5-1.0 s, the rest at
+    30 % (other series 17 %), one shared highlight bar, the tooltip about 0.1 s late in
+    tabular figures, never a zoom of the whole chart, the conclusion held at least 1.5 s;
+  - **impact over a light ground** (section 3): full white only over a dark ground; over a
+    light or cream one the flash peaks at 0.16-0.30 and is gone in about 0.2 s. The impact's
+    sound waits for an owner decision.
+  The twin and its translations follow (`video-motion-guide.test.ts`: `holds the v2 round`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
