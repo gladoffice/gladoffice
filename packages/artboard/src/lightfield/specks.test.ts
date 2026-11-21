@@ -48,18 +48,20 @@ const light = (d: Uint8ClampedArray) => {
 
 describe('dust', () => {
   it('specks and their trails are added into one buffer over the box they light, written once', () => {
-    const field = (trail: number): LightField => ({
+    const field = (trail: number, count = 5000): LightField => ({
       seed: 2,
       bloom: 0,
-      layers: [{ kind: 'dust', count: 400, radius: 200, curl: 600, alpha: 0.3, trail, twinkle: 0 }],
+      layers: [{ kind: 'dust', count, radius: 200, curl: 600, alpha: 0.3, trail, twinkle: 0 }],
     })
     // each draw a size of its own: the drawing keeps its scratch canvases by size
     let width = 640
-    const draw = (trail: number) => {
+    const draw = (trail: number, count?: number) => {
       const c = canvases()
-      drawField(c.ctx, field(trail), 1500, ++width, 360, c.make)
+      drawField(c.ctx, field(trail, count), 1500, ++width, 360, c.make)
       return c
     }
+    // a few specks without trails: a fillRect each, nothing written
+    expect(draw(0, 400).puts).toHaveLength(0)
     const still = draw(0)
     expect(still.puts).toHaveLength(1)
     const box = still.puts[0]!

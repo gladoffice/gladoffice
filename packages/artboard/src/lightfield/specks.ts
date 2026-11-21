@@ -18,6 +18,10 @@ const RELEASE_JITTER = 60
 const RELEASE_FADE = 60
 /** px of trail drawn at full light: a longer one spreads the same light */
 const TRAIL_SPREAD = 18
+/** the most dots a trail is drawn with (a longer one, faint by then, spaces them out) */
+const TRAIL_DOTS = 32
+/** at most this many specks without trails are drawn a fillRect each (measured at 1080p: as cheap at 3 000 and cheaper where they light the whole frame; the buffer wins from about 8 000) */
+const SQUARES_MAX = 4000
 
 /** each speck's place, how far it is shown (0–1), and its target's share of the width (-1 none) */
 export interface SpeckPlaces {
@@ -140,6 +144,26 @@ export interface SpeckLight {
   fade(d: number): number
   near: number
   rest: number
+}
+
+const colorCache = new WeakMap<LayerSeeds, { key: string; rgb: Float32Array }>()
+
+/** each speck's colour (by its target's x, else its own seed), kept while they stay the same */
+function colorsOf(
+  layer: ResolvedLayer,
+  sd: LayerSeeds,
+  across: Float32Array,
+  light: SpeckLight,
+): Float32Array {
+  const n = layer.count
+  const tk = (t?: FieldTarget) => (t ? sampleKey(t, n) : '')
+  const key = `${layer.colors.join()}|${tk(layer.from)}|${tk(layer.to)}|${across[0]}`
+  const hit = colorCache.get(sd)
+  if (hit?.key === key) return hit.rgb
+  const rgb = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) rgb.set(light.color(across[i]! >= 0 ? across[i]! : sd.h[i]!), i * 3)
+  colorCache.set(sd, { key, rgb })
+  return rgb
 }
 
 /** the float buffer the specks add into, over the box they light (grown on need) */
@@ -292,13 +316,27 @@ export function drawSpecks(
   const bw = Math.min(w, Math.ceil(bx1)) - X0
   const bh = Math.min(h, Math.ceil(by1)) - Y0
   if (bw <= 0 || bh <= 0) return
+  const rgb = colorsOf(layer, sd, now.across, light)
+  if (!then && n <= SQUARES_MAX) {
+    // few specks and no trails: a fillRect each beats writing the whole box they light
+    for (let i = 0; i < n; i++) {
+      const a = al[i]!
+      if (!a) continue
+      const s = scr[i * 6 + 2]!
+      g.fillStyle = `rgba(${rgb[i * 3]! | 0},${rgb[i * 3 + 1]! | 0},${rgb[i * 3 + 2]! | 0},${a.toFixed(3)})`
+      g.fillRect(scr[i * 6]! - s / 2, scr[i * 6 + 1]! - s / 2, s, s)
+    }
+    return
+  }
   if (accBuf.length < bw * bh * 4) accBuf = new Float32Array(bw * bh * 4)
   else accBuf.fill(0, 0, bw * bh * 4)
   const acc = accBuf
   for (let i = 0; i < n; i++) {
     const a = al[i]!
     if (!a) continue
-    const [r, gg, b] = light.color(now.across[i]! >= 0 ? now.across[i]! : sd.h[i]!)
+    const r = rgb[i * 3]!
+    const gg = rgb[i * 3 + 1]!
+    const b = rgb[i * 3 + 2]!
     const x = scr[i * 6]! - X0
     const y = scr[i * 6 + 1]! - Y0
     const s = scr[i * 6 + 2]!
@@ -310,7 +348,7 @@ export function drawSpecks(
     const dy = scr[i * 6 + 4]! - Y0 - y
     const len = Math.hypot(dx, dy)
     if (len < 1) continue
-    const dots = Math.min(256, Math.ceil(len))
+    const dots = Math.min(TRAIL_DOTS, Math.ceil(len))
     const step = len / dots
     const ta = a * Math.min(1, s) * step * Math.min(1, TRAIL_SPREAD / len)
     for (let k = 1; k <= dots; k++) {

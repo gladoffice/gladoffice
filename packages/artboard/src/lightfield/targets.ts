@@ -89,9 +89,16 @@ export type FieldSamples = Record<string, Float32Array>
 
 /** the key of `n` samples of `target` (the same description and count: the same points) */
 export function sampleKey(target: FieldTarget, n: number): string {
-  const json = JSON.stringify(target)
-  return `${n}.${fnv1a(json).toString(36)}.${json.length.toString(36)}`
+  // remembered by the target object: a picture's data URL is hashed once, not every frame
+  let hash = hashes.get(target)
+  if (!hash) {
+    const json = JSON.stringify(target)
+    hash = `${fnv1a(json).toString(36)}.${json.length.toString(36)}`
+    hashes.set(target, hash)
+  }
+  return `${n}.${hash}`
 }
+const hashes = new WeakMap<FieldTarget, string>()
 
 /**
  * `n` points of a mask on a jittered grid (cell √(area / n), one seeded point a cell kept

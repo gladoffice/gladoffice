@@ -134,11 +134,13 @@ export const model3dLazyErrors = (report) =>
   lazyErrors(report, model3dLazyModule, 'the 3D model element')
 
 /**
- * A light field's drawing (video.md, 14, Budgets): `lightfield/draw.ts` and its formulas
- * (`forms.ts`) load with `import()` in the stage, the export and the element's picture, so
- * neither is in the shell or any first open.
+ * A light field's drawing (video.md, 14, Budgets): `lightfield/draw.ts`, its formulas
+ * (`forms.ts`), its dust and flow (`specks.ts`, `flow.ts`) and its targets' sampling
+ * (`sample.ts`) load with `import()` in the stage, the export and the element's picture, so
+ * none is in the shell or any first open.
  */
-const lightfieldLazyModule = /packages\/artboard\/src\/lightfield\/(?:draw|forms)\.ts$/
+const lightfieldLazyModule =
+  /packages\/artboard\/src\/lightfield\/(?:draw|forms|specks|flow|sample)\.ts$/
 export const lightfieldLazyErrors = (report) =>
   lazyErrors(report, lightfieldLazyModule, "the light field's drawing")
 

@@ -2125,8 +2125,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   coverage of each pixel (as `fillRect` would), each trail a dot a pixel back along it, into a
   Float32 buffer over the box the specks light, written with one `putImageData` and added to
   the layer. Measured at 1080p against a `fillRect` a speck and a stroke a trail: 30 000 specks
-  with trails about 3 times faster, without trails about 1.5 times; the orbit recipe's 3 000
-  specks the same within noise. One path for all dust.
+  with trails about 3 times faster, without trails about 1.5 times, 8 000 still faster; at
+  4 000 specks or fewer without trails (the orbit recipe's 3 000 shell lights the whole frame,
+  which the buffer would write) a `fillRect` each stays, as cheap or cheaper there.
 - **Camera.** A perspective camera at `x y z` looking at `tx ty tz` with a vertical `fov`
   and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
   origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
@@ -2178,9 +2179,11 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
 - **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
-  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
+  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s;
+  the word-to-word recipe, 30 000 specks flowing with trails, about 0.05 to 0.13 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
-  export and the element's picture load `lightfield/draw.ts` with `import()`
+  export and the element's picture load `lightfield/draw.ts` (with `specks.ts`, `flow.ts`)
+  and `sample.ts` with `import()`
   (`tools/check-web-build.mjs`).
 
 Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capped and its
