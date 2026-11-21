@@ -185,10 +185,12 @@ export async function highlight(element: Element): Promise<void> {
   const target = element as HTMLElement
   scrollIntoViewGently(target, { block: 'nearest', inline: 'nearest' })
   target.focus?.({ preventScroll: true })
-  target.classList.remove(PULSE)
-  void target.offsetWidth
-  target.classList.add(PULSE)
-  setTimeout(() => target.classList.remove(PULSE), 1500)
+  // a field drawn by its label or button (a colour well) pulses there
+  const shown = (target.matches('input') && target.closest<HTMLElement>('label, button')) || target
+  shown.classList.remove(PULSE)
+  void shown.offsetWidth
+  shown.classList.add(PULSE)
+  setTimeout(() => shown.classList.remove(PULSE), 1500)
 }
 
 let lastNote: HTMLElement | null = null

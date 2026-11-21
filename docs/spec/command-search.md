@@ -136,6 +136,7 @@ Keyboard shortcuts list shows "Search commands" with both keys. Acceptance: `Ctr
 the command search, as the button does (it was the Commands palette)`
 (`packages/artboard/src/components/command-search.test.ts`).
 
+A field drawn by its label or button (a colour well) pulses on that label or button.
 The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
 soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
 The note is a small `role="status"` bubble under the button for about 3 s, drawn by the

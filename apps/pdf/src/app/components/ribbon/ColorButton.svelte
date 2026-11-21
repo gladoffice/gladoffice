@@ -82,20 +82,6 @@
     border-width: 0;
   }
 
-  /* its input is hidden: the command search's pulse on it shows on the button
-     (docs/spec/command-search.md, the keyframes are the search's own) */
-  .color-button:has(> :global(.gladoffice-command-search-pulse)) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    animation: gladoffice-command-search-pulse 0.5s ease-in-out 3;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .color-button:has(> :global(.gladoffice-command-search-pulse)) {
-      animation: none;
-    }
-  }
-
   .no-colour {
     background: linear-gradient(
       45deg,
