@@ -1500,6 +1500,11 @@ and shows names, never ids, while the use names load`, `a template without uses,
 that fail to load, shows no Uses row`, `the preview has no Photos to add fact`; browser
       (`e2e/web/shell.spec.ts`): `the preview's Uses row links to the gallery filtered by
 that use`.
+    - **Preview page strip fits** (owner report, 2026-11-21). A template with many pages
+      (a video's scenes) shows every page in the strip under the stage; the strip scrolls
+      inside the stage, and the stage never widens the dialog or pushes the facts past
+      it. The page count is not capped. Browser (`e2e/web/shell.spec.ts`): `a preview with
+many pages keeps its facts inside the dialog`.
     - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
       size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
       to the gallery filtered by that value: the exact size, the model, the tag (the tag
