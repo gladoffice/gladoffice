@@ -1178,7 +1178,11 @@ page (`files`, read by `localFile`, never outside their folder); any other addre
 refused. `packages/cli/src/formats/headless-export.ts` runs the export:
 `runPageExport(browser, call, opts)` calls the page's export function on a page already
 open, passes its progress on, fails an export with no progress for 120 s
-(`conversion_failed`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
+(`conversion_failed`; only that window decides: a page slow to answer the progress question,
+a frame holding it under a heavy blur on a loaded machine, is waited for within it; until
+2026-11-21 a progress answer later than 10 s failed the export as "the browser did not
+answer", `tests/headless-export.test.ts`: `a page answering after more than 10 s still
+completes`, `an export without progress for the stall window fails`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
 fn, args, opts)` opens the design page with the document and its fonts first and closes it
 after. Without a browser a route that needs one answers `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome,
 Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` and `lottie` need none.
