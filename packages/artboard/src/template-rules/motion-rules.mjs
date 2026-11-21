@@ -262,11 +262,18 @@ export function keyframesLinks(link) {
 }
 
 /**
- * A page's linked values that cannot play (custom-motion-extras.md 12.10): `steps` are the
- * page's elements' ids with their keyframes steps' links; one level only, no link to the
- * element itself or to an element not on the page
+ * A page's linked values that cannot play (custom-motion-extras.md 12.10): `elements` are the
+ * page's elements, `effects(el)` their steps; one level only, no link to the element itself
+ * or to an element not on the page
  */
-export function linkProblems(steps) {
+export function linkProblems(elements, effects) {
+  const steps = elements.map((el) => ({
+    id: el.id,
+    links: effects(el).flatMap((a) => {
+      const l = a?.effect === 'keyframes' ? keyframesLinks(a.params?.link) : []
+      return Array.isArray(l) ? l : []
+    }),
+  }))
   const ids = new Set(steps.map((s) => s.id))
   const linked = new Set(steps.filter((s) => s.links.length).map((s) => s.id))
   const out = []
@@ -280,6 +287,19 @@ export function linkProblems(steps) {
           `${id}: params.link ${field} reads "${from}", itself linked; links go one level deep`,
         )
   return out
+}
+
+/** what is wrong with a text stream's parameters, or null (also for any other effect; motion.md 9.37) */
+export function textStreamProblem(a, type) {
+  if (a.effect !== 'text-stream') return null
+  const p = a.params ?? {}
+  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
+  if (type !== 'text') return 'text-stream is for text boxes'
+  if (!inRange(p.size, 0, 40)) return 'text-stream params.size must be px in 0–40'
+  if (!inRange(p.pause, 0, 2000)) return 'text-stream params.pause must be ms in 0–2000'
+  if (p.color !== undefined && typeof p.color !== 'string')
+    return 'text-stream params.color must be a CSS colour'
+  return null
 }
 
 /** what is wrong with a motion path's orient params, or null (custom-motion-extras.md 12.4) */

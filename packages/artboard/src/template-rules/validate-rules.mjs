@@ -17,12 +17,12 @@ import { lightFieldErrors, model3dErrors } from './embedded-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
-  keyframesLinks,
   keyframesProblem,
   keyframesSlide,
   linkProblems,
   pathExtrasProblem,
   stepEasing,
+  textStreamProblem,
 } from './motion-rules.mjs'
 export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
@@ -126,15 +126,7 @@ function textMotionProblem(a, type) {
       if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
     return null
   }
-  if (a.effect === 'text-stream') {
-    if (type !== 'text') return 'text-stream is for text boxes'
-    if (!inRange(p.size, 0, 40)) return 'text-stream params.size must be px in 0–40'
-    if (!inRange(p.pause, 0, 2000)) return 'text-stream params.pause must be ms in 0–2000'
-    if (p.color !== undefined && typeof p.color !== 'string')
-      return 'text-stream params.color must be a CSS colour'
-    return null
-  }
-  if (a.effect !== 'word-swap') return null
+  if (a.effect !== 'word-swap') return textStreamProblem(a, type)
   if (type !== 'text') return 'word-swap is for text boxes'
   if (p.words !== undefined) {
     if (typeof p.words !== 'string') return 'word-swap params.words must be text'
@@ -1491,15 +1483,7 @@ function checkMotionLimits(errors, elements, i, size) {
     for (const a of effects(el))
       if (typeof a?.sync === 'string' && !ids.has(a.sync))
         errors.push(`page ${i}: ${el.id} syncs with "${a.sync}", which is not on the page`)
-  // linked values: one level, sources on the page (custom-motion-extras.md 12.10)
-  const linking = all.map((el) => ({
-    id: el.id,
-    links: effects(el).flatMap((a) => {
-      const l = a?.effect === 'keyframes' ? keyframesLinks(a.params?.link) : []
-      return Array.isArray(l) ? l : []
-    }),
-  }))
-  for (const problem of linkProblems(linking)) errors.push(`page ${i}: ${problem}`)
+  for (const problem of linkProblems(all, effects)) errors.push(`page ${i}: ${problem}`)
   const sections = elements.filter((el) => el.role === 'section')
   const layers = new Map()
   for (const el of all) {

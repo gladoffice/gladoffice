@@ -17,7 +17,6 @@ import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import type { MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
-  CAMERA_WAYS,
   DRAW_WAYS,
   LINE_STYLES,
   ORIGIN_POINTS,
@@ -35,6 +34,9 @@ import {
   stop,
   toggle,
 } from './catalogue-params'
+import { CAMERA_ROWS } from './catalogue-camera'
+
+export { CAMERA_ROWS }
 
 /** where the picker lists an entry */
 export type MotionGroup =
@@ -1217,35 +1219,6 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),
   row('pause', 'media', 'Pause', 'Pauses the clip.', { only: ['media'] }),
   row('stop', 'media', 'Stop', 'Stops the clip.', { only: ['media'] }),
-]
-
-// ── the page camera (docs/spec/motion.md, 5.1)
-
-export const CAMERA_ROWS: readonly CatalogueRow[] = [
-  row('drift', 'camera', 'Drift', 'The camera slides slowly; near and far layers part.', {
-    params: [
-      percent('amount', 'Amount', 0.002, 0.03, 0.001),
-      choice('direction', 'Direction', CAMERA_WAYS),
-    ],
-  }),
-  row('push-in', 'camera', 'Push in', 'The camera moves slowly towards the page.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row('pull-out', 'camera', 'Pull out', 'The camera starts close and pulls back.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row(
-    'depth-parallax',
-    'camera',
-    '2.5D parallax',
-    'Only the images move, cut-outs apart from their ground.',
-    {
-      params: [
-        percent('amount', 'Amount', 0.002, 0.03, 0.001),
-        choice('direction', 'Direction', CAMERA_WAYS),
-      ],
-    },
-  ),
 ]
 
 // ── page transitions
