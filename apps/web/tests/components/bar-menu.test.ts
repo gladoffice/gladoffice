@@ -193,6 +193,8 @@ it('arrow keys move into and out of a submenu, and Escape closes one level', asy
   // a language is chosen there
   fireEvent.click(document.activeElement!)
   expect(handlers.onLanguage).toHaveBeenCalledTimes(1)
+  // the Menu closes once the click is handled
+  await new Promise((resolve) => setTimeout(resolve))
   expect(button().getAttribute('aria-expanded')).toBe('false')
   // out again: ArrowLeft returns to the row, the Menu stays open
   fireEvent.click(button(), { detail: 0 })
@@ -306,4 +308,18 @@ it('the keyboard enters the Language submenu on the checked language, not the fi
   await Promise.resolve()
   expect(document.activeElement?.textContent).toBe('Français')
   expect(document.activeElement?.getAttribute('aria-checked')).toBe('true')
+})
+
+it("a row's own click handler still finds the Menu open, then the Menu closes", async () => {
+  let seen: string | null = null
+  handlers.onTheme.mockImplementationOnce(() => {
+    seen = button().getAttribute('aria-expanded')
+  })
+  open()
+  fireEvent.click(button(), { detail: 0 })
+  flushSync()
+  fireEvent.click(list().querySelector('[data-theme-item]')!)
+  expect(seen).toBe('true')
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(button().getAttribute('aria-expanded')).toBe('false')
 })

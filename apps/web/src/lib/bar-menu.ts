@@ -76,10 +76,12 @@ export function wireBarMenu(root: HTMLDetailsElement): () => void {
     event.preventDefault()
     top.press(event)
   })
-  // a row that acts closes the menu; a submenu's own row only opens its submenu
+  // a row that acts closes the menu; a submenu's own row only opens its submenu. It closes
+  // once the click is handled: the row's own handler, delegated to the document, still finds
+  // it in place (the theme reveal starts from its centre)
   on(list, 'click', (event) => {
     const item = (event.target as Element).closest('a, button')
-    if (item && !item.hasAttribute('aria-haspopup')) top.hide()
+    if (item && !item.hasAttribute('aria-haspopup')) setTimeout(top.hide)
   })
 
   for (const wrapper of root.querySelectorAll<HTMLElement>('[data-bar-sub]')) {
