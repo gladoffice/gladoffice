@@ -240,7 +240,14 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     name: 'Video motion guide',
     argv: ['guide', 'design', 'video-motion'],
     description:
-      'motion for a video: treatment, shot table, beat map, easing, cuts with a cause, photos, footage, a software demo',
+      'motion for a video: treatment, story, hero form, shot and anchor table, frame checks, sound, easing, cuts with a cause, photos, footage (recipes: video-recipes)',
+  },
+  {
+    uri: 'gladoffice://guide/design/video-recipes',
+    name: 'Video recipes',
+    argv: ['guide', 'design', 'video-recipes'],
+    description:
+      'video recipes with numbers: caused cuts, a software demo with cursorPath, a card flip, a chart hover tour, a score of its own, light fields',
   },
   {
     uri: 'gladoffice://guide/design/keyframes',

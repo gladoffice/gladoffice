@@ -1405,6 +1405,47 @@ initial JS or another kind's first open.
   (`tmp/sound-tools/measure/TIMING.md`): 9 commands instead of about 42 calls, digital
   silence in the gap, −16.8 LUFS at −1.5 dBTP.
   (`video-motion-guide.test.ts`: `holds the sound round`.)
+  Final pass (coordinator decision with the owner's leave, 2026-11-21; `tmp/final36/
+  FREEZE-STEPS.md` 17-17d): the guide is split, not its cap raised.
+  - **Two topics.** `guide design video-motion` (`VIDEO_MOTION_GUIDE`) keeps the core: the
+    goal, the story step, the hero form, the shot and anchor table, the frame-check loop,
+    the beat map, the sound rule, the impact, easing, density, the transitions principle
+    (the caused cuts by name), type, photos and the user's material; at most **90** lines.
+    It names the recipes in one line and says to read the one being built. `guide design
+    video-recipes` (`VIDEO_RECIPES_GUIDE`, the same file) holds the recipes with numbers:
+    10 the caused cuts, 11 the software demo (`cursorPath` for the hand-feel cursor, a
+    streamed answer with `text-stream`), 12 a subject that acts (a spin across cuts, the card
+    flip, the chart hover tour with `chart-focus`), 13 sound (the seven steps, sound that
+    follows the motion), then the light field section; at most **120** lines. Each topic has
+    its own cap in `video-motion-guide.test.ts`. It reaches the AI as the CLI's `guide design
+    video-recipes`, the MCP `guide("design", "video-recipes")` and the
+    `gladoffice://guide/design/video-recipes` resource (the guide tool's topic list names it)
+    and as the in-app topic `video-recipes` of a video document.
+  - **The twin stays one text** (`VIDEO_MOTION_NEUTRAL_SOURCE`): the core sections, then the
+    recipes 10-13, so a style prompt carries both and the translations keep one item. It
+    opens with a **How to make it** block for outside AIs only (owner-approved): connect
+    GladOffice (`npx -y gladoffice setup`, or `gladoffice mcp install all`) for editable
+    videos with light fields, music and sound tools, checks and MP4 export; otherwise, with
+    code, one self-contained HTML/Canvas page whose every frame is a pure function of time
+    (seeded randomness, no timers), captured headless and encoded with ffmpeg, the sound on
+    the anchor table; without code, the treatment, shot table and anchor table and what is
+    needed to render them. The twin test compares it after that block with the core and the
+    recipes together.
+  - **Owner rules**: one film-wide `setFilm` bloom (threshold 0.6, gain 0.15-0.25) for neon,
+    light lines or a product lit on dark, never blur on shapes, lifted ×1.4 for 0.2 s by an
+    impact flash (keys at the hit, +33 ms and +230 ms; motion/film-post.md 11.8); the light
+    field only when the subject really is about light, energy or speed, and "a light-field
+    opener stuck onto an unrelated subject" in the looks-generated list; sound effects
+    respect the music (its gaps or beats, a compatible pitch and register, thinned or ducked
+    where it is busy), not needed on every event but never left out on purpose (it replaces
+    "keep most actions silent").
+  - **The final batch's ops in their places**: colour keyframes (`fillColor`, `strokeColor`,
+    `stopColors`) and `params.link` in section 4, `text-stream` in section 7 and the demo,
+    `cursorPath` in the demo, `chart-focus` in the chart recipe.
+  (`video-motion-guide.test.ts`: `holds the final pass: a core, a recipes topic and the
+  outside AIs' block`, `is a guide topic of a video document only`; `packages/cli/tests/
+  guide.test.ts`: `guide design video-recipes returns the recipes guide`;
+  `packages/cli/tests/mcp.test.ts`, the recipes resource.)
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a

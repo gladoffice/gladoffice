@@ -569,7 +569,7 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       _Video motion guide_ (owner decision, 2026-11-18: every video uses the latest motion
       guide): with Made for Video, the prompt ends with the design guide (or the short rules)
       and then the video motion guide in its tool-neutral form (`VIDEO_MOTION_NEUTRAL`, no
-      GladOffice op names; owner decision 2026-11-18;
+      GladOffice op names, opening with How to make it and holding the recipes too, video.md 6; owner decision 2026-11-18;
       `packages/artboard/src/agent/video-motion-guide.ts`; stylepick.md 8.1, Video) under
       "Video motion guide"; the closing review request moves to the end of the motion guide,
       so it stays the prompt's last sentence. The motion guide is translated like the guide:

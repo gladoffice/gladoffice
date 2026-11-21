@@ -22454,6 +22454,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/video-recipes"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/docs"
     },
     {

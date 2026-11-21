@@ -385,7 +385,7 @@ Each result is the JSON envelope as the first content block and as `structuredCo
 are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
 `…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
 `…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
-`…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/design/video-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.
