@@ -45,7 +45,7 @@
   <input
     type="text"
     inputmode="decimal"
-    aria-label={ariaLabel ?? (label || undefined)}
+    aria-label={ariaLabel}
     data-command={command}
     value={text ?? String(Math.round(value * 100) / 100)}
     style:width="{width}px"

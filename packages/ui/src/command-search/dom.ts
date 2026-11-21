@@ -97,9 +97,11 @@ const TRAILING_KEY = new RegExp(
 function nameOf(control: Element): string {
   const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
   const label = control.getAttribute('aria-label')
+  // a field is named by its <label> (`labels`), as a screen reader names it
+  const field = (control as HTMLInputElement).labels?.[0]?.textContent?.replace(/\s+/g, ' ')
   return (
     label?.replace(TRAILING_KEY, '') ??
-    (tip.replace(TRAILING_KEY, '') || control.textContent?.trim() || '')
+    (tip.replace(TRAILING_KEY, '') || field?.trim() || control.textContent?.trim() || '')
   ).trim()
 }
 
