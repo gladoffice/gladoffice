@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
-import { AudioDoc, isWav, mix, readWav, remap, resample, type Channels } from '@gladoffice/audio-core'
+import {
+  AudioDoc,
+  isWav,
+  mix,
+  readWav,
+  remap,
+  resample,
+  type Channels,
+} from '@gladoffice/audio-core'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
@@ -9,6 +17,8 @@ import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
+import { SFX_META } from '@gladoffice/music-core/sfx-meta'
+import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
 import { VOICES } from '@gladoffice/tts'
 import type { IssueDraft } from '../check'
 import {
@@ -109,6 +119,7 @@ export function audioOpCatalog(): OpCatalog {
     audioOpCatalogBody(
       SFX_IDS,
       VOICES.map((v) => v.id),
+      { meta: SFX_META, recipes: synthGuideLines() },
     ),
   )
   return catalogCache

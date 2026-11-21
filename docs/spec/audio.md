@@ -516,6 +516,10 @@ user's.
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),
+  `insertSynth` (a sound made from a recipe: tone, noise, pluck, bell, impact, tick; both
+  sound ops place by `at`, `align`, `gainDb`, `pan`, `vary`, `seed`, `reverbSend` and
+  `mode`, insertSound inserting and insertSynth overlaying by default:
+  sound-effects.md, Placed and synthesized sounds),
   `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
   batch by the host's `speak`; [tts.md](tts.md), 9).
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at

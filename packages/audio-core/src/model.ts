@@ -276,6 +276,13 @@ export class AudioDoc {
     this.#withClips(id, clips)
   }
 
+  /** new samples mixed on top at `at`: nothing moves (overlapping clips sum in renderClips) */
+  overlay(id: string, at: number, channels: Channels): void {
+    const length = channels[0]?.length ?? 0
+    if (!length) return
+    this.#withClips(id, [...this.track(id).clips, { source: channels, offset: 0, length, at }])
+  }
+
   addTrack(name: string, clips: readonly Clip[] = []): Track {
     let n = this.#tracks.length + 1
     while (this.#tracks.some((t) => t.id === `t${n}`)) n++

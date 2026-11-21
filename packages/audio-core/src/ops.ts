@@ -35,7 +35,7 @@ import {
 import { mix } from './mix'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
-import { isSoundOp } from './ops-sound'
+import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
@@ -44,19 +44,24 @@ import { AUDIO_OP_NAMES, type AudioOpName, GROUPS, OPS, type OpSpec, schemaOf } 
 export { AUDIO_OP_NAMES, type AudioOpName }
 export { LAZY_EFFECT_NAMES } from './ops-effects'
 
-let cached: { ids: readonly string[]; voices: readonly string[]; body: OpCatalogBody } | undefined
+let cached:
+  | { ids: readonly string[]; voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody }
+  | undefined
 
 /**
  * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
  * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
  * agent surface and the CLI pass them; this module imports no list, so the editor's first
- * open carries none.
+ * open carries none. `sound`, the recipes' parameters and the built-ins' lengths, peaks and
+ * bands, joins the sound ops' notes (`soundNote`).
  */
 export function audioOpCatalogBody(
   sfxIds: readonly string[] = [],
   voiceIds: readonly string[] = [],
+  sound?: SoundGuide,
 ): OpCatalogBody {
-  if (cached?.ids === sfxIds && cached.voices === voiceIds) return cached.body
+  if (cached?.ids === sfxIds && cached.voices === voiceIds && cached.sound === sound)
+    return cached.body
   const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
     const prop = schema.properties?.[field]
     return prop && ids.length
@@ -79,7 +84,7 @@ export function audioOpCatalogBody(
           op,
           group: g.name,
           signature: signatureOf(schema),
-          note: spec.note,
+          note: soundNote(op, spec.note, sound),
           schema,
           ...(spec.example ? { examples: [spec.example] } : {}),
           ...(spec.fieldAliases ? { fieldAliases: spec.fieldAliases } : {}),
@@ -87,7 +92,7 @@ export function audioOpCatalogBody(
       }),
     ),
   }
-  cached = { ids: sfxIds, voices: voiceIds, body }
+  cached = { ids: sfxIds, voices: voiceIds, sound, body }
   return body
 }
 
@@ -245,6 +250,10 @@ export interface AudioOpModules {
   sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
   /** places insertSound's and insertSynth's sounds (./sound-place) */
   place?: typeof import('./sound-place').applySoundOp
+  /** the recipes, for insertSynth */
+  synth?: Pick<typeof import('@gladoffice/music-core/sfx-synth'), 'renderSynth'>
+  /** the reverb, for a sound op's reverbSend */
+  reverb?: typeof import('./space').reverb
   files?: Map<string, Channels>
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
@@ -499,13 +508,13 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'insertSynth':
     case 'insertSound': {
       const place = need(state.modules.place, op)
       return place(state, op, {
         trackOf: (o) => trackOf(state, o),
         nameOf: (id) => nameOf(doc, id),
         usageOf: (o) => usageOf(o.op),
-        insertMono: (o, mono, fallback) => insertMono(state, o, mono, fallback),
       })
     }
     case 'tts': {
@@ -739,6 +748,9 @@ export async function applyAudioOps(
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
   if ([...names].some(isSoundOp)) modules.place = (await import('./sound-place')).applySoundOp
+  if (names.has('insertSynth')) modules.synth = await import('@gladoffice/music-core/sfx-synth')
+  if (ops.some((op) => isSoundOp(op.op) && op.reverbSend))
+    modules.reverb = (await import('./space')).reverb
   for (const name of names)
     if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
   if (names.has('tempo') || names.has('pitch')) {
