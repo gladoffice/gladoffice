@@ -2111,8 +2111,8 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   alpha's square root with a per-strand offset so no step lines up across strands, and of the
   same width, in eighth pixels, are one stroke; a piece whose ends differ by more than a sixth
   of the brightest keeps its gradient, alone, as a step there would line up across strands
-  seen end on). Strokes are never shared between strands: overlapping strands must add up
-  added together (`lighter`); then bloom in two levels (the layer drawn a
+  seen end on). Strokes are never shared between strands: overlapping strands add up
+  (`lighter`), which one stroke over several would lose; then bloom in two levels (the layer drawn a
   quarter and a twelfth of its size, blurred, added back over the sharp layer, `bloom` times
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
