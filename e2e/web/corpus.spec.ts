@@ -148,7 +148,7 @@ const phone = { width: 390, height: 844 }
 const created: { kind: Kind; action: string }[] = [
   { kind: 'docs', action: 'New Doc' },
   { kind: 'sheets', action: 'New Sheet' },
-  { kind: 'slides', action: 'New Slides' },
+  { kind: 'slides', action: 'New presentation' },
   { kind: 'code', action: 'New Text' },
 ]
 

@@ -339,7 +339,7 @@ test('home is an immediately useful suite without accounts or external requests'
       name: 'One free office to rule them all. No account, no tracking',
     }),
   ).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
+  for (const name of ['New Doc', 'New Sheet', 'New presentation', 'New PDF', 'New Text', 'New Score'])
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Open or drop a file', exact: false }),

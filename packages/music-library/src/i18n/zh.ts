@@ -227,7 +227,7 @@ export default {
   use_outro: '片尾',
   use_podcast: '播客',
   'use_product-demo': '产品演示',
-  use_slides: '幻灯片',
+  use_slides: '演示文稿',
   'use_social-media': '社交媒体',
   use_study: '学习',
   use_trailer: '预告片',

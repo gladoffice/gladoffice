@@ -240,7 +240,7 @@ test('Design Export PNG goes through the shell and stays out of recent files', a
 test('Slides Export PowerPoint goes through the shell and stays out of recent files', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await exportsThroughShell(
     page,

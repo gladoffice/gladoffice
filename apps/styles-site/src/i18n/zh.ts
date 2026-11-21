@@ -3,7 +3,7 @@ import type { Strings } from './types'
 
 export default {
   siteName: 'GladOffice风格',
-  homeTitle: '适用于幻灯片、海报和网站的视觉风格',
+  homeTitle: '适用于演示文稿、海报和网站的视觉风格',
   homeDescription:
     '{count}种视觉风格，从木刻到蒸汽波，配有各自的配色、字体、示例图片及GladOffice模板。',
   styleTitle: '{name}：配色、字体和模板',
@@ -57,7 +57,7 @@ export default {
   inGladOffice: '在GladOffice中',
   templatesInStyle: '此风格的模板',
   startBlankHeading: '以此风格从空白开始',
-  formatPresentation: '幻灯片',
+  formatPresentation: '演示文稿',
   formatWebsite: '网站',
   formatPoster: '海报',
   formatSocialPost: '帖子',
@@ -69,7 +69,7 @@ export default {
   formatInfographic: '信息图',
   formatBusinessCard: '名片',
   formatCertificate: '证书',
-  startPresentation: '在GladOffice中新建{style}风格的幻灯片',
+  startPresentation: '在GladOffice中新建{style}风格的演示文稿',
   startWebsite: '在GladOffice中新建{style}风格的网站',
   startPoster: '在GladOffice中新建{style}风格的海报',
   startSocialPost: '在GladOffice中新建{style}风格的社交媒体帖子',
@@ -96,7 +96,7 @@ export default {
   promptLanguage: '提示词语言',
   promptMadeFor: '适用于',
   promptAny: '不限',
-  promptKindDeck: '幻灯片',
+  promptKindDeck: '演示文稿',
   promptKindSite: '网站',
   promptKindPoster: '海报',
   promptKindDoc: '文档',

@@ -42,7 +42,7 @@ export const en = {
   label_pdf: 'PDF',
   action_docs: 'New Doc',
   action_sheets: 'New Sheet',
-  action_slides: 'New Slides',
+  action_slides: 'New presentation',
   action_pdf: 'New PDF',
   openPdf: 'Open PDF',
   description_docs: 'Reports, letters, papers and more, Word-compatible',

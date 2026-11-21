@@ -214,7 +214,7 @@ its inner edge and keeps its width per kind` (`panels/deck.test.ts`); the same t
     in the browser, with `the side panel widens towards the canvas, to the left` in Arabic
     (`e2e/web/pane-splitters.spec.ts`).
 - **Opening PowerPoint files (8b step 5).**
-  - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
+  - Home's "New presentation" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
     the shell's command palette), it is named as the shell's tab is, "Untitled presentation" in
     the interface language, so its first save suggests `Untitled presentation.glad`.
@@ -334,7 +334,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `placeholder-only deck opens in Slides`
   - `a pptx with features the editor cannot edit yet opens in Slides and lists them`
   - `a pptx edited in Slides saves as pptx after asking where`
-  - `New Slides opens a blank deck in Slides`
+  - `New presentation opens a blank deck in Slides`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`

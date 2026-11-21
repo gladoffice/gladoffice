@@ -1041,9 +1041,8 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Phone width** (600 px and narrower): no arrows; once a format is chosen a "Converts to"
   list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that act
   as their chips do: set the converter once files are listed, choose the format before.
-- **Taiwan Chinese.** The Presentations category takes the glossary's word for the document,
-  not the one for a single slide (i18n.md): `convertMapCat_presentation` is in
-  `tools/zh-tw.mjs` `PRESENTATION_KEYS`.
+- **Chinese.** The Presentations category takes the glossary's term for the file
+  (i18n.md). The Traditional Chinese label is generated from `convertMapCat_presentation`.
 - Light and dark, theme tokens only, right to left, `cursor: pointer` on every chip and
   summary. No UI beyond this list.
 
