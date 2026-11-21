@@ -107,6 +107,34 @@ describe('placed and synthesized sounds', () => {
     }
   })
 
+  it('with a reverb send the peak as heard, the sound with its tail, lands on at', async () => {
+    const { doc } = stereo()
+    const op = {
+      op: 'insertSynth',
+      recipe: 'noise',
+      // a falling breath whose dry peak lies 56 ms before the peak as heard (stage2-07 cut 4)
+      params: {
+        freq: 2600,
+        toFreq: 867,
+        glide: 0.26,
+        q: 1.2,
+        attack: 0.26,
+        decay: 0.05,
+        length: 0.42,
+      },
+      seed: 2,
+      reverbSend: 0.3,
+      at: 1,
+      align: 'peak',
+    }
+    await apply(doc, [op])
+    const clip = doc.tracks[0]!.clips[1]!
+    const heard = new Float32Array(clip.length)
+    for (const c of clip.source)
+      for (let i = 0; i < clip.length; i++) heard[i]! += c[clip.offset + i]! / clip.source.length
+    expect(Math.abs(clip.at + peakFrame(heard, RATE) - RATE)).toBeLessThanOrEqual(0.01 * RATE)
+  })
+
   it('a start before 0 drops the head and says so', async () => {
     const { doc } = stereo()
     const sound = renderSynth('tone', { decay: 0.1 }, RATE, 0)

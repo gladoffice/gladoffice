@@ -107,11 +107,6 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
       : target !== undefined && state.range.track === target
         ? state.range.start
         : 0
-  const align = (op.align as string | undefined) ?? 'onset'
-  const offset = align === 'peak' ? peakFrame(mono, rate) : align === 'end' ? mono.length : 0
-  if (align !== 'onset')
-    notes.push(`its ${align} (${seconds(offset, rate)} s in) on ${seconds(at, rate)} s`)
-
   // the channels: mono heard on every channel, panned, with its reverb
   const pan = Math.max(-1, Math.min(1, ((op.pan as number | undefined) ?? 0) + vary.pan))
   let channels: Channels = [mono]
@@ -127,6 +122,17 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
     channels = withReverb(channels, mono, doc.channelCount, rate, send, reverb)
     notes.push(`reverb send ${send} (+${TAIL_SECONDS} s tail)`)
   }
+
+  // the peak as heard: the dry sound with its reverb (a reverb tail can move a swell's peak later)
+  const align = (op.align as string | undefined) ?? 'onset'
+  const offset =
+    align === 'peak'
+      ? peakFrame(send > 0 ? monoSum(channels) : mono, rate)
+      : align === 'end'
+        ? mono.length
+        : 0
+  if (align !== 'onset')
+    notes.push(`its ${align} (${seconds(offset, rate)} s in) on ${seconds(at, rate)} s`)
 
   let start = at - offset
   if (start < 0) {
@@ -153,4 +159,11 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
   const verb = target === undefined ? 'placed' : mode === 'insert' ? 'inserted' : 'overlaid'
   const head = `${verb} ${what} (${seconds(length, rate)} s) at ${seconds(start, rate)} s of ${h.nameOf(track)}`
   return notes.length ? `${head}; ${notes.join('; ')}` : head
+}
+
+/** the channels' mean, for measuring the peak of a panned clip with its reverb */
+function monoSum(channels: Channels): Float32Array {
+  const out = new Float32Array(channels[0]?.length ?? 0)
+  for (const c of channels) for (let i = 0; i < c.length; i++) out[i]! += c[i]! / channels.length
+  return out
 }

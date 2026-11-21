@@ -195,7 +195,7 @@ describe('guide navigation', () => {
     const r = await run(['guide'])
     expect(r.code).toBe(0)
     expect(r.stdout).toContain('docs: block, content')
-    expect(r.stdout).toContain('audio: edit, level, repair, time, space, channels, labels, tracks')
+    expect(r.stdout).toContain('audio: edit, sound, level, repair, time, space, channels, labels, tracks')
     expect(r.stdout).toMatch(/^ {2}slides: .*; also design, spec$/m)
     expect(r.stdout).toContain('"12pt"')
     expect(r.stdout).toContain('n(-60..12 dB)')

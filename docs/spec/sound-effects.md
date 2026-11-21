@@ -398,8 +398,11 @@ ordinary clips once placed: plain samples, one undo step with the rest of the ba
 
 - **Alignment.** A sound's **peak** is the energy centre of its loudest 10 ms (the 10 ms
   window with the largest sum of squares, the first if several tie, then the
-  squared-sample-weighted mean position inside it), measured on the dry clip after the
-  variation; its **end** is the dry clip's end (a reverb tail runs on after it). A start before 0 drops the part before 0, and the record says how much.
+  squared-sample-weighted mean position inside it), measured after the
+  variation on the clip as it is heard: the dry sound, or with `reverbSend` the mono sum of
+  the sound and its reverb (a tail can move a swell's peak later: 56 ms on stage2-07's
+  falling breath at cut 4, test `with a reverb send the peak as heard, the sound with its
+tail, lands on at`); its **end** is the dry clip's end (a reverb tail runs on after it). A start before 0 drops the part before 0, and the record says how much.
 - **Pan law.** In a stereo document the near side keeps the level and the far side is
   multiplied by √2·cos((|p| + 1)·π/4), so the centre (p = 0) is the mono clip on both
   channels unchanged and p = ±1 is one side only. A mono (or more than two channel)
