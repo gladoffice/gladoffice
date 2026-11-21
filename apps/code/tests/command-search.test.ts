@@ -113,8 +113,7 @@ describe('Code & Text command search', () => {
     const commands = await adapter!.commands()
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['toolbar.find', 'toolbar.wrap', 'toolbar.preview'])
-      expect(ids).toContain(id)
+    for (const id of ['toolbar.find', 'toolbar.wrap', 'toolbar.preview']) expect(ids).toContain(id)
     expect(ids).toContain('toolbar.syntax.python')
     expect(ids).toContain('status.encoding')
     for (const command of commands) {

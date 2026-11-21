@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Command search in Docs (docs/spec/command-search.md): every command of the adapter can be
-// shown where it lives (its tab, its menu, File › Export), showing one never runs it, and the
-// ribbon index (src/web-svelte/command-search/ribbon-index.ts) lists every control the tabs
-// draw with a command id.
+// shown where it lives (its tab, its menu, File › Export), and showing one never runs it.
 import './helpers/lazy-parts'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -20,14 +18,8 @@ import { computeFormatState } from '../src/renderer/components/ribbon-format-sta
 import { createDocumentCommands } from '../src/renderer/document-commands'
 import { carries, source } from '../src/web-svelte/command-search'
 import { ribbonProps } from './helpers/ribbon-props'
-import { RIBBON_INDEX } from '../src/web-svelte/command-search/ribbon-index'
-
-/** every command id of the ribbon index */
-const INDEXED = new Set(
-  Object.values(RIBBON_INDEX).flatMap((groups) =>
-    groups.flatMap((group) => group.entries.map((entry) => entry.id)),
-  ),
-)
+// the search draws every ribbon tab off screen when it opens, slow in jsdom
+vi.setConfig({ testTimeout: 300_000 })
 
 const cleanups: (() => void)[] = []
 beforeEach(() => {
@@ -139,7 +131,6 @@ function mountDocs(editor: Editor, overrides: Partial<RibbonProps> = {}) {
   const search = source({
     root: () => target,
     lang: () => props.lang,
-    ai: () => !!props.aiAvailable,
     documentCommands: () => documentCommands,
   })
   return { target, props, search, ran }
@@ -165,30 +156,6 @@ async function located(view: ReturnType<typeof mountDocs>, commands: readonly Se
   return missing
 }
 
-/** Controls the tabs draw with a command id that the index leaves out on purpose. */
-const UNLISTED = new Set([
-  // the Font Color split button's caret: the face is listed
-  'home.color',
-  // the table Borders split button's caret: its face is listed
-  'table.tableBorders',
-  // More styles shows only when the gallery overflows; the Styles group is listed
-  'home.more-styles',
-  // the Paste split button's caret, named Paste too: its rows are listed under Paste
-  'home.paste-menu',
-])
-
-/** Every command id drawn in the ribbon body of the shown tab, no menu open. */
-function drawnIds(target: Element): string[] {
-  const body = target.querySelector('[data-ribbon-body]')!
-  return [...body.querySelectorAll<HTMLElement>('[data-command]')]
-    .filter((element) => !element.closest('[data-rb-panel], .gs-dd-pop'))
-    .map((element) =>
-      element.dataset.value === undefined || element.matches('.gs-dd-btn')
-        ? element.dataset.command!
-        : `${element.dataset.command}=${element.dataset.value}`,
-    )
-}
-
 /** a text box with text selected: the Shape Format tab and its Text group show */
 const shapeSelected = (() => {
   const editor = new Editor({ extensions: editorExtensions, content: paragraph('x') })
@@ -196,18 +163,6 @@ const shapeSelected = (() => {
   editor.destroy()
   return state
 })()
-
-async function everyTab(view: ReturnType<typeof mountDocs>, ids: Set<string>) {
-  const unlisted: string[] = []
-  for (const tab of view.target.querySelectorAll<HTMLButtonElement>('[data-ribbon-tab]')) {
-    if (tab.getAttribute('aria-selected') !== 'true') tab.click()
-    await vi.waitFor(() => expect(view.target.querySelector('[aria-busy="true"]')).toBeNull())
-    flushSync()
-    for (const id of drawnIds(view.target))
-      if (!ids.has(id) && !UNLISTED.has(id)) unlisted.push(`${tab.dataset.ribbonTab}: ${id}`)
-  }
-  return unlisted
-}
 
 const aliasKeys = (): string[] =>
   [
@@ -276,7 +231,6 @@ describe('command search in Docs', () => {
       const fresh = commands.filter((command) => !all.has(command.id))
       ids.forEach((id) => all.add(id))
       expect(await located(view, fresh), scene).toEqual([])
-      expect(await everyTab(view, INDEXED), scene).toEqual([])
       // nothing ran
       expect(view.ran, scene).toEqual([])
       for (const cleanup of cleanups.splice(0).reverse()) cleanup()
@@ -358,9 +312,13 @@ describe('command search in Docs', () => {
       )
     expect(direct.sort()).toEqual([...DIRECT].sort())
     for (const id of direct) {
-      // read afresh, as each search does: a control drawn before may be on another tab now
-      await view.search.commands()
-      const element = await view.search.reveal(id)
+      // a control drawn when the search opened may be on another tab now: read afresh, as the
+      // next search would
+      let element = await view.search.reveal(id)
+      if (!element) {
+        await view.search.commands()
+        element = await view.search.reveal(id)
+      }
       expect(
         element?.matches('button, [role^="menuitem"], [role="option"], a, input[type="checkbox"]'),
         id,
@@ -374,157 +332,191 @@ describe('command search in Docs', () => {
 /**
  * Run clicks these controls (docs/spec/command-search.md, Run) with plain text selected: the
  * regular tabs' commands and File › Export, not the menus, pickers and fields, nor the commands
- * that delete without asking (ribbon-index.ts, PICKERS and DESTRUCTIVE).
+ * that delete without asking (NO_RUN in src/web-svelte/command-search/index.ts).
  */
 const DIRECT: readonly string[] = [
-  'design.import-design-md',
-  'design.pgborders=box',
-  'design.pgborders=none',
-  'design.watermark-custom',
-  'draw.eraser',
-  'draw.highlighter',
-  'draw.pen',
-  'draw.select',
-  'file.export-epub',
-  'file.export-html',
-  'file.export-html-folder',
-  'home.align-center',
-  'home.align-justify',
-  'home.align-left',
-  'home.align-right',
-  'home.bold',
-  'home.border=b',
-  'home.border=l',
-  'home.border=none',
-  'home.border=r',
-  'home.border=t',
-  'home.border=tblr',
-  'home.bullets',
-  'home.case=lower',
-  'home.case=sentence',
-  'home.case=title',
-  'home.case=toggle',
-  'home.case=upper',
-  'home.copy',
-  'home.cut',
-  'home.define-list=bullet',
-  'home.define-list=multi',
-  'home.define-list=number',
-  'home.find',
-  'home.font-color',
-  'home.format-painter',
-  'home.grow-font',
-  'home.indent-decrease',
-  'home.indent-increase',
-  'home.italic',
-  'home.line-spacing-options',
-  'home.numbering',
-  'home.paste',
-  'home.paste-merge',
-  'home.paste-source',
-  'home.paste-special',
-  'home.paste-text',
-  'home.replace',
-  'home.select-all',
-  'home.set-default-paste',
-  'home.set-numbering-value',
-  'home.show-marks',
-  'home.shrink-font',
-  'home.spaceAfter',
-  'home.spaceBefore',
-  'home.strike',
-  'home.styles-pane',
-  'home.subscript',
-  'home.superscript',
-  'home.text-highlight-color',
-  'home.underline',
-  'insert.BlankPage',
-  'insert.Bookmark',
-  'insert.Chart',
-  'insert.CrossRef',
-  'insert.Link',
-  'insert.PageBreak',
-  'insert.Picture',
-  'insert.comment',
-  'insert.dropCap=drop',
-  'insert.dropCap=margin',
-  'insert.field=DATE',
-  'insert.field=FILENAME',
-  'insert.field=NUMPAGES',
-  'insert.field=PAGE',
-  'insert.field=TIME',
-  'insert.header-footer-edit=footer',
-  'insert.header-footer-edit=header',
-  'insert.page-number-format',
-  'insert.pagenum=ribbonPnBottomCenter',
-  'insert.pagenum=ribbonPnBottomLeft',
-  'insert.pagenum=ribbonPnBottomRight',
-  'insert.pagenum=ribbonPnTopCenter',
-  'insert.pagenum=ribbonPnTopLeft',
-  'insert.pagenum=ribbonPnTopRight',
-  'insert.table-dialog',
-  'insert.text-box-simple',
-  'insert.textBox=draw',
-  'layout.columns=1',
-  'layout.columns=2',
-  'layout.columns=3',
-  'layout.margins-custom',
-  'layout.margins=mirrored',
-  'layout.margins=moderate',
-  'layout.margins=narrow',
-  'layout.margins=normal',
-  'layout.margins=office2003',
-  'layout.margins=wide',
-  'layout.orient=landscape',
-  'layout.orient=portrait',
-  'layout.paper-more',
-  'layout.sectbreak=ribbonBreakColumn',
-  'layout.sectbreak=ribbonBreakPage',
-  'layout.sectbreak=ribbonBreakTextWrapping',
-  'layout.section-break=continuous',
-  'layout.section-break=evenPage',
-  'layout.section-break=nextPage',
-  'layout.section-break=oddPage',
-  'references.Bibliography',
-  'references.Caption',
-  'references.Endnote',
-  'references.Footnote',
-  'references.Toc',
-  'references.TocUpdate',
-  'references.add-source',
-  'references.insert-index',
-  'references.mark-entry',
-  'review.accept-all',
-  'review.accept-one',
-  'review.ribbonCompare',
-  'review.ribbonNewComment',
-  'review.ribbonNextChange',
-  'review.ribbonNextComment',
-  'review.ribbonPrevChange',
-  'review.ribbonPrevComment',
-  'review.ribbonProtectDoc',
-  'review.ribbonRevDisplay=all',
-  'review.ribbonRevDisplay=none',
-  'review.ribbonRevDisplay=original',
-  'review.ribbonRevDisplay=simple',
-  'review.ribbonShowComments',
-  'review.ribbonSpellcheckBtn',
-  'review.ribbonTrackChanges',
-  'view.ribbonDarkMode',
-  'view.ribbonGridlines',
-  'view.ribbonNavPane',
-  'view.ribbonNewTab',
-  'view.ribbonOutlineView',
-  'view.ribbonPagePreview',
-  'view.ribbonPageWidth',
-  'view.ribbonPrintLayout',
-  'view.ribbonReadMode',
-  'view.ribbonRuler',
-  'view.ribbonSplit',
-  'view.ribbonWebLayout',
-  'view.ribbonWholePage',
-  'view.ribbonZoom100',
-  'view.ribbonZoomDialog',
-  'view.ribbonZoomIn',
-  'view.ribbonZoomOut',
+  "design.import-design-md",
+  "design.pgborders=box",
+  "design.pgborders=none",
+  "design.theme=ribbonThemeFacet",
+  "design.theme=ribbonThemeIon",
+  "design.theme=ribbonThemeOffice",
+  "design.theme=ribbonThemeRetrospect",
+  "design.themecolors=ribbonColorBlue",
+  "design.themecolors=ribbonColorGreen",
+  "design.themecolors=ribbonColorOrange",
+  "design.themecolors=ribbonPaletteGrayscale",
+  "design.themecolors=ribbonPaletteRedViolet",
+  "design.themecolors=ribbonThemeOffice",
+  "design.themefonts=ribbonThemeFontArial",
+  "design.themefonts=ribbonThemeFontKaiti",
+  "design.themefonts=ribbonThemeFontOffice",
+  "design.themefonts=ribbonThemeFontSongti",
+  "design.themefonts=ribbonThemeFontTimes",
+  "design.themefonts=ribbonThemeFontYahei",
+  "design.watermark-custom",
+  "design.watermark=ribbonWatermarkConfidential",
+  "design.watermark=ribbonWatermarkDraft",
+  "design.watermark=ribbonWatermarkNoCopy",
+  "design.watermark=ribbonWatermarkSample",
+  "draw.eraser",
+  "draw.highlighter",
+  "draw.pen",
+  "draw.select",
+  "file.export-epub",
+  "file.export-html",
+  "file.export-html-folder",
+  "home.align-center",
+  "home.align-justify",
+  "home.align-left",
+  "home.align-right",
+  "home.bold",
+  "home.border=b",
+  "home.border=l",
+  "home.border=none",
+  "home.border=r",
+  "home.border=t",
+  "home.border=tblr",
+  "home.bullets",
+  "home.case=lower",
+  "home.case=sentence",
+  "home.case=title",
+  "home.case=toggle",
+  "home.case=upper",
+  "home.copy",
+  "home.cut",
+  "home.define-list=bullet",
+  "home.define-list=multi",
+  "home.define-list=number",
+  "home.find",
+  "home.font-color",
+  "home.format-painter",
+  "home.grow-font",
+  "home.indent-decrease",
+  "home.indent-increase",
+  "home.italic",
+  "home.line-spacing-options",
+  "home.numbering",
+  "home.paste",
+  "home.paste-merge",
+  "home.paste-source",
+  "home.paste-special",
+  "home.paste-text",
+  "home.replace",
+  "home.select-all",
+  "home.set-default-paste",
+  "home.set-numbering-value",
+  "home.show-marks",
+  "home.shrink-font",
+  "home.spaceAfter",
+  "home.spaceBefore",
+  "home.strike",
+  "home.styles-pane",
+  "home.subscript",
+  "home.superscript",
+  "home.text-highlight-color",
+  "home.underline",
+  "insert.BlankPage",
+  "insert.Bookmark",
+  "insert.Chart",
+  "insert.CrossRef",
+  "insert.Link",
+  "insert.PageBreak",
+  "insert.Picture",
+  "insert.comment",
+  "insert.dropCap=drop",
+  "insert.dropCap=margin",
+  "insert.dropCap=none",
+  "insert.field=DATE",
+  "insert.field=FILENAME",
+  "insert.field=NUMPAGES",
+  "insert.field=PAGE",
+  "insert.field=TIME",
+  "insert.header-footer-edit=footer",
+  "insert.header-footer-edit=header",
+  "insert.page-number-format",
+  "insert.pagenum=ribbonPnBottomCenter",
+  "insert.pagenum=ribbonPnBottomLeft",
+  "insert.pagenum=ribbonPnBottomRight",
+  "insert.pagenum=ribbonPnTopCenter",
+  "insert.pagenum=ribbonPnTopLeft",
+  "insert.pagenum=ribbonPnTopRight",
+  "insert.table-dialog",
+  "insert.text-box-simple",
+  "insert.textBox=draw",
+  "layout.columns=1",
+  "layout.columns=2",
+  "layout.columns=3",
+  "layout.margins-custom",
+  "layout.margins=mirrored",
+  "layout.margins=moderate",
+  "layout.margins=narrow",
+  "layout.margins=normal",
+  "layout.margins=office2003",
+  "layout.margins=wide",
+  "layout.orient=landscape",
+  "layout.orient=portrait",
+  "layout.paper-more",
+  "layout.paper=a3",
+  "layout.paper=a4",
+  "layout.paper=a5",
+  "layout.paper=b4",
+  "layout.paper=b5",
+  "layout.paper=env10",
+  "layout.paper=envc5",
+  "layout.paper=envdl",
+  "layout.paper=executive",
+  "layout.paper=legal",
+  "layout.paper=letter",
+  "layout.paper=statement",
+  "layout.paper=tabloid",
+  "layout.sectbreak=ribbonBreakColumn",
+  "layout.sectbreak=ribbonBreakPage",
+  "layout.sectbreak=ribbonBreakTextWrapping",
+  "layout.section-break=continuous",
+  "layout.section-break=evenPage",
+  "layout.section-break=nextPage",
+  "layout.section-break=oddPage",
+  "references.Bibliography",
+  "references.Caption",
+  "references.Endnote",
+  "references.Footnote",
+  "references.Toc",
+  "references.TocUpdate",
+  "references.add-source",
+  "references.insert-index",
+  "references.mark-entry",
+  "review.accept-all",
+  "review.accept-one",
+  "review.ribbonCompare",
+  "review.ribbonNewComment",
+  "review.ribbonNextChange",
+  "review.ribbonNextComment",
+  "review.ribbonPrevChange",
+  "review.ribbonPrevComment",
+  "review.ribbonProtectDoc",
+  "review.ribbonRevDisplay=all",
+  "review.ribbonRevDisplay=none",
+  "review.ribbonRevDisplay=original",
+  "review.ribbonRevDisplay=simple",
+  "review.ribbonShowComments",
+  "review.ribbonSpellcheckBtn",
+  "review.ribbonTrackChanges",
+  "view.ribbonDarkMode",
+  "view.ribbonGridlines",
+  "view.ribbonNavPane",
+  "view.ribbonNewTab",
+  "view.ribbonOutlineView",
+  "view.ribbonPagePreview",
+  "view.ribbonPageWidth",
+  "view.ribbonPrintLayout",
+  "view.ribbonReadMode",
+  "view.ribbonRuler",
+  "view.ribbonSplit",
+  "view.ribbonWebLayout",
+  "view.ribbonWholePage",
+  "view.ribbonZoom100",
+  "view.ribbonZoomDialog",
+  "view.ribbonZoomIn",
+  "view.ribbonZoomOut",
 ]

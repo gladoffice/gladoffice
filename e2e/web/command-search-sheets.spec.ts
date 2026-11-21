@@ -17,7 +17,8 @@ async function openSheets(page: Page): Promise<EditorRoot> {
   return root
 }
 
-const field = (root: EditorRoot) => root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+const field = (root: EditorRoot) =>
+  root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
 const row = (root: EditorRoot, text: string) =>
   root.locator('.gladoffice-command-search-list [role="option"]', { hasText: text }).first()
 

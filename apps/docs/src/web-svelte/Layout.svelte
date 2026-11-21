@@ -310,6 +310,7 @@
     >
       {#if validCustom}<button
           data-command="layout.margin-last-custom"
+          aria-label={t('ribbonMarginLastCustom')}
           aria-pressed={marginsActive(validCustom)}
           disabled={!menuEnabled}
           class:active={marginsActive(validCustom)}
@@ -320,6 +321,7 @@
       {#each MARGIN_PRESETS as margins}<button
           data-command="layout.margins"
           data-value={margins.key}
+          aria-label={t(margins.nameKey)}
           aria-pressed={marginsActive(margins)}
           disabled={!menuEnabled ||
             !section ||
@@ -371,6 +373,7 @@
       {#each PAPER_SIZES as paper}<button
           data-command="layout.paper"
           data-value={paper.key}
+          aria-label={paper.key === 'letter' ? t('ribbonPaperLetter') : paper.name}
           aria-pressed={activePaper === paper.key}
           disabled={!menuEnabled}
           class:active={activePaper === paper.key}
@@ -431,6 +434,7 @@
       {#each breaks as [label, description, action]}<button
           data-command="layout.sectbreak"
           data-value={label}
+          aria-label={t(label)}
           disabled={!objectEnabled}
           onclick={() => apply(action, true)}><b>{t(label)}</b><span>{t(description)}</span></button
         >{/each}
@@ -438,6 +442,7 @@
       {#each sectionBreaks as [kind, label, description]}<button
           data-command="layout.section-break"
           data-value={kind}
+          aria-label={t(label)}
           disabled={!objectEnabled}
           onclick={() => apply(() => onInsertSectionBreak(kind), true)}
           ><b>{t(label)}</b><span>{t(description)}</span></button

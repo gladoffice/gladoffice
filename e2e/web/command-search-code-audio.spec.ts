@@ -16,7 +16,8 @@ async function open(page: Page, kind: 'code' | 'audio'): Promise<Locator> {
 }
 
 const searchKey = process.platform === 'darwin' ? 'Control+Meta+U' : 'Alt+Q'
-const field = (root: Locator) => root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+const field = (root: Locator) =>
+  root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
 const row = (root: Locator, name: string) =>
   root.locator('.gladoffice-command-search-list [role="option"]').filter({ hasText: name }).first()
 

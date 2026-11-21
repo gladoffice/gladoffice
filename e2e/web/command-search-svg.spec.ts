@@ -20,10 +20,14 @@ async function open(page: Page): Promise<Locator> {
 
 /** types `query` in the open search and presses Enter */
 async function search(page: Page, root: Locator, query: string): Promise<void> {
-  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
   await expect(field).toBeFocused()
   await field.fill(query)
-  await expect(root.locator('.gladoffice-command-search-list [role="option"]').first()).toBeVisible()
+  await expect(
+    root.locator('.gladoffice-command-search-list [role="option"]').first(),
+  ).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
 }
@@ -80,7 +84,9 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
 
   // Run (the row's button) duplicates the selected rectangle, as Edit › Duplicate would
   await searchButton.click()
-  await root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill('duplicate')
+  await root
+    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+    .fill('duplicate')
   await expect(option).toContainText('Duplicate')
   await option.locator('.gladoffice-command-search-run').click()
   await expect(shapes).toHaveCount(2)
@@ -89,7 +95,9 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
 
   // Shift+Enter runs too: Group puts the rectangle in a group, Undo takes it out again
   await searchButton.click()
-  await root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill('group')
+  await root
+    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+    .fill('group')
   await expect(option).toContainText('Group')
   await page.keyboard.press('Shift+Enter')
   await expect(root.locator('.artboard [data-node-id] [data-node-id]')).toHaveCount(1)
@@ -98,12 +106,16 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
 
   // the zoom percentage picks a value in place: no Run on its row
   await searchButton.click()
-  await root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill('zoom level')
+  await root
+    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+    .fill('zoom level')
   await expect(option).toBeVisible()
   await expect(option.locator('.gladoffice-command-search-run')).toHaveCount(0)
 
   // a click on the row outside Run shows the command and runs nothing
-  await root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field').fill('duplicate')
+  await root
+    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+    .fill('duplicate')
   await expect(option).toContainText('Duplicate')
   await option.locator('.gladoffice-command-search-name').click()
   const row = root.locator('[data-command="svg.edit.duplicate"]')

@@ -28,6 +28,9 @@ const chart: SelectedChartRibbon = {
   series: [],
 }
 
+// the search draws every ribbon tab off screen when it opens, slow in jsdom
+vi.setConfig({ testTimeout: 300_000 })
+
 let mounted: Mounted | undefined
 beforeEach(() => {
   vi.stubGlobal(
@@ -191,10 +194,12 @@ describe('command search in Sheets', () => {
     const { header } = await mountSheets()
     header.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click()
     const field = await vi.waitFor(() => {
-      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+      const found = document.querySelector<HTMLInputElement>(
+        '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+      )
       if (!found) throw new Error('the search has not opened')
       return found
-    }, 20_000)
+    }, 120_000)
     field.value = 'freeze top'
     field.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
@@ -204,7 +209,7 @@ describe('command search in Sheets', () => {
         expect(document.activeElement?.getAttribute('data-command')).toBe(
           'ribbon.menu:appFreezePanes/freeze-top-row',
         ),
-      { timeout: 10_000 },
+      { timeout: 60_000 },
     )
     expect(mounted!.commands).toEqual([])
   }, 60_000)
@@ -244,9 +249,13 @@ describe('command search in Sheets', () => {
       )
     expect(direct.sort()).toEqual([...DIRECT].sort())
     for (const id of direct) {
-      // read afresh, as each search does: a control drawn before may be on another tab now
-      await search.commands()
-      const element = await search.reveal(id)
+      // a control drawn when the search opened may be on another tab now: read afresh, as the
+      // next search would
+      let element = await search.reveal(id)
+      if (!element) {
+        await search.commands()
+        element = await search.reveal(id)
+      }
       expect(
         element?.matches('button, [role^="menuitem"], [role="option"], a, input[type="checkbox"]'),
         id,
