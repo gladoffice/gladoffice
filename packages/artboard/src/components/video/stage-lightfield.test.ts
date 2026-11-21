@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createPage } from '../../utils/factory'
 import type { CanvasElement, LightField, LightFieldElement, Page } from '../../types'
+import type { FieldSamples } from '../../lightfield/targets'
 import { stageLightFields } from './stage-lightfield'
 
 const FIELD: LightField = { layers: [{ kind: 'strands' }] }
@@ -23,12 +24,26 @@ const lightField = (id: string, over: Partial<LightFieldElement> = {}): LightFie
 
 /** a fake drawing: records each call's moment and size */
 function fakeDraw() {
-  const calls: { ms: number; width: number; height: number; field: LightField }[] = []
+  const calls: {
+    ms: number
+    width: number
+    height: number
+    field: LightField
+    samples?: FieldSamples
+  }[] = []
   let loads = 0
   const load = async () => {
     loads++
-    return (_ctx: unknown, field: LightField, ms: number, width: number, height: number) => {
-      calls.push({ ms, width, height, field })
+    return (
+      _ctx: unknown,
+      field: LightField,
+      ms: number,
+      width: number,
+      height: number,
+      _make?: unknown,
+      samples?: FieldSamples,
+    ) => {
+      calls.push({ ms, width, height, field, ...(samples ? { samples } : {}) })
     }
   }
   return { load, calls, loads: () => loads }
@@ -114,5 +129,36 @@ describe('light fields on the preview stage', () => {
     fields.sync(stage(['b']), { ...createPage(), elements: [big] }, 0, 1)
     await tick()
     expect(fake.calls.at(-1)).toMatchObject({ width: 2048, height: 512 })
+  })
+
+  it("the preview stage samples a light field's targets before drawing it", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      {} as unknown as CanvasRenderingContext2D,
+    )
+    const field: LightField = { layers: [{ kind: 'dust', count: 2, to: { text: 'NEW' } }] }
+    const el = lightField('t', { field })
+    const page: Page = { ...createPage(), elements: [el] }
+    const root = stage(['t'])
+    const fake = fakeDraw()
+    const points: FieldSamples = { k: new Float32Array([1, 2, 3, 4]) }
+    let sampled = 0
+    const fields = stageLightFields(fake.load, async (f) => {
+      sampled++
+      expect(f).toBe(field)
+      return points
+    })
+    fields.sync(root, page, 0, 1)
+    await tick()
+    await tick()
+    // not drawn before its points came, then drawn with them; sampled once for the field
+    expect(fake.calls).toHaveLength(1)
+    expect(fake.calls[0]!.samples).toBe(points)
+    fields.sync(root, page, 40, 1)
+    expect(sampled).toBe(1)
+    expect(fake.calls.at(-1)!.samples).toBe(points)
+    // a field without targets draws at once, with none
+    fields.sync(root, { ...page, elements: [lightField('t')] }, 0, 1)
+    expect(fake.calls.at(-1)!.samples).toBeUndefined()
+    fields.close()
   })
 })

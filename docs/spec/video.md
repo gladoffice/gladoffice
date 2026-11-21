@@ -2108,6 +2108,40 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   Colours: 1 to 8 stops spread over the strands (or specks). A strand's light fades at its
   ends and close to the camera; its width follows its depth. Every ninth strand is brighter
   (the "hero" strands of the reference film).
+- **Sampled targets, converge, flow and trails** (dust; `lightfield/targets.ts`, `flow.ts`,
+  `specks.ts`, `sample.ts`). A dust layer's `from` and `to` are descriptions, never code: a
+  text (`text`, `font` (absent Inter), `weight`, `size` and `tracking` in units) or a picture
+  or SVG already in the document as a data URL (`picture`, its opaque pixels, in a box of
+  `width` × `height` units, absent 540 high), its ink centred `x y` units from the layer's
+  centre, flat, facing the default camera. The page samples each one where fonts and pictures
+  are at hand (the stage, the element's picture, the export's page side: `sampleField`): the
+  mask drawn on a canvas, then a jittered grid over it (cell √(area / count), one seeded point
+  a cell kept by the mask's alpha), made exactly `count` points, sorted by x, cached by the
+  description and the count. The points reach the drawing as data (`FieldSamples`; in an
+  export inside the clip view the worker takes, as Float32Arrays); the drawing never samples.
+  The specks lie on their samples of `from` (instead of `shape`); `converge` (0 to 1, keyed)
+  brings each one from its place (after flow, scatter and the layer's moves) onto a sample of
+  `to`, the leftmost speck to the leftmost sample, on a closing spiral of `spiral` radians,
+  each speck's start lagging by its target's x as `stagger` says (left to right); a speck with
+  a target takes its colour by the target's x. A seeded flow carries the specks: curl noise of
+  `curl` units a second (its rms), largest whirl `curlScale`, `octaves` 1 to 3, plus a `swirl`
+  about the layer's centre (units a second at `radius`, on an ellipse 1.6 times as wide as
+  tall, negative clockwise) and a soft rim beyond 1.35 radii that draws them back. Each speck's
+  path through it is worked out once (RK2, a knot every sixth of a flow second, cached; at most
+  about 32 MB a layer, then it holds) and read with Catmull-Rom at its flow time: the integral
+  of the keyed `wind` since the keyed `front` (an x in units) passed its x, so the same moment
+  always gives the same places with no state kept between frames; specks right of the front
+  are not drawn yet. `scatter` lets each speck wander off its path (a cloud, not a ribbon).
+  `trail` seconds of each speck's path are drawn behind it (its place that much earlier, so
+  the length follows its speed), fading out; a trail longer than 18 px spreads the same light.
+  `curl`, `curlScale`, `swirl` and `octaves` shape the paths and are never keyed.
+- **Dust is drawn into a float buffer**: every speck a square of its size added with its
+  coverage of each pixel (as `fillRect` would), each trail a dot a pixel back along it, into a
+  Float32 buffer over the box the specks light, written with one `putImageData` and added to
+  the layer. Measured at 1080p against a `fillRect` a speck and a stroke a trail: 30 000 specks
+  with trails about 3 times faster, without trails about 1.5 times, 8 000 still faster; at
+  4 000 specks or fewer without trails (the orbit recipe's 3 000 shell lights the whole frame,
+  which the buffer would write) a `fillRect` each stays, as cheap or cheaper there.
 - **Camera.** A perspective camera at `x y z` looking at `tx ty tz` with a vertical `fov`
   and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
   origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
@@ -2191,9 +2225,10 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
   (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s;
   the grid rush, 68 × 29 points but about 650 strokes as its lines fade with depth: about
-  0.15 s).
+  0.15 s; the word-to-word recipe, 30 000 specks flowing with trails, about 0.05 to 0.13 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
-  export and the element's picture load `lightfield/draw.ts` with `import()`
+  export and the element's picture load `lightfield/draw.ts` (with `specks.ts`, `flow.ts`)
+  and `sample.ts` with `import()`
   (`tools/check-web-build.mjs`).
 
 Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capped and its
@@ -2212,7 +2247,18 @@ it, faster in front`, `a piece between two blur classes is split by weight, and 
 middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
 (`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
 (`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
-element's clock over its box`; (`export/video/lightfield.test.ts`) `a light field in a video
+element's clock over its box`, `the preview stage samples a light field's targets before
+drawing it`; (`lightfield/targets.test.ts`) `a target is sampled on a jittered grid into exactly
+n points sorted by x`, `a target is a text or a picture data URL, never a web address`,
+`converge brings each speck onto its target left to right on a closing spiral`, `a dust layer's
+specks lie on their samples of from and converge onto those of to`; (`lightfield/flow.test.ts`)
+`curl is the flow’s rms speed and a positive swirl turns counterclockwise`, `the same moment
+gives the same places, however the paths were worked out`, `wind keys integrate into flow time
+and the front releases specks left to right`; (`lightfield/specks.test.ts`) `specks and their
+trails are added into one buffer over the box they light, written once`;
+(`export/video/lightfield.test.ts`) `a light field's targets are sampled on the page and cross
+to the worker as points`; (`agent/video-lightfield.test.ts`) `addLightField takes dust sampled
+from a text that flows and converges onto another`; (`export/video/lightfield.test.ts`) `a light field in a video
 is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLightField adds
 a light field filling the scene`, `keyLightField refuses an unknown path and clamps values`;
 (`e2e/web/video-lightfield.spec.ts`) `a light field plays in a video and the exported MP4's

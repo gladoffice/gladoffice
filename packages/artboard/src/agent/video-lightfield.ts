@@ -37,7 +37,7 @@ import {
   type OpRecord,
 } from './op-common'
 
-type Range = readonly [number, number, number] | readonly [number, number, number, 'int']
+type Range = readonly [number, number, number] | readonly [number, number, number, 'int' | 'fixed']
 
 /** a number of the table: its range, and what it is for */
 const number = (range: Range, what: string) =>
@@ -51,6 +51,41 @@ const defaults = (p: LayerParam) =>
   LAYER_KINDS.filter((k) => LAYER_PARAMS[p][k] !== undefined)
     .map((k) => `${k} ${LAYER_PARAMS[p][k]}`)
     .join(', ')
+
+/** a shape dust is sampled from (lightfield/targets.ts sanitizeTarget has the same bounds) */
+const targetSchema = z
+  .object({
+    text: z.string().min(1).max(200).optional().describe('the text (\\n splits lines)'),
+    font: z
+      .string()
+      .max(80)
+      .optional()
+      .describe('its font family, one the document uses (default Inter)'),
+    weight: z.number().int().min(100).max(900).optional().describe('100 to 900 (default 700)'),
+    size: z
+      .number()
+      .min(4)
+      .max(2000)
+      .optional()
+      .describe('units, px of a 1080 px frame (default 200)'),
+    tracking: z
+      .number()
+      .min(-200)
+      .max(1000)
+      .optional()
+      .describe('units between letters (default 0)'),
+    picture: z
+      .string()
+      .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/)
+      .optional()
+      .describe('a picture or SVG as a data URL (its opaque pixels); never a web address'),
+    width: z.number().min(1).optional().describe("the picture's box, units (default 540 high)"),
+    height: z.number().min(1).optional(),
+    x: z.number().optional().describe("units from the layer's centre"),
+    y: z.number().optional().describe("units from the layer's centre, up +y"),
+  })
+  .strict()
+  .describe('a text or a picture (one of the two)')
 
 const layerSchema = z
   .object({
@@ -66,6 +101,12 @@ const layerSchema = z
       .optional()
       .describe('#rrggbb colours spread over the strands or specks; a glow takes the first'),
     hidden: z.literal(true).optional(),
+    from: targetSchema
+      .optional()
+      .describe('dust: the specks lie on samples of this text or picture (instead of shape)'),
+    to: targetSchema
+      .optional()
+      .describe('dust: the text or picture `converge` brings the specks onto, left to right'),
     ...(Object.fromEntries(
       (Object.keys(LAYER_PARAMS) as LayerParam[]).map((p) => [
         p,

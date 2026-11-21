@@ -28,7 +28,7 @@ import { allSteps, boxOf, splitLayers } from './split'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { livingClip, livingReader, type LivingClip } from './living'
-import { lightFieldClip, type LightFieldClip } from '../../lightfield/clip'
+import { lightFieldClip, needsSamples, type LightFieldClip } from '../../lightfield/clip'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
@@ -582,12 +582,13 @@ export async function openPage(
         continue
       }
       if (el?.type === 'lightfield') {
-        clipList.push({
-          id: el.id,
-          blob: new Blob(),
-          loop: false,
-          lightfield: lightFieldClip(el, opts.scale),
-        })
+        const lightfield = lightFieldClip(el, opts.scale)
+        // targets are sampled here, where the fonts are; the points cross to the worker
+        if (needsSamples(lightfield.field))
+          lightfield.samples = await (
+            await import('../../lightfield/sample')
+          ).sampleField(lightfield.field)
+        clipList.push({ id: el.id, blob: new Blob(), loop: false, lightfield })
         continue
       }
       if (el?.type !== 'media') continue

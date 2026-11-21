@@ -4,13 +4,20 @@
 // (an OffscreenCanvas) or on the page. The drawing is imported only when a page has one.
 import type { LightField } from '../types-lightfield'
 import type { AnyCanvas, Ctx2D } from './draw'
+import type { FieldSamples } from './targets'
 
 /** what the frame loop opens a light field with: the field and its output size (cloneable) */
 export interface LightFieldClip {
   field: LightField
   width: number
   height: number
+  /** its targets' points, sampled on the page where the fonts are (`sample.ts`) */
+  samples?: FieldSamples
 }
+
+/** whether a field has dust with a target to sample before it draws */
+export const needsSamples = (field: LightField): boolean =>
+  field.layers.some((l) => l.kind === 'dust' && !!(l.from || l.to))
 
 /** the element's field at `scale` output px per page px (at most 4096 a side) */
 export function lightFieldClip(
@@ -45,7 +52,7 @@ export function lightFieldReader(view: LightFieldClip) {
         ctx = canvas.getContext('2d') as Ctx2D | null
       }
       if (!ctx) return null
-      drawField(ctx, view.field, seconds * 1000, view.width, view.height, makeCanvas)
+      drawField(ctx, view.field, seconds * 1000, view.width, view.height, makeCanvas, view.samples)
       return canvas
     },
     close() {

@@ -45,12 +45,14 @@ export async function drawStill(
   width: number,
   height: number,
 ): Promise<boolean> {
-  const { drawField } = await import('./draw')
+  const [{ drawField }, { sampleField }] = await Promise.all([import('./draw'), import('./sample')])
+  // its targets sampled first (fonts loaded, pictures decoded): `{}` without any
+  const samples = await sampleField(field)
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) return false
-  drawField(ctx, field, field.still ?? 0, width, height)
+  drawField(ctx, field, field.still ?? 0, width, height, undefined, samples)
   return true
 }
 

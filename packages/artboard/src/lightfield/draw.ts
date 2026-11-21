@@ -12,6 +12,8 @@ import { parseColor } from '../utils/color'
 import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, strandPoints } from './forms'
 import { depthOfField, type DepthOfField } from './dof'
+import { drawSpecks } from './specks'
+import type { FieldSamples } from './targets'
 
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -272,45 +274,6 @@ function drawStrands(
   }
 }
 
-function drawDust(
-  g: Ctx2D,
-  layer: ResolvedLayer,
-  f: ResolvedField,
-  index: number,
-  cam: Projector,
-  unit: number,
-  dof: DepthOfField | null,
-) {
-  const n = layer.count
-  const sd = layerSeeds(layer, f.seed, index)
-  const place = placer(layer, f.seconds)
-  const p = new Float32Array(3)
-  const q = new Float32Array(3)
-  const base = layer.alpha * f.exposure
-  const cap = f.blend === 'ink' ? INK_ALPHA : 1
-  const t = f.seconds
-  for (let i = 0; i < n; i++) {
-    p.set(sd.pos.subarray(i * 3, i * 3 + 3))
-    const h = sd.h[i]!
-    place(p, 0, h)
-    cam.project(p[0]!, p[1]!, p[2]!, q, 0)
-    const d = q[2]!
-    if (d < NEAR) continue
-    const tw = 1 - layer.twinkle * (0.5 + 0.5 * Math.sin(t * 2.6 * (1 + h) + h * 40))
-    const a = Math.min(cap, base * tw * depthFade(d) * (0.4 + 0.6 * sd.amp[i]!))
-    if (a < 0.004) continue
-    const size = Math.max(0.6, layer.size * unit * Math.min(4, REST / d) * (0.55 + 0.8 * h))
-    if (dof) {
-      // out of focus: a bokeh sprite, its colour in eighths of the palette (a sprite a colour)
-      const [r, gg, b] = paletteAt(layer.colors, Math.round(h * 8) / 8)
-      if (dof.speck(q[0]!, q[1]!, size, a, `${r | 0},${gg | 0},${b | 0}`, d)) continue
-    }
-    const [r, gg, b] = paletteAt(layer.colors, h)
-    g.fillStyle = `rgba(${r | 0},${gg | 0},${b | 0},${a.toFixed(3)})`
-    g.fillRect(q[0]! - size / 2, q[1]! - size / 2, size, size)
-  }
-}
-
 function drawGlow(g: Ctx2D, layer: ResolvedLayer, f: ResolvedField, cam: Projector) {
   const q = new Float32Array(3)
   cam.project(layer.x, layer.y, layer.z, q, 0)
@@ -407,6 +370,7 @@ export function drawResolved(
   width: number,
   height: number,
   make: MakeCanvas = defaultMake,
+  samples?: FieldSamples,
 ): void {
   const w = Math.max(1, Math.round(width))
   const h = Math.max(1, Math.round(height))
@@ -432,8 +396,20 @@ export function drawResolved(
   f.layers.forEach((layer, i) => {
     if (layer.hidden) return
     if (layer.kind === 'strands') drawStrands(lay, layer, f, i, cam, unit, dof)
-    else if (layer.kind === 'dust') drawDust(lay, layer, f, i, cam, unit, dof)
-    else drawGlow(lay, layer, f, cam)
+    else if (layer.kind === 'dust') {
+      const color = (t: number) => paletteAt(layer.colors, t)
+      const cap = f.blend === 'ink' ? INK_ALPHA : 1
+      const light = {
+        project: cam.project,
+        color,
+        fade: depthFade,
+        near: NEAR,
+        rest: REST,
+        cap,
+        dof,
+      }
+      drawSpecks(lay, f, i, light, unit, w, h, make, samples)
+    } else drawGlow(lay, layer, f, cam)
   })
   dof?.finish()
   ctx.globalCompositeOperation = op
@@ -452,7 +428,8 @@ export function drawResolved(
 
 /**
  * Draws `field` as it is `ms` into its clock over the whole of `ctx`'s `width` × `height`
- * (cleared first; its background, when it has one, under the light).
+ * (cleared first; its background, when it has one, under the light). `samples`: its
+ * targets' points, sampled on the page (`sample.ts`); without them sampled dust keeps its shape.
  */
 export function drawField(
   ctx: Ctx2D,
@@ -461,6 +438,7 @@ export function drawField(
   width: number,
   height: number,
   make?: MakeCanvas,
+  samples?: FieldSamples,
 ): void {
-  drawResolved(ctx, fieldAt(field, ms), width, height, make)
+  drawResolved(ctx, fieldAt(field, ms), width, height, make, samples)
 }

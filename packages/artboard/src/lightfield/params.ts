@@ -5,11 +5,15 @@
  * (`sanitizeField`), and the field at a moment of its clock with its keyframes applied
  * (`fieldAt`). Pure and DOM-free: the ops, the file reader and the drawing share it.
  */
-import type { FieldKey, FieldLayer, LightField } from '../types-lightfield'
+import type { FieldKey, FieldLayer, FieldTarget, LightField } from '../types-lightfield'
 import { easing, isEasingId } from '../animation/easing'
+import { DUST_PARAMS, sanitizeTarget } from './targets'
 
-/** [min, max, default]; `int`: a whole number that is never keyframed */
-type Range = readonly [number, number, number] | readonly [number, number, number, 'int']
+/**
+ * [min, max, default]; `int`: a whole number that is never keyframed; `fixed`: a number
+ * that is never keyframed (it shapes what is worked out once, as a flow's paths)
+ */
+type Range = readonly [number, number, number] | readonly [number, number, number, 'int' | 'fixed']
 
 const BIG = 100_000
 
@@ -45,7 +49,7 @@ export const MAX_COLORS = 8
 
 /** every layer number: its range, and its default for each kind (absent: not read) */
 export const LAYER_PARAMS: Record<
-  Exclude<keyof FieldLayer, 'kind' | 'form' | 'shape' | 'colors' | 'hidden'>,
+  Exclude<keyof FieldLayer, 'kind' | 'form' | 'shape' | 'colors' | 'hidden' | 'from' | 'to'>,
   { range: Range; strands?: number; dust?: number; glow?: number; use: string }
 > = {
   count: {
@@ -132,7 +136,8 @@ export const LAYER_PARAMS: Record<
   stagger: {
     range: [0, 1, 0],
     strands: 0,
-    use: 'how far each strand’s reveal lags the one before (0 together)',
+    dust: 0,
+    use: 'how far each strand’s reveal lags the one before; dust: each speck’s converge, by its target’s x, left to right (0 together)',
   },
   gather: {
     range: [0, 1, 0],
@@ -167,6 +172,7 @@ export const LAYER_PARAMS: Record<
   rx: { range: [-3600, 3600, 0], strands: 0, dust: 0, use: 'degrees the layer is turned about x' },
   ry: { range: [-3600, 3600, 0], strands: 0, dust: 0, use: 'degrees about y' },
   rz: { range: [-3600, 3600, 0], strands: 0, dust: 0, use: 'degrees about z' },
+  ...DUST_PARAMS,
 }
 
 export type LayerParam = keyof typeof LAYER_PARAMS
@@ -185,6 +191,8 @@ export type ResolvedLayer = Required<Pick<FieldLayer, LayerParam>> & {
   hidden: boolean
   /** the written (un-keyed) width and height: a grid shares its lines out over its walls by them */
   rest: { spread: number; radius: number }
+  from?: FieldTarget
+  to?: FieldTarget
 }
 
 /** the field with every default filled and its keys applied for one moment */
@@ -199,6 +207,8 @@ export interface ResolvedField {
   layers: ResolvedLayer[]
   /** seconds on the element's clock */
   seconds: number
+  /** the field resolved (what a flow's clock and a trail's earlier moment read) */
+  field: LightField
 }
 
 const DEFAULT_COLORS: Record<FieldLayer['kind'], string[]> = {
@@ -236,7 +246,7 @@ export function rangeOfPath(field: Pick<LightField, 'layers'>, path: string): Ra
   const p = parts[2]!
   if (!layer || !Object.hasOwn(LAYER_PARAMS, p)) return null
   const def = LAYER_PARAMS[p as LayerParam]
-  if (def.range[3] === 'int' || def[layer.kind] === undefined) return null
+  if (def.range[3] || def[layer.kind] === undefined) return null
   return def.range
 }
 
@@ -255,6 +265,11 @@ function sanitizeLayer(raw: unknown): FieldLayer | null {
     if (colors.length) out.colors = colors.slice(0, MAX_COLORS).map((c) => c.toLowerCase())
   }
   if (r.hidden === true) out.hidden = true
+  if (kind === 'dust')
+    for (const k of ['from', 'to'] as const) {
+      const t = sanitizeTarget(r[k])
+      if (t) out[k] = t
+    }
   for (const [key, def] of Object.entries(LAYER_PARAMS)) {
     const v = r[key]
     if (isNum(v) && def[kind] !== undefined)
@@ -362,6 +377,8 @@ function resolveLayer(l: FieldLayer): ResolvedLayer {
       spread: l.spread ?? LAYER_PARAMS.spread[l.kind] ?? 0,
       radius: l.radius ?? LAYER_PARAMS.radius[l.kind] ?? 0,
     },
+    ...(l.from ? { from: l.from } : {}),
+    ...(l.to ? { to: l.to } : {}),
   } as ResolvedLayer
   for (const [key, def] of Object.entries(LAYER_PARAMS))
     (out as unknown as Record<string, number>)[key] =
@@ -389,6 +406,7 @@ export function fieldAt(field: LightField, ms: number): ResolvedField {
     flash: field.flash ?? FIELD_PARAMS.flash[2],
     layers: field.layers.slice(0, MAX_LAYERS).map(resolveLayer),
     seconds: Math.max(0, ms) / 1000,
+    field,
     ...(field.background ? { background: field.background } : {}),
   }
   for (const [path, keys] of Object.entries(field.keys ?? {})) {
