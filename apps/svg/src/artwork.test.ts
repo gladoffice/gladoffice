@@ -108,7 +108,12 @@ describe('artwork entry', () => {
     expect(files.length).toBeGreaterThan(1)
     expect(files.filter((file) => /\.svelte(\.[jt]s)?$/.test(file))).toEqual([])
     expect(
-      [...bare].filter((name) => /^svelte(\/|$)|^@gladoffice\/(artboard|ui)(\/|$)/.test(name)),
+      // the suite's colour parser imports nothing and is allowed (@gladoffice/ui/color)
+      [...bare].filter(
+        (name) =>
+          /^svelte(\/|$)|^@gladoffice\/(artboard|ui)(\/|$)/.test(name) &&
+          name !== '@gladoffice/ui/color',
+      ),
     ).toEqual([])
   })
 })
