@@ -99,7 +99,7 @@ for (const folder of folders) {
     // Sound file, Format)
     const master = loudness(wav)
     const mp3 = join(work, `${id}.mp3`)
-    let encoded
+    let encoded = { lufs: NaN, peak: NaN }
     let bytes = 0
     let quality
     const misses = []
