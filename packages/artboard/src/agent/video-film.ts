@@ -45,13 +45,17 @@ const BLOOM = z
   .object({
     threshold: bloomNumber('threshold', 'a channel brighter than this glows'),
     radius: bloomNumber('radius', "the glow's blur, px of a 1080-line frame"),
-    gain: bloomNumber('gain', 'how strong the glow is (0.15-0.25 a film look)'),
+    gain: bloomNumber('gain', '× the glow added over the frame (0.15-0.25 a film look)'),
     keys: z
       .array(
         z
           .object({
             at: z.number().min(0).describe('ms on the film clock'),
-            value: z.number().min(GAIN_LO).max(GAIN_HI).describe('the gain then'),
+            value: z
+              .number()
+              .min(GAIN_LO)
+              .max(GAIN_HI)
+              .describe(`× the glow then, ${GAIN_LO}-${GAIN_HI}`),
             ease: z.string().optional().describe('easing to the next key; default linear'),
           })
           .strict(),
