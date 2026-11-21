@@ -9,13 +9,8 @@ import QuickAccess from '../src/QuickAccess.svelte'
 import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
 import MenuBarSubmenu from '../src/svelte/MenuBarSubmenu.svelte'
 import { COMMAND_SEARCH_KEYS, isCommandSearchKey } from '../src/command-search/button'
-import {
-  menuBarCommands,
-  revealInToolbar,
-  revealMenuBarRow,
-  type CommandSearchSource,
-  type SearchCommand,
-} from '../src/command-search'
+import { menuBarCommands, revealInToolbar, revealMenuBarRow } from '../src/command-search/reveal'
+import type { CommandSearchSource, SearchCommand } from '../src/command-search/types'
 
 // docs/spec/command-search.md
 const dispose: (() => void)[] = []
