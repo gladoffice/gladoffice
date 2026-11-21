@@ -76,7 +76,10 @@
         onblur={() => commitPage()}
         onkeydown={(e) => e.key === 'Enter' && commitPage(true)}
       />
-      <span data-testid="page-count" class="page-count">{t('status.of')} {pageCount}</span>
+      <span data-testid="page-count" class="page-count"
+        ><span class="page-of">{t('status.of')}</span><span class="page-slash">/</span>
+        {pageCount}</span
+      >
       <button
         type="button"
         aria-label={t('status.nextPage')}
@@ -208,7 +211,8 @@
     gap: 0.25rem;
   }
 
-  .page-label {
+  .page-label,
+  .page-slash {
     display: none;
   }
 
@@ -363,6 +367,15 @@
     .view-toggles,
     .status-bar :global(.zoom-group) {
       gap: 0.125rem;
+    }
+
+    /* the compact counter, "N / M", in every language */
+    .page-of {
+      display: none;
+    }
+
+    .page-slash {
+      display: inline;
     }
   }
 </style>
