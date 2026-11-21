@@ -121,6 +121,13 @@
     }
     untrack(() => void audio.start(editor.doc.audio ?? [], timeline.playhead))
   })
+  // a clip that joins the document while it plays (a template's music arriving) joins the
+  // sound at the playhead (docs/spec/video.md, 1, Templates with sound and captions)
+  $effect(() => {
+    const clips = editor.doc.audio ?? []
+    if (!untrack(() => timeline.playing && !timeline.muted)) return
+    untrack(() => void audio.join(clips, timeline.playhead))
+  })
   // the scene under the playhead and the next are readied in idle time
   // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {

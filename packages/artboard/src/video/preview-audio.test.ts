@@ -114,7 +114,13 @@ describe('preview audio', () => {
     const audio = previewAudio()
     await audio.start(
       [
-        clip({ id: 'm', src: 'pop', start: 0, duration: 5000, duck: { amount: 12, attack: 100, release: 400 } }),
+        clip({
+          id: 'm',
+          src: 'pop',
+          start: 0,
+          duration: 5000,
+          duck: { amount: 12, attack: 100, release: 400 },
+        }),
         clip({ id: 'v', src: 'chime', track: 'voice', start: 2000, duration: 1000, rate: 2 }),
       ],
       0,
@@ -130,6 +136,44 @@ describe('preview audio', () => {
     // the voice at rate 2: twice as fast, 1 s of the clock takes 2 s of its source
     expect(rates).toEqual([1, 2])
     expect(starts[1]![2]).toBeCloseTo(2)
+    audio.close()
+  })
+  it('a clip that joins while playing is scheduled from the playhead', async () => {
+    const starts: number[][] = []
+    const param = { setValueAtTime() {}, linearRampToValueAtTime() {} }
+    class FakeContext {
+      currentTime = 10
+      state = 'running'
+      destination = {}
+      createBuffer = () => ({ copyToChannel() {} })
+      createGain = () => ({ gain: param, connect: (n: unknown) => n, disconnect() {} })
+      createBufferSource = () => ({
+        connect: (n: unknown) => n,
+        disconnect() {},
+        stop() {},
+        start: (...a: number[]) => starts.push(a),
+      })
+      close = async () => {}
+    }
+    vi.stubGlobal('AudioContext', FakeContext)
+    vi.spyOn(performance, 'now').mockImplementation(() => 0)
+    const audio = previewAudio()
+    const sfx = clip({ id: 'sfx', src: 'pop', track: 'sfx', start: 0, duration: 500 })
+    await audio.start([sfx], 0)
+    expect(starts).toHaveLength(1)
+    // a template's music arrives 2.5 s into the play: it plays from 2.5 s into its source
+    const music = clip({ id: 'music', src: 'chime', start: 0, duration: 8000 })
+    await audio.join([sfx, music], 2500)
+    expect(starts).toHaveLength(2)
+    expect(starts[1]![0]).toBeCloseTo(10)
+    expect(starts[1]![1]).toBeCloseTo(2.5)
+    // the clips already playing are not scheduled again
+    await audio.join([sfx, music], 3000)
+    expect(starts).toHaveLength(2)
+    // after a stop, a play schedules every clip again
+    audio.stop()
+    await audio.join([sfx, music], 0)
+    expect(starts).toHaveLength(4)
     audio.close()
   })
 })

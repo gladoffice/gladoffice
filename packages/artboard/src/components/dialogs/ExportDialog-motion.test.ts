@@ -9,13 +9,19 @@ import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage } from '../../utils/factory'
 import { frameCount, planVideo } from '../../export/video/plan'
 import { ui } from '../uiState.svelte'
+import { waitForTemplateMusic } from '../template-music-wait.svelte'
 import ExportDialog from './ExportDialog.svelte'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn(async () => true) }) }))
-const calls = vi.hoisted(() => [] as { fps: number; sound?: boolean; container?: string }[])
+const calls = vi.hoisted(
+  () => [] as { fps: number; sound?: boolean; container?: string; audio?: string[] }[],
+)
 vi.mock('../../export/video', () => ({
-  exportVideo: async (_doc: unknown, opts: { fps: number; sound?: boolean }) => {
-    calls.push(opts)
+  exportVideo: async (
+    doc: { audio?: { id: string }[] },
+    opts: { fps: number; sound?: boolean },
+  ) => {
+    calls.push({ ...opts, audio: (doc.audio ?? []).map((c) => c.id) })
     return { blob: new Blob(), ext: 'mp4', notes: [], simplified: [], skipped: [] }
   },
 }))
@@ -83,4 +89,33 @@ it('an animated GIF exports at 15 fps when chosen, and never with sound', async 
   const got = await exportNow()
   expect(got.fps).toBe(15)
   expect(got.sound).toBe(false)
+})
+
+it('an export waits for the template music and exports it', async () => {
+  await openVideo()
+  // a template's music clip on its way (docs/spec/video.md, 1, Templates with sound and captions)
+  const base = editor.doc
+  const tune = {
+    id: 'tune',
+    track: 'music' as const,
+    src: '',
+    piece: 'p',
+    name: 'Tune',
+    start: 0,
+    duration: 4000,
+  }
+  let arrive!: () => void
+  const job = new Promise<void>((resolve) => (arrive = resolve)).then(() => {
+    editor.amendFrom(base, (d) => {
+      d.audio = [...(d.audio ?? []), { ...tune, src: 'data:audio/mpeg;base64,AA==' }]
+    })
+  })
+  waitForTemplateMusic([tune], base, editor.past, job)
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await new Promise((r) => setTimeout(r, 20))
+  // nothing is exported while the music renders
+  expect(calls).toHaveLength(0)
+  arrive()
+  await vi.waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]!.audio).toEqual(['m', 'tune'])
 })
