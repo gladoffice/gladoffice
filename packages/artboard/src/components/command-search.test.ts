@@ -317,7 +317,9 @@ describe('the search button and Ctrl/⌘K', () => {
     const pages = editor.doc.pages.length
     cmd('quick.search')!.click()
     const field = await vi.waitFor(() => {
-      const input = document.querySelector<HTMLInputElement>('.gladoffice-command-search input')
+      const input = document.querySelector<HTMLInputElement>(
+        '.gladoffice-command-search:not([aria-busy]) input',
+      )
       if (!input) throw new Error('no search field')
       return input
     })
