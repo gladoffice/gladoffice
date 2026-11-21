@@ -4,7 +4,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import Busy from '@/app/components/Busy.svelte';
 import { uiStore } from '@/app/stores/uiStore';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 
 let component: ReturnType<typeof mount>;
 afterEach(async () => {
@@ -33,12 +33,12 @@ it('PDF busy progress stays above dialogs and cancels the operation', async () =
   const escape = new Event('cancel', { cancelable: true });
   busy.dispatchEvent(escape);
   expect(escape.defaultPrevented).toBe(true);
-  expect(busy).toHaveTextContent(i18next.t('status.loadingTextFont'));
+  expect(busy).toHaveTextContent(t('status.loadingTextFont'));
   expect(screen.getByTestId('busy-detail')).toHaveTextContent('1 / 3');
   await changeLanguage('fr');
   flushSync();
-  expect(busy).toHaveTextContent(i18next.t('status.loadingTextFont'));
-  expect(screen.getByTestId('busy-cancel')).toHaveTextContent(i18next.t('common.cancel'));
+  expect(busy).toHaveTextContent(t('status.loadingTextFont'));
+  expect(screen.getByTestId('busy-cancel')).toHaveTextContent(t('common.cancel'));
   flushSync(() => fireEvent.click(screen.getByTestId('busy-cancel')));
   expect(screen.queryByTestId('busy')).toBeNull();
   expect(dialog.open).toBe(true);

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';

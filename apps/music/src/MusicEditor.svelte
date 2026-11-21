@@ -64,7 +64,6 @@
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { editorKeyTarget } from '@gladoffice/ui/editable-target'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -755,8 +754,14 @@
     const key = event.key.toLowerCase()
     const redo = key === 'y' || (key === 'z' && event.shiftKey)
     if (key !== 'z' && !redo) return
-    if (!editorKeyTarget(event, editor)) return
-    if (event.target instanceof HTMLElement && isTextField(event.target)) return
+    if (!editor?.isConnected || editor.checkVisibility?.() === false) return
+    const target = event.target
+    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
+    if (
+      target instanceof HTMLElement &&
+      (isTextField(target) || target.closest('[aria-modal="true"]'))
+    )
+      return
     event.preventDefault()
     if (redo) controller.redo()
     else controller.undo()

@@ -3,7 +3,7 @@
  * Whole-file operations: bookmarks, metadata removal, compression and text recognition
  * (docs/spec/pdf-agent.md).
  */
-import i18n from 'i18next';
+import { lang } from '@/app/i18n.svelte';
 import { convertActions } from '@/app/convert/convertActions';
 import { compressPdf } from '@/app/document/compress-action';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
@@ -193,7 +193,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       // the OCR language map loads on use, like the recognizer
       const langs =
         (input.languages as string[] | undefined) ??
-        (await import('@gladoffice/i18n/ocr-languages')).ocrLanguagesFor(i18n.language || 'en');
+        (await import('@gladoffice/i18n/ocr-languages')).ocrLanguagesFor(lang() || 'en');
       const result = await convertActions.ocr({
         langs,
         pages,

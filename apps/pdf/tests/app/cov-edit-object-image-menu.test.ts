@@ -8,7 +8,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { unzlibSync } from 'fflate';
 import { bytesWith, close, open, pixel } from '../engine/text/cov-obj-helpers';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';

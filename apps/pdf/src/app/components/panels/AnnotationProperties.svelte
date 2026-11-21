@@ -9,10 +9,10 @@
     pageAnnotations,
     rgbToHex,
   } from '@/app/annotations/annotationActions';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
-  const annotation = watch(annotationStore);
+  const document = documentStore;
+  const annotation = annotationStore;
   const selected = $derived(annotation.current.selected);
   const info = $derived(
     selected && document.current.doc

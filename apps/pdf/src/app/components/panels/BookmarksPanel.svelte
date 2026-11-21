@@ -13,7 +13,7 @@
   import { buildHeadingOutline, type HeadingNode } from '@/app/navigation/heading-outline';
   import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -42,8 +42,8 @@
     return list.map((b) => ({ ...b, children: clone(b.children) }));
   }
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const pageRevisions = $derived(document.current.pageRevisions);
@@ -260,7 +260,7 @@
   <div class="list">
     {#if list.length === 0}
       {#if generatedNodes.length}
-        <HeadingOutline lang={lang()} nodes={generatedNodes} onNavigate={goToPage} />
+        <HeadingOutline nodes={generatedNodes} onNavigate={goToPage} />
       {:else}<p class="empty">{t('panels.bookmarksEmpty')}</p>{/if}
     {:else}{@render tree(list, [], 0)}{/if}
   </div>

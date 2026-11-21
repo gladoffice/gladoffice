@@ -12,9 +12,9 @@
   import { getPlatform } from '@/platform';
   import { exportAttachment } from '@/app/document/exportActions';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
+  const document = documentStore;
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const items = $derived.by(() => {

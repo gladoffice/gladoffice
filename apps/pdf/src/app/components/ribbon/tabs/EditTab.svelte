@@ -52,7 +52,7 @@
 
   const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
 
-  const view = watch(viewStore);
+  const view = viewStore;
   const editor = watch(editorStore);
   const selected = watch({
     getState: () => editorStore.selection.value,

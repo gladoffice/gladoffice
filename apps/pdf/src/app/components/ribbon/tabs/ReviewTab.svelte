@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { uiStore } from '@/app/stores/uiStore';
   import {
     Ruler,
@@ -34,9 +34,9 @@
   import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
   import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const document = documentStore;
+  const view = viewStore;
+  const annotation = annotationStore;
   const hasDoc = $derived(document.current.doc !== null);
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;

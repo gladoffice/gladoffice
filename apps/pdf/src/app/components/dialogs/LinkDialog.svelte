@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import NumberInput from './NumberInput.svelte';
   import Button from './Button.svelte';
@@ -16,7 +16,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   const pageIndex = $derived((payload?.pageIndex as number | undefined) ?? 0);
   const rect = $derived(payload?.rect as Rect | undefined);

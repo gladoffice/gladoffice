@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
+import type { Key } from '@/app/i18n.svelte';
 import { onUserNameChange, readUserName, writeUserName } from '@gladoffice/ui/user-name';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import type { SearchHit } from '@/engine/pdfium/textsel';
@@ -25,7 +26,7 @@ interface StampChoice {
   image?: ImageSource;
   /** What the ribbon shows: a fixed name, or a translation key shown in the live language. */
   label?: string;
-  labelKey?: string;
+  labelKey?: Key;
 }
 
 interface SelectedAnnot {

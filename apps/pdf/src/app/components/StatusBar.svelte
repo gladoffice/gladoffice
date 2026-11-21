@@ -9,10 +9,10 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { MAX_ZOOM, MIN_ZOOM, viewStore } from '@/app/stores/viewStore';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const zoom = $derived(view.current.zoom);

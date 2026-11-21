@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import './form.css';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { COMPRESS_PRESETS as PRESETS, compressPdf } from '@/app/document/compress-action';
@@ -11,7 +11,7 @@
   function fmtSize(n: number): string {
     return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
   }
-  const document = watch(documentStore);
+  const document = documentStore;
   const size = $derived(document.current.file?.bytes.length ?? 0);
   let preset: keyof typeof PRESETS = $state('medium');
   let removeMeta = $state(false);

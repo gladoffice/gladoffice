@@ -15,6 +15,8 @@ import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { frameAt, frameTimes } from './design-video'
+import { isVideo } from '@gladoffice/artboard/video/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
@@ -73,7 +75,8 @@ export async function renderDesignToPngs(
       },
     )
   }
-  const { browser, fonts } = await openBrowser(doc, path, ctx, find)
+  // a video's clips are decoded as the MP4 export decodes them: WebCodecs needs a secure page
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find, hasVideoClips(doc))
   try {
     mkdirSync(opts.outDir, { recursive: true })
     const stem = basename(path, extname(path))
@@ -89,12 +92,16 @@ export async function renderDesignToPngs(
           index,
         }))
     const files: RenderedFile[] = []
+    // with transitions, a frame of a video's clock inside one draws it (render --transitions)
+    const moments = !!opts.transitions && opts.only === undefined && isVideo(doc)
     for (const { index, local, time } of shots) {
       const size = (await browser.limit(
         browser.evaluate(
-          local !== undefined
-            ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
-            : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
+          moments && time !== undefined
+            ? `gladofficeRenderMoment(globalThis.gladofficeDoc, ${time})`
+            : local !== undefined
+              ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
+              : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
         ),
       )) as { width: number; height: number }
       const png = await browser.screenshot(size.width, size.height, opts.scale)
@@ -117,6 +124,17 @@ export async function renderDesignToPngs(
   } finally {
     await browser.close()
   }
+}
+
+/** a video document with a video clip on any page (render draws its frames) */
+function hasVideoClips(doc: Awaited<ReturnType<typeof openDesign>>): boolean {
+  if (!isVideo(doc)) return false
+  let found = false
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      if (el.type === 'media' && el.kind === 'video') found = true
+    })
+  return found
 }
 
 /**

@@ -45,6 +45,7 @@ import {
   decoderErrors,
   decoderFile,
   MODEL3D_VIEWER_BROTLI,
+  lightfieldLazyErrors,
   model3dLazyErrors,
   model3dViewerChecks,
   pictureBatchErrors,
@@ -114,6 +115,7 @@ export {
 export {
   VIEWER_FIRST_OPEN_BROTLI,
   model3dLazyErrors,
+  lightfieldLazyErrors,
   MODEL3D_VIEWER_BROTLI,
   model3dViewerChecks,
   decoderErrors,
@@ -189,6 +191,7 @@ async function main() {
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
+  errors.push(...lightfieldLazyErrors(report))
   errors.push(...designMdErrors(report))
   const viewer3d = model3dViewerChecks(report)
   errors.push(...viewer3d.errors)

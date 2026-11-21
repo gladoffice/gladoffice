@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
 

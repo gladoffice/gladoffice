@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import en from '@/locales/en.json';
+import { en } from '@/locales/en';
 import { navigationAction } from '@/app/view/keyboard-navigation';
 import { GROUPS, PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
 import { en as own } from '@/app/shortcuts/locales/en';
@@ -87,7 +87,7 @@ function holds(evidence: Evidence): boolean {
 
 /** a dotted key of the editor's dictionary */
 function lookup(key: string): unknown {
-  return key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown>)?.[part], en);
+  return (en as Record<string, string>)[key];
 }
 
 describe('the PDF keyboard shortcuts list', () => {

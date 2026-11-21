@@ -5,7 +5,7 @@ import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { annotationStore } from '@/app/stores/annotationStore';
@@ -176,9 +176,7 @@ it('PDF field properties edit names and flags and show the restored value after 
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());
   expect(ui.getByTestId('field-name')).toHaveValue('Town');
   fireEvent.click(ui.getByRole('checkbox', { name: 'Required' }));
-  await waitFor(() =>
-    expect(readFields(documentStore.getState().doc!, 0)[0]!.required).toBe(true),
-  );
+  await waitFor(() => expect(readFields(documentStore.getState().doc!, 0)[0]!.required).toBe(true));
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());
   const savedField = async () => {
     const saved = await PdfDocument.open(documentStore.getState().file!.bytes);

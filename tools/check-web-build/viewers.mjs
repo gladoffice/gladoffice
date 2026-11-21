@@ -103,29 +103,44 @@ const model3dLazyModule =
 const isVideoPanel = (id) =>
   /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
 
-/** Errors for any lazy part of the 3D model element in the shell or a design kind's, a video's or Docs' first open */
-export function model3dLazyErrors(report) {
+/** the chunks of the initial shell and of a design kind's, Docs' and a video's first open */
+const firstOpens = (report) => [
+  ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+  ['design', report.firstOpen?.design ?? []],
+  ['slides', report.firstOpen?.slides ?? []],
+  ['docs', report.firstOpen?.docs ?? []],
+  // a video's first open (video.md, 12): Design's (above) and the timeline's and its stage's chunks
+  [
+    'video',
+    Object.entries(report.modules ?? {})
+      .filter(([file, ids]) => !file.startsWith('worker:') && ids.some(isVideoPanel))
+      .map(([file]) => file),
+  ],
+]
+
+/** an error for every module matching `lazy` in a first open: `what` loaded on use entered it */
+function lazyErrors(report, lazy, what) {
   const errors = []
-  const opens = [
-    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
-    ['design', report.firstOpen?.design ?? []],
-    ['slides', report.firstOpen?.slides ?? []],
-    ['docs', report.firstOpen?.docs ?? []],
-    // a video's first open (video.md, 12): Design's (above) and the timeline's and its stage's chunks
-    [
-      'video',
-      Object.entries(report.modules ?? {})
-        .filter(([file, ids]) => !file.startsWith('worker:') && ids.some(isVideoPanel))
-        .map(([file]) => file),
-    ],
-  ]
-  for (const [where, files] of opens)
+  for (const [where, files] of firstOpens(report))
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
-          errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
+        if (lazy.test(id.replaceAll('\\', '/')))
+          errors.push(`A part of ${what} loaded on use entered ${where}: ${id}`)
   return errors
 }
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's, a video's or Docs' first open */
+export const model3dLazyErrors = (report) =>
+  lazyErrors(report, model3dLazyModule, 'the 3D model element')
+
+/**
+ * A light field's drawing (video.md, 14, Budgets): `lightfield/draw.ts` and its formulas
+ * (`forms.ts`) load with `import()` in the stage, the export and the element's picture, so
+ * neither is in the shell or any first open.
+ */
+const lightfieldLazyModule = /packages\/artboard\/src\/lightfield\/(?:draw|forms)\.ts$/
+export const lightfieldLazyErrors = (report) =>
+  lazyErrors(report, lightfieldLazyModule, "the light field's drawing")
 
 /** docs/spec/scene3d-embed.md (Live 3D on exported websites): the website viewer, Brotli */
 export const MODEL3D_VIEWER_BROTLI = 200 * 1024

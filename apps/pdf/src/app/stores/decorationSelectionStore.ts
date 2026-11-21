@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
 import { documentStore } from './documentStore';
 
 /** Ephemeral selection only; document bytes and undo remain in their existing authorities. */

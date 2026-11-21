@@ -234,6 +234,30 @@ describe('warnings', () => {
     expect(explainer('an explainer of light')).toHaveLength(1)
   })
 
+  it('a declared hero film is not warned for shot length, camera or transition variety', () => {
+    // video-motion guide 1, Hero form: one continuous shot (here 7 s) and a cut into the end card
+    const take = (notes?: string): Scene => ({
+      advanceAfter: 7000,
+      ...(notes ? { notes } : {}),
+      elements: [mover('a', 0, 7000)],
+    })
+    const checks = ['shot-length', 'transition-kinds', 'hard-cuts', 'camera-kinds', 'camera-repeat']
+    const found = (d: ReturnType<typeof doc>) =>
+      run(d)
+        .findings.filter((f) => checks.includes(f.check))
+        .map((f) => f.check)
+    const plain = found(doc([take(), take(), endCard()]))
+    expect(plain).toEqual(
+      expect.arrayContaining(['shot-length', 'transition-kinds', 'camera-kinds']),
+    )
+    expect(found(doc([take('hero'), take(), endCard()]))).toEqual([])
+    // the word in a sentence is not the line
+    expect(found(doc([take('a hero shot'), take(), endCard()]))).toEqual(plain)
+    // the rest still holds: a still stretch fails
+    const still: Scene = { advanceAfter: 4000, notes: 'hero', elements: [shape('s', 100)] }
+    expect(of(doc([still, endCard()]), 'still')).toMatchObject([{ level: 'fail' }])
+  })
+
   it('many elements moving at once warn', () => {
     const els = [0, 1, 2, 3].map((i) =>
       shape(
@@ -330,6 +354,62 @@ describe('warnings', () => {
     expect(run(d).measures.camera.slice(0, 3)).toEqual([['push'], ['push'], ['push']])
     expect(of(d, 'camera-kinds')).toHaveLength(1)
     expect(of(d, 'camera-repeat')).toMatchObject([{ scene: 2 }])
+  })
+
+  it('a parallax camera, layers wider than the frame each moving its own amount, is a camera move', () => {
+    /** a ridge as wide as the frame and more, gliding `dx` px over the scene */
+    const ridge = (id: string, y: number, dx: number) =>
+      createShape({
+        id,
+        x: -300,
+        y,
+        width: W + 600,
+        height: H - y,
+        fill: '#336699',
+        animations: [
+          kf(
+            [
+              { offset: 0, x: 0 },
+              { offset: 1, x: dx },
+            ],
+            0,
+            1500,
+          ),
+        ],
+      })
+    const layers = [ridge('far', 500, 80), ridge('mid', 650, 160), ridge('near', 800, 300)]
+    const loose: Scene = { advanceAfter: 1500, elements: layers }
+    expect(run(doc([loose, endCard()])).measures.camera[0]).toEqual(['lateral'])
+    // the same layers in a group over the whole frame
+    const group = {
+      ...createShape({ id: 'g', x: 0, y: 0, width: W, height: H }),
+      type: 'group',
+      children: [ridge('far', 500, 80), ridge('mid', 650, 160), ridge('near', 800, 300)],
+    } as unknown as GroupElement
+    const grouped: Scene = { advanceAfter: 1500, elements: [group] }
+    expect(run(doc([grouped, endCard()])).measures.camera[0]).toEqual(['lateral'])
+    // one wide layer moving is no camera
+    const one: Scene = { advanceAfter: 1500, elements: [ridge('near', 800, 300)] }
+    expect(run(doc([one, endCard()])).measures.camera[0]).toEqual(['hold'])
+  })
+
+  it('a camera move that also blurs keeps its kind, and a blur alone is a rack', () => {
+    const blurred = (frames: Record<string, unknown>[]): Scene => ({
+      advanceAfter: 2000,
+      elements: [photo('plate', [kf(frames, 0, 2000)])],
+    })
+    const push = blurred([
+      { offset: 0, scale: 1, blur: 0 },
+      { offset: 1, scale: 1.2, blur: 6 },
+    ])
+    const rack = blurred([
+      { offset: 0, blur: 0 },
+      { offset: 1, blur: 6 },
+    ])
+    expect(run(doc([push, rack, endCard()])).measures.camera.slice(0, 2)).toEqual([
+      ['push'],
+      ['rack'],
+    ])
   })
 
   it('the same entrance on most texts warns', () => {

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Bookmark, FileStack, MessageSquare, Paperclip, ShieldCheck } from 'lucide';
   import { viewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewStore';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import SidebarResize from '@/web-svelte/SidebarResize.svelte';
   import PagesPanel from './PagesPanel.svelte';
@@ -18,7 +18,7 @@
     { id: 'signatures', icon: ShieldCheck, key: 'panels.signatures' },
     { id: 'comments', icon: MessageSquare, key: 'panels.comments' },
   ] satisfies { id: LeftPanelId; icon: typeof FileStack; key: string }[];
-  const view = watch(viewStore);
+  const view = viewStore;
   const panel = $derived(view.current.leftPanel);
 </script>
 
@@ -56,7 +56,6 @@
       </div>
     </div>
     <SidebarResize
-      lang={lang()}
       width={view.current.sidebarWidth}
       onResize={viewStore.getState().setSidebarWidth}
     />

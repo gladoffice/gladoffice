@@ -2578,6 +2578,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'מודלי 3D',
   '3D model': 'מודל 3D',
+  'Light field': 'Light field',
   'Insert 3D model': 'הוספת מודל 3D',
   'Turn|3D model': 'סיבוב',
   'View|3D model': 'תצוגה',

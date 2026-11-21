@@ -8,7 +8,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
 
   const LABEL: Record<number, string> = {
     [ANNOT.TEXT]: 'note',
@@ -25,8 +25,8 @@
     [ANNOT.INK]: 'pencil',
     [ANNOT.STAMP]: 'stamp',
   };
-  const document = watch(documentStore);
-  const annotation = watch(annotationStore);
+  const document = documentStore;
+  const annotation = annotationStore;
   const selected = $derived(annotation.current.selected);
   let replyTo = $state<string | null>(null);
   let draft = $state('');

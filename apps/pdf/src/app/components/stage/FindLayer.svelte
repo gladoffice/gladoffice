@@ -3,9 +3,8 @@
   import { rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
-  import { watch } from '@/web-svelte/reactive';
-  const documentState = watch(documentStore);
-  const annotation = watch(annotationStore);
+  const documentState = documentStore;
+  const annotation = annotationStore;
   /** Highlights search hits on a page. */
   let { pageIndex, zoom }: { pageIndex: number; zoom: number } = $props();
   const doc = $derived(documentState.current.doc);

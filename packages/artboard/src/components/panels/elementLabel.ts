@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Minus,
   Shapes,
+  Sparkles,
   Table,
   Type,
   type IconNode,
@@ -29,6 +30,7 @@ const ICONS: Record<CanvasElement['type'], IconNode> = {
   media: Film,
   embed: AppWindow,
   model3d: Box,
+  lightfield: Sparkles,
   form: Type,
 }
 
@@ -50,6 +52,7 @@ export function labelOf(el: CanvasElement): string {
   if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
   if (el.type === 'embed') return el.host || t('Embed')
   if (el.type === 'model3d') return t('3D model')
+  if (el.type === 'lightfield') return t('Light field')
   if (el.type === 'form') return el.label || t('Form control')
   return t('Group')
 }

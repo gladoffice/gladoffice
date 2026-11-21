@@ -2632,6 +2632,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': '3D 모델',
   '3D model': '3D 모델',
+  'Light field': 'Light field',
   'Insert 3D model': '3D 모델 삽입',
   'Turn|3D model': '회전',
   'View|3D model': '보기',

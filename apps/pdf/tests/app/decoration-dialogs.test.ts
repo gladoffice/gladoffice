@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
 import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
 import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';

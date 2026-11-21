@@ -2637,6 +2637,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'Mô hình 3D',
   '3D model': 'Mô hình 3D',
+  'Light field': 'Light field',
   'Insert 3D model': 'Chèn mô hình 3D',
   'Turn|3D model': 'Xoay',
   'View|3D model': 'Xem',

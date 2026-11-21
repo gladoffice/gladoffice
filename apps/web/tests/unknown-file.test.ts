@@ -104,6 +104,18 @@ describe('sniffing', () => {
     ).toBeUndefined()
   })
 
+  it('an ISO file is HEIC or AVIF by any of its brands, AVIF first', () => {
+    // a HEIF image whose major brand is the generic mif1: its compatible brands decide
+    expect(sniffFile(bytes([0, 0, 0, 24], 'ftypmif1', [0, 0, 0, 0], 'mif1heic'))?.id).toBe('heic')
+    expect(sniffFile(bytes([0, 0, 0, 28], 'ftypmif1', [0, 0, 0, 0], 'mif1avifmiaf'))?.id).toBe(
+      'avif',
+    )
+    expect(sniffFile(bytes([0, 0, 0, 24], 'ftypavif', [0, 0, 0, 0], 'avifmif1'))?.id).toBe('avif')
+    // a brand past the ftyp box's own size is not one of its brands
+    expect(sniffFile(bytes([0, 0, 0, 16], 'ftypisom', [0, 0, 0, 0], 'heic'))?.id).toBe('mp4')
+    expect(sniffFile(bytes([0, 0, 0, 20], 'ftypM4A ', [0, 0, 0, 0], 'isom'))?.id).toBe('m4a')
+  })
+
   it('a ZIP holding an OOXML or EPUB part is named by what it holds', () => {
     const types = '<Types/>'
     expect(sniffFile(zip({ '[Content_Types].xml': types, 'word/document.xml': '' }))).toMatchObject(

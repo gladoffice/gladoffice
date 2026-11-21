@@ -1,14 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { i18next } from '@/app/i18n';
+  import { t } from '@/app/i18n.svelte';
   import type { HeadingNode } from '@/app/navigation/heading-outline';
   let {
-    lang,
     nodes,
     onNavigate,
-  }: { lang: string; nodes: HeadingNode[]; onNavigate(page: number, fraction: number): void } =
-    $props();
-  const t = $derived(i18next.getFixedT(lang));
+  }: { nodes: HeadingNode[]; onNavigate(page: number, fraction: number): void } = $props();
   let collapsed = $state<Set<string>>(new Set());
   const titleId = $props.id();
 </script>

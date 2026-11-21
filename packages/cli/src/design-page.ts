@@ -29,8 +29,19 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { captionAt, captionStyle } from '@gladoffice/artboard/video/captions'
 import { captionPage } from '@gladoffice/artboard/export/video/captions'
 import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
-import { isVideo } from '@gladoffice/artboard/video/model'
+import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
+import { clipReader } from '@gladoffice/artboard/export/video/run'
+import { clipState } from '@gladoffice/artboard/export/video/scene'
+import { blobOf } from '@gladoffice/platform/base64'
+import type { Timeline } from '@gladoffice/artboard/animation/timeline'
+import type { MediaElement } from '@gladoffice/artboard/types'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
+import { planVideo, videoAt } from '@gladoffice/artboard/export/video/plan'
+import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
+import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
+import type { ParamValue } from '@gladoffice/artboard/animation/registry'
+import type { TransitionEffect } from '@gladoffice/artboard/types'
 import { filmCss, filmOf, hasLook, previewGrainFrame } from '@gladoffice/artboard/video/film'
 import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
@@ -54,7 +65,14 @@ registerArtboardCapabilities({
 })
 
 let shown:
-  | { dispose(): void; apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player }
+  | {
+      dispose(): void
+      apps: ReturnType<typeof mount>[]
+      host: HTMLElement
+      player?: Player
+      /** the scene under a transition (renderMoment) */
+      under?: { dispose(): void; player: Player }
+    }
   | undefined
 
 /**
@@ -70,6 +88,8 @@ async function renderPage(
   useArtboardCss()
   if (shown) {
     shown.player?.cancel()
+    shown.under?.player.cancel()
+    shown.under?.dispose()
     for (const app of shown.apps) void unmount(app)
     shown.dispose()
     shown = undefined
@@ -119,20 +139,110 @@ async function renderFrame(
 ): Promise<{ width: number; height: number }> {
   const size = await renderPage(doc, index)
   const page = doc.pages[index]!
-  const player = artboardPlayer(
-    shown!.host,
-    buildTimeline(page, pageContext(doc, page)),
-    livePieces,
-  )
+  const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
+  const player = artboardPlayer(shown!.host, timeline, livePieces)
   shown!.player = player
   player.reset()
   void player.playAuto()
   player.seek(t)
+  await drawClips(doc, index, (el) =>
+    elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
+  )
   drawFilm(doc, index, t)
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
   return size
+}
+
+/**
+ * A video's frame `time` ms into it with its transitions (docs/spec/video.md, 6, render
+ * --transitions): inside a scene's transition, the scene before under it at its own moment
+ * and this one over it with the transition placed at its moment, as the preview stage draws
+ * it (PreviewStage: `videoAt`, `transitionAnimation` paused); elsewhere `renderFrame`.
+ */
+async function renderMoment(
+  doc: ArtboardDocument,
+  time: number,
+): Promise<{ width: number; height: number; index: number; local: number }> {
+  const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
+  const at = videoAt(plan, time)
+  const index = plan.pages[at.current]!.index
+  const size = await renderFrame(doc, index, at.local)
+  const tr = at.transition
+  if (!tr || !at.previous || !shown) return { ...size, index, local: at.local }
+  const css = transitionAnimation(
+    tr.effect as TransitionEffect,
+    tr.duration,
+    'full',
+    '',
+    tr.params as Record<string, ParamValue> | undefined,
+  )
+  const style = document.createElement('style')
+  style.textContent = exportAnimationCss([css])
+  document.head.append(style)
+  const before = doc.pages[plan.pages[at.previous.index]!.index]!
+  const { node, dispose } = await mountRenderedPage(
+    before,
+    doc.width,
+    pageHeight(doc, before),
+    plan.pages[at.previous.index]!.index + 1,
+  )
+  const host = node.parentElement!
+  host.style.cssText = `position:absolute;left:0;top:0;width:${size.width}px;height:${size.height}px;overflow:hidden;z-index:0`
+  const player = artboardPlayer(host, buildTimeline(before, pageContext(doc, before)), livePieces)
+  player.reset()
+  void player.playAuto()
+  player.seek(at.previous.local)
+  shown.under = {
+    player,
+    dispose: () => {
+      dispose()
+      style.remove()
+    },
+  }
+  shown.host.style.zIndex = '1'
+  shown.host.style.animation = css.replace(
+    / both$/,
+    ` ${-Math.round(tr.local)}ms 1 normal both paused`,
+  )
+  flushSync()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  return { ...size, index, local: at.local }
+}
+
+/**
+ * Each video clip of page `index` showing its own frame at the second `at` gives it (null:
+ * not showing; it keeps its poster), decoded as the MP4 export decodes it (export/video/run.ts
+ * `clipReader`) and drawn in its box contained, or covering it (`fit`), in place of its
+ * poster or play icon (docs/spec/video.md, 11, Clips from outside). A clip that cannot be
+ * decoded keeps its poster, as in the export.
+ */
+async function drawClips(
+  doc: ArtboardDocument,
+  index: number,
+  at: (el: MediaElement) => number | null,
+): Promise<void> {
+  const clips: MediaElement[] = []
+  forEachElement(doc.pages[index]!, (el) => {
+    if (el.type === 'media' && el.kind === 'video' && !el.hidden) clips.push(el)
+  })
+  for (const el of clips) {
+    const box = shown?.host.querySelector(`[data-el-id="${CSS.escape(el.id)}"] .artboard-media`)
+    const seconds = box ? at(el) : null
+    if (seconds === null) continue
+    const reader = await clipReader(await blobOf(el.src), !!el.loop)
+    const frame = await reader?.frame(seconds)
+    if (frame) {
+      const canvas = document.createElement('canvas')
+      canvas.width = frame.width
+      canvas.height = frame.height
+      canvas.getContext('2d')!.drawImage(frame, 0, 0)
+      canvas.style.cssText = `width:100%;height:100%;object-fit:${el.fit ?? 'contain'}`
+      box!.replaceChildren(canvas)
+    }
+    reader?.close()
+  }
 }
 
 /**
@@ -200,9 +310,20 @@ async function composition(
   return { zip: toBase64(zipComposition(c)), lossy: c.lossy }
 }
 
+/**
+ * A page at rest; in a video, each clip shows the frame its scene opens on (its offset),
+ * not its poster.
+ */
+async function renderStill(doc: ArtboardDocument, index: number) {
+  const size = await renderPage(doc, index)
+  if (isVideo(doc)) await drawClips(doc, index, (el) => clipSettings(el).offset / 1000)
+  return size
+}
+
 Object.assign(globalThis, {
-  gladofficeRenderPage: renderPage,
+  gladofficeRenderPage: renderStill,
   gladofficeRenderFrame: renderFrame,
+  gladofficeRenderMoment: renderMoment,
   gladofficeComposition: composition,
   gladofficeFontFamilies: fontFamilies,
   gladofficeUseFonts: useFonts,

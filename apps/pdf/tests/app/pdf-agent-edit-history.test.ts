@@ -15,7 +15,7 @@ import { extractPageText } from '@/engine/pdfium/text';
 import { listenEditorHotkeys } from '@/app/editor/editor-hotkeys';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 let surface: PdfAgentSurface;
 beforeAll(() => initI18n());

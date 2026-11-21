@@ -6,7 +6,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { insertBlankPage } from '@/engine/pdfium/pages';
 

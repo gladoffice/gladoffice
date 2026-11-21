@@ -211,7 +211,7 @@ export const SLIDE_OP_SCHEMAS = {
   setNotes: z
     .object({ op: z.literal('setNotes'), page: pageRef, text: z.string().max(20000) })
     .describe(
-      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
+      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, hero, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
     ),
   setBackground: z
     .object({

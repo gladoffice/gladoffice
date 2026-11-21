@@ -8,7 +8,7 @@ import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import CompressDialog from '@/app/components/dialogs/CompressDialog.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { compressPdf } from '@/app/document/compress-action';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';

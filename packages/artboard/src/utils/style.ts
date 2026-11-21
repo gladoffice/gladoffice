@@ -30,6 +30,8 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
   chart: [],
   // a 3D model has no look of its own beside its camera (its content)
   model3d: [],
+  // a light field's look is its field (its content)
+  lightfield: [],
   embed: [],
   form: [
     'fontFamily',

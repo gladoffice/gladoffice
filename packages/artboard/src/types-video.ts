@@ -90,3 +90,12 @@ export interface Captions {
   cues: CaptionCue[]
   style?: CaptionStyle
 }
+
+/** background music's trim and fades over the piece's whole `length`, in seconds */
+export interface MusicTrim {
+  start: number
+  end: number
+  fadeIn: number
+  fadeOut: number
+  length: number
+}

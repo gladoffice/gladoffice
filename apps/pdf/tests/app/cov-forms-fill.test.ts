@@ -26,7 +26,7 @@ import { formActions, formStore } from '@/app/forms/formActions';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { setPlatform, type Platform } from '@/platform';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 beforeAll(async () => {
   const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);

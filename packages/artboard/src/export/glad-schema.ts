@@ -25,6 +25,7 @@ export const GLAD_ELEMENT_TYPES = [
   'embed',
   'form',
   'model3d',
+  'lightfield',
 ] as const
 export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design', 'video'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
@@ -174,6 +175,18 @@ export function gladSchema(id?: string): Record<string, unknown> {
                   fov: finite,
                   target: { type: 'array', minItems: 3, maxItems: 3, items: finite },
                 },
+              },
+            },
+          }),
+          when('lightfield', {
+            description:
+              'a light field (docs/spec/video.md, 14): field is {layers, camera?, bloom?, exposure?, flash?, background?, seed?, still?, keys?}, its numbers clamped to their ranges; a field with no layer drops the element; poster its picture',
+            required: ['field'],
+            properties: {
+              field: {
+                type: 'object',
+                required: ['layers'],
+                properties: { layers: { type: 'array', minItems: 1, maxItems: 8 } },
               },
             },
           }),

@@ -15,7 +15,7 @@ import * as decorations from '@/engine/pdfium/decoration-groups';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { readAnnotations, createAnnotation } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 import * as security from '@/engine/pdfium/security';
 
@@ -107,13 +107,9 @@ it('PDF mounted decoration groups select across pages and remove through one und
       [...page.querySelectorAll('button')].find((button) => button.textContent === 'Remove')!,
     );
   });
-  await waitFor(() =>
-    expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(0),
-  );
+  await waitFor(() => expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(0));
   expect(historyStore.getState().past).toHaveLength(before + 1);
-  expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.contents).toBe(
-    'Keep this comment',
-  );
+  expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.contents).toBe('Keep this comment');
   await waitFor(() => expect(decorationSelectionStore.getState().selectedId).toBeNull());
   await undoDocumentOp();
   flushSync();

@@ -17,7 +17,8 @@ import {
   waitForElement,
   type SearchCommand,
 } from '@gladoffice/ui/command-search';
-import { i18next } from '@/app/i18n';
+import { currentStrings, lang, t } from '@/app/i18n.svelte';
+import { en as pdfEnglish } from '@/locales/en';
 import { openEditTab } from '@/app/editor/editorSession';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
@@ -47,7 +48,7 @@ type TabCommand = SearchCommand & { menu?: string };
 async function tabCommands(tab: RibbonTab): Promise<TabCommand[]> {
   const rows: RibbonMenuRows = new Map();
   const commands: TabCommand[] = await drawnOffscreen(
-    i18next.t(`ribbon.tabs.${tab}`),
+    t(`ribbon.tabs.${tab}`),
     (target) => {
       const drawn = mount(CONTENT[tab], { target, context: new Map([[RIBBON_MENU_ROWS, rows]]) });
       flushSync();
@@ -75,7 +76,6 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
   /** the tab (and menu button) of each command read from a tab drawn off screen */
   const places = new Map<string, { tab: RibbonTab; menu?: string }>();
   let own: Record<keyof typeof shortcutEnglish, string> = shortcutEnglish;
-  const bundle = (lang: string) => i18next.getResourceBundle(lang, 'translation');
   return domSource({
     editor: 'pdf',
     // the ribbon, the panels and the status bar
@@ -84,11 +84,11 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
     // the tabs are switched to, not commands
     skip: '[role="tab"]',
     dictionaries: () => [
-      [bundle(i18next.language), bundle('en')],
+      [currentStrings(), pdfEnglish],
       [own, shortcutEnglish],
     ],
     async more() {
-      const code = uiLang(i18next.language);
+      const code = uiLang(lang());
       own = await shortcutStrings.stringsFor(code);
       const commands: SearchCommand[] = [];
       places.clear();
@@ -104,7 +104,7 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
             name:
               row.label in shortcutEnglish
                 ? shortcutStrings.textIn(own, code, row.label as keyof typeof shortcutEnglish)
-                : i18next.t(row.label as string),
+                : t(row.label as string),
             path: [],
             shortcut: row.keys.map((key) => platformShortcuts(key, code)).join(', '),
             place: 'shortcut',

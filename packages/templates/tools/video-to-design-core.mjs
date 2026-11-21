@@ -78,7 +78,7 @@ export function presetFor(effect) {
 }
 
 /** element types a static design leaves out */
-const VIDEO_ELEMENT_TYPES = new Set(['model3d'])
+const VIDEO_ELEMENT_TYPES = new Set(['model3d', 'lightfield'])
 
 /** English tags that name the video formats */
 const VIDEO_TAGS = new Set([

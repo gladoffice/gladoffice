@@ -67,7 +67,7 @@ export interface FilmFrame {
       cam?: { corners: number[]; scale: number; blur: number; rotate: number }
     }
   >
-  /** a video clip plays on screen */
+  /** a video clip or a light field plays on screen */
   playing: boolean
 }
 
@@ -215,7 +215,9 @@ export const moves = (s: Step): boolean =>
 
 /**
  * The scene's camera layers (docs/spec/motion/checker.md, Camera): every group, picture or
- * clip whose box covers the frame and that its own steps move, scale, turn or blur, and of
+ * clip whose box covers the frame and that its own steps move, scale, turn or blur, the
+ * layers of a parallax (two or more at one level, wider than the frame, each moved by its
+ * own steps), and of
  * the elements the page camera moves those that cover the frame, else the largest.
  */
 function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: number): Set<string> {
@@ -229,6 +231,17 @@ function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: nu
   const out = new Set<string>()
   let largest: { id: string; area: number } | undefined
   const walk = (els: CanvasElement[], dx: number, dy: number) => {
+    // a parallax camera: two or more layers wider than the frame, each moved by its own
+    // steps (by its own amount), at one level
+    const wide = els.filter(
+      (el) =>
+        !el.hidden &&
+        el.type !== 'text' &&
+        own.has(el.id) &&
+        el.x + dx <= 0 &&
+        el.x + dx + el.width >= width,
+    )
+    if (wide.length >= 2) for (const el of wide) out.add(el.id)
     for (const el of els) {
       if (el.hidden) continue
       const layer =
@@ -428,7 +441,8 @@ function frameOf(
     alpha[i] = Math.max(0, Math.min(1, p.alpha))
     blur[i] = p.blur
     rest.push(own.get(leaf.id)!.full)
-    if (p.alpha > 0.02 && autoplays(leaf.el)) playing = true
+    // a clip plays by itself; a light field moves every frame (video.md, 14)
+    if (p.alpha > 0.02 && (autoplays(leaf.el) || leaf.el.type === 'lightfield')) playing = true
   })
   for (const id of scene.elements.keys()) place(id)
   return { t, vt, transition, corners, alpha, blur, clip, rest, own, playing }

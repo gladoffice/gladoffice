@@ -1506,8 +1506,9 @@ with a permissive licence); load everything on use.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 94.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
-  owner's Settings button and AI rotate, 93.75 KiB until command search's button and key,
-  2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
+  owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
+  the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,
+  key and command ids, 2026-11-21); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.

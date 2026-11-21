@@ -5,8 +5,8 @@ import { setPlatform, type OpenedFile, type Platform } from '@/platform';
 import { uiStore } from '@/app/stores/uiStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { LARGE_FILE_BYTES, fileActions } from '@/app/hooks/fileActions';
-import { initI18n } from '@/app/i18n';
-import en from '@/locales/en.json';
+import { initI18n } from '@/app/i18n.svelte';
+import { en } from '@/locales/en';
 
 /** A file that reports `size` bytes without allocating them. */
 const fileOfSize = (size: number): OpenedFile => ({
@@ -54,7 +54,7 @@ describe('opening large files', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
     const actions = fileActions();
     await actions.openFile(fileOfSize(10));
-    expect(uiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    expect(uiStore.getState().errorDialog?.message).toBe(en['dialogs.error.unexpected']);
     quiet.mockRestore();
   });
 
