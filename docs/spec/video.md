@@ -2381,7 +2381,7 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   drawn for), as a 3D model's poster; a page drawn without the editor (the CLI's render and
   exports) draws the still moment itself. An export that only takes pictures and finds no
   poster leaves the element out with its notice.
-- **Preview** (`components/video/stage-lightfield.ts`, from `StageScene.svelte`): the stage
+- **Preview** (`video/stage-lightfield.ts`, from `StageScene.svelte`; the CLI's frame renders use it too): the stage
   loads the drawing with `import()` when the scene shown has a light field, puts a canvas
   over the element (its size on the stage times the device pixel ratio, at most 2048 a side)
   and draws it at the element's clock for the stage's time on every seek and while playing.
@@ -2430,7 +2430,7 @@ once`; (`lightfield/dof.test.ts`) `the circle of confusion is 0 at the focus and
 it, faster in front`, `a piece between two blur classes is split by weight, and only near the
 middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
 (`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
-(`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
+(`video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
 element's clock over its box`, `the preview stage samples a light field's targets before
 drawing it`; (`lightfield/targets.test.ts`) `a target is sampled on a jittered grid into exactly
 n points sorted by x`, `a target is a text or a picture data URL, never a web address`,

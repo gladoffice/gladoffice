@@ -8,7 +8,7 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { syncStageMedia } from './stage-media'
-  import { stageLightFields } from './stage-lightfield'
+  import { stageLightFields } from '../../video/stage-lightfield'
   import { stageModels } from './stage-model3d'
   import { timeline as view } from './state.svelte'
 

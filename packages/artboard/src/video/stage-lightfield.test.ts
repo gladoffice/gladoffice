@@ -2,9 +2,9 @@
 // @vitest-environment jsdom
 // The light fields on the preview stage (docs/spec/video.md, 14, Preview), with a fake drawing.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createPage } from '../../utils/factory'
-import type { CanvasElement, LightField, LightFieldElement, Page } from '../../types'
-import type { FieldSamples } from '../../lightfield/targets'
+import { createPage } from '../utils/factory'
+import type { CanvasElement, LightField, LightFieldElement, Page } from '../types'
+import type { FieldSamples } from '../lightfield/targets'
 import { stageLightFields } from './stage-lightfield'
 
 const FIELD: LightField = { layers: [{ kind: 'strands' }] }
