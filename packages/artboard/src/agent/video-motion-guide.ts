@@ -315,6 +315,40 @@ export const LIGHT_FIELD_RECIPES = {
       ],
     },
   ],
+  /** depth of field: a silk ribbon turned so one end is near, the focus pulled from its near end to its far end (scene #070a1c) */
+  rack: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'rack',
+      field: {
+        seed: 8080,
+        camera: { aperture: 30 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'ribbon',
+            amp: 215,
+            spread: 300,
+            phaseSpread: 5.2,
+            twist: 2.1,
+            turn: 31.5,
+            rx: 180,
+            ry: 35,
+          },
+        ],
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'rack',
+      path: 'camera.focus',
+      keys: [
+        { at: 200, value: 900, ease: 'glide' },
+        { at: 1800, value: 2200 },
+      ],
+    },
+  ],
   /** the silk ribbon's next shot: it turns end on into a vortex, twists, the camera flies down it (z with its target tz, or it turns round), then all converges to a point and flares (scene #070a1c) */
   tunnel: [
     {
@@ -660,6 +694,7 @@ export const LIGHT_FIELDS_SECTION = `
 - **Wireframe grid rush** (film 01: a pinhole at 0.5 s, the grid unfolds from a dot over 2.6 s, rings rush past as phase follows the camera's speed curve, 0 to 3150 units a second, then the tube squeezes to a slit over 1.5 s with alpha down to 0.375 of itself; #000000): ${recipe(LIGHT_FIELD_RECIPES.grid)}
 - **Ink on a pale ground**: a field on paper (#f3f0ea) or a light page takes blend ink (normal-over, alpha at most 0.6, no bloom; light would wash pale colours to white): setLightField {"blend":"ink","background":"#f3f0ea"} with mid tints (#6a68c8, #8f80d8, #aa94dc, #cec0f0), alpha 0.5-0.6 and width 3-4 for glass fibres.
 - **Orbit field, collapse, white flash, ring** (rings round a glowing core in a dust shell, the camera going round; they gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens; #030406): ${recipe(LIGHT_FIELD_RECIPES.orbit)}
+- **Rack focus** (depth of field: camera aperture, the blur in px of light far behind the focus, 0 all sharp; camera focus, the distance in focus, keyed from the near end to the far one; nearer light blurs more, dust out of focus turns to soft round bokeh; 20 to 40 for a macro look, at most about 1.5 times the frame's cost; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.rack)}
 `
 
 /** a text of the guide, English or translated, with its pointer pictures in place */

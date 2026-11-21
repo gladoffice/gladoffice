@@ -105,6 +105,9 @@ const CAMERA_WHAT: Record<keyof typeof CAMERA_PARAMS, string> = {
   tz: 'the point looked at',
   fov: 'vertical field of view, degrees',
   roll: 'degrees about the line of sight',
+  focus: 'depth of field: the distance from the camera that is sharp, units',
+  aperture:
+    'depth of field: the blur in px (of a 1080 px frame) of light far behind the focus; nearer light blurs more; 0 all sharp',
 }
 const cameraShape = (nullable: boolean) =>
   z
