@@ -16,7 +16,11 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // the FileMenu chunk measured 95,458 B; the list itself loads on use)
 // owner 2026-11-20: Settings button and AI rotate (93.25 → 93.75 KiB: the middle-click setting
 // and in-app clicks in the FileMenu chunk, and the AI rotate's interface language, measured 93.7 KiB)
-export const PICTURE_FIRST_OPEN_BROTLI = 93.75 * 1024
+// owner 2026-11-20 ("the picture editor and the other editors may raise their first-open
+// caps a little"), applied by the coordinator 2026-11-21: shared toast tokens + lazy Patch
+// loader stub (93.75 → 94 KiB, 96,000 → 96,256 B; candidate measured 96,111 B). The last raise
+// before Alpha: further growth is offset.
+export const PICTURE_FIRST_OPEN_BROTLI = 94 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

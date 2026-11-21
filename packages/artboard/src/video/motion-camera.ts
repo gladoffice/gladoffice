@@ -147,14 +147,15 @@ export function speedShape(speeds: readonly number[]): { humps: number; valleys:
   return { humps, valleys }
 }
 
+/** a move's kind; a blur change is a rack only when the layer does not otherwise move */
 function kindOf(m: CameraMove, width: number): CameraKind | undefined {
-  if (m.blur >= L.camRack) return 'rack'
   if (m.speed >= L.camWhip * width && m.to - m.from <= 600) return 'whip'
   if (m.scale >= L.camDive) return 'dive'
   if (m.scale >= 1 + L.camScale) return 'push'
   if (m.scale <= 1 - L.camScale) return 'pull'
   if (m.travel >= L.camTravel * width) return 'lateral'
   if (Math.abs(m.turn) >= L.camTurn) return 'roll'
+  if (m.blur >= L.camRack) return 'rack'
   return undefined
 }
 

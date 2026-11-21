@@ -20,6 +20,7 @@ import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
 import { livingReader } from './living'
+import { lightFieldReader } from '../../lightfield/clip'
 import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
 import { grainCell, type Film } from '../../video/film'
@@ -234,7 +235,9 @@ export async function runFrames(
                     : null))
                 : c.model3d
                   ? await model3dReader(c.blob, c.model3d)
-                  : await clipReader(c.blob, c.loop),
+                  : c.lightfield
+                    ? lightFieldReader(c.lightfield)
+                    : await clipReader(c.blob, c.loop),
           )
         const page: Loaded = {
           drawn: {

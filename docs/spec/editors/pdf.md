@@ -341,6 +341,16 @@ Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
 
+### Keys in fields (2026-11-20)
+
+PDF's single-key shortcuts and page keys stay inert where the user types: the shared
+`isEditableTarget` (`@gladoffice/ui/editable-target`: an input, a text area, a select or
+editable content, a text node counting as its parent, a `contenteditable="false"` island not)
+and, PDF's own addition, the ARIA text and value widgets (`role` `textbox`, `combobox`,
+`slider`, `spinbutton`, such as the zoom slider). PDF keeps no copy of the shared check.
+Acceptance (`apps/pdf/tests/app/pdf-navigation.test.ts`): `PDF keys stay inert in fields
+and ARIA text and value widgets`.
+
 ### Docs and Sheets status bar icons and zoom group (owner request, 2026-11-09)
 
 - **View icons.** The view switchers left of the zoom group are drawn like the artboard

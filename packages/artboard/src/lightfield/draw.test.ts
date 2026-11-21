@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { fnv1a } from '../animation/random'
+import type { LightField } from '../types-lightfield'
+import { drawField, type AnyCanvas, type Ctx2D } from './draw'
+
+/** where the contexts write: the log of the draw under way (scratch canvases are kept between draws) */
+let log: string[] = []
+const num = (v: unknown) =>
+  typeof v === 'number'
+    ? v.toFixed(2)
+    : typeof v === 'object'
+      ? `[${(v as { id?: string }).id}]`
+      : String(v)
+
+/** a 2D context that writes down every call and every property set */
+function recorder(name: string) {
+  const target: Record<string, unknown> = {}
+  const gradient = () => ({
+    addColorStop: (o: number, c: string) => log.push(`${name}.stop ${o} ${c}`),
+  })
+  return new Proxy(target, {
+    get(t, key: string) {
+      if (key in t) return t[key]
+      if (key === 'createLinearGradient' || key === 'createRadialGradient')
+        return (...a: number[]) => (log.push(`${name}.${key} ${a.map(num)}`), gradient())
+      return (...a: unknown[]) => log.push(`${name}.${key} ${a.map(num)}`)
+    },
+    set(t, key: string, value) {
+      t[key] = value
+      log.push(`${name}.${key}=${typeof value === 'object' ? 'gradient' : String(value)}`)
+      return true
+    },
+  }) as unknown as Ctx2D
+}
+
+let made = 0
+const make = (width: number, height: number) => {
+  const id = `c${made++}`
+  const ctx = recorder(id)
+  return { id, width, height, getContext: () => ctx } as unknown as AnyCanvas
+}
+
+/** the calls drawing `field` at `ms` on a `w` × `h` output make */
+function draw(field: LightField, ms: number, w = 320, h = 180) {
+  log = []
+  drawField(recorder('out'), field, ms, w, h, make)
+  return log
+}
+
+const FIELD: LightField = {
+  seed: 9,
+  layers: [
+    { kind: 'strands', count: 12, points: 40 },
+    { kind: 'strands', form: 'rings', count: 6, points: 32, tilt: 50 },
+    { kind: 'dust', count: 80, shape: 'shell' },
+    { kind: 'glow', size: 50 },
+  ],
+  keys: {
+    'layers.0.amp': [
+      { at: 0, value: 0 },
+      { at: 1000, value: 300 },
+    ],
+  },
+}
+
+describe('drawField', () => {
+  it('the same moment draws the same frame', () => {
+    const fixed = (ms: number) => fnv1a(draw(FIELD, ms).join('\n'))
+    const a = fixed(700)
+    expect(fixed(700)).toBe(a)
+    expect(fixed(701)).not.toBe(a)
+  })
+
+  it('a light field draws with lighter and two bloom levels', () => {
+    const log = draw({ ...FIELD, bloom: 1.5, flash: 0.5, background: '#000010' }, 500, 330, 190)
+    expect(log.some((l) => /\.globalCompositeOperation=lighter/.test(l))).toBe(true)
+    const blurs = log.filter((l) => /\.filter=blur\(/.test(l))
+    expect(blurs).toHaveLength(2)
+    // the sharp layer, then each level (bloom 1.5: the first level twice) back over the output
+    expect(log.filter((l) => l.startsWith('out.drawImage')).length).toBe(1 + 2 + 2)
+    expect(log).toContain('out.fillStyle=#000010')
+    expect(log).toContain('out.fillStyle=rgba(255,248,236,0.500)')
+  })
+
+  it('bloom 0 adds no level and hidden layers draw nothing', () => {
+    const log = draw({ layers: [{ kind: 'glow', hidden: true }], bloom: 0 }, 0)
+    expect(log.some((l) => l.includes('createRadialGradient'))).toBe(false)
+    expect(log.filter((l) => l.startsWith('out.drawImage')).length).toBe(1)
+  })
+})
