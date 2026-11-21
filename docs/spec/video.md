@@ -1647,7 +1647,8 @@ sheet`.
       read from the groups' own sampled scale (`sampleTimeline`) at each moment, so a 2× camera
       draws it 2^0.6 ≈ 1.5× as large instead of 2×; the press multiplies on top. The tip, not
       the picture's corner, lands on each stop: the step's `origin` is the tip, so its scale
-      keeps the tip still.
+      keeps the tip still. Stops are page px: inside groups the groups' own places are added
+      to the cursor's (a group's children are placed relative to its top-left corner).
     - What it writes: one `keyframes` step (`params.cursorPath: "move"`, `origin` the tip) from
       the first fade's start to the last fade's end, the motion sampled every 1/60 s and at
       each change, then thinned (Ramer-Douglas-Peucker in time: linear keys within 0.75 px,
@@ -1662,7 +1663,8 @@ sheet`.
       press, where the agent puts a click sound and any ripple. Same input, same steps.
     - Acceptance (`agent/video-cursor.test.ts`, `packages/cli/tests/design-video.test.ts`,
       `packages/cli/tests/guide-completeness.test.ts`): `lands the tip on each stop, not the
-picture corner`, `bends each arc off the chord at mid-move`, `overshoots 5-7 px along the
+picture corner`, `lands the tip on the page stop when the cursor sits in a moved group`,
+`bends each arc off the chord at mid-move`, `overshoots 5-7 px along the
 approach and settles within 0.35 s`, `dips the scale to 0.85 at 90 ms into a click and comes
 back`, `fades in before the first move and out after the last action, and hides in a long
 rest`, `an appear stop shows it at a new place after a hidden gap`, `counter-scales by

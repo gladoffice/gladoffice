@@ -208,9 +208,11 @@ export function applyCursorOp(doc: ArtboardDocument, op: CursorOp): OpRecord {
       cameras.reduce((k, g) => k * (sampleTimeline(timeline, t).get(g.id)?.scale ?? 1), 1)
   }
   const tip = op.tip ?? tipOf(el)
+  // the stops are page px; a group's children are placed relative to its top-left corner
+  const [gx, gy] = groups.reduce(([x, y], g) => [x + g.x, y + g.y], [0, 0])
   const rest: [number, number] = [
-    el.x + (tip[0] / 100) * el.width,
-    el.y + (tip[1] / 100) * el.height,
+    gx + el.x + (tip[0] / 100) * el.width,
+    gy + el.y + (tip[1] / 100) * el.height,
   ]
   const { start, duration, kf } = cursorKeyframes(plan, set, rest, zoom)
   const order = nextOrder(page.elements)

@@ -80,6 +80,18 @@ describe('cursorPath', () => {
     expect([Math.round(x0), Math.round(y0)]).toEqual([1600, 900])
   })
 
+  it('lands the tip on the page stop when the cursor sits in a moved group', () => {
+    const doc = video({ effect: 'fade', duration: 1, delay: 0, trigger: 'auto', order: 0 })
+    const cam = doc.pages[0]!.elements[0]! as GroupElement
+    // the group's children are placed relative to its top-left corner
+    Object.assign(cam, { x: 180, y: 90 })
+    const { at } = run(doc, { stops: TWO, tremor: 0 })
+    const arrive = 1300 + moveTime(Math.hypot(800, 300))
+    const [x, y] = tipAt(at(arrive + 400))
+    near(180 + x, 800)
+    near(90 + y, 600)
+  })
+
   it('bends each arc off the chord at mid-move', () => {
     const { at } = run(video(), { stops: TWO, tremor: 0 })
     const dur = moveTime(Math.hypot(800, 300))
