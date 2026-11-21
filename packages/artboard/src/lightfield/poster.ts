@@ -10,7 +10,7 @@ import type { LightFieldElement } from '../types'
 import type { LightField } from '../types-lightfield'
 
 /** the most pixels a side of a light field's picture */
-export const MAX_SIDE = 2048
+const MAX_SIDE = 2048
 
 type Sized = Pick<LightFieldElement, 'field' | 'width' | 'height'>
 

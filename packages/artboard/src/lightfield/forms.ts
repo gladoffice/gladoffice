@@ -13,7 +13,7 @@ const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 
 /** what each strand or speck of a layer draws from the seed, made once per layer */
-export interface LayerSeeds {
+interface LayerSeeds {
   /** per item: a wave amplitude factor (0.86–1.14) */
   amp: Float32Array
   /** per item: 0–1, a second free choice (spin speed, blast reach, twinkle phase) */
@@ -102,7 +102,7 @@ export function layerSeeds(layer: ResolvedLayer, seed: number, index: number): L
 }
 
 /** a strand's reveal after the stagger: strand `i` of `n` lags the ones before */
-export function strandReveal(layer: ResolvedLayer, i: number, n: number): number {
+function strandReveal(layer: ResolvedLayer, i: number, n: number): number {
   const v = n > 1 ? i / (n - 1) : 0
   const st = Math.min(0.999, layer.stagger)
   return clamp01((layer.reveal - st * v) / (1 - st))

@@ -18,7 +18,7 @@ import type { FieldSamples } from './targets'
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 /** makes a scratch canvas (the drawing keeps a few for the bloom) */
-export type MakeCanvas = (width: number, height: number) => AnyCanvas
+type MakeCanvas = (width: number, height: number) => AnyCanvas
 
 const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -63,7 +63,7 @@ function paletteAt(colors: string[], t: number): Rgb {
 }
 
 /** the camera as a projection onto a `w` × `h` picture */
-export function projector(cam: ResolvedField['camera'], w: number, h: number) {
+function projector(cam: ResolvedField['camera'], w: number, h: number) {
   let fx = cam.tx - cam.x
   let fy = cam.ty - cam.y
   let fz = cam.tz - cam.z
@@ -364,7 +364,7 @@ function bloomLevel(
 }
 
 /** the field resolved for a moment (fieldAt), drawn: see drawField */
-export function drawResolved(
+function drawResolved(
   ctx: Ctx2D,
   f: ResolvedField,
   width: number,

@@ -225,11 +225,6 @@ const clampTo = (r: Range, v: number) => {
 const HEX = /^#[0-9a-f]{6}$/i
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-/** whether a keyframe path names a number of `field` (`camera.z`, `bloom`, `layers.2.amp`) */
-export function isFieldPath(field: Pick<LightField, 'layers'>, path: string): boolean {
-  return rangeOfPath(field, path) !== null
-}
-
 /** the range of the number a path names, or null (an unknown path, or a whole number) */
 export function rangeOfPath(field: Pick<LightField, 'layers'>, path: string): Range | null {
   const parts = path.split('.')
