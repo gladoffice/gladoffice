@@ -1495,7 +1495,8 @@
           "pan": {
             "maximum": 1,
             "minimum": -1,
-            "type": "number"
+            "type": "number",
+            "unit": "fraction"
           },
           "reverbSend": {
             "maximum": 1,
@@ -1658,14 +1659,19 @@
           "pan": {
             "maximum": 1,
             "minimum": -1,
-            "type": "number"
+            "type": "number",
+            "unit": "fraction"
           },
           "params": {
             "properties": {
               "amDepth": {
+                "maximum": 1,
+                "minimum": 0,
                 "type": "number"
               },
               "amHz": {
+                "maximum": 200,
+                "minimum": 0,
                 "type": "number"
               },
               "amps": {
@@ -1675,6 +1681,8 @@
                 "type": "array"
               },
               "attack": {
+                "maximum": 10,
+                "minimum": 0,
                 "type": "number"
               },
               "curve": {
@@ -1686,6 +1694,8 @@
                 "type": "string"
               },
               "decay": {
+                "maximum": 30,
+                "minimum": 0,
                 "type": "number"
               },
               "filter": {
@@ -1699,6 +1709,8 @@
               "freq": {
                 "anyOf": [
                   {
+                    "maximum": 20000,
+                    "minimum": 20,
                     "type": "number"
                   },
                   {
@@ -1707,6 +1719,8 @@
                 ]
               },
               "glide": {
+                "maximum": 10,
+                "minimum": 0,
                 "type": "number"
               },
               "harmonics": {
@@ -1716,14 +1730,20 @@
                 "type": "array"
               },
               "length": {
+                "maximum": 20,
+                "minimum": 0.005,
                 "type": "number"
               },
               "noiseDecay": {
+                "maximum": 30,
+                "minimum": 0,
                 "type": "number"
               },
               "noiseHigh": {
                 "anyOf": [
                   {
+                    "maximum": 20000,
+                    "minimum": 20,
                     "type": "number"
                   },
                   {
@@ -1732,11 +1752,15 @@
                 ]
               },
               "noiseLevel": {
+                "maximum": 2,
+                "minimum": 0,
                 "type": "number"
               },
               "noiseLow": {
                 "anyOf": [
                   {
+                    "maximum": 20000,
+                    "minimum": 20,
                     "type": "number"
                   },
                   {
@@ -1754,9 +1778,13 @@
                 "type": "array"
               },
               "pitchDecay": {
+                "maximum": 30,
+                "minimum": 0.001,
                 "type": "number"
               },
               "q": {
+                "maximum": 30,
+                "minimum": 0.3,
                 "type": "number"
               },
               "ratios": {
@@ -1766,11 +1794,15 @@
                 "type": "array"
               },
               "release": {
+                "maximum": 2,
+                "minimum": 0,
                 "type": "number"
               },
               "toFreq": {
                 "anyOf": [
                   {
+                    "maximum": 20000,
+                    "minimum": 20,
                     "type": "number"
                   },
                   {
@@ -1779,9 +1811,13 @@
                 ]
               },
               "vibratoCents": {
+                "maximum": 1200,
+                "minimum": 0,
                 "type": "number"
               },
               "vibratoHz": {
+                "maximum": 40,
+                "minimum": 0,
                 "type": "number"
               }
             },
