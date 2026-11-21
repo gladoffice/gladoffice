@@ -270,8 +270,10 @@ Four styles keep the look of an outside CC0 illustration set: the set's own draw
 re-cut for the rigs by Dot (the RG1 pilot and the RG2 batches; owner decision after the
 RG1 report). They are not our own styles, so the rules that measure our own style do not
 apply to them: no proportion rows (head and leg shares, landmarks, `wrist-crotch`,
-`arm-frame`), no hand size, `hand-hang` or `shoulder-width` (craft), and no
-`skin-consistency` or `skin-blob` for the styles that shade with gradients. Every rule of
+`arm-frame`), no hand size, `hand-hang` or `shoulder-width` (craft), no `far-tone` and no
+`skin-consistency` (coordinator decision, 2026-11-21, under the owner's rule that the colours
+match the source: the set's own colours are authoritative), and no `skin-blob` for the styles
+that shade with gradients. Every rule of
 the format, the rig, the joints and the size applies. The list is one table in the checker
 (`tools/svg-assets/lib/styles.mjs`, `SET_STYLES`), with the set's name, author and home
 page for the credits (section 14, Credits).
@@ -646,12 +648,13 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   and `light` is lighter, in CIE L* (`tone-ramp`, warning).
 - **Far limbs are darker** (C11): in side and three-quarter views the far limbs (`-l`) use
   the `shade` tone, a mean fill lightness at least 8 CIE L* below the near limbs' (`-r`;
-  area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning).
+  area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning; not for the set
+  styles, section 4).
 - **One skin** (owner, 2026-11-18, the 6.2 A/B redraws; not shaded-game, which models form
   through value): skin uses at most two tones, the `skin` base and its `shade`; every fill in
   the `skin` swatch stays within 12 CIE L* and 10° of hue of the base, so the far side is one
   modest step darker (8–12 L*, with `far-tone`) and never a second person's skin
-  (`skin-consistency`, warning). No small patch of another skin tone on a hand or an arm:
+  (`skin-consistency`, warning; not for the set styles, section 4). No small patch of another skin tone on a hand or an arm:
   thumbs and knuckles show by the silhouette or one inner line, never a coloured oval; a fill
   under 2 % of the head's box in another skin tone there warns (`skin-blob`). At a 120 px
   thumbnail hands and skin read clean (review; also no isolated highlight or shadow blobs on
@@ -853,7 +856,7 @@ contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent 
 way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
 its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
-(`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
+(`tone-ramp`), far limbs not darker (`far-tone`; not for the set styles, section 4), a ring or open joint in the `sweep`
 pose (`rom-sweep`); from the joint audit: a held prop hung from a body bone
 (`held-prop-on-body`), a ring at a bent joint (`wide-joint-disc`, `hem-on-joint`).
 
@@ -1197,6 +1200,15 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   characters, when two approved assets get the same id, or when the id is a library asset's
   that came under another delivered id; a redraw delivered under the same numbered id
   replaces its renamed asset.
+- **Names of the set styles** (coordinator rule, 2026-11-21, every batch, the assets already
+  imported included): a delivered name is put in the sentence case of section 2 on import.
+  The first word keeps its capital; every later word is lower-cased unless it is a proper
+  noun or an abbreviation: a word with a capital after its first letter (`DJ`, `iPhone`), a
+  single capital before a hyphen (`T-shirt`, `X-ray`), or a word of the import's list
+  (`PROPER_NOUNS`: the sets' names and the names of peoples, faiths and holidays, `Sikh`,
+  `Viking`, `Christmas`…; add to it when a batch needs one). "Person in a Red Turtleneck"
+  becomes "Person in a red turtleneck". Only the metadata's `"name"` changes, so a renamed
+  set-style file differs from the delivery in its `id` and `name` alone.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
@@ -1277,7 +1289,8 @@ holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry 
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
 nothing`, `import records the provenance of a set-style asset and lists it in
 ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
-numbered set-style id from its name and keeps the delivered id`
+numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
+in sentence case and keeps proper nouns`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
@@ -1476,6 +1489,7 @@ pixel tile at a whole scale`.
 - `the set styles skip the proportion rows and the hand and shoulder rules`
 - `the set styles' size limits: 40 KB for humaaans, 80 KB for the other three`
 - `the gradient set styles skip the skin rules`
+- `the set styles skip far-tone and skin-consistency: the source's colours are authoritative`
 - `an outline that rings a limb joint fails as an exposed joint cap`
 - `in a shipped pose nothing but a foot goes below the ground`
 - `a posed preview stands on its lowest foot`

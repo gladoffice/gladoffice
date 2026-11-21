@@ -189,6 +189,58 @@ function provenanceEntry(meta, record, batch) {
   }
 }
 
+/**
+ * Words a set-style name keeps capitalised (section 14, Names of the set styles): the sets' names
+ * and the names of peoples, faiths and holidays; add to it when a batch needs one.
+ */
+const PROPER_NOUNS = new Set([
+  'Humaaans',
+  'Peeps',
+  'Kenney',
+  'African',
+  'American',
+  'Asian',
+  'Buddhist',
+  'Christian',
+  'Christmas',
+  'Easter',
+  'European',
+  'Halloween',
+  'Hindu',
+  'Indian',
+  'Jewish',
+  'Latina',
+  'Latino',
+  'Muslim',
+  'Santa',
+  'Sikh',
+  'Viking',
+])
+
+/**
+ * `name` in sentence case: the first word as it is, every later word (and each later part of a
+ * hyphenated word) in lower case unless it is a proper noun or an abbreviation: a capital after
+ * its first letter (`DJ`, `iPhone`), a single capital before a hyphen (`T-shirt`), or a word
+ * of PROPER_NOUNS.
+ */
+export function sentenceCase(name) {
+  let words = 0
+  const part = (text, i, parts, firstWord) =>
+    (firstWord && i === 0) ||
+    /[A-Z]/.test(text.slice(1)) ||
+    (/^[A-Z]$/.test(text) && i < parts.length - 1) ||
+    PROPER_NOUNS.has(text)
+      ? text
+      : text.toLowerCase()
+  return String(name).replace(/[A-Za-z]+(?:-[A-Za-z]+)*/g, (word) => {
+    const firstWord = words++ === 0
+    return word
+      .split('-')
+      .map((text, i, parts) => part(text, i, parts, firstWord))
+      .join('-')
+  })
+}
+
 /** A delivered id with a source number in its subject (`people-standing-02-humaaans`) */
 const isNumbered = (id) => /(^|-)\d+(-|$)/.test(id)
 
@@ -303,6 +355,22 @@ export async function importAssets({
     if (check.errors.length) {
       refuse(delivered, checkErrors(check))
       continue
+    }
+    // a set-style name is put in sentence case (section 14, Names of the set styles)
+    const name = SET_STYLES[check.meta?.style] ? sentenceCase(check.meta.name) : check.meta?.name
+    if (name !== check.meta?.name) {
+      const from = `"name":${JSON.stringify(check.meta.name)}`
+      if (text.split(from).length !== 2) {
+        refuse(delivered, [`[name]: the metadata does not hold ${from} once`])
+        continue
+      }
+      text = text.replace(from, () => `"name":${JSON.stringify(name)}`)
+      log(`name of ${delivered}: ${check.meta.name} → ${name}`)
+      check = checkAsset(text, source)
+      if (check.errors.length) {
+        refuse(delivered, checkErrors(check))
+        continue
+      }
     }
     // a numbered set-style id is renamed from the asset's name (section 14)
     if (SET_STYLES[check.meta?.style] && isNumbered(delivered)) {

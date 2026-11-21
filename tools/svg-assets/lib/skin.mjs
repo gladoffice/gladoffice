@@ -68,11 +68,13 @@ export function checkSkin({ m, shapes, colours, warn }) {
     if (dl > SKIN_L || dh > SKIN_HUE)
       off.set(fill.toLowerCase(), [s.swatch, dl, dh, [...(off.get(fill.toLowerCase())?.[3] ?? []), s.bone ?? '-']])
   }
-  for (const [fill, [swatch, dl, dh, bones]] of off)
-    warn(
-      'skin-consistency',
-      `the skin fill ${fill} (${swatch}, on ${[...new Set(bones)].join(', ')}) is ${dl.toFixed(0)} L* and ${dh.toFixed(0)}° of hue from the base skin ${base}; every skin part reads as one skin: the far side at most one step darker (L* within ${SKIN_L}, hue within ${SKIN_HUE}°), through the skin swatch's shade tone`,
-    )
+  // a set style keeps its source's colours (lib/styles.mjs)
+  if (!SET_STYLES[m?.style])
+    for (const [fill, [swatch, dl, dh, bones]] of off)
+      warn(
+        'skin-consistency',
+        `the skin fill ${fill} (${swatch}, on ${[...new Set(bones)].join(', ')}) is ${dl.toFixed(0)} L* and ${dh.toFixed(0)}° of hue from the base skin ${base}; every skin part reads as one skin: the far side at most one step darker (L* within ${SKIN_L}, hue within ${SKIN_HUE}°), through the skin swatch's shade tone`,
+      )
   // skin-blob: no small patch of another skin tone inside a hand or arm.
   const head = shapes.filter((s) => s.bone === 'head').flatMap((s) => s.points)
   if (!head.length) return

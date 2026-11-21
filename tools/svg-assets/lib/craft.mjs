@@ -490,8 +490,9 @@ export function checkCraft({ m, shapes, error, warn, box }) {
       )
   }
 
-  // far-tone (C11): in a side view the far limbs are darker than the near ones.
-  if (rig && sideView(m)) {
+  // far-tone (C11): in a side view the far limbs are darker than the near ones; a set style
+  // keeps its source's colours (lib/styles.mjs).
+  if (rig && sideView(m) && !isSetStyle(m.style)) {
     const stops = gradientLightness(shapes)
     const mean = (side) => {
       let sum = 0

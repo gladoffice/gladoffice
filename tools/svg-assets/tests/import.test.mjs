@@ -585,3 +585,39 @@ function setDeliveryOptions(people) {
   const { root, file } = setDelivery(people)
   return { from: [root], provenance: [file] }
 }
+
+test('import puts a set-style name in sentence case and keeps proper nouns', async () => {
+  const titled = (subject, name, style = 'humaaans', set = style) => {
+    const p = setPerson(style, set, subject)
+    return { ...p, text: withMeta(p.text, (m) => (m.name = name)) }
+  }
+  const red = titled('standing-05', 'Person in a Red Turtleneck')
+  const sikh = titled('standing-30', 'Sikh DJ In A T-Shirt With An iPhone')
+  const peep = titled('older-man', 'Older Man', 'open-peeps')
+  const { root, file } = setDelivery([red, sikh, peep])
+  const out = newOut()
+  const result = await run({
+    approved: [red.id, sikh.id, peep.id],
+    from: [root],
+    provenance: [file],
+    out,
+    batch: 'RG2-D01',
+  })
+  assert.deepEqual(result.refused, [])
+  const names = Object.fromEntries(readIndex(out).assets.map((a) => [a.id, a.name]))
+  assert.deepEqual(names, {
+    'people-older-man-open-peeps': 'Older man',
+    'people-person-in-red-turtleneck-humaaans': 'Person in a red turtleneck',
+    'people-sikh-dj-in-t-shirt-with-iphone-humaaans': 'Sikh DJ in a T-shirt with an iPhone',
+  })
+  // only the name changes in a file that keeps its id
+  assert.equal(
+    readBundle(out, 'people--open-peeps').assets['people-older-man-open-peeps'],
+    peep.text.replace('"name":"Older Man"', '"name":"Older man"'),
+  )
+  // our own styles are imported as they are
+  const own = withMeta(fixture(PERSON), (m) => (m.name = 'Office Worker'))
+  const mine = await run({ approved: [PERSON], from: [delivery({ [PERSON]: own })], out })
+  assert.deepEqual(mine.added, [PERSON])
+  assert.equal(readBundle(out, 'people--flat-cut').assets[PERSON], own)
+})
