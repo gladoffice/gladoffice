@@ -851,6 +851,7 @@ export default {
   'Insert image': 'इमेज सम्मिलित करें',
   'Remove image': 'इमेज हटाएँ',
   'Background image': 'बैकग्राउंड इमेज',
+  'Fill|picture covers the page': 'भरें',
   Stretch: 'स्ट्रेच',
   Tile: 'टाइल',
   Transparency: 'पारदर्शिता',

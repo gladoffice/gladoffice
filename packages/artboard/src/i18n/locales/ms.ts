@@ -850,6 +850,7 @@ export default {
   'Insert image': 'Sisip imej',
   'Remove image': 'Alih keluar imej',
   'Background image': 'Imej latar belakang',
+  'Fill|picture covers the page': 'Penuhkan',
   Stretch: 'Regang',
   Tile: 'Jubin',
   Transparency: 'Kelutsinaran',

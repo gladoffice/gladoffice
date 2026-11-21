@@ -32,7 +32,8 @@ const NEUTRAL =
 
 /**
  * Every difference between two contracts, as `{ path, kind, value? }`: `removed`, `added`
- * or `changed` (`from` → `to`). Arrays are sets of names or values.
+ * or `changed` (`from` → `to`). Arrays are sets of names or values; an `anyOf` or `oneOf` of the
+ * same length is compared choice by choice, so a value added to one choice's enum is an addition.
  * @param {any} a
  * @param {any} b
  * @param {string} [path]
@@ -41,6 +42,8 @@ const NEUTRAL =
 export function differences(a, b, path = '') {
   const at = (key) => (path ? `${path}.${key}` : String(key))
   if (Array.isArray(a) && Array.isArray(b)) {
+    if (/(?:^|\.)(?:anyOf|oneOf)$/.test(path) && a.length === b.length)
+      return a.flatMap((v, i) => differences(v, b[i], at(i)))
     const key = (v) => JSON.stringify(v)
     const left = new Set(a.map(key))
     const right = new Set(b.map(key))

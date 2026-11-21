@@ -17,6 +17,7 @@ import {
 } from '@gladoffice/pptx-render'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { RASTER_URL, type SlideContext, css, note, round } from './import-context'
+import { coverCrop } from './export-paint'
 
 /** a picture fill of a slide (`background`) or a shape (`fill`), as the artboard keeps it */
 export function pictureFill(
@@ -50,6 +51,25 @@ export function pictureFill(
 }
 
 /** the start of a base64 data URL's bytes: enough for a PNG or JPEG header */
+/**
+ * A stretched background picture that `xml`'s (the slide's or layout's own `<p:bg>`) centred
+ * `a:srcRect` crops to the slide's aspect, as GladOffice writes Fill, reads back as Fill.
+ */
+export function filledBackground(
+  image: BackgroundImage,
+  xml: string,
+  size: { cx: number; cy: number },
+): BackgroundImage {
+  const rect = /<p:bg>[\s\S]*?<a:srcRect\b([^>]*)\/?>[\s\S]*?<\/p:bg>/.exec(xml)?.[1]
+  if (image.mode !== 'stretch' || !rect) return image
+  const picture = imageSizeFromBytes(headBytes(image.src))
+  if (!picture) return image
+  const want: Record<string, number | undefined> = coverCrop(picture, size.cx, size.cy)
+  const side = (k: string) => Number(new RegExp(`\\b${k}="(-?\\d+)"`).exec(rect)?.[1] ?? 0)
+  const near = ['l', 't', 'r', 'b'].every((k) => Math.abs(side(k) - (want[k] ?? 0)) <= 500)
+  return near ? { ...image, mode: 'fill' } : image
+}
+
 function headBytes(url: string): Uint8Array {
   const b64 = url.slice(url.indexOf(',') + 1, url.indexOf(',') + 1 + 262144)
   return fromBase64(b64.slice(0, b64.length - (b64.length % 4)))

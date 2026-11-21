@@ -29,9 +29,22 @@ model and the editor`.
 
 - **The pane:** with nothing selected, the toolbar's Background button opens Format
   Background: a solid colour or a gradient (the colour picker), or a picture (upload;
-  stretch or tile; transparency); Hide background graphics; Reset background; Apply to
-  all.
-- **Model:** `Page.backgroundImage` (`src`, `mode` stretch or tile, `tile` the size of
+  Fill, Stretch or Tile; transparency); Hide background graphics; Reset background; Apply to
+  all. The same pane serves every artboard kind (slides, design, website, video).
+- **Picture modes** (owner decision, 2026-11-21), in this order: **Fill** scales the
+  picture proportionally from its centre until it covers the whole page and crops the
+  overflow (CSS `background-size: cover; background-position: center`); **Stretch**
+  stretches it to the page, not proportionally; **Tile** repeats it at its own size. Fill
+  is the default for a newly chosen background picture (Insert image, Change Background
+  Picture, the image library, the agent's `setBackground` without a mode); replacing a
+  picture keeps the current mode. Saved files and templates that say `stretch` keep it:
+  nothing is migrated. Shape picture fills keep Stretch and Tile in their popover; a shape
+  whose fill says `fill` draws as cover too. The canvas (and with it PNG, PDF, print,
+  video and the HTML export) draws Fill as `background-size: cover`, the SVG export as
+  `preserveAspectRatio="xMidYMid slice"`, and PowerPoint as a stretched `a:blipFill` with
+  a centred `a:srcRect` crop from the picture's pixel size against the page (or shape);
+  PowerPoint's import still reads `a:stretch` and `a:tile` as Stretch and Tile.
+- **Model:** `Page.backgroundImage` (`src`, `mode` fill, stretch or tile, `tile` the size of
   one tile in page px, `transparency` 0–1) draws over `Page.background`. Shapes a
   PowerPoint master or layout draws on the slide import as locked elements marked
   `master`; Hide background graphics hides them (`hidden`), and showing them again
@@ -45,7 +58,10 @@ model and the editor`.
   or `a:tile`, read back as a picture background (no longer a locked picture).
   Hidden background graphics save as `showMasterSp="0"`.
 - **Acceptance:** `a picture background round-trips through PowerPoint, stretched and
-tiled`, `hide background graphics hides the master shapes and saves showMasterSp`,
+tiled`, `Fill, Stretch and Tile in that order, Fill for a new picture`, `a filled
+background picture covers the page in the SVG export`, `a filled background covers the
+page in the HTML export`, `a filled background exports as a centred srcRect crop`, `the
+file validator keeps a filled background`, `hide background graphics hides the master shapes and saves showMasterSp`,
   `format background applies a picture to all slides` (E2E).
 
 ### Print (Slides P2)

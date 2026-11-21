@@ -92,7 +92,12 @@ export const picture = z
     image: elementId
       .optional()
       .describe('or the id of an image element whose picture to use (it stays where it is)'),
-    mode: z.enum(['stretch', 'tile']).optional().describe('default stretch'),
+    mode: z
+      .enum(['fill', 'stretch', 'tile'])
+      .optional()
+      .describe(
+        "fill: cover, cropping the overflow (a page background's default); stretch (a shape's default); tile",
+      ),
     transparency: z
       .number()
       .min(0)
@@ -308,7 +313,11 @@ export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
 }
 
 /** a picture op input as a stored picture: its own data URL or an image element's */
-export function pictureOf(doc: ArtboardDocument, input: z.infer<typeof picture>): BackgroundImage {
+export function pictureOf(
+  doc: ArtboardDocument,
+  input: z.infer<typeof picture>,
+  mode: BackgroundImage['mode'] = 'stretch',
+): BackgroundImage {
   if ((input.src === undefined) === (input.image === undefined))
     throw new OpError('give exactly one of src or image')
   let src = input.src
@@ -320,7 +329,7 @@ export function pictureOf(doc: ArtboardDocument, input: z.infer<typeof picture>)
   }
   return {
     src: src!,
-    mode: input.mode ?? 'stretch',
+    mode: input.mode ?? mode,
     ...(input.transparency ? { transparency: input.transparency } : {}),
   }
 }

@@ -839,6 +839,7 @@ export default {
   'Insert image': '插入图片',
   'Remove image': '删除图片',
   'Background image': '背景图片',
+  'Fill|picture covers the page': '铺满',
   Stretch: '拉伸',
   Tile: '平铺',
   Transparency: '透明度',

@@ -606,10 +606,10 @@ function checkPictureFill(errors, picture, where, cat) {
     !picture ||
     typeof picture.src !== 'string' ||
     !(asset || /^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(picture.src)) ||
-    !['stretch', 'tile'].includes(picture.mode)
+    !['fill', 'stretch', 'tile'].includes(picture.mode)
   ) {
     errors.push(
-      `${where}: picture fill needs an embedded or shipped image and stretch or tile mode`,
+      `${where}: picture fill needs an embedded or shipped image and fill, stretch or tile mode`,
     )
     return
   }

@@ -852,6 +852,7 @@ export default {
   'Insert image': 'Inserisci immagine',
   'Remove image': 'Rimuovi immagine',
   'Background image': 'Immagine di sfondo',
+  'Fill|picture covers the page': 'Riempi',
   Stretch: 'Allunga',
   Tile: 'Affianca',
   Transparency: 'Trasparenza',

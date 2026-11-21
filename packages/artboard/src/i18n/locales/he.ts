@@ -843,6 +843,7 @@ export default {
   'Insert image': 'הוספת תמונה',
   'Remove image': 'הסרת תמונה',
   'Background image': 'תמונת רקע',
+  'Fill|picture covers the page': 'מילוי',
   Stretch: 'מתיחה',
   Tile: 'אריחים',
   Transparency: 'שקיפות',

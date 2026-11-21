@@ -232,6 +232,21 @@ describe('renderPageMarkup', () => {
     )
   })
 
+  it('a filled background covers the page in the HTML export', () => {
+    for (const kind of ['deck', 'design', 'site', 'video'] as const) {
+      const d = createDocument({ width: 800, height: 600 })
+      d.kind = kind
+      d.pages[0].backgroundImage = { src: 'data:image/png;base64,AA==', mode: 'fill' }
+      const box = document.createElement('div')
+      box.innerHTML = renderPageMarkup(d, 0, () => null)
+      const layer = box.querySelector<HTMLElement>('[data-bg-image]')!
+      expect(layer.dataset.bgImage, kind).toBe('fill')
+      expect(layer.style.backgroundSize, kind).toBe('cover')
+      expect(layer.style.backgroundPosition, kind).toMatch(/^center( center)?$/)
+      expect(layer.style.backgroundRepeat, kind).toBe('no-repeat')
+    }
+  })
+
   it('html export renders run spans', () => {
     const d = doc()
     const el = createText({ id: 'r', text: 'Hello world', listStyle: 'bullet' })

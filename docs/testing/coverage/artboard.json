@@ -2383,6 +2383,16 @@
       "note": "its data-command is format.background.Choose from image library (docs/spec/libraries.md, 5)"
     },
     {
+      "id": "toolbar.background.Fill|picture covers the page",
+      "label": "Fill|picture covers the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Fill, Stretch and Tile in that order, Fill for a new picture"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.background.Stretch",
       "label": "Stretch",
       "surface": "toolbar",

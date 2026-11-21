@@ -845,6 +845,7 @@ export default {
   'Insert image': 'إدراج صورة',
   'Remove image': 'إزالة الصورة',
   'Background image': 'صورة الخلفية',
+  'Fill|picture covers the page': 'تعبئة',
   Stretch: 'تمديد',
   Tile: 'تجانب',
   Transparency: 'الشفافية',

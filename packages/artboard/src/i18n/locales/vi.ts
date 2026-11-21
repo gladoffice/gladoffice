@@ -845,6 +845,7 @@ export default {
   'Insert image': 'Chèn ảnh',
   'Remove image': 'Xóa ảnh',
   'Background image': 'Ảnh nền',
+  'Fill|picture covers the page': 'Lấp đầy',
   Stretch: 'Kéo giãn',
   Tile: 'Lặp dạng ô',
   Transparency: 'Độ trong suốt',

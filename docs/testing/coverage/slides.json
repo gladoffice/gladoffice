@@ -817,7 +817,7 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/rail.test.ts › Change background image… stretches the picked picture over the clicked slide"
+        "packages/artboard/src/components/panels/rail.test.ts › Change background image… fills the clicked slide with the picked picture"
       ],
       "status": "covered"
     },

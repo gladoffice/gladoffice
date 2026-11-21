@@ -285,6 +285,24 @@ describe('parseGladOfficeFile drops unsafe or malformed new fields', () => {
     expect(out.pages[0].height).toBeUndefined()
   })
 
+  it('the file validator keeps a filled background', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].backgroundImage = { src: 'data:image/png;base64,AA==', mode: 'fill' }
+    raw.pages[0].elements = [
+      {
+        ...JSON.parse(JSON.stringify(createShape({ id: 's' }))),
+        fillImage: raw.pages[0].backgroundImage,
+      },
+    ]
+    const out = parseGladOfficeFile(JSON.stringify(raw))
+    expect(out.pages[0].backgroundImage).toEqual({
+      src: 'data:image/png;base64,AA==',
+      mode: 'fill',
+    })
+    expect(out.pages[0].elements[0]).toMatchObject({ fillImage: { mode: 'fill' } })
+  })
+
   it('keeps an embedded background picture, drops a remote one', () => {
     const doc = createDocument({ width: 100, height: 100 })
     doc.pages.push({ ...doc.pages[0], id: 'second' })

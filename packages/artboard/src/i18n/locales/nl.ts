@@ -854,6 +854,7 @@ export default {
   'Insert image': 'Afbeelding invoegen',
   'Remove image': 'Afbeelding verwijderen',
   'Background image': 'Achtergrondafbeelding',
+  'Fill|picture covers the page': 'Vullend',
   Stretch: 'Uitrekken',
   Tile: 'Tegelen',
   Transparency: 'Transparantie',

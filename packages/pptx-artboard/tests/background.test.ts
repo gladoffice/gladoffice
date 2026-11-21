@@ -8,6 +8,7 @@ import { createDocument, createPage } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { coverCrop } from '../src/export-paint'
 
 const repo = resolve(import.meta.dirname, '../../..')
 // a 192 × 192 PNG
@@ -37,6 +38,30 @@ describe('picture backgrounds', () => {
     })
     // no picture element stands in for the background any more
     expect(back.pages.every((p) => p.elements.length === 0)).toBe(true)
+  })
+})
+
+describe('filled picture backgrounds', () => {
+  it('coverCrop keeps the centre of the picture at the box’s aspect', () => {
+    // a square picture on a 16:9 box: the middle 56.25 % of its height
+    expect(coverCrop({ w: 192, h: 192 }, 1920, 1080)).toEqual({ t: 21875, b: 21875 })
+    // a 2:1 picture on a square box: the middle half of its width
+    expect(coverCrop({ w: 400, h: 200 }, 100, 100)).toEqual({ l: 25000, r: 25000 })
+    // the same aspect: no crop
+    expect(coverCrop({ w: 160, h: 90 }, 1920, 1080)).toEqual({})
+  })
+
+  it('a filled background exports as a centred srcRect crop', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Fill' })
+    doc.pages[0]!.backgroundImage = { src: png, mode: 'fill', transparency: 0.25 }
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec((await openPptx(bytes)).deck.slides[0]!.bodyPrefix)![0]
+    expect(bg).toMatch(
+      /<a:blip [^>]*><a:alphaModFix amt="75000"\/><\/a:blip><a:srcRect t="21875" b="21875"\/><a:stretch>/,
+    )
+    const { doc: back } = await importPptx(bytes)
+    expect(back.pages[0]!.backgroundImage).toMatchObject({ mode: 'fill', transparency: 0.25 })
   })
 })
 

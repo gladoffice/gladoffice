@@ -162,14 +162,14 @@ describe('the thumbnail menu', () => {
     })
   })
 
-  it('Change background image… stretches the picked picture over the clicked slide', async () => {
+  it('Change background image… fills the clicked slide with the picked picture', async () => {
     const { rail } = await open()
     editor.addPage()
     flushSync()
     pick(thumbs(rail)[0]!, 'Change background image…')
     expect(editor.doc.pages[0]!.backgroundImage).toMatchObject({
       src: 'data:image/png;base64,YmFja2dyb3VuZA==',
-      mode: 'stretch',
+      mode: 'fill',
     })
     expect(editor.doc.pages[1]!.backgroundImage).toBeUndefined()
   })

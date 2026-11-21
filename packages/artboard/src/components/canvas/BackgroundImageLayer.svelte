@@ -6,11 +6,13 @@
   let { image }: { image: BackgroundImage } = $props()
 
   const size = $derived(
-    image.mode === 'stretch'
-      ? '100% 100%'
-      : image.tile
-        ? `${image.tile.width}px ${image.tile.height}px`
-        : 'auto',
+    image.mode === 'fill'
+      ? 'cover'
+      : image.mode === 'stretch'
+        ? '100% 100%'
+        : image.tile
+          ? `${image.tile.width}px ${image.tile.height}px`
+          : 'auto',
   )
 </script>
 
@@ -22,6 +24,7 @@
   style:pointer-events="none"
   style:background-image="url({JSON.stringify(image.src)})"
   style:background-size={size}
+  style:background-position={image.mode === 'fill' ? 'center' : undefined}
   style:background-repeat={image.mode === 'tile' ? 'repeat' : 'no-repeat'}
   style:opacity={1 - (image.transparency ?? 0)}
 ></div>

@@ -590,6 +590,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[1]!.notes).toBe('palette spectrum\nexplainer'),
   ],
   [
+    'setBackground without a mode (Fill, as Format Background)',
+    [{ op: 'setBackground', page: 1, picture: { image: 'img' } }],
+    () => expect(doc().pages[1]!.backgroundImage).toEqual({ src: PNG, mode: 'fill' }),
+  ],
+  [
     'setBackground',
     [
       {
