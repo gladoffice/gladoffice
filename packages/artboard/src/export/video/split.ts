@@ -58,6 +58,7 @@ export const NATIVE_FIELDS: ReadonlySet<string> = new Set([
   'gray',
   'sepia',
   'glow',
+  'skew',
   'hard',
   'spot',
   'mk',

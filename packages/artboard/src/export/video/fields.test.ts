@@ -23,8 +23,11 @@ import {
   clipOf,
   filtersOf,
   motionMatrix,
+  mul,
   parseOrigin,
+  rotation,
   sampleAt,
+  translate,
   type Mat,
   type TargetGeom,
 } from './scene'
@@ -61,6 +64,38 @@ describe('frame fields', () => {
     // a half turn about y in perspective, flat: the width shrinks by cos 60° = 0.5
     close(apply(motionMatrix({ ry: 60 }, g), 100, 0), [75, 0])
     close(apply(motionMatrix({ rx: 60 }, g), 0, 100), [0, 75])
+  })
+
+  it("a skew is drawn in the layer's matrix after its move and its own rotation, as CSS composes it", () => {
+    // a 100 × 50 element at (200, 100), turned 30° about its centre: CSS draws a point p of
+    // its box at origin · translate · rotate · scale · (own rotation · skew) · origin⁻¹ · p
+    const own = 30
+    const o = translate(250, 125)
+    const box = mul(mul(mul(o, rotation(own)), translate(-50, -25)), IDENTITY)
+    const g: TargetGeom = { ...geom(100, 50), cx: 250, cy: 125, x: 200, y: 100, box }
+    const f = { x: 12, y: -7, rotate: 10, scale: 1.2, skew: [20, -8] as [number, number] }
+    const t = (d: number) => Math.tan((d * Math.PI) / 180)
+    const css = [
+      o,
+      translate(f.x, f.y),
+      rotation(f.rotate),
+      [f.scale, 0, 0, f.scale, 0, 0] as Mat,
+      rotation(own),
+      [1, t(f.skew[1]), t(f.skew[0]), 1, 0, 0] as Mat,
+      translate(-50, -25),
+    ].reduce(mul)
+    // the layer's picture is the element at rest (its own rotation in it), so the frame
+    // draws motionMatrix · box over it
+    const drawn = mul(motionMatrix(f, g), box)
+    for (const [px, py] of [
+      [0, 0],
+      [100, 0],
+      [0, 50],
+      [100, 50],
+    ])
+      close(apply(drawn, px!, py!), apply(css, px!, py!))
+    // the compositor draws it: a skewed step is no longer captured frame by frame
+    expect(NATIVE_FIELDS.has('skew')).toBe(true)
   })
 
   it('filters follow the player: brightness, gray, sepia, blur, colour, lift, plates, glow', () => {

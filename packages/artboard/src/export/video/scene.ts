@@ -275,11 +275,25 @@ export function motionMatrix(f: MotionFrame, g: TargetGeom): Mat {
   const sx = (k / q) * (f.sx ?? 1) * turnY
   const sy = k * q * (f.sy ?? 1) * turnX
   const r = f.rotate ?? 0
-  if (!tx && !ty && sx === 1 && sy === 1 && !r) return IDENTITY
+  const [kx, ky] = f.skew ?? [0, 0]
+  if (!tx && !ty && sx === 1 && sy === 1 && !r && !kx && !ky) return IDENTITY
   let local = mul(translate(g.cx + tx, g.cy + ty), rotation(r))
   local = mul(mul(local, [sx, 0, 0, sy, 0, 0]), translate(-g.cx, -g.cy))
-  return mul(mul(g.parent, local), invert(g.parent))
+  const move = mul(mul(g.parent, local), invert(g.parent))
+  if (!kx && !ky) return move
+  // the shear comes after the element's own rotation (player.ts writes it after the own
+  // transform): in the box's own axes, about the origin, which its own rotation keeps
+  const [ox, oy] = applyMat(mul(invert(g.box), g.parent), g.cx, g.cy)
+  const tan = (d: number) => Math.tan((d * Math.PI) / 180)
+  const shear = mul(mul(translate(ox, oy), [1, tan(ky), tan(kx), 1, 0, 0]), translate(-ox, -oy))
+  return mul(move, mul(mul(g.box, shear), invert(g.box)))
 }
+
+/** where `m` takes the point (x, y) */
+export const applyMat = (m: Mat, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+]
 
 /** the canvas 2D filter functions of a frame (the player's CSS filter, keyframes.ts frameCss) */
 export function filtersOf(f: MotionFrame, color = '#ffffff'): FilterFn[] {

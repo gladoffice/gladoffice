@@ -1051,9 +1051,13 @@ loads only when a composition is opened`.
   values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
   a motion path, listed as lossy. Every renderer carries the new properties: the player
   and the HTML export (blur in the filter, skew after the element's own rotation, inset as
-  `clip-path`), the MP4/WebM export (blur and inset drawn from the layer's picture, a
-  skewed step shown by the player frame by frame, as other fields the compositor does not
-  draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
+  `clip-path`), the MP4/WebM export (blur, inset and skew drawn from the layer's picture,
+  skew in the layer's matrix after its move and its own rotation, as the player composes
+  it; before 2026-11-21 a skewed step was captured frame by frame, so the eight-scene
+  `video-how-your-immune-system-fights-a-cold-g35367` captured about nine layers a frame
+  and exported at under 1 frame/s; acceptance `export/video/fields.test.ts`: `a skew is
+  drawn in the layer's matrix after its move and its own rotation, as CSS composes it`),
+  the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
   - **Keyframes reference** (2026-11-18, the rainbow rebuild): `keyframesGuide()`
