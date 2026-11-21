@@ -11,8 +11,10 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import type { EditorConfig } from '../config'
 import { editor } from '../../store/editorStore.svelte'
-import type { MediaElement, Template } from '../../types'
-import { createDocument, createText } from '../../utils/factory'
+import type { ArtboardDocument, MediaElement, Template, TemplateMeta } from '../../types'
+import { createDocument, createPage, createText } from '../../utils/factory'
+import { finishDialog, overlays } from '../overlays.svelte'
+import TemplateTile from './TemplateTile.svelte'
 import { createMedia } from '../../media/media'
 import { insertLibraryItem } from '../../library-insert'
 import { timeline } from '../video/state.svelte'
@@ -75,7 +77,8 @@ it('the Templates panel header has Open template library before Close', async ()
   expect(title.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(open.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await fireEvent.click(open)
-  expect(openLibrary).toHaveBeenCalledWith('templates')
+  // to use a template here: its editor asks how, as the panel's tiles do (5)
+  expect(openLibrary).toHaveBeenCalledWith('templates', { insert: true })
   panel.unmount()
 
   // no library to open (the dev harness, thumbnails): no button
@@ -306,4 +309,99 @@ it('a library insert is one undo step: picture, background, SVG asset, sound', a
   expect(editor.doc.pages[0]!.elements.some((e) => (e as MediaElement).kind === 'audio')).toBe(
     false,
   )
+})
+
+/** a library of one template; `loads` records the language of each load */
+function oneTemplate(category: string, width: number, height: number, tr?: string[]) {
+  const meta: TemplateMeta = {
+    id: `library-${category}`,
+    name: 'Garden voices',
+    category,
+    tags: [],
+    width,
+    height,
+    palette: [],
+    lang: 'en',
+    ...(tr ? { tr } : {}),
+  }
+  const template: Template = {
+    ...meta,
+    pages: [{ ...createPage('#0b3d2e'), elements: [createText({ text: 'Sample' })] }],
+  }
+  const loads: string[] = []
+  const templates = {
+    index: [{ id: meta.id, category, ...(tr ? { tr } : {}) }],
+    loadCategory: async () => [meta],
+    load: async (_id: string, lang?: string) => {
+      loads.push(lang ?? '')
+      return template
+    },
+  }
+  return { meta, templates, loads }
+}
+
+/** what the open Use this template dialog asks, without its callbacks */
+async function asked() {
+  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
+  const { title, message, choices, picker } = overlays.dialog!
+  const shown = {
+    title,
+    message,
+    choices,
+    picker: picker && { label: picker.label, options: picker.options, value: picker.value },
+  }
+  finishDialog(null)
+  return shown
+}
+
+it("a template from the library offers the Templates panel's choices: a deck with content and a video", async () => {
+  const opened: ArtboardDocument[] = []
+  const onCreateDocument = (doc: ArtboardDocument) => void opened.push(doc)
+
+  // a deck with content and a presentation template translated into French
+  const deck = oneTemplate('presentation', 1920, 1080, ['fr'])
+  host.config = { saveExport: vi.fn(), openLibrary, templates: deck.templates, onCreateDocument }
+  const slides = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  slides.pages[0]!.elements = [createText({ text: 'Quarterly results', placeholder: 'title' })]
+  editor.loadDoc(slides)
+  const tile = render(TemplateTile, { meta: deck.meta })
+  await fireEvent.click(command(tile.container, 'panel.templates.apply')!)
+  const fromPanel = await asked()
+  tile.unmount()
+  expect(fromPanel.choices.map((c) => c.id)).toEqual(['keep', 'keep-page', 'add', 'design', 'new'])
+  void insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, host.config)
+  expect(await asked()).toEqual(fromPanel)
+  // the library's preview chose French: the list starts there, the template is in French
+  void insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'fr' }, host.config)
+  const inFrench = await asked()
+  expect(inFrench.picker?.value).toBe('fr')
+  expect(inFrench.choices).toEqual(fromPanel.choices)
+  expect(deck.loads).toContain('fr')
+  expect(opened).toEqual([])
+
+  // a video with content: only Replace the whole design and New file, from both
+  const video = oneTemplate('video', 1080, 1920)
+  host.config = { ...host.config, templates: video.templates }
+  const clip = { ...createDocument({ width: 1080, height: 1920 }), kind: 'video' as const }
+  clip.pages[0]!.elements = [createText({ text: 'My reel' })]
+  editor.loadDoc(clip)
+  const videoTile = render(TemplateTile, { meta: video.meta })
+  await fireEvent.click(command(videoTile.container, 'panel.templates.apply')!)
+  const videoPanel = await asked()
+  videoTile.unmount()
+  expect(videoPanel.choices.map((c) => c.id)).toEqual(['design', 'new'])
+  void insertLibraryItem({ library: 'templates', id: video.meta.id, lang: 'en' }, host.config)
+  expect(await asked()).toEqual(videoPanel)
+
+  // and the same behaviour: New file opens the template in a new tab, the video stays
+  const before = editor.doc
+  const using = insertLibraryItem(
+    { library: 'templates', id: video.meta.id, lang: 'en' },
+    host.config,
+  )
+  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
+  finishDialog('new')
+  await using
+  expect(editor.doc).toBe(before)
+  expect(opened.map((doc) => doc.template)).toEqual([video.meta.id])
 })

@@ -68,7 +68,9 @@ From a design editor's insert controls the libraries open in insert mode (5).
 
 When an item is chosen (a click, or Enter on a card):
 
-1. **Insert mode** (`insert`): the item goes into that tab's document (5).
+1. **Insert mode** (`insert`): the item goes into that tab's document (5); a template only
+   into a tab of its own editor, which asks how to use it (5); another editor's template
+   opens as in 2.
 2. **From Home**, or from an editor that is **not the item's editor** (a template of another
    editor; a picture chosen in a library a Slides tab opened plainly): the item opens as a
    **new document** in a new tab, as from Home (a template's tab, a new Image tab with the
@@ -82,7 +84,9 @@ When an item is chosen (a click, or Enter on a card):
    **Overwrite current** (danger), **New** (primary, the default) and **Cancel**. Overwrite
    current applies the item as in 3 (the document's unsaved changes are discarded: the user
    chose so); New opens it as in 2; Cancel and Escape close the dialog and leave the library
-   open.
+   open. A template the Templates panel's library chose never meets this dialog: it is in
+   insert mode, and its editor asks (5). File › New from template… opens the library from
+   the tab (`from`), so 2 to 4 hold for it.
 
 - **The item's editor** of a template is the editor the template opens in (EDITOR_ENTRY,
   `tileKind`: a Video template's editor is a Design tab whose kind is video); of a picture
@@ -152,12 +156,21 @@ operation**, as its own insert controls do:
 - a **sound**: in Design, Slides and Website & App an audio element (as Insert audio, the
   sound rendered as a WAV file named after the sound); in Video a clip on the sound effects
   lane at the playhead (as Add a sound effect).
+- a **template** (the Templates panel's Open template library; owner decision, 2026-11-21):
+  a template of the tab's own editor goes to that editor, which uses it as a tile of its
+  Templates panel does, with the same component and the same code (`useLibraryTemplate`,
+  `packages/artboard/src/components/panels/templates.ts`): a document with content gets the
+  panel's **Use this template** dialog with the same choices for the same editor and
+  document (template-semantics.md, Keeping content; in Video only Replace the whole design
+  and New file), an empty one takes the template at once, in one undoable step. The item
+  carries the template's id and the language its preview chose, where the dialog's Language
+  list starts. A template of another editor opens as a new document (3.2).
 
 The design editors' controls:
 
 | Control                                                                                               | Where                                                                                                                                                 | Opens                        | `data-command`                                                              |
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| **Open template library** (icon button, the template-library icon `LibraryBig`; title and aria-label) | the Templates panel's header, after the title, before Close (all four editors)                                                                        | Templates, `from` this tab   | `panel.templates.Open template library`                                     |
+| **Open template library** (icon button, the template-library icon `LibraryBig`; title and aria-label) | the Templates panel's header, after the title, before Close (all four editors)                                                                        | Templates, insert            | `panel.templates.Open template library`                                     |
 | **Image library**                                                                                     | Elements panel, a **Libraries** section at its top                                                                                                    | Pictures, insert             | `panel.elements.Image library`                                              |
 | **SVG vector asset library** (when SVG is on)                                                         | Elements panel, Libraries section                                                                                                                     | SVG assets, insert           | `panel.elements.SVG vector asset library`                                   |
 | **Sound effects library**                                                                             | Elements panel, Video and audio section (Design, Slides, Website & App); in Video, the sound effects lane's Add a sound effect menu, after the sounds | Sounds, insert               | `panel.elements.Sound effects library`, `video.audio.Sound effects library` |
@@ -200,6 +213,7 @@ type LibraryInsertItem =
   | { library: 'pictures'; file: OfficeFile; into?: 'background' } // the picture's bytes
   | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
+  | { library: 'templates'; id: string; lang: string } // a template and its preview's language
 EditorContext.openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
 EditorHandle.insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
 // apps/web protocol
@@ -228,7 +242,8 @@ document`, `an item from another editor opens as a new document`, `an item from 
 editor applies to an empty document in its tab`, `an item from its own editor asks before
 overwriting a document with content`, `Cancel leaves the document and the library as they
 were`, `insert mode sends the item to its tab and closes the library`, `a template's editor
-is the editor it opens in`; (`apps/web/tests/components/libraries-home.test.ts`) `Home's
+is the editor it opens in`, `the Templates panel's library sends a template to its own
+editor only`; (`apps/web/tests/components/libraries-home.test.ts`) `Home's
 Image, SVG Vector and Audio counts link to their libraries`.
 
 Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Templates
@@ -236,7 +251,8 @@ panel header has Open template library before Close`, `the Elements panel lists 
 and SVG vector asset libraries`, `the sound effects library is where audio is added`,
 `Slides' template sizes are a dropdown`, `the Uploads panel no longer lists the SVG assets`,
 `Format Background offers the image library`, `a library insert is one undo step: picture,
-background, SVG asset, sound`.
+background, SVG asset, sound`, `a template from the library offers the Templates panel's
+choices: a deck with content and a video`.
 
 Sounds (`packages/music-core/src/sfx/library.test.ts`): `every sound has one known category
 and tags`, `search matches names, categories and tags and ranks names first`;

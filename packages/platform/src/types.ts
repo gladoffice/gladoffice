@@ -267,6 +267,11 @@ export type LibraryInsertItem =
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
   | { library: 'sounds'; sound: string; name: string }
+  /**
+   * a template of the tab's own editor and the language its preview chose (a code of its
+   * Language list): the editor asks how to use it, as its Templates panel does
+   */
+  | { library: 'templates'; id: string; lang: string }
 
 export interface EditorHandle {
   /** Optional, guarded editor operations for the shared explicit-action agent. */

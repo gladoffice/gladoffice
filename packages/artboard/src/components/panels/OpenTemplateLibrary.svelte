@@ -7,7 +7,9 @@
 
   /**
    * The Templates panel header's Open template library (docs/spec/libraries.md, 5): the
-   * host's template gallery, opened from this tab; absent when the host has no libraries.
+   * host's template gallery, opened to use a template here (insert mode: a template of this
+   * editor comes back to `insertLibraryItem`, which asks as the panel's tiles do); absent
+   * when the host has no libraries.
    */
   const { openLibrary } = getEditorConfig()
 </script>
@@ -18,7 +20,7 @@
     title={t('Open template library')}
     aria-label={t('Open template library')}
     data-command="panel.templates.Open template library"
-    onclick={() => openLibrary('templates')}
+    onclick={() => openLibrary('templates', { insert: true })}
     class="open-library"
   >
     <Icon icon={LibraryBig} size={14} />

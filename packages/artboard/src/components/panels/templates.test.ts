@@ -339,7 +339,6 @@ const translated = (
   meta: TemplateLanguages['meta'] = { lang: 'en', tr: ['fr', 'de'] },
 ): TemplateLanguages => ({
   meta,
-  loaded: '',
   load: async (code) => {
     loads.push(code)
     return code === 'fr' ? frenchPoster() : posterTemplate()

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What choosing a library item does (docs/spec/libraries.md, 3): in insert mode it goes into
- * its tab; from Home or another editor it opens as a new document; from its own editor it
- * takes the place of an empty document, or asks first. Loaded with a library, never in the
- * shell's first load.
+ * its tab (a template only into its own editor's); from Home or another editor it opens as
+ * a new document; from its own editor it takes the place of an empty document, or asks
+ * first. Loaded with a library, never in the shell's first load.
  */
 import type { LibraryInsertItem } from '@gladoffice/platform'
 import { tileKind } from '../file-kind'
@@ -28,8 +28,13 @@ export interface LibraryChoice {
    * that makes its tab, as from Home (the tab is shown).
    */
   load(): Promise<() => Tab | undefined>
-  /** the item for insert mode (pictures, SVG assets, sounds) */
+  /** the item for insert mode (pictures, SVG assets, sounds, templates) */
   insert?(): Promise<LibraryInsertItem>
+  /**
+   * insert mode hands the item only to a tab of its own editor (a template, which that
+   * editor asks how to use; libraries.md, 5); another tab gets it as a new document
+   */
+  ownEditorOnly?: boolean
 }
 
 /** The workspace's side of the rule (tests give their own). */
@@ -70,8 +75,9 @@ export async function chooseLibraryItem(
   close: (insertedInto?: string) => void,
   host: ChooseHost = workspaceHost,
 ): Promise<ChooseOutcome> {
+  const ownEditor = (tab: Tab) => tileKind(tab.kind, tab.docKind) === choice.editor
   const target = origin.insert ? host.findTab(origin.insert) : undefined
-  if (target && choice.insert) {
+  if (target && choice.insert && (!choice.ownEditorOnly || ownEditor(target))) {
     const item = await choice.insert()
     host.insert(target, item)
     close(target.id)
@@ -79,7 +85,7 @@ export async function chooseLibraryItem(
     return 'inserted'
   }
   const from = origin.from ? host.findTab(origin.from) : undefined
-  const own = from && tileKind(from.kind, from.docKind) === choice.editor ? from : undefined
+  const own = from && ownEditor(from) ? from : undefined
   const answer = !own || own.untouched ? undefined : await host.ask(choice.name, own.title)
   if (answer === 'cancel') return 'cancelled'
   const make = await choice.load()
