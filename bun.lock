@@ -1188,6 +1188,7 @@
       "devDependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/stylepick": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",

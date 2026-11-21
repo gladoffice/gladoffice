@@ -2,7 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
-import { isVideoCategory } from './video-categories'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
 const PX_PER_INCH = 144

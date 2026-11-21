@@ -84,6 +84,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/trusted-types',
   '@gladoffice/platform/timed-worker',
   '@gladoffice/platform/features',
+  '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
   '@gladoffice/platform/text-legacy',
   '@gladoffice/platform/escape',
