@@ -56,6 +56,20 @@ export interface CapturedPage {
   }[]
 }
 
+/**
+ * What a layer's capture clones (modern-screenshot's `filter`): every node but the elements
+ * that paint nothing in it, `shown` being the nodes it shows (its elements, paragraphs and
+ * parts). An element is absolutely placed, so leaving a hidden one out moves nothing; the
+ * groups holding a shown node stay. A capture then costs what its layer holds, not the page
+ * (the whole page took about 1 s a capture on a page of 147 elements).
+ */
+export function captureFilter(shown: Iterable<Element>): (n: Node) => boolean {
+  const kept = new Set<Node>()
+  for (const s of shown)
+    for (let n: Element | null = s; n && !kept.has(n); n = n.parentElement) kept.add(n)
+  return (n) => !(n instanceof Element && n.hasAttribute('data-el-id')) || kept.has(n)
+}
+
 /** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
 export interface PageSession {
   page: CapturedPage
@@ -430,7 +444,13 @@ export async function openPage(
       (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
     )
     const background = root.style.background
+    /** what the captures clone: the layer `show` last showed (captureFilter) */
+    let cloneOnly: (n: Node) => boolean = () => true
     const show = (layer: number) => {
+      const shown: Element[] = []
+      for (const [n, i] of layerOfEl) if (i === layer && !groups.has(n)) shown.push(n)
+      for (const [p, i] of layerOfSub) if (i === layer) shown.push(p)
+      cloneOnly = captureFilter(shown)
       for (const node of elNodes.values())
         // a group paints nothing of its own; its children say what shows
         node.style.visibility =
@@ -480,6 +500,7 @@ export async function openPage(
       scale: opts.scale,
       font: await (opts.fonts ?? pictureFonts())(root),
       autoDestruct: false,
+      filter: (n) => cloneOnly(n),
     }
     context = await shot.createContext(root, options)
     const pageRect: Rect = { x: 0, y: 0, w: width, h: height }
