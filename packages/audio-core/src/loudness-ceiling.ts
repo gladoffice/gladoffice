@@ -42,7 +42,7 @@ function applied(x: Channels, gains: Float32Array): Channels {
  * The limiter works on sample peaks, so when the true peak still pokes over, its ceiling
  * goes down by the excess and it runs again. `x` is not changed; it must not be silent.
  */
-export function fitLoudness(
+function fitLoudness(
   x: Channels,
   rate: number,
   target: number,
