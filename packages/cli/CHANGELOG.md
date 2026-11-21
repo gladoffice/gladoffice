@@ -60,6 +60,12 @@
 - Film sound (sound tools, 2026-11-21): `audio_apply` `insertSynth` places a synthesized sound by seconds (recipes `tone`, `noise`, `pluck`, `bell`, `impact`, `tick`; seeded and deterministic), and `insertSound` and `insertSynth` share `align` (onset, peak, end), `gainDb`, `pan`, `vary`, `seed`, `reverbSend` and `mode` (insert, overlay); `guide audio sound` lists the recipes and every built-in sound's length, peak offset and band. New audio ops `gate` (digital silence over a range of the mix) and `setLength`; `loudnessMatch` takes `truePeakCeilingDb`; `audio apply --quiet` (MCP `quiet`) gives counts instead of records; a batch that lengthens the sound warns `lengthened`.
 - `music conform` (MCP `music_conform`): a bar plan from a film's anchors (eighth-note bars grouped 2+3, a ritardando and a rest bar before an off-grid stop) and the `music_apply` ops that write it; `music read --timeline` (MCP `timeline`) gives each played bar's start second; `set_section_mix` takes `cutTails`; `set_bar_notes` takes MIDI numbers; `music apply --quiet` (MCP `quiet`).
 
+- Design op `cursorPath` (video): a pointer picture moved like a hand through `stops` (`x`, `y`, `at`, `move`, `hold`, `click`, `appear`, `bend`), with `tip`, `camera`, `seed`, `bend`, `overshoot`, `settle`, `fade`, `press`, `hideAfter`, `counter` and `tremor`; it writes Custom motion steps and returns `clicks`.
+
+- The design animation effect `text-stream` (text boxes): an AI answer streaming in uneven bursts with a blur-in and a head dot (`params.color`, `size`, `pause`).
+- The design animation effect `chart-focus` (charts; `chart-grow` is now listed among `addAnimation` and `setAnimation` effects too): a pointer tour that keeps the pointed category full and dims the rest, with an optional series focus, one sliding band and a line re-targeted to another series (guide animation).
+- Keyframes (`keyframes` effect, `params.kf`): colour fields `fillColor`, `strokeColor` and `stopColors`, and `params.link` (a value read from another element's step with a ratio and an offset; guide design keyframes).
+
 ### Changed
 
 - `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.

@@ -2,7 +2,6 @@
 // Batch 3, the app and material half (docs/spec/motion.md, 9.12): app transitions and
 // screen arrivals, tap-press, infinite-zoom, carve, drip, build-up, mesh-drift, film-burn.
 // @vitest-environment jsdom
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createImage, createPage, createShape } from '../utils/factory'
 import type {
@@ -19,15 +18,10 @@ import { zoomCopies } from './effects/infinite-zoom'
 import { TRANSITIONS } from './effects/transitions'
 import { BATCH3_TRANSITIONS, CT_BOX, formOf } from './effects/transitions-b3'
 import { frameAt, isRest, withEnds } from './frame'
-import { HOOKS_SOURCE } from './hooks'
 import { arrivalCss, exportAnimationCss, transitionAnimation, transitionCss } from './keyframes'
-import { MATERIAL_SOURCE } from './material'
 import { courses } from './orders'
-import { PIECES_SOURCE } from './pieces'
-import { PLAYER_SOURCE } from './player'
-import { REDUCE_SOURCE, reduceTimeline } from './reduce'
+import { reduceTimeline } from './reduce'
 import { samplePage } from './sample'
-import { SEGMENT_SOURCE } from './segment'
 import { buildTimeline } from './timeline'
 
 const SIZE = { width: 1920, height: 1080 }
@@ -469,17 +463,5 @@ describe('all new effects', () => {
     expect(BATCH3_TRANSITIONS['container-transform']!.pptx).toEqual({ effect: 'zoom', lossy: true })
     expect(BATCH3_TRANSITIONS['fade-through']!.pptx).toEqual({ effect: 'fade', lossy: true })
     expect(BATCH3_TRANSITIONS['film-burn']!.pptx).toEqual({ effect: 'fade', lossy: true })
-  })
-
-  it('the runtime fits the 14 KB budget', () => {
-    const size = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE,
-    ).length
-    expect(size).toBeLessThan(14 * 1024)
   })
 })

@@ -1818,6 +1818,9 @@ export default {
   'Text pop': 'टेक्स्ट पॉप',
   'Words pop up with a springy bounce.': 'शब्द स्प्रिंग जैसे उछाल के साथ उभरते हैं।',
   'Word swap': 'शब्द अदला-बदली',
+  'Text stream': 'टेक्स्ट का प्रवाह',
+  'Streams in like an AI answer, a few letters at a time.':
+    'टेक्स्ट AI के जवाब की तरह उभरता है, एक बार में कुछ अक्षर।',
   'Shows other words in turn in its place, then its own text.':
     'अपनी जगह पर बारी-बारी से दूसरे शब्द दिखाता है, फिर अपना टेक्स्ट।',
   'Words before the text, separated by a vertical bar':
@@ -1850,6 +1853,9 @@ export default {
   'Characters flip through like a departures board.': 'प्रस्थान बोर्ड की तरह अक्षर पलटते जाते हैं।',
   'Flip time': 'पलटने का समय',
   'Chart grow': 'चार्ट विकास',
+  'Chart focus': 'चार्ट फ़ोकस',
+  'Points at each category as the rest dims.':
+    'सूचक बारी-बारी से हर श्रेणी की ओर इशारा करता है, जबकि बाकी चार्ट मंद पड़ जाता है।',
   'Bars rise, lines draw and pies sweep, category by category.':
     'बार ऊपर उठते हैं, रेखाएँ खिंचती हैं और पाई घूमते हुए भरते हैं, श्रेणी-दर-श्रेणी।',
   'Progress fill': 'प्रगति भराव',

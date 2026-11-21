@@ -1823,6 +1823,9 @@ export default {
   'Text pop': 'Teks muncul',
   'Words pop up with a springy bounce.': 'Perkataan muncul dengan lantunan yang melenting.',
   'Word swap': 'Pertukaran perkataan',
+  'Text stream': 'Aliran teks',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Teks muncul seperti jawapan AI, beberapa huruf pada satu masa.',
   'Shows other words in turn in its place, then its own text.':
     'Memaparkan perkataan lain secara bergilir di tempatnya, kemudian teksnya sendiri.',
   'Words before the text, separated by a vertical bar':
@@ -1857,6 +1860,9 @@ export default {
     'Aksara berbalik silih berganti seperti papan jadual berlepas.',
   'Flip time': 'Masa balik',
   'Chart grow': 'Carta tumbuh',
+  'Chart focus': 'Fokus carta',
+  'Points at each category as the rest dims.':
+    'Menunjuk ke setiap kategori secara bergilir sementara bahagian lain menjadi malap.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Bar naik, garisan dilukis dan carta pai tersapu, kategori demi kategori.',
   'Progress fill': 'Isian kemajuan',

@@ -76,6 +76,9 @@ const KEYFRAME_LIMITS = {
   brightness: [0, 4],
   saturate: [0, 4],
 }
+// colour keyframes (keyframes-colour.ts; custom-motion-extras.md 12.9)
+const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+const MAX_STOPS = 32
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
   /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
@@ -106,6 +109,20 @@ export function keyframesProblem(kf) {
       } else if (composite.CLIP_FIELDS.has(field)) {
         const problem = composite.clipFieldProblem(field, v)
         if (problem) return `${at} ${problem}`
+      } else if (field === 'fillColor' || field === 'strokeColor') {
+        if (typeof v !== 'string' || !HEX_COLOUR.test(v))
+          return `${at} ${field} must be a hex colour (#rgb, #rrggbb or #rrggbbaa)`
+      } else if (field === 'stopColors') {
+        const n = list.find((x) => Array.isArray(x?.stopColors))?.stopColors.length
+        if (
+          !Array.isArray(v) ||
+          !v.length ||
+          v.length > MAX_STOPS ||
+          !v.every((c) => typeof c === 'string' && HEX_COLOUR.test(c))
+        )
+          return `${at} stopColors must be a list of 1–${MAX_STOPS} hex colours, one per stop of the element's gradient`
+        if (v.length !== n)
+          return `${at} stopColors lists ${v.length} colours, keyframe before lists ${n}; every list as many as the gradient's stops`
       } else if (field === 'ease') {
         if (
           typeof v !== 'string' ||
@@ -185,6 +202,8 @@ export function keyframesExtrasProblem(params) {
     const problem = outOfRange(params, field, range, field === 'seed')
     if (problem) return problem
   }
+  const links = keyframesLinks(params.link)
+  if (typeof links === 'string') return links
   if (params.add === undefined) return null
   if (typeof params.add !== 'boolean') return 'params.add must be true or false'
   if (!params.add) return null
@@ -192,6 +211,94 @@ export function keyframesExtrasProblem(params) {
     for (const field of Object.keys(k))
       if (!ADDITIVE.has(field))
         return `params.kf keyframe ${i}: an additive step (params.add) moves only x, y, rotate and scale, not ${field}`
+  return null
+}
+
+// linked values (animation/link.ts LINK_FIELDS; custom-motion-extras.md 12.10)
+const LINK_FIELDS = new Set([
+  'x',
+  'y',
+  'scale',
+  'rotate',
+  'opacity',
+  'rx',
+  'ry',
+  'sx',
+  'sy',
+  'blur',
+  'saturate',
+  'bright',
+])
+
+/** a keyframes step's `params.link` as [field, source id, source field] triples, or a problem */
+export function keyframesLinks(link) {
+  if (link === undefined) return []
+  let v
+  try {
+    v = typeof link === 'string' ? JSON.parse(link) : null
+  } catch {
+    v = null
+  }
+  if (!v || typeof v !== 'object' || Array.isArray(v))
+    return 'params.link must be JSON text of {"field": {"from": "id.field", "ratio": n, "offset": n}}'
+  const out = []
+  for (const [field, spec] of Object.entries(v)) {
+    const at = `params.link ${field}:`
+    if (!LINK_FIELDS.has(field))
+      return `${at} not a field a link moves (${[...LINK_FIELDS].join(', ')})`
+    const from = typeof spec?.from === 'string' ? spec.from : ''
+    const dot = from.lastIndexOf('.')
+    if (dot <= 0 || !LINK_FIELDS.has(from.slice(dot + 1)))
+      return `${at} from must be "elementId.field" with a field of ${[...LINK_FIELDS].join(', ')}`
+    for (const [k, [lo, hi]] of [
+      ['ratio', [-1000, 1000]],
+      ['offset', [-100000, 100000]],
+    ])
+      if (spec[k] !== undefined && !(Number.isFinite(spec[k]) && spec[k] >= lo && spec[k] <= hi))
+        return `${at} ${k} must be a number in ${lo}–${hi}`
+    out.push([field, from.slice(0, dot), from.slice(dot + 1)])
+  }
+  return out
+}
+
+/**
+ * A page's linked values that cannot play (custom-motion-extras.md 12.10): `elements` are the
+ * page's elements, `effects(el)` their steps; one level only, no link to the element itself
+ * or to an element not on the page
+ */
+export function linkProblems(elements, effects) {
+  const steps = elements.map((el) => ({
+    id: el.id,
+    links: effects(el).flatMap((a) => {
+      const l = a?.effect === 'keyframes' ? keyframesLinks(a.params?.link) : []
+      return Array.isArray(l) ? l : []
+    }),
+  }))
+  const ids = new Set(steps.map((s) => s.id))
+  const linked = new Set(steps.filter((s) => s.links.length).map((s) => s.id))
+  const out = []
+  for (const { id, links } of steps)
+    for (const [field, from] of links)
+      if (from === id) out.push(`${id}: params.link ${field} reads its own element`)
+      else if (!ids.has(from))
+        out.push(`${id}: params.link ${field} reads "${from}", which is not on the page`)
+      else if (linked.has(from))
+        out.push(
+          `${id}: params.link ${field} reads "${from}", itself linked; links go one level deep`,
+        )
+  return out
+}
+
+/** what is wrong with a text stream's parameters, or null (also for any other effect; motion.md 9.37) */
+export function textStreamProblem(a, type) {
+  if (a.effect !== 'text-stream') return null
+  const p = a.params ?? {}
+  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
+  if (type !== 'text') return 'text-stream is for text boxes'
+  if (!inRange(p.size, 0, 40)) return 'text-stream params.size must be px in 0–40'
+  if (!inRange(p.pause, 0, 2000)) return 'text-stream params.pause must be ms in 0–2000'
+  if (p.color !== undefined && typeof p.color !== 'string')
+    return 'text-stream params.color must be a CSS colour'
   return null
 }
 

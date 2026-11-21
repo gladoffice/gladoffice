@@ -414,6 +414,83 @@ export function artboardPlayer(
     if (pausedAt !== null) a.pause()
     return a
   }
+  /**
+   * Colour keyframes (docs/spec/motion/custom-motion-extras.md, 12.9) on the nodes painted in
+   * the element's own colours (`s.paint`): each node with the CSS property it takes, the
+   * frame field and the field's first number (a gradient stop's)
+   */
+  function painted(el: HTMLElement, s: Step): [Element, string, 'fc' | 'sc' | 'gc', number][] {
+    const p = s.paint
+    const out: [Element, string, 'fc' | 'sc' | 'gc', number][] = []
+    if (!p || typeof document === 'undefined') return out
+    const probe = document.createElement('i')
+    /** a colour as the browser writes it, '' when it is none */
+    const norm = (c: string | null) => {
+      probe.style.color = ''
+      probe.style.color = c || ''
+      return probe.style.color
+    }
+    const fill = p.fill ? norm(p.fill) : ''
+    const stroke = p.stroke ? norm(p.stroke) : ''
+    const all: Element[] = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')))
+    for (const n of all) {
+      // a run with a colour of its own keeps it; masks, clips and fills' tiles are not paint
+      if (n.hasAttribute('data-run') || n.closest('mask,clipPath,marker,pattern,filter')) continue
+      const f = n.getAttribute('fill')
+      const k = n.getAttribute('stroke')
+      const own = (n as HTMLElement).style && (n as HTMLElement).style.color
+      if (fill && f && norm(f) === fill) out.push([n, 'fill', 'fc', 0])
+      if (fill && p.text && own && norm(own) === fill) out.push([n, 'color', 'fc', 0])
+      if (stroke && k && norm(k) === stroke) out.push([n, 'stroke', 'sc', 0])
+      if (stroke && p.line && f && norm(f) === stroke) out.push([n, 'fill', 'sc', 0])
+    }
+    if (p.stops) {
+      const shape = el.querySelector('[data-shape-d]')
+      const m = /url\(#([^)]+)\)/.exec((shape && shape.getAttribute('fill')) || '')
+      const grad = m
+        ? Array.prototype.find.call(
+            el.querySelectorAll('linearGradient,radialGradient'),
+            (g: Element) => g.id === m[1],
+          )
+        : null
+      if (grad)
+        Array.prototype.forEach.call(grad.querySelectorAll('stop'), (n: Element, i: number) => {
+          if (i < (p.stops || 0)) out.push([n, 'stopColor', 'gc', i * 4])
+        })
+    }
+    return out
+  }
+  /** the step's colour keyframes on the element's painted nodes, `local` ms into it */
+  function paint(el: HTMLElement, s: Step, local: number): Animation[] {
+    const out: Animation[] = []
+    for (const [n, prop, field, i] of painted(el, s)) {
+      if (typeof (n as HTMLElement).animate !== 'function') continue
+      const frames: Keyframe[] = []
+      for (const f of s.kf || []) {
+        const c = f[field]
+        if (c && c.length > i + 3)
+          frames.push({
+            offset: f.o,
+            easing: s.ease || 'linear',
+            [prop]:
+              'rgba(' +
+              Math.round(c[i]!) +
+              ',' +
+              Math.round(c[i + 1]!) +
+              ',' +
+              Math.round(c[i + 2]!) +
+              ',' +
+              c[i + 3] +
+              ')',
+          })
+      }
+      if (!frames.length) continue
+      const a = (n as HTMLElement).animate(frames, timing(s, local, 'both'))
+      if (pausedAt !== null) a.pause()
+      out.push(a)
+    }
+    return out
+  }
   /** a step has played on a node: an exit leaves it hidden; what does not stay is dropped */
   function ended(run: Run, i: number) {
     if (run.s.kind === 'exit') run.nodes[i]!.classList.add(HIDDEN)
@@ -469,6 +546,7 @@ export function artboardPlayer(
         list.push(...P.mount(el, s, local))
       const a = moving ? animate(el, s, local) : null
       if (a) list.push(a)
+      if (moving && s.paint) list.push(...paint(el, s, local))
       for (const p of s.parts || [])
         for (const n of partNodes(el, p.part)) {
           // its step has started: the part stops waiting at its first frame

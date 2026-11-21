@@ -1827,6 +1827,9 @@ export default {
   'Text pop': 'Text-Pop',
   'Words pop up with a springy bounce.': 'Wörter springen mit federndem Nachwippen auf.',
   'Word swap': 'Wortwechsel',
+  'Text stream': 'Textfluss',
+  'Streams in like an AI answer, a few letters at a time.':
+    'Der Text erscheint wie bei einer AI-Antwort, ein paar Buchstaben auf einmal.',
   'Shows other words in turn in its place, then its own text.':
     'Zeigt an seiner Stelle nacheinander andere Wörter und dann den eigenen Text.',
   'Words before the text, separated by a vertical bar':
@@ -1861,6 +1864,9 @@ export default {
     'Zeichen blättern durch wie auf einer Abflugtafel.',
   'Flip time': 'Blätterzeit',
   'Chart grow': 'Diagramm wachsen',
+  'Chart focus': 'Diagrammfokus',
+  'Points at each category as the rest dims.':
+    'Zeigt nacheinander auf die Kategorien und dunkelt den Rest ab.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Balken steigen, Linien werden gezeichnet und Kreissegmente schwenken ein, Kategorie für Kategorie.',
   'Progress fill': 'Fortschritt füllen',

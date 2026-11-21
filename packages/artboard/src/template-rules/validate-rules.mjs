@@ -19,8 +19,10 @@ import {
   keyframesExtrasProblem,
   keyframesProblem,
   keyframesSlide,
+  linkProblems,
   pathExtrasProblem,
   stepEasing,
+  textStreamProblem,
 } from './motion-rules.mjs'
 export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
@@ -109,13 +111,13 @@ const validParams = (v) =>
       ([k, x]) =>
         Number.isFinite(x) ||
         typeof x === 'boolean' ||
-        (typeof x === 'string' && (k === 'kf' || x.length <= 200)),
+        (typeof x === 'string' && (k === 'kf' || x.length <= (k === 'link' ? 2000 : 200))),
     ))
 
 /** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
 const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
 
-/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
+/** what is wrong with a text effect's parameters, a word swap or a text stream, or null (9.35, 9.37) */
 function textMotionProblem(a, type) {
   const p = a.params ?? {}
   const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
@@ -124,7 +126,7 @@ function textMotionProblem(a, type) {
       if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
     return null
   }
-  if (a.effect !== 'word-swap') return null
+  if (a.effect !== 'word-swap') return textStreamProblem(a, type)
   if (type !== 'text') return 'word-swap is for text boxes'
   if (p.words !== undefined) {
     if (typeof p.words !== 'string') return 'word-swap params.words must be text'
@@ -1481,6 +1483,7 @@ function checkMotionLimits(errors, elements, i, size) {
     for (const a of effects(el))
       if (typeof a?.sync === 'string' && !ids.has(a.sync))
         errors.push(`page ${i}: ${el.id} syncs with "${a.sync}", which is not on the page`)
+  for (const problem of linkProblems(all, effects)) errors.push(`page ${i}: ${problem}`)
   const sections = elements.filter((el) => el.role === 'section')
   const layers = new Map()
   for (const el of all) {

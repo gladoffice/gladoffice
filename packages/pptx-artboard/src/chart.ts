@@ -10,7 +10,7 @@ import {
   type FontMetricsProvider,
   type RunStyle,
 } from '@gladoffice/pptx-render'
-import { chartSvg } from './chart-svg'
+import { chartSvg, type DataSpace, type MarkSeries } from './chart-svg'
 import { EMU_PER_PX } from './units'
 
 const LEGEND = { bottom: 'b', top: 't', right: 'r', left: 'l' } as const
@@ -164,13 +164,96 @@ export function chartToSvg(
   if (!node) return ''
   // the chart area's fill, as the slide builder sets it
   if (model.bgFill?.type === 'solid') node.bgFill = { kind: 'solid', color: model.bgFill.color }
+  // each mark's series, for chart-focus (docs/spec/motion/build-batches.md, Chart focus)
+  const series = seriesOfMarks(data, model, (m) =>
+    buildChartNode('chart', 'chart', m, box, vp, metrics),
+  )
+  const spaces = series ? dataSpaces(data, node, series) : []
   return chartSvg(node, {
+    ...(series ? { series } : {}),
+    ...(spaces.some(Boolean) ? { dataSpace: spaces } : {}),
+    ...(FOCUS_BAND.has(data.type) ? { band: true } : {}),
     ...(data.marker ? { marker: data.marker } : {}),
     ...(data.barRadius && flatBars(data) ? { barRadius: data.barRadius } : {}),
     ...(data.type === 'bar' ? { horizontal: true } : {}),
     // the marks in groups by category, for chart animations (docs/spec/motion.md, 9.7)
     categories: data.categories.length,
     ...(data.type === 'radar' ? { polar: true } : {}),
+  })
+}
+
+/** the chart types the focus band slides over (Chart focus) */
+const FOCUS_BAND: ReadonlySet<ChartData['type']> = new Set([
+  'column',
+  'bar',
+  'combo',
+  'line',
+  'area',
+])
+
+/** series k's colour in the layout that tells the marks' series apart */
+const seriesKey = (k: number) => `#0A${k.toString(16).padStart(4, '0').toUpperCase()}`
+
+/**
+ * Each mark's series (Chart focus): the marks carry no series, so the chart is laid out a
+ * second time with each series in a colour of its own (no point colours), and each mark's
+ * series is read from its colour there; two or more series, not pies or doughnuts.
+ */
+function seriesOfMarks(
+  data: ChartData,
+  model: ChartModel,
+  layout: (m: ChartModel) => ReturnType<typeof buildChartNode>,
+): MarkSeries | undefined {
+  if (data.series.length < 2 || data.type === 'pie' || data.type === 'doughnut') return undefined
+  const keyed = layout({
+    ...model,
+    series: model.series.map(({ pointColors: _, ...s }, k) => ({ ...s, color: seriesKey(k) })),
+  } as ChartModel)
+  if (!keyed) return undefined
+  const of = (c: string | undefined) => {
+    const m = /^#0A([0-9A-F]{4})$/i.exec(c ?? '')
+    return m ? parseInt(m[1]!, 16) : undefined
+  }
+  return {
+    bars: keyed.bars.map((b) => of(b.color)),
+    markers: keyed.markers.map((m) => of(m.color)),
+    polylines: keyed.polylines.map((p) => of(p.color)),
+  }
+}
+
+/**
+ * The line series drawn in their data space, by polyline (Chart focus): an open line of a
+ * line chart or a combo's line with a value at every category, whose points fit
+ * px = (ax + bx·i, ay + by·value) within half a pixel
+ */
+function dataSpaces(
+  data: ChartData,
+  node: NonNullable<ReturnType<typeof buildChartNode>>,
+  series: MarkSeries,
+): (DataSpace | undefined)[] {
+  const layout = data.type === 'combo' ? comboLayout(data) : []
+  const n = data.categories.length
+  return node.polylines.map((p, k) => {
+    const s = series.polylines[k]
+    if (s === undefined || p.closed || n < 2 || p.points.length !== 2 * n) return undefined
+    if (!(data.type === 'line' || layout[s]?.line)) return undefined
+    const values = data.series[s]?.values ?? []
+    if (values.length < n || values.slice(0, n).some((v) => v == null || !Number.isFinite(v)))
+      return undefined
+    const v = values.slice(0, n) as number[]
+    const lo = v.indexOf(Math.min(...v))
+    const hi = v.indexOf(Math.max(...v))
+    if (v[hi]! === v[lo]!) return undefined
+    const at = (i: number) => [p.points[2 * i]!, p.points[2 * i + 1]!] as const
+    const bx = (at(n - 1)[0] - at(0)[0]) / (n - 1)
+    const ax = at(0)[0]
+    const by = (at(hi)[1] - at(lo)[1]) / (v[hi]! - v[lo]!)
+    const ay = at(lo)[1] - by * v[lo]!
+    const fits = v.every((y, i) => {
+      const [px, py] = at(i)
+      return Math.abs(ax + bx * i - px) < 0.5 && Math.abs(ay + by * y - py) < 0.5
+    })
+    return fits ? { values: v, ax, bx, ay, by } : undefined
   })
 }
 

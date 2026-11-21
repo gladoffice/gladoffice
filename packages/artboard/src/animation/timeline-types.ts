@@ -43,6 +43,13 @@ export interface Step {
   /** its move adds to the other effects' (the camera, scroll parallax) */
   add?: true
   /**
+   * colour keyframes (`fc`, `sc`, `gc`): the element's own colours, by which the renderers
+   * find the nodes they paint (motion/custom-motion-extras.md, 12.9): `fill` the nodes whose
+   * fill attribute it is (a text box: whose style's colour it is), `stroke` whose stroke
+   * attribute it is (a line's caps: either), `stops` the stops of its gradient fill
+   */
+  paint?: { fill?: string; stroke?: string; stops?: number; text?: true; line?: true }
+  /**
    * it plays under the element's other effects: the player makes it first, so an entrance
    * or emphasis replaces what they share while it runs (loops, the camera's clip; 9.26)
    */

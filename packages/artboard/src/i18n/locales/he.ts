@@ -1801,6 +1801,9 @@ export default {
   'Text pop': 'קפיצת טקסט',
   'Words pop up with a springy bounce.': 'מילים קופצות עם ניתור קפיצי.',
   'Word swap': 'החלפת מילים',
+  'Text stream': 'זרימת טקסט',
+  'Streams in like an AI answer, a few letters at a time.':
+    'הטקסט מופיע כמו תשובה של AI, כמה אותיות בכל פעם.',
   'Shows other words in turn in its place, then its own text.':
     'מציג בזו אחר זו מילים אחרות במקומו, ואז את הטקסט שלו.',
   'Words before the text, separated by a vertical bar': 'מילים לפני הטקסט, מופרדות בקו אנכי (|)',
@@ -1830,6 +1833,9 @@ export default {
   'Characters flip through like a departures board.': 'תווים מתהפכים כמו בלוח המראות.',
   'Flip time': 'זמן היפוך',
   'Chart grow': 'צמיחת תרשים',
+  'Chart focus': 'מיקוד בתרשים',
+  'Points at each category as the rest dims.':
+    'מצביע על כל קטגוריה בתורה, בעוד ששאר התרשים מתעמעם.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'עמודות עולות, קווים מצטיירים ופלחים נסחפים, קטגוריה אחר קטגוריה.',
   'Progress fill': 'מילוי התקדמות',

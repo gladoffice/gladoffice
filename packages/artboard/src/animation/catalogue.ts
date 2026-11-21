@@ -17,7 +17,6 @@ import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import type { MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
-  CAMERA_WAYS,
   DRAW_WAYS,
   LINE_STYLES,
   ORIGIN_POINTS,
@@ -35,6 +34,9 @@ import {
   stop,
   toggle,
 } from './catalogue-params'
+import { CAMERA_ROWS } from './catalogue-camera'
+
+export { CAMERA_ROWS }
 
 /** where the picker lists an entry */
 export type MotionGroup =
@@ -115,6 +117,8 @@ export interface CatalogueRow {
   triggers?: readonly Trigger[]
 }
 
+/** the chart effects' preview and target (motion.md 9.10) */
+const CHART = { preview: 'chart', only: ['chart'] } as const
 const row = (
   id: string,
   group: MotionGroup,
@@ -286,6 +290,20 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row(
+    'text-stream',
+    'text',
+    'Text stream',
+    'Streams in like an AI answer, a few letters at a time.',
+    {
+      preview: 'text',
+      params: [
+        color('color'),
+        range('size', 'Size', 0, 40, 1, 'px'),
+        range('pause', 'Pause', 0, 2000, 10, 'ms'),
+      ],
+    },
+  ),
   row('track-in', 'text', 'Tracking in', 'Letter spacing closes up while it fades in.', {
     preview: 'text',
     params: [range('from', 'Spacing', 0, 1, 0.05, 'em')],
@@ -339,11 +357,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'data',
     'Chart grow',
     'Bars rise, lines draw and pies sweep, category by category.',
-    {
-      preview: 'chart',
-      only: ['chart'],
-      params: [stagger],
-    },
+    { ...CHART, params: [stagger] },
   ),
   row('progress-fill', 'data', 'Progress fill', 'A bar fills along its length, a ring clockwise.', {
     preview: 'bar',
@@ -362,8 +376,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'Bar race',
     'Bars race through earlier values, then settle on the chart.',
     {
-      preview: 'chart',
-      only: ['chart'],
+      ...CHART,
       categories: ['video', 'presentation'],
       params: [
         { key: 'periods', label: 'Earlier values', control: 'text', placeholder: '1,2,3;2,3,4' },
@@ -371,6 +384,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row('chart-focus', 'data', 'Chart focus', 'Points at each category as the rest dims.', CHART),
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
@@ -1205,35 +1219,6 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),
   row('pause', 'media', 'Pause', 'Pauses the clip.', { only: ['media'] }),
   row('stop', 'media', 'Stop', 'Stops the clip.', { only: ['media'] }),
-]
-
-// ── the page camera (docs/spec/motion.md, 5.1)
-
-export const CAMERA_ROWS: readonly CatalogueRow[] = [
-  row('drift', 'camera', 'Drift', 'The camera slides slowly; near and far layers part.', {
-    params: [
-      percent('amount', 'Amount', 0.002, 0.03, 0.001),
-      choice('direction', 'Direction', CAMERA_WAYS),
-    ],
-  }),
-  row('push-in', 'camera', 'Push in', 'The camera moves slowly towards the page.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row('pull-out', 'camera', 'Pull out', 'The camera starts close and pulls back.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row(
-    'depth-parallax',
-    'camera',
-    '2.5D parallax',
-    'Only the images move, cut-outs apart from their ground.',
-    {
-      params: [
-        percent('amount', 'Amount', 0.002, 0.03, 0.001),
-        choice('direction', 'Direction', CAMERA_WAYS),
-      ],
-    },
-  ),
 ]
 
 // ── page transitions
