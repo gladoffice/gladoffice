@@ -139,6 +139,24 @@ it("an editor's title report does not undo a rename", async () => {
   expect(tab.title).toBe('Mine')
 })
 
+it('an untitled tab takes a real name its editor reports and keeps its own otherwise', async () => {
+  const tab = await mounted(null)
+  const untitled = tab.title
+  // a blank's own title report leaves the tab's "Untitled …" in the interface language
+  contexts[0]!.onTitle('Untitled document')
+  expect(tab.title).toBe(untitled)
+  // a template taken in place names the document: the tab takes it, and later reports
+  contexts[0]!.onTitle('Six Moments Sewn', true)
+  expect(tab.title).toBe('Six Moments Sewn')
+  expect(tab.named).toBe(true)
+  contexts[0]!.onTitle('Six Moments Sewn again')
+  expect(tab.title).toBe('Six Moments Sewn again')
+  // never over a name the user gave
+  await workspace.renameTab(tab, 'Mine')
+  contexts[0]!.onTitle('Another template', true)
+  expect(tab.title).toBe('Mine')
+})
+
 it('Duplicate opens an unsaved copy named as a copy beside the tab', async () => {
   const tab = await mounted()
   const other = workspace.createTab('code', undefined, undefined, false)

@@ -132,7 +132,8 @@ export type EditorToShell =
    * shell says so (docs/spec/quality.md, Bug reports) */
   | { type: 'error-details-copied'; copied: boolean; url: string }
   | { type: 'dirty'; dirty: boolean }
-  | { type: 'title'; title: string }
+  /** `named`: the document has just taken a real name (`EditorContext.onTitle`) */
+  | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
   /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
