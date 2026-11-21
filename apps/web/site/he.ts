@@ -60,6 +60,8 @@ export default {
   picturesHeading: 'תמונות',
   picturesText:
     'התמונות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI ומוקדשות לנחלת הכלל לפי CC0 1.0 Universal.',
+  illustrationsText:
+    'חלק מהדמויות בספריית משאבי SVG הן איורים מתוך ארבע ערכות שהוקדשו לנחלת הכלל לפי CC0 1.0. את Humaaans ואת Open Peeps יצר Pablo Stanley, ואת Toon Characters 1 ואת Shape Characters יצר Kenney. תודה ליוצרי הערכות. לשימוש ב־GladOffice, האיורים חולקו מחדש לחלקים נפרדים ולכל איור הותאם שלד להנפשה. הדמויות מ־Open Peeps נצבעו באמצעות פלטת הצבעים הרשמית של הערכה. המקור של כל איור מצוין במסמך “{assets}”.',
   iconsHeading: 'סמלים',
   iconLibrariesText:
     'הסמלים מגיעים מספריות סמלים של צד שלישי: Phosphor Icons, Octicons וכן Fluent UI System Icons ברישיון MIT, וכן Lucide ברישיון ISC. הרישיונות המלאים שלהן נמצאים במסמך “{notices}”.',

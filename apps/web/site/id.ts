@@ -64,6 +64,8 @@ export default {
   picturesHeading: 'Gambar',
   picturesText:
     'Gambar GladOffice dibuat oleh para kontributornya dengan bantuan AI dan didedikasikan ke domain publik berdasarkan CC0 1.0 Universal.',
+  illustrationsText:
+    'Sebagian karakter dalam pustaka aset SVG adalah gambar dari empat set ilustrasi yang didedikasikan ke domain publik berdasarkan CC0 1.0. Keempat set itu adalah Humaaans dan Open Peeps karya Pablo Stanley, serta Toon Characters 1 dan Shape Characters karya Kenney. Terima kasih kepada para pembuatnya. Untuk GladOffice, gambar-gambar tersebut dipotong ulang menjadi bagian-bagian terpisah dan dipasangi rig untuk animasi. Karakter Open Peeps diwarnai dengan palet resmi set tersebut. Sumber setiap gambar tercantum di {assets}.',
   iconsHeading: 'Ikon',
   iconLibrariesText:
     'Ikon berasal dari pustaka ikon pihak ketiga: Phosphor Icons, Octicons, dan Fluent UI System Icons dengan lisensi MIT, serta Lucide dengan lisensi ISC. Lisensi lengkapnya ada di {notices}.',

@@ -64,6 +64,8 @@ export default {
   picturesHeading: 'Bilder',
   picturesText:
     'Die Bilder von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt und unter CC0 1.0 Universal der Gemeinfreiheit gewidmet.',
+  illustrationsText:
+    'Einige der Figuren in der SVG-Asset-Bibliothek sind Zeichnungen aus vier Sets, die unter CC0 1.0 der Gemeinfreiheit gewidmet wurden. Es handelt sich um Humaaans und Open Peeps von Pablo Stanley sowie Toon Characters 1 und Shape Characters von Kenney. Vielen Dank an die Urheber. Die Zeichnungen wurden für GladOffice neu in Einzelteile zerlegt und mit einem Animationsskelett versehen. Die Figuren aus Open Peeps wurden mit der offiziellen Farbpalette dieses Sets koloriert. Die Quelle jeder Zeichnung ist in {assets} aufgeführt.',
   iconsHeading: 'Symbole',
   iconLibrariesText:
     'Die Symbole stammen aus Symbolbibliotheken von Drittanbietern: Phosphor Icons, Octicons und Fluent UI System Icons unter der MIT-Lizenz sowie Lucide unter der ISC-Lizenz. Die vollständigen Lizenzen finden Sie in {notices}.',

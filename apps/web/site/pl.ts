@@ -63,6 +63,8 @@ export default {
   picturesHeading: 'Obrazy',
   picturesText:
     'Obrazy GladOffice są tworzone przez współtwórców projektu z pomocą AI i przekazywane do domeny publicznej na podstawie CC0 1.0 Universal.',
+  illustrationsText:
+    'Niektóre postacie w bibliotece zasobów SVG to rysunki pochodzące z czterech zestawów przekazanych do domeny publicznej na podstawie CC0 1.0. Zestawy Humaaans i Open Peeps stworzył Pablo Stanley, a zestawy Toon Characters 1 i Shape Characters przygotował Kenney. Dziękujemy autorom. Na potrzeby GladOffice rysunki ponownie podzielono na osobne części i wyposażono w szkielety do animacji. Postacie z Open Peeps pokolorowano przy użyciu oficjalnej palety barw tego zestawu. Źródło każdego rysunku podano w dokumencie „{assets}”.',
   iconsHeading: 'Ikony',
   iconLibrariesText:
     'Ikony pochodzą z bibliotek ikon stron trzecich: Phosphor Icons, Octicons i Fluent UI System Icons udostępnianych na licencji MIT oraz Lucide udostępnianej na licencji ISC. Pełne teksty ich licencji znajdują się w dokumencie „{notices}”.',

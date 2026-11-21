@@ -1095,6 +1095,10 @@ describe('site pages', () => {
         'Lucide',
         'ISC',
         'three.js',
+        'Humaaans',
+        'Open Peeps',
+        'Pablo Stanley',
+        'Kenney',
         'OpenScore',
         'PDMX',
         'Mutopia',
@@ -1128,6 +1132,12 @@ describe('site pages', () => {
     expect(html).toContain('not as recordings')
     expect(html).toContain('synthesis parameters defined in code')
     expect(html).toContain('SIL Open Font License')
+    // the people sets of the SVG asset library (svg-asset-library.md, 14 Credits)
+    expect(html).toContain('re-cut and rigged for GladOffice')
+    expect(html).toContain('coloured with its official palette')
+    expect(html).toContain(
+      '<a href="https://www.humaaans.com/" target="_blank" rel="noopener noreferrer">Humaaans</a>',
+    )
   })
 
   it('About points to Licences instead of repeating licence details', () => {

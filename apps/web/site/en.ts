@@ -63,6 +63,8 @@ export const en = {
   picturesHeading: 'Images',
   picturesText:
     'GladOffice’s images are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal.',
+  illustrationsText:
+    'Some of the people in the SVG asset library are drawings from four sets dedicated to the public domain under CC0 1.0: Humaaans and Open Peeps by Pablo Stanley, and Toon Characters 1 and Shape Characters by Kenney. Thank you to their authors. The drawings were re-cut and rigged for GladOffice, and the Open Peeps figures were coloured with its official palette. The source of each drawing is listed in {assets}.',
   iconsHeading: 'Icons',
   iconLibrariesText:
     'The icons come from third-party icon libraries: Phosphor Icons, Octicons and Fluent UI System Icons under the MIT licence, and Lucide under the ISC licence. Their full licences are in {notices}.',

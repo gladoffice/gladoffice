@@ -477,6 +477,7 @@ function renderPage(
               p(text('templatesText')),
               h2('picturesHeading'),
               p(text('picturesText')),
+              p(text('illustrationsText', { assets })),
               h2('iconsHeading'),
               p(text('iconLibrariesText', { notices })),
               h2('fontsHeading'),

@@ -61,6 +61,8 @@ export default {
   picturesHeading: 'الصور',
   picturesText:
     'ينشئ المساهمون في GladOffice صوره بمساعدة الذكاء الاصطناعي، وقد وضعت في الملكية العامة بموجب CC0 1.0 Universal.',
+  illustrationsText:
+    'بعض الشخصيات في مكتبة موارد SVG هي رسومات من أربع مجموعات وُضعت في الملكية العامة بموجب CC0 1.0. أنشأ Pablo Stanley مجموعتي Humaaans و Open Peeps، وأنشأ Kenney مجموعتي Toon Characters 1 و Shape Characters. نشكر مبتكري هذه المجموعات. لاستخدام الرسومات في GladOffice، أُعيد تقسيمها إلى أجزاء منفصلة وزُوّدت بهياكل عظمية للتحريك. ولُوّنت شخصيات Open Peeps باستخدام لوحة الألوان الرسمية لهذه المجموعة. يرد مصدر كل رسم في {assets}.',
   iconsHeading: 'الأيقونات',
   iconLibrariesText:
     'تأتي الأيقونات من مكتبات أيقونات تابعة لجهات خارجية: Phosphor Icons و Octicons و Fluent UI System Icons بموجب ترخيص MIT، و Lucide بموجب ترخيص ISC. ترد تراخيصها الكاملة في {notices}.',
