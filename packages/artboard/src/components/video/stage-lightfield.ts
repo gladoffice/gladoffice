@@ -27,6 +27,8 @@ const scratch = (width: number, height: number) =>
 interface StageLightFields {
   /** draws every light field of `page` under `root` at `local` ms into the scene */
   sync(root: HTMLElement, page: Page, local: number, scale: number): void
+  /** resolves once the last sync is drawn (the drawing loaded, the targets sampled) */
+  settled(): Promise<void>
   close(): void
 }
 
@@ -43,6 +45,8 @@ export function stageLightFields(
   let closed = false
   /** the last sync, drawn again once the drawing has loaded */
   let last: Parameters<StageLightFields['sync']> | null = null
+  /** the loading and sampling under way, which a frame render waits for */
+  const pending: Promise<unknown>[] = []
 
   const drop = (id: string) => {
     canvases.get(id)?.remove()
@@ -57,12 +61,13 @@ export function stageLightFields(
     if (hit?.field === field) return hit.samples ?? null
     const entry: { field: LightField; samples?: FieldSamples } = { field }
     sampled.set(id, entry)
-    void sample(field)
+    const sampling = sample(field)
       .catch(() => ({}))
       .then((s) => {
         entry.samples = s
         if (!closed && last && sampled.get(id) === entry) paint(...last)
       })
+    pending.push(sampling)
     return null
   }
 
@@ -110,13 +115,17 @@ export function stageLightFields(
       if (draw) return paint(root, page, local, scale)
       if (loading || !clockedOf(page.elements, 'lightfield').length) return
       loading = true
-      void load()
+      const loaded = load()
         .then((d) => {
           draw = d
           if (!closed && last) paint(...last)
         })
         // a drawing that cannot load leaves the element's picture
         .catch(() => undefined)
+      pending.push(loaded)
+    },
+    async settled() {
+      while (pending.length) await Promise.all(pending.splice(0))
     },
     close() {
       closed = true

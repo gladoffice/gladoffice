@@ -33,6 +33,7 @@ import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
 import { clipState } from '@gladoffice/artboard/export/video/scene'
+import { stageLightFields } from '@gladoffice/artboard/components/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
 import type { MediaElement } from '@gladoffice/artboard/types'
@@ -148,6 +149,10 @@ async function renderFrame(
   await drawClips(doc, index, (el) =>
     elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
   )
+  // the light fields at their clocks, as the stage and the export draw them (video.md, 14)
+  const fields = stageLightFields()
+  fields.sync(shown!.host, page, t, 1)
+  await fields.settled()
   drawFilm(doc, index, t)
   await drawCaption(doc, index, t)
   flushSync()

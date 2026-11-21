@@ -2358,6 +2358,11 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   loads the drawing with `import()` when the scene shown has a light field, puts a canvas
   over the element (its size on the stage times the device pixel ratio, at most 2048 a side)
   and draws it at the element's clock for the stage's time on every seek and while playing.
+- **Frame renders** (the CLI's `render --time` and `--every`, the guide's frame-check loop):
+  each light field is drawn at its clock for the frame's moment with the stage's drawing
+  (`stageLightFields`, waiting with `settled()` for the drawing and its samples), as the
+  export draws it, never its still picture. Acceptance (`packages/cli/tests/render-time.test.ts`):
+  `render --time draws a light field at its clock, as the export does`.
 - **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
   model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
   size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or

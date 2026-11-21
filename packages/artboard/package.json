@@ -46,6 +46,7 @@
     "./sound/*": "./src/sound/*.ts",
     "./utils/*": "./src/utils/*.ts",
     "./video/*": "./src/video/*.ts",
+    "./components/video/stage-lightfield": "./src/components/video/stage-lightfield.ts",
     "./reset.css": "./src/reset.css",
     "./theme.css": "./src/theme.css",
     "./editor.css": "./src/editor.css",
