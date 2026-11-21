@@ -13,7 +13,7 @@ import { LAYER_PARAMS } from './params'
 import { jitteredSamples, sampleKey, type FieldSamples } from './targets'
 
 /** makes a family's face ready to draw (the app's hosted fonts; tests and the harness pass their own) */
-export type LoadFont = (family: string, weight: number, text: string) => Promise<void>
+type LoadFont = (family: string, weight: number, text: string) => Promise<void>
 
 const loadHosted: LoadFont = async (family, weight, text) => {
   const { ensureFont } = await import('@gladoffice/fonts')
@@ -102,7 +102,7 @@ async function pictureMask(t: FieldTarget) {
 }
 
 /** `n` points of `target` in units from the layer's centre, sorted by x; null when it has no ink */
-export function sampleTarget(
+function sampleTarget(
   target: FieldTarget,
   n: number,
   loadFont: LoadFont = loadHosted,
@@ -127,10 +127,6 @@ export function sampleTarget(
   }
   return hit
 }
-
-/** whether a field has a target to sample */
-export const hasTargets = (field: LightField): boolean =>
-  field.layers.some((l) => l.kind === 'dust' && (l.from || l.to))
 
 /**
  * Every target of `field` sampled (an unreadable one left out: its specks keep their

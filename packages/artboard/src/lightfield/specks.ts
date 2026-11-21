@@ -26,7 +26,7 @@ const TRAIL_DOTS = 32
 const SQUARES_MAX = 4000
 
 /** each speck's place, how far it is shown (0–1), and its target's share of the width (-1 none) */
-export interface SpeckPlaces {
+interface SpeckPlaces {
   pos: Float32Array
   shown: Float32Array
   across: Float32Array
@@ -138,7 +138,7 @@ export function speckPlaces(f: ResolvedField, index: number, samples?: FieldSamp
 }
 
 /** what the dust drawing needs of the drawing's own light rules */
-export interface SpeckLight {
+interface SpeckLight {
   project(x: number, y: number, z: number, out: Float32Array, o: number): void
   /** the colour at t (0–1) of the layer's stops */
   color(t: number): [number, number, number]

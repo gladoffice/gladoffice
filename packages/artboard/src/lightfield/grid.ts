@@ -15,7 +15,7 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const FADE = 170
 
 /** how many of a grid's `n` strands are cross rings: `freq` a 1000 units, leaving 4 lines */
-export function gridRings(layer: ResolvedLayer, n: number): number {
+function gridRings(layer: ResolvedLayer, n: number): number {
   const want = Math.round((2 * layer.length * layer.freq) / 1000)
   return Math.max(0, Math.min(n - 4, want))
 }

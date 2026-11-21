@@ -148,7 +148,7 @@ export function velocityField(shape: FlowShape, seed: number) {
 }
 
 /** a layer's precomputed paths: knot-major, each knot x, y a speck */
-export interface FlowPaths {
+interface FlowPaths {
   knots: Float32Array[]
   /** the most knots kept */
   max: number
