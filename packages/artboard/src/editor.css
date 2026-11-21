@@ -372,6 +372,12 @@
   color: var(--color-ink-400);
 }
 
+/* a video's hint text stays inside a 9:16 scene (docs/spec/video.md, 1) */
+.gladoffice-artboard .artboard-empty-video {
+  max-width: 235px;
+  margin: 0 auto;
+}
+
 /* a new video's size chooser takes clicks inside the hint (docs/spec/video.md, 1) */
 .gladoffice-artboard .artboard-empty-action {
   margin-top: 14px;

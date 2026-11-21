@@ -187,7 +187,8 @@ video --blank 9:16` still names a turned ratio.
 - **The first screen of a new video** (owner decision 2026-11-14, V-N9). While a video
   has one scene and it is empty, the empty scene shows, under "Your scene is empty", the
   hint "Add text or drop a video. Scenes play one after the other; set their length on
-  the timeline." (in place of a design's T and R keys) and a small size chooser, "Video
+  the timeline." (in place of a design's T and R keys; its text is at most 235 px wide, so it
+  stays inside a 9:16 scene, owner decision 2026-11-21) and a small size chooser, "Video
   size": 16:9 Landscape (chosen in a new video), 9:16 Portrait and 1:1 Square, the three
   social shapes of the presets, so vertical video is one click away, and a **More** button
   that opens Resize with the video sizes (owner decision 2026-11-17), which also changes a
