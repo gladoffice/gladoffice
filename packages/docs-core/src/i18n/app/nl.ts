@@ -19,6 +19,7 @@ export const nl = {
   appScAlignRight: 'Rechts uitlijnen',
   appScJustify: 'Uitvullen',
   appScClearPara: 'Alinea-opmaak wissen',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Verkeerd-om inspringen',
   appScHangingIndentOff: 'Verkeerd-om inspringen opheffen',
   appScMoveUp: 'Alinea omhoog verplaatsen',

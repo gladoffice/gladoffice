@@ -392,6 +392,7 @@ export default {
   'shortcuts.group.timeline': 'Línea de tiempo',
   'shortcuts.group.path': 'Trazado',
   'shortcuts.open': 'Abrir los atajos de teclado',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Deshacer',
   'shortcuts.redo': 'Rehacer',
   'shortcuts.save': 'Guardar el proyecto',

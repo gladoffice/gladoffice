@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Текст: {name}',
   notText: '«{name}» не является текстовым файлом, поэтому его нельзя редактировать здесь.',
   copyErrorDetails: 'Сообщить в GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Файл слишком велик для просмотра (не более {limit} МБ).',
   previewTooComplex:
     'Файл слишком сложен для просмотра: слишком глубокая вложенность или долгое чтение.',

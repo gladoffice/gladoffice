@@ -19,6 +19,7 @@ export const cs = {
   appScAlignRight: 'Zarovnat vpravo',
   appScJustify: 'Zarovnat do bloku',
   appScClearPara: 'Vymazat formátování odstavce',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Předsazení',
   appScHangingIndentOff: 'Odebrat předsazení',
   appScMoveUp: 'Přesunout odstavec výše',

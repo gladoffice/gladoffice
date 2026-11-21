@@ -580,6 +580,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'المشكلات',
   shortcutsHelp: 'اختصارات لوحة المفاتيح',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'لصق كموازير جديدة',
   pasteNothing: 'انسخ نوتات أو موازير أولًا، ثم ألصقها.',
   // owner decision #5, 2026-11-14

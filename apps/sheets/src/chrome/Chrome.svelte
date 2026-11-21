@@ -35,6 +35,7 @@
   // Groups that do not fit fold from the right into a "group ▾" button, as in
   // Excel, so no command scrolls out of reach.
   let ribbon: HTMLDivElement
+  let header = $state<HTMLElement>()
   let folded = $state(0)
   /** large buttons show icons only (their names stay in the tooltip and for screen readers) */
   let compact = $state(false)
@@ -188,7 +189,7 @@
 
 <svelte:window bind:innerWidth={windowWidth} />
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
-  <header class="excel-header {collapse.rootClass}">
+  <header class="excel-header {collapse.rootClass}" bind:this={header}>
     <nav
       class="ribbon-tabs gladoffice-file-row"
       aria-label={t('appScopeWorkbook')}
@@ -204,13 +205,31 @@
         extraItems={[
           {
             label: t('appMenuExportPdf'),
+            command: 'file.export-pdf',
             separatorBefore: true,
             onSelect: () => chrome.run('export-pdf'),
           },
-          { label: t('appMenuExportCsv'), onSelect: () => chrome.run('export-csv') },
-          { label: t('appMenuExportTsv'), onSelect: () => chrome.run('export-tsv') },
-          { label: t('appMenuExportHtml'), onSelect: () => chrome.run('export-html') },
-          { label: t('appMenuPrint'), shortcut: '⌘P', onSelect: () => chrome.run('print') },
+          {
+            label: t('appMenuExportCsv'),
+            command: 'file.export-csv',
+            onSelect: () => chrome.run('export-csv'),
+          },
+          {
+            label: t('appMenuExportTsv'),
+            command: 'file.export-tsv',
+            onSelect: () => chrome.run('export-tsv'),
+          },
+          {
+            label: t('appMenuExportHtml'),
+            command: 'file.export-html',
+            onSelect: () => chrome.run('export-html'),
+          },
+          {
+            label: t('appMenuPrint'),
+            command: 'file.print',
+            shortcut: '⌘P',
+            onSelect: () => chrome.run('print'),
+          },
         ]}
       />
       <QuickAccess
@@ -222,6 +241,7 @@
         onSave={() => chrome.actions.save()}
         onUndo={() => void chrome.actions.undo()}
         onRedo={() => void chrome.actions.redo()}
+        search={() => import('./command-search').then((m) => m.source(chrome, () => header))}
       />
       {#each tabs as tab (tab.id)}
         <button
@@ -248,13 +268,15 @@
       class:compact
       class:compact-ai={compactAi}
       data-ribbon-body=""
+      role="tabpanel"
+      aria-label={t(current.label)}
       bind:this={ribbon}
     >
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =
           typeof group.label === 'function' ? group.label(chrome.context) : t(group.label)}
         {#if index >= groups.length - folded}
-          <section class="ribbon-group folded" aria-label={label}>
+          <section class="ribbon-group folded" role="group" aria-label={label}>
             <!-- inside .ribbon-group-content like any control, so the AI gate,
                  which hides groups left without one, keeps it -->
             <div class="ribbon-group-content">
@@ -292,7 +314,7 @@
           </section>
         {:else}
           <!-- No visible group captions; the label stays for assistive tech. -->
-          <section class="ribbon-group" aria-label={label}>
+          <section class="ribbon-group" role="group" aria-label={label}>
             <div class="ribbon-group-content">
               {#each group.items as item, at (at)}<RibbonItem {item} />{/each}
             </div>

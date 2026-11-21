@@ -152,6 +152,14 @@
     onSave={() => void vm.save(false)}
     onUndo={() => vm.editor?.chain().focus().undo().run()}
     onRedo={() => vm.editor?.chain().focus().redo().run()}
+    search={() =>
+      import('./command-search').then((m) =>
+        m.source({
+          root: () => root,
+          lang: () => lang,
+          documentCommands: () => vm.documentCommands,
+        }),
+      )}
   />{/snippet}
 <div
   bind:this={root}

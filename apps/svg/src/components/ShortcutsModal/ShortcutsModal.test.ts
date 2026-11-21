@@ -42,4 +42,17 @@ describe('the shortcuts dialog', () => {
     // the platform's own modifier
     expect(edit).toContain('Ctrl+drag')
   })
+
+  it('the View group lists the command search with its key', () => {
+    const view = render(ShortcutsModal, {
+      context: editorContext(new Editor()),
+      props: { onClose: () => {} },
+    })
+    const viewGroup = view
+      .getByRole('heading', { level: 3, name: 'View' })
+      .closest('section')!.textContent
+    expect(viewGroup).toContain('Search commands')
+    // docs/spec/command-search.md, Keys: Alt+Q, ⌃⌘U on macOS
+    expect(viewGroup).toContain(navigator.platform.includes('Mac') ? '⌃⌘U' : 'Alt+Q')
+  })
 })

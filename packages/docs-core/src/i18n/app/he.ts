@@ -19,6 +19,7 @@ export const he = {
   appScAlignRight: 'יישור לימין',
   appScJustify: 'יישור לשני הצדדים',
   appScClearPara: 'נקה עיצוב פסקה',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'כניסה תלויה',
   appScHangingIndentOff: 'הסר כניסה תלויה',
   appScMoveUp: 'הזז פסקה למעלה',

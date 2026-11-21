@@ -202,6 +202,7 @@ export default {
   'status.fitWidth': 'Vừa chiều rộng',
   'status.fitWidthHeight': 'Vừa chiều rộng và chiều cao',
   'status.shortcuts': 'Phím tắt',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Cần mật khẩu',
   'dialogs.password.body': '"{name}" được bảo vệ. Nhập mật khẩu để mở.',
   'dialogs.password.wrong': 'Mật khẩu không đúng. Hãy thử lại.',

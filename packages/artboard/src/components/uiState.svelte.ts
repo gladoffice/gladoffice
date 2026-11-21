@@ -11,7 +11,6 @@ type EditorDialog =
   | 'export'
   | 'print'
   | 'resize'
-  | 'commands'
   | 'shortcuts'
   | 'bulk'
   | 'footer'

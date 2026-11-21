@@ -207,6 +207,7 @@ export default {
   'status.fitWidth': 'An Breite anpassen',
   'status.fitWidthHeight': 'An Breite und Höhe anpassen',
   'status.shortcuts': 'Tastenkombinationen',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Kennwort erforderlich',
   'dialogs.password.body':
     '„{name}“ ist geschützt. Geben Sie das Kennwort ein, um die Datei zu öffnen.',

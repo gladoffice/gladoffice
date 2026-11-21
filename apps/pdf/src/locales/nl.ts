@@ -202,6 +202,7 @@ export default {
   'status.fitWidth': 'Aanpassen aan breedte',
   'status.fitWidthHeight': 'Aanpassen aan breedte en hoogte',
   'status.shortcuts': 'Sneltoetsen',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Wachtwoord vereist',
   'dialogs.password.body':
     '“{name}” is beveiligd. Voer het wachtwoord in om het bestand te openen.',

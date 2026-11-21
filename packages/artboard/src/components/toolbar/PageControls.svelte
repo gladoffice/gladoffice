@@ -86,6 +86,7 @@
       <button
         type="button"
         data-themes
+        data-command="toolbar.page.Themes"
         title={t('Themes')}
         class="artboard-tool-btn {open ? 'open' : ''}"
       >
@@ -127,6 +128,7 @@
       <button
         type="button"
         data-change-layout
+        data-command="toolbar.page.Layout"
         title={t('Layout')}
         class="artboard-tool-btn {open ? 'open' : ''}"
       >
@@ -167,12 +169,16 @@
 </IconBtn>
 <IconBtn
   label={isVideo(editor.doc) ? t('Duplicate scene') : t('Duplicate page')}
+  data-command={isVideo(editor.doc)
+    ? 'toolbar.page.Duplicate scene'
+    : 'toolbar.page.Duplicate page'}
   onclick={() => editor.duplicatePage(editor.pageIndex)}
 >
   <Icon icon={Copy} size={15} />
 </IconBtn>
 <IconBtn
   label={isVideo(editor.doc) ? t('Delete scene') : t('Delete page')}
+  data-command={isVideo(editor.doc) ? 'toolbar.page.Delete scene' : 'toolbar.page.Delete page'}
   disabled={pageCount <= 1}
   onclick={() => deletePageWithUndo(editor.pageIndex)}
 >

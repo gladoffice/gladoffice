@@ -156,6 +156,7 @@
   // a reopen replaces the text without counting as an edit
   let reopening = false
   let host: HTMLDivElement
+  let root: HTMLDivElement
   let view: EditorView | undefined
   const wrapping = new Compartment()
   const language = new Compartment()
@@ -469,7 +470,7 @@
   })
 </script>
 
-<div class="gladoffice-code">
+<div class="gladoffice-code" bind:this={root}>
   <div class="code-toolbar gladoffice-file-row gladoffice-form">
     <FileMenu
       {lang}
@@ -481,16 +482,24 @@
           ? [
               {
                 label: t('exportWord'),
+                command: 'file.exportWord',
                 separatorBefore: true,
                 onSelect: () => void onExportWord(current),
               },
             ]
           : []),
         ...(previewKind === 'markdown' && onExportEpub
-          ? [{ label: t('exportEpub'), onSelect: () => void onExportEpub(current) }]
+          ? [
+              {
+                label: t('exportEpub'),
+                command: 'file.exportEpub',
+                onSelect: () => void onExportEpub(current),
+              },
+            ]
           : []),
         {
           label: t('print'),
+          command: 'file.print',
           shortcut: '⌘P',
           separatorBefore: !wordExport,
           onSelect: () => void print(),
@@ -505,13 +514,22 @@
       {onSave}
       onUndo={() => view && undo(view)}
       onRedo={() => view && redo(view)}
+      search={() =>
+        import('./command-search').then((m) =>
+          m.source({
+            root: () => root,
+            lang: () => lang,
+            strings: () => strings,
+            syntaxMenus: () => syntaxMenus,
+          }),
+        )}
     />
     {#if previewKind === 'markdown'}
       <div class="code-outline-bar">
         <MenuBar label={t('outline')} menus={outlineMenus} bind:open={outlineOpen} />
       </div>
     {/if}
-    <div class="code-tools gladoffice-toolbar" role="group">
+    <div class="code-tools gladoffice-toolbar" role="group" aria-label={t('toolbar')}>
       <button
         type="button"
         class="gladoffice-tool-button"
@@ -614,11 +632,12 @@
     {:else}
       <span>{t('position', { line, col: column })}</span>
     {/if}
-    <span class="code-status-end">
+    <span class="code-status-end" role="group" aria-label={t('statusBar')}>
       <span>{syntax === 'plain' ? t('plainText') : syntaxNames[syntax]}</span>
       <button
         type="button"
         class="code-status-picker code-encoding-picker"
+        data-command="status.encoding"
         title={t('encodingPicker')}
         aria-haspopup="menu"
         aria-expanded={statusMenu === 'encoding'}
@@ -628,6 +647,7 @@
       <button
         type="button"
         class="code-status-picker code-eol-picker"
+        data-command="status.lineEnding"
         title={t('lineEndingPicker')}
         aria-haspopup="menu"
         aria-expanded={statusMenu === 'eol'}

@@ -21,6 +21,7 @@
     onOpen,
     onPick,
     commit,
+    command,
   }: {
     label: string
     tip?: string | undefined
@@ -35,6 +36,8 @@
     onPick: (value: string) => void
     /** apply typed text (the caller validates; invalid input is dropped) */
     commit: (text: string) => void
+    /** the text box's command id (`data-command`) */
+    command?: string | undefined
   } = $props()
 
   let open = $state(false)
@@ -78,6 +81,7 @@
   <span class="{className} menu-select-edit" data-tip={tip}>
     <input
       value={draft ?? value}
+      data-command={command}
       aria-label={label}
       {inputmode}
       {disabled}

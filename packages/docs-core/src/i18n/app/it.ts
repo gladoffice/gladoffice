@@ -19,6 +19,7 @@ export const it = {
   appScAlignRight: 'Allinea a destra',
   appScJustify: 'Giustifica',
   appScClearPara: 'Cancella formattazione paragrafo',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Rientro sporgente',
   appScHangingIndentOff: 'Rimuovi rientro sporgente',
   appScMoveUp: 'Sposta paragrafo su',

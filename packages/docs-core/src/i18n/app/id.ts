@@ -19,6 +19,7 @@ export const id = {
   appScAlignRight: 'Rata Kanan',
   appScJustify: 'Rata Kiri-Kanan',
   appScClearPara: 'Hapus Format Paragraf',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Indentasi Menggantung',
   appScHangingIndentOff: 'Hapus Indentasi Menggantung',
   appScMoveUp: 'Pindahkan Paragraf ke Atas',

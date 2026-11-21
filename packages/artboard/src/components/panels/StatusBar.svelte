@@ -41,11 +41,12 @@
   const scenes = $derived(isVideo(editor.doc))
 </script>
 
-<div class="status-bar">
+<div class="status-bar" role="group" aria-label={t('Status bar')}>
   <button
     type="button"
     onclick={() => ui.toggleStrip(railed, scenes)}
     aria-pressed={!folded}
+    data-command="panel.status.Pages"
     title={scenes
       ? folded
         ? t('Show scenes')
@@ -70,6 +71,9 @@
     {#if resolveKind(editor.doc) === 'deck'}
       <IconBtn
         label={editor.masterView ? t('Close Master View') : t('Slide Master')}
+        data-command={editor.masterView
+          ? 'panel.status.Close Master View'
+          : 'panel.status.Slide Master'}
         active={!!editor.masterView}
         onclick={() => {
           ui.sorter = false
@@ -94,6 +98,7 @@
       </IconBtn>
       <IconBtn
         label={t('Reading View')}
+        data-command="panel.status.Reading View"
         onclick={() => {
           ui.reading = true
           ui.presenting = true
@@ -146,6 +151,9 @@
         onclick={() => (ui.presenting = true)}
         class="present"
         data-status-present
+        data-command={isVideo(editor.doc)
+          ? 'panel.status.Play full screen'
+          : 'panel.status.Present'}
       >
         <Icon icon={Play} size={14} />
       </IconBtn>

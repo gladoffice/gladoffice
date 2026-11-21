@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': 'चौड़ाई में फ़िट करें',
   'status.fitWidthHeight': 'चौड़ाई और ऊँचाई में फ़िट करें',
   'status.shortcuts': 'कीबोर्ड शॉर्टकट',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'पासवर्ड आवश्यक है',
   'dialogs.password.body': '"{name}" सुरक्षित है. इसे खोलने के लिए पासवर्ड दर्ज करें.',
   'dialogs.password.wrong': 'पासवर्ड गलत है. फिर से प्रयास करें.',

@@ -57,4 +57,5 @@ export default {
   scTime: 'Hora actual',
   scNote: 'Nota',
   scSheet: 'Nueva hoja',
+  scCommandSearch: 'Search commands',
 } satisfies Record<keyof typeof en, string>

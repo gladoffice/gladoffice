@@ -53,8 +53,11 @@
 
 <Popover width={272}>
   {#snippet trigger(open)}
-    <button type="button" class="{GHOST_BTN} {open ? 'open' : ''}" data-result-formula
-      >{t('Formula')}</button
+    <button
+      type="button"
+      class="{GHOST_BTN} {open ? 'open' : ''}"
+      data-result-formula
+      data-command="toolbar.result.Formula">{t('Formula')}</button
     >
   {/snippet}
   {#snippet children()}

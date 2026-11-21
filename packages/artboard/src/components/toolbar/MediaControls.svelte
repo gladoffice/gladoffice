@@ -65,6 +65,7 @@
 <span class="volume" title={t('Volume')}>
   <Icon icon={Volume2} size={15} />
   <NumberField
+    ariaLabel={t('Volume')}
     value={Math.round((el.volume ?? 1) * 100)}
     min={0}
     max={100}

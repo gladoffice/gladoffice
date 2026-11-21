@@ -57,4 +57,5 @@ export default {
   scTime: 'Текущее время',
   scNote: 'Примечание',
   scSheet: 'Новый лист',
+  scCommandSearch: 'Search commands',
 } satisfies Record<keyof typeof en, string>

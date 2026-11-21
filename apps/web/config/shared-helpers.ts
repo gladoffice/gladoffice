@@ -88,6 +88,16 @@ export const shellEditorShared =
 export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
 
 /**
+ * Command search (docs/spec/command-search.md), loaded on its first use as ONE chunk for every
+ * editor (owner, 2026-11-20): the popover, the matcher, the index, the generic adapter, Run
+ * and its English strings. Only the button and its key (`command-search/button.ts`, in the
+ * `FileMenu` chunk) are in a first open; the other languages' strings and the aliases stay
+ * chunks of their own, fetched for the one language and editor that need them.
+ */
+export const commandSearch =
+  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+
+/**
  * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)
  * kept with its reverb (`synth/reverb.ts`) in one chunk, as Rollup grouped them before the
  * sound tools: the placed and synthesized sounds (`sound-place`, `sfx-synth`, loaded on use)

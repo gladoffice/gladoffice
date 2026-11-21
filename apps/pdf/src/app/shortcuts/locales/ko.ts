@@ -25,4 +25,5 @@ export default {
   scMerge: '선택한 텍스트 상자 병합',
   scDeleteText: '선택한 텍스트 또는 그림 삭제',
   scLeave: '선택 해제 또는 텍스트 편집 종료',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

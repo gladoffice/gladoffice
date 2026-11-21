@@ -45,6 +45,11 @@ export function initI18n(lng: Lang = 'en'): Promise<void> {
   return lng === 'en' ? Promise.resolve() : changeLanguage(lng).then(() => {});
 }
 
+/** The current language's dictionary (command search names its commands in English by key). */
+export function currentStrings(): Strings {
+  return tables[current] ?? en;
+}
+
 /** The current UI language (reactive). */
 export function lang(): Lang {
   return current;

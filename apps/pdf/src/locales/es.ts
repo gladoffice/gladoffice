@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': 'Ajustar al ancho',
   'status.fitWidthHeight': 'Ajustar al ancho y al alto',
   'status.shortcuts': 'Métodos abreviados de teclado',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Se requiere contraseña',
   'dialogs.password.body': '"{name}" está protegido. Escribe la contraseña para abrirlo.',
   'dialogs.password.wrong': 'La contraseña es incorrecta. Inténtalo de nuevo.',

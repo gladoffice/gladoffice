@@ -382,6 +382,7 @@ export default {
   'shortcuts.group.timeline': 'ไทม์ไลน์',
   'shortcuts.group.path': 'พาธ',
   'shortcuts.open': 'เปิดแป้นพิมพ์ลัด',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'เลิกทำ',
   'shortcuts.redo': 'ทำซ้ำ',
   'shortcuts.save': 'บันทึกโปรเจกต์',

@@ -56,6 +56,8 @@
       aria-pressed={tool === 'select'}
       disabled={!hasDoc}
       data-tip={t('ribbonSelectTip')}
+      data-command="draw.select"
+      aria-label={t('ribbonSelect')}
       onclick={() => {
         if (hasDoc) onTool('select')
       }}
@@ -74,6 +76,8 @@
         aria-pressed={tool === kind}
         disabled={!hasDoc}
         data-tip={t(tip)}
+        data-command={`draw.${kind}`}
+        aria-label={t(label)}
         onclick={() => {
           if (hasDoc) onTool(kind)
         }}
@@ -139,6 +143,8 @@
       class="rb-big"
       disabled={!hasDoc || annotationCount === 0}
       data-tip={t('ribbonClearAllTip')}
+      data-command="draw.clear-all"
+      aria-label={t('ribbonClearAll')}
       onclick={() => {
         if (hasDoc && annotationCount > 0) onClearAll()
       }}

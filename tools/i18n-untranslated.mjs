@@ -107,6 +107,10 @@ export const SETS = [
   },
   { en: 'packages/image-editor/src/locales/en.ts', dir: 'packages/image-editor/src/locales' },
   {
+    en: 'packages/ui/src/command-search/locales/en.ts',
+    dir: 'packages/ui/src/command-search/locales',
+  },
+  {
     en: 'packages/image-editor/src/library/locales/en.ts',
     dir: 'packages/image-editor/src/library/locales',
   },

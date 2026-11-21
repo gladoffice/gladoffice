@@ -425,6 +425,7 @@ export const en = {
   'shortcuts.group.timeline': 'Timeline',
   'shortcuts.group.path': 'Path',
   'shortcuts.open': 'Open keyboard shortcuts',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Undo',
   'shortcuts.redo': 'Redo',
   'shortcuts.save': 'Save the project',

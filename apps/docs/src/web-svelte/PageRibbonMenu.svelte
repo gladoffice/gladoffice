@@ -20,6 +20,7 @@
     button = $bindable(null),
     scroll = false,
     palette = false,
+    command,
   }: {
     name: string
     label: string
@@ -36,6 +37,8 @@
     button?: HTMLButtonElement | null
     scroll?: boolean
     palette?: boolean
+    /** the trigger's command id (`data-command`), by which command search finds it */
+    command?: string
   } = $props()
   let panel = $state<HTMLDivElement>()
   async function keydown(event: KeyboardEvent) {
@@ -81,6 +84,7 @@
     aria-haspopup="true"
     aria-expanded={open}
     data-page-menu={name}
+    data-command={command}
     onclick={() => {
       if (!disabled) onToggle()
     }}

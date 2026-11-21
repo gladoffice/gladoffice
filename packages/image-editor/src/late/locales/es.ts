@@ -26,4 +26,5 @@ export default {
   aiFillHint:
     'Borra un objeto o una mancha con un modelo de IA. Se descarga al usarlo por primera vez (unos 14 MB).',
   aiFillHintInApp: 'Remove an object or blemish with an AI model.',
+  searchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>

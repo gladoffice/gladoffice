@@ -20,6 +20,8 @@ export default {
   editorLabel: '{name}のテキスト',
   notText: '「{name}」はテキストファイルではないため、ここでは編集できません。',
   copyErrorDetails: 'GitHubで報告',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'ファイルが大きすぎてプレビューできません（上限{limit}MB）。',
   previewTooComplex:
     'ファイルが複雑すぎてプレビューできません。入れ子が深すぎるか、読み込みに時間がかかりすぎています。',

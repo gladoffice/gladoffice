@@ -741,7 +741,8 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
     their Brotli size.
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  at most 947.5 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %; 946 KiB
+  until command search's button, key and ribbon command ids, owner, 2026-11-20).
   On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
   to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
   from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
@@ -805,7 +806,8 @@ fails the build check, except app icons and share pictures`.
   fonts, each repeated word laid out once.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
-  the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
+  the xlsx engine WASM) is at most 1,665 KiB Brotli (1,664 KiB until command search's button,
+  key and ribbon command ids, 1,704,016 B, owner, 2026-11-20). On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
   count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)

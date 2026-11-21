@@ -390,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Časová osa',
   'shortcuts.group.path': 'Cesta',
   'shortcuts.open': 'Otevřít klávesové zkratky',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Zpět',
   'shortcuts.redo': 'Znovu',
   'shortcuts.save': 'Uložit projekt',

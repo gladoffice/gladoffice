@@ -37,8 +37,13 @@ function svelte(text: string): string {
         ? code
         : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
   )
-  const lazy = [...text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)].map(
-    (m) => `import('${m[2]}')`,
+  // with the member a `.then((m) => m.name(…))` right after it reads (a lazy adapter)
+  const lazy = [
+    ...text.matchAll(
+      /import\(\s*(['"])([^'"]+)\1\s*\)(?:\s*\.then\(\s*\(?(\w+)\)?\s*=>\s*\3\.(\w+))?/g,
+    ),
+  ].map((m) =>
+    m[4] ? `import('${m[2]}').then((${m[3]}) => ${m[3]}.${m[4]})` : `import('${m[2]}')`,
   )
   // `{#await chunk then m}` or `{#await import('./x') then m}` … `m.Picker`: the members
   // the markup reads from a lazy module.

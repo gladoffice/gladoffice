@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./FileMenu.svelte": "./src/FileMenu.svelte",
     "./QuickAccess.svelte": "./src/QuickAccess.svelte",
+    "./command-search": "./src/command-search/index.ts",
+    "./command-search/button": "./src/command-search/button.ts",
     "./file-menu-host": "./src/file-menu-host.ts",
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",

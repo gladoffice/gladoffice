@@ -162,6 +162,8 @@
         title={t('Add to {lane}', { lane: t(meta.name) })}
         aria-label={t('Add to {lane}', { lane: t(meta.name) })}
         data-add-clip={lane.track}
+        aria-haspopup="menu"
+        data-command="timeline.add-clip.{lane.track}"
         onclick={(e) => onAddClip(lane.track, e.currentTarget)}
       >
         <Icon icon={Plus} size={13} />

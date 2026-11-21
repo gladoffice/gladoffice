@@ -593,6 +593,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problèmes',
   shortcutsHelp: 'Raccourcis clavier',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Coller comme nouvelles mesures',
   pasteNothing: 'Copiez d’abord des notes ou des mesures, puis collez-les.',
   // owner decision #5, 2026-11-14

@@ -409,6 +409,7 @@
           value={fontDraft ?? props.fs.fontFamily}
           aria-label={t('ribbonFontFamilyTip')}
           data-tip={t('ribbonFontFamilyTip')}
+          data-command="home.fontFamily"
           aria-autocomplete="both"
           oninput={fontTyped}
           onkeydown={fontKey}
@@ -454,6 +455,7 @@
             (props.fs.fontSizeMixed ? '' : fontSizeLabel(props.fs.fontSizePt, props.lang))}
           aria-label={t('ribbonFontSizeTip')}
           data-tip={t('ribbonFontSizeTip')}
+          data-command="home.fontSize"
           oninput={(event) => {
             if (begin()) sizeDraft = event.currentTarget.value
           }}
@@ -512,7 +514,9 @@
           aria-label={t('ribbonChangeCase')}
           data-tip={t('ribbonChangeCase')}
           aria-expanded={menu === 'case'}
+          aria-haspopup="true"
           data-opens="home.case"
+          data-command="home.change-case"
           onclick={() => toggleMenu('case')}
           ><Icon name="case" /><span class="rb-caret-inline"
             ><ReviewIcon kind="Caret" size={10} /></span
@@ -580,6 +584,7 @@
           disabled={!writable}
           aria-label={t('ribbonTextHighlightColor')}
           data-tip={t('ribbonTextHighlightColor')}
+          data-command="home.text-highlight-color"
           onclick={() =>
             textStyle({ highlight: props.fs.highlight === penHighlight ? null : penHighlight })}
           ><span class="rb-color-glyph rb-color-glyph-svg"
@@ -596,6 +601,8 @@
           disabled={!writable}
           aria-label={t('ribbonHighlightColors')}
           aria-expanded={menu === 'highlight'}
+          aria-haspopup="true"
+          data-command="home.highlight"
           onclick={() => toggleMenu('highlight')}><ReviewIcon kind="Caret" size={10} /></button
         >
         {#if menu === 'highlight' && writable}
@@ -636,6 +643,7 @@
           disabled={!writable}
           aria-label={t('ribbonFontColor')}
           data-tip={t('ribbonFontColor')}
+          data-command="home.font-color"
           onclick={() => textStyle({ color: penColor })}
           ><span class="rb-color-glyph rb-color-glyph-svg"
             ><Icon name="color" /><span
@@ -651,6 +659,7 @@
           disabled={!writable}
           aria-label={t('ribbonFontColor')}
           aria-expanded={menu === 'color'}
+          data-command="home.color"
           onclick={() => toggleMenu('color')}><ReviewIcon kind="Caret" size={10} /></button
         >
         {#if menu === 'color' && writable}

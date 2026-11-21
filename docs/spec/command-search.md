@@ -1,0 +1,287 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Command search
+
+Owner request, 2026-11-20, for Alpha: every editor can search its own commands and show
+where a command lives. It never runs a command: it opens the menu, toolbar or ribbon that
+holds it and points at it, so people learn where things are.
+
+## The button
+
+- The last button of the shared quick-access group (`packages/ui/src/QuickAccess.svelte`,
+  shell.md › Quick access), after Redo: same size and look as Save, Undo and Redo (30 × 28
+  px, a 16 px glyph in `--text-primary`, `--hover` on hover), tokens only.
+- Its icon is GladOffice's own (`packages/ui/src/command-search/icon.ts`), drawn as lucide
+  draws (24 × 24, stroke 2, round caps and joins, `currentColor`, no fill): a magnifier
+  whose lens holds two short horizontal lines, the rows of a menu, so it reads as "search
+  the menus", not as a plain web search or a terminal prompt (owner, 2026-11-20).
+- Name and tooltip: **Search commands (key)**, the key in the platform's notation (Keys,
+  below). The tooltip is a ScreenTip where the editor shows ScreenTips (Docs, Sheets, PDF),
+  as for the other quick-access buttons.
+- `aria-haspopup="dialog"` and `aria-expanded` while the popover is open.
+- Editors with quick access and so with command search: Docs, Sheets, PDF, Design, Slides,
+  Website & App, Video, Image, SVG Vector, Music, Audio, Code & Text. 3D has quick access
+  but is off in Alpha (`FEATURE_3D`), so it has no search yet. The viewers (the e-book
+  reader included) have a File menu but no quick access and no command menus to search, so
+  they have no search.
+
+## Keys
+
+Owner decision 2026-11-20 with the coordinator's constraint on macOS:
+
+- **Windows and Linux: Alt+Q**, as Office's Search ("Tell me") box. Only a plain Alt+Q
+  opens it: `altKey`, no Ctrl, no ⌘, no Shift, `code === 'KeyQ'` (the physical key, so it
+  works on every layout). AltGr is typing: on Windows it reports Ctrl+Alt (AltGr+Q is @ on
+  German keyboards), on Linux the `AltGraph` modifier; either is left to the field.
+  No browser on these systems uses Alt+Q (Firefox's menu access keys are F, E, V, S, B, T
+  and H; Chrome and Edge use Alt+F and Alt+E), and no GladOffice editor or the desktop
+  app binds it.
+- **macOS: ⌃⌘U** (Control-Command-U), Office for Mac's own key for its Search box. The
+  other candidates are taken: ⌥Q types a character on most layouts (œ on US and French),
+  ⌘Q quits the browser, ⌃Q is Docs' Clear paragraph formatting (Word's Ctrl+Q), and ⌃⌥Q
+  is VoiceOver's Quick Nav toggle (VO-Q). ⌃⌘U is used by no browser and no macOS command,
+  and no editor binds it; a Control-Command chord types no character.
+- The key works wherever the focus is in the editor's document, a text field included,
+  as it types nothing there. It is caught on `window` in the capture phase before any
+  editor handler and goes no further. While the search is open, the key moves the focus
+  back to its field. A hidden editor (another tab) never answers it, nor does an editor
+  whose modal dialog has the focus (`dialog`, `aria-modal`), as in Office.
+- The key is listed in every editor's Keyboard shortcuts list, in the platform's notation.
+
+## The popover
+
+- Opens below the button (the dropdown placement, `dropdownOf`), kept in the window, 360 px
+  wide or the window less its margins. A search field (placeholder **Search commands**)
+  takes the focus at once, so nothing typed is lost; the results list is below it and fills
+  when the editor's commands are read (an editor may draw a ribbon tab off screen to read it);
+  until then the popover is `aria-busy`.
+- Esc closes it and gives the button the focus back; a press outside closes it (the shared
+  `installPopoverDismiss`).
+- ↑ ↓ move through the results (wrapping), Home and End go to the first and last, the
+  active row is scrolled into view; Enter acts on the active row; a click on any part of a
+  row acts on it.
+- Each row shows the command's **name**, its **path** ("Image › Image rotation"), and its
+  **shortcut** at the end if it has one. A disabled command is dimmed and shows its reason
+  if one is known. A command with no visible place shows "Shortcut: X" (shortcut only) or
+  "In the right-click menu" (context menu only) as its path.
+- With an empty field the list shows the recently used results first, then the rest in the
+  editor's order. No match shows **No results**.
+- ARIA: the field is a `combobox` with `aria-controls` and `aria-activedescendant`; the list
+  a `listbox` of `option`s.
+- Code (owner, 2026-11-20): a first open carries only the button and its key handler; the
+  popover, the matcher, the index, the generic adapter, Run and the English strings are ONE
+  lazy chunk shared by every editor (`command-search`, `commandSearch` in
+  `apps/web/config/shared-helpers.ts`), loaded on the first click or key; another language's
+  strings and an editor's aliases are fetched for the one language and editor that need them,
+  and each editor's small adapter loads on use too. The first-open caps grow only by what the
+  button and key handler measure, plus a tiny margin. Its styles go
+  into the document once from that chunk (`stylesOnce`), so it needs no stylesheet request.
+
+## Acting on a result: show it, never run it
+
+Acting on a row closes the popover and reveals the command where it lives, then
+highlights it:
+
+- **Menu bar rows** (the SVG family's `MenuBar`, the File menu): the menu opens, any
+  submenu on the way opens, the row takes the focus and pulses.
+- **Toolbar buttons**: the button is scrolled into view; a button folded into a toolbar's
+  More (…) menu opens that menu first and the row there pulses. The button takes the focus.
+- **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
+  control (a collapsed ribbon shows it), then the control takes the focus and pulses.
+- **Artboard top bar and panels**: as toolbar buttons. The artboard lists what it draws now
+  (the top bar, the context toolbar for what is selected, the side panel's tabs and an open
+  panel, the page strip, the speaker notes, a video's timeline, the status bar), each control
+  by its `data-command`; a closed menu, popover or side panel is found by its opener (the
+  Slide show options button, Position, Line height & letter spacing, each panel tab), whose
+  aliases name what it holds ("align left" finds Position). The Keyboard shortcuts list gives
+  the shortcut-only commands and the page's or selection's right-click menu the context-only
+  ones. `reveal` returns the control whose click runs the command.
+- **Commands with no visible place**: a shortcut-only command shows a short note "Shortcut:
+  X", a context-menu-only one "In the right-click menu"; nothing opens.
+- A command whose place cannot be shown right now (its panel is closed by the document's
+  state) shows "Not available here right now".
+
+## Run (owner, 2026-11-20)
+
+- A click anywhere on a row, or Enter, shows the command (above), as before.
+- A row whose command Run can activate has a small **Run** button at its end (a 24 px icon
+  button, lucide `play`, the toolbar buttons' look; every row keeps that column, so rows line
+  up with or without it). Its name and tooltip: **Run command (Shift+Enter)**, the key in the
+  platform's notation. Run, or Shift+Enter on the active row, closes the search, gives the
+  focus back to where the person was working (a text selection, a shape), opens what holds
+  the command as showing it does, and activates **the very control** `reveal(id)` returns
+  (its `click()`, a menu row's own click): never a second path to the command, so the result
+  is what a click does and is undone like any edit. Shift+Enter on a row without Run shows it.
+- Run = exactly what clicking that control does. So a command whose control opens a dialog,
+  panel or file picker has Run (Export…, Resize…, Keyboard shortcuts, Show layers): the
+  dialog opens as a click would. **No Run** for: (a) a control whose value is chosen in place
+  (a font or size list, a colour picker, a slider, a number or text field, a segmented value
+  picker), which a click only focuses or opens; (b) a submenu parent, which has no action of
+  its own; (c) a command disabled at that moment; (d) a destructive command whose control does
+  not ask for confirmation. The adapter marks each command (`direct`); when unsure, no Run.
+  The File menu's rows (but Open with, a submenu) and quick access's buttons have Run.
+- Each adapter's `reveal` returns the activatable control itself, never a wrapper.
+- Tests: `Run activates the shown control of a direct command, and Shift+Enter does too`,
+  `Run is offered only where a click on the control acts and it is enabled; Shift+Enter
+shows the others` (`packages/ui/tests/command-search.test.ts`); per editor `<editor>: the
+commands Run can activate`, the exact list of its direct command ids for review; E2E: Run
+  executes and Undo reverts it, Run is absent on a value-picker command, a click on the row
+  outside Run shows it.
+
+**The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
+their own command list is merged into this search. Ctrl/⌘K opens the same search as the
+button (it activates the quick-access Search button), the old list's UI is gone, and its
+commands are search entries through the artboard's adapter, its keywords as aliases. Their
+Keyboard shortcuts list shows "Search commands" with both keys. Acceptance: `Ctrl/⌘K opens
+the command search, as the button does (it was the Commands palette)`
+(`packages/artboard/src/components/command-search.test.ts`).
+
+A field drawn by its label or button (a colour well) pulses on that label or button.
+The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
+soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
+The note is a small `role="status"` bubble under the button for about 3 s, drawn by the
+search's own code in every editor (the editors' toast hosts differ).
+
+## The index and the adapters
+
+- Each editor gives `QuickAccess` a `search` function returning its **adapter**
+  (`CommandSearchSource`, `packages/ui/src/command-search/types.ts`), usually through a
+  dynamic import so its code is on use too:
+  - `editor`: the alias file's key (`docs`, `sheets`, `pdf`, `design`, `image`, …);
+  - `commands()`: the commands, read **at open time from the editor's live command data**
+    (its menu model, toolbar and ribbon definitions, shortcut list), never from a
+    hand-written list, so a command that moves is found where it now is;
+  - `reveal(id)`: opens what holds the command and returns its element, or null.
+- Each command has a stable **command id**, the same string as its control's
+  `data-command` attribute (or, where a control already has a stable attribute of its own,
+  that attribute, which the adapter's `reveal` finds). The shared code adds the File menu's
+  rows (from the File menu in the same row) and quick access's Save, Undo and Redo to every
+  editor's list.
+- A command is `{ id, name, nameEn, path, shortcut?, disabled?, reason?, place }`;
+  `place` is `menu`, `toolbar`, `ribbon`, `panel`, `shortcut` or `context`.
+- **The generic adapter** (owner, 2026-11-20: an editor's adapter is a few lines of data;
+  logic two editors need is in the core): `domSource` (`packages/ui/src/command-search/dom.ts`)
+  reads every shown control with a `data-command` in the editor's root, and those folded into
+  a toolbar's More menu: the name is its `aria-label`, else its tooltip without the "(key)",
+  else its text; the shortcut is that "(key)"; disabled is `:disabled` or `aria-disabled`; the
+  path is the labels (`aria-label`, `aria-labelledby`) of the `toolbar`, `group`, `tabpanel`
+  and `region` roles around it, outermost first; the place is `ribbon` inside a tab panel, else
+  `toolbar`; Run is offered unless it is a value picker (an input, select, slider, spin button,
+  combobox or listbox popup, or marked `data-picker`), a menu's or popover's button
+  (`aria-haspopup` menu or true, which only opens what holds the commands, like a submenu
+  parent) or listed in `noRun`; a ScreenTip's key line (`data-tip-kbd`) or a key at the end of a name or tooltip is the
+  shortcut. The editor's menu bar models add their rows
+  (menu rows first, so a command that is a row and a button is shown in its menu); English
+  names come by key from the editor's dictionaries ([interface language, English] pairs). The
+  editor gives only data: its root, its menu bars, its File menu's own items (whose submenu
+  rows, File › Export ▸, are drawn only while open), its dictionaries, `noRun`, `skip`, and
+  `more` with `reveal` for what is not drawn now (shortcut-only and right-click-only rows,
+  another ribbon tab's controls). Where the generic rule lacks something, the markup is fixed
+  (a `data-command`, a labelled group), not the adapter.
+- **Parts not drawn now** (another ribbon tab, a closed menu of a ribbon button): read the
+  same way by drawing them off screen for a moment (`drawnOffscreen`: an off-screen tab panel
+  named after the tab, read by `domSource`, then unmounted), never from a list typed beside
+  the markup. Docs draws a copy of its Ribbon on each tab with the Ribbon's live props
+  (`drawOnly`: no key listeners or actions); Sheets draws each tab from its live `RIBBON`
+  registry; PDF draws each tab component. Their command menus are opened in the copy and
+  their rows read; menus whose rows are values stay closed. `idOf` names a row whose siblings
+  share a `data-command` and differ by `data-value`.
+- **A closed panel or popover** (the artboard's side panels, Position, Line height; Music's
+  panel tabs; Image's Transform): its opener is the command, made findable by what it holds
+  through its aliases ("align left" finds Position), so its contents are not typed into the
+  adapter.
+- Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
+  `revealFileMenuRow`) serve `domSource`; adapters use `domSource`, `drawnOffscreen`,
+  `commandSelector`, `isShown` and `waitForElement` (`@gladoffice/ui/command-search`).
+
+### Per editor (adapter size, Run, reveal kinds)
+
+| Editor                               | Adapter (lines)              | Reads                                                                                                                                 | Reveal kinds                                                                                       |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                  | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                 |
+| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                    | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected) |
+| PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                         | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                   |
+| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model                                                     | toolbar button; panel and popover openers by alias                                                 |
+| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                     |
+| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                 | menu row, toolbar, inspector tab                                                                   |
+| Music                                | 84                           | toolbar, palette, open panel tab; File › Export; shortcut list                                                                        | toolbar, File submenu, panel tab by alias                                                          |
+| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                             | toolbar, More menu row, menu row                                                                   |
+| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                  | toolbar, syntax menu row, status bar                                                               |
+
+Known gaps (Alpha): Code & Text and Audio have no Keyboard shortcuts list, so the key is
+shown only in the button's tooltip; Music's two right-click-only bar rows and PDF's page and
+picture right-click rows are inline markup with no model and are not listed; Next and
+Previous page in the artboard have no control; controls in the SVG Layers, Bones and
+Swatches panels, Music's per-track controls and the 3D picture group (3D is off) are not
+listed.
+
+## Search quality
+
+- **Fields matched:** the name in the interface language, the English name, and the
+  aliases in both languages.
+- **Aliases** are keyed by command id in one file per editor,
+  `packages/ui/src/command-search/aliases/<lang>/<editor>.ts` (English written by us; other
+  languages translated later, Translation process in i18n.md), each value a comma-separated
+  list: `'image.rotate': 'turn, angle, tilt'`. Only the open editor's English file and its
+  interface language's file load.
+- **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
+  Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
+  the trailing "…" dropped. Japanese voiced marks stay.
+- **Ranking**, best first: exact match; prefix of the whole name; every query word a prefix
+  of a word of the name in order (word prefix); substring (CJK has no spaces, so this is how
+  Chinese and Japanese match); a fuzzy subsequence whose first letter starts a word and
+  which skips at most one and a half letters per query letter, scored down by the skips. The name in the interface language counts a little more than the English
+  name, and either more than an alias. Recently used results get a small boost (the last
+  eight per editor, kept in `localStorage` where it is available). Ties keep the editor's
+  order. At most 50 rows show.
+
+## Strings
+
+All new strings are in lazy dictionaries, `packages/ui/src/command-search/locales/<lang>.ts`,
+English as the source, loaded with the popover. The button's name in English ships with the
+quick-access group; in another language the button loads its dictionary the first time it is
+pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
+`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`.
+The aliases are translated with them (the TR12 package).
+
+## Acceptance (test names)
+
+Unit and component tests:
+
+- `matcher ranks exact, prefix, word prefix, substring, then fuzzy`
+  (`packages/ui/tests/command-search-match.test.ts`)
+- `matcher ignores case and accents and matches CJK by substring`
+- `matcher matches English names and aliases in both languages`
+- `recently used results rank first among equals`
+- `the popover lists results with name, path, shortcut and a dimmed disabled reason`
+  (`packages/ui/tests/command-search.test.ts`; the File menu's rows and quick access are in
+  the index too)
+- `arrow keys move through results; Enter or a click anywhere on a row reveals it` (a
+  submenu row, a toolbar button and a File menu row; nothing runs)
+- `Escape and a press outside close the popover`
+- `acting on a shortcut-only or context-menu command shows a note and runs nothing`
+- `menuBarCommands lists every row and submenu row with its path and names rows without a command`
+- `Search commands is the last quick-access button with its name and key`
+- `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not` (nor from a
+  modal dialog)
+- `Control-Command-U opens the search on macOS; Option-Q does not`
+- `the reveal pulses with an accent outline and respects reduced motion`
+- `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
+  `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`
+  (`packages/ui/tests/command-search-dom.test.ts`)
+- `every alias key is a command id and the alias files have no empty entries`
+  (`packages/ui/tests/command-search-aliases.test.ts`)
+- `every alias key is a command id and the alias files have no empty entries`
+- Per editor (`<editor>: every searchable command can be located in the UI`, in each
+  editor's tests): every command of the adapter has a non-empty id and name and a path;
+  ids are unique; `reveal(id)` returns a connected element carrying that command id; every
+  alias key of the editor is one of its command ids. A command added without a locatable
+  id fails it.
+- `every editor with quick access passes command search` (`packages/ui/tests/quick-access.test.ts`,
+  reads the sources that draw `QuickAccess`).
+
+End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the artboard's
+four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
+highlighted` for each editor: open with the button and with the key,
+type a query, press Enter, the target is visible, focused and carries the highlight, and
+nothing ran (the document is unchanged).

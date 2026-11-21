@@ -25,4 +25,5 @@ export default {
   scMerge: 'Gabungkan kotak teks yang dipilih',
   scDeleteText: 'Padam teks atau imej yang dipilih',
   scLeave: 'Batalkan pilihan atau keluar daripada penyuntingan teks',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

@@ -124,6 +124,7 @@
         disabled={pictureDisabled}
         data-tip={t('ribbonCropTip')}
         data-command="picture.ribbonCrop"
+        aria-label={t('ribbonCrop')}
         onclick={() => open('crop')}
       >
         <span class="rb-big-icon"><Icon kind="Crop" size={28} /></span><span>{t('ribbonCrop')}</span
@@ -134,6 +135,7 @@
         disabled={pictureDisabled}
         data-tip={t('ribbonReplacePictureTip')}
         data-command="picture.ribbonReplacePicture"
+        aria-label={t('ribbonReplacePicture')}
         onclick={replace}
       >
         <span class="rb-big-icon"><Icon kind="ReplacePicture" size={28} /></span><span
@@ -141,10 +143,18 @@
         >
       </button>
       <div class="rb-col">
-        <button class="rb-small" disabled={pictureDisabled} onclick={() => actions.rotate(90)}
+        <button
+          class="rb-small"
+          disabled={pictureDisabled}
+          data-command="picture.ribbonRotateRight"
+          onclick={() => actions.rotate(90)}
           ><Icon kind="RotateRight" size={18} /><span>{t('ribbonRotateRight')}</span></button
         >
-        <button class="rb-small" disabled={pictureDisabled} onclick={() => actions.rotate(-90)}
+        <button
+          class="rb-small"
+          disabled={pictureDisabled}
+          data-command="picture.ribbonRotateLeft"
+          onclick={() => actions.rotate(-90)}
           ><Icon kind="RotateLeft" size={18} /><span>{t('ribbonRotateLeft')}</span></button
         >
       </div>
@@ -154,6 +164,7 @@
           class:active={props.formatState.imageFlipH}
           aria-pressed={props.formatState.imageFlipH}
           disabled={pictureDisabled}
+          data-command="picture.ribbonFlipH"
           onclick={() => actions.flip('h')}
           ><Icon kind="FlipH" size={18} /><span>{t('ribbonFlipH')}</span></button
         >
@@ -162,6 +173,7 @@
           class:active={props.formatState.imageFlipV}
           aria-pressed={props.formatState.imageFlipV}
           disabled={pictureDisabled}
+          data-command="picture.ribbonFlipV"
           onclick={() => actions.flip('v')}
           ><Icon kind="FlipV" size={18} /><span>{t('ribbonFlipV')}</span></button
         >
@@ -176,6 +188,7 @@
             <Dropdown
               value={props.formatState.imageWrap ?? ''}
               ariaLabel={t('ribbonWrapText')}
+              command="picture.ribbonWrapText"
               {disabled}
               options={WRAP_OPTIONS.map((option) => ({
                 value: option.value ?? '',
@@ -197,6 +210,7 @@
           {disabled}
           data-tip={t(label)}
           aria-label={t(label)}
+          data-command={`picture.align-${value}`}
           onclick={() => actions.align(value)}><Icon kind={icon} /></button
         >
       {/each}
@@ -215,6 +229,7 @@
                 min={PICTURE_TWIPS_MIN}
                 max={PICTURE_TWIPS_MAX}
                 ariaLabel={t('ribbonPicHeight')}
+                command="picture.ribbonPicHeight"
                 lang={props.lang}
                 {disabled}
                 onFocus={() => {
@@ -231,6 +246,7 @@
                 min={PICTURE_TWIPS_MIN}
                 max={PICTURE_TWIPS_MAX}
                 ariaLabel={t('ribbonPicWidth')}
+                command="picture.ribbonPicWidth"
                 lang={props.lang}
                 {disabled}
                 onFocus={() => {
@@ -243,12 +259,20 @@
         {/key}{/key}{/key}
     <div class="table-tool-row">
       <label class="table-tool-check"
-        ><input type="checkbox" bind:checked={lockAspect} {disabled} />{t(
-          'ribbonLockAspectRatio',
-        )}</label
+        ><input
+          type="checkbox"
+          data-command="picture.ribbonLockAspectRatio"
+          aria-label={t('ribbonLockAspectRatio')}
+          bind:checked={lockAspect}
+          {disabled}
+        />{t('ribbonLockAspectRatio')}</label
       >
-      <button data-tip={t('ribbonResetSizeTip')} disabled={disabled || resetting} onclick={reset}
-        >{t('ribbonResetSize')}</button
+      <button
+        data-tip={t('ribbonResetSizeTip')}
+        data-command="picture.ribbonResetSize"
+        aria-label={t('ribbonResetSize')}
+        disabled={disabled || resetting}
+        onclick={reset}>{t('ribbonResetSize')}</button
       >
     </div>
     <div class="ribbon-group-label">{t('ribbonGroupSize')}</div>

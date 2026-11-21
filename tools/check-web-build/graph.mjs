@@ -10,9 +10,14 @@ const editorCode =
   /apps\/(?:docs|sheets|pdf|code|music|svg)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
-export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+// owner 2026-11-20: command search (1664 → 1665 KiB: the quick-access Search commands button
+// with its key handler and the ribbon's command ids and labels, measured 1,704,016 B)
+export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 /** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
-export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+// owner 2026-11-20: command search (946 → 947.5 KiB: the quick-access Search commands button
+// with its key handler and the ribbon's data-command ids, measured 946.7 KiB on the tip of
+// 2026-11-21; the search loads on use)
+export const DOCS_FIRST_OPEN_BROTLI = 947.5 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.

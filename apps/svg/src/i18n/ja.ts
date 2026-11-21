@@ -389,6 +389,7 @@ export default {
   'shortcuts.group.timeline': 'タイムライン',
   'shortcuts.group.path': 'パス',
   'shortcuts.open': 'キーボードショートカットを開く',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '元に戻す',
   'shortcuts.redo': 'やり直し',
   'shortcuts.save': 'プロジェクトを保存',

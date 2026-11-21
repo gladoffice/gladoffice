@@ -25,4 +25,5 @@ export default {
   scMerge: 'دمج مربعات النص المحددة',
   scDeleteText: 'حذف النص أو الصورة المحددة',
   scLeave: 'إلغاء التحديد أو الخروج من تحرير النص',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

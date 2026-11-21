@@ -59,6 +59,14 @@
     }
   })
 
+  // the trigger says it opens a popup, and whether it is open (command search leaves such a
+  // trigger out of Run: its click only opens what holds the choices, command-search.md)
+  $effect(() => {
+    const trigger = anchor?.firstElementChild
+    if (!trigger) return
+    trigger.setAttribute('aria-haspopup', 'true')
+    trigger.setAttribute('aria-expanded', String(open))
+  })
   $effect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {

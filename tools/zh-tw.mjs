@@ -50,6 +50,7 @@ export const SOURCES = [
   'packages/cutout/src/locales/zh.ts',
   'packages/tts-ui/src/locales/zh.ts',
   'packages/image-editor/src/locales/zh.ts',
+  'packages/ui/src/command-search/locales/zh.ts',
   'packages/image-editor/src/library/locales/zh.ts',
   'apps/web/src/settings/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',

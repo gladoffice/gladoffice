@@ -141,6 +141,8 @@
     bind:this={buttons[label]}
     class="rb-big"
     data-reference-command={label}
+    data-command={`references.${label.replace(/^ribbon/, '')}`}
+    aria-label={t(label)}
     disabled={!writable}
     data-tip={t(tip)}
     aria-expanded={menu ? props.dropdown === menu : undefined}
@@ -199,8 +201,10 @@
                     if (current) insertReferenceCitation(props.editor, current)
                   }, true)}>{citationText(source)} {source.title.slice(0, 12)}</button
               >{/each}
-            <button disabled={!writable} onclick={() => openDialog('source')}
-              >{t('ribbonAddNewSource')}</button
+            <button
+              disabled={!writable}
+              data-command="references.add-source"
+              onclick={() => openDialog('source')}>{t('ribbonAddNewSource')}</button
             >
           </div>{/if}
       </div>
@@ -211,11 +215,14 @@
       <div class="rb-split-wrap">
         {@render big('ribbonIndex', 'ribbonIndexTip', 'Index', () => toggle('index'), 'index')}
         {#if props.dropdown === 'index'}<div data-rb-panel="" class="layout-menu">
-            <button disabled={!writable} onclick={() => openDialog('index')}
-              >{t('ribbonMarkEntry')}</button
+            <button
+              disabled={!writable}
+              data-command="references.mark-entry"
+              onclick={() => openDialog('index')}>{t('ribbonMarkEntry')}</button
             >
             <button
               disabled={!writable}
+              data-command="references.insert-index"
               onclick={() =>
                 command(() => insertReferencesIndex(props.editor, t, props.lang), true)}
               >{t('ribbonInsertIndex')}</button

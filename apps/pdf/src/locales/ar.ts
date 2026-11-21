@@ -202,6 +202,7 @@ export default {
   'status.fitWidth': 'ملاءمة العرض',
   'status.fitWidthHeight': 'ملاءمة العرض والارتفاع',
   'status.shortcuts': 'اختصارات لوحة المفاتيح',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'كلمة المرور مطلوبة',
   'dialogs.password.body': '“{name}” محمي. أدخل كلمة المرور لفتحه.',
   'dialogs.password.wrong': 'كلمة المرور غير صحيحة. حاول مرة أخرى.',

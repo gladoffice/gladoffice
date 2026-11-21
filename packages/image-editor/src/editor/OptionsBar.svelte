@@ -76,7 +76,8 @@
           class="pe-text-button"
           title={`${ed.t(def.name)}${keys}`}
           onclick={() => void startMode(ed, def)}
-          data-pe-mode={def.id}>{ed.t(def.name)}</button
+          data-pe-mode={def.id}
+          data-command="image.mode.{def.id}">{ed.t(def.name)}</button
         >
       {/if}
     {/each}

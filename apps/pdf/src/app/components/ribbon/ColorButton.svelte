@@ -25,6 +25,7 @@
   <input
     data-testid={testId}
     data-command={command}
+    aria-label={label}
     type="color"
     class="sr-only"
     value={value ?? '#000000'}

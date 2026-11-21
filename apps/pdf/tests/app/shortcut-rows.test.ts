@@ -16,11 +16,14 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8'
 const viewer = read('src/app/hooks/keyboardShortcuts.ts');
 const editor = read('src/app/editor/hooks/editorKeyboardShortcuts.ts');
 const shell = read('../web/src/shell-keys.ts');
+const search = read('../../packages/ui/src/command-search/button.ts');
 
 type Evidence =
   | { viewer: string }
   | { editor: string }
   | { shell: string }
+  /** quick access's Search commands key, caught before the editor's handlers */
+  | { search: string }
   /** the page keys: navigationAction acts on the key */
   | { nav: KeyboardEventInit };
 
@@ -56,6 +59,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   hand: [{ viewer: "e.key === 'h') view.setTool('hand')" }],
   select: [{ viewer: "e.key === 'v') view.setTool('select')" }],
   escape: [{ viewer: "e.key === 'Escape'" }],
+  'search-commands': [{ search: "event.code === 'KeyQ'" }, { search: "event.code === 'KeyU'" }],
   duplicate: [{ editor: "case 'd':" }],
   'select-all': [{ editor: "case 'a':" }],
   merge: [{ editor: "case 'm':" }],
@@ -67,6 +71,7 @@ function holds(evidence: Evidence): boolean {
   if ('viewer' in evidence) return viewer.includes(evidence.viewer);
   if ('editor' in evidence) return editor.includes(evidence.editor);
   if ('shell' in evidence) return shell.includes(evidence.shell);
+  if ('search' in evidence) return search.includes(evidence.search);
   const event = new KeyboardEvent('keydown', evidence.nav);
   return (
     navigationAction(event, {

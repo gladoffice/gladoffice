@@ -92,7 +92,12 @@
 
 <Popover width={240}>
   {#snippet trigger(open)}
-    <IconBtn data-toolbar-change-shape label={t('Change shape')} active={open}>
+    <IconBtn
+      data-toolbar-change-shape
+      data-command="toolbar.shape.Change shape"
+      label={t('Change shape')}
+      active={open}
+    >
       <Icon icon={Shapes} size={15} />
     </IconBtn>
   {/snippet}
@@ -160,7 +165,7 @@
 <PictureFillPopover {els} {ids} />
 <Popover width={264}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Shape styles')} active={open}>
+    <IconBtn label={t('Shape styles')} data-command="toolbar.shape.Shape styles" active={open}>
       <Icon icon={PaintRoller} size={15} />
     </IconBtn>
   {/snippet}
@@ -194,7 +199,7 @@
 
 <Popover width={248}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Border')} active={open}>
+    <IconBtn label={t('Border')} data-command="toolbar.shape.Border" active={open}>
       <Icon icon={Brush} size={15} />
     </IconBtn>
   {/snippet}

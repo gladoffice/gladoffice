@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': '너비에 맞추기',
   'status.fitWidthHeight': '너비와 높이에 맞추기',
   'status.shortcuts': '바로 가기 키',
+  'status.bar': 'Status bar',
   'dialogs.password.title': '암호 필요',
   'dialogs.password.body': '"{name}" 파일은 보호되어 있습니다. 열려면 암호를 입력하세요.',
   'dialogs.password.wrong': '암호가 올바르지 않습니다. 다시 시도하세요.',

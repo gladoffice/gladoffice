@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': '幅に合わせる',
   'status.fitWidthHeight': '幅と高さに合わせる',
   'status.shortcuts': 'キーボードショートカット',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'パスワードが必要です',
   'dialogs.password.body': '「{name}」は保護されています。開くにはパスワードを入力してください。',
   'dialogs.password.wrong': 'パスワードが正しくありません。もう一度お試しください。',

@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': 'Přizpůsobit šířce',
   'status.fitWidthHeight': 'Přizpůsobit šířce a výšce',
   'status.shortcuts': 'Klávesové zkratky',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Vyžadováno heslo',
   'dialogs.password.body': 'Soubor „{name}“ je chráněn. Zadejte heslo pro jeho otevření.',
   'dialogs.password.wrong': 'Heslo není správné. Zkuste to znovu.',

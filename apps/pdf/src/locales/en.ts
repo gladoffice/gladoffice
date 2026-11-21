@@ -202,6 +202,7 @@ export const en = {
   'status.fitWidth': 'Fit width',
   'status.fitWidthHeight': 'Fit width & height',
   'status.shortcuts': 'Keyboard shortcuts',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Password required',
   'dialogs.password.body': '"{name}" is protected. Enter the password to open it.',
   'dialogs.password.wrong': 'The password is incorrect. Try again.',

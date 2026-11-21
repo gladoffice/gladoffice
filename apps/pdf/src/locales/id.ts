@@ -203,6 +203,7 @@ export default {
   'status.fitWidth': 'Sesuaikan lebar',
   'status.fitWidthHeight': 'Sesuaikan lebar dan tinggi',
   'status.shortcuts': 'Pintasan keyboard',
+  'status.bar': 'Status bar',
   'dialogs.password.title': 'Kata sandi diperlukan',
   'dialogs.password.body': '"{name}" dilindungi. Masukkan kata sandi untuk membukanya.',
   'dialogs.password.wrong': 'Kata sandi salah. Coba lagi.',

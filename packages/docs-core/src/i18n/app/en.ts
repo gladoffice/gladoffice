@@ -19,6 +19,7 @@ export const en = {
   appScAlignRight: 'Align Right',
   appScJustify: 'Justify',
   appScClearPara: 'Clear Paragraph Formatting',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Hanging Indent',
   appScHangingIndentOff: 'Remove Hanging Indent',
   appScMoveUp: 'Move Paragraph Up',

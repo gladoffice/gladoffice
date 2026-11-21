@@ -19,6 +19,7 @@ export const ms = {
   appScAlignRight: 'Jajar Kanan',
   appScJustify: 'Jajar Penuh',
   appScClearPara: 'Kosongkan Pemformatan Perenggan',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Inden Tergantung',
   appScHangingIndentOff: 'Buang Inden Tergantung',
   appScMoveUp: 'Alih Perenggan ke Atas',
