@@ -6,13 +6,14 @@
  */
 import { mulberry32 } from '../animation/random'
 import type { ResolvedLayer } from './params'
+import { gridPoints } from './grid'
 
 const TAU = Math.PI * 2
 const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 
 /** what each strand or speck of a layer draws from the seed, made once per layer */
-interface LayerSeeds {
+export interface LayerSeeds {
   /** per item: a wave amplitude factor (0.86–1.14) */
   amp: Float32Array
   /** per item: 0–1, a second free choice (spin speed, blast reach, twinkle phase) */
@@ -124,6 +125,7 @@ export function strandPoints(
   const M = layer.points
   const v = n > 1 ? i / (n - 1) - 0.5 : 0
   const rev = strandReveal(layer, i, n)
+  if (layer.form === 'grid') return gridPoints(layer, i, n, rev, seconds, out, along)
   const phi = layer.phase + layer.flow * seconds
   const spin = layer.spin + layer.turn * RAD * seconds
   const k1 = 0.0042 * layer.freq

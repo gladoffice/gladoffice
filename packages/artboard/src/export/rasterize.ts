@@ -93,7 +93,17 @@ export async function mountRenderedPage(
   // a living picture's still is drawn first, so the page shows it at once (living-photo.md)
   if (FEATURE_LIVING) await livingStills(page)
   // a light field without a fresh poster draws its still moment as it mounts: its drawing first
-  if (hasLightField(page)) await import('../lightfield/draw')
+  if (hasLightField(page)) {
+    await import('../lightfield/draw')
+    // its targets sampled now, so the picture draws them as it mounts
+    const { sampleField } = await import('../lightfield/sample')
+    const jobs: Promise<unknown>[] = []
+    forEachElement(
+      page,
+      (el) => void (el.type === 'lightfield' && jobs.push(sampleField(el.field))),
+    )
+    await Promise.all(jobs)
+  }
   // an animated SVG picture shows its un-animated drawing, in every browser alike; an SVG
   // picture's text carries its fonts, which an image cannot see on the page
   const drawn = await fontedPage(stillPage(page))

@@ -67,6 +67,59 @@ describe('light field ops', () => {
     ).not.toBeNull()
   })
 
+  it('addLightField takes dust sampled from a text that flows and converges onto another', () => {
+    const dust = {
+      kind: 'dust',
+      count: 30000,
+      from: { text: 'NORTHWIND', font: 'Inter', weight: 700, size: 252 },
+      to: { text: 'HALCYON', weight: 600, size: 190, tracking: 54 },
+      curl: 300,
+      swirl: -420,
+      radius: 380,
+      trail: 0.1,
+      stagger: 0.5,
+      spiral: 1.5,
+    }
+    const { doc } = run(video(), [
+      {
+        op: 'addLightField',
+        page: 0,
+        id: 'lf',
+        field: {
+          layers: [dust],
+          keys: {
+            'layers.0.converge': [
+              { at: 4300, value: 0 },
+              { at: 7000, value: 1 },
+            ],
+            'layers.0.front': [
+              { at: 2000, value: -1100 },
+              { at: 3550, value: 1100 },
+            ],
+          },
+        },
+      },
+    ])
+    expect(fieldOf(doc).field.layers[0]).toEqual(dust)
+    expect(Object.keys(fieldOf(doc).field.keys!)).toEqual(['layers.0.converge', 'layers.0.front'])
+    // a picture comes as a data URL only; the flow's shape is never keyed
+    const web = { ...dust, to: { picture: 'https://example.com/logo.png' } }
+    expect(
+      refused(video(), { op: 'addLightField', page: 0, field: { layers: [web] } })?.error,
+    ).toMatch(/picture|to/)
+    const keyed = run(video(), [
+      { op: 'addLightField', page: 0, id: 'lf', field: { layers: [dust] } },
+    ]).doc
+    expect(
+      refused(keyed, {
+        op: 'keyLightField',
+        id: 'lf',
+        path: 'layers.0.curl',
+        keys: [{ at: 0, value: 1 }],
+      })?.error,
+    ).toMatch(/not a number of this light field/)
+  })
+
   it('setLightField replaces the fields given, merges the camera and drops keys of a gone layer', () => {
     const { doc } = run(video(), [
       {

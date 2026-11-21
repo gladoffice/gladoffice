@@ -2248,12 +2248,12 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
 - **The element.** `LightFieldElement` (`type: 'lightfield'`, `types-lightfield.ts`): a box
   like any element (selected, moved, resized, rotated, timed, animated) holding a `field`:
   `layers` (at most 8), a `camera`, `bloom`, `exposure`, `flash`, a `background` colour
-  (absent: see-through), a `seed`, a `still` moment and `keys`. Only the video ops add one
-  (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
+  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment
+  and `keys`. Only the video ops add one (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
   shows its picture. Its name in the UI: "Light field" (the only new string).
 - **Layers.** `strands` (`count` strands of `points` points, drawn as lines), `dust`
   (`count` seeded specks) and `glow` (a soft round light at a point). A strands layer's
-  `form` is one of four formulas (`lightfield/forms.ts`), each a pure function of the
+  `form` is one of five formulas (`lightfield/forms.ts`), each a pure function of the
   strand, the point along it, the layer's numbers and the seconds:
   - `ribbon`: strands side by side across `spread`, `length` long, waving (`amp`, `freq`,
     `phase`, `flow`, `phaseSpread`) and twisting about their length (`twist`, `spin`); seen
@@ -2265,7 +2265,21 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
     the centre `depth` behind;
   - `rings`: orbit rings of `radius` (the rings fill `spread` of it) whose planes lean
     apart by `tilt`, each turning at its own seeded speed (`turn`), waving round (`wobble`);
-    with `tilt` 0 and `radius` keyed up from 0 they burst out to a ring.
+    with `tilt` 0 and `radius` keyed up from 0 they burst out to a ring;
+  - `grid` (`lightfield/grid.ts`): a straight-line wireframe tube along z with a rectangular
+    cross-section, `spread` half its width and `radius` half its height, `length` half its
+    length. Of its `count` strands, `freq` rings a 1000 units (`round(2 × length × freq /
+    1000)`, at most `count` − 4) are cross rings (closed rectangles, corners kept) evenly
+    along z; the rest are straight longitudinal lines spread evenly round the rectangle's
+    four walls from a corner, by its written size (keyed `spread` and `radius` move the
+    walls and their lines with them: the floor keeps its lines as it narrows; 68 strands,
+    640 × 360, `length` 2680, `freq` 3.36: 50 lines and 18 rings, as film 01). The rings travel `phase` + `flow` × seconds units towards +z
+    and come back at the far end (one ring gap apart, fading in and out within 170 units of
+    either end), so `phase` keyed with the camera's speed curve is the rush; `reveal`
+    scales the cross-section (0: every line on the axis, seen end on a dot), `spin` and
+    `turn` turn it about z; `amp`, `twist`, `wobble` are not read. Keying `spread` down
+    squeezes it into a slit (then key `alpha` down too, about 0.22 + 0.78 × share^0.7, as
+    the lines pile up).
   Every form takes `reveal`, `stagger` (each strand's reveal lags the one before),
   `gather` (everything drawn into the layer's centre: converge to a point), `blast`
   (thrown out from it), the layer's centre `x y z` and turn `rx ry rz`. Dust lies in a
@@ -2273,6 +2287,40 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   Colours: 1 to 8 stops spread over the strands (or specks). A strand's light fades at its
   ends and close to the camera; its width follows its depth. Every ninth strand is brighter
   (the "hero" strands of the reference film).
+- **Sampled targets, converge, flow and trails** (dust; `lightfield/targets.ts`, `flow.ts`,
+  `specks.ts`, `sample.ts`). A dust layer's `from` and `to` are descriptions, never code: a
+  text (`text`, `font` (absent Inter), `weight`, `size` and `tracking` in units) or a picture
+  or SVG already in the document as a data URL (`picture`, its opaque pixels, in a box of
+  `width` × `height` units, absent 540 high), its ink centred `x y` units from the layer's
+  centre, flat, facing the default camera. The page samples each one where fonts and pictures
+  are at hand (the stage, the element's picture, the export's page side: `sampleField`): the
+  mask drawn on a canvas, then a jittered grid over it (cell √(area / count), one seeded point
+  a cell kept by the mask's alpha), made exactly `count` points, sorted by x, cached by the
+  description and the count. The points reach the drawing as data (`FieldSamples`; in an
+  export inside the clip view the worker takes, as Float32Arrays); the drawing never samples.
+  The specks lie on their samples of `from` (instead of `shape`); `converge` (0 to 1, keyed)
+  brings each one from its place (after flow, scatter and the layer's moves) onto a sample of
+  `to`, the leftmost speck to the leftmost sample, on a closing spiral of `spiral` radians,
+  each speck's start lagging by its target's x as `stagger` says (left to right); a speck with
+  a target takes its colour by the target's x. A seeded flow carries the specks: curl noise of
+  `curl` units a second (its rms), largest whirl `curlScale`, `octaves` 1 to 3, plus a `swirl`
+  about the layer's centre (units a second at `radius`, on an ellipse 1.6 times as wide as
+  tall, negative clockwise) and a soft rim beyond 1.35 radii that draws them back. Each speck's
+  path through it is worked out once (RK2, a knot every sixth of a flow second, cached; at most
+  about 32 MB a layer, then it holds) and read with Catmull-Rom at its flow time: the integral
+  of the keyed `wind` since the keyed `front` (an x in units) passed its x, so the same moment
+  always gives the same places with no state kept between frames; specks right of the front
+  are not drawn yet. `scatter` lets each speck wander off its path (a cloud, not a ribbon).
+  `trail` seconds of each speck's path are drawn behind it (its place that much earlier, so
+  the length follows its speed), fading out; a trail longer than 18 px spreads the same light.
+  `curl`, `curlScale`, `swirl` and `octaves` shape the paths and are never keyed.
+- **Dust is drawn into a float buffer**: every speck a square of its size added with its
+  coverage of each pixel (as `fillRect` would), each trail a dot a pixel back along it, into a
+  Float32 buffer over the box the specks light, written with one `putImageData` and added to
+  the layer. Measured at 1080p against a `fillRect` a speck and a stroke a trail: 30 000 specks
+  with trails about 3 times faster, without trails about 1.5 times, 8 000 still faster; at
+  4 000 specks or fewer without trails (the orbit recipe's 3 000 shell lights the whole frame,
+  which the buffer would write) a `fillRect` each stays, as cheap or cheaper there.
 - **Camera.** A perspective camera at `x y z` looking at `tx ty tz` with a vertical `fov`
   and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
   origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
@@ -2296,6 +2344,34 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
   the preview, the editor and every export.
+- **Ink** (`blend: 'ink'`; absent `light`): a light field drawn on a pale ground (a paper
+  page, film 05's glass fibres on #e7e3e2), where added light washes pale colours to white
+  and multiply turns them black. Its layers are drawn normal-over (`source-over`, never
+  `lighter`), each piece's alpha capped at 0.6 (hero strands and `exposure` included), and
+  no bloom; its `background`, `flash` and keys are as for light (depth of field's softer
+  layers are laid over the same way).
+- **Depth of field** (`lightfield/dof.ts`, the camera's `focus` and `aperture`, both keyed:
+  `camera.focus`, `camera.aperture`). `focus` is the distance from the camera that is sharp
+  (default 1400); `aperture` the blur, in px of a 1080 px frame, of light far behind it
+  (0 to 200, default 0). Light `d` from the camera has a circle of confusion of
+  `aperture × |d − focus| / d` px, so nearer light blurs more. Each strand piece (by its
+  middle's depth) and each speck goes into one of three blur classes: sharp (the full-size
+  layer, as without depth of field), soft (circle 6 px: a layer half the size) and very
+  soft (circle 0.7 × aperture, from 18 to 64 px: a quarter the size). A piece in the middle
+  half of the way between two classes' circles is drawn in both, its light split by weight,
+  so nothing pops as the focus moves. Strokes stay per strand: a strand's runs go to the
+  class of their piece, each class's runs merged as on the sharp layer. Each smaller layer
+  is blurred once (σ its circle over 3) and added to the sharp layer before the bloom. A
+  speck whose circle is over 1.5 px is a bokeh: a round sprite (a flat disc with a faint
+  bright rim) of diameter `hypot(size, circle)` on the half-size layer, its alpha spread so
+  its light stays the square speck's (a small one, up to 6 px, a square there, rounded by
+  the blur); its colour in eighths of the palette, one pre-drawn sprite each. Glows are
+  drawn as they are. With `aperture` 0 nothing of it runs and the frame is drawn exactly as
+  without it. Cost: at most three blur classes (the lesson of a six-layer depth of field
+  whose stroke batches multiplied), never over 3 times the frame without it (measured at
+  1080p, mean over frames: silk with a rack focus 0.8 times, with its pieces split between
+  classes 1.2 times, the orbit field 1.6 times, a 12 000-speck dust disc with bokeh 1.6
+  times; the most for one frame 1.9 times).
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
   numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
@@ -2309,6 +2385,11 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   loads the drawing with `import()` when the scene shown has a light field, puts a canvas
   over the element (its size on the stage times the device pixel ratio, at most 2048 a side)
   and draws it at the element's clock for the stage's time on every seek and while playing.
+- **Frame renders** (the CLI's `render --time` and `--every`, the guide's frame-check loop):
+  each light field is drawn at its clock for the frame's moment with the stage's drawing
+  (`stageLightFields`, waiting with `settled()` for the drawing and its samples), as the
+  export draws it, never its still picture. Acceptance (`packages/cli/tests/render-time.test.ts`):
+  `render --time draws a light field at its clock, as the export does`.
 - **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
   model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
   size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or
@@ -2320,23 +2401,48 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   field's fields given replace its own; `camera` merges) and `keyLightField` (one number's
   keys by path; null removes them). `design read` lists a light field with its layers' kinds
   and forms. The `video-motion` guide has a section on when to use one (hero, abstract, light
-  and energy shots; never behind text that must be read) with three recipes with numbers:
-  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
+  and energy shots; never behind text that must be read) with recipes with numbers:
+  silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring,
+  the grid tunnel (unfold from a dot, rush, squeeze to a slit) and rack focus (depth of
+  field), with a line on ink.
 - **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
   about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
-  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s).
+  (the silk recipe, 26 400 points: about 0.45 s a 1080p frame; the orbit field about 0.2 s;
+  the grid rush, 68 × 29 points but about 650 strokes as its lines fade with depth: about
+  0.15 s; the word-to-word recipe, 30 000 specks flowing with trails, about 0.05 to 0.13 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
-  export and the element's picture load `lightfield/draw.ts` with `import()`
+  export and the element's picture load `lightfield/draw.ts` (with `specks.ts`, `flow.ts`)
+  and `sample.ts` with `import()`
   (`tools/check-web-build.mjs`).
 
 Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capped and its
 keys kept to known paths`, `a keyframed number eases between its keys and holds outside them`;
 (`lightfield/forms.test.ts`) `each form puts its strands where its formula says`,
 `gather draws a layer into its centre and reveal 0 is a point`;
+(`lightfield/grid.test.ts`) `a grid's lines lie on its rectangle's walls and its rings are
+closed rectangles`, `a grid's rings travel with phase and come back at the far end`, `a grid
+unfolds from a dot and squeezes to a slit`;
 (`lightfield/draw.test.ts`) `the same moment draws the same frame` (the canvas calls hashed),
-`a light field draws with lighter and two bloom levels`;
+`a light field draws with lighter and two bloom levels`, `ink never uses lighter, draws no
+bloom and caps its alpha`, `aperture 0 draws exactly as without
+depth of field`, `depth of field draws out-of-focus light on two smaller layers, each blurred
+once`; (`lightfield/dof.test.ts`) `the circle of confusion is 0 at the focus and grows away from
+it, faster in front`, `a piece between two blur classes is split by weight, and only near the
+middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
+(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
 (`components/video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
-element's clock over its box`; (`export/video/lightfield.test.ts`) `a light field in a video
+element's clock over its box`, `the preview stage samples a light field's targets before
+drawing it`; (`lightfield/targets.test.ts`) `a target is sampled on a jittered grid into exactly
+n points sorted by x`, `a target is a text or a picture data URL, never a web address`,
+`converge brings each speck onto its target left to right on a closing spiral`, `a dust layer's
+specks lie on their samples of from and converge onto those of to`; (`lightfield/flow.test.ts`)
+`curl is the flow’s rms speed and a positive swirl turns counterclockwise`, `the same moment
+gives the same places, however the paths were worked out`, `wind keys integrate into flow time
+and the front releases specks left to right`; (`lightfield/specks.test.ts`) `specks and their
+trails are added into one buffer over the box they light, written once`;
+(`export/video/lightfield.test.ts`) `a light field's targets are sampled on the page and cross
+to the worker as points`; (`agent/video-lightfield.test.ts`) `addLightField takes dust sampled
+from a text that flows and converges onto another`; (`export/video/lightfield.test.ts`) `a light field in a video
 is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLightField adds
 a light field filling the scene`, `keyLightField refuses an unknown path and clamps values`;
 (`e2e/web/video-lightfield.spec.ts`) `a light field plays in a video and the exported MP4's

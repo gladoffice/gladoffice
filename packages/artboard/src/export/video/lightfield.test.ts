@@ -5,12 +5,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const state = vi.hoisted(() => ({
-  drawn: [] as { ms: number; width: number; height: number }[],
+  drawn: [] as { ms: number; width: number; height: number; samples?: unknown }[],
   framed: [] as (number | null)[],
 }))
 vi.mock('../../lightfield/draw', () => ({
-  drawField: (_ctx: unknown, _field: unknown, ms: number, width: number, height: number) => {
-    state.drawn.push({ ms, width, height })
+  drawField: (
+    _ctx: unknown,
+    _field: unknown,
+    ms: number,
+    width: number,
+    height: number,
+    _make: unknown,
+    samples?: unknown,
+  ) => {
+    state.drawn.push({ ms, width, height, ...(samples ? { samples } : {}) })
   },
 }))
 vi.mock('./draw', () => ({
@@ -26,7 +34,7 @@ vi.mock('./draw', () => ({
 
 import type { ArtboardDocument, CanvasElement, LightFieldElement, Page } from '../../types'
 import { createDocument, createPage, createShape } from '../../utils/factory'
-import { lightFieldClip, lightFieldReader } from '../../lightfield/clip'
+import { lightFieldClip, lightFieldReader, needsSamples } from '../../lightfield/clip'
 import { planVideo } from './plan'
 import { splitLayers } from './split'
 import { sampleAt } from './scene'
@@ -133,6 +141,24 @@ describe('light fields in the video export', () => {
       { ms: 500, width: 640, height: 360 },
       { ms: 1250, width: 640, height: 360 },
     ])
+    reader.close()
+  })
+
+  it("a light field's targets are sampled on the page and cross to the worker as points", async () => {
+    const el = field()
+    expect(needsSamples(el.field)).toBe(false)
+    const targeted = field({
+      field: { layers: [{ kind: 'dust', count: 2, from: { text: 'OLD' }, to: { text: 'NEW' } }] },
+    })
+    expect(needsSamples(targeted.field)).toBe(true)
+    const clip = { ...lightFieldClip(targeted, 1), samples: { k: new Float32Array([1, 2, 3, 4]) } }
+    // a typed array survives the trip to the worker
+    expect(structuredClone(clip)).toEqual(clip)
+    vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
+    state.drawn = []
+    const reader = lightFieldReader(clip)
+    await reader.frame(0.25)
+    expect(state.drawn[0]!.samples).toBe(clip.samples)
     reader.close()
   })
 

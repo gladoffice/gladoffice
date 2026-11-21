@@ -339,6 +339,40 @@ export const LIGHT_FIELD_RECIPES = {
       ],
     },
   ],
+  /** depth of field: a silk ribbon turned so one end is near, the focus pulled from its near end to its far end (scene #070a1c) */
+  rack: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'rack',
+      field: {
+        seed: 8080,
+        camera: { aperture: 30 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'ribbon',
+            amp: 215,
+            spread: 300,
+            phaseSpread: 5.2,
+            twist: 2.1,
+            turn: 31.5,
+            rx: 180,
+            ry: 35,
+          },
+        ],
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'rack',
+      path: 'camera.focus',
+      keys: [
+        { at: 200, value: 900, ease: 'glide' },
+        { at: 1800, value: 2200 },
+      ],
+    },
+  ],
   /** the silk ribbon's next shot: it turns end on into a vortex, twists, the camera flies down it (z with its target tz, or it turns round), then all converges to a point and flares (scene #070a1c) */
   tunnel: [
     {
@@ -601,6 +635,132 @@ export const LIGHT_FIELD_RECIPES = {
       ],
     },
   ],
+  /** film 01's wireframe rush: a pinhole, the grid tube unfolding from a dot, rings rushing past on the camera's speed curve (phase), then squeezed to a slit (scene #000000) */
+  grid: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'grid',
+      field: {
+        seed: 1,
+        bloom: 1,
+        camera: { z: 0, tz: -1000, fov: 62 },
+        layers: [
+          {
+            kind: 'strands',
+            form: 'grid',
+            count: 68,
+            points: 29,
+            spread: 640,
+            radius: 360,
+            length: 2680,
+            freq: 3.36,
+            z: -2920,
+            reveal: 0,
+            alpha: 0,
+            width: 1.5,
+            colors: ['#93b47b', '#b5cfa2', '#e0ead7'],
+          },
+          { kind: 'glow', z: -1000, size: 60, alpha: 0, colors: ['#e0ead7'] },
+        ],
+        keys: {
+          'layers.0.reveal': [
+            { at: 1000, value: 0.012, ease: 'cubic-bezier(0.215,0.61,0.355,1)' },
+            { at: 3600, value: 1 },
+          ],
+          'layers.0.alpha': [
+            { at: 980, value: 0 },
+            { at: 1050, value: 0.8 },
+            { at: 5000, value: 0.8, ease: 'cubic-bezier(0.645,0.045,0.355,1)' },
+            { at: 6500, value: 0.3 },
+          ],
+          'layers.0.spread': [
+            { at: 5000, value: 640, ease: 'cubic-bezier(0.645,0.045,0.355,1)' },
+            { at: 6500, value: 64 },
+          ],
+          'layers.1.alpha': [
+            { at: 500, value: 0 },
+            { at: 1000, value: 0.9, ease: 'cubic-bezier(0.5,0,0.75,0)' },
+            { at: 1900, value: 0 },
+          ],
+          'layers.1.size': [
+            { at: 500, value: 40 },
+            { at: 1000, value: 70 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'grid',
+      path: 'layers.0.phase',
+      keys: [
+        { at: 1000, value: 0, ease: 'cubic-bezier(0.45,0,0.6,0.2)' },
+        { at: 3600, value: 3250, ease: 'cubic-bezier(0.33,0.3,0.67,0.63)' },
+        { at: 5000, value: 7205 },
+        { at: 6000, value: 10355, ease: 'cubic-bezier(0.33,0.36,0.67,0.72)' },
+        { at: 6500, value: 11802 },
+      ],
+    },
+  ],
+  /** film 04: a word blown into specks by a wind front, riding a flow, landing left to right on a new word (night #04060e behind; the old text clipped away by the front) */
+  word: [
+    {
+      op: 'addLightField',
+      page: 0,
+      id: 'word',
+      field: {
+        seed: 404,
+        bloom: 0.55,
+        layers: [
+          {
+            kind: 'dust',
+            count: 30000,
+            from: { text: 'NORTHWIND', font: 'Inter', weight: 700, size: 252, tracking: 4 },
+            to: { text: 'HALCYON', font: 'Inter', weight: 600, size: 190, tracking: 54 },
+            y: 42,
+            colors: ['#78d6ff', '#76a0ff', '#b88aff', '#ff8cba', '#ffc47c'],
+            size: 1.3,
+            alpha: 0.5,
+            twinkle: 0.15,
+            curl: 380,
+            curlScale: 600,
+            swirl: -420,
+            radius: 380,
+            scatter: 120,
+            trail: 0.12,
+            stagger: 0.5,
+            spiral: 1.5,
+          },
+        ],
+        keys: {
+          'layers.0.front': [
+            { at: 2000, value: -1100 },
+            { at: 3550, value: 1100 },
+          ],
+          'layers.0.wind': [
+            { at: 1900, value: 0, ease: 'cubic-bezier(0.42,0,1,1)' },
+            { at: 2800, value: 1 },
+            { at: 4400, value: 1, ease: 'cubic-bezier(0.42,0,0.58,1)' },
+            { at: 6600, value: 0.12 },
+          ],
+          'layers.0.alpha': [
+            { at: 5600, value: 0.5 },
+            { at: 7000, value: 0.8 },
+          ],
+        },
+      },
+    },
+    {
+      op: 'keyLightField',
+      id: 'word',
+      path: 'layers.0.converge',
+      keys: [
+        { at: 4300, value: 0, ease: 'cubic-bezier(0.3,0,0.8,0.8)' },
+        { at: 7000, value: 1 },
+      ],
+    },
+  ],
 }
 
 const recipe = (ops: readonly object[]) => ops.map((op) => JSON.stringify(op)).join(' then ')
@@ -609,11 +769,11 @@ const recipe = (ops: readonly object[]) => ops.map((op) => JSON.stringify(op)).j
 export const LIGHT_FIELDS_SECTION = `
 ### Light fields
 
-- **When**: a light field (addLightField) is glowing strands, dust and glows in 3D for a hero or abstract shot: light, energy, a logo reveal's lead-in, the bed a title lands on. Never behind text that must be read (the text comes after it calms, or beside it); one per scene; keep strands × points (count × points over its strands layers) at most about 30 000 so the export stays fast (about 0.5 s a 1080p frame; a field is capped at 60 000 points, about 1 s a frame). Strands flow by themselves, so a held field still moves.
-- **Keys and clock**: keys are by path (layers.0.reveal, camera.z, exposure, flash) in ms on the element's clock, which starts at its time start (setElementTime) or its group's; between two keys the number eases with the first key's ease, outside them it holds. keyLightField replaces one path's keys (null removes them); setLightField replaces the fields given (camera merges).
-- **Silk ribbon** (a point, a hair line, then silk over 1.85 s; the scene's background #070a1c): ${recipe(LIGHT_FIELD_RECIPES.silk)}
-- **Vortex and tunnel fly-through** (the silk's next shot: it turns end on, twists, the camera flies down it, its target tz moving with z or it turns round, then all converges to a point and flares; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.tunnel)}
+- **When**: a light field (addLightField) is glowing strands, dust and glows in 3D for a hero or abstract shot: light, energy, a logo reveal's lead-in, the bed a title lands on. Never behind text that must be read (the text comes after it calms, or beside it); one per scene; keep strands × points (count × points over its strands layers) at most about 30 000 so the export stays fast (about 0.5 s a 1080p frame; a field is capped at 60 000 points, about 1 s a frame). Strands flow by themselves, so a held field still moves. - **Keys and clock**: keys are by path (layers.0.reveal, camera.z, exposure, flash) in ms on the element's clock, which starts at its time start (setElementTime) or its group's; between two keys the number eases with the first key's ease, outside them it holds. keyLightField replaces one path's keys (null removes them); setLightField replaces the fields given (camera merges).
+- **Silk ribbon** (a point, a hair line, then silk over 1.85 s; the scene's background #070a1c): ${recipe(LIGHT_FIELD_RECIPES.silk)} - **Vortex and tunnel fly-through** (the silk's next shot: it turns end on, twists, the camera flies down it, its target tz moving with z or it turns round, then all converges to a point and flares; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.tunnel)}
+- **Wireframe grid rush** (film 01: a pinhole at 0.5 s, the grid unfolds from a dot over 2.6 s, rings rush past as phase follows the camera's speed curve, 0 to 3150 units a second, then the tube squeezes to a slit over 1.5 s with alpha down to 0.375 of itself; #000000): ${recipe(LIGHT_FIELD_RECIPES.grid)} - **Ink on a pale ground**: a field on paper (#f3f0ea) or a light page takes blend ink (normal-over, alpha at most 0.6, no bloom; light would wash pale colours to white): setLightField {"blend":"ink","background":"#f3f0ea"} with mid tints (#6a68c8, #8f80d8, #aa94dc, #cec0f0), alpha 0.5-0.6 and width 3-4 for glass fibres.
 - **Orbit field, collapse, white flash, ring** (rings round a glowing core in a dust shell, the camera going round; they gather, the light dips to black, a white flash, the rings blast apart and re-forge in blue as a crack of light opens; #030406): ${recipe(LIGHT_FIELD_RECIPES.orbit)}
+- **Rack focus** (depth of field: camera aperture, the blur in px of light far behind the focus, 0 all sharp; camera focus, the distance in focus, keyed from the near end to the far one; nearer light blurs more, dust out of focus turns to soft round bokeh; 20 to 40 for a macro look, at most about 1.5 times the frame's cost; #070a1c): ${recipe(LIGHT_FIELD_RECIPES.rack)} - **Word to word through a wind** (dust sampled from the old word: a wind \`front\` keyed left to right releases it into a curl flow round a clockwise \`swirl\`, \`scatter\` turns it to cloud, \`trail\` streaks it; \`converge\` lands it on the new word left to right by \`stagger\`, turning \`spiral\`; \`from\`/\`to\` take a text in a font the document has or a picture data URL; the old text is a text element whose clip follows the front, the night a rect wiped in with it; ≤30 000 specks, about 0.1 s a 1080p frame): ${recipe(LIGHT_FIELD_RECIPES.word)}
 `
 
 /** a text of the guide, English or translated, with its pointer pictures in place */

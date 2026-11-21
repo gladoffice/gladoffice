@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Drawing a light field (docs/spec/video.md, 14): its layers projected through the camera
- * and added together (`lighter`) on a see-through layer, then two levels of bloom (the
+ * and added together (`lighter`; ink: laid normal-over, its alpha capped, no bloom) on a
+ * see-through layer, then two levels of bloom (the
  * layer made smaller, blurred, added back), the flash, all on Canvas 2D. A pure function
  * of the field and the moment: the preview stage, the editor's picture and every export
  * call it, in a page or in the export's worker. Loaded on use only.
@@ -10,11 +11,14 @@ import type { LightField } from '../types-lightfield'
 import { parseColor } from '../utils/color'
 import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, strandPoints } from './forms'
+import { depthOfField, type DepthOfField } from './dof'
+import { drawSpecks } from './specks'
+import type { FieldSamples } from './targets'
 
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 /** makes a scratch canvas (the drawing keeps a few for the bloom) */
-type MakeCanvas = (width: number, height: number) => AnyCanvas
+export type MakeCanvas = (width: number, height: number) => AnyCanvas
 
 const RAD = Math.PI / 180
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -24,6 +28,8 @@ const CHUNKS = 28
 const ALPHA_STEPS = 16
 /** a camera distance: the depth at which widths and fades are as written */
 const REST = 1400
+/** ink (a pale ground): the most alpha a piece is drawn with, so glass stays see-through */
+const INK_ALPHA = 0.6
 
 const defaultMake: MakeCanvas = (w, h) => {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)
@@ -112,6 +118,15 @@ function projector(cam: ResolvedField['camera'], w: number, h: number) {
 }
 
 type Projector = ReturnType<typeof projector>
+/** where a strand's runs go: a blur class's context (made on first use) and its open run */
+interface Pen {
+  g: Ctx2D | null
+  k: 0 | 1 | 2
+  open: boolean
+  key: string
+  /** the point the open run ends at */
+  last: number
+}
 
 const NEAR = 40
 /** light close to the camera fades out, far light dims */
@@ -130,6 +145,7 @@ function drawStrands(
   index: number,
   cam: Projector,
   unit: number,
+  dof: DepthOfField | null,
 ) {
   const n = layer.count
   const M = layer.points
@@ -142,9 +158,26 @@ function drawStrands(
   const sd = layerSeeds(layer, f.seed, index)
   const place = placer(layer, f.seconds)
   const base = layer.alpha * f.exposure
+  const cap = f.blend === 'ink' ? INK_ALPHA : 1
   // the brightest a piece can be: alphas step in shares of it
-  const top = Math.min(1, base * 1.55)
+  const top = Math.min(cap, base * 1.55)
   if (top < 0.004) return
+  // a pen per blur class (one without depth of field): each strand's runs on its own
+  const pens: Pen[] = (dof ? ([0, 1, 2] as const) : ([0] as const)).map((k) => ({
+    g: k === 0 ? g : null,
+    k,
+    open: false,
+    key: '',
+    last: -1,
+  }))
+  const gOf = (p: Pen) => {
+    if (!p.g) {
+      p.g = dof!.ctx(p.k)
+      p.g.lineCap = 'butt'
+      p.g.lineJoin = 'round'
+    }
+    return p.g
+  }
   g.lineCap = 'butt'
   g.lineJoin = 'round'
   for (let i = 0; i < n; i++) {
@@ -155,7 +188,7 @@ function drawStrands(
       place(world, j * 3, h)
       cam.project(world[j * 3]!, world[j * 3 + 1]!, world[j * 3 + 2]!, screen, j * 3)
       const d = screen[j * 3 + 2]!
-      alphas[j] = d < NEAR ? 0 : Math.min(1, base * (hero ? 1.55 : 1) * along[j]! * depthFade(d))
+      alphas[j] = d < NEAR ? 0 : Math.min(cap, base * (hero ? 1.55 : 1) * along[j]! * depthFade(d))
     }
     const [r, gg, b] = paletteAt(layer.colors, n > 1 ? i / (n - 1) : 0.5)
     const rgb = `${r | 0},${gg | 0},${b | 0}`
@@ -164,26 +197,14 @@ function drawStrands(
     // neighbouring pieces of the same alpha step and width are one polyline, one stroke (the
     // cost of a frame grows with its stroke calls); alphas step by their square root (fine
     // where the light is faint), each strand at its own offset so no step lines up across strands
-    let open = false
-    let key = ''
-    const flush = () => {
-      if (open) g.stroke()
-      open = false
+    const flush = (p: Pen) => {
+      if (p.open) p.g!.stroke()
+      p.open = false
     }
-    for (let ch = 0; ch < chunks; ch++) {
-      const j0 = Math.round(ch * per)
-      const j1 = Math.round((ch + 1) * per)
-      const a = (alphas[j0]! + alphas[j1]!) / 2
-      if (a < 0.004 || screen[j0 * 3 + 2]! < NEAR || screen[j1 * 3 + 2]! < NEAR) {
-        flush()
-        continue
-      }
-      const dm = Math.max(NEAR, screen[((j0 + j1) >> 1) * 3 + 2]!)
-      const width =
-        layer.width *
-        unit *
-        Math.min(3.7, Math.max(0.76, Math.pow(REST / dm, 0.55))) *
-        (hero ? 1.35 : 1)
+    /** piece j0–j1 of width `width` at `share` of its light, drawn with pen `p` */
+    const piece = (p: Pen, j0: number, j1: number, width: number, share: number) => {
+      const a = ((alphas[j0]! + alphas[j1]!) / 2) * share
+      if (a < 0.004) return flush(p)
       const level = Math.min(
         ALPHA_STEPS,
         Math.max(1, Math.floor(Math.sqrt(a / top) * ALPHA_STEPS + h)),
@@ -192,13 +213,14 @@ function drawStrands(
       const qw = Math.max(0.125, Math.round(width * 8) / 8)
       // a piece whose ends differ much (a strand's fading end, light leaving the camera) keeps
       // its alpha gradient, alone: a step there would line up across strands seen end on
-      const a0 = alphas[j0]!
-      const a1 = alphas[j1]!
+      const a0 = alphas[j0]! * share
+      const a1 = alphas[j1]! * share
       const fades = Math.abs(a1 - a0) > top / 6
       const k = fades ? '' : `${qa}|${qw}`
-      if (!open || fades || k !== key) {
-        flush()
-        key = k
+      if (!p.open || fades || k !== p.key || p.last !== j0) {
+        flush(p)
+        const g = gOf(p)
+        p.key = k
         if (fades) {
           const gr = g.createLinearGradient(
             screen[j0 * 3]!,
@@ -213,48 +235,42 @@ function drawStrands(
         g.lineWidth = qw
         g.beginPath()
         g.moveTo(screen[j0 * 3]!, screen[j0 * 3 + 1]!)
-        open = true
+        p.open = true
       }
+      p.last = j1
       for (let j = j0 + 1; j <= j1; j++) {
         const x = screen[j * 3]!
         const y = screen[j * 3 + 1]!
         if (screen[j * 3 + 2]! < NEAR || Math.abs(x) > 1e5 || Math.abs(y) > 1e5) break
-        g.lineTo(x, y)
+        p.g!.lineTo(x, y)
       }
     }
-    flush()
-  }
-}
-
-function drawDust(
-  g: Ctx2D,
-  layer: ResolvedLayer,
-  f: ResolvedField,
-  index: number,
-  cam: Projector,
-  unit: number,
-) {
-  const n = layer.count
-  const sd = layerSeeds(layer, f.seed, index)
-  const place = placer(layer, f.seconds)
-  const p = new Float32Array(3)
-  const q = new Float32Array(3)
-  const base = layer.alpha * f.exposure
-  const t = f.seconds
-  for (let i = 0; i < n; i++) {
-    p.set(sd.pos.subarray(i * 3, i * 3 + 3))
-    const h = sd.h[i]!
-    place(p, 0, h)
-    cam.project(p[0]!, p[1]!, p[2]!, q, 0)
-    const d = q[2]!
-    if (d < NEAR) continue
-    const tw = 1 - layer.twinkle * (0.5 + 0.5 * Math.sin(t * 2.6 * (1 + h) + h * 40))
-    const a = Math.min(1, base * tw * depthFade(d) * (0.4 + 0.6 * sd.amp[i]!))
-    if (a < 0.004) continue
-    const size = Math.max(0.6, layer.size * unit * Math.min(4, REST / d) * (0.55 + 0.8 * h))
-    const [r, gg, b] = paletteAt(layer.colors, h)
-    g.fillStyle = `rgba(${r | 0},${gg | 0},${b | 0},${a.toFixed(3)})`
-    g.fillRect(q[0]! - size / 2, q[1]! - size / 2, size, size)
+    for (let ch = 0; ch < chunks; ch++) {
+      const j0 = Math.round(ch * per)
+      const j1 = Math.round((ch + 1) * per)
+      const a = (alphas[j0]! + alphas[j1]!) / 2
+      if (a < 0.004 || screen[j0 * 3 + 2]! < NEAR || screen[j1 * 3 + 2]! < NEAR) {
+        pens.forEach(flush)
+        continue
+      }
+      const dm = Math.max(NEAR, screen[((j0 + j1) >> 1) * 3 + 2]!)
+      const width =
+        layer.width *
+        unit *
+        Math.min(3.7, Math.max(0.76, Math.pow(REST / dm, 0.55))) *
+        (hero ? 1.35 : 1)
+      if (!dof) {
+        piece(pens[0]!, j0, j1, width, 1)
+        continue
+      }
+      // depth of field: the piece in its blur class, or split between two
+      const [lo, t] = dof.split(dm)
+      for (const p of pens)
+        if (p.k === lo) piece(p, j0, j1, width, 1 - t)
+        else if (p.k === lo + 1 && t > 0) piece(p, j0, j1, width, t)
+        else flush(p)
+    }
+    pens.forEach(flush)
   }
 }
 
@@ -264,7 +280,8 @@ function drawGlow(g: Ctx2D, layer: ResolvedLayer, f: ResolvedField, cam: Project
   const d = q[2]!
   if (d < NEAR) return
   const r = (layer.size * cam.focal) / d
-  const a = Math.min(1, layer.alpha * f.exposure)
+  const cap = f.blend === 'ink' ? INK_ALPHA : 1
+  const a = Math.min(cap, layer.alpha * f.exposure)
   if (r < 0.5 || a < 0.004) return
   const [cr, cg, cb] = rgbOf(layer.colors[0]!)
   const rgb = `${cr | 0},${cg | 0},${cb | 0}`
@@ -277,7 +294,7 @@ function drawGlow(g: Ctx2D, layer: ResolvedLayer, f: ResolvedField, cam: Project
   // a white-hot core
   const c = r * 0.22
   const core = g.createRadialGradient(q[0]!, q[1]!, 0, q[0]!, q[1]!, c)
-  core.addColorStop(0, `rgba(255,255,255,${Math.min(1, a * 1.1).toFixed(3)})`)
+  core.addColorStop(0, `rgba(255,255,255,${Math.min(cap, a * 1.1).toFixed(3)})`)
   core.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = core
   g.fillRect(q[0]! - c, q[1]! - c, c * 2, c * 2)
@@ -353,6 +370,7 @@ function drawResolved(
   width: number,
   height: number,
   make: MakeCanvas = defaultMake,
+  samples?: FieldSamples,
 ): void {
   const w = Math.max(1, Math.round(width))
   const h = Math.max(1, Math.round(height))
@@ -369,18 +387,34 @@ function drawResolved(
   lay.globalCompositeOperation = 'source-over'
   lay.globalAlpha = 1
   lay.clearRect(0, 0, w, h)
-  lay.globalCompositeOperation = 'lighter'
+  // light adds up (lighter) on a dark ground; ink is laid normal-over on a pale one
+  const op = f.blend === 'ink' ? 'source-over' : 'lighter'
+  lay.globalCompositeOperation = op
   const cam = projector(f.camera, w, h)
   const unit = h / 1080
+  const dof = depthOfField(f.camera, lay, w, h, make)
   f.layers.forEach((layer, i) => {
     if (layer.hidden) return
-    if (layer.kind === 'strands') drawStrands(lay, layer, f, i, cam, unit)
-    else if (layer.kind === 'dust') drawDust(lay, layer, f, i, cam, unit)
-    else drawGlow(lay, layer, f, cam)
+    if (layer.kind === 'strands') drawStrands(lay, layer, f, i, cam, unit, dof)
+    else if (layer.kind === 'dust') {
+      const color = (t: number) => paletteAt(layer.colors, t)
+      const cap = f.blend === 'ink' ? INK_ALPHA : 1
+      const light = {
+        project: cam.project,
+        color,
+        fade: depthFade,
+        near: NEAR,
+        rest: REST,
+        cap,
+        dof,
+      }
+      drawSpecks(lay, f, i, light, unit, w, h, make, samples)
+    } else drawGlow(lay, layer, f, cam)
   })
-  ctx.globalCompositeOperation = 'lighter'
+  dof?.finish()
+  ctx.globalCompositeOperation = op
   ctx.drawImage(s.lay, 0, 0)
-  if (f.bloom > 0) {
+  if (f.bloom > 0 && op === 'lighter') {
     bloomLevel(ctx, s.lay, s.b1, s.b1b, (3 * s.b1.width) / 480, 0.78 * f.bloom, w, h)
     bloomLevel(ctx, s.lay, s.b2, s.b2b, (2.2 * s.b2.width) / 160, 0.95 * f.bloom, w, h)
   }
@@ -394,7 +428,8 @@ function drawResolved(
 
 /**
  * Draws `field` as it is `ms` into its clock over the whole of `ctx`'s `width` × `height`
- * (cleared first; its background, when it has one, under the light).
+ * (cleared first; its background, when it has one, under the light). `samples`: its
+ * targets' points, sampled on the page (`sample.ts`); without them sampled dust keeps its shape.
  */
 export function drawField(
   ctx: Ctx2D,
@@ -403,6 +438,7 @@ export function drawField(
   width: number,
   height: number,
   make?: MakeCanvas,
+  samples?: FieldSamples,
 ): void {
-  drawResolved(ctx, fieldAt(field, ms), width, height, make)
+  drawResolved(ctx, fieldAt(field, ms), width, height, make, samples)
 }

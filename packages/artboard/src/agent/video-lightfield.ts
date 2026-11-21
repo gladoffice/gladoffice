@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { EASING_IDS, isEasingId } from '../animation/easing'
 import {
+  BLENDS,
   CAMERA_PARAMS,
   DUST_SHAPES,
   FIELD_PARAMS,
@@ -36,7 +37,7 @@ import {
   type OpRecord,
 } from './op-common'
 
-type Range = readonly [number, number, number] | readonly [number, number, number, 'int']
+type Range = readonly [number, number, number] | readonly [number, number, number, 'int' | 'fixed']
 
 /** a number of the table: its range, its unit, and what it is for */
 const number = (range: Range, unit: string, what: string) =>
@@ -80,6 +81,16 @@ const LAYER_UNIT: Record<LayerParam, string> = {
   rx: 'degrees',
   ry: 'degrees',
   rz: 'degrees',
+  converge: 'fraction',
+  spiral: 'radians',
+  curl: 'units a second',
+  curlScale: 'units',
+  octaves: 'count',
+  swirl: 'units a second',
+  wind: 'multiple',
+  front: 'units',
+  scatter: 'units',
+  trail: 'seconds',
 }
 
 /** the kinds that read a layer number, with their defaults: "strands 120, dust 400" */
@@ -87,6 +98,47 @@ const defaults = (p: LayerParam) =>
   LAYER_KINDS.filter((k) => LAYER_PARAMS[p][k] !== undefined)
     .map((k) => `${k} ${LAYER_PARAMS[p][k]}`)
     .join(', ')
+
+/** a shape dust is sampled from (lightfield/targets.ts sanitizeTarget has the same bounds) */
+const targetSchema = z
+  .object({
+    text: z.string().min(1).max(200).optional().describe('the text (\\n splits lines)'),
+    font: z
+      .string()
+      .max(80)
+      .optional()
+      .describe('its font family, one the document uses (default Inter)'),
+    weight: z
+      .number()
+      .int()
+      .min(100)
+      .max(900)
+      .optional()
+      .describe('100 to 900, the font weight level (default 700)'),
+    size: z
+      .number()
+      .min(4)
+      .max(2000)
+      .optional()
+      .describe('units, px of a 1080 px frame (default 200)'),
+    tracking: z
+      .number()
+      .min(-200)
+      .max(1000)
+      .optional()
+      .describe('units between letters (default 0)'),
+    picture: z
+      .string()
+      .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/)
+      .optional()
+      .describe('a picture or SVG as a data URL (its opaque pixels); never a web address'),
+    width: z.number().min(1).optional().describe("the picture's box, units (default 540 high)"),
+    height: z.number().min(1).optional().describe("the picture's box, units, at least 1"),
+    x: z.number().optional().describe("units from the layer's centre, any (default 0)"),
+    y: z.number().optional().describe("units from the layer's centre, up +y, any (default 0)"),
+  })
+  .strict()
+  .describe('a text or a picture (one of the two)')
 
 const layerSchema = z
   .object({
@@ -102,6 +154,12 @@ const layerSchema = z
       .optional()
       .describe('#rrggbb colours spread over the strands or specks; a glow takes the first'),
     hidden: z.literal(true).optional(),
+    from: targetSchema
+      .optional()
+      .describe('dust: the specks lie on samples of this text or picture (instead of shape)'),
+    to: targetSchema
+      .optional()
+      .describe('dust: the text or picture `converge` brings the specks onto, left to right'),
     ...(Object.fromEntries(
       (Object.keys(LAYER_PARAMS) as LayerParam[]).map((p) => [
         p,
@@ -139,7 +197,7 @@ const keysSchema = z
 const cameraNumber = (k: keyof typeof CAMERA_PARAMS, what: string) =>
   number(
     CAMERA_PARAMS[k],
-    k === 'fov' || k === 'roll' ? 'degrees' : 'units',
+    k === 'fov' || k === 'roll' ? 'degrees' : k === 'aperture' ? 'px of a 1080 px frame' : 'units',
     `${what} (default ${CAMERA_PARAMS[k][2]})`,
   )
 const CAMERA_WHAT: Record<keyof typeof CAMERA_PARAMS, string> = {
@@ -151,6 +209,9 @@ const CAMERA_WHAT: Record<keyof typeof CAMERA_PARAMS, string> = {
   tz: 'the point looked at',
   fov: 'vertical field of view, degrees',
   roll: 'degrees about the line of sight',
+  focus: 'depth of field: the distance from the camera that is sharp, units',
+  aperture:
+    'depth of field: the blur in px (of a 1080 px frame) of light far behind the focus; nearer light blurs more; 0 all sharp',
 }
 const cameraShape = (nullable: boolean) =>
   z
@@ -188,6 +249,13 @@ const fieldShape = (patch: boolean) => {
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)
         .describe('#rrggbb under the light; absent: see-through'),
+    ),
+    blend: opt(
+      z
+        .enum(BLENDS)
+        .describe(
+          'light (default): light adds up and blooms, for a dark ground; ink: laid normal-over, alpha at most 0.6, no bloom, for a pale ground',
+        ),
     ),
     camera: patch ? cameraShape(true).nullable().optional() : cameraShape(false).optional(),
     ...(Object.fromEntries(
