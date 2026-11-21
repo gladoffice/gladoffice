@@ -1211,7 +1211,7 @@ test("a light field's drawing stays out of every first open", () => {
         '/r/packages/artboard/src/lightfield/forms.ts',
       ],
       'worker:assets/video.worker.js': [
-        '/r/packages/artboard/src/components/video/stage-lightfield.ts',
+        '/r/packages/artboard/src/video/stage-lightfield.ts',
         '/r/packages/artboard/src/lightfield/draw.ts',
       ],
     },

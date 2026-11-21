@@ -17,7 +17,7 @@ const openClip: Open = async (request) =>
 /**
  * The page's elements of one type with the start of their clock: its time's start, else its
  * group's, else 0 (video.md, 12); groups included, hidden ones skipped. The 3D clips and the
- * light fields (stage-lightfield.ts) share it.
+ * light fields (video/stage-lightfield.ts) share it.
  */
 export function clockedOf<T extends CanvasElement['type']>(
   els: readonly CanvasElement[],

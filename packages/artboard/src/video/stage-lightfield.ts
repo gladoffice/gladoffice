@@ -2,24 +2,24 @@
 // The light fields on the preview stage (docs/spec/video.md, 14, Preview): the drawing
 // (lightfield/draw.ts, imported only when a scene has one) paints a canvas over each light
 // field's node at the element's clock for the stage's time, on every seek and while playing.
-import type { drawField as DrawField } from '../../lightfield/draw'
-import { needsSamples } from '../../lightfield/clip'
-import type { FieldSamples } from '../../lightfield/targets'
-import type { LightField, Page } from '../../types'
-import { clockedOf, elementNode } from './stage-model3d'
+import type { drawField as DrawField } from '../lightfield/draw'
+import { needsSamples } from '../lightfield/clip'
+import type { FieldSamples } from '../lightfield/targets'
+import type { LightField, Page } from '../types'
+import { clockedOf, elementNode } from '../components/video/stage-model3d'
 
 /** the longest side of a light field's canvas on the stage, pixels */
 const MAX_SIDE = 2048
 
 type Load = () => Promise<typeof DrawField>
 
-const loadDraw: Load = async () => (await import('../../lightfield/draw')).drawField
+const loadDraw: Load = async () => (await import('../lightfield/draw')).drawField
 
 /** samples a field's targets (`lightfield/sample.ts`; tests pass a fake) */
 type Sample = (field: LightField) => Promise<FieldSamples>
 
 const loadSample: Sample = async (field) =>
-  (await import('../../lightfield/sample')).sampleField(field)
+  (await import('../lightfield/sample')).sampleField(field)
 
 const scratch = (width: number, height: number) =>
   Object.assign(document.createElement('canvas'), { width, height })
