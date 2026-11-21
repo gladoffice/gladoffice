@@ -3,7 +3,7 @@
   "description": "PPSX是打开后直接放映的PowerPoint文件。在浏览器中免费打开、放映和编辑，或导出为PPTX或PDF。",
   "h1": "PPSX",
   "name": "PowerPoint Open XML放映",
-  "lead": "PPSX是设置为打开后直接放映的PowerPoint幻灯片。在安装PowerPoint的电脑上双击，即可立即播放。",
+  "lead": "PPSX是设置为打开后直接放映的PowerPoint演示文稿。在安装PowerPoint的电脑上双击，即可立即播放。",
   "facts": [
     {
       "label": "扩展名",
@@ -36,7 +36,7 @@
     {
       "h2": "GladOffice如何处理PPSX",
       "paragraphs": [
-        "[幻灯片应用](apps/slides)将PPSX打开供编辑，保留幻灯片、备注和动画。按放映即可播放。保存时仍为PPSX，标签页保留`.ppsx`名称，保存写入放映类型，因此在PowerPoint中仍直接放映。"
+        "[演示文稿应用](apps/slides)将PPSX打开供编辑，保留幻灯片、备注和动画。按放映即可播放。保存时仍为PPSX，标签页保留`.ppsx`名称，保存写入放映类型，因此在PowerPoint中仍直接放映。"
       ]
     }
   ],

@@ -1097,6 +1097,14 @@ Website & App share it.
   rendered into the new file first. Without a host that opens new documents the choice
   is not offered. Tests: `New file opens the template as a new document and leaves this
 one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
+- **From the template library** (owner decision, 2026-11-21): a template chosen in the
+  library that the Templates panel's Open template library opens (libraries.md, 5) is used
+  exactly as the panel's tile is: the same dialog with the same choices for the same
+  editor and document, and the same code (`useLibraryTemplate`), its Language list
+  starting at the language the library's preview chose. The shell's own Overwrite current /
+  New question is not asked for it. Tests: `a template from the library offers the
+Templates panel's choices: a deck with content and a video`
+  (`packages/artboard/src/components/panels/libraries.test.ts`).
 - **A video** (owner decision, 2026-11-21) never keeps content: another video template's
   scenes, timing and music do not fit the user's. Its dialog has only "Replace the whole
   design" (the default) and "New file" (video.md, 1).
@@ -1108,9 +1116,9 @@ one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
   the template's own language marked "(original)" (both Chinese scripts for a Chinese
   template), then its translations; it starts where the preview does
   (`defaultTemplateLanguage`: the interface language when the template has it, else
-  its own). The chosen language decides the text those choices bring in: the template
-  is loaded in it (`fetchTemplate`, cached like the tiles') before it is applied. The
-  choices that keep the user's content ("Apply to every page/slide", "Apply to this
+  its own; from the template library, the language its preview chose). The chosen
+  language decides the text those choices bring in: the template is loaded in it
+  (`fetchTemplate`, cached like the tiles') before it is applied. The choices that keep the user's content ("Apply to every page/slide", "Apply to this
   page/slide") take only the design, so no language control sits with them, and none
   is drawn above them: nobody should think it changes their own text. A template in one
   language shows that language as plain text in the same place; a template whose

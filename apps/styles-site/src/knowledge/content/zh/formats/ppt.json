@@ -2,8 +2,8 @@
   "title": "PPT文件：格式介绍、打开与转换方法 | GladOffice",
   "description": "PPT是旧版PowerPoint 97-2003二进制格式。在浏览器中免费打开和编辑，保留为PPT，或转换为PPTX或PDF。",
   "h1": "PPT",
-  "name": "PowerPoint 97-2003幻灯片",
-  "lead": "PPT是PowerPoint在2007之前使用的二进制幻灯片格式，旧幻灯片和部分档案仍采用它。",
+  "name": "PowerPoint 97-2003演示文稿",
+  "lead": "PPT是PowerPoint在2007之前使用的二进制演示文稿格式，旧演示文稿和部分档案仍采用它。",
   "facts": [
     {
       "label": "扩展名",
@@ -30,13 +30,13 @@
     {
       "h2": "什么是PPT文件",
       "paragraphs": [
-        "PPT以二进制记录保存幻灯片，放在自成小型文件系统的复合文件中。Microsoft以[MS-PPT]开放规范公布该格式。PowerPoint 2007及更新版本仍可打开和保存，但使用兼容模式。"
+        "PPT以二进制记录保存演示文稿，放在自成小型文件系统的复合文件中。Microsoft以[MS-PPT]开放规范公布该格式。PowerPoint 2007及更新版本仍可打开和保存，但使用兼容模式。"
       ]
     },
     {
       "h2": "GladOffice如何打开PPT",
       "paragraphs": [
-        "[幻灯片应用](apps/slides)通过来自GladOffice自己网站的浏览器版LibreOffice办公文档转换器打开PPT。首次打开此类文件时下载约35 MB，显示进度和取消按钮，仅需下载一次。",
+        "[演示文稿应用](apps/slides)通过来自GladOffice自己网站的浏览器版LibreOffice办公文档转换器打开PPT。首次打开此类文件时下载约35 MB，显示进度和取消按钮，仅需下载一次。",
         "如果转换器也能在你的设备上写入PPT，文件保持为PPT：标签页名称为`.ppt`，保存时再次写入`.ppt`。否则打开为新的`.pptx`副本，原件不变。"
       ]
     },
@@ -79,7 +79,7 @@
         "cells": [
           "2007及以后",
           "XML组成的ZIP",
-          "几乎所有幻灯片程序"
+          "几乎所有演示文稿程序"
         ]
       },
       {

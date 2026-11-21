@@ -150,13 +150,13 @@ export function clickFormatBackground() {
   document.querySelector<HTMLElement>('[data-format-background]')?.click()
 }
 
-/** Change Background Picture: a picture file, stretched over the current page */
+/** Change Background Picture: a picture file, filling the current page (Fill) */
 export function pickBackgroundPicture() {
   pickPicture((src) => {
     const image = editor.page.backgroundImage
     editor.setPageBackgroundImage({
       src,
-      mode: 'stretch',
+      mode: 'fill',
       ...(image?.transparency ? { transparency: image.transparency } : {}),
     })
   })

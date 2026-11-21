@@ -246,7 +246,7 @@ export async function shape(
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
   // a picture or texture fill replaces the colour (the notice names a missing picture)
-  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load, el.opacity)
+  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load, el.opacity, el)
   return true
 }
 

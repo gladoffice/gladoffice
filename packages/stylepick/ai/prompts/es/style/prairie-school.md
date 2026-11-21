@@ -1,7 +1,7 @@
 ---
 id: prairie-school
 dimension: style
-name: "Arquitectura de la Escuela de la Pradera"
+name: "Arquitectura de la escuela de la pradera"
 summary: "Casas largas y bajas con aleros profundos, bandas de vidrieras geométricas y ladrillo terroso que se ciñe al terreno llano."
 swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []

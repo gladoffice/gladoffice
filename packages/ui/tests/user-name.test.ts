@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The one author name (docs/spec/shell.md, Settings › You).
+// The one author name (docs/spec/shell.md, Settings › Comments).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { onUserNameChange, readUserName, writeUserName } from '../src/user-name'
 

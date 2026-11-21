@@ -162,7 +162,7 @@ test('the interface autospaces CJK and Latin; document content does not', async 
   // browsers without the property report nothing; Chromium supports it
   test.skip((await autospace('html')) === '', 'text-autospace is not supported here')
   expect(await autospace('html')).toBe('normal')
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = page.frameLocator('iframe[data-editor-kind="slides"]').last()
   const slide = frame.locator('[data-artboard-page]:not([data-page-thumb] *)').first()
   await expect(slide).toBeVisible()

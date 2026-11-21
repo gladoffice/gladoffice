@@ -16,7 +16,7 @@ async function emulatePlatform(page: Page, platform: string): Promise<void> {
 const created: { kind: Kind; action: string }[] = [
   { kind: 'docs', action: 'New Doc' },
   { kind: 'sheets', action: 'New Sheet' },
-  { kind: 'slides', action: 'New Slides' },
+  { kind: 'slides', action: 'New presentation' },
   { kind: 'code', action: 'New Text' },
   { kind: 'design', action: 'New Design' },
   { kind: 'music', action: 'New Score' },

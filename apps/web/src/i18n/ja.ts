@@ -42,7 +42,7 @@ export default {
   label_pdf: 'PDF',
   action_docs: '新しいドキュメント',
   action_sheets: '新しいシート',
-  action_slides: '新しいスライド',
+  action_slides: '新しいプレゼンテーション',
   action_pdf: '新しいPDF',
   openPdf: 'PDFを開く',
   description_docs: 'レポート、手紙、論文など、Word互換',

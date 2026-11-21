@@ -42,7 +42,7 @@ export default {
   label_pdf: 'PDF',
   action_docs: '새 문서',
   action_sheets: '새 시트',
-  action_slides: '새 슬라이드',
+  action_slides: '새 프레젠테이션',
   action_pdf: '새 PDF',
   openPdf: 'PDF 열기',
   description_docs: '보고서, 편지, 논문 등, Word 호환',

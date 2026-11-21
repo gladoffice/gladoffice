@@ -2383,6 +2383,16 @@
       "note": "its data-command is format.background.Choose from image library (docs/spec/libraries.md, 5)"
     },
     {
+      "id": "toolbar.background.Fill|picture covers the page",
+      "label": "Fill|picture covers the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Fill, Stretch and Tile in that order, Fill for a new picture"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.background.Stretch",
       "label": "Stretch",
       "surface": "toolbar",
@@ -3308,17 +3318,6 @@
       "note": "tooltip of toolbar.page.Colors"
     },
     {
-      "id": "toolbar.page.Themes",
-      "label": "Themes",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
-      "tests": [
-        "e2e/web/slides-text.spec.ts › WordArt and Themes",
-        "packages/artboard/src/utils/theme.test.ts › a theme recolours theme colours and swaps theme fonts"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "toolbar.page.Layout",
       "label": "Layout",
       "surface": "toolbar",
@@ -3450,6 +3449,16 @@
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/picture-fill.test.ts › Insert image fills the shape with the picked picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.picture-fill.Fill|picture covers the page",
+      "label": "Fill|picture covers the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › a shape picture offers Fill, Stretch and Tile in that order"
       ],
       "status": "covered"
     },
@@ -7076,7 +7085,7 @@
       "defined": "packages/artboard/src/components/panels/TextPanel.svelte",
       "manual": true,
       "tests": [
-        "e2e/web/slides-text.spec.ts › WordArt and Themes"
+        "e2e/web/slides-text.spec.ts › WordArt"
       ],
       "status": "covered"
     },

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The shape toolbar's Image or texture fill (docs/spec/editors.md, Picture and texture
-// fill): insert a picture, stretch or tile it, its transparency, and remove it, each undoable.
+// fill): insert a picture, fill, stretch or tile it, its transparency, and remove it, each undoable.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -67,7 +67,7 @@ it('Image or texture fill opens the picture fill, with Insert image and nothing 
   expect(button('Stretch')).toBeUndefined()
 })
 
-it('Insert image fills the shape with the picked picture, stretched, in one undo step', async () => {
+it('Insert image fills the shape with the picked picture (Fill), in one undo step', async () => {
   const { insert, button, fileInput } = await openFill()
   // the button opens the file picker
   const input = fileInput()
@@ -75,7 +75,7 @@ it('Insert image fills the shape with the picked picture, stretched, in one undo
   await fireEvent.click(button('Insert image')!)
   expect(picker).toHaveBeenCalled()
   await insert()
-  expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'stretch' })
+  expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'fill' })
   // the fill colour stays under the picture
   expect(shape().fill).toBe('#336699')
   editor.undo()
@@ -97,6 +97,46 @@ it('Tile repeats the picture at its own size, Stretch fits it again', async () =
   expect(shape().fillImage?.mode).toBe('tile')
 })
 
+it('a shape picture offers Fill, Stretch and Tile in that order', async () => {
+  const { insert, button, panel, refresh } = await openFill()
+  await insert()
+  const ids = [...panel().querySelectorAll('button[data-command]')]
+    .map((b) => b.getAttribute('data-command')!.replace('toolbar.picture-fill.', ''))
+    .filter((id) => ['Fill|picture covers the page', 'Stretch', 'Tile'].includes(id))
+  expect(ids).toEqual(['Fill|picture covers the page', 'Stretch', 'Tile'])
+  expect(button('Fill|picture covers the page')!.textContent?.trim()).toBe('Fill')
+  expect(button('Fill|picture covers the page')!.getAttribute('aria-pressed')).toBe('true')
+  await fireEvent.click(button('Stretch')!)
+  await vi.waitFor(() => expect(shape().fillImage?.mode).toBe('stretch'))
+  await refresh()
+  await fireEvent.click(button('Fill|picture covers the page')!)
+  await vi.waitFor(() => expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'fill' }))
+})
+
+it('a shape saved as stretch keeps stretch when its picture is replaced', async () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = [
+    createShape({
+      id: 's',
+      fill: '#336699',
+      fillImage: { src: 'data:image/png;base64,AA==', mode: 'stretch' },
+    }),
+  ]
+  editor.loadDoc(doc)
+  editor.select(['s'])
+  render(PictureFillPopover, { props: { els: [shape()], ids: ['s'] } })
+  flushSync()
+  await fireEvent.click(
+    document.querySelector('[data-command="toolbar.picture-fill.Image or texture fill"]')!,
+  )
+  await tick()
+  const input = document.querySelector<HTMLInputElement>('[data-picture-fill-file]')!
+  const file = new File(['png'], 'photo.png', { type: 'image/png' })
+  Object.defineProperty(input, 'files', { value: [file], configurable: true })
+  await fireEvent.change(input)
+  await vi.waitFor(() => expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'stretch' }))
+})
+
 it('Transparency sets how much of the picture shows through, one undo step a drag', async () => {
   const { insert, panel } = await openFill()
   await insert()
@@ -109,7 +149,7 @@ it('Transparency sets how much of the picture shows through, one undo step a dra
   await fireEvent.change(range)
   expect(shape().fillImage?.transparency).toBe(0.6)
   editor.undo()
-  expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'stretch' })
+  expect(shape().fillImage).toEqual({ src: PICTURE, mode: 'fill' })
 })
 
 it('Remove image takes the picture off and leaves the fill colour', async () => {

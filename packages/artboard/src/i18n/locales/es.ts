@@ -856,6 +856,7 @@ export default {
   'Insert image': 'Insertar imagen',
   'Remove image': 'Quitar imagen',
   'Background image': 'Imagen de fondo',
+  'Fill|picture covers the page': 'Rellenar',
   Stretch: 'Estirar',
   Tile: 'Mosaico',
   Transparency: 'Transparencia',
@@ -901,7 +902,7 @@ export default {
   'Press {key} to paste': 'Pulsa {key} para pegar',
   // ── slide master
   'Slide Master': 'Patrón de diapositivas',
-  'Close Master View': 'Cerrar vista Patrón',
+  'Close Master View': 'Cerrar vista patrón',
   'Changes reach the slides when you close the view.':
     'Los cambios se aplican a las diapositivas al cerrar la vista.',
   // ── slide show menu
@@ -1287,7 +1288,6 @@ export default {
   'Your text here': 'Tu texto aquí',
   'Left-to-right': 'De izquierda a derecha',
   'Right-to-left': 'De derecha a izquierda',
-  Themes: 'Temas',
   'Rectangle: Single Corner Snipped': 'Rectángulo: una esquina recortada',
   'Rectangle: Top Corners Snipped': 'Rectángulo: esquinas superiores recortadas',
   'Rectangle: Diagonal Corners Snipped': 'Rectángulo: esquinas opuestas recortadas',

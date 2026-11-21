@@ -87,22 +87,30 @@ off` (E2E).
 ### Picture and texture fill (Slides P3)
 
 - **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
-  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  (`src`, `mode` fill, stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
   inside the shape's outline instead of `fill`.
-- **The Image or texture menu** (shape toolbar): Insert image (a file, stretched),
-  Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
+- **The Image or texture menu** (shape toolbar): Insert image (a file; Fill for a shape
+  without a picture, a replaced picture keeps its mode), Fill, Stretch or Tile in that
+  order (the background's labels and keys; owner decision, 2026-11-21), Transparency,
+  Remove. Shapes saved as stretch keep stretch; the agent's `setImageFill` without a mode
+  fills too. Textures are made in the fill picker's Texture
   tab (Shades and procedural textures, below); the eight fixed textures this menu had
   (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
   use them keep their pictures.
-- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
-  tiled from its top left at the tile size; the SVG export the same.
+- **Drawing:** an SVG pattern clipped to the outline: covering the shape's box from its
+  centre (Fill: `preserveAspectRatio="xMidYMid slice"` in the shape's px), stretched over
+  it, or tiled from its top left at the tile size; the canvas, HTML and SVG exports the same.
 - **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
   its scale; offsets and alignment are approx) and exports through
-  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale; Fill
+  is a stretch with a centred `a:srcRect` from the picture's pixel size against the
+  shape's box, which reads back as Fill.
 - A shape has one fill at a time: choosing a solid colour or a gradient removes a
   picture or pattern fill.
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `a picture fill draws as a pattern in the SVG export`, `a solid or
-gradient fill replaces a picture or pattern fill`.
+gradient fill replaces a picture or pattern fill`, `a shape picture offers Fill, Stretch
+and Tile in that order`, `a shape whose picture fill says fill covers its box`, `a filled
+shape picture exports as a centred srcRect crop of its box`.
 
 ### Shades and procedural textures (Design, Website & App, Slides)
 
@@ -223,11 +231,24 @@ colours`, `the fill popover sets a pattern fill` (E2E).
 
 ### Themes (Slides P3)
 
-- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
-  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
-  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
-  self-hosted families). The current one is marked.
-- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+- **No Themes button** (owner decision, 2026-11-21): the deck's page toolbar has no Themes
+  gallery; like the other three artboard editors it has only **Colors**. The gallery
+  duplicated Colors › Try a palette and did nothing visible on template-made decks, whose
+  colours and fonts are not the theme's slots and families.
+- **`doc.theme` stays as data** (12 colour slots, heading and body fonts): PPTX export writes
+  it as the PowerPoint theme, and the theme colour grid, WordArt, Shape Styles and the text
+  panel's heading and body fonts read it (`themeOf`, Office's when a deck has none).
+- **The theme follows Colors** (owner decision, 2026-11-21; `mapThemeColors` in
+  `utils/theme.ts`), in the same undo step as the slides: a palette applied from Colors
+  (Whole design or Accents only), Shuffle and the agent's `restyle_design` palette map the theme's accent slots (accent1–6) with
+  the same colour mapping as the slides; a swatch edit moves every theme slot of the colour
+  it replaces. Slots are stored opaque. A deck without a theme starts from Office's once one
+  of its slots moves; other kinds keep none. Fonts do not follow: they change with the font
+  tools.
+- **The agent's `applyTheme`** (one undo step, `applyTheme` in `utils/theme.ts`) keeps the
+  eight built-in themes (Office, Ocean, Sunset, Forest, Berry, Terracotta, Royal, Earth),
+  each a colour scheme and a heading and body font pair (Office keeps PowerPoint's Calibri
+  Light and Calibri; the others use self-hosted families). It sets
   `doc.theme` and, on every slide and master page: each colour equal to one of the old
   theme's slots becomes the new theme's colour for that slot; text in the old heading
   font, and title placeholders, take the new heading font; text in the old body font,
@@ -240,7 +261,12 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   Export writes `doc.theme` into the new deck's theme;
   saving onto the original rewrites the masters' theme parts only when the theme
   changed (`patchThemeXml`).
-- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+- **Acceptance:** `a deck's page toolbar has Colors and no Themes button`, `a palette from
+Colors moves the deck theme accents with the slides, and undo restores both`, `Shuffle moves
+the deck theme accents with the slides`, `restyle with a palette moves the deck theme accents`, `a swatch change of a theme colour moves that theme
+slot`, `the deck theme follows a recolour: the matching slots only, the fonts stay`, `a deck
+without a theme starts from Office's when a theme colour moves; a design gets none`, `a theme
+recolours theme colours and swaps theme fonts on every
 slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and highlights`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
 unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
 through saves`.

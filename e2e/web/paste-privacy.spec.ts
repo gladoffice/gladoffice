@@ -305,7 +305,7 @@ test("pasting HTML into a sheet's text box requests nothing from another origin"
 
 test('pasting HTML into a slide requests nothing from another origin', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await controlLoads(page, frame)
   await copyHtml(page, remoteHtml(remote), 'Before after', true)

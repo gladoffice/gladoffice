@@ -21,7 +21,7 @@ export default {
     'GladOffice是一款适用于浏览器和桌面的免费开源办公套件，无需账号，不做追踪。你的文件始终留在自己的设备上。',
   aboutIntro: '{brand}是一款适用于浏览器和桌面的免费开源办公套件。',
   aboutApps:
-    '你可以处理文档、电子表格、幻灯片和PDF，制作设计稿、网站和应用原型、视频、图像、矢量图和音乐，也可以编辑音频、代码和文本。',
+    '你可以处理文档、电子表格、演示文稿和PDF，制作设计稿、网站和应用原型、视频、图像、矢量图和音乐，也可以编辑音频、代码和文本。',
   aboutNoAccount: '无需账号，不做追踪。',
   aboutOffline: '可离线使用。',
   aboutLocal: '你的文件始终留在你的设备上。',
@@ -52,7 +52,7 @@ export default {
   ownershipText: '你创作的文档和其他作品都属于你。我们不主张其中的任何权利。',
   permissionHeading: 'Apache-2.0许可证附带的额外授权',
   permissionText:
-    '在MIT许可证之外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、幻灯片、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
+    '在MIT许可证之外，你使用GladOffice的模板、图片、图标、音乐和音效创作的文档、演示文稿、网站、视频、音乐及其他作品，可用于任何用途，包括商业用途，无需署名，也无需附带任何许可声明。',
   permissionScope: '此授权针对你的作品。字体和第三方组件仍保留各自的许可证。',
   templatesHeading: '模板',
   templatesText: 'GladOffice的模板由其贡献者借助AI制作。',
@@ -76,7 +76,7 @@ export default {
   musicEffects:
     '音效由合成器按照代码中定义的合成参数实时生成，这些代码采用Apache-2.0许可证。部分音效的参数是通过分析参考录音得出的，这些录音不随软件提供；详见{assets}中的“Sound effects analysed from recordings”一节。',
   musicExports:
-    '你导出或放入幻灯片的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
+    '你导出或放入演示文稿的音乐和音效属于你的作品，适用前述的额外授权，包括MP3、WAV、FLAC、M4A、PDF/PNG/SVG乐谱和视频。',
   builtOnHeading: '所用项目与源代码',
   builtOnIntro: 'GladOffice主要使用以下的第三方引擎和库（包含但不限于）：',
   builtOnSvelte: 'Svelte（几乎所有UI，除了表格）；',

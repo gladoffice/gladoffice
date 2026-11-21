@@ -1273,6 +1273,8 @@ export const en = {
   'Insert image': 'Insert image',
   'Remove image': 'Remove image',
   'Background image': 'Background image',
+  // a background picture scaled proportionally to cover the page, its overflow cropped
+  'Fill|picture covers the page': 'Fill|picture covers the page',
   Stretch: 'Stretch',
   Tile: 'Tile',
   Transparency: 'Transparency',
@@ -1648,8 +1650,6 @@ export const en = {
   // ── paragraph direction
   'Left-to-right': 'Left-to-right',
   'Right-to-left': 'Right-to-left',
-  // ── themes
-  Themes: 'Themes',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
     'Downloading the presentation converter… {percent}',

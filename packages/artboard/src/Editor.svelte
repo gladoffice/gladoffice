@@ -43,6 +43,8 @@
 
   setEditorConfig(untrack(() => config))
   editor.loadDoc(untrack(() => doc))
+  // every deck opens with its slides shown, however the last one was left (presentation.md)
+  ui.railCollapsed = false
   // request every font the document references as soon as it opens
   ensureDocumentFonts(editor.doc)
 
@@ -168,7 +170,7 @@
             />{/await}
         {/if}
         {#if deck}
-          {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
+          {#if narrow.current && !ui.railCollapsed}<PagesBar />{/if}
           {#if !editor.masterView}<NotesPane {kind} />{/if}
         {:else if !ui.pagesFolded(kind === 'video')}<PagesBar />{/if}
         <StatusBar />

@@ -74,7 +74,11 @@ export interface EditorContext {
    */
   templateLang?: string
   onDirty(dirty: boolean): void
-  onTitle(title: string): void
+  /**
+   * The document's name. `named`: it has just taken a real name, as an untitled design does
+   * when it takes a template in place; an untitled tab then takes it (shell.md, Names).
+   */
+  onTitle(title: string, named?: boolean): void
   /**
    * A design editor's kind of document, as it opens and whenever it changes: the shell's
    * tab shows that kind's tile (docs/spec/shell.md, Kind colours).
@@ -267,6 +271,11 @@ export type LibraryInsertItem =
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
   | { library: 'sounds'; sound: string; name: string }
+  /**
+   * a template of the tab's own editor and the language its preview chose (a code of its
+   * Language list): the editor asks how to use it, as its Templates panel does
+   */
+  | { library: 'templates'; id: string; lang: string }
 
 export interface EditorHandle {
   /** Optional, guarded editor operations for the shared explicit-action agent. */

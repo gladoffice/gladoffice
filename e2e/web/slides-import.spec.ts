@@ -26,8 +26,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('New Slides opens a blank deck in Slides', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+test('New presentation opens a blank deck in Slides', async ({ page }) => {
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
   await expect(frame.locator('textarea[data-speaker-notes]')).toBeVisible()

@@ -220,14 +220,18 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
   return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
 }
 
-/** a picture or texture fill as a pattern: stretched over the box, or tiled at its size */
+/** fill covers the box from its centre, cropping the overflow; stretch and tile fit it */
+const aspect = (image: BackgroundImage) => (image.mode === 'fill' ? 'xMidYMid slice' : 'none')
+
+/** a picture or texture fill as a pattern: covering the box (fill), stretched over it, or
+ * tiled at its size */
 function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): string {
   const id = defs.id()
   const tile = image.mode === 'tile' && image.tile ? image.tile : { width: w, height: h }
   const size = `width="${n(tile.width)}" height="${n(tile.height)}"`
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
   defs.add(
-    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${escapeMarkup(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${escapeMarkup(image.src)}" ${size} preserveAspectRatio="${aspect(image)}"${opacity}/></pattern>`,
   )
   return `url(#${id})`
 }
@@ -826,7 +830,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   return `<g transform="${transform}"${opacity} data-el-id="${escapeMarkup(el.id)}">${body}</g>`
 }
 
-/** the page's background picture: stretched, or a pattern of tiles */
+/** the page's background picture: covering the page (fill), stretched, or a pattern of tiles */
 function backgroundImageSvg(
   defs: Defs,
   image: BackgroundImage | undefined,
@@ -836,8 +840,8 @@ function backgroundImageSvg(
   if (!image) return ''
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
   const href = escapeMarkup(image.src)
-  if (image.mode === 'stretch' || !image.tile)
-    return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none"${opacity}/>`
+  if (image.mode !== 'tile' || !image.tile)
+    return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="${aspect(image)}"${opacity}/>`
   const id = defs.id()
   const { width: tw, height: th } = image.tile
   defs.add(

@@ -491,7 +491,11 @@ export async function mountEditor(
     onTitle: (title) => {
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
-      if (title !== lastTitle) context.onTitle((lastTitle = title))
+      if (title === lastTitle) return
+      // an untitled document that took a name (a template taken in place) has a real one now
+      if (lastTitle === editor.untitledName) context.onTitle(title, true)
+      else context.onTitle(title)
+      lastTitle = title
     },
     onKind: (kind) => context.onDocKind?.(kind),
     // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)
@@ -799,7 +803,7 @@ export async function mountEditor(
     dispose,
     // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
     insertLibraryItem: (item) =>
-      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item)),
+      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item, config)),
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },

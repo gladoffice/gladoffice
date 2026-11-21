@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: 'אישי',
-  settingsName: 'השם שלך',
+  settingsComments: 'הערות',
+  settingsCommentName: 'שם תצוגה בהערות',
   settingsMotion: 'הנפשות',
   settingsMotion_system: 'לפי הגדרות המערכת',
   settingsMotion_full: 'הנפשות מלאות',

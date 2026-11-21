@@ -72,7 +72,7 @@ async function closes(dialog: Locator, frame: FrameLocator) {
 }
 
 test('Slides: Export uses the shared dialog frame', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
   const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })

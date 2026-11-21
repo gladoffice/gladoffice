@@ -697,6 +697,28 @@ describe('background pictures in SVG', () => {
   })
 })
 
+describe('filled pictures in SVG', () => {
+  it('a filled background picture covers the page in the SVG export', () => {
+    const doc = createDocument({ width: 200, height: 100 })
+    const src = 'data:image/png;base64,AA=='
+    doc.pages[0].backgroundImage = { src, mode: 'fill', transparency: 0.25 }
+    expect(pageToSvg(doc, 0)).toContain(
+      `<image href="${src}" width="200" height="100" preserveAspectRatio="xMidYMid slice" opacity="0.75"/>`,
+    )
+  })
+
+  it('a shape whose picture fill says fill covers its box', () => {
+    const doc = createDocument({ width: 200, height: 100 })
+    const src = 'data:image/png;base64,AA=='
+    doc.pages[0].elements = [
+      createShape({ width: 80, height: 40, fillImage: { src, mode: 'fill' } }),
+    ]
+    expect(pageToSvg(doc, 0)).toMatch(
+      /<pattern [^>]*width="80" height="40"><image href="[^"]+" width="80" height="40" preserveAspectRatio="xMidYMid slice"\/>/,
+    )
+  })
+})
+
 describe('untrusted numbers never reach markup', () => {
   const payload = '2"/><image href="x" onerror="window.__pwned=1"/><path d="'
 

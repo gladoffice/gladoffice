@@ -1021,7 +1021,7 @@
         style:height="{currentHeight}px"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <div aria-hidden="true">
+          <div aria-hidden="true" class:artboard-empty-video={video}>
             <p class="artboard-empty-title">
               {video ? t('Your scene is empty') : t('Your page is empty')}
             </p>

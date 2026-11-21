@@ -51,7 +51,10 @@ export interface PatternFill {
 /** a page's background picture (Format Background) */
 export interface BackgroundImage {
   src: string
-  mode: 'stretch' | 'tile'
+  /** fill: scaled proportionally from the centre to cover the box, the overflow cropped
+   * (the default for a new background picture); stretch: to the box, not proportionally;
+   * tile: repeated (docs/spec/editors/design-slides-more.md, Format Background) */
+  mode: 'fill' | 'stretch' | 'tile'
   /** tile: one tile's size in page px (default: the picture's own size) */
   tile?: { width: number; height: number }
   /** 0 (opaque) to 1 */

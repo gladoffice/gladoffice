@@ -38,11 +38,6 @@ export interface ExportPreset {
 const PAGES_KEY = 'artboard:pages-collapsed'
 /** a video's pages bar, folded unless shown (docs/spec/video.md, 2) */
 const SCENES_KEY = 'artboard:scenes-collapsed'
-/** a deck's slide rail, folded on its own: open by default whatever the window's height */
-const RAIL_KEY = 'artboard:rail-collapsed'
-
-const readRailCollapsed = (): boolean => readLocalPref(RAIL_KEY) === '1'
-
 function readPagesCollapsed(): boolean {
   try {
     const v = localStorage.getItem(PAGES_KEY)
@@ -107,7 +102,11 @@ class UiState {
   pagesFolded(video: boolean): boolean {
     return video ? this.scenesCollapsed : this.pagesCollapsed
   }
-  railCollapsed = $state(readRailCollapsed())
+  /**
+   * a deck's slides folded away (its rail, or its strip on a phone): for the open deck only,
+   * shown again whenever a deck opens (docs/spec/editors/presentation.md, Slides layout)
+   */
+  railCollapsed = $state(false)
   /** the resizable panes' sizes (each Splitter reads and keeps its own per document kind) */
   railWidth = $state(RAIL.default)
   panelWidth = $state(SIDE_PANEL.default)
@@ -177,16 +176,12 @@ class UiState {
     writeLocalPref(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
   }
   /**
-   * The status bar's pages button and the palette's "Show or hide the page strip": a deck on
-   * a wide window folds its slide rail (`railed`), anything else its pages bar
+   * The status bar's pages button and the palette's "Show or hide the page strip": a deck
+   * folds its slides (rail or phone strip), anything else its remembered pages bar
    */
-  toggleStrip(railed: boolean, video: boolean) {
-    if (railed) this.toggleRail()
+  toggleStrip(deck: boolean, video: boolean) {
+    if (deck) this.railCollapsed = !this.railCollapsed
     else this.togglePages(video)
-  }
-  toggleRail() {
-    this.railCollapsed = !this.railCollapsed
-    writeLocalPref(RAIL_KEY, this.railCollapsed ? '1' : '0')
   }
 }
 

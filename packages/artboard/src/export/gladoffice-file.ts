@@ -600,7 +600,7 @@ function validBackgroundImage(v: unknown): boolean {
     !!b &&
     typeof b.src === 'string' &&
     /^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(b.src) &&
-    (b.mode === 'stretch' || b.mode === 'tile') &&
+    (b.mode === 'fill' || b.mode === 'stretch' || b.mode === 'tile') &&
     (b.tile === undefined || validTile(b.tile)) &&
     (b.transparency === undefined ||
       (isFiniteNumber(b.transparency) && b.transparency >= 0 && b.transparency <= 1))

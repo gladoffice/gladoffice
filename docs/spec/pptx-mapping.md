@@ -67,7 +67,8 @@ Classes used in the tables:
    master linkage is lost.
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
-   round-trips as `doc.theme`, so Design › Themes and PowerPoint agree on it.
+   round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so
+   the slides and PowerPoint's theme agree.
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
    shape and a text element. Export does not merge them back.
@@ -119,7 +120,7 @@ Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archi
 | ---------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Solid                  | `slide.background {type:'solid'}`, inherited and resolved (E/types.ts:704) | `Page.background = '#RRGGBB(AA)'`                                                                                          | (a)                                                                                                                                                   |
 | Gradient               | `{type:'gradient', stops, angle, path}` (E/types.ts:50)                    | `GradientFill { type, angle, stops[{color, offset}] }`                                                                     | (a) `path:'circle'                                                                                                                                    | 'rect' | 'shape'`becomes`'radial'`. `scaled`, `fillTo`and`tileRect` are dropped (approx). |
-| Picture                | `{type:'image', mediaRef, mode, alpha, fillRect, duotone…}`                | `Page.backgroundImage` (`src`, `mode`, `tile` size from the bitmap's size, dpi and `sx`/`sy`, `transparency` from `alpha`) | (a) Tile offsets and alignment other than top left are approx. Recolour effects (`duotone`, `clrChange`, `lum`, `biLevel`) and `fillRect` are approx. |
+| Picture                | `{type:'image', mediaRef, mode, alpha, fillRect, duotone…}`                | `Page.backgroundImage` (`src`, `mode`, `tile` size from the bitmap's size, dpi and `sx`/`sy`, `transparency` from `alpha`) | (a) `fill` (cover) is written as `a:stretch` with a centred `a:srcRect` from the picture's pixel size against the slide, and that crop reads back as `fill`. Tile offsets and alignment other than top left are approx. Recolour effects (`duotone`, `clrChange`, `lum`, `biLevel`) and `fillRect` are approx. |
 | Pattern                | `{type:'pattern', fg, bg, preset}`                                         | `bg` colour                                                                                                                | (c) approx.                                                                                                                                           |
 | Hidden master graphics | `slide.masterSpHidden` (E/types.ts:708)                                    | no decorations; shown ones are elements marked `master` (Hide background graphics)                                         | (a)                                                                                                                                                   |
 

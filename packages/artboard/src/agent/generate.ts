@@ -13,6 +13,7 @@ import {
   paletteMapping,
   wholePaletteMapping,
 } from '../utils/recolor'
+import { ACCENT_SLOTS, mapThemeColors } from '../utils/theme'
 import { checkDesign, type DesignVerdict } from './validate'
 
 /**
@@ -159,6 +160,8 @@ export function restyle(
     colors = map.size
     if (map.size) {
       mapDocColors(doc, mappingFn(map))
+      // a deck's theme accents follow, as from the Colors panel
+      mapThemeColors(doc, mappingFn(map), ACCENT_SLOTS)
       // either mode keeps text readable: an accent can land on a text over a dark band
       fixTextContrast(doc, extendedPalette(input.palette))
     }

@@ -31,10 +31,12 @@
   async function pick(file: File | undefined) {
     const src = await readPicture(file)
     if (!src) return
-    // a picture of one's own stretches over the shape, as in PowerPoint
+    // a new picture fills the shape (Fill); a replaced one keeps its mode
+    const mode = image?.mode ?? 'fill'
     setImage({
       src,
-      mode: 'stretch',
+      mode,
+      ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
       ...(image?.transparency ? { transparency: image.transparency } : {}),
     })
   }
@@ -103,6 +105,11 @@
       {#if image}
         <Segmented
           options={[
+            {
+              value: 'fill',
+              label: t('Fill|picture covers the page'),
+              command: 'toolbar.picture-fill.Fill|picture covers the page',
+            },
             { value: 'stretch', label: t('Stretch'), command: 'toolbar.picture-fill.Stretch' },
             { value: 'tile', label: t('Tile'), command: 'toolbar.picture-fill.Tile' },
           ]}

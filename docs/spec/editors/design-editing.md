@@ -700,7 +700,7 @@ stays a fit, else centred or from the top left`; (`e2e/web/slides-view.spec.ts`,
 `Slides: a reloaded deck is fitted and centred at 1400×900`, `Slides: a reloaded deck is
 fitted and centred at 1000×700` (a slowed CPU, the deck restored as the open tab and behind
 Home), `Slides: another slide keeps the deck zoom, and a fit stays a fit`;
-(`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
+(`e2e/web/slides-text.spec.ts`) `WordArt`;
 (`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
 ### Status bar zoom group (Design, Website & App, Slides)

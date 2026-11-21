@@ -94,10 +94,17 @@ video sizes`.
     Designs and websites keep their bottom page strip, and phones the strip, with no
     rail handle;
   - the status bar's "Page n / total" button hides and shows the rail as it does the
-    strip; the rail keeps its own setting (`artboard:rail-collapsed`), open by default
-    whatever the window's height, unlike the strip, which starts folded on a short
-    window (owner report, 2026-11-09: it changed state but the rail stayed;
+    strip (owner report, 2026-11-09: it changed state but the rail stayed;
     `the status bar's page button hides and shows the slide rail`);
+  - every deck opens or is created with its slides shown: the rail on a wide window, the
+    bottom strip on a phone, whatever the window's height and however the last deck was
+    left. Folding them holds for the open document only; nothing is saved in the browser.
+    Designs, websites and social posts keep their remembered strip
+    (`artboard:pages-collapsed`) and videos their scenes bar
+    (`artboard:scenes-collapsed`); a deck never reads or writes either (owner decision,
+    2026-11-21; `a deck opened after the rail was folded shows the rail`,
+    `folding the rail holds within the open deck`,
+    `a design keeps its remembered page strip after a deck opens`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
     travel in `.glad`;
@@ -214,7 +221,7 @@ its inner edge and keeps its width per kind` (`panels/deck.test.ts`); the same t
     in the browser, with `the side panel widens towards the canvas, to the left` in Arabic
     (`e2e/web/pane-splitters.spec.ts`).
 - **Opening PowerPoint files (8b step 5).**
-  - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
+  - Home's "New presentation" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
     the shell's command palette), it is named as the shell's tab is, "Untitled presentation" in
     the interface language, so its first save suggests `Untitled presentation.glad`.
@@ -334,7 +341,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `placeholder-only deck opens in Slides`
   - `a pptx with features the editor cannot edit yet opens in Slides and lists them`
   - `a pptx edited in Slides saves as pptx after asking where`
-  - `New Slides opens a blank deck in Slides`
+  - `New presentation opens a blank deck in Slides`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`

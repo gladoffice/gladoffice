@@ -86,7 +86,7 @@ test('Sheets: disabled ribbon controls look disabled', async ({ page }) => {
 })
 
 for (const [kind, link] of [
-  ['Slides', 'New Slides'],
+  ['Slides', 'New presentation'],
   ['Design', 'New Design'],
   ['Website & App', 'New Website'],
 ] as const) {

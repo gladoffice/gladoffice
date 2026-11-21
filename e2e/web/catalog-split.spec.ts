@@ -288,7 +288,7 @@ for (const kind of ['slides', 'design'] as const) {
     const paths = categoryPaths(page)
     await page.goto('/')
     await page
-      .getByRole('link', { name: kind === 'slides' ? 'New Slides' : 'New Design', exact: true })
+      .getByRole('link', { name: kind === 'slides' ? 'New presentation' : 'New Design', exact: true })
       .click()
     const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
     const search = frame.getByPlaceholder('Search templates')

@@ -6,8 +6,8 @@
  * SOURCES gets a git-ignored zh-TW sibling; docs/i18n/README.zh-TW.md is written
  * from README.zh-CN.md and committed, because a README must be in the repository.
  *
- * Conversion: OpenCC (opencc-js, Simplified → Taiwan with phrases, i.e. s2twp),
- * then OVERRIDES. Only runs of non-ASCII text are converted, so placeholders,
+ * Conversion: OVERRIDES, then OpenCC (opencc-js, Simplified → Taiwan with phrases,
+ * i.e. s2twp). Only runs of non-ASCII text are converted, so placeholders,
  * markup, URLs and shortcut names (all ASCII) pass through untouched. In .ts and
  * .json dictionaries only the values change, never the keys.
  *
@@ -134,10 +134,6 @@ const UI = {
 }
 
 /**
- * Keys whose word for a slide names the whole presentation, which Taiwan calls by another
- * word: Simplified Chinese uses one word for both (docs/spec/i18n.md, Traditional Chinese).
- */
-/**
  * Whole values of single dictionary keys that Taiwan says differently from what the
  * converter gives: `{ [path]: { [key]: { [zh value]: zh-TW value } } }`. The template
  * category Menu is a restaurant menu (Taiwan: cai dan), not a program menu (xuan dan) (owner, 2026-11-02).
@@ -145,33 +141,6 @@ const UI = {
 export const KEY_VALUES = {
   // the page kind App is an app, not Apply (the overrides' word for the bare Simplified word)
   'packages/artboard/src/i18n/locales/zh.ts': { Menu: { 菜单: '菜單' }, App: { 应用: '應用程式' } },
-}
-
-export const PRESENTATION_KEYS = {
-  'apps/web/site/zh.ts': ['aboutApps', 'permissionText', 'musicExports'],
-  'apps/web/src/i18n/zh.ts': [
-    'label_slides',
-    'action_slides',
-    'untitled_slides',
-    'saveFormat_pptx',
-    'saveFormat_pptm',
-    'saveFormat_ppt',
-    'saveFormat_odp',
-    'convertMapCat_presentation',
-  ],
-  'packages/ai-web/src/locales/zh.ts': ['editor_slides'],
-  'packages/artboard/src/i18n/locales/zh.ts': [
-    '{size} presentation',
-    'Presentation with animations',
-    'Presentation',
-    'Downloading the presentation converter… {percent}',
-    'Starting the presentation converter…',
-    'Converting the presentation… {percent}',
-    'The presentation conversion was cancelled.',
-    'Save this presentation’s design as one of your templates',
-    'Save this presentation’s design to reuse it in other presentations.',
-  ],
-  'packages/docs-core/src/i18n/editor/zh.ts': ['editorOlePpt'],
 }
 
 /**
@@ -315,7 +284,7 @@ export const OVERRIDES = [
   ['主题颜色', '佈景主題色彩'],
   ['返回了错误', '傳回了錯誤'],
   // general software words Taiwan says differently
-  ['幻灯片', '投影片'], // a slide; the presentation in PRESENTATION_KEYS
+  ['幻灯片', '投影片'],
   ['选区', '選取範圍'], // selection
   ['所选区域', '所選範圍'], // these two read as selected + range, not selection
   ['筛选区域', '篩選範圍'],
@@ -435,43 +404,35 @@ export const OVERRIDES = [
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],
   ['组合', '組合', /packages\/templates\//],
-  // The Knowledge pages say app far more often than Apply; OpenCC's word reads as both. The
-  // Slides app is the presentation app, as its interface name says (knowledge-site.md, Languages).
+  // The Knowledge pages say app far more often than Apply; OpenCC's word reads as both.
   ['应用', '應用', KNOWLEDGE],
-  ['幻灯片应用', '簡報應用', KNOWLEDGE],
 ]
 
 let converter
 const matchers = new Map()
-/**
- * OVERRIDES that apply to `path`, as one longest-first alternation; `presentation`
- * makes the word for a slide name the presentation instead
- */
-function overridesFor(path, presentation) {
-  const id = presentation ? `${path}\n簡報` : path
-  if (!matchers.has(id)) {
+/** OVERRIDES that apply to `path`, as one longest-first alternation */
+function overridesFor(path) {
+  if (!matchers.has(path)) {
     const entries = OVERRIDES.filter(([, , only]) => !only || only.test(path))
-    if (presentation) entries.push(['幻灯片', '簡報'])
     const table = new Map(entries.map(([from, to]) => [from, to]))
     const keys = [...table.keys()].sort((a, b) => b.length - a.length)
     const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    matchers.set(id, { table, pattern: new RegExp(keys.map(escape).join('|'), 'g') })
+    matchers.set(path, { table, pattern: new RegExp(keys.map(escape).join('|'), 'g') })
   }
-  return matchers.get(id)
+  return matchers.get(path)
 }
 
 /**
  * OVERRIDES, then OpenCC s2twp on the non-ASCII runs of the rest of `text`.
  * `path` is the source file, for overrides limited to some files; `key` is the
- * dictionary key the text belongs to, for PRESENTATION_KEYS.
+ * dictionary key the text belongs to, for KEY_VALUES.
  */
 export function toTraditional(text, path = '', key = '') {
   // a string literal arrives with its quotes
   const quoted = /^(['"`])([^]*)\1$/.exec(text)
   const fixed = key ? KEY_VALUES[path]?.[key]?.[quoted ? quoted[2] : text] : undefined
   if (fixed !== undefined) return quoted ? quoted[1] + fixed + quoted[1] : fixed
-  const presentation = !!key && !!PRESENTATION_KEYS[path]?.includes(key)
-  const { table, pattern } = overridesFor(path, presentation)
+  const { table, pattern } = overridesFor(path)
   let out = ''
   let last = 0
   for (const match of text.matchAll(pattern)) {

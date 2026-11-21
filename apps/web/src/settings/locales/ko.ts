@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsYou: '나',
-  settingsName: '이름',
+  settingsComments: '메모',
+  settingsCommentName: '메모에 표시할 이름',
   settingsMotion: '애니메이션',
   settingsMotion_system: '시스템 설정 따르기',
   settingsMotion_full: '모든 애니메이션',
