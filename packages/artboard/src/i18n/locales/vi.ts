@@ -492,6 +492,7 @@ export default {
   'Replace the current page': 'Thay thế trang hiện tại',
   'Add as new pages': 'Thêm dưới dạng trang mới',
   'Replace the whole design': 'Thay thế toàn bộ thiết kế',
+  'New file': 'Tệp mới',
   'Changes the size to {width} × {height} px': 'Đổi kích thước thành {width} × {height} px',
   'Template applied': 'Đã áp dụng mẫu',
   center: 'giữa',

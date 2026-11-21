@@ -496,6 +496,7 @@ export default {
   'Replace the current page': 'Заменить текущую страницу',
   'Add as new pages': 'Добавить как новые страницы',
   'Replace the whole design': 'Заменить весь дизайн',
+  'New file': 'Новый файл',
   'Changes the size to {width} × {height} px': 'Изменит размер на {width} × {height} px',
   'Template applied': 'Шаблон применён',
   center: 'по центру',

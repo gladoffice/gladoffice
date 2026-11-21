@@ -491,6 +491,7 @@ export default {
   'Replace the current page': 'החלפת העמוד הנוכחי',
   'Add as new pages': 'הוספה כעמודים חדשים',
   'Replace the whole design': 'החלפת העיצוב כולו',
+  'New file': 'קובץ חדש',
   'Changes the size to {width} × {height} px': 'משנה את הגודל ל-{width} × {height} פיקסלים',
   'Template applied': 'התבנית הוחלה',
   center: 'מרכז',

@@ -497,6 +497,7 @@ export default {
   'Replace the current page': 'Reemplazar la página actual',
   'Add as new pages': 'Añadir como páginas nuevas',
   'Replace the whole design': 'Reemplazar todo el diseño',
+  'New file': 'Nuevo archivo',
   'Changes the size to {width} × {height} px': 'Cambia el tamaño a {width} × {height} px',
   'Template applied': 'Plantilla aplicada',
   center: 'centro',

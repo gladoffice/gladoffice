@@ -493,6 +493,7 @@ export default {
   'Replace the current page': 'वर्तमान पेज बदलें',
   'Add as new pages': 'नए पेज के रूप में जोड़ें',
   'Replace the whole design': 'पूरा डिज़ाइन बदलें',
+  'New file': 'नई फ़ाइल',
   'Changes the size to {width} × {height} px': 'आकार बदलकर {width} × {height} px कर देता है',
   'Template applied': 'टेम्पलेट लागू किया गया',
   center: 'केंद्र',

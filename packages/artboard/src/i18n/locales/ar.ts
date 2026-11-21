@@ -492,6 +492,7 @@ export default {
   'Replace the current page': 'استبدال الصفحة الحالية',
   'Add as new pages': 'إضافة كصفحات جديدة',
   'Replace the whole design': 'استبدال التصميم بالكامل',
+  'New file': 'ملف جديد',
   'Changes the size to {width} × {height} px': 'يغيّر الحجم إلى {width} × {height} بكسل',
   'Template applied': 'تم تطبيق القالب',
   center: 'وسط',

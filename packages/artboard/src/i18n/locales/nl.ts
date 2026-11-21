@@ -498,6 +498,7 @@ export default {
   'Replace the current page': 'Huidige pagina vervangen',
   'Add as new pages': 'Toevoegen als nieuwe pagina’s',
   'Replace the whole design': 'Het hele ontwerp vervangen',
+  'New file': 'Nieuw bestand',
   'Changes the size to {width} × {height} px': 'Wijzigt het formaat naar {width} × {height} px',
   'Template applied': 'Sjabloon toegepast',
   center: 'gecentreerd',

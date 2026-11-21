@@ -490,6 +490,7 @@ export default {
   'Replace the current page': 'แทนที่หน้าปัจจุบัน',
   'Add as new pages': 'เพิ่มเป็นหน้าใหม่',
   'Replace the whole design': 'แทนที่ดีไซน์ทั้งหมด',
+  'New file': 'ไฟล์ใหม่',
   'Changes the size to {width} × {height} px': 'เปลี่ยนขนาดเป็น {width} × {height} px',
   'Template applied': 'ใช้เทมเพลตแล้ว',
   center: 'กึ่งกลาง',
