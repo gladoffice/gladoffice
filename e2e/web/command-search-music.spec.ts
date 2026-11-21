@@ -46,7 +46,15 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
 
   // the key: "lyrics" finds the Marks tab that holds them (an alias of the tab); it is shown, not opened
   await page.keyboard.press(process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ')
-  await search(page, root, 'lyrics')
+  // a shortcut-only row is named lyrics too: the Marks tab's row is the one shown here
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
+  await field.fill('lyrics')
+  await root
+    .locator('.gladoffice-command-search-list [role="option"]', { hasText: 'Marks' })
+    .locator('.gladoffice-command-search-name')
+    .click()
   const marks = root.locator('[role="tab"][data-command="music.tab.marks"]')
   await expect(marks).toBeVisible()
   await expect(marks).toBeFocused()

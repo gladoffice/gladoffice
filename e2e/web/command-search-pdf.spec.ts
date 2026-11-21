@@ -40,7 +40,7 @@ test('pdf: search, Enter and the target is highlighted', async ({ page }) => {
   await root.locator('[data-testid="page-0"]').click()
   await page.keyboard.press(searchKey)
   await expect(field(root)).toBeFocused()
-  await field(root).fill('rotate right')
+  await field(root).fill('rotate right 90')
   await expect(row(root, 'Rotate right 90°')).toBeVisible()
   await page.keyboard.press('Enter')
   const target = root.locator('[role="menu"] [data-command="ribbon-menu.rotateRight"]')
@@ -55,7 +55,7 @@ test('pdf: Run rotates the pages and Undo takes it back', async ({ page }) => {
   const root = await open(page)
   const before = await pageBox(root)
   await page.keyboard.press(searchKey)
-  await field(root).fill('rotate right')
+  await field(root).fill('rotate right 90')
   await expect(
     row(root, 'Rotate right 90°').locator('.gladoffice-command-search-run'),
   ).toBeVisible()

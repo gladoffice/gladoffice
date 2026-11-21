@@ -93,7 +93,9 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+KeyZ' : 'Control+KeyZ')
   await expect(shapes).toHaveCount(1)
 
-  // Shift+Enter runs too: Group puts the rectangle in a group, Undo takes it out again
+  // Shift+Enter runs too: Group puts the rectangle in a group, Undo takes it out again (the
+  // rectangle is selected again first: Group acts on a selection)
+  await shapes.first().click()
   await searchButton.click()
   await root
     .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')

@@ -154,10 +154,11 @@ function pathOf(control: Element, root: Element): string[] {
 }
 
 /** Whether a control is listed: shown, or folded into a toolbar's More menu. */
-function listed(control: Element): boolean {
+function listed(control: Element, offscreen: boolean): boolean {
   const hidden = control.closest('[hidden]')
   if (hidden) return hidden.matches('[data-toolbar-group]')
-  return isShown(control)
+  // a part drawn off screen has no box a browser counts as visible
+  return offscreen || isShown(control)
 }
 
 /** English names by key: the interface language's strings to the English ones. */
@@ -176,7 +177,8 @@ function englishNames(pairs: readonly (readonly [Dictionary, Dictionary])[]): Ma
   return names
 }
 
-export function domSource(options: DomSourceOptions): CommandSearchSource {
+/** `offscreen`: the root is a part `drawnOffscreen` drew, whose controls have no visible box */
+export function domSource(options: DomSourceOptions, offscreen?: boolean): CommandSearchSource {
   const noRun = new Set(options.noRun)
   /** where each listed command is shown */
   const places = new Map<string, string | null>()
@@ -201,7 +203,7 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
           places.has(id) ||
           shared(control, root!) ||
           (options.skip && control.matches(options.skip)) ||
-          !listed(control)
+          !listed(control, !!offscreen)
         )
           continue
         const shortcut = keyOf(control)
@@ -277,13 +279,14 @@ export async function drawnOffscreen(
   options: Omit<DomSourceOptions, 'root' | 'editor'> = {},
 ): Promise<SearchCommand[]> {
   const target = document.body.appendChild(document.createElement('div'))
-  target.style.cssText = 'position: fixed; left: -100000px; top: 0'
+  // wide enough that a ribbon folds none of its groups into a More button
+  target.style.cssText = 'position: fixed; left: -100000px; top: 0; width: 4000px'
   const panel = target.appendChild(document.createElement('div'))
   panel.setAttribute('role', 'tabpanel')
   panel.setAttribute('aria-label', label)
   const undraw = draw(panel)
   try {
-    return [...(await domSource({ ...options, editor: '', root: () => target }).commands())]
+    return [...(await domSource({ ...options, editor: '', root: () => target }, true).commands())]
   } finally {
     undraw()
     target.remove()
