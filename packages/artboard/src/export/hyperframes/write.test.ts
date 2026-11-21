@@ -217,6 +217,65 @@ describe('the HyperFrames export', () => {
     expect(lossy[0]!.what).toBe('segments')
   })
 
+  it('colour keyframes become CSS fill and color tracks', () => {
+    const toggle = keyframesParam([
+      { offset: 0, fillColor: '#3a3f4c' },
+      { offset: 1, fillColor: '#ffb04a' },
+    ])
+    const anim = fx({ effect: 'keyframes', duration: 200, params: { kf: toggle } })
+    const doc = video([
+      page(
+        [
+          { ...createShape({ fill: '#3a3f4c' }), id: 'knob', animation: anim },
+          { ...createText({ text: 'On', color: '#3a3f4c' }), id: 'label', animation: anim },
+        ],
+        { advanceAfter: 1000 },
+      ),
+    ])
+    const c = write(doc)
+    expect(c.lossy).toEqual([])
+    const style = parse(c.html).querySelector('style')!.textContent!
+    // the colour of the moment on the element, as the player mixes it (OKLab)
+    expect(style).toContain('--glad-fill:rgba(58,63,76,1)')
+    expect(style).toContain('--glad-fill:rgba(152,119,86,1)')
+    expect(style).toContain('--glad-fill:rgba(255,176,74,1)')
+    const rules = style.split('\n').filter((l) => l.includes('var(--glad-fill'))
+    expect(rules).toHaveLength(3)
+    // the rules find the nodes the player paints: the shape's path, the text's box (its fill
+    // rule is for text drawn as SVG)
+    const d = parse(c.html)
+    const found = (id: string) =>
+      rules
+        .filter((r) => r.includes(`"${id}"`))
+        .flatMap((r) => [...d.querySelectorAll(r.slice(0, r.indexOf('{')))])
+    expect(found('knob').map((n) => n.localName)).toEqual(['path'])
+    expect(found('label').map((n) => n.localName)).toEqual(['div'])
+  })
+
+  it('gradient stop colours are listed as left out', () => {
+    const shape = {
+      ...createShape({
+        fill: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { color: '#000000', offset: 0 },
+            { color: '#ffffff', offset: 1 },
+          ],
+        },
+      }),
+      id: 'foil',
+      name: 'Foil',
+      animation: fx({
+        effect: 'keyframes',
+        duration: 400,
+        params: { kf: keyframesParam([{ offset: 1, stopColors: ['#ff0000', '#0000ff'] }]) },
+      }),
+    }
+    const { lossy } = write(video([page([shape], { advanceAfter: 1000 })]))
+    expect(lossy).toEqual([{ id: 'foil', name: 'Foil', what: 'other' }])
+  })
+
   it('the HyperFrames export writes a clip per cue and a VTT file', () => {
     const doc = video(
       [

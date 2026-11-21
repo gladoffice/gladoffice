@@ -16,6 +16,7 @@ import {
   MAX_KEYFRAMES,
   type KeyframeProp,
 } from '../animation/effects/keyframes'
+import { COLOUR_FIELDS, MAX_STOPS } from '../animation/effects/keyframes-colour'
 
 /** what each field means and an example keyframe naming it */
 const FIELDS: Record<KeyframeProp, [string, string]> = {
@@ -37,6 +38,22 @@ const FIELDS: Record<KeyframeProp, [string, string]> = {
 
 const stepped = (id: keyof typeof STEPPED_FPS) =>
   `a step's own easing, the whole step held at ${STEPPED_FPS[id]} fps; refused as a keyframe ease (it would play linear there): use steps(n)`
+
+/** what each colour field paints and an example keyframe naming it (custom-motion-extras.md 12.9) */
+const COLOURS: Record<keyof typeof COLOUR_FIELDS, [string, string]> = {
+  fillColor: [
+    "a shape's solid fill, or a text box's text colour (a run with its own colour keeps it)",
+    '{"offset":1,"fillColor":"#ffb04a"}',
+  ],
+  strokeColor: [
+    "a shape's solid outline, or a line's or connector's line and its end caps",
+    '{"offset":1,"strokeColor":"#ffffff80"}',
+  ],
+  stopColors: [
+    `the stops of a shape's gradient fill, one colour per stop in their order along it, exactly as many as it has (1-${MAX_STOPS})`,
+    '{"offset":1,"stopColors":["#c9a227","#fff4c2","#c9a227"]}',
+  ],
+}
 
 /** what each named easing is for */
 const EASES: Record<(typeof EASING_IDS)[number], string> = {
@@ -90,6 +107,12 @@ export function keyframesGuide(): string {
     `- ellipse [rx, ry, cx, cy]: % of the box, as circle. {"offset":0,"ellipse":[10,40,50,50]}`,
     `- polygon [x, y, ...]: ${plo}-${phi} points, % of the box; every polygon of the list has as many points. {"offset":0,"polygon":[50,0,100,100,0,100]}`,
     'circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last (no rest).',
+    '',
+    'Colours, hex "#rgb", "#rrggbb" or "#rrggbbaa" (anything else is dropped):',
+    ...(Object.keys(COLOUR_FIELDS) as (keyof typeof COLOUR_FIELDS)[]).map(
+      (f) => `- ${f}: ${COLOURS[f][0]}. ${COLOURS[f][1]}`,
+    ),
+    'They mix in OKLab (even lightness, the hue kept) and, like the clip shapes, hold their nearest keyframe before the first and after the last (no rest): name the element\'s own colour at offset 0 to start from it. A toggle knob grey to amber in 0.2 s: duration 200, [{"offset":0,"fillColor":"#3a3f4c","ease":"glide"},{"offset":1,"fillColor":"#ffb04a"}] (glow: add an emphasis or a second step). Ignored: on pictures, groups, charts and other elements, a field the element has no such paint for (a picture or pattern fill, a gradient outline, fillColor on a gradient fill), a By Paragraph step and an additive step. The player, the preview, render --time, the MP4/WebM export and HyperFrames (not gradient stops) play them; Remotion leaves them out; still exports (PNG, PDF, PPTX) show the element\'s own colours.',
     '',
     'ease: eases the segment that starts at its keyframe, up to the next (as in CSS); absent: linear. An unknown ease is dropped. {"offset":0,"x":-300,"ease":"glide"}',
     ...EASING_IDS.map((id) => `- ${id}: ${EASES[id]}`),

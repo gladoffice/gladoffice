@@ -149,6 +149,7 @@ function transfers(page: CapturedPage): Transferable[] {
   for (const l of page.layers) {
     add(l.picture)
     for (const p of l.boil?.values() ?? []) add(p)
+    for (const p of l.tints?.values() ?? []) add(p)
   }
   return out
 }

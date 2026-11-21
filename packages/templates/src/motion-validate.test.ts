@@ -1028,4 +1028,35 @@ describe('validator: Custom motion extras', () => {
     expect(errors.find((e) => /\bb0\b/.test(e))).toMatch(/origin/)
     expect(errors.find((e) => /\bb7\b/.test(e))).toMatch(/opacity/)
   })
+
+  it('the validator checks colour keyframes', () => {
+    const kf = (list: object[], params: Record<string, unknown> = {}) =>
+      fx({ effect: 'keyframes', params: { kf: JSON.stringify(list), ...params } })
+    const good = [
+      kf([
+        { offset: 0, fillColor: '#3a3f4c', strokeColor: '#fff' },
+        { offset: 1, fillColor: '#ffb04a80', stopColors: ['#000', '#ffffff'] },
+      ]),
+    ]
+    expect(errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))), 'good').toEqual([])
+    const bad = [
+      kf([{ offset: 0, fillColor: 'red' }]),
+      kf([{ offset: 0, strokeColor: '#12345' }]),
+      kf([{ offset: 0, stopColors: '#000' }]),
+      kf([
+        { offset: 0, stopColors: ['#000', '#fff'] },
+        { offset: 1, stopColors: ['#000', '#fff', '#888'] },
+      ]),
+      kf([{ offset: 0, fillColor: '#000' }], { add: true }),
+    ]
+    const errors = errorsOf(doc(bad.map((a, i) => shape(`b${i}`, { animation: a }))))
+    for (let i = 0; i < bad.length; i++)
+      expect(
+        errors.some((e) => new RegExp(`\\bb${i}\\b`).test(e)),
+        `b${i}: ${JSON.stringify(bad[i])}`,
+      ).toBe(true)
+    expect(errors.find((e) => /\bb0\b/.test(e))).toMatch(/fillColor must be a hex colour/)
+    expect(errors.find((e) => /\bb3\b/.test(e))).toMatch(/stopColors lists 3/)
+
+  })
 })

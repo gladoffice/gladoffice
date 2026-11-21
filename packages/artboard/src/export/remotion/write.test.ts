@@ -396,3 +396,25 @@ describe('the Remotion project export', () => {
     expect(file(p, 'src/scenes/Scene1.tsx')).not.toContain('dangerouslySetInnerHTML')
   })
 })
+
+describe('colour keyframes in the Remotion export (custom-motion-extras.md 12.9)', () => {
+  it('colour keyframes are listed as left out', () => {
+    const knob = {
+      ...createShape({ fill: '#3a3f4c' }),
+      id: 'knob',
+      name: 'Knob',
+      animation: fx({
+        effect: 'keyframes',
+        duration: 200,
+        params: {
+          kf: JSON.stringify([
+            { offset: 0, fillColor: '#3a3f4c' },
+            { offset: 1, fillColor: '#ffb04a' },
+          ]),
+        },
+      }),
+    }
+    const p = write(video([page([knob], { advanceAfter: 1000 })]))
+    expect(p.leftOut).toEqual([{ id: 'knob', name: 'Knob', what: 'other' }])
+  })
+})

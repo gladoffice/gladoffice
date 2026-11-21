@@ -22,6 +22,7 @@ import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
+import { paintedFrames, paintOf } from './effects/keyframes-colour'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
@@ -244,6 +245,7 @@ export function compileEffect(
   | 'pieces'
   | 'parts'
   | 'drag'
+  | 'paint'
   | keyof RuntimePlan
 > & {
   /** a loop whose period follows from the element (MotionEffect.period) */
@@ -372,6 +374,10 @@ export function compileEffect(
       delete out.ease
     }
   } else if (frames.length) Object.assign(out, play(frames))
+  // colour keyframes paint what the element has paint for, nothing else (12.9)
+  const paint = out.kf && paintOf(el as CanvasElement, out.kf)
+  if (out.kf) out.kf = paintedFrames(out.kf, paint)
+  if (paint) out.paint = paint
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out

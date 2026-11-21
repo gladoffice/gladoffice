@@ -10,6 +10,7 @@ import type { Step, Timeline } from '../../animation/timeline'
 import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
+import { layerTint } from './tint'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
 export type Mat = [number, number, number, number, number, number]
@@ -114,6 +115,8 @@ export interface LayerMeta {
   glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
+  /** the colours its element shows (tint.ts keys), each captured once (custom-motion-extras.md 12.9) */
+  tints?: string[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
   /**
@@ -238,6 +241,8 @@ export interface DrawOp {
   glyphs?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
+  /** its element's colour of the moment (LayerMeta.tints) */
+  tint?: string
   /** its picture: its shape stroked as far as it is drawn (LayerMeta.vector) */
   vector?: VectorState
   /** pieces drawn right after the layer */
@@ -533,6 +538,8 @@ export function pageOps(
     const mode = blendOf(meta, layer.chain)
     if (mode) op.blend = mode
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
+    const tint = layerTint(layer, states)
+    if (tint) op.tint = tint
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
     const vector = layer.vector && vectorState(layer.vector, states)
     if (vector) op.vector = vector

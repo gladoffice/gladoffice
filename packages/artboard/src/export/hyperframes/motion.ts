@@ -7,7 +7,9 @@ import { frameCss } from '../../animation/keyframes'
 import type { MotionFrame } from '../../animation/frame'
 import { sampleTimeline, type ElementState } from '../../animation/sample'
 import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
-import type { Timeline } from '../../animation/timeline'
+import type { Step, Timeline } from '../../animation/timeline'
+import { cssColour, paintOn } from '../../animation/effects/keyframes-colour'
+import { parseColor } from '../../utils/color'
 
 /** keyframes a second the export samples motion at */
 const KEYFRAME_RATE = 30
@@ -45,6 +47,10 @@ const CARRIED = new Set<string>([
   'lift',
   'plates',
   'skew',
+  // colour keyframes, as custom properties the painted nodes read (custom-motion-extras.md
+  // 12.9); a gradient's stops (`gc`) are left out
+  'fc',
+  'sc',
 ])
 /** fields of a sampled state that are not motion */
 const STATE = new Set(['visible', 'out', 'base', 'text', 'pieces', 'segments'])
@@ -126,6 +132,55 @@ export function stateCss(st: ElementState | undefined): Record<string, string> {
   return frameCss(st as MotionFrame, st.base)
 }
 
+/** the custom properties a colour step's painted nodes read: the fill and the stroke colour */
+const PAINT_VARS = { fc: '--glad-fill', sc: '--glad-stroke' } as const
+
+/** a state's colours as those custom properties */
+function colourCss(st: ElementState | undefined): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [f, v] of Object.entries(PAINT_VARS) as [keyof typeof PAINT_VARS, string][])
+    if (st?.visible && st[f]) out[v] = cssColour(st[f]!)
+  return out
+}
+
+/**
+ * The rules that paint an element's nodes from its colour properties, as the player finds
+ * them (player.ts `painted`): fill and stroke attributes in its own colours, its text box
+ */
+function paintRules(target: string, paint: NonNullable<Step['paint']>): string[] {
+  const not = ':not([data-run]):not(mask *,clipPath *,marker *,pattern *,filter *)'
+  const attr = (name: string, c: string) => `${target} [${name}="${cssString(c)}" i]${not}`
+  const out: string[] = []
+  const rule = (sel: string[], prop: string, v: string, own: string) =>
+    out.push(`${sel.join(',')}{${prop}:var(${v},${own})}`)
+  const { fill, stroke } = paint
+  if (fill && /^[#\w(),.\s%]+$/.test(fill)) {
+    rule([attr('fill', fill)], 'fill', PAINT_VARS.fc, fill)
+    if (paint.text) {
+      // the text box's style as written and as the browser writes it back (rgb(r, g, b))
+      const c = parseColor(fill)
+      const rgb =
+        c && (c.a < 1 ? `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a})` : `rgb(${c.r}, ${c.g}, ${c.b})`)
+      const forms = [`color:${cssString(fill)}`, ...(rgb ? [`color: ${rgb}`] : [])]
+      rule(
+        forms.flatMap((f) => [
+          `${target} [style^="${f}" i]${not}`,
+          `${target} [style*=";${f}" i]${not}`,
+          `${target} [style*="; ${f}" i]${not}`,
+        ]),
+        'color',
+        PAINT_VARS.fc,
+        fill,
+      )
+    }
+  }
+  if (stroke && /^[#\w(),.\s%]+$/.test(stroke)) {
+    rule([attr('stroke', stroke)], 'stroke', PAINT_VARS.sc, stroke)
+    if (paint.line) rule([attr('fill', stroke)], 'fill', PAINT_VARS.sc, stroke)
+  }
+  return out
+}
+
 export interface ElementWindow {
   /** ms on the scene's clock where the window starts (its clip's start) */
   start: number
@@ -177,16 +232,24 @@ export function sceneMotion(
     const [id, para] = key.split('#') as [string, string | undefined]
     const win = opts.windowOf?.(id) ?? scene
     const own = win !== scene
-    const frames = sampleTimes(win.duration).map((t, i) => ({
-      o: win.duration > 0 ? t / win.duration : 1,
-      css: stateCss((own ? at(win.start + t) : sceneStates[i]!).get(key)),
-    }))
+    const frames = sampleTimes(win.duration).map((t, i) => {
+      const st = (own ? at(win.start + t) : sceneStates[i]!).get(key)
+      return {
+        o: win.duration > 0 ? t / win.duration : 1,
+        css: { ...stateCss(st), ...colourCss(st) },
+      }
+    })
+    const paint = para === undefined ? paintOn(timeline, id) : undefined
     // every property any frame names, in every frame (missing: at rest)
     const props = new Set(frames.flatMap((f) => Object.keys(f.css)))
     if (!props.size) continue
     const base = opacityBase(timeline, id)
+    // a colour before its step starts is the element's own
+    const own0 = (p: string) =>
+      p === PAINT_VARS.fc ? paint?.fill : p === PAINT_VARS.sc ? paint?.stroke : undefined
     for (const f of frames)
-      for (const p of props) f.css[p] ??= p === 'opacity' ? String(base) : REST[p]!
+      for (const p of props)
+        f.css[p] ??= p === 'opacity' ? String(base) : (REST[p] ?? own0(p) ?? 'initial')
     // nothing moves: the element is as the markup draws it
     const first = JSON.stringify(frames[0]!.css)
     const atRest = Object.entries(frames[0]!.css).every(([p, v]) =>
@@ -201,6 +264,8 @@ export function sceneMotion(
       `${opts.scope} [data-el-id="${cssString(id)}"]` +
       (para !== undefined ? ` [data-para-index="${cssString(para)}"]` : '')
     css.push(`${target}{animation:${name} ${Math.round(win.duration)}ms linear 0ms 1 both}`)
+    if (paint && (props.has(PAINT_VARS.fc) || props.has(PAINT_VARS.sc)))
+      css.push(...paintRules(target, paint))
   }
   return { css: css.join('\n'), lossy }
 }

@@ -7,11 +7,14 @@
 // (as a CSS keyframe's timing function). A property a keyframe leaves out is interpolated
 // between the keyframes that name it, and is at rest before the first and after the last
 // of them only where no keyframe names it at the run's ends (a clip shape holds instead).
+// Colours (`fillColor`, `strokeColor`, `stopColors`) mix in OKLab and hold as the clip
+// shapes do (docs/spec/motion/custom-motion-extras.md, 12.9).
 import { CLIP_KINDS, POLYGON_POINTS, ROUND_MAX } from '../../template-rules/composite-rules.mjs'
 import { easing, isEasingId } from '../easing'
 import type { MotionFrame } from '../frame'
 import type { EffectContext, MotionEffect } from '../registry'
 import { additive, noiseAt, pivotOf, pivoted } from './keyframes-extras'
+import { COLOUR_FIELDS, isHexColour, labs, rgbs, stopList } from './keyframes-colour'
 import { r3 } from './units'
 
 export interface Keyframe {
@@ -43,6 +46,11 @@ export interface Keyframe {
   circle?: [number, number, number]
   ellipse?: [number, number, number, number]
   polygon?: number[]
+  /** colours, hex (custom-motion-extras.md 12.9): a fill or text colour, an outline or line, */
+  fillColor?: string
+  strokeColor?: string
+  /** one colour per stop of the element's own gradient fill, in their order along it */
+  stopColors?: string[]
   /** an easing id (easing.ts) or a CSS easing (`cubic-bezier(…)`, `steps(n)`); absent: linear */
   ease?: string
 }
@@ -179,7 +187,7 @@ const validEase = (e: unknown): e is string =>
 export function cleanKeyframes(raw: unknown): Keyframe[] {
   if (!Array.isArray(raw)) return []
   const out: Keyframe[] = []
-  const clip: { kind?: ClipKind; points?: number } = {}
+  const clip: { kind?: ClipKind; points?: number; stops?: number } = {}
   for (const item of raw.slice(0, MAX_KEYFRAMES)) {
     if (!item || typeof item !== 'object') continue
     const k = item as Record<string, unknown>
@@ -191,6 +199,14 @@ export function cleanKeyframes(raw: unknown): Keyframe[] {
       if (typeof v === 'number' && Number.isFinite(v)) kf[p] = clamp(v, KEYFRAME_LIMITS[p])
     }
     cleanClip(k, kf, clip)
+    if (isHexColour(k.fillColor)) kf.fillColor = k.fillColor
+    if (isHexColour(k.strokeColor)) kf.strokeColor = k.strokeColor
+    // every list of stops of one length: the first one's
+    const stops = stopList(k.stopColors, clip.stops)
+    if (stops) {
+      kf.stopColors = [...stops]
+      clip.stops = stops.length
+    }
     if (validEase(k.ease)) kf.ease = k.ease
     out.push(kf)
   }
@@ -228,12 +244,29 @@ function cached(kf: unknown): Keyframe[] {
 }
 
 type Held = 'circle' | 'ellipse' | 'polygon' | 'round'
+type Colour = keyof typeof COLOUR_FIELDS
+/** a list's colours in OKLab (four numbers a colour), by list: mixed as numbers */
+const LABS = new WeakMap<readonly Keyframe[], Record<Colour, number[] | undefined>[]>()
+function labList(list: readonly Keyframe[]) {
+  let out = LABS.get(list)
+  if (!out) {
+    out = list.map((k) => ({
+      offset: k.offset,
+      ease: k.ease,
+      fillColor: k.fillColor ? labs(k.fillColor) : undefined,
+      strokeColor: k.strokeColor ? labs(k.strokeColor) : undefined,
+      stopColors: k.stopColors ? labs(k.stopColors) : undefined,
+    }))
+    LABS.set(list, out)
+  }
+  return out as unknown as Keyframe[]
+}
 
 /**
  * one property of the keyframes at progress `p` (a number, or a clip's numbers); `rest`
  * null: the nearest keyframe holds at the ends (the clip shapes)
  */
-function valueAt<P extends Prop | 'inset' | Held>(
+function valueAt<P extends Prop | 'inset' | Held | Colour>(
   list: readonly Keyframe[],
   prop: P,
   rest: NonNullable<Keyframe[P]> | null,
@@ -295,6 +328,13 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
   if (round !== undefined) {
     out.round = r3(round)
     out.inset ??= [0, 0, 0, 0]
+  }
+  if (list.some((k) => k.fillColor || k.strokeColor || k.stopColors)) {
+    const lab = labList(list)
+    for (const [field, frame] of Object.entries(COLOUR_FIELDS) as [Colour, 'fc' | 'sc' | 'gc'][]) {
+      const v = valueAt(lab, field, null, q) as unknown as number[] | undefined
+      if (v) out[frame] = rgbs(v)
+    }
   }
   return out
 }

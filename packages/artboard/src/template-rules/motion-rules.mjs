@@ -76,6 +76,9 @@ const KEYFRAME_LIMITS = {
   brightness: [0, 4],
   saturate: [0, 4],
 }
+// colour keyframes (keyframes-colour.ts; custom-motion-extras.md 12.9)
+const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+const MAX_STOPS = 32
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
   /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
@@ -106,6 +109,20 @@ export function keyframesProblem(kf) {
       } else if (composite.CLIP_FIELDS.has(field)) {
         const problem = composite.clipFieldProblem(field, v)
         if (problem) return `${at} ${problem}`
+      } else if (field === 'fillColor' || field === 'strokeColor') {
+        if (typeof v !== 'string' || !HEX_COLOUR.test(v))
+          return `${at} ${field} must be a hex colour (#rgb, #rrggbb or #rrggbbaa)`
+      } else if (field === 'stopColors') {
+        const n = list.find((x) => Array.isArray(x?.stopColors))?.stopColors.length
+        if (
+          !Array.isArray(v) ||
+          !v.length ||
+          v.length > MAX_STOPS ||
+          !v.every((c) => typeof c === 'string' && HEX_COLOUR.test(c))
+        )
+          return `${at} stopColors must be a list of 1–${MAX_STOPS} hex colours, one per stop of the element's gradient`
+        if (v.length !== n)
+          return `${at} stopColors lists ${v.length} colours, keyframe before lists ${n}; every list as many as the gradient's stops`
       } else if (field === 'ease') {
         if (
           typeof v !== 'string' ||
