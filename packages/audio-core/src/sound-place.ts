@@ -14,7 +14,7 @@ import { resample } from './resample'
 import { panned, seedOf, TAIL_SECONDS, variation, withReverb } from './sound-shape'
 
 /** what a sound op reads and changes of the batch's state (`./ops` State) */
-export interface SoundState {
+interface SoundState {
   doc: AudioDoc
   selection: AudioSelection
   range: AudioSelection
@@ -22,7 +22,7 @@ export interface SoundState {
 }
 
 /** the batch's helpers a sound op uses (`./ops`) */
-export interface SoundHelpers {
+interface SoundHelpers {
   trackOf(op: AudioOp): string
   nameOf(id: string): string
   usageOf(op: AudioOp): string

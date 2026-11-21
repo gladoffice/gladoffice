@@ -13,7 +13,7 @@ import { reverbState, reverberateFrom, type ReverbPlan } from './reverb'
 
 export const CUT_FADE_SECONDS = 0.005
 
-export interface TailCuts {
+interface TailCuts {
   /** piece samples where the reverb's tail is cut, increasing */
   reverb: number[]
   /** per track id: piece samples where its notes from before are cut, increasing */

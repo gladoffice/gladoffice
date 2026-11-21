@@ -15,7 +15,7 @@ export function seedOf(op: Record<string, unknown>): number {
   return hash32(canonicalJson(rest))
 }
 
-export interface Variation {
+interface Variation {
   db: number
   cents: number
   pan: number

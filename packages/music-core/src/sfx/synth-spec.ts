@@ -56,7 +56,7 @@ const glide = s('length', 0, 10, true)
 const curve: SynthParam = { kind: 'curve', value: 'exp' }
 const am = { amHz: num(0, 0, 200), amDepth: num(0, 0, 1) }
 
-export interface SynthRecipeSpec {
+interface SynthRecipeSpec {
   /** what it is for */
   what: string
   params: Record<string, SynthParam>

@@ -102,7 +102,7 @@ export const SOUND_OPS = {
   },
 }
 
-export type SoundOpName = keyof typeof SOUND_OPS
+type SoundOpName = keyof typeof SOUND_OPS
 export const isSoundOp = (name: string): name is SoundOpName => name in SOUND_OPS
 
 /** what the CLI and the agent surface know of the sounds, for the guide */
