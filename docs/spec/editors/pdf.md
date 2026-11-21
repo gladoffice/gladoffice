@@ -316,9 +316,10 @@ Home › Zoom menu keeps its steps).
   mode custom and releases both.
 - Tooltips are the PDF editor's ScreenTips (`data-tip`), with the shortcut in
   `data-tip-kbd` for the fits. Below `sm` the slider is hidden, as in the
-  artboard editors; below 420 px Fit width is hidden too, so the bar
-  still fits a 320 px window with page navigation, facing pages and night display (their
-  shortcuts keep working).
+  artboard editors; below 420 px Fit width is hidden too and the bar's gaps and side
+  padding halve, so the bar still fits a 320 px window with page navigation, facing pages,
+  night display and the Keyboard shortcuts button (editors.md, Keyboard shortcuts button;
+  the hidden controls' shortcuts keep working).
 - **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
   & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
   `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is

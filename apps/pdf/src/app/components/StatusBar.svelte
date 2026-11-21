@@ -349,4 +349,20 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Below 420 px the bar packs tighter, so a 320 px window keeps every control in view,
+     the Keyboard shortcuts button included (docs/spec/editors/pdf.md, PDF status bar zoom
+     group). Last in the file, so it overrides the gaps above. */
+  @media (width < 420px) {
+    .status-bar {
+      gap: 0.25rem;
+      padding-inline: 0.25rem;
+    }
+
+    .page-nav,
+    .view-toggles,
+    .status-bar :global(.zoom-group) {
+      gap: 0.125rem;
+    }
+  }
 </style>
