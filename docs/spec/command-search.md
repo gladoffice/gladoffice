@@ -177,8 +177,42 @@ search's own code in every editor (the editors' toast hosts differ).
   `more` with `reveal` for what is not drawn now (shortcut-only and right-click-only rows,
   another ribbon tab's controls). Where the generic rule lacks something, the markup is fixed
   (a `data-command`, a labelled group), not the adapter.
+- **Parts not drawn now** (another ribbon tab, a closed menu of a ribbon button): read the
+  same way by drawing them off screen for a moment (`drawnOffscreen`: an off-screen tab panel
+  named after the tab, read by `domSource`, then unmounted), never from a list typed beside
+  the markup. Docs draws a copy of its Ribbon on each tab with the Ribbon's live props
+  (`drawOnly`: no key listeners or actions); Sheets draws each tab from its live `RIBBON`
+  registry; PDF draws each tab component. Their command menus are opened in the copy and
+  their rows read; menus whose rows are values stay closed. `idOf` names a row whose siblings
+  share a `data-command` and differ by `data-value`.
+- **A closed panel or popover** (the artboard's side panels, Position, Line height; Music's
+  panel tabs; Image's Transform): its opener is the command, made findable by what it holds
+  through its aliases ("align left" finds Position), so its contents are not typed into the
+  adapter.
 - Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
-  `revealFileMenuRow`, `waitForElement`) serve `domSource` and an editor's `reveal`.
+  `revealFileMenuRow`) serve `domSource`; adapters use `domSource`, `drawnOffscreen`,
+  `commandSelector`, `isShown` and `waitForElement` (`@gladoffice/ui/command-search`).
+
+### Per editor (adapter size, Run, reveal kinds)
+
+| Editor                               | Adapter (lines)              | Reads                                                                                                                                 | Reveal kinds                                                                                       |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                  | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                 |
+| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                    | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected) |
+| PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                         | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                   |
+| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model                                                     | toolbar button; panel and popover openers by alias                                                 |
+| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                     |
+| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                 | menu row, toolbar, inspector tab                                                                   |
+| Music                                | 84                           | toolbar, palette, open panel tab; File › Export; shortcut list                                                                        | toolbar, File submenu, panel tab by alias                                                          |
+| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                             | toolbar, More menu row, menu row                                                                   |
+| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                  | toolbar, syntax menu row, status bar                                                               |
+
+Known gaps (Alpha): Code & Text and Audio have no Keyboard shortcuts list, so the key is
+shown only in the button's tooltip; Music's two right-click-only bar rows and PDF's page and
+picture right-click rows are inline markup with no model and are not listed; Next and
+Previous page in the artboard have no control; controls in the SVG Layers, Bones and
+Swatches panels, Music's per-track controls and the 3D picture group (3D is off) are not
+listed.
 
 ## Search quality
 
