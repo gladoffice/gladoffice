@@ -752,7 +752,9 @@ later ops of the batch use it`).
   shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
   and slide targets). Each runs the editor's own edit, the code the UI command runs:
   - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
-    `groupElements {ids}`, `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
+    `groupElements {ids, id?}` (`id`: the new group's own, unique, as `addElement` takes one, so a
+    camera group is named and animated in the same batch; `arrange-ops.test.ts`: `groupElements
+    takes an optional id that later ops of the batch target`), `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
     is refused: its group moves it), except `reorderElement`, which takes elements at any
     depth of one page: each changes its paint order among its siblings (its group's

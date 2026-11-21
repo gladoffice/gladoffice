@@ -4,7 +4,7 @@
 import { CONVERT_BATCH_WARNING_CODES } from '../src/commands/convert-batch'
 import { CONVERT_WARNING_CODES } from '../src/commands/convert-run'
 import { CREATE_WARNING_CODES } from '../src/commands/create-run'
-import { DESIGN_RUN_CODES } from '../src/commands/design-run'
+import { DESIGN_RUN_CODES, MEDIA_ISSUE_CODES } from '../src/commands/design-run'
 import { DOCS_WARNING_CODES } from '../src/commands/docs-run'
 import { LIVE_WARNING_CODES } from '../src/commands/live'
 import { MCP_INSTALL_WARNING_CODES } from '../src/commands/mcp'
@@ -39,6 +39,7 @@ export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
   AUDIO_CHECKS,
   DESIGN_SCHEMA_CODES,
   VIDEO_ISSUE_CODES,
+  MEDIA_ISSUE_CODES,
   DOCS_CHECKS,
   MUSIC_CHECKS,
   SHEET_CHECKS,

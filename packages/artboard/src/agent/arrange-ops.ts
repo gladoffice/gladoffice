@@ -29,6 +29,7 @@ import {
   element,
   elementId,
   elementIds,
+  locate,
   onePage,
   pageIndex,
   pageRef,
@@ -70,7 +71,14 @@ export const ARRANGE_OP_SCHEMAS = {
       "Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)",
     ),
   groupElements: z
-    .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
+    .object({
+      op: z.literal('groupElements'),
+      ids: z.array(elementId).min(2),
+      id: z
+        .string()
+        .optional()
+        .describe("the new group's own id (unique), so later ops of the batch can target it"),
+    })
     .describe('Group two or more top-level elements of one page. Returns the group id'),
   fixPositions: z
     .object({ op: z.literal('fixPositions'), id: elementId })
@@ -244,7 +252,9 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     }
     case 'groupElements': {
       const page = topLevelPage(doc, op.ids)
-      const id = uid()
+      if (op.id !== undefined && locate(doc, op.id))
+        throw new OpError(`element id "${op.id}" is already used`)
+      const id = op.id ?? uid()
       if (!groupElements(page, op.ids, id)) throw new OpError('give two or more distinct elements')
       return { op: op.op, created: id }
     }

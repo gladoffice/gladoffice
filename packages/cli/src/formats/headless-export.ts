@@ -110,32 +110,42 @@ export async function runPageExport<T extends { bytes?: number }>(
   return { made, bytes: new Uint8Array(Buffer.concat(parts)) }
 }
 
-/** Waits for the page's export, passing on its progress; refuses one that stalls. */
+/**
+ * Waits for the page's export, passing on its progress; refuses one that stalls. A frame may
+ * hold the page longer than any fixed wait (a heavy blur on a loaded machine): a slow answer
+ * to the progress question is no failure, only `stallMs` without progress is.
+ */
 async function watch<T>(
   browser: DiagramBrowser,
   running: Promise<T>,
   { onProgress, stallMs = 120_000 }: PageExportOptions,
 ): Promise<T> {
-  let last = -1
+  type Progress = { done: number; total: number }
+  let last: Progress = { done: -1, total: 0 }
   let since = Date.now()
+  const finished = running.then((made) => ({ made }))
+  const wait = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))
   for (;;) {
-    const done = await Promise.race([
-      running.then((made) => ({ made })),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000)),
-    ])
+    const done = await Promise.race([finished, wait(1000)])
     if (done) return done.made
-    const p = (await browser.limit(browser.evaluate('gladofficeExportProgress()'), 10_000)) as {
-      done: number
-      total: number
-    }
-    if (p.done !== last) {
-      last = p.done
+    const asked = browser.evaluate('gladofficeExportProgress()') as Promise<Progress>
+    // an answer that never comes is let go when the browser quits
+    asked.catch(() => undefined)
+    const answer = await Promise.race([
+      finished,
+      asked.then((p) => ({ p })),
+      wait(Math.max(1000, stallMs - (Date.now() - since))),
+    ])
+    if (answer && 'made' in answer) return answer.made
+    const p = answer?.p
+    if (p && p.done !== last.done) {
+      last = p
       since = Date.now()
       if (p.total) onProgress?.(p.done, p.total)
     } else if (Date.now() - since > stallMs)
       throw new CliError(
         EXIT.conversion,
-        `the export made no progress for ${Math.round(stallMs / 1000)} s (at ${p.done} of ${p.total})`,
+        `the export made no progress for ${Math.round(stallMs / 1000)} s (at ${last.done} of ${last.total})`,
         undefined,
         { reason: 'conversion_failed' },
       )

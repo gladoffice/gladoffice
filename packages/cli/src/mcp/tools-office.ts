@@ -427,6 +427,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       // frames over time (docs/spec/video.md, 6)
       { key: 'every', kind: 'integer', description: '.glad: a frame every ms, as a sheet' },
       { key: 'around', kind: 'integer', description: '.glad: a strip of frames around ms' },
+      {
+        key: 'transitions',
+        kind: 'boolean',
+        description: '.glad video frames: draw transitions (default at rest)',
+      },
       { key: 'step', kind: 'integer', description: 'ms apart (100)' },
       { key: 'span', kind: 'integer', description: 'ms (600)' },
       { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },

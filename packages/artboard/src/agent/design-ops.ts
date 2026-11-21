@@ -505,6 +505,7 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   if (typeof el === 'string') return el
   if (runs && el.type === 'text') setParagraphs(el, runs)
   if (id !== undefined) el.id = id
+  if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
   return el
 }
 

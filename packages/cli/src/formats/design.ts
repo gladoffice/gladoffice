@@ -170,6 +170,7 @@ export const DESIGN_CHECKS = [
   'text overflow and off-page elements (estimates)',
   'layout critic: overflow, letter spacing, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures, site pages no link reaches (guide design check)',
   'video motion: still stretches, end hold, crossfades and uniform slow pushes (motion fail), pacing, camera, type, photos and the beat (detail.motion)',
+  "video and audio clips: each one's length, size, sound and bytes (the frames and sound inside a clip are not checked)",
 ]
 
 // ── creating ───────────────────────────────────────────────────────────
@@ -338,7 +339,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
     ...groupExamples(catalog, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov): the image becomes a video element in its box (fills a slot).`,
+    `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov), in addElement as in updateElement: the image becomes a video element (media, kind video, with the file's length) in its box (fills a slot), embedded in the .glad (about 4/3 of the file); design check reports each clip.`,
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
     ...(group
       ? []

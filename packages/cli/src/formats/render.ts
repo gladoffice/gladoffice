@@ -27,6 +27,8 @@ export interface RenderOptions {
    * from 0, or every `step` ms within `span` around `around`
    */
   frames?: { every: number } | { around: number; step: number; span: number }
+  /** a .glad video's frames on its clock: a frame inside a transition draws it */
+  transitions?: boolean
   log: (message: string) => void
 }
 
