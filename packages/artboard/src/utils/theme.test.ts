@@ -7,6 +7,7 @@ import { createDocument, createShape, createText } from './factory'
 import { createTable } from './table'
 import { ACCENT_SLOTS, applyTheme, mapThemeColors, OFFICE_THEME, THEMES, themeOf } from './theme'
 import type { ShapeElement, TextElement } from '../types'
+import { restyle } from '../agent/generate'
 
 describe('deck theme', () => {
   it('a deck theme keeps in gladoffice, and a broken one goes', () => {
@@ -125,6 +126,20 @@ describe('the deck theme follows Colors', () => {
     expect(doc.theme.colors.dk1).toBe('#000000')
     mapThemeColors(doc, swap('#000000', '#111111'))
     expect(doc.theme.colors.dk1).toBe('#111111')
+  })
+
+  it('restyle with a palette moves the deck theme accents', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.pages[0]!.background = '#ffffff'
+    doc.pages[0]!.elements.push(
+      createShape({ fill: OFFICE_THEME.colors.accent1 }),
+      createShape({ fill: OFFICE_THEME.colors.accent2 }),
+    )
+    restyle(doc, { palette: ['#134e4a', '#f59e0b'], mode: 'accents' })
+    const [a, b] = doc.pages[0]!.elements as [ShapeElement, ShapeElement]
+    expect(a.fill).not.toBe(OFFICE_THEME.colors.accent1)
+    expect([doc.theme!.colors.accent1, doc.theme!.colors.accent2]).toEqual([a.fill, b.fill])
+    expect(doc.theme!.colors.accent3).toBe(OFFICE_THEME.colors.accent3)
   })
 
   it("a deck without a theme starts from Office's when a theme colour moves; a design gets none", () => {

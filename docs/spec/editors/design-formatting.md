@@ -232,7 +232,7 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   panel's heading and body fonts read it (`themeOf`, Office's when a deck has none).
 - **The theme follows Colors** (owner decision, 2026-11-21; `mapThemeColors` in
   `utils/theme.ts`), in the same undo step as the slides: a palette applied from Colors
-  (Whole design or Accents only) and Shuffle map the theme's accent slots (accent1–6) with
+  (Whole design or Accents only), Shuffle and the agent's `restyle_design` palette map the theme's accent slots (accent1–6) with
   the same colour mapping as the slides; a swatch edit moves every theme slot of the colour
   it replaces. Slots are stored opaque. A deck without a theme starts from Office's once one
   of its slots moves; other kinds keep none. Fonts do not follow: they change with the font
@@ -255,7 +255,7 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   changed (`patchThemeXml`).
 - **Acceptance:** `a deck's page toolbar has Colors and no Themes button`, `a palette from
 Colors moves the deck theme accents with the slides, and undo restores both`, `Shuffle moves
-the deck theme accents with the slides`, `a swatch change of a theme colour moves that theme
+the deck theme accents with the slides`, `restyle with a palette moves the deck theme accents`, `a swatch change of a theme colour moves that theme
 slot`, `the deck theme follows a recolour: the matching slots only, the fonts stay`, `a deck
 without a theme starts from Office's when a theme colour moves; a design gets none`, `a theme
 recolours theme colours and swaps theme fonts on every
