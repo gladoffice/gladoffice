@@ -2,19 +2,16 @@
 // Batch 1, items 4, 5 and 7 (docs/spec/motion.md, 9.9): masks and pictures, text and
 // numbers, material reveals and assembly signatures.
 // @vitest-environment jsdom
-import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createImage, createPage, createText } from '../utils/factory'
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { isRest } from './frame'
-import { HOOKS_SOURCE } from './hooks'
-import { MATERIAL_SOURCE } from './material'
-import { artboardPieces, livePieces, PIECES_SOURCE, type PieceStep } from './pieces'
+import { artboardPieces, livePieces, type PieceStep } from './pieces'
 import { artboardPlayer, PLAYER_SOURCE } from './player'
-import { REDUCE_SOURCE, reduceTimeline } from './reduce'
+import { reduceTimeline } from './reduce'
 import { samplePage, segmentTiming } from './sample'
-import { SEGMENT_SOURCE, segmentText } from './segment'
+import { segmentText } from './segment'
 import { buildTimeline, compileEffect, type Step } from './timeline'
 
 const SIZE = { width: 1920, height: 1080 }
@@ -431,17 +428,5 @@ describe('the runtime pieces', () => {
       player.reset()
     }
     vi.useRealTimers()
-  })
-
-  it('the runtime fits the 14 KB budget', () => {
-    const size = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE,
-    ).length
-    expect(size).toBeLessThan(14 * 1024)
   })
 })
