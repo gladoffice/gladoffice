@@ -98,6 +98,7 @@ export function keyframesGuide(): string {
     '',
     "The step's own params (beside kf in params):",
     '- origin "x y": the point turns and scales keep still, % of the box, each -1000 to 1000, default "50 50" (the centre). A lid on its hinge: {"origin":"0 100","kf":"[{\\"offset\\":0,\\"rotate\\":0},{\\"offset\\":1,\\"rotate\\":-70}]"}',
+    '- A turn without origin is about the centre. To turn about a hinge at (px, py) from the centre in a step that also moves, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each keyframe, one keyframe per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.',
     '- add true: the step adds to the element\'s other steps: x, y and rotate add, scale multiplies, other fields are ignored. A handheld hold over the whole scene: {"add":true,"noise":6,"noiseTurn":0.6,"kf":"[{\\"offset\\":0}]"}',
     '- noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7), seed (a whole number; default the element\'s): a smooth seeded drift on x, y and the turn, easing in and out over the first and last 10 % (at most 400 ms). {"noise":8,"noiseHz":0.5,"seed":3,"kf":"[{\\"offset\\":0}]"}',
     'A curved route is the effect "path" instead: its path field is SVG path data (M, L, C, Z) in page px from where the element is; params.orient true turns the element along the path, params.facing the way the drawing points at rest (degrees, 0 right, -90 up). {"effect":"path","path":"M0 0 C200 -150 400 -150 600 0","params":{"orient":true,"facing":0}}',
