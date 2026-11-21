@@ -3,8 +3,8 @@
 import type { en } from './en'
 
 export default {
-  settingsComments: '注释',
-  settingsCommentName: '注释姓名',
+  settingsComments: '批注',
+  settingsCommentName: '批注姓名',
   settingsMotion: '动画效果',
   settingsMotion_system: '跟随系统',
   settingsMotion_full: '完整动画',
