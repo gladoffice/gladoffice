@@ -2106,14 +2106,16 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   the first and after the last it holds. The element's own effects (entrances, keyframes
   effect, time) work on its box as on any element.
 - **Drawing** (`lightfield/draw.ts`, Canvas 2D): each layer projected through the camera
-  onto a see-through layer the size of the output, strands as chunked polylines with their
-  alpha along them, added together (`lighter`); then bloom in two levels (the layer drawn a
+  onto a see-through layer the size of the output, strands as polylines whose alpha follows
+  them in steps (a strand's neighbouring pieces of the same alpha, in steps of 1/128, and width,
+  in quarter pixels, are one stroke: the cost of a frame is its stroke calls far more than its
+  points), added together (`lighter`); then bloom in two levels (the layer drawn a
   quarter and a twelfth of its size, blurred, added back over the sharp layer, `bloom` times
   as strong); then `flash` (a warm white over everything). Randomness only from `seed`
   (`mulberry32`), never `Math.random` or the clock: the same moment gives the same pixels in
   the preview, the editor and every export.
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
-  numbers clamped to their ranges, at most 120 000 strand points and 30 000 specks a field,
+  numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
 - **Picture.** Where nothing plays (the editing canvas, decks and designs, PNG, JPEG, PDF,
   SVG, PPTX, the HTML export's static frame), the element is its `still` moment: the editing
@@ -2138,6 +2140,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   and forms. The `video-motion` guide has a section on when to use one (hero, abstract, light
   and energy shots; never behind text that must be read) with three recipes with numbers:
   silk ribbon, vortex and tunnel fly-through, orbit field with collapse, white flash and ring.
+- **Cost.** A field draws at most 60 000 strand points and 30 000 specks (`sanitizeField`):
+  about 1 s a 1080p frame at worst on one core; the guide asks for at most about 30 000
+  (the silk recipe, 26 400 points: about 0.5 s a 1080p frame; the orbit field about 0.26 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
   export and the element's picture load `lightfield/draw.ts` with `import()`
   (`tools/check-web-build.mjs`).

@@ -7,12 +7,18 @@ import { drawField, type AnyCanvas, type Ctx2D } from './draw'
 /** where the contexts write: the log of the draw under way (scratch canvases are kept between draws) */
 let log: string[] = []
 const num = (v: unknown) =>
-  typeof v === 'number' ? v.toFixed(2) : typeof v === 'object' ? `[${(v as { id?: string }).id}]` : String(v)
+  typeof v === 'number'
+    ? v.toFixed(2)
+    : typeof v === 'object'
+      ? `[${(v as { id?: string }).id}]`
+      : String(v)
 
 /** a 2D context that writes down every call and every property set */
 function recorder(name: string) {
   const target: Record<string, unknown> = {}
-  const gradient = () => ({ addColorStop: (o: number, c: string) => log.push(`${name}.stop ${o} ${c}`) })
+  const gradient = () => ({
+    addColorStop: (o: number, c: string) => log.push(`${name}.stop ${o} ${c}`),
+  })
   return new Proxy(target, {
     get(t, key: string) {
       if (key in t) return t[key]
@@ -50,7 +56,12 @@ const FIELD: LightField = {
     { kind: 'dust', count: 80, shape: 'shell' },
     { kind: 'glow', size: 50 },
   ],
-  keys: { 'layers.0.amp': [{ at: 0, value: 0 }, { at: 1000, value: 300 }] },
+  keys: {
+    'layers.0.amp': [
+      { at: 0, value: 0 },
+      { at: 1000, value: 300 },
+    ],
+  },
 }
 
 describe('drawField', () => {

@@ -26,14 +26,25 @@ describe('forms', () => {
     expect(r.out[0]).toBeCloseTo(-1250)
     expect(r.out[30]).toBeCloseTo(1250)
     // a tunnel's strands lie on its radius round z
-    const t = pointsOf({ kind: 'strands', form: 'tunnel', amp: 0, radius: 300, count: 8, points: 5 }, 3)
-    for (let j = 0; j < 5; j++) expect(Math.hypot(t.out[j * 3]!, t.out[j * 3 + 1]!)).toBeCloseTo(300, 3)
+    const t = pointsOf(
+      { kind: 'strands', form: 'tunnel', amp: 0, radius: 300, count: 8, points: 5 },
+      3,
+    )
+    for (let j = 0; j < 5; j++)
+      expect(Math.hypot(t.out[j * 3]!, t.out[j * 3 + 1]!)).toBeCloseTo(300, 3)
     // a vortex runs from its rim into its centre
     const v = pointsOf({ kind: 'strands', form: 'vortex', amp: 0, radius: 500, points: 9 })
     expect(Math.hypot(v.out[0]!, v.out[1]!)).toBeCloseTo(500, 3)
     expect(Math.hypot(v.out[24]!, v.out[25]!)).toBeCloseTo(0, 3)
     // a flat ring of radius 400 without spread faces the camera
-    const g = pointsOf({ kind: 'strands', form: 'rings', count: 1, radius: 400, spread: 0, points: 16 })
+    const g = pointsOf({
+      kind: 'strands',
+      form: 'rings',
+      count: 1,
+      radius: 400,
+      spread: 0,
+      points: 16,
+    })
     for (let j = 0; j < 16; j++) {
       expect(Math.hypot(g.out[j * 3]!, g.out[j * 3 + 1]!)).toBeGreaterThan(390)
       expect(g.out[j * 3 + 2]).toBeCloseTo(0)

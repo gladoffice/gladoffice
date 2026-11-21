@@ -140,7 +140,7 @@ function drawStrands(
   const sd = layerSeeds(layer, f.seed, index)
   const place = placer(layer, f.seconds)
   const base = layer.alpha * f.exposure
-  g.lineCap = 'round'
+  g.lineCap = 'butt'
   g.lineJoin = 'round'
   for (let i = 0; i < n; i++) {
     strandPoints(layer, sd, i, n, f.seconds, world, along)
@@ -156,39 +156,49 @@ function drawStrands(
     const rgb = `${r | 0},${gg | 0},${b | 0}`
     const chunks = Math.max(1, Math.min(CHUNKS, M - 1))
     const per = (M - 1) / chunks
+    // neighbouring pieces of the same alpha and width are one polyline, one stroke: the cost
+    // of a frame is its stroke calls far more than its points
+    let open = false
+    let key = ''
+    const flush = () => {
+      if (open) g.stroke()
+      open = false
+    }
     for (let ch = 0; ch < chunks; ch++) {
       const j0 = Math.round(ch * per)
       const j1 = Math.round((ch + 1) * per)
-      const a0 = alphas[j0]!
-      const a1 = alphas[j1]!
-      if (a0 < 0.004 && a1 < 0.004) continue
-      if (screen[j0 * 3 + 2]! < NEAR || screen[j1 * 3 + 2]! < NEAR) continue
-      const jm = (j0 + j1) >> 1
-      const dm = Math.max(NEAR, screen[jm * 3 + 2]!)
-      g.lineWidth =
-        layer.width * unit * Math.min(3.7, Math.max(0.76, Math.pow(REST / dm, 0.55))) * (hero ? 1.35 : 1)
-      const x0 = screen[j0 * 3]!
-      const y0 = screen[j0 * 3 + 1]!
-      const x1 = screen[j1 * 3]!
-      const y1 = screen[j1 * 3 + 1]!
-      if (Math.abs(a1 - a0) < 0.02 || Math.abs(x1 - x0) + Math.abs(y1 - y0) < 0.6) {
-        g.strokeStyle = `rgba(${rgb},${((a0 + a1) / 2).toFixed(3)})`
-      } else {
-        const gr = g.createLinearGradient(x0, y0, x1, y1)
-        gr.addColorStop(0, `rgba(${rgb},${a0.toFixed(3)})`)
-        gr.addColorStop(1, `rgba(${rgb},${a1.toFixed(3)})`)
-        g.strokeStyle = gr
+      const a = (alphas[j0]! + alphas[j1]!) / 2
+      if (a < 0.004 || screen[j0 * 3 + 2]! < NEAR || screen[j1 * 3 + 2]! < NEAR) {
+        flush()
+        continue
       }
-      g.beginPath()
-      g.moveTo(x0, y0)
+      const dm = Math.max(NEAR, screen[((j0 + j1) >> 1) * 3 + 2]!)
+      const width =
+        layer.width *
+        unit *
+        Math.min(3.7, Math.max(0.76, Math.pow(REST / dm, 0.55))) *
+        (hero ? 1.35 : 1)
+      // alpha in steps of 1/128, width in quarter pixels
+      const qa = Math.max(1, Math.round(a * 128)) / 128
+      const qw = Math.max(0.25, Math.round(width * 4) / 4)
+      const k = `${qa}|${qw}`
+      if (!open || k !== key) {
+        flush()
+        key = k
+        g.strokeStyle = `rgba(${rgb},${qa.toFixed(4)})`
+        g.lineWidth = qw
+        g.beginPath()
+        g.moveTo(screen[j0 * 3]!, screen[j0 * 3 + 1]!)
+        open = true
+      }
       for (let j = j0 + 1; j <= j1; j++) {
         const x = screen[j * 3]!
         const y = screen[j * 3 + 1]!
         if (screen[j * 3 + 2]! < NEAR || Math.abs(x) > 1e5 || Math.abs(y) > 1e5) break
         g.lineTo(x, y)
       }
-      g.stroke()
     }
+    flush()
   }
 }
 

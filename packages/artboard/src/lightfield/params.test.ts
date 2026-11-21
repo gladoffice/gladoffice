@@ -11,16 +11,26 @@ describe('sanitizeField', () => {
       camera: { z: 'far', fov: 1 },
       script: 'alert(1)',
       layers: [
-        { kind: 'strands', form: 'nope', count: 9000, points: 600, alpha: -3, colors: ['#FFAA00', 'red'] },
+        {
+          kind: 'strands',
+          form: 'nope',
+          count: 9000,
+          points: 600,
+          alpha: -3,
+          colors: ['#FFAA00', 'red'],
+        },
         { kind: 'dust', count: 999_999, width: 3 },
         { kind: 'mesh' },
       ],
       keys: {
-        'camera.z': [{ at: 500, value: 9e9 }, { at: -10, value: 3, ease: 'bogus' }],
+        'camera.z': [
+          { at: 500, value: 9e9 },
+          { at: -10, value: 3, ease: 'bogus' },
+        ],
         'layers.0.count': [{ at: 0, value: 3 }],
         'layers.1.width': [{ at: 0, value: 3 }],
         'layers.9.amp': [{ at: 0, value: 3 }],
-        'eval': [{ at: 0, value: 1 }],
+        eval: [{ at: 0, value: 1 }],
         bloom: [{ at: 0, value: 1, ease: 'settle' }],
       },
     })!
@@ -77,7 +87,13 @@ describe('keys', () => {
     const f = fieldAt(
       {
         layers: [{ kind: 'strands', form: 'rings' }],
-        keys: { 'camera.z': [{ at: 0, value: 0 }, { at: 1000, value: 1000 }], 'layers.0.radius': [{ at: 0, value: 7 }] },
+        keys: {
+          'camera.z': [
+            { at: 0, value: 0 },
+            { at: 1000, value: 1000 },
+          ],
+          'layers.0.radius': [{ at: 0, value: 7 }],
+        },
       },
       500,
     )

@@ -33,7 +33,7 @@ export const FIELD_PARAMS = {
 } as const satisfies Record<string, Range>
 
 /** the most strands × points and dust specks one field draws (an untrusted file stays light) */
-export const MAX_POINTS = 120_000
+export const MAX_POINTS = 60_000
 export const MAX_SPECKS = 30_000
 export const MAX_LAYERS = 8
 export const MAX_KEYS = 64
@@ -48,31 +48,95 @@ export const LAYER_PARAMS: Record<
     range: [1, MAX_SPECKS, 0, 'int'],
     strands: 120,
     dust: 400,
-    use: 'strands or specks (strands × points at most 120 000, specks 30 000)',
+    use: 'strands or specks (strands × points at most 60 000, specks 30 000)',
   },
   points: { range: [2, 600, 0, 'int'], strands: 220, use: 'points along each strand' },
   length: { range: [0, BIG, 0], strands: 1250, use: 'ribbon, tunnel: half the strands’ length' },
-  reveal: { range: [0, 1, 0], strands: 1, use: 'the part of each strand drawn from its middle (0 a point, 1 all)' },
-  amp: { range: [-BIG, BIG, 0], strands: 215, use: 'the waves’ height (ribbon, tunnel, rings: wobble size)' },
+  reveal: {
+    range: [0, 1, 0],
+    strands: 1,
+    use: 'the part of each strand drawn from its middle (0 a point, 1 all)',
+  },
+  amp: {
+    range: [-BIG, BIG, 0],
+    strands: 215,
+    use: 'the waves’ height (ribbon, tunnel, rings: wobble size)',
+  },
   freq: { range: [0, 50, 0], strands: 1, use: 'how many waves along a strand, a multiple' },
   phase: { range: [-BIG, BIG, 0], strands: 0, use: 'radians the waves are moved along' },
   flow: { range: [-100, 100, 0], strands: 1.15, use: 'radians a second added to phase' },
-  phaseSpread: { range: [-100, 100, 0], strands: 5.2, use: 'radians of phase from the first strand to the last' },
-  spread: { range: [-BIG, BIG, 0], strands: 300, dust: 0.2, use: 'ribbon: its width; rings: the share of the radius the rings fill; dust: a shell’s thickness, a share' },
-  twist: { range: [-100, 100, 0], strands: 0, use: 'ribbon, tunnel: radians of turn per 1000 units; vortex: turns from rim to centre' },
+  phaseSpread: {
+    range: [-100, 100, 0],
+    strands: 5.2,
+    use: 'radians of phase from the first strand to the last',
+  },
+  spread: {
+    range: [-BIG, BIG, 0],
+    strands: 300,
+    dust: 0.2,
+    use: 'ribbon: its width; rings: the share of the radius the rings fill; dust: a shell’s thickness, a share',
+  },
+  twist: {
+    range: [-100, 100, 0],
+    strands: 0,
+    use: 'ribbon, tunnel: radians of turn per 1000 units; vortex: turns from rim to centre',
+  },
   spin: { range: [-BIG, BIG, 0], strands: 0, use: 'radians every strand is turned about its axis' },
-  turn: { range: [-3600, 3600, 0], strands: 0, dust: 0, use: 'degrees a second the layer turns about its axis' },
-  radius: { range: [0, BIG, 0], strands: 400, dust: 300, use: 'tunnel, vortex, rings, dust: the radius' },
-  depth: { range: [-BIG, BIG, 0], strands: 0, use: 'vortex: how far the centre lies behind the rim' },
-  tilt: { range: [0, 180, 0], strands: 0, use: 'rings: degrees the rings’ planes lean apart (0 one flat disc)' },
+  turn: {
+    range: [-3600, 3600, 0],
+    strands: 0,
+    dust: 0,
+    use: 'degrees a second the layer turns about its axis',
+  },
+  radius: {
+    range: [0, BIG, 0],
+    strands: 400,
+    dust: 300,
+    use: 'tunnel, vortex, rings, dust: the radius',
+  },
+  depth: {
+    range: [-BIG, BIG, 0],
+    strands: 0,
+    use: 'vortex: how far the centre lies behind the rim',
+  },
+  tilt: {
+    range: [0, 180, 0],
+    strands: 0,
+    use: 'rings: degrees the rings’ planes lean apart (0 one flat disc)',
+  },
   wobble: { range: [-BIG, BIG, 0], strands: 0, use: 'rings: the waves round each ring, units' },
-  stagger: { range: [0, 1, 0], strands: 0, use: 'how far each strand’s reveal lags the one before (0 together)' },
-  gather: { range: [0, 1, 0], strands: 0, dust: 0, use: 'everything drawn into the layer’s centre (1 a point)' },
-  blast: { range: [0, BIG, 0], strands: 0, dust: 0, use: 'units everything is thrown out from the centre' },
+  stagger: {
+    range: [0, 1, 0],
+    strands: 0,
+    use: 'how far each strand’s reveal lags the one before (0 together)',
+  },
+  gather: {
+    range: [0, 1, 0],
+    strands: 0,
+    dust: 0,
+    use: 'everything drawn into the layer’s centre (1 a point)',
+  },
+  blast: {
+    range: [0, BIG, 0],
+    strands: 0,
+    dust: 0,
+    use: 'units everything is thrown out from the centre',
+  },
   twinkle: { range: [0, 1, 0], dust: 0.5, use: 'how much the specks flicker' },
-  size: { range: [0, BIG, 0], dust: 1.6, glow: 60, use: 'dust: a speck’s size in px; glow: its radius in units' },
+  size: {
+    range: [0, BIG, 0],
+    dust: 1.6,
+    glow: 60,
+    use: 'dust: a speck’s size in px; glow: its radius in units',
+  },
   width: { range: [0.1, 40, 0], strands: 1.25, use: 'a strand’s width in px of a 1080 px frame' },
-  alpha: { range: [0, 8, 0], strands: 0.27, dust: 0.5, glow: 1, use: 'how bright, before exposure' },
+  alpha: {
+    range: [0, 8, 0],
+    strands: 0.27,
+    dust: 0.5,
+    glow: 1,
+    use: 'how bright, before exposure',
+  },
   x: { range: [-BIG, BIG, 0], strands: 0, dust: 0, glow: 0, use: 'the layer’s centre' },
   y: { range: [-BIG, BIG, 0], strands: 0, dust: 0, glow: 0, use: 'the layer’s centre' },
   z: { range: [-BIG, BIG, 0], strands: 0, dust: 0, glow: 0, use: 'the layer’s centre' },
@@ -131,7 +195,9 @@ export function isFieldPath(field: Pick<LightField, 'layers'>, path: string): bo
 export function rangeOfPath(field: Pick<LightField, 'layers'>, path: string): Range | null {
   const parts = path.split('.')
   if (parts.length === 1)
-    return Object.hasOwn(FIELD_PARAMS, path) ? FIELD_PARAMS[path as keyof typeof FIELD_PARAMS] : null
+    return Object.hasOwn(FIELD_PARAMS, path)
+      ? FIELD_PARAMS[path as keyof typeof FIELD_PARAMS]
+      : null
   if (parts.length === 2 && parts[0] === 'camera')
     return Object.hasOwn(CAMERA_PARAMS, parts[1]!)
       ? CAMERA_PARAMS[parts[1] as keyof typeof CAMERA_PARAMS]
@@ -175,7 +241,10 @@ function capCounts(layers: FieldLayer[]) {
   for (const l of layers) {
     if (l.kind === 'strands') {
       const per = l.points ?? LAYER_PARAMS.points.strands!
-      const count = Math.max(1, Math.min(l.count ?? LAYER_PARAMS.count.strands!, Math.floor((MAX_POINTS - points) / per)))
+      const count = Math.max(
+        1,
+        Math.min(l.count ?? LAYER_PARAMS.count.strands!, Math.floor((MAX_POINTS - points) / per)),
+      )
       if (count !== (l.count ?? LAYER_PARAMS.count.strands)) l.count = count
       points += count * per
     } else if (l.kind === 'dust') {

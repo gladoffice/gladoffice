@@ -161,17 +161,24 @@ export function strandPoints(
       const q = s * rev
       along[j] = clamp01(Math.min(s * M, (rev - q) * 6, 1))
       const th = (TAU * i) / Math.max(1, n) + spin + layer.twist * TAU * q
-      const r = layer.radius * Math.pow(1 - q, 1.15) * (1 + 0.0004 * layer.amp * Math.sin(k1 * 1000 * q + phi + v * PH) * ampI)
+      const r =
+        layer.radius *
+        Math.pow(1 - q, 1.15) *
+        (1 + 0.0004 * layer.amp * Math.sin(k1 * 1000 * q + phi + v * PH) * ampI)
       x = r * Math.cos(th)
       y = r * Math.sin(th)
       z = layer.depth * q
     } else {
       // rings: round its plane from its start over its arc, turning at its own speed
       const f = n > 1 ? i / (n - 1) : 1
-      const rr0 = layer.radius * (1 - layer.spread + layer.spread * f) * (0.985 + 0.03 * sd.h[i]!) * rev
+      const rr0 =
+        layer.radius * (1 - layer.spread + layer.spread * f) * (0.985 + 0.03 * sd.h[i]!) * rev
       const sign = i % 2 ? -1 : 1
       const th = sd.start[i]! + sd.arc[i]! * s + spin * sign * (0.72 + 0.56 * sd.h[i]!)
-      const rr = rr0 + layer.wobble * (Math.sin(3 * th + phi + v * PH) + 0.4 * Math.sin(5 * th - 1.7 * phi + i * 0.3))
+      const rr =
+        rr0 +
+        layer.wobble *
+          (Math.sin(3 * th + phi + v * PH) + 0.4 * Math.sin(5 * th - 1.7 * phi + i * 0.3))
       const o = i * 6
       const c = Math.cos(th)
       const sn = Math.sin(th)
