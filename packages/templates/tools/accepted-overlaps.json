@@ -1,0 +1,40 @@
+{
+  "about": "Overlaps accepted as the design: translations.mjs check drops them (docs/spec/template-semantics.md, Accepted overlaps).",
+  "overlaps": [
+    {
+      "template": "video-how-noise-cancelling-works-g35237",
+      "element": "t1",
+      "with": ["p1-sky"],
+      "langs": ["fr", "es", "zh", "zh-TW"],
+      "reason": "The title sits on the flat sky band by design (coordinator, 2026-11-21)."
+    },
+    {
+      "template": "video-how-noise-cancelling-works-g35237",
+      "element": "t2",
+      "with": ["p2-sky"],
+      "langs": ["fr"],
+      "reason": "The title sits on the flat sky band by design (coordinator, 2026-11-21)."
+    },
+    {
+      "template": "video-norvane-2-e-bike-g35297",
+      "element": "l2E",
+      "with": ["glE"],
+      "langs": ["fr", "es"],
+      "reason": "The light beam sweeps across the text block on purpose (coordinator, 2026-11-21)."
+    },
+    {
+      "template": "video-why-stars-twinkle-g35229",
+      "element": "f-tls",
+      "with": ["f-pk7", "f-pk14", "f-pk19"],
+      "langs": ["fr", "es"],
+      "reason": "The STAR legend sits over the soft twinkle blobs by design (coordinator, 2026-11-21)."
+    },
+    {
+      "template": "video-spot-the-phishing-email-g35356",
+      "element": "e2from",
+      "with": ["mg2t"],
+      "langs": ["ja", "zh", "zh-TW"],
+      "reason": "The red 11 overlay is meant to cover the sender address (coordinator, 2026-11-21)."
+    }
+  ]
+}
