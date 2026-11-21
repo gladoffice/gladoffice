@@ -49,14 +49,16 @@ export function pictureUrl(name: string, { thumb = false }: { thumb?: boolean } 
  * other categories (docs/spec/architecture.md, Templates, Motion previews): in a build,
  * beside the template files in their `motion/` folder (the template site, or the build's
  * own `templates/`); dev servers and unit tests read the package's own `assets/motion/`,
- * like the pictures. The files may be missing (not produced yet): the card falls back to
- * its live render.
+ * like the pictures. Only when the build (or dev server) has the folder
+ * (`GLADOFFICE_MOTION`, set by apps/web/config/template-site.ts `hasMotionPreviews`), so a
+ * build without the motion pack requests nothing; a single missing file still falls back to
+ * the live render.
  */
 export function motionPreview(meta: {
   id: string
   category: string
 }): { poster: string; clip: string } | undefined {
-  if (!isVideoCategory(meta.category)) return undefined
+  if (!isVideoCategory(meta.category) || !import.meta.env.GLADOFFICE_MOTION) return undefined
   const url = (file: string) =>
     import.meta.env.GLADOFFICE_TEMPLATES_URL
       ? new URL(`motion/${file}`, filesBase()).href
