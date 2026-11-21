@@ -1391,7 +1391,12 @@ with its own sound needs sound, and an Opus mix passes the defaults`.)
 - **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
   `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
   sound effect, transition sound and clip of the sfx lane at its start on the video's clock,
-  from the export's own sound plan (`planAudio`); events closer than 60 ms are one.
+  from the export's own sound plan (`planAudio`); events closer than 60 ms are one. The
+  sound inside a clip (a video or audio element's own file: a shot made elsewhere brings its
+  own sound) is no event: the table lists it as not checked (`clipSounds`, a video clip only
+  when its file has a sound track), and `verify-mp4 --sync` reports it as **not checked**,
+  never passed: with no events and such a clip, the sync check itself is not checked (since
+  2026-11-21; before, it passed on "0 events" without measuring anything).
   `verify-mp4 --sync` finds each event in the MP4's decoded mix by its **own waveform**: the
   event's sounds (a built-in sound rendered at the export's 48 kHz, a clip's own file decoded
   by ffmpeg) are laid on a silent track at their planned times and volumes, trimmed, cut and
@@ -1420,7 +1425,8 @@ with its own sound needs sound, and an Opus mix passes the defaults`.)
   clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
   music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
   reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
-  sound is late fails the sync check`).
+  sound is late fails the sync check`, `the sound inside a clip is reported not checked, never
+  passed`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets

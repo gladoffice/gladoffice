@@ -3,12 +3,12 @@
 // verify-mp4 --sync on tiny MP4s made by ffmpeg, skipped where ffmpeg (with libx264) is missing.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import '../../packages/templates/tools/lib/ts-imports.mjs'
-import { SYNC_RATE, onsetNear, soundEvents, syncOffsets } from '../av-sync.mjs'
+import { SYNC_RATE, clipSounds, onsetNear, soundEvents, syncOffsets } from '../av-sync.mjs'
 import { expectedFromDocument, hasFfmpeg, verifyMp4 } from '../verify-mp4.mjs'
 
 const usable =
@@ -313,4 +313,22 @@ test('an MP4 whose sound is late fails the sync check', { skip }, async () => {
     late.sync.map((e) => Math.round(e.offset / 10) * 10),
     [100, 100],
   )
+})
+
+test('the sound inside a clip is reported not checked, never passed', { skip }, async () => {
+  const film = join(work(), 'shot.mp4')
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=30:duration=1', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-y', film])
+  assert.equal(r.status, 0, String(r.stderr))
+  // a hybrid film: one scene playing the shot, whose sound is its own
+  const doc = video([1000])
+  doc.pages[0].elements = [
+    { ...shape('shot'), type: 'media', kind: 'video', mimeType: 'video/mp4', src: `data:video/mp4;base64,${readFileSync(film).toString('base64')}` },
+  ]
+  assert.deepEqual(soundEvents(doc), [])
+  assert.deepEqual(await clipSounds(doc), [{ time: 0, name: 'video' }])
+  const report = await verifyMp4(film, await expectedFromDocument(doc), { events: [], clips: await clipSounds(doc) })
+  const check = report.checks.find((c) => c.name.startsWith('A/V sync'))
+  assert.equal(check.status, 'not checked')
+  assert.match(check.detail, /inside video \(from 0\.000 s\): not checked/)
+  assert.equal(report.ok, true)
 })
