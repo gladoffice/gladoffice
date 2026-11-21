@@ -273,7 +273,8 @@ apply to them: no proportion rows (head and leg shares, landmarks, `wrist-crotch
 `arm-frame`), no hand size, `hand-hang` or `shoulder-width` (craft), and no
 `skin-consistency` or `skin-blob` for the styles that shade with gradients. Every rule of
 the format, the rig, the joints and the size applies. The list is one table in the checker
-(`tools/svg-assets/lib/styles.mjs`, `SET_STYLES`).
+(`tools/svg-assets/lib/styles.mjs`, `SET_STYLES`), with the set's name, author and home
+page for the credits (section 14, Credits).
 
 | Style          | Set (author)                                                   | Rule family                                                              | Gradients             | Size limit |
 | -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | ---------- |
@@ -282,7 +283,8 @@ the format, the rig, the joints and the size applies. The list is one table in t
 | `kenney-toon`  | Toon Characters 1 (Kenney)                                     | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
 | `kenney-shape` | Shape Characters (Kenney)                                      | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
 
-Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2).
+Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). Each
+asset of a set style records its source (section 14, Provenance of the set styles).
 
 ## 5. Categories and the scale chart
 
@@ -1152,6 +1154,30 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   nothing. Exit code 1 when an approved id was refused, else 0. A dry run (`--dry-run`)
   prints what it would do and writes nothing. Delivered files are data: the tool parses
   them and never runs anything from their folders.
+- **Provenance of the set styles** (owner, 2026-11-21). An asset of a set style (section 4)
+  is re-cut from another artist's CC0 drawing, so the import records where it came from.
+  `--provenance <file>` (may be given several times; the last record of an id wins) reads a
+  delivery's `provenance.json`: `{ "<id>": { "set", "source_files", "licence", "author",
+"source_url", "changes" } }`. An approved asset of a set style is refused (`[provenance]`)
+  when its record is missing, names another set than its style's (`SET_STYLES[style].source`),
+  has a licence other than `CC0-1.0`, no source file, or a `source_url` that is not `https:`.
+  A dry run writes neither file below; a real one writes them only when a record is new or
+  changed. Every import of a set-style batch is one command, documented in
+  `tools/svg-assets/README.md` (the gate run before it, the import, the pack). It writes:
+  - `apps/svg/library-provenance.json` (in git, beside `apps/svg/pixel-sources/`; the
+    library folder is a pack): `{ "version": 1, "assets": { "<id>": { "style", "set",
+"author", "licence", "url", "files", "batch", "changes" } } }`, ids in code-point order;
+    `set` and `author` are the style's (`SET_STYLES`), the rest the record's, `batch` the
+    batch the asset was first imported with;
+  - the list between `<!-- svg-set-styles:start -->` and `<!-- svg-set-styles:end -->` in
+    `ASSET-MODIFICATIONS.md` (SVG asset library), one line per asset of that file:
+    `` `<id>` (<batch>): <set> by <author> (<url>, CC0-1.0), `<files>`; re-cut and rigged for
+GladOffice. ``, with `, coloured with its official palette` before the full stop for a
+    style whose set is coloured from its palette (Open Peeps).
+- **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
+  (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
+  `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
+  for Open Peeps, "coloured with its official palette"). CC0 does not require it.
 - **Translations**: names and tags in the 19 translated interface languages, exactly as the
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
@@ -1222,7 +1248,9 @@ bundles`, `the library adds at most 86 files, whatever its size`, `import refuse
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
-nothing` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
+nothing`, `import records the provenance of a set-style asset and lists it in
+ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`
+  (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
 only its own bundle, once`, `fetchSvgAsset reads a library asset from its bundle`, `the

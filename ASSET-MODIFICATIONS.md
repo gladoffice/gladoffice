@@ -403,11 +403,22 @@ zip and sidecar SHA-256 checked) and are copied unchanged into the same 9 frames
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
 template files; docs/spec/svg-asset-library.md) is original work drawn for GladOffice by Dot
 (GPT-6 Astra xhigh), with the redrawn masters of the cat, the construction worker and the
-casual man drawn by Fable 5.2. Nothing is traced or copied from a third party. The assets are
-imported unchanged, byte for byte, by `tools/svg-assets/import.mjs` into one JSON bundle per
-category and style (`bundles/<category>--<style>.json`); the import adds no change to a
-drawing. Licence CC0-1.0 (owner, 2026-11-17), declared in the library's `index.json` and its
-translation files.
+casual man drawn by Fable 5.2, except the assets of the four set styles below. Nothing else is
+traced or copied from a third party. The assets are imported unchanged, byte for byte, by
+`tools/svg-assets/import.mjs` into one JSON bundle per category and style
+(`bundles/<category>--<style>.json`); the import adds no change to a drawing. Licence CC0-1.0
+(owner, 2026-11-17), declared in the library's `index.json` and its translation files.
+
+The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
+drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
+Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,
+https://www.openpeeps.com/; Open Peeps also coloured with its official palette), and Toon
+Characters 1 and Shape Characters by Kenney (https://kenney.nl/, the files from OpenGameArt).
+Each asset's source files, licence and changes are in `apps/svg/library-provenance.json`; the
+import writes the list below from it, one line per asset.
+
+<!-- svg-set-styles:start -->
+<!-- svg-set-styles:end -->
 
 ## PDF editor assets (apps/pdf/assets)
 

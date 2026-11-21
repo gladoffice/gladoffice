@@ -56,7 +56,17 @@ function delivery(files, root = tempDir('svg-lib-import-')) {
   return root
 }
 
-const run = (options) => importAssets({ batch: 'P1', log: () => {}, ...options })
+/** A fresh ASSET-MODIFICATIONS.md with the set-style list's markers, and its provenance file. */
+function records(dir = tempDir('svg-lib-records-')) {
+  const modificationsFile = join(dir, 'ASSET-MODIFICATIONS.md')
+  writeFileSync(
+    modificationsFile,
+    '# Asset modifications\n\n<!-- svg-set-styles:start -->\n<!-- svg-set-styles:end -->\n\n## Next\n',
+  )
+  return { modificationsFile, provenanceFile: join(dir, 'library-provenance.json') }
+}
+// never the repository's own record files
+const run = (options) => importAssets({ batch: 'P1', log: () => {}, ...records(), ...options })
 const readIndex = (out) => JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'))
 const newOut = () => join(tempDir('svg-lib-out-'), 'library')
 /** A bundle's file: `{ version, assets: { id: text } }` */
@@ -403,4 +413,124 @@ test('import keeps a declared start: "empty" and refuses it where nothing opens 
   assert.deepEqual(result.added, [id])
   assert.equal(readBundle(out, 'symbols--mono-line').assets[id], check)
   assert.match(result.refused[0].reasons.join('\n'), /\[start\]/)
+})
+
+/** The person fixture redrawn in a set style, with its delivery record. */
+function setPerson(style, set, subject = 'walker') {
+  const id = `people-${subject}-${style}`
+  const text = withMeta(fixture(PERSON), (m) => Object.assign(m, { id, style }))
+  const record = {
+    set,
+    source_files: [`Templates/Standing/${subject}.svg`],
+    licence: 'CC0-1.0',
+    author: 'Someone',
+    source_url: 'https://example.org/set/',
+    changes: 'Re-cut at the joints.',
+    notes: 'not copied',
+  }
+  return { id, text, record }
+}
+/** A delivery folder with `people` and its provenance.json beside them. */
+function setDelivery(people, edit = (r) => r) {
+  const root = delivery(Object.fromEntries(people.map((p) => [p.id, p.text])))
+  const file = join(root, 'provenance.json')
+  writeFileSync(
+    file,
+    JSON.stringify(Object.fromEntries(people.map((p) => [p.id, edit({ ...p.record })]))),
+  )
+  return { root, file }
+}
+
+test('import records the provenance of a set-style asset and lists it in ASSET-MODIFICATIONS', async () => {
+  const humaaans = setPerson('humaaans', 'humaaans')
+  const peeps = setPerson('open-peeps', 'open-peeps', 'hijab-woman')
+  const { root, file } = setDelivery([humaaans, peeps])
+  const files = records()
+  const out = newOut()
+  const options = {
+    approved: [peeps.id, humaaans.id],
+    from: [root],
+    provenance: [file],
+    out,
+    ...files,
+  }
+  // a dry run writes neither record file
+  const dry = await run({ ...options, dryRun: true })
+  assert.deepEqual(dry.refused, [])
+  assert.ok(!existsSync(files.provenanceFile))
+  const before = readFileSync(files.modificationsFile, 'utf8')
+  const result = await run({ ...options, batch: 'RG2-D00' })
+  assert.deepEqual(result.refused, [])
+  assert.deepEqual(result.added, [peeps.id, humaaans.id])
+  assert.deepEqual(readBundle(out, 'people--humaaans').assets, { [humaaans.id]: humaaans.text })
+  const store = JSON.parse(readFileSync(files.provenanceFile, 'utf8'))
+  assert.equal(store.version, 1)
+  // ids in code-point order
+  assert.deepEqual(Object.keys(store.assets), [peeps.id, humaaans.id])
+  // the set and its author are the style's; the files, url and changes the record's
+  assert.deepEqual(store.assets[peeps.id], {
+    style: 'open-peeps',
+    set: 'Open Peeps',
+    author: 'Pablo Stanley',
+    licence: 'CC0-1.0',
+    url: 'https://example.org/set/',
+    files: ['Templates/Standing/hijab-woman.svg'],
+    batch: 'RG2-D00',
+    changes: 'Re-cut at the joints.',
+  })
+  const text = readFileSync(files.modificationsFile, 'utf8')
+  assert.equal(
+    text,
+    before.replace(
+      '<!-- svg-set-styles:start -->\n',
+      `<!-- svg-set-styles:start -->
+- \`${peeps.id}\` (RG2-D00): Open Peeps by Pablo Stanley (https://example.org/set/, CC0-1.0), \`Templates/Standing/hijab-woman.svg\`; re-cut and rigged for GladOffice, coloured with its official palette.
+- \`${humaaans.id}\` (RG2-D00): Humaaans by Pablo Stanley (https://example.org/set/, CC0-1.0), \`Templates/Standing/walker.svg\`; re-cut and rigged for GladOffice.
+`,
+    ),
+  )
+  // a second run changes nothing
+  const again = await run({ ...options, batch: 'RG2-D01' })
+  assert.deepEqual(again.unchanged, [peeps.id, humaaans.id])
+  assert.equal(readFileSync(files.modificationsFile, 'utf8'), text)
+  assert.equal(
+    JSON.parse(readFileSync(files.provenanceFile, 'utf8')).assets[peeps.id].batch,
+    'RG2-D00',
+  )
+})
+
+test('import refuses a set-style asset without a CC0 record of its own set', async () => {
+  const cases = [
+    ['no record', () => undefined, /no provenance record/],
+    ['another set', (r) => ({ ...r, set: 'humaaans' }), /open-peeps/],
+    ['another licence', (r) => ({ ...r, licence: 'CC-BY-4.0' }), /CC0-1\.0/],
+    ['no source file', (r) => ({ ...r, source_files: [] }), /source file/],
+    ['a plain http page', (r) => ({ ...r, source_url: 'http://example.org/' }), /https/],
+  ]
+  for (const [name, edit, reason] of cases) {
+    const peeps = setPerson('open-peeps', 'open-peeps')
+    const { root, file } = setDelivery([peeps], edit)
+    if (name === 'no record') writeFileSync(file, '{}')
+    const files = records()
+    const out = newOut()
+    const result = await run({
+      approved: [peeps.id],
+      from: [root],
+      provenance: [file],
+      out,
+      ...files,
+    })
+    assert.deepEqual(result.added, [], name)
+    assert.match(result.refused[0]?.reasons.join('\n') ?? '', /\[provenance\]/, name)
+    assert.match(result.refused[0].reasons.join('\n'), reason, name)
+    assert.ok(!existsSync(files.provenanceFile), name)
+  }
+  // our own styles need no record
+  const out = newOut()
+  const own = await run({
+    approved: [PERSON],
+    from: [delivery({ [PERSON]: fixture(PERSON) })],
+    out,
+  })
+  assert.deepEqual(own.added, [PERSON])
 })

@@ -3,7 +3,10 @@
 // Imports approved SVG assets into the library folder's bundles (docs/spec/svg-asset-library.md,
 // 14. Import into the library). Run by a developer, never at runtime.
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
-//     [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]
+//     [--provenance <provenance.json>...] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]
+// An asset of a set style (section 4, Set styles) needs a CC0 record of its own set in a
+// --provenance file; the import keeps it in apps/svg/library-provenance.json and lists it in
+// ASSET-MODIFICATIONS.md (section 14, Provenance of the set styles).
 // Delivered files are data: they are parsed and checked, never run. Exit code 1 when an
 // approved id was refused.
 
@@ -14,6 +17,7 @@ import { TARGETS } from '../model-library/translate.mjs'
 import { writeFileUnshared } from '../packs/unshared.mjs'
 import { collectFiles } from './check.mjs'
 import { CATEGORIES, STYLES, checkAsset } from './lib/rules.mjs'
+import { SET_STYLES } from './lib/styles.mjs'
 import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
 import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
@@ -22,6 +26,12 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_OUT = join(REPO_ROOT, 'apps/svg/library')
 /** Where the `.px` sources of pixel assets are kept, in git (section 15). */
 const DEFAULT_SOURCES = join(REPO_ROOT, 'apps/svg/pixel-sources')
+/** The provenance of the set styles' assets, in git (section 14) */
+const DEFAULT_PROVENANCE = join(REPO_ROOT, 'apps/svg/library-provenance.json')
+/** The asset modification record whose set-style list the import keeps */
+const DEFAULT_MODIFICATIONS = join(REPO_ROOT, 'ASSET-MODIFICATIONS.md')
+const LIST_START = '<!-- svg-set-styles:start -->'
+const LIST_END = '<!-- svg-set-styles:end -->'
 /**
  * The most files the library folder holds, whatever its size: a bundle per category and
  * style (the pixel style's categories included, section 15), the index, and the
@@ -140,6 +150,79 @@ function pendingLanguages(index, before, pending) {
   return changed ? [...TARGETS].sort() : pending
 }
 
+/** The records of the delivery provenance files, by id (the last file wins). */
+function readProvenance(files) {
+  const records = new Map()
+  for (const file of files)
+    for (const [id, record] of Object.entries(JSON.parse(readFileSync(file, 'utf8'))))
+      records.set(id, record)
+  return records
+}
+
+/**
+ * A set-style asset's provenance entry from its delivery record, or the reasons to refuse it:
+ * the record names the style's own set, CC0-1.0, its source files and an https page.
+ */
+function provenanceEntry(meta, record, batch) {
+  const style = SET_STYLES[meta.style]
+  const why = (text) => ({ reasons: [`[provenance]: ${text}`] })
+  if (!record || typeof record !== 'object') return why(`no provenance record for ${meta.id}`)
+  if (record.set !== style.source)
+    return why(`the record names the set ${record.set}, not ${style.source} (${meta.style})`)
+  if (record.licence !== 'CC0-1.0') return why(`the licence is ${record.licence}, not CC0-1.0`)
+  const files = record.source_files
+  if (!Array.isArray(files) || !files.length || !files.every((f) => typeof f === 'string' && f))
+    return why('the record names no source file')
+  if (typeof record.source_url !== 'string' || !/^https:\/\/[^\s]+$/.test(record.source_url))
+    return why(`the source page ${record.source_url} is not an https URL`)
+  return {
+    entry: {
+      style: meta.style,
+      set: style.set,
+      author: style.author,
+      licence: record.licence,
+      url: record.source_url,
+      files,
+      batch,
+      changes: typeof record.changes === 'string' ? record.changes : '',
+    },
+  }
+}
+
+/** One line of ASSET-MODIFICATIONS.md's set-style list */
+function modificationLine(id, p) {
+  const palette = SET_STYLES[p.style]?.palette ? ', coloured with its official palette' : ''
+  const files = p.files.map((f) => `\`${f}\``).join(', ')
+  return `- \`${id}\` (${p.batch}): ${p.set} by ${p.author} (${p.url}, ${p.licence}), ${files}; re-cut and rigged for GladOffice${palette}.`
+}
+
+/**
+ * Writes the provenance file with `entries` (id → entry; an asset already recorded keeps its
+ * batch) and the set-style list of the modification record from it. Returns the paths written.
+ */
+function writeProvenance(provenanceFile, modificationsFile, entries) {
+  const assets = { ...readJson(provenanceFile, { assets: {} }).assets }
+  for (const [id, entry] of entries)
+    assets[id] = { ...entry, batch: assets[id]?.batch ?? entry.batch }
+  const sorted = Object.fromEntries(
+    Object.keys(assets)
+      .sort(compare)
+      .map((id) => [id, assets[id]]),
+  )
+  const wrote = []
+  if (writeIfChanged(provenanceFile, json({ version: 1, assets: sorted })))
+    wrote.push(provenanceFile)
+  const text = readFileSync(modificationsFile, 'utf8')
+  const start = text.indexOf(LIST_START)
+  const end = text.indexOf(LIST_END)
+  if (start === -1 || end < start)
+    throw new Error(`${modificationsFile} has no ${LIST_START} … ${LIST_END} list`)
+  const lines = Object.entries(sorted).map(([id, p]) => `${modificationLine(id, p)}\n`)
+  const next = `${text.slice(0, start + LIST_START.length)}\n${lines.join('')}${text.slice(end)}`
+  if (writeIfChanged(modificationsFile, next)) wrote.push(modificationsFile)
+  return wrote
+}
+
 /**
  * Imports the approved ids into their bundles, beside the assets already there. Returns
  * `{ added, replaced, unchanged, refused, pending }`; `refused` holds `{ id, reasons }`.
@@ -149,6 +232,9 @@ export async function importAssets({
   from,
   out = DEFAULT_OUT,
   sources = DEFAULT_SOURCES,
+  provenance = [],
+  provenanceFile = DEFAULT_PROVENANCE,
+  modificationsFile = DEFAULT_MODIFICATIONS,
   batch,
   dryRun = false,
   log = console.log,
@@ -166,6 +252,8 @@ export async function importAssets({
   const result = { added: [], replaced: [], unchanged: [], refused: [], pending: [] }
   const texts = readBundles(bundlesDir)
   const pixelSources = new Map()
+  const records = readProvenance(provenance)
+  const recorded = new Map()
   const refuse = (id, reasons) => {
     result.refused.push({ id, reasons })
     log(`refused ${id}:\n  ${reasons.join('\n  ')}`)
@@ -201,6 +289,14 @@ export async function importAssets({
       }
       pixelSources.set(id, px)
     }
+    if (SET_STYLES[check.meta?.style]) {
+      const { entry, reasons } = provenanceEntry(check.meta, records.get(id), batch)
+      if (reasons) {
+        refuse(id, reasons)
+        continue
+      }
+      recorded.set(id, entry)
+    }
     const exists = texts.has(id)
     if (texts.get(id) === text) {
       result.unchanged.push(id)
@@ -225,6 +321,9 @@ export async function importAssets({
   }
   for (const [id, px] of pixelSources)
     if (writeIfChanged(join(sources, `${id}.px`), px)) log(`wrote the source ${id}.px`)
+  if (recorded.size)
+    for (const path of writeProvenance(provenanceFile, modificationsFile, recorded))
+      log(`wrote ${path}`)
   if (index.assets.length || existsSync(bundlesDir)) {
     for (const name of writeBundles(bundlesDir, texts)) log(`wrote bundles/${name}`)
     if (writeIfChanged(join(out, 'index.json'), json(index)))
@@ -253,9 +352,10 @@ async function main(argv) {
   const out = takeAll('--out').at(-1)
   const batch = takeAll('--batch').at(-1)
   const sources = takeAll('--sources').at(-1)
+  const provenance = takeAll('--provenance')
   if (!approvedFile || !from.length || !batch || args.length) {
     console.error(
-      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
+      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--provenance <provenance.json>...] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
     )
     return 2
   }
@@ -264,6 +364,7 @@ async function main(argv) {
     from: from.map((folder) => resolve(folder)),
     out: out ? resolve(out) : DEFAULT_OUT,
     sources: sources ? resolve(sources) : DEFAULT_SOURCES,
+    provenance: provenance.map((file) => resolve(file)),
     batch,
     dryRun,
   })

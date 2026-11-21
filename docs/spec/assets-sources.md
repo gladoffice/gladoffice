@@ -78,7 +78,23 @@ package, never a URL.
 | `derived`   | Pictures derived from another GladOffice picture (rembg cut-outs, pictures extracted from a template's own data)   | `cc0`   | The original is itself on this list and keeps its licence.                            | `cutout`, `extracted` |
 
 SVG assets drawn for the SVG asset library (`docs/spec/svg-asset-library.md`) are original
-work for GladOffice under the repository's Apache-2.0 licence, and need no row.
+work for GladOffice under the repository's Apache-2.0 licence, and need no row, except the set
+styles' below.
+
+## SVG asset sets
+
+The library's four set styles (owner, 2026-11-21; `docs/spec/svg-asset-library.md`, 4. Styles,
+Set styles) re-cut drawings of these CC0 sets. Their records are
+`apps/svg/library-provenance.json`; `tools/svg-assets/import.mjs`, not this guard, refuses an
+asset whose delivery record names another set than its style's, or a licence other than
+CC0-1.0 (section 14 there).
+
+| Id                         | Source                     | Licence | Condition                                                                                                             | Recorded as                |
+| -------------------------- | -------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `humaaans`                 | Humaaans (Pablo Stanley)   | `cc0`   | The author's own release (humaaans.com, Gumroad), never Blush's copy, whose terms forbid redistribution.              | `humaaans`                 |
+| `open-peeps`               | Open Peeps (Pablo Stanley) | `cc0`   | The author's own release (openpeeps.com, Gumroad), never Blush's copy; coloured only with the set's official palette. | `open-peeps`               |
+| `kenney-toon-characters-1` | Kenney, Toon Characters 1  | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-toon-characters-1` |
+| `kenney-shape-characters`  | Kenney, Shape Characters   | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-shape-characters`  |
 
 ## 3D models
 
