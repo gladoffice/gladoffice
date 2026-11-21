@@ -57,6 +57,8 @@ export interface ElementSummary {
   chart?: unknown
   /** a 3D model's orbit camera */
   camera?: unknown
+  /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
+  layers?: string[]
   /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
   input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
   /** a calculated result's formula and format; its `text` is the value over the defaults */
@@ -153,6 +155,14 @@ export function summarize(el: CanvasElement): ElementSummary {
     case 'model3d':
       out.src = srcSummary(el.src)
       out.camera = el.camera
+      break
+    case 'lightfield':
+      // its layers' kinds and forms, short (video.md, 14): the numbers are read with the op
+      out.layers = el.field.layers.map((l) =>
+        l.kind === 'glow'
+          ? 'glow'
+          : `${l.kind} ${l.kind === 'dust' ? (l.shape ?? 'sphere') : (l.form ?? 'ribbon')}`,
+      )
       break
     case 'group':
       out.children = el.children.map(summarize)
