@@ -1863,8 +1863,14 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
     the clip plays, each frame sets the volume to its own volume times a linear ramp
     from `data-media-start` over the fade in and down to the clip's end (else the
     source's end) over the fade out, both scaled by the rate; silent past the end.
-  - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
-    video without new dependencies).
+  - `render --time`, `--every` and `--around` (CLI and MCP) draw each video clip's own frame
+    at that moment, decoded as the MP4 export decodes it (`clipReader`, WebCodecs through
+    Mediabunny, already a dependency; the page opens with a secure context for it) and
+    placed in its box contained or covering it (`fit`); a page rendered at rest in a video
+    shows the frame its scene opens on (its offset). A clip that cannot be decoded keeps its
+    poster, as in the export. Before 2026-11-21 render showed the poster, or a play icon
+    when there was none (`packages/cli/tests/design-video-media.test.ts`: `render draws a
+clip at its moment, as the export does`).
 - **Slots for the user's material** (owner-approved, 2026-11-15). A template or a design
   leaves a frame for the user's own clip, picture or screenshot. One model, the editor's
   existing empty picture frame (`src: ""`, `components/canvas/placeholders.ts`), marked as
