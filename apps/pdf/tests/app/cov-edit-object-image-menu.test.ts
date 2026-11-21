@@ -28,6 +28,7 @@ import {
 } from '@/app/editor/editorSession';
 import { readPage, type EditSession } from '@/engine/text/session';
 import type { EditorLink, OfficeFile } from '@gladoffice/platform';
+import { recordToasts } from './toasts';
 
 const mounted: ReturnType<typeof mount>[] = [];
 const sessions: EditSession[] = [];
@@ -108,7 +109,7 @@ it('Copy image writes the picture as a PNG of its own pixels to the clipboard', 
     await items[0]!.items['image/png'];
   });
   vi.stubGlobal('navigator', { ...navigator, clipboard: { write } });
-  const toast = vi.spyOn(uiStore.getState(), 'toast');
+  const toasts = recordToasts();
 
   expect(await convertActions.copyImage(0, 0)).toBe(true);
   expect(write).toHaveBeenCalledOnce();
@@ -124,7 +125,7 @@ it('Copy image writes the picture as a PNG of its own pixels to the clipboard', 
       [0, 0, 255],
     ],
   });
-  expect(toast).toHaveBeenCalledWith('success', expect.any(String));
+  expect(toasts.map((toast) => toast.kind)).toEqual(['success']);
   // copying changes nothing in the document
   expect(editorStore.history.size().undo).toBe(0);
 });
@@ -172,9 +173,9 @@ it('Copy image of a missing object reports an error instead of copying', async (
     await items[0]!.items['image/png'];
   });
   vi.stubGlobal('navigator', { ...navigator, clipboard: { write } });
-  const toast = vi.spyOn(uiStore.getState(), 'toast');
+  const toasts = recordToasts();
   expect(await convertActions.copyImage(0, 5)).toBe(false);
-  expect(toast).toHaveBeenCalledWith('error', expect.any(String));
+  expect(toasts.map((toast) => toast.kind)).toEqual(['error']);
 });
 
 it('Edit picture in a new tab opens the picture in a linked tab whose Save replaces it in one undo step', async () => {

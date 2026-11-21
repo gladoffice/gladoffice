@@ -369,8 +369,6 @@ export default {
   'export.text.notCarried':
     'Zachowano jako nazwy czcionek, więc inne urządzenia mogą wyświetlać inną czcionkę: {fonts}',
 
-  'toast.notifications': 'Powiadomienia',
-  'toast.dismiss': 'Zamknij powiadomienie',
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',
   'toast.placeImageFailed': 'Nie udało się umieścić tego obrazu.',

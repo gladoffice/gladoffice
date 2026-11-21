@@ -364,8 +364,6 @@ export default {
   'export.text.notCarried':
     'फ़ॉन्ट के नामों के रूप में रखे गए, इसलिए दूसरे डिवाइस में अलग फ़ॉन्ट दिख सकता है: {fonts}',
 
-  'toast.notifications': 'सूचनाएँ',
-  'toast.dismiss': 'सूचना हटाएँ',
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
   'toast.placeImageFailed': 'वह इमेज सम्मिलित नहीं की जा सकी।',

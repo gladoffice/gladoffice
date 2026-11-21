@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { normalizeLang } from '@gladoffice/i18n';
   import type { Reply } from '@gladoffice/platform';
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
@@ -8,7 +9,6 @@
     loadPdfAgentPresets,
   } from '@gladoffice/ai-web/agent-panel-pdf-presets';
   import { createAgentPanelLocale } from '@gladoffice/ai-web/agent-panel-locale';
-  import { uiStore } from '@/app/stores/uiStore';
   import PdfAgentActions from './PdfAgentActions.svelte';
   import { type PdfAgentEntrySnapshot, type PdfPreparedAgentAction } from './pdf-agent-entry';
 
@@ -66,9 +66,9 @@
       prepared = null;
       try {
         const result = captured.ok ? entry.request(captured.value, action) : captured;
-        if (!result.ok) uiStore.getState().toast('error', labels!.actionFailed);
+        if (!result.ok) showToast(labels!.actionFailed, 'error');
       } catch {
-        uiStore.getState().toast('error', labels!.actionFailed);
+        showToast(labels!.actionFailed, 'error');
       }
     }}
   />

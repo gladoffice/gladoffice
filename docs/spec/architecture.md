@@ -2311,10 +2311,10 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/HsvPicker.svelte`                     | The colour picker core: saturation square, hue and opacity bars (Colour picker core)  |
 | `@gladoffice/ui/svelte/HexField.svelte`                      | The pickers' hex field: #rgb, #rgba, #rrggbb, #rrggbbaa (Colour picker core)          |
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
-| `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
+| `@gladoffice/ui/svelte/ToastHost.svelte`                     | Every editor's one toast, loaded on the first; Copy error button as `copyError`       |
 | `@gladoffice/ui/svelte/lazy-part`                            | `lazyPart`: a component loaded on first use (Docs and the artboard editor dialogs)    |
 | `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
-| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
+| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info; action, duration), `setToastEmitter`; per frame    |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
 | `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |

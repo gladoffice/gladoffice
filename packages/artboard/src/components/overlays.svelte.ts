@@ -1,21 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 /**
- * App-wide overlays: toasts (optionally with an action such as "Undo"),
- * promise-based confirm/choice dialogs and the right-click context menu.
+ * App-wide overlays: toasts (optionally with an action such as "Undo", shown by the
+ * editors' shared toast, docs/spec/shell.md, One editor toast), promise-based
+ * confirm/choice dialogs and the right-click context menu.
  *
  * State lives here so any code — store actions, keyboard shortcuts, the web
  * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
  */
-import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
 import type { Page } from '../types'
-
-interface ToastAction {
-  label: string
-  onClick: () => void
-}
 
 interface DialogChoice<T extends string = string> {
   id: T
@@ -55,7 +51,6 @@ export type MenuItem =
   | 'divider'
 
 export const overlays = $state({
-  toast: null as { id: number; message: string; action?: ToastAction } | null,
   dialog: null as {
     title: string
     message?: string
@@ -66,20 +61,9 @@ export const overlays = $state({
   menu: null as { x: number; y: number; items: MenuItem[] } | null,
 })
 
-let toastSeq = 0
-let toastTimer: ReturnType<typeof setTimeout> | undefined
-
 /** Show a short message; pass an action for things like "Undo". */
-export function toast(message: string, opts: { action?: ToastAction; duration?: number } = {}) {
-  const id = ++toastSeq
-  overlays.toast = { id, message, action: opts.action }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(
-    () => {
-      if (overlays.toast?.id === id) overlays.toast = null
-    },
-    opts.duration ?? (opts.action ? 5000 : 2400),
-  )
+export function toast(message: string, opts: Pick<ToastData, 'action' | 'duration'> = {}) {
+  showToast(message, 'info', undefined, opts)
 }
 
 /**
@@ -101,11 +85,7 @@ export function missingPictures(urls: string[]): void {
  * (docs/spec/quality.md, Bug reports), and shown long enough to reach it.
  */
 export function errorToast(message: string, error?: unknown) {
-  if (!canCopyEditorError()) return toast(message)
-  toast(message, {
-    action: { label: t('Report on GitHub'), onClick: () => copyEditorError(error ?? message) },
-    duration: 8000,
-  })
+  showToast(message, 'error', error)
 }
 
 /** Ask the user to pick one of several actions. Resolves null on dismiss. */
@@ -152,10 +132,9 @@ export function closeContextMenu() {
   overlays.menu = null
 }
 
-/** Drop every toast, dialog and menu (the editor is closing). Open dialogs resolve null. */
+/** Drop every dialog and menu (the editor is closing; its toast host goes with it). Open
+ * dialogs resolve null. */
 export function closeOverlays() {
-  clearTimeout(toastTimer)
-  overlays.toast = null
   finishDialog(null)
   overlays.menu = null
 }

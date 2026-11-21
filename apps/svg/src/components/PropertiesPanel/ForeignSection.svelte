@@ -32,7 +32,7 @@
     const safe = sanitizeMarkup(markup)
     if (safe.stripped) {
       markup = safe.markup
-      editor.showToast(msg('io.svg.scriptStripped'), 'warning')
+      editor.showToast(msg('io.svg.scriptStripped'))
     }
     const command = SetNodePropsCommand([node.id], {
       markup: safe.markup,

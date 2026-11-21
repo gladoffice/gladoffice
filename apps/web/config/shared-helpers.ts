@@ -20,7 +20,7 @@ export const sharedHelpers =
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
- * it reports to (`@gladoffice/ui/toast-bus`, which Docs and Sheets open with). Each was a tiny chunk of its own (one
+ * it reports to (`@gladoffice/ui/toast-bus`, which every editor opens with). Each was a tiny chunk of its own (one
  * request more in many first opens); in the `svelte` chunk they cost the shell's first load
  * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).
@@ -106,3 +106,12 @@ export const commandSearch =
  * anything at run time.
  */
 export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.ts$/
+
+/**
+ * The editors' modal contract (`@gladoffice/ui/modal`), the Tab wrap it uses (`dialog-tab`)
+ * and the in-view attachments (`in-view`), each well under 1 KB Brotli, as one chunk: PDF,
+ * Slides and Design open with all three (the PDF dialogs take the shared modal since
+ * 2026-11-20; quality.md, Web platform), which were three requests in PDF's first open and two
+ * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
+ */
+export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/

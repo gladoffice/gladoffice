@@ -365,8 +365,6 @@ export default {
   'export.text.notCarried':
     'Disimpan sebagai nama font, sehingga perangkat lain mungkin menampilkan font yang berbeda: {fonts}',
 
-  'toast.notifications': 'Notifikasi',
-  'toast.dismiss': 'Tutup notifikasi',
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan gambar itu.',

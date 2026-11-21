@@ -358,8 +358,6 @@ export default {
   'export.text.namesHint': 'הקובץ הקטן ביותר. עשוי להיראות שונה במקום שבו הגופן חסר.',
   'export.text.notCarried': 'נשמרו כשמות גופנים, ולכן מכשירים אחרים עשויים להציג גופן אחר: {fonts}',
 
-  'toast.notifications': 'התראות',
-  'toast.dismiss': 'סגור את ההתראה',
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
   'toast.placeImageFailed': 'לא ניתן היה להוסיף את התמונה הזו.',

@@ -367,8 +367,6 @@ export default {
   'export.text.notCarried':
     'Сохранено как названия шрифтов, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
 
-  'toast.notifications': 'Уведомления',
-  'toast.dismiss': 'Закрыть уведомление',
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',
   'toast.placeImageFailed': 'Не удалось вставить это изображение.',

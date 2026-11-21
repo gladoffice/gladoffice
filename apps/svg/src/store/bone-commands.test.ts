@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { boneWorldMatrices, setupPose } from '../bones/pose'
 import { bone, boneTrack, expectPoint, makeProject, rect, rotateAbout } from '../bones/testing'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
@@ -156,27 +156,27 @@ describe('bone commands', () => {
 
   it('a bone pose previewed with auto-key off shows a toast once', () => {
     load(rig(), 'animate')
+    let toasts = vi.spyOn(editor, 'showToasts')
     expect(editor.timeline.autoKey).toBe(true)
     editor.playback.seek(250)
     rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
-    expect(editor.toasts.messages).toEqual([])
+    expect(toasts).not.toHaveBeenCalled()
 
     load(rig(), 'animate')
+    toasts = vi.spyOn(editor, 'showToasts')
     editor.timeline.setAutoKey(false)
     editor.playback.seek(250)
     rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
     editor.playback.seek(300)
     rotateBoneToward(editor, 'arm', { x: 100, y: 0 })
-    expect(editor.toasts.messages).toMatchObject([
-      { message: { key: 'bones.poseNotSaved' }, tone: 'warning' },
-    ])
+    expect(toasts.mock.calls).toMatchObject([[[{ key: 'bones.poseNotSaved' }], 'info']])
 
     // switched on and off again, the next preview tells once more
     editor.timeline.setAutoKey(true)
     editor.timeline.setAutoKey(false)
     editor.playback.seek(350)
     rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
-    expect(editor.toasts.messages).toHaveLength(2)
+    expect(toasts).toHaveBeenCalledTimes(2)
   })
 
   it('an existing bone track is keyed even with auto-key off, as for shapes', () => {

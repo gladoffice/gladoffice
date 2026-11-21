@@ -19,6 +19,9 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { countSignatures } from '@/engine/sign/verify';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
+import { recordToasts } from './toasts';
+
+let toasts = recordToasts();
 
 vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 // The browser converter and its worker are not here; the Convert tab's own action still runs.
@@ -43,7 +46,7 @@ let handle: PdfEditorHandle | undefined;
 afterEach(() => {
   flushSync(() => handle?.dispose());
   handle = undefined;
-  uiStore.setState({ toasts: [] });
+  toasts = recordToasts();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -135,7 +138,7 @@ it('PDF Save keeps the text history of an unsigned document so Undo after Save r
   expect(await text(second.bytes)).toContain('lazy dog');
   expect(await text(second.bytes)).not.toContain('lazy cat');
   expect(documentStore.getState().dirty).toBe(false);
-  expect(uiStore.getState().toasts).toEqual([]);
+  expect(toasts).toEqual([]);
 });
 
 it('PDF Save of a signed document appends an incremental update, restarts the text history and says so', async () => {
@@ -150,7 +153,7 @@ it('PDF Save of a signed document appends an incremental update, restarts the te
   expect(await text(file.bytes)).toContain('lazy cat');
   await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
   expect(documentStore.getState().dirty).toBe(false);
-  expect(uiStore.getState().toasts.map((toast) => toast.message)).toEqual([NOTICE]);
+  expect(toasts.map((toast) => toast.text)).toEqual([NOTICE]);
   await waitFor(() => expect(isEditorAttached()).toBe(true));
   expect(editorStore.history.canUndo).toBe(false);
 });
@@ -161,7 +164,7 @@ it('PDF Save of a signed document without text history shows no notice', async (
   const document = documentStore.getState().doc;
   await save();
   await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
-  expect(uiStore.getState().toasts).toEqual([]);
+  expect(toasts).toEqual([]);
 });
 
 it("the workspace control runs the PDF editor's own Undo and Redo and goes to a page", async () => {

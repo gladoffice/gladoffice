@@ -2,7 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { editorHelpers, opCatalog, sharedHelpers, uiShapes } from '../config/shared-helpers'
+import {
+  dialogShared,
+  editorHelpers,
+  opCatalog,
+  sharedHelpers,
+  uiShapes,
+} from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
 
 const repo = resolve(__dirname, '../../..')
@@ -44,7 +50,7 @@ describe("the editors' shared helpers", () => {
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
-      // the toast bus Docs and Sheets open with, and the loader of first-use parts (Docs, the
+      // the toast bus every editor opens with, and the loader of first-use parts (Docs, the
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
@@ -179,5 +185,16 @@ describe('command search', () => {
     // another language's strings and the aliases load for the language and editor that need them
     expect(sharedLibraryChunk(`${ui}locales/fr.ts`)).toBeUndefined()
     expect(sharedLibraryChunk(`${ui}aliases/image/en.ts`)).toBeUndefined()
+  })
+})
+
+describe('the dialog chunk', () => {
+  it('the modal contract, its Tab wrap and the in-view attachments are one chunk', () => {
+    for (const name of ['modal', 'dialog-tab', 'in-view']) {
+      expect(dialogShared.test(`/repo/packages/ui/src/${name}.ts`)).toBe(true)
+      expect(sharedLibraryChunk(`/repo/packages/ui/src/${name}.ts`)).toBe('dialog-tab')
+    }
+    expect(dialogShared.test('/repo/packages/ui/tests/modal.test.ts')).toBe(false)
+    expect(dialogShared.test('/repo/packages/ui/src/svelte/ToastHost.svelte')).toBe(false)
   })
 })

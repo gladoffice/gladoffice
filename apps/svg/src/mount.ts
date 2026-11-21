@@ -7,6 +7,7 @@ import {
   type EditorHandle,
   type OfficeFile,
 } from '@gladoffice/platform'
+import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
 import { SVG_EXPORT_FORMATS } from './io/export-formats'
@@ -19,6 +20,16 @@ import './styles/theme.css'
 import './styles/global.css'
 
 const newFileName = 'Untitled.svg'
+
+// The tabs share the shell page, so they share one toast host there, outside every tab's
+// container (a hidden tab hides what it holds), loaded with the first toast (docs/spec/shell.md,
+// One editor toast); a failed load is tried again with the next toast
+const loadToastHost = (): void =>
+  void import('@gladoffice/ui/svelte/ToastHost.svelte').then(
+    ({ default: host }) => void mount(host, { target: document.body }),
+    () => setToastLoader(loadToastHost),
+  )
+setToastLoader(loadToastHost)
 const SVG_MIME = 'image/svg+xml'
 
 function sameBytes(left: Uint8Array, right: Uint8Array): boolean {

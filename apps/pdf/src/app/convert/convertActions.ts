@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { zipSync } from 'fflate';
 import {
   documentText,
@@ -40,7 +41,7 @@ const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
  */
 function saveFailed(error?: unknown): false {
   const message = error === undefined ? t('dialogs.error.unexpected') : errorMessage(error);
-  uiStore.getState().toast('error', message);
+  showToast(message, 'error');
   return false;
 }
 
@@ -122,7 +123,7 @@ export const convertActions = {
       }),
     );
     if (!result || !source.isCurrent()) return false;
-    if (result.scanned) uiStore.getState().toast('info', t('convert.scannedNotice'));
+    if (result.scanned) showToast(t('convert.scannedNotice'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
       await (dest.deliver ?? saveAs)(`${source.name}.${target}`, result.bytes, [
@@ -213,7 +214,7 @@ export const convertActions = {
       );
       if (!images || !source.isCurrent()) return saveFailed();
       if (!images.length) {
-        uiStore.getState().toast('info', t('convert.noImages'));
+        showToast(t('convert.noImages'), 'info');
         return false;
       }
       if (images.length === 1) return await saveImageFile(images[0]!);
@@ -254,7 +255,7 @@ export const convertActions = {
     });
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-      uiStore.getState().toast('success', t('view.imageCopied'));
+      showToast(t('view.imageCopied'), 'success');
       return true;
     } catch (error) {
       return saveFailed(error);

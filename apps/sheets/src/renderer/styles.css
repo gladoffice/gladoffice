@@ -63,10 +63,6 @@
   --sheets-content-danger: #b42318;
 
   /* dark chips and black translucent masks/shadows hold in both themes */
-  --app-toast-bg: rgb(35 35 37 / 92%);
-  --app-toast-error-bg: rgb(196 49 75 / 95%);
-  --app-toast-ink: #fff;
-  --app-toast-ok: #34c759;
   --sheets-on-accent-hover: rgb(255 255 255 / 22%);
   --sheets-mask-bg: rgb(0 0 0 / 50%);
   --sheets-mask-bg-strong: rgb(0 0 0 / 50%);
@@ -78,7 +74,6 @@
   --sheets-shadow-copilot: 4px 0 16px rgb(24 60 40 / 5%);
   --sheets-shadow-badge: 0 2px 6px rgb(74 92 255 / 25%);
   --sheets-shadow-slicer: 0 6px 18px rgb(15 40 30 / 14%);
-  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
 
   /* the suite's one UI font (docs/spec/shell.md, UI consistency); cells keep their own */
   font-family: var(--font-ui);

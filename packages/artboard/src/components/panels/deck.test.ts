@@ -6,8 +6,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseGladOfficeFile } from '../../export/gladoffice-file'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import { overlays } from '../overlays.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -207,13 +207,13 @@ describe('slides layout', () => {
     const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
     rail.querySelector<HTMLButtonElement>('[data-add-slide]')!.click()
     flushSync()
-    overlays.toast = null
+    clearToast()
     editor.chooseAllPages()
     rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', ctrlKey: true, bubbles: true }))
     flushSync()
     // the last slide cannot go: nothing is deleted, so there is nothing to undo
     expect(editor.doc.pages).toHaveLength(2)
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
   })
 
   it('the rail scrolls the current slide into view past a collapsed section', async () => {

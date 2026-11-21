@@ -19,6 +19,7 @@ import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
 import { loadLazyParts } from './components/lazy-parts'
+import { clearToast, lastToast } from '../dev/src/toasts'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -696,8 +697,8 @@ describe('saving and the unsaved state', () => {
       }),
     })
     const handle = await mountEditor(container(), ctx)
-    const shown = () => overlays.toast?.message ?? null
-    overlays.toast = null
+    const shown = () => lastToast()?.text ?? null
+    clearToast()
     await handle.save({ background: true })
     expect(shown()).toBeNull()
     await handle.save()

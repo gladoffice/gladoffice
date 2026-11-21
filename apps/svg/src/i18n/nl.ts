@@ -368,8 +368,6 @@ export default {
   'export.text.notCarried':
     'Bewaard als lettertypenamen, dus andere apparaten tonen mogelijk een ander lettertype: {fonts}',
 
-  'toast.notifications': 'Meldingen',
-  'toast.dismiss': 'Melding sluiten',
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',
   'toast.placeImageFailed': 'Die afbeelding kan niet worden geplaatst.',

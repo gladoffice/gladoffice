@@ -11,6 +11,7 @@ import type { CaptionCue } from '../../../types'
 import { createDocument } from '../../../utils/factory'
 import { finishDialog, overlays } from '../../overlays.svelte'
 import AddClipMenu from './AddClipMenu.svelte'
+import { lastToast } from '../../../../dev/src/toasts'
 
 vi.mock('../../../sound/player', () => ({ previewSound: vi.fn() }))
 const dialog = vi.hoisted(() => ({ open: vi.fn() }))
@@ -104,9 +105,7 @@ it('a dialog that cannot open says so and changes nothing', async () => {
   dialog.open.mockRejectedValue(new Error('no speech files'))
   const menu = await pressNarration(0)
   await vi.waitFor(() => expect(dialog.open).toHaveBeenCalled())
-  await vi.waitFor(() =>
-    expect(overlays.toast?.message).toBe('Narration could not be generated.'),
-  )
+  await vi.waitFor(() => expect(lastToast()?.text).toBe('Narration could not be generated.'))
   expect(editor.doc.audio ?? []).toHaveLength(0)
   menu.unmount()
 })

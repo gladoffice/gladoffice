@@ -87,10 +87,10 @@ describe('SVG dialog frame', () => {
   })
 
   it('toasts sit above the export dialog', () => {
-    // the PDF notices are shown while the dialog is still open
-    const layer = (selector: string) => Number(/z-index: (\d+)/.exec(rule(selector))![1])
-    const toasts = layer('.gladoffice-svg .toast-list')
-    expect(toasts).toBeGreaterThan(layer('.gladoffice-svg .export-dialog-backdrop'))
+    // the PDF notices are shown while the dialog is still open: the shared toast is a
+    // manual popover in the top layer, above the dialog (shell.md, One editor toast)
+    expect(read('../../../packages/ui/src/svelte/ToastHost.svelte')).toContain('popover="manual"')
+    expect(css).not.toContain('.toast-list')
   })
 
   it('the SVG root states the on-accent colour the frame reads', () => {

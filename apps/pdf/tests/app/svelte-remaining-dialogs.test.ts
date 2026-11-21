@@ -38,7 +38,6 @@ beforeEach(async () => {
     dialog: null,
     passwordPrompt: null,
     errorDialog: null,
-    toasts: [],
     busy: null,
   });
   signStore.getState().setId(null);

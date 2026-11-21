@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import {
     BadgeCheck,
@@ -37,7 +38,7 @@
   });
   const removeMetadata = async () => {
     if (await protectActions.removeMetadata())
-      uiStore.getState().toast('success', t('protect.metadataRemoved'));
+      showToast(t('protect.metadataRemoved'), 'success');
   };
 </script>
 

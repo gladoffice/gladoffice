@@ -74,9 +74,10 @@ else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts
   completion or failure.
   A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
   address; any other scheme in the file is ignored.
-  The PDF chrome maps its palette's white to the theme surface, so text on red and green
-  status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
-  to stay light in the dark theme.
+  The PDF chrome maps its palette's white to the theme surface, so text on the red danger
+  button uses `--pdf-on-accent` to stay light in the dark theme. Toasts are the editors'
+  shared toast (shell.md › One editor toast; owner, 2026-11-20), and the dialogs use the
+  shared `modal` action (quality.md › Web platform).
   Search hits, the active hit outline, text and redaction selections, measurement
   guides, page shadows and the no-colour checker use semantic tokens from
   `packages/ui/src/tokens.css` in light, explicit dark and system dark themes.
@@ -130,7 +131,7 @@ else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts
   - `pdf recent files reopen after reload without native file handles`
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
-  - `PDF error and success toasts and the danger button keep light text in both themes`
+  - `PDF danger button keeps light text in both themes`
   - `PDF find highlights follow semantic colours, the current hit and page zoom`
   - `PDF text and redaction selections use semantic colours while markup keeps its colour`
   - `PDF no-colour checker follows the theme and choosing a colour updates the swatch`

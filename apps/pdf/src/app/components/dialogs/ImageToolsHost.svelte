@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { openRemoveBackground } from '@gladoffice/cutout';
   import { normalizeLang } from '@gladoffice/i18n';
   import { t, lang } from '@/web-svelte/reactive';
@@ -111,7 +112,7 @@
         )
           throw new Error('Image replacement failed');
       } catch {
-        if (!closed.signal.aborted) uiStore.getState().toast('error', t('imageTools.unavailable'));
+        if (!closed.signal.aborted) showToast(t('imageTools.unavailable'), 'error');
       } finally {
         if (!closed.signal.aborted) close();
       }

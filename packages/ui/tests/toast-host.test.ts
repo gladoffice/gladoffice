@@ -6,9 +6,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
+import {
+  canCopyEditorError,
+  copyEditorError,
+  setEditorErrorHandler,
+} from '@gladoffice/platform/error-report'
 import ToastHost from '../src/svelte/ToastHost.svelte'
 import { setToastEmitter, showToast, type ToastData } from '../src/toast-bus'
+import './setup-popover'
 
 let host: ReturnType<typeof mount> | undefined
 beforeEach(() => {
@@ -26,7 +31,10 @@ const LABEL = 'Report on GitHub'
 const button = () => [...document.querySelectorAll('button')].find((b) => b.textContent === LABEL)
 const toast = () => document.querySelector<HTMLElement>('.app-toast')
 const open = () => {
-  host = mount(ToastHost, { target: document.body, props: { copyErrorLabel: LABEL } })
+  host = mount(ToastHost, {
+    target: document.body,
+    props: { copyError: { label: LABEL, can: canCopyEditorError, copy: copyEditorError } },
+  })
   flushSync()
 }
 
@@ -106,7 +114,6 @@ it('an info toast shows the notice icon and its own class', () => {
   showToast('Only part of this file was opened', 'info')
   flushSync()
   expect(toast()!.classList.contains('info')).toBe(true)
-  expect(toast()!.getAttribute('role')).toBe('status')
   expect(toast()!.querySelector('path')!.getAttribute('d')).toBe('M12 7.5v5.3M12 16.4v.1')
 })
 
@@ -119,4 +126,99 @@ it('a long toast wraps and stays inside the window', () => {
   // as wide as its text, never wider than the window less 16 px a side
   expect(rule).toContain('width: max-content')
   expect(rule).toMatch(/max-width: min\(calc\(100vw - 32px\), \d+px\)/)
+})
+
+// docs/spec/shell.md, Notices › One editor toast
+it('an error toast is an alert and the others are a status', () => {
+  open()
+  for (const [kind, role] of [
+    ['success', 'status'],
+    ['info', 'status'],
+    ['error', 'alert'],
+  ] as const) {
+    showToast(kind, kind)
+    flushSync()
+    expect(toast()!.getAttribute('role')).toBe(role)
+  }
+})
+
+it('a toast shows in the top layer', () => {
+  // a manual popover, so it shows over an open modal dialog (quality.md, Web platform)
+  const shown = vi.spyOn(HTMLElement.prototype, 'showPopover')
+  open()
+  showToast('Exported', 'info')
+  flushSync()
+  expect(toast()!.getAttribute('popover')).toBe('manual')
+  expect(shown.mock.contexts).toContain(toast())
+  shown.mockRestore()
+})
+
+it("a toast's action button runs its action and closes the toast", () => {
+  open()
+  const run = vi.fn()
+  showToast('Slides deleted', 'info', undefined, { action: { label: 'Undo', onClick: run } })
+  flushSync()
+  const undo = [...toast()!.querySelectorAll('button')].find((b) => b.textContent === 'Undo')!
+  // the toast takes the pointer only for its button
+  expect(toast()!.classList.contains('has-action')).toBe(true)
+  undo.click()
+  flushSync()
+  expect(run).toHaveBeenCalledOnce()
+  vi.advanceTimersByTime(300)
+  flushSync()
+  expect(toast()).toBeNull()
+})
+
+it('a toast with an action stays 5 s; a caller may ask for longer', () => {
+  open()
+  const shownFor = (more: Parameters<typeof showToast>[3]): number => {
+    showToast('x', 'info', undefined, more)
+    flushSync()
+    let ms = 0
+    while (toast()) {
+      vi.advanceTimersByTime(100)
+      flushSync()
+      ms += 100
+    }
+    return ms
+  }
+  expect(shownFor({ action: { label: 'Undo', onClick: () => {} } })).toBe(5200)
+  expect(shownFor({ duration: 8000 })).toBe(8200)
+})
+
+it('notices raised together are one toast, one per line', () => {
+  const source = readFileSync(resolve(__dirname, '../src/svelte/ToastHost.svelte'), 'utf8')
+  const rule = source.match(/\n {2}\.app-toast-text \{([^}]*)\}/)?.[1] ?? ''
+  expect(rule).toContain('white-space: pre-line')
+  open()
+  showToast(['Clip paths are left out', 'Text is drawn in Helvetica'].join('\n'), 'info')
+  flushSync()
+  expect(toast()!.querySelector('.app-toast-text')!.textContent).toBe(
+    'Clip paths are left out\nText is drawn in Helvetica',
+  )
+})
+
+it('without a Copy error label, an error toast has no report button', () => {
+  setEditorErrorHandler(() => {})
+  host = mount(ToastHost, { target: document.body, props: {} })
+  flushSync()
+  showToast('Could not import', 'error')
+  flushSync()
+  expect(toast()!.querySelector('button')).toBeNull()
+})
+
+// docs/spec/shell.md, One editor toast: the host is no part of an editor's first open
+it('the first toast loads the host, which then shows it', async () => {
+  const { lazyToastHost } = await import('../src/svelte/lazy-part.svelte')
+  const { setToastLoader } = await import('../src/toast-bus')
+  const host = lazyToastHost()
+  expect(host.component).toBeUndefined()
+  showToast('Saved')
+  await vi.waitFor(() => expect(host.component).toBeDefined())
+  // the host mounts and shows the toast that loaded it
+  const mounted = mount(host.component!, { target: document.body, props: {} })
+  flushSync()
+  expect(toast()!.textContent).toContain('Saved')
+  await unmount(mounted)
+  setToastLoader(null)
 })

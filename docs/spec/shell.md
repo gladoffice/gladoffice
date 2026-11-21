@@ -109,10 +109,10 @@ From the start of the line to the end:
     on a touch screen it is a 44 px target with no padding beyond it (owner decision,
     2026-11-20), in the submenus alike; a long submenu scrolls
     inside the window.
-  Acceptance (`apps/web/tests/components/bar-menu.test.ts`): `at 650 px and narrower every
+    Acceptance (`apps/web/tests/components/bar-menu.test.ts`): `at 650 px and narrower every
 icon of the bar gives way to the one Menu`, `the Menu lists every icon of the bar as a row
 with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
-`arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
+    `arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
 Menu's rows are the File menu's rows; on a touch screen 44 px and no more`, `in right-to-left
 text ArrowLeft enters a submenu and ArrowRight leaves it`, `a long submenu scrolls inside the
 window, whatever row it hangs from`, `the keyboard enters the Language submenu on the checked
@@ -120,7 +120,7 @@ language, not the first`, `a tap opens the Menu and a
 submenu, and a press outside closes them`, `a static page's Menu lists the site's pages
 first and no app rows`; (`apps/web/tests/site-pages.test.ts`) `a static page's Menu takes
 the language menu's links and opens its submenus like the app`; (`e2e/web/site-pages.spec.ts`)
-`the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
+    `the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
 - **Touch and small widths.** On touch screens
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
@@ -795,15 +795,15 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
     click into a plain one on the same control, so every control keeps one handler.
   - **With "Open links in a new browser tab on middle click" on** (web only), a middle,
     Ctrl or ⌘ click is the browser's again: a new browser tab (the rule of 2026-10-29).
-  Actions that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
-  the controls they replace, with a hover state and `cursor: pointer`. On Home and the
-  templates side these are links: each create card (to its New link, `#/new/<type>`), the
-  template count on Presentation, Design, Website & App and Video (to the gallery on its
-  category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
-  dialog; svg-editor.md, SVG assets), the Image card's image count (to `#/new/image?library`,
-  the Image editor with the image library browser open; image-editor.md, Image library), the category chips and See all (to the gallery's addresses), every template
-  card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
-  author and tags (Links, below). Acceptance: `a plain primary click is the only click an
+    Actions that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
+    the controls they replace, with a hover state and `cursor: pointer`. On Home and the
+    templates side these are links: each create card (to its New link, `#/new/<type>`), the
+    template count on Presentation, Design, Website & App and Video (to the gallery on its
+    category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
+    dialog; svg-editor.md, SVG assets), the Image card's image count (to `#/new/image?library`,
+    the Image editor with the image library browser open; image-editor.md, Image library), the category chips and See all (to the gallery's addresses), every template
+    card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
+    author and tags (Links, below). Acceptance: `a plain primary click is the only click an
 app link handles`, `by default a middle click on an in-app link acts as a plain click and
 a middle, Ctrl or ⌘ click on a document control opens it in the app`, `with the browser
 setting every modified click is the browser's`, `links to other sites and new-tab links
@@ -2552,10 +2552,33 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
-- **Editor toasts wrap.** The editors' shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`,
-  Docs and Sheets) wraps a long message onto more lines instead of cutting it off, and
-  stays inside the window with 16 px to spare on each side (a 390 px phone included).
-  Test: `a long toast wraps and stays inside the window`
+- **One editor toast** (owner, 2026-11-20). Every editor shows its toasts through the one
+  shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`, sent with `showToast` from
+  `@gladoffice/ui/toast-bus`): Docs, Sheets, PDF, SVG Vector and the artboard editors
+  (Design, Slides, Website and App, Video). No editor keeps a toast of its own. An editor
+  frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
+  outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
+  (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
+  toast waits for it and shows. It is a
+  pill at the top centre of the editor's frame; one toast shows at a time and a new one
+  replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
+  error toast is announced at once (role `alert`), the others politely (role `status`).
+  It is a manual popover, so it shows over an open modal dialog. Notices raised together
+  (the warnings of one import, the alerts of one form script) are one toast, one notice
+  per line. A toast may carry one action button (the artboard's Undo): the toast then
+  takes the pointer, the button runs the action and closes the toast. A success toast
+  shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
+  and one with an action for 5 s; a caller may ask for longer (the artboard's missing
+  pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
+the others are a status`, `a toast shows in the top layer`, `a toast's action button runs
+its action and closes the toast`, `notices raised together are one toast, one per line`
+  (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`
+  (`apps/pdf/tests/app/shared-toast.test.ts`), `SVG toasts go through the shared toast`
+  (`apps/svg/src/components/shared-toast.test.ts`), `artboard toasts go through the
+shared toast` (`packages/artboard/src/components/overlays.test.ts`).
+- **Editor toasts wrap.** The shared toast wraps a long message onto more lines instead
+  of cutting it off, and stays inside the window with 16 px to spare on each side (a
+  390 px phone included). Test: `a long toast wraps and stays inside the window`
   (`packages/ui/tests/toast-host.test.ts`).
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
@@ -2618,8 +2641,8 @@ keep their own controls in the top bar.
   key list in `transfer-keys.ts`).
   - **The file.** `gladoffice-settings-<YYYY-MM-DD>.json`, saved like an exported document
     (`platform.files.export`): `{ "gladoffice-settings": 1, "exported": <ISO time>,
-    "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
-    "stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
+"version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
+"stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
     **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
     name, Motion), **home** (the Home layout: card and section order and what is hidden, and
     the recent files' sort), **appearance** (theme and interface language), **ocr** (the
@@ -2653,7 +2676,7 @@ keep their own controls in the top bar.
     preferences when it next opens. Documents are added to the recent files and to the
     recovery copies (offered when GladOffice next opens); a document whose id is already
     stored is kept beside it, the new one under a new id with " (restored)" after its name.
-  Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
+    Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
 exported or excluded`, `settings export and import round trip by category`, `keys never
 exported are neither written nor read back`, `invalid files are refused with nothing
 changed`, `a backup zip carries settings and documents and restores them beside existing
@@ -3455,7 +3478,7 @@ line in the border token`, `packages/ui/tests/file-menu.test.ts`);
 - a labelled field in the row is never taller than the 28 px controls either: with its
   Arabic label in Firefox on Linux, Music's tempo field grew to 30 px, which moved File 1 px
   down (full E2E pass, 2026-11-18; `the tempo field is never taller than the toolbar's
-  controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
+controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
   button, which keeps 28 px.
 
 A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later

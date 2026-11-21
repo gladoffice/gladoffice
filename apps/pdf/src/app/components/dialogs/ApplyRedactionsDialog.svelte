@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import './form.css';
   import { t } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
     const ok = await protectActions.applyRedactions(rasterize);
-    if (ok) uiStore.getState().toast('success', t('dialogs.applyRedactions.done', { count }));
+    if (ok) showToast(t('dialogs.applyRedactions.done', { count }), 'success');
     onClose();
   };
 </script>

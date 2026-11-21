@@ -315,13 +315,12 @@
       <div class="typed">
         <label class={field}>
           <span class="pdf-label">{t('quickSign.typeLabel')} </span>
-          <!-- svelte-ignore a11y_autofocus -->
           <input
             class={input}
             bind:value={typed}
             data-testid="quicksign-typed"
             {@attach (element) => element.focus()}
-            autofocus
+            data-autofocus
           />
         </label>
         <div

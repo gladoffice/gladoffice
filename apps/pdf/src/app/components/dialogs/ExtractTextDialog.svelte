@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { convertActions } from '@/app/convert/convertActions';
-  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   let scope = $state(defaultScope('all'));
   let text: string | null = $state(null);
@@ -19,7 +19,7 @@
     if (text === null) return;
     try {
       await navigator.clipboard.writeText(text);
-      uiStore.getState().toast('success', t('dialogs.extractText.copied'));
+      showToast(t('dialogs.extractText.copied'), 'success');
     } catch {
       /* clipboard blocked: the text stays visible for manual copying */
     }

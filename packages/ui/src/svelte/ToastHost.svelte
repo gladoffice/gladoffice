@@ -1,54 +1,78 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
-<!-- Transient feedback for user actions (save and the like): a fixed top-centre pill
-     that fades out; the status bar stays the durable log. Shows what `showToast`
-     (`@gladoffice/ui/toast-bus`) sends. Colours come from the app's `--app-toast-*` tokens. -->
+<!-- Every editor's toast (docs/spec/shell.md, One editor toast): transient feedback for
+     user actions, a top-centre pill that fades out; the status bar stays the durable log.
+     Shows what `showToast` (`@gladoffice/ui/toast-bus`) sends. A manual popover, so it
+     shows over an open modal dialog. Colours come from the `--app-toast-*` tokens. -->
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
-  import { setToastEmitter, type ToastData } from '../toast-bus'
+  import { onDestroy } from 'svelte'
+  import { setToastEmitter, type ToastData, type ToastReport } from '../toast-bus'
 
-  /** copyErrorLabel: the error toast's Copy error details button */
-  let { copyErrorLabel }: { copyErrorLabel: string } = $props()
+  /** copyError: the error toast's Copy error details button; none without it */
+  let { copyError }: { copyError?: ToastReport } = $props()
   let toast = $state.raw<ToastData | null>(null)
   // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
-  const reportable = $derived(toast?.kind === 'error' && canCopyEditorError())
+  const reportable = $derived(toast?.kind === 'error' && !!copyError?.can())
   let visible = $state(false)
+  let pill = $state<HTMLElement>()
+  let hideTimer = 0,
+    clearTimer = 0,
+    frame = 0
+  const cancel = () => {
+    window.clearTimeout(hideTimer)
+    window.clearTimeout(clearTimer)
+    window.cancelAnimationFrame(frame)
+  }
+  const hide = (): void => {
+    cancel()
+    visible = false
+    // keep the node through the fade-out
+    clearTimer = window.setTimeout(() => (toast = null), 200)
+  }
 
-  onMount(() => {
-    let hideTimer = 0,
-      clearTimer = 0,
-      frame = 0
-    const cancel = () => {
-      window.clearTimeout(hideTimer)
-      window.clearTimeout(clearTimer)
-      window.cancelAnimationFrame(frame)
-    }
-    setToastEmitter((next) => {
-      cancel()
-      toast = next
-      // Mount hidden first: transitions do not run on insertion, so the show class
-      // lands a frame later for the fade and slide to play.
-      visible = false
-      frame = window.requestAnimationFrame(() => {
-        frame = window.requestAnimationFrame(() => (visible = true))
-      })
-      // an error with Copy error details stays long enough to reach the button
-      const shownMs =
-        next.kind === 'success' ? 2000 : next.kind === 'error' && canCopyEditorError() ? 8000 : 4000
-      hideTimer = window.setTimeout(() => (visible = false), shownMs)
-      // keep the node through the fade-out
-      clearTimer = window.setTimeout(() => (toast = null), shownMs + 200)
+  // registered as the component starts, not on mount: a toast sent right after `mount()`
+  // (an opened file's warnings) is not lost
+  setToastEmitter((next) => {
+    cancel()
+    toast = next
+    // shown again: on top of the top layer, over a modal opened since the last one
+    pill?.hidePopover()
+    pill?.showPopover()
+    // Mount hidden first: transitions do not run on insertion, so the show class
+    // lands a frame later for the fade and slide to play.
+    visible = false
+    frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => (visible = true))
     })
-    return () => {
-      cancel()
-      setToastEmitter(null)
-    }
+    // an error with Copy error details or a toast with an action stays long enough to
+    // reach the button
+    const shownMs =
+      next.duration ??
+      (next.action
+        ? 5000
+        : next.kind === 'success'
+          ? 2000
+          : next.kind === 'error' && copyError?.can()
+            ? 8000
+            : 4000)
+    hideTimer = window.setTimeout(hide, shownMs)
+  })
+  onDestroy(() => {
+    cancel()
+    setToastEmitter(null)
   })
 </script>
 
 {#if toast}
-  <div class="app-toast {toast.kind}" class:show={visible} role="status">
+  {@const { action } = toast}
+  <div
+    bind:this={pill}
+    class={['app-toast', toast.kind, action && 'has-action']}
+    class:show={visible}
+    role={toast.kind === 'error' ? 'alert' : 'status'}
+    popover="manual"
+    {@attach (node) => node.showPopover()}
+  >
     <svg
       class="app-toast-icon"
       viewBox="0 0 24 24"
@@ -64,12 +88,22 @@
           d="M12 7.5v5.3M12 16.4v.1"
         />{/if}
     </svg>
-    {toast.text}
+    <span class="app-toast-text">{toast.text}</span>
+    {#if action}
+      <button
+        type="button"
+        class="app-toast-action"
+        onclick={() => {
+          hide()
+          action.onClick()
+        }}>{action.label}</button
+      >
+    {/if}
     {#if reportable}
       <button
         type="button"
         class="app-toast-action"
-        onclick={() => copyEditorError(toast?.error ?? toast?.text)}>{copyErrorLabel}</button
+        onclick={() => copyError?.copy(toast?.error ?? toast?.text)}>{copyError?.label}</button
       >
     {/if}
   </div>
@@ -77,9 +111,18 @@
 
 <style>
   .app-toast {
+    /* the same dark pill in both themes; only its shadow deepens in the dark theme */
+    --app-toast-bg: rgb(35 35 37 / 92%);
+    --app-toast-error-bg: rgb(196 49 75 / 95%);
+    --app-toast-ink: #fff;
+    --app-toast-ok: #34c759;
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
     position: fixed;
-    top: 64px;
-    left: 50%;
+    /* the popover's own box (inset 0, margin auto, border, padding) gives way to the pill */
+    inset: 64px auto auto 50%;
+    margin: 0;
+    border: 0;
+    overflow: visible;
     transform: translate(-50%, -8px);
     z-index: 2000;
     display: flex;
@@ -104,9 +147,29 @@
     overflow-wrap: anywhere;
   }
 
+  /* a toast with a button takes the pointer (the artboard's Undo) */
+  .app-toast.has-action {
+    pointer-events: auto;
+  }
+
+  /* notices raised together arrive one per line */
+  .app-toast-text {
+    white-space: pre-line;
+  }
+
   .app-toast.show {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+
+  :global([data-theme='dark']) .app-toast {
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .app-toast {
+      --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+    }
   }
 
   .app-toast.error {

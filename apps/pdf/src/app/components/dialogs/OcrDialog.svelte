@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { lang as uiLanguage, t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
@@ -11,7 +12,6 @@
     rememberOcrLanguage,
   } from '@gladoffice/i18n/ocr-languages';
   import { convertActions } from '@/app/convert/convertActions';
-  import { uiStore } from '@/app/stores/uiStore';
   import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
   // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
@@ -24,14 +24,11 @@
     onClose();
     const result = await convertActions.ocr({ langs: [lang], pages, skipPagesWithText: skip });
     if (result)
-      uiStore.getState().toast(
-        'success',
-        t('dialogs.ocr.done', {
+      showToast(t('dialogs.ocr.done', {
           pages: result.pagesProcessed,
           skipped: result.pagesSkipped,
           words: result.words,
-        }),
-      );
+        }), 'success');
   };
 </script>
 

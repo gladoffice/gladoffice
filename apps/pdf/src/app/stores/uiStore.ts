@@ -3,12 +3,6 @@
 import { createStore } from '@/app/stores/store.svelte';
 import type { OpenedFile } from '@/platform/types';
 
-interface Toast {
-  id: number;
-  kind: 'info' | 'success' | 'error';
-  message: string;
-}
-
 interface PasswordPrompt {
   file: OpenedFile;
   wrong: boolean;
@@ -59,7 +53,6 @@ interface UiState {
   passwordPrompt: PasswordPrompt | null;
   dialog: DialogRequest | null;
   errorDialog: { title: string; message: string } | null;
-  toasts: Toast[];
   busy: string | null;
   /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
   busyDetail: string | null;
@@ -70,20 +63,15 @@ interface UiState {
   closeDialog(): void;
   showError(title: string, message: string): void;
   clearError(): void;
-  toast(kind: Toast['kind'], message: string): void;
-  dismissToast(id: number): void;
   setBusy(label: string | null): void;
   setBusyDetail(detail: string | null): void;
   setBusyCancel(cancel: (() => void) | null): void;
 }
 
-let toastId = 0;
-
-export const uiStore = createStore<UiState>((set, get) => ({
+export const uiStore = createStore<UiState>((set) => ({
   passwordPrompt: null,
   dialog: null,
   errorDialog: null,
-  toasts: [],
   busy: null,
   busyDetail: null,
   busyCancel: null,
@@ -102,14 +90,6 @@ export const uiStore = createStore<UiState>((set, get) => ({
   },
   clearError() {
     set({ errorDialog: null });
-  },
-  toast(kind, message) {
-    const id = ++toastId;
-    set({ toasts: [...get().toasts, { id, kind, message }] });
-    setTimeout(() => get().dismissToast(id), kind === 'error' ? 8000 : 4000);
-  },
-  dismissToast(id) {
-    set({ toasts: get().toasts.filter((t) => t.id !== id) });
   },
   setBusy(busy) {
     set(busy ? { busy } : { busy, busyDetail: null, busyCancel: null });

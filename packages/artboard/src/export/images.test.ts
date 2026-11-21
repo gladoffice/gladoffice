@@ -6,12 +6,12 @@ import type { Platform } from '@gladoffice/platform'
 import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { overlays } from '../components/overlays.svelte'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
 import type { ImageElement } from '../types'
 import { svgArtworkOf } from '../media/artwork'
 import { importImageFile, importLottieFile, pictureName, zipPictures } from './images'
+import { clearToast, lastToast } from '../../dev/src/toasts'
 
 describe('PNG and JPG export of several pages', () => {
   it('several pages export as one ZIP of numbered pictures', async () => {
@@ -142,7 +142,7 @@ describe('SVG pictures on the canvas', () => {
   afterEach(() => {
     dispose?.()
     dispose = undefined
-    overlays.toast = null
+    clearToast()
     document.body.replaceChildren()
   })
 
@@ -196,12 +196,12 @@ describe('SVG pictures on the canvas', () => {
   it('an svg that cannot be read shows the could-not-import toast on drop and paste', async () => {
     const viewport = await open()
     drop(viewport, [broken()])
-    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import broken.svg'))
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import broken.svg'))
     expect(pictures()).toHaveLength(0)
 
-    overlays.toast = null
+    clearToast()
     paste([broken()])
-    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import broken.svg'))
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import broken.svg'))
     expect(pictures()).toHaveLength(0)
 
     // a readable one goes in, on both paths

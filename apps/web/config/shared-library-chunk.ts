@@ -2,6 +2,7 @@
 import {
   artboardShared,
   commandSearch,
+  dialogShared,
   editorHelpers,
   middleClick,
   opCatalog,
@@ -44,6 +45,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (synthPrng.test(path)) return 'reverb'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
+  // the modal contract with its Tab wrap and the in-view attachments (config/shared-helpers.ts)
+  if (dialogShared.test(path)) return 'dialog-tab'
   // the File menu, the quick-access group beside it with its icons (Search commands' own and
   // its key test, command-search/button.ts, which the editors' shortcut lists read too) and the icon component
   // they draw with, the Keyboard shortcuts button of the bottom bars (editors.md, Keyboard

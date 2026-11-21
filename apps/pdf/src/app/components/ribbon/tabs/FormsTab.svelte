@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import FormFillControls from '@/web-svelte/FormFillControls.svelte';
   import { uiStore } from '@/app/stores/uiStore';
@@ -71,7 +72,7 @@
       await action();
     } catch {
       if (generation === documentStore.getState().sourceGeneration)
-        uiStore.getState().toast('error', t('forms.fill.unavailable'));
+        showToast(t('forms.fill.unavailable'), 'error');
     } finally {
       pending = false;
     }
@@ -117,7 +118,7 @@
         result.status === 'missing'
           ? t('forms.fill.missing', { count: result.missing.length })
           : t(`forms.fill.${result.status}`);
-      uiStore.getState().toast(result.status === 'complete' ? 'success' : 'info', message);
+      showToast(message, result.status === 'complete' ? 'success' : 'info');
     })}
 />
 </RibbonGroup>

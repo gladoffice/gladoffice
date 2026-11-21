@@ -54,10 +54,9 @@
     {#if kind === 'uri'}
       <label class={field}>
         <span class="pdf-label">{t('dialogs.link.url')}</span>
-        <!-- svelte-ignore a11y_autofocus -->
         <input
           {@attach (input) => input.focus()}
-          autofocus
+          data-autofocus
           data-testid="link-url"
           data-command="dialog.link.url"
           class={input}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
@@ -28,17 +29,10 @@ import type { Command } from './commands'
 export type ToolName =
   'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text' | 'bone'
 export type EditorMode = 'design' | 'animate'
-type ToastTone = 'warning' | 'error' | 'info'
 
 /** One anchor of one path: the unit the Node tool selects. */
 export interface AnchorSelection extends AnchorRef {
   nodeId: NodeId
-}
-
-interface ToastMessage {
-  id: number
-  message: string | TranslationMessage
-  tone: ToastTone
 }
 
 /** What the editor asks of the page it is mounted in. */
@@ -415,27 +409,6 @@ class ViewportState {
   }
 }
 
-/**
- * Transient notifications. Any layer can raise a toast without importing a
- * component; `components/Toasts` only renders them.
- */
-class ToastState {
-  messages = $state.raw<ToastMessage[]>([])
-  #sequence = 0
-
-  add(messages: Array<string | TranslationMessage>, tone: ToastTone): void {
-    const additions = messages
-      .filter((message) => typeof message !== 'string' || Boolean(message))
-      .map((message) => ({ id: ++this.#sequence, message, tone }))
-    if (additions.length === 0) return
-    this.messages = [...this.messages, ...additions]
-  }
-
-  dismiss(id: number): void {
-    this.messages = this.messages.filter((message) => message.id !== id)
-  }
-}
-
 function anchorKey(ref: AnchorSelection): string {
   return `${ref.nodeId}:${ref.subpath}:${ref.index}`
 }
@@ -489,7 +462,6 @@ export class Editor {
   readonly tool = new ToolState()
   readonly viewport = new ViewportState()
   readonly view = new ViewState()
-  readonly toasts = new ToastState()
   readonly nodeEdit = new NodeEditState()
   readonly host: EditorHost
   /** Where this tab's keyboard shortcuts listen: its own container, never the window. */
@@ -579,7 +551,7 @@ export class Editor {
     this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
     if (!this.timeline.poseNoticeShown) {
       this.timeline.poseNoticeShown = true
-      this.showToast(msg('bones.poseNotSaved'), 'warning')
+      this.showToast(msg('bones.poseNotSaved'))
     }
   }
 
@@ -601,12 +573,17 @@ export class Editor {
 
   translateMessage = (message: TranslationMessage): string => this.t(message.key, message.vars)
 
-  showToasts(messages: Array<string | TranslationMessage>, tone: ToastTone = 'warning'): void {
-    this.toasts.add(messages, tone)
+  /** One toast through the editors' shared toast; notices raised together are one per line
+   * (docs/spec/shell.md, One editor toast). Any layer can raise one without a component. */
+  showToasts(messages: Array<string | TranslationMessage>, kind: 'info' | 'error' = 'info'): void {
+    const lines = messages
+      .map((message) => (typeof message === 'string' ? message : this.translateMessage(message)))
+      .filter(Boolean)
+    if (lines.length > 0) showToast(lines.join('\n'), kind)
   }
 
-  showToast(message: string | TranslationMessage, tone: ToastTone = 'info'): void {
-    this.toasts.add([message], tone)
+  showToast(message: string | TranslationMessage, kind: 'info' | 'error' = 'info'): void {
+    this.showToasts([message], kind)
   }
 }
 
