@@ -1355,6 +1355,29 @@ initial JS or another kind's first open.
     light or cream one the flash peaks at 0.16-0.30 and is gone in about 0.2 s. The impact's
     sound waits for an owner decision.
   The twin and its translations follow (`video-motion-guide.test.ts`: `holds the v2 round`).
+  Sound round (owner-approved 2026-11-21; the audio proof of concept in
+  `tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07/RUN.md` 6, 7.5 and 7.6,
+  and `DISSECTION.md` A 8-9), section 3 in the same four lines:
+  - **the rule** (owner's words): library music or a built-in sound only where it fits really
+    well; otherwise the AI composes the score on the anchor table with the music tools and
+    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+  - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
+    anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
+    gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar
+    and a short rest bar; hits on percussive voices, never a pad; `music_render` with `end` the
+    film's length; effects in the audio editor at the anchor minus the sound's peak offset, the
+    built-ins (peaking near −1 dBFS) at track volumes 0.02-0.16, on rotating tracks because
+    `insertSound` inserts and moves what follows; a deliberate silence as an `envelope` on the
+    flattened mix, because a muted music section keeps its reverb tails; `loudnessMatch` at the
+    target + 0.3, then `limiter` at −1.7 dBFS, near −16.8 LUFS; the file on the music lane;
+  - **sound that follows the motion**: a tick per 30° of turn; landings climbing a pentatonic
+    scale (the audio editor's `pitch` 0, 2, 4, 7, 9, 12 semitones), 20-30 dB under the bed.
+    Round 2's note that per-hit variation is only a sibling sound or a volume step holds for a
+    sound clip on the video; in the audio editor `pitch` moves a range;
+  - **the impact's sound**: about 80 ms of near-silence (the envelope), then a sub thump on the
+    first flash frame falling from 90-100 to 40-48 Hz over 0.3 s (a sub808 note, or `thud`
+    pitched 6-12 semitones down).
+  (`video-motion-guide.test.ts`: `holds the sound round`.)
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
