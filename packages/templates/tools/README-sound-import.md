@@ -23,13 +23,18 @@ GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release \
 (cd packages/templates && node scripts/validate.mjs <id>.json …)
 ```
 
-Per template the tool encodes LAME VBR V2 at 44.1 kHz, refuses an MP3 whose integrated loudness
-is more than `--tolerance` (0.1) LU from the master or over the size cap (1.5 MB), replaces every
+Per template the tool first checks that the delivered film equals a video made from the template
+now (`gladoffice design create --template`), but for its audio and ids (the delivery's
+verify-untouched, done again here); it encodes LAME VBR V2 at 44.1 kHz and refuses an MP3 whose
+integrated loudness is more than `--tolerance` (0.1) LU from the master, whose true peak is above
+`--peak` (-2 dBTP) or which is over the size cap (1.5 MB), replaces every
 old clip (library piece, built-in sounds) with `asset:<id>.mp3`, runs the sound checks and refuses
-a change that makes the template's translations staler. A failed folder is reported and skipped;
+a change that makes the template's translations staler. A template that fails a check is held (`HELD <folder>: <reason>`, nothing written);
 the others are imported (exit 1). `--only wing,nye` limits the run to some folders.
 
 After merging: the batch's candidate fetches the new pack with
 `bun run assets:fetch --from ../tmp/assets-packs/release`, and the
-owner uploads it (release tag `assets-YYYYMMDD<batch>`). Motion previews (poster, clip) do not
+owner uploads it (release tag `assets-YYYYMMDD<batch>`). For the owner's listening, mux a new
+master onto a film's existing export (no re-render):
+`ffmpeg -i <export>.mp4 -i master.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest <out>.mp4`. Motion previews (poster, clip) do not
 change: they are muted.
