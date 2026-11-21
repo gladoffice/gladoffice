@@ -17,7 +17,7 @@ const toDb = (x: number) => 20 * Math.log10(x)
 const CLOSE = 0.1
 const ROUNDS = 6
 
-export interface CeilingFit {
+interface CeilingFit {
   /** the linear gain for each frame of the measured channels */
   gains: Float32Array
   lufs: number

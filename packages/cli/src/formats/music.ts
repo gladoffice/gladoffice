@@ -373,7 +373,7 @@ interface RenderOptions {
 }
 
 /** seconds a render without `end` fades out over at the score's end (cli-and-acceptance.md, Film timing) */
-export const RENDER_END_FADE_SECONDS = 0.02
+const RENDER_END_FADE_SECONDS = 0.02
 
 const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : -Infinity)
 

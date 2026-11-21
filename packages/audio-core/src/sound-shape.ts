@@ -33,7 +33,7 @@ export function variation(vary: number, seed: number): Variation {
 }
 
 /** the far side's gain at pan `p`: √2·cos((|p| + 1)·π/4); the near side keeps 1 */
-export const farGain = (p: number) =>
+const farGain = (p: number) =>
   Math.abs(p) >= 1 ? 0 : Math.SQRT2 * Math.cos(((Math.abs(p) + 1) * Math.PI) / 4)
 
 /** a mono sound on two channels at pan `p` (−1 left to 1 right) */

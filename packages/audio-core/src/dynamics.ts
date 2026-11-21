@@ -56,7 +56,7 @@ export function compress(channels: Channels, rate: number, s: CompressorSettings
   return channels
 }
 
-export interface LimiterSettings {
+interface LimiterSettings {
   /** dB added before the limiting */
   gainDb: number
   /** dBFS no sample goes above */
