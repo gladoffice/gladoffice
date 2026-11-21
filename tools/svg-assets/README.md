@@ -21,8 +21,11 @@ own package unpacked fresh as `pkg/` (the steps before the import are in the han
 2. Run the joint gate on the files the owner approved:
    `node pkg/tools/stress.mjs <svg files or folder> --out-dir stress --poses RG2-Dnn/tools-own/test-poses.json`
    (resvg; `--renderer inkscape` reproduces Dot's run).
-3. Write the owner's approved ids, one per line, to `approved.txt` (`#` lines are comments). Ids
-   stay as delivered: the import puts each file in byte for byte.
+3. Write the owner's approved ids, one per line, to `approved.txt` (`#` lines are comments), as
+   delivered. A numbered id (`people-standing-02-humaaans`) is renamed by the import from the
+   asset's name (`people-man-in-navy-turtleneck-humaaans`; spec section 14, Ids of the set
+   styles); the provenance keeps the delivered id, and the rest of the file goes in byte for
+   byte. Run the dry run first to see the new ids.
 4. Import, first with `--dry-run`, then without it. This is the one command per batch:
 
    ```bash

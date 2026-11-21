@@ -536,3 +536,52 @@ test('import refuses a set-style asset without a CC0 record of its own set', asy
   })
   assert.deepEqual(own.added, [PERSON])
 })
+
+test('import renames a numbered set-style id from its name and keeps the delivered id', async () => {
+  const named = (subject, name) => {
+    const p = setPerson('humaaans', 'humaaans', subject)
+    return { ...p, text: withMeta(p.text, (m) => (m.name = name)) }
+  }
+  const turtleneck = named('standing-02', 'Man in a navy turtleneck')
+  const again = named('standing-03', 'Man in the navy turtleneck')
+  const runner = named('standing-04', 'Runner, in an Orange Hoodie')
+  const { root, file } = setDelivery([turtleneck, again, runner])
+  const files = records()
+  const out = newOut()
+  const options = { from: [root], provenance: [file], out, ...files, batch: 'RG2-D01' }
+  const result = await run({ ...options, approved: [turtleneck.id, again.id, runner.id] })
+  const id = 'people-man-in-navy-turtleneck-humaaans'
+  assert.deepEqual(result.added, [id, 'people-runner-in-orange-hoodie-humaaans'])
+  // the second asset that would get the same id is refused
+  assert.deepEqual(
+    result.refused.map((r) => r.id),
+    [again.id],
+  )
+  assert.match(result.refused[0].reasons.join('\n'), /\[id\].*people-man-in-navy-turtleneck/)
+  // only the metadata's id changes
+  const text = readBundle(out, 'people--humaaans').assets[id]
+  assert.equal(text, turtleneck.text.replace(`"id":"${turtleneck.id}"`, `"id":"${id}"`))
+  const store = JSON.parse(readFileSync(files.provenanceFile, 'utf8'))
+  assert.equal(store.assets[id].delivered, turtleneck.id)
+  assert.match(
+    readFileSync(files.modificationsFile, 'utf8'),
+    new RegExp(`- \`${id}\` \\(RG2-D01, delivered as \`${turtleneck.id}\`\\): Humaaans`),
+  )
+  // a redraw under the same numbered id replaces it; another asset may not take the id
+  const redraw = { ...turtleneck, text: turtleneck.text.replace('</svg>', '<!-- redraw --></svg>') }
+  const second = await run({ ...options, ...setDeliveryOptions([redraw]), approved: [redraw.id] })
+  assert.deepEqual(second.replaced, [id])
+  const thief = named('standing-09', 'Man in a navy turtleneck')
+  const third = await run({ ...options, ...setDeliveryOptions([thief]), approved: [thief.id] })
+  assert.match(third.refused[0]?.reasons.join('\n') ?? '', /\[id\]/)
+  // a delivered id without a number word stays
+  const hijab = setPerson('open-peeps', 'open-peeps', 'hijab-woman')
+  const kept = await run({ ...options, ...setDeliveryOptions([hijab]), approved: [hijab.id] })
+  assert.deepEqual(kept.added, [hijab.id])
+})
+
+/** `from` and `provenance` for a fresh delivery of `people` */
+function setDeliveryOptions(people) {
+  const { root, file } = setDelivery(people)
+  return { from: [root], provenance: [file] }
+}

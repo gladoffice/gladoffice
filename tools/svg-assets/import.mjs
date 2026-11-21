@@ -189,11 +189,37 @@ function provenanceEntry(meta, record, batch) {
   }
 }
 
+/** A delivered id with a source number in its subject (`people-standing-02-humaaans`) */
+const isNumbered = (id) => /(^|-)\d+(-|$)/.test(id)
+
+/** The id a set-style asset gets from its name (section 14, Ids of the set styles) */
+function idFromName({ category, name, style }) {
+  const words = String(name)
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !['a', 'an', 'the'].includes(word))
+  return `${category}-${words.join('-')}-${style}`
+}
+
+/**
+ * The renamed asset (`{ id, text }`), or the reasons to refuse it: only the metadata's
+ * `"id":"<delivered>"` changes.
+ */
+function renamed(text, meta) {
+  const id = idFromName(meta)
+  if (id.length > 64) return { reasons: [`[id]: ${id} (from the name) is over 64 characters`] }
+  const from = `"id":"${meta.id}"`
+  if (text.split(from).length !== 2)
+    return { reasons: [`[id]: the metadata does not hold ${from} once`] }
+  return { id, text: text.replace(from, `"id":"${id}"`) }
+}
+
 /** One line of ASSET-MODIFICATIONS.md's set-style list */
 function modificationLine(id, p) {
   const palette = SET_STYLES[p.style]?.palette ? ', coloured with its official palette' : ''
   const files = p.files.map((f) => `\`${f}\``).join(', ')
-  return `- \`${id}\` (${p.batch}): ${p.set} by ${p.author} (${p.url}, ${p.licence}), ${files}; re-cut and rigged for GladOffice${palette}.`
+  const batch = p.delivered ? `${p.batch}, delivered as \`${p.delivered}\`` : p.batch
+  return `- \`${id}\` (${batch}): ${p.set} by ${p.author} (${p.url}, ${p.licence}), ${files}; re-cut and rigged for GladOffice${palette}.`
 }
 
 /**
@@ -261,20 +287,46 @@ export async function importAssets({
     log(`refused ${id}:\n  ${reasons.join('\n  ')}`)
   }
 
-  for (const id of approved) {
-    const source = found.get(id)
+  const stored = readJson(provenanceFile, { assets: {} }).assets
+  const taken = new Map()
+  const checkErrors = (check) =>
+    check.errors.map((e) => `[${e.rule}]${e.line ? ` line ${e.line}` : ''}: ${e.message}`)
+  for (const delivered of approved) {
+    const source = found.get(delivered)
     if (!source) {
-      refuse(id, ['not found in any --from folder'])
+      refuse(delivered, ['not found in any --from folder'])
       continue
     }
-    const text = readFileSync(source, 'utf8')
-    const check = checkAsset(text, source)
+    let id = delivered
+    let text = readFileSync(source, 'utf8')
+    let check = checkAsset(text, source)
     if (check.errors.length) {
-      refuse(
-        id,
-        check.errors.map((e) => `[${e.rule}]${e.line ? ` line ${e.line}` : ''}: ${e.message}`),
-      )
+      refuse(delivered, checkErrors(check))
       continue
+    }
+    // a numbered set-style id is renamed from the asset's name (section 14)
+    if (SET_STYLES[check.meta?.style] && isNumbered(delivered)) {
+      const next = renamed(text, check.meta)
+      const owner = next.id && (stored[next.id]?.delivered ?? (texts.has(next.id) ? next.id : null))
+      const reasons =
+        next.reasons ??
+        (taken.has(next.id)
+          ? [`[id]: ${next.id} is also the new id of ${taken.get(next.id)}`]
+          : owner && owner !== delivered
+            ? [`[id]: ${next.id} is already the library's (delivered as ${owner})`]
+            : null)
+      if (reasons) {
+        refuse(delivered, reasons)
+        continue
+      }
+      ;({ id, text } = next)
+      check = checkAsset(text, join(dirname(source), `${id}.svg`))
+      if (check.errors.length) {
+        refuse(delivered, checkErrors(check))
+        continue
+      }
+      taken.set(id, delivered)
+      log(`rename ${delivered} → ${id}`)
     }
     let px = null
     if (check.meta?.style === 'pixel') {
@@ -292,12 +344,12 @@ export async function importAssets({
       pixelSources.set(id, px)
     }
     if (SET_STYLES[check.meta?.style]) {
-      const { entry, reasons } = provenanceEntry(check.meta, records.get(id), batch)
+      const { entry, reasons } = provenanceEntry(check.meta, records.get(delivered), batch)
       if (reasons) {
-        refuse(id, reasons)
+        refuse(delivered, reasons)
         continue
       }
-      recorded.set(id, entry)
+      recorded.set(id, id === delivered ? entry : { ...entry, delivered })
     }
     const exists = texts.has(id)
     if (texts.get(id) === text) {

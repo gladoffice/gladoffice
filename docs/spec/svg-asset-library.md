@@ -1183,6 +1183,20 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
     `` `<id>` (<batch>): <set> by <author> (<url>, CC0-1.0), `<files>`; re-cut and rigged for
 GladOffice. ``, with `, coloured with its official palette` before the full stop for a
     style whose set is coloured from its palette (Open Peeps).
+- **Ids of the set styles** (coordinator rule, 2026-11-21, from RG2-D01 on, every later
+  batch). A delivered id whose subject has a word that is only digits (a source number:
+  `people-standing-02-humaaans`, `people-peep-sitting-07-open-peeps`) is renamed on import to
+  `<category>-<slug>-<style>`, the slug made from the asset's own `name`: lower case, runs of
+  anything but `a`–`z` and `0`–`9` as one `-`, the words `a`, `an` and `the` left out ("Man in a
+  navy turtleneck" → `people-man-in-navy-turtleneck-humaaans`). A delivered id without a
+  number word stays as it is. The import changes only the id in the file's metadata (its one
+  `"id":"<delivered>"`), so the rest of the text stays byte for byte, and checks the renamed
+  file. The approval file and the delivery's provenance record name the delivered id; the
+  provenance entry keeps it as `delivered`, and the asset's line in ASSET-MODIFICATIONS.md
+  says `delivered as` it. The import refuses the asset (`[id]`) when the new id is over 64
+  characters, when two approved assets get the same id, or when the id is a library asset's
+  that came under another delivered id; a redraw delivered under the same numbered id
+  replaces its renamed asset.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
@@ -1262,7 +1276,8 @@ errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
 nothing`, `import records the provenance of a set-style asset and lists it in
-ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`
+ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
+numbered set-style id from its name and keeps the delivered id`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
