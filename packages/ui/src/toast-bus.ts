@@ -17,6 +17,15 @@ export interface ToastData {
   duration?: number
 }
 
+/** An error toast's Copy error details button (docs/spec/quality.md, Bug reports): the editor
+ * hands ToastHost `@gladoffice/platform/error-report`'s check and copy, so the host's chunk
+ * imports nothing that an editor's first open holds elsewhere. */
+export interface ToastReport {
+  label: string
+  can: () => boolean
+  copy: (error: unknown) => void
+}
+
 let emit: ((toast: ToastData) => void) | null = null
 let load: (() => void) | null = null
 let waiting: ToastData | null = null

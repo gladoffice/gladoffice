@@ -20,6 +20,7 @@
   import { RibbonCollapse } from './ribbon-collapse.svelte'
   import RibbonItem from './RibbonItem.svelte'
   import StatusBar from './StatusBar.svelte'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part'
   // the shared toast, loaded with the first toast (shell.md, One editor toast)
   const toastHost = lazyToastHost()
@@ -321,4 +322,6 @@
     {t('appOpeningWorkbook')}
   </div>
 {/if}
-{#if toastHost.component}<toastHost.component copyErrorLabel={t('appCopyErrorDetails')} />{/if}
+{#if toastHost.component}<toastHost.component
+    copyError={{ label: t('appCopyErrorDetails'), can: canCopyEditorError, copy: copyEditorError }}
+  />{/if}

@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
+import {
+  canCopyEditorError,
+  copyEditorError,
+  setEditorErrorHandler,
+} from '@gladoffice/platform/error-report'
 import ToastHost from '../src/svelte/ToastHost.svelte'
 import { setToastEmitter, showToast, type ToastData } from '../src/toast-bus'
 import './setup-popover'
@@ -27,7 +31,10 @@ const LABEL = 'Report on GitHub'
 const button = () => [...document.querySelectorAll('button')].find((b) => b.textContent === LABEL)
 const toast = () => document.querySelector<HTMLElement>('.app-toast')
 const open = () => {
-  host = mount(ToastHost, { target: document.body, props: { copyErrorLabel: LABEL } })
+  host = mount(ToastHost, {
+    target: document.body,
+    props: { copyError: { label: LABEL, can: canCopyEditorError, copy: copyEditorError } },
+  })
   flushSync()
 }
 

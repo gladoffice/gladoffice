@@ -40,6 +40,7 @@
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import DocsDialogs from './DocsDialogs.svelte'
   import { docsPanels } from './docs-panels'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { lazyToastHost, type LazyPart } from '@gladoffice/ui/svelte/lazy-part'
   // the shared toast, loaded with the first toast (shell.md, One editor toast)
   const toastHost = lazyToastHost()
@@ -162,7 +163,11 @@
 >
   <Pagination context={vm.paginationContext} />
   {#if toastHost.component}<toastHost.component
-      copyErrorLabel={t('appCopyErrorDetails')}
+      copyError={{
+        label: t('appCopyErrorDetails'),
+        can: canCopyEditorError,
+        copy: copyEditorError,
+      }}
     />{/if}{#if vm.docCss}<svelte:element this={"style"} data-doc-css="">{vm.docCss}</svelte:element
     >{/if}{#if vm.liveLineFactor != null}<svelte:element this={"style"} data-doc-css=""
       >{`.doc-page { --doc-line-factor:${vm.liveLineFactor} }`}</svelte:element

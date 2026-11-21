@@ -3,6 +3,7 @@
   import { X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
@@ -79,7 +80,9 @@
 </script>
 
 <!-- the editors' shared toast (docs/spec/shell.md, One editor toast) -->
-{#if toastHost.component}<toastHost.component copyErrorLabel={t('Report on GitHub')} />{/if}
+{#if toastHost.component}<toastHost.component
+    copyError={{ label: t('Report on GitHub'), can: canCopyEditorError, copy: copyEditorError }}
+  />{/if}
 
 {#if overlays.dialog}
   {@const dialog = overlays.dialog}
