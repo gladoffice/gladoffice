@@ -28,7 +28,7 @@ export const SYNTH_RECIPE_NAMES = ['tone', 'noise', 'pluck', 'bell', 'impact', '
 
 const SEED: JsonSchema = {
   type: 'integer',
-  description: 'the randomness (default: from the op)',
+  description: 'the seed of the randomness, a whole number 0 or more (default: from the op)',
   minimum: 0,
 }
 
@@ -36,7 +36,7 @@ const PLACE: Record<string, JsonSchema> = {
   track: text('track id from audio_read (default: the selected track, else the first)'),
   at: num('where, seconds (default: the cursor)', 0),
   align: oneOf(['onset', 'peak', 'end'], 'what lands on at (default onset)'),
-  pan: num('-1 left to 1 right (stereo only)', -1, 1),
+  pan: num('a fraction from -1 (left) to 1 (right); stereo only', -1, 1),
   vary: num('0 to 1: seeded small level, pitch and pan variation', 0, 1),
   seed: SEED,
   reverbSend: num('0 to 1: the clip carries its own reverb tail', 0, 1),

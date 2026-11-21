@@ -8,33 +8,50 @@
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { SoundGuide } from './ops-sound'
 
-const HZ: JsonSchema = { anyOf: [{ type: 'number' }, { type: 'string' }] }
-const LIST: JsonSchema = { type: 'array', items: { type: 'number' } }
+const n = (description: string, minimum: number, maximum: number): JsonSchema => ({
+  type: 'number',
+  description,
+  minimum,
+  maximum,
+})
+const hz = (description: string): JsonSchema => ({
+  anyOf: [{ type: 'number', minimum: 20, maximum: 20000 }, { type: 'string' }],
+  description: `${description}: Hz, 20 to 20000, or a note name ("A4") or MIDI number ("69") as a string`,
+})
+const list = (description: string): JsonSchema => ({
+  type: 'array',
+  items: { type: 'number' },
+  description,
+})
 /** every parameter some recipe takes; each recipe checks its own (guide sound lists them) */
 const PARAMS: Record<string, JsonSchema> = {
-  freq: HZ,
-  toFreq: HZ,
-  glide: { type: 'number' },
-  curve: { type: 'string', enum: ['linear', 'exp', 'smooth'] },
-  harmonics: LIST,
-  attack: { type: 'number' },
-  decay: { type: 'number' },
-  length: { type: 'number' },
-  release: { type: 'number' },
-  vibratoHz: { type: 'number' },
-  vibratoCents: { type: 'number' },
-  amHz: { type: 'number' },
-  amDepth: { type: 'number' },
-  filter: { type: 'string', enum: ['band', 'low', 'high'] },
-  q: { type: 'number' },
-  partials: { type: 'array', items: LIST },
-  ratios: LIST,
-  amps: LIST,
-  pitchDecay: { type: 'number' },
-  noiseLow: HZ,
-  noiseHigh: HZ,
-  noiseDecay: { type: 'number' },
-  noiseLevel: { type: 'number' },
+  freq: hz('the frequency (tone, filter centre, partials)'),
+  toFreq: hz('the frequency the glide ends on'),
+  glide: n('seconds the glide from freq to toFreq takes, 0 to 10', 0, 10),
+  curve: { type: 'string', enum: ['linear', 'exp', 'smooth'], description: "the glide's shape" },
+  harmonics: list('amplitudes of harmonics 1, 2, …, each 0 to 1, at most 16'),
+  attack: n('seconds of the rise, 0 to 10', 0, 10),
+  decay: n('seconds of the decay time constant, 0 to 30 (0 holds)', 0, 30),
+  length: n('seconds the sound lasts, 0.005 to 20', 0.005, 20),
+  release: n('seconds of the fade at the end, 0 to 2', 0, 2),
+  vibratoHz: n('vibrato rate, Hz, 0 to 40', 0, 40),
+  vibratoCents: n('vibrato depth, cents, 0 to 1200', 0, 1200),
+  amHz: n('tremolo or flutter rate, Hz, 0 to 200', 0, 200),
+  amDepth: n('tremolo or flutter depth, a fraction 0 to 1', 0, 1),
+  filter: { type: 'string', enum: ['band', 'low', 'high'], description: 'the noise filter' },
+  q: n("the band filter's Q, a ratio 0.3 to 30", 0.3, 30),
+  partials: {
+    type: 'array',
+    items: { type: 'array', items: { type: 'number' } },
+    description: '[ratio 0.1 to 40, amplitude 0 to 1, decay seconds 0.001 to 30] each, at most 16',
+  },
+  ratios: list('the frequency ratio of each partial, 0.1 to 40, at most 16'),
+  amps: list('amplitudes, each 0 to 1, at most 16'),
+  pitchDecay: n('seconds of the pitch fall time constant, 0.001 to 30', 0.001, 30),
+  noiseLow: hz("the crack's or tick's noise band, low edge"),
+  noiseHigh: hz("the crack's or tick's noise band, high edge"),
+  noiseDecay: n('seconds of the noise decay time constant, 0 to 30', 0, 30),
+  noiseLevel: n('the noise level, a factor 0 to 2', 0, 2),
 }
 
 const PLACEMENT =
