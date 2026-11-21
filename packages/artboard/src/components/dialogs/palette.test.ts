@@ -4,7 +4,7 @@
 // effect asserted: insert, select, lock, align and distribute, the show, panels, animation,
 // the page strip and zoom. The palette's own search and run are in panels/panels.test.ts.
 import { flushSync, tick } from 'svelte'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createShape, createText } from '../../utils/factory'
 import { designScale } from '../actions'
@@ -190,8 +190,11 @@ describe('page commands', () => {
     run('delpage')
     expect(editor.doc.pages.map((p) => p.id)).toEqual([pages[0]])
     // the toast says so and offers Undo
-    await tick()
-    const toast = document.querySelector<HTMLButtonElement>('.app-toast-action')!
+    const toast = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLButtonElement>('.app-toast-action')
+      if (!found) throw new Error('no toast yet')
+      return found
+    })
     expect(toast.textContent?.trim()).toBe('Undo')
     expect(toast.parentElement!.textContent).toContain('Page deleted')
     toast.click()

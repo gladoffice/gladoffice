@@ -18,8 +18,8 @@ afterEach(async () => {
 
 it('PDF toasts go through the shared toast', async () => {
   // the editor mounts the shared host and keeps no toast of its own
-  expect(appSource).toContain("import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'");
-  expect(appSource).toContain('<ToastHost />');
+  expect(appSource).toContain('const toastHost = lazyToastHost();');
+  expect(appSource).toContain('<toastHost.component />');
   expect(Object.keys(import.meta.glob('/src/**/Toasts.svelte'))).toEqual([]);
   host = mount(ToastHost, { target: document.body });
   flushSync();

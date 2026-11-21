@@ -199,3 +199,19 @@ it('without a Copy error label, an error toast has no report button', () => {
   flushSync()
   expect(toast()!.querySelector('button')).toBeNull()
 })
+
+// docs/spec/shell.md, One editor toast: the host is no part of an editor's first open
+it('the first toast loads the host, which then shows it', async () => {
+  const { lazyToastHost } = await import('../src/svelte/lazy-part.svelte')
+  const { setToastLoader } = await import('../src/toast-bus')
+  const host = lazyToastHost()
+  expect(host.component).toBeUndefined()
+  showToast('Saved')
+  await vi.waitFor(() => expect(host.component).toBeDefined())
+  // the host mounts and shows the toast that loaded it
+  const mounted = mount(host.component!, { target: document.body, props: {} })
+  flushSync()
+  expect(toast()!.textContent).toContain('Saved')
+  await unmount(mounted)
+  setToastLoader(null)
+})

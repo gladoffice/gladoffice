@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   artboardShared,
+  dialogShared,
   editorHelpers,
   middleClick,
   opCatalog,
@@ -38,6 +39,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (middleClick.test(path)) return 'middle-click'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
+  // the modal contract with its Tab wrap and the in-view attachments (config/shared-helpers.ts)
+  if (dialogShared.test(path)) return 'dialog-tab'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with, the Keyboard shortcuts button of the bottom bars (editors.md, Keyboard
   // shortcuts button): every editor's opening loads them all, so one request instead of several;

@@ -3,12 +3,14 @@
   import { X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
+  import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
   import IconBtn from './ui/IconBtn.svelte'
+  // the shared toast, loaded with the first toast (shell.md, One editor toast)
+  const toastHost = lazyToastHost()
 
   let menuNode = $state<HTMLElement>()
   const pickerId = $props.id()
@@ -77,7 +79,7 @@
 </script>
 
 <!-- the editors' shared toast (docs/spec/shell.md, One editor toast) -->
-<ToastHost copyErrorLabel={t('Report on GitHub')} />
+{#if toastHost.component}<toastHost.component copyErrorLabel={t('Report on GitHub')} />{/if}
 
 {#if overlays.dialog}
   {@const dialog = overlays.dialog}

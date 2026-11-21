@@ -19,12 +19,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it("a toast's action button runs its action and closes the toast", () => {
+it("a toast's action button runs its action and closes the toast", async () => {
   apps.push(mount(OverlayHost, { target: document.body }))
   const onClick = vi.fn()
   toast('Slide translated.', { action: { label: 'Undo', onClick } })
-  flushSync()
-  const button = document.querySelector<HTMLButtonElement>('[role="status"] button')!
+  const button = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLButtonElement>('[role="status"] button')
+    if (!found) throw new Error('no toast yet')
+    return found
+  })
   button.click()
   flushSync()
   expect(onClick).toHaveBeenCalledTimes(1)
@@ -117,12 +120,15 @@ it('a choice dialog is a native modal dialog, so it opens above an artboard moda
   expect(overlays.dialog).toBeNull()
 })
 
-it('a toast shows in the top layer, so it stays visible over an artboard modal', () => {
+it('a toast shows in the top layer, so it stays visible over an artboard modal', async () => {
   const showPopover = vi.spyOn(HTMLElement.prototype, 'showPopover')
   apps.push(mount(OverlayHost, { target: document.body }))
   toast('Exported')
-  flushSync()
-  const status = document.querySelector<HTMLElement>('[role="status"]')!
+  const status = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>('[role="status"]')
+    if (!found) throw new Error('no toast yet')
+    return found
+  })
   expect(status.getAttribute('popover')).toBe('manual')
   expect(showPopover).toHaveBeenCalledTimes(1)
 })
