@@ -19,7 +19,7 @@ import {
   imageEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
   IMAGE_EDITOR_BROTLI,
-  FIRST_OPEN_REQUESTS,
+  FIRST_OPEN_MS,
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
@@ -511,7 +511,8 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
   assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 200 KiB/)
-  // every new kind has a request budget of at most 12
+  // every new kind opens within a modelled second (quality.md, First-open time); the 3D
+  // editor, off in every Alpha build, gets its budget from its first build
   for (const kind of [
     'ebook',
     'archive',
@@ -526,7 +527,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'paged',
     'cad',
   ])
-    assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
+    assert.ok(kind === 'scene3d' ? FIRST_OPEN_MS[kind] === undefined : FIRST_OPEN_MS[kind] <= 1000, kind)
 })
 
 test('the hex viewer stays out of the shell and every other first open', () => {
@@ -537,7 +538,7 @@ test('the hex viewer stays out of the shell and every other first open', () => {
   const ok = viewerChecks(report)
   assert.deepEqual(ok.errors, [])
   assert.equal(ok.sizes.hex, 4 * 1024)
-  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  assert.ok(FIRST_OPEN_MS.hex <= 1000)
   for (const [kind, found] of [
     ['initial', /initial shell: .*viewer-hex/],
     ['docs', /docs's first open: .*viewer-hex/],

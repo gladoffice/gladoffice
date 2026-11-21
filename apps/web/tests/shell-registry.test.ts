@@ -91,7 +91,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
 
   // the build check reads each kind's budgets
   const check = await import('../../../tools/check-web-build.mjs')
-  expect(Object.keys(check.FIRST_OPEN_REQUESTS)).toEqual(kinds)
+  expect(Object.keys(check.FIRST_OPEN_MS)).toEqual(kinds)
   for (const kind of kinds)
     expect(check.VIEWER_FIRST_OPEN_BROTLI[kind]).toBe(
       'firstOpenBrotli' in kindBuild[kind] ? kindBuild[kind].firstOpenBrotli : undefined,
