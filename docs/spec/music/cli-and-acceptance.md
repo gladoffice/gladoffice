@@ -117,7 +117,8 @@ from the score's start.
     it slows (a ritardando bar: its tempo is computed so the next bar line lands on the
     anchor), and the grid goes on from it. `silenceBefore` (s) puts a rest bar of that length
     right before the anchor; its section gets `set_section_mix {cutTails: true}` so the
-    gap is silent (Format › set_section_mix). On the grid within 2 ms, a span's tempo is set so
+    gap is silent (Format › set_section_mix), and with `file` the score's auto tracks rest
+    there (`set_track_pattern {pattern: null}`), since they would go on with the chord. On the grid within 2 ms, a span's tempo is set so
     its bar lines are exact.
   - The answer: `pulse`, `tempo`, per bar its number, section, start and end seconds, time
     signature, grouping, tempo, `rest` and `rit` flags and its anchors (`beat`: the eighth of
@@ -126,7 +127,7 @@ from the score's start.
     next free ids; bars added, `set_bar` time signature and tempo where they change, the form
     set to them; the score's other sections stay in the file, out of the form). Without
     `file` the ops are for a new score (`music_create`); with `apply` (and `file`) they are
-    applied as one atomic batch, in place or to `out`, and `detail.check` counts the
+    applied as one atomic batch (all ops or none), in place or to `out`, and `detail.check` counts the
     checker's findings, as `music_apply`. Every anchor's error is 0 by construction (tempo
     stored to 6 decimals: under 0.001 ms over a minute).
   - Anchors not increasing, a `t` below 0, a role outside the three, a `silenceBefore` longer
@@ -148,8 +149,8 @@ from the score's start.
   counts them as failed. `quiet: true` (`--quiet`) leaves out `detail.records` (one line per
   op) and gives `detail.applied` counts by op name instead.
 
-Acceptance (`packages/music-core/tests/conform.test.ts`, `packages/cli/tests/music-conform.test.ts`,
-`packages/cli/tests/music.test.ts`):
+Acceptance (`packages/music-core/tests/conform.test.ts` for the planner and the timeline,
+`packages/cli/tests/music-conform.test.ts` for the commands):
 
 - `conform finds the 0.3 s pulse of the stage 2-07 anchors and puts every hit on a downbeat`
 - `conform puts close hits and accents on group starts of 2+3 bars`
