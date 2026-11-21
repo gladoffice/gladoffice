@@ -1,0 +1,7 @@
+{
+  "$comment": "The owner's decisions in his own words where a spec cites them; the specs are English-only (bun run check:english-comments), so a Chinese original is kept here and the spec gives its English.",
+  "2026-11-21 people sets": {
+    "spec": "docs/spec/svg-asset-library.md, 4. Styles, The AI and the people sets",
+    "zh": "需要人物时，先用新的四套；不建议使用旧的，只有新的里没有合适的角色、职业或风格，并且旧的角色/职业和风格都匹配，才用旧的。用户自己在素材库里照样能看到、能用旧人物。"
+  }
+}

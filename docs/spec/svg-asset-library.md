@@ -286,13 +286,12 @@ page for the credits (section 14, Credits).
 Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). Each
 asset of a set style records its source (section 14, Provenance of the set styles).
 
-**The AI and the people sets** (owner decision, 2026-11-21). The owner's words:
-"需要人物时，先用新的四套；不建议使用旧的，只有新的里没有合适的角色、职业或风格，并且旧的角色/职业和风格都匹配，才用旧的。用户自己在素材库里照样能看到、能用旧人物。"
-In English, as the AI is told (the `svg_asset_search` description, svg-editor.md, SVG
-assets): for people, use the four new sets first; an old people style is a fallback, used
-only when no new set has a fitting character, profession or style and the old one matches
-both. Users still see and use the old people in the library: no old people asset is
-deleted or hidden, and an old set may be deleted only when every character in it has a
+**The AI and the people sets** (owner decision, 2026-11-21; the Chinese original is in
+`docs/spec/owner-words.json`, "2026-11-21 people sets"). In English, as the AI is told (the `svg_asset_search` description, svg-editor.md, SVG
+assets): "For people, use the four new sets first (humaaans, open-peeps, kenney-toon,
+kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting
+character, profession or style AND the old one matches both. Users still see and can use the
+old people in the library." No old people asset is deleted or hidden, and an old set may be deleted only when every character in it has a
 one-to-one replacement. A search with words lists the assets of the set styles first, each
 group in its own order (`searchSvgAssets`), and each hit names its `style`.
 
