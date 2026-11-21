@@ -415,7 +415,9 @@ Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com
 https://www.openpeeps.com/; Open Peeps also coloured with its official palette), and Toon
 Characters 1 and Shape Characters by Kenney (https://kenney.nl/, the files from OpenGameArt).
 Each asset's source files, licence and changes are in `apps/svg/library-provenance.json`; the
-import writes the list below from it, one line per asset.
+import writes the list below from it, one line per asset. On import a set-style file's metadata may change in two places
+only (docs/spec/svg-asset-library.md, 14): a numbered id becomes one made from the asset's name
+(the line says what it was delivered as), and a Title Case name is put in sentence case.
 
 <!-- svg-set-styles:start -->
 
@@ -427,6 +429,7 @@ import writes the list below from it, one line per asset.
 - `people-bun-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-16.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
 - `people-casual-woman-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Female person/Vector/character_femalePerson.svg`; re-cut and rigged for GladOffice.
 - `people-curly-haired-person-in-gray-top-humaaans` (RG2-D01, delivered as `people-standing-16-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-16.svg`; re-cut and rigged for GladOffice.
+- `people-curly-haired-person-seated-on-cube-humaaans` (RG2-D01b, delivered as `people-sitting-04-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-4.svg`; re-cut and rigged for GladOffice.
 - `people-expectant-runner-in-turban-humaaans` (RG2-D01, delivered as `people-standing-07-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-7.svg`; re-cut and rigged for GladOffice.
 - `people-hijab-sitter-on-block-humaaans` (RG2-D01, delivered as `people-sitting-05-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-5.svg`; re-cut and rigged for GladOffice.
 - `people-hijab-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-5.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
@@ -439,15 +442,19 @@ import writes the list below from it, one line per asset.
 - `people-pointing-sitter-on-block-humaaans` (RG2-D01, delivered as `people-sitting-02-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-2.svg`; re-cut and rigged for GladOffice.
 - `people-ponytail-in-blue-sweatshirt-humaaans` (RG2-D01, delivered as `people-standing-03-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-3.svg`; re-cut and rigged for GladOffice.
 - `people-ponytail-woman-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-1.svg`; re-cut and rigged for GladOffice.
+- `people-ponytailed-runner-in-teal-coat-humaaans` (RG2-D01b, delivered as `people-standing-22-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-22.svg`; re-cut and rigged for GladOffice.
 - `people-runner-in-orange-hoodie-humaaans` (RG2-D01, delivered as `people-standing-06-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-6.svg`; re-cut and rigged for GladOffice.
 - `people-runner-in-red-jacket-humaaans` (RG2-D01, delivered as `people-standing-09-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-9.svg`; re-cut and rigged for GladOffice.
 - `people-runner-in-teal-hijab-humaaans` (RG2-D01, delivered as `people-standing-20-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-20.svg`; re-cut and rigged for GladOffice.
 - `people-runner-in-teal-trench-coat-humaaans` (RG2-D01, delivered as `people-standing-04-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-4.svg`; re-cut and rigged for GladOffice.
 - `people-runner-with-high-bun-humaaans` (RG2-D01, delivered as `people-standing-10-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-10.svg`; re-cut and rigged for GladOffice.
+- `people-runner-with-lavender-hijab-humaaans` (RG2-D01b, delivered as `people-standing-21-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-21.svg`; re-cut and rigged for GladOffice.
 - `people-scientist-in-periwinkle-hijab-humaaans` (RG2-D01, delivered as `people-standing-14-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-14.svg`; re-cut and rigged for GladOffice.
 - `people-trench-coat-sitter-on-ball-humaaans` (RG2-D01, delivered as `people-sitting-06-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-6.svg`; re-cut and rigged for GladOffice.
 - `people-wheelchair-user-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-7.svg`, `Single Pieces/Bottom/Sitting/Wheelchair.svg`; re-cut and rigged for GladOffice.
 - `people-wheelchair-user-open-peeps` (RG2-D00b): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Sitting/peep-sitting-14.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-woman-in-blue-skirt-and-long-sleeves-humaaans` (RG2-D01b, delivered as `people-standing-08-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-8.svg`; re-cut and rigged for GladOffice.
+- `people-woman-in-red-jacket-and-skirt-humaaans` (RG2-D01b, delivered as `people-standing-15-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-15.svg`; re-cut and rigged for GladOffice.
 - `people-young-person-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-12.svg`; re-cut and rigged for GladOffice.
 - `people-zombie-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Zombie/Vector/character_zombie.svg`; re-cut and rigged for GladOffice.
 
