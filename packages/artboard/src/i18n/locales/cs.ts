@@ -1818,9 +1818,9 @@ export default {
   'Text pop': 'Vyskočení textu',
   'Words pop up with a springy bounce.': 'Slova vyskakují s pružným odrazem.',
   'Word swap': 'Střídání slov',
-  'Text stream': 'Text stream',
+  'Text stream': 'Proud textu',
   'Streams in like an AI answer, a few letters at a time.':
-    'Streams in like an AI answer, a few letters at a time.',
+    'Text se zobrazuje jako odpověď AI, po několika písmenech.',
   'Shows other words in turn in its place, then its own text.':
     'Na svém místě postupně ukazuje jiná slova a nakonec vlastní text.',
   'Words before the text, separated by a vertical bar':
@@ -1854,8 +1854,9 @@ export default {
     'Znaky se překlápějí jako na odletové tabuli.',
   'Flip time': 'Doba překlopení',
   'Chart grow': 'Růst grafu',
-  'Chart focus': 'Chart focus',
-  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
+  'Chart focus': 'Zvýraznění v grafu',
+  'Points at each category as the rest dims.':
+    'Postupně ukazuje na jednotlivé kategorie, zatímco zbytek grafu ztmavne.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Sloupce rostou, čáry se kreslí a výseče se rozbíhají, kategorii po kategorii.',
   'Progress fill': 'Výplň průběhu',

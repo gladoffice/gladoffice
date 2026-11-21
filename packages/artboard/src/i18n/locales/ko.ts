@@ -1813,9 +1813,9 @@ export default {
   'Text pop': '텍스트 팝',
   'Words pop up with a springy bounce.': '단어가 탄력 있게 튀어 오릅니다.',
   'Word swap': '단어 교체',
-  'Text stream': 'Text stream',
+  'Text stream': '텍스트 스트림',
   'Streams in like an AI answer, a few letters at a time.':
-    'Streams in like an AI answer, a few letters at a time.',
+    'AI 답변처럼 텍스트가 몇 글자씩 나타납니다.',
   'Shows other words in turn in its place, then its own text.':
     '제자리에서 다른 단어를 차례로 보여 준 뒤 자신의 텍스트를 표시합니다.',
   'Words before the text, separated by a vertical bar':
@@ -1847,8 +1847,9 @@ export default {
   'Characters flip through like a departures board.': '출발 안내판처럼 문자가 넘어갑니다.',
   'Flip time': '넘김 시간',
   'Chart grow': '차트 성장',
-  'Chart focus': 'Chart focus',
-  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
+  'Chart focus': '차트 포커스',
+  'Points at each category as the rest dims.':
+    '각 범주를 차례로 가리키고 나머지 부분을 어둡게 표시합니다.',
   'Bars rise, lines draw and pies sweep, category by category.':
     '항목별로 막대가 올라오고, 선이 그려지고, 원이 채워집니다.',
   'Progress fill': '진행률 채우기',

@@ -1820,9 +1820,9 @@ export default {
   'Text pop': 'Выскок текста',
   'Words pop up with a springy bounce.': 'Слова выскакивают с пружинящим отскоком.',
   'Word swap': 'Смена слов',
-  'Text stream': 'Text stream',
+  'Text stream': 'Поток текста',
   'Streams in like an AI answer, a few letters at a time.':
-    'Streams in like an AI answer, a few letters at a time.',
+    'Текст появляется как ответ AI, по несколько букв за раз.',
   'Shows other words in turn in its place, then its own text.':
     'Поочерёдно показывает на своём месте другие слова, затем собственный текст.',
   'Words before the text, separated by a vertical bar':
@@ -1856,8 +1856,9 @@ export default {
     'Символы перелистываются, как на табло вылетов.',
   'Flip time': 'Время перелистывания',
   'Chart grow': 'Рост диаграммы',
-  'Chart focus': 'Chart focus',
-  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
+  'Chart focus': 'Фокус на диаграмме',
+  'Points at each category as the rest dims.':
+    'По очереди указывает на каждую категорию, затемняя остальную часть диаграммы.',
   'Bars rise, lines draw and pies sweep, category by category.':
     'Столбцы растут, линии рисуются, секторы разворачиваются: категория за категорией.',
   'Progress fill': 'Заполнение шкалы',

@@ -1804,9 +1804,9 @@ export default {
   'Text pop': 'ข้อความเด้ง',
   'Words pop up with a springy bounce.': 'คำต่างๆ เด้งขึ้นด้วยแรงสปริง',
   'Word swap': 'สลับคำ',
-  'Text stream': 'Text stream',
+  'Text stream': 'ข้อความไหลเข้า',
   'Streams in like an AI answer, a few letters at a time.':
-    'Streams in like an AI answer, a few letters at a time.',
+    'ข้อความจะทยอยปรากฏทีละไม่กี่ตัวอักษร เหมือนคำตอบจาก AI',
   'Shows other words in turn in its place, then its own text.':
     'แสดงคำอื่นทีละคำในตำแหน่งเดิม แล้วจึงแสดงข้อความของตัวเอง',
   'Words before the text, separated by a vertical bar':
@@ -1839,8 +1839,9 @@ export default {
     'ตัวอักษรพลิกผ่านไปเหมือนป้ายแสดงเที่ยวบินออก',
   'Flip time': 'เวลาพลิก',
   'Chart grow': 'แผนภูมิเติบโต',
-  'Chart focus': 'Chart focus',
-  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
+  'Chart focus': 'โฟกัสแผนภูมิ',
+  'Points at each category as the rest dims.':
+    'ชี้ไปที่แต่ละหมวดหมู่ตามลำดับ ขณะที่ส่วนอื่นของแผนภูมิจะมืดลง',
   'Bars rise, lines draw and pies sweep, category by category.':
     'แท่งสูงขึ้น เส้นถูกวาด และวงกลมกวาดไป ทีละหมวดหมู่',
   'Progress fill': 'แถบความคืบหน้า',

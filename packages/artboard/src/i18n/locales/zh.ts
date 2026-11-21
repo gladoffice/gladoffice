@@ -1791,9 +1791,8 @@ export default {
   'Text pop': '文字弹出',
   'Words pop up with a springy bounce.': '文字带着弹性跳出。',
   'Word swap': '词语轮换',
-  'Text stream': 'Text stream',
-  'Streams in like an AI answer, a few letters at a time.':
-    'Streams in like an AI answer, a few letters at a time.',
+  'Text stream': '文字流',
+  'Streams in like an AI answer, a few letters at a time.': '像AI回答一样，每次显示几个字。',
   'Shows other words in turn in its place, then its own text.':
     '在原位置依次显示其他词语，最后显示自身文字。',
   'Words before the text, separated by a vertical bar': '文字前的词语，用竖线（|）分隔',
@@ -1823,8 +1822,8 @@ export default {
   'Characters flip through like a departures board.': '字符像航班信息牌一样翻动。',
   'Flip time': '翻转时间',
   'Chart grow': '图表生长',
-  'Chart focus': 'Chart focus',
-  'Points at each category as the rest dims.': 'Points at each category as the rest dims.',
+  'Chart focus': '图表聚焦',
+  'Points at each category as the rest dims.': '依次指向各个类别，同时调暗图表的其余部分。',
   'Bars rise, lines draw and pies sweep, category by category.':
     '按类别依次升起柱形、绘制折线、扫出扇区。',
   'Progress fill': '进度填充',
