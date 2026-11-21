@@ -18,7 +18,9 @@ async function open(page: Page): Promise<Locator> {
 
 /** types `query` in the open search and presses Enter */
 async function search(page: Page, root: Locator, query: string): Promise<void> {
-  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
   await expect(field).toBeFocused()
   await field.fill(query)
   await expect(
@@ -65,7 +67,9 @@ test('music: Run executes a command, Undo reverts it, value pickers have no Run'
   const count = await bars.count()
   // a bar is selected, so Add bar can run
   await bars.first().click()
-  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
 
   // Run on Add bar: the bar is added, and Undo takes it away again
   await root.locator('[data-command="quick.search"]').click()

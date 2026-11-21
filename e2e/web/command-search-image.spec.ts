@@ -22,10 +22,14 @@ async function open(page: Page): Promise<Locator> {
 
 /** types `query` in the open search and waits for its rows */
 async function search(root: Locator, query: string): Promise<void> {
-  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
   await expect(field).toBeFocused()
   await field.fill(query)
-  await expect(root.locator('.gladoffice-command-search-list [role="option"]').first()).toBeVisible()
+  await expect(
+    root.locator('.gladoffice-command-search-list [role="option"]').first(),
+  ).toBeVisible()
 }
 
 test('image: search, Enter and the target is highlighted', async ({ page }) => {
@@ -49,11 +53,16 @@ test('image: search, Enter and the target is highlighted', async ({ page }) => {
   await page.keyboard.press(KEY)
   await search(root, 'magic wand')
   await page.keyboard.press('Enter')
-  const tool = root.locator('[data-pe-flyout-tool="selectColor"], .pe-rail [data-pe-tool="selectColor"]').first()
+  const tool = root
+    .locator('[data-pe-flyout-tool="selectColor"], .pe-rail [data-pe-tool="selectColor"]')
+    .first()
   await expect(tool).toBeVisible()
   await expect(tool).toBeFocused()
   await expect(tool).toHaveClass(PULSE)
-  await expect(root.locator('.pe-rail [aria-pressed="true"]')).toHaveAttribute('data-pe-group', 'brush')
+  await expect(root.locator('.pe-rail [aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-group',
+    'brush',
+  )
 
   // nothing ran: the picture is as it was
   expect(await save.isDisabled()).toBe(saved)
@@ -87,7 +96,11 @@ test('image: Run executes a direct command and Undo reverts it', async ({ page }
   await page.keyboard.press('Escape')
   await page.keyboard.press(KEY)
   await search(root, 'new layer')
-  await root.locator('.gladoffice-command-search-list [role="option"]').first().locator('.gladoffice-command-search-name').click()
+  await root
+    .locator('.gladoffice-command-search-list [role="option"]')
+    .first()
+    .locator('.gladoffice-command-search-name')
+    .click()
   const button = root.locator('[data-pe-new-layer]')
   await expect(button).toBeFocused()
   await expect(button).toHaveClass(PULSE)
