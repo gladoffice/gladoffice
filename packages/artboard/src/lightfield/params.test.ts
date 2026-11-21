@@ -11,7 +11,7 @@ describe('sanitizeField', () => {
       camera: { z: 'far', fov: 1 },
       script: 'alert(1)',
       layers: [
-        { kind: 'strands', form: 'nope', count: 2000, points: 600, alpha: -3, colors: ['#FFAA00', 'red'] },
+        { kind: 'strands', form: 'nope', count: 9000, points: 600, alpha: -3, colors: ['#FFAA00', 'red'] },
         { kind: 'dust', count: 999_999, width: 3 },
         { kind: 'mesh' },
       ],

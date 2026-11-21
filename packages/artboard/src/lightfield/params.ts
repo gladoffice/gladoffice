@@ -45,7 +45,7 @@ export const LAYER_PARAMS: Record<
   { range: Range; strands?: number; dust?: number; glow?: number; use: string }
 > = {
   count: {
-    range: [1, 2000, 0, 'int'],
+    range: [1, MAX_SPECKS, 0, 'int'],
     strands: 120,
     dust: 400,
     use: 'strands or specks (strands × points at most 120 000, specks 30 000)',
