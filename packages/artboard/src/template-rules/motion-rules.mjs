@@ -250,10 +250,10 @@ export function keyframesLinks(link) {
     const dot = from.lastIndexOf('.')
     if (dot <= 0 || !LINK_FIELDS.has(from.slice(dot + 1)))
       return `${at} from must be "elementId.field" with a field of ${[...LINK_FIELDS].join(', ')}`
-    for (const [k, [lo, hi]] of [
+    for (const [k, [lo, hi]] of /** @type {[string, [number, number]][]} */ ([
       ['ratio', [-1000, 1000]],
       ['offset', [-100000, 100000]],
-    ])
+    ]))
       if (spec[k] !== undefined && !(Number.isFinite(spec[k]) && spec[k] >= lo && spec[k] <= hi))
         return `${at} ${k} must be a number in ${lo}–${hi}`
     out.push([field, from.slice(0, dot), from.slice(dot + 1)])
