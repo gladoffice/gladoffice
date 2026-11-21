@@ -15,8 +15,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
-import { forEachPictureSource } from './picture-sources.mjs'
+import { ASSET_LIMITS, checkAsset, loadAssets, soundFileProblems } from './assets-core.mjs'
+import { assetName, forEachPictureSource } from './picture-sources.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
@@ -382,8 +382,8 @@ let sounds = null
 
 /**
  * A video template's sound and captions (template-semantics.md, Sound and captions): only on
- * the video categories; clips by a built-in sound's id or a library piece's id (`src` ""),
- * never bytes or an address; cues in order, not overlapping, at least 200 ms long.
+ * the video categories; clips by a built-in sound's id, a library piece's id (`src` "") or
+ * one sound file (`asset:<file>.mp3`), never bytes or another address; cues in order, not overlapping, at least 200 ms long.
  */
 export function soundProblems(t, cat = {}) {
   const out = []
@@ -401,6 +401,7 @@ export function soundProblems(t, cat = {}) {
       out.push('audio must be an array of at most 64 clips')
     else {
       const ids = new Set()
+      let files = 0
       t.audio.forEach((c, i) => {
         const at = `audio[${i}]${isObject(c) && typeof c.id === 'string' ? ` "${c.id}"` : ''}`
         if (!isObject(c)) return void out.push(`${at} must be an object`)
@@ -416,10 +417,16 @@ export function soundProblems(t, cat = {}) {
         if (c.volume !== undefined && !(finite(c.volume) && c.volume >= 0 && c.volume <= 1))
           bad.push('volume 0 to 1')
         if (c.loop !== undefined && typeof c.loop !== 'boolean') bad.push('loop true or false')
+        const file = assetName(c.src)
         if (c.piece !== undefined) {
           if (c.src !== '') bad.push('src "" with a piece (no bytes: the piece is rendered on use)')
           if (typeof c.piece !== 'string' || (sounds.PIECES && !sounds.PIECES.has(c.piece)))
             bad.push(`a music library piece id (unknown "${c.piece}")`)
+        } else if (file !== undefined) {
+          // the template's own sound, a file beside its pictures (Sound file)
+          files++
+          if (c.track !== 'music') bad.push('track music for a sound file')
+          bad.push(...soundFileProblems(file, cat.ASSETS))
         } else if (!sounds.SFX.has(c.src))
           bad.push(
             typeof c.src === 'string' && /^(data|asset|https?|blob):/i.test(c.src)
@@ -428,6 +435,7 @@ export function soundProblems(t, cat = {}) {
           )
         if (bad.length) out.push(`${at} needs ${bad.join(', ')}`)
       })
+      if (files > 1) out.push(`audio: at most one sound file a template (${files})`)
     }
   }
   const cap = t.captions

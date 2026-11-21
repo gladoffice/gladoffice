@@ -3,13 +3,32 @@
 // (docs/spec/video.md, 1, Templates with sound and captions): each clip joins the step that
 // applied the template when its piece is ready (undoing that step takes it away too),
 // unless that step was undone or another template was applied since; one that cannot be
-// rendered is left out and the editor says so. Loaded only for a template with library music.
+// rendered is left out and the editor says so. Loaded only for a template with library music
+// or a sound file (template-semantics.md, Sound file), which is fetched the same way.
 import type { ArtboardDocument, AudioClip } from '../../types'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import { latestTemplateApply } from '../../utils/template-sound'
 import { renderTemplateMusic } from '../../video/template-music'
 import { toast } from '../overlays.svelte'
+
+type Render = Parameters<typeof renderTemplateMusic>[1]
+
+/** a library piece as the background music picker renders it, the music library loaded on use */
+const libraryPiece: Render = async (piece) =>
+  (await import('../../agent/video-audio')).libraryPieceAudio(piece)
+
+/** a template's sound file (an MP3 beside its pictures) as a data URL the document keeps */
+async function soundFile(url: string): Promise<string> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${url}: ${res.status}`)
+  return `data:audio/mpeg;base64,${toBase64(new Uint8Array(await res.arrayBuffer()))}`
+}
+
+/** `music` rendered and fetched for the editor (by the music library, else `render`) */
+export const editorTemplateMusic = (music: readonly AudioClip[], render: Render = libraryPiece) =>
+  renderTemplateMusic(music, render, soundFile)
 
 /**
  * `music` rendered (by the music library, else `render`) and added to the document as
@@ -19,11 +38,10 @@ import { toast } from '../overlays.svelte'
 export async function addTemplateMusic(
   music: readonly AudioClip[],
   apply: { token: number; base: ArtboardDocument },
-  render?: Parameters<typeof renderTemplateMusic>[1],
+  render?: Render,
 ): Promise<void> {
   if (!music.length) return
-  render ??= (await import('../../agent/video-audio')).libraryPieceAudio
-  const { clips, failed } = await renderTemplateMusic(music, render)
+  const { clips, failed } = await editorTemplateMusic(music, render)
   if (clips.length && latestTemplateApply(apply.token))
     editor.amendFrom(apply.base, (d) => {
       // each clip once, whatever amends this state already

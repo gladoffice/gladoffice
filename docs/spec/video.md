@@ -222,7 +222,14 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   level, as a document does; the file format and its checks are in
   template-semantics.md, Sound and captions. A sound effect is named by its built-in id
   (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
-  `""`, never as bytes. Every element keeps its `time` (section 1, element times).
+  `""`, never as bytes; a template's own pre-mixed sound (score and effects in one file,
+  owner decision 2026-11-21) by `asset:<file>.mp3`, a file beside the template's pictures
+  (template-semantics.md, Sound file). Every element keeps its `time` (section 1, element times).
+  - A template's **sound file** takes the library music's path below: fetched on use
+    (`templateMusic` names it with the pieces; `renderTemplateMusic` turns it into a
+    `data:audio/mpeg` clip), only when the template has one, so a document made from it
+    holds the bytes and stays self-contained; one that cannot be fetched is left out as a
+    piece that cannot be rendered. The CLI reads it from the library's `assets/img/`.
   - **New from template**, and taking a template whole (Templates panel, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
     cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come

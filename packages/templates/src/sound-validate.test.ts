@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // A video template's sound and captions (docs/spec/template-semantics.md, Sound and
 // captions).
-import { readFileSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, soundProblems, validateTemplate } from '../scripts/validate-core.mjs'
@@ -52,7 +53,12 @@ describe('sound and captions in templates', () => {
 
   it("the validator rejects bytes in a template's audio", () => {
     const cat = loadCatalog()
-    for (const src of ['data:audio/mpeg;base64,AAAA', 'asset:music.mp3', 'https://x.test/a.mp3'])
+    for (const src of [
+      'data:audio/mpeg;base64,AAAA',
+      'asset:music.mp3',
+      'asset:music.webp',
+      'https://x.test/a.mp3',
+    ])
       expect(
         soundProblems({ category: 'video', audio: [{ ...AUDIO[1], src }] }, cat),
         src,
@@ -95,5 +101,52 @@ describe('sound and captions in templates', () => {
     ).toHaveLength(1)
     expect(bad([], { cues: [], style: { size: 0.5 } })).toHaveLength(1)
     expect(bad(AUDIO, CAPTIONS)).toEqual([])
+  })
+
+  // a template's own pre-mixed sound, a file beside its pictures (Sound file)
+  const SCORE = {
+    id: 'score',
+    track: 'music',
+    src: 'asset:video-x.mp3',
+    name: 'Score',
+    start: 0,
+    duration: 24000,
+  }
+  /** the catalogue with `files` as its pictures folder */
+  const withFiles = (files: Record<string, Uint8Array>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'sound-file-'))
+    const map = new Map()
+    for (const [name, bytes] of Object.entries(files)) {
+      writeFileSync(join(dir, name), bytes)
+      map.set(name, { bytes: bytes.length, path: join(dir, name) })
+    }
+    const cat = loadCatalog()
+    return { ...cat, ASSETS: { ...cat.ASSETS, files: map } }
+  }
+  const MP3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0, 0xff, 0xfb, 0x90, 0x64])
+
+  it('the validator accepts one sound file on the music lane', () => {
+    const cat = withFiles({ 'video-x.mp3': MP3 })
+    expect(soundProblems({ category: 'video', audio: [SCORE] }, cat)).toEqual([])
+    // beside built-in sounds, and with an MPEG frame and no ID3 tag
+    const bare = withFiles({ 'video-x.mp3': MP3.slice(10) })
+    expect(soundProblems({ category: 'video', audio: [SCORE, AUDIO[1]] }, bare)).toEqual([])
+  })
+
+  it('the validator rejects a missing, misnamed, second or oversized sound file', () => {
+    const cat = withFiles({ 'video-x.mp3': MP3, 'video-y.mp3': MP3, 'fake.mp3': MP3.slice(4) })
+    const bad = (...audio: unknown[]) => soundProblems({ category: 'video', audio }, cat)
+    expect(bad({ ...SCORE, src: 'asset:gone.mp3' }).join()).toMatch(/gone\.mp3/)
+    expect(bad({ ...SCORE, src: 'asset:Video X.mp3' })).toHaveLength(1)
+    expect(bad({ ...SCORE, src: 'asset:fake.mp3' }).join()).toMatch(/MP3/)
+    expect(bad({ ...SCORE, track: 'sfx' })).toHaveLength(1)
+    expect(bad({ ...SCORE, piece: 'classical-bach-air' })).toHaveLength(1)
+    expect(bad(SCORE, { ...SCORE, id: 'two', src: 'asset:video-y.mp3' }).join()).toMatch(
+      /one sound file/,
+    )
+    const big = withFiles({ 'video-x.mp3': new Uint8Array(1_500_001).fill(0xff) })
+    expect(soundProblems({ category: 'video', audio: [SCORE] }, big).join()).toMatch(
+      /1500001 bytes/,
+    )
   })
 })

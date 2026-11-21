@@ -2,24 +2,32 @@
 // A video template's library music rendered when the template is used (docs/spec/video.md,
 // 1, Templates with sound and captions): only through the lazy
 // components/video/template-music.ts in the app, and the CLI's own renderer in Node. Each
-// clip takes its piece's tempo from the renderer.
+// clip takes its piece's tempo from the renderer. A template's sound file is read the same
+// way, by the caller's reader.
 import type { AudioClip } from '../types'
 import type { ResolvedAudio } from '../agent/op-common'
 
 /**
  * `music` rendered by `render` (the editor's: as the background music picker renders a
- * piece, MP3), each clip where the template put it; a piece that cannot be rendered is left
- * out and counted. Pure of the music library, which workers that make documents cannot load.
+ * piece, MP3), each clip where the template put it, and a template's sound file
+ * (template-semantics.md, Sound file) read by `file` as a data URL; a piece that cannot be
+ * rendered, or a file that cannot be read, is left out and counted. Pure of the music
+ * library, which workers that make documents cannot load.
  */
 export async function renderTemplateMusic(
   music: readonly AudioClip[],
   render: (piece: string) => Promise<ResolvedAudio>,
+  file: (src: string) => Promise<string> = () => Promise.reject(new Error('no file reader')),
 ): Promise<{ clips: AudioClip[]; failed: number }> {
   const clips: AudioClip[] = []
   let failed = 0
   for (const clip of music) {
     try {
-      const { src, bpm, beatsPerBar } = await render(clip.piece!)
+      if (!clip.piece) {
+        clips.push({ ...clip, src: await file(clip.src) })
+        continue
+      }
+      const { src, bpm, beatsPerBar } = await render(clip.piece)
       // the piece's tempo (the beat grid, video.md 3) unless the template gives one
       clips.push({
         ...(bpm !== undefined ? { bpm } : {}),
