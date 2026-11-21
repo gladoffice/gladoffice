@@ -2447,7 +2447,7 @@
       "defined": "apps/web/src/components/Dialogs.svelte",
       "tests": [
         "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content asks first"
+        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
       ],
       "status": "covered",
       "manual": true
@@ -2459,7 +2459,7 @@
       "defined": "apps/web/src/components/Dialogs.svelte",
       "tests": [
         "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content asks first"
+        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
       ],
       "status": "covered",
       "manual": true
