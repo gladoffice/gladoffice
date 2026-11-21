@@ -448,11 +448,30 @@ test('the gradient set styles skip the skin rules', () => {
       .map((w) => w.rule)
   for (const style of ['humaaans', 'open-peeps']) {
     const { text, file } = inStyle(backpacker, name, style)
-    assert.ok(skinRules(text, file).includes('skin-consistency'), style)
+    assert.ok(skinRules(text, file).includes('skin-blob'), style)
   }
   for (const style of ['kenney-toon', 'kenney-shape']) {
     const { text, file } = inStyle(backpacker, name, style)
     assert.deepEqual(skinRules(text, file), [], style)
+  }
+})
+
+test("the set styles skip far-tone and skin-consistency: the source's colours are authoritative", () => {
+  // the person with its far and near limbs swapped warns far-tone in flat-cut
+  const swapped = PERSON.replace(/-([lr])"/g, (_, s) => (s === 'l' ? '-r"' : '-l"'))
+  assert.ok(checkAsset(swapped, PERSON_FILE).warnings.some((w) => w.rule === 'far-tone'))
+  const name = 'people-backpacker-flat-cut.svg'
+  const backpacker = readFileSync(new URL(`./fixtures/skin/${name}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(backpacker, name).warnings.some((w) => w.rule === 'skin-consistency'))
+  for (const style of SET_STYLES) {
+    for (const [text, file] of [
+      [swapped, PERSON_FILE],
+      [backpacker, name],
+    ]) {
+      const set = inStyle(text, file, style)
+      const found = checkAsset(set.text, set.file).warnings.map((w) => w.rule)
+      assert.ok(!found.includes('far-tone') && !found.includes('skin-consistency'), style)
+    }
   }
 })
 
