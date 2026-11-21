@@ -25,7 +25,8 @@ GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release \
 
 Per template the tool first checks that the delivered film equals a video made from the template
 now (`gladoffice design create --template`), but for its audio and ids (the delivery's
-verify-untouched, done again here); it encodes LAME VBR V2 at 44.1 kHz and refuses an MP3 whose
+verify-untouched, done again here); it encodes LAME VBR V2 at 44.1 kHz (V0 when V2 misses a
+check) and refuses an MP3 whose
 integrated loudness is more than `--tolerance` (0.1) LU from the master, whose true peak is above
 `--peak` (-2 dBTP) or which is over the size cap (1.5 MB), replaces every
 old clip (library piece, built-in sounds) with `asset:<id>.mp3`, runs the sound checks and refuses

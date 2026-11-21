@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: MIT
 // The sound import's pure steps (import-sound-core.mjs; template-semantics.md, Sound file).
 import { describe, expect, it } from 'vitest'
-import { replaceAudio, soundClip, untouchedProblem } from './import-sound-core.mjs'
+import {
+  ENCODINGS,
+  encodingProblems,
+  replaceAudio,
+  soundClip,
+  untouchedProblem,
+} from './import-sound-core.mjs'
 
 const TEMPLATE = {
   id: 'video-x',
@@ -65,5 +71,21 @@ describe('sound import', () => {
     expect(untouchedProblem(fresh, film)).toBeUndefined()
     film.pages[0].elements[0].x = 11
     expect(untouchedProblem(fresh, film)).toMatch(/elements\.0\.x: 10 -> 11/)
+  })
+
+  it('an encoding passes within 0.1 LU, -2 dBTP and the size cap; V2 is tried before V0', () => {
+    const limits = { tolerance: 0.1, maxPeak: -2, maxBytes: 1_500_000 }
+    const master = { lufs: -16.9, peak: -2.7 }
+    expect(ENCODINGS).toEqual(['2', '0'])
+    expect(encodingProblems(master, { lufs: -16.9, peak: -2.7, bytes: 585_878 }, limits)).toEqual(
+      [],
+    )
+    // the held Merri Flats mix at V2: too quiet after the encoder trimmed its top
+    expect(encodingProblems(master, { lufs: -17.1, peak: -3.5, bytes: 432_585 }, limits)).toEqual([
+      '-17.1 LUFS vs master -16.9 (over 0.1 LU)',
+    ])
+    expect(encodingProblems(master, { lufs: -16.9, peak: -1.9, bytes: 1_500_001 }, limits)).toEqual(
+      ['true peak -1.9 dBTP > -2', '1500001 bytes > 1500000'],
+    )
   })
 })
