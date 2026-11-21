@@ -71,9 +71,13 @@ describe('music conform', () => {
   })
 
   it("conform plan written with its ops lands every anchor within 0.1 ms of the score's bar times", () => {
-    const plan = conformPlan(STAGE2_07, { taken: ['a'] })
+    const start = newScore()
+    const plan = conformPlan(STAGE2_07, {
+      taken: start.sections.map((s) => s.id),
+      autoTracks: start.tracks.filter((t) => t.kind === 'auto').map((t) => t.id),
+    })
     for (const a of plan.anchors) expect(Math.abs(a.errorMs)).toBeLessThanOrEqual(0.1)
-    const doc = applied(newScore(), plan.ops)
+    const doc = applied(start, plan.ops)
     expect(doc.form).toEqual([...new Set(plan.bars.map((b) => b.section))])
     const timeline = scoreTimeline(doc)
     expect(timeline.bars.length).toBe(plan.bars.length)
@@ -93,6 +97,10 @@ describe('music conform', () => {
     // the gap section cuts the tails
     const gap = doc.sections.find((s) => s.id === plan.bars.find((b) => b.rest)!.section)!
     expect(gap.cutTails).toBe(true)
+    // the auto tracks rest there instead of going on with the chord
+    expect(Object.values(gap.patterns ?? {})).toEqual(
+      start.tracks.filter((t) => t.kind === 'auto').map(() => null),
+    )
   })
 
   it('conform takes a given pulse or tempo and groups long spans into bars of at most 8 eighths', () => {

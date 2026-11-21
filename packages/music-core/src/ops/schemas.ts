@@ -80,7 +80,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(20000)
         .describe(
-          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3, r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
+          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3 or a MIDI number (36), r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
         ),
     })
     .describe(

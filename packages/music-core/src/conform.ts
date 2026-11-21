@@ -22,6 +22,8 @@ export interface ConformOptions {
   tempo?: number
   /** section ids already in the score: the plan's sections take other ids */
   taken?: readonly string[]
+  /** the score's auto tracks: silenced in the rest bars (they would go on with the chord) */
+  autoTracks?: readonly string[]
 }
 export interface PlanAnchor {
   /** the anchor's index in the input */
@@ -285,7 +287,7 @@ export function conformPlan(
     add(fitSpan(list[j]!.t - from, inner, list[j]!.silenceBefore ?? 0, pulse, j))
     i = j
   }
-  return finish(drafts, list, pulse, tempo, options.taken ?? [])
+  return finish(drafts, list, pulse, tempo, options)
 }
 
 function finish(
@@ -293,9 +295,9 @@ function finish(
   anchors: ConformAnchor[],
   pulse: number,
   tempo: number,
-  taken: readonly string[],
+  options: ConformOptions,
 ): ConformPlan {
-  const used = new Set(taken)
+  const used = new Set(options.taken)
   const counters = { cue: 0, gap: 0 }
   const freshId = (kind: 'cue' | 'gap') => {
     let id: string
@@ -341,7 +343,7 @@ function finish(
     bars,
     anchors: anchors.map((a, index) => placeAnchor(a, index, bars)),
     end: start,
-    ops: planOps(bars),
+    ops: planOps(bars, options.autoTracks ?? []),
   }
 }
 
@@ -370,7 +372,7 @@ function placeAnchor(a: ConformAnchor, index: number, bars: PlanBar[]): PlanAnch
 }
 
 /** The ops that write the plan: its sections, their bars' meter and tempo, the gaps' cut, the form. */
-function planOps(bars: PlanBar[]): Record<string, unknown>[] {
+function planOps(bars: PlanBar[], autoTracks: readonly string[]): Record<string, unknown>[] {
   const ops: Record<string, unknown>[] = []
   const sections = [...new Set(bars.map((b) => b.section))]
   for (const id of sections) {
@@ -392,7 +394,11 @@ function planOps(bars: PlanBar[]): Record<string, unknown>[] {
       if (Object.keys(changes).length)
         ops.push({ op: 'set_bar', section: id, bar: b.sectionBar, ...changes })
     })
-    if (gap) ops.push({ op: 'set_section_mix', section: id, cutTails: true })
+    if (gap) {
+      ops.push({ op: 'set_section_mix', section: id, cutTails: true })
+      for (const track of autoTracks)
+        ops.push({ op: 'set_track_pattern', track, section: id, pattern: null })
+    }
   }
   ops.push({ op: 'set_form', form: sections })
   return ops
