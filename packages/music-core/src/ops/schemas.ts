@@ -463,7 +463,11 @@ export const OP_SCHEMAS = {
     .strictObject({
       op: z.literal('set_section_mix'),
       section: sectionRef,
-      track: z.string().min(1),
+      track: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('the track; none (cutTails only): every track and the reverb'),
       gainDb: z
         .number()
         .min(SECTION_GAIN_RANGE.min)
@@ -471,8 +475,16 @@ export const OP_SCHEMAS = {
         .optional()
         .describe("added to the track's level in this section; 0 removes it"),
       mute: z.boolean().optional().describe('silent in this section; false removes it'),
+      cutTails: z
+        .boolean()
+        .optional()
+        .describe(
+          "at the section's start the sound ringing from before stops (5 ms fade): the track's notes, or without track every track's and the reverb tail; false removes it",
+        ),
     })
-    .describe("A track's level and mute in one section only (mute the drums in the intro)"),
+    .describe(
+      "A track's level and mute in one section only (mute the drums in the intro); cutTails makes a clean silent gap",
+    ),
   set_track_pattern: z
     .strictObject({
       op: z.literal('set_track_pattern'),

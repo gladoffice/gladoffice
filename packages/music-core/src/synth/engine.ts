@@ -16,14 +16,8 @@
  */
 import { arrange } from '../arrange'
 import type { Master, MusicDoc } from '../model'
-import {
-  reverbPlan,
-  reverbState,
-  reverberate,
-  reverberateFrom,
-  reverberateRange,
-  type ReverbPlan,
-} from './reverb'
+import { reverbPlan, type ReverbPlan } from './reverb'
+import { CutReverb, tailCuts } from './cuts'
 import { applyMaster, compressed, compressorFor, outputStage } from './master'
 import {
   SAMPLE_RATE,
@@ -88,6 +82,8 @@ interface Prepared {
   doc: MusicDoc
   specs: SegmentSpec[]
   plan: ReverbPlan
+  /** piece samples where the reverb's tail is cut (cuts.ts) */
+  cuts: number[]
   length: number
   next: Map<string, Placement>
   reverbKey: string
@@ -123,7 +119,9 @@ export class MusicRenderer {
     this.prepared = null
     if (kept?.doc === doc) return keep ? (this.prepared = kept) : kept
     const sr = this.sampleRate
-    const specs = segmentSpecs(doc, arrange(doc), sr)
+    const arrangement = arrange(doc)
+    const specs = segmentSpecs(doc, arrangement, sr)
+    const cuts = tailCuts(doc, arrangement, sr).reverb
     const plan = reverbPlan(doc.master.reverb, sr)
     const length = renderLength(specs, plan.tail)
     // a zero tempo puts notes at infinity: refuse it as a full render's buffers would
@@ -140,10 +138,12 @@ export class MusicRenderer {
       doc,
       specs,
       plan,
+      cuts,
       length,
       next,
       reverbKey: JSON.stringify([
         length,
+        cuts,
         doc.master.reverb.decay,
         doc.master.reverb.preDelayMs,
         doc.master.reverb.damping,
@@ -179,7 +179,7 @@ export class MusicRenderer {
     this.generation++
     const sr = this.sampleRate
     const p = this.prepare(doc)
-    const { specs, plan, length, next } = p
+    const { specs, plan, cuts, length, next } = p
     let rendered = 0
     let reused = 0
     const used = new Set<string>()
@@ -193,9 +193,9 @@ export class MusicRenderer {
     let changed: [number, number] | null
     const full = p.reverbKey !== this.reverbKey
     if (full) {
-      this.rebuild(next, length, plan)
+      this.rebuild(next, length, plan, cuts)
       changed = [0, length]
-    } else changed = this.patch(next, plan)
+    } else changed = this.patch(next, plan, cuts)
     this.placements = next
     this.reverbKey = p.reverbKey
     for (const key of this.segments.keys()) if (!used.has(key)) this.segments.delete(key)
@@ -226,7 +226,7 @@ export class MusicRenderer {
    */
   progressive(doc: MusicDoc, from = 0): ProgressiveRender {
     const p = this.prepare(doc)
-    const { length, plan } = p
+    const { length, plan, cuts } = p
     const sr = this.sampleRate
     const warmup = Math.ceil(plan.tail * 1.5) + Math.round(DETECTOR_WARMUP_SECONDS * sr)
     let start = Math.max(0, Math.min(Math.round(from), length))
@@ -261,7 +261,7 @@ export class MusicRenderer {
     }
     const sendL = new Float64Array(span)
     const sendR = new Float64Array(span)
-    const reverb = reverbState(plan)
+    const reverb = new CutReverb(plan, cuts, base, sr)
     const master = p.doc.master
     const compressor = compressorFor(master, sr)
     const out = outputStage(master)
@@ -341,18 +341,7 @@ export class MusicRenderer {
         const from = Math.max(position, start)
         const to = Math.min(length, from + Math.max(1, Math.round(samples)))
         mix(to)
-        reverberateFrom(
-          plan,
-          reverb,
-          sendL,
-          sendR,
-          position - base,
-          to - position,
-          wetL,
-          wetR,
-          0,
-          1,
-        )
+        reverb.process(sendL, sendR, position - base, to - position, wetL, wetR, 0, 1)
         master_(position - base, to - base)
         position = to
         if (position === length) finish()
@@ -455,7 +444,7 @@ export class MusicRenderer {
     }
   }
 
-  private rebuild(next: Map<string, Placement>, length: number, plan: ReverbPlan) {
+  private rebuild(next: Map<string, Placement>, length: number, plan: ReverbPlan, cuts: number[]) {
     this.dryL = new Float32Array(length)
     this.dryR = new Float32Array(length)
     this.wetL = new Float32Array(length)
@@ -464,11 +453,24 @@ export class MusicRenderer {
     const sendR = new Float64Array(length)
     // in time order (`prepare`), as a progressive render adds them
     for (const p of next.values()) this.add(p, 1, sendL, sendR, 0)
-    reverberate(plan, sendL, sendR, this.wetL, this.wetR, 0, 1)
+    new CutReverb(plan, cuts, 0, this.sampleRate).process(
+      sendL,
+      sendR,
+      0,
+      length,
+      this.wetL,
+      this.wetR,
+      0,
+      1,
+    )
   }
 
   /** Apply the placements that changed; update() drops unused segments only after this. */
-  private patch(next: Map<string, Placement>, plan: ReverbPlan): [number, number] | null {
+  private patch(
+    next: Map<string, Placement>,
+    plan: ReverbPlan,
+    cuts: number[],
+  ): [number, number] | null {
     const changes: [Placement, 1 | -1][] = []
     for (const [id, old] of this.placements) {
       const now = next.get(id)
@@ -489,7 +491,18 @@ export class MusicRenderer {
     const sendL = new Float64Array(hi - lo)
     const sendR = new Float64Array(hi - lo)
     for (const [p, sign] of changes) this.add(p, sign, sendL, sendR, lo)
-    const reach = reverberateRange(plan, sendL, sendR, hi - lo, this.wetL, this.wetR, lo, 1)
+    // the reverb of the difference, which is silent outside [lo, hi), for 1.5 × the decay after it
+    const reach = Math.max(0, Math.min(this.wetL.length - lo, hi - lo + Math.ceil(plan.tail * 1.5)))
+    new CutReverb(plan, cuts, lo, this.sampleRate).process(
+      sendL,
+      sendR,
+      0,
+      reach,
+      this.wetL,
+      this.wetR,
+      -lo,
+      1,
+    )
     return [lo, Math.min(this.dryL.length, Math.max(hi, lo + reach))]
   }
 }
