@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a video or audio clip holds (docs/spec/video.md, 11, Clips from outside), read from
+// its container by the export's own readers (export/video/media.ts, Mediabunny): its length,
+// its picture's size and whether it carries sound. Nothing is decoded, so it runs in Node
+// too (the CLI's ops and `design check`).
+import { blobOf } from '@gladoffice/platform/base64'
+import type { ArtboardDocument, MediaElement } from '../types'
+import { forEachElement } from '../utils/pages'
+
+export interface MediaProbe {
+  /** ms, rounded */
+  duration?: number
+  /** the picture's size, px (a video) */
+  width?: number
+  height?: number
+  /** the file carries a sound track */
+  audio: boolean
+}
+
+/** a media data URL's container read; null when it cannot be read as mp4, mov or webm */
+export async function probeMedia(src: string): Promise<MediaProbe | null> {
+  let input: { dispose(): void } | null = null
+  try {
+    const { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('../export/video/media')
+    const source = new Input({
+      source: new BlobSource(await blobOf(src)),
+      formats: [MP4, QTFF, WEBM, MATROSKA],
+    })
+    input = source
+    const [video, sound, seconds] = await Promise.all([
+      source.getPrimaryVideoTrack(),
+      source.getPrimaryAudioTrack(),
+      source.computeDuration(),
+    ])
+    const ms = Math.round(seconds * 1000)
+    return {
+      ...(ms > 0 ? { duration: ms } : {}),
+      ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
+      audio: !!sound,
+    }
+  } catch {
+    return null
+  } finally {
+    input?.dispose()
+  }
+}
+
+/** every media element of the document, groups included */
+function mediaElements(doc: ArtboardDocument): MediaElement[] {
+  const out: MediaElement[] = []
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      if (el.type === 'media') out.push(el)
+    })
+  return out
+}
+
+/**
+ * Each clip without a length given its file's, as Insert › Video reads it on import
+ * (media/import.ts): the CLI's ops add files the browser never saw. In place.
+ */
+export async function fillMediaLengths(doc: ArtboardDocument): Promise<void> {
+  for (const el of mediaElements(doc)) {
+    if (el.duration || el.music || !el.src.startsWith('data:')) continue
+    const duration = (await probeMedia(el.src))?.duration
+    if (duration) el.duration = duration
+  }
+}

@@ -237,6 +237,38 @@ describe('the video motion guide', () => {
     expect(keyframesGuide()).toContain('x = px - (px cos a - py sin a)')
   })
 
+  it('holds the sound round', () => {
+    // owner-approved 2026-11-21 (tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07)
+    for (const part of [
+      // library music and built-ins only when they fit; else a score of its own
+      'only where it fits really well',
+      'compose the score yourself on the anchor table',
+      '101 built-in sounds',
+      // the seven steps
+      'greatest common divisor of the anchor times',
+      '5/8 (2+3) or 6/8 (3+3)',
+      'ritardando bar',
+      'short rest bar',
+      'never a pad',
+      'music_render with end = the film',
+      'at = anchor − its peak offset',
+      '0.02-0.16',
+      'insertSound inserts and moves what follows later',
+      'envelope on the flattened mix',
+      'keeps its reverb tails',
+      'loudnessMatch at the target + 0.3',
+      'limiter at −1.7 dBFS',
+      '−16.8 LUFS',
+      // impact sound and sound that follows the motion
+      '80 ms of near-silence',
+      'from 90-100 to 40-48 Hz over 0.3 s',
+      'a tick per 30° of turn',
+      'pentatonic',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    expect(VIDEO_MOTION_GUIDE).not.toContain('a sound clip has no pitch of its own')
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {

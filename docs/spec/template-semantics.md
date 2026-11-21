@@ -1780,6 +1780,17 @@ exports`, `absolute-layout translations keep the original height limit`.
     (a layout or wording fix). Auto-layout pages are not checked this way: their sections grow
     with their content. Acceptance (`src/translation-fit.test.ts`): `the fit check
 flags a translated text that runs into a picture or another text`.
+    **Films** (2026-11-20): the paused page a film's check renders stacks every element
+    of the scene at its resting place, also those the film shows one after the other, so
+    it reported collisions no viewer sees. On a film page (a `video`, `mobile-video` or
+    `social-story` template, a page whose motion runs without clicks) `check` also plays
+    the source with the show's own player and notes the elements on screen every 500 ms of
+    the automatic run and at its end. A paused-page collision counts only between elements
+    on screen together at one of those moments; the others are dropped, and the check's
+    line counts the texts this clears (`n paused-frame overlap(s) dropped`). A page with
+    click steps keeps the paused page's rule. Acceptance (`src/translation-fit.test.ts`):
+    `a film counts an overlap only between elements on screen together`, `the fit check of
+    a film ignores texts the film never shows together`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
     Every auto-layout page is checked, including pages whose text stays unchanged
