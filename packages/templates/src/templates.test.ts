@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import MiniSearch from 'minisearch'
 // shared with the CLI validator (scripts/validate.mjs) so rules never drift
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
+import { SOUND_NAME_RE } from '../scripts/assets-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -38,7 +39,9 @@ describe('template catalog', () => {
 
   it('every asset file is registered and every registered asset has a file', () => {
     const assets = catalog.ASSETS
-    for (const name of assets.files.keys()) expect(assets.manifest[name], name).toBeDefined()
+    // a video template's sound file sits beside the pictures but is no picture (Sound file)
+    for (const name of assets.files.keys())
+      if (!SOUND_NAME_RE.test(name)) expect(assets.manifest[name], name).toBeDefined()
     for (const name of Object.keys(assets.manifest)) expect(assets.files.has(name), name).toBe(true)
   })
 
