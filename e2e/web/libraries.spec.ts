@@ -96,8 +96,8 @@ test("the template library opens from a design editor's Templates panel", async 
   const tab = page.locator('.tab[aria-selected="true"]')
   await openTemplateLibrary(frame)
   await expect(gallery(page)).toBeVisible()
-  // on the editor's entry, from this tab
-  await expect(page).toHaveURL(/#\/templates\?category=designs&from=/)
+  // on the editor's entry, to use a template in this tab
+  await expect(page).toHaveURL(/#\/templates\?category=designs&insert=/)
   await page.keyboard.press('Escape')
   await expect(gallery(page)).toBeHidden()
   // back to the editor
@@ -139,14 +139,16 @@ test('a template chosen for an empty design applies in place', async ({ page }) 
   const frame = await newDesign(page, 'New Design')
   await openTemplateLibrary(frame)
   const name = await useFirstTemplate(page)
-  // no question: the template takes the empty design's place in its tab
+  // no question: the editor takes the template whole, as its Templates panel does
   await expect(page.locator('#library-use-dialog')).toBeHidden()
   await expect(page.locator('.tab')).toHaveCount(1)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
   await editor(page, 'design')
 })
 
-test('a template chosen for a design with content asks first', async ({ page }) => {
+test("a template chosen for a design with content offers the Templates panel's choices", async ({
+  page,
+}) => {
   const frame = await newDesign(page, 'New Design')
   // content: a picture from the image library
   await elementsPanel(frame)
@@ -157,19 +159,15 @@ test('a template chosen for a design with content asks first', async ({ page }) 
 
   await openTemplateLibrary(frame)
   await useFirstTemplate(page)
-  const ask = page.locator('#library-use-dialog')
+  // back in the editor, which asks as its Templates panel does; never the shell's question
+  await expect(gallery(page)).toBeHidden()
+  await expect(page.locator('#library-use-dialog')).toBeHidden()
+  const ask = frame.getByRole('alertdialog', { name: 'Use this template' })
   await expect(ask).toBeVisible()
-  await expect(ask).toContainText(`${title} already has content.`)
-  // Cancel: the design and the library stay
-  await ask.locator('[data-command="dialog.library-use.cancel"]').click()
-  await expect(ask).toBeHidden()
-  await expect(page.locator('.tab')).toHaveCount(1)
-  await expect(page.locator('.template-preview')).toBeVisible()
-  // New (the default): a new tab beside it
-  await page.locator('.template-preview').getByRole('button', { name: 'Use this template' }).click()
-  await expect(ask).toBeVisible()
-  await expect(ask.locator('[data-command="dialog.library-use.new"]')).toBeFocused()
-  await page.keyboard.press('Enter')
+  await expect(ask.getByRole('button', { name: /Apply to this page/ })).toBeVisible()
+  await expect(ask.getByRole('button', { name: /Replace the whole design/ })).toBeVisible()
+  // New file: a new tab beside it, the design as it was
+  await ask.getByRole('button', { name: /New file/ }).click()
   await expect(page.locator('.tab')).toHaveCount(2)
   await expect(page.locator('.tab').first()).toContainText(title)
 })

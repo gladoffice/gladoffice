@@ -45,7 +45,7 @@ export function deliverInsert(tabId: string, item: LibraryInsertItem | null): bo
 export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): void {
   const tabId = origin.from ?? origin.insert
   if (library === 'music') return openMusicLibrary(tabId ? { from: tabId } : {})
-  if (library === 'templates') return openTemplates(tabId)
+  if (library === 'templates') return openTemplates(origin)
   const view: LibraryView = { library, ...origin }
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
@@ -55,15 +55,18 @@ export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): voi
 }
 
 /**
- * The template gallery on the tab's editor's entry (File › New from template…, the Templates
- * panel's Open template library): over Home, its address after the tab's, so closing it
- * returns to the tab (shell.md, Home › Templates).
+ * The template gallery on the tab's editor's entry: over Home, its address after the tab's,
+ * so closing it returns to the tab (shell.md, Home › Templates). File › New from template…
+ * opens it from the tab (`from`), the Templates panel's Open template library to use a
+ * template there (`insert`, libraries.md, 5).
  */
-function openTemplates(tabId: string | undefined): void {
+function openTemplates({ from, insert }: LibraryOrigin): void {
+  const tabId = from ?? insert
   const tab = tabId ? findTab(tabId) : undefined
   const route = (tab && categoryGalleryRoute(tileKind(tab.kind, tab.docKind))) ?? galleryRoute()
+  const origin: LibraryOrigin = !tab ? {} : insert ? { insert: tab.id } : { from: tab.id }
   activate('home', false)
-  ui.templateLink = templateRoute(readHashRoute(withOrigin(route, tab ? { from: tab.id } : {})))
+  ui.templateLink = templateRoute(readHashRoute(withOrigin(route, origin)))
 }
 
 /**

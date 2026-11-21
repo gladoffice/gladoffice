@@ -107,8 +107,9 @@
   /** the gallery's filters, which its address shows (docs/spec/shell.md, Gallery addresses) */
   let galleryFilters = $state.raw<GalleryFilters>(GALLERY_DEFAULTS)
   /**
-   * the tab whose editor opened the gallery (`from`, docs/spec/libraries.md, 1), which its
-   * address keeps and a chosen template follows (libraries.md, 3)
+   * the tab whose editor opened the gallery (`from`, or `insert` from its Templates panel;
+   * docs/spec/libraries.md, 1), which its address keeps and a chosen template follows
+   * (libraries.md, 3 and 5)
    */
   let origin = $state.raw<LibraryOrigin>({})
   /** the gallery's address: its filters, then where it was opened */
@@ -248,11 +249,13 @@
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
-    const close = () => {
+    /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
+    const close = (insertedInto?: string) => {
       const named = !!templateRoute(readHashRoute(location.hash))?.id
       ownEntry = named && previewEntry
       if (named && !ownEntry)
         history.replaceState(null, '', galleryOpen ? galleryAddress() : '#/home')
+      else if (ownEntry && insertedInto) history.replaceState(null, '', `#/${insertedInto}`)
       dialog?.close()
       linked = undefined
       previewEntry = false
@@ -266,18 +269,21 @@
       }
       return tab
     }
-    if (!origin.from) {
+    if (!origin.from && !origin.insert) {
       close()
       make()
       return
     }
-    // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3)
+    // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3); from the
+    // Templates panel (insert), a template of its editor goes there, which asks how to use it
     const { chooseLibraryItem } = await import('../lib/library-choose')
     await chooseLibraryItem(
       {
         editor: templateEditor(meta.category),
         name: meta.i18n?.[currentLang()]?.name ?? meta.name,
         load: async () => make,
+        insert: async () => ({ library: 'templates', id: meta.id, lang }),
+        ownEditorOnly: true,
       },
       origin,
       close,

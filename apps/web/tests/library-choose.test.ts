@@ -152,3 +152,27 @@ it("a template's editor is the editor it opens in", async () => {
   )
   expect(other.ids()).toEqual(['c', 'new-1'])
 })
+
+it("the Templates panel's library sends a template to its own editor only", async () => {
+  const deck: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: false }
+  const { host, close, choice, ids, sent } = setup([deck])
+  const item: LibraryInsertItem = { library: 'templates', id: 'garden-voices', lang: 'fr' }
+  const template = (editor: string): LibraryChoice => ({
+    ...choice(editor, 'design'),
+    insert: async () => item,
+    ownEditorOnly: true,
+  })
+  // a presentation: to the deck's editor, which asks how to use it; never the shell's question
+  expect(await chooseLibraryItem(template('slides'), { insert: 'deck' }, close, host)).toBe(
+    'inserted',
+  )
+  expect(sent).toEqual([['deck', item]])
+  expect(close).toHaveBeenCalledWith('deck')
+  expect(host.activate).toHaveBeenCalledWith('deck')
+  expect(host.ask).not.toHaveBeenCalled()
+  // a website template is another editor's: a new document beside the deck
+  expect(await chooseLibraryItem(template('web'), { insert: 'deck' }, close, host)).toBe('new')
+  expect(sent).toHaveLength(1)
+  expect(ids()).toEqual(['deck', 'new-1'])
+  expect(host.ask).not.toHaveBeenCalled()
+})

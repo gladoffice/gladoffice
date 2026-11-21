@@ -7,7 +7,7 @@ import { locale, t } from '../../i18n'
 import { inlineTemplateImages } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
 import { choiceDialog, errorToast, missingPictures, toast } from '../overlays.svelte'
-import { templateLang } from '../../gallery/templateCache'
+import { fetchTemplate, templateLang } from '../../gallery/templateCache'
 import {
   defaultTemplateLanguage,
   templateLanguageName,
@@ -154,8 +154,11 @@ function appliedMessage(moved: number, placed: number, added: number): string {
  */
 export interface TemplateLanguages {
   meta: Pick<TemplateMeta, 'lang' | 'tr'>
-  /** the language the given template was loaded in (`templateLang`: its own is '') */
-  loaded: string
+  /**
+   * the language of `templateLanguages(meta)` the given template was loaded in, where the
+   * list starts; by default `defaultTemplateLanguage`, as a tile shows it
+   */
+  lang?: string
   /** the template in a language of `templateLanguages(meta)`, its pictures inlined */
   load: (code: string) => Promise<Template>
 }
@@ -171,7 +174,10 @@ function languagePicker(
   before: string,
 ) {
   const offered = languages ? templateLanguages(languages.meta) : []
-  let chosen = languages ? defaultTemplateLanguage(languages.meta, locale.current) : ''
+  const start = languages
+    ? (languages.lang ?? defaultTemplateLanguage(languages.meta, locale.current))
+    : ''
+  let chosen = start
   const options = offered
     .filter((l) => l.code !== 'und' || offered.length > 1)
     .map(({ code, original }) => {
@@ -193,7 +199,8 @@ function languagePicker(
     : undefined
   /** the template the choice brings in; null when it could not be loaded */
   const inChosen = async (): Promise<Template | null> => {
-    if (!languages || templateLang(languages.meta, chosen) === languages.loaded) return template
+    if (!languages || templateLang(languages.meta, chosen) === templateLang(languages.meta, start))
+      return template
     try {
       return await languages.load(chosen)
     } catch (error) {
@@ -304,6 +311,42 @@ export async function previewPage(
   const { keepContent } = await import('../../keep/apply')
   const spill = resolveKind(doc) !== 'deck'
   return keepContent(doc, template, { only: index, spill }).pages[0] ?? null
+}
+
+/**
+ * Use a template of the host's library here. The Templates panel's tiles and the template
+ * library the panel opens (docs/spec/libraries.md, 5) both come this way, so both ask the
+ * same (owner decision, 2026-11-21): the template in `lang` (a code of its Language list:
+ * the library preview's choice, else where the list starts), its pictures inlined, then
+ * `chooseAndApply` with its languages. `loaded` is the template in `lang` when the caller
+ * has it (a tile's own template).
+ */
+export async function useLibraryTemplate(
+  meta: TemplateMeta,
+  load: (id: string, lang?: string) => Promise<Template>,
+  openNew?: OpenNew,
+  lang = defaultTemplateLanguage(meta, locale.current),
+  loaded?: Template | null,
+) {
+  if (editor.masterView) return
+  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
+  let template: Template
+  try {
+    template = loaded ?? (await inLanguage(lang))
+  } catch (error) {
+    errorToast(t('Could not load template'), error)
+    return
+  }
+  await chooseAndApply(
+    await inlineTemplateImages(template, fetch, missingPictures),
+    {
+      meta,
+      lang,
+      // another of the template's languages, chosen in the dialog
+      load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
+    },
+    openNew,
+  )
 }
 
 /**

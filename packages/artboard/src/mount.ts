@@ -799,7 +799,7 @@ export async function mountEditor(
     dispose,
     // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
     insertLibraryItem: (item) =>
-      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item)),
+      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item, config)),
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },
