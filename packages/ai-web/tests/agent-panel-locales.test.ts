@@ -45,7 +45,9 @@ describe('shared AI panel dictionaries', () => {
 
   it.each(languages)('uses Office key names and canonical chords in %s', async (language) => {
     const { default: dictionary } = await modules[`../src/agent-panel-locales/${language}.ts`]()
-    expect(dictionary.keyboardHint).toContain('Shift+Enter')
+    // stored in Mac notation like the English (quality.md, Shortcut display), or in the older
+    // Shift+Enter while a language's retranslation is held; shown per system either way
+    expect(dictionary.keyboardHint).toMatch(/⇧Enter|Shift\+Enter/)
     const hint = platformShortcuts(dictionary.keyboardHint, language, false)
     const keys = KEY_NAMES[language]
     expect(hint).toContain(`${keys.Shift}+${keys.Enter}`)

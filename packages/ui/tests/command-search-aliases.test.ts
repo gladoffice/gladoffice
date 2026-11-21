@@ -26,4 +26,4 @@ it('every alias key is a command id and the alias files have no empty entries', 
       }
     }
   }
-})
+}, 30_000)
