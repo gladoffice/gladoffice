@@ -72,6 +72,8 @@ test('reduced motion keeps video cards on their poster', async ({ page }) => {
 test("Home's Video chip opens the video templates", async ({ page }) => {
   await page.goto('/')
   const chips = page.locator('.templates-section a.chip')
+  // Home draws its strip after first paint: read the chips once they are there
+  await expect(chips.filter({ hasText: 'Mobile App' })).toBeVisible()
   const names = await chips.allTextContents()
   const at = names.map((name) => name.trim()).indexOf('Mobile App')
   const video = chips.nth(at + 1)
@@ -82,6 +84,9 @@ test("Home's Video chip opens the video templates", async ({ page }) => {
   await expect(page.locator('#template-gallery').getByTestId('template-card').first()).toBeVisible()
   // the strip's fixed video example follows the mobile app card
   await page.goto('/')
+  await expect(
+    page.locator('.templates-section [data-testid="template-card"][title$=" — Mobile Video"]'),
+  ).toBeVisible()
   const titles = await page
     .locator('.templates-section [data-testid="template-card"]')
     .evaluateAll((cards) => cards.map((card) => card.getAttribute('title')?.split(' — ').at(-1)))
