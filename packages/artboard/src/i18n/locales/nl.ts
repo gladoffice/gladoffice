@@ -1284,7 +1284,6 @@ export default {
   'Your text here': 'Uw tekst hier',
   'Left-to-right': 'Van links naar rechts',
   'Right-to-left': 'Van rechts naar links',
-  Themes: 'Thema’s',
   'Rectangle: Single Corner Snipped': 'Rechthoek: Enkele hoek afgeknipt',
   'Rectangle: Top Corners Snipped': 'Rechthoek: Bovenste hoeken afgeknipt',
   'Rectangle: Diagonal Corners Snipped': 'Rechthoek: Diagonale hoeken afgeknipt',

@@ -1648,8 +1648,6 @@ export const en = {
   // ── paragraph direction
   'Left-to-right': 'Left-to-right',
   'Right-to-left': 'Right-to-left',
-  // ── themes
-  Themes: 'Themes',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
     'Downloading the presentation converter… {percent}',

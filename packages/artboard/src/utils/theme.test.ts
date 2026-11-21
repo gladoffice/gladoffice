@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// The deck's theme (docs/spec/editors.md, Shape Styles and Themes).
+// The deck's theme (docs/spec/editors.md, Shape Styles and Themes; it follows Colors).
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createChart } from '../chart/data'
 import { createDocument, createShape, createText } from './factory'
 import { createTable } from './table'
-import { applyTheme, OFFICE_THEME, THEMES, themeOf } from './theme'
+import { ACCENT_SLOTS, applyTheme, mapThemeColors, OFFICE_THEME, THEMES, themeOf } from './theme'
 import type { ShapeElement, TextElement } from '../types'
 
 describe('deck theme', () => {
@@ -105,5 +105,40 @@ describe('deck theme', () => {
     expect(pattern.glow!.color).toBe(to)
     expect(text.bulletColor).toBe(to)
     expect(text.paragraphs![0]!.runs[0]!.highlight).toBe(to)
+  })
+})
+
+describe('the deck theme follows Colors', () => {
+  const swap = (from: string, to: string) => (c: string) => (c === from ? to : c)
+
+  it('the deck theme follows a recolour: the matching slots only, the fonts stay', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.theme = structuredClone(THEMES[1]!)
+    const accent1 = doc.theme.colors.accent1
+    mapThemeColors(doc, swap(accent1, '#123ABC80'), ACCENT_SLOTS)
+    // stored opaque, as PowerPoint's scheme holds it
+    expect(doc.theme.colors.accent1).toBe('#123abc')
+    expect(doc.theme.colors.accent2).toBe(THEMES[1]!.colors.accent2)
+    expect(doc.theme.fonts).toEqual(THEMES[1]!.fonts)
+    // an accent-only recolour leaves dk1 alone; a swatch edit (every slot) moves it
+    mapThemeColors(doc, swap('#000000', '#111111'), ACCENT_SLOTS)
+    expect(doc.theme.colors.dk1).toBe('#000000')
+    mapThemeColors(doc, swap('#000000', '#111111'))
+    expect(doc.theme.colors.dk1).toBe('#111111')
+  })
+
+  it("a deck without a theme starts from Office's when a theme colour moves; a design gets none", () => {
+    const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    mapThemeColors(deck, swap('#ff0000', '#00ff00'))
+    expect(deck.theme).toBeUndefined()
+    mapThemeColors(deck, swap(OFFICE_THEME.colors.accent1, '#00ff00'))
+    expect(deck.theme).toEqual({
+      ...OFFICE_THEME,
+      colors: { ...OFFICE_THEME.colors, accent1: '#00ff00' },
+    })
+    expect(OFFICE_THEME.colors.accent1).toBe('#4472c4')
+    const design = { ...createDocument({ width: 800, height: 600 }), kind: 'design' as const }
+    mapThemeColors(design, swap(OFFICE_THEME.colors.accent1, '#00ff00'))
+    expect(design.theme).toBeUndefined()
   })
 })

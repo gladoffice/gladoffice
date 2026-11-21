@@ -1273,7 +1273,6 @@ export default {
   'Your text here': 'הטקסט שלך כאן',
   'Left-to-right': 'משמאל לימין',
   'Right-to-left': 'מימין לשמאל',
-  Themes: 'ערכות נושא',
   'Rectangle: Single Corner Snipped': 'מלבן: פינה אחת חתוכה',
   'Rectangle: Top Corners Snipped': 'מלבן: פינות עליונות חתוכות',
   'Rectangle: Diagonal Corners Snipped': 'מלבן: פינות באלכסון חתוכות',

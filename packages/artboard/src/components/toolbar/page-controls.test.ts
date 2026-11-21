@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The page toolbar (nothing selected): Format Background, the design's Colors, Add scene and
-// Bulk create (docs/spec/editors.md), clicked in the context toolbar.
+// The page toolbar (nothing selected): Format Background, the design's Colors (a deck's theme
+// follows them), Add scene and Bulk create (docs/spec/editors.md), clicked in the context toolbar.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, ShapeElement } from '../../types'
 import { PRESET_PALETTES, designPalette, isNeutral } from '../../utils/recolor'
 import { createDocument, createShape, createText } from '../../utils/factory'
+import { OFFICE_THEME } from '../../utils/theme'
 import { SCENE_MAX, videoFull } from '../../video/model'
 import { loadLazyParts } from '../lazy-parts'
 import { ui } from '../uiState.svelte'
@@ -186,6 +187,83 @@ describe('Colors', () => {
       palette.colors.map((p) => p.toLowerCase()).includes(String(fill(id)).toLowerCase()),
     )
     expect(changed).toBe(true)
+  })
+})
+
+describe('Colors in a deck: the theme follows', () => {
+  // the deck theme's accents are the slides' colours, as in a template-made deck
+  function deck() {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.theme = {
+      ...structuredClone(OFFICE_THEME),
+      colors: {
+        ...OFFICE_THEME.colors,
+        accent1: '#e63946',
+        accent2: '#2a9d8f',
+        accent3: '#f4a261',
+      },
+    }
+    doc.pages[0]!.background = '#ffffff'
+    doc.pages[0]!.elements = [
+      createShape({ id: 'a', fill: '#e63946' }),
+      createShape({ id: 'b', fill: '#2a9d8f' }),
+      createShape({ id: 'c', fill: '#f4a261' }),
+    ]
+    open(doc)
+  }
+  const fill = (id: string) =>
+    String((editor.page.elements.find((e) => e.id === id) as ShapeElement).fill).toLowerCase()
+  const slots = () => {
+    const c = editor.doc.theme!.colors
+    return [c.accent1, c.accent2, c.accent3]
+  }
+  const openColors = () =>
+    press(command('page.Colors', (b) => !b.dataset.palette && !b.style.background))
+
+  it("a deck's page toolbar has Colors and no Themes button", () => {
+    deck()
+    expect(commands('page.Colors').length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-themes]')).toBeNull()
+  })
+
+  it('a palette from Colors moves the deck theme accents with the slides, and undo restores both', async () => {
+    deck()
+    await openColors()
+    await press(command('recolor.Accents only'))
+    await press(command('page.Colors', (b) => b.dataset.palette === PRESET_PALETTES[0]!.name))
+    expect(fill('a')).not.toBe('#e63946')
+    expect(slots()).toEqual(['a', 'b', 'c'].map(fill))
+    // the rest of the theme stays
+    expect(editor.doc.theme!.colors.accent4).toBe(OFFICE_THEME.colors.accent4)
+    expect(editor.doc.theme!.fonts).toEqual(OFFICE_THEME.fonts)
+    editor.undo()
+    expect(['a', 'b', 'c'].map(fill)).toEqual(['#e63946', '#2a9d8f', '#f4a261'])
+    expect(slots()).toEqual(['#e63946', '#2a9d8f', '#f4a261'])
+  })
+
+  it('Shuffle moves the deck theme accents with the slides', async () => {
+    deck()
+    await openColors()
+    await press(command('recolor.Shuffle'))
+    expect(fill('a')).not.toBe('#e63946')
+    expect(slots()).toEqual(['a', 'b', 'c'].map(fill))
+  })
+
+  it('a swatch change of a theme colour moves that theme slot', async () => {
+    deck()
+    await openColors()
+    await press(command('page.Colors', (b) => b.style.background.includes('230, 57, 70')))
+    const hex = await vi.waitFor(
+      () =>
+        [...document.querySelectorAll<HTMLInputElement>('input[data-command]')].find(
+          (e) => e.getAttribute('data-command') === 'picker.hex-alpha.Color',
+        ) ?? Promise.reject(new Error('no colour picker yet')),
+    )
+    hex.value = '#123abc'
+    await fireEvent.input(hex)
+    flushSync()
+    expect(fill('a')).toBe('#123abc')
+    expect(slots()).toEqual(['#123abc', '#2a9d8f', '#f4a261'])
   })
 })
 

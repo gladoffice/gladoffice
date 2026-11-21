@@ -1273,7 +1273,6 @@ export default {
   'Your text here': 'ข้อความของคุณที่นี่',
   'Left-to-right': 'ซ้ายไปขวา',
   'Right-to-left': 'ขวาไปซ้าย',
-  Themes: 'ธีม',
   'Rectangle: Single Corner Snipped': 'สี่เหลี่ยมผืนผ้า: ตัดมุมเดียว',
   'Rectangle: Top Corners Snipped': 'สี่เหลี่ยมผืนผ้า: ตัดมุมด้านบน',
   'Rectangle: Diagonal Corners Snipped': 'สี่เหลี่ยมผืนผ้า: ตัดมุมทแยง',

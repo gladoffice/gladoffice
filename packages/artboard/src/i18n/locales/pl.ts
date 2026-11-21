@@ -1282,7 +1282,6 @@ export default {
   'Your text here': 'Twój tekst tutaj',
   'Left-to-right': 'Od lewej do prawej',
   'Right-to-left': 'Od prawej do lewej',
-  Themes: 'Motywy',
   'Rectangle: Single Corner Snipped': 'Prostokąt: jeden ścięty narożnik',
   'Rectangle: Top Corners Snipped': 'Prostokąt: ścięte górne narożniki',
   'Rectangle: Diagonal Corners Snipped': 'Prostokąt: ścięte narożniki po przekątnej',
