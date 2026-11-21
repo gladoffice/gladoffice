@@ -74,7 +74,11 @@ export interface EditorContext {
    */
   templateLang?: string
   onDirty(dirty: boolean): void
-  onTitle(title: string): void
+  /**
+   * The document's name. `named`: it has just taken a real name, as an untitled design does
+   * when it takes a template in place; an untitled tab then takes it (shell.md, Names).
+   */
+  onTitle(title: string, named?: boolean): void
   /**
    * A design editor's kind of document, as it opens and whenever it changes: the shell's
    * tab shows that kind's tile (docs/spec/shell.md, Kind colours).

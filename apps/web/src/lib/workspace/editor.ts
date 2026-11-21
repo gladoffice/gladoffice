@@ -93,7 +93,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (tab.dirty && tab.generation !== tab.copiedGeneration)
       tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
-    if (tab.named && !tab.renamed && !tab.link && data.title.trim()) tab.title = data.title
+    // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
+    if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
+      tab.title = data.title
+      tab.named = true
+    }
   } else if (data.type === 'doc-kind') {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
@@ -373,7 +377,8 @@ export async function mountInPage(
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
-      onTitle: (title) => receiveMounted({ type: 'title', title }),
+      onTitle: (title, named) =>
+        receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
       onBusy: (message) => receiveMounted({ type: 'busy', message }),

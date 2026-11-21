@@ -237,6 +237,44 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('an untitled design that takes a template in place reports its name as a real one', async () => {
+    const template: Template = {
+      id: 'sewn-moments',
+      name: 'Six Moments Sewn',
+      category: 'poster',
+      tags: [],
+      width: 300,
+      height: 400,
+      palette: ['#000'],
+      lang: 'en',
+      pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'Sewn' })] }],
+    }
+    const templates = {
+      index: [template],
+      loadCategory: async () => [template],
+      load: async () => template,
+    }
+    // through the template library the Templates panel opened
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const handle = await mountEditor(container(), ctx)
+    // a blank's own name is no real name: the shell keeps its "Untitled …"
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled design')
+    await handle.insertLibraryItem!({ library: 'templates', id: template.id, lang: 'en' })
+    flushSync()
+    expect(editor.doc.name).toBe('Six Moments Sewn')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    handle.dispose()
+
+    // through a Templates panel tile (the same path)
+    const tile = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const again = await mountEditor(container(), tile)
+    const { useLibraryTemplate } = await import('./components/panels/templates')
+    await useLibraryTemplate(template, templates.load)
+    flushSync()
+    expect(tile.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    again.dispose()
+  })
+
   it('creates a design from a template id', async () => {
     const template: Template = {
       id: 'poster-x',
