@@ -187,6 +187,8 @@ export default {
 
   'color.hue': 'Farbton',
   'color.alpha': 'Alpha',
+  'color.field': 'Farbe',
+  'color.fieldValue': 'Sättigung {s} %, Helligkeit {v} %',
   'color.hex': 'Hex',
   'color.swatches': 'Farbfelder',
   'color.setColor': 'Farbe {color} festlegen',

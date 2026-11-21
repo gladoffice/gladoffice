@@ -186,6 +186,8 @@ export default {
 
   'color.hue': 'Odcień',
   'color.alpha': 'Alfa',
+  'color.field': 'Kolor',
+  'color.fieldValue': 'Nasycenie {s}%, jasność {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'Próbki kolorów',
   'color.setColor': 'Ustaw kolor {color}',

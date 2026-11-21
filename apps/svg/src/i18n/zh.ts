@@ -183,6 +183,8 @@ export default {
 
   'color.hue': '色相',
   'color.alpha': 'Alpha',
+  'color.field': '颜色',
+  'color.fieldValue': '饱和度{s}%，亮度{v}%',
   'color.hex': '十六进制',
   'color.swatches': '色板',
   'color.setColor': '设置颜色{color}',

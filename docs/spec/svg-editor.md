@@ -277,7 +277,11 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
-  picker only (the selection stays) and returns focus to its swatch.
+  picker only (the selection stays) and returns focus to its swatch. Its square, hue and alpha
+  bars and hex field are the suite's picker core (@gladoffice/ui `HsvPicker` and `HexField`,
+  architecture.md, Colour picker core), loaded on the first opening, not with the editor;
+  the popover is placed again once they are in (`the colour controls load on the first
+  opening`).
 - **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
