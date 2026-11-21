@@ -87,8 +87,8 @@ Alpha ships it on, with no Preview label. With it off:
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
   prefetch of the main editors; it is prefetched like Image (when used before, or on
-  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
-  2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  intent). First-open time budget `FIRST_OPEN_MS.svg`: 1,270 ms (quality.md, Budgets,
+  First-open time; 13 files measured on 2026-11-12). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
   list load on first use.
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
@@ -277,7 +277,11 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
-  picker only (the selection stays) and returns focus to its swatch.
+  picker only (the selection stays) and returns focus to its swatch. Its square, hue and alpha
+  bars and hex field are the suite's picker core (@gladoffice/ui `HsvPicker` and `HexField`,
+  architecture.md, Colour picker core), loaded on the first opening, not with the editor;
+  the popover is placed again once they are in (`the colour controls load on the first
+  opening`).
 - **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
@@ -841,7 +845,7 @@ format: [svg-asset-library.md](svg-asset-library.md).
   gallery frame, with the categories as its rail ([gallery-frame.md](gallery-frame.md), The
   SVG assets picker). Its module, the manifest and
   every thumbnail load only when a host opens the source, never in a first open (each
-  editor's first-open request budget, `tools/check-web-build.mjs`, is unchanged).
+  editor's first-open time budget, `tools/check-web-build.mjs`, is unchanged).
 - **Design, Slides, Website & App and Video** (`packages/artboard`): the Uploads panel
   (the panel every picture is inserted from) has an **SVG assets** button under the
   upload button; it opens the picker in the panel (the button again closes it).

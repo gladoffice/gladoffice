@@ -729,7 +729,7 @@
       "files": [
         "packages/artboard/src/components/pickers/HexAlphaPicker.svelte"
       ],
-      "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
+      "pattern": "\\b(?:area|hue|alpha): t\\('([^']+)'\\)",
       "prefix": "picker.hex-alpha.",
       "min": 1
     },

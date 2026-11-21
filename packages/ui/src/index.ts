@@ -20,15 +20,6 @@ export {
   rememberAiPanelOpen,
   aiPanelWidthAtPointer,
 } from './ai-panel-prefs-store'
-export {
-  ColorPicker,
-  THEME_COLORS,
-  THEME_COLOR_SHADES,
-  STANDARD_COLORS,
-  type ColorPickerProps,
-  type ColorPickerStrings,
-  type ColorSwatch,
-} from './color-picker'
 export { installScreenTips } from './screentip'
 export { installPopoverDismiss, type PopoverDismissOptions } from './popover-dismiss'
 export { useDismissablePopover } from './use-dismissable-popover'

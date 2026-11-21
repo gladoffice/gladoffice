@@ -183,6 +183,8 @@ export default {
 
   'color.hue': 'เฉดสี',
   'color.alpha': 'อัลฟา',
+  'color.field': 'สี',
+  'color.fieldValue': 'ความอิ่มตัว {s}% ความสว่าง {v}%',
   'color.hex': 'Hex',
   'color.swatches': 'ตัวอย่างสี',
   'color.setColor': 'ตั้งสี {color}',

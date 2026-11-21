@@ -28,8 +28,7 @@ import {
   PROMPT_GZIP,
   engineChecks,
   ENGINE_GZIP,
-  FIRST_OPEN_REQUESTS,
-  firstOpenRequestErrors,
+  FIRST_OPEN_MS,
   middleClickOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
@@ -89,8 +88,8 @@ test('check-web-build keeps music out of the initial shell bundle', () => {
 test('the SVG editor stays out of the initial shell', () => {
   for (const id of ['/repo/apps/svg/src/index.ts', 'C:\\repo\\apps\\svg\\src\\engine\\sample.ts'])
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
-  // a first open of at most 14 requests: measured 13 plus one (svg-editor.md, Shell)
-  assert.equal(FIRST_OPEN_REQUESTS.svg, 14)
+  // a first open within its modelled time (svg-editor.md, Shell; quality.md, First-open time)
+  assert.equal(FIRST_OPEN_MS.svg, 1270)
 })
 
 test('the HyperFrames import loads only when a composition is opened', () => {
@@ -178,29 +177,6 @@ test('Sheets first open excludes the workbook visuals', () => {
     modules: { 'assets/sheets.js': ['apps/sheets/src/renderer/WorkbookVisuals.tsx'] },
   }
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
-})
-
-test('each editor first open stays within its request budget', () => {
-  const files = (count) => Array.from({ length: count }, (_, n) => `assets/f${n}.js`)
-  const preload = (count) => ({
-    editors: {},
-    opening: Object.fromEntries(
-      Object.entries(FIRST_OPEN_REQUESTS).map(([kind, budget]) => [
-        kind,
-        files(Math.min(count, budget)),
-      ]),
-    ),
-  })
-  assert.deepEqual(firstOpenRequestErrors(preload(Infinity)), [])
-  const over = preload(Infinity)
-  over.opening.docs = files(FIRST_OPEN_REQUESTS.docs + 1)
-  assert.match(
-    firstOpenRequestErrors(over).join(),
-    new RegExp(`docs first open downloads ${FIRST_OPEN_REQUESTS.docs + 1} files`),
-  )
-  // a file listed twice is one request
-  over.opening.docs = [...files(FIRST_OPEN_REQUESTS.docs), 'assets/f0.js']
-  assert.deepEqual(firstOpenRequestErrors(over), [])
 })
 
 test('the middle-click chunk is in no first open', () => {

@@ -1100,8 +1100,8 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
 - none of `packages/viewer-*`, `packages/ebook`, `apps/audio`, `packages/audio-core`,
   three.js, foliate-js, the 7z decoder or any encoder is in the initial shell or in
   another editor's first open;
-- `FIRST_OPEN_REQUESTS` gets each new kind at its measured count plus one or two, at
-  most 12;
+- `firstOpenMs` (`FIRST_OPEN_MS`) gets each new kind at its modelled first-open time plus
+  3 %, at most 1,000 ms (quality.md, Budgets, First-open time);
 - first-open code, Brotli: each viewer's own code at most 60 KiB (`paged` and `cad` too: the DjVu decoder and the XPS reader are lazy parts of `paged`, each loaded for its format, and the PDF and PNG writers of both load on Save As; the e-book reader with
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,

@@ -68,11 +68,16 @@ describe('Properties edits', () => {
     expect(node().opacity).toBe(1)
   })
 
-  it('the Fill picker sets a colour by hex or swatch, a gradient with stops, or none', () => {
+  it('the Fill picker sets a colour by hex or swatch, a gradient with stops, or none', async () => {
     const { view, node, undo } = setup()
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
-    const hex = view.getByRole('textbox', { name: /Hex/ }) as HTMLInputElement
+    // the controls load on the first opening
+    const hex = (await view.findByRole(
+      'textbox',
+      { name: /Hex/ },
+      { timeout: 15_000 },
+    )) as HTMLInputElement
     fireEvent.focus(hex)
     hex.value = '#336699'
     fireEvent.input(hex)
@@ -113,7 +118,7 @@ describe('Properties edits', () => {
     expect(node().fill.kind).toBe('linear-gradient')
   })
 
-  it('the colour field, hue and alpha sliders set the fill colour', () => {
+  it('the colour field, hue and alpha sliders set the fill colour', async () => {
     const { view, node } = setup()
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
@@ -127,7 +132,7 @@ describe('Properties edits', () => {
       configurable: true,
       value: () => false,
     })
-    const area = view.container.querySelector<HTMLElement>('.color-hsv-area')!
+    const area = await view.findByRole('slider', { name: 'Color' }, { timeout: 15_000 })
     vi.spyOn(area, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100))
     // the top right corner is the full colour of the hue: one channel full, one empty
     fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 0 })
@@ -142,14 +147,16 @@ describe('Properties edits', () => {
     fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 0 })
     fireEvent.pointerUp(area, { pointerId: 1, clientX: 100, clientY: 0 })
     flushSync()
-    const hue = view.container.querySelector<HTMLInputElement>('.hue-slider')!
-    hue.value = '120'
-    fireEvent.input(hue)
+    const hue = view.getByRole('slider', { name: 'Hue' })
+    vi.spyOn(hue, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 360, 24))
+    fireEvent.pointerDown(hue, { pointerId: 1, clientX: 120, clientY: 12 })
+    fireEvent.pointerUp(hue, { pointerId: 1, clientX: 120, clientY: 12 })
     flushSync()
-    expect(color()).toMatch(/^(#00ff00|rgba?\(0, ?255, ?0(, ?1)?\))$/)
-    const alpha = view.container.querySelector<HTMLInputElement>('.alpha-slider')!
-    alpha.value = '0.5'
-    fireEvent.input(alpha)
+    expect(color()).toBe('#00ff00')
+    const alpha = view.getByRole('slider', { name: 'Alpha' })
+    vi.spyOn(alpha, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 24))
+    fireEvent.pointerDown(alpha, { pointerId: 1, clientX: 50, clientY: 12 })
+    fireEvent.pointerUp(alpha, { pointerId: 1, clientX: 50, clientY: 12 })
     flushSync()
     expect(color()).toMatch(/0\.5\)$/)
   })
@@ -186,13 +193,17 @@ describe('Properties edits', () => {
     expect(node().stroke).toMatchObject({ width: 4, dash: [8, 4] })
   })
 
-  it('the Stroke picker sets the stroke colour', () => {
+  it('the Stroke picker sets the stroke colour', async () => {
     const { view, node } = setup()
     view.getByRole('button', { name: 'Add stroke' }).click()
     flushSync()
     view.getByRole('button', { name: 'Edit Stroke' }).click()
     flushSync()
-    const hex = view.getByRole('textbox', { name: /Hex/ }) as HTMLInputElement
+    const hex = (await view.findByRole(
+      'textbox',
+      { name: /Hex/ },
+      { timeout: 15_000 },
+    )) as HTMLInputElement
     fireEvent.focus(hex)
     hex.value = '#aa0000'
     fireEvent.input(hex)

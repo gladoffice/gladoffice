@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * Color tool trigger + the shared Word-style palette (@gladoffice/ui ColorPicker),
+ * Color tool trigger + the suite's Word-style palette (@gladoffice/ui/svelte/ColorPicker.svelte,
+ * the one the ribbon uses, mounted into this React panel),
  * anchored below its trigger via the `.menu-select` / `.sheets-color-pop` CSS
  * anchor pair. Used by the ribbon (swatch-letter trigger via `display`) and by
  * dialogs/panes (plain color-well trigger when `display` is omitted).
@@ -12,7 +13,8 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ColorPicker } from '@gladoffice/ui'
+import { mount, unmount } from 'svelte'
+import ColorPicker from '@gladoffice/ui/svelte/ColorPicker.svelte'
 // module-level t (not useI18n): this dropdown also renders inside Univer's
 // float-DOM React root, which lives outside our LocaleProvider; the module
 // translator is kept in sync on every language switch and re-renders arrive
@@ -49,6 +51,39 @@ function PortalPop({
     </div>,
     document.body,
   )
+}
+
+/// The Svelte palette, mounted once per opening: a live "More Colors" pick must not
+/// remount it, or the still-open native colour dialog would be torn down. The labels and
+/// the current colour are those of the opening; the callbacks are always the latest.
+function Palette(props: {
+  readonly className: string | undefined
+  readonly value: string
+  readonly auto: string | undefined
+  readonly onPick: (hex: string | null) => void
+  readonly onMoreInput: (hex: string) => void
+}): React.JSX.Element {
+  const host = useRef<HTMLDivElement>(null)
+  const latest = useRef(props)
+  latest.current = props
+  useLayoutEffect(() => {
+    const { className, value, auto } = latest.current
+    const app = mount(ColorPicker, {
+      target: host.current!,
+      props: {
+        value,
+        className,
+        auto,
+        themeColors: t('appThemeColors'),
+        standardColors: t('appStandardColors'),
+        moreColors: t('appMoreColors'),
+        onPick: (hex: string | null) => latest.current.onPick(hex),
+        onMoreInput: (hex: string) => latest.current.onMoreInput(hex),
+      },
+    })
+    return () => void unmount(app)
+  }, [])
+  return <div ref={host} style={{ display: 'contents' }} />
 }
 
 export function ColorDropdown({
@@ -145,24 +180,17 @@ export function ColorDropdown({
       {open &&
         (() => {
           const picker = (
-            <ColorPicker
+            <Palette
               className={portal ? undefined : 'sheets-color-pop'}
               value={value}
-              strings={{
-                auto,
-                themeColors: t('appThemeColors'),
-                standardColors: t('appStandardColors'),
-                moreColors: t('appMoreColors'),
-              }}
+              auto={auto}
               onPick={(hex) => {
                 onPick(hex ? hex.toLowerCase() : null)
                 setOpen(false)
               }}
-              moreInputProps={{
-                // apply live without closing: unmounting the hidden input would
-                // tear down the still-open native color dialog
-                onChange: (e) => onPick(e.currentTarget.value.toLowerCase()),
-              }}
+              // apply live without closing: unmounting the native input would tear down
+              // the still-open native color dialog
+              onMoreInput={(hex) => onPick(hex.toLowerCase())}
             />
           )
           return portal && wrapRef.current ? (

@@ -24,7 +24,7 @@ describe('hit areas', () => {
   })
 
   it.each([
-    ['.color-slider-row input', 'height', '24px'],
+    ['.color-popover', '--hsv-bar', '24px'],
     ['.bone-ik-one', 'min-height', C],
     ['.export-loop-option', 'min-height', C],
     ['.paint-kind-tabs button', 'min-height', C],
