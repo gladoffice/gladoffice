@@ -230,6 +230,11 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     `data:audio/mpeg` clip), only when the template has one, so a document made from it
     holds the bytes and stays self-contained; one that cannot be fetched is left out as a
     piece that cannot be rendered. The CLI reads it from the library's `assets/img/`.
+  - The music joins the applied state even when a sync without an undo step (text measured
+    after the first draw) replaced it meanwhile, as long as no step was made or undone since
+    (`joins after a sync without an undo step replaced the applied state`,
+    `components/video/template-music.test.ts`; E2E `New from template puts a video
+template's sound file on the Music lane`, `e2e/web/template-sound-file.spec.ts`).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
     cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come

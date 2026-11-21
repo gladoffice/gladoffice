@@ -41,13 +41,20 @@ export async function addTemplateMusic(
   render?: Render,
 ): Promise<void> {
   if (!music.length) return
+  // the history as the apply left it: a sync without an undo step (text measured after the
+  // first draw, noHistory) replaces `base` without a step, and the clips then join the state
+  // it became, as long as no step was made or undone since
+  const depth = editor.past.length
+  const before = editor.past.at(-1)
   const { clips, failed } = await editorTemplateMusic(music, render)
-  if (clips.length && latestTemplateApply(apply.token))
-    editor.amendFrom(apply.base, (d) => {
-      // each clip once, whatever amends this state already
-      const have = new Set((d.audio ?? []).map((c) => c.id))
-      const add = clips.filter((c) => !have.has(c.id))
-      if (add.length) d.audio = [...(d.audio ?? []), ...add]
-    })
+  const join = (d: ArtboardDocument) => {
+    // each clip once, whatever amends this state already
+    const have = new Set((d.audio ?? []).map((c) => c.id))
+    const add = clips.filter((c) => !have.has(c.id))
+    if (add.length) d.audio = [...(d.audio ?? []), ...add]
+  }
+  if (clips.length && latestTemplateApply(apply.token) && !editor.amendFrom(apply.base, join))
+    if (editor.past.length === depth && editor.past.at(-1) === before)
+      editor.amendFrom(editor.doc, join)
   if (failed) toast(t('The music could not be added.'))
 }

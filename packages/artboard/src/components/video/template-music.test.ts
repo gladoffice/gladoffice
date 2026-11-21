@@ -128,4 +128,16 @@ describe("a video template's library music", () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('joins after a sync without an undo step replaced the applied state', async () => {
+    const done = apply(reel('a', 'jingle-a'))
+    // text measured after the first draw: a new state, no undo step
+    editor.mapDocument((d) => void (d.name = 'Measured'), { noHistory: true })
+    await finish('jingle-a')
+    await done
+    expect(pieces(editor.doc)).toEqual(['jingle-a'])
+    expect(editor.doc.name).toBe('Measured')
+    editor.undo()
+    expect(pieces(editor.doc)).toEqual([])
+  })
 })
