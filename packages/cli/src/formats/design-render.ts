@@ -92,12 +92,16 @@ export async function renderDesignToPngs(
           index,
         }))
     const files: RenderedFile[] = []
+    // with transitions, a frame of a video's clock inside one draws it (render --transitions)
+    const moments = !!opts.transitions && opts.only === undefined && isVideo(doc)
     for (const { index, local, time } of shots) {
       const size = (await browser.limit(
         browser.evaluate(
-          local !== undefined
-            ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
-            : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
+          moments && time !== undefined
+            ? `gladofficeRenderMoment(globalThis.gladofficeDoc, ${time})`
+            : local !== undefined
+              ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
+              : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
         ),
       )) as { width: number; height: number }
       const png = await browser.screenshot(size.width, size.height, opts.scale)

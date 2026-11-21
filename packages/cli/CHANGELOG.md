@@ -54,6 +54,7 @@
 - Design ops `setGrain` (film grain or halftone on a picture or a page) and `setSiteSettings` (a website's title, description, share picture, favicon and language); `setEffects` `glow` takes an `opacity`.
 - Sheets ops without the app: `group_rows`, `group_cols`, `subtotal` and `text_to_columns` run headless with their fields (`sheet`, `range`, …); `add_conditional_format` rules take icon sets and colour-scale / data-bar thresholds; `edit_chart` takes `valueAxis`, `seriesAxis` and `trendlines`.
 - `design check` reports each video and audio clip (`media_clip`: its length, size, sound and bytes, and that its frames and sound are not checked; `media_size` over the 50 MB media budget), and `design apply` makes a video file added with `addElement` a video element with its length, as `updateElement` does.
+- `render --transitions` (MCP `render.transitions`): with `--time`, `--every` or `--around` on a video's clock, a frame inside a scene's transition draws it as the preview does (default: each scene at rest). `render` draws a video clip's own frame at that moment instead of its poster.
 
 ### Changed
 

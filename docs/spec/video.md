@@ -1479,8 +1479,15 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     moment (`--time` on the video's clock, or with `--page` on that page's), as the
     preview stage shows it and as the MP4 export captures what it cannot draw from one
     picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
-    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
-    clicks of a page that is not a video's are not played.
+    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest
+    unless `--transitions` (MCP `transitions`, 2026-11-21, from the hero experiment: an
+    agent never saw its `setTransition` work) asks for them, with `--time`, `--every` or
+    `--around` on the video's clock (refused without one, or with `--page`): a frame inside
+    a scene's transition draws the scene before at its own moment under this one, the
+    transition placed at its moment, as the preview stage draws it (`videoAt`,
+    `transitionAnimation` paused; the caption and the film look move with the incoming
+    scene there) (`packages/cli/tests/design-video-media.test.ts`: `render --transitions
+draws a frame inside a transition`); clicks of a page that is not a video's are not played.
   - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
     through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
     `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,

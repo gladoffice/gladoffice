@@ -6,6 +6,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { findBrowser } from '../src/formats/diagrams'
+import { createDocument } from '@gladoffice/artboard/utils/factory'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'
 
 const REPO = join(__dirname, '../../..')
@@ -134,6 +137,52 @@ describe('gladoffice design: clips from outside', () => {
         ])
       }
       expect(counter(early)).not.toBe(counter(late))
+    },
+    600_000,
+  )
+
+  it.skipIf(!findBrowser())(
+    'render --transitions draws a frame inside a transition',
+    async () => {
+      const dir = tempDir()
+      const doc: ArtboardDocument = {
+        ...createDocument({ width: 200, height: 100 }),
+        kind: 'video',
+      }
+      const [one] = doc.pages
+      one!.background = '#ff0000'
+      one!.advanceAfter = 1000
+      doc.pages.push({
+        ...one!,
+        id: 'two',
+        background: '#0000ff',
+        transition: { effect: 'fade', duration: 1000 },
+      })
+      const file = join(dir, 'cut.glad')
+      writeFileSync(file, serializeDesign(doc))
+      const pixel = async (time: number, extra: string[] = []) => {
+        const r = await run([
+          'render',
+          file,
+          '--out',
+          join(dir, 'f'),
+          '--time',
+          String(time),
+          ...extra,
+          '--json',
+        ])
+        expect(r.code, r.stdout).toBe(0)
+        const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+        const at = (50 * png.width + 100) * 4
+        return [png.data[at]!, png.data[at + 2]!]
+      }
+      // at rest: the second scene alone; with transitions: the red scene fading out under it
+      expect(await pixel(1500)).toEqual([0, 255])
+      const [early] = await pixel(1150, ['--transitions'])
+      const [late, blue] = await pixel(1500, ['--transitions'])
+      expect(early! > late! && late! > 0 && blue! < 255, `${early} ${late} ${blue}`).toBe(true)
+      const bad = await run(['render', file, '--out', join(dir, 'f'), '--transitions', '--json'])
+      expect(bad.code).toBe(1)
     },
     600_000,
   )
