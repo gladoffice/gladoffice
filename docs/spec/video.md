@@ -1362,7 +1362,12 @@ of a video document only`, `guide design video-explainer returns the explainer g
   yuv420p video stream; the size (the document's, or `--size`) and frame rate (`--fps`, 30);
   the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
   to the first, middle and last frame that decodes; the audio policy (required when the
-  document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
+  export plans any sound, `planAudio`: effect and transition sounds, music, audio clips, and
+  a video clip whose own file carries a sound track, read by `media/probe.ts`; else silent;
+  AAC or Opus, the two the export writes (Opus where the browser has no AAC encoder, as
+  Chromium on Linux), unless `--audio-codec` names one; since 2026-11-21, so that a correct
+  hybrid film passes without flags: before, a film whose sound came from its clip was
+  expected silent and a Linux export failed on Opus). It prints
   each check as passed, warning or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
   skipped where ffmpeg is missing).
   Signal checks (motion round 2, owner-approved 2026-11-18), all by ffmpeg filters
@@ -1381,7 +1386,8 @@ of a video document only`, `guide design video-explainer returns the explainer g
   warning where a design may mean it (loudness, silence, black, a still frame).
   (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
   SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
-  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`, `a clip
+with its own sound needs sound, and an Opus mix passes the defaults`.)
 - **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
   `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
   sound effect, transition sound and clip of the sfx lane at its start on the video's clock,

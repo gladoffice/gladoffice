@@ -226,7 +226,7 @@ const placedVideo = () =>
 /** verify-mp4 --sync on an MP4 of the waveform tests: the sync check and the offset per sound */
 async function syncOf(file) {
   const doc = placedVideo()
-  const report = await verifyMp4(file, expectedFromDocument(doc), { events: soundEvents(doc) })
+  const report = await verifyMp4(file, await expectedFromDocument(doc), { events: soundEvents(doc) })
   return {
     check: report.checks.find((c) => c.name.startsWith('A/V sync')),
     by: Object.fromEntries(report.sync.map((e) => [e.name, e])),
@@ -296,7 +296,7 @@ test('an MP4 whose sound is late fails the sync check', { skip }, async () => {
   const doc = video([2000], [beep('a', 500), beep('b', 1300)])
   const events = soundEvents(doc)
   const name = (n) => n.startsWith('A/V sync')
-  const onTime = await verifyMp4(make('on-time.mp4', [0.5, 1.3]), expectedFromDocument(doc), {
+  const onTime = await verifyMp4(make('on-time.mp4', [0.5, 1.3]), await expectedFromDocument(doc), {
     events,
   })
   assert.equal(
@@ -305,7 +305,7 @@ test('an MP4 whose sound is late fails the sync check', { skip }, async () => {
     JSON.stringify(onTime.sync),
   )
   assert.ok(onTime.sync.every((e) => Math.abs(e.offset) <= 34))
-  const late = await verifyMp4(make('late.mp4', [0.6, 1.4]), expectedFromDocument(doc), { events })
+  const late = await verifyMp4(make('late.mp4', [0.6, 1.4]), await expectedFromDocument(doc), { events })
   const check = late.checks.find((c) => name(c.name))
   assert.equal(check.status, 'failed')
   assert.match(check.detail, /\+\d+ ms/)
