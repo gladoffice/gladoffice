@@ -289,5 +289,8 @@ and once made exports time out: `tmp/video-v4/LESSONS.md`).
   ms a frame): with the GPU (ANGLE) within the measurement's noise (under 2); without a GPU
   80 to 130 on this machine under a load of 25 to 50, where the grade's one filtered copy
   (11.6: 26 on a quiet machine) measured 190 to 215 in the same runs: the bloom costs
-  0.5 to 0.6 of the grade, about 14 ms on the quiet machine. Budget: at most +30 ms a 1080p
-  frame. The template film's export with and without bloom: in the acceptance run below.
+  0.5 to 0.6 of the grade, about 14 ms on the quiet machine; at a load of 8, 47 to 54 (the
+  grade 78 to 103). Budget: at most +30 ms a 1080p frame. The template film (Lantern Keep's
+  first two scenes, 193 frames at 1080p30, MP4, headless without a GPU, candidate build of
+  batch 36): 594 s and 315 s without bloom, 336 s and 244 s with it (runs alternated): the
+  machine's load moves an export by minutes, the bloom by less than that shows.
