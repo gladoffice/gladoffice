@@ -2434,11 +2434,14 @@
               "text-pop",
               "word-swap",
               "text-stream",
+              "chart-grow",
+              "chart-focus",
               "keyframes",
               "draw-on"
             ],
             "required": true,
-            "type": "string"
+            "type": "string",
+            "unit": "bars"
           },
           "id": {
             "required": true,
@@ -4412,10 +4415,13 @@
               "text-pop",
               "word-swap",
               "text-stream",
+              "chart-grow",
+              "chart-focus",
               "keyframes",
               "draw-on"
             ],
-            "type": "string"
+            "type": "string",
+            "unit": "bars"
           },
           "id": {
             "required": true,
@@ -5258,6 +5264,56 @@
       },
       "setFilm": {
         "fields": {
+          "bloom": {
+            "anyOf": [
+              {
+                "properties": {
+                  "gain": {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "keys": {
+                    "items": {
+                      "properties": {
+                        "at": {
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        },
+                        "ease": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "maximum": 2,
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "radius": {
+                    "maximum": 48,
+                    "minimum": 2,
+                    "type": "number"
+                  },
+                  "threshold": {
+                    "maximum": 0.95,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "brightness": {
             "anyOf": [
               {

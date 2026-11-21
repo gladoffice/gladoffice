@@ -63,6 +63,8 @@
 - Design op `cursorPath` (video): a pointer picture moved like a hand through `stops` (`x`, `y`, `at`, `move`, `hold`, `click`, `appear`, `bend`), with `tip`, `camera`, `seed`, `bend`, `overshoot`, `settle`, `fade`, `press`, `hideAfter`, `counter` and `tremor`; it writes Custom motion steps and returns `clicks`.
 
 - The design animation effect `text-stream` (text boxes): an AI answer streaming in uneven bursts with a blur-in and a head dot (`params.color`, `size`, `pause`).
+- The design animation effect `chart-focus` (charts; `chart-grow` is now listed among `addAnimation` and `setAnimation` effects too): a pointer tour that keeps the pointed category full and dims the rest, with an optional series focus, one sliding band and a line re-targeted to another series (guide animation).
+- Keyframes (`keyframes` effect, `params.kf`): colour fields `fillColor`, `strokeColor` and `stopColors`, and `params.link` (a value read from another element's step with a ratio and an offset; guide design keyframes).
 
 ### Changed
 
