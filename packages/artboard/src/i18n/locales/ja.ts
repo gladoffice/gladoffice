@@ -478,6 +478,7 @@ export default {
   'Replace the current page': '現在のページを置き換える',
   'Add as new pages': '新しいページとして追加',
   'Replace the whole design': 'デザイン全体を置き換える',
+  'New file': '新規ファイル',
   'Changes the size to {width} × {height} px': 'サイズを{width} × {height} pxに変更します',
   'Template applied': 'テンプレートを適用しました',
   center: '中央揃え',

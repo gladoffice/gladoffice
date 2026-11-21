@@ -477,6 +477,7 @@ export default {
   'Replace the current page': '현재 페이지 바꾸기',
   'Add as new pages': '새 페이지로 추가',
   'Replace the whole design': '전체 디자인 바꾸기',
+  'New file': '새 파일',
   'Changes the size to {width} × {height} px': '크기가 {width} × {height} px로 변경됩니다',
   'Template applied': '템플릿을 적용했습니다',
   center: '가운데',

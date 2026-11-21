@@ -480,6 +480,7 @@ export default {
   'Replace the current page': 'Aktuelle Seite ersetzen',
   'Add as new pages': 'Als neue Seiten hinzufügen',
   'Replace the whole design': 'Gesamtes Design ersetzen',
+  'New file': 'Neue Datei',
   'Changes the size to {width} × {height} px': 'Ändert die Größe auf {width} × {height} px',
   'Template applied': 'Vorlage angewendet',
   center: 'zentriert',

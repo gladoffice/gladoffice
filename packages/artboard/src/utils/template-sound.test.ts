@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument, AudioClip, Template } from '../types'
 import { createDocument, createPage, createText, docFromTemplate } from './factory'
 import { takeTemplate } from './take-template'
-import { templateMusic } from './template-sound'
+import { templateMusic, templateMusicFor } from './template-sound'
 import { renderTemplateMusic } from '../video/template-music'
 
 const MUSIC: AudioClip = {
@@ -138,7 +138,7 @@ describe('a video template with sound and captions', () => {
     ])
   })
 
-  it("taking a template keeps a video's own sound and captions", () => {
+  it("taking a template whole replaces a video's own sound and captions", () => {
     // an empty video takes the template's sound effects and captions
     const empty: ArtboardDocument = {
       ...createDocument({ width: 1080, height: 1920 }),
@@ -147,7 +147,7 @@ describe('a video template with sound and captions', () => {
     takeTemplate(empty, template())
     expect(empty.audio?.map((c) => c.src)).toEqual(['whoosh'])
     expect(empty.captions?.cues).toHaveLength(2)
-    // a video with its own keeps them
+    // a video with its own loses them for the template's
     const own: AudioClip = { ...WHOOSH, id: 'mine', src: 'chime', name: 'Chime' }
     const mine: ArtboardDocument = {
       ...createDocument({ width: 1080, height: 1920 }),
@@ -155,9 +155,14 @@ describe('a video template with sound and captions', () => {
       audio: [own],
       captions: { cues: [{ id: 'k', start: 0, end: 1000, text: 'Mine' }] },
     }
+    expect(templateMusicFor(mine, template({ audio: [MUSIC] }))).toHaveLength(1)
     takeTemplate(mine, template())
-    expect(mine.audio).toEqual([own])
-    expect(mine.captions?.cues.map((c) => c.text)).toEqual(['Mine'])
+    expect(mine.audio?.map((c) => c.src)).toEqual(['whoosh'])
+    expect(mine.captions?.cues.map((c) => c.text)).not.toContain('Mine')
+    // a template with no sound leaves the video silent, without captions
+    takeTemplate(mine, template({ audio: [], captions: { cues: [] } }))
+    expect(mine.audio).toBeUndefined()
+    expect(mine.captions).toBeUndefined()
     // a design taking a video template stays a design, without sound
     const design = createDocument({ width: 1080, height: 1920 })
     takeTemplate(design, template())

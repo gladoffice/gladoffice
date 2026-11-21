@@ -473,6 +473,7 @@ export default {
   'Replace the current page': '替换当前页',
   'Add as new pages': '追加为新页面',
   'Replace the whole design': '替换整个设计',
+  'New file': '新建文件',
   'Changes the size to {width} × {height} px': '尺寸将改为{width} × {height} px',
   'Template applied': '已应用模板',
   center: '居中',

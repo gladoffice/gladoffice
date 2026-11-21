@@ -481,6 +481,7 @@ export default {
   'Replace the current page': 'Remplacer la page actuelle',
   'Add as new pages': 'Ajouter comme nouvelles pages',
   'Replace the whole design': 'Remplacer tout le design',
+  'New file': 'Nouveau fichier',
   'Changes the size to {width} × {height} px': 'Change la taille en {width} × {height} px',
   'Template applied': 'Modèle appliqué',
   center: 'centré',

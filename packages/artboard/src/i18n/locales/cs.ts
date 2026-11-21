@@ -479,6 +479,7 @@ export default {
   'Replace the current page': 'Nahradit aktuální stránku',
   'Add as new pages': 'Přidat jako nové stránky',
   'Replace the whole design': 'Nahradit celý návrh',
+  'New file': 'Nový soubor',
   'Changes the size to {width} × {height} px': 'Změní velikost na {width} × {height} px',
   'Template applied': 'Šablona použita',
   center: 'na střed',

@@ -2,6 +2,7 @@
 // The template tools of the artboard agent (docs/spec/ai.md, Content first and template
 // tools), with a fake library and a mocked decision.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { destructiveDesignCall } from './destructive'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
@@ -169,7 +170,9 @@ describe('artboard agent template tools', () => {
 
   // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
   it('a landing-page search steers to write_design instead of a multi-page site template', async () => {
-    const decide = vi.fn<Decider>(async () => ({ template: { type: 'choice', choice: 'harbour-site' } }))
+    const decide = vi.fn<Decider>(async () => ({
+      template: { type: 'choice', choice: 'harbour-site' },
+    }))
     const site = createDocument({ name: 'Site', width: 1440, height: 900 })
     site.kind = 'site'
     const { begin } = open(site, decide)
@@ -349,6 +352,24 @@ describe('artboard agent template tools', () => {
     // the template is one undoable step, as before
     await undo('reel')
     expect(editor.doc.audio).toBeUndefined()
+  })
+
+  it('apply_template takes a template whole into a video with content', async () => {
+    const video = createDocument({ name: 'Reel', width: 1080, height: 1920 })
+    video.kind = 'video'
+    video.pages[0]!.elements = [createText({ text: 'My own reel' })]
+    // replacing the user's video is asked about first
+    expect(destructiveDesignCall('apply_template', { id: 'morning-reel' }, video)).toEqual({
+      kind: 'replace-document',
+    })
+    const { begin } = open(video)
+    const run = await begin('reel-whole')
+    expect(out(await run.call('apply_template', { id: 'morning-reel' }))).toMatchObject({
+      applied: true,
+      keptContent: false,
+    })
+    await run.end()
+    expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual(['Good morning'])
   })
 
   it('a second template on an untouched sample document replaces it', async () => {
@@ -549,7 +570,9 @@ describe('the sample content a template leaves', () => {
     const tpl = createDocument({ width: W, height: H })
     tpl.pages[0]!.elements = [
       createText({ text: 'Book at www.atelier.example or +44 20 7946 0000' }),
-      Object.assign(createText({ text: 'Write to us' }), { link: { url: 'mailto:hi@atelier.example' } }),
+      Object.assign(createText({ text: 'Write to us' }), {
+        link: { url: 'mailto:hi@atelier.example' },
+      }),
     ]
     const doc = createDocument({ width: W, height: H })
     const photo = (id: string) =>
@@ -560,7 +583,10 @@ describe('the sample content a template leaves', () => {
       })
     doc.pages[0]!.elements = [
       Object.assign(createText({ text: 'Join the beta: www.atelier.example' }), { id: 'cta' }),
-      Object.assign(createText({ text: 'Thank you' }), { id: 'thanks', link: { url: 'mailto:hi@atelier.example' } }),
+      Object.assign(createText({ text: 'Thank you' }), {
+        id: 'thanks',
+        link: { url: 'mailto:hi@atelier.example' },
+      }),
       Object.assign(createText({ text: 'Call +1 206 555 0142' }), { id: 'own' }),
       photo('coat'),
     ]
@@ -569,6 +595,8 @@ describe('the sample content a template leaves', () => {
       { page: 0, id: 'cta', contact: 'www.atelier.example' },
       { page: 0, id: 'thanks', contact: 'hi@atelier.example' },
     ])
-    expect(left.templatePictures!.pictures).toEqual([{ picture: 'coat.webp', ids: ['coat'], pages: [0] }])
+    expect(left.templatePictures!.pictures).toEqual([
+      { picture: 'coat.webp', ids: ['coat'], pages: [0] },
+    ])
   })
 })

@@ -476,6 +476,7 @@ export default {
   'Replace the current page': 'Gantikan halaman semasa',
   'Add as new pages': 'Tambah sebagai halaman baharu',
   'Replace the whole design': 'Gantikan keseluruhan reka bentuk',
+  'New file': 'Fail baharu',
   'Changes the size to {width} × {height} px': 'Mengubah saiz kepada {width} × {height} px',
   'Template applied': 'Templat digunakan',
   center: 'tengah',

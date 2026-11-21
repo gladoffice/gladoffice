@@ -481,6 +481,7 @@ export default {
   'Replace the current page': 'Zastąp bieżącą stronę',
   'Add as new pages': 'Dodaj jako nowe strony',
   'Replace the whole design': 'Zastąp cały projekt',
+  'New file': 'Nowy plik',
   'Changes the size to {width} × {height} px': 'Zmienia rozmiar na {width} × {height} px',
   'Template applied': 'Zastosowano szablon',
   center: 'do środka',

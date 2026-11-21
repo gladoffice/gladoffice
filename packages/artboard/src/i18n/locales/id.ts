@@ -477,6 +477,7 @@ export default {
   'Replace the current page': 'Ganti halaman saat ini',
   'Add as new pages': 'Tambahkan sebagai halaman baru',
   'Replace the whole design': 'Ganti seluruh desain',
+  'New file': 'File baru',
   'Changes the size to {width} × {height} px': 'Mengubah ukuran menjadi {width} × {height} px',
   'Template applied': 'Template diterapkan',
   center: 'tengah',

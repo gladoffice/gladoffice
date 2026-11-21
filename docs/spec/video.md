@@ -205,8 +205,9 @@ video --blank 9:16` still names a turned ratio.
   none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
   shelf and the gallery open a template of these categories as a video, and show them only
   while `FEATURE_VIDEO` is on (architecture.md, Feature switches).
-  Taking a template keeps a design a design and a video a video (as a deck stays a deck),
-  and keeping content works between the two. The AI's template search for kind `video`
+  Taking a template keeps a design a design and a video a video (as a deck stays a deck).
+  A video never keeps its content in a template (owner decision, 2026-11-21): see
+  Keeping content below. The AI's template search for kind `video`
   finds the video categories only; for kind `design` it finds none of them.
 - **Every template of these categories moves** (owner decision, 2026-11-14): a Story
   without animation gets its `motion` from Auto-animate (the family choreographer,
@@ -223,7 +224,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
   `""`, never as bytes. Every element keeps its `time` (section 1, element times).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
-    video document without audio or captions of its own: the template's clips and cues come
+    video document: every audio track (music, sound effects, voice) and the captions are
+    cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come
     with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
     first open, as New from template needs it at once). A library piece is rendered on
     use as the background music picker renders it (the music library's preview
@@ -236,8 +238,18 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
     was undone before it arrived, or another template was applied since (a token from
     `templateApplied`, `editor.amendFrom`); the document is then unsaved.
-  - **Keeping content**, and a video that already has audio or captions: the document's
-    own audio and captions stay; the template's are not added.
+  - **Keeping content**: a video does not keep its content in a template (owner
+    decision, 2026-11-21): another template's scenes, timing and music do not fit it. A
+    video with content asks "Use this template" with two choices only: "Replace the whole
+    design" (the default) and "New file" (the template in a new tab, template-semantics.md,
+    New file); an empty video takes the template at once. The in-app agent's
+    `apply_template` and the CLI's `design apply-template` take a template whole into a
+    video (`keepsContent` is false for a video; the agent asks before replacing the user's
+    video, as for `sampleContent: true`). Tests: `a video's Use this template dialog offers
+only Replace the whole design and New file` (`components/panels/templates.test.ts`),
+    `apply_template takes a template whole into a video with content`
+    (`agent/surface-templates.test.ts`), `apply-template takes a template whole into a
+video with content` (`packages/cli/tests/design-video.test.ts`).
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
     `design_apply_template`) take a template's sound effects and captions the same way, and its
@@ -510,7 +522,9 @@ dimmed`.
   there with sound (Web Audio, clips scheduled from the playhead) through every following
   scene to the end of the video and stops there, the audio lanes and captions running on
   across the scene changes; there is no Play for one scene alone (owner request,
-  2026-11-18). Esc, a click on the stage or any edit returns to the editing canvas, which
+  2026-11-18). A template that replaces the whole video (the Templates panel or the agent's
+  `apply_template`) puts the playhead back at the start and shows the editing canvas
+  (owner request, 2026-11-21). Esc, a click on the stage or any edit returns to the editing canvas, which
   always shows the scene's whole layout. An edit is a change the user makes (it stamps
   `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
   next scene under the stage (a text box's measured height, a picture's natural aspect,
