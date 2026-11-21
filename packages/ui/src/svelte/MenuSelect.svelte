@@ -24,6 +24,7 @@
     onPick,
     children,
     command,
+    picker = false,
   }: {
     /** aria-label of the trigger and the list */
     label: string
@@ -40,6 +41,8 @@
     children?: Snippet
     /** the trigger's command id (`data-command`); each option's is `<command>/<value>` */
     command?: string | undefined
+    /** the list holds values (presets, names, sizes), not commands (`data-picker`) */
+    picker?: boolean | undefined
   } = $props()
 
   let open = $state(false)
@@ -104,6 +107,7 @@
     class={cover ? 'cover-select' : className}
     data-tip={tip}
     data-command={command}
+    data-picker={picker || undefined}
     aria-label={label}
     aria-haspopup="listbox"
     aria-expanded={open}
