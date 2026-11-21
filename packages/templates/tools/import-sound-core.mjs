@@ -3,18 +3,71 @@
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 
-/** integrated loudness (LUFS) of an audio file, by ffmpeg's EBU R128 filter */
+/** integrated loudness (LUFS) and true peak (dBTP) of an audio file, by ffmpeg's EBU R128 filter */
 export function loudness(file) {
   const r = spawnSync(
     'ffmpeg',
-    ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128', '-f', 'null', '-'],
-    {
-      encoding: 'utf8',
-    },
+    ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+    { encoding: 'utf8' },
   )
-  const m = [...r.stderr.matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].at(-1)
-  if (!m) throw new Error(`${file}: no loudness (${r.stderr.slice(-200)})`)
-  return Number(m[1])
+  const summary = r.stderr.slice(r.stderr.lastIndexOf('Summary:'))
+  const lufs = /^\s+I:\s+(-?[\d.]+) LUFS/m.exec(summary)
+  const peak = /True peak:\s+Peak:\s+(-?[\d.]+|-inf) dBFS/.exec(summary)
+  if (!lufs || !peak) throw new Error(`${file}: no loudness (${r.stderr.slice(-200)})`)
+  return { lufs: Number(lufs[1]), peak: peak[1] === '-inf' ? -Infinity : Number(peak[1]) }
+}
+
+/**
+ * `doc` with every id it holds replaced by its order of first appearance (`#0`, `#1`…), and
+ * every string equal to one of them (a link, a sync, a target) too: two documents made from
+ * one template compare equal whatever ids each was given
+ */
+export function canonicalIds(doc) {
+  const ids = new Map()
+  const collect = (v) => {
+    if (Array.isArray(v)) v.forEach(collect)
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v)) {
+        if (k === 'id' && typeof x === 'string' && !ids.has(x)) ids.set(x, `#${ids.size}`)
+        collect(x)
+      }
+  }
+  collect(doc)
+  const map = (v) =>
+    typeof v === 'string'
+      ? (ids.get(v) ?? v)
+      : Array.isArray(v)
+        ? v.map(map)
+        : v && typeof v === 'object'
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, map(x)]))
+          : v
+  return map(doc)
+}
+
+/**
+ * The first difference outside the audio between `fresh` (a video made from the template as
+ * it is) and `film` (the delivery's video), ids aside; undefined when there is none
+ */
+export function untouchedProblem(fresh, film) {
+  const visible = (d) =>
+    canonicalIds({
+      width: d.width,
+      height: d.height,
+      kind: d.kind,
+      pages: d.pages,
+      film: d.film,
+      captions: d.captions,
+    })
+  let first
+  const walk = (path, a, b) => {
+    if (first || isDeepStrictEqual(a, b)) return
+    if (a && b && typeof a === 'object' && typeof b === 'object')
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+        walk(`${path}.${k}`, a[k], b[k])
+    else first = `${path}: ${JSON.stringify(a)?.slice(0, 60)} -> ${JSON.stringify(b)?.slice(0, 60)}`
+  }
+  walk('film', visible(fresh), visible(film))
+  return first
 }
 
 /** `text` (a template's JSON) with its top-level `audio` block replaced by `audio` */

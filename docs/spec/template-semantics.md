@@ -822,8 +822,11 @@ top level, after `pages`:
     be rendered ("The music could not be added."; the CLI warns `music_missing`).
   - **Import** of a delivery of re-scored templates (a `master.wav` and the `.glad` per
     template): `packages/templates/tools/import-sound.mjs`, one command a batch
-    (`tools/README-sound-import.md`; tool test `replaces every old clip with the one sound
-file, changing nothing else in the file`, `tools/import-sound.test.mjs`).
+    (`tools/README-sound-import.md`; tool tests `replaces every old clip with the one sound
+file, changing nothing else in the file`, `a film made from the template is untouched whatever
+its ids; a moved element is not`, `tools/import-sound.test.mjs`). It holds a template whose film
+differs from the template outside the audio, whose MP3 drifts more than 0.1 LU from the master
+or peaks above -2 dBTP, or that fails the sound checks or makes its translations staler.
   - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the
     name a slug ending `.mp3`; the file in `assets/img/` (when the catalogue holds the
     pictures), an MP3 (an ID3 tag or an MPEG audio frame first) of at most

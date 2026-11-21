@@ -4,17 +4,20 @@
  * Imports re-scored video templates' sound (template-semantics.md, Sound and captions, Sound
  * file): each delivery folder holds `master.wav` (the mastered mix) and a `.glad` made from
  * the template (its `template` names the template id; its one music clip gives the clip's
- * name and timing). For each folder: the mix is encoded as the spec says (LAME VBR V2,
- * 44.1 kHz), its integrated loudness must stay within `--tolerance` LU of the master, and the
+ * name and timing). For each folder: the film must equal a video made from the template now,
+ * but for its audio (ids aside: the delivery's verify-untouched, done here again); the mix is
+ * encoded as the spec says (LAME VBR V2, 44.1 kHz), its integrated loudness must stay within
+ * `--tolerance` LU of the master and its true peak at or below `--peak` (-2 dBTP); the
  * file is written to `assets/img/<id>.mp3`; the template's `audio` is replaced by the one
  * clip `asset:<id>.mp3` (only that block of the JSON changes: visuals, texts and ids stay as
  * they are). Then the sound checks run, and the template's stale translations must not grow.
  * Pack the new files after a review: `bun run assets:pack` (README-sound-import.md).
  *
- *   node tools/import-sound.mjs <delivery dir> [--only <folder,…>] [--tolerance 0.1] [--dry]
+ *   node tools/import-sound.mjs <delivery dir> [--only <folder,…>] [--tolerance 0.1] [--peak -2] [--dry]
  *
  * `<delivery dir>` holds one folder per template (any folder with a .glad and master.wav).
- * Exit 1 when any template fails; the others are still imported.
+ * A template that fails any check is held (not imported) with its reason; the others are
+ * imported, and the run exits 1.
  */
 import { spawnSync } from 'node:child_process'
 import {
@@ -32,11 +35,12 @@ import { copyFileUnshared } from '../../../tools/packs/unshared.mjs'
 import { ASSET_LIMITS } from '../scripts/assets-core.mjs'
 import { loadCatalog, soundProblems } from '../scripts/validate-core.mjs'
 import { staleTranslations } from '../scripts/translation-sources.mjs'
-import { loudness, replaceAudio, soundClip } from './import-sound-core.mjs'
+import { loudness, replaceAudio, soundClip, untouchedProblem } from './import-sound-core.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TEMPLATES = join(root, 'templates')
 const PICTURES = join(root, 'assets', 'img')
+const CLI = join(root, '..', 'cli', 'bin', 'gladoffice')
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => {
@@ -50,6 +54,7 @@ if (!delivery) {
 }
 const only = option('--only', '')?.split(',').filter(Boolean)
 const tolerance = Number(option('--tolerance', '0.1'))
+const maxPeak = Number(option('--peak', '-2'))
 const dry = args.includes('--dry')
 
 const folders = readdirSync(delivery)
@@ -74,6 +79,15 @@ for (const folder of folders) {
       throw new Error(
         `the .glad needs exactly one audio clip, on the music lane (${doc.audio?.length ?? 0})`,
       )
+    // only the audio changed: the film against a video made from the template as it is
+    const fresh = join(work, `${id}.glad`)
+    const made = spawnSync(CLI, ['design', 'create', '--template', id, '--out', fresh, '--json'], {
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+    })
+    if (made.status !== 0) throw new Error(`design create: ${made.stdout}${made.stderr}`)
+    const changed = untouchedProblem(JSON.parse(readFileSync(fresh, 'utf8')), doc)
+    if (changed) throw new Error(`not untouched: ${changed}`)
     const mp3 = join(work, `${id}.mp3`)
     const enc = spawnSync(
       'ffmpeg',
@@ -99,8 +113,10 @@ for (const folder of folders) {
     if (enc.status !== 0) throw new Error(`ffmpeg: ${enc.stderr}`)
     const [master, encoded] = [loudness(wav), loudness(mp3)]
     const bytes = statSync(mp3).size
-    if (Math.abs(master - encoded) > tolerance + 1e-9)
-      throw new Error(`MP3 ${encoded} LUFS vs master ${master} (over ${tolerance} LU)`)
+    if (Math.abs(master.lufs - encoded.lufs) > tolerance + 1e-9)
+      throw new Error(`MP3 ${encoded.lufs} LUFS vs master ${master.lufs} (over ${tolerance} LU)`)
+    if (encoded.peak > maxPeak)
+      throw new Error(`MP3 true peak ${encoded.peak} dBTP > ${maxPeak} (master ${master.peak})`)
     if (bytes > ASSET_LIMITS.soundBytes)
       throw new Error(`MP3 ${bytes} bytes > ${ASSET_LIMITS.soundBytes}`)
     const c = music[0]
@@ -115,17 +131,18 @@ for (const folder of folders) {
     const staleAfter = staleTranslations({ ids: [id], templates: new Map([[id, template]]) }).length
     if (staleAfter > staleBefore)
       problems.push(`stale translations ${staleBefore} -> ${staleAfter}`)
+    if (staleAfter) console.warn(`  note ${id}: ${staleAfter} stale translation item(s), as before`)
     if (problems.length) throw new Error(problems.join('; '))
     if (!dry) {
       copyFileUnshared(mp3, join(PICTURES, `${id}.mp3`))
       writeFileSync(file, next)
     }
     console.log(
-      `${dry ? 'checked' : 'imported'} ${folder} -> ${id}: ${(bytes / 1000).toFixed(0)} KB, ${encoded} LUFS (master ${master}), ${c.duration} ms, replaced ${JSON.parse(text).audio?.length ?? 0} clip(s)`,
+      `${dry ? 'checked' : 'imported'} ${folder} -> ${id}: ${(bytes / 1000).toFixed(0)} KB, ${encoded.lufs} LUFS / ${encoded.peak} dBTP (master ${master.lufs} / ${master.peak}), ${c.duration} ms, untouched, replaced ${JSON.parse(text).audio?.length ?? 0} clip(s)`,
     )
   } catch (err) {
     failed++
-    console.error(`FAIL ${folder}: ${err instanceof Error ? err.message : err}`)
+    console.error(`HELD ${folder}: ${err instanceof Error ? err.message : err}`)
   }
 }
 if (failed) process.exit(1)
