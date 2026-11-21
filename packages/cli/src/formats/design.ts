@@ -338,7 +338,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
     ...groupExamples(catalog, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov): the image becomes a video element in its box (fills a slot).`,
+    `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov), in addElement as in updateElement: the image becomes a video element (media, kind video, with the file's length) in its box (fills a slot), embedded in the .glad (about 4/3 of the file); design check reports each clip.`,
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
     ...(group
       ? []

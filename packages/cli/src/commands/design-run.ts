@@ -51,6 +51,7 @@ import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
+import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -227,7 +228,10 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),
     })
-    return 'failure' in r ? { failure: r.failure } : { ok: r }
+    if ('failure' in r) return { failure: r.failure }
+    // a video file the ops added gets its length, as Insert › Video reads it (video.md 11)
+    await fillMediaLengths(r.doc)
+    return { ok: r }
   } catch (err) {
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
     if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)

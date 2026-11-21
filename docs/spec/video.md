@@ -1913,6 +1913,21 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
   - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
     video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
     applying a template to kept content still drops an unused slot (`keep/fill.ts`).
+- **Clips from outside** (owner-approved 2026-11-21, from the hybrid-film experiment): a
+  shot made elsewhere (an MP4 from another tool) goes into a video as the video element
+  Insert › Video makes.
+  - **Ops.** `addElement` with an image whose `src` is a video (a `data:video/…` URL; in
+    the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) adds a video element from the
+    start, as `updateElement` turns an image into one (Slots, above): `type: 'media'`,
+    `kind: 'video'`, its box, name and effects; `setMediaClip` takes it in the same batch.
+    The CLI gives each clip without a length its file's (`duration`, ms), as Insert ›
+    Video reads it on import, from the container by the export's own reader
+    (`media/probe.ts`, Mediabunny, nothing decoded). No poster: the CLI decodes no frames.
+  - **Storage.** The format holds a clip only inside the `.glad`, as a data URL (about 4/3
+    of the file's size), as Insert › Video stores it; there is no second format.
+  - Acceptance (`agent/video-media.test.ts`, `packages/cli/tests/design-video-media.test.ts`):
+    `addElement with a video src makes a video element`, `a video file path in addElement
+is a video element with its length`.
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
