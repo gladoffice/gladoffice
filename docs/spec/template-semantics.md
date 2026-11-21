@@ -1024,6 +1024,7 @@ Website & App share it.
     way (owner decision, 2026-11-10): its label and border take the danger colour, not a
     filled red button, in both themes; "Apply to every slide" keeps its look
     (`a destructive choice that is not the default shows the danger colour without a fill`).
+  - "New file" (owner request, 2026-11-21), right below it: see below.
 - **The choice in Design and Website & App:** a design, website or app with content asks
   the same about a template of its kind:
   - "Apply to every page", hint "Keeps your content" (the default; only when the
@@ -1035,12 +1036,26 @@ Website & App share it.
     label and border take the danger colour, not a filled red button, in both themes
     (`a destructive choice that is not the default shows the danger colour without a fill`).
 
+  - "New file" (owner request, 2026-11-21), right below "Replace the whole design":
+    see below.
+
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).
 
+- **New file** (owner request, 2026-11-21): in all four editors (Design, Slides, Website &
+  App, Video) the dialog's last choice, directly below the one that replaces the whole
+  document, opens the template as a new document in a new tab, as New from template makes
+  it (`docFromTemplate`, through the host's `openNew`), in the language chosen in the
+  dialog; the open document is left as it is. A video template's library music is
+  rendered into the new file first. Without a host that opens new documents the choice
+  is not offered. Tests: `New file opens the template as a new document and leaves this
+one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
+- **A video** (owner decision, 2026-11-21) never keeps content: another video template's
+  scenes, timing and music do not fit the user's. Its dialog has only "Replace the whole
+  design" (the default) and "New file" (video.md, 1).
 - **The template's language** (owner request, 2026-11-02): the choices that bring the
   template's own text in ("Replace the current page", "Add as new pages", "Replace the
-  whole design", and in a deck "Add as new pages" and "Use the template's sample
+  whole design", "New file", and in a deck "Add as new pages" and "Use the template's sample
   content") come with a Language list right above them, grouped with them under a
   divider. It is the preview's list (shell.md, Preview language; `templateLanguages`):
   the template's own language marked "(original)" (both Chinese scripts for a Chinese

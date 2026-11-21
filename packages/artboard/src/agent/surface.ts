@@ -1287,10 +1287,12 @@ export function createArtboardAgentSurface(
           if (store.masterView)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           const doc = store.doc
-          // an untouched sample document holds no content of the user's
+          // an untouched sample document holds no content of the user's; a video takes a
+          // template whole (docs/spec/video.md, 1)
           const sample =
             input.sampleContent === true ||
             doc === sampleDoc ||
+            resolveKind(doc) === 'video' ||
             !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
             // a video's library music from the template joins once rendered, as with New

@@ -205,8 +205,9 @@ video --blank 9:16` still names a turned ratio.
   none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
   shelf and the gallery open a template of these categories as a video, and show them only
   while `FEATURE_VIDEO` is on (architecture.md, Feature switches).
-  Taking a template keeps a design a design and a video a video (as a deck stays a deck),
-  and keeping content works between the two. The AI's template search for kind `video`
+  Taking a template keeps a design a design and a video a video (as a deck stays a deck).
+  A video never keeps its content in a template (owner decision, 2026-11-21): see
+  Keeping content below. The AI's template search for kind `video`
   finds the video categories only; for kind `design` it finds none of them.
 - **Every template of these categories moves** (owner decision, 2026-11-14): a Story
   without animation gets its `motion` from Auto-animate (the family choreographer,
@@ -237,8 +238,18 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
     was undone before it arrived, or another template was applied since (a token from
     `templateApplied`, `editor.amendFrom`); the document is then unsaved.
-  - **Keeping content**: the document's own audio and captions stay; the template's are
-    not added.
+  - **Keeping content**: a video does not keep its content in a template (owner
+    decision, 2026-11-21): another template's scenes, timing and music do not fit it. A
+    video with content asks "Use this template" with two choices only: "Replace the whole
+    design" (the default) and "New file" (the template in a new tab, template-semantics.md,
+    New file); an empty video takes the template at once. The in-app agent's
+    `apply_template` and the CLI's `design apply-template` take a template whole into a
+    video (`keepsContent` is false for a video; the agent asks before replacing the user's
+    video, as for `sampleContent: true`). Tests: `a video's Use this template dialog offers
+only Replace the whole design and New file` (`components/panels/templates.test.ts`),
+    `apply_template takes a template whole into a video with content`
+    (`agent/surface-templates.test.ts`), `apply-template takes a template whole into a
+video with content` (`packages/cli/tests/design-video.test.ts`).
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
     `design_apply_template`) take a template's sound effects and captions the same way, and its

@@ -811,6 +811,7 @@ export const en = {
   'Replace the current page': 'Replace the current page',
   'Add as new pages': 'Add as new pages',
   'Replace the whole design': 'Replace the whole design',
+  'New file': 'New file',
   'Changes the size to {width} × {height} px': 'Changes the size to {width} × {height} px',
   'Template applied': 'Template applied',
   'Apply to every slide': 'Apply to every slide',

@@ -434,3 +434,46 @@ it('a template replacing a video puts the playhead back at the start', async () 
   await vi.waitFor(() => expect(timeline.playhead).toBe(0))
   expect(timeline.previewing).toBe(false)
 })
+
+it('New file opens the template as a new document and leaves this one unchanged', async () => {
+  designWithContent()
+  const before = editor.doc
+  const opened: ArtboardDocument[] = []
+  const applying = chooseAndApply(posterTemplate(), undefined, (doc) => void opened.push(doc))
+  const ids = overlays.dialog?.choices.map((c) => c.id) ?? []
+  // right below the choice that replaces the whole design
+  expect(ids.slice(-2)).toEqual(['design', 'new'])
+  expect(overlays.dialog?.choices.at(-1)).toMatchObject({ label: 'New file' })
+  finishDialog('new')
+  await applying
+  expect(editor.doc).toBe(before)
+  expect(opened).toHaveLength(1)
+  expect(opened[0]!.template).toBe(posterTemplate().id)
+  expect(opened[0]!.pages[0]!.background).toBe('#fdf6e3')
+
+  // in a deck, below the deck's whole-replace choice; without a host, no New file
+  const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  deck.pages[0]!.elements = [createText({ text: 'Quarterly results' })]
+  editor.loadDoc(deck)
+  let asked = chooseAndApply(presentation(), undefined, () => {})
+  expect(overlays.dialog?.choices.map((c) => c.id).slice(-2)).toEqual(['design', 'new'])
+  finishDialog(null)
+  await asked
+  asked = chooseAndApply(presentation())
+  expect(overlays.dialog?.choices.map((c) => c.id)).not.toContain('new')
+  finishDialog(null)
+  await asked
+})
+
+it("a video's Use this template dialog offers only Replace the whole design and New file", async () => {
+  const video = { ...createDocument({ width: 1080, height: 1080 }), kind: 'video' as const }
+  video.pages[0]!.elements = [createText({ text: 'My reel' })]
+  editor.loadDoc(video)
+  const applying = chooseAndApply(template('video'), undefined, () => {})
+  expect(overlays.dialog?.choices.map((c) => c.id)).toEqual(['design', 'new'])
+  expect(overlays.dialog?.choices[0]).toMatchObject({ primary: true })
+  finishDialog(null)
+  await applying
+  // nothing of the video is kept, so no tile draws its content
+  expect(await previewPage(editor.doc, 0, template('video'))).toBeNull()
+})
