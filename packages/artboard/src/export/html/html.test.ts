@@ -247,6 +247,25 @@ describe('renderPageMarkup', () => {
     }
   })
 
+  it('a shape whose picture fill says fill covers its box on the canvas and in the HTML export', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    d.pages[0].elements = [
+      createShape({
+        id: 'card',
+        width: 400,
+        height: 200,
+        fillImage: { src: 'data:image/png;base64,AA==', mode: 'fill' },
+      }),
+    ]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const image = box.querySelector('[data-el-id="card"] pattern[id$="-picture"] image')!
+    expect(image.getAttribute('preserveAspectRatio')).toBe('xMidYMid slice')
+    expect(image.getAttribute('width')).toBe('400')
+    expect(image.getAttribute('height')).toBe('200')
+    expect(image.getAttribute('transform')).toBe('scale(0.25 0.5)')
+  })
+
   it('html export renders run spans', () => {
     const d = doc()
     const el = createText({ id: 'r', text: 'Hello world', listStyle: 'bullet' })

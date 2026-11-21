@@ -87,22 +87,30 @@ off` (E2E).
 ### Picture and texture fill (Slides P3)
 
 - **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
-  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  (`src`, `mode` fill, stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
   inside the shape's outline instead of `fill`.
-- **The Image or texture menu** (shape toolbar): Insert image (a file, stretched),
-  Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
+- **The Image or texture menu** (shape toolbar): Insert image (a file; Fill for a shape
+  without a picture, a replaced picture keeps its mode), Fill, Stretch or Tile in that
+  order (the background's labels and keys; owner decision, 2026-11-21), Transparency,
+  Remove. Shapes saved as stretch keep stretch; the agent's `setImageFill` without a mode
+  fills too. Textures are made in the fill picker's Texture
   tab (Shades and procedural textures, below); the eight fixed textures this menu had
   (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
   use them keep their pictures.
-- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
-  tiled from its top left at the tile size; the SVG export the same.
+- **Drawing:** an SVG pattern clipped to the outline: covering the shape's box from its
+  centre (Fill: `preserveAspectRatio="xMidYMid slice"` in the shape's px), stretched over
+  it, or tiled from its top left at the tile size; the canvas, HTML and SVG exports the same.
 - **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
   its scale; offsets and alignment are approx) and exports through
-  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale; Fill
+  is a stretch with a centred `a:srcRect` from the picture's pixel size against the
+  shape's box, which reads back as Fill.
 - A shape has one fill at a time: choosing a solid colour or a gradient removes a
   picture or pattern fill.
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `a picture fill draws as a pattern in the SVG export`, `a solid or
-gradient fill replaces a picture or pattern fill`.
+gradient fill replaces a picture or pattern fill`, `a shape picture offers Fill, Stretch
+and Tile in that order`, `a shape whose picture fill says fill covers its box`, `a filled
+shape picture exports as a centred srcRect crop of its box`.
 
 ### Shades and procedural textures (Design, Website & App, Slides)
 

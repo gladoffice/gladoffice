@@ -3464,6 +3464,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.picture-fill.Fill|picture covers the page",
+      "label": "Fill|picture covers the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › a shape picture offers Fill, Stretch and Tile in that order"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.picture-fill.Stretch",
       "label": "Stretch",
       "surface": "toolbar",

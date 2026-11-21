@@ -70,7 +70,7 @@
 
 ### Changed
 
-- Design `setBackground` without a picture `mode` now fills the page (`fill`), as Format Background does for a new picture; it stretched before. Shape picture fills still default to `stretch`.
+- Design `setBackground` and `setImageFill` without a picture `mode` now fill the page or shape (`fill`), as Format Background and the shape's Image or texture menu do for a new picture; they stretched before.
 - `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
 - The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.

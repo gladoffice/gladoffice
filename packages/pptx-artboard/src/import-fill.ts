@@ -52,23 +52,29 @@ export function pictureFill(
 
 /** the start of a base64 data URL's bytes: enough for a PNG or JPEG header */
 /**
- * A stretched background picture that `xml`'s (the slide's or layout's own `<p:bg>`) centred
- * `a:srcRect` crops to the slide's aspect, as GladOffice writes Fill, reads back as Fill.
+ * A stretched picture fill whose `<a:blipFill>` in `xml` (a slide's or layout's own `<p:bg>`,
+ * or a shape's XML) a centred `a:srcRect` crops to the box's aspect (`boxW` × `boxH`), as
+ * GladOffice writes Fill, reads back as Fill.
  */
-export function filledBackground(
+export function filledPicture(
   image: BackgroundImage,
   xml: string,
-  size: { cx: number; cy: number },
+  boxW: number,
+  boxH: number,
 ): BackgroundImage {
-  const rect = /<p:bg>[\s\S]*?<a:srcRect\b([^>]*)\/?>[\s\S]*?<\/p:bg>/.exec(xml)?.[1]
+  const blip = /<a:blipFill\b[\s\S]*?<\/a:blipFill>/.exec(xml)?.[0]
+  const rect = blip && /<a:srcRect\b([^>]*)\/?>/.exec(blip)?.[1]
   if (image.mode !== 'stretch' || !rect) return image
   const picture = imageSizeFromBytes(headBytes(image.src))
   if (!picture) return image
-  const want: Record<string, number | undefined> = coverCrop(picture, size.cx, size.cy)
+  const want: Record<string, number | undefined> = coverCrop(picture, boxW, boxH)
   const side = (k: string) => Number(new RegExp(`\\b${k}="(-?\\d+)"`).exec(rect)?.[1] ?? 0)
   const near = ['l', 't', 'r', 'b'].every((k) => Math.abs(side(k) - (want[k] ?? 0)) <= 500)
   return near ? { ...image, mode: 'fill' } : image
 }
+
+/** the `<p:bg>` of a slide's or layout's XML */
+export const ownBackground = (xml: string) => /<p:bg>[\s\S]*?<\/p:bg>/.exec(xml)?.[0] ?? ''
 
 function headBytes(url: string): Uint8Array {
   const b64 = url.slice(url.indexOf(',') + 1, url.indexOf(',') + 1 + 262144)

@@ -38,8 +38,8 @@ model and the editor`.
   is the default for a newly chosen background picture (Insert image, Change Background
   Picture, the image library, the agent's `setBackground` without a mode); replacing a
   picture keeps the current mode. Saved files and templates that say `stretch` keep it:
-  nothing is migrated. Shape picture fills keep Stretch and Tile in their popover; a shape
-  whose fill says `fill` draws as cover too. The canvas (and with it PNG, PDF, print,
+  nothing is migrated. Shape picture fills offer the same three choices, Fill their
+  default too (Picture and texture fill). The canvas (and with it PNG, PDF, print,
   video and the HTML export) draws Fill as `background-size: cover`, the SVG export as
   `preserveAspectRatio="xMidYMid slice"`, and PowerPoint as a stretched `a:blipFill` with
   a centred `a:srcRect` crop from the picture's pixel size against the page (or shape);

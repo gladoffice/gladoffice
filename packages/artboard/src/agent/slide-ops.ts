@@ -523,7 +523,7 @@ export function applySlideOp(
       if (op.reset) resetBackground(page)
       if (op.fill !== undefined) setBackgroundFill(page, op.fill)
       if (op.picture === null) setBackgroundPicture(page, undefined)
-      else if (op.picture) setBackgroundPicture(page, pictureOf(doc, op.picture, 'fill'))
+      else if (op.picture) setBackgroundPicture(page, pictureOf(doc, op.picture))
       if (op.hideGraphics !== undefined) hideBackgroundGraphics(page, op.hideGraphics)
       if (op.all) for (const other of doc.pages) copyBackground(page, other)
       return { op: op.op, page: page.id }

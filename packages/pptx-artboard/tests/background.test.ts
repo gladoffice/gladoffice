@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createPage } from '@gladoffice/artboard/model'
+import {
+  createDocument,
+  createPage,
+  createShape,
+  type ShapeElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -62,6 +67,39 @@ describe('filled picture backgrounds', () => {
     )
     const { doc: back } = await importPptx(bytes)
     expect(back.pages[0]!.backgroundImage).toMatchObject({ mode: 'fill', transparency: 0.25 })
+  })
+
+  it('a filled shape picture exports as a centred srcRect crop of its box', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Shape fill' })
+    doc.pages[0]!.elements = [
+      createShape({
+        id: 'card',
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 200,
+        fillImage: { src: png, mode: 'fill' },
+      }),
+      createShape({
+        id: 'flat',
+        x: 600,
+        y: 100,
+        width: 400,
+        height: 200,
+        fillImage: { src: png, mode: 'stretch' },
+      }),
+    ]
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const xml = (await openPptx(bytes)).deck.slides[0]!.elements.map((e) => e.anchor.originalXml)
+    // a square picture on a 2:1 box: the middle half of its height
+    expect(xml[0]).toMatch(
+      /<\/a:blip><a:srcRect t="25000" b="25000"\/><a:stretch>|<a:blip [^>]*\/><a:srcRect t="25000" b="25000"\/><a:stretch>/,
+    )
+    expect(xml[1]).not.toContain('<a:srcRect')
+    const { doc: back } = await importPptx(bytes)
+    const modes = back.pages[0]!.elements.map((e) => (e as ShapeElement).fillImage?.mode)
+    expect(modes).toEqual(['fill', 'stretch'])
   })
 })
 

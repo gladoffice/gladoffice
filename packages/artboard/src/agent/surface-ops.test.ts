@@ -265,7 +265,7 @@ const CASES: [string, unknown[], () => void][] = [
     () =>
       expect(el<ShapeElement>('a').fillImage).toEqual({
         src: PNG,
-        mode: 'stretch',
+        mode: 'fill',
         transparency: 0.25,
       }),
   ],
