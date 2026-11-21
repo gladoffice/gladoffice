@@ -7,6 +7,7 @@
 
 import { applyMatrix, direction } from './geometry.mjs'
 import { poseMatrices, poseValues } from './pose.mjs'
+import { isSetStyle } from './styles.mjs'
 
 /** Rows: [lo, hi] per landmark; `crotch` is the hip pivot minus 0.03 H. */
 const ROWS = {
@@ -61,6 +62,7 @@ const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFi
 
 /** The style row for this asset, or null when the rule does not apply. */
 function rowFor(m, headShare) {
+  if (isSetStyle(m.style)) return null // set styles have their own proportions (lib/styles.mjs)
   if (/^person-(child|toddler)$/.test(m.size?.class ?? '')) return null
   if (m.style === 'rounded-cartoon') return headShare >= 0.33 ? 'chibi' : 'cartoon'
   // Shaded-game is heroic, 6–7 heads (owner, 2026-11-17); a bigger head is a finding.
@@ -126,7 +128,8 @@ export function checkProportions({ m, shapes, warn }) {
         `heights as fractions of H from the ground are off the ${row} row (±${tol} H; head/H ${headShare.toFixed(3)}): ${off.join(', ')}. Fix the frame (legs, shoulders), not only the arm`,
       )
   }
-  if (Math.abs(measured.wrist - crotch) > TOLERANCE)
+  const stylised = isSetStyle(m.style) // set styles: stylised frames, no wrist-crotch or arm-frame
+  if (!stylised && Math.abs(measured.wrist - crotch) > TOLERANCE)
     warn(
       'wrist-crotch',
       `the wrist is at ${measured.wrist.toFixed(3)} H and the crotch at ${crotch.toFixed(3)} H: level within ±${TOLERANCE} H`,
@@ -134,7 +137,7 @@ export function checkProportions({ m, shapes, warn }) {
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
   const frame = ground - crotch * H - shoulder[1]
   const arm = (len(shoulder, elbow) + len(elbow, wrist)) / frame
-  if (frame > 0 && (arm < ARM_FRAME[0] || arm > ARM_FRAME[1]))
+  if (!stylised && frame > 0 && (arm < ARM_FRAME[0] || arm > ARM_FRAME[1]))
     warn(
       'arm-frame',
       `upper arm + forearm is ${arm.toFixed(2)} × the shoulder-to-crotch height; ${ARM_FRAME[0]}–${ARM_FRAME[1]}`,

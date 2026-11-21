@@ -62,6 +62,8 @@ export default {
   picturesHeading: '이미지',
   picturesText:
     'GladOffice의 이미지는 기여자들이 AI의 도움을 받아 만들며, CC0 1.0 Universal에 따라 퍼블릭 도메인으로 기증됩니다.',
+  illustrationsText:
+    'SVG 에셋 라이브러리의 인물 일러스트 중 일부는 CC0 1.0에 따라 퍼블릭 도메인으로 기증된 네 세트에서 가져왔습니다. Pablo Stanley의 Humaaans와 Open Peeps, Kenney의 Toon Characters 1과 Shape Characters입니다. 세트 제작자들에게 감사드립니다. GladOffice에서 사용할 수 있도록 이 일러스트를 개별 파츠로 다시 나누고 애니메이션용 리깅을 적용했습니다. Open Peeps의 인물은 해당 세트의 공식 색상 팔레트로 채색했습니다. 각 일러스트의 출처는 {assets}에 나와 있습니다.',
   iconsHeading: '아이콘',
   iconLibrariesText:
     '아이콘은 타사 아이콘 라이브러리에서 가져왔습니다. Phosphor Icons, Octicons 및 Fluent UI System Icons는 MIT 라이선스, Lucide는 ISC 라이선스로 제공됩니다. 각 라이선스 전문은 {notices}에 있습니다.',

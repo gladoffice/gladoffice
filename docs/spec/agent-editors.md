@@ -754,7 +754,7 @@ later ops of the batch use it`).
   - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
     `groupElements {ids, id?}` (`id`: the new group's own, unique, as `addElement` takes one, so a
     camera group is named and animated in the same batch; `arrange-ops.test.ts`: `groupElements
-    takes an optional id that later ops of the batch target`), `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
+takes an optional id that later ops of the batch target`), `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
     is refused: its group moves it), except `reorderElement`, which takes elements at any
     depth of one page: each changes its paint order among its siblings (its group's
@@ -904,7 +904,9 @@ larger run`).
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
 - **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
   build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
-  (`id`, `name`, `tags`, `animated`, `aspect`), and `svg_asset_insert {asset, id?, width?}`
+  (`id`, `name`, `tags`, `style`, `animated`, `aspect`; the four people set styles first, and
+  its description says to pick people from them first, owner decision 2026-11-21,
+  svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
   one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the

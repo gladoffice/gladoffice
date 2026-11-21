@@ -63,6 +63,8 @@ export default {
   picturesHeading: 'इमेज',
   picturesText:
     'GladOffice की इमेज इसके योगदानकर्ताओं ने AI की मदद से बनाई हैं और उन्हें CC0 1.0 Universal के तहत सार्वजनिक डोमेन को समर्पित किया गया है।',
+  illustrationsText:
+    'SVG एसेट लाइब्रेरी के कुछ पात्रों के चित्र चार ऐसे संग्रहों से लिए गए हैं जिन्हें CC0 1.0 के तहत सार्वजनिक डोमेन को समर्पित किया गया है। Humaaans और Open Peeps को Pablo Stanley ने बनाया है, और Toon Characters 1 और Shape Characters को Kenney ने। इन संग्रहों के रचनाकारों का धन्यवाद। GladOffice के लिए इन चित्रों को फिर से काटकर अलग-अलग हिस्सों में बाँटा गया और एनिमेशन के लिए रिग किया गया। Open Peeps के पात्रों को उसी संग्रह के आधिकारिक रंग पैलेट से रंगा गया है। हर चित्र का स्रोत “{assets}” में दिया गया है।',
   iconsHeading: 'आइकन',
   iconLibrariesText:
     'आइकन तीसरे पक्ष की इन आइकन लाइब्रेरी से लिए गए हैं: MIT लाइसेंस के तहत Phosphor Icons, Octicons और Fluent UI System Icons, और ISC लाइसेंस के तहत Lucide। इनके पूरे लाइसेंस “{notices}” में हैं।',

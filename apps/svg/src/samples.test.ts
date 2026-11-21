@@ -36,6 +36,7 @@ import {
   svgAssetMoves,
   type SampleTranslations,
   type SvgAsset,
+  type SvgAssetStyle,
   type SvgLibraryEntry,
   type SvgSample,
 } from './samples'
@@ -397,6 +398,28 @@ describe('sample files and gallery entries', () => {
     expect(searchSvgAssets([card, ball], 'test card')).toEqual([card])
     expect(searchSvgAssets([card, ball], 'ball bou')).toEqual([ball])
     expect(searchSvgAssets([card, ball], 'ball carte')).toEqual([])
+  })
+
+  it("a search with words lists the set styles' assets first, each group in its own order", () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const person = (id: string, style: SvgAssetStyle): SvgAsset => ({
+      ...svgAsset(
+        sample({ id, name: 'Walking woman', tags: ['woman', 'person', 'walk'], animated: false }),
+        null,
+        base,
+      ),
+      category: 'people',
+      style,
+      library: true,
+    })
+    const cut = person('people-a-flat-cut', 'flat-cut')
+    const peep = person('people-b-open-peeps', 'open-peeps')
+    const line = person('people-c-mono-line', 'mono-line')
+    const toon = person('people-d-kenney-toon', 'kenney-toon')
+    const all = [cut, peep, line, toon]
+    expect(searchSvgAssets(all, 'woman')).toEqual([peep, toon, cut, line])
+    // the whole list (no words) keeps its own order
+    expect(searchSvgAssets(all, '')).toEqual(all)
   })
 
   it('every asset says whether it moves, as its file does', async () => {

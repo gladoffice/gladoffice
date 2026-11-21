@@ -62,6 +62,8 @@ export default {
   picturesHeading: 'รูปภาพ',
   picturesText:
     'รูปภาพของ GladOffice สร้างโดยผู้มีส่วนร่วมในโครงการโดยมี AI ช่วย และอุทิศให้เป็นสาธารณสมบัติภายใต้ CC0 1.0 Universal',
+  illustrationsText:
+    'ตัวละครบางตัวในคลังแอสเซ็ต SVG เป็นภาพวาดจากสี่ชุดที่อุทิศให้เป็นสาธารณสมบัติภายใต้ CC0 1.0 ได้แก่ Humaaans และ Open Peeps ของ Pablo Stanley รวมถึง Toon Characters 1 และ Shape Characters ของ Kenney ขอขอบคุณผู้สร้างชุดภาพเหล่านี้ เราตัดแยกภาพวาดเหล่านี้ใหม่เป็นชิ้น ๆ และใส่โครงกระดูกสำหรับสร้างภาพเคลื่อนไหวเพื่อใช้ใน GladOffice ตัวละครจาก Open Peeps ลงสีด้วยชุดสีอย่างเป็นทางการของชุดภาพนี้ แหล่งที่มาของภาพวาดแต่ละภาพระบุไว้ใน{assets}',
   iconsHeading: 'ไอคอน',
   iconLibrariesText:
     'ไอคอนมาจากไลบรารีไอคอนของบุคคลที่สาม ได้แก่ Phosphor Icons, Octicons และ Fluent UI System Icons ภายใต้สัญญาอนุญาต MIT และ Lucide ภายใต้สัญญาอนุญาต ISC สัญญาอนุญาตฉบับเต็มของไลบรารีเหล่านี้อยู่ใน{notices}',

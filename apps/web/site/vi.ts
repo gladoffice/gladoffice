@@ -65,6 +65,8 @@ export default {
   picturesHeading: 'Hình ảnh',
   picturesText:
     'Hình ảnh của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI và được đưa vào phạm vi công cộng theo CC0 1.0 Universal.',
+  illustrationsText:
+    'Một số nhân vật trong thư viện tài nguyên SVG là hình vẽ từ bốn bộ sưu tập được đưa vào phạm vi công cộng theo CC0 1.0. Đó là Humaaans và Open Peeps của Pablo Stanley, cùng với Toon Characters 1 và Shape Characters của Kenney. Xin cảm ơn các tác giả. Để sử dụng trong GladOffice, các hình vẽ được cắt lại thành từng bộ phận riêng và gắn khung xương để tạo hoạt ảnh. Các nhân vật Open Peeps được tô màu bằng bảng màu chính thức của bộ sưu tập này. Nguồn của từng hình vẽ được ghi trong {assets}.',
   iconsHeading: 'Biểu tượng',
   iconLibrariesText:
     'Các biểu tượng được lấy từ các thư viện biểu tượng của bên thứ ba: Phosphor Icons, Octicons và Fluent UI System Icons theo giấy phép MIT, và Lucide theo giấy phép ISC. Toàn văn giấy phép của các thư viện này có trong {notices}.',

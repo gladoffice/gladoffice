@@ -88,6 +88,10 @@ const labels = {
     'mono-line': 'Mono-line',
     'rounded-cartoon': 'Rounded cartoon',
     'shaded-game': 'Shaded game',
+    humaaans: 'Humaaans',
+    'open-peeps': 'Open Peeps',
+    'kenney-toon': 'Kenney Toon',
+    'kenney-shape': 'Kenney Shape',
     pixel: 'Pixel art',
   },
   categories: {
@@ -188,13 +192,11 @@ describe('the SVG assets picker', () => {
 
     const { view, shown, entries, rail } = await picker([ball, bell, worker, dog, lamp])
     const style = view.getByRole('combobox', { name: 'Style' })
+    // only the styles the assets have
     expect([...style.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual([
       'All styles',
       'Flat cut-paper',
       'Mono-line',
-      'Rounded cartoon',
-      'Shaded game',
-      'Pixel art',
     ])
     // a style hides the samples, which have none
     await fireEvent.change(style, { target: { value: 'flat-cut' } })
@@ -208,6 +210,21 @@ describe('the SVG assets picker', () => {
     expect(shown()).toEqual([ball.id, worker.id, dog.id])
     expect(entries(rail()!)).toMatchObject({ All: 3, Objects: 1, Symbols: 0, People: 1 })
     expect(view.getByText('3 assets')).toBeTruthy()
+  })
+
+  it('the style select offers only the styles the assets have', async () => {
+    const peep = asset('people-hijab-woman-open-peeps', 'Hijab woman', 'people', {
+      library: true,
+      style: 'open-peeps',
+      rig: 'humanoid-v1',
+    })
+    const { view } = await picker([ball, peep, worker])
+    const style = view.getByRole('combobox', { name: 'Style' })
+    expect([...style.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual([
+      'All styles',
+      'Flat cut-paper',
+      'Open Peeps',
+    ])
   })
 
   it('search matches names and tags in the interface language and English', async () => {

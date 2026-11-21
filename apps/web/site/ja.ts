@@ -64,6 +64,8 @@ export default {
   picturesHeading: '画像',
   picturesText:
     'GladOfficeの画像は、貢献者がAIの支援を受けて作成し、CC0 1.0 Universalに基づいてパブリックドメインに提供しています。',
+  illustrationsText:
+    'SVG素材ライブラリに収録されている人物イラストの一部は、CC0 1.0に基づいてパブリックドメインに提供された4つのセットに由来します。Pablo Stanleyの「Humaaans」と「Open Peeps」、Kenneyの「Toon Characters 1」と「Shape Characters」です。作者の皆さんに感謝します。イラストはGladOffice向けにパーツに切り分け直し、アニメーション用のリグを設定しました。Open Peepsの人物には同セットの公式カラーパレットで色を付けました。各イラストの出典は{assets}に記載されています。',
   iconsHeading: 'アイコン',
   iconLibrariesText:
     'アイコンには、サードパーティー製アイコンライブラリのPhosphor Icons、Octicons、Fluent UI System Icons（MITライセンス）とLucide（ISCライセンス）を使用しています。ライセンス全文は{notices}に記載されています。',

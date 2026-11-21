@@ -206,6 +206,10 @@
                 'mono-line': t('svgAssetsStyleMonoLine'),
                 'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
                 'shaded-game': t('svgAssetsStyleShadedGame'),
+                humaaans: t('svgAssetsStyleHumaaans'),
+                'open-peeps': t('svgAssetsStyleOpenPeeps'),
+                'kenney-toon': t('svgAssetsStyleKenneyToon'),
+                'kenney-shape': t('svgAssetsStyleKenneyShape'),
                 pixel: t('svgAssetsStylePixel'),
               },
               categories: {

@@ -59,6 +59,8 @@ export default {
   picturesHeading: '图片',
   picturesText:
     'GladOffice的图片由其贡献者借助AI制作，并依照CC0 1.0通用公共领域贡献声明捐献至公共领域。',
+  illustrationsText:
+    'SVG素材库中的部分人物插图来自依照CC0 1.0捐献至公共领域的四套作品，分别是Pablo Stanley创作的Humaaans和Open Peeps，以及Kenney创作的Toon Characters 1和Shape Characters。感谢这些作品的作者。为在GladOffice中使用，我们将这些插图重新拆分为独立部件，并进行了骨骼绑定。Open Peeps的人物采用该系列的官方调色板上色。每幅插图的来源均列于{assets}。',
   iconsHeading: '图标',
   iconLibrariesText:
     '图标来自第三方图标库：Phosphor Icons、Octicons和Fluent UI System Icons采用MIT许可证，Lucide采用ISC许可证。完整许可证见{notices}。',

@@ -63,6 +63,8 @@ export default {
   picturesHeading: 'Obrázky',
   picturesText:
     'Obrázky GladOffice vytvářejí jeho přispěvatelé s pomocí AI a uvolňují je jako volná díla podle CC0 1.0 Universal.',
+  illustrationsText:
+    'Některé postavy v knihovně SVG grafik jsou kresby ze čtyř sad uvolněných jako volná díla podle CC0 1.0. Sady Humaaans a Open Peeps vytvořil Pablo Stanley, sady Toon Characters 1 a Shape Characters vytvořil Kenney. Děkujeme jejich autorům. Pro GladOffice byly kresby znovu rozděleny na samostatné části a opatřeny kostrou pro animaci. Postavy ze sady Open Peeps byly vybarveny její oficiální paletou barev. Zdroj každé kresby je uveden v dokumentu {assets}.',
   iconsHeading: 'Ikony',
   iconLibrariesText:
     'Ikony pocházejí z knihoven ikon třetích stran: Phosphor Icons, Octicons a Fluent UI System Icons pod licencí MIT a Lucide pod licencí ISC. Úplné znění jejich licencí je v dokumentu {notices}.',

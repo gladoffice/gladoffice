@@ -153,6 +153,9 @@ const creditDestinations = [
   ['Lucide', 'https://lucide.dev/'],
   ['ISC', 'https://opensource.org/license/isc-license-txt'],
   ['three.js', 'https://threejs.org/'],
+  ['Humaaans', 'https://www.humaaans.com/'],
+  ['Open Peeps', 'https://www.openpeeps.com/'],
+  ['Kenney', 'https://kenney.nl/'],
   ['OpenScore', 'https://github.com/OpenScore'],
   ['PDMX', 'https://github.com/pnlong/PDMX'],
   ['Mutopia', 'https://www.mutopiaproject.org/'],
@@ -1095,6 +1098,10 @@ describe('site pages', () => {
         'Lucide',
         'ISC',
         'three.js',
+        'Humaaans',
+        'Open Peeps',
+        'Pablo Stanley',
+        'Kenney',
         'OpenScore',
         'PDMX',
         'Mutopia',
@@ -1128,6 +1135,9 @@ describe('site pages', () => {
     expect(html).toContain('not as recordings')
     expect(html).toContain('synthesis parameters defined in code')
     expect(html).toContain('SIL Open Font License')
+    // the people sets of the SVG asset library (svg-asset-library.md, 14 Credits)
+    expect(html).toContain('re-cut and rigged for GladOffice')
+    expect(html).toContain('coloured with its official palette')
   })
 
   it('About points to Licences instead of repeating licence details', () => {

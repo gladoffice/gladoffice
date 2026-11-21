@@ -64,6 +64,8 @@ export default {
   picturesHeading: 'Imágenes',
   picturesText:
     'Los colaboradores de GladOffice crean sus imágenes con ayuda de la IA y las dedican al dominio público bajo CC0 1.0 Universal.',
+  illustrationsText:
+    'Algunos personajes de la biblioteca de recursos SVG son dibujos de cuatro colecciones dedicadas al dominio público bajo CC0 1.0. Se trata de Humaaans y Open Peeps, de Pablo Stanley, y de Toon Characters 1 y Shape Characters, de Kenney. Gracias a sus autores. Para GladOffice, los dibujos se volvieron a recortar en piezas separadas y se les añadió un esqueleto de animación. Las figuras de Open Peeps se colorearon con la paleta oficial de esa colección. La fuente de cada dibujo figura en {assets}.',
   iconsHeading: 'Iconos',
   iconLibrariesText:
     'Los iconos proceden de bibliotecas de iconos de terceros: Phosphor Icons, Octicons y Fluent UI System Icons bajo la licencia MIT, y Lucide bajo la licencia ISC. Sus licencias completas se encuentran en {notices}.',

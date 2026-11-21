@@ -194,7 +194,11 @@ The app's own routes are hash routes, so they never reach it.
 `licenses.html`, `zh/licenses.html` and generated `zh-TW/licenses.html` use the same
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (MIT, LICENSE and repository), ownership of users' files,
-additional permission, templates, pictures (CC0), icons (Phosphor Icons, Octicons and Fluent UI
+additional permission, templates, pictures (CC0; and the people of the SVG asset library's
+four set styles credited to their CC0 sets, Humaaans and Open Peeps by Pablo Stanley and
+Toon Characters 1 and Shape Characters by Kenney, as "re-cut and rigged for GladOffice",
+Open Peeps also "coloured with its official palette", with a link to the asset modification
+record; owner decision 2026-11-21, svg-asset-library.md 14), icons (Phosphor Icons, Octicons and Fluent UI
 System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
 upstream and third-party credits, source offers, trademarks and copyright contact.
