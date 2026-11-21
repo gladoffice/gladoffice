@@ -517,6 +517,8 @@ summary.bar-menu-button::-webkit-details-marker {
   position: relative;
 }
 .bar-submenu {
+  /* its max height (here and from bar-menu.ts) holds its padding and border too */
+  box-sizing: border-box;
   top: -7px;
   inset-inline-end: calc(100% + 6px);
   z-index: 41;
