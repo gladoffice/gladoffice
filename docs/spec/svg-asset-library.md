@@ -1120,6 +1120,21 @@ document opened from an asset (section 11):
 - Every export draws the elements as it draws shapes and groups today. PowerPoint gets one
   freeform per shape, in draw order, with its colours, gradient and alpha: its export
   flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.
+- **Pieces of one path** (2026-11-22): every renderer fills a shape's path as SVG does
+  (`nonzero` unless `fillRule` is `evenodd`), so where two pieces of one path overlap and
+  run in opposite directions the overlap is a hole. The converter keeps one shape per SVG
+  shape, so an inserted asset draws exactly as in the SVG Vector editor. A template
+  generator that joins several shapes of one style into one path must turn each joined
+  shape (all its pieces) to run the way the first one runs, or a bun ellipse and the hair
+  it overlaps leave a hole. Templates joined without that are repaired with `bun
+  packages/templates/tools/fix-winding.ts [--write] [ids]`: a piece of a filled `nonzero`
+  path that lies inside no other piece and overlaps another such piece runs the way the
+  largest piece of its overlapping group runs (`unitedWinding`,
+  `packages/artboard/src/utils/winding.ts`); a piece inside another turns with it, so a
+  ring stays a ring. The repair is a heuristic for joined shapes, not a rule for every
+  path: one SVG path may cut a notch through its own edge on purpose (the monstera leaf's
+  splits), so the tool runs on the templates it names (or all of them, reviewed with
+  before and after frames), never inside a renderer or on insert.
 
 ## 14. Import into the library (owner, 2026-11-17)
 
@@ -1597,7 +1612,12 @@ it`, `a colour set by hand drops the shape's swatch reference`, `a part keeps it
 Custom motion step turns it about the pivot`, `the asset group keeps the rig with each
 bone's parent, pivot and end`, `two assets with the same gradient id keep their own
 colours`, `the converter loads only when an asset is inserted`
-(check-web-build budgets unchanged); (`packages/pptx-artboard/tests`) `an inserted asset
+(check-web-build budgets unchanged); pieces of one path
+(`packages/artboard/src/utils/winding.test.ts`) `two overlapping pieces that run opposite ways
+fill their overlap`, `a piece inside another stays a hole`, `a ring inside a turned piece
+turns with it and stays a hole`, `pieces that do not overlap and evenodd paths are left as
+they are`, `a second run turns nothing`; (`packages/templates/src/fix-winding.test.ts`) `the
+chemist's hair fills where the bun overlaps it`; (`packages/pptx-artboard/tests`) `an inserted asset
 exports as freeforms in draw order`; E2E
 `e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
 swatch`.
