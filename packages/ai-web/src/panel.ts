@@ -32,6 +32,9 @@ import { en, type AiPanelKey } from './locales/en'
 import { aiSettingsStrings, providerProblemKey } from './provider-problems'
 import { testConnection } from './provider-test'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import type { AgentHost } from '@gladoffice/platform'
+import { ACP_AGENTS } from './acp-agents'
+import { probeAcpAgent, renderAcpStatus } from './acp-settings'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
@@ -70,6 +73,7 @@ const CHOICES: readonly Choice[] = [
   'deepseek',
   'openrouter',
   'custom',
+  'acp',
 ]
 /** Brand names, shown as written (never translated). */
 const NAMES: Partial<Record<Choice, string>> = {
@@ -105,6 +109,11 @@ export interface AiPanelOptions {
    * UI consistency).
    */
   formStyles?: string
+  /**
+   * The agent host a local agent would run on now (the desktop app's or the browser
+   * extension's), for the Status line's probe; undefined without one (docs/spec/ai-acp.md).
+   */
+  agentHost?: () => AgentHost | undefined
 }
 
 export async function mountAiPanel(
@@ -133,6 +142,7 @@ export async function mountAiPanel(
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
+    .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
   </style>
   <details open><summary>${h('settingsSummary')}</summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
@@ -140,9 +150,12 @@ export async function mountAiPanel(
     <label>${h('provider')}<select id="provider"></select></label>
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
     <p id="provider-help" class="muted"></p>
-    <label>${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
+    <label id="acp-agent-label" hidden>${h('acpAgent')}<select id="acp-agent"></select></label>
+    <label id="acp-command-label" hidden>${h('acpCommand')}<input id="acp-command" autocomplete="off" spellcheck="false" dir="ltr" placeholder="qodercli --acp"><span class="muted" style="display:block">${h('acpTermsNote')}</span></label>
+    <div id="acp-status" class="acp-status" hidden></div>
+    <label id="model-label">${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
     <datalist id="models"></datalist>
-    <label>${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
+    <label id="key-label">${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
     <label id="thinking-label" hidden>${h('thinkingMode')}<select id="thinking"><option value="auto">${h('thinkingAuto')}</option><option value="on">${h('thinkingOn')}</option><option value="off">${h('thinkingOff')}</option></select><span class="muted" style="display:block">${h('thinkingModeNote')}</span></label>
     <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}<span class="muted" style="display:block">${h('picturesNote')}</span></label>
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
@@ -172,6 +185,8 @@ export async function mountAiPanel(
   const remember = get<HTMLInputElement>('remember')
   const thinking = get<HTMLSelectElement>('thinking')
   const pictures = get<HTMLInputElement>('pictures')
+  const acpAgentSelect = get<HTMLSelectElement>('acp-agent')
+  const acpCommand = get<HTMLInputElement>('acp-command')
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
   // the hosts this page may connect to, where it is narrowed (the web; architecture.md,
@@ -237,11 +252,34 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
+  // the mobile app has no agent host (docs/spec/ai-acp.md, Settings)
   for (const id of CHOICES) {
+    if (id === 'acp' && isMobileAi()) continue
     const option = document.createElement('option')
     option.value = id
-    option.textContent = NAMES[id] ?? t('customProvider')
+    option.textContent = NAMES[id] ?? t(id === 'acp' ? 'localAgent' : 'customProvider')
     provider.append(option)
+  }
+  for (const agent of ACP_AGENTS) {
+    const option = document.createElement('option')
+    option.value = agent.id
+    option.textContent = agent.id === 'custom' ? t('acpCustomAgent') : agent.name
+    acpAgentSelect.append(option)
+  }
+  /** Probe the chosen agent's command and show the answer (the Status line). */
+  let probeRevision = 0
+  const probe = async () => {
+    const revision = ++probeRevision
+    const box = get('acp-status')
+    if (provider.value !== 'acp') return
+    renderAcpStatus(box, 'checking', t)
+    const status = await probeAcpAgent(
+      options.agentHost?.(),
+      acpAgentSelect.value,
+      acpCommand.value,
+      !isDesktopAi(),
+    )
+    if (revision === probeRevision && provider.value === 'acp') renderAcpStatus(box, status, t)
   }
   /** The model suggestions: the preset's, then any the provider listed in a test. */
   const suggest = (listed: string[] = []) => {
@@ -260,9 +298,18 @@ export async function mountAiPanel(
   const updateHelp = () => {
     const choice = provider.value as Choice
     get('provider-help').textContent = t(`help_${choice}`)
+    // a local agent has no model, key, Thinking or pictures
+    const local = choice === 'acp'
+    get('model-label').hidden = local
+    get('key-label').hidden = local
+    model.required = key.required = !local
+    get('acp-agent-label').hidden = !local
+    get('acp-command-label').hidden = !local || acpAgentSelect.value !== 'custom'
+    get('acp-status').hidden = !local
     get('endpoint-label').hidden = choice !== 'custom'
     get('pictures-label').hidden = providerOf(choice) !== 'custom'
-    get('thinking-label').hidden = !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
+    get('thinking-label').hidden =
+      local || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
   try {
     const saved = await getConfiguration()
@@ -275,6 +322,8 @@ export async function mountAiPanel(
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
+      if (saved.agent) acpAgentSelect.value = saved.agent
+      acpCommand.value = saved.command ?? ''
     }
   } catch {
     status.textContent = t('storageUnavailable')
@@ -288,13 +337,20 @@ export async function mountAiPanel(
   suggest()
   updateHelp()
   showInstructionsSection()
+  void probe()
   // The key the user typed stays: only the model belongs to the provider.
   provider.addEventListener('change', () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
     suggest()
     updateHelp()
+    void probe()
   })
+  acpAgentSelect.addEventListener('change', () => {
+    updateHelp()
+    void probe()
+  })
+  acpCommand.addEventListener('change', () => void probe())
   endpoint.addEventListener('input', updateHelp)
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
@@ -304,19 +360,33 @@ export async function mountAiPanel(
   // a preset's address is its own (its field is hidden: a preset picked before the
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
-  const formConfiguration = (): AiConfiguration => ({
-    provider: providerOf(provider.value as Choice),
-    apiKey: key.value,
-    model: model.value,
-    remember: remember.checked,
-    ...(provider.value === 'anthropic' || provider.value === 'openai' || provider.value === 'gemini'
-      ? {}
-      : { baseUrl: baseUrl() }),
-    ...(thinking.value !== 'auto' && isDeepSeekEndpoint(baseUrl())
-      ? { thinking: thinking.value === 'on' }
-      : {}),
-    ...(providerOf(provider.value as Choice) === 'custom' ? { pictures: pictures.checked } : {}),
-  })
+  const formConfiguration = (): AiConfiguration =>
+    provider.value === 'acp'
+      ? {
+          provider: 'acp',
+          apiKey: '',
+          model: '',
+          agent: acpAgentSelect.value,
+          ...(acpAgentSelect.value === 'custom' ? { command: acpCommand.value } : {}),
+          remember: remember.checked,
+        }
+      : {
+          provider: providerOf(provider.value as Choice),
+          apiKey: key.value,
+          model: model.value,
+          remember: remember.checked,
+          ...(provider.value === 'anthropic' ||
+          provider.value === 'openai' ||
+          provider.value === 'gemini'
+            ? {}
+            : { baseUrl: baseUrl() }),
+          ...(thinking.value !== 'auto' && isDeepSeekEndpoint(baseUrl())
+            ? { thinking: thinking.value === 'on' }
+            : {}),
+          ...(providerOf(provider.value as Choice) === 'custom'
+            ? { pictures: pictures.checked }
+            : {}),
+        }
   let settingsRevision = 0
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
@@ -349,6 +419,12 @@ export async function mountAiPanel(
     status.textContent = t('testing')
     button.disabled = true
     try {
+      // a local agent's test only looks the command up (docs/spec/ai-acp.md, Settings)
+      if (provider.value === 'acp') {
+        status.textContent = ''
+        await probe()
+        return
+      }
       const configuration = formConfiguration()
       const warning = blocked(configuration)
       if (warning) {

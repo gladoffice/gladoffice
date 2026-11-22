@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
+  AiConfigurationError,
   isDeepSeekEndpoint,
   isDesktopAi,
   modelReadsPictures,
@@ -225,6 +226,8 @@ export function buildRequest(
   stream = false,
 ): { url: string; headers: Record<string, string>; body: Json } {
   const config = validateConfiguration(input)
+  // a local agent is not a provider endpoint: nothing is sent anywhere (docs/spec/ai-acp.md)
+  if (config.provider === 'acp') throw new AiConfigurationError('provider')
   // A caller's limit is sent as given; otherwise room for reasoning and long tool
   // arguments (docs/spec/ai.md, Output limit).
   const deepseekLimit =

@@ -4,6 +4,7 @@ import type { AgentDomain } from '@gladoffice/platform'
 import type { AiConfiguration } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
+import { acpAgent, agentCommand } from './acp-agents'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
 /** The desktop app's keychain entry for the remembered configuration, keys included. */
@@ -191,7 +192,18 @@ export function visionSibling(configuration: AiConfiguration): AiConfiguration |
 }
 
 export type AiConfigurationProblem =
-  'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
+  | 'provider'
+  | 'key'
+  | 'model'
+  | 'modelSpaces'
+  | 'baseUrl'
+  | 'ipv6'
+  | 'https'
+  | 'endpointParts'
+  | 'agent'
+  | 'command'
+/** The longest command line a custom local agent may have (`agent_start`'s limit). */
+const MAX_AGENT_COMMAND = 1024
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
@@ -201,6 +213,25 @@ export class AiConfigurationError extends Error {
 }
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (!PROVIDERS.includes(value.provider)) throw new AiConfigurationError('provider')
+  // a local agent has no key or model: its own login pays (docs/spec/ai-acp.md, Settings)
+  if (value.provider === 'acp') {
+    const agent = acpAgent(value.agent)
+    if (!agent) throw new AiConfigurationError('agent')
+    const command = typeof value.command === 'string' ? value.command.trim() : ''
+    if (
+      agent.id === 'custom' &&
+      (command.length > MAX_AGENT_COMMAND || !agentCommand('custom', command))
+    )
+      throw new AiConfigurationError('command')
+    return {
+      provider: 'acp',
+      apiKey: '',
+      model: '',
+      agent: agent.id,
+      ...(agent.id === 'custom' ? { command } : {}),
+      remember: value.remember === true,
+    }
+  }
   if (!value.apiKey.trim()) throw new AiConfigurationError('key')
   if (!value.model.trim()) throw new AiConfigurationError('model')
   if (/\s/.test(value.model.trim())) throw new AiConfigurationError('modelSpaces')
