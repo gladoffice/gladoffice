@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The most-used slides ops through `slides apply` (the command slides_apply runs), each read
 // back from the saved deck (docs/testing/coverage/ai-design.json, slides-op.*).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { TextElement } from '@gladoffice/pptx-engine'
 import { applyOk, applyOps, businessDeck, model, named, part, readDeck } from './slides-ops-helpers'
@@ -166,16 +167,32 @@ describe('slides ops: fill, outline and text format', () => {
 })
 
 describe('slides ops: text, background, theme, size and layout', () => {
-  // BUG: the op guide (pptx-ops prompts/ops/slide.md) says identical settings fail with
-  // "nothing changed", but the engine removes and re-adds the placeholders, so it always
-  // reports a change; the batch succeeds and rewrites every slide
-  it.fails(
+  it(
     'applyHeaderFooter refuses settings that are already in place',
     async () => {
       const { file } = businessDeck()
       const op = { op: 'applyHeaderFooter', settings: { footer: 'Acme', slideNum: true } }
       await applyOk(file, [op])
-      expect((await applyOps(file, [op])).code).not.toBe(0)
+      const before = readFileSync(file)
+      const result = await applyOps(file, [op])
+      expect(result.code).toBe(1)
+      expect(result.json.detail.failures[0].message).toContain('nothing changed')
+      expect(readFileSync(file).equals(before)).toBe(true)
+    },
+    T,
+  )
+
+  it(
+    'applyHeaderFooter changes the date mode even when its text stays the same',
+    async () => {
+      const { file } = businessDeck()
+      const op = { op: 'applyHeaderFooter', settings: { date: '2026-11-22', dateAuto: true } }
+      await applyOk(file, [{ ...op, settings: { ...op.settings, dateAuto: false } }])
+      await applyOk(file, [op])
+      expect(await part(file, 'ppt/slides/slide5.xml')).toContain('type="datetime1"')
+      const result = await applyOps(file, [op])
+      expect(result.code).toBe(1)
+      expect(result.json.detail.failures[0].message).toContain('nothing changed')
     },
     T,
   )
