@@ -20,11 +20,13 @@ const { version } = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8')) 
   version: string
 }
 
-it('extension manifests ask only for nativeMessaging and gladoffice.com', () => {
+it('extension manifests ask only for nativeMessaging, storage and gladoffice.com', () => {
   for (const target of ['chrome', 'firefox'] as const) {
     const store = manifest(target, { version, dev: false }) as Record<string, unknown>
     expect(store.manifest_version).toBe(3)
-    expect(store.permissions).toEqual(['nativeMessaging'])
+    // storage: the options page's local agent settings (docs/spec/ai-acp.md)
+    expect(store.permissions).toEqual(['nativeMessaging', 'storage'])
+    expect(store.options_ui).toEqual({ page: 'options.html', open_in_tab: true })
     expect(store).not.toHaveProperty('host_permissions')
     expect(store).not.toHaveProperty('optional_permissions')
     expect(store).not.toHaveProperty('optional_host_permissions')
@@ -38,7 +40,7 @@ it('extension manifests ask only for nativeMessaging and gladoffice.com', () => 
     expect(PAGE_MATCHES).toEqual(['https://gladoffice.com/*'])
 
     const dev = manifest(target, { version, dev: true }) as Record<string, unknown>
-    expect(dev.permissions).toEqual(['nativeMessaging'])
+    expect(dev.permissions).toEqual(['nativeMessaging', 'storage'])
     expect((dev.content_scripts as { matches: string[] }[])[0]!.matches).toEqual([
       ...PAGE_MATCHES,
       ...DEV_PAGE_MATCHES,
@@ -111,7 +113,7 @@ describe('the build', () => {
         .map(([, data]) => strFromU8(data))
         .join('\n')
       expect(text).not.toMatch(/localhost|127\.0\.0\.1/)
-      for (const name of ['background.js', 'content.js', 'popup.js']) {
+      for (const name of ['background.js', 'content.js', 'popup.js', 'options.js']) {
         const code = strFromU8(files[name]!)
         // one plain script: no modules, no remote code, no eval
         expect(code, name).not.toMatch(/^\s*(import|export)\s/m)
@@ -120,6 +122,7 @@ describe('the build', () => {
         )
       }
       expect(strFromU8(files['popup.html']!)).not.toMatch(/<script>|https?:/)
+      expect(strFromU8(files['options.html']!)).not.toMatch(/<script>|https?:/)
       const locales = Object.keys(files)
         .filter((path) => path.startsWith('_locales/'))
         .map((path) => path.split('/')[1])

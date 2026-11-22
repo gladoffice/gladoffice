@@ -165,7 +165,6 @@ export default {
   copyCommand: '복사',
   commandCopied: '복사됨',
   error_agent: '로컬 에이전트를 선택하세요.',
-  error_command: '에이전트를 시작하는 명령어를 입력하세요.',
   acpProblem_noHost:
     '로컬 에이전트를 사용하려면 GladOffice 브라우저 확장 프로그램과 커넥터 또는 데스크톱 앱이 필요합니다. AI 설정을 확인하세요.',
   acpProblem_notFound:
@@ -177,4 +176,27 @@ export default {
   acpProblem_exited: '에이전트가 예기치 않게 종료되었습니다. 다시 시도하세요.',
   acpProblem_refused: '에이전트가 요청을 거부했습니다.',
   acpProblem_protocol: '에이전트가 GladOffice에서 읽을 수 없는 답변을 보냈습니다.',
+  acpProblem_off:
+    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+  acpProblem_offDesktop:
+    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
+  acpOff: 'Turn this on in the GladOffice extension settings.',
+  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
+  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
+  acpNoneTickedDesktop: 'Tick an agent below.',
+  acpOpenSettings: 'Open extension settings',
+  acpLocalTitle: 'Local agents on this computer',
+  acpSwitch: 'Let GladOffice use local AI agents',
+  acpNoticeLead:
+    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+  acpNoticeTrust:
+    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+  acpNoticeTerms:
+    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+  acpNoticeResponsible:
+    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
+  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
+  acpUnderstand: 'I understand',
+  acpAllowed: 'Agents GladOffice may start',
+  acpSaveFailed: 'The setting could not be saved.',
 } satisfies AiPanelStrings

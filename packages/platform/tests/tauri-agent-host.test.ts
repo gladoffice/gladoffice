@@ -52,15 +52,35 @@ describe('desktop agent host', () => {
     expect('agentHost' in createPlatform(tauriPlatformOptions())).toBe(false)
     expect('agentHost' in tauriFrameOptions()).toBe(false)
 
-    answer = (command) =>
-      command === 'agent_probe' ? { found: ['/usr/bin/codex-acp', null], mcp: true } : null
-    expect(await tauriAgentHost.probe(['codex-acp', 'opencode'])).toEqual({
-      found: ['/usr/bin/codex-acp', null],
+    const found = {
+      enabled: true,
+      found: [
+        { entry: 'codex', path: '/usr/bin/codex-acp' },
+        { entry: 'opencode', path: null },
+      ],
       mcp: true,
+    }
+    answer = (command) => (command === 'agent_probe' ? found : null)
+    expect(await tauriAgentHost.probe()).toEqual(found)
+    // the page names no program: the app resolves the ticked agents from its own settings
+    expect(calls.at(-1)).toEqual({ command: 'agent_probe', args: {} })
+
+    // the settings live in the app; the page reads them and saves the user's changes
+    const settings = { enabled: true, agents: ['codex'], custom: '' }
+    answer = (command, args) =>
+      command === 'agent_settings_get'
+        ? settings
+        : command === 'agent_settings_set'
+          ? args.settings
+          : null
+    expect(await tauriAgentHost.settings!.read()).toEqual(settings)
+    expect(await tauriAgentHost.settings!.save({ ...settings, enabled: false })).toEqual({
+      ...settings,
+      enabled: false,
     })
     expect(calls.at(-1)).toEqual({
-      command: 'agent_probe',
-      args: { commands: ['codex-acp', 'opencode'] },
+      command: 'agent_settings_set',
+      args: { settings: { ...settings, enabled: false } },
     })
 
     let channel = 0
@@ -72,11 +92,11 @@ describe('desktop agent host', () => {
       return { agent: 'a1', cwd: '/data/agent-work', mcp: MCP }
     }
     const events: AgentHostEvent[] = []
-    const agent = await tauriAgentHost.start('codex-acp', ['--x'], (event) => events.push(event))
+    const agent = await tauriAgentHost.start('codex', (event) => events.push(event))
     expect(agent).toMatchObject({ cwd: '/data/agent-work', mcp: MCP })
     expect(calls.at(-1)).toMatchObject({
       command: 'agent_start',
-      args: { command: 'codex-acp', args: ['--x'], channel: `__CHANNEL__:${channel}` },
+      args: { entry: 'codex', channel: `__CHANNEL__:${channel}` },
     })
     // held until the caller has the agent
     expect(events).toEqual([])
@@ -119,12 +139,17 @@ describe('desktop agent host', () => {
     answer = (command) => {
       if (command === 'agent_start') throw 'not-found'
     }
-    await expect(tauriAgentHost.start('missing', [], () => {})).rejects.toThrow('not-found')
+    await expect(tauriAgentHost.start('opencode', () => {})).rejects.toThrow('not-found')
     answer = (command) => {
       if (command === 'agent_start') throw 'failed'
     }
-    await expect(tauriAgentHost.start('codex-acp', [], () => {})).rejects.toThrow('failed')
+    await expect(tauriAgentHost.start('codex', () => {})).rejects.toThrow('failed')
+    // off, or not ticked
+    answer = (command) => {
+      if (command === 'agent_start') throw 'refused'
+    }
+    await expect(tauriAgentHost.start('custom', () => {})).rejects.toThrow('refused')
     // each channel is given back
-    expect(unregistered).toEqual([1, 2])
+    expect(unregistered).toEqual([1, 2, 3])
   })
 })

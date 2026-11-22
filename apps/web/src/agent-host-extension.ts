@@ -13,6 +13,7 @@ import {
   pageEnvelope,
   readPageEvent,
   type AgentMessage,
+  type AgentStartMessage,
   type BridgeMessage,
   type Unversioned,
 } from '@gladoffice/bridge-protocol'
@@ -20,6 +21,7 @@ import {
   platform,
   type AgentHost,
   type AgentHostEvent,
+  type AgentHostFound,
   type AgentHostMcp,
 } from '@gladoffice/platform'
 import { tauriAgentHost } from '@gladoffice/platform/tauri-agent-host'
@@ -51,7 +53,7 @@ export function createExtensionAgentHost(
   win: AgentHostWindow,
   listen: (deliver: (event: ListenerEvent) => void) => void,
 ): AgentHost {
-  const probes = new Map<string, (answer: { found: (string | null)[]; mcp: boolean }) => void>()
+  const probes = new Map<string, (answer: AgentHostFound) => void>()
   const agents = new Map<string, Starting>()
   const post = (fields: Unversioned<AgentMessage>) =>
     win.postMessage(
@@ -68,7 +70,7 @@ export function createExtensionAgentHost(
       case 'agent_found': {
         const answer = probes.get(msg.id)
         probes.delete(msg.id)
-        answer?.({ found: msg.found.map((f) => f.path), mcp: msg.mcp })
+        answer?.({ enabled: msg.enabled, found: msg.found, mcp: msg.mcp })
         return
       }
       case 'agent_started': {
@@ -88,7 +90,12 @@ export function createExtensionAgentHost(
         if (!agent) return
         agents.delete(msg.agent)
         if (agent.started) agent.onEvent({ type: 'exit', code: msg.code, reason: msg.reason })
-        else agent.reject(new Error(msg.reason === 'not-found' ? 'not-found' : 'failed'))
+        else
+          agent.reject(
+            new Error(
+              msg.reason === 'not-found' || msg.reason === 'refused' ? msg.reason : 'failed',
+            ),
+          )
         return
       }
       default:
@@ -97,7 +104,7 @@ export function createExtensionAgentHost(
   })
 
   return {
-    probe(commands) {
+    probe() {
       const id = newId()
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -108,10 +115,11 @@ export function createExtensionAgentHost(
           clearTimeout(timer)
           resolve(answer)
         })
-        post({ type: 'agent_probe', id, commands })
+        post({ type: 'agent_probe', id })
       })
     },
-    async start(command, args, onEvent) {
+    // the page names the agent; the extension fills its program from its settings
+    async start(entry, onEvent) {
       const id = newId()
       const started = await new Promise<{ cwd: string; mcp: AgentHostMcp | null }>(
         (resolve, reject) => {
@@ -133,7 +141,7 @@ export function createExtensionAgentHost(
               reject(error)
             },
           })
-          post({ type: 'agent_start', agent: id, command, args })
+          post({ type: 'agent_start', agent: id, entry: entry as AgentStartMessage['entry'] })
         },
       )
       return {
@@ -146,6 +154,7 @@ export function createExtensionAgentHost(
         },
       }
     },
+    openSettings: () => post({ type: 'agent_options' }),
   }
 }
 
@@ -167,8 +176,9 @@ export const panelAgentWelcome = (name: string): boolean =>
 /** `host`, counting the agents it runs for `panelAgentWelcome`. */
 function heldAgentHost(host: AgentHost): AgentHost {
   return {
-    probe: (commands) => host.probe(commands),
-    async start(command, args, onEvent) {
+    ...host,
+    probe: () => host.probe(),
+    async start(entry, onEvent) {
       let held = true
       panelAgents++
       const release = () => {
@@ -176,7 +186,7 @@ function heldAgentHost(host: AgentHost): AgentHost {
         held = false
       }
       try {
-        const handle = await host.start(command, args, (event) => {
+        const handle = await host.start(entry, (event) => {
           if (event.type === 'exit') release()
           onEvent(event)
         })

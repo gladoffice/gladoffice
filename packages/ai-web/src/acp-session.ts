@@ -14,7 +14,7 @@ import type {
   AgentSurface,
   Reply,
 } from '@gladoffice/platform'
-import { acpAgent, agentCommand } from './acp-agents'
+import { acpAgent } from './acp-agents'
 import {
   AcpFailure,
   createAcpClient,
@@ -39,6 +39,7 @@ const ACP_PROBLEMS: Readonly<Record<AcpProblem, string>> = Object.freeze({
     'Local agents need the GladOffice browser extension and connector, or the desktop app.',
   'not-found': 'The agent’s command was not found on this computer.',
   'no-connector': 'The agent cannot reach GladOffice: the connector is not set up.',
+  off: 'Local agents are off, or this agent is not ticked.',
   start: 'The agent did not start or did not answer.',
   login: 'The agent needs a login it could not do itself.',
   exited: 'The agent stopped unexpectedly.',
@@ -277,8 +278,8 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     if (agent) return agent
     const host = options.host()
     if (!host) return 'no-host'
-    const command = agentCommand(configuration.agent, configuration.command)
-    if (!command) return 'not-found'
+    const entry = configuration.agent
+    if (!entry) return 'off'
     let handle!: Awaited<ReturnType<AgentHost['start']>>
     /** This agent once it runs; events before that only close the client. */
     const ref: { owner?: Agent } = {}
@@ -297,9 +298,11 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
       client.close()
     }
     try {
-      handle = await host.start(command.command, command.args, onEvent)
+      // the host takes the agent's program from the user's settings
+      handle = await host.start(entry, onEvent)
     } catch (error) {
-      return error instanceof Error && error.message === 'not-found' ? 'not-found' : 'start'
+      const reason = error instanceof Error ? error.message : ''
+      return reason === 'not-found' ? 'not-found' : reason === 'refused' ? 'off' : 'start'
     }
     const owner: Agent = {
       client,

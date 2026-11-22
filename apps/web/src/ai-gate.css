@@ -31,3 +31,10 @@
   ) {
   display: none !important;
 }
+
+/* With a local agent as the provider, the controls that call a provider directly hide
+   too (they carry .gladoffice-ai-direct besides .gladoffice-ai); the panel and the
+   controls that open it stay (docs/spec/ai-acp.md). */
+:root[data-gladoffice-ai-direct='off'] .gladoffice-ai-direct {
+  display: none !important;
+}

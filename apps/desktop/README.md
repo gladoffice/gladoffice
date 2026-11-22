@@ -6,8 +6,9 @@ The GladOffice desktop app: a Tauri 2 shell around the static web build, for Lin
 Windows (macOS in Beta), carrying the office converter, OCR data and Remove Background so
 documents work offline. Every editor runs in the webview; native code only reads and writes
 the files the user picked, serves the bridge endpoint, keeps AI settings in the system
-keychain, sends the in-app AI's requests, starts the AI panel's local agent
-(`src-tauri/src/agents.rs`, docs/spec/ai-acp.md), updates the app and manages its storage; editors
+keychain, sends the in-app AI's requests, starts the AI panel's local agent as the user's
+local agent settings allow (`src-tauri/src/agents.rs`, `local_agents.rs`, `user_path.rs`;
+docs/spec/ai-acp.md), updates the app and manages its storage; editors
 and UI belong in `apps/web` and the editor packages. The mobile app is the same crate.
 
 ## Layout

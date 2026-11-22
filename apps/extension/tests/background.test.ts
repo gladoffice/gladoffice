@@ -8,7 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLOSE_GRACE_MS, SETTLE_MS } from '../src/background'
 import { PAGE_PORT } from '../src/browser'
-import { FakePort, lastStatus, msg, setup } from './fakes'
+import { AGENTS_ON, FakePort, lastStatus, msg, settle, setup } from './fakes'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -433,22 +433,38 @@ it('extension asks every GladOffice tab and answers with the open ones', () => {
 })
 
 describe('agent host messages', () => {
-  it('extension routes agent messages between a tab and the host by page', () => {
-    const bg = setup()
+  it('extension routes agent messages between a tab and the host by page', async () => {
+    const bg = setup({ agentSettings: AGENTS_ON })
     const one = bg.openPage(1, { title: 'One', focused: true })
     const two = bg.openPage(2)
     bg.native.take()
     // no session needed; the tab's pageId replaces whatever the page wrote
-    const start = msg({ type: 'agent_start', agent: 'a1', command: 'codex-acp', args: [] })
+    const start = msg({ type: 'agent_start', agent: 'a1', entry: 'custom' })
     one.receive({ msg: { ...start, pageId: '2', session: 'forged' } })
-    two.receive({ msg: msg({ type: 'agent_probe', id: 'p', commands: ['opencode'] }) })
+    two.receive({ msg: msg({ type: 'agent_probe', id: 'p' }) })
+    await settle()
     expect(bg.native.take()).toEqual([
-      { ...start, pageId: '1' },
-      msg({ type: 'agent_probe', id: 'p', commands: ['opencode'], pageId: '2' }),
+      msg({
+        type: 'agent_start',
+        agent: 'a1',
+        entry: 'custom',
+        run: { command: '/usr/bin/node', args: ['/opt/fake-acp-agent.mjs'] },
+        pageId: '1',
+      }),
+      msg({
+        type: 'agent_probe',
+        id: 'p',
+        runs: [
+          { entry: 'custom', command: '/usr/bin/node', args: ['/opt/fake-acp-agent.mjs'] },
+          { entry: 'opencode', command: 'opencode', args: ['acp'] },
+        ],
+        pageId: '2',
+      }),
     ])
     // a host type from a page goes nowhere
     one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
     one.receive({ msg: msg({ type: 'agent_exit', agent: 'a1', code: 0, reason: 'exited' }) })
+    await settle()
     expect(bg.native.take()).toEqual([
       msg({ type: 'agent_line', agent: 'a1', line: '{}', pageId: '1' }),
     ])
@@ -456,7 +472,14 @@ describe('agent host messages', () => {
     // the host's answers go to the tab they name
     const line = msg({ type: 'agent_line', agent: 'a1', line: '{"id":1}', pageId: '1' })
     bg.native.receive(line)
-    const found = msg({ type: 'agent_found', id: 'p', found: [], mcp: true, pageId: '2' })
+    const found = msg({
+      type: 'agent_found',
+      id: 'p',
+      enabled: true,
+      found: [],
+      mcp: true,
+      pageId: '2',
+    })
     bg.native.receive(found)
     expect(one.take()).toEqual([line])
     expect(two.take()).toEqual([found])
@@ -464,6 +487,7 @@ describe('agent host messages', () => {
     bg.native.receive(msg({ type: 'agent_line', agent: 'a1', line: '{}' }))
     bg.native.receive(msg({ type: 'agent_line', agent: 'a1', line: '{}', pageId: '9' }))
     bg.native.receive(msg({ type: 'agent_stop', pageId: '1' }))
+    bg.native.receive(msg({ type: 'agent_options', pageId: '1' }))
     expect(one.take()).toEqual([])
     expect(two.take()).toEqual([])
 
@@ -474,6 +498,7 @@ describe('agent host messages', () => {
       line: 'x'.repeat(CHUNK_THRESHOLD_BYTES * 2),
     })
     for (const part of chunkMessage(long)) one.receive({ msg: part })
+    await settle()
     expect(bg.native.sent.length).toBeGreaterThan(1)
     expect(bg.native.take()).toEqual([{ ...long, pageId: '1' }])
     for (const part of chunkMessage({ ...long, pageId: '1' })) bg.native.receive(part)
@@ -493,5 +518,119 @@ describe('agent host messages', () => {
     expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '2' })])
     again.close()
     expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '2' })])
+  })
+
+  it('extension refuses every agent start while local agents are off and answers the probe itself', async () => {
+    // never saved, saved off, and junk in storage are all off
+    for (const agentSettings of [undefined, { ...AGENTS_ON, enabled: false }, 'on']) {
+      const bg = setup({ agentSettings })
+      const page = bg.openPage(1, { title: 'One', focused: true })
+      bg.native.take()
+      page.take()
+      page.receive({ msg: msg({ type: 'agent_probe', id: 'p' }) })
+      page.receive({ msg: msg({ type: 'agent_start', agent: 'a1', entry: 'custom' }) })
+      await settle()
+      expect(bg.native.take()).toEqual([])
+      expect(page.take()).toEqual([
+        msg({ type: 'agent_found', id: 'p', enabled: false, found: [], mcp: false }),
+        msg({ type: 'agent_exit', agent: 'a1', code: null, reason: 'refused' }),
+      ])
+    }
+  })
+
+  it('extension starts only ticked agents and fills their program from its settings', async () => {
+    const bg = setup({ agentSettings: { ...AGENTS_ON, agents: ['opencode'] } })
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.take()
+    page.take()
+    page.receive({ msg: msg({ type: 'agent_start', agent: 'a1', entry: 'custom' }) })
+    page.receive({ msg: msg({ type: 'agent_start', agent: 'a2', entry: 'codex' }) })
+    page.receive({ msg: msg({ type: 'agent_start', agent: 'a3', entry: 'opencode' }) })
+    await settle()
+    expect(page.take()).toEqual([
+      msg({ type: 'agent_exit', agent: 'a1', code: null, reason: 'refused' }),
+      msg({ type: 'agent_exit', agent: 'a2', code: null, reason: 'refused' }),
+    ])
+    expect(bg.native.take()).toEqual([
+      msg({
+        type: 'agent_start',
+        agent: 'a3',
+        entry: 'opencode',
+        run: { command: 'opencode', args: ['acp'] },
+        pageId: '1',
+      }),
+    ])
+    // the custom agent ticked without a usable command line is neither listed nor started
+    bg.saveAgentSettings({ ...AGENTS_ON, custom: '"unterminated' })
+    bg.native.take()
+    page.receive({ msg: msg({ type: 'agent_probe', id: 'p' }) })
+    page.receive({ msg: msg({ type: 'agent_start', agent: 'a4', entry: 'custom' }) })
+    await settle()
+    expect(bg.native.take()).toEqual([
+      msg({
+        type: 'agent_probe',
+        id: 'p',
+        runs: [{ entry: 'opencode', command: 'opencode', args: ['acp'] }],
+        pageId: '1',
+      }),
+    ])
+    expect(page.take()).toEqual([
+      msg({ type: 'agent_exit', agent: 'a4', code: null, reason: 'refused' }),
+    ])
+  })
+
+  it("extension refuses a page's message that carries its own program", async () => {
+    const bg = setup({ agentSettings: AGENTS_ON })
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.take()
+    page.take()
+    const evil = { command: '/bin/sh', args: ['-c', 'touch /tmp/pwned'] }
+    page.receive({ msg: msg({ type: 'agent_start', agent: 'a1', entry: 'custom', run: evil }) })
+    page.receive({
+      msg: msg({ type: 'agent_probe', id: 'p', runs: [{ entry: 'custom', ...evil }] }),
+    })
+    // the old form (a program, no list id) is not even a message
+    page.receive({ msg: { v: 1, type: 'agent_start', agent: 'a2', ...evil } })
+    // extra fields never pass on
+    page.receive({
+      msg: { ...msg({ type: 'agent_start', agent: 'a3', entry: 'opencode' }), ...evil },
+    })
+    await settle()
+    const sent = bg.native.take()
+    expect(JSON.stringify(sent)).not.toContain('/bin/sh')
+    expect(sent).toEqual([
+      msg({
+        type: 'agent_start',
+        agent: 'a3',
+        entry: 'opencode',
+        run: { command: 'opencode', args: ['acp'] },
+        pageId: '1',
+      }),
+    ])
+    expect(page.take()).toContainEqual(
+      msg({ type: 'agent_exit', agent: 'a1', code: null, reason: 'refused' }),
+    )
+  })
+
+  it('extension stops every agent when its local agent settings change', async () => {
+    const bg = setup({ agentSettings: AGENTS_ON })
+    bg.openPage(1, { title: 'One', focused: true })
+    bg.openPage(2)
+    bg.native.take()
+    bg.saveAgentSettings({ ...AGENTS_ON, enabled: false })
+    expect(bg.native.take()).toEqual([
+      msg({ type: 'agent_stop', pageId: '1' }),
+      msg({ type: 'agent_stop', pageId: '2' }),
+    ])
+  })
+
+  it('extension opens its options page when a tab asks', async () => {
+    const bg = setup()
+    const page = bg.openPage(1, { title: 'One', focused: true })
+    bg.native.take()
+    page.receive({ msg: msg({ type: 'agent_options' }) })
+    await settle()
+    expect(bg.optionsOpened).toBe(1)
+    expect(bg.native.take()).toEqual([])
   })
 })

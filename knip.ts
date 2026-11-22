@@ -128,7 +128,7 @@ const config: KnipConfig = {
     },
     'apps/extension': {
       // Bundled by scripts/build.ts; the manifest names the outputs.
-      entry: ['src/main-background.ts', 'src/main-content.ts', 'src/popup.ts'],
+      entry: ['src/main-background.ts', 'src/main-content.ts', 'src/popup.ts', 'src/options.ts'],
     },
     // the style site (docs/spec/styles-site.md): Astro pages and endpoints, its build scripts
     'apps/styles-site': {
@@ -236,7 +236,7 @@ const config: KnipConfig = {
     '**/*.d.ts',
     // Stylesheets read as files: copied by the extension build; imported by
     // packages/artboard/src/styles.css and read raw by packages/cli/src/design-page.ts.
-    'apps/extension/src/popup.css',
+    'apps/extension/src/{popup,options}.css',
     'packages/artboard/src/{editor,theme,reset}.css',
     // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
     'apps/web/site/{chrome,site}.css',

@@ -167,7 +167,6 @@ export default {
   copyCommand: 'Kopiëren',
   commandCopied: 'Gekopieerd',
   error_agent: 'Kies een lokale agent.',
-  error_command: 'Voer de opdracht in waarmee je de agent start.',
   acpProblem_noHost:
     'Voor lokale agenten heb je de GladOffice-browserextensie en de GladOffice-connector nodig, of de desktop-app. Bekijk de AI-instellingen.',
   acpProblem_notFound:
@@ -179,4 +178,27 @@ export default {
   acpProblem_exited: 'De agent is onverwacht gestopt. Probeer het opnieuw.',
   acpProblem_refused: 'De agent heeft het verzoek geweigerd.',
   acpProblem_protocol: 'De agent stuurde een antwoord dat GladOffice niet kon lezen.',
+  acpProblem_off:
+    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+  acpProblem_offDesktop:
+    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
+  acpOff: 'Turn this on in the GladOffice extension settings.',
+  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
+  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
+  acpNoneTickedDesktop: 'Tick an agent below.',
+  acpOpenSettings: 'Open extension settings',
+  acpLocalTitle: 'Local agents on this computer',
+  acpSwitch: 'Let GladOffice use local AI agents',
+  acpNoticeLead:
+    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+  acpNoticeTrust:
+    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+  acpNoticeTerms:
+    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+  acpNoticeResponsible:
+    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
+  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
+  acpUnderstand: 'I understand',
+  acpAllowed: 'Agents GladOffice may start',
+  acpSaveFailed: 'The setting could not be saved.',
 } satisfies AiPanelStrings

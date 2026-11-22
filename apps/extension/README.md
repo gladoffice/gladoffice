@@ -16,7 +16,11 @@ None: it is built into store packages, not imported. No `exports`.
 - `src/background.ts` (`createBackground`): keeps the GladOffice tabs, the native port and
   session bindings, and forwards chunked messages; `src/main-background.ts` is its entry.
   Agent host messages (`agent_*`, docs/spec/ai-acp.md) go by the tab's pageId, need no
-  session, and a tab whose port goes away gets `agent_stop`.
+  session, and a tab whose port goes away gets `agent_stop`. Probes and starts go only as
+  the local agent settings allow, with the programs filled from them; the page's own
+  programs are refused.
+- `src/options.*`, `src/options-model.ts`: the options page, the local agent switch with
+  its notice, the ticked agents and the custom command line, in `chrome.storage.local`.
 - `src/content.ts` (`main-content.ts` entry): forwards between the page and the background.
 - `src/popup.*`, `src/popup-view.ts`: host status, connected tabs, install help.
 - `src/manifest.ts`: both manifests (permissions, ids, matches).
@@ -33,8 +37,10 @@ None: it is built into store packages, not imported. No `exports`.
 
 ## Rules
 
-- Only the `nativeMessaging` permission; no host permissions, no `tabs`, no remote code,
-  no `eval`, no minification.
+- Only the `nativeMessaging` and `storage` permissions (storage: the local agent
+  settings); no host permissions, no `tabs`, no remote code, no `eval`, no minification.
+- The content script never reads the extension's storage: only the background and the
+  options page do, so a page cannot change what it may start.
 - `zh_TW` and `pt_PT` are made at build time (from `zh_CN` with `tools/zh-tw.mjs`, and a
   copy of `pt_BR`); other locales come from the delegated translators, never by hand. The
   install command is never inside a translated string.

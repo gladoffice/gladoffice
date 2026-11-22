@@ -1,0 +1,12 @@
+[
+  { "id": "codex", "name": "Codex", "command": "codex-acp", "args": [] },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot CLI",
+    "command": "copilot",
+    "args": ["--acp", "--stdio"]
+  },
+  { "id": "cursor", "name": "Cursor CLI", "command": "agent", "args": ["acp"] },
+  { "id": "opencode", "name": "OpenCode", "command": "opencode", "args": ["acp"] },
+  { "id": "kimi", "name": "Kimi Code", "command": "kimi", "args": ["acp"] }
+]

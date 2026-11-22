@@ -170,7 +170,6 @@ export default {
   copyCommand: 'Kopieren',
   commandCopied: 'Kopiert',
   error_agent: 'Wählen Sie einen lokalen Agenten.',
-  error_command: 'Geben Sie den Befehl ein, der den Agenten startet.',
   acpProblem_noHost:
     'Für lokale Agenten benötigen Sie die GladOffice-Browsererweiterung und den GladOffice-Konnektor oder die Desktop-App. Sehen Sie in den KI-Einstellungen nach.',
   acpProblem_notFound:
@@ -182,4 +181,27 @@ export default {
   acpProblem_exited: 'Der Agent wurde unerwartet beendet. Versuchen Sie es erneut.',
   acpProblem_refused: 'Der Agent hat die Anfrage abgelehnt.',
   acpProblem_protocol: 'Der Agent hat eine Antwort gesendet, die GladOffice nicht lesen konnte.',
+  acpProblem_off:
+    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+  acpProblem_offDesktop:
+    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
+  acpOff: 'Turn this on in the GladOffice extension settings.',
+  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
+  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
+  acpNoneTickedDesktop: 'Tick an agent below.',
+  acpOpenSettings: 'Open extension settings',
+  acpLocalTitle: 'Local agents on this computer',
+  acpSwitch: 'Let GladOffice use local AI agents',
+  acpNoticeLead:
+    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+  acpNoticeTrust:
+    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+  acpNoticeTerms:
+    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+  acpNoticeResponsible:
+    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
+  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
+  acpUnderstand: 'I understand',
+  acpAllowed: 'Agents GladOffice may start',
+  acpSaveFailed: 'The setting could not be saved.',
 } satisfies AiPanelStrings

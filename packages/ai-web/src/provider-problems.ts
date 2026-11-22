@@ -135,12 +135,27 @@ export async function providerProblemText(
 
 /** What went wrong with a local agent (docs/spec/ai-acp.md, The session › Problems). */
 export type AcpProblem =
-  'no-host' | 'not-found' | 'no-connector' | 'start' | 'login' | 'exited' | 'refused' | 'protocol'
+  | 'no-host'
+  | 'not-found'
+  | 'no-connector'
+  | 'off'
+  | 'start'
+  | 'login'
+  | 'exited'
+  | 'refused'
+  | 'protocol'
 
-/** A local agent's problem (docs/spec/ai-acp.md, Problems) in the reader's language. */
-export async function acpProblemText(problem: AcpProblem, lang = 'en'): Promise<string> {
-  const key =
-    `acpProblem_${problem.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as AiPanelKey
+/**
+ * A local agent's problem (docs/spec/ai-acp.md, Problems) in the reader's language; `off`
+ * names the desktop's Settings rather than the extension's in the app.
+ */
+export async function acpProblemText(
+  problem: AcpProblem,
+  lang = 'en',
+  desktop = false,
+): Promise<string> {
+  const name = problem.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
+  const key = `acpProblem_${name}${problem === 'off' && desktop ? 'Desktop' : ''}` as AiPanelKey
   return (await aiSettingsStrings(lang))[key] ?? en[key]
 }
 

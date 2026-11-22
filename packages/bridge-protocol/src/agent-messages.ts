@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Agent host messages: a page starts the user's own ACP agent through its agent host
-// (docs/spec/ai-acp.md, Agent host messages). The host only finds, starts and stops
-// programs and moves JSON-RPC lines; the page speaks ACP.
+// (docs/spec/ai-acp.md, Agent host messages). The page names an agent of the list by its
+// id; the extension (or the desktop app) fills its program from the user's settings. The
+// host only finds, starts and stops programs and moves JSON-RPC lines; the page speaks ACP.
+import { isLocalAgentId, type LocalAgentId } from './local-agents'
 
 /**
  * `hello.client.name` of the MCP server an agent host gives an agent
@@ -11,7 +13,7 @@
 export const AGENT_PANEL_CLIENT = 'GladOffice AI panel'
 /** Longest JSON-RPC line between a page and its agent. */
 export const MAX_AGENT_LINE = 16 * 1024 * 1024
-/** Programs one probe may look up. */
+/** Agents one probe may look up. */
 export const MAX_AGENT_PROBE = 16
 /** Arguments one agent may be started with. */
 export const MAX_AGENT_ARGS = 64
@@ -19,7 +21,15 @@ export const MAX_AGENT_ARGS = 64
 export const MAX_AGENTS_PER_PAGE = 4
 export const MAX_AGENTS_PER_HOST = 16
 /** How an agent ended. */
-export const AGENT_EXIT_REASONS = ['exited', 'not-found', 'failed', 'stopped', 'too-large'] as const
+/** `refused`: local agents are off, the agent is not ticked, or the message was not resolved. */
+export const AGENT_EXIT_REASONS = [
+  'exited',
+  'not-found',
+  'failed',
+  'stopped',
+  'too-large',
+  'refused',
+] as const
 export type AgentExitReason = (typeof AGENT_EXIT_REASONS)[number]
 
 /** ACP's stdio MCP server entry (`session/new` `mcpServers`). */
@@ -37,24 +47,35 @@ interface AgentEnvelope {
   /** Stamped by the extension: the tab the agent belongs to. */
   pageId?: string
 }
+/** A ticked agent's program, as the extension resolved it from its settings. */
+export interface AgentRun {
+  entry: LocalAgentId
+  /** A program name or an absolute path. */
+  command: string
+  args: string[]
+}
 export interface AgentProbeMessage extends AgentEnvelope {
   type: 'agent_probe'
   id: string
-  /** Program names or absolute paths. */
-  commands: string[]
+  /** Added by the extension: the ticked agents' programs (a page never sends it). */
+  runs?: AgentRun[]
 }
 export interface AgentFoundMessage extends AgentEnvelope {
   type: 'agent_found'
   id: string
-  found: { command: string; path: string | null }[]
+  /** Whether the user turned local agents on. */
+  enabled: boolean
+  /** The ticked agents, each with its program's absolute path or null. */
+  found: { entry: LocalAgentId; path: string | null }[]
   /** Whether the host can give an agent GladOffice's MCP server. */
   mcp: boolean
 }
 export interface AgentStartMessage extends AgentEnvelope {
   type: 'agent_start'
   agent: string
-  command: string
-  args: string[]
+  entry: LocalAgentId
+  /** Added by the extension: the agent's program from its settings (a page never sends it). */
+  run?: Omit<AgentRun, 'entry'>
 }
 export interface AgentStartedMessage extends AgentEnvelope {
   type: 'agent_started'
@@ -81,7 +102,12 @@ export interface AgentExitMessage extends AgentEnvelope {
   code: number | null
   reason: AgentExitReason
 }
+/** Page → extension: open the extension's options page (never sent on to the host). */
+export interface AgentOptionsMessage extends AgentEnvelope {
+  type: 'agent_options'
+}
 export type AgentMessage =
+  | AgentOptionsMessage
   | AgentProbeMessage
   | AgentFoundMessage
   | AgentStartMessage
@@ -91,6 +117,7 @@ export type AgentMessage =
   | AgentExitMessage
 export type AgentMessageType = AgentMessage['type']
 export const AGENT_MESSAGE_TYPES: readonly AgentMessageType[] = [
+  'agent_options',
   'agent_probe',
   'agent_found',
   'agent_start',
@@ -101,6 +128,7 @@ export const AGENT_MESSAGE_TYPES: readonly AgentMessageType[] = [
 ]
 /** Sent by a page; the rest by a host. */
 export const AGENT_PAGE_TYPES: readonly AgentMessageType[] = [
+  'agent_options',
   'agent_probe',
   'agent_start',
   'agent_line',
@@ -121,6 +149,10 @@ const isText = (value: unknown, min: number, max: number): value is string =>
 const isId = (value: unknown): value is string => isText(value, 1, MAX_ID)
 const isList = (value: unknown, max: number, each: (item: unknown) => boolean) =>
   Array.isArray(value) && value.length <= max && value.every(each)
+
+const isArgs = (value: unknown) => isList(value, MAX_AGENT_ARGS, (arg) => isText(arg, 0, MAX_ARG))
+const isProgram = (value: unknown): value is Record<string, unknown> =>
+  isObject(value) && isText(value.command, 1, MAX_COMMAND) && isArgs(value.args)
 
 function isMcp(value: unknown): boolean {
   if (value === null) return true
@@ -143,32 +175,34 @@ export function agentMessageProblem(
   m: Record<string, unknown>,
 ): string | undefined {
   switch (type) {
+    case 'agent_options':
+      return undefined
     case 'agent_probe':
       if (!isId(m.id)) return 'agent_probe needs an id.'
-      return Array.isArray(m.commands) &&
-        m.commands.length >= 1 &&
-        isList(m.commands, MAX_AGENT_PROBE, (c) => isText(c, 1, MAX_COMMAND))
+      return m.runs === undefined ||
+        isList(m.runs, MAX_AGENT_PROBE, (r) => isProgram(r) && isLocalAgentId(r.entry))
         ? undefined
-        : `agent_probe needs 1 to ${MAX_AGENT_PROBE} commands.`
+        : `agent_probe runs are at most ${MAX_AGENT_PROBE} agents of the list with their programs.`
     case 'agent_found':
       if (!isId(m.id)) return 'agent_found needs an id.'
+      if (typeof m.enabled !== 'boolean') return 'agent_found needs enabled.'
       if (typeof m.mcp !== 'boolean') return 'agent_found needs mcp.'
       return isList(
         m.found,
         MAX_AGENT_PROBE,
         (f) =>
           isObject(f) &&
-          isText(f.command, 1, MAX_COMMAND) &&
+          isLocalAgentId(f.entry) &&
           (f.path === null || isText(f.path, 1, MAX_PATH)),
       )
         ? undefined
-        : 'Each found entry needs command and path.'
+        : 'Each found entry needs an agent of the list and a path.'
     case 'agent_start':
       if (!isId(m.agent)) return 'agent_start needs an agent id.'
-      if (!isText(m.command, 1, MAX_COMMAND)) return 'agent_start needs a command.'
-      return isList(m.args, MAX_AGENT_ARGS, (arg) => isText(arg, 0, MAX_ARG))
+      if (!isLocalAgentId(m.entry)) return 'agent_start needs an agent of the list.'
+      return m.run === undefined || isProgram(m.run)
         ? undefined
-        : `agent_start args are at most ${MAX_AGENT_ARGS} strings.`
+        : `agent_start run is a command with at most ${MAX_AGENT_ARGS} args.`
     case 'agent_started':
       if (!isId(m.agent)) return 'agent_started needs an agent id.'
       if (!isText(m.cwd, 1, MAX_PATH)) return 'agent_started needs a cwd.'

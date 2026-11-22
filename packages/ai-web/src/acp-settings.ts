@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The local agent's Status line in the AI settings (docs/spec/ai-acp.md, Settings): one
- * probe of the chosen command and its answer, with the install, login and setup commands
- * as lines of their own, each with Copy. A command is never inside a translated string.
+ * probe of the host (the agents the user ticked, outside the page) and the chosen agent's
+ * answer, with the install, login and setup commands as lines of their own, each with
+ * Copy. A command is never inside a translated string.
  */
 import type { AgentHost } from '@gladoffice/platform'
 import { copyText } from '@gladoffice/platform/error-report'
-import { acpAgent, agentCommand } from './acp-agents'
+import { acpAgent } from './acp-agents'
 import type { AiPanelKey } from './locales/en'
 
 /** Where the extension and connector are explained (opened in a new tab). */
@@ -15,44 +16,63 @@ const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
 const SETUP_COMMAND = 'npx gladoffice setup'
 
 type AcpStatus =
-  | { kind: 'none' }
   | { kind: 'found'; path: string }
   | { kind: 'missing'; install: string | null; login: readonly string[] | null }
   /** The web without the extension (and its connector). */
   | { kind: 'no-extension' }
   /** The desktop app without `gladoffice` on the PATH. */
   | { kind: 'no-connector' }
+  /** Local agents are switched off (the extension's or the app's settings). */
+  | { kind: 'off' }
+  /** On, with no agent ticked. */
+  | { kind: 'none-ticked' }
 
-/** Look up the chosen agent's program; `web` names what is missing without a host. */
-export async function probeAcpAgent(
-  find: (() => AgentHost | undefined | Promise<AgentHost | undefined>) | undefined,
-  agentId: string,
-  custom: string,
-  web: boolean,
-): Promise<AcpStatus> {
-  const missingHost: AcpStatus = { kind: web ? 'no-extension' : 'no-connector' }
-  const host = await Promise.resolve(find?.()).catch(() => undefined)
-  if (!host) return missingHost
-  const command = agentCommand(agentId, custom)
-  if (!command) return { kind: 'none' }
-  let answer: Awaited<ReturnType<AgentHost['probe']>>
-  try {
-    answer = await host.probe([command.command])
-  } catch {
-    return missingHost
-  }
-  if (!answer.mcp) return { kind: 'no-connector' }
-  const path = answer.found[0]
-  if (path) return { kind: 'found', path }
-  const agent = acpAgent(agentId)
-  return { kind: 'missing', install: agent?.install ?? null, login: agent?.login ?? null }
+/** One probe of the host: the ticked agents and their paths, or why none can run. */
+export interface AcpProbe {
+  host?: AgentHost
+  found: { entry: string; path: string | null }[]
+  /** Set when no agent can run now. */
+  problem?: AcpStatus
 }
 
-/** Show a status in `box` with DOM text only (no markup from data). */
+/** Ask the host which agents the user ticked; `web` names what is missing without a host. */
+export async function probeAcpAgents(
+  find: (() => AgentHost | undefined | Promise<AgentHost | undefined>) | undefined,
+  web: boolean,
+): Promise<AcpProbe> {
+  const missingHost: AcpStatus = { kind: web ? 'no-extension' : 'no-connector' }
+  const host = await Promise.resolve(find?.()).catch(() => undefined)
+  if (!host) return { found: [], problem: missingHost }
+  let answer: Awaited<ReturnType<AgentHost['probe']>>
+  try {
+    answer = await host.probe()
+  } catch {
+    return { host, found: [], problem: missingHost }
+  }
+  if (!answer.enabled) return { host, found: [], problem: { kind: 'off' } }
+  const found = answer.found.filter((f) => acpAgent(f.entry))
+  if (!answer.mcp) return { host, found, problem: { kind: 'no-connector' } }
+  return found.length ? { host, found } : { host, found, problem: { kind: 'none-ticked' } }
+}
+
+/** The status line of one ticked agent (the first when `entry` is not ticked). */
+export function acpStatusFor(probe: AcpProbe, entry: string): AcpStatus {
+  const agent = probe.found.find((f) => f.entry === entry) ?? probe.found[0]
+  if (probe.problem || !agent) return probe.problem ?? { kind: 'none-ticked' }
+  if (agent.path) return { kind: 'found', path: agent.path }
+  const known = acpAgent(agent.entry)
+  return { kind: 'missing', install: known?.install ?? null, login: known?.login ?? null }
+}
+
+/**
+ * Show a status in `box` with DOM text only (no markup from data); `openSettings` (the
+ * extension's options page) adds its button to `off` and `none-ticked`.
+ */
 export function renderAcpStatus(
   box: HTMLElement,
   status: AcpStatus | 'checking',
   t: (key: AiPanelKey, params?: Record<string, string>) => string,
+  openSettings?: () => void,
 ): void {
   const doc = box.ownerDocument
   const line = (text: string) => {
@@ -98,6 +118,17 @@ export function renderAcpStatus(
     parts.push(p, line(t('acpSetup')), command(SETUP_COMMAND))
   } else if (status.kind === 'no-connector')
     parts.push(line(t('acpNeedsConnector')), command(SETUP_COMMAND))
+  else {
+    parts.push(line(t(status.kind === 'off' ? 'acpOff' : 'acpNoneTicked')))
+    if (openSettings) {
+      const button = doc.createElement('button')
+      button.type = 'button'
+      button.className = 'acp-open-settings'
+      button.textContent = t('acpOpenSettings')
+      button.addEventListener('click', openSettings)
+      parts.push(button)
+    }
+  }
   box.replaceChildren(...parts)
   box.dataset.status = status === 'checking' ? 'checking' : status.kind
 }

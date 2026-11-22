@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/ai-acp.md (Features that call a provider directly): with a local agent as the
+// provider, the controls that call a provider themselves hide, as every AI control hides
+// without a provider.
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { setAiAvailable, setAiDirect } from '../src/protocol'
+
+const ROOT = resolve(__dirname, '../../..')
+const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
+
+describe('AI gate', () => {
+  it('a local agent hides the controls that call a provider directly', () => {
+    setAiAvailable(true)
+    setAiDirect(false)
+    expect(document.documentElement.dataset).toMatchObject({
+      gladofficeAi: 'on',
+      gladofficeAiDirect: 'off',
+    })
+    setAiDirect(true)
+    expect(document.documentElement.dataset.gladofficeAiDirect).toBe('on')
+    // the gate's rule
+    expect(read('apps/web/src/ai-gate.css').replace(/\s+/g, ' ')).toContain(
+      ":root[data-gladoffice-ai-direct='off'] .gladoffice-ai-direct { display: none !important; }",
+    )
+    // the shell tells every frame, at mount and on each change
+    expect(read('apps/web/src/main.ts')).toContain("ai.direct = configuration?.provider !== 'acp'")
+    expect(read('apps/web/src/lib/workspace/editor.ts')).toContain('aiDirect: ai.direct')
+    expect(read('apps/web/src/App.svelte')).toContain('direct: ai.direct')
+    // every control that calls the provider itself (the artboard's `askAi`) is marked
+    for (const path of [
+      'packages/artboard/src/components/toolbar/SlideReview.svelte',
+      'packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte',
+    ])
+      expect(read(path), path).toMatch(/class="gladoffice-ai gladoffice-ai-direct\b/)
+    // the components that use `askAi` are those two (ExportDialog's control is in
+    // ExportHtmlOptions): a new one must be marked and listed here
+    const components = readdirSync(resolve(ROOT, 'packages/artboard/src'), { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith('.svelte'))
+      .filter((file) => read(`packages/artboard/src/${file}`).includes('askAi'))
+      .map((file) => file.split(sep).join('/'))
+      .sort()
+    expect(components).toEqual([
+      'components/dialogs/ExportDialog.svelte',
+      'components/toolbar/SlideReview.svelte',
+    ])
+  })
+})

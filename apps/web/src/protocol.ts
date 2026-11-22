@@ -46,6 +46,11 @@ export type ShellToEditor =
       ai: boolean
       /** the configured model reads pictures (docs/spec/ai.md, Pictures); true when absent */
       aiPictures?: boolean
+      /**
+       * false when the provider is a local agent: the controls that call a provider
+       * directly hide (docs/spec/ai-acp.md, Features that call a provider directly)
+       */
+      aiDirect?: boolean
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
@@ -88,7 +93,7 @@ export type ShellToEditor =
   | { type: 'print' }
   | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
-  | { type: 'ai'; available: boolean; pictures?: boolean }
+  | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean }
   | { type: 'outside-ai'; names: string[] }
   /** what the File menu offers (docs/spec/shell.md, New and Open with) */
   | {
@@ -205,6 +210,15 @@ export type EditorToShell =
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {
   document.documentElement.dataset.gladofficeAi = available ? 'on' : 'off'
+}
+
+/**
+ * With a local agent as the provider, the controls that call a provider directly
+ * (`.gladoffice-ai-direct`) hide too; the panel and the controls that open it stay
+ * (docs/spec/ai-acp.md, Features that call a provider directly).
+ */
+export function setAiDirect(direct: boolean): void {
+  document.documentElement.dataset.gladofficeAiDirect = direct ? 'on' : 'off'
 }
 
 export function setTheme(theme: string): void {

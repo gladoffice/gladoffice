@@ -17,9 +17,15 @@ the agent edits through).
 
 ## Hard rules
 
-- **Only the user's program.** GladOffice starts the command the user picked or typed,
-  found on the `PATH` (or an absolute path), with no shell and no `npx`; it downloads
-  nothing. Agent names are plain text; no vendor logo or name is GladOffice's branding.
+- **Off until the user turns it on, on the computer.** Local agents are off by default.
+  The user turns them on and ticks the agents GladOffice may start in a place the page
+  cannot change: the browser extension's own settings on the web, the desktop app's
+  settings file behind the app's own commands on the desktop (Turning local agents on,
+  below; owner decision, 2026-11-22). The page names an agent by its id only; the host
+  fills the program and its arguments from those settings and refuses anything else.
+- **Only the user's program.** GladOffice starts the program the user ticked (or typed
+  as the custom agent in those settings), found on the `PATH` (or an absolute path),
+  with no shell and no `npx`; it downloads nothing. Agent names are plain text; no vendor logo or name is GladOffice's branding.
 - **No credentials.** GladOffice never reads, stores or forwards a token, a key or a
   login. Login is the agent's own: ACP `authenticate` with one of the agent's own methods
   (the agent opens its own sign-in), or the command the user runs in a terminal.
@@ -53,15 +59,105 @@ third-party client to start the user's own logged-in CLI (research 2026-11-22,
 | `kimi`     | Kimi Code          | `kimi acp`              | `curl -fsSL https://code.kimi.com/kimi-code/install.sh \| bash` | `kimi`, then `/login`       |
 | `custom`   | Custom agent       | what the user types     | —                                                               | —                           |
 
+- **The list lives in `@gladoffice/bridge-protocol`** (`src/local-agents.json`: id,
+  name, program, arguments), read by the extension, `bridge-host`, the desktop app
+  (`include_str!`) and the AI settings; `packages/ai-web/src/acp-agents.ts` adds the
+  install and login lines.
 - **Custom agent:** the user types any command line (`qodercli --acp`,
-  `codebuddy --acp`); it is split into words like a shell would (quotes, no
-  expansion) and the first word is the program. One line under it says that the agent
-  vendor's own terms apply to using it here.
+  `codebuddy --acp`) in the extension's settings or the desktop app's (never in the
+  page); it is split into words like a shell would (quotes, no expansion) and the first
+  word is the program. One line under it says that the agent vendor's own terms apply
+  to using it here.
 - **Not listed:** Claude Code (until Anthropic gives written permission), Gemini CLI and
   Antigravity (Google's terms forbid it), Amp. A user may still type any command as a
   custom agent; the note applies.
 - Install and login lines are commands only, never inside a translated string, each
   with Copy.
+
+## Turning local agents on
+
+Owner decision, 2026-11-22. A page that can make the computer start a program is a large
+power: a script injected into gladoffice.com could otherwise run `bash -c …`. So the
+switch and the list of programs live outside the page.
+
+- **The switch.** "Let GladOffice use local AI agents", off by default. Turning it on
+  shows the notice (below) and stays off until the user ticks "I understand". Turning it
+  off (or changing the ticked agents or the custom command) stops every running agent.
+- **The ticked agents.** Below the switch, one checkbox per agent of the list (none
+  ticked at first) and Custom agent with its command line field and the vendor terms
+  note. Only ticked agents can start; the custom one only with a command line that
+  splits into at least one word, at most 1,024 characters.
+- **Settings shape** (`LocalAgentSettings`, `@gladoffice/bridge-protocol`):
+  `{ enabled: boolean, agents: AgentId[], custom: string }`; anything else read from
+  storage is normalized (unknown ids dropped, `enabled` false unless `true`).
+  `localAgentRun(settings, id)` gives `{ command, args }` for a ticked agent while on,
+  else null.
+- **The notice** (English; translated like the other strings):
+
+  > When this is on, GladOffice pages can start the AI agents you tick below on this
+  > computer, and those agents use your account and subscription to edit your documents.
+  >
+  > - You must trust gladoffice.com: code running on that site can start the agents you
+  >   tick and answer their permission requests for you.
+  > - Before using an agent, check that its provider's terms allow your subscription to
+  >   be used this way (by a third-party app). Some forbid it — for example Anthropic's
+  >   Claude subscriptions cannot be used here.
+  > - You are responsible for the consequences of breaking a provider's terms (for
+  >   example a limited or closed account).
+  > - Turn this off when you don't need it.
+
+  The desktop app shows the same notice (owner decision, 2026-11-22).
+
+### Where the settings live (trust model)
+
+- **Web: the extension's options page** (`apps/extension/src/options.*`,
+  `options_ui`, opened from the browser's extension menu or from the AI settings).
+  It keeps the settings in `chrome.storage.local` (the extension's `storage`
+  permission). Web pages cannot read or write extension storage, and the content script
+  never touches it: only the background reads it. The page can ask the extension to open
+  its options page (`agent_options`), nothing more.
+  - What it protects: a page script cannot turn agents on, add a program or change the
+    custom command; it can start only what the user ticked, while the switch is on.
+  - What it does not: while the switch is on, code on gladoffice.com can start a ticked
+    agent and answer its permission requests (the notice says so), and the agent then
+    acts with the user's account. The agent runs in `agent-work` with only our MCP server
+    added; what else it can do on the computer is the agent's own permission model.
+- **The connector (`bridge-host`)** accepts agent messages only from the extension's
+  native port, never from a socket (hop B refuses them), and only in the resolved form:
+  `agent_start` must carry the `run` the extension filled; a built-in id's `run` must be
+  exactly that agent's program and arguments from the shared list, so only `custom`
+  carries a program of the user's choosing. Anything else answers `agent_exit`
+  `refused` (`agent_probe` without `runs`: `agent_found` with `enabled: false`).
+- **Desktop: the app's own settings file** `local-agents.json` in the app's config
+  folder, read and written only by Rust (`src-tauri/src/local_agents.rs`). The page
+  reads it with `agent_settings_get` and changes it with `agent_settings_set`, which the
+  AI settings call only on the user's click (the switch with "I understand", a tick, the
+  custom command's change). `agent_probe` and `agent_start` take an agent id and resolve
+  it from that file; the page never sends a program.
+  - The desktop page runs only the app's own bundled code (no remote scripts; the
+    commands answer the main window's own content only, docs/spec/desktop.md), so the
+    risk the web switch guards against (a script injected into a site) needs a flaw in
+    the app itself here. Such a flaw could call `agent_settings_set` too; the app does
+    not ask a second time in a native dialog (owner decision pending, TODO.md).
+- **Mobile:** no agent host, no switch.
+
+### The program's PATH
+
+- **Desktop.** An app started from the desktop menu (macOS Dock, a Linux launcher) may
+  have a short `PATH` without npm's or the user's own folders. On macOS and Linux the
+  app reads the user's login shell `PATH` once, at the first probe or start
+  (`$SHELL -l -i -c` printing `PATH` between markers, stdin closed, five seconds at
+  most, then the shell is killed), and uses it, followed by the app's own entries not in
+  it, to find programs and as the agent's `PATH`. Without `$SHELL`, on a timeout or a
+  failure it keeps its own `PATH`. Windows keeps the app's own `PATH`.
+- **Windows, through the browser.** npm installs a program as a `.cmd` wrapper, which
+  Node will not start without a shell (and a shell would expand the arguments).
+  `bridge-host` never starts a `.cmd` or `.bat` through `cmd`: it reads an npm wrapper
+  (at most 64 KiB) and starts what it names, `node.exe` next to the wrapper (else `node`
+  on the `PATH`) with the script the wrapper passes `%*` to, resolved inside the
+  wrapper's folder, then the agent's arguments. A `.cmd` or `.bat` that is not an npm
+  wrapper for node, or whose script is missing, answers `failed`. The desktop app starts
+  wrappers itself (Rust quotes `.cmd` arguments safely, or refuses).
 
 ## Shape
 
@@ -78,29 +174,39 @@ stops processes and moves lines; it never parses ACP.
 
 ## Agent host messages (bridge protocol v1)
 
-Seven message types join `@gladoffice/bridge-protocol` (`src/messages.ts`), validated
-like the others. They go between a page and its agent host, never to socket clients
-(hop B refuses them). `agent` is an id the page chooses (1 to 128 characters), unique
-per page. Over hop C the extension stamps the tab's `pageId` on each one from a page and
-routes the host's answers back by it.
+Eight message types join `@gladoffice/bridge-protocol` (`src/agent-messages.ts`),
+validated like the others. They go between a page and its agent host, never to socket
+clients (hop B refuses them). `agent` is an id the page chooses (1 to 128 characters),
+unique per page; `entry` is an id of the agent list (`codex`, …, `custom`). Over hop C the
+extension stamps the tab's `pageId` on each one from a page and routes the host's answers
+back by it.
 
-| Type            | Direction   | Fields                                    | Meaning                                                                                                    |
-| --------------- | ----------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `agent_probe`   | page → host | `id`, `commands` (1–16 program names)     | Look the programs up on `PATH`                                                                             |
-| `agent_found`   | host → page | `id`, `found: [{ command, path }]`, `mcp` | `path` absolute or null; `mcp` whether the host can give the agent our MCP server                          |
-| `agent_start`   | page → host | `agent`, `command`, `args` (≤ 64)         | Start the program (no shell)                                                                               |
-| `agent_started` | host → page | `agent`, `cwd`, `mcp`                     | Running; `cwd` the folder it runs in; `mcp` the stdio MCP server entry, or null                            |
-| `agent_line`    | both        | `agent`, `line`                           | One JSON-RPC message as its JSON text (no newline)                                                         |
-| `agent_stop`    | page → host | `agent?`                                  | Stop that agent; without `agent` every agent of the page                                                   |
-| `agent_exit`    | host → page | `agent`, `code`, `reason`                 | It ended: `exited` (`code` its exit code), `not-found`, `failed` (could not start), `stopped`, `too-large` |
+| Type            | Direction        | Fields                                             | Meaning                                                                                                                            |
+| --------------- | ---------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `agent_probe`   | page → host      | `id`; from the extension also `runs` (0–16)        | Which agents the user allows, and where they are                                                                                   |
+| `agent_found`   | host → page      | `id`, `enabled`, `found: [{ entry, path }]`, `mcp` | `enabled` the switch; `found` the ticked agents, `path` absolute or null; `mcp` whether the host can give the agent our MCP server |
+| `agent_start`   | page → host      | `agent`, `entry`; from the extension also `run`    | Start that agent (no shell)                                                                                                        |
+| `agent_started` | host → page      | `agent`, `cwd`, `mcp`                              | Running; `cwd` the folder it runs in; `mcp` the stdio MCP server entry, or null                                                    |
+| `agent_line`    | both             | `agent`, `line`                                    | One JSON-RPC message as its JSON text (no newline)                                                                                 |
+| `agent_stop`    | page → host      | `agent?`                                           | Stop that agent; without `agent` every agent of the page                                                                           |
+| `agent_exit`    | host → page      | `agent`, `code`, `reason`                          | It ended: `exited` (`code` its exit code), `not-found`, `failed` (could not start), `stopped`, `too-large`, `refused`              |
+| `agent_options` | page → extension | —                                                  | Open the extension's options page (never sent on to the host)                                                                      |
 
-- **Limits.** `command` 1 to 1,024 characters, each arg at most 4,096, a line at most
+- **The resolved form.** A run is `{ entry, command, args }` (`runs` in a probe) or
+  `{ command, args }` (`run` in a start). Only the extension adds them, from its settings:
+  it refuses a page's message that carries `runs` or `run` (`agent_exit` `refused` for a
+  start; a probe is dropped), answers a probe itself while the switch is off
+  (`enabled: false`, no `found`, `mcp: false`), and answers `agent_exit` `refused` for a
+  start while off or for an agent not ticked. `bridge-host` refuses the page form (see
+  Where the settings live). `refused` reaches the panel as the problem `off`.
+- **Limits.** `command` 1 to 1,024 characters, at most 64 args, each at most 4,096, a line at most
   16 MiB (a longer line from the agent stops it with `too-large`). At most four agents
   per page and sixteen per host; a fifth `agent_start` answers `agent_exit` `failed`.
 - **Finding a program** (`agent_probe`, `agent_start`): an absolute path is taken as it
   is if it is an executable file; a bare name is looked up in the host's `PATH` (on
   Windows with `PATHEXT`); anything else (a relative path with a slash) is `not-found`.
-  The host's own environment is passed on unchanged; the host adds nothing to it.
+  The host's own environment is passed on unchanged (the desktop app sets `PATH` to the
+  one it found, The program's PATH); the host adds nothing else to it.
 - **Working folder.** The agent runs in an `agent-work` folder of GladOffice's own
   settings (the CLI: its settings folder, `GLADOFFICE_CONFIG_DIR`, else
   `~/.config/gladoffice` and the macOS and Windows equivalents, as `config-dir.ts`
@@ -123,12 +229,14 @@ routes the host's answers back by it.
   time for that: each agent gets SIGTERM (Windows: its tree killed) at once.
 - **Hosts.** Web: `bridge-host` (`packages/cli/src/live/agents.ts`, called from
   `relay.ts`). Desktop: `apps/desktop/src-tauri/src/agents.rs` with the commands
-  `agent_probe { commands }` → `{ found, mcp }`, `agent_start { command, args, channel }`
-  → `{ agent, cwd, mcp }` (the app picks the agent id; `not-found` or `failed` as the
-  error; its `agent_line` and `agent_exit` come back on the Tauri channel as the same
-  JSON), `agent_send { agent, line }` and `agent_stop { agent }`, allowed for the main
-  window only like every app command; the mobile app's commands answer that it has none. One
-  page, so at most four agents.
+  `agent_probe` → `{ enabled, found: [{ entry, path }], mcp }`,
+  `agent_start { entry, channel }` → `{ agent, cwd, mcp }` (the app picks the agent id;
+  `refused`, `not-found` or `failed` as the error; its `agent_line` and `agent_exit` come
+  back on the Tauri channel as the same JSON), `agent_send { agent, line }`,
+  `agent_stop { agent }`, `agent_settings_get` → `LocalAgentSettings` and
+  `agent_settings_set { settings }` → the settings as saved (`local_agents.rs`), allowed
+  for the main window only like every app command; the mobile app's commands answer
+  that it has none. One page, so at most four agents.
 - **The page side.** The `AgentHost` port (`@gladoffice/platform` types), chosen by
   `localAgentHost()` (`apps/web/src/agent-host-extension.ts`): in the desktop app's main
   window `@gladoffice/platform/tauri-agent-host` over its commands (not in the platform's
@@ -136,8 +244,12 @@ routes the host's answers back by it.
   (`apps/web/src/agent-host-extension.ts`, in the page bridge's chunk), present once the
   content script said `ext_ready`; a probe it does not answer in 3 s counts as no host.
   The startup listener hands it the `agent_*` envelopes without loading the bridge.
-  `probe(commands)`, `start(command, args, onEvent)` → `{ cwd, mcp, send(line), stop() }`
-  (the host picks the `agent` id). Without either, the settings say how to get one (below).
+  `probe()` → `{ enabled, found: [{ entry, path }], mcp }`,
+  `start(entry, onEvent)` → `{ cwd, mcp, send(line), stop() }` (the host picks the
+  `agent` id; a refused start throws `refused`); the extension's also has
+  `openSettings()` (posts `agent_options`), the desktop app's `settings`
+  (`read()`, `save(settings)`). Without either host, the settings say how to get one
+  (below).
 
 ## The client (`packages/ai-web/src/acp-client.ts`)
 
@@ -215,31 +327,45 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   it changes), with no attachment registry (so the composer offers none) and no Docs
   writer; the host is `panelAgentHost()` (`localAgentHost`, counted for the welcome). `createAcpSession` loads
   with the settings dialog's chunk (`@gladoffice/ai-web`).
-- **Features that call a provider directly** (an editor tool's decisions, `decide`;
-  the artboard's one-shot Ask AI and Describe a design; the Docs writer) have no
-  provider endpoint with a local agent. Decisions answer nothing, as without a provider,
-  so the agent's tool calls through `live_tab_execute` still run
-  (`packages/artboard/src/agent/surface.ts`); the one-shot requests answer "Choose a
-  supported AI provider" without sending anything. Whether those controls should hide
-  for a local agent is an owner decision (TODO.md).
+- **Features that call a provider directly** have no provider endpoint with a local
+  agent. An editor tool's decisions (`decide`) answer nothing, as without a provider, so
+  the agent's tool calls through `live_tab_execute` still run
+  (`packages/artboard/src/agent/surface.ts`). The one-shot requests (the artboard's
+  `askAi`: Check spelling and Translate slide on the slide toolbar, and the code an
+  HTML export writes) would answer "Choose a supported AI provider", so their controls
+  hide while the provider is a local agent, as every AI control hides without a
+  provider (owner decision, 2026-11-22): the shell's `ai` message carries
+  `direct: false`, the editor frame sets `data-gladoffice-ai-direct="off"` on its root,
+  and `ai-gate.css` hides `.gladoffice-ai-direct` (those controls carry both
+  `.gladoffice-ai` and `.gladoffice-ai-direct`). The panel, the dock and every control
+  that opens the panel (`requestAgent`) stay.
 
 ## Settings
 
 The provider menu gets "Local agent (ACP)" (`provider: 'acp'`). With it chosen the
 dialog shows, instead of model, key, Thinking and pictures:
 
-- **Agent**: a menu of the list above.
-- **Command** (Custom agent only): a text field and the risk note.
-- **Status**: one line from a probe of the chosen command when the provider or agent
-  changes and on Test: "Found: <path>", or "Not found on this computer. Install it:"
-  with the install line and Copy, then the login line and Copy (a login of several steps,
-  `copilot` then `/login`, shows them as one line; Copy copies the command). On the web without the
-  extension: "Needs the GladOffice browser extension and connector" with a link to
+- **Agent**: a menu of the agents the user ticked (the host's `probe()`), named as in the
+  list. With none ticked it is empty and the status says so.
+- **Status**: one line from the probe when the provider or agent changes and on Test:
+  "Found: <path>", or "Not found on this computer. Install it:" with the install line and
+  Copy, then the login line and Copy (a login of several steps, `copilot` then `/login`,
+  shows them as one line; Copy copies the command). On the web without the extension:
+  "Needs the GladOffice browser extension and connector" with a link to
   `https://gladoffice.com/connector` (new tab) and the setup command
   `npx gladoffice setup`; on the desktop without `gladoffice` on the `PATH`, the same
   setup command.
+- **Switched off** (web): "Turn this on in the GladOffice extension settings." with the
+  button Open extension settings (`openSettings()`; the browser opens the options page in
+  a tab). "No agent is ticked in the GladOffice extension settings." when it is on with
+  none ticked, with the same button.
+- **Desktop: Local agents on this computer.** The switch, the notice with "I understand",
+  the ticked agents and the custom command line (Turning local agents on) show in this
+  dialog under the status, saved through `agent_settings_set` as the user clicks; the
+  agent menu and status follow at once.
 - Remember and Forget work as for other providers; the configuration is
-  `{ provider: 'acp', agent, command?, apiKey: '', model: '', remember }`.
+  `{ provider: 'acp', agent, apiKey: '', model: '', remember }` (a `command` saved by an
+  earlier build is dropped).
 - In the mobile app the provider is not offered (no agent host).
 
 No other UI is added.
@@ -250,6 +376,8 @@ Protocol (`packages/bridge-protocol/tests/`):
 
 - `bridge protocol accepts the agent host messages and refuses malformed ones`
 - `agent lines over the native limit travel in chunks`
+- `local agent settings are normalized and resolve only ticked agents while on`
+- `a command line splits into words like a shell without expanding anything`
 
 Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 `e2e/fixtures/acp/fake-acp-agent.mjs`):
@@ -261,18 +389,30 @@ Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 - `agent host stops every agent when the browser goes away`
 - `agent host gives the agent its MCP server pinned to the page`
 - `bridge host refuses agent messages from socket clients`
+- `agent host refuses a start without the extension's run or with a built-in agent's run changed`
+- `an npm wrapper on Windows starts node with its script and other wrappers are refused`
 - `live client takes the app, page and client name from the environment`
 
 Extension (`apps/extension/tests/`):
 
 - `extension routes agent messages between a tab and the host by page`
 - `extension stops a tab's agents when its port goes away`
+- `extension refuses every agent start while local agents are off and answers the probe itself`
+- `extension starts only ticked agents and fills their program from its settings`
+- `extension refuses a page's message that carries its own program`
+- `extension stops every agent when its local agent settings change`
+- `extension opens its options page when a tab asks`
+- `options page turns agents on only after I understand and saves the ticked agents`
 
 Desktop (`cargo test` in `apps/desktop/src-tauri`):
 
 - `agent_programs_are_found_on_the_path_or_by_absolute_path`
 - `an_agent_runs_without_a_shell_and_relays_lines_both_ways`
 - `agents_stop_on_request_and_when_the_page_reloads`
+- `local_agent_settings_are_off_by_default_and_saved_normalized`
+- `an_agent_starts_only_when_on_and_ticked_with_its_program_from_the_settings`
+- `a_command_line_splits_like_the_pages`
+- `the_login_shell_path_is_read_between_markers_and_falls_back`
 - `every_app_command_is_allowed_only_for_the_main_windows_own_content` (extended)
 
 Client and session (`packages/ai-web/tests/acp-*.test.ts`):
@@ -290,16 +430,26 @@ Client and session (`packages/ai-web/tests/acp-*.test.ts`):
 
 Settings (`packages/ai-web/tests/acp-settings.test.ts`):
 
-- `local agent settings hide model and key and probe the chosen command`
+- `local agent settings hide model and key and probe the chosen agent`
 - `a missing command shows its install and login lines`
 - `the web without the extension links the connector page in a new tab`
+- `the agent menu lists only the ticked agents`
+- `switched off on the web the settings say where to turn it on and open the extension settings`
+- `the desktop switch saves only after I understand and shows the notice`
 - `a custom agent shows the vendor terms note`
 
+Shell (`apps/web/tests/`):
+
+- `a local agent hides the controls that call a provider directly` (`ai-gate.test.ts`)
+
 E2E (`e2e/web/acp-agent.spec.ts`, Chromium, the unpacked extension with the profile's
-native host running the checkout's `bridge-host` and the fake agent as a custom agent):
+native host running the checkout's `bridge-host` and the fake agent as the custom agent,
+turned on and ticked on the extension's options page):
 
 - `the AI panel runs a local agent through the extension and the agent edits the document`
 - `the panel asks for the agent's permission and the user's Deny reaches the agent`
+- `with local agents off the extension refuses every agent and the settings say where to turn them on`
+- `the extension refuses an agent that is not ticked and a program sent by the page`
 
 Manual (release check): Codex through `codex-acp` and OpenCode through `opencode acp`, on
 the web and in the desktop app, with a real login.

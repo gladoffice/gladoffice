@@ -44,7 +44,8 @@
 </script>
 
 {#if ask}
-  <span class="gladoffice-ai">
+  <!-- .gladoffice-ai-direct: it calls the provider itself, so a local agent hides it too -->
+  <span class="gladoffice-ai gladoffice-ai-direct">
     <Popover width={220}>
       {#snippet trigger(open)}
         <button

@@ -65,6 +65,10 @@ The version is `version` in `apps/extension/package.json`; raise it before each 
   user installs (https://gladoffice.com/connector, or `npx gladoffice setup`) that AI
   tools on the same computer connect to.
   Native messaging is the only way an extension can talk to such a program.
+- **Permission justification, `storage`:** The options page keeps the user's choice of
+  local AI agents (whether GladOffice may start them, which ones, and an optional
+  command line) on this computer, where web pages cannot change it. Nothing is synced or
+  sent anywhere.
 - **Host access (content script on `https://gladoffice.com/*`):** The content script
   forwards messages between the GladOffice page and the extension. It runs on
   GladOffice's own site only, reads nothing else from the page and is not injected

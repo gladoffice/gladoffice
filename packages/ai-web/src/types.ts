@@ -19,8 +19,6 @@ export interface AiConfiguration {
   pictures?: boolean
   /** Local agents only: the agent list's id (`acp-agents.ts`). */
   agent?: string
-  /** The custom local agent only: the command line the user typed. */
-  command?: string
   remember: boolean
 }
 export interface ToolDefinition {
