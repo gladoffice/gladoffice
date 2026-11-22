@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` và tệp RAW máy ảnh (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) mở được; Lưu ghi PNG bên cạnh tệp gốc."
     },
     {
-      "label": "Tùy chọn lưu",
-      "text": "Lưu dưới dạng cho biết các tùy chọn của định dạng đã chọn và kích thước tệp dự kiến trước khi ghi tệp."
-    },
-    {
       "label": "Ảnh lớn nhất",
       "text": "Cạnh dài 4096 px. Ảnh lớn hơn được thu nhỏ khi mở."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Hoàn tác",
       "text": "Bảng Lịch sử liệt kê tên của 100 bước gần nhất. Nhấp vào một bước để quay lại bước đó."
-    },
-    {
-      "label": "Cũng có trong ứng dụng khác",
-      "text": "Lệnh **Chỉnh sửa hình ảnh** trên ảnh trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web và ứng dụng, hoặc PDF sẽ mở cùng một trình chỉnh sửa. **Mở trong thẻ mới** chuyển việc chỉnh sửa sang thẻ Ảnh. Dùng lệnh Lưu ở đó để đưa ảnh đã sửa về chỗ cũ."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Lưu và xuất",
       "list": [
         {
+          "text": "Lưu dưới dạng cho biết các tùy chọn của định dạng đã chọn và kích thước tệp dự kiến trước khi ghi tệp."
+        },
+        {
           "text": "[PNG](formats/png) giữ độ trong suốt và không làm mất dữ liệu ở chế độ Đầy đủ màu. **Màu** cho phép giảm bảng màu từ 256 xuống 16 màu, với tùy chọn **Phối màu** (dithering). Ảnh động lưu dưới dạng PNG trở thành tệp APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) chứa ảnh ở 16, 32, 48 và 256 px, mỗi ảnh vừa một hình vuông. [BMP](formats/bmp) là 32-bit và không nén. TGA là 32-bit, hoặc 24-bit nếu không có độ trong suốt, mã hóa theo độ dài chuỗi."
+        }
+      ]
+    },
+    {
+      "h2": "Kết hợp với ứng dụng khác",
+      "list": [
+        {
+          "text": "Lệnh **Chỉnh sửa hình ảnh** trên ảnh trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web và ứng dụng, hoặc PDF sẽ mở cùng một trình chỉnh sửa. **Mở trong thẻ mới** chuyển việc chỉnh sửa sang thẻ Ảnh. Dùng lệnh Lưu ở đó để đưa ảnh đã sửa về chỗ cũ."
         }
       ]
     },

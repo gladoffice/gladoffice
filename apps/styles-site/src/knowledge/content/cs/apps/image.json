@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` a soubory RAW z fotoaparátů (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se otevřou a Uložit zapíše PNG vedle originálu."
     },
     {
-      "label": "Možnosti uložení",
-      "text": "Příkaz Uložit jako ukáže možnosti vybraného formátu i výslednou velikost souboru ještě před uložením."
-    },
-    {
       "label": "Největší obrázek",
       "text": "4096 px na delší straně. Větší obrázek se při otevření zmenší."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Zpět",
       "text": "Panel Historie uvádí názvy posledních 100 kroků. Kliknutím na krok se k němu vrátíte."
-    },
-    {
-      "label": "Také uvnitř dalších aplikací",
-      "text": "Příkaz **Upravit obrázek** otevře stejný editor u obrázku v aplikacích Dokument, Tabulka, Prezentace, Návrh, Web a aplikace a PDF. Volbou **Otevřít na nové kartě** přesunete úpravy na kartu Obrázek; příkaz Uložit pak obrázek vrátí na původní místo."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Ukládání a export",
       "list": [
         {
+          "text": "Příkaz Uložit jako ukáže možnosti vybraného formátu i výslednou velikost souboru ještě před uložením."
+        },
+        {
           "text": "[PNG](formats/png) zachová průhlednost a při volbě Plné barvy je bezeztrátový. Volba **Barvy** umožňuje zmenšit paletu z 256 až na 16 barev, případně zapnout **Rozklad barev**. Animace uložená jako PNG se stane souborem APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) obsahuje obrázek ve velikostech 16, 32, 48 a 256 px, vždy přizpůsobený do čtverce. [BMP](formats/bmp) je 32bitový a nekomprimovaný. TGA je 32bitový, nebo 24bitový bez průhlednosti, s kompresí opakujících se hodnot."
+        }
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "list": [
+        {
+          "text": "Příkaz **Upravit obrázek** otevře stejný editor u obrázku v aplikacích Dokument, Tabulka, Prezentace, Návrh, Web a aplikace a PDF. Volbou **Otevřít na nové kartě** přesunete úpravy na kartu Obrázek; příkaz Uložit pak obrázek vrátí na původní místo."
         }
       ]
     },

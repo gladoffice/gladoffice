@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` dan fail RAW kamera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) boleh dibuka, dan Simpan menulis PNG di sebelah fail asal."
     },
     {
-      "label": "Pilihan simpan",
-      "text": "Simpan Sebagai memaparkan tetapan untuk format pilihan dan saiz fail yang akan terhasil sebelum menyimpannya."
-    },
-    {
       "label": "Imej terbesar",
       "text": "4096 px pada sisi lebih panjang. Imej yang lebih besar dikecilkan apabila dibuka."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Buat asal",
       "text": "Panel Sejarah menyenaraikan 100 langkah terakhir mengikut nama. Klik mana-mana langkah untuk kembali kepadanya."
-    },
-    {
-      "label": "Juga dalam aplikasi lain",
-      "text": "**Sunting imej** membuka editor imej yang sama dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk, Laman Web & Apl dan PDF. **Buka dalam tab baharu** memindahkan suntingan ke tab Imej. Klik Simpan di tab itu untuk meletakkan imej semula di tempat asal."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
+          "text": "Simpan Sebagai memaparkan tetapan untuk format pilihan dan saiz fail yang akan terhasil sebelum menyimpannya."
+        },
+        {
           "text": "[PNG](formats/png) mengekalkan ketelusan tanpa kehilangan data dalam mod Warna penuh. **Warna** boleh mengurangkan palet daripada 256 hingga serendah 16 warna, dengan pilihan **Resap warna**. Animasi yang disimpan sebagai PNG menjadi APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) mengandungi imej pada 16, 32, 48 dan 256 px, setiap satu dimuatkan ke segi empat sama. [BMP](formats/bmp) ialah 32 bit tanpa mampatan. TGA ialah 32 bit, atau 24 bit tanpa ketelusan, dikodkan dengan pengekodan panjang larian."
+        }
+      ]
+    },
+    {
+      "h2": "Dengan apl lain",
+      "list": [
+        {
+          "text": "**Sunting imej** membuka editor imej yang sama dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk, Laman Web & Apl dan PDF. **Buka dalam tab baharu** memindahkan suntingan ke tab Imej. Klik Simpan di tab itu untuk meletakkan imej semula di tempat asal."
         }
       ]
     },

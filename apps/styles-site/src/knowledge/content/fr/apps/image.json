@@ -16,10 +16,6 @@
       "text": "Les fichiers `svg`, `heic`, `heif`, `jxl` et RAW d’appareil photo (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) s’ouvrent ; Enregistrer écrit un PNG à côté de l’original."
     },
     {
-      "label": "Options d’enregistrement",
-      "text": "Enregistrer sous affiche les options du format choisi et la taille du fichier qui en résulte avant de l’enregistrer."
-    },
-    {
       "label": "Taille maximale",
       "text": "4096 px sur le côté le plus long. Une image plus grande est réduite à l’ouverture."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Annuler",
       "text": "Le panneau Historique affiche les 100 dernières étapes avec leur nom. Cliquez sur une étape pour y revenir."
-    },
-    {
-      "label": "Aussi dans d’autres applications",
-      "text": "La commande **Modifier l’image**, disponible sur une image dans Document, Feuille de calcul, Présentation, Design, Site web et application et PDF, ouvre le même éditeur. **Ouvrir dans un nouvel onglet** poursuit la modification dans un onglet Image, où la commande Enregistrer réinsère l’image."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Enregistrement et exportation",
       "list": [
         {
+          "text": "Enregistrer sous affiche les options du format choisi et la taille du fichier qui en résulte avant de l’enregistrer."
+        },
+        {
           "text": "En mode Toutes les couleurs, le [PNG](formats/png) conserve la transparence sans perte. **Couleurs** permet de limiter la palette de 256 à 16 couleurs, avec **Tramage** si vous le souhaitez. Une animation enregistrée en PNG devient un APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) contient l’image à 16, 32, 48 et 256 px, ajustée à un carré. [BMP](formats/bmp) est en 32 bits non compressés. TGA est en 32 bits, ou 24 bits sans transparence, avec codage par plages."
+        }
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "list": [
+        {
+          "text": "La commande **Modifier l’image**, disponible sur une image dans Document, Feuille de calcul, Présentation, Design, Site web et application et PDF, ouvre le même éditeur. **Ouvrir dans un nouvel onglet** poursuit la modification dans un onglet Image, où la commande Enregistrer réinsère l’image."
         }
       ]
     },

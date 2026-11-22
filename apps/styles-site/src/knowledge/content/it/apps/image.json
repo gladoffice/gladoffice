@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` e file RAW di fotocamere (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) si aprono e Salva scrive un PNG accanto all'originale."
     },
     {
-      "label": "Opzioni di salvataggio",
-      "text": "Salva con nome mostra le opzioni del formato scelto e le dimensioni del file risultante prima di scriverlo."
-    },
-    {
       "label": "Immagine massima",
       "text": "4096 px sul lato più lungo. Un'immagine più grande viene ridotta all'apertura."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Annulla",
       "text": "Il pannello Cronologia elenca per nome gli ultimi 100 passaggi. Fai clic su un passaggio per tornarci."
-    },
-    {
-      "label": "Anche dentro altre app",
-      "text": "Seleziona **Modifica immagine** su un’immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app o PDF per aprire lo stesso editor. **Apri in una nuova scheda** sposta la modifica in una scheda di Immagine. Salva da quella scheda per aggiornare l’immagine nel documento di origine."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
+          "text": "Salva con nome mostra le opzioni del formato scelto e le dimensioni del file risultante prima di scriverlo."
+        },
+        {
           "text": "[PNG](formats/png) conserva la trasparenza e non perde informazioni in modalità Colore completo. Con **Colori** puoi ridurre la tavolozza da 256 fino a 16 colori e, se vuoi, attivare il **Dithering**. Un’animazione salvata in PNG diventa un APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) contiene l'immagine a 16, 32, 48 e 256 px, ogni volta adattata a un quadrato. [BMP](formats/bmp) è a 32 bit e non compresso. TGA è a 32 bit, o 24 bit senza trasparenza, con codifica run-length."
+        }
+      ]
+    },
+    {
+      "h2": "Uso con altre app",
+      "list": [
+        {
+          "text": "Seleziona **Modifica immagine** su un’immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app o PDF per aprire lo stesso editor. **Apri in una nuova scheda** sposta la modifica in una scheda di Immagine. Salva da quella scheda per aggiornare l’immagine nel documento di origine."
         }
       ]
     },

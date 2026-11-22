@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` en RAW-camerabestanden (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) openen; Opslaan schrijft een PNG naast het origineel."
     },
     {
-      "label": "Opties voor opslaan",
-      "text": "Opslaan als toont de opties van de gekozen indeling en hoe groot het bestand wordt, voordat je het opslaat."
-    },
-    {
       "label": "Grootste afbeelding",
       "text": "4096 px aan de lange zijde. Een grotere afbeelding wordt bij openen verkleind."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Ongedaan maken",
       "text": "Het paneel Geschiedenis toont de laatste 100 stappen bij naam. Klik op een stap om ernaar terug te gaan."
-    },
-    {
-      "label": "Ook in andere apps",
-      "text": "Met **Afbeelding bewerken** open je dezelfde editor in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website en app en PDF. Met **Openen in een nieuw tabblad** zet je de bewerking voort in een tabblad van Afbeelding. Klik daar op Opslaan om de afbeelding in het oorspronkelijke bestand bij te werken."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Opslaan en exporteren",
       "list": [
         {
+          "text": "Opslaan als toont de opties van de gekozen indeling en hoe groot het bestand wordt, voordat je het opslaat."
+        },
+        {
           "text": "[PNG](formats/png) behoudt transparantie en verliest niets bij Volledige kleur. Met **Kleuren** beperk je het palet van 256 tot 16 kleuren, eventueel met **Dithering**. Een animatie die je als PNG opslaat, wordt APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) bevat de afbeelding op 16, 32, 48 en 256 px, telkens passend in een vierkant. [BMP](formats/bmp) is 32-bits en ongecomprimeerd. TGA is 32-bits, of 24-bits zonder transparantie, met run-length-codering."
+        }
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "list": [
+        {
+          "text": "Met **Afbeelding bewerken** open je dezelfde editor in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website en app en PDF. Met **Openen in een nieuw tabblad** zet je de bewerking voort in een tabblad van Afbeelding. Klik daar op Opslaan om de afbeelding in het oorspronkelijke bestand bij te werken."
         }
       ]
     },
