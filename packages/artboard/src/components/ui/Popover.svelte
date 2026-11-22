@@ -77,7 +77,11 @@
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
+        // the focus goes back to the trigger, not to the page, when it was inside the panel
+        // (docs/spec/accessibility.md, Keyboard › Escape)
+        const inside = !!panel?.contains(document.activeElement)
         close()
+        if (inside) (anchor?.firstElementChild as HTMLElement | null)?.focus()
       }
     }
     window.addEventListener('pointerdown', onDown, true)

@@ -4,7 +4,7 @@
 // window, never over their own trigger (docs/spec/shell.md, UI consistency: Menus; UI sweep
 // 2026-11-18: the page background's gradient picker ran off the bottom and covered its swatch).
 import { fireEvent, render } from '@testing-library/svelte'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
 import { placePopover } from './popover-place'
 
@@ -20,6 +20,28 @@ describe('a toolbar popover', () => {
     expect(document.querySelector('.artboard-pop')).not.toBeNull()
     await fireEvent.keyDown(trigger, { key: 'Escape' })
     expect(document.querySelector('.artboard-pop')).toBeNull()
+  })
+
+  it('Escape inside the panel closes it and gives the focus back to its trigger', async () => {
+    const { container } = render(ColorPickerPopover, { value: '#ffffff', onChange: () => {} })
+    const trigger = container.querySelector<HTMLButtonElement>('button.swatch')!
+    await fireEvent.click(trigger)
+    // the picker inside loads on first open
+    const inside = await vi.waitFor(
+      () => {
+        const found = [...document.querySelectorAll<HTMLElement>('.artboard-pop *')].find(
+          (el) => el.tabIndex >= 0,
+        )
+        if (!found) throw new Error('the picker has not loaded')
+        return found
+      },
+      { timeout: 20_000 },
+    )
+    inside.focus()
+    expect(document.activeElement).toBe(inside)
+    await fireEvent.keyDown(inside, { key: 'Escape' })
+    expect(document.querySelector('.artboard-pop')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
   })
 
   it('opens below its trigger when it fits', () => {
