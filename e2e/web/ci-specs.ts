@@ -89,6 +89,8 @@ export const SLOW = [
   'code.spec.ts', // 1.0
   'template-card-shapes.spec.ts', // 1.0
   'interactive-slides.spec.ts', // 1.0
+  // measured on Chromium, one worker, load about 20 (2026-11-22)
+  'a11y-keyboard.spec.ts', // 2.5
 ]
 
 /**

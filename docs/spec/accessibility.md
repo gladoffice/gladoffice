@@ -124,7 +124,7 @@ scan's test names): `Home has no axe violations`, `Settings has no axe violation
 
 ## Keyboard regressions (E2E, push tier)
 
-Quick specs in `e2e/web/` that join the normal E2E set: `e2e/web/a11y-keyboard.spec.ts`.
+Specs in `e2e/web/` that join the E2E sets like any other: `e2e/web/a11y-keyboard.spec.ts` (2.5 minutes on Chromium, so `SLOW` in `e2e/web/ci-specs.ts`: the full tier runs it, the push tier leaves it out).
 Acceptance:
 
 - `the skip link is the first Tab stop and moves the focus into the open editor`
