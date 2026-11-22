@@ -24,6 +24,8 @@ export const en = {
   definedNames: 'Defined names',
   addSheet: 'Add sheet',
   allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 }
 export type ChromeStringKey = keyof typeof en
 export type ChromeStrings = Record<ChromeStringKey, string>

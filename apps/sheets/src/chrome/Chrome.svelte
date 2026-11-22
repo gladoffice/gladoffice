@@ -162,6 +162,8 @@
       definedNames: t('definedNames'),
       addSheet: t('addSheet'),
       allSheets: t('allSheets'),
+      previousSheets: t('previousSheets'),
+      nextSheets: t('nextSheets'),
       cancel: t('appCancel'),
       gridlines: t('appGridlines'),
     }

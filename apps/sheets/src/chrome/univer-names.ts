@@ -11,6 +11,8 @@ export interface UniverNames {
   definedNames: string
   addSheet: string
   allSheets: string
+  previousSheets: string
+  nextSheets: string
   cancel: string
   gridlines: string
 }
@@ -27,8 +29,20 @@ export function nameUniverControls(root: ParentNode, names: UniverNames): void {
   const list = nameBox?.querySelector('a[aria-haspopup]')
   set(list, 'role', 'button')
   set(list, 'aria-label', names.definedNames)
-  for (const add of root.querySelectorAll('[data-u-comp="sheet-bar-append-button"]'))
-    set(add, 'aria-label', names.addSheet)
+  // Univer's sheet bar buttons all carry data-u-comp="sheet-bar-append-button": Add sheet
+  // (univer-mr-2), the sheet list's (inside its menu trigger) and the tab strip's scroll arrows
+  // (two, back then forward); each gets its own name, so none is named twice
+  const bar = [...root.querySelectorAll('[data-u-comp="sheet-bar-append-button"]')]
+  const scroll: Element[] = []
+  for (const button of bar) {
+    if (button.closest('[data-slot="dropdown-menu-trigger"]')) continue
+    if (button.classList.contains('univer-mr-2')) set(button, 'aria-label', names.addSheet)
+    else scroll.push(button)
+  }
+  if (scroll.length === 2) {
+    set(scroll[0], 'aria-label', names.previousSheets)
+    set(scroll[1], 'aria-label', names.nextSheets)
+  }
   // the sheet list's trigger is a <div> carrying the menu's ARIA around its button: the
   // button says it opens the menu, the <div> holds nothing a screen reader reads
   for (const trigger of root.querySelectorAll('div[data-slot="dropdown-menu-trigger"]')) {

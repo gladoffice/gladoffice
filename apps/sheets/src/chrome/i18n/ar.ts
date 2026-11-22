@@ -17,4 +17,6 @@ export default {
   definedNames: 'Defined names',
   addSheet: 'Add sheet',
   allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings
