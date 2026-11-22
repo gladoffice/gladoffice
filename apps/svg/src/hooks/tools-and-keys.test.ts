@@ -278,12 +278,12 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
   it('Ctrl+- zooms out one step', async () => {
     const app = mountApp()
     // the zoom group and its keys load after the editor's first open
-    await vi.waitFor(() => expect(app.view.getByLabelText('Zoom level')).toBeTruthy())
+    await vi.waitFor(() => expect(app.view.getByLabelText(/^Zoom level/)).toBeTruthy())
     app.editor.viewport.setViewport(1, 0, 0)
     app.key({ key: '-', ctrlKey: true })
     expect(app.editor.viewport.zoom).toBeCloseTo(0.8, 6)
     // the zoom group's percentage says so
-    expect(app.view.getByLabelText('Zoom level').textContent?.trim()).toBe('80%')
+    expect(app.view.getByLabelText(/^Zoom level/).textContent?.trim()).toBe('80%')
   })
 
   it('the toolbar Bone button picks the bone tool, a drag makes a bone, and Undo removes it', () => {
