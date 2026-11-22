@@ -3,7 +3,8 @@
 // reads and writes the files the user picked or opened from the system, serves the
 // bridge endpoint for outside AI clients, keeps remembered AI settings in the system
 // keychain, sends the in-app AI's requests, updates the app and measures and clears its
-// storage; every editor runs in the webview.
+// storage, and starts the AI panel's local agent (agents.rs); every editor runs in the
+// webview.
 // The mobile app (docs/spec/mobile.md) is the same crate and page: it registers the same
 // commands, but those that need a file dialog or the bridge endpoint answer that the app
 // has none, and the page does not call them there. Likewise the Android app's document
@@ -21,6 +22,7 @@ use tauri::{AppHandle, Emitter};
 #[cfg(desktop)]
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
+mod agents;
 mod atomic_save;
 pub use atomic_save::write_atomically;
 
@@ -580,6 +582,11 @@ pub fn run() {
                     if let Some(bridge) = webview.try_state::<Arc<Bridge>>() {
                         bridge.page_loading();
                     }
+                    // and its local agents (docs/spec/ai-acp.md, Stopping)
+                    #[cfg(desktop)]
+                    if let Some(agents) = webview.try_state::<Arc<agents::Agents>>() {
+                        agents.stop_all();
+                    }
                     webview.state::<Fetches>().cancel_all();
                 }
             }
@@ -607,7 +614,11 @@ pub fn run() {
             updates_open_download,
             app_storage,
             clear_web_cache,
-            clear_app_data
+            clear_app_data,
+            agents::agent_probe,
+            agents::agent_start,
+            agents::agent_send,
+            agents::agent_stop
         ])
         .setup(|app| {
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
@@ -632,6 +643,14 @@ pub fn run() {
                     updates::schedule(app.handle().clone());
                 }
             }
+            // the agent host runs agents in a user-only folder of the app's data
+            #[cfg(desktop)]
+            {
+                let Ok(data) = app.path().app_data_dir() else {
+                    return Err("GladOffice has no folder for its data.".into());
+                };
+                app.manage(agents::Agents::new(data.join("agent-work")));
+            }
             // the bridge endpoint: only the main window hears about its mail
             #[cfg(desktop)]
             {
@@ -655,6 +674,9 @@ pub fn run() {
             if let tauri::RunEvent::Exit = _event {
                 if let Some(bridge) = _app.try_state::<Arc<Bridge>>() {
                     bridge.shutdown();
+                }
+                if let Some(agents) = _app.try_state::<Arc<agents::Agents>>() {
+                    agents.shutdown();
                 }
             }
             // macOS hands double-clicked files over through this event, not argv;
@@ -699,7 +721,12 @@ mod tests {
             listed.split(',').map(|name| name.trim().trim_matches('"')).filter(|name| !name.is_empty()).collect();
         let source = include_str!("lib.rs");
         let handler = source.split("generate_handler![").nth(1).unwrap().split(']').next().unwrap();
-        let mut handled: Vec<&str> = handler.split(',').map(str::trim).filter(|name| !name.is_empty()).collect();
+        // a command of a module is named by its last segment (agents::agent_probe)
+        let mut handled: Vec<&str> = handler
+            .split(',')
+            .map(|name| name.trim().rsplit("::").next().unwrap())
+            .filter(|name| !name.is_empty())
+            .collect();
         let mut sorted = commands.clone();
         handled.sort();
         sorted.sort();

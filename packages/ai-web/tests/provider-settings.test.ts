@@ -176,6 +176,7 @@ describe('AI settings dialog', () => {
       'DeepSeek',
       'OpenRouter',
       en.customProvider,
+      en.localAgent,
     ])
     choose(provider, 'deepseek')
     expect(get<HTMLInputElement>('endpoint').value).toBe('https://api.deepseek.com')

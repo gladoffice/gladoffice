@@ -26,6 +26,10 @@ pub const COMMANDS: &[&str] = &[
     "app_storage",
     "clear_web_cache",
     "clear_app_data",
+    "agent_probe",
+    "agent_start",
+    "agent_send",
+    "agent_stop",
 ];
 
 fn main() {

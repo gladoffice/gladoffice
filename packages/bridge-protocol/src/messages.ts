@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Protocol v1 messages and their validators (docs/spec/browser-bridge.md, Protocol v1).
 import { ENDPOINT_KINDS, MAX_MESSAGE_BYTES, PROTOCOL_VERSION, type EndpointKind } from './constants'
+import {
+  AGENT_MESSAGE_TYPES,
+  agentMessageProblem,
+  isAgentMessageType,
+  type AgentMessage,
+} from './agent-messages'
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 
@@ -161,6 +167,7 @@ export type BridgeMessage =
   | PageReadyMessage
   | ExtReadyMessage
   | ChunkMessage
+  | AgentMessage
 export type MessageType = BridgeMessage['type']
 /** A message as written by its sender, before `v` is added (see `message`). */
 export type Unversioned<M extends BridgeMessage = BridgeMessage> = M extends unknown
@@ -214,6 +221,7 @@ const optional = (value: unknown, check: (value: unknown) => boolean) =>
 
 /** The first problem with a message of a known type, or undefined. */
 function problem(type: MessageType, m: Record<string, unknown>): string | undefined {
+  if (isAgentMessageType(type)) return agentMessageProblem(type, m)
   switch (type) {
     case 'hello': {
       const client = m.client
@@ -332,6 +340,7 @@ const TYPES: readonly MessageType[] = [
   'page_ready',
   'ext_ready',
   'chunk',
+  ...AGENT_MESSAGE_TYPES,
 ]
 
 /**

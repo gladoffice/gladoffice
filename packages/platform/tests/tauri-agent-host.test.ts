@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: Apache-2.0
+// The desktop app's agent host over a fake `__TAURI_INTERNALS__` (docs/spec/ai-acp.md,
+// Agent host messages): the `agent_*` commands and the channel each agent talks on.
+import { afterEach, describe, expect, it } from 'vitest'
+import { createPlatform } from '../src/platform'
+import { tauriFrameOptions, tauriPlatformOptions } from '../src/tauri'
+import { tauriAgentHost } from '../src/tauri-agent-host'
+import type { AgentHostEvent } from '../src/types'
+
+const calls: { command: string; args: Record<string, unknown> }[] = []
+const callbacks = new Map<number, (event: unknown) => void>()
+const unregistered: number[] = []
+let answer: (command: string, args: Record<string, unknown>) => unknown = () => null
+
+function fakeDesktop() {
+  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+    async invoke(command: string, args: Record<string, unknown>) {
+      calls.push({ command, args })
+      return answer(command, args)
+    },
+    transformCallback(callback: (event: unknown) => void) {
+      callbacks.set(callbacks.size + 1, callback)
+      return callbacks.size
+    },
+    unregisterCallback(id: number) {
+      unregistered.push(id)
+    },
+  }
+}
+
+afterEach(() => {
+  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  delete (globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__
+  calls.length = 0
+  callbacks.clear()
+  unregistered.length = 0
+  answer = () => null
+})
+
+const MCP = {
+  name: 'gladoffice',
+  command: '/usr/local/bin/gladoffice',
+  args: ['mcp'],
+  env: [{ name: 'GLADOFFICE_LIVE_PAGE', value: 'main' }],
+}
+const line = (text: string) => JSON.stringify({ v: 1, type: 'agent_line', agent: 'a1', line: text })
+
+describe('desktop agent host', () => {
+  it('desktop agent host probes, starts, relays and stops agents over the app commands', async () => {
+    fakeDesktop()
+    // the platform itself carries no agent host: the shell's AI panel loads this module
+    expect('agentHost' in createPlatform(tauriPlatformOptions())).toBe(false)
+    expect('agentHost' in tauriFrameOptions()).toBe(false)
+
+    answer = (command) =>
+      command === 'agent_probe' ? { found: ['/usr/bin/codex-acp', null], mcp: true } : null
+    expect(await tauriAgentHost.probe(['codex-acp', 'opencode'])).toEqual({
+      found: ['/usr/bin/codex-acp', null],
+      mcp: true,
+    })
+    expect(calls.at(-1)).toEqual({
+      command: 'agent_probe',
+      args: { commands: ['codex-acp', 'opencode'] },
+    })
+
+    let channel = 0
+    answer = (command, args) => {
+      if (command !== 'agent_start') return null
+      channel = Number(String(args.channel).replace('__CHANNEL__:', ''))
+      // a line the agent wrote before start answered
+      callbacks.get(channel)!({ index: 0, message: line('{"early":1}') })
+      return { agent: 'a1', cwd: '/data/agent-work', mcp: MCP }
+    }
+    const events: AgentHostEvent[] = []
+    const agent = await tauriAgentHost.start('codex-acp', ['--x'], (event) => events.push(event))
+    expect(agent).toMatchObject({ cwd: '/data/agent-work', mcp: MCP })
+    expect(calls.at(-1)).toMatchObject({
+      command: 'agent_start',
+      args: { command: 'codex-acp', args: ['--x'], channel: `__CHANNEL__:${channel}` },
+    })
+    // held until the caller has the agent
+    expect(events).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(events).toEqual([{ type: 'line', line: '{"early":1}' }])
+
+    // out of order: the channel puts them back in order
+    const send = callbacks.get(channel)!
+    send({ index: 2, message: line('{"b":2}') })
+    expect(events).toHaveLength(1)
+    send({ index: 1, message: line('{"a":1}') })
+    send({
+      index: 3,
+      message: JSON.stringify({
+        v: 1,
+        type: 'agent_exit',
+        agent: 'a1',
+        code: null,
+        reason: 'stopped',
+      }),
+    })
+    send({ index: 4, end: true })
+    expect(events.slice(1)).toEqual([
+      { type: 'line', line: '{"a":1}' },
+      { type: 'line', line: '{"b":2}' },
+      { type: 'exit', code: null, reason: 'stopped' },
+    ])
+    expect(unregistered).toEqual([channel])
+
+    agent.send('{"jsonrpc":"2.0"}')
+    agent.stop()
+    expect(calls.slice(-2)).toEqual([
+      { command: 'agent_send', args: { agent: 'a1', line: '{"jsonrpc":"2.0"}' } },
+      { command: 'agent_stop', args: { agent: 'a1' } },
+    ])
+  })
+
+  it('desktop agent host rejects with the reason a program could not start', async () => {
+    fakeDesktop()
+    answer = (command) => {
+      if (command === 'agent_start') throw 'not-found'
+    }
+    await expect(tauriAgentHost.start('missing', [], () => {})).rejects.toThrow('not-found')
+    answer = (command) => {
+      if (command === 'agent_start') throw 'failed'
+    }
+    await expect(tauriAgentHost.start('codex-acp', [], () => {})).rejects.toThrow('failed')
+    // each channel is given back
+    expect(unregistered).toEqual([1, 2])
+  })
+})

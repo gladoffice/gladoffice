@@ -18,13 +18,7 @@ export const MAX_EXPRESSION_LENGTH = 200
 
 /** what went wrong, for a message in the user's language */
 export type ExpressionErrorCode =
-  | 'empty'
-  | 'too-long'
-  | 'syntax'
-  | 'unknown-name'
-  | 'unknown-function'
-  | 'arity'
-  | 'not-finite'
+  'empty' | 'too-long' | 'syntax' | 'unknown-name' | 'unknown-function' | 'arity' | 'not-finite'
 
 export class ExpressionError extends Error {
   override name = 'ExpressionError'
@@ -255,7 +249,11 @@ export function evaluateTree(e: Expr, scope: Readonly<Record<string, number>>): 
     case 'num':
       return e.v
     case 'name': {
-      const v = Object.hasOwn(scope, e.n) ? scope[e.n] : Object.hasOwn(CONSTANTS, e.n) ? CONSTANTS[e.n] : undefined
+      const v = Object.hasOwn(scope, e.n)
+        ? scope[e.n]
+        : Object.hasOwn(CONSTANTS, e.n)
+          ? CONSTANTS[e.n]
+          : undefined
       if (v === undefined) throw new ExpressionError(`unknown name "${e.n}"`, 'unknown-name', e.n)
       return v
     }

@@ -17,6 +17,7 @@ import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
   liveStatus,
+  liveClientName,
   LiveSession,
   openPath,
   refused,
@@ -151,7 +152,8 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   const mirrored = new Map<string, RegisteredTool>()
   let reconnecting: Promise<unknown> | undefined
 
-  const clientName = () => server.server.getClientVersion()?.name || CLI_NAME
+  const clientName = () =>
+    liveClientName(ctx.env, server.server.getClientVersion()?.name || CLI_NAME)
 
   const open = async (choice: { app?: string; pageId?: string }) => {
     session?.close()

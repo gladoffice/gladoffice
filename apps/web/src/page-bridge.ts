@@ -34,6 +34,9 @@ import {
 } from '@gladoffice/bridge-protocol'
 import type { WorkspaceControl } from './control'
 
+// the extension's agent host shares this chunk (docs/spec/ai-acp.md, The page side)
+export { localAgentHost, panelAgentHost, panelAgentWelcome } from './agent-host-extension'
+
 /** Carries protocol messages between the page bridge and its clients. */
 export interface BridgeTransport {
   /** Who serves the clients: the welcome's `app.kind`. */
@@ -67,6 +70,11 @@ export interface PageBridgeOptions {
   tabPaths?(): { tabId: string; title: string; dirty: boolean; path?: string }[]
   /** Paths ignore case (Windows and macOS). */
   caselessPaths?: boolean
+  /**
+   * Whether `name` is welcomed now without asking: the AI panel's own MCP server while its
+   * session runs the agent (docs/spec/ai-acp.md, The approval prompt).
+   */
+  welcomes?(name: string): boolean
 }
 
 /** Two real paths name the same file: exactly, or ignoring case where the system does. */
@@ -136,6 +144,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
 
   /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
   async function approval(session: Session, name: string): Promise<boolean | undefined> {
+    if (options.welcomes?.(name)) return true
     const known = answers.get(name)
     if (known !== undefined) return known
     let prompt = prompts.get(name)

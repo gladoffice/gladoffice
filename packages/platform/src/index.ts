@@ -52,9 +52,4 @@ export {
   TEXT_ENCODING_LABELS,
   TEXT_ENCODINGS,
 } from './text'
-export type {
-  DecodedText,
-  LegacyEncodingName,
-  TextEncodingName,
-  UnicodeEncodingName,
-} from './text'
+export type { DecodedText, LegacyEncodingName, TextEncodingName, UnicodeEncodingName } from './text'

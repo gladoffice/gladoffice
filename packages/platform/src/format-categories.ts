@@ -17,7 +17,8 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
     spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx xltm xlam',
     presentation: 'pptx odp ppt pptm ppsx key potx potm ppsm',
     pdf: 'pdf xps djvu oxps djv',
-    picture: 'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng',
+    picture:
+      'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng',
     vector: 'svg glad ai eps dxf vsdx vsd pub',
     audio: 'mp3 wav flac ogg opus m4a aac',
     music: 'gladmusic musicxml mid mxl abc',

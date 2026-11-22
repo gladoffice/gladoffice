@@ -19,8 +19,13 @@ function scriptDir(): string {
 }
 
 /** packages/cli (or the installed package root): the parent of `src/` or `dist/`. */
-export function packageRoot(): string {
+function packageRoot(): string {
   return resolve(scriptDir(), '..')
+}
+
+/** The `bin/gladoffice` script of this installation. */
+export function launcherPath(): string {
+  return join(packageRoot(), 'bin', 'gladoffice')
 }
 
 /** The monorepo root when this runs inside a checkout, else null. */

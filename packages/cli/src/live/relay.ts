@@ -16,10 +16,13 @@ import {
   createReassembler,
   encodeLine,
   encodeNativeFrame,
+  AGENT_PAGE_TYPES,
   FIREFOX_EXTENSION_ID,
+  isAgentMessageType,
   message,
   REASONS,
   replyToInvalid,
+  type AgentMessage,
   type BridgeMessage,
   type ByeMessage,
   type MessageType,
@@ -32,8 +35,9 @@ import {
   removeEndpoint,
   writeEndpointManifest,
 } from '@gladoffice/bridge-protocol/node'
+import { createAgentHost, type McpCommand } from './agents'
 
-/** What a socket client may send toward the page; the rest belongs to other hops. */
+/** What a socket client may send toward the page; the rest belongs to other hops (never agent_*). */
 const FROM_CLIENT: ReadonlySet<MessageType> = new Set([
   'hello',
   'list_tools',
@@ -59,6 +63,8 @@ interface RelayOptions {
   signal?: AbortSignal
   /** Diagnostics (stderr). */
   log?: (message: string) => void
+  /** The agent host (docs/spec/ai-acp.md): the folder agents run in and our MCP entry. */
+  agents?: { workDir: string; mcp: McpCommand | null; env: NodeJS.ProcessEnv }
   /** Called once the endpoint is published (tests). */
   onListening?: (address: string) => void
 }
@@ -85,6 +91,10 @@ export async function runBridgeHost(options: RelayOptions): Promise<void> {
       log(`bridge-host: cannot send a message: ${(error as Error).message}`)
     }
   }
+
+  const agents = options.agents
+    ? createAgentHost({ ...options.agents, send: toBrowser, pid, log })
+    : undefined
 
   const server: Server = createServer((socket) => {
     const session = randomUUID()
@@ -127,6 +137,12 @@ export async function runBridgeHost(options: RelayOptions): Promise<void> {
       log(`bridge-host: refused a chunked message from the browser: ${whole.message}`)
       return
     }
+    if (isAgentMessageType(whole.message.type)) {
+      // page → agent host; never forwarded to a socket
+      if (AGENT_PAGE_TYPES.includes(whole.message.type))
+        agents?.handle(whole.message as AgentMessage)
+      return
+    }
     const { session, ...msg } = whole.message
     const socket = session ? clients.get(session) : undefined
     if (!socket || socket.destroyed) return
@@ -150,9 +166,12 @@ export async function runBridgeHost(options: RelayOptions): Promise<void> {
     }
     reassembler.clear()
     server.close()
-    removeEndpoint(dir, 'web', pid)
-      .catch((error) => log(`bridge-host: cleanup failed: ${(error as Error).message}`))
-      .finally(done)
+    Promise.all([
+      agents?.stopAll(),
+      removeEndpoint(dir, 'web', pid).catch((error) =>
+        log(`bridge-host: cleanup failed: ${(error as Error).message}`),
+      ),
+    ]).finally(done)
   }
   const onInput = (data: Buffer) => frames.push(data)
 

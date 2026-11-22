@@ -150,6 +150,35 @@ export const en = {
     'The connection to the provider was lost before the answer finished. Try again.',
   problem_invalidResponse:
     'The provider sent an answer GladOffice could not read. Try again; if it keeps happening, try another model.',
+  localAgent: 'Local agent (ACP)',
+  help_acp:
+    'Runs on a coding agent you installed and logged in to on this computer; its own subscription pays. GladOffice starts it only when you press Send.',
+  acpAgent: 'Agent',
+  acpCustomAgent: 'Custom agent',
+  acpCommand: 'Command',
+  acpTermsNote: 'The agent vendor’s own terms apply to using it here.',
+  acpChecking: 'Looking for the agent…',
+  acpFound: 'Found: {path}',
+  acpNotFound: 'Not found on this computer. Install it:',
+  acpLogin: 'Then log in:',
+  acpNeedsExtension: 'Needs the GladOffice browser extension and connector.',
+  acpConnectorLink: 'Get the extension and connector',
+  acpSetup: 'Then set up the connector:',
+  acpNeedsConnector: 'Needs the GladOffice connector. Set it up:',
+  copyCommand: 'Copy',
+  commandCopied: 'Copied',
+  error_agent: 'Choose a local agent.',
+  error_command: 'Enter the command that starts the agent.',
+  acpProblem_noHost:
+    'Local agents need the GladOffice browser extension and connector, or the desktop app. See AI settings.',
+  acpProblem_notFound: 'The agent’s command was not found on this computer. See AI settings.',
+  acpProblem_noConnector:
+    'The agent cannot reach GladOffice: the connector is not set up. See AI settings.',
+  acpProblem_start: 'The agent did not start or did not answer.',
+  acpProblem_login: 'The agent needs a login. Log in in a terminal, then try again:',
+  acpProblem_exited: 'The agent stopped unexpectedly. Try again.',
+  acpProblem_refused: 'The agent refused the request.',
+  acpProblem_protocol: 'The agent sent an answer GladOffice could not read.',
 }
 
 export type AiPanelKey = keyof typeof en

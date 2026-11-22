@@ -53,6 +53,9 @@
           lang,
           formStyles: formStyles(),
           ...(editor ? { editor } : {}),
+          // a local agent's host: the desktop app's, else the browser extension's, loaded
+          // with the page bridge's chunk on the first probe (docs/spec/ai-acp.md, Settings)
+          agentHost: () => import('../page-bridge').then((bridge) => bridge.localAgentHost()),
         })
         if (disposed) handle.dispose()
         else dispose = () => handle.dispose()
@@ -76,7 +79,8 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title">{t('aiDialogTitle')}</h2>
-    <button data-close
+    <button
+      data-close
       id="ai-close"
       type="button"
       class="gladoffice-dialog-close"

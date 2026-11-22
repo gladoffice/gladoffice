@@ -329,7 +329,10 @@ the page is still loading`).
   chunks; nothing else is written to stdout). Socket clients may send only `hello`,
   `list_tools`, `call`, `cancel`, `bye`, `pages` and `open_check`; anything else is dropped, and a
   `session` they set is replaced. Messages from the extension without a known session
-  are dropped. The label is `Firefox` when the browser passed `FIREFOX_EXTENSION_ID`,
+  are dropped. It is also the web agent host ([ai-acp.md](ai-acp.md)): the extension's
+  `agent_probe`, `agent_start`, `agent_line` and `agent_stop` (by `pageId`, no session)
+  go to `src/live/agents.ts`, never to a socket, its answers go back chunked, and its
+  agents stop when it ends. The label is `Firefox` when the browser passed `FIREFOX_EXTENSION_ID`,
   else the parent process on Linux (`Chrome`, `Chromium`, `Edge`, `Brave`), else
   `Chrome-family browser`. When stdin closes (the last GladOffice tab or the browser
   went away), or on SIGTERM/SIGINT, it sends `bye { reason: 'page-closed' }` to every
@@ -423,7 +426,12 @@ remove).
     probe) is dropped. From a tab: `welcome` binds the session (the background adds its
     `pageId`), `denied` drops a pending one, `bye` unbinds, `tools` and `result` pass;
     a tab cannot answer for a session bound to another tab, and messages without a
-    `session` are dropped.
+    `session` are dropped. Agent host messages ([ai-acp.md](ai-acp.md)) are the
+    exception: a tab's `agent_probe`, `agent_start`, `agent_line` and `agent_stop` go to
+    the relay with the tab's `pageId` (no session), the relay's `agent_found`,
+    `agent_started`, `agent_line` and `agent_exit` go to the tab their `pageId` names
+    (dropped for an unknown one), and a tab whose port goes away (closed, reloaded,
+    navigated) sends `agent_stop` with only its `pageId`.
   - **`pages`.** `title` is the tab's `document.title` as its content script reports it
     (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
     `pageId` would go to: the last one focused, else the newest.
@@ -494,6 +502,9 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   oversize line: `bye { reason: 'too-large' }` and close; a line that is not a JSON
   object: dropped. Anything else goes to the page, which answers a malformed message as
   usual (`replyToInvalid`, routed back by its session).
+- **Agent host.** The page starts its local agent through the app's own commands
+  (`agent_probe`, `agent_start`, `agent_send`, `agent_stop`, `src-tauri/src/agents.rs`;
+  [ai-acp.md](ai-acp.md)), never over hop B.
 - **The page.** The app has one page, `pageId: 'main'` (the main window). The endpoint
   answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`
   once the page listens, else none), adds `pageId: 'main'` to a welcome, and treats a

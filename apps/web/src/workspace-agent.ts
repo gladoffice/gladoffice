@@ -6,7 +6,12 @@ import type {
   AgentSurface,
   EditorControlPort,
 } from '@gladoffice/platform'
-import { getAgentAccess, instructionsPrompt } from '@gladoffice/ai-web/settings'
+import {
+  getAgentAccess,
+  getConfiguration,
+  instructionsPrompt,
+  onConfigurationChange,
+} from '@gladoffice/ai-web/settings'
 import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
@@ -17,6 +22,7 @@ import type { AgentEditQueuePort, AgentTrackPort } from '@gladoffice/platform'
 import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
+import { version } from './brand'
 
 export interface WorkspaceAgentMount {
   readonly sessionId: string
@@ -63,6 +69,8 @@ export function createWorkspaceAgentMount(options: {
   workspace?(): Promise<AgentSessionWorkspace>
   /** The tab's editor, whose instructions from AI settings each Send carries. */
   kind?: string
+  /** The tab, named in a local agent's first prompt (docs/spec/ai-acp.md, Prompt). */
+  tab?(): { id: string; title: string; kind: string }
 }): WorkspaceAgentMount {
   let disposed = false,
     ready = false
@@ -118,50 +126,95 @@ export function createWorkspaceAgentMount(options: {
         : Promise.resolve({ ok: false, code: 'stale', message: 'The agent session is not ready.' }),
   }
   const server = createAgentHostServer({ sessionId: options.sessionId, host, send: options.send })
+  /** Whether the session runs on the user's local agent (docs/spec/ai-acp.md). */
+  let local = false
+  const isLocal = () =>
+    getConfiguration().then(
+      (configuration) => configuration?.provider === 'acp',
+      () => false,
+    )
+  /** A local agent's session: no attachments (the composer hides them) and no Docs writer. */
+  function createLocalSession(): Promise<void> {
+    return Promise.all([
+      import('@gladoffice/ai-web'),
+      import('./page-bridge').then((bridge) => bridge.panelAgentHost),
+    ]).then(([{ createAcpSession }, panelAgentHost]) => {
+      if (disposed || !options.alive() || !ready) return
+      local = true
+      session = createAcpSession({
+        sessionId: options.sessionId,
+        surface: client.surface,
+        // the desktop app's host, else the browser extension's
+        host: () => panelAgentHost(),
+        version: version.slice(0, 64),
+        ...(options.tab ? { tab: options.tab } : {}),
+        ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+      })
+      options.changed(session)
+    })
+  }
+  // another kind of provider needs the other kind of session
+  const stopWatching = onConfigurationChange(() => {
+    void isLocal().then(async (wanted) => {
+      if (disposed || loading || !session || wanted === local) return
+      const old = session
+      session = undefined
+      writer?.dispose()
+      writer = undefined
+      attachments = undefined
+      options.changed(undefined)
+      await old.dispose()
+      createSession()
+    })
+  })
   function createSession() {
     if (loading || session || disposed || !ready) return
-    // The attachment registry, the OCR language map and the writer host (with the Docs
-    // writer helpers) load lazily with the session.
-    loading = Promise.all([
-      import('@gladoffice/ai-web/agent-session'),
-      import('@gladoffice/ai-web/agent-attachments'),
-      import('./agent-writer-host'),
-      import('@gladoffice/i18n/ocr-languages'),
-    ])
-      .then(
-        ([
-          { createAgentSession },
-          { createAgentAttachmentRegistry },
-          { createAgentWriterHost },
-          { ocrLanguagesFor },
-        ]) => {
-          if (disposed || !options.alive() || !ready) return
-          // Sampled at registration (images) and at Send; languages follow the shell.
-          attachments = createAgentAttachmentRegistry(options.sessionId, {
-            ocr: () => (ocr ? { languages: ocrLanguagesFor(getLang()) } : null),
-          })
-          session = createAgentSession({
-            sessionId: options.sessionId,
-            surface: client.surface,
-            attachments,
-            ...(workspace ? { workspace } : {}),
-            ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
-          })
-          writer = createAgentWriterHost({
-            sessionId: options.sessionId,
-            send: options.send,
-            session: () => session,
-            getLang,
-          })
-          options.changed(session)
-        },
-      )
+    loading = isLocal()
+      .then((wanted) => (wanted ? createLocalSession() : createApiSession()))
       .catch(() => {
         options.changed(undefined)
       })
       .finally(() => {
         loading = undefined
       })
+  }
+  function createApiSession(): Promise<void> {
+    // The attachment registry, the OCR language map and the writer host (with the Docs
+    // writer helpers) load lazily with the session.
+    return Promise.all([
+      import('@gladoffice/ai-web/agent-session'),
+      import('@gladoffice/ai-web/agent-attachments'),
+      import('./agent-writer-host'),
+      import('@gladoffice/i18n/ocr-languages'),
+    ]).then(
+      ([
+        { createAgentSession },
+        { createAgentAttachmentRegistry },
+        { createAgentWriterHost },
+        { ocrLanguagesFor },
+      ]) => {
+        if (disposed || !options.alive() || !ready) return
+        local = false
+        // Sampled at registration (images) and at Send; languages follow the shell.
+        attachments = createAgentAttachmentRegistry(options.sessionId, {
+          ocr: () => (ocr ? { languages: ocrLanguagesFor(getLang()) } : null),
+        })
+        session = createAgentSession({
+          sessionId: options.sessionId,
+          surface: client.surface,
+          attachments,
+          ...(workspace ? { workspace } : {}),
+          ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+        })
+        writer = createAgentWriterHost({
+          sessionId: options.sessionId,
+          send: options.send,
+          session: () => session,
+          getLang,
+        })
+        options.changed(session)
+      },
+    )
   }
   return {
     sessionId: options.sessionId,
@@ -253,6 +306,7 @@ export function createWorkspaceAgentMount(options: {
     dispose() {
       if (closing) return closing
       disposed = true
+      stopWatching()
       // Hard-cancel the writer before the session, RPC server and client retire.
       writer?.dispose()
       queue?.dispose()

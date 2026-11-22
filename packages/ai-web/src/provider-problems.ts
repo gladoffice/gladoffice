@@ -133,6 +133,17 @@ export async function providerProblemText(
   return (await aiSettingsStrings(lang))[key] ?? en[key]
 }
 
+/** What went wrong with a local agent (docs/spec/ai-acp.md, The session › Problems). */
+export type AcpProblem =
+  'no-host' | 'not-found' | 'no-connector' | 'start' | 'login' | 'exited' | 'refused' | 'protocol'
+
+/** A local agent's problem (docs/spec/ai-acp.md, Problems) in the reader's language. */
+export async function acpProblemText(problem: AcpProblem, lang = 'en'): Promise<string> {
+  const key =
+    `acpProblem_${problem.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as AiPanelKey
+  return (await aiSettingsStrings(lang))[key] ?? en[key]
+}
+
 /** The settings dictionary of a language; English when it is not translated. */
 export async function aiSettingsStrings(lang = 'en'): Promise<AiPanelStrings> {
   if (lang === 'en' || !/^[a-z]{2}(?:-TW)?$/.test(lang)) return en

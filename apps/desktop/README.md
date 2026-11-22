@@ -6,13 +6,14 @@ The GladOffice desktop app: a Tauri 2 shell around the static web build, for Lin
 Windows (macOS in Beta), carrying the office converter, OCR data and Remove Background so
 documents work offline. Every editor runs in the webview; native code only reads and writes
 the files the user picked, serves the bridge endpoint, keeps AI settings in the system
-keychain, sends the in-app AI's requests, updates the app and manages its storage; editors
+keychain, sends the in-app AI's requests, starts the AI panel's local agent
+(`src-tauri/src/agents.rs`, docs/spec/ai-acp.md), updates the app and manages its storage; editors
 and UI belong in `apps/web` and the editor packages. The mobile app is the same crate.
 
 ## Layout
 
 - `src-tauri/`: the Rust crate (`src/lib.rs`, atomic save, granted paths, documents,
-  bridge server, keychain, fetch, updates, storage, mobile), `tauri*.conf.json`,
+  bridge server, agent host, keychain, fetch, updates, storage, mobile), `tauri*.conf.json`,
   `capabilities/`, `icons/`, `resources/`; `gen/android/`: the Android project, with the
   mobile app's own Kotlin plugins.
 - `scripts/app-web.mjs`: builds the `dist/` the app embeds (Tauri's `beforeBuildCommand`).

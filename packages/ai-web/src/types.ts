@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export type Provider = 'anthropic' | 'openai' | 'gemini' | 'custom'
+/** `acp`: the user's own local agent, with no key or model (docs/spec/ai-acp.md). */
+export type Provider = 'anthropic' | 'openai' | 'gemini' | 'custom' | 'acp'
 export interface AiConfiguration {
   provider: Provider
   apiKey: string
@@ -16,6 +17,10 @@ export interface AiConfiguration {
    * connection found it); absent, a known model id decides (docs/spec/ai.md, Pictures).
    */
   pictures?: boolean
+  /** Local agents only: the agent list's id (`acp-agents.ts`). */
+  agent?: string
+  /** The custom local agent only: the command line the user typed. */
+  command?: string
   remember: boolean
 }
 export interface ToolDefinition {
@@ -79,4 +84,4 @@ export interface Completion {
   /** The turn's reasoning text, where the endpoint wants it echoed back (DeepSeek). */
   reasoning?: string
 }
-export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom']
+export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom', 'acp']

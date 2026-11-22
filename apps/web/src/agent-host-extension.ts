@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The web's agent host (docs/spec/ai-acp.md, The page side): the browser extension's, over
+ * hop D. The page posts `agent_*` messages to the content script, which the extension routes
+ * to the connector's bridge-host, and reads the host's answers, which the startup listener
+ * (page-bridge-listener.ts) hands over. Present once the content script said `ext_ready`.
+ * Also the count of panel agents running, for the page bridge's welcome without asking.
+ * Loaded with the page bridge's chunk (page-bridge.ts re-exports it).
+ */
+import {
+  AGENT_PANEL_CLIENT,
+  message,
+  pageEnvelope,
+  readPageEvent,
+  type AgentMessage,
+  type BridgeMessage,
+  type Unversioned,
+} from '@gladoffice/bridge-protocol'
+import {
+  platform,
+  type AgentHost,
+  type AgentHostEvent,
+  type AgentHostMcp,
+} from '@gladoffice/platform'
+import { tauriAgentHost } from '@gladoffice/platform/tauri-agent-host'
+import {
+  extensionSaidReady,
+  receiveAgentEnvelopes,
+  type ListenerEvent,
+} from './page-bridge-listener'
+
+/** A probe the extension does not answer in this time counts as no host. */
+export const PROBE_MS = 3000
+/** An agent the host does not report started in this time counts as failed. */
+const START_MS = 15_000
+
+interface AgentHostWindow {
+  location: { origin: string }
+  postMessage(message: unknown, targetOrigin: string): void
+}
+
+interface Starting {
+  onEvent(event: AgentHostEvent): void
+  started?: boolean
+  resolve(value: { cwd: string; mcp: AgentHostMcp | null }): void
+  reject(error: Error): void
+}
+
+/** The agent host over hop D on `win`; `listen` receives the `to-page` agent envelopes. */
+export function createExtensionAgentHost(
+  win: AgentHostWindow,
+  listen: (deliver: (event: ListenerEvent) => void) => void,
+): AgentHost {
+  const probes = new Map<string, (answer: { found: (string | null)[]; mcp: boolean }) => void>()
+  const agents = new Map<string, Starting>()
+  const post = (fields: Unversioned<AgentMessage>) =>
+    win.postMessage(
+      pageEnvelope('to-ext', message(fields as Unversioned<BridgeMessage>)),
+      win.location.origin,
+    )
+  const newId = () => globalThis.crypto.randomUUID()
+
+  listen((event) => {
+    const read = readPageEvent(event, 'to-page', win)
+    if (!read?.ok) return
+    const msg = read.message
+    switch (msg.type) {
+      case 'agent_found': {
+        const answer = probes.get(msg.id)
+        probes.delete(msg.id)
+        answer?.({ found: msg.found.map((f) => f.path), mcp: msg.mcp })
+        return
+      }
+      case 'agent_started': {
+        const agent = agents.get(msg.agent)
+        if (!agent || agent.started) return
+        agent.started = true
+        agent.resolve({ cwd: msg.cwd, mcp: msg.mcp })
+        return
+      }
+      case 'agent_line': {
+        const agent = agents.get(msg.agent)
+        if (agent?.started) agent.onEvent({ type: 'line', line: msg.line })
+        return
+      }
+      case 'agent_exit': {
+        const agent = agents.get(msg.agent)
+        if (!agent) return
+        agents.delete(msg.agent)
+        if (agent.started) agent.onEvent({ type: 'exit', code: msg.code, reason: msg.reason })
+        else agent.reject(new Error(msg.reason === 'not-found' ? 'not-found' : 'failed'))
+        return
+      }
+      default:
+      // the page sends the others
+    }
+  })
+
+  return {
+    probe(commands) {
+      const id = newId()
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          probes.delete(id)
+          reject(new Error('The browser extension did not answer.'))
+        }, PROBE_MS)
+        probes.set(id, (answer) => {
+          clearTimeout(timer)
+          resolve(answer)
+        })
+        post({ type: 'agent_probe', id, commands })
+      })
+    },
+    async start(command, args, onEvent) {
+      const id = newId()
+      const started = await new Promise<{ cwd: string; mcp: AgentHostMcp | null }>(
+        (resolve, reject) => {
+          const timer = setTimeout(() => {
+            // no answer: let it go (a late agent_started finds nothing)
+            agents.delete(id)
+            post({ type: 'agent_stop', agent: id })
+            reject(new Error('failed'))
+          }, START_MS)
+          agents.set(id, {
+            onEvent,
+            started: false,
+            resolve(value) {
+              clearTimeout(timer)
+              resolve(value)
+            },
+            reject(error) {
+              clearTimeout(timer)
+              reject(error)
+            },
+          })
+          post({ type: 'agent_start', agent: id, command, args })
+        },
+      )
+      return {
+        ...started,
+        send: (line) => {
+          if (agents.has(id)) post({ type: 'agent_line', agent: id, line })
+        },
+        stop: () => {
+          if (agents.has(id)) post({ type: 'agent_stop', agent: id })
+        },
+      }
+    },
+  }
+}
+
+let shared: AgentHost | undefined
+/** This page's extension agent host, once the content script said `ext_ready`; else undefined. */
+function extensionAgentHost(): AgentHost | undefined {
+  if (!extensionSaidReady()) return undefined
+  return (shared ??= createExtensionAgentHost(window, receiveAgentEnvelopes))
+}
+
+let panelAgents = 0
+/**
+ * The page bridge welcomes the panel's own MCP server without asking while an AI panel
+ * session runs its agent: the user's Send is the approval (docs/spec/ai-acp.md).
+ */
+export const panelAgentWelcome = (name: string): boolean =>
+  name === AGENT_PANEL_CLIENT && panelAgents > 0
+
+/** `host`, counting the agents it runs for `panelAgentWelcome`. */
+function heldAgentHost(host: AgentHost): AgentHost {
+  return {
+    probe: (commands) => host.probe(commands),
+    async start(command, args, onEvent) {
+      let held = true
+      panelAgents++
+      const release = () => {
+        if (held) panelAgents--
+        held = false
+      }
+      try {
+        const handle = await host.start(command, args, (event) => {
+          if (event.type === 'exit') release()
+          onEvent(event)
+        })
+        return {
+          ...handle,
+          stop() {
+            release()
+            handle.stop()
+          },
+        }
+      } catch (error) {
+        release()
+        throw error
+      }
+    },
+  }
+}
+
+/**
+ * This page's agent host: the desktop app's in its main window, the extension's in a
+ * browser, none in the mobile app.
+ */
+export function localAgentHost(): AgentHost | undefined {
+  if (platform.app === 'desktop') return tauriAgentHost
+  return platform.app ? undefined : extensionAgentHost()
+}
+
+/** The AI panel's agent host (`localAgentHost`), counted for `panelAgentWelcome`. */
+export function panelAgentHost(host = localAgentHost()): AgentHost | undefined {
+  return host && heldAgentHost(host)
+}

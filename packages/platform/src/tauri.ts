@@ -28,6 +28,7 @@ interface TauriInternals {
     options?: { headers?: Record<string, string> },
   ): Promise<T>
   transformCallback(callback: (event: unknown) => void, once?: boolean): number
+  unregisterCallback?(id: number): void
 }
 type TauriWindow = {
   __TAURI_INTERNALS__?: TauriInternals
@@ -48,7 +49,8 @@ function topWindow(): TauriWindow | undefined {
   }
 }
 const topInternals = () => topWindow()?.__TAURI_INTERNALS__
-const internals = () => own() ?? topInternals()
+/** The page's Tauri internals, its own or the main window's. */
+export const internals = () => own() ?? topInternals()
 
 /** The desktop app's main frame (the shell). */
 export function isTauri(): boolean {
@@ -72,7 +74,12 @@ export function isTauriMobile(): boolean {
   return tauriMobileSystem() !== undefined
 }
 
-function invoke<T>(command: string, args?: unknown, headers?: Record<string, string>): Promise<T> {
+/** An app command (also for `tauri-agent-host.ts`). */
+export function invoke<T>(
+  command: string,
+  args?: unknown,
+  headers?: Record<string, string>,
+): Promise<T> {
   return internals()!.invoke<T>(command, args, headers ? { headers } : undefined)
 }
 

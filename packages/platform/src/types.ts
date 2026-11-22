@@ -430,6 +430,40 @@ export interface Platform {
 
 export type PlatformApp = 'desktop' | 'mobile'
 
+/** ACP's stdio MCP server entry, as an agent host gives it (docs/spec/ai-acp.md). */
+export interface AgentHostMcp {
+  name: string
+  command: string
+  args: string[]
+  env: { name: string; value: string }[]
+}
+/** What an agent host says about a running agent (`agent_line`, `agent_exit`). */
+export type AgentHostEvent =
+  | { type: 'line'; line: string }
+  | {
+      type: 'exit'
+      code: number | null
+      reason: 'exited' | 'not-found' | 'failed' | 'stopped' | 'too-large'
+    }
+/**
+ * Finds, starts and stops the user's own agent programs and moves their JSON-RPC lines
+ * (docs/spec/ai-acp.md, Agent host messages). It never parses ACP.
+ */
+export interface AgentHost {
+  /** Each program's absolute path on the PATH, or null; `mcp` whether agents get our MCP server. */
+  probe(commands: string[]): Promise<{ found: (string | null)[]; mcp: boolean }>
+  /**
+   * Start a program without a shell. Resolves once it runs (`cwd`, `mcp` for
+   * `session/new`); a program that cannot start rejects with an Error whose message is the
+   * exit reason (`not-found`, `failed`), and no event follows.
+   */
+  start(
+    command: string,
+    args: string[],
+    onEvent: (event: AgentHostEvent) => void,
+  ): Promise<{ cwd: string; mcp: AgentHostMcp | null; send(line: string): void; stop(): void }>
+}
+
 /** Named entries of GladOffice's own keychain service; the app allows only known names. */
 export interface PlatformKeychain {
   get(name: string): Promise<string | undefined>

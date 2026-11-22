@@ -15,6 +15,8 @@ None: it is built into store packages, not imported. No `exports`.
 
 - `src/background.ts` (`createBackground`): keeps the GladOffice tabs, the native port and
   session bindings, and forwards chunked messages; `src/main-background.ts` is its entry.
+  Agent host messages (`agent_*`, docs/spec/ai-acp.md) go by the tab's pageId, need no
+  session, and a tab whose port goes away gets `agent_stop`.
 - `src/content.ts` (`main-content.ts` entry): forwards between the page and the background.
 - `src/popup.*`, `src/popup-view.ts`: host status, connected tabs, install help.
 - `src/manifest.ts`: both manifests (permissions, ids, matches).
