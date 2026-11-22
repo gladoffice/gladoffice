@@ -103,9 +103,11 @@ for (const card of cards) {
     await page.locator(`.create-card.${card.id}`).click()
     const root = await editor(page, card.kind)
     const file = root.locator('.gladoffice-file-menu-trigger')
-    // Shift+Tab from File goes back to the shell's top bar
+    // Shift+Tab from File goes back to the shell's top bar (Audio's editor, which takes the
+    // keys as a whole, is one stop before its File button)
     await file.focus()
-    await page.keyboard.press('Shift+Tab')
+    for (let i = 0; i < 3 && (await focusPlace(page)) === 'editor'; i++)
+      await page.keyboard.press('Shift+Tab')
     expect(await focusPlace(page)).not.toBe('editor')
     // deep in the editor (a surface that keeps Tab for itself included), F6 is the way out
     await file.focus()
