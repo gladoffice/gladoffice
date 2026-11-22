@@ -285,7 +285,9 @@ page for the credits (section 14, Credits).
 | `kenney-toon`  | Toon Characters 1 (Kenney)                                     | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
 | `kenney-shape` | Shape Characters (Kenney)                                      | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
 
-Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). Each
+Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). The Open
+Peeps covid-19 figures (RG2-D03, D04) all go into the library, tagged `mask` or `medical`
+(owner decision, 2026-11-22). Each
 asset of a set style records its source (section 14, Provenance of the set styles).
 
 **The AI and the people sets** (owner decision, 2026-11-21; the Chinese original is in

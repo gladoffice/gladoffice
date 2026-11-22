@@ -18,6 +18,8 @@ own package unpacked fresh as `pkg/` (the steps before the import are in the han
 1. Check it: `sha256sum -c SHA256SUMS` inside `RG2-Dnn/`, then
    `node pkg/tools/check-delivery.mjs RG2-Dnn --batch Dnn` (0 problems) and
    `node tools/svg-assets/check.mjs RG2-Dnn/svg` (every asset PASS).
+   The Open Peeps covid-19 figures (D03, D04) all go in, tagged `mask` or `medical` (owner,
+   2026-11-22): check their tags before approving.
 2. Run the joint gate on the files the owner approved:
    `node pkg/tools/stress.mjs <svg files or folder> --out-dir stress --poses RG2-Dnn/tools-own/test-poses.json`
    (resvg; `--renderer inkscape` reproduces Dot's run).
