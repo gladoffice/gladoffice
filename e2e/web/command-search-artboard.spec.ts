@@ -70,6 +70,27 @@ async function find(page: Page, root: EditorRoot, [query, id]: [string, string])
     '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
   )
   await expect(field).toBeFocused()
+  // the pulse lasts 1.5 s, less than a slow browser takes for the checks below: record the
+  // commands that get it from now on
+  await field.evaluate((element) => {
+    const view = element.ownerDocument.defaultView as Window & { __pulsed?: string[] }
+    const pulsed: string[] = (view.__pulsed = [])
+    new MutationObserver((changes) => {
+      for (const { target } of changes) {
+        const shown = target as Element
+        if (!shown.classList.contains('gladoffice-command-search-pulse')) continue
+        // a field pulses on its label or button
+        const command = shown.matches('[data-command]')
+          ? shown
+          : shown.querySelector('[data-command]')
+        pulsed.push(command?.getAttribute('data-command') ?? '')
+      }
+    }).observe(element.ownerDocument, {
+      attributes: true,
+      attributeFilter: ['class'],
+      subtree: true,
+    })
+  })
   await field.fill(query)
   await expect(root.locator('.gladoffice-command-search [role="option"]').first()).toBeVisible()
   await page.keyboard.press('Enter')
@@ -77,7 +98,14 @@ async function find(page: Page, root: EditorRoot, [query, id]: [string, string])
   const target = root.locator(`[data-command="${id}"]:visible`).first()
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
-  await expect(target).toHaveClass(/\bgladoffice-command-search-pulse\b/)
+  await expect
+    .poll(() =>
+      target.evaluate(
+        (element) =>
+          (element.ownerDocument.defaultView as Window & { __pulsed?: string[] }).__pulsed,
+      ),
+    )
+    .toContain(id)
 }
 
 for (const item of cases)
