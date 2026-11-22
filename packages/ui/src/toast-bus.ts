@@ -39,9 +39,15 @@ export function setToastEmitter(fn: ((toast: ToastData) => void) | null): void {
 }
 
 /** How an editor loads its host on the first toast (`lazyToastHost`): no first open holds
- * it. Called once; the latest toast waits for the host. */
-export function setToastLoader(fn: (() => void) | null): void {
+ * it. Called once; the latest toast waits for the host, also one sent before the editor
+ * registered its loader (a template's missing pictures, reported before it mounts). A loader
+ * set again after a failed load (`retry`) waits for the next toast instead. */
+export function setToastLoader(fn: (() => void) | null, retry = false): void {
   load = fn
+  if (fn && waiting && !retry) {
+    load = null
+    fn()
+  }
 }
 
 export function showToast(
@@ -51,11 +57,9 @@ export function showToast(
   more: Pick<ToastData, 'action' | 'duration'> = {},
 ): void {
   const toast = { text, kind, error, ...more }
-  if (emit) emit(toast)
-  else if (load || waiting) {
-    waiting = toast
-    const run = load
-    load = null
-    run?.()
-  }
+  if (emit) return emit(toast)
+  waiting = toast
+  const run = load
+  load = null
+  run?.()
 }

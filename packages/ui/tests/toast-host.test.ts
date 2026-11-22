@@ -222,3 +222,19 @@ it('the first toast loads the host, which then shows it', async () => {
   await unmount(mounted)
   setToastLoader(null)
 })
+
+// a notice raised before the editor mounts (a template's pictures that did not download,
+// docs/spec/quality.md, Bad networks) waits for the host instead of being lost
+it('a toast sent before the editor registers its host shows once the host loads', async () => {
+  const { lazyToastHost } = await import('../src/svelte/lazy-part.svelte')
+  const { setToastLoader } = await import('../src/toast-bus')
+  setToastLoader(null)
+  showToast('Images that could not be downloaded: 1.', 'info')
+  const host = lazyToastHost()
+  await vi.waitFor(() => expect(host.component).toBeDefined())
+  const mounted = mount(host.component!, { target: document.body, props: {} })
+  flushSync()
+  expect(toast()!.textContent).toContain('Images that could not be downloaded: 1.')
+  await unmount(mounted)
+  setToastLoader(null)
+})
