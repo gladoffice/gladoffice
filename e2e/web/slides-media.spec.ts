@@ -24,12 +24,14 @@ test('a video is inserted, played and saved as pptx', async ({ page }, testInfo)
   await expect(video).toHaveCount(1)
   // its first frame is the poster; the play button plays it in place
   await expect(video.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+  // Loop first: the clip is short, and a slow browser (WebKit) saw it end and go back to its
+  // poster before a Loop pressed while it played
+  await frame.locator('[data-command="toolbar.media.Loop"]').click()
   await video.locator('[data-media-play]').click()
   await expect(video.locator('video')).toBeVisible()
   await expect
     .poll(() => video.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0)
-  await frame.locator('[data-command="toolbar.media.Loop"]').click()
   // the playing video loops
   await expect
     .poll(() => video.locator('video').evaluate((v: HTMLVideoElement) => v.loop))
