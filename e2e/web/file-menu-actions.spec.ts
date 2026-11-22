@@ -71,7 +71,6 @@ const artboardShared: Target['entries'] = {
   'Save As…': { download: true, name: /\.glad$/, magic: glad },
   'Rename…': { rename: true },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
-  Commands: { dialog: /Add text/ },
 }
 const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }> => ({
   PowerPoint: { name: `${stem}.pptx`, magic: zip, slow: true },
