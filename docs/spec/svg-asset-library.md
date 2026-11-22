@@ -1211,6 +1211,12 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   `Viking`, `Christmas`…; add to it when a batch needs one). "Person in a Red Turtleneck"
   becomes "Person in a red turtleneck". Only the metadata's `"name"` changes, so a renamed
   set-style file differs from the delivery in its `id` and `name` alone.
+- **Tags of the covid-19 figures** (owner decision, 2026-11-22): an `open-peeps` asset whose
+  provenance names a source file under `Templates/covid-19/` gets the tags `mask` and `medical`
+  on import, each added at the end when the delivered tags lack it; the asset is refused
+  (`[tags]`) when that makes more than 8 tags. Only the metadata's `"tags"` changes.
+- **Parts libraries** (RG2-D04's `parts/`, 86 atoms of the Kenney Shape mascots): not imported;
+  the import takes complete assets only, and a parts library waits for a spec decision.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
@@ -1292,7 +1298,7 @@ with entities`, `import keeps a declared start: "empty" and refuses it where not
 nothing`, `import records the provenance of a set-style asset and lists it in
 ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
 numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
-in sentence case and keeps proper nouns`
+in sentence case and keeps proper nouns`, `import tags the covid-19 figures mask and medical`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
