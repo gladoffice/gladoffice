@@ -578,4 +578,5 @@ export const ja = {
   appExportedEpub: 'EPUBをエクスポートしました: {path}',
   appExportEpubCanceled: 'EPUBのエクスポートをキャンセルしました',
   appExportEpubFailed: 'EPUBのエクスポートに失敗しました: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>

@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'Odstranit vybraný text nebo obrázek',
   scLeave: 'Zrušit výběr nebo ukončit úpravu textu',
   scSearchCommands: 'Hledat příkazy',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

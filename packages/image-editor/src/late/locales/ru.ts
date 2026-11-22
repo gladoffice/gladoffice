@@ -26,4 +26,5 @@ export default {
     'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',
   aiFillHintInApp: 'Удалите объект или дефект с помощью модели ИИ.',
   searchCommands: 'Поиск команд',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

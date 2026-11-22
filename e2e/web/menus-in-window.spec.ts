@@ -13,6 +13,7 @@ import {
   featureVideo,
   type EditorRoot,
   type Kind,
+  homeCardName,
 } from './helpers'
 
 /** Fails unless the menu's box is inside its window and the editor area, and scrolls if tall. */
@@ -91,7 +92,7 @@ interface Case {
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const newDoc = (link: string) => async (page: Page) =>
-  page.getByRole('link', { name: link, exact: true }).click()
+  page.getByRole('link', { name: homeCardName(link) }).click()
 
 /** the artboard editors: the element menu on the first element (OverlayHost) */
 const artboard = (name: string, kind: Kind, link: string): Case => ({

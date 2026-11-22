@@ -27,4 +27,5 @@ export default {
     'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',
   searchCommands: 'Befehle suchen',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

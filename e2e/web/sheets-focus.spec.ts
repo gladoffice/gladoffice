@@ -24,7 +24,7 @@ const modKey = (browserName: string) => (browserName === 'webkit' ? 'Meta' : 'Co
 test('Sheets background selection keeps the shell language menu open', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()
@@ -65,7 +65,7 @@ test('an uncommitted Sheets cell draft marks the tab unsaved and protects reload
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()
@@ -113,7 +113,7 @@ test('the status bar checklist opens only from the status bar and closes on an o
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const canvas = frame.locator('#univer-container canvas[id^="univer-sheet-main-canvas"]')
   await expect(canvas).toBeVisible()
@@ -145,7 +145,7 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const value = (ref: string) =>
     frame
@@ -203,7 +203,7 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
 test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const sheetName = () =>
     frame.locator('body').evaluate(() =>
@@ -237,7 +237,7 @@ test('Sheets keys act on the sheet after a ribbon button or tab was pressed', as
   const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const bold = () =>
     frame.locator('body').evaluate(
@@ -292,7 +292,7 @@ test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({
   const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   type Range = { getCellStyleData(): unknown; getCellData(): unknown }
   // the cell's style and data (bold may sit in either, as a style or as text runs)
@@ -330,7 +330,7 @@ test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({
 test('Sheets Alt+= sums the numbers above the cell', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const a3 = () =>
     frame.locator('body').evaluate(() => {

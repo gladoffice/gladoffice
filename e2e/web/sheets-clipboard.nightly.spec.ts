@@ -51,7 +51,7 @@ async function newSheet(page: Page) {
   await allowClipboard(page.context())
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await facade(
     frame,

@@ -25,4 +25,5 @@ export default {
   aiFillHint: 'AI 모델로 물체나 잡티를 제거합니다. 처음 사용할 때 모델(약 14 MB)을 다운로드합니다.',
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

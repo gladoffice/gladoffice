@@ -13,7 +13,7 @@ const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
 
 async function designWithPicture(page: Page): Promise<FrameLocator> {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   return addPicture(await editor(page, 'design'))
 }
 

@@ -19,7 +19,7 @@ async function audioEditor(page: Page) {
 
 test('insert speech adds speech at the cursor', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = await audioEditor(page)
   const length = root.getByRole('toolbar', { name: 'Playback' })
   await expect(length).toContainText('Length 0:00.000')

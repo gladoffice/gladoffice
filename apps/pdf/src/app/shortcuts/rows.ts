@@ -4,6 +4,7 @@
 // key handlers. Keys are in Mac notation; the list shows them in the system's own names
 // (`platformShortcuts`). Loaded with the list, never in the first open.
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button';
+import { REGION_KEYS } from '@gladoffice/ui/region-keys';
 import type { en } from './locales/en';
 
 export type ShortcutLabel = keyof typeof en;
@@ -64,6 +65,8 @@ export const PDF_SHORTCUT_ROWS: readonly PdfShortcutRow[] = [
     label: 'scSearchCommands',
     keys: [COMMAND_SEARCH_KEYS],
   },
+  // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
+  { id: 'regions', group: 'scGroupTools', label: 'scRegions', keys: REGION_KEYS },
 
   { id: 'duplicate', group: 'scGroupText', label: 'scDuplicate', keys: ['⌘D'] },
   { id: 'select-all', group: 'scGroupText', label: 'scSelectAll', keys: ['⌘A'] },

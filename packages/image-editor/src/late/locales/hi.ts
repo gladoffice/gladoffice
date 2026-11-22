@@ -27,4 +27,5 @@ export default {
     'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ। पहली बार इस्तेमाल करने पर मॉडल डाउनलोड होगा (लगभग 14 MB)।',
   aiFillHintInApp: 'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ।',
   searchCommands: 'कमांड खोजें',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

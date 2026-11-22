@@ -911,10 +911,12 @@ describe('music editor interaction fixes', () => {
       row.querySelector('kbd')?.textContent,
     ])
     expect(rows[0]).toEqual(['write a note', 'A–G'])
-    // the list ends with Search commands, as in every editor (docs/spec/command-search.md)
-    expect(rows.at(-2)).toEqual(['play or pause', 'Space'])
-    expect(rows.at(-1)?.[0]).toBe('Search commands')
-    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length + 1)
+    // the list ends with Search commands, as in every editor (docs/spec/command-search.md),
+    // and the shell's F6 (docs/spec/accessibility.md, No trap)
+    expect(rows.at(-3)).toEqual(['play or pause', 'Space'])
+    expect(rows.at(-2)?.[0]).toBe('Search commands')
+    expect(rows.at(-1)).toEqual(['Move between the top bar and the editor', 'F6'])
+    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length + 2)
     list.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()

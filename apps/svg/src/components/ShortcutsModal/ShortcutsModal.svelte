@@ -92,6 +92,7 @@
 <script lang="ts">
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
+  import { REGION_KEYS } from '@gladoffice/ui/region-keys'
   import { getEditor } from '../../store/editor.svelte'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   const editor = getEditor()
@@ -117,6 +118,14 @@
             {
               label: t('shortcuts.searchCommands'),
               keys: [platformShortcuts(COMMAND_SEARCH_KEYS, normalizeLang(editor.locale))],
+            },
+            // F6, the shell's (docs/spec/accessibility.md, No trap)
+            {
+              id: 'regions',
+              label: t('shortcuts.regions'),
+              keys: REGION_KEYS.map((keys) =>
+                platformShortcuts(keys, normalizeLang(editor.locale)),
+              ),
             },
           ]
         : []),

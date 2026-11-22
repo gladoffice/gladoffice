@@ -32,7 +32,7 @@ async function add(root: ReturnType<Page['locator']>, entry: string) {
 /** a new scene from Home's 3D card */
 async function newScene(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New 3D scene', exact: true }).click()
+  await page.locator('.create-card.scene3d').click()
   return sceneEditor(page)
 }
 

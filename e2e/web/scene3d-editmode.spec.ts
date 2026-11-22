@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function newScene(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New 3D scene', exact: true }).click()
+  await page.locator('.create-card.scene3d').click()
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="scene3d"]')
   await expect(root.locator('.s3-viewport canvas')).toBeVisible()
   return root

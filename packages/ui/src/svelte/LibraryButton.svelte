@@ -36,6 +36,12 @@
     expanded?: boolean
   } = $props()
 
+  /** the name starts with the label it shows (WCAG 2.5.3; accessibility.md, Label in name) */
+  const name = $derived(
+    tooltip.toLocaleLowerCase().startsWith(label.toLocaleLowerCase())
+      ? tooltip
+      : `${label}: ${tooltip}`,
+  )
   const hook = $derived({
     ...(data ? { [`data-${data}`]: '' } : {}),
     ...(command ? { 'data-command': command } : {}),
@@ -52,7 +58,7 @@
     class="gladoffice-library-button"
     {@attach menuBarStyles}
     {href}
-    aria-label={tooltip}
+    aria-label={name}
     title={tooltip}
     {onclick}
     {...hook}>{@render body()}</a
@@ -62,7 +68,7 @@
     type="button"
     class="gladoffice-library-button"
     {@attach menuBarStyles}
-    aria-label={tooltip}
+    aria-label={name}
     title={tooltip}
     aria-haspopup={popup}
     aria-expanded={popup ? expanded : undefined}

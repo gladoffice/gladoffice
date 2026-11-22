@@ -2994,4 +2994,5 @@ export default {
   Toolbar: 'Barre d’outils',
   'Status bar': 'Barre d’état',
   'Side panel': 'Panneau latéral',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

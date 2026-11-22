@@ -373,7 +373,7 @@ test.describe('Living Photo panel', () => {
       await page.setViewportSize({ width, height: 844 })
       await fallbackFileApis(page)
       await page.goto('/')
-      await page.getByRole('link', { name: 'New Design', exact: true }).click()
+      await page.locator('.create-card.design').click()
       const root = await editor(page, 'design')
       await root.getByRole('button', { name: 'Uploads', exact: true }).first().click()
       const uploads = root.locator('[aria-label="Uploads"]')

@@ -58,4 +58,5 @@ export default {
   scNote: 'บันทึกย่อ',
   scSheet: 'แผ่นงานใหม่',
   scCommandSearch: 'ค้นหาคำสั่ง',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

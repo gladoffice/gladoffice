@@ -13,7 +13,7 @@ import { revealRibbonControl } from './docs-ribbon-helpers'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
 })
 
 /** The open panel's box against its trigger wrap's box. */

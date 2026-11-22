@@ -743,4 +743,5 @@ export default {
   'props.marker.bar': 'Barre',
   'io.lottie.markersIgnored':
     'Les marqueurs d’extrémité de ligne ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

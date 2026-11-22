@@ -42,8 +42,14 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   anywhere in the open editor to the open tab in the top bar, and from the top bar to the
   editor's File button, as Office's F6 moves between regions (`regionKeydown` and
   `focusTopBar` in `apps/web/src/skip-link.ts`; an editor frame sends it as the `leave-editor`
-  command from `apps/web/src/editor-runtime.ts`). The code editor also lets Tab go after
-  Escape (CodeMirror's own). Acceptance: `F6 in the editor goes to the open tab, F6 in the top
+  command from `apps/web/src/editor-runtime.ts`; the keys are `REGION_KEYS` and
+  `isRegionKey` in `@gladoffice/ui/region-keys`). Every editor's Keyboard shortcuts list
+  (editors.md, Keyboard shortcuts button) has a row for it, "Move between the top bar and the
+  editor", with the keys F6 and Ctrl+F6 (⌃F6 on a Mac) in the system's own names (quality.md,
+  Shortcut display; owner request, 2026-11-22). The code editor also lets Tab go after
+  Escape (CodeMirror's own). Acceptance: `every editor's shortcuts list has the F6 row`
+  (`packages/ui/tests/region-keys.test.ts`, which also checks that `isRegionKey` takes every
+  key the row shows), `F6 in the editor goes to the open tab, F6 in the top
 bar goes to the editor`, `leaves Alt+F6 and other keys alone; with no tab the logo takes the
 focus` (`apps/web/tests/skip-link.test.ts`).
 - **Escape.** Escape closes the open menu, popover or dialog, the innermost first, and the
@@ -76,8 +82,27 @@ content` (`apps/web/tests/skip-link.test.ts`).
 ## Names, roles and states
 
 - Every control has an accessible name in the interface language: an icon-only button has an
-  `aria-label` (or `title` plus `aria-label`) from an i18n key; a visible label is part of the
-  accessible name (WCAG 2.5.3: the name starts with the visible text).
+  `aria-label` (or `title` plus `aria-label`) from an i18n key.
+- **Label in name** (WCAG 2.5.3, owner decision 2026-11-22): a control that shows text has an
+  accessible name that starts with that text, so a speech-input user can say what they see; a
+  longer name only adds to it. Home's create cards are "<name>, <description>: <action>"
+  ("Document, Reports, letters, papers and more, Word-compatible: New Doc",
+  `createCardName`); the format bubbles start with the extensions they show (".pdf .html .png
+  (exports): New Doc", `formatsCreateLabel`, `formatsOpenSaveLabel`); the template counts
+  with the count ("1,234 templates: see the Design templates", `seeEditorTemplates`); the
+  Home music strip's pieces with the title and the short composer name they show, the full
+  name after it when it differs ("Für Elise, WoO 59, Beethoven (Ludwig van Beethoven)"); an
+  editor's library button with its label ("Library: Open a piece from the music library",
+  `LibraryButton`, whose tooltip stays the longer text). A number a control shows is a value, and the
+  name says what it is before it: the zoom percentage "100%" is "Zoom level 100%", a bar,
+  voice or scene number "Bar 3" (WCAG's Understanding: the visible text need only be in the
+  name). Buttons whose letters are a picture (Bold's B, Font color's A) are symbolic text, not
+  a label. Acceptance (`e2e/web/label-in-name.spec.ts`, 1.1 minutes on Chromium, so `SLOW`
+  in `e2e/web/ci-specs.ts`: the full tier runs it; the check in
+  `e2e/web/label-in-name-helpers.ts`, which the release scan shares): `Home: each control's
+accessible name starts with its visible text`, `<card>: each control's accessible name starts
+with its visible text` (the top bar and the editor's first-open chrome for every card in
+  `homeCardRegistry`).
 - Interactive controls do not nest: a tab holds no focusable button (its close icon is a
   pointer shortcut beside Delete and the tab menu, `aria-hidden`); a slide or page thumbnail's
   Duplicate, Hide and Delete sit beside the thumbnail's button, not inside it; a video scene's
@@ -89,8 +114,6 @@ content` (`apps/web/tests/skip-link.test.ts`).
   (`apps/sheets/src/chrome/univer-names.ts`). Acceptance: `get names and roles, and the sheet
 list menu ARIA moves to its button`, `names them again when Univer remounts or opens the
 menu` (`apps/sheets/tests/univer-names.test.ts`).
-- A value a button shows is in its name: the zoom percentage is "Zoom level 100%" (WCAG 2.5.3,
-  Label in Name).
 - Dialogs are `<dialog>` with an accessible name (`aria-labelledby` its heading, or
   `aria-label`); menus are `role="menu"` with `menuitem`, `menuitemcheckbox` or
   `menuitemradio` rows.
@@ -136,22 +159,8 @@ Acceptance:
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
 Strikethrough's ab, Numbering's 1 2 3, Triplet's 3: WCAG 2.5.3's symbolic text), buttons that
 show their current value as a select does (Sheets' font and number format boxes, SVG Vector's
-paint buttons) and, until the owner
-decides (Open questions), the label-in-name cases of Home's create cards, format bubbles and
-template counts.
-
-## Open questions (owner)
-
-- Home's create cards are named by their action ("New document") while they show the editor's
-  name and description ("Docs · Write documents, letters and reports"), the format bubbles by
-  their action while they show extensions, and the template counts "See 1,234 Design
-  templates" while they show "1,234 templates". WCAG 2.5.3 (Label in Name, level A) asks the
-  name to contain the visible text, so speech-input users can say what they see. The Home
-  music strip's pieces are named with the composer's full name ("… — Robert Schumann") while
-  they show the short one ("Schumann"). Proposal:
-  start each name with its visible text ("Docs, write documents, letters and reports: new
-  document"; "1,234 templates: see the Design templates"), which changes strings in 21
-  languages and the names many specs use.
+paint buttons). Home's create cards, format bubbles, template counts and music pieces are
+scanned like the rest since the owner's Label in name decision (Names, roles and states).
 
 ## Screen reader spot checks (owner, before each release)
 

@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Home opens a new Picture tab and a picture file opens in it', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Image', exact: true }).click()
+  await page.locator('.create-card.image').click()
   const pictureTab = await editor(page, 'image')
   await expect(pictureTab.locator('[data-pe-canvas]')).toBeVisible()
   await openFile(page, PICTURE)
@@ -100,7 +100,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture o
 }) => {
   // the first tab's editor stays mounted, hidden: the keys belong to the one in view
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Image', exact: true }).click()
+  await page.locator('.create-card.image').click()
   await editor(page, 'image')
   await openFile(page, PICTURE)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')

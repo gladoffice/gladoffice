@@ -28,4 +28,6 @@ export const en = {
   scLeave: 'Clear the selection or leave text editing',
   // Search commands' key (docs/spec/command-search.md)
   scSearchCommands: 'Search commands',
+  // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
+  scRegions: 'Move between the top bar and the editor',
 };

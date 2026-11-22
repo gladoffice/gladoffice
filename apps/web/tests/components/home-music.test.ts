@@ -79,7 +79,10 @@ it('the Home music strip shows localized titles, short composers and full toolti
   expect(english.get(composer)).toBeDefined()
   const link = first.querySelector('a')!
   expect(link.title).toBe(`${piece.name} — ${composer}`)
-  expect(link.getAttribute('aria-label')).toBe(`${piece.name} — ${composer}`)
+  // the name starts with what the link shows (WCAG 2.5.3, accessibility.md, Label in name)
+  const short = composerName(composer, english, { short: true })
+  expect(short).not.toBe(composer)
+  expect(link.getAttribute('aria-label')).toBe(`${piece.name}, ${short} (${composer})`)
 
   await setLanguage('zh')
   flushSync()
@@ -137,7 +140,12 @@ it('long Home music titles and composers are clamped and keep the full text in t
   expect(rule('.home-music-item')).toMatch(/width: 208px/)
   const full = `${long.name} — Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger`
   expect(item.querySelector('a')!.title).toBe(full)
-  expect(within(item).getByRole('link', { name: full })).toBeTruthy()
+  // the short name is the full one here, so the name says it once
+  expect(
+    within(item).getByRole('link', {
+      name: `${long.name}, Johann Georg Christoph Friedrich Maximilian von Langername-Unterberger`,
+    }),
+  ).toBeTruthy()
 })
 
 it('Home music Play toggles to Stop, plays one piece at a time and stops when Home is left', async () => {

@@ -16,7 +16,7 @@ const tone = resolve(repoRoot, 'fixtures/generated/tone.wav')
 async function newWebsite(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   const iframe = page.locator('iframe[data-editor-kind="design"]').last()
   await expect(iframe).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {

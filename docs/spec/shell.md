@@ -832,7 +832,10 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
-  window narrows, keeping room for both format bubbles. Each card is a link to its New
+  window narrows, keeping room for both format bubbles. A card's accessible name starts with
+  what it shows, its name and description, then its action ("Document, Reports, letters,
+  papers and more, Word-compatible: New Doc", `createCardName`; accessibility.md, Label in
+  name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
   `#/new/photo` as aliases), `#/new/audio`); a plain click
@@ -905,8 +908,8 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
       exactly like its card, including Website & App's website canvas. Opening a file
       stays with File > Open and Home's "Open or drop a file" button. Accessible names
-      describe the action: "{action} (opens and saves: {formats})" or
-      "{action} (exports: {formats})".
+      start with the extensions shown, then the action: "{formats} (opens and saves):
+      {action}" or "{formats} (exports): {action}" (accessibility.md, Label in name).
     - Mouse hover or keyboard focus immediately shows a custom tooltip with
       the full list from `homeCategories`: "Opens and saves: .docx .doc .odt …" or
       "Exports: .pdf .html …" in the interface language. Extensions stay untranslated,
@@ -963,8 +966,9 @@ extension after resizing and in right-to-left`,
     Mobile Video and Story, which open as video documents; [video.md](video.md), 2); the SVG
     editor's samples; every other category. The count and the gallery entry come from the
     same grouping (`galleryEntries` and `templateCounts`, `apps/web/src/template-counts.ts`), so a
-    card's count is its entry's. The link's accessible name says what it opens ("See 4,644
-    Design templates", `seeEditorTemplates`). Music's piece count opens the Music library.
+    card's count is its entry's. The link's accessible name starts with the count it shows,
+    then says what it opens ("4,644 templates: see the Design templates", `seeEditorTemplates`;
+    accessibility.md, Label in name). Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
@@ -1591,8 +1595,10 @@ search shrinks beside See all on a phone`.
     language (music-library.md, Composer names: `composerName(author, names, { short: true })`,
     "Beethoven", "J. S. Bach"), reloaded when the language changes; an author the registry
     does not know shows as stored. The item's native
-    tooltip and accessible name are the full title and the composer's full localized name
-    ("Für Elise, WoO 59 — Ludwig van Beethoven").
+    tooltip is the full title and the composer's full localized name ("Für Elise, WoO 59 —
+    Ludwig van Beethoven"); its accessible name starts with what it shows, the short name
+    after the title, then the full name when it differs ("Für Elise, WoO 59, Beethoven
+    (Ludwig van Beethoven)"; accessibility.md, Label in name).
   - **Play** plays the piece in place with the Music library's preview player
     (music-library.md, Library view › Preview), whose code loads on the first Play only.
     One piece plays at a time: another item's Play switches to it. While loading the button

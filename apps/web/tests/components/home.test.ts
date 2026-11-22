@@ -195,9 +195,10 @@ it('Home template count buttons open their categories without creating a documen
   runIdle()
   // each opens its editor's entry in the gallery (docs/spec/shell.md, Category groups)
   for (const [id, params, name] of [
-    ['slides', 'category=presentation', 'See 1 Presentation templates'],
-    ['design', 'category=designs', 'See 1 Design templates'],
-    ['web', 'category=website-app', 'See 1 Website & App templates'],
+    // the name starts with the count it shows (accessibility.md, Label in name)
+    ['slides', 'category=presentation', '1 templates: see the Presentation templates'],
+    ['design', 'category=designs', '1 templates: see the Design templates'],
+    ['web', 'category=website-app', '1 templates: see the Website & App templates'],
   ] as const) {
     const slot = target.querySelector(`.create-card.${id}`)!.closest('.create-slot')! as HTMLElement
     const link = await within(slot).findByRole('link', { name })
@@ -494,7 +495,8 @@ it('format bubble action labels and pointer hints follow a live language switch'
     )
     expect(hint()).toBe(t(clickKey))
     expect(hint()).not.toBe(en[clickKey])
-    expect(t(labelKey)).not.toBe(en[labelKey])
+    // the name starts with the extensions the bubble shows (accessibility.md, Label in name)
+    expect(bubble.getAttribute('aria-label')!.startsWith(formats.join(' '))).toBe(true)
     vi.useFakeTimers()
     pointer(bubble, 'pointerdown')
     vi.advanceTimersByTime(450)
@@ -544,7 +546,7 @@ it('start bubbles create the same new document as their cards', () => {
       `.card-formats.${category.id}[data-formats="opensAndSaves"]`,
     )!
     expect(bubble.getAttribute('aria-label')).toBe(
-      `${en[`action_${category.id}`]} (opens and saves: ${category.opensAndSaves.join(' ')})`,
+      `${category.opensAndSaves.join(' ')} (opens and saves): ${en[`action_${category.id}`]}`,
     )
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
@@ -561,7 +563,9 @@ it('end bubbles create the same new document as their cards', () => {
     const bubble = target.querySelector<HTMLButtonElement>(
       `.card-formats.${category.id}[data-formats="exportsOnly"]`,
     )!
-    expect(bubble.getAttribute('aria-label')).toContain(`(exports: ${category.exports.join(' ')})`)
+    expect(bubble.getAttribute('aria-label')).toBe(
+      `${category.exports.join(' ')} (exports): ${en[`action_${category.id}`]}`,
+    )
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
@@ -934,7 +938,10 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   ).toBe(String(Math.ceil(ids.length / Math.ceil(ids.length / 7))))
   // the SVG Vector editor (svg-editor.md, Shell): its card, tile and bubble
   const svg = target.querySelector<HTMLAnchorElement>('.create-card.svg')!
-  expect(svg.getAttribute('aria-label')).toBe('New SVG Vector')
+  // the name starts with what the card shows (accessibility.md, Label in name)
+  expect(svg.getAttribute('aria-label')).toBe(
+    'SVG Vector, Vector drawings, icons and animations: New SVG Vector',
+  )
   expect(svg.getAttribute('href')).toBe('#/new/svg')
   expect(svg.querySelector('.card-title')?.textContent).toBe('SVG Vector')
   expect(svg.textContent).toContain('Vector drawings, icons and animations')
@@ -947,7 +954,7 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')
   const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!
-  expect(audio.getAttribute('aria-label')).toBe('New Audio')
+  expect(audio.getAttribute('aria-label')).toMatch(/^Audio, .+: New Audio$/)
   expect(audio.querySelector('.file-icon svg.audio')).not.toBeNull()
   fireEvent.click(audio)
   expect(createTab).toHaveBeenLastCalledWith('audio')
@@ -973,7 +980,9 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(ids.slice(ids.indexOf('web'), ids.indexOf('web') + 3)).toEqual(['web', 'movie', 'pdf'])
   const video = target.querySelector<HTMLAnchorElement>('.create-card.movie')!
   expect(video.getAttribute('href')).toBe('#/new/video')
-  expect(video.getAttribute('aria-label')).toBe('New Video')
+  expect(video.getAttribute('aria-label')).toBe(
+    'Video, Animated and motion-graphics videos, with a timeline and sound: New Video',
+  )
   expect(video.querySelector('.card-title')?.textContent).toBe('Video')
   // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
   expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')

@@ -2966,4 +2966,5 @@ export default {
   Toolbar: 'Bilah alat',
   'Status bar': 'Bilah status',
   'Side panel': 'Panel samping',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

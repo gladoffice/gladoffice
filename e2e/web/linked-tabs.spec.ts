@@ -92,7 +92,7 @@ test('background music edited in a linked Music tab plays the new piece on the p
 }) => {
   test.setTimeout(300_000)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   const frame = await editor(page, 'design')
   // the shortest library piece, its first 2 seconds, as the page's background music
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()

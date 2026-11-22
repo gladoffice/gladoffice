@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 test('Home has no 3D card and the command palette no New 3D', async ({ page }) => {
   await expect(page.locator('.create-card.docs')).toBeVisible()
   await expect(page.locator('.create-card.scene3d')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'New 3D scene', exact: true })).toHaveCount(0)
+  await expect(page.locator('.create-card.scene3d')).toHaveCount(0)
   await expect(page.locator('a[href^="#/new/3d"]')).toHaveCount(0)
   // the shell's palette lists a New entry for every editor (shell.md, Command palette)
   await page.locator('#theme-button').focus()
@@ -53,7 +53,7 @@ test('Slides, Design and Docs offer no 3D model to insert', async ({ page }) => 
   await expect(slides.getByText('3D models', { exact: true })).toHaveCount(0)
 
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const design = await editor(page, 'design')
   await design.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await expect(design.getByText('Lines', { exact: true }).first()).toBeVisible()
@@ -62,7 +62,7 @@ test('Slides, Design and Docs offer no 3D model to insert', async ({ page }) => 
 
   // Docs: the Insert tab has no 3D model button (docs-model3d.md)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const docs = await editor(page, 'docs')
   await docs.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
   const ribbon = docs.locator('.ribbon-body')

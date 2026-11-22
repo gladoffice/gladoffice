@@ -12,7 +12,7 @@ const COLUMN_HEADER_HEIGHT = 20
 export async function newSheet(page: Page): Promise<FrameLocator> {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()

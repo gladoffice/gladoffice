@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
     window.print = () => void ((window as Printed).printed! += 1)
   })
   await page.goto('/')
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
 })
 
 test('print shows handouts, notes and ranges', async ({ page }) => {

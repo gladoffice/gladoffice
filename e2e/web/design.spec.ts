@@ -19,6 +19,7 @@ import {
   repoRoot,
   saveDownload,
   useTemplate,
+  homeCardName,
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
@@ -68,7 +69,7 @@ test('a template opens as a design and saves as .glad', async ({ page }, testInf
 })
 
 test('a blank design starts from Home', async ({ page }, testInfo) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   await designReady(page)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(/design/i)
   const saved = await saveDesign(page, testInfo)
@@ -76,7 +77,7 @@ test('a blank design starts from Home', async ({ page }, testInfo) => {
 })
 
 test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo) => {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   await editor(page, 'slides')
   const saved = await saveDownload(page, testInfo, 'deck.glad')
   expect(saved.download.suggestedFilename()).toBe('Untitled presentation.glad')
@@ -87,7 +88,7 @@ test('a .glad file reopens in the editor its kind names', async ({ page }, testI
     ['New presentation', 'slides', 'Talk.glad'],
     ['New Design', 'design', 'Poster.glad'],
   ] as const) {
-    await page.getByRole('link', { name: button, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(button) }).click()
     await editor(page, kind)
     const saved = await saveDownload(page, testInfo, name)
     expect(saved.download.suggestedFilename()).toMatch(/\.glad$/)
@@ -131,14 +132,14 @@ test.describe('with a dark system theme', () => {
   test.beforeEach(({ page, colorScheme }) => keepColorScheme(page, colorScheme))
 
   test('the design editor follows the dark theme', async ({ page }) => {
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await designReady(page)
     await expect(frame.locator('.gladoffice-artboard[data-theme="dark"]').first()).toBeAttached()
   })
 })
 
 test('a new document keeps the shell name until it is saved', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
   })
@@ -148,7 +149,7 @@ test('a new document keeps the shell name until it is saved', async ({ page }) =
 })
 
 test('resized copies open as new unsaved designs', async ({ page }, testInfo) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await designReady(page)
   await frame.getByRole('button', { name: 'Resize', exact: true }).click()
   await frame.getByRole('button', { name: 'Create resized copies' }).click()
@@ -198,7 +199,7 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
   // Only Chromium lets a test read the clipboard back.
   const readClipboard = browserName === 'chromium'
   if (readClipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await designReady(page)
   const exportAs = async (format: 'PNG' | 'JPG') => {
     await frame.locator('.gladoffice-file-menu-trigger').click()
@@ -447,7 +448,7 @@ test('home lists the categories in order', async ({ page }) => {
 test('the Design Templates panel offers designs in every language, by category and size', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await designReady(page)
   await openTemplates(frame)
   await expect(frame.getByRole('combobox', { name: 'Category' })).toBeVisible()
@@ -466,7 +467,7 @@ test('the Design Templates panel offers designs in every language, by category a
 test('the Website & App Templates panel switches between websites and app screens', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   const frame = await designReady(page)
   await openTemplates(frame)
   await expect(frame.getByRole('combobox')).toHaveCount(0)
@@ -485,7 +486,7 @@ test('the Website & App Templates panel switches between websites and app screen
 })
 
 test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   const frame = await designReady(page)
   await expect(frame.getByText('1440 × 1024 px')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Untitled website')
@@ -536,7 +537,7 @@ test.describe('the mocked provider', () => {
       })
     })
     // No AI control shows until a provider is configured.
-    await page.getByRole('link', { name: 'New Website', exact: true }).click()
+    await page.locator('.create-card.web').click()
     let frame = await designReady(page)
     await frame.locator('.gladoffice-file-menu-trigger').click()
     await frame.getByRole('menuitem', { name: /^Export design/ }).click()

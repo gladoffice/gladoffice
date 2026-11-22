@@ -557,4 +557,5 @@ export const ms = {
   appExportedEpub: 'EPUB dieksport: {path}',
   appExportEpubCanceled: 'Eksport EPUB dibatalkan',
   appExportEpubFailed: 'Eksport EPUB gagal: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>

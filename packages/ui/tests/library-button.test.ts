@@ -42,7 +42,10 @@ it('the library button shows its icon, short label and tooltip', () => {
   expect(popover.getAttribute('aria-expanded')).toBe('true')
   expect(button.tagName).toBe('BUTTON')
   expect(button.getAttribute('type')).toBe('button')
-  expect(button.getAttribute('aria-label')).toBe('Insert from SVG assets')
+  // the name starts with the label it shows (accessibility.md, Label in name); the tooltip
+  // stays the longer text
+  expect(button.getAttribute('aria-label')).toBe('Assets: Insert from SVG assets')
+  expect(popover.getAttribute('aria-label')).toBe('Sound effects')
   expect(button.title).toBe('Insert from SVG assets')
   expect(button.querySelector('.gladoffice-library-button-label')?.textContent).toBe('Assets')
   const svg = button.querySelector('svg')!

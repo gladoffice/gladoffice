@@ -541,4 +541,5 @@ export const ar = {
   appExportedEpub: 'تم تصدير EPUB: {path}',
   appExportEpubCanceled: 'تم إلغاء تصدير EPUB',
   appExportEpubFailed: 'فشل تصدير EPUB: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>

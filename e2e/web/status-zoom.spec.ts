@@ -3,7 +3,7 @@
 // page, the slider and the percentage in Design, Slides (rail collapsed, Slide Master view)
 // and Website & App (at a preview width).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, homeCardName } from './helpers'
 
 test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -56,7 +56,7 @@ async function fitsPage(frame: FrameLocator) {
 async function open(page: Page, link: string, kind: 'design' | 'slides') {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: link, exact: true }).click()
+  await page.getByRole('link', { name: homeCardName(link) }).click()
   return editor(page, kind)
 }
 

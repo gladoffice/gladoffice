@@ -1558,6 +1558,15 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.leave-editor",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/a11y-keyboard.spec.ts › Shift+Tab leaves the editor, and F6 goes to the top bar and back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.save-as",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",

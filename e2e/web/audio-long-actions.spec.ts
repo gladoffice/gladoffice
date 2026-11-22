@@ -63,7 +63,9 @@ test('an audio effect shows its share done and Cancel leaves the sound and undo 
     const status = root.locator('.au-live[role="status"] .au-status')
     await expect(status).toHaveText(/^Applying Tempo… \d+\s?%$/, { timeout: 60_000 })
     // the dialog in front says the same
-    await expect(dialog.locator('.gladoffice-dialog-primary')).toHaveText(/^Applying Tempo… \d+\s?%$/)
+    await expect(dialog.locator('.gladoffice-dialog-primary')).toHaveText(
+      /^Applying Tempo… \d+\s?%$/,
+    )
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(dialog).toHaveCount(0)
     await expect(status).toHaveCount(0)
@@ -82,7 +84,7 @@ test('Import shows Decoding… and Cancel adds no track', async ({ page }, testI
   const path = testInfo.outputPath('take.flac')
   await writeFile(path, encodeFlacFile([tone(2)], RATE))
   const root = await (async () => {
-    await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+    await page.locator('.create-card.audio').click()
     return audioEditor(page)
   })()
   await expect(root.locator('.au-track')).toHaveCount(1)

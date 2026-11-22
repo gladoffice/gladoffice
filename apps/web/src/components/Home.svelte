@@ -450,7 +450,13 @@
               data-opens-document={category ? '' : undefined}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}
-              aria-label={category ? t(`action_${category.id}`) : undefined}
+              aria-label={category
+                ? t('createCardName', {
+                    name: t(`label_${id}`),
+                    description: t(`description_${id}`),
+                    action: t(`action_${category.id}`),
+                  })
+                : undefined}
               onclick={(event) =>
                 follow(event, () =>
                   category ? createNew(category) : page && openHomePage(page.id),
@@ -470,7 +476,7 @@
                 title={t('openTemplateLibrary')}
                 aria-label={counts[id] !== undefined
                   ? t('seeEditorTemplates', {
-                      n: number.format(counts[id]),
+                      count: t('templateCount', { n: number.format(counts[id]) }),
                       kind: t(`label_${id}`),
                     })
                   : undefined}

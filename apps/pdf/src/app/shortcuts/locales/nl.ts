@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'De geselecteerde tekst of afbeelding verwijderen',
   scLeave: 'De selectie opheffen of stoppen met tekst bewerken',
   scSearchCommands: 'Opdrachten zoeken',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

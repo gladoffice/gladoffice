@@ -722,4 +722,5 @@ export default {
   'props.marker.bar': 'Garis pendek',
   'io.lottie.markersIgnored':
     'Penanda ujung garis diabaikan karena tidak termasuk dalam fitur Lottie yang didukung.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

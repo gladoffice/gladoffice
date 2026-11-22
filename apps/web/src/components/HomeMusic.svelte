@@ -88,6 +88,15 @@
   const nameOf = (item: HomeMusicItem) => names?.[item.id]?.[0] || item.name
   const fullText = (item: HomeMusicItem) =>
     `${nameOf(item)} — ${composerName(item.author, composers)}`
+  /**
+   * A piece's link name: the title and the short composer name it shows first (WCAG 2.5.3;
+   * docs/spec/accessibility.md, Label in name), the full name after it when it differs
+   */
+  const linkName = (item: HomeMusicItem) => {
+    const short = composerName(item.author, composers, { short: true })
+    const full = composerName(item.author, composers)
+    return `${nameOf(item)}, ${short}${full === short ? '' : ` (${full})`}`
+  }
 
   let player = $state.raw<PreviewControl>()
   let loading: Promise<PreviewControl> | undefined
@@ -294,7 +303,7 @@
               class="home-music-open"
               href={musicPieceRoute(item.id)}
               title={fullText(item)}
-              aria-label={fullText(item)}
+              aria-label={linkName(item)}
               onclick={(event) => open(event, item.id)}
               ><span class="home-music-title">{name}</span><span class="home-music-composer"
                 >{composerName(item.author, composers, { short: true })}</span

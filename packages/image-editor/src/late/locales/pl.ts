@@ -26,4 +26,5 @@ export default {
     'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI. Przy pierwszym użyciu model zostanie pobrany (około 14 MB).',
   aiFillHintInApp: 'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI.',
   searchCommands: 'Szukaj poleceń',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

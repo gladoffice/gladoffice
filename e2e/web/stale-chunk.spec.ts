@@ -151,7 +151,7 @@ async function controlledShell(page: Page) {
 }
 
 async function newWebsite(page: Page) {
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   return editor(page, 'design')
 }
 
@@ -174,7 +174,9 @@ async function present(page: Page, then?: Release) {
 }
 
 const notice = (page: Page) =>
-  page.locator('#notices').getByText('A new version of GladOffice is available. Reload to continue.')
+  page
+    .locator('#notices')
+    .getByText('A new version of GladOffice is available. Reload to continue.')
 
 test('a chunk gone after a release reloads the page once and Present then works', async ({
   page,

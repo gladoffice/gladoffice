@@ -2975,4 +2975,5 @@ export default {
   Toolbar: 'Bar alat',
   'Status bar': 'Bar status',
   'Side panel': 'Panel sisi',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

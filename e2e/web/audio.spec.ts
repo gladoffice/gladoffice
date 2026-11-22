@@ -23,7 +23,7 @@ async function audioEditor(page: Page) {
 
 test("Home's Audio card opens an empty editor", async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = await audioEditor(page)
   await expect(root.locator('.au-track')).toHaveCount(1)
   await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
@@ -32,7 +32,7 @@ test("Home's Audio card opens an empty editor", async ({ page }) => {
 
 test('a built-in sound effect goes in as a clip and undo takes it out', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = await audioEditor(page)
   const length = root.getByRole('toolbar', { name: 'Playback' })
   await expect(length).toContainText('Length 0:00.000')
@@ -71,9 +71,7 @@ test("Home's sound effects count opens the sound effects library", async ({ page
   // one new Audio tab with the sound in it
   const root = await audioEditor(page)
   await expect(page.locator('.tab.audio')).toHaveCount(1)
-  await expect(root.getByRole('toolbar', { name: 'Playback' })).not.toContainText(
-    'Length 0:00.000',
-  )
+  await expect(root.getByRole('toolbar', { name: 'Playback' })).not.toContainText('Length 0:00.000')
 })
 
 test('a WAV opens, cuts a part, undoes and saves as FLAC', async ({ page }, testInfo) => {
@@ -146,7 +144,7 @@ test('one track fills the height, the ruler seeks, Zoom to fit, and Save As MP3 
 test('audio: the toolbar stays one row and folds into More on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = await audioEditor(page)
   const row = root.locator('.gladoffice-file-row')
   await expect(row).toHaveCount(1)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
+import { fallbackFileApis, repoRoot, useTemplate, homeCardName } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { lexiconQueryShards } from '../../packages/artboard/src/search/lexicon-shards.mjs'
@@ -145,7 +145,7 @@ test('Home search finds posters across categories', async ({ page }) => {
 test('editor template panels load only their category scope', async ({ page }) => {
   const paths = categoryPaths(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  await page.locator('.create-card.web').click()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   const search = frame.getByPlaceholder('Search templates')
   await expect(search).toBeVisible()
@@ -288,7 +288,9 @@ for (const kind of ['slides', 'design'] as const) {
     const paths = categoryPaths(page)
     await page.goto('/')
     await page
-      .getByRole('link', { name: kind === 'slides' ? 'New presentation' : 'New Design', exact: true })
+      .getByRole('link', {
+        name: homeCardName(kind === 'slides' ? 'New presentation' : 'New Design'),
+      })
       .click()
     const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
     const search = frame.getByPlaceholder('Search templates')

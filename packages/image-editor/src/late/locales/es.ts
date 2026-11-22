@@ -27,4 +27,5 @@ export default {
     'Borra un objeto o una mancha con un modelo de IA. Se descarga al usarlo por primera vez (unos 14 MB).',
   aiFillHintInApp: 'Borra un objeto o una mancha con un modelo de IA.',
   searchCommands: 'Buscar comandos',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

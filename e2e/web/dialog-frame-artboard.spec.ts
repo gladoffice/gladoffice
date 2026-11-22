@@ -72,7 +72,7 @@ async function closes(dialog: Locator, frame: FrameLocator) {
 }
 
 test('Slides: Export uses the shared dialog frame', async ({ page }) => {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
   const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
@@ -81,7 +81,7 @@ test('Slides: Export uses the shared dialog frame', async ({ page }) => {
 })
 
 test('Design: Resize design uses the shared dialog frame', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: 'Resize design', exact: true }).click()

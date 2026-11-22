@@ -3,7 +3,7 @@
 // the slide rail and the speaker notes share one splitter. Drag, the arrow keys, Home and
 // End resize; a double-click resets; each size is kept per kind of document.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, homeCardName } from './helpers'
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 async function newDocument(page: Page, kind: 'Design' | 'Website' | 'Slides') {
   // Home's card for Slides says New presentation (the presentation wording)
   const card = kind === 'Slides' ? 'New presentation' : `New ${kind}`
-  await page.getByRole('link', { name: card, exact: true }).click()
+  await page.getByRole('link', { name: homeCardName(card) }).click()
   return editor(page, kind === 'Slides' ? 'slides' : 'design')
 }
 
@@ -58,7 +58,9 @@ test('the side panel resizes on its inner edge and keeps its width per kind', as
   await expect(handle).toHaveAttribute('aria-orientation', 'vertical')
   await expect(handle).toHaveAttribute('aria-valuenow', '300')
   expect(await width(panel)).toBe(300)
-  await expect(panel.locator('button.template-tile[title]').first()).toBeVisible({ timeout: 30_000 })
+  await expect(panel.locator('button.template-tile[title]').first()).toBeVisible({
+    timeout: 30_000,
+  })
   const columns = await firstRow(panel)
 
   // dragged towards the canvas it widens, and the tile grid fills the width

@@ -83,7 +83,7 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   await expect(gallery).not.toBeVisible()
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   const category = frame.getByRole('combobox', { name: 'Category', exact: true })
   if (!(await category.isVisible()))

@@ -61,7 +61,7 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
   expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 2)).toEqual(['image', 'svg'])
-  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
+  await page.locator('.create-card.svg').click()
   const svg = await editor(page, 'svg')
   // a blank 800 × 600 artboard (svg-editor.md, Shell)
   await expect(svg.getByRole('img', { name: '800 by 600 artboard' })).toBeVisible()
@@ -92,7 +92,7 @@ test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, nev
 }) => {
   // svg-editor.md, Zoom (owner request, 2026-11-20)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
+  await page.locator('.create-card.svg').click()
   const svg = await editor(page, 'svg')
   const group = svg.locator('.zoom-controls [data-zoom-group]')
   await expect(group.locator('button, [role="slider"]')).toHaveCount(6)
@@ -256,7 +256,7 @@ test('File › New from asset in the SVG Vector editor applies an asset in the b
 }) => {
   test.skip(!samples.length, 'no assets in apps/svg/samples/samples.json yet')
   await page.goto('/')
-  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
+  await page.locator('.create-card.svg').click()
   const svg = await editor(page, 'svg')
   await svg.locator('.gladoffice-file-menu-trigger').click()
   // the SVG assets are not templates: New from asset…, never the gallery

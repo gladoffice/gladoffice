@@ -178,6 +178,10 @@ from one button, in one place, with one look:
   already translates is reused. Sheets shows the keys of where it runs: Alt+Page Down / Up
   for the next and previous sheet in a browser tab, Ctrl+Page Down / Up in the app, and the
   keys Excel for Mac adds only on a Mac.
+- **F6** (owner request, 2026-11-22): every list has the row "Move between the top bar and
+  the editor" with F6 and Ctrl+F6 (⌃F6 on a Mac), the shell's key between the top bar and the
+  open editor (`REGION_KEYS`, `@gladoffice/ui/region-keys`; accessibility.md, No trap). It is
+  in the editor's own strings, beside its Search commands row.
 - Editors with no shortcuts list (Audio, Code & Text, the 3D editor, the viewers) get no
   button until the owner decides.
 

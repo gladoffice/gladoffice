@@ -174,7 +174,7 @@ async function fileMenu(frame: FrameLocator | Locator, item: RegExp): Promise<vo
 }
 
 test('Docs Export HTML goes through the shell and stays out of recent files', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.tiptap').first()).toBeVisible()
   await exportsThroughShell(
@@ -188,7 +188,7 @@ test('Docs Export HTML goes through the shell and stays out of recent files', as
 })
 
 test('Sheets Export CSV goes through the shell and stays out of recent files', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   await exportsThroughShell(page, () => fileMenu(frame, /^Export CSV/), /\.csv$/)
@@ -221,7 +221,7 @@ test('Code Export as Word goes through the shell and stays out of recent files',
 })
 
 test('Design Export PNG goes through the shell and stays out of recent files', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await exportsThroughShell(
     page,
@@ -240,7 +240,7 @@ test('Design Export PNG goes through the shell and stays out of recent files', a
 test('Slides Export PowerPoint goes through the shell and stays out of recent files', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   await exportsThroughShell(
     page,

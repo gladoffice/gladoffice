@@ -17,6 +17,7 @@ const viewer = read('src/app/hooks/keyboardShortcuts.ts');
 const editor = read('src/app/editor/hooks/editorKeyboardShortcuts.ts');
 const shell = read('../web/src/shell-keys.ts');
 const search = read('../../packages/ui/src/command-search/button.ts');
+const region = read('../../packages/ui/src/region-keys.ts');
 
 type Evidence =
   | { viewer: string }
@@ -24,6 +25,8 @@ type Evidence =
   | { shell: string }
   /** quick access's Search commands key, caught before the editor's handlers */
   | { search: string }
+  /** F6, the shell's key between the top bar and the editor */
+  | { region: string }
   /** the page keys: navigationAction acts on the key */
   | { nav: KeyboardEventInit };
 
@@ -60,6 +63,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   select: [{ viewer: "e.key === 'v') view.setTool('select')" }],
   escape: [{ viewer: "e.key === 'Escape'" }],
   'search-commands': [{ search: "event.code === 'KeyQ'" }, { search: "event.code === 'KeyU'" }],
+  regions: [{ region: "event.key === 'F6'" }],
   duplicate: [{ editor: "case 'd':" }],
   'select-all': [{ editor: "case 'a':" }],
   merge: [{ editor: "case 'm':" }],
@@ -72,6 +76,7 @@ function holds(evidence: Evidence): boolean {
   if ('editor' in evidence) return editor.includes(evidence.editor);
   if ('shell' in evidence) return shell.includes(evidence.shell);
   if ('search' in evidence) return search.includes(evidence.search);
+  if ('region' in evidence) return region.includes(evidence.region);
   const event = new KeyboardEvent('keydown', evidence.nav);
   return (
     navigationAction(event, {

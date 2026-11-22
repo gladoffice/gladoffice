@@ -554,4 +554,5 @@ export const id = {
   appExportedEpub: 'EPUB diekspor: {path}',
   appExportEpubCanceled: 'Ekspor EPUB dibatalkan',
   appExportEpubFailed: 'Gagal mengekspor EPUB: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>

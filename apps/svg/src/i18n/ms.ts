@@ -733,4 +733,5 @@ export default {
   'props.marker.bar': 'Palang',
   'io.lottie.markersIgnored':
     'Penanda di hujung garisan tidak termasuk dalam ciri Lottie yang disokong dan tidak disertakan.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

@@ -188,7 +188,7 @@ test("back to the template's design restores it in one undo step", async ({ page
 
   // a blank design does not know a template: the action says why it cannot be used
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const blank = await artboard(page)
   const blankBack = (await designPanel(blank)).locator('[data-back-to-template]')
   await expect(blankBack).toHaveAttribute('aria-disabled', 'true')

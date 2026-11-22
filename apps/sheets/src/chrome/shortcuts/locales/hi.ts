@@ -58,4 +58,5 @@ export default {
   scNote: 'नोट',
   scSheet: 'नई शीट',
   scCommandSearch: 'कमांड खोजें',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

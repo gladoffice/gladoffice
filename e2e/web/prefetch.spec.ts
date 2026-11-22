@@ -159,7 +159,7 @@ test.describe(() => {
     await expect
       .poll(() => started.some((file) => home.requested.includes(file)), { timeout: 45_000 })
       .toBe(true)
-    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await page.locator('.create-card.sheets').click()
     await expect
       .poll(() => sheets.every((file) => finished.has(file)), { timeout: 90_000 })
       .toBe(true)

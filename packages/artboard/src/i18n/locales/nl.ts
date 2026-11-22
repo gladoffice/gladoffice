@@ -2969,4 +2969,5 @@ export default {
   Toolbar: 'Werkbalk',
   'Status bar': 'Statusbalk',
   'Side panel': 'Zijpaneel',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

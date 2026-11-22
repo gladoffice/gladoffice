@@ -574,4 +574,5 @@ export const ko = {
   appExportedEpub: 'EPUB을 내보냈습니다: {path}',
   appExportEpubCanceled: 'EPUB 내보내기를 취소했습니다',
   appExportEpubFailed: 'EPUB 내보내기 실패: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>
