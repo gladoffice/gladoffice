@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { browse } from '@gladoffice/stylepick/picker/browse'
 import { packBrowse } from '@gladoffice/stylepick/picker/pack'
+import { stylePicturesByStyle } from '@gladoffice/stylepick/picker/pictures'
 import { briefBucket } from '@gladoffice/stylepick/picker/brief'
 import type { DataLang } from '@gladoffice/stylepick/core/i18n'
 import {
@@ -290,19 +291,12 @@ export async function buildSiteData(): Promise<SiteData> {
       )
       if (data) descriptions[lang] = data
     }
-  const THEMES = ['still', 'scene', 'person'] as const
-  type Theme = (typeof THEMES)[number]
-  const picturesOf = new Map<string, Style['pictures']>()
-  for (const s of readJson<{ id: string; style: string; theme: string }[]>(
-    join(STYLEPICK, 'stimuli', 'manifest.json'),
-  )) {
-    if (!THEMES.includes(s.theme as Theme)) continue
-    let list = picturesOf.get(s.style)
-    if (!list) picturesOf.set(s.style, (list = []))
-    list.push({ theme: s.theme as Theme, name: `${s.id}.webp` })
-  }
-  for (const list of picturesOf.values())
-    list.sort((a, b) => THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme))
+  // each style's showcase pictures, named for their picture site (architecture.md, Pictures site)
+  const picturesOf = stylePicturesByStyle(
+    readJson<Parameters<typeof stylePicturesByStyle>[0]>(
+      join(STYLEPICK, 'stimuli', 'manifest.json'),
+    ),
+  ) as Map<string, Style['pictures']>
   const byStyle = new Map<string, string[]>()
   for (const t of catalog)
     for (const s of t.styles ?? []) {

@@ -27,7 +27,7 @@ export interface StyleChoice {
 }
 
 export interface StyleSession {
-  /** two pictures (`<style>--still`) to choose between, and the temperament axis they differ on */
+  /** two styles' still pictures (`<style>--still`, on any picture site) to choose between, and the temperament axis they differ on */
   round(): { a: string; b: string; axis: Axis }
   choose(side: 'a' | 'b'): void
   done(): boolean
@@ -142,7 +142,9 @@ export function browse(file: BrowseFile) {
      */
     startSession(seed: number): StyleSession {
       const rng = createRng(seed)
-      const pool = styles.filter((s) => s.pictures.includes(`${s.id}--still`))
+      // each style's own still picture, whatever site it is on
+      const still = (s: StyleCard) => s.pictures.find((p) => p.endsWith('--still'))
+      const pool = styles.filter(still)
       const estimate = { ...zero }
       const asked = Object.fromEntries(AXES.map((a) => [a, 0])) as Record<Axis, number>
       const used = new Set<string>()
@@ -197,7 +199,7 @@ export function browse(file: BrowseFile) {
           if (rng.next() < 0.5) shown.reverse()
           for (const s of shown) used.add(s.id)
         }
-        return { a: `${shown[0].id}--still`, b: `${shown[1].id}--still`, axis: axis() }
+        return { a: still(shown[0])!, b: still(shown[1])!, axis: axis() }
       }
       return {
         round,

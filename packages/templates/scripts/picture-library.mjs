@@ -12,8 +12,12 @@ export const STYLE_PICTURE_SUBJECTS = Object.freeze({
   person: 'person',
 })
 
-/** A style picture's file name: `<style>--<theme>.webp`. */
-export const STYLE_PICTURE_NAME_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)--(still|scene|person)\.webp$/
+/**
+ * A style picture's file name: `<style>--<theme>.webp`, with `img<N>-` in front on picture site
+ * N ≥ 1 (`stylePictureFile`, @gladoffice/stylepick/picker/pictures); groups: style, theme.
+ */
+export const STYLE_PICTURE_NAME_RE =
+  /^(?:img[1-9]\d*-)?([a-z0-9]+(?:-[a-z0-9]+)*)--(still|scene|person)\.webp$/
 
 /** Flags a picture record may carry. */
 export const PICTURE_FLAGS = Object.freeze(['crop-square-tight'])

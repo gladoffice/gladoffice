@@ -19,7 +19,10 @@ the design core come from byeskills, with their history. See
 Subpaths: the data ones (`.`, `./prompt`, `./designmd`, `./picker`, `./tokens`) never import
 `@gladoffice/artboard`, so the styles can be used without the editor
 (`tests/data-closure.test.ts`); only the engine (`./engine`, `./engine/blank`,
-`./designmd/import`) applies a style to an artboard document.
+`./designmd/import`) applies a style to an artboard document. `./picker/pictures` (plain
+JavaScript, for Node scripts too) names a style picture's file from its row of
+`stimuli/manifest.json`, `img<N>-` in front on picture site N (`stylePictureFile`,
+`stylePicturesByStyle`; docs/spec/architecture.md, Pictures site → img2).
 
 Licence: MIT; `data/bans.json` and the base fragments are Apache-2.0 (see NOTICE); pictures
 are CC0-1.0 and live outside the repository.

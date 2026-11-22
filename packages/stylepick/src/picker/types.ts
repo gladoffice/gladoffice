@@ -21,7 +21,11 @@ export interface StyleCard {
   /** `<level-1>/<level-2>` */
   category: string
   facets: Facets
-  /** `<id>--still`, `<id>--scene`, and `<id>--person` when there is one; none for a new style still waiting for its pictures */
+  /**
+   * `<id>--still`, `<id>--scene`, and `<id>--person` when there is one, each with `img<N>-` in
+   * front on picture site N ≥ 1 (`stylePictureFile`); none for a new style still waiting for its
+   * pictures
+   */
   pictures: string[]
 }
 
@@ -56,11 +60,13 @@ export interface OptionEntry {
  * `<hash>/picker/browse-<lang>.json`, packed (no repeated keys): the entry's `browse` unpacks it.
  * A style: [id, name, category, era, regions, uses, complexity, temperament, pictures], lists
  * joined by ',', temperament as eight digits (value + 2, axes in `AXES` order), pictures 0 for still
- * and scene, 1 for those and a person picture, 2 for none yet. An option: [id, name, suits].
+ * and scene, 1 for those and a person picture, 2 for none yet; a tenth field lists the picture
+ * names, joined by ',', when they are not the plain img0 ones (`img2-<id>--still`…). An option:
+ * [id, name, suits].
  */
 export interface BrowseFile {
   lang: string
-  styles: [string, string, string, string, string, string, number, string, 0 | 1 | 2][]
+  styles: [string, string, string, string, string, string, number, string, 0 | 1 | 2, string?][]
   tree: Category[]
   facets: FacetDefs
   options: Record<Item, [string, string, OptionEntry['suits']][]>

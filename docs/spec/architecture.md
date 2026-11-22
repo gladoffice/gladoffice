@@ -1536,12 +1536,31 @@ outside the fixed shards fail the build check`.
     every tool that writes a picture calls, refuses a new picture on a site below
     `NEW_PICTURE_SITE`; replacing a picture (`--force` on an existing name) keeps its name
     and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 3 and open `img3`
-    the same way. Style pictures are the exception: their names are fixed
-    (`<style>--<theme>.webp`, which stylepick, the style picker and the style site build
-    from the style's id), so a new style still adds its pictures and thumbnails to `img0`,
-    two files a picture; 392 files were left on 2026-11-19, about 65 styles of three
-    pictures. Before those run out, style pictures need a site prefix in their file names
-    (TODO, Alpha). The deploy build sets
+    the same way. Style pictures follow the same rule (2026-11-22; until then their names
+    were fixed, `<style>--<theme>.webp`, and every new style added two files a picture to
+    `img0`, which had 392 left): a row of the stylepick stimuli manifest
+    (`packages/stylepick/stimuli/manifest.json`) may carry `site` (N ≥ 1), and its picture
+    and thumbnail are then `img<N>-<style>--<theme>.webp` on site N; a row without one is
+    `<style>--<theme>.webp` on `img0`, as all 2,610 style pictures imported before stay
+    (none is renamed). `stylePictureFile(row)` and `stylePicturesByStyle(rows)`
+    (`@gladoffice/stylepick/picker/pictures`) are the one place a style picture's name is
+    built from its row: the picker data, the style site and the style bundles list a style's
+    pictures through them, the import tool and the validator name the files with them, and
+    every other reader takes the name it is given (the picker's browse file lists the names
+    of a style whose pictures are not the plain `img0` ones, stylepick.md 7.1; a full-bleed
+    slot finds its style's scene by `STYLE_PICTURE_NAME_RE`, which accepts the prefix).
+    `import-style-pictures.mjs` gives a row without `site` whose picture is not imported yet
+    the open site, `NEW_PICTURE_SITE`, and writes the number back into the stimuli manifest;
+    a picture imported before keeps its name. A new picture of a style whose other pictures
+    are on `img0` goes to the open site too, so a style's pictures may lie on two sites.
+    Acceptance: `a style picture's file name says its picture site` and `lists each style's
+pictures by theme, each on its picture site` (`packages/stylepick/tests/picture-names.test.ts`),
+    `the browse file keeps the picture names of a style on another picture site` and `the
+picture duel shows each style's own still picture` (`packages/stylepick/tests/picker-edges.test.ts`),
+    `a new style's pictures go to the open picture site and the row says so` and `validates a
+style picture on another picture site` (`packages/templates/src/style-pictures.test.ts`), `a
+full-bleed slot takes its style's scene from any picture site` (`src/picture-rank.test.ts`).
+    The deploy build sets
     `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/`
     and deploys `dist-img2/` to `img2` (`docs/deploy-cloudflare.md`); until a template uses
     an `img2-` picture, `dist-img2/` holds only its `_headers` and the smoke test notes the
@@ -1549,7 +1568,7 @@ outside the fixed shards fail the build check`.
     Acceptance:
     `every picture site holds at most 20,000 files` and
     `img0 takes no new pictures, and every picture site stays under 20,000 files` (counted
-    from the manifest, in git; 14,386 pictures besides the style pictures, at most), `the
+    from the manifest, in git; 14,386 pictures and 2,610 style pictures, at most), `the
 picture tools name new pictures for the open picture site`
     (`packages/templates/src/template-site.test.ts`), `puts a new picture on the open
 picture site only` (`src/images-lib.test.ts`), `a typical picture imported before keeps

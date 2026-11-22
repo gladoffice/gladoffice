@@ -222,7 +222,10 @@ byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 
 
 - **Files**: `assets/img/<style>--<theme>.webp`, the name the style picker uses
   (`<style>--<theme>`, with `.webp` for `pictureUrl`); no `img<N>-` prefix, so they are on
-  `img0`. Each has a 600×400 thumbnail of the same name in `assets/img/thumb/`
+  `img0`. A stimuli row with `site` N (every style picture imported since 2026-11-22) is
+  `assets/img/img<N>-<style>--<theme>.webp` on picture site N instead
+  (`stylePictureFile`, `@gladoffice/stylepick/picker/pictures`; `docs/spec/architecture.md`,
+  Pictures site → `img2`). Each has a 600×400 thumbnail of the same name in `assets/img/thumb/`
   (`pictureUrl(name, { thumb: true })`; `docs/spec/architecture.md`, Pictures site). The two
   drawn in code keep their SVG source in `assets/src/<style>--<theme>.svg`.
 - **Records**: `assets/manifest.json`, like every picture, with the fields of section 9
@@ -249,8 +252,11 @@ byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 
   node tools/images/import-style-pictures.mjs <stimuli manifest.json> <folder>... [--sources <dir>] [--dry-run]
   ```
 
-  Each folder holds `<id>.webp` and `thumb/<id>.webp`; the first folder that has a row's
-  picture serves it. `--sources` holds the SVG sources of rows made in code. The tool first
+  Each folder holds `<id>.webp` and `thumb/<id>.webp` (or the row's file name); the first
+  folder that has a row's picture serves it. A row without `site` whose picture is not
+  imported yet gets the open picture site (`NEW_PICTURE_SITE`, 2), written back into the
+  stimuli manifest (not with `--dry-run`), and is copied as `img2-<id>.webp`; a picture
+  imported before keeps its name. `--sources` holds the SVG sources of rows made in code. The tool first
   checks every accepted row: name `<style>--<theme>`, a known style and theme, the picture's
   bytes, SHA-256 and size and the thumbnail's bytes as the manifest gives them, both WebP.
   Any mismatch or missing file stops it before it writes anything. It then copies only
