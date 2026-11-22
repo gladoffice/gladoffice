@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` i pliki RAW aparatu (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) są otwierane, a Zapisz tworzy PNG obok oryginału."
     },
     {
-      "label": "Opcje zapisu",
-      "text": "Polecenie Zapisz jako pokazuje opcje wybranego formatu i przewidywany rozmiar pliku przed zapisaniem."
-    },
-    {
       "label": "Największy obraz",
       "text": "4096 px na dłuższym boku. Większy obraz jest zmniejszany podczas otwierania."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Cofnij",
       "text": "Panel Historia pokazuje 100 ostatnich kroków wraz z nazwami. Kliknij krok, aby do niego wrócić."
-    },
-    {
-      "label": "Także wewnątrz innych aplikacji",
-      "text": "Polecenie **Edytuj obraz** dostępne przy obrazie w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt, Witryna i aplikacja oraz PDF otwiera ten sam edytor. **Otwórz w nowej karcie** pozwala kontynuować edycję w karcie Obraz. Tam polecenie Zapisz wstawia zmieniony obraz z powrotem."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
+          "text": "Polecenie Zapisz jako pokazuje opcje wybranego formatu i przewidywany rozmiar pliku przed zapisaniem."
+        },
+        {
           "text": "W trybie Pełny kolor [PNG](formats/png) zachowuje przezroczystość i nie powoduje utraty jakości. Opcja **Kolory** pozwala ograniczyć paletę z 256 do 16 kolorów, w razie potrzeby z opcją **Dithering**. Animacja zapisana jako PNG staje się plikiem APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) przechowuje obraz w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do kwadratu. [BMP](formats/bmp) jest 32-bitowy i nieskompresowany. TGA jest 32-bitowy lub 24-bitowy bez przezroczystości, z kodowaniem długości serii."
+        }
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "list": [
+        {
+          "text": "Polecenie **Edytuj obraz** dostępne przy obrazie w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt, Witryna i aplikacja oraz PDF otwiera ten sam edytor. **Otwórz w nowej karcie** pozwala kontynuować edycję w karcie Obraz. Tam polecenie Zapisz wstawia zmieniony obraz z powrotem."
         }
       ]
     },

@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl`, dan berkas RAW kamera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) dapat dibuka; Simpan menulis PNG di samping berkas asli."
     },
     {
-      "label": "Opsi penyimpanan",
-      "text": "Simpan sebagai menampilkan opsi untuk format pilihan dan ukuran berkas hasilnya sebelum berkas disimpan."
-    },
-    {
       "label": "Gambar terbesar",
       "text": "4096 px pada sisi terpanjang. Gambar yang lebih besar diperkecil saat dibuka."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Urungkan",
       "text": "Panel Riwayat menampilkan nama 100 langkah terakhir. Klik sebuah langkah untuk kembali ke sana."
-    },
-    {
-      "label": "Juga di dalam aplikasi lain",
-      "text": "Perintah **Edit gambar** pada gambar di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, Situs Web & Aplikasi, dan PDF membuka editor yang sama. **Buka di tab baru** memindahkan pengeditan ke tab Gambar. Perintah Simpan di tab tersebut mengembalikan gambar yang telah diedit ke tempat semula."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
+          "text": "Simpan sebagai menampilkan opsi untuk format pilihan dan ukuran berkas hasilnya sebelum berkas disimpan."
+        },
+        {
           "text": "[PNG](formats/png) mempertahankan transparansi tanpa kehilangan kualitas pada mode Warna penuh. **Warna** bisa mengurangi palet dari 256 hingga 16 warna, dengan opsi **Dithering**. Menyimpan animasi sebagai PNG menghasilkan APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) memuat gambar pada 16, 32, 48, dan 256 px, masing-masing disesuaikan dalam persegi. [BMP](formats/bmp) memakai 32-bit tanpa kompresi. TGA memakai 32-bit, atau 24-bit tanpa transparansi, dengan pengodean panjang runtun."
+        }
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "list": [
+        {
+          "text": "Perintah **Edit gambar** pada gambar di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, Situs Web & Aplikasi, dan PDF membuka editor yang sama. **Buka di tab baru** memindahkan pengeditan ke tab Gambar. Perintah Simpan di tab tersebut mengembalikan gambar yang telah diedit ke tempat semula."
         }
       ]
     },

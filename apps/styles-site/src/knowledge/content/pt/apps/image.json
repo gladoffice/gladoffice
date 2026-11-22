@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` e arquivos RAW de câmera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) abrem, e Salvar grava um PNG ao lado do original."
     },
     {
-      "label": "Opções de salvamento",
-      "text": "A opção Salvar Como mostra as opções do formato escolhido e o tamanho do arquivo resultante antes de gravá-lo."
-    },
-    {
       "label": "Imagem máxima",
       "text": "4096 px no lado maior. Uma imagem maior é reduzida ao abrir."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Desfazer",
       "text": "O painel Histórico lista as últimas 100 etapas pelo nome. Clique em uma delas para voltar até lá."
-    },
-    {
-      "label": "Também dentro de outros apps",
-      "text": "**Editar imagem** abre o mesmo editor para imagens nos apps Documento, Planilha, Apresentação, Design, Site e aplicativo e PDF. **Abrir em uma nova guia** transfere a edição para uma guia do app Imagem. Ao salvar nessa guia, a imagem editada volta ao local de origem."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Salvar e exportar",
       "list": [
         {
+          "text": "A opção Salvar Como mostra as opções do formato escolhido e o tamanho do arquivo resultante antes de gravá-lo."
+        },
+        {
           "text": "[PNG](formats/png) preserva a transparência e não tem perdas no modo de cores completas. **Cores** pode reduzir a paleta de 256 a 16 cores, com **Pontilhamento** opcional. Uma animação salva como PNG vira um APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) contém a imagem em 16, 32, 48 e 256 px, cada uma ajustada a um quadrado. [BMP](formats/bmp) é de 32 bits e sem compressão. TGA é de 32 bits, ou 24 bits sem transparência, com codificação por comprimento de sequência."
+        }
+      ]
+    },
+    {
+      "h2": "Integração com outros aplicativos",
+      "list": [
+        {
+          "text": "**Editar imagem** abre o mesmo editor para imagens nos apps Documento, Planilha, Apresentação, Design, Site e aplicativo e PDF. **Abrir em uma nova guia** transfere a edição para uma guia do app Imagem. Ao salvar nessa guia, a imagem editada volta ao local de origem."
         }
       ]
     },

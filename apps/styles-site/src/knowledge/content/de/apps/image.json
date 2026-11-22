@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` und Kamera-RAW-Dateien (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) werden geöffnet. Speichern schreibt ein PNG neben das Original."
     },
     {
-      "label": "Speicheroptionen",
-      "text": "Unter „Speichern unter“ sehen Sie die Optionen des gewählten Formats und die resultierende Dateigröße, bevor Sie die Datei speichern."
-    },
-    {
       "label": "Maximale Bildgröße",
       "text": "4096 px an der längeren Seite. Größere Bilder werden beim Öffnen verkleinert."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Rückgängig",
       "text": "Das Protokoll listet die letzten 100 Schritte mit ihren Namen auf. Klicken Sie auf einen Schritt, um dorthin zurückzukehren."
-    },
-    {
-      "label": "Auch in anderen Apps",
-      "text": "Mit **Bild bearbeiten** öffnen Sie für Bilder in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF denselben Editor. **In neuem Tab öffnen** setzt die Bearbeitung in einem Bild-Tab fort. Dort übernimmt „Speichern“ das bearbeitete Bild wieder am ursprünglichen Ort."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
+          "text": "Unter „Speichern unter“ sehen Sie die Optionen des gewählten Formats und die resultierende Dateigröße, bevor Sie die Datei speichern."
+        },
+        {
           "text": "[PNG](formats/png) erhält die Transparenz und ist bei voller Farbtiefe verlustfrei. Mit **Farben** können Sie die Palette von 256 auf bis zu 16 Farben verkleinern und auf Wunsch **Dithering** verwenden. Eine als PNG gespeicherte Animation wird zu einer APNG-Datei."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) enthält das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
+        }
+      ]
+    },
+    {
+      "h2": "Zusammenspiel mit anderen Apps",
+      "list": [
+        {
+          "text": "Mit **Bild bearbeiten** öffnen Sie für Bilder in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF denselben Editor. **In neuem Tab öffnen** setzt die Bearbeitung in einem Bild-Tab fort. Dort übernimmt „Speichern“ das bearbeitete Bild wieder am ursprünglichen Ort."
         }
       ]
     },
