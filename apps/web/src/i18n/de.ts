@@ -708,14 +708,16 @@ export default {
   libraryUseOverwrite: 'Aktuelles überschreiben',
   libraryUseNew: 'Neu',
   // Version history (docs/spec/version-history.md)
-  versionHistory: 'Version history',
-  versionHistoryMenu: 'Version history…',
-  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
-  versionPreview: 'Preview',
-  versionCompare: 'Compare with current',
-  versionRestore: 'Restore',
+  versionHistory: 'Versionsverlauf',
+  versionHistoryMenu: 'Versionsverlauf…',
+  versionsNone:
+    'Noch keine Versionen. Bei jedem Speichern dieses Dokuments wird eine Version auf diesem Gerät abgelegt.',
+  versionPreview: 'Vorschau',
+  versionCompare: 'Mit aktueller Version vergleichen',
+  versionRestore: 'Wiederherstellen',
   versionCopyName: '{name} ({time})',
-  versionsLoadFailed: 'Version history could not load: {error}',
-  versionKeepFailed: 'Could not keep a version of {name}: {error}',
-  versionMissing: 'This version is no longer stored on this device.',
+  versionsLoadFailed: 'Der Versionsverlauf konnte nicht geladen werden: {error}',
+  versionKeepFailed:
+    'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
+  versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
 } satisfies ShellStrings

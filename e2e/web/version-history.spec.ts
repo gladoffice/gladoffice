@@ -94,3 +94,38 @@ test('Docs compares a version with the current document', async ({ page }) => {
   await expect(docs.locator('.compare-pane')).toBeVisible()
   await expect(docs.locator('.compare-pane')).toContainText('Version one')
 })
+
+test('Version history follows a live language switch and names the preview in Chinese', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('notes.txt')
+  await writeFile(path, 'first line')
+  await page.goto('/')
+  await openFile(page, path)
+  const code = await editor(page, 'code')
+  const text = code.locator('.cm-content')
+  await expect(text).toHaveText('first line')
+
+  await page.locator('#language-button').click()
+  await page.getByRole('menuitemradio', { name: '简体中文', exact: true }).click()
+  const file = code.locator('.gladoffice-file-menu-trigger')
+  await expect(file).toHaveText('文件')
+  await file.click()
+  const history = code.getByRole('menuitem', { name: '版本历史记录…', exact: true })
+  await expect(history).toBeVisible({ timeout: 10_000 })
+  await history.click()
+  await expect(dialog(page).getByRole('heading')).toHaveText('版本历史记录')
+  await page.keyboard.press('Escape')
+
+  await text.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(' and more')
+  await save(page)
+  await file.click()
+  await history.click()
+  await expect(rows(page)).toHaveCount(2)
+  await rows(page).last().click()
+  await dialog(page).getByRole('button', { name: '预览', exact: true }).click()
+  await expect(activeTab(page)).toContainText(/notes（.+）/)
+  await expect((await editor(page, 'code')).locator('.cm-content')).toHaveText('first line')
+})
