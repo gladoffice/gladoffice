@@ -131,21 +131,24 @@ test("a file at another Worker's address is never deployed", () => {
   )
 })
 
-test('the deploy script runs the check before wrangler', () => {
+test('the deploy script runs the release gate and the check before wrangler', () => {
   const { scripts } = JSON.parse(
     readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
   )
   const steps = (script) => script.split('&&').map((step) => step.trim())
-  // all three Workers after one check of all three folders
+  // the app's deploys first look up the release-suite record (docs/RELEASE.md), then all
+  // three Workers after one check of all three folders
+  const gate = 'node tools/ci/release-gate.mjs'
   const all = steps(scripts.deploy)
-  assert.equal(all[0], 'node tools/check-deploy.mjs')
+  assert.deepEqual(all.slice(0, 2), [gate, 'node tools/check-deploy.mjs'])
   assert.deepEqual(
-    all.slice(1).sort(),
+    all.slice(2).sort(),
     workers.map(({ config }) => `bunx wrangler deploy -c ${config}`).sort(),
   )
-  // one script per Worker, each checking its own folder first
+  // one script per Worker, each checking its own folder first; the app's after the gate
   for (const { site, config } of workers)
     assert.deepEqual(steps(scripts[`deploy:${site}`]), [
+      ...(site === 'app' ? [gate] : []),
       `node tools/check-deploy.mjs ${site}`,
       `bunx wrangler deploy -c ${config}`,
     ])

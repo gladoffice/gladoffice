@@ -1,33 +1,249 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The release gate (docs/testing/ci.md, Release gate): a commit is released or deployed
- * only when the push tier (ci.yml and web.yml) passed on it and the full tier (full.yml)
- * passed on it too. Nothing is rerun here; the gate reads the runs through the GitHub API.
- * When the full tier never ran on the commit, the gate starts it on the ref (a branch or
- * tag at that commit) and fails, so the release is re-run once it passes.
+ * The release gate (docs/RELEASE.md; docs/testing/ci.md, Release gate): a commit is tagged,
+ * released or deployed only when the push tier (ci.yml and web.yml) passed on it and a
+ * release-suite record covers it. The suites are started by hand, early; the gate only looks
+ * up their recorded runs through the GitHub API and starts nothing.
  *
- *   node tools/ci/release-gate.mjs [--sha <commit>] [--ref <branch or tag>] [--repo owner/name] [--no-dispatch]
+ * A record covers the commit when it is a green run of the suite the tag needs on that
+ * commit, or on an ancestor when no product file changed since (release-gate.config.json).
+ * When every product change since the newest green full or lite record is a site file, a
+ * green Release suite (sites) on a commit with no product change after it covers the rest.
+ * A formal release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`; a commit without a version
+ * tag counts as one) needs Release suite (full); a patch (`vX.Y.Z`, Z > 0) or any other
+ * pre-release (a tester build) needs full or lite. The keyword `[release-gate: skip]` in the
+ * commit's message skips the suite record (owner only, for emergencies) with a warning.
  *
- * --sha    the commit (default: HEAD)
- * --ref    where to start a missing full run [GITHUB_REF_NAME] (default: the current branch)
- * --repo   owner/name [GITHUB_REPOSITORY] (default: from the origin remote)
- * The token is GITHUB_TOKEN or GH_TOKEN, else `gh auth token`; starting a run needs the
- * `actions: write` permission. Prints one PASS or FAIL line per tier and workflow; exits 0
- * when all pass, 1 when any fails, 2 on a usage or API error.
+ *   node tools/ci/release-gate.mjs [<commit, branch or tag>] [--tag <tag>] [--repo owner/name]
+ *
+ * The commit defaults to HEAD; --tag defaults to GITHUB_REF_NAME when GITHUB_REF_TYPE is
+ * `tag`, else to the v* tags at the commit. --repo [GITHUB_REPOSITORY] defaults to the origin
+ * remote. The token is GITHUB_TOKEN or GH_TOKEN, else `gh auth token`. Prints one line per
+ * check; exits 0 when all pass, 1 when any fails, 2 on a usage or API error. On GitHub it
+ * also writes `skipped=true|false` to GITHUB_OUTPUT and the lines to the step summary.
  */
 import { execFileSync } from 'node:child_process'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 /** the push tier's workflows: every push to main runs both */
 export const PUSH_WORKFLOWS = ['ci.yml', 'web.yml']
-/** the full tier's workflow: nightly, and on demand */
-export const FULL_WORKFLOW = 'full.yml'
+/** the release suites (docs/testing/ci.md): started by hand, never by a tag or a schedule */
+export const SUITES = {
+  full: { workflow: 'full.yml', name: 'Release suite (full)' },
+  lite: { workflow: 'release-lite.yml', name: 'Release suite (lite)' },
+  sites: { workflow: 'release-sites.yml', name: 'Release suite (sites)' },
+}
+/** the newest ancestor runs compared with the commit before the gate gives up */
+const MAX_COMPARES = 20
+/** the compare API lists at most this many files; a longer diff counts as a product change */
+const MAX_FILES = 300
+
+export const CONFIG = JSON.parse(
+  readFileSync(new URL('release-gate.config.json', import.meta.url), 'utf8'),
+)
 
 /** `owner/name` of a GitHub remote URL, or undefined */
 export function parseRepo(url) {
   return /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url)?.[1]
+}
+
+/**
+ * What a tag releases: `formal` (Alpha, Beta, Stable, every minor or major) needs the full
+ * suite, `patch` and `prerelease` (a tester build) full or lite. No tag is formal; a tag
+ * that is not a version is an error.
+ */
+export function tagKind(tag) {
+  if (!tag) return 'formal'
+  const m = /^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(tag)
+  if (!m) throw new Error(`${tag} is not a version tag (v1.2.3, v1.0.0-alpha.1)`)
+  const [, , , patch, pre] = m
+  if (patch === '0' && (!pre || /^(alpha|beta)\.\d+$/.test(pre))) return 'formal'
+  return pre ? 'prerelease' : 'patch'
+}
+
+/** the suites whose green run covers a release of `kind` */
+export function suitesFor(kind) {
+  return kind === 'formal' ? [SUITES.full] : [SUITES.full, SUITES.lite]
+}
+
+const extension = (path) => {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  const dot = name.lastIndexOf('.')
+  return dot > 0 ? name.slice(dot).toLowerCase() : ''
+}
+
+/** whether a changed file can change what the release suites test (release-gate.config.json) */
+export function isProduct(path, config = CONFIG) {
+  if (config.productPaths.some((prefix) => path.startsWith(prefix))) return true
+  if (!path.includes('/'))
+    return (
+      config.rootProductFiles.includes(path) ||
+      config.rootProductExtensions.includes(extension(path))
+    )
+  return (
+    config.productFolders.some((folder) => path.startsWith(folder)) &&
+    !config.docExtensions.includes(extension(path))
+  )
+}
+
+/** whether a product file belongs to the style or Knowledge site alone */
+export function isSiteFile(path, config = CONFIG) {
+  return config.sitesPaths.some((prefix) =>
+    prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix,
+  )
+}
+
+/** whether the commit message holds the owner's skip keyword */
+export function skipRequested(message, config = CONFIG) {
+  return (message ?? '').includes(config.skipKeyword)
+}
+
+/**
+ * Checks `sha` in `repo` for a release tagged `tag` (none: formal). Resolves to
+ * `{ ok, skipped, lines }`; rejects on an API error.
+ * @param {{ sha?: string, repo?: string, tag?: string, token?: string,
+ *   fetch?: typeof globalThis.fetch, api?: string }} options
+ */
+export async function releaseGate({
+  sha,
+  repo,
+  tag,
+  token,
+  fetch = globalThis.fetch,
+  api = 'https://api.github.com',
+}) {
+  if (!/^[0-9a-f]{40}$/.test(sha ?? ''))
+    throw new Error(`the commit must be a full 40-character hash, not ${sha}`)
+  if (!/^[^/\s]+\/[^/\s]+$/.test(repo ?? ''))
+    throw new Error(`No GitHub repository (owner/name): ${repo}`)
+  const kind = tagKind(tag)
+  const headers = {
+    accept: 'application/vnd.github+json',
+    'x-github-api-version': '2022-11-28',
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  }
+  const get = async (path) => {
+    const response = await fetch(`${api}/repos/${repo}${path}`, { headers })
+    const text = await response.text()
+    if (!response.ok) throw new Error(`GitHub API GET ${path}: ${response.status} ${text}`)
+    return JSON.parse(text)
+  }
+  const runsOf = async (workflow, query) =>
+    (await get(`/actions/workflows/${workflow}/runs?${query}&per_page=100`)).workflow_runs.map(
+      (run) => ({ ...run, workflow }),
+    )
+  const short = (commit) => commit.slice(0, 10)
+
+  const lines = []
+  for (const workflow of PUSH_WORKFLOWS) {
+    // a pull request's run tested a merge commit, not this one
+    const runs = (await runsOf(workflow, `head_sha=${sha}`)).filter(
+      (r) => r.event !== 'pull_request',
+    )
+    const { state, run } = verdict(runs)
+    const at = run ? `: ${run.html_url}` : ''
+    lines.push(
+      {
+        green: `PASS push tier ${workflow}${at}`,
+        running: `FAIL push tier ${workflow} still running on ${sha}${at}; run the gate again when it passes`,
+        red: `FAIL push tier ${workflow} failed on ${sha}${at}`,
+        missing: `FAIL push tier ${workflow} has no run on ${sha}; only commits pushed to main are released`,
+      }[state],
+    )
+  }
+
+  const message = (await get(`/commits/${sha}`)).commit?.message
+  if (skipRequested(message)) {
+    lines.push(
+      `WARNING release suite skipped by owner: ${CONFIG.skipKeyword} in the message of ${sha}; no release-suite record was checked`,
+    )
+    return { ok: lines.every((l) => !l.startsWith('FAIL')), skipped: true, lines }
+  }
+
+  /**
+   * The newest green run of `suites` that covers `sha`: on it, or on an ancestor whose
+   * product changes since then all pass `allowed`. Resolves to `{ run, changed }` (the
+   * product files since the run's commit), `{ state, run }` for a run on `sha` itself that
+   * is still going or failed, `{ blocked, run, changed }` when the newest ancestor record has
+   * changes `allowed` refuses, or `{}` when no record is found.
+   */
+  async function record(suites, allowed) {
+    const here = (
+      await Promise.all(suites.map((s) => runsOf(s.workflow, `head_sha=${sha}`)))
+    ).flat()
+    const { state, run } = verdict(here)
+    if (state === 'green') return { run, changed: [] }
+    if (state !== 'missing') return { state, run }
+    const green = (await Promise.all(suites.map((s) => runsOf(s.workflow, 'status=success'))))
+      .flat()
+      .filter((r) => r.conclusion === 'success' && r.head_sha !== sha)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    const seen = new Set()
+    for (const candidate of green) {
+      if (seen.has(candidate.head_sha)) continue
+      seen.add(candidate.head_sha)
+      if (seen.size > MAX_COMPARES) break
+      const diff = await get(`/compare/${candidate.head_sha}...${sha}`)
+      // `ahead`: the run's commit is an ancestor of the released one
+      if (diff.status !== 'ahead' && diff.status !== 'identical') continue
+      const files = (diff.files ?? []).map((f) => f.filename)
+      const changed =
+        files.length >= MAX_FILES
+          ? [`(${files.length} or more files changed)`]
+          : files.filter((f) => isProduct(f))
+      if (changed.every(allowed)) return { run: candidate, changed }
+      // an older record only has more changes since it
+      return { blocked: true, run: candidate, changed }
+    }
+    return {}
+  }
+
+  const suites = suitesFor(kind)
+  const names = suites.map((s) => s.name).join(' or ')
+  const trigger = (suite) =>
+    `trigger ${suite.name} on ${sha} (gh workflow run ${suite.workflow} --ref main, with main at that commit)`
+  /** @param {{ run?: any, changed?: string[] }} found a record that `record` found */
+  const describe = ({ run, changed = [] }) =>
+    `${Object.values(SUITES).find((suite) => suite.workflow === run.workflow)?.name} ${run.html_url} on ${short(run.head_sha)}${
+      run.head_sha === sha
+        ? ''
+        : `, ${changed.length ? `${changed.length} site file(s)` : 'no product file'} changed since`
+    }`
+  const release = tag ? `${tag} (${kind})` : `a commit without a version tag (formal)`
+
+  const app = await record(suites, (file) => isSiteFile(file))
+  if (app.state)
+    lines.push(
+      `FAIL ${names} ${app.state === 'running' ? 'still running' : 'failed'} on ${sha}: ${app.run.html_url}; ${
+        app.state === 'running'
+          ? 'run the gate again when it passes'
+          : `fix it, then ${trigger(suites.at(-1))}`
+      }`,
+    )
+  else if (!app.run)
+    lines.push(
+      `FAIL no green ${names} record covers ${sha} for ${release}; ${trigger(suites.at(-1))}`,
+    )
+  else if (app.blocked)
+    lines.push(
+      `FAIL the newest green ${names} record (${app.run.html_url} on ${short(app.run.head_sha)}) is older than product changes: ${app.changed.slice(0, 5).join(', ')}${app.changed.length > 5 ? ', …' : ''}; ${trigger(suites.at(-1))}`,
+    )
+  else if (app.changed.length === 0) lines.push(`PASS ${describe(app)}`)
+  else {
+    lines.push(`PASS ${describe(app)}`)
+    const sites = await record([SUITES.sites], () => false)
+    if (sites.run && !sites.blocked && !sites.state) lines.push(`PASS ${describe(sites)}`)
+    else
+      lines.push(
+        `FAIL site files changed since ${short(app.run.head_sha)} (${app.changed.slice(0, 5).join(', ')}) and no green ${SUITES.sites.name} record covers ${sha}${
+          sites.run ? ` (newest: ${sites.run.html_url})` : ''
+        }; ${trigger(SUITES.sites)}`,
+      )
+  }
+  return { ok: lines.every((line) => !line.startsWith('FAIL')), skipped: false, lines }
 }
 
 /**
@@ -43,95 +259,9 @@ function verdict(runs) {
   return newest ? { state: 'red', run: newest } : { state: 'missing' }
 }
 
-/**
- * Checks `sha` in `repo` and, when the full tier never ran there, starts it on `ref`
- * (unless `dispatch` is false). Resolves to `{ ok, lines }`; rejects on an API error.
- * @param {{ sha?: string, repo?: string, ref?: string, token?: string, dispatch?: boolean,
- *   fetch?: typeof globalThis.fetch, api?: string, server?: string }} options
- */
-export async function releaseGate({
-  sha,
-  repo,
-  ref,
-  token,
-  dispatch = true,
-  fetch = globalThis.fetch,
-  api = 'https://api.github.com',
-  server = 'https://github.com',
-}) {
-  if (!/^[0-9a-f]{40}$/.test(sha ?? ''))
-    throw new Error(`--sha must be a full 40-character commit hash, not ${sha}`)
-  if (!/^[^/\s]+\/[^/\s]+$/.test(repo ?? ''))
-    throw new Error(`No GitHub repository (owner/name): ${repo}`)
-  const headers = {
-    accept: 'application/vnd.github+json',
-    'x-github-api-version': '2022-11-28',
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  }
-  const call = async (method, path, body) => {
-    const response = await fetch(`${api}/repos/${repo}${path}`, {
-      method,
-      headers: body ? { ...headers, 'content-type': 'application/json' } : headers,
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    const text = await response.text()
-    if (!response.ok) throw new Error(`GitHub API ${method} ${path}: ${response.status} ${text}`)
-    return text ? JSON.parse(text) : null
-  }
-  const runsOf = async (workflow) =>
-    (await call('GET', `/actions/workflows/${workflow}/runs?head_sha=${sha}&per_page=100`))
-      .workflow_runs
-
-  const lines = []
-  for (const workflow of PUSH_WORKFLOWS) {
-    // a pull request's run tested a merge commit, not this one
-    const { state, run } = verdict(
-      (await runsOf(workflow)).filter((r) => r.event !== 'pull_request'),
-    )
-    const at = run ? `: ${run.html_url}` : ''
-    lines.push(
-      {
-        green: `PASS push tier ${workflow}${at}`,
-        running: `FAIL push tier ${workflow} still running on ${sha}${at}; re-run the release when it passes`,
-        red: `FAIL push tier ${workflow} failed on ${sha}${at}`,
-        missing: `FAIL push tier ${workflow} has no run on ${sha}; only commits pushed to main are released`,
-      }[state],
-    )
-  }
-
-  const { state, run } = verdict(await runsOf(FULL_WORKFLOW))
-  if (state === 'green') lines.push(`PASS full suite ${FULL_WORKFLOW}: ${run.html_url}`)
-  else if (state === 'running')
-    lines.push(
-      `FAIL full suite still running on ${sha}: ${run.html_url}; re-run the release when it passes`,
-    )
-  else if (state === 'red')
-    lines.push(
-      `FAIL full suite failed on ${sha}: ${run.html_url}; fix it or re-run its failed jobs, then re-run the release`,
-    )
-  else lines.push(`FAIL ${await startFull()}`)
-
-  async function startFull() {
-    const missing = `full suite not green on ${sha}`
-    if (!dispatch) return `${missing}; no run there (starting one is off)`
-    if (!ref) return `${missing}; no run there; pass --ref <branch or tag> to start one`
-    const at = (await call('GET', `/commits/${encodeURIComponent(ref)}`)).sha
-    if (at !== sha) return `${missing}; no run there, and ${ref} is at ${at}, not this commit`
-    const started = await call('POST', `/actions/workflows/${FULL_WORKFLOW}/dispatches`, {
-      ref,
-      // the run's link in the answer (older API versions answer 204 without it)
-      return_run_details: true,
-    })
-    const url = started?.html_url ?? `${server}/${repo}/actions/workflows/${FULL_WORKFLOW}`
-    return `${missing}; started run ${url}; re-run the release when it passes`
-  }
-
-  return { ok: lines.every((line) => line.startsWith('PASS')), lines }
-}
-
-function git(args) {
+function run(command, args) {
   try {
-    return execFileSync('git', args, {
+    return execFileSync(command, args, {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim()
@@ -140,39 +270,51 @@ function git(args) {
   }
 }
 
-function ghToken() {
-  try {
-    return execFileSync('gh', ['auth', 'token'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim()
-  } catch {
-    return undefined
+/** the release's tag: the strictest v* tag at the commit (formal before the others) */
+function tagAt(sha) {
+  const tags = (run('git', ['tag', '--points-at', sha, '--list', 'v*']) ?? '')
+    .split('\n')
+    .filter(Boolean)
+  const order = ['formal', 'patch', 'prerelease']
+  const rank = (tag) => {
+    try {
+      return order.indexOf(tagKind(tag))
+    } catch {
+      return -1
+    }
   }
+  return tags.filter((tag) => rank(tag) >= 0).sort((a, b) => rank(a) - rank(b))[0]
 }
 
 async function main() {
-  const { values } = parseArgs({
-    options: {
-      sha: { type: 'string' },
-      ref: { type: 'string' },
-      repo: { type: 'string' },
-      'no-dispatch': { type: 'boolean', default: false },
-    },
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { tag: { type: 'string' }, repo: { type: 'string' } },
   })
-  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'])
+  const target = positionals[0] ?? 'HEAD'
+  const sha = run('git', ['rev-parse', `${target}^{commit}`]) ?? target
+  const tag =
+    values.tag ??
+    (process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined) ??
+    tagAt(sha)
   const result = await releaseGate({
-    sha: git(['rev-parse', values.sha ?? 'HEAD']) ?? values.sha,
-    ref: values.ref ?? (process.env.GITHUB_REF_NAME || (branch !== 'HEAD' ? branch : undefined)),
+    sha,
+    tag,
     repo:
       values.repo ??
-      (process.env.GITHUB_REPOSITORY || parseRepo(git(['remote', 'get-url', 'origin']) ?? '')),
-    token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ghToken(),
-    dispatch: !values['no-dispatch'],
+      (process.env.GITHUB_REPOSITORY ||
+        parseRepo(run('git', ['remote', 'get-url', 'origin']) ?? '')),
+    token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || run('gh', ['auth', 'token']),
     api: process.env.GITHUB_API_URL || undefined,
-    server: process.env.GITHUB_SERVER_URL || undefined,
   })
   for (const line of result.lines) console.log(line)
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, `skipped=${result.skipped}\n`)
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `## Release gate\n\n${result.lines.map((l) => `- ${l}`).join('\n')}\n`,
+    )
   return result.ok ? 0 : 1
 }
 

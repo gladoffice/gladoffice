@@ -3,10 +3,10 @@
 // playwright.config.ts reads it through GLADOFFICE_E2E_SET, and the workflows set that.
 //   push  the push tier (web.yml; every push to main and every pull request): a sparse
 //         build (no template pictures), Chromium, sharded, within its time budget
-//   full  the full tier (full.yml; nightly and on demand): a build with the picture packs,
-//         three browsers on three systems, sharded; the load-sensitive specs run alone in a
-//         serial job after the shards
-// Without GLADOFFICE_E2E_SET nothing is left out (local runs, and the full tier's jobs that
+//   full  the release suites (full.yml, release-lite.yml; started by hand): a build with the
+//         picture packs, three browsers on three systems (lite: fewer on macOS and Windows),
+//         sharded; the load-sensitive specs run alone in a serial job after the shards
+// Without GLADOFFICE_E2E_SET nothing is left out (local runs, and the suites' jobs that
 // name their spec files: the template, picture and font sites, the render harness, the
 // visual diff and the load-sensitive specs).
 
@@ -24,7 +24,7 @@ export const NEEDS_PICTURES = [
   'bad-networks.spec.ts',
 ]
 
-/** specs that need a server besides the preview: their own nightly job starts it */
+/** specs that need a server besides the preview: their own release-suite job starts it */
 export const NEEDS_SERVERS = [
   // the artboard render harness at GLADOFFICE_RENDER_URL (AGENTS.md, Commands)
   'flow-export.spec.ts',
@@ -42,7 +42,7 @@ export const NEEDS_BASELINES = [
 /**
  * Spec files that take over a minute on their own: the push tier's E2E shards have about
  * five minutes each (docs/testing/ci.md, Push tier budget), and Playwright keeps a file in
- * one shard. They run in the full tier. Measured from the per-test durations of the push
+ * one shard. They run in the release suites. Measured from the per-test durations of the push
  * set's Firefox run of 2026-11-17 (1,632 tests in 16 shards, one worker each, load under
  * 26), the only complete timing of today's push set; editor-performance.spec.ts from the
  * Chromium run of 2026-11-10, as it skips Firefox. Longest first, with its minutes.
@@ -92,9 +92,9 @@ export const SLOW = [
 ]
 
 /**
- * Spec files whose time budget fails when the machine is busy: the full tier's parallel
- * shards leave them out, and its `load-sensitive` job runs each alone with one worker after
- * the shards, on every system and browser (docs/testing/ci.md, Load-sensitive specs). The
+ * Spec files whose time budget fails when the machine is busy: the release suites' parallel
+ * shards leave them out, and their `load-sensitive` job runs each alone with one worker after
+ * the shards, on every system and browser (lite: Linux only; docs/testing/ci.md, Load-sensitive specs). The
  * push tier leaves them out as `SLOW`. Owner decision, 2026-11-18: the 40 MB CSV's save has
  * a 60 s no-progress limit (apps/sheets/src/web/bridge.ts), and Playwright's slow Firefox
  * WebAssembly trips it under load; the limit, the timeouts and the browsers stay as they are.
@@ -103,7 +103,7 @@ export const LOAD_SENSITIVE = ['sheets-large-csv.spec.ts']
 
 /**
  * specs named `*.nightly.spec.ts`: long round trips kept out of the push tier by name; the
- * full tier runs them (docs/testing/ci.md). Already Playwright globs.
+ * release suites run them (docs/testing/ci.md). Already Playwright globs.
  */
 export const NIGHTLY = ['**/*.nightly.spec.ts']
 

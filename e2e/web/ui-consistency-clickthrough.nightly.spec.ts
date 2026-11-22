@@ -2,7 +2,7 @@
 // The findings of the UI consistency click-through (docs/spec/shell.md, docs/spec/quality.md,
 // docs/testing/ui-consistency.md): what a person sees in light and dark, at desktop and phone
 // width, beyond each fix's own test. Long round trips (a 16,400-column CSV, the Sheets ribbon,
-// a scanned PDF), so they run in the full tier, not the push tier.
+// a scanned PDF), so they run in the release suites, not the push tier.
 import { expect, test, type Page } from '@playwright/test'
 import { createBlankDocument } from '../../apps/pdf/src/engine/pdfium/create'
 import {

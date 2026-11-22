@@ -6,7 +6,8 @@ name: CI
 # every pull request, in three parallel jobs: `checks` (formatting, licences, every check:*
 # guard, lint, committed fixtures, dead code), `typecheck` and `test` (the unit tests, the
 # Rust tests they include and the sheets compatibility gate). The web build and the
-# browser round trips are web.yml; the slower rest is the full tier (full.yml). Packaging
+# browser round trips are web.yml; the slower rest is the release suites (full.yml,
+# release-lite.yml). Packaging
 # is the release workflow's: this one never builds installers.
 
 on:

@@ -552,10 +552,12 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 
 ## CI (`.github/workflows`)
 
-Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightly full run;
-the local machine keeps focused runs during development. Since 2026-11-17 CI has three tiers;
-[`docs/testing/ci.md`](../testing/ci.md) holds the jobs, triggers, timings, caches and the
-commands that run each tier locally.
+Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded; the local machine keeps
+focused runs during development. Since 2026-11-22 (owner decision, replacing the nightly full
+tier of 2026-11-17) CI has the push tier, three release suites started by hand and the
+release gate; nothing runs on a schedule. [`docs/testing/ci.md`](../testing/ci.md) holds the
+jobs, triggers, timings, caches and the commands that run each tier locally;
+[`docs/RELEASE.md`](../RELEASE.md) is the owner's release runbook.
 
 - **Push tier** (every push to `main` and every pull request; the merge gate, about 25
   minutes): `ci.yml` (formatting, licences, every `check:*` guard, lint, `typecheck:all`,
@@ -565,33 +567,68 @@ commands that run each tier locally.
   Chromium in sixteen shards and one merged report). The push set leaves out the specs that
   need the template pictures, another server or local baselines, and the slow ones (`SLOW`:
   a file over a minute on its own).
-- **Full tier** (`full.yml`, nightly at 02:00 UTC and on demand): the `full` set on Chromium,
-  Firefox and WebKit on Linux, macOS and Windows; the
-  site modes, the render harness, the visual diff, the UI sweep, Lighthouse and the style
-  site; on macOS and Windows the build and the web unit tests; the desktop bundles. A
-  failure opens one issue (label `full-suite`) or comments on it.
-- **Release gate** (`release-gate.yml`, `tools/ci/release-gate.mjs`): a tag is released only
-  when the push tier and the full tier passed on its commit; nothing is rerun, and a missing
-  full run is started. `desktop-release.yml` then builds once and smoke-tests the output.
+- **Release suites**, one reusable workflow (`release-suite.yml`, input `level`), each started
+  by hand only (`workflow_dispatch`), early, before a release:
+  - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux, macOS and
+    Windows and the load-sensitive specs alone on each; the site modes (img0-img2 among
+    them), the render harness, the visual diff, the UI sweep, the complete Lighthouse
+    release check (Home and every editor's first open, mobile and desktop, four categories
+    at 95 or more, the median of three runs), the complete axe-core scan
+    (`bun run check:a11y`), the style and Knowledge sites with Lighthouse on their pages; on
+    macOS and Windows the build and the web unit tests; the desktop bundles. Before every
+    formal release.
+  - **lite** (`release-lite.yml`): Linux on three browsers with the load-sensitive specs,
+    WebKit on macOS, Chromium on Windows, the site modes, the render harness, the visual
+    diff, the sites, os-build and the desktop bundles; no UI sweep, app Lighthouse or
+    axe-core scan. Enough for a patch or a tester build.
+  - **sites** (`release-sites.yml`): the style and Knowledge sites alone, their E2E on three
+    browsers and Lighthouse on their pages, after site-only changes.
+
+  A failure opens one issue per level (label `release-suite-<level>`) or comments on it.
+
+- **Release gate** (`release-gate.yml`, `tools/ci/release-gate.mjs`; also the first step of
+  `bun run deploy` and `deploy:app`): a commit is tagged, released or deployed only when the
+  push tier passed on it and a recorded green release suite covers it: full for a formal
+  release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`, or no version tag), full or lite for
+  a patch or a tester build, on the commit or on an ancestor with no product change since
+  (`tools/ci/release-gate.config.json`), plus a green sites run when only site files changed.
+  It starts and reruns nothing; `[release-gate: skip]` in the commit message is the owner's
+  emergency skip, with a warning and a note in the release. `desktop-release.yml` then builds
+  once and smoke-tests the output.
 - `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
   flaky in the report. Actions are pinned by full commit SHA with a version comment.
 - Acceptance: `a push run leaves out the picture, server, baseline and slow specs, the full
 run the server, baseline and load-sensitive specs`, `the UI-consistency spec stays in the push set`,
   `the push workflow runs set push on Chromium in as many shards as its matrix lists`,
-  `the full workflow runs set full in its shards and every server spec in the harness job`,
+  `no workflow runs on a schedule: the release suites are started by hand and share one
+reusable workflow`,
+  `the full suite runs set full in its shards and every server spec in the harness job`,
   `the full set leaves out the load-sensitive specs, and a serial job runs each alone after
 the shards`,
-  `a failed full run opens or updates one issue, and only that job may write issues`,
+  `the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and
+the load-sensitive specs on Linux only`,
+  `only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites
+run in every level, and the sites level runs nothing else`,
+  `the full suite holds Lighthouse to 95 on every page in four categories over three runs,
+and runs the axe-core scan when the commit has it`,
+  `a failed release suite opens or updates one issue per level, and only that job may write
+issues`,
   `no work runs twice across the push tier, and nothing slow is left in it`
   (`tools/tests/e2e-ci-specs.test.mjs`), `a release passes the release gate first and is
 smoke-tested before it is attached` (`apps/desktop/scripts/release-workflow.test.mjs`),
-  `without a full run on the commit the gate starts one on the ref and fails with its link`
-  (`tools/ci/tests/release-gate.test.mjs`), `the shards run every command of test:all once, and
+  `a formal release refuses a lite record; a patch takes it`,
+  `a green record on an ancestor covers the commit when only documentation changed since`,
+  `a product change since the newest record needs a new run`,
+  `site-only changes since the full record are covered by a later green sites record`,
+  `the skip keyword passes without a record, loudly, but not without the push tier`
+  (`tools/ci/tests/release-gate.test.mjs`), `the deploy script runs the release gate and the
+check before wrangler` (`tools/tests/check-deploy.test.mjs`), `each score is the median of
+the runs, and a median under 95 fails the check` (`tools/tests/lighthouse-pages.test.mjs`), `the shards run every command of test:all once, and
 nothing else` (`tools/ci/tests/test-shard.test.mjs`), `only the per-push E2E build builds sparse`
   (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
 keeps only its packs` (`tools/tests/packs.test.mjs`).
 - **Status:** these jobs have never run, because the GitHub remote does not exist yet. The
-  workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0 (2026-11-17).
+  workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0 (2026-11-22).
 
 ## Budgets
 
@@ -1349,9 +1386,11 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
 1. Before the release: the release checks below, the language layout matrix (above),
    the final `build:web` and
    `check-web-build`, and E2E on all three engines, `e2e/web/file-menu-actions.spec.ts`
-   among them (Tests, File-menu actions). The release gate checks the last two for the
-   tagged commit: its push tier and its full tier passed (`node tools/ci/release-gate.mjs`,
-   which a deploy runs the same way; [`docs/testing/ci.md`](../testing/ci.md) › Release gate).
+   among them (Tests, File-menu actions). The release suite started by hand before the
+   release runs the last two, Lighthouse and the axe-core scan; the release gate checks its
+   record for the tagged commit (`node tools/ci/release-gate.mjs`, which `bun run deploy`
+   runs first; [`docs/RELEASE.md`](../RELEASE.md),
+   [`docs/testing/ci.md`](../testing/ci.md) › Release gate).
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,
@@ -1617,16 +1656,25 @@ save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetc
 the installed app, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
   Sheets, Slides, Design, Code & Text and Music.
 
-## Release checks (manual, before each release)
+## Release checks (before each release)
 
-- **Lighthouse ≥ 95** on Home and on each editor's first open (`/#/new/<type>`), mobile
-  and desktop presets, performance, accessibility, best practices and SEO, against the
-  production build with the converter (`GLADOFFICE_CONVERT_DIR`, as a deploy has it):
-  `node tools/lighthouse-pages.mjs <preview url> --out <dir>` prints the table and the
-  audits that hold a category under 95 (`tools/tests/lighthouse-pages.test.mjs`).
-  Measure on an idle machine: performance follows the CPU of the moment (the same
-  build scored 30–79 for Docs mobile and 68–99 for Code desktop on a shared machine at a
-  load of 12–60); the other three categories do not.
+Lighthouse and the axe-core scan run in the Release suite (full) (`docs/testing/ci.md`;
+owner decision, 2026-11-22), started by hand before every formal release; the rest of this
+list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still done by hand).
+
+- **Lighthouse ≥ 95** on Home and on each editor's first open (`/#/new/<type>`, every Home
+  create card the default build ships), mobile and desktop presets, performance,
+  accessibility, best practices and SEO, each the median of three runs:
+  `node tools/lighthouse-pages.mjs <preview url> --runs 3 --out <dir>` prints the table and
+  the audits that hold a category under 95, and exits 1 when a median is under 95
+  (`tools/tests/lighthouse-pages.test.mjs`). The full suite's `lighthouse` job runs it on a
+  dedicated runner, against the build without the converter. When only performance fails
+  there, re-measure performance locally on an idle machine against the production build
+  with the converter (`GLADOFFICE_CONVERT_DIR`, as a deploy has it): performance follows the
+  CPU of the moment (the same build scored 30–79 for Docs mobile and 68–99 for Code
+  desktop on a shared machine at a load of 12–60); the other three categories do not.
+- **Accessibility scan**: the axe-core scan of the app (`bun run check:a11y`), in the full
+  suite's `a11y` job; screen-reader spot checks stay manual.
 
   2026-10-25, branch `feat/release-checks` (shared machine, load 12–60; a bold score is
   under 95). Before the fixes:

@@ -6,10 +6,10 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
-// the desktop check builds and the platforms' own browser engines run in the full tier
+// the desktop check builds and the platforms' own browser engines run in the release suites
 // (docs/testing/ci.md)
 const workflow = readFileSync(
-  new URL('../../../.github/workflows/full.yml', import.meta.url),
+  new URL('../../../.github/workflows/release-suite.yml', import.meta.url),
   'utf8',
 )
 // the desktop job, up to the next job
@@ -108,9 +108,12 @@ test('desktop CI preserves Linux Windows and both macOS package targets', () => 
 })
 
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {
-  assert.match(workflow, /\{ os: macos-latest, name: macos, browser: chromium \}/)
-  assert.match(workflow, /\{ os: macos-latest, name: macos, browser: webkit \}/)
-  assert.match(workflow, /\{ os: windows-latest, name: windows, browser: chromium \}/)
+  for (const browser of ['chromium', 'webkit'])
+    assert.match(
+      workflow,
+      new RegExp(`\\{"os": "macos-latest", "name": "macos", "browser": "${browser}"\\}`),
+    )
+  assert.match(workflow, /\{"os": "windows-latest", "name": "windows", "browser": "chromium"\}/)
   assert.match(workflow, /^permissions:\s+contents: read\s*$/m)
   assert.doesNotMatch(
     workflow,

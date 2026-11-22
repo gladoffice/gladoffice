@@ -2,7 +2,7 @@
 // Automated UI consistency (docs/testing/ui-consistency.md): every editor and viewer in the
 // registry, opened once and measured in light and dark at 1280 px, then at 390 px. The test
 // names are the acceptance list there. The click-through findings are in
-// ui-consistency-clickthrough.nightly.spec.ts (full tier).
+// ui-consistency-clickthrough.nightly.spec.ts (release suites).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'

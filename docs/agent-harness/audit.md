@@ -81,9 +81,9 @@ entry, so the file only shrinks. `--suppress-all` cannot be combined with
 
 **CI tiers** (`docs/testing/ci.md`): the push tier (`ci.yml`: every `check:*`, lint,
 `typecheck:all`, `test:all` in four shards; `web.yml`: one sparse build, `check-web-build`,
-the push E2E set on Chromium in sixteen shards), the full tier nightly (`full.yml`: three
-browsers on three systems, visual diff, UI sweep, Lighthouse, site modes, desktop), and the
-release gate (`release-gate.yml`, which reruns nothing). CI has never run: nothing has been
+the push E2E set on Chromium in sixteen shards), the release suites started by hand (`full.yml`, `release-lite.yml`, `release-sites.yml`:
+three browsers on three systems, visual diff, UI sweep, Lighthouse, axe-core, site modes,
+desktop), and the release gate (`release-gate.yml`, which only looks their runs up). CI has never run: nothing has been
 pushed.
 
 ## 2. Layout and layers

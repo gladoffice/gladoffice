@@ -1,25 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
-// The release check "Lighthouse ≥ 95" (docs/spec/quality.md, Release checks): Lighthouse on
-// Home and on each editor's first open (`/#/new/<type>`), mobile and desktop, for
-// performance, accessibility, best practices and SEO. Prints a Markdown table and, with
-// --out, keeps each JSON report. Needs a production preview (`bun run build:web`, then
-// `vite preview`) and Chromium (CHROME_PATH, else Playwright's).
+// The release check "Lighthouse ≥ 95" (docs/spec/quality.md, Release checks; the lighthouse
+// job of the Release suite (full), docs/testing/ci.md): Lighthouse on Home and on each
+// editor's first open (`/#/new/<type>`), mobile and desktop, for performance,
+// accessibility, best practices and SEO, each score the median of --runs runs. Prints a
+// Markdown table and, with --out, keeps each JSON report; exits 1 when a median is under 95.
+// Needs a production preview (`bun run build:web`, then `vite preview`) and Chromium
+// (CHROME_PATH, else Playwright's).
 // usage: node tools/lighthouse-pages.mjs http://127.0.0.1:4174 [--out dir] [--only home,docs]
-//   [--presets mobile,desktop] [--port 9333 (the browser's debugging port)]
+//   [--presets mobile,desktop] [--runs 3] [--pages name=/path,...] [--port 9333 (the
+//   browser's debugging port)]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { homeCardRegistry } from '../apps/web/src/shell-registry.ts'
+import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '../packages/platform/src/features.ts'
 
+const SHIPPED = { '3d': FEATURE_3D, svg: FEATURE_SVG, video: FEATURE_VIDEO }
+
+/** Home and the first open of each editor the default build ships (its Home card's own link) */
 export const PAGES = [
   ['home', '/'],
-  ['docs', '/#/new/doc'],
-  ['sheets', '/#/new/sheet'],
-  ['slides', '/#/new/slides'],
-  ['pdf', '/#/new/pdf'],
-  ['design', '/#/new/design'],
-  ['website', '/#/new/site'],
-  ['code', '/#/new/text'],
-  ['music', '/#/new/music'],
+  ...homeCardRegistry
+    .filter((card) => !('feature' in card) || SHIPPED[card.feature])
+    .map((card) => [card.id, `/#/new/${card.newTypes[0][0]}`]),
 ]
 export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 export const MINIMUM = 95
@@ -40,6 +43,38 @@ export function scores(report) {
     }
   }
   return { scores: out, failing }
+}
+
+/** the median of the scores a page's runs gave (a run without a score left out), or null */
+export function median(values) {
+  const known = values.filter((v) => typeof v === 'number').sort((a, b) => a - b)
+  if (!known.length) return null
+  const mid = known.length >> 1
+  return known.length % 2 ? known[mid] : Math.round((known[mid - 1] + known[mid]) / 2)
+}
+
+/** each category's median over the runs' scores */
+export function medianScores(runs) {
+  return Object.fromEntries(CATEGORIES.map((c) => [c, median(runs.map((r) => r[c]))]))
+}
+
+/** `page preset category score` of every median under the minimum (or missing) */
+export function below(rows) {
+  return rows.flatMap((r) =>
+    CATEGORIES.filter((c) => r.scores[c] === null || r.scores[c] < MINIMUM).map(
+      (c) => `${r.page} ${r.preset} ${c} ${r.scores[c] ?? '?'}`,
+    ),
+  )
+}
+
+/** the --pages list: `name=/path,...` */
+export function parsePages(text) {
+  return text.split(',').map((entry) => {
+    const [name, path] = entry.split('=')
+    if (!name || !path?.startsWith('/'))
+      throw new Error(`--pages takes name=/path,..., not ${entry}`)
+    return [name, path]
+  })
 }
 
 /** the Markdown table of `rows` ({ page, preset, scores }) */
@@ -70,40 +105,49 @@ async function main() {
   const out = flag('--out')
   const only = flag('--only')?.split(',')
   const presets = flag('--presets')?.split(',') ?? ['mobile', 'desktop']
+  const runs = Number(flag('--runs') ?? 1)
+  const pages = flag('--pages') ? parsePages(flag('--pages')) : PAGES
   if (out) mkdirSync(out, { recursive: true })
   const { default: lighthouse, desktopConfig } = await import('lighthouse')
   const { chromium } = await import('@playwright/test')
   const executablePath = process.env.CHROME_PATH ?? chromium.executablePath()
   const port = Number(flag('--port') ?? 9333)
   const rows = []
-  for (const [page, path] of PAGES) {
+  for (const [page, path] of pages) {
     if (only && !only.includes(page)) continue
     for (const preset of presets) {
-      // a fresh browser each run: no cache, service worker or storage from the last page
-      const chrome = await chromium.launch({
-        executablePath,
-        args: [`--remote-debugging-port=${port}`, '--headless=new', '--no-sandbox'],
-      })
-      try {
-        const result = /** @type {{ lhr: unknown, report: string }} */ (
-          await lighthouse(
-            base + path,
-            { port, onlyCategories: CATEGORIES, output: 'json', logLevel: 'error' },
-            preset === 'desktop' ? desktopConfig : undefined,
+      const measured = []
+      for (let n = 1; n <= runs; n++) {
+        // a fresh browser each run: no cache, service worker or storage from the last page
+        const chrome = await chromium.launch({
+          executablePath,
+          args: [`--remote-debugging-port=${port}`, '--headless=new', '--no-sandbox'],
+        })
+        try {
+          const result = /** @type {{ lhr: unknown, report: string }} */ (
+            await lighthouse(
+              base + path,
+              { port, onlyCategories: CATEGORIES, output: 'json', logLevel: 'error' },
+              preset === 'desktop' ? desktopConfig : undefined,
+            )
           )
-        )
-        const report = result.lhr
-        if (out) writeFileSync(join(out, `${page}-${preset}.json`), result.report)
-        const { scores: s, failing } = scores(report)
-        rows.push({ page, preset, scores: s })
-        console.error(`${page} ${preset}: ${JSON.stringify(s)}`)
-        for (const f of failing) console.error(`  ${f}`)
-      } finally {
-        await chrome.close()
+          const name = runs > 1 ? `${page}-${preset}-${n}` : `${page}-${preset}`
+          if (out) writeFileSync(join(out, `${name}.json`), result.report)
+          const { scores: s, failing } = scores(result.lhr)
+          measured.push(s)
+          console.error(`${name}: ${JSON.stringify(s)}`)
+          for (const f of failing) console.error(`  ${f}`)
+        } finally {
+          await chrome.close()
+        }
       }
+      rows.push({ page, preset, scores: medianScores(measured) })
     }
   }
   console.log(table(rows))
+  const failing = below(rows)
+  for (const line of failing) console.error(`under ${MINIMUM}: ${line}`)
+  if (failing.length) process.exitCode = 1
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

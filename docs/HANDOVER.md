@@ -51,6 +51,9 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
   (`../convert-release-2026-11-13/convert` until it is
   a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
+- **Releasing.** The owner's runbook from the release commit to the published release is
+  [`docs/RELEASE.md`](RELEASE.md): the release suites are started by hand, early, and the
+  tag, the release and the deploy only look up their green run (`docs/testing/ci.md`).
 - **First push.** The plan, the owner decisions and the full drop list are in the
   `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
   are in `../tmp/push-rehearsal/REPORT.md` (expected result: about 600 MiB).

@@ -78,15 +78,15 @@ The desktop app runs the same page as the web build and turns the web build's in
 offline machinery off at run time, on `platform.app === 'desktop'` (owner decision,
 2026-11-10: runtime checks, no separate build). Audited 2026-11-10:
 
-| Web feature                                                                                  | In the desktop app                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                               |
-| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                            |
-| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                |
-| Install dialog, its palette entry, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
-| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                   |
-| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                  |
-| First-use download notices and progress: speech, Remove Background, AI fill, PDF OCR         | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download               |
+| Web feature                                                                                  | In the desktop app                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                                                               |
+| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                                                            |
+| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                                                |
+| Install dialog, its palette entry, the Home install hint, the install prompt                 | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
+| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                                                   |
+| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                                                  |
+| First-use download notices and progress: speech, Remove Background, AI fill, PDF OCR         | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download                                               |
 
 The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
 gone: the editors run in frames under the shell's bar, which alone drags the window
@@ -391,7 +391,7 @@ so packing the same folder again gives the same hash. A tag is built only after 
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
 installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and `latest.json` is checked
-(`docs/testing/ci.md` › Release gate). The full suite (`full.yml`, nightly) builds every
+(`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
 
 ## Sizes

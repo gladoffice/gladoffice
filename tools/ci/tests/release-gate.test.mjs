@@ -1,15 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
-// The release gate (tools/ci/release-gate.mjs; docs/testing/ci.md, Release gate), against a
-// mocked GitHub API.
+// The release gate (tools/ci/release-gate.mjs; docs/RELEASE.md; docs/testing/ci.md, Release
+// gate), against a mocked GitHub API.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { FULL_WORKFLOW, PUSH_WORKFLOWS, parseRepo, releaseGate } from '../release-gate.mjs'
+import {
+  CONFIG,
+  PUSH_WORKFLOWS,
+  SUITES,
+  isProduct,
+  isSiteFile,
+  parseRepo,
+  releaseGate,
+  skipRequested,
+  suitesFor,
+  tagKind,
+} from '../release-gate.mjs'
 
 const repo = 'gladoffice/gladoffice'
 const sha = 'a'.repeat(40)
+const old = 'b'.repeat(40)
+const older = 'c'.repeat(40)
 const api = 'https://api.github.test'
 const server = 'https://github.test'
+const root = new URL('../../../', import.meta.url)
 
 let next = 1
 /** a workflow run as the API lists it */
@@ -17,181 +32,295 @@ const run = (fields) => {
   const id = next++
   return {
     id,
-    run_number: id,
-    event: 'push',
+    event: 'workflow_dispatch',
     status: 'completed',
     conclusion: 'success',
     head_sha: sha,
     html_url: `${server}/${repo}/actions/runs/${id}`,
-    created_at: new Date(Date.UTC(2026, 10, 17, 0, id)).toISOString(),
+    created_at: new Date(Date.UTC(2026, 10, 22, 0, id)).toISOString(),
     ...fields,
   }
 }
 
 /**
- * A fetch that answers the gate's requests from `runs` (workflow file -> runs) and records
- * them. `dispatch` is the dispatch answer: a run's details (200) or null (204).
+ * A fetch that answers the gate's requests: `runs` (workflow file -> runs), `compare`
+ * (base commit -> { status, files }), `message` (the commit's message). Records the calls.
  */
-function github({ runs = {}, dispatch = null, refSha = sha } = {}) {
+function github({ runs = {}, compare = {}, message = 'A change' } = {}) {
   const calls = []
   const fetch = async (url, init = {}) => {
     const method = init.method ?? 'GET'
-    calls.push({ method, url: String(url), body: init.body && JSON.parse(init.body), init })
+    calls.push({ method, url: String(url), init })
     const path = String(url).slice(api.length)
-    const json = (body, status = 200) =>
-      new Response(JSON.stringify(body), {
-        status,
-        headers: { 'content-type': 'application/json' },
-      })
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status })
     let m
-    if (
-      method === 'GET' &&
-      (m = /^\/repos\/[^/]+\/[^/]+\/actions\/workflows\/([^/]+)\/runs\?(.*)$/.exec(path))
-    ) {
+    if ((m = /^\/repos\/[^/]+\/[^/]+\/actions\/workflows\/([^/]+)\/runs\?(.*)$/.exec(path))) {
       const query = new URLSearchParams(m[2])
-      assert.equal(query.get('head_sha'), sha)
-      return json({ total_count: 0, workflow_runs: runs[m[1]] ?? [] })
+      const all = runs[m[1]] ?? []
+      const head = query.get('head_sha')
+      const list = head
+        ? all.filter((r) => r.head_sha === head)
+        : all.filter((r) => r.conclusion === 'success')
+      return json({ total_count: list.length, workflow_runs: list })
     }
-    if (method === 'GET' && /^\/repos\/[^/]+\/[^/]+\/commits\/.+$/.test(path))
-      return json({ sha: refSha })
-    if (method === 'POST' && /\/actions\/workflows\/[^/]+\/dispatches$/.test(path))
-      return dispatch
-        ? json({ workflow_run_id: 99, run_url: `${api}/x`, html_url: dispatch })
-        : new Response(null, { status: 204 })
+    if ((m = /^\/repos\/[^/]+\/[^/]+\/compare\/([0-9a-f]+)\.\.\.([0-9a-f]+)$/.exec(path))) {
+      assert.equal(m[2], sha)
+      const diff = compare[m[1]] ?? { status: 'diverged', files: [] }
+      return json({ status: diff.status, files: diff.files.map((filename) => ({ filename })) })
+    }
+    if (/^\/repos\/[^/]+\/[^/]+\/commits\/[0-9a-f]{40}$/.test(path))
+      return json({ sha, commit: { message } })
     return json({ message: 'Not Found' }, 404)
   }
   return { fetch, calls }
 }
 
-const green = () => ({
-  'ci.yml': [run({})],
-  'web.yml': [run({})],
-  [FULL_WORKFLOW]: [run({ event: 'schedule' })],
-})
+const push = () => ({ 'ci.yml': [run({ event: 'push' })], 'web.yml': [run({ event: 'push' })] })
 const gate = (fetch, options = {}) =>
-  releaseGate({ sha, repo, ref: 'v1.0.0', token: 't0ken', fetch, api, server, ...options })
+  releaseGate({ sha, repo, tag: 'v1.0.0', token: 't0ken', fetch, api, ...options })
+const failLine = (result) => result.lines.find((l) => l.startsWith('FAIL')) ?? ''
 
-test('the push tier is ci.yml and web.yml and the full tier full.yml, all of them workflows', () => {
+test('the push tier is ci.yml and web.yml and the release suites full, lite and sites, all of them workflows started by hand', () => {
   assert.deepEqual(PUSH_WORKFLOWS, ['ci.yml', 'web.yml'])
-  assert.equal(FULL_WORKFLOW, 'full.yml')
-  for (const name of [...PUSH_WORKFLOWS, FULL_WORKFLOW]) {
-    const file = new URL(`../../../.github/workflows/${name}`, import.meta.url)
+  assert.deepEqual(
+    Object.values(SUITES).map((s) => s.workflow),
+    ['full.yml', 'release-lite.yml', 'release-sites.yml'],
+  )
+  for (const name of [...PUSH_WORKFLOWS, ...Object.values(SUITES).map((s) => s.workflow)]) {
+    const file = new URL(`.github/workflows/${name}`, root)
     assert.ok(existsSync(file), name)
     assert.match(readFileSync(file, 'utf8'), /workflow_dispatch:/, name)
   }
 })
 
-test('a commit whose push tier and full suite both passed is released', async () => {
-  const { fetch, calls } = github({ runs: green() })
+test('a formal release needs the full suite, a patch or a tester build full or lite', () => {
+  for (const tag of [undefined, 'v1.0.0', 'v1.1.0', 'v2.0.0', 'v1.0.0-alpha.1', 'v1.0.0-beta.3'])
+    assert.equal(tagKind(tag), 'formal', tag)
+  for (const tag of ['v1.0.1', 'v1.2.10']) assert.equal(tagKind(tag), 'patch', tag)
+  for (const tag of ['v1.0.0-rc.1', 'v1.0.0-alpha.1.test.2', 'v1.0.1-beta.1'])
+    assert.equal(tagKind(tag), 'prerelease', tag)
+  assert.throws(() => tagKind('release-1'), /not a version tag/)
+  assert.deepEqual(suitesFor('formal'), [SUITES.full])
+  assert.deepEqual(suitesFor('patch'), [SUITES.full, SUITES.lite])
+  assert.deepEqual(suitesFor('prerelease'), [SUITES.full, SUITES.lite])
+})
+
+test('only product files invalidate a record: code, config, data and tests, not documentation', () => {
+  for (const path of [
+    'apps/web/src/App.svelte',
+    'packages/templates/translations/de/x.json',
+    'packages/music-library/library/a.gladmusic',
+    'packages/stylepick/ai/en/dense.md',
+    'skills/gladoffice/SKILL.md',
+    'e2e/web/home.spec.ts',
+    'fixtures/docx/a.docx',
+    'tools/check-web-build.mjs',
+    '.github/workflows/web.yml',
+    'package.json',
+    'bun.lock',
+    'wrangler.toml',
+    'vitest.config.ts',
+    '.nvmrc',
+  ])
+    assert.ok(isProduct(path), path)
+  for (const path of [
+    'docs/spec/quality.md',
+    'docs/assets/screen.png',
+    'docs/RELEASE.md',
+    'TODO.md',
+    'README.md',
+    'AGENTS.md',
+    'apps/web/README.md',
+    'packages/cli/CHANGELOG.md',
+    '.status/now.js',
+    'NOTICE',
+  ])
+    assert.ok(!isProduct(path), path)
+  // the sites' own paths, and nothing the app also builds from
+  for (const path of [
+    'apps/styles-site/src/knowledge/content/en/apps/doc.json',
+    'e2e/styles-site/knowledge.spec.ts',
+    'wrangler.styles.toml',
+  ])
+    assert.ok(isSiteFile(path), path)
+  for (const path of ['apps/web/src/topbar.ts', 'packages/ui/src/tokens.css', 'wrangler.toml'])
+    assert.ok(!isSiteFile(path), path)
+  for (const prefix of CONFIG.sitesPaths) assert.ok(isProduct(prefix.replace(/\/$/, '/x.ts')))
+})
+
+test('every tracked file type in the product folders is product unless it is documentation', () => {
+  const files = execFileSync('git', ['ls-files', ...CONFIG.productFolders], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+  })
+    .split('\n')
+    .filter(Boolean)
+  assert.ok(files.length > 1000)
+  for (const file of files)
+    if (!file.endsWith('.md')) assert.ok(isProduct(file), `${file} would not invalidate a record`)
+})
+
+test('the skip keyword is the owner’s, in the commit message', () => {
+  assert.equal(CONFIG.skipKeyword, '[release-gate: skip]')
+  assert.ok(skipRequested('Hotfix\n\n[release-gate: skip]'))
+  assert.ok(!skipRequested('release-gate skip'))
+  assert.ok(!skipRequested(undefined))
+})
+
+test('a commit with a green full run and push tier is released, by reading runs only', async () => {
+  const { fetch, calls } = github({ runs: { ...push(), 'full.yml': [run({})] } })
   const result = await gate(fetch)
   assert.equal(result.ok, true, result.lines.join('\n'))
-  assert.equal(result.lines.filter((line) => line.startsWith('PASS')).length, 3)
+  assert.equal(result.skipped, false)
+  assert.equal(result.lines.filter((l) => l.startsWith('PASS')).length, 3)
+  assert.match(result.lines.at(-1), /^PASS Release suite \(full\) .*runs\/\d+ on aaaaaaaaaa$/)
   assert.ok(calls.every((call) => call.method === 'GET'))
-  // asks for the runs of exactly that commit, with the token
-  for (const call of calls) {
-    assert.match(call.url, new RegExp(`head_sha=${sha}`))
-    assert.equal(call.init.headers.authorization, 'Bearer t0ken')
-  }
+  for (const call of calls) assert.equal(call.init.headers.authorization, 'Bearer t0ken')
 })
 
-test('without a full run on the commit the gate starts one on the ref and fails with its link', async () => {
-  const runs = green()
-  runs[FULL_WORKFLOW] = []
-  const url = `${server}/${repo}/actions/runs/4242`
-  const { fetch, calls } = github({ runs, dispatch: url })
+test('a formal release refuses a lite record; a patch takes it', async () => {
+  const runs = { ...push(), 'release-lite.yml': [run({})] }
+  const formal = await gate(github({ runs }).fetch)
+  assert.equal(formal.ok, false)
+  assert.match(
+    failLine(formal),
+    /no green Release suite \(full\) record covers .* v1\.0\.0 \(formal\); trigger Release suite \(full\) .*gh workflow run full\.yml --ref main/,
+  )
+  const patch = await gate(github({ runs }).fetch, { tag: 'v1.0.1' })
+  assert.equal(patch.ok, true, patch.lines.join('\n'))
+  assert.match(patch.lines.at(-1), /^PASS Release suite \(lite\)/)
+  const tester = await gate(github({ runs: push() }).fetch, { tag: 'v1.0.0-rc.1' })
+  assert.match(
+    failLine(tester),
+    /Release suite \(full\) or Release suite \(lite\).*trigger Release suite \(lite\)/,
+  )
+})
+
+test('a green record on an ancestor covers the commit when only documentation changed since', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: old })] }
+  const compare = { [old]: { status: 'ahead', files: ['docs/RELEASE.md', 'TODO.md'] } }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.equal(result.ok, true, result.lines.join('\n'))
+  assert.match(result.lines.at(-1), /on bbbbbbbbbb, no product file changed since$/)
+})
+
+test('a product change since the newest record needs a new run', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: older }), run({ head_sha: old })] }
+  const compare = {
+    [old]: { status: 'ahead', files: ['docs/x.md', 'apps/web/src/App.svelte'] },
+    [older]: { status: 'ahead', files: ['docs/x.md'] },
+  }
+  const { fetch, calls } = github({ runs, compare })
   const result = await gate(fetch)
   assert.equal(result.ok, false)
-  assert.ok(
-    result.lines.includes(
-      `FAIL full suite not green on ${sha}; started run ${url}; re-run the release when it passes`,
-    ),
-    result.lines.join('\n'),
+  assert.match(
+    failLine(result),
+    /older than product changes: apps\/web\/src\/App\.svelte; trigger Release suite \(full\)/,
   )
-  const post = calls.filter((call) => call.method === 'POST')
-  assert.equal(post.length, 1)
-  assert.equal(post[0].url, `${api}/repos/${repo}/actions/workflows/full.yml/dispatches`)
-  assert.equal(post[0].body.ref, 'v1.0.0')
+  // the older record is not looked at: it has every change the newer one has
+  assert.ok(!calls.some((call) => call.url.includes(`/compare/${older}`)))
 })
 
-test('when the dispatch answers without the run, the link is the workflow page', async () => {
-  const runs = green()
-  runs[FULL_WORKFLOW] = []
-  const { fetch } = github({ runs, dispatch: null })
-  const result = await gate(fetch)
-  assert.ok(
-    result.lines.includes(
-      `FAIL full suite not green on ${sha}; started run ${server}/${repo}/actions/workflows/full.yml; re-run the release when it passes`,
-    ),
-    result.lines.join('\n'),
-  )
+test('a record on a commit that is not an ancestor does not count', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: old })] }
+  const compare = { [old]: { status: 'diverged', files: [] } }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.match(failLine(result), /no green Release suite \(full\) record covers/)
 })
 
-test('a full run still going or failed is reported, and none is started', async () => {
-  for (const [state, fields, words] of [
-    ['running', { status: 'in_progress', conclusion: null }, 'still running'],
-    ['queued', { status: 'queued', conclusion: null }, 'still running'],
-    ['failed', { conclusion: 'failure' }, 'failed'],
-  ]) {
-    const runs = green()
-    runs[FULL_WORKFLOW] = [run({ event: 'workflow_dispatch', ...fields })]
-    const { fetch, calls } = github({ runs, dispatch: 'unused' })
-    const result = await gate(fetch)
-    assert.equal(result.ok, false, state)
-    const line = result.lines.find((l) => l.startsWith('FAIL full suite'))
-    assert.match(line, new RegExp(`${words} on ${sha}: ${runs[FULL_WORKFLOW][0].html_url}`), state)
-    assert.ok(!calls.some((call) => call.method === 'POST'), state)
+test('a full diff too long to list counts as a product change', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: old })] }
+  const files = Array.from({ length: 300 }, (_, i) => `docs/${i}.md`)
+  const result = await gate(github({ runs, compare: { [old]: { status: 'ahead', files } } }).fetch)
+  assert.match(failLine(result), /300 or more files changed/)
+})
+
+test('site-only changes since the full record are covered by a later green sites record', async () => {
+  const mid = 'd'.repeat(40)
+  const runs = {
+    ...push(),
+    'full.yml': [run({ head_sha: old })],
+    'release-sites.yml': [run({ head_sha: mid })],
   }
+  const site = 'apps/styles-site/src/knowledge/content/en/apps/doc.json'
+  const compare = {
+    [old]: { status: 'ahead', files: [site, 'docs/x.md'] },
+    [mid]: { status: 'ahead', files: ['TODO.md'] },
+  }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.equal(result.ok, true, result.lines.join('\n'))
+  assert.match(
+    result.lines.at(-2),
+    /^PASS Release suite \(full\) .* 1 site file\(s\) changed since$/,
+  )
+  assert.match(result.lines.at(-1), /^PASS Release suite \(sites\) .* on dddddddddd/)
+  // without the sites record, the gate says what to trigger
+  delete runs['release-sites.yml']
+  const missing = await gate(github({ runs, compare }).fetch)
+  assert.match(
+    failLine(missing),
+    /site files changed since bbbbbbbbbb \(apps\/styles-site\/.*trigger Release suite \(sites\) .*release-sites\.yml/,
+  )
+  // a sites record older than the site change does not cover it
+  runs['release-sites.yml'] = [run({ head_sha: older })]
+  compare[older] = { status: 'ahead', files: [site] }
+  assert.equal((await gate(github({ runs, compare }).fetch)).ok, false)
 })
 
-test('one green full run is enough, even beside a failed one on the same commit', async () => {
-  const runs = green()
-  runs[FULL_WORKFLOW] = [run({ conclusion: 'failure' }), run({ event: 'workflow_dispatch' })]
-  const { fetch } = github({ runs })
-  assert.equal((await gate(fetch)).ok, true)
+test('a site change beside an app change needs the full suite again', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: old })], 'release-sites.yml': [run({})] }
+  const compare = {
+    [old]: { status: 'ahead', files: ['apps/styles-site/src/x.ts', 'packages/ui/src/tokens.css'] },
+  }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.match(failLine(result), /older than product changes: .*packages\/ui\/src\/tokens\.css/)
+})
+
+test('a suite run on the commit still going or failed is reported, with what to do', async () => {
+  for (const [fields, words] of [
+    [
+      { status: 'in_progress', conclusion: null },
+      'still running on .*; run the gate again when it passes',
+    ],
+    [{ conclusion: 'failure' }, 'failed on .*; fix it, then trigger Release suite \\(full\\)'],
+  ]) {
+    const result = await gate(github({ runs: { ...push(), 'full.yml': [run(fields)] } }).fetch)
+    assert.equal(result.ok, false)
+    assert.match(failLine(result), new RegExp(words))
+  }
+  // one green run is enough, even beside a failed one
+  const both = { ...push(), 'full.yml': [run({ conclusion: 'failure' }), run({})] }
+  assert.equal((await gate(github({ runs: both }).fetch)).ok, true)
+})
+
+test('the skip keyword passes without a record, loudly, but not without the push tier', async () => {
+  const message = 'Emergency fix\n\n[release-gate: skip]'
+  const result = await gate(github({ runs: push(), message }).fetch)
+  assert.equal(result.ok, true, result.lines.join('\n'))
+  assert.equal(result.skipped, true)
+  assert.match(
+    result.lines.at(-1),
+    /^WARNING release suite skipped by owner: \[release-gate: skip\]/,
+  )
+  const noPush = await gate(github({ runs: { 'ci.yml': push()['ci.yml'] }, message }).fetch)
+  assert.equal(noPush.ok, false)
 })
 
 test('the push tier must have passed on the commit itself: pull-request runs do not count', async () => {
   for (const [name, runsOf, words] of [
     ['missing', [], 'has no run'],
     ['pull request only', [run({ event: 'pull_request' })], 'has no run'],
-    ['failed', [run({ conclusion: 'failure' })], 'failed'],
-    ['cancelled', [run({ conclusion: 'cancelled' })], 'failed'],
-    ['running', [run({ status: 'in_progress', conclusion: null })], 'still running'],
+    ['failed', [run({ event: 'push', conclusion: 'failure' })], 'failed'],
+    ['running', [run({ event: 'push', status: 'in_progress', conclusion: null })], 'still running'],
   ]) {
-    const runs = green()
-    runs['web.yml'] = runsOf
-    const { fetch } = github({ runs })
-    const result = await gate(fetch)
+    const runs = { ...push(), 'full.yml': [run({})], 'web.yml': runsOf }
+    const result = await gate(github({ runs }).fetch)
     assert.equal(result.ok, false, name)
     assert.ok(
-      result.lines.some(
-        (line) => line.startsWith('FAIL push tier web.yml') && line.includes(words),
-      ),
+      result.lines.some((l) => l.startsWith('FAIL push tier web.yml') && l.includes(words)),
       `${name}: ${result.lines.join('\n')}`,
     )
-    assert.ok(
-      result.lines.some((line) => line.startsWith('PASS push tier ci.yml')),
-      name,
-    )
-  }
-})
-
-test('no run is started without a ref, with --no-dispatch, or when the ref is not at the commit', async () => {
-  for (const [name, options, refSha, words] of [
-    ['no ref', { ref: undefined }, sha, 'pass --ref'],
-    ['no dispatch', { dispatch: false }, sha, 'no run there'],
-    ['moved ref', {}, 'b'.repeat(40), `v1.0.0 is at ${'b'.repeat(40)}`],
-  ]) {
-    const runs = green()
-    runs[FULL_WORKFLOW] = []
-    const { fetch, calls } = github({ runs, dispatch: 'unused', refSha })
-    const result = await gate(fetch, options)
-    assert.equal(result.ok, false, name)
-    assert.ok(
-      result.lines.some((line) => line.startsWith('FAIL full suite') && line.includes(words)),
-      `${name}: ${result.lines.join('\n')}`,
-    )
-    assert.ok(!calls.some((call) => call.method === 'POST'), name)
   }
 })
 
@@ -200,10 +329,11 @@ test('an API error stops the gate with its status', async () => {
   await assert.rejects(gate(fetch), /401.*Bad credentials/)
 })
 
-test('the gate wants a full commit hash and a repository', async () => {
-  const { fetch } = github({ runs: green() })
-  await assert.rejects(gate(fetch, { sha: 'abc123' }), /full 40-character commit/)
+test('the gate wants a full commit hash, a repository and a version tag', async () => {
+  const { fetch } = github({ runs: push() })
+  await assert.rejects(gate(fetch, { sha: 'abc123' }), /full 40-character hash/)
   await assert.rejects(gate(fetch, { repo: '' }), /repository/)
+  await assert.rejects(gate(fetch, { tag: 'latest' }), /not a version tag/)
 })
 
 test('the repository is read from a GitHub remote URL', () => {

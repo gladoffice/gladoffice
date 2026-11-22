@@ -145,7 +145,9 @@ by hand.
    answer every request. Do not add `gladoffice.com` as a Worker custom domain: the routes
    do the work.
 2. From the repository root, with the API token from step 4 in `CLOUDFLARE_API_TOKEN`, run
-   `bun run deploy`. It first runs `tools/check-deploy.mjs` on all three folders, which
+   `bun run deploy`. It first runs the release gate (`node tools/ci/release-gate.mjs`,
+   [RELEASE.md](RELEASE.md)), which stops the deploy unless a recorded green release suite
+   covers the commit, then `tools/check-deploy.mjs` on all three folders, which
    refuses a `dist/` without its build record, a sparse build or one that fails
    `check-web-build`; a `dist-styles/` or `dist-knowledge/` that is missing or built for
    local review (`--local-assets`), and a `dist-styles/` that still holds its thumbnails or
@@ -153,7 +155,7 @@ by hand.
    Then it deploys `wrangler.styles.toml`, `wrangler.knowledge.toml` and `wrangler.toml`, in
    that order. To deploy one Worker after a change to only its site, run
    `bun run deploy:styles`, `bun run deploy:knowledge` or `bun run deploy:app`; each checks
-   its own folder first.
+   its own folder first (`deploy:app` after the release gate).
 3. wrangler prints a warning for each route: "The following routes will attempt to serve
    Assets on a configured path". That is expected: a route keeps its path, and each folder
    holds its files at those paths (`dist-styles/styles/…`, `dist-knowledge/de/apps/…`).

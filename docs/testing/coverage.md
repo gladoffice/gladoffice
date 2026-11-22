@@ -20,7 +20,7 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
   op layer first (the `*_apply` op catalogues and the editors' headless stores), an E2E spec
   only where the effect lives in the UI.
 - E2E specs for long-tail commands are named `*.nightly.spec.ts`: the push set leaves them out
-  and the nightly full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
+  and the release suites run them (`e2e/web/ci-specs.ts`), so the push tier stays within its
   time budget.
 - A test that exposes a bug: fix the bug when the fix is small and clearly correct; otherwise
   mark the test `fixme` (`test.fixme` / `it.todo` with the failing body kept) with a TODO.md
@@ -98,24 +98,24 @@ The guard runs in the push tier's checks.
 
 <!-- coverage-counts:begin -->
 
-| Area | Commands | Covered | Partial | Missing | Exempt |
-| ---- | -------: | ------: | ------: | ------: | -----: |
-| ai-design | 162 | 161 | 1 | 0 | 0 |
-| artboard | 616 | 569 | 0 | 0 | 47 |
-| audio | 119 | 118 | 1 | 0 | 0 |
-| cli | 167 | 155 | 0 | 0 | 12 |
-| code | 39 | 39 | 0 | 0 | 0 |
-| docs | 648 | 625 | 0 | 0 | 23 |
-| image | 328 | 326 | 0 | 0 | 2 |
-| music | 224 | 221 | 0 | 0 | 3 |
-| pdf | 408 | 359 | 0 | 0 | 49 |
-| scene3d | 264 | 259 | 0 | 0 | 5 |
-| sheets | 471 | 451 | 0 | 0 | 20 |
-| shell | 250 | 246 | 1 | 0 | 3 |
-| slides | 481 | 481 | 0 | 0 | 0 |
-| svg | 265 | 265 | 0 | 0 | 0 |
-| video | 147 | 147 | 0 | 0 | 0 |
-| viewers | 168 | 166 | 0 | 0 | 2 |
-| **All** | **4757** | **4588** | **3** | **0** | **166** |
+| Area      | Commands |  Covered | Partial | Missing |  Exempt |
+| --------- | -------: | -------: | ------: | ------: | ------: |
+| ai-design |      162 |      161 |       1 |       0 |       0 |
+| artboard  |      616 |      569 |       0 |       0 |      47 |
+| audio     |      119 |      118 |       1 |       0 |       0 |
+| cli       |      167 |      155 |       0 |       0 |      12 |
+| code      |       39 |       39 |       0 |       0 |       0 |
+| docs      |      648 |      625 |       0 |       0 |      23 |
+| image     |      328 |      326 |       0 |       0 |       2 |
+| music     |      224 |      221 |       0 |       0 |       3 |
+| pdf       |      408 |      359 |       0 |       0 |      49 |
+| scene3d   |      264 |      259 |       0 |       0 |       5 |
+| sheets    |      471 |      451 |       0 |       0 |      20 |
+| shell     |      250 |      246 |       1 |       0 |       3 |
+| slides    |      481 |      481 |       0 |       0 |       0 |
+| svg       |      265 |      265 |       0 |       0 |       0 |
+| video     |      147 |      147 |       0 |       0 |       0 |
+| viewers   |      168 |      166 |       0 |       0 |       2 |
+| **All**   | **4757** | **4588** |   **3** |   **0** | **166** |
 
 <!-- coverage-counts:end -->
