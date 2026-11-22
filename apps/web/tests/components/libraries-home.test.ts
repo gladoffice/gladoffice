@@ -3,6 +3,10 @@
 // counts are links to their libraries' addresses, handled in the page on a plain click only.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { svgLibraryCount } from '../../config/music-library'
 
 vi.mock('../../src/lib/workspace.svelte', async () => {
   const { workspace } = await import('./fake-shell.svelte')
@@ -29,13 +33,13 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_VIDEO: true,
 }))
 vi.mock('@gladoffice/model-library/scenes', () => ({ loadScenes: async () => ({ scenes: [] }) }))
-vi.mock('@gladoffice/svg/samples', () => ({ SVG_ASSET_COUNT: 1284 }))
+vi.mock('../../src/lib/theme.svelte', () => ({ theme: { effective: 'light' } }))
 
 import Home from '../../src/components/Home.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
 import { workspace } from './fake-shell.svelte'
 
-let component: ReturnType<typeof mount> | undefined
+const mounted: ReturnType<typeof mount>[] = []
 let idle: IdleRequestCallback | undefined
 
 beforeEach(() => {
@@ -51,7 +55,10 @@ beforeEach(() => {
       disconnect() {}
     },
   )
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('{"pieces":[]}')))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{"pieces":[]}')),
+  )
   vi.stubGlobal(
     'requestIdleCallback',
     vi.fn((callback: IdleRequestCallback) => {
@@ -62,29 +69,88 @@ beforeEach(() => {
   vi.stubGlobal('cancelIdleCallback', vi.fn())
 })
 afterEach(async () => {
-  if (component) await unmount(component)
-  component = undefined
+  for (const component of mounted.splice(0)) await unmount(component)
   libraries.view = undefined
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
-it("Home's Image, SVG Vector and Audio counts link to their libraries", async () => {
+function showHome() {
   const target = document.body.appendChild(document.createElement('div'))
-  component = mount(Home, { target })
+  mounted.push(mount(Home, { target }))
   flushSync()
-  // the SVG asset and sound counts load once Home is idle
+  return (card: string) =>
+    target.querySelector<HTMLAnchorElement>(
+      `.create-slot:has(.create-card.${card}) a.card-templates`,
+    )!
+}
+
+it("Home's SVG Vector count matches the list in the SVG assets dialog", async ({
+  onTestFinished,
+}) => {
+  const folder = mkdtempSync(join(tmpdir(), 'gladoffice-svg-home-'))
+  onTestFinished(() => rmSync(folder, { recursive: true, force: true }))
+  const index = join(folder, 'index.json')
+  writeFileSync(
+    index,
+    JSON.stringify({
+      version: 1,
+      assets: [
+        {
+          id: 'svg-library-desk',
+          name: 'Library desk',
+          tags: ['desk'],
+          category: 'objects',
+          style: 'flat-cut',
+          rig: 'none',
+          width: 100,
+          height: 50,
+        },
+      ],
+    }),
+  )
+  vi.stubEnv('GLADOFFICE_SVG_LIBRARY_COUNT', String(svgLibraryCount(folder)))
+  const fetcher = vi.fn(async (url: string) =>
+    url.endsWith('/library/index.json')
+      ? new Response(readFileSync(index, 'utf8'))
+      : new Response('{"pieces":[]}'),
+  )
+  vi.stubGlobal('fetch', fetcher)
+  const count = showHome()('svg')
+  // The SVG asset count loads once Home is idle.
   idle?.({ didTimeout: false, timeRemaining: () => 50 })
   flushSync()
-  const link = (card: string) =>
-    target.querySelector<HTMLAnchorElement>(`.create-slot:has(.create-card.${card}) a.card-templates`)
-  await vi.waitFor(() => expect(link('svg') && link('audio')).toBeTruthy())
+  const { SAMPLES } = await import('@gladoffice/svg/samples')
+  const expected = `${(SAMPLES.length + 1).toLocaleString('en')} assets`
+  await vi.waitFor(() => expect(count.textContent).toBe(expected))
+  expect(fetcher.mock.calls.some(([url]) => url.endsWith('/library/index.json'))).toBe(false)
+
+  count.click()
+  const { default: LibraryDialog } = await import('../../src/components/LibraryDialog.svelte')
+  // jsdom does not implement modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '')
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  mounted.push(mount(LibraryDialog, { target }))
+  flushSync()
+  await vi.dynamicImportSettled()
+  const dialog = target.querySelector('dialog')!
+  expect(dialog.open).toBe(true)
+  await vi.waitFor(() =>
+    expect(dialog.querySelector('[data-svg-assets-status]')?.textContent).toBe(count.textContent),
+  )
+})
+
+it("Home's Image, SVG Vector and Audio counts link to their libraries", () => {
+  const link = showHome()
   for (const [card, library] of [
     ['image', 'pictures'],
     ['svg', 'svg-assets'],
     ['audio', 'sounds'],
   ] as const) {
-    const count = link(card)!
+    const count = link(card)
     expect(count.getAttribute('href'), card).toBe(`#/${library}`)
     // a modified click is the browser's (a new browser tab)
     const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })

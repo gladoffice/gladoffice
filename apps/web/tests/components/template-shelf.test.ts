@@ -2,6 +2,17 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
+// Load the real gallery before the tests so the first click need not wait for Vitest's transforms.
+import '@gladoffice/artboard/gallery'
+
+const video = vi.hoisted(() => ({ enabled: true }))
+vi.mock('@gladoffice/platform/features', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/features')>()),
+  get FEATURE_VIDEO() {
+    return video.enabled
+  },
+}))
 
 const dictionaries = vi.hoisted(() => {
   const delayed = () => {
@@ -29,9 +40,8 @@ vi.mock('../../src/style-service', () => ({ stylePickerService: async () => unde
 const { default: TemplateShelf } = await import('../../src/components/TemplateShelf.svelte')
 const { setLanguage } = await import('../../src/i18n/runtime.svelte')
 const { setLang, textIn } = await import('../../../../packages/artboard/src/i18n')
-const { templateLibrary, SHELF_CATEGORIES, SHELF_VIDEO, withShelfVideo } = await import(
-  '@gladoffice/templates'
-)
+const { templateLibrary, SHELF_CATEGORIES, SHELF_VIDEO, withShelfVideo } =
+  await import('@gladoffice/templates')
 const { homeChips } = await import('../../src/template-counts')
 
 let component: ReturnType<typeof mount> | undefined
@@ -42,6 +52,8 @@ afterEach(async () => {
   component = undefined
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+  video.enabled = true
+  history.replaceState(null, '', '#/home')
   await setLanguage('en')
   await setLang('en')
 })
@@ -110,9 +122,7 @@ it('Home category chips follow catalogue counts while recommendation cards keep 
   const expected = [...SHELF_CATEGORIES].sort((a, b) => counts(b) - counts(a))
   const label = (id: string) => (id === 'videos' ? 'Video' : templateLibrary.categoryLabel!(id))
   const chips = [...target.querySelectorAll('.artboard-scroll:not([data-strip-row]) > a')]
-  expect(chips.map((chip) => chip.textContent?.trim())).toEqual(
-    homeChips(expected).map(label),
-  )
+  expect(chips.map((chip) => chip.textContent?.trim())).toEqual(homeChips(expected).map(label))
   // the fixed video example follows the mobile app card (shell.md, Home strip)
   const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]
   expect(cards.map((card) => card.getAttribute('title')?.split(' — ').at(-1))).toEqual(
@@ -121,7 +131,9 @@ it('Home category chips follow catalogue counts while recommendation cards keep 
       [{ id: SHELF_VIDEO, category: 'mobile-video' }],
     ).map(({ category }) => templateLibrary.categoryLabel!(category)),
   )
-  expect(cards.find((card) => card.getAttribute('href') === `#/templates/${SHELF_VIDEO}`)).toBeTruthy()
+  expect(
+    cards.find((card) => card.getAttribute('href') === `#/templates/${SHELF_VIDEO}`),
+  ).toBeTruthy()
 })
 
 it("Home's Video chip follows Mobile App and opens the video group", async () => {
@@ -145,7 +157,8 @@ it("Home's Video chip follows Mobile App and opens the video group", async () =>
   expect(chips[at + 1]?.getAttribute('href')).toBe('#/templates?category=videos')
 })
 
-it("Home's strip names the catalogue build's template and style counts", async () => {
+it.each(['on', 'off'])("See all counts the gallery's templates with Video %s", async (state) => {
+  video.enabled = state === 'on'
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -156,13 +169,23 @@ it("Home's strip names the catalogue build's template and style counts", async (
   )
   const target = document.createElement('div')
   document.body.append(target)
+  // jsdom does not implement modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '')
+  }
   component = mount(TemplateShelf, { target })
-  await vi.waitFor(() => expect(target.querySelector('[data-see-all]')).toBeTruthy())
+  const seeAll = await within(target).findByRole('link', { name: /^See all / })
+  seeAll.click()
+  flushSync()
+  await vi.dynamicImportSettled()
+  const count = await within(target).findByTestId('template-count')
+  const listed = templateLibrary.index.filter(
+    ({ category }) => state === 'on' || !isVideoCategory(category),
+  ).length
+  expect(count.textContent).toBe(`${listed} templates`)
   const { CATALOGUE_COUNTS } = await import('@gladoffice/templates')
-  expect(CATALOGUE_COUNTS.templates).toBe(templateLibrary.index.length)
-  expect(CATALOGUE_COUNTS.styles).toBeGreaterThan(1000)
-  expect(target.querySelector('[data-see-all]')?.textContent?.trim()).toBe(
-    `See all ${CATALOGUE_COUNTS.templates.toLocaleString('en')} templates (${CATALOGUE_COUNTS.styles.toLocaleString('en')} styles)`,
+  expect(seeAll.textContent?.trim()).toBe(
+    `See all ${listed.toLocaleString('en')} templates (${CATALOGUE_COUNTS.styles.toLocaleString('en')} styles)`,
   )
 })
 

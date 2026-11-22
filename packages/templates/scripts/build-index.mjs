@@ -266,13 +266,11 @@ console.log(`✓ indexed ${metas.length} templates`)
 await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
 console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
 // the counts Home names (docs/spec/shell.md, Home › Templates and Library count buttons):
-// every template, every style of the vocabulary the style picker offers, and every picture
-// of the image library (its browser lists them all)
+// every style of the vocabulary the style picker offers and every picture of the image library
 writeFileSync(
   join(here, '..', 'src', 'counts.json'),
   `${JSON.stringify(
     {
-      templates: metas.length,
       styles: readStyles().length,
       pictures: Object.keys(
         JSON.parse(readFileSync(join(here, '..', 'assets', 'library.json'), 'utf8')).pictures,

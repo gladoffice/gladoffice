@@ -957,11 +957,11 @@ extension after resizing and in right-to-left`,
     Presentation, Design, Website & App and Video ("256 templates") is a link to the
     gallery's address on that editor's entry in the category list (Category groups, below):
     `#/templates?category=presentation`, `?category=designs`, `?category=website-app` and
-    `?category=videos`, separate from the card's own link (SVG's opens its samples'
-    category, `?category=svg`); Music's is a native button. Counts follow the editor each
+    `?category=videos`, separate from the card's own link. Music's is a native button.
+    Counts follow the editor each
     template opens in: presentations; websites and app screens; videos (Landscape Video,
-    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); the SVG
-    editor's samples; every other category. The count and the gallery entry come from the
+    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
+    other template category. The count and the gallery entry come from the
     same grouping (`galleryEntries` and `templateCounts`, `apps/web/src/template-counts.ts`), so a
     card's count is its entry's. The link's accessible name says what it opens ("See 4,644
     Design templates", `seeEditorTemplates`). Music's piece count opens the Music library.
@@ -972,12 +972,15 @@ extension after resizing and in right-to-left`,
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
     Since 2026-11-18 the Image, SVG Vector and Audio counts link to their libraries
-    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2); the old addresses below
-    are rewritten to those.
-    The SVG Vector card counts its SVG assets, not templates: "{n} assets" (`assetCount`,
-    title "Open the SVG assets"), a link to `#/new/svg?assets` that opens the SVG assets
-    dialog (owner decision, 2026-11-14; svg-editor.md, SVG assets; acceptance `the svg card
-counts assets`, `apps/web/tests/components/home.test.ts`).
+    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2). The shell redirects
+    the older library addresses to those routes.
+    The SVG Vector card's "{n} assets" link (`assetCount`, title "Open the SVG assets")
+    opens the SVG assets dialog at `#/svg-assets`. Its count is the sample manifest's
+    length plus the library's `index.json` entry count, which Vite writes into the web
+    build as `GLADOFFICE_SVG_LIBRARY_COUNT`. Home reads the number without fetching the
+    library index. Acceptance: `the svg card counts assets`
+    (`apps/web/tests/components/home.test.ts`), `Home's SVG Vector count matches the list
+in the SVG assets dialog` (`apps/web/tests/components/libraries-home.test.ts`).
     The Image card counts the pictures of the image library: "{n} images" (`imageCount`,
     title "Open the image library", `openImageLibrary`), a link to `#/new/image?library`
     that opens a new Image tab with the image library browser open in its Open mode; the
@@ -1030,17 +1033,18 @@ categories without creating a document` (`apps/web/tests/components/home.test.ts
     (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. The strip's link reads "See all {n} templates ({m} styles)"
-  (owner decision, 2026-10-29): `n` is the number of templates in the catalogue and `m`
-  the number of styles the style picker offers (every style of the vocabulary,
-  `packages/templates/styles/styles.json`, stylepick's catalogue). Both numbers are
-  written by the catalogue build (`packages/templates/scripts/build-index.mjs` →
-  `src/counts.json`, exported as `CATALOGUE_COUNTS`), so Home loads no extra data for
-  them. Both use the interface language's number format and plural forms (ICU plurals,
+  (owner decision, 2026-10-29). `n` is the number of templates available in the unfiltered
+  gallery for this build. With Video off it excludes Landscape Video, Mobile Video and
+  Story, just as the gallery does. `m` is the number of styles the style picker offers
+  (every style of the vocabulary, `packages/templates/styles/styles.json`), written by
+  the catalogue build to `src/counts.json`. Both use the interface language's number
+  format and plural forms (ICU plurals,
   [i18n.md](i18n.md)). Acceptance: `See all names the template and style counts in the
 language's number and plural forms` (`packages/artboard/src/gallery/TemplateStrip.test.ts`),
-  `the catalogue build writes the template and style counts Home names`
-  (`packages/templates/src/catalog.test.ts`), `Home's strip names the catalogue build's
-template and style counts` (`apps/web/tests/components/template-shelf.test.ts`).
+  `the catalogue build writes the style and picture counts Home names`
+  (`packages/templates/src/catalog.test.ts`), `See all counts the gallery's templates
+with Video on`, `See all counts the gallery's templates with Video off`
+  (`apps/web/tests/components/template-shelf.test.ts`).
   "See all" opens the gallery, which has search, category, size,
   model, Style and Looks filters; it has no language, photo or colour filter (colour: owner
   decision, 2026-10-31: removed; every template can be recoloured), and templates
