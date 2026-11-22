@@ -2,15 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Where an SVG library asset is used (docs/spec/svg-asset-library.md, 14. Where an asset is
 // used): the templates with an element whose `assetId` is the id (section 13, Provenance),
-// and, with --gen, the template generators that call `asset('<id>'`. Only reads.
+// and, with --gen, the template generators that call `asset('<id>'`. With --stale, the
+// elements whose recorded pack draws their asset otherwise than the library (14. Videos after
+// a redraw). Only reads.
 //   node tools/svg-assets/usage.mjs <asset-id> [--json] [--templates <dir>] [--gen <dir>]
+//   node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs <dir>] [--library <dir>]
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { userCacheDir } from '../packs/packs-lib.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_TEMPLATES = join(REPO_ROOT, 'packages/templates/templates')
+const DEFAULT_LIBRARY = join(REPO_ROOT, 'apps/svg/library')
 
 /**
  * How many elements of `elements` (groups' children included) carry `id` as `assetId`, or in
@@ -59,18 +64,96 @@ function generatorsUsing(id, dir) {
   return out.sort()
 }
 
+/** Every asset text of a library folder's bundles, by id (an empty map without bundles). */
+function libraryTexts(dir) {
+  const out = new Map()
+  const bundles = join(dir, 'bundles')
+  if (!existsSync(bundles)) return out
+  for (const name of readdirSync(bundles).filter((f) => f.endsWith('.json')))
+    for (const [id, text] of Object.entries(
+      JSON.parse(readFileSync(join(bundles, name), 'utf8')).assets ?? {},
+    ))
+      out.set(id, text)
+  return out
+}
+
+/** An asset's drawing: its text without the metadata (a new name, tag or pose draws nothing new). */
+const drawing = (text) => text?.replace(/<metadata>[\s\S]*?<\/metadata>/, '')
+
+/**
+ * The element groups whose `assetPack` draws their `assetId` otherwise than `library` does:
+ * `{ template, id, pack, elements, status }`, status `redrawn` or `pack not extracted`.
+ */
+function staleUses(dir, packsDir, library) {
+  const current = libraryTexts(library)
+  const packs = new Map()
+  const packTexts = (pack) => {
+    if (!packs.has(pack)) {
+      const folder = join(packsDir, pack, 'apps/svg/library')
+      packs.set(pack, existsSync(folder) ? libraryTexts(folder) : null)
+    }
+    return packs.get(pack)
+  }
+  const out = []
+  for (const name of readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()) {
+    const text = readFileSync(join(dir, name), 'utf8')
+    if (!text.includes('"assetPack"')) continue
+    const template = JSON.parse(text)
+    const uses = new Map()
+    const walk = (elements) => {
+      for (const el of elements ?? []) {
+        if (el?.assetId && el.assetPack) {
+          const key = `${el.assetId}\t${el.assetPack}`
+          uses.set(key, (uses.get(key) ?? 0) + 1)
+        }
+        if (Array.isArray(el?.children)) walk(el.children)
+      }
+    }
+    for (const page of template.pages ?? []) walk(page.elements)
+    for (const [key, elements] of uses) {
+      const [id, pack] = key.split('\t')
+      const texts = packTexts(pack)
+      const status = !texts?.has(id)
+        ? 'pack not extracted'
+        : current.has(id) && drawing(texts.get(id)) !== drawing(current.get(id))
+          ? 'redrawn'
+          : null
+      if (status)
+        out.push({ template: template.id ?? name.slice(0, -5), id, pack, elements, status })
+    }
+  }
+  return out
+}
+
 /** The command line: returns the text to print and the exit code. */
 export function run(argv) {
   const option = (name) => {
     const i = argv.indexOf(name)
     return i === -1 ? undefined : argv[i + 1]
   }
-  const values = new Set(['--templates', '--gen'].map((n) => argv.indexOf(n) + 1).filter(Boolean))
+  const named = ['--templates', '--gen', '--packs', '--library']
+  const values = new Set(named.map((n) => argv.indexOf(n) + 1).filter(Boolean))
+  if (argv.includes('--stale')) {
+    const stale = staleUses(
+      option('--templates') ?? DEFAULT_TEMPLATES,
+      option('--packs') ?? join(userCacheDir(), 'extracted'),
+      option('--library') ?? DEFAULT_LIBRARY,
+    )
+    if (argv.includes('--json')) return { code: 0, text: JSON.stringify(stale, null, 2) }
+    const lines = stale.map((s) => `${s.template}\t${s.id}\t${s.pack}\t${s.elements}\t${s.status}`)
+    const count = new Set(stale.map((s) => s.template)).size
+    lines.push(`${stale.length} stale element group(s) in ${count} template(s)`)
+    return { code: 0, text: lines.join('\n') }
+  }
   const id = argv.find((a, i) => !a.startsWith('--') && !values.has(i))
   if (!id)
     return {
       code: 2,
-      text: 'usage: node tools/svg-assets/usage.mjs <asset-id> [--json] [--templates <dir>] [--gen <dir>]',
+      text:
+        'usage: node tools/svg-assets/usage.mjs <asset-id> [--json] [--templates <dir>] [--gen <dir>]\n' +
+        '       node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs <dir>] [--library <dir>]',
     }
   const templates = templatesUsing(id, option('--templates') ?? DEFAULT_TEMPLATES)
   const gen = option('--gen')

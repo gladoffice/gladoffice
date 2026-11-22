@@ -1481,6 +1481,30 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
 [path] }`. It only reads; a template made before provenance existed carries no
   `assetId` and is not listed.
+- **Videos after a redraw** (owner, 2026-11-18; tools 2026-11-22). A redraw replaces an
+  asset's text in its bundle, so a video template made before it still holds the earlier
+  drawing. `node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs
+<dir>] [--library <dir>]` lists them: every element whose `assetPack` draws its `assetId`
+  otherwise than the library does now, one line each (template id, asset id, recorded pack,
+  elements), compared without the file's `<metadata>` (a new name, tag or pose changes no
+  frame). The recorded pack is read from the packs cache's extracted copy (`--packs`,
+  default `<packs cache>/extracted`, tools/packs), the library from `apps/svg/library`; a
+  pack missing there is listed as `pack not extracted`, never guessed. A template without
+  `assetPack` is not listed (its generator run tells which drawing it used). Each listed
+  template is then brought up to date from its generator, never by hand: the generator is
+  run twice, once on the packs it recorded (the **base**, which must reproduce the template
+  but for the edits made in the repository after it) and once with the redrawn assets
+  (**next**), and `node packages/templates/tools/regen-merge.mjs <base.json> <next.json>
+<template id> [--write]` carries the difference over: a value the regeneration changed is
+  taken from next where the template still holds the base's value; a value the repository
+  changed after the generation (translations, a re-scored sound track, a re-cast figure, a
+  winding or hair-order repair) is kept where the regeneration left it alone; a value both
+  changed is taken from next and reported as a conflict, so the repairs are run again
+  (`fix-winding.ts --write`, `hair-order.ts`) and the frames reviewed. Two arrays of
+  different lengths are one value. With `--write` only the changed values are rewritten in
+  the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
+  redraw no longer fits the film (another view, a part missing) stays on its recorded pack
+  and is logged for a new drawing; its elements keep their `assetPack`.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
@@ -1810,6 +1834,12 @@ save and reopen, copy and paste`, `a new picture source drops the provenance`;
 (`apps/web/tests/template-site.test.ts`) `the library packs map each bundle to the pack
 packs.json pins it to`; (`tools/svg-assets/tests/usage.test.mjs`, `node --test`) `usage
 lists the templates whose elements carry the id, with title and count`, `usage --json
-prints the same as JSON`, `usage --gen lists the generators that call asset with the id`;
+prints the same as JSON`, `usage --gen lists the generators that call asset with the id`,
+`usage --stale lists the elements whose recorded pack draws the asset otherwise than the
+library`, `usage --stale ignores a change of metadata and names a pack it cannot read`;
+videos after a redraw (`packages/templates/tools/regen-merge.test.mjs`) `a regenerated
+template keeps the edits made after its generation`, `a value both sides changed is taken
+from the regeneration and reported`, `arrays of different lengths are replaced whole`,
+`writing changes only the regenerated values in the template text`;
 E2E `e2e/web/svg-assets.spec.ts`: `a natively inserted library asset records its id and
 pack`.
