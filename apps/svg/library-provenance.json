@@ -90,6 +90,19 @@
       "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: secondary = Mono/01-Ink #000000; outline = Mono/01-Ink #000000; primary = Chromatic/04-Green #78E185; skin = Skin/05 #694D3D; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-17-open-peeps"
     },
+    "people-beanie-and-loving-grin-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-11.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3 independent on exact final shoulder: matching native stationary source x596.17 at y277/277.5, 149/150 formerly lost ink samples recovered, prior near-knee issue absent. Six native opaque white laces pixel exact, cuffs/pockets/head and native colored body intact. Hands 780/1081 vs 188/1386 traced in crossed vs deliberately lowered setup.",
+      "delivered": "people-peep-standing-11-open-peeps"
+    },
     "people-bearded-man-humaaans": {
       "style": "humaaans",
       "set": "Humaaans",
@@ -101,6 +114,19 @@
       ],
       "batch": "RG2-D00",
       "changes": "Re-cut the exact stocked standing SVG in its source coordinate planes, retaining the neutral RG1 stance and fitted size. Separated the near sleeve from the existing continuous coat front at the shaded underarm; kept hood, original lapel/shirt, and coat shadow. Cut sleeves and hands at the physical elbow/wrist sections, and trousers (or shorts and exposed skin) at the knees; original sole profiles rigidly reposed to common ground. Round same-material proximal and distal fills use the measured cut sections; expanded the head/neck overlap to the full jaw-to-nape half-width, tucked the neck into the existing collar, and replaced knee-width-derived thigh root pads with discs from the actual proximal thigh sections. Shaped a single shallow pelvis saddle under the coat to remove two overlapping tone arcs on contrasting trousers. Ankle is skin under the existing shoe and below the original trouser hem. The original low-opacity coat shade is baked to its exact solid composite; far skin and sleeve use shaded source tones. No original motifs dropped. Rigid rotations in degrees relative to source, listed root segment through distal: upper-arm-r / forearm-r / hand-r: [7.9, -3.9, -25.6]; upper-arm-l / forearm-l / hand-l: [11.7, 32.9, 63.6]; thigh-r / shin-r / foot-r: [-11.5, -44.5, -50]; thigh-l / shin-l / foot-l: [5.2, 18.4, 0]."
+    },
+    "people-bearded-person-in-broad-brimmed-hat-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-23.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: pass exact 12+3, real outlined native fingers and full hand, continuous shape/ink at knee, opaque original white shoes/laces, no >3u native opaque arm contact. Hand appearances 1700/2166 vs 1601/2578 traced.",
+      "delivered": "people-peep-standing-23-open-peeps"
     },
     "people-bearded-scientist-in-lab-coat-humaaans": {
       "style": "humaaans",
@@ -190,6 +216,19 @@
       "batch": "RG2-D04",
       "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = blue_body_squircle, hand-l = blue_hand_open, hand-r = blue_hand_closed, face = face_h."
     },
+    "people-bob-haircut-and-rolled-pink-sleeves-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-24.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: exact 12+3, native elbow rail without radial cap and previous holes stay closed; second window contains intentional external clear. Actual native opaque arm contact and clear negative respected, source-like hands without inventing occluded digits (1161/2425 vs 1566/2517 approx.).",
+      "delivered": "people-peep-standing-24-open-peeps"
+    },
     "people-bow-high-bun-and-pullover-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -215,6 +254,19 @@
       "batch": "RG2-D00",
       "changes": "Preserved the original Bun-2 hair/ribbon, wink, source pointed index and original boot sole details. Reposed both arms and the crossed trousers for neutral standing. Fitted a separate neck and moving throat under the source scoop collar, retained the palm silhouette and applied a matching inner skin landing so the collar and wrist do not show round closure marks. The figure was recut into rigid source-curve sleeve, forearm, hand, thigh, shin and foot parts. Same-material centre caps and tucked outline underlays support the authentic wrist, shoulder and hip pivots; recovered hidden cloth under folds. No alternate source files. World rotations from the original templates (degrees clockwise): upper-arm-r -7.0, forearm-r 0.3, hand-r 0.0, upper-arm-l 26.1, forearm-l 117.4, hand-l 148.1, thigh-r 4.0, shin-r -9.9, foot-r -0.0, thigh-l -8.7, shin-l -10.5, foot-l 0.1. Official Open Peeps material swatches: outline = Mono/01-Ink #000000, skin = Skin/03 #D08B5B, primary = Chromatic/07-lavender #8FA7DF, secondary = Mono/01-Ink #000000, light = Chromatic/00-white #FFFFFF."
     },
+    "people-buns-and-blazer-with-prosthetic-leg-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-7.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Root independently read exact neutral 12+3 with native arm/prosthesis, knee/ankle and paint. Exact single native shoulder and elbow curves, no old sheath; maintained negative gap and meaningful hand extents. Both stock gates pass, small attached ink angle only at extreme bends and thin inherited trouser line disclosed as nonblocking.",
+      "delivered": "people-peep-standing-07-open-peeps"
+    },
     "people-button-up-and-prosthetic-leg-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -227,6 +279,19 @@
       "batch": "RG2-D02",
       "changes": "Exact button-up torso, buttons, hairline, spectacles, cuffs, white shoe seams and mechanical-leg silhouette come from the primary complete drawing. Shorts are two native cubic panels; the prosthetic socket and shin pylon move together on the right shin, the separate painted foot/fastening rotates about the real narrow distal mechanical coupling. Source articulated hardware cutouts and fasteners preserved and read as mechanical hardware, not a flesh calf. The other shin retains its native calf, material and separate white shoe counter. Behind the independent spectacles the full source skin, eyes and nose bridge are painted. Neutral physical sole contact and natural sleeve hang require small rigid changes; soles remain the native shape. All native part dimensions are preserved; one uniform figure fit, with separate rigid poses. Rotations from source coordinates: upper-arm-r 0.74°; forearm-r 0.2°; hand-r 5.54°; upper-arm-l -0.35°; forearm-l 2.65°; hand-l -2.88°; thigh-r 0.7°; shin-r -4.45°; foot-r 0.0°; thigh-l -6.61°; shin-l -4.47°; foot-l 0.0°. Official materials: outline = Mono/01-Ink #000000; light = Chromatic/00-white #FFFFFF; skin = Skin/05 #694D3D; primary = Mono/01-Ink #000000; secondary = Chromatic/07-lavender #8FA7DF; hair = Hair/00-Black #2C1B18.",
       "delivered": "people-peep-standing-29-open-peeps"
+    },
+    "people-button-up-and-wide-brim-hat-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-3.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Exact independent root review 12+3, corroborated W3: both real shoulder transitions, cuffs/opaque colors/pockets/shoes and visible hands preserve original roles, diagonal teal fascia tucks under native edge, original elbow negative ~92.47–92.61%, 12.333u widest, no terminal bars, no 3u contact core. Real ankle notches repaired, normal reposed distal direction disclosed. Both hand appearances 1727/659 vs native traces 1955/647. No deliberate claim of global pixel equality.",
+      "delivered": "people-peep-standing-03-open-peeps"
     },
     "people-casual-man-kenney-toon": {
       "style": "kenney-toon",
@@ -277,6 +342,19 @@
       "batch": "RG2-D03",
       "changes": "Rigged separately at structural axle, crank, seat, actual limb, pedal and grip junctions. Source arc/rim/spoke art is wheel-owned; the real rear guard and front fender are frame-owned. Previously hidden parts of the real tyre contours are closed with short tangents without an ideal circular substitute. One approximately 2.08-degree uniform scene registration seats both native tyres at y=940 in neutral. Exact source face and hair move rigidly with the anatomically measured neck. Official palette: Skin/05 #694D3D and Chromatic/02-Mac_N_Cheese #FFCF77; outline/hair/trousers/guard/basket Mono/01-Ink #000000; paper rims/shoes/hardware Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-13-open-peeps"
+    },
+    "people-curly-haired-person-in-blazer-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-18.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: pass exact 12+3. Single native shoulder outlines, corrected finger hole and tiny far cuff false ink lobe, both sides cohesive ink and original contact opacity; both hand appearances 2030/1824 vs 1999/1929 traced, no >3u measured.",
+      "delivered": "people-peep-standing-18-open-peeps"
     },
     "people-curly-haired-person-in-gray-top-humaaans": {
       "style": "humaaans",
@@ -395,6 +473,19 @@
       "changes": "Retained the asymmetric source prosthesis in source colors: original socket, ring, pylon, bottom connector and both original shoes, with mechanical-art shapes on their appropriate knee and ankle parts. Preserved high flat-top and sunglasses, the original pointed lapels, lines of the chest pocket, buttons and the original white cuffs. The native eyewear bridge pivots independently over the complete original eyes and full underlying head. The exact official source was flattened to its native Béziers, then sleeves, hands, trouser knees and shoes independently cut and only rigidly placed. Neutral limb rotation deltas clockwise relative source: {'r arm': [0.0, 0.0, 0.0], 'l arm': [0.0, 0.0, 0.0], 'r leg': [-3.0, 0.0, 0], 'l leg': [0.0, 0.0, 0]}. Source-scale relative outline and proportions kept under a single final uniform viewBox fit. Hidden matching caps used at the true pivots. Names and hex: outline = Mono/01-Ink #000000, skin = Skin/02 #EDB98A, primary = Chromatic/06-sky #9FD8E5, secondary = Mono/01-Ink #000000, light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-standing-28-open-peeps"
     },
+    "people-glasses-and-lavender-jacket-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-14.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Independent exact Fit review of all five. Native black hem regained without alpha change (source-black incorrectly skin 4701→74 at 8×); actual original cuff lip and absence of slit stay, opaque shoes and negative spaces are source-like, real far hand naturally almost fully hidden. Near arms/hand measured with disclosed pose and no material actual arm contact loss.",
+      "delivered": "people-peep-standing-14-open-peeps"
+    },
     "people-green-diamond-mascot-kenney-shape": {
       "style": "kenney-shape",
       "set": "Shape Characters",
@@ -506,6 +597,19 @@
       "batch": "RG2-D03",
       "changes": "Cut physical shoulders, elbows, wrists, waist, hips, knees and ankles from the exact native outline and internal pigment regions. Original floor setup, facial geometry and soles retained; single uniform size normalization, no local dimensional changes. Rest clips keep native black filled contours and same-material anatomical overlaps; original mask stays with the full moving head when present. Palette: outline = Mono/01-Ink #000000; light = Mono/02-Background #FFFFFF; skin = Skin/02 #EDB98A; primary = Chromatic/07-lavender #8FA7DF; secondary = Mono/01-Ink #000000.",
       "delivered": "people-peep-sitting-09-open-peeps"
+    },
+    "people-long-haired-person-in-black-sweater-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-4.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "De independently reviewed exact 12+3, both unchanged 128/66 gates, 0/0. Genuine upper sleeve negative spot remains RGBA identical and measures 6526 vs 6529 essentially clear source samples at 8×; all 10,992 falsely clear lower samples now match source opacity in both registrations. The two clean knees, supported visible hands and fly remain intact, no material >3u opaque arm contact opening. Hands 1573.556/744.778 vs 1783.222/595.444 native estimates.",
+      "delivered": "people-peep-standing-04-open-peeps"
     },
     "people-long-haired-person-in-blazer-open-peeps": {
       "style": "open-peeps",
@@ -792,6 +896,19 @@
       "changes": "Rigged separately at structural axle, crank, seat, actual limb, pedal and grip junctions. Source arc/rim/spoke art is wheel-owned; the real rear guard and front fender are frame-owned. Previously hidden parts of the real tyre contours are closed with short tangents without an ideal circular substitute. One approximately 2.08-degree uniform scene registration seats both native tyres at y=940 in neutral. Exact source face and hair move rigidly with the anatomically measured neck. Official palette: Skin/03 #D08B5B and Chromatic/05-teal #9DDADB; outline/hair/trousers/guard/basket Mono/01-Ink #000000; paper rims/shoes/hardware Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-03-open-peeps"
     },
+    "people-person-in-knit-cap-and-dotted-sweater-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-19.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: exact 12+3, correct hand-local closure of 2086 measured native-opaque samples and native surrounding clear left intact, source cuff rail/polka dots/shoe restored. No >3u actual arm contact, hand appearance 1484/848 vs 1786/893 native.",
+      "delivered": "people-peep-standing-19-open-peeps"
+    },
     "people-person-in-lab-coat-humaaans": {
       "style": "humaaans",
       "set": "Humaaans",
@@ -856,6 +973,58 @@
       "batch": "RG2-D03",
       "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: secondary = Mono/01-Ink #000000; outline = Mono/01-Ink #000000; primary = Chromatic/08-purple #BA98DE; skin = Skin/03 #D08B5B; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-18-open-peeps"
+    },
+    "people-person-with-bob-and-round-glasses-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-22.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: pass exact 12+3. Original knees free from synthetic caps; shoulder step gone, rounded and inked same original fingertip, other native hand full, real side-view occluded fingers not invented. Hand appearances 1596/2285 vs 1615/2598 traced. Native negative visible; no >3u missing contact core.",
+      "delivered": "people-peep-standing-22-open-peeps"
+    },
+    "people-person-with-glasses-and-black-sweater-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-6.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Exact root independent 12+3 and native fly witness. The named attached hooked seam and fake waist trim now match original free taper and single branch, colored waist remains opaque, sleeve shape and original near wrist no disk, leg/ankle placement deliberately reposed. All native opaque contacts and fly core have no measured through-body gap, both hands visibly recognizable. Exact checker 0/0 and both full 126/66 clean, both far thigh removed bare failures.",
+      "delivered": "people-peep-standing-06-open-peeps"
+    },
+    "people-person-with-glasses-and-prosthesis-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-1.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W3: pass, 12+3 actual; far light fist, both native cuff rails, far underhair clear restored across strongest exact view; original prosthesis/shoes remain. Both hand appearances 1768/847 vs traced 1870/644. No >3u missing core. Coordinator patch: far fist fill #FFFFFF → skin #D08B5B, 2026-11-22.",
+      "delivered": "people-peep-standing-01-open-peeps"
+    },
+    "people-person-with-high-braided-ponytail-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-10.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Fr exact final independent five-test pass: native collar U, genuine smooth lowered sleeves/cuffs and visible hands (1607/1466.33 vs crossed source 679.11/1282.89), official palette, laces, continuous native near vamp black rim. Registered +13° with 11 source curves; at 10× core native black overwritten by skin 1128→0, 256 white pixels regained and all seven exact prior sample sites match source. Only ankle mating paint changes, zero alpha; persistent ~1.09u² white-register trace does not interrupt rim. Full both 126/66 zero gap/detach, bare deltas −3 Inkscape and +3 resvg for named far foot, within 10.",
+      "delivered": "people-peep-standing-10-open-peeps"
     },
     "people-pink-diamond-mascot-kenney-shape": {
       "style": "kenney-shape",
@@ -1207,6 +1376,19 @@
       "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: secondary = Mono/01-Ink #000000; outline = Mono/01-Ink #000000; skin = Skin/01 #FFDBB4; primary = Chromatic/06-sky #9FD8E5; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-02-open-peeps"
     },
+    "people-shaven-headed-person-in-open-vest-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-13.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "W4: exact 12+3, native cuff contact and opacity, no far wrist strap, intact true ink and opaque shoes, source color/fingers. Hands 1354.22/110.11 vs traced 1827.44/60; far naturally concealed. Both full and checker exact.",
+      "delivered": "people-peep-standing-13-open-peeps"
+    },
     "people-shielded-medic-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -1219,6 +1401,19 @@
       "batch": "RG2-D04b",
       "changes": "Articulated authorized original figure; native static opacity, original skin/shield and mask, wrist join, shoe line and fold detail retained.",
       "delivered": "people-peep-medic-2-open-peeps"
+    },
+    "people-silver-haired-person-in-rolled-sleeves-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Standing/peep-standing-15.svg"
+      ],
+      "batch": "RG2-D02b",
+      "changes": "Independent De visual pass on 12+3 and exact static and whole gates. Removed isolated 3.72u² nonnative black ankle speck while preserving adjoining native ink and identical opaque alpha. Native knee rail and both native-compatible hands, no named far-arm opening. Minor inherited ink transitions are not source holes.",
+      "delivered": "people-peep-standing-15-open-peeps"
     },
     "people-sitter-in-knitted-cap-open-peeps": {
       "style": "open-peeps",
