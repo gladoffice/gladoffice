@@ -2571,7 +2571,8 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
   outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
   (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
-  toast waits for it and shows. It is a
+  toast waits for it and shows, also one sent before the editor mounted (a template's pictures
+  that did not download are reported while it opens). It is a
   pill at the top centre of the editor's frame; one toast shows at a time and a new one
   replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
   error toast is announced at once (role `alert`), the others politely (role `status`).

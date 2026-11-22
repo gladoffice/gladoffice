@@ -70,6 +70,19 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* a phone's row has no room for the tools beside File, Quick access, Outline and the syntax
+   menu: they take a line of their own under them, instead of shrinking to nothing
+   (docs/spec/narrow-editor-dialogs.md: clipping a control is not a fix) */
+@media (max-width: 480px) {
+  .code-toolbar {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .code-tools {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}
 /* the shared icon buttons' 16 px glyphs (docs/spec/shell.md, Editor families) */
 .code-tools svg {
   width: 16px;

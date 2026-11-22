@@ -24,7 +24,9 @@ Code & Text uses CodeMirror's Find/Replace and Go to Line panels. These fit the
 source pane, including when a preview is open, and scroll vertically if needed.
 Print opens the browser print UI; Word export uses the shell destination flow.
 Neither has a separate editor-owned settings dialog. Native OS dialogs are outside
-browser layout acceptance.
+browser layout acceptance. On a phone (480 px wide or less) the Code toolbar (Find, Wrap
+lines, Check spelling, Preview) takes a line of its own under File, Quick access, Outline
+and the syntax menu, since that row has no room left for it beside Search commands.
 
 Acceptance in the `narrow-*-dialogs.spec.ts` suites covers actual editing or
 cancellation after checking dialog bounds, every enabled field/action and all tabs:
