@@ -224,6 +224,11 @@ test('the full suite holds Lighthouse to 95 on every page in four categories ove
   )
   assert.doesNotMatch(lighthouse, /--only|--presets/)
   assert.match(lighthouse, /check-web-performance\.mjs/)
+  // Alpha: performance is report-only in the app's and the sites' Lighthouse (owner,
+  // 2026-11-22); Beta removes the flag to restore the performance gate
+  assert.match(lighthouse, /--perf-report-only/)
+  const sites = job(suite(), 'sites')
+  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 2)
   assert.match(lighthouse, /exit "\$status"/)
   const a11y = job(suite(), 'a11y')
   assert.match(a11y, /scripts\['check:a11y'\]/)

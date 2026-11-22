@@ -11,7 +11,8 @@
 #   font-site modes; flow-export, video-glyphs, video-look and video-strokes with the
 #   artboard render harness; the visual diff against the baselines of the last green run;
 #   the UI sweep; Lighthouse on Home and every editor's first open (tools/lighthouse-pages.mjs,
-#   mobile and desktop, four categories, median of three runs); the axe-core scan of the app
+#   mobile and desktop, four categories, median of three runs; during Alpha performance is
+#   report-only, --perf-report-only); the axe-core scan of the app
 #   (`bun run check:a11y`); the style and Knowledge sites with their Lighthouse; on macOS and
 #   Windows the static build and the web unit tests; the desktop bundles for Linux, Windows
 #   and macOS (check builds, never released from here).
@@ -501,7 +502,8 @@ jobs:
 
   # Lighthouse on Home and every editor's first open, mobile and desktop, all four
   # categories, each the median of three runs, at least 95 (docs/spec/quality.md, Release
-  # checks), and the Budgets check of Home's desktop report (tools/check-web-performance.mjs)
+  # checks; during Alpha performance is report-only: --perf-report-only, owner 2026-11-22;
+  # Beta drops the flag here and in the sites job to restore it), and the Budgets check of Home's desktop report (tools/check-web-performance.mjs)
   lighthouse:
     needs: build
     if: inputs.level == 'full'
@@ -525,7 +527,7 @@ jobs:
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
           status=0
-          node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse > lighthouse.md || status=1
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse --perf-report-only > lighthouse.md || status=1
           cat lighthouse.md >> "$GITHUB_STEP_SUMMARY"
           node tools/check-web-performance.mjs lighthouse/home-desktop-1.json || status=1
           exit "$status"
@@ -627,9 +629,9 @@ jobs:
             for _ in {1..60}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
           done
           status=0
-          node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles \
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles --perf-report-only \
             --pages styles=/styles/,style=/styles/bauhaus > lighthouse-sites.md || status=1
-          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/knowledge \
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/knowledge --perf-report-only \
             --pages knowledge=/knowledge,app=/apps/pdf,conversion=/conversions/heic-to-jpg >> lighthouse-sites.md || status=1
           cat lighthouse-sites.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"

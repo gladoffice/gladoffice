@@ -1662,12 +1662,17 @@ Lighthouse and the axe-core scan run in the Release suite (full) (`docs/testing/
 owner decision, 2026-11-22), started by hand before every formal release; the rest of this
 list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still done by hand).
 
-- **Lighthouse ≥ 95** on Home and on each editor's first open (`/#/new/<type>`, every Home
+- **Lighthouse ≥ 95** (Alpha: performance report-only; Beta: restore ≥ 95; owner
+  decision, 2026-11-22) on Home and on each editor's first open (`/#/new/<type>`, every Home
   create card the default build ships), mobile and desktop presets, performance,
   accessibility, best practices and SEO, each the median of three runs:
   `node tools/lighthouse-pages.mjs <preview url> --runs 3 --out <dir>` prints the table and
   the audits that hold a category under 95, and exits 1 when a median is under 95
-  (`tools/tests/lighthouse-pages.test.mjs`). The full suite's `lighthouse` job runs it on a
+  (`tools/tests/lighthouse-pages.test.mjs`). With `--perf-report-only`, which the full and
+  sites suites pass during Alpha, performance is printed in the table but never fails;
+  accessibility, best practices and SEO still must reach 95 (`during Alpha
+--perf-report-only prints performance but only the other three fail`). Beta removes the
+  flag from `.github/workflows/release-suite.yml` to restore the performance gate. The full suite's `lighthouse` job runs it on a
   dedicated runner, against the build without the converter. When only performance fails
   there, re-measure performance locally on an idle machine against the production build
   with the converter (`GLADOFFICE_CONVERT_DIR`, as a deploy has it): performance follows the
