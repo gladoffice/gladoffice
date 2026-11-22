@@ -310,8 +310,9 @@ and city details, secular seasons); each was reviewed by eye before the import.
   its `keywords` are the lexicon concepts of its description and its tags, then the tags
   themselves. A tag that is no lexicon concept (`woman`, `wheelchair`) is thus found by an
   English search in the browser and in `picture_search`; other languages find it once the
-  lexicon has it as a concept with its translations (the import lists such tags for the
-  lexicon's next translation job, TODO.md).
+  lexicon has terms for it in every language: `scripts/lexicon-concepts.mjs` then makes it a
+  concept (the import lists the tags still without terms for the lexicon's next translation
+  job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6).
 - **Import**, idempotent, after the visual review:
 
   ```bash
@@ -324,7 +325,8 @@ and city details, secular seasons); each was reviewed by eye before the import.
   known subject) and stops before writing anything when one fails. It then copies the new
   or changed pictures and writes their records and labels; running it again changes nothing.
 
-- Tests: `a typical picture is always in the library, with its description and tags`
+- Tests: `a typical picture is always in the library, with its description and tags`,
+  `a search in another language finds typical pictures by their tags`
   (`src/picture-library.test.ts`); `imports typical pictures with their records and labels`,
   `refuses a typical picture whose sidecar does not match its file`
   (`src/typical-pictures.test.ts`).

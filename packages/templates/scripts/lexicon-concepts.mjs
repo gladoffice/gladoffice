@@ -5,14 +5,15 @@
  * Concepts for the multilingual search lexicon: the English tags that catalog
  * templates share (minus category ids and language names, which have their own
  * handling) plus a fixed list of common search intents, so a template's subject can
- * be found from any UI language, and the hubs of the synonym groups (SYNONYM_HUBS). A concept
+ * be found from any UI language, the hubs of the synonym groups (SYNONYM_HUBS) and the tags of
+ * the typical pictures that every lexicon language has terms for (pictureTags, IMAGES.md §11a). A concept
  * already in lexicon/concepts.json stays while at least two templates share its tag; a new
  * concept needs at least three, so one-off pairs of tags do not grow every language's lexicon
  * shard.
  * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
  */
 import { readCatalog } from './catalog-files.mjs'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -63,6 +64,28 @@ const SYNONYM_HUBS =
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
 
+/**
+ * The search tags of the typical pictures (assets/manifest.json, IMAGES.md §11a) that every
+ * language of the lexicon has terms for: such a tag is a concept, so a search in any language
+ * finds its pictures. A tag still waiting for its translations (the import lists it for the next
+ * lexicon job) joins once the job's terms are in, and keeps out of the coverage gate until then.
+ */
+function pictureTags() {
+  const manifest = JSON.parse(readFileSync(join(root, 'assets', 'manifest.json'), 'utf8')).assets
+  const tables = readdirSync(join(root, 'lexicon'))
+    .filter((f) => f.endsWith('.json') && f !== 'concepts.json' && f !== 'en.json')
+    .map((f) => JSON.parse(readFileSync(join(root, 'lexicon', f), 'utf8')))
+  const tags = new Set(
+    Object.values(manifest)
+      .filter((asset) => asset.origin === 'typical')
+      .flatMap((asset) => asset.tags ?? [])
+      .map((t) => String(t).toLowerCase().trim()),
+  )
+  return [...tags]
+    .filter((t) => t && tables.every((table) => table[t]?.length))
+    .sort((a, b) => a.localeCompare(b))
+}
+
 // the current concepts: kept at two templates, new ones need three (see above)
 const conceptsFile = join(root, 'lexicon', 'concepts.json')
 const previous = new Set(
@@ -79,10 +102,10 @@ const top = [...freq.entries()]
   .filter(([k, n]) => n >= (previous.has(k) ? 2 : 3))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([k]) => k)
-const concepts = [...new Set([...top, ...INTENTS, ...SYNONYM_HUBS])]
+const concepts = [...new Set([...top, ...INTENTS, ...SYNONYM_HUBS, ...pictureTags()])]
 writeFileSync(conceptsFile, `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`)
 const added = concepts.filter((c) => !previous.has(c)).length
 const dropped = [...previous].filter((c) => !concepts.includes(c)).length
 console.log(
-  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents; ${added} new, ${dropped} dropped)`,
+  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents, hubs and picture tags; ${added} new, ${dropped} dropped)`,
 )

@@ -258,13 +258,14 @@ for (const { t } of sources) {
   if (styles.length) search[t.id].s = styles
 }
 
+// the picture library's records and its browser index (IMAGES.md §12), first: the lexicon
+// files keep the concepts its keywords name
+await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
+console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
 writeLookLabels(join(here, '..'))
 writeUseLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
-// the picture library's records and its browser index (IMAGES.md §12)
-await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
-console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
 // the counts Home names (docs/spec/shell.md, Home › Templates and Library count buttons):
 // every template, every style of the vocabulary the style picker offers, and every picture
 // of the image library (its browser lists them all)

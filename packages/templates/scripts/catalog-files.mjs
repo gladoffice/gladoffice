@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
@@ -159,9 +159,14 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   // the strip's fixed video example, in every language (shell.md, Home strip)
   if (metas.some((m) => m.id === SHELF_VIDEO)) shelf.set(SHELF_VIDEO, new Set(SHELF_LANGS))
   // The lexicon, numbered hash buckets per language for every category,
-  // keeps only concepts whose English words all occur in the catalogue: a concept no
-  // template can match (a style nobody uses yet) only costs bytes.
-  const text = JSON.stringify([metas, extras, usedWords])
+  // keeps only concepts whose English words all occur in the catalogue or in the picture
+  // library's keywords (assets/library.json; the picture search shares these files): a
+  // concept nothing can match (a style nobody uses yet) only costs bytes.
+  const library = join(root, 'assets', 'library.json')
+  const pictureWords = existsSync(library)
+    ? Object.values(JSON.parse(readFileSync(library, 'utf8')).pictures).map((p) => p.keywords)
+    : []
+  const text = JSON.stringify([metas, extras, usedWords, pictureWords])
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()

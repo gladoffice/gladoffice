@@ -886,4 +886,23 @@ describe('every picture of the package index', () => {
       (await browsePictures({ query: '纹理', lang: 'zh', offset: 0, n: 5 })).pictures[0]?.kind,
     ).toBe('texture')
   })
+
+  it('a search in another language finds typical pictures by their tags', async () => {
+    const { browsePictures } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    for (const [query, lang, tag] of [
+      ['轮椅', 'zh', 'wheelchair'],
+      ['头巾', 'zh', 'headscarf'],
+      ['沙发', 'zh', 'sofa'],
+      ['fauteuil roulant', 'fr', 'wheelchair'],
+      ['車椅子', 'ja', 'wheelchair'],
+    ] as const) {
+      const found = await browsePictures({ query, lang, offset: 0, n: 20 })
+      expect(found.total, query).toBeGreaterThan(0)
+      for (const p of found.pictures.slice(0, 5))
+        expect(records[p.name]!.keywords, query).toContain(tag)
+    }
+  })
 })
