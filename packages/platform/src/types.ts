@@ -460,7 +460,8 @@ export interface AgentHost {
   probe(commands: string[]): Promise<{ found: (string | null)[]; mcp: boolean }>
   /**
    * Start a program without a shell. Resolves once it runs (`cwd`, `mcp` for
-   * `session/new`); a program that cannot start resolves too and its `exit` event follows.
+   * `session/new`); a program that cannot start rejects with an Error whose message is the
+   * exit reason (`not-found`, `failed`), and no event follows.
    */
   start(
     command: string,
