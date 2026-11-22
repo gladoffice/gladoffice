@@ -187,10 +187,6 @@
     cursor: pointer;
   }
 
-  .check:disabled {
-    cursor: default;
-  }
-
   .note {
     font-size: 0.6875rem;
     color: var(--color-ink-500);

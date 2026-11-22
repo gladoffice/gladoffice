@@ -2,9 +2,10 @@
 // The Picture tab and the assistant (docs/spec/image-editor.md, AI → In the app): the tab's
 // handle carries the picture agent surface, which the dock reaches through the editor's agent
 // endpoint like every other editor's; availability follows the configured provider.
+// In the components project: the surface's late strings are a rune module.
 import { expect, it, vi } from 'vitest'
 import type { EditorHandle } from '@gladoffice/platform'
-import { createEditorAgentEndpoint } from '../src/agent-endpoint'
+import { createEditorAgentEndpoint } from '../../src/agent-endpoint'
 import { createLazyPictureAgentSurface } from '@gladoffice/image-editor/agent/lazy'
 import { PictureDoc } from '@gladoffice/image-editor/doc'
 

@@ -9,7 +9,7 @@ import {
   Image as ImageIcon,
   Minus,
   Shapes,
-  Sparkles,
+  Orbit,
   Table,
   Type,
   type IconNode,
@@ -30,7 +30,7 @@ const ICONS: Record<CanvasElement['type'], IconNode> = {
   media: Film,
   embed: AppWindow,
   model3d: Box,
-  lightfield: Sparkles,
+  lightfield: Orbit,
   form: Type,
 }
 

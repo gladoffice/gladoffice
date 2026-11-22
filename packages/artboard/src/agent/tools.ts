@@ -84,7 +84,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'design_read',
-        'Pages and elements of the open design: element ids, type, geometry in page px, text with font and color, fills, image sources and the {{field}} placeholders; for a presentation also each slide’s layout, notes and the layouts. page narrows to one page.',
+        'Pages and elements of the open design: element ids, type, geometry in page px, text with font and color, fills, image sources and the {{field}} placeholders; for a presentation also each slide’s layout, notes and the layouts.',
         { type: 'object', properties: { page: pageInput } },
       ),
       effect: 'read',
@@ -128,8 +128,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
           properties: {
             items: {
               type: 'object',
-              description:
-                'design item (colour, fonts, lines, shapes, icons, charts, photos, motion) → option id',
+              description: 'design item → option id',
               additionalProperties: { type: 'string' },
             },
             palette: { type: 'array', items: { type: 'string' }, description: '2-8 CSS colors' },
@@ -194,7 +193,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'svg_asset_search',
-        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit): every query word matches names or tags. Each hit: id, name, tags, style (a library asset), animated (it moves: plays in shows, videos and websites, still in other exports), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both. Users still see and can use the old people in the library. Hits of the new sets come first.',
+        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word. Each hit: id, name, tags, style, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
         {
           type: 'object',
           properties: {
@@ -255,7 +254,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app, video) narrows it; the video categories belong to kind video alone.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',
@@ -267,7 +266,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
         {
           type: 'object',
           properties: {
-            id: { type: 'string', description: 'a template id from template_search' },
+            id: { type: 'string' },
             sampleContent: {
               type: 'boolean',
               description: "take the template's pages with their sample content",

@@ -898,8 +898,10 @@ describe('music editor interaction fixes', () => {
       row.querySelector('kbd')?.textContent,
     ])
     expect(rows[0]).toEqual(['write a note', 'A–G'])
-    expect(rows.at(-1)).toEqual(['play or pause', 'Space'])
-    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length)
+    // the list ends with Search commands, as in every editor (docs/spec/command-search.md)
+    expect(rows.at(-2)).toEqual(['play or pause', 'Space'])
+    expect(rows.at(-1)?.[0]).toBe('Search commands')
+    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length + 1)
     list.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()

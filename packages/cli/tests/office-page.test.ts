@@ -51,6 +51,8 @@ describe('office page modules', () => {
   it("office pages leave out pdf.js, other languages' hyphenation and the Markdown worker", () => {
     // pdf.js only as the stand-in that refuses (office-page.mjs)
     expect(inputs.filter((p) => /node_modules[\\/]pdfjs-dist/.test(p))).toEqual([])
+    // nor text recognition's core and worker (the picture editor's Recognise text)
+    expect([...files.keys()].filter((name) => /tesseract|^worker\.min/.test(name))).toEqual([])
     expect(inputs.filter((p) => /markdown-docx[\\/]src[\\/]markup-worker/.test(p))).toEqual([])
     // Univer's patterns are lib/es/<lang>-<hash>.js beside its index.js; English stays
     expect(
