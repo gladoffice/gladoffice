@@ -52,7 +52,7 @@ export function lazyPart<C>(importer: () => Promise<{ default: C }>): LazyPart<C
 export function lazyToastHost(): LazyPart<Component<{ copyError?: ToastReport }>> {
   const host = lazyPart(() => import('./ToastHost.svelte'))
   // a failed load is tried again with the next toast
-  const load = (): void => void host.load().catch(() => setToastLoader(load))
+  const load = (): void => void host.load().catch(() => setToastLoader(load, true))
   setToastLoader(load)
   return host
 }
