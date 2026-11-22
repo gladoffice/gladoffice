@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import type { AgentHost, AgentHostMcp } from '@gladoffice/platform'
 
-export const FAKE_AGENT = fileURLToPath(
+const FAKE_AGENT = fileURLToPath(
   new URL('../../../e2e/fixtures/acp/fake-acp-agent.mjs', import.meta.url),
 )
 export const TEST_MCP: AgentHostMcp = {
@@ -16,7 +16,7 @@ export const TEST_MCP: AgentHostMcp = {
   env: [{ name: 'GLADOFFICE_LIVE_PAGE', value: 'page-1' }],
 }
 
-export interface NodeHost extends AgentHost {
+interface NodeHost extends AgentHost {
   /** Every program started, and whether it is still running. */
   readonly started: { command: string; args: string[]; child: ChildProcess }[]
   running(): number

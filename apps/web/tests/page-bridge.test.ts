@@ -458,6 +458,20 @@ describe('page bridge', () => {
     expect(to('s1')).toHaveLength(4)
   })
 
+  it("page bridge welcomes the AI panel's own agent without asking while it runs", async () => {
+    let running = true
+    const { transport, user, to } = setup('web', 0, undefined, {
+      welcomes: (name) => running && name === 'GladOffice AI panel',
+    })
+    transport.deliver(hello('s1', 'GladOffice AI panel'))
+    await vi.waitFor(() => expect(to('s1')).toEqual([welcome('s1')]))
+    expect(user.ask).not.toHaveBeenCalled()
+    // once its agent stopped, the name is asked like any other
+    running = false
+    transport.deliver(hello('s2', 'GladOffice AI panel'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+  })
+
   it('page bridge welcomes a desktop client over a transport without session ids', async () => {
     const { transport, user, to } = setup('desktop')
     transport.deliver(hello(undefined, 'Claude Code'))

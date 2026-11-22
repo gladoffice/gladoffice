@@ -230,8 +230,7 @@ export function buildRequest(
   if (config.provider === 'acp') throw new AiConfigurationError('provider')
   // A caller's limit is sent as given; otherwise room for reasoning and long tool
   // arguments (docs/spec/ai.md, Output limit).
-  const deepseekLimit =
-    config.provider === 'custom' && isDeepSeekEndpoint(config.baseUrl)
+  const deepseekLimit = config.provider === 'custom' && isDeepSeekEndpoint(config.baseUrl)
   const cap = deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : 65536
   const explicit =
     request.maxTokens === undefined ? undefined : Math.min(cap, Math.max(1, request.maxTokens))

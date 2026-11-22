@@ -34,7 +34,7 @@ import { getAgentAccess, getConfiguration, onAgentAccessChange } from './setting
 import type { AiConfiguration } from './types'
 
 /** One fixed English message per problem: the session's `error`. */
-export const ACP_PROBLEMS: Readonly<Record<AcpProblem, string>> = Object.freeze({
+const ACP_PROBLEMS: Readonly<Record<AcpProblem, string>> = Object.freeze({
   'no-host':
     'Local agents need the GladOffice browser extension and connector, or the desktop app.',
   'not-found': 'The agent’s command was not found on this computer.',
@@ -46,7 +46,7 @@ export const ACP_PROBLEMS: Readonly<Record<AcpProblem, string>> = Object.freeze(
   protocol: 'The agent sent an answer GladOffice could not read.',
 })
 /** How long Stop waits for the prompt's answer before it stops the agent. */
-export const STOP_MS = 5000
+const STOP_MS = 5000
 
 export interface AcpSessionOptions {
   sessionId: string
@@ -108,7 +108,7 @@ function contentText(value: unknown): string {
 }
 
 /** The first prompt's preamble: the app, the tab and how to edit it (docs/spec/ai-acp.md, Prompt). */
-export function acpPreamble(tab: { id: string; title: string; kind: string } | undefined): string {
+function acpPreamble(tab: { id: string; title: string; kind: string } | undefined): string {
   const where = tab
     ? `The user's open tab is ${JSON.stringify(tab.title)} (a ${tab.kind} document, tab id ${JSON.stringify(tab.id)}).`
     : "The user's open tab is GladOffice's active tab."
@@ -279,35 +279,36 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     if (!host) return 'no-host'
     const command = agentCommand(configuration.agent, configuration.command)
     if (!command) return 'not-found'
-    let client!: AcpClient
-    let owner: Agent | undefined
-    let handle: Awaited<ReturnType<AgentHost['start']>>
-    const onEvent = (event: AgentHostEvent) => {
-      if (event.type === 'line') return client.receive(event.line)
-      // it ended: any waiting request fails, and the next Send starts it again
-      if (owner && agent === owner) agent = null
-      client.close()
-    }
-    client = createAcpClient({
+    let handle!: Awaited<ReturnType<AgentHost['start']>>
+    /** This agent once it runs; events before that only close the client. */
+    const ref: { owner?: Agent } = {}
+    const client = createAcpClient({
       send: (line) => handle.send(line),
-      onUpdate: (sessionId, update) => owner && onUpdate(owner, sessionId, update),
+      onUpdate: (sessionId, update) => ref.owner && onUpdate(ref.owner, sessionId, update),
       onPermission: (request) =>
-        owner ? onPermission(owner, request) : Promise.resolve({ outcome: 'cancelled' }),
+        ref.owner ? onPermission(ref.owner, request) : Promise.resolve({ outcome: 'cancelled' }),
       ...(options.version ? { version: options.version } : {}),
       ...(options.initializeMs ? { initializeMs: options.initializeMs } : {}),
     })
+    const onEvent = (event: AgentHostEvent) => {
+      if (event.type === 'line') return client.receive(event.line)
+      // it ended: any waiting request fails, and the next Send starts it again
+      if (ref.owner && agent === ref.owner) agent = null
+      client.close()
+    }
     try {
       handle = await host.start(command.command, command.args, onEvent)
     } catch (error) {
       return error instanceof Error && error.message === 'not-found' ? 'not-found' : 'start'
     }
-    owner = {
+    const owner: Agent = {
       client,
       stop: () => handle.stop(),
       cwd: handle.cwd,
       mcp: handle.mcp ?? { name: '', command: '', args: [], env: [] },
       acpSession: null,
     }
+    ref.owner = owner
     agent = owner
     if (!handle.mcp || disposed || run.canceled) {
       stopAgent()
@@ -433,12 +434,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
         problem: AcpProblem | null = null,
         incomplete = false,
       ) => resolve(finish(run, outcome, problem, incomplete))
-      let configuration: AiConfiguration | null = null
-      try {
-        configuration = await getConfiguration()
-      } catch {
-        configuration = null
-      }
+      const configuration = await getConfiguration().catch(() => null)
       state.access = getAgentAccess()
       if (run.canceled) return end('canceled')
       if (!configuration || configuration.provider !== 'acp' || !state.access.available) {

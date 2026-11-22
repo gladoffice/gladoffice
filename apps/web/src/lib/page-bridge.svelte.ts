@@ -44,14 +44,18 @@ export function disconnectPageBridge(): void {
  * endpoint in the desktop app (`loadDesktopBridge`).
  */
 async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
-  const [{ createPageBridge }, { CONTROL_VERSION }, { workspace }, { platform }] =
-    await Promise.all([
-      import('../page-bridge'),
-      import('../control'),
-      // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`)
-      import('./workspace/state.svelte'),
-      import('@gladoffice/platform'),
-    ])
+  const [
+    { createPageBridge, panelAgentWelcome },
+    { CONTROL_VERSION },
+    { workspace },
+    { platform },
+  ] = await Promise.all([
+    import('../page-bridge'),
+    import('../control'),
+    // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`)
+    import('./workspace/state.svelte'),
+    import('@gladoffice/platform'),
+  ])
   const bridge: PageBridge = createPageBridge({
     transport,
     version: version.slice(0, 64),
@@ -60,6 +64,7 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
       import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
     ask: askBridgeApproval,
     allowedNames,
+    welcomes: panelAgentWelcome,
     // the real path each tab knows: an outside tool's, or the desktop app's file handle
     tabPaths: () =>
       workspace.tabs.map((tab) => {

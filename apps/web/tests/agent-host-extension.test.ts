@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+// The web's agent host over hop D (docs/spec/ai-acp.md, The page side): the startup
+// listener's routing of agent envelopes and the host itself, with a fake extension.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { AgentHost, AgentHostEvent } from '@gladoffice/platform'
+import {
+  createExtensionAgentHost,
+  heldAgentHost,
+  panelAgentWelcome,
+  PROBE_MS,
+} from '../src/agent-host-extension'
+import {
+  extensionSaidReady,
+  listenForBridge,
+  receiveAgentEnvelopes,
+  type ListenerEvent,
+} from '../src/page-bridge-listener'
+
+afterEach(() => {
+  receiveAgentEnvelopes(undefined)
+  vi.useRealTimers()
+})
+
+function fakeWindow(origin = 'https://gladoffice.com') {
+  const listeners = new Set<(event: ListenerEvent) => void>()
+  const win = {
+    location: { origin },
+    addEventListener: (_type: 'message', listener: (event: ListenerEvent) => void) =>
+      void listeners.add(listener),
+    postMessage(data: unknown, targetOrigin: string) {
+      if (targetOrigin !== origin) return
+      const event = { source: win, origin, data: structuredClone(data) }
+      queueMicrotask(() => listeners.forEach((listener) => listener(event)))
+    },
+  }
+  return win
+}
+type Msg = Record<string, unknown> & { type: string }
+/** The extension and its connector: answers the page's agent messages as `answer` says. */
+function fakeExtension(win: ReturnType<typeof fakeWindow>, answer: (msg: Msg) => Msg[]) {
+  const received: Msg[] = []
+  win.addEventListener('message', (event) => {
+    const data = event.data as { gladofficeBridge?: number; dir?: string; msg?: Msg }
+    if (data?.gladofficeBridge !== 1 || data.dir !== 'to-ext' || !data.msg) return
+    received.push(data.msg)
+    for (const reply of answer(data.msg)) send(reply)
+  })
+  const send = (msg: Record<string, unknown>) =>
+    win.postMessage(
+      { gladofficeBridge: 1, dir: 'to-page', msg: { v: 1, ...msg } },
+      win.location.origin,
+    )
+  return { received, send }
+}
+const connector = (msg: Msg): Msg[] => {
+  switch (msg.type) {
+    case 'agent_probe':
+      return [
+        {
+          type: 'agent_found',
+          id: msg.id,
+          found: (msg.commands as string[]).map((command) => ({
+            command,
+            path: command === 'codex-acp' ? '/usr/bin/codex-acp' : null,
+          })),
+          mcp: true,
+        },
+      ]
+    case 'agent_start':
+      if (msg.command === 'missing')
+        return [{ type: 'agent_exit', agent: msg.agent, code: null, reason: 'not-found' }]
+      return [
+        {
+          type: 'agent_started',
+          agent: msg.agent,
+          cwd: '/home/u/.gladoffice/agent-work',
+          mcp: { name: 'gladoffice', command: '/usr/bin/gladoffice', args: ['mcp'], env: [] },
+        },
+      ]
+    case 'agent_line':
+      return [{ type: 'agent_line', agent: msg.agent, line: `echo ${String(msg.line)}` }]
+    case 'agent_stop':
+      return [{ type: 'agent_exit', agent: msg.agent, code: null, reason: 'stopped' }]
+    default:
+      return []
+  }
+}
+
+describe('extension agent host', () => {
+  it('page listener hands agent envelopes to the agent host and never loads the bridge for them', async () => {
+    const win = fakeWindow()
+    const load = vi.fn(async () => () => {})
+    listenForBridge(win, load)
+    const agentEnvelopes = vi.fn()
+    receiveAgentEnvelopes(agentEnvelopes)
+    const extension = fakeExtension(win, () => [])
+    extension.send({ type: 'ext_ready' })
+    await vi.waitFor(() => expect(extensionSaidReady()).toBe(true))
+    extension.send({ type: 'agent_found', id: 'p', found: [], mcp: true })
+    extension.send({ type: 'agent_line', agent: 'a', line: '{}' })
+    await vi.waitFor(() => expect(agentEnvelopes).toHaveBeenCalledTimes(2))
+    expect(load).not.toHaveBeenCalled()
+    // any other envelope still loads the bridge
+    extension.send({ type: 'hello', id: 'h', client: { name: 'x', version: '1' } })
+    await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
+  })
+
+  it('extension agent host probes, starts, relays lines and stops over hop D', async () => {
+    const win = fakeWindow()
+    listenForBridge(win, async () => () => {})
+    const extension = fakeExtension(win, connector)
+    const host = createExtensionAgentHost(win, receiveAgentEnvelopes)
+    expect(await host.probe(['codex-acp', 'opencode'])).toEqual({
+      found: ['/usr/bin/codex-acp', null],
+      mcp: true,
+    })
+    const events: AgentHostEvent[] = []
+    const agent = await host.start('codex-acp', ['--x'], (event) => events.push(event))
+    expect(agent.cwd).toBe('/home/u/.gladoffice/agent-work')
+    expect(agent.mcp?.command).toBe('/usr/bin/gladoffice')
+    agent.send('{"jsonrpc":"2.0"}')
+    await vi.waitFor(() =>
+      expect(events).toEqual([{ type: 'line', line: 'echo {"jsonrpc":"2.0"}' }]),
+    )
+    agent.stop()
+    await vi.waitFor(() =>
+      expect(events.at(-1)).toEqual({ type: 'exit', code: null, reason: 'stopped' }),
+    )
+    const start = extension.received.find((m) => m.type === 'agent_start')!
+    expect(start).toMatchObject({ v: 1, command: 'codex-acp', args: ['--x'] })
+    await expect(host.start('missing', [], () => {})).rejects.toThrow('not-found')
+  })
+
+  it('a probe the extension does not answer counts as no host', async () => {
+    vi.useFakeTimers()
+    const win = fakeWindow()
+    listenForBridge(win, async () => () => {})
+    const host = createExtensionAgentHost(win, receiveAgentEnvelopes)
+    const probe = host.probe(['codex-acp'])
+    const failed = expect(probe).rejects.toThrow()
+    await vi.advanceTimersByTimeAsync(PROBE_MS + 1)
+    await failed
+  })
+
+  it("the panel's agent is welcomed only while it runs", async () => {
+    let exit!: (event: AgentHostEvent) => void
+    const inner: AgentHost = {
+      probe: async () => ({ found: [null], mcp: true }),
+      start: async (_command, _args, onEvent) => {
+        exit = onEvent
+        return { cwd: '/w', mcp: null, send() {}, stop() {} }
+      },
+    }
+    const host = heldAgentHost(inner)
+    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+    const first = await host.start('a', [], () => {})
+    expect(panelAgentWelcome('GladOffice AI panel')).toBe(true)
+    expect(panelAgentWelcome('Claude Code')).toBe(false)
+    first.stop()
+    first.stop()
+    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+    await host.start('a', [], () => {})
+    exit({ type: 'exit', code: 0, reason: 'exited' })
+    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+    const failing = heldAgentHost({
+      ...inner,
+      start: async () => Promise.reject(new Error('failed')),
+    })
+    await expect(failing.start('a', [], () => {})).rejects.toThrow('failed')
+    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+  })
+})

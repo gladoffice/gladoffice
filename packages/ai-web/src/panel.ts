@@ -113,7 +113,7 @@ export interface AiPanelOptions {
    * The agent host a local agent would run on now (the desktop app's or the browser
    * extension's), for the Status line's probe; undefined without one (docs/spec/ai-acp.md).
    */
-  agentHost?: () => AgentHost | undefined
+  agentHost?: () => AgentHost | undefined | Promise<AgentHost | undefined>
 }
 
 export async function mountAiPanel(
@@ -274,7 +274,7 @@ export async function mountAiPanel(
     if (provider.value !== 'acp') return
     renderAcpStatus(box, 'checking', t)
     const status = await probeAcpAgent(
-      options.agentHost?.(),
+      options.agentHost,
       acpAgentSelect.value,
       acpCommand.value,
       !isDesktopAi(),

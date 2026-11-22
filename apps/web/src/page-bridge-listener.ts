@@ -3,8 +3,9 @@
  * The browser bridge's startup listeners (docs/spec/browser-bridge.md, Hop D, Page side
  * and Desktop endpoint). They ship in the shell bundle, so they check envelopes by hand
  * instead of loading the protocol package: same window, same origin, the marker,
- * `to-page`. The window listener answers the content script's `ext_ready` itself and loads
- * the bridge on any other envelope; the desktop one loads it on the app's first mail.
+ * `to-page`. The window listener answers the content script's `ext_ready` itself, hands the
+ * agent host's `agent_*` envelopes to the extension's agent host (docs/spec/ai-acp.md) and
+ * loads the bridge on any other envelope; the desktop one loads it on the app's first mail.
  */
 import type { DesktopBridgeChannel } from '@gladoffice/platform'
 
@@ -25,6 +26,18 @@ interface ListenerWindow {
 /** The loaded bridge's entry for envelopes. */
 export type DeliverEnvelope = (event: ListenerEvent) => void
 
+let extensionReady = false
+let agentEnvelopes: DeliverEnvelope | undefined
+/** Whether the extension's content script said `ext_ready` on this page. */
+export const extensionSaidReady = (): boolean => extensionReady
+/**
+ * Hand the `agent_*` envelopes to `deliver` from now on (the extension's agent host,
+ * agent-host-extension.ts); they never load the bridge. Undefined drops them again.
+ */
+export function receiveAgentEnvelopes(deliver: DeliverEnvelope | undefined): void {
+  agentEnvelopes = deliver
+}
+
 /**
  * Announce `page_ready` and listen; `load` starts the bridge once and answers its entry.
  * Envelopes that arrive while it loads are queued; if it fails, the next envelope tries again.
@@ -42,7 +55,12 @@ export function listenForBridge(win: ListenerWindow, load: () => Promise<Deliver
     const data = event.data as { [PAGE_MARK]?: unknown; dir?: unknown; msg?: unknown } | null
     if (!data || typeof data !== 'object' || data[PAGE_MARK] !== 1 || data.dir !== 'to-page') return
     const msg = data.msg as { type?: unknown } | null
-    if (msg && typeof msg === 'object' && msg.type === 'ext_ready') return announce()
+    const type = msg && typeof msg === 'object' ? msg.type : undefined
+    if (type === 'ext_ready') {
+      extensionReady = true
+      return announce()
+    }
+    if (typeof type === 'string' && type.startsWith('agent_')) return agentEnvelopes?.(event)
     if (deliver) return deliver(event)
     if (queued) return void queued.push(event)
     queued = [event]

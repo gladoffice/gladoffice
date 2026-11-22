@@ -5,14 +5,14 @@
  * repeats the agent's error text: a failure is one of a few fixed problems.
  */
 
-export const ACP_PROTOCOL_VERSION = 1
+const ACP_PROTOCOL_VERSION = 1
 /** How long `initialize` may take before the start counts as failed. */
-export const INITIALIZE_MS = 30_000
+const INITIALIZE_MS = 30_000
 /** ACP's "authentication required". */
 const AUTH_REQUIRED = -32000
 const METHOD_NOT_FOUND = -32601
 
-export type AcpClientProblem = 'start' | 'login' | 'protocol' | 'exited'
+type AcpClientProblem = 'start' | 'login' | 'protocol' | 'exited'
 const MESSAGES: Readonly<Record<AcpClientProblem, string>> = {
   start: 'The agent did not start.',
   login: 'The agent needs a login.',
@@ -52,7 +52,7 @@ export interface AcpPermissionRequest {
 export type AcpPermissionOutcome =
   { outcome: 'selected'; optionId: string } | { outcome: 'cancelled' }
 
-export interface AcpClientOptions {
+interface AcpClientOptions {
   /** Writes one JSON-RPC message (its JSON text, no newline) to the agent. */
   send(line: string): void
   /** A `session/update` notification's `sessionId` and `update`. */

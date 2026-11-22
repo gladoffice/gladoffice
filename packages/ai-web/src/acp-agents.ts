@@ -5,9 +5,9 @@
  * install and login lines are commands the user runs, never inside a translated string.
  */
 
-export type AcpAgentId = 'codex' | 'copilot' | 'cursor' | 'opencode' | 'kimi' | 'custom'
+type AcpAgentId = 'codex' | 'copilot' | 'cursor' | 'opencode' | 'kimi' | 'custom'
 
-export interface AcpAgent {
+interface AcpAgent {
   id: AcpAgentId
   name: string
   /** The program and its arguments; empty for the custom agent (the user types it). */

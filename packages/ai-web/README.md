@@ -13,6 +13,13 @@ normalized tool calls and Gemini thought signatures. The initial implementation
 buffers each provider turn and emits the completed result; it does not claim token-by-token streaming.
 The legacy bridge retains editor tool-loop compatibility without importing a native transport.
 
+**Local agent (ACP)** (docs/spec/ai-acp.md): `acp-agents.ts` (the static agent list and
+`splitCommandLine`), `acp-client.ts` (our own ACP JSON-RPC client over an `AgentHost`),
+`acp-session.ts` (`createAcpSession`, an `AgentSession` on the user's agent, exported from
+the main entry) and `acp-settings.ts` (the settings' Status line). `mountAiPanel` takes
+`agentHost` for the probe. Tests: `tests/acp-*.test.ts`, with a test-only Node agent host
+(`tests/acp-node-host.ts`) running `e2e/fixtures/acp/fake-acp-agent.mjs`.
+
 ## Storage and security
 
 - Keys start in page memory, shared with same-origin editor frames through the

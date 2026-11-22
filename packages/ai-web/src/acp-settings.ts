@@ -10,11 +10,11 @@ import { acpAgent, agentCommand } from './acp-agents'
 import type { AiPanelKey } from './locales/en'
 
 /** Where the extension and connector are explained (opened in a new tab). */
-export const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
+const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
 /** The command that installs the connector (the browser's native host, the `gladoffice` program). */
-export const SETUP_COMMAND = 'npx gladoffice setup'
+const SETUP_COMMAND = 'npx gladoffice setup'
 
-export type AcpStatus =
+type AcpStatus =
   | { kind: 'none' }
   | { kind: 'found'; path: string }
   | { kind: 'missing'; install: string | null; login: readonly string[] | null }
@@ -25,12 +25,13 @@ export type AcpStatus =
 
 /** Look up the chosen agent's program; `web` names what is missing without a host. */
 export async function probeAcpAgent(
-  host: AgentHost | undefined,
+  find: (() => AgentHost | undefined | Promise<AgentHost | undefined>) | undefined,
   agentId: string,
   custom: string,
   web: boolean,
 ): Promise<AcpStatus> {
   const missingHost: AcpStatus = { kind: web ? 'no-extension' : 'no-connector' }
+  const host = await Promise.resolve(find?.()).catch(() => undefined)
   if (!host) return missingHost
   const command = agentCommand(agentId, custom)
   if (!command) return { kind: 'none' }

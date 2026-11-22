@@ -11,18 +11,18 @@ afterEach(() => {
 /** A client on the real fake agent, started through the test host. */
 async function fakeAgent(args: string[] = []) {
   const updates: { sessionId: string; update: Record<string, unknown> }[] = []
-  let client!: AcpClient
-  const host = nodeAgentHost()
-  const handle = await host.start('fake', args, (event) =>
-    event.type === 'line' ? client.receive(event.line) : client.close(),
-  )
-  stops.push(() => handle.stop())
-  client = createAcpClient({
-    send: handle.send,
+  let send: (line: string) => void = () => {}
+  const client: AcpClient = createAcpClient({
+    send: (line) => send(line),
     onUpdate: (sessionId, update) => updates.push({ sessionId, update }),
     onPermission: async () => ({ outcome: 'cancelled' }),
     version: '1.2.3',
   })
+  const handle = await nodeAgentHost().start('fake', args, (event) =>
+    event.type === 'line' ? client.receive(event.line) : client.close(),
+  )
+  send = handle.send
+  stops.push(() => handle.stop())
   return { client, updates }
 }
 const said = (updates: { update: Record<string, unknown> }[]) =>
