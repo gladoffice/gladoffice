@@ -108,6 +108,9 @@ for (const card of cards) {
     await file.focus()
     for (let i = 0; i < 3 && (await focusPlace(page)) === 'editor'; i++)
       await page.keyboard.press('Shift+Tab')
+    // Sheets' grid takes Shift+Tab (the previous cell) once it has the focus: F6 is its way out
+    if (card.id === 'sheets' && (await focusPlace(page)) === 'editor')
+      await page.keyboard.press('F6')
     expect(await focusPlace(page)).not.toBe('editor')
     // deep in the editor (a surface that keeps Tab for itself included), F6 is the way out
     await file.focus()
