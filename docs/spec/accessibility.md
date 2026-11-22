@@ -82,6 +82,13 @@ content` (`apps/web/tests/skip-link.test.ts`).
   pointer shortcut beside Delete and the tab menu, `aria-hidden`); a slide or page thumbnail's
   Duplicate, Hide and Delete sit beside the thumbnail's button, not inside it; a video scene's
   button sits beside its transition and length controls.
+- Univer's own controls in Sheets that Univer leaves unnamed are named from the Sheets chrome,
+  in the interface language, again whenever Univer remounts: the Name Box, its defined names
+  list (a named button), Add sheet, the sheet list (its menu ARIA on its button, not on the
+  `<div>` around it), the gridlines toggle and the progress bar's Cancel
+  (`apps/sheets/src/chrome/univer-names.ts`). Acceptance: `get names and roles, and the sheet
+list menu ARIA moves to its button`, `names them again when Univer remounts or opens the
+menu` (`apps/sheets/tests/univer-names.test.ts`).
 - A value a button shows is in its name: the zoom percentage is "Zoom level 100%" (WCAG 2.5.3,
   Label in Name).
 - Dialogs are `<dialog>` with an accessible name (`aria-labelledby` its heading, or
