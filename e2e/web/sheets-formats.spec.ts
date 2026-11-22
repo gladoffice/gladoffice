@@ -111,13 +111,26 @@ test('a CSV longer than a sheet opens its first 1,048,576 rows and says so', asy
   const path = testInfo.outputPath('long.csv')
   await writeFile(path, '1\n'.repeat(1_048_576 + 5))
   const frame = await openSheet(page, path)
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        ((window as Window & { __errorToasts?: string[] }).__errorToasts ?? []).join('\n'),
-      ),
+  // the record, and any error toast still shown in a frame (Firefox gives the record nothing
+  // from a frame its init scripts do not reach)
+  const errorToasts = async () => {
+    const shown = await Promise.all(
+      page
+        .frames()
+        .map((f) =>
+          f
+            .evaluate(() =>
+              [...document.querySelectorAll('.app-toast.error')].map((t) => t.textContent ?? ''),
+            )
+            .catch(() => []),
+        ),
     )
-    .toContain('Only part of this file was opened')
+    const record = await page.evaluate(
+      () => (window as Window & { __errorToasts?: string[] }).__errorToasts ?? [],
+    )
+    return [...record, ...shown.flat()].join('\n')
+  }
+  await expect.poll(errorToasts).toContain('Only part of this file was opened')
   await expect(frame.locator('.status-msg')).toContainText('1,048,576 rows available')
   expect(await rowCount(frame)).toBeGreaterThanOrEqual(1_048_576)
   await expect.poll(() => cell(frame, 'A1')).toBe(1)
