@@ -17,7 +17,7 @@ afterEach(() => document.body.replaceChildren())
 function univer() {
   document.body.innerHTML = `<div id="univer-container">
     <div data-u-comp="defined-name"><input type="text" value="A1"><a type="button" aria-haspopup="dialog" aria-expanded="false"></a></div>
-    <div><div class="univer-hidden"><span></span><div><div class="univer-bg-primary-600"></div></div><button type="button"></button></div></div>
+    <div><div class="univer-hidden"><span class="univer-truncate"></span><div><div class="univer-bg-primary-600"></div></div><button type="button"></button></div></div>
     <button data-u-comp="sheet-bar-append-button"></button>
     <div type="button" data-slot="dropdown-menu-trigger" aria-haspopup="menu" aria-expanded="false"><button></button></div>
     <span><button type="button" data-u-command="sheet.command.toggle-gridlines"></button></span>

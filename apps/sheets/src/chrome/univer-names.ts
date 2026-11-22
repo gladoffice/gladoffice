@@ -45,13 +45,12 @@ export function nameUniverControls(root: ParentNode, names: UniverNames): void {
     'button[data-u-command="sheet.command.toggle-gridlines"]',
   ))
     set(toggle, 'aria-label', names.gridlines)
-  // the progress bar's close button (an icon)
-  for (const bar of root.querySelectorAll('.univer-bg-primary-600'))
-    set(
-      bar.parentElement?.parentElement?.querySelector('button:not([aria-label])'),
-      'aria-label',
-      names.cancel,
-    )
+  // the progress bar's close button (an icon), right after the bar's track
+  for (const fill of root.querySelectorAll('.univer-bg-primary-600')) {
+    const next = fill.parentElement?.nextElementSibling
+    if (next?.tagName === 'BUTTON' && next.parentElement?.querySelector('.univer-truncate'))
+      set(next, 'aria-label', names.cancel)
+  }
 }
 
 export function installUniverNames(names: () => UniverNames): () => void {
