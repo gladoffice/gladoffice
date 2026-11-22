@@ -572,6 +572,32 @@
       "changes": "Exact native colored Open Peeps medic. Cut the real sleeve, wrist, pelvis, trouser and shoe contours at the physical limb joints. Supported with same native material, one global uniform fit, true rigid sole grounding. Original mouth/eyes, face covering, straps, glasses and separate medical equipment retained where present. Palette: outline = Mono/01-Ink #000000; skin = Skin/04 #AE5D29; secondary = Chromatic/07-lavender #8FA7DF; primary = Chromatic/06-sky #9FD8E5; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-medic-3-open-peeps"
     },
+    "people-masked-clinician-wearing-stethoscope-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-5.svg"
+      ],
+      "batch": "RG2-D04b",
+      "changes": "Articulated original doctor-nurse-01 body and original distinct head. Retained genuine source cardigan, native hand visibility, cuffs, pocket, buttons, stethoscope and shoe-cover details. Repaired far cuff black ink without changing closure opacity and kept source palette. No unrelated assets or original poses changed.",
+      "delivered": "people-peep-medic-5-open-peeps"
+    },
+    "people-masked-clinician-with-surgical-cap-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-7.svg"
+      ],
+      "batch": "RG2-D04b",
+      "changes": "Articulated original doctor-nurse-01 body and original distinct head. Retained genuine source cardigan, native hand visibility, cuffs, pocket, buttons, stethoscope and shoe-cover details. Repaired far cuff black ink without changing closure opacity and kept source palette. No unrelated assets or original poses changed.",
+      "delivered": "people-peep-medic-7-open-peeps"
+    },
     "people-masked-cyclist-with-pink-bicycle-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -584,6 +610,19 @@
       "batch": "RG2-D03",
       "changes": "Rigged separately at structural axle, crank, seat, actual limb, pedal and grip junctions. Source arc/rim/spoke art is wheel-owned; the real rear guard and front fender are frame-owned. Previously hidden parts of the real tyre contours are closed with short tangents without an ideal circular substitute. One approximately 2.08-degree uniform scene registration seats both native tyres at y=940 in neutral. Separate actual native sky bandana has a rotatable/removable named head child, with black beneath. Permanent opaque medical mask retains actual straps and blue/black source controls. Fully occluded original mouth and teeth paint under the permanent mask is not emitted. Exact source pigments: ink #000000, skin #AE5D29, jacket #78E185, bike frame #EC7495, white #FFFFFF, medical mask #9DDADB, independent bandana #9FD8E5. The apparel base/shade retains both literal colors (L* 83.139 and 82.988). Official supplied names: Mono/01-Ink #000000; Skin/04 #AE5D29; Chromatic/04-Green #78E185; Chromatic/00-white #FFFFFF; Chromatic/10-pink #EC7495; Chromatic/05-teal #9DDADB; Chromatic/06-sky #9FD8E5.",
       "delivered": "people-peep-mask-sitting-3-open-peeps"
+    },
+    "people-masked-medic-in-lavender-scrubs-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-1.svg"
+      ],
+      "batch": "RG2-D04b",
+      "changes": "Articulated original body with independently preserved original mask/skin, cuffs, shoes and original waist arc.",
+      "delivered": "people-peep-medic-1-open-peeps"
     },
     "people-masked-person-in-polka-dot-blouse-open-peeps": {
       "style": "open-peeps",
@@ -688,6 +727,19 @@
       "batch": "RG2-D03",
       "changes": "Cut and rigidly aligned the actual source Bézier outlines at shoulders, elbows, wrists, pelvis, knees and ankles. Preserved original upright head/face, hair and footwear motifs. Matching anatomically measured layered skin/fabric/ink caps tuck into actual neighbor contours. No native contour length scales except one common fit. Detached whole segments rotate relative to source (positive clockwise): upper-arm-r -6.34°, forearm-r 16.07°, hand-r 19.87°, upper-arm-l -1.90°, forearm-l -2.24°, hand-l 0.12°, thigh-r 3.24°, shin-r -19.20°, foot-r -46.00°, thigh-l 3.32°, shin-l -4.04°, foot-l -7.00°. Palette: outline = Mono/01-Ink #000000; skin = Skin/03 #D08B5B; primary = Chromatic/04-Green #78E185; secondary = Mono/01-Ink #000000; light = Chromatic/00-white #FFFFFF; accessory = Chromatic/05-teal #9DDADB.",
       "delivered": "people-peep-mask-standing-1-open-peeps"
+    },
+    "people-medic-with-stethoscope-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-4.svg"
+      ],
+      "batch": "RG2-D04b",
+      "changes": "Articulated original doctor-nurse-01 body and original distinct head. Retained genuine source cardigan, native hand visibility, cuffs, pocket, buttons, stethoscope and shoe-cover details. Repaired far cuff black ink without changing closure opacity and kept source palette. No unrelated assets or original poses changed.",
+      "delivered": "people-peep-medic-4-open-peeps"
     },
     "people-medic-with-teal-respirator-open-peeps": {
       "style": "open-peeps",
@@ -1154,6 +1206,19 @@
       "batch": "RG2-D03",
       "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: secondary = Mono/01-Ink #000000; outline = Mono/01-Ink #000000; skin = Skin/01 #FFDBB4; primary = Chromatic/06-sky #9FD8E5; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-02-open-peeps"
+    },
+    "people-shielded-medic-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-2.svg"
+      ],
+      "batch": "RG2-D04b",
+      "changes": "Articulated authorized original figure; native static opacity, original skin/shield and mask, wrist join, shoe line and fold detail retained.",
+      "delivered": "people-peep-medic-2-open-peeps"
     },
     "people-sitter-in-knitted-cap-open-peeps": {
       "style": "open-peeps",
