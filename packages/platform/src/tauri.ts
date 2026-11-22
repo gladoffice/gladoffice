@@ -451,7 +451,7 @@ export const tauriAgentHost: AgentHost = {
       started = await invoke('agent_start', { command, args, channel: channel.arg })
     } catch (error) {
       channel.close()
-      throw new Error(error === 'not-found' ? 'not-found' : 'failed')
+      throw new Error(error === 'not-found' ? 'not-found' : 'failed', { cause: error })
     }
     const { agent } = started
     // after the caller's await has resumed
