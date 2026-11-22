@@ -81,6 +81,10 @@ const pictographs = [
   // number format boxes, SVG Vector's paint buttons (the colour's code and opacity)
   '.select-like',
   '.paint-trigger',
+  // a template card shows the template itself, its own text included (document content); its
+  // name is the template's title
+  '.template-card',
+  '.strip-item a',
 ]
 
 /**
