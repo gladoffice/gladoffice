@@ -621,3 +621,49 @@ test('import puts a set-style name in sentence case and keeps proper nouns', asy
   assert.deepEqual(mine.added, [PERSON])
   assert.equal(readBundle(out, 'people--flat-cut').assets[PERSON], own)
 })
+
+test('import tags the covid-19 figures mask and medical', async () => {
+  const figure = (subject, tags, file) => {
+    const p = setPerson('open-peeps', 'open-peeps', subject)
+    return {
+      ...p,
+      text: withMeta(p.text, (m) => (m.tags = tags)),
+      record: { ...p.record, source_files: [file] },
+    }
+  }
+  const nurse = figure(
+    'nurse',
+    ['person', 'medical', 'masked'],
+    'Templates/covid-19/SVG/doc-nurse-3.svg',
+  )
+  const full = figure(
+    'full',
+    ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+    'Templates/covid-19/SVG/doc-nurse-6.svg',
+  )
+  const plain = figure(
+    'plain',
+    ['person', 'blazer', 'bun'],
+    'Templates/Standing/peep-standing-5.svg',
+  )
+  const { root, file } = setDelivery([nurse, full, plain])
+  const out = newOut()
+  const result = await run({
+    approved: [nurse.id, full.id, plain.id],
+    from: [root],
+    provenance: [file],
+    out,
+  })
+  assert.deepEqual(result.added, [nurse.id, plain.id])
+  assert.match(result.refused[0]?.reasons.join('\n') ?? '', /\[tags\]/)
+  const tags = Object.fromEntries(readIndex(out).assets.map((a) => [a.id, a.tags]))
+  assert.deepEqual(tags[nurse.id], ['person', 'medical', 'masked', 'mask'])
+  assert.deepEqual(tags[plain.id], ['person', 'blazer', 'bun'])
+  assert.equal(
+    readBundle(out, 'people--open-peeps').assets[nurse.id],
+    nurse.text.replace(
+      '"tags":["person","medical","masked"]',
+      '"tags":["person","medical","masked","mask"]',
+    ),
+  )
+})

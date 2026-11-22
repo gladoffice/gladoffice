@@ -241,6 +241,9 @@ export function sentenceCase(name) {
   })
 }
 
+/** The tags of the Open Peeps covid-19 figures (owner decision, 2026-11-22) */
+const COVID_TAGS = ['mask', 'medical']
+
 /** A delivered id with a source number in its subject (`people-standing-02-humaaans`) */
 const isNumbered = (id) => /(^|-)\d+(-|$)/.test(id)
 
@@ -370,6 +373,34 @@ export async function importAssets({
       if (check.errors.length) {
         refuse(delivered, checkErrors(check))
         continue
+      }
+    }
+    // the Open Peeps covid-19 figures are tagged mask and medical (section 14)
+    const covid =
+      check.meta?.style === 'open-peeps' &&
+      (records.get(delivered)?.source_files ?? []).some((f) => /^Templates\/covid-19\//.test(f))
+    if (covid) {
+      const was = check.meta.tags
+      const tags = [...was, ...COVID_TAGS.filter((tag) => !was.includes(tag))]
+      const from = `"tags":${JSON.stringify(was)}`
+      const reasons =
+        tags.length > 8
+          ? [`[tags]: ${tags.join(', ')} are more than 8 tags`]
+          : text.split(from).length !== 2
+            ? [`[tags]: the metadata does not hold ${from} once`]
+            : null
+      if (reasons) {
+        refuse(delivered, reasons)
+        continue
+      }
+      if (tags.length !== was.length) {
+        text = text.replace(from, () => `"tags":${JSON.stringify(tags)}`)
+        log(`tags of ${delivered}: + ${tags.slice(was.length).join(', ')}`)
+        check = checkAsset(text, source)
+        if (check.errors.length) {
+          refuse(delivered, checkErrors(check))
+          continue
+        }
       }
     }
     // a numbered set-style id is renamed from the asset's name (section 14)
