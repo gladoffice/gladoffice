@@ -167,9 +167,15 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   )
   // without a set, one worker, no shard, the named spec files only
   assert.doesNotMatch(serial, /GLADOFFICE_E2E_SET|--shard/)
-  assert.match(serial, /--project=\$\{\{ matrix\.target\.browser \}\}/)
-  assert.match(serial, /--workers=1/)
   for (const spec of LOAD_SENSITIVE) assert.match(serial, new RegExp(`e2e/web/${spec}`))
+  const csv =
+    serial
+      .split('      - name: Sheets 40 MB CSV round trip (serial)\n')[1]
+      ?.split(/^ {6}- name:/m)[0] ?? ''
+  assert.match(csv, /--project=\$\{\{ matrix\.target\.browser \}\}/)
+  assert.match(csv, /--workers=1/)
+  assert.deepEqual(csv.match(/e2e\/web\/[^\s]+\.spec\.ts/g), ['e2e/web/sheets-large-csv.spec.ts'])
+  assert.doesNotMatch(csv, /vite preview/)
 })
 
 test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and the load-sensitive specs on Linux only', () => {

@@ -207,21 +207,22 @@ or lite record. A product change outside those paths needs full or lite again.
 A spec whose time budget fails when the machine is busy goes on `LOAD_SENSITIVE` in
 `e2e/web/ci-specs.ts`, with the reason and the date, and is named in the `load-sensitive`
 job of `release-suite.yml`. The `full` set's shards leave it out; that job runs it alone
-after them. The push tier is unchanged: such a spec is also `SLOW` (over a minute), so the
-push set leaves it out anyway. The first one is `sheets-large-csv.spec.ts` (owner decision,
-2026-11-18): the 40 MB CSV's save stops after 60 s without progress
-(`apps/sheets/src/web/bridge.ts`), and Playwright's slow Firefox WebAssembly reaches that
-under load. The limit, the timeouts and the browsers it runs in stay as they are; the spec
-gets a quiet machine instead. Acceptance: `the full set leaves out the load-sensitive specs,
+after them. These specs are also `SLOW` (over a minute), which keeps them out of the push
+set. The **Sheets 40 MB CSV round trip (serial)** step runs only
+`sheets-large-csv.spec.ts` with one worker, after the preview is ready. The round-trip
+budget is 90 s (270 s under Playwright Firefox). When the machine is busy, Firefox's
+WebAssembly can also hit the Sheets save's 60 s no-progress limit
+(`apps/sheets/src/web/bridge.ts`). Acceptance: `the full set leaves out the load-sensitive specs,
 and a serial job runs each alone after the shards` (`tools/tests/e2e-ci-specs.test.mjs`).
 
-Locally, run one alone, with nothing else building or testing on the machine (the E2E lock
-keeps other runs out):
+Locally, finish the parallel run with `GLADOFFICE_E2E_SET=full` first. With the same preview
+still running, wait for other builds and tests on the machine to finish, then run the CSV
+spec on its own with one browser and one worker:
 
 ```bash
 TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock \
-  bunx playwright test -c e2e/web/playwright.config.ts e2e/web/sheets-large-csv.spec.ts \
-  --project=firefox --workers=1
+  env -u GLADOFFICE_E2E_SET bunx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/sheets-large-csv.spec.ts --project=chromium --workers=1
 ```
 
 ## Release gate
@@ -364,7 +365,7 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=h
 
 # Release suite (full or lite): the same build without GLADOFFICE_SPARSE_BUILD, then
 # GLADOFFICE_E2E_SET=full with each --project (lite: all three; the platforms' own engines
-# run on GitHub only); the load-sensitive specs alone (Release suites › Load-sensitive specs);
+# run on GitHub only); after the shards, run the CSV spec on its own (Load-sensitive specs);
 # the site modes and the render harness (docs/testing/e2e.md); the visual diff (its spec's
 # header); the sweep (full only):
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
