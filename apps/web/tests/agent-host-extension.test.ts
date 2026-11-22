@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentHost, AgentHostEvent } from '@gladoffice/platform'
 import {
   createExtensionAgentHost,
-  heldAgentHost,
+  panelAgentHost,
   panelAgentWelcome,
   PROBE_MS,
 } from '../src/agent-host-extension'
@@ -151,7 +151,7 @@ describe('extension agent host', () => {
         return { cwd: '/w', mcp: null, send() {}, stop() {} }
       },
     }
-    const host = heldAgentHost(inner)
+    const host = panelAgentHost(inner)!
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
     const first = await host.start('a', [], () => {})
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(true)
@@ -162,10 +162,10 @@ describe('extension agent host', () => {
     await host.start('a', [], () => {})
     exit({ type: 'exit', code: 0, reason: 'exited' })
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
-    const failing = heldAgentHost({
+    const failing = panelAgentHost({
       ...inner,
       start: async () => Promise.reject(new Error('failed')),
-    })
+    })!
     await expect(failing.start('a', [], () => {})).rejects.toThrow('failed')
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
   })

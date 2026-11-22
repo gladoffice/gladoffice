@@ -159,7 +159,7 @@ export const panelAgentWelcome = (name: string): boolean =>
   name === AGENT_PANEL_CLIENT && panelAgents > 0
 
 /** `host`, counting the agents it runs for `panelAgentWelcome`. */
-export function heldAgentHost(host: AgentHost): AgentHost {
+function heldAgentHost(host: AgentHost): AgentHost {
   return {
     probe: (commands) => host.probe(commands),
     async start(command, args, onEvent) {
@@ -187,4 +187,10 @@ export function heldAgentHost(host: AgentHost): AgentHost {
       }
     },
   }
+}
+
+/** The AI panel's agent host: the desktop app's, else the extension's, counted for `panelAgentWelcome`. */
+export function panelAgentHost(desktop: AgentHost | undefined): AgentHost | undefined {
+  const host = desktop ?? extensionAgentHost()
+  return host && heldAgentHost(host)
 }

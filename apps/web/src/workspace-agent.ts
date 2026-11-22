@@ -136,17 +136,14 @@ export function createWorkspaceAgentMount(options: {
   /** A local agent's session: no attachments (the composer hides them) and no Docs writer. */
   function createLocalSession(): Promise<void> {
     return Promise.all([import('@gladoffice/ai-web'), import('./page-bridge')]).then(
-      ([{ createAcpSession }, { extensionAgentHost, heldAgentHost }]) => {
+      ([{ createAcpSession }, { panelAgentHost }]) => {
         if (disposed || !options.alive() || !ready) return
         local = true
         session = createAcpSession({
           sessionId: options.sessionId,
           surface: client.surface,
           // the desktop app's host, else the browser extension's
-          host: () => {
-            const host = platform.agentHost ?? extensionAgentHost()
-            return host && heldAgentHost(host)
-          },
+          host: () => panelAgentHost(platform.agentHost),
           version: version.slice(0, 64),
           ...(options.tab ? { tab: options.tab } : {}),
           ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),

@@ -19,7 +19,7 @@ function scriptDir(): string {
 }
 
 /** packages/cli (or the installed package root): the parent of `src/` or `dist/`. */
-export function packageRoot(): string {
+function packageRoot(): string {
   return resolve(scriptDir(), '..')
 }
 

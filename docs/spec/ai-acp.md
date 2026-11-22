@@ -208,6 +208,13 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   it changes), with no attachment registry (so the composer offers none) and no Docs
   writer; the host is `platform.agentHost`, else the extension's. `createAcpSession` loads
   with the settings dialog's chunk (`@gladoffice/ai-web`).
+- **Features that call a provider directly** (an editor tool's decisions, `decide`;
+  the artboard's one-shot Ask AI and Describe a design; the Docs writer) have no
+  provider endpoint with a local agent. Decisions answer nothing, as without a provider,
+  so the agent's tool calls through `live_tab_execute` still run
+  (`packages/artboard/src/agent/surface.ts`); the one-shot requests answer "Choose a
+  supported AI provider" without sending anything. Whether those controls should hide
+  for a local agent is an owner decision (TODO.md).
 
 ## Settings
 

@@ -29,7 +29,7 @@ export interface McpCommand {
   args: string[]
 }
 
-export interface AgentHostOptions {
+interface AgentHostOptions {
   /** Sends a message toward the browser (it carries the page's `pageId`). */
   send(msg: BridgeMessage): void
   /** The host's environment: the PATH to search, passed on to agents unchanged. */
@@ -45,7 +45,7 @@ export interface AgentHostOptions {
   platform?: NodeJS.Platform
 }
 
-export interface AgentHost {
+interface AgentHost {
   /** A page's `agent_probe`, `agent_start`, `agent_line` or `agent_stop`. */
   handle(msg: AgentMessage): void
   /** Stops every agent; resolves once all have ended. */
