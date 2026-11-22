@@ -56,7 +56,8 @@ async function expectFrame(dialog: Locator) {
   expect(Math.round(m.bottom)).toBe(20)
   expect(m.titleSize).toBe('15px')
   expect(m.titleWeight).toBe('600')
-  expect(m.close).toEqual([28, 28])
+  // WebKit at a 2x device scale lays the close button out at 27.999996 px
+  expect(m.close.map(Math.round)).toEqual([28, 28])
   expect(m.closeAfterTitle).toBe(true)
   expect(Math.round(m.closeEnd)).toBe(-6)
   expect(Math.abs(m.actionsEnd)).toBeLessThan(1)
