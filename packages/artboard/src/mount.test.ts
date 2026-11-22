@@ -185,7 +185,6 @@ describe('mountEditor', () => {
       'Save',
       'Save As…',
       'Rename…',
-      'Version history…',
       'Export design',
       'Print…',
       'Resize design',

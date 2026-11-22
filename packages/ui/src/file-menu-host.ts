@@ -22,6 +22,11 @@ export interface FileMenuOffer {
   newFrom?: 'asset' | 'imageLibrary'
   /** the editors of the document's format, when more than one opens it */
   openWith: FileMenuChoice[]
+  /**
+   * File › Version history… in the interface language, for a tab that saves its file
+   * (docs/spec/version-history.md); the shell's word, so the File menu holds no string of it
+   */
+  versionHistory?: string
 }
 
 declare global {

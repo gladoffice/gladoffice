@@ -210,6 +210,8 @@ export function fileMenuState(
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],
+    // a viewer never saves its file: no versions (docs/spec/version-history.md)
+    ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
   }
 }
 

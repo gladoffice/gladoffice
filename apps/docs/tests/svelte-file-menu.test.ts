@@ -232,7 +232,7 @@ it('File starts with New, and New from template in the template editors', async 
   listen('gladoffice-new-request')
   listen('gladoffice-new-template-request')
   let menu = await openMenu()
-  expect(menu.labels()).toEqual(['New', 'Open…', 'Save', 'Save As…', 'Rename…', 'Version history…'])
+  expect(menu.labels()).toEqual(['New', 'Open…', 'Save', 'Save As…', 'Rename…'])
   menu.item('New').click()
   await tick()
   expect(requests).toEqual(['gladoffice-new-request:null'])

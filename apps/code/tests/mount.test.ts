@@ -139,7 +139,6 @@ describe('Code & Text editor', () => {
       'Save',
       'Save',
       'Rename…',
-      'Version',
       'Export',
       'Export',
       'Print…',

@@ -1973,7 +1973,8 @@ menus (`src/editor/menu-rows.ts` with the Feather row; the four buttons draw at 
 rows load when the bar is first pointed at or focused, or a menu opens, and a menu opened
 before they arrive shows them when they do), the options of the editor's own tools other
 than the brush, the eraser and the smudge (`src/editor/ToolOptions.svelte`, when one is
-first chosen; the brush, the first tool, keeps its options in the first paint) and the
+first chosen, the Text tool's font list with them; the brush, the first tool, keeps its
+options in the first paint) and the
 decoders and encoders (`src/codec.ts`: a new image draws without them; an opened file, a
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP

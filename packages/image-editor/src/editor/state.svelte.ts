@@ -3,7 +3,6 @@
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
-import { fontFamiliesFor } from '@gladoffice/ui/font-list'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
@@ -97,7 +96,6 @@ export class EditorState {
   /** bumps whenever the document changes, so the template reads fresh values */
   version = $state(0)
   selectionVersion = $state(0)
-  fonts = $derived(fontFamiliesFor(this.code))
 
   root = $state<HTMLDivElement>()
   viewport = $state<HTMLDivElement>()

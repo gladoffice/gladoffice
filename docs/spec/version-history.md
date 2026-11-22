@@ -60,11 +60,16 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 ## The File menu row
 
 - **Version history…** in every editor's File menu, after Rename… (the shared File menu; a
-  viewer's menu has none: a viewer never saves its file). `data-command="file-menu.versionHistory"`,
+  viewer's menu has none: a viewer never saves its file). `data-command="file-menu.versions"`,
   so command search lists and reveals it like every File menu row (command-search.md).
 - It sends `gladoffice-version-history-request`; an editor frame forwards it to the shell as the
   command `version-history`, an editor in the page reaches the shell's listener, as Rename… does
   (shell.md, New and Open with).
+- The shell names the row: its File menu offer (`file-menu`, `gladofficeFileMenu.versionHistory`,
+  the shell key `versionHistoryMenu` in the interface language) carries the label for every tab
+  but a viewer's, and a File menu shows the row only when offered. So the `FileMenu` chunk that
+  every editor's first open loads holds no string of it (the picture editor's first open is at
+  its cap; quality.md, Budgets), and its translations live with the shell's.
 
 ## The dialog
 
@@ -104,14 +109,16 @@ history**, the × in the header.
   in `apps/web/config/shared-helpers.ts`), loaded by the first save of the session (to record)
   or the first Version history… (to show). It is in neither the initial shell nor any editor's
   first open: `node tools/check-web-build.mjs` checks it (`versionHistoryErrors`).
-- The File menu row adds one label to the `FileMenu` chunk the editors open with.
+- The File menu row adds only its code to the `FileMenu` chunk the editors open with; its label
+  comes with the shell's offer.
 
 ## Strings
 
 English in the source dictionaries, other languages English until translated (i18n.md,
-Translation process). Shell (`apps/web/src/i18n/en.ts`): `versionHistory`, `versionsNone`,
-`versionPreview`, `versionCompare`, `versionRestore`, `versionCopyName`, `versionsLoadFailed`,
-`versionKeepFailed`. File menu (`packages/ui/src/strings-file-menu.ts`): `versionHistory`.
+Translation process), all in the shell's dictionary (`apps/web/src/i18n/en.ts`):
+`versionHistoryMenu` (the File menu row), `versionHistory`, `versionsNone`, `versionPreview`,
+`versionCompare`, `versionRestore`, `versionCopyName`, `versionsLoadFailed`, `versionKeepFailed`,
+`versionMissing`.
 
 ## Acceptance (test names)
 

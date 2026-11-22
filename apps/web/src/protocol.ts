@@ -96,6 +96,7 @@ export type ShellToEditor =
       fromTemplate: boolean
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
+      versionHistory?: string
     }
   | { type: 'dispose' }
   /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */

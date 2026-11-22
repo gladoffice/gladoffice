@@ -699,6 +699,7 @@ export default {
   libraryUseNew: 'Novo',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
+  versionHistoryMenu: 'Version history…',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',

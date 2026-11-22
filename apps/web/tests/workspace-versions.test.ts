@@ -177,11 +177,14 @@ it('a failed version record is reported and the save still succeeds', async () =
 
 it('Version history in an editor in the page opens the dialog for the active tab', async () => {
   const tab = await mounted()
+  // the shell names the File menu row; a viewer is offered none
+  expect(workspace.fileMenuState(tab).versionHistory).toBe('versionHistoryMenu')
   contexts[0]!.request!('version-history')
   expect(f.ui.versionHistory).toBe(tab.id)
   // a viewer saves no versions: no dialog
   delete f.ui.versionHistory
-  await mounted('ebook', { ...source, id: 'book', name: 'Book.epub' })
+  const viewer = await mounted('ebook', { ...source, id: 'book', name: 'Book.epub' })
+  expect(workspace.fileMenuState(viewer).versionHistory).toBeUndefined()
   contexts[1]!.request!('version-history')
   expect(f.ui.versionHistory).toBeUndefined()
 })

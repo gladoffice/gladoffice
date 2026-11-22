@@ -303,6 +303,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         fromTemplate: data.fromTemplate,
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
+        ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {

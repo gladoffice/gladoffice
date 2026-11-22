@@ -173,14 +173,18 @@
           {
             label: labels.rename,
             command: 'file-menu.rename',
-            onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
+            onSelect: shellRequest('gladoffice-rename-request'),
           },
-          // the shell keeps a version per save (docs/spec/version-history.md)
-          {
-            label: labels.versionHistory,
-            command: 'file-menu.versionHistory',
-            onSelect: shellRequest('gladoffice-version-history-request'),
-          },
+          // the shell keeps a version per save and names the row (docs/spec/version-history.md)
+          ...(offer.versionHistory
+            ? [
+                {
+                  label: offer.versionHistory,
+                  command: 'file-menu.versions',
+                  onSelect: shellRequest('gladoffice-version-history-request'),
+                },
+              ]
+            : []),
         ]),
     ...extraItems,
   ]

@@ -51,6 +51,7 @@ it('New, New from template and Open with reach the shell from an editor frame', 
     channel.port1.postMessage({
       type: 'file-menu',
       fromTemplate: true,
+      versionHistory: 'Version history…',
       openWith: [
         { kind: 'code', label: 'Code & Text', current: true },
         { kind: 'docs', label: 'Document', current: false },
@@ -59,6 +60,7 @@ it('New, New from template and Open with reach the shell from an editor frame', 
     await vi.waitFor(() => expect(globalThis.gladofficeFileMenu?.fromTemplate).toBe(true))
     const offer = globalThis.gladofficeFileMenu!
     expect(offer.openWith.map((choice) => choice.kind)).toEqual(['code', 'docs'])
+    expect(offer.versionHistory).toBe('Version history…')
     // a browser keeps Ctrl+N: the key is the app's only
     expect(offer.app).toBe(false)
 

@@ -1548,6 +1548,29 @@
       "status": "covered"
     },
     {
+      "id": "file-menu.versions",
+      "label": "Version history…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/version-history.spec.ts › two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "packages/ui/tests/file-menu.test.ts › File lists Version history after Rename, except in a viewer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.version-history",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-versions.test.ts › Version history in an editor in the page opens the dialog for the active tab",
+        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame",
+        "e2e/web/version-history.spec.ts › two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.save",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
