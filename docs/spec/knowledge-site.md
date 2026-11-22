@@ -451,7 +451,12 @@ take the daily palette.
   without script); at 760 px and narrower the page's script closes all but the first, and
   opens a closed one when a jump link leads into it. `/knowledge`: the hub: a short
   introduction with the three ways in (apps, formats, conversions) and their counts in the
-  hero's right column, then the GladOffice intro, then the most common pages of each.
+  hero's right column, then the GladOffice intro, then the most common pages of each. The
+  hub's own sections (`hub.sections`) hold what works the same in every app and so has no app
+  page of its own: "Working across the apps" (opening, Commands, Version history, Settings and
+  the other shell features), "Using the keyboard" (the skip link, F6, Tab order, Escape, tab
+  lists; accessibility.md, Keyboard), "AI on your own coding agent" (the local ACP agent, off
+  until turned on outside the page; ai-acp.md) and "Built-in AI models" (2026-11-22).
 - Every page ends with the styles site's footer.
 - **Section headings** (design review, 2026-11-13): a section whose content is a grid or a
   diagram (features, steps, kept and changes, conversions, related) has its heading full width
