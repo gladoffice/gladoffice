@@ -52,6 +52,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                            |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                   |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                   |
+| [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks         |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                    |
 | [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                        |
 

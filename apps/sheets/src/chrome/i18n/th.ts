@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': 'ค้นหาจาก {count} ฟอนต์…',
   'No fonts match': 'ไม่พบฟอนต์ที่ตรงกัน',
   'Font family': 'ตระกูลฟอนต์',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

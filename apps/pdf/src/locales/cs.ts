@@ -180,6 +180,8 @@ export default {
   'panels.bookmarkDefault': 'Stránka {page}',
   'panels.bookmarkAdd': 'Přidat záložku pro aktuální stránku',
   'panels.bookmarkRename': 'Přejmenovat',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Odkazovat na aktuální stránku',
   'panels.bookmarkIndent': 'Zvětšit odsazení (podřadit předchozí záložce)',
   'panels.bookmarkOutdent': 'Zmenšit odsazení',

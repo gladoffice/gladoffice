@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': '{count}個のフォントを検索…',
   'No fonts match': '一致するフォントがありません',
   'Font family': 'フォント',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

@@ -105,7 +105,7 @@ test.describe('video timeline', () => {
     const scene = timeline.locator('[data-scene="0"]')
     await expect(scene).toHaveAttribute('aria-label', /1\.5 s/)
     // at the default zoom (80 px a second) 80 px is a second
-    await dragBy(page, scene.locator('[data-scene-edge]'), 80)
+    await dragBy(page, timeline.locator('[data-scene-edge]').first(), 80)
     await expect(scene).toHaveAttribute('aria-label', /2\.5 s/)
     await expect(timeline.locator('[data-clock]')).toContainText('/ 0:03.5')
   })

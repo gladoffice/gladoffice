@@ -339,7 +339,7 @@
           aria-busy={(!tab.mounted && !tab.failure) || tab.saving}
           tabindex={workspace.active === tab.id ? 0 : -1}
           title={tabTooltip(tab.title, tab.status, t(kindKey(tab.kind, tab.docKind)))}
-          aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
+          aria-keyshortcuts="Delete Control+Shift+ArrowLeft Control+Shift+ArrowRight"
           onpointerdown={(event) => pointerdown(event, tab)}
           onclick={(event) => {
             // the click that ends a drag is not a click
@@ -370,9 +370,8 @@
             ></span>{:else}<span class="dirty-dot" aria-label={t('unsavedChanges')}
             ></span>{/if}<span
             class="tab-close"
-            role="button"
-            tabindex="-1"
-            aria-label={t('closeTab', { name: tab.title })}>{@html trustedHtml(icon('close'))}</span
+            aria-hidden="true"
+            title={t('closeTab', { name: tab.title })}>{@html trustedHtml(icon('close'))}</span
           >{#if tab.download !== undefined}<span
               class="download-track tab-download"
               aria-hidden="true"

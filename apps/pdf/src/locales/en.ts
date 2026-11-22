@@ -179,6 +179,8 @@ export const en = {
   'panels.bookmarkDefault': 'Page {page}',
   'panels.bookmarkAdd': 'Add bookmark for the current page',
   'panels.bookmarkRename': 'Rename',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Point to the current page',
   'panels.bookmarkIndent': 'Indent (make child of the previous bookmark)',
   'panels.bookmarkOutdent': 'Outdent',

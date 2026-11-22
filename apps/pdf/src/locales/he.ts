@@ -179,6 +179,8 @@ export default {
   'panels.bookmarkDefault': 'עמוד {page}',
   'panels.bookmarkAdd': 'הוספת סימנייה לעמוד הנוכחי',
   'panels.bookmarkRename': 'שינוי שם',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'הצבע על העמוד הנוכחי',
   'panels.bookmarkIndent': 'הגדלת הזחה (הפיכה לצאצא של הסימנייה הקודמת)',
   'panels.bookmarkOutdent': 'הקטנת הזחה',

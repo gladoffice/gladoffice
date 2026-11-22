@@ -48,7 +48,10 @@ test('the picture editor draws, undoes and saves a PNG', async ({ page }, testIn
 async function chooseTool(root: Locator, group: string, tool: string) {
   await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
   await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
 }
 
 /** the colour of the editor's canvas at a point of it (fractions of its size) */
@@ -56,7 +59,9 @@ async function pixel(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> {
   return canvas.evaluate(
     (node, [fx, fy]) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * fx!), Math.floor(c.height * fy!), 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * fx!), Math.floor(c.height * fy!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -117,9 +122,16 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   const doc = createDocument({ width: 800, height: 600 })
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
   doc.pages[0]!.elements.push(picture)
-  await dropFile(page, 'Picture.glad', Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await dropFile(
+    page,
+    'Picture.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, { timeout: 30_000 })
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await element.click()
@@ -129,7 +141,9 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   await undoRedoKeys(page, modal)
 })
 
-test('a rectangle selection is filled by Content-aware fill and moved in by Patch', async ({ page }) => {
+test('a rectangle selection is filled by Content-aware fill and moved in by Patch', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -142,12 +156,17 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
     return [box.x + ox + dx, box.y + oy + dy] as const
   }
   const centre = () =>
-    canvas.evaluate((node, [x, y]) => {
-      const c = node as HTMLCanvasElement
-      const k = c.width / c.getBoundingClientRect().width
-      const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
-      return [d[0]!, d[1]!, d[2]!]
-    }, [ox, oy])
+    canvas.evaluate(
+      (node, [x, y]) => {
+        const c = node as HTMLCanvasElement
+        const k = c.width / c.getBoundingClientRect().width
+        const d = c
+          .getContext('2d')!
+          .getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+        return [d[0]!, d[1]!, d[2]!]
+      },
+      [ox, oy],
+    )
   await expect.poll(centre).toEqual([255, 255, 255])
   // a dot in the foreground colour in the middle of the white picture
   await page.mouse.click(...(await at()))
@@ -177,7 +196,9 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
   await expect.poll(centre).toEqual([255, 255, 255])
 })
 
-test("the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom", async ({ page }) => {
+test("the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom", async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -225,8 +246,18 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   const status = root.locator('.pe-status')
   const names = await status
     .locator('button, [role="slider"]')
-    .evaluateAll((all) => all.filter((c) => (c as HTMLElement).offsetParent).map((c) => c.getAttribute('aria-label')))
-  expect(names).toEqual(['Keyboard shortcuts', 'Zoom out', 'Zoom', 'Zoom in', 'Zoom level', 'Fit width', 'Fit width & height'])
+    .evaluateAll((all) =>
+      all.filter((c) => (c as HTMLElement).offsetParent).map((c) => c.getAttribute('aria-label')),
+    )
+  expect(names).toEqual([
+    'Keyboard shortcuts',
+    'Zoom out',
+    'Zoom',
+    'Zoom in',
+    expect.stringMatching(/^Zoom level \d+%$/),
+    'Fit width',
+    'Fit width & height',
+  ])
   await status.getByRole('button', { name: 'Fit width & height' }).click()
   const fitted = await percent.textContent()
   await page.keyboard.press('Control+Alt+Digit1')
@@ -276,5 +307,8 @@ test('a HEIC opens where the browser decodes HEVC, and says why where it does no
     const root = await editor(page, 'image')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText('tiny.png')
     await expect(root.getByText('64 × 48 px')).toBeVisible()
-  } else await expect(page.getByText('This browser cannot open HEIC images.', { exact: false })).toBeVisible()
+  } else
+    await expect(
+      page.getByText('This browser cannot open HEIC images.', { exact: false }),
+    ).toBeVisible()
 })

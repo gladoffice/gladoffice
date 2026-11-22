@@ -76,3 +76,20 @@ describe('Layers panel and bones', () => {
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'cuff'.length])
   })
 })
+
+// docs/spec/accessibility.md, Keyboard: a row a pointer selects has a focusable control
+describe('Layers panel from the keyboard', () => {
+  it("a layer's name is a button that selects it, says it is selected, and F2 renames it", () => {
+    const { editor, view } = setup(false)
+    const name = view.getByRole('button', { name: 'cuff' })
+    name.focus()
+    // a keyboard press on a button arrives as its click
+    name.click()
+    flushSync()
+    expect(editor.selection.selectedIds).toEqual(['cuff'])
+    expect(name.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.keyDown(name, { key: 'F2' })
+    flushSync()
+    expect(view.getByRole('textbox', { name: 'Layer name' })).toHaveProperty('value', 'cuff')
+  })
+})

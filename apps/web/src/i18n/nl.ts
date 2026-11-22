@@ -5,6 +5,8 @@ export default {
   brandHome: 'GladOffice-startpagina',
   openTabs: 'Geopende bestanden',
   connectionStatus: 'Verbindingsstatus',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Offline',
   themeIsLight: 'Thema: licht',
   themeIsDark: 'Thema: donker',

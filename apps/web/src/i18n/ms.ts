@@ -5,6 +5,8 @@ export default {
   brandHome: 'Laman utama GladOffice',
   openTabs: 'Fail yang dibuka',
   connectionStatus: 'Status sambungan',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Luar talian',
   themeIsLight: 'Tema: cerah',
   themeIsDark: 'Tema: gelap',

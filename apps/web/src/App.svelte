@@ -15,6 +15,7 @@
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import { libraryLinkAddress, newRoute } from './new-links'
   import { shellKeydown } from './shell-keys'
+  import { regionKeydown, skipToMain } from './skip-link'
   import { kindKey, pageTitle } from './doc-name'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
@@ -196,8 +197,23 @@
   }
 </script>
 
-<svelte:window onkeydown={shellKeydown} onhashchange={followHash} />
+<svelte:window
+  onkeydown={(event) => {
+    shellKeydown(event)
+    regionKeydown(event)
+  }}
+  onhashchange={followHash}
+/>
 
+<!-- the first Tab stop, shown only while focused (docs/spec/accessibility.md, Skip link) -->
+<a
+  class="skip-link"
+  href="#panels"
+  onclick={(event) => {
+    event.preventDefault()
+    skipToMain()
+  }}>{t(workspace.active === 'home' ? 'skipToContent' : 'skipToEditor')}</a
+>
 <Header onAiSettings={() => (ui.aiOpen = true)} />
 <!-- After the header: on phones the notices are a strip above the editor (panels.css) -->
 <Notices />
@@ -230,5 +246,27 @@
   }
   .workspace-body > :global(#panels) {
     min-width: 0;
+  }
+  .workspace-body > :global(#panels:focus) {
+    outline: none;
+  }
+  .skip-link {
+    position: fixed;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    z-index: 1000;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-menu);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transform: translateY(calc(-100% - 16px));
+  }
+  .skip-link:focus-visible {
+    transform: none;
   }
 </style>

@@ -59,7 +59,9 @@ function open(selection?: Uint8Array) {
 describe('status bar', () => {
   it("the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height", async () => {
     const { root } = open()
-    await vi.waitFor(() => expect(root.querySelector('.pe-status [data-zoom-group]')).not.toBeNull())
+    await vi.waitFor(() =>
+      expect(root.querySelector('.pe-status [data-zoom-group]')).not.toBeNull(),
+    )
     const controls = [
       ...root.querySelectorAll<HTMLElement>('.pe-status button, .pe-status [role="slider"]'),
     ].filter((c) => !c.hasAttribute('data-pe-layers-toggle'))
@@ -68,7 +70,7 @@ describe('status bar', () => {
       'Zoom out',
       'Zoom',
       'Zoom in',
-      'Zoom level',
+      expect.stringMatching(/^Zoom level \d+%$/),
       'Fit width',
       'Fit width & height',
     ])
@@ -87,7 +89,9 @@ describe('status bar', () => {
     expect(percent()).toBe('800%')
     const type = async (value: string) => {
       await fireEvent.click(root.querySelector('[data-zoom-percent]')!)
-      const field = await vi.waitFor(() => root.querySelector<HTMLInputElement>('[data-zoom-percent-field]')!)
+      const field = await vi.waitFor(() =>
+        root.querySelector<HTMLInputElement>('[data-zoom-percent-field]')!,
+      )
       await fireEvent.input(field, { target: { value } })
       await fireEvent.keyDown(field, { key: 'Enter' })
     }

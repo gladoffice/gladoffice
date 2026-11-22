@@ -181,6 +181,8 @@ export default {
   'panels.bookmarkDefault': 'Strona {page}',
   'panels.bookmarkAdd': 'Dodaj zakładkę dla bieżącej strony',
   'panels.bookmarkRename': 'Zmień nazwę',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Wskaż bieżącą stronę',
   'panels.bookmarkIndent': 'Zwiększ wcięcie (uczyń podrzędną poprzedniej zakładki)',
   'panels.bookmarkOutdent': 'Zmniejsz wcięcie',

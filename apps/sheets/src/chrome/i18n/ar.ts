@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': 'ابحث في {count} خطًا…',
   'No fonts match': 'لا توجد خطوط مطابقة',
   'Font family': 'نوع الخط',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

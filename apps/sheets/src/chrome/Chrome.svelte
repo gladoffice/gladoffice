@@ -16,6 +16,7 @@
   import Dialogs from './dialogs/Dialogs.svelte'
   import Panels from './panels/Panels.svelte'
   import { installGotoButton } from './goto-button'
+  import { installUniverNames } from './univer-names'
   import { ICONS } from './icons'
   import { RibbonCollapse } from './ribbon-collapse.svelte'
   import RibbonItem from './RibbonItem.svelte'
@@ -153,6 +154,21 @@
       () => chrome.run('goto-open'),
     ),
   )
+  // Univer's unnamed controls (docs/spec/accessibility.md, Names, roles and states)
+  $effect(() => {
+    // read here, so a language switch names them again
+    const names = {
+      nameBox: t('nameBox'),
+      definedNames: t('definedNames'),
+      addSheet: t('addSheet'),
+      allSheets: t('allSheets'),
+      previousSheets: t('previousSheets'),
+      nextSheets: t('nextSheets'),
+      cancel: t('appCancel'),
+      gridlines: t('appGridlines'),
+    }
+    return installUniverNames(() => names)
+  })
   $effect(() => {
     const label = t('appSheetTabs')
     const container = document.getElementById('univer-container')!

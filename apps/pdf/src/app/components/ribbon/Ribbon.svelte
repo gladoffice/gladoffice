@@ -12,6 +12,7 @@
   import { historyStore } from '@/app/stores/historyStore';
   import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte';
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
@@ -178,7 +179,20 @@
       onRedo={() => void redoEditorOp()}
       search={() => import('./command-search').then((m) => m.source({ root: () => root }))}
     />
-    <div bind:this={strip} class="tablist" role="tablist">
+    <!-- arrows move between the tabs, Tab enters and leaves the list once
+         (docs/spec/accessibility.md, Composite widgets) -->
+    <div
+      bind:this={strip}
+      class="tablist"
+      role="tablist"
+      tabindex="-1"
+      onkeydown={(event) =>
+        tabListKeydown(
+          event,
+          [...strip!.querySelectorAll<HTMLElement>('[role="tab"]')],
+          getComputedStyle(strip!).direction === 'rtl',
+        )}
+    >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
         {@const shrinks = !!tabWidths && tab === id}
         <!-- the current tab gives way so "…" is never cut off (editors.md, PDF ribbon) -->
@@ -186,6 +200,7 @@
           role="tab"
           type="button"
           aria-selected={tab === id}
+          tabindex={tab === id ? 0 : -1}
           id={`${uid}-tab-${id}`}
           data-testid={`tab-${id}`}
           data-command={`ribbon.tab-switch.${id}`}

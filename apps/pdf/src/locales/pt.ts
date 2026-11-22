@@ -179,6 +179,8 @@ export default {
   'panels.bookmarkDefault': 'Página {page}',
   'panels.bookmarkAdd': 'Adicionar marcador para a página atual',
   'panels.bookmarkRename': 'Renomear',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Apontar para a página atual',
   'panels.bookmarkIndent': 'Aumentar recuo (tornar filho do marcador anterior)',
   'panels.bookmarkOutdent': 'Diminuir recuo',

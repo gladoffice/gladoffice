@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': 'Hledat písma ({count})…',
   'No fonts match': 'Žádná odpovídající písma',
   'Font family': 'Název písma',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

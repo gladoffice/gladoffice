@@ -5,6 +5,8 @@ export default {
   brandHome: 'Inicio de GladOffice',
   openTabs: 'Archivos abiertos',
   connectionStatus: 'Estado de la conexión',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Sin conexión',
   themeIsLight: 'Tema: claro',
   themeIsDark: 'Tema: oscuro',

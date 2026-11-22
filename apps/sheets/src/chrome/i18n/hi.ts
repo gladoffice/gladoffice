@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': '{count} फ़ॉन्ट खोजें…',
   'No fonts match': 'कोई फ़ॉन्ट मेल नहीं खाता',
   'Font family': 'फ़ॉन्ट परिवार',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

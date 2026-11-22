@@ -4,6 +4,7 @@ import '@gladoffice/platform/trusted-types-default'
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
+import { isRegionKey } from './skip-link'
 import {
   isBrowserLimit,
   platform,
@@ -427,6 +428,14 @@ window.addEventListener('vite:preloadError', (event) => {
 window.addEventListener(
   'keydown',
   (event) => {
+    // F6 leaves the editor for the top bar (docs/spec/accessibility.md, No trap): at once, as
+    // no editor takes F6 and a surface that keeps its keys (a sheet's cell editor) may stop
+    // the event before it bubbles
+    if (isRegionKey(event)) {
+      event.preventDefault()
+      send({ type: 'command', command: 'leave-editor' })
+      return
+    }
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =

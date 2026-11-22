@@ -5,6 +5,8 @@ export default {
   brandHome: 'Trang chủ GladOffice',
   openTabs: 'Tệp đang mở',
   connectionStatus: 'Trạng thái kết nối',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Ngoại tuyến',
   themeIsLight: 'Giao diện: sáng',
   themeIsDark: 'Giao diện: tối',

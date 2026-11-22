@@ -5,6 +5,8 @@ export default {
   brandHome: 'GladOffice主页',
   openTabs: '已打开的文件',
   connectionStatus: '连接状态',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: '离线',
   themeIsLight: '主题：浅色',
   themeIsDark: '主题：深色',

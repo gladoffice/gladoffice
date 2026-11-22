@@ -80,6 +80,8 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // the UI sweep (docs/testing/ui-sweep.md): its config names the teardown as a string
         'e2e/sweep/{sweep.spec,playwright.config,teardown}.ts',
+        // the accessibility scan, a manual release check (docs/spec/accessibility.md)
+        'e2e/a11y/{scan.spec,playwright.config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
         // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;
@@ -95,8 +97,9 @@ const config: KnipConfig = {
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
       paths: { '@/*': ['apps/pdf/src/*'] },
-      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path)
-      ignoreDependencies: ['jscpd'],
+      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path);
+      // e2e/a11y/scan.spec.ts reads axe-core's script by path and injects it into the page
+      ignoreDependencies: ['jscpd', 'axe-core'],
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)

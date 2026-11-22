@@ -5,6 +5,8 @@ export const en = {
   brandHome: 'GladOffice home',
   openTabs: 'Open files',
   connectionStatus: 'Connection status',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Offline',
   themeIsLight: 'Theme: light',
   themeIsDark: 'Theme: dark',

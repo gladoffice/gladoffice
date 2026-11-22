@@ -180,6 +180,8 @@ export default {
   'panels.bookmarkDefault': 'पृष्ठ {page}',
   'panels.bookmarkAdd': 'वर्तमान पृष्ठ के लिए बुकमार्क जोड़ें',
   'panels.bookmarkRename': 'नाम बदलें',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'वर्तमान पृष्ठ की ओर इंगित करें',
   'panels.bookmarkIndent': 'इंडेंट करें (पिछले बुकमार्क का उप-बुकमार्क बनाएँ)',
   'panels.bookmarkOutdent': 'इंडेंट घटाएँ',

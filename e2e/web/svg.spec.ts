@@ -103,7 +103,7 @@ test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, nev
     'Zoom out',
     'Zoom',
     'Zoom in',
-    'Zoom level',
+    expect.stringMatching(/^Zoom level \d+%$/),
     'Fit width',
     'Fit width & height',
   ])

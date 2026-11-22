@@ -5,6 +5,8 @@ export default {
   brandHome: 'GladOffice 홈',
   openTabs: '열린 파일',
   connectionStatus: '연결 상태',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: '오프라인',
   themeIsLight: '테마: 라이트',
   themeIsDark: '테마: 다크',

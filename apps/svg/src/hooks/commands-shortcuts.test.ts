@@ -233,7 +233,7 @@ describe('navigation', { timeout: 30_000 }, () => {
       'Zoom out',
       'Zoom',
       'Zoom in',
-      'Zoom level',
+      expect.stringMatching(/^Zoom level \d+%$/),
       'Fit width',
       'Fit width & height',
     ])

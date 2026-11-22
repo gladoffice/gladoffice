@@ -181,6 +181,8 @@ export default {
   'panels.bookmarkDefault': 'Страница {page}',
   'panels.bookmarkAdd': 'Добавить закладку для текущей страницы',
   'panels.bookmarkRename': 'Переименовать',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Указать на текущую страницу',
   'panels.bookmarkIndent': 'Увеличить отступ (сделать дочерней для предыдущей закладки)',
   'panels.bookmarkOutdent': 'Уменьшить отступ',

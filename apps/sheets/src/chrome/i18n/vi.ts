@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': 'Tìm trong {count} phông chữ…',
   'No fonts match': 'Không có phông chữ phù hợp',
   'Font family': 'Phông chữ',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

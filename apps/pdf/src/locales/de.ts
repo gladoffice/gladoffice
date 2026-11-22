@@ -184,6 +184,8 @@ export default {
   'panels.bookmarkDefault': 'Seite {page}',
   'panels.bookmarkAdd': 'Lesezeichen für die aktuelle Seite hinzufügen',
   'panels.bookmarkRename': 'Umbenennen',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Auf die aktuelle Seite verweisen',
   'panels.bookmarkIndent': 'Einrücken (zum Unterlesezeichen des vorherigen machen)',
   'panels.bookmarkOutdent': 'Ausrücken',

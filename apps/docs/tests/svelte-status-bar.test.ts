@@ -96,10 +96,17 @@ it('Docs status bar zoom group reads zoom out, slider, zoom in, percentage, fit 
         'ribbonFitWidth',
         'ribbonFitWidthHeight',
       ] as const
-    ).map((key) => translate('en', key)),
+    ).map((key) =>
+      // the percentage's name also says the percentage it shows
+      key === 'ribbonZoomLevel'
+        ? expect.stringMatching(new RegExp(`^${translate('en', key)} \\d+%$`))
+        : translate('en', key),
+    ),
   )
   for (const control of controls) {
-    expect(control.getAttribute('data-tip')).toBe(control.getAttribute('aria-label'))
+    expect(control.getAttribute('aria-label')!.startsWith(control.getAttribute('data-tip')!)).toBe(
+      true,
+    )
     // Docs' Ctrl+0 and Ctrl+Alt+0 are taken, so the fits show no shortcut
     expect(control.hasAttribute('data-tip-kbd')).toBe(false)
   }

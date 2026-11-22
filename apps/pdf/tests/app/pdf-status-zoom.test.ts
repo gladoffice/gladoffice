@@ -54,12 +54,17 @@ it('PDF status bar zoom group reads zoom out, slider, zoom in, percentage, fit w
     'Zoom out',
     'Zoom',
     'Zoom in',
-    'Zoom level',
+    expect.stringMatching(/^Zoom level \d+%$/),
     'Fit width',
     'Fit width & height',
   ]);
+  // the tooltip is the name; the percentage's name also says the percentage it shows
   for (const el of controls())
-    expect(el.getAttribute('data-tip')).toBe(el.getAttribute('aria-label'));
+    expect(el.getAttribute('aria-label')).toMatch(
+      new RegExp(
+        `^${el.getAttribute('data-tip')!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\d+%)?$`,
+      ),
+    );
   expect(percent().textContent?.trim()).toBe('50%');
   // the group follows the night display button
   const night = document.querySelector('[data-testid="view-night"]')!;

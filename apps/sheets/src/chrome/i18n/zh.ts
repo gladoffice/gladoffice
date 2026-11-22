@@ -13,4 +13,10 @@ export default {
   'Search {count} fonts…': '搜索{count}种字体…',
   'No fonts match': '没有匹配的字体',
   'Font family': '字体',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
+  previousSheets: 'Previous sheets',
+  nextSheets: 'Next sheets',
 } satisfies ChromeStrings

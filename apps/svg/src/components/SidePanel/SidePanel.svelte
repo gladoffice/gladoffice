@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { getEditor } from '../../store/editor.svelte'
 
   import BonesPanel from '../BonesPanel/BonesPanel.svelte'
@@ -35,7 +36,20 @@
       open = !open
     }}><span>{t('side.inspector')}</span><Icon name="chevronDown" /></button
   >
-  <div class="panel-tabs" id={bodyId} role="tablist" aria-label={t('side.panels')}>
+  <!-- arrows move between the tabs (docs/spec/accessibility.md, Composite widgets) -->
+  <div
+    class="panel-tabs"
+    id={bodyId}
+    role="tablist"
+    aria-label={t('side.panels')}
+    tabindex="-1"
+    onkeydown={(event) =>
+      tabListKeydown(
+        event,
+        [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')],
+        getComputedStyle(event.currentTarget).direction === 'rtl',
+      )}
+  >
     {#each tabs as tab (tab)}
       <button
         class={['panel-tab', activeTab === tab && 'is-active']}
@@ -43,6 +57,7 @@
         role="tab"
         data-command="svg.panel.{tab}"
         aria-selected={activeTab === tab}
+        tabindex={activeTab === tab ? 0 : -1}
         onclick={() => {
           chosenTab = tab
         }}>{tabLabel(tab)}</button

@@ -1860,6 +1860,37 @@ without an intermediate welcome screen` (`apps/pdf/tests/app/mount.test.ts`).
   full Home-and-eight-editors release measurement open until the machine is idle.
   The build check passes at 85.2 KiB Brotli initial JavaScript (150 KiB cap).
 
+- **Accessibility scan** (axe-core; owner decision 2026-11-22: a manual release check, next to
+  Lighthouse, never on pushes, pull requests, the nightly run or a deploy): Home, Settings,
+  Download & storage, the template library, the Other viewers and Batch convert pages, every
+  editor with its File menu open and every viewer, against the production preview, on an
+  idle machine:
+  `GLADOFFICE_TEST_URL=<preview url> GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.jsonl flock ../tmp/e2e.lock bun run check:a11y`.
+  Every test passes; the report lists each violation, one JSON line each, and the Tab walk of each editor (`axe-tab.jsonl`)
+  ([accessibility.md](accessibility.md), Automated scan).
+- **Screen readers** (the owner, by hand; they cannot run on the Linux build machine).
+  VoiceOver with Safari on macOS and NVDA with Firefox (or Chrome) on Windows, in English and
+  one other language; for each, the spot checks below are heard as described
+  ([accessibility.md](accessibility.md), Screen readers):
+  1. Home: the skip link is read first ("Skip to content"); the headings list (VO-U, NVDA H)
+     has Home's sections; each create card reads its name and what it does.
+  2. Open Docs: the tab strip reads "Open files, tab list", the new tab as selected; "Skip to
+     editor" lands on File; File opens a menu read as a menu with its rows; Escape returns to
+     File.
+  3. Docs ribbon: the ribbon tabs read as tabs with Left/Right; Bold reads as a toggle with its
+     state ("not pressed", then "pressed" after Ctrl+B in the text).
+  4. Settings: the dialog is announced with its title; Tab stays inside; Escape closes and
+     the focus returns to Settings.
+  5. Save As from a new document: the dialog's title and the file-name field are read; after
+     saving, the toast is announced ("Saved …") without moving the focus.
+  6. Sheets: the cell reference and the formula bar are announced; the ribbon is reachable
+     with Tab.
+  7. Slides: the slide rail reads each slide as a button "Slide n"; Duplicate and Delete are
+     reachable after it.
+  8. PDF: the pages panel, the bookmarks and the comments can be reached and opened with the
+     keyboard.
+  9. A long action (Export as PDF): progress is announced, then the result.
+  10. Theme and language switches announce their new state.
 - Real BYOK CORS check with each provider (needs paid keys).
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What editors tell the shell, and their connection: an island's channel or an in-page mount.
+import { focusTopBar } from '../../skip-link'
 import { BackgroundCaptureDeferred } from '../../capture-state'
 import {
   type EditorContext,
@@ -168,6 +169,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })
     else if (data.command === 'rename') beginRename(tab)
+    else if (data.command === 'leave-editor') focusTopBar()
   }
 }
 
