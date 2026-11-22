@@ -151,7 +151,7 @@ export function createExtensionAgentHost(
 
 let shared: AgentHost | undefined
 /** This page's extension agent host, once the content script said `ext_ready`; else undefined. */
-export function extensionAgentHost(): AgentHost | undefined {
+function extensionAgentHost(): AgentHost | undefined {
   if (!extensionSaidReady()) return undefined
   return (shared ??= createExtensionAgentHost(window, receiveAgentEnvelopes))
 }
