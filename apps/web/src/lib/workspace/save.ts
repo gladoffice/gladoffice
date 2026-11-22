@@ -6,6 +6,7 @@ import {
   type EditorKind,
   type ExportMethod,
   type OfficeFile,
+  PlatformError,
   type SaveFormat,
   type SaveOptions,
   SavePersistenceError,
@@ -180,6 +181,35 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
   }
 }
 
+/**
+ * The stored copy a tab's save replaces, read before the save writes it: a file's first
+ * version keeps it, so the document as opened can come back (docs/spec/version-history.md).
+ */
+function replacedCopy(tab: Tab): Promise<OfficeFile | undefined> | undefined {
+  const id = tab.file?.id
+  if (!id || tab.versionKept) return undefined
+  return Promise.resolve()
+    .then(() => platform.files.get(id))
+    .catch(() => undefined)
+}
+
+/**
+ * Keep the saved file as a version, after the save: it never waits for this. A browser with
+ * no local storage at all is told so by recovery already, so only another failure is shown.
+ */
+function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>) {
+  tab.versionKept = true
+  void import('../../versions/store')
+    .then(({ versionStore }) => versionStore().record(saved, replaced))
+    .catch((error: unknown) => {
+      if (error instanceof PlatformError && error.code === 'storage-unavailable') return
+      notify(
+        () => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }),
+        true,
+      )
+    })
+}
+
 /** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
 const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
@@ -213,6 +243,8 @@ export async function saveTab(
   if (viewer) saveAs = true
   // a viewer with no format to convert to (the hex viewer) has nothing to save
   if (viewer && !tab.saveFormats?.length) return false
+  // what this save replaces, read before it is written (docs/spec/version-history.md)
+  const replaced = viewer ? undefined : replacedCopy(tab)
   // the user chooses (no ring) or the shell works (the ring); either blocks another save
   const choosing = (open: boolean) => {
     tab.saveOpen = open
@@ -296,6 +328,7 @@ export async function saveTab(
     tab.send({ type: 'saved', file: saved, result, clean: !tab.dirty })
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
+    keepVersion(tab, saved, replaced)
     scheduleSession()
     void refreshRecent()
     return true

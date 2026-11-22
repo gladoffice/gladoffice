@@ -265,6 +265,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     initializeDocument,
     pickDocumentImage,
     adoptSavedFile,
+    /** Review › Compare, also with a version the shell hands over (version-history.md) */
+    compareWithFile: actions.compareWithFile,
     get disposed() {
       return st.disposed
     },

@@ -61,7 +61,7 @@
     canSaveAs?: boolean
     /**
      * A viewer's menu (docs/spec/viewers.md, The viewer frame): it never edits its file, so
-     * New, Save and Rename are left out; Open, Open with and Save As stay.
+     * New, Save, Rename and Version history are left out; Open, Open with and Save As stay.
      */
     viewer?: boolean
     extraItems?: FileMenuItem[]
@@ -174,6 +174,12 @@
             label: labels.rename,
             command: 'file-menu.rename',
             onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
+          },
+          // the shell keeps a version per save (docs/spec/version-history.md)
+          {
+            label: labels.versionHistory,
+            command: 'file-menu.versionHistory',
+            onSelect: shellRequest('gladoffice-version-history-request'),
           },
         ]),
     ...extraItems,

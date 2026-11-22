@@ -15,6 +15,7 @@ import {
   pdfPictureDecoderErrors,
   pictureBatchErrors,
   convertErrors,
+  versionHistoryErrors,
   pictureFirstOpen,
   imageEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -1086,6 +1087,32 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
     'The hidden editor host entered the initial shell: /r/apps/web/src/hidden-editor.ts',
     'fflate entered the initial shell: /r/node_modules/fflate/esm/browser.js',
   ])
+})
+
+test('version history loads on use, never in the shell or a first open', () => {
+  // docs/spec/version-history.md, Code and budgets
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts', '/r/apps/web/src/content-digest.ts'],
+      'assets/version-history.js': [
+        '/r/apps/web/src/versions/store.ts',
+        '/r/apps/web/src/versions/actions.ts',
+        '/r/apps/web/src/components/VersionHistoryDialog.svelte',
+      ],
+      'assets/docs.js': ['/r/apps/docs/src/web/index.ts'],
+    },
+    firstOpen: { docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(versionHistoryErrors(report), [])
+  const inDocs = versionHistoryErrors(report, {
+    opening: { docs: ['assets/docs.js', 'assets/version-history.js'] },
+  })
+  assert.deepEqual(inDocs, [
+    'Version history entered the docs first open: /r/apps/web/src/versions/store.ts',
+  ])
+  report.initialJavaScript.push({ file: 'assets/version-history.js' })
+  assert.match(versionHistoryErrors(report).join('\n'), /Version history entered the initial shell/)
 })
 
 test('the DESIGN.md parser stays out of every first open', async () => {

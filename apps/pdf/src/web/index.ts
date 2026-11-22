@@ -18,6 +18,7 @@ import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/fileActions';
 import { addFilesActions } from '@/app/add-files/actions';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
 import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
@@ -363,6 +364,13 @@ export async function mountEditor(
           lastModified: Date.now(),
         };
       }
+    },
+    // Version history's Compare with current (docs/spec/version-history.md): the Compare
+    // dialog with the version chosen in place of a picked file
+    compareExtensions: () => ['pdf'],
+    compareWith(file) {
+      if (disposed || getPlatform() !== platform) return;
+      uiStore.getState().openDialog('compare', { file: { name: file.name, bytes: file.bytes } });
     },
     // the workspace control's history and navigation (docs/spec/agent-rpc.md): the same
     // Undo and Redo as the toolbar's

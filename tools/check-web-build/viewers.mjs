@@ -416,6 +416,30 @@ const convertModules = [
  * the initial shell. An island's Office to PDF loads the host on use, which is no first open.
  */
 export function convertErrors(report, preload = {}) {
+  return onUseErrors(report, preload, convertModules)
+}
+
+/** Version history's store, actions and dialog (docs/spec/version-history.md, Code and budgets) */
+const versionHistoryModules = [
+  {
+    name: 'Version history',
+    pattern: /apps\/web\/src\/(?:versions\/|components\/VersionHistoryDialog\.svelte)/,
+  },
+]
+
+/**
+ * Version history loads on the first save or its first open: none of it is in the initial
+ * shell or any editor's first open.
+ */
+export function versionHistoryErrors(report, preload = {}) {
+  return onUseErrors(report, preload, versionHistoryModules)
+}
+
+/**
+ * Modules that load on use: in neither the initial shell nor any first open (the build's
+ * first-open lists and the preload's opening lists); `initialOnly` ones only out of the shell.
+ */
+function onUseErrors(report, preload, watched) {
   const errors = []
   const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
   const firstOpen = new Map()
@@ -425,7 +449,7 @@ export function convertErrors(report, preload = {}) {
         firstOpen.set(file, [...new Set([...(firstOpen.get(file) ?? []), kind])])
   for (const [chunk, modules] of Object.entries(report.modules)) {
     const file = chunk.replace(/^worker:/, '')
-    for (const { name, pattern, initialOnly } of convertModules) {
+    for (const { name, pattern, initialOnly } of watched) {
       const found = modules.map((id) => id.replaceAll('\\', '/')).find((id) => pattern.test(id))
       if (!found) continue
       if (initial.has(file)) errors.push(`${name} entered the initial shell: ${found}`)

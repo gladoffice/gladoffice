@@ -697,4 +697,14 @@ export default {
   libraryUseMessage: 'Документ «{document}» уже не пуст.',
   libraryUseOverwrite: 'Перезаписать текущий',
   libraryUseNew: 'Создать',
+  // Version history (docs/spec/version-history.md)
+  versionHistory: 'Version history',
+  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
+  versionPreview: 'Preview',
+  versionCompare: 'Compare with current',
+  versionRestore: 'Restore',
+  versionCopyName: '{name} ({time})',
+  versionsLoadFailed: 'Version history could not load: {error}',
+  versionKeepFailed: 'Could not keep a version of {name}: {error}',
+  versionMissing: 'This version is no longer stored on this device.',
 } satisfies ShellStrings

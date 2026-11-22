@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import { getPlatform, type OpenedFile } from '@/platform';
   import { PdfDocument } from '@/engine/pdfium/document';
@@ -16,8 +17,15 @@
   import Modal from './Modal.svelte';
   import { field, input } from './form';
 
-  let { onClose }: { onClose: () => void } = $props();
-  let file = $state.raw<OpenedFile>();
+  let {
+    onClose,
+    payload,
+  }: {
+    onClose: () => void;
+    /** `file`: a version Version history hands over (docs/spec/version-history.md) */
+    payload?: Record<string, unknown>;
+  } = $props();
+  let file = $state.raw<OpenedFile | undefined>(untrack(() => payload?.file as OpenedFile | undefined));
   let password = $state('');
   let error = $state('');
   let progress = $state('');

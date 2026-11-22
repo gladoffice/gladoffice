@@ -258,6 +258,36 @@ it('File lists New, then New from X…, then New from template…', () => {
   ])
 })
 
+it('File lists Version history after Rename, except in a viewer', () => {
+  // docs/spec/version-history.md, The File menu row
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const rows = (viewer: boolean) => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', viewer, onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    const list = found.map((row) => row.dataset.command)
+    const history = found.find((row) => row.dataset.command === 'file-menu.versionHistory')
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-version-history-request', count)
+    history?.click()
+    window.removeEventListener('gladoffice-version-history-request', count)
+    const label = history?.textContent?.trim()
+    unmount(menu)
+    target.remove()
+    return { list, asked, label }
+  }
+  const editor = rows(false)
+  expect(editor.list.slice(-2)).toEqual(['file-menu.rename', 'file-menu.versionHistory'])
+  expect(editor.label).toBe('Version history…')
+  expect(editor.asked).toBe(1)
+  expect(rows(true).list).not.toContain('file-menu.versionHistory')
+})
+
 it('a File row without its own colour draws its line in the border token', () => {
   // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
   const css = read('../src/file-menu.css')

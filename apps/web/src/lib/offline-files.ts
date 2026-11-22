@@ -134,7 +134,7 @@ export async function clearAllData(data: OriginData = originData()): Promise<voi
     if (!factory) return
     const names = factory.databases
       ? (await factory.databases()).flatMap((database) => (database.name ? [database.name] : []))
-      : ['gladoffice-browser-v1']
+      : ['gladoffice-browser-v1', 'gladoffice-versions-v1']
     // an open connection closes on versionchange, so a delete waits for it, then succeeds
     await Promise.all(
       names.map(

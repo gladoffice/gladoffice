@@ -70,6 +70,7 @@ const artboardShared: Target['entries'] = {
   Save: { download: true, name: /\.glad$/, magic: glad },
   'Save As…': { download: true, name: /\.glad$/, magic: glad },
   'Rename…': { rename: true },
+  'Version history…': { dialog: /^Version history/ },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
   Commands: { dialog: /Add text/ },
 }
@@ -156,6 +157,7 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       Print: { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
@@ -200,6 +202,7 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       'Export PDF…': { download: true, name: 'Untitled spreadsheet.pdf', magic: pdf, slow: true },
       'Export CSV…': {
         download: true,
@@ -258,6 +261,7 @@ const targets: Record<string, Target> = {
       Save: { download: true, name: 'Untitled.pdf', magic: pdf },
       'Save As…': { download: true, name: 'Untitled.pdf', magic: pdf },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       'Print…': { dialog: /^Print/, confirm: /^Print…$/, then: 'print', slow: true },
       'Properties…': { dialog: /^Document properties/ },
       'CJK glyph forms': { dialog: /^CJK glyph forms/ },
@@ -274,6 +278,7 @@ const targets: Record<string, Target> = {
       Save: { download: true, name: 'Untitled.txt', magic: '' },
       'Save As…': { download: true, name: 'Untitled.txt', magic: '' },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       'Print…': { print: true },
     },
   },
@@ -285,6 +290,7 @@ const targets: Record<string, Target> = {
       Save: { download: true, name: 'Untitled song.gladmusic', magic: '7b' },
       'Save As…': { download: true, name: 'Untitled song.gladmusic', magic: '7b' },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       'Import…': { chooser: true },
       'Export/MusicXML…': {
         download: true,
@@ -375,6 +381,7 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
       'Export layers as images…': {
         download: true,
         name: 'Untitled-frames.zip',
@@ -402,6 +409,7 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
     },
   },
   ebook: viewer(

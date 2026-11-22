@@ -18,7 +18,15 @@ import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
-import { beginRename, createTab, fileMenuNew, fileMenuState, openWith, stopLoading } from './tabs'
+import {
+  beginRename,
+  createTab,
+  fileMenuNew,
+  fileMenuState,
+  openVersionHistory,
+  openWith,
+  stopLoading,
+} from './tabs'
 import { captureEditor } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
@@ -143,6 +151,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.file && !isViewer(kind)) created.dirty = true
   } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
     void linkedTabs().then((linked) => linked.receive(tab, data))
+  } else if (data.type === 'compare-formats') {
+    tab.compareExtensions = data.extensions.map((extension) => extension.toLowerCase())
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'composition-notes') {
@@ -168,6 +178,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })
     else if (data.command === 'rename') beginRename(tab)
+    else if (data.command === 'version-history') openVersionHistory(tab)
   }
 }
 
@@ -345,6 +356,7 @@ export async function mountInPage(
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
       else if (message.type === 'rename') handle?.rename?.(message.name)
+      else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
@@ -412,6 +424,8 @@ export async function mountInPage(
     if (pageBridge.clients.length) handle.setOutsideAi?.([...pageBridge.clients])
     const formats = handle.saveFormats?.()
     if (formats) receiveMounted({ type: 'save-formats', formats })
+    const compare = handle.compareExtensions?.()
+    if (compare) receiveMounted({ type: 'compare-formats', extensions: compare })
     receiveMounted({ type: 'mounted' })
   } catch (error) {
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
@@ -425,7 +439,4 @@ export async function mountInPage(
   }
 }
 
-export async function contentDigest(bytes: Uint8Array): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
+export { contentDigest } from '../../content-digest'

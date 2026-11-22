@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readImageBytes } from './image-bytes'
+import { COMPARE_EXTENSIONS, comparisonSource } from './compare-version'
 import { flushSync, mount, unmount, untrack } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
@@ -342,6 +343,15 @@ export async function mountEditor(
     cleanups.push(() => common.dispose())
     const live = { props: undefined as BrowserDocsProps | undefined }
     let controller: DocumentController | undefined
+    const comparison = comparisonSource(
+      async () =>
+        (
+          await context.platform.files.open({
+            accept: COMPARE_EXTENSIONS.map((extension) => `.${extension}`),
+            record: false,
+          })
+        )[0] ?? null,
+    )
     let formatDiagnostics: MarkdownDiagnostic[] = []
     const diagnosticDetails = (items: MarkdownDiagnostic[]) =>
       items.map((item) => `${item.code} (${item.path || 'doc'})`).join('; ')
@@ -477,13 +487,7 @@ export async function mountEditor(
         const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
         return context.exportFile(exported)
       },
-      pickComparisonFile: async () =>
-        (
-          await context.platform.files.open({
-            accept: ['.docx', '.docm', '.dotx', '.dotm'],
-            record: false,
-          })
-        )[0] ?? null,
+      pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
       async copyImageToClipboard(src: string) {
@@ -800,6 +804,14 @@ export async function mountEditor(
       redo() {
         const editor = controller?.editor
         return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
+      },
+      // Version history's Compare with current (docs/spec/version-history.md): Review ›
+      // Compare with the version in place of a picked file
+      compareExtensions: () => [...COMPARE_EXTENSIONS],
+      compareWith(file) {
+        if (disposed || !controller) return
+        comparison.queue({ name: file.name, bytes: file.bytes })
+        void controller.compareWithFile()
       },
       // File › Export's PDF, page images, HTML and EPUB for the workspace control
       // (docs/spec/agent-rpc.md); the other formats are Save As conversions

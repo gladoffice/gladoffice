@@ -49,10 +49,17 @@ export async function clearRecent(): Promise<void> {
   if (!confirmed) return
   try {
     await platform.files.forget(ids)
+    await forgetVersions(ids)
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }
   await refreshRecent()
+}
+
+/** A forgotten file's versions go with the copy kept of it (docs/spec/version-history.md). */
+async function forgetVersions(ids: string[]): Promise<void> {
+  const { versionStore } = await import('../../versions/store')
+  await versionStore().forget(ids)
 }
 
 function saveStars(starred: string[]): Promise<void> {
@@ -78,6 +85,7 @@ export async function forgetRecent(file: OfficeFile): Promise<void> {
   if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
   try {
     await platform.files.forget([file.id])
+    await forgetVersions([file.id])
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }

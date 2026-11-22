@@ -172,7 +172,8 @@ describe('offline files', () => {
     expect(session.size).toBe(0)
     expect(unregistered).toEqual(['a', 'b'])
 
-    // a browser without indexedDB.databases() still loses the shell's database
+    // a browser without indexedDB.databases() still loses the shell's databases (its own and
+    // the versions', docs/spec/version-history.md)
     const fallback: string[] = []
     await clearAllData({
       indexedDB: {
@@ -184,6 +185,6 @@ describe('offline files', () => {
         },
       } as unknown as IDBFactory,
     })
-    expect(fallback).toEqual(['gladoffice-browser-v1'])
+    expect(fallback).toEqual(['gladoffice-browser-v1', 'gladoffice-versions-v1'])
   })
 })

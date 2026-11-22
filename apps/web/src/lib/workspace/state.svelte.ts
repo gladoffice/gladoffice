@@ -18,7 +18,14 @@ import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
 import { autosave, restoredFrom } from './save'
-import { beginRename, createTab, downloadCaption, fileMenuNew, openWith } from './tabs'
+import {
+  beginRename,
+  createTab,
+  downloadCaption,
+  fileMenuNew,
+  openVersionHistory,
+  openWith,
+} from './tabs'
 import { connect, dropAgentLaunch } from './editor'
 import { currentKind } from '../../renamed-kinds'
 import { editorKinds, kindForFile } from '../../file-kind'
@@ -190,6 +197,10 @@ export class Tab {
   reopenedOnSave = false
   /** the formats Save As offers, when the editor writes more than its own */
   saveFormats?: SaveFormat[]
+  /** the extensions the editor's compare takes, lower case (docs/spec/version-history.md) */
+  compareExtensions?: string[]
+  /** a save of this tab kept a version: the next save need not read the copy it replaces */
+  versionKept = false
   /**
    * A linked tab (docs/spec/shell.md, Linked tabs): its Save writes back into the part
    * `linkId` of the host tab's document. In memory only, never in the session.
@@ -378,6 +389,11 @@ export function startWorkspace(): void {
   window.addEventListener('gladoffice-rename-request', () => {
     const tab = activeTab()
     if (tab) beginRename(tab)
+  })
+  // File › Version history… in an editor in this page (docs/spec/version-history.md)
+  window.addEventListener('gladoffice-version-history-request', () => {
+    const tab = activeTab()
+    if (tab) openVersionHistory(tab)
   })
   // File › New, New from template… and Open with in an editor in this page, likewise
   window.addEventListener('gladoffice-new-request', (event) => {

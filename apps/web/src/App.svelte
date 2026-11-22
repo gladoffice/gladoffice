@@ -99,6 +99,15 @@
       notify(() => t('libraryLoadFailed', { error: messageForError(error) }), true)
     },
   )
+  // Version history loads the first time it opens (docs/spec/version-history.md)
+  const versionHistory = lazyOnOpen(
+    () => !!ui.versionHistory,
+    () => import('./components/VersionHistoryDialog.svelte'),
+    (error) => {
+      ui.versionHistory = undefined
+      notify(() => t('versionsLoadFailed', { error: messageForError(error) }), true)
+    },
+  )
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
   const musicLibraryHost = lazyOnOpen(
     () => musicLibrary.open,
@@ -220,6 +229,7 @@
 {#if settingsDialog.component}<settingsDialog.component />{/if}
 {#if musicLibraryHost.component && musicLibrary.open}<musicLibraryHost.component />{/if}
 {#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
+{#if versionHistory.component}<versionHistory.component />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>
