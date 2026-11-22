@@ -387,18 +387,33 @@ export async function settle(page: Page): Promise<void> {
           ),
         )
         await Promise.race([loaded, new Promise((done) => setTimeout(done, 10_000))])
+        // on screen: inside the window and every clipping ancestor (a phone's panel sheet
+        // scrolls its tiles under its edge; a thumbnail there waits, unseen, to be drawn)
+        const onScreen = (el: Element) => {
+          let { top, bottom, left, right } = el.getBoundingClientRect()
+          for (let up = el.parentElement; up; up = up.parentElement) {
+            if (getComputedStyle(up).overflow === 'visible') continue
+            const clip = up.getBoundingClientRect()
+            top = Math.max(top, clip.top)
+            bottom = Math.min(bottom, clip.bottom)
+            left = Math.max(left, clip.left)
+            right = Math.min(right, clip.right)
+          }
+          return (
+            bottom > Math.max(0, top) &&
+            top < innerHeight &&
+            right > Math.max(0, left) &&
+            left < innerWidth
+          )
+        }
         const drawing = () =>
           [...document.querySelectorAll<HTMLElement>('[aria-hidden="true"] > div')].some(
-            (inner) => {
-              if (inner.style.visibility !== 'hidden') return false
-              const box = inner.parentElement!.getBoundingClientRect()
-              return (
-                box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth
-              )
-            },
+            (inner) => inner.style.visibility === 'hidden' && onScreen(inner.parentElement!),
           )
-        const until = Date.now() + 30_000
-        while (drawing() && Date.now() < until) await new Promise((done) => setTimeout(done, 100))
+        // 30 s in steps of 0.1 s, counted: the page's clock is fixed (preparePage), so a
+        // Date.now() deadline never came and a card that never drew hung the test
+        for (let step = 0; drawing() && step < 300; step++)
+          await new Promise((done) => setTimeout(done, 100))
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
         return !drawing()
       })
