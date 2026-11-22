@@ -70,6 +70,25 @@ export function captureFilter(shown: Iterable<Element>): (n: Node) => boolean {
   return (n) => !(n instanceof Element && n.hasAttribute('data-el-id')) || kept.has(n)
 }
 
+/**
+ * The frame modern-screenshot reads default styles in (its context's `sandbox`), handed over
+ * once its page has loaded. Made on first use, Firefox swaps in its `srcdoc` page a moment
+ * later, and that page has no body until it is parsed, so a capture meeting a new tag then
+ * fails (design-animation.md, Style sandbox loaded first). Removed with its context.
+ */
+export function loadedSandbox(doc: Document): Promise<HTMLIFrameElement> {
+  const frame = doc.createElement('iframe')
+  frame.width = frame.height = '0'
+  frame.style.visibility = 'hidden'
+  frame.style.position = 'fixed'
+  const loaded = new Promise<HTMLIFrameElement>((done) =>
+    frame.addEventListener('load', () => done(frame), { once: true }),
+  )
+  frame.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>'
+  doc.body.appendChild(frame)
+  return loaded
+}
+
 /** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
 export interface PageSession {
   page: CapturedPage
@@ -503,6 +522,7 @@ export async function openPage(
       filter: (n) => cloneOnly(n),
     }
     context = await shot.createContext(root, options)
+    context.sandbox = await loadedSandbox(root.ownerDocument)
     const pageRect: Rect = { x: 0, y: 0, w: width, h: height }
     /**
      * the shown nodes over `region` (page px) at `scale` output px per page px, cropped:
@@ -539,10 +559,10 @@ export async function openPage(
     // fraction of a pixel then looks as the player's text, drawn at that size and place;
     // over the part of the page its frames show (capture.ts), off the page too
     const fine = async (layer: number) => {
-      fineContext ??= await shot.createContext(root, {
-        ...options,
-        scale: opts.scale * 2,
-      })
+      if (!fineContext) {
+        fineContext = await shot.createContext(root, { ...options, scale: opts.scale * 2 })
+        fineContext.sandbox = await loadedSandbox(root.ownerDocument)
+      }
       return capture(false, plan.layers[layer]!.rect, opts.scale * 2, fineContext)
     }
 

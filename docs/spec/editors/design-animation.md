@@ -483,6 +483,14 @@ one at a time`.
     of 147 elements, so its scene took minutes to open and the CLI export stopped at its
     first frame ("no progress for 120 s"). Acceptance (`export/video/layers.test.ts`): `a
 layer's capture leaves out the elements that paint nothing in it`.
+  - **Style sandbox loaded first** (2026-11-22): modern-screenshot reads each tag's default
+    styles in a sandbox frame it makes on first use and fills through `srcdoc`. Firefox swaps
+    in the `srcdoc` page about 0.3 s later, and for a moment that page has no body, so a
+    capture that first meets a tag then failed ("l.body is null"); since captures clone one
+    layer at a time, a later layer's new tags always came after that. A page's capture
+    contexts get a sandbox whose page has loaded before the first capture. Acceptance
+    (`export/video/layers.test.ts`): `a capture's style sandbox is handed over only once its
+page has loaded`.
   - Everything stays in `export/video`, loaded only on export.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
 captured in full`, `a layer's capture scale is the largest scale its steps and its
