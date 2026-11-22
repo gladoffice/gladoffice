@@ -41,3 +41,17 @@ it('a plain notice leaves after 7 s; one asked to stay waits to be dismissed', a
     vi.useRealTimers()
   }
 })
+
+it('a notice with a key is not shown again while one with that key is', async () => {
+  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.resetModules()
+  const { notices, notify, noticeText, dismiss } = await import('../src/lib/notices.svelte')
+  const reload = { label: 'Reload', run() {} }
+  notify('Update ready', false, reload, { key: 'new-release' })
+  notify('Saved')
+  notify('Reload to continue', false, reload, { key: 'new-release' })
+  expect(notices.map((n) => noticeText(n.message))).toEqual(['Update ready', 'Saved'])
+  dismiss(notices[0]!.id)
+  notify('Reload to continue', false, reload, { key: 'new-release' })
+  expect(notices.map((n) => noticeText(n.message))).toEqual(['Saved', 'Reload to continue'])
+})

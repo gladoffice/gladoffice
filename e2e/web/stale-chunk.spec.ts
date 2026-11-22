@@ -173,8 +173,12 @@ async function present(page: Page, then?: Release) {
   return frame
 }
 
+// the stale-chunk notice, or the worker's "Update ready" offer when that came first: one
+// release is one notice (docs/spec/shell.md, Notices)
 const notice = (page: Page) =>
-  page.locator('#notices').getByText('A new version of GladOffice is available. Reload to continue.')
+  page
+    .locator('#notices')
+    .getByText(/^A new version of GladOffice is available\. Reload to (continue|use it)\.$/)
 
 test('a chunk gone after a release reloads the page once and Present then works', async ({
   page,

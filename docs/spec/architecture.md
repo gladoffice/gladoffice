@@ -866,7 +866,8 @@ exists, its install fails or it never takes over`.)
   - **Unsaved work is never reloaded silently.** With unsaved changes, or when the
     build already used its reload, the shell shows a notice that stays: "A new version
     is available. Reload to continue." with **Reload**, which keeps recovery copies and
-    asks first when files have unsaved changes, as "Update ready · Reload" does.
+    asks first when files have unsaved changes, as "Update ready · Reload" does. When
+    that offer is already up, it stays instead (one release, one notice; shell.md, Notices).
   - **No HTML in place of a build file.** The service worker never stores, and answers
     404 for, an HTML response to a request for a build file that is not HTML (the host's
     fallback page), so no cache keeps a page in place of a chunk
