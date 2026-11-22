@@ -58,7 +58,8 @@ Inputs are still validated against the full schema when they run.
 
 - **Settings.** Users pick a provider (Anthropic, OpenAI, Google Gemini, DeepSeek,
   OpenRouter, or a custom OpenAI-compatible endpoint), a model and a key, all in
-  `packages/ai-web`.
+  `packages/ai-web`. Or they pick **Local agent (ACP)**: the panel runs on a coding agent
+  they installed and logged in to themselves, with no key ([ai-acp.md](ai-acp.md)).
   - DeepSeek and OpenRouter are presets of the custom endpoint: picking one fills its
     base URL (`https://api.deepseek.com`, `https://openrouter.ai/api/v1`) and is stored
     as `provider: 'custom'` with that URL; a saved configuration with that URL shows the
