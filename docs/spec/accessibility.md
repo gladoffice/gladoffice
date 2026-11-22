@@ -23,7 +23,16 @@ and Lighthouse's accessibility score of 100 on Home and the first opens is a rel
 - **Reachable.** Every control is reachable with Tab and Shift+Tab, in reading order (top
   bar, then the editor's File row, toolbar or ribbon, panels, the document, the status bar).
   A row a pointer selects (a layer, a bookmark, a comment) is a focusable control or has
-  a focusable control inside that does the same.
+  a focusable control inside that does the same: SVG Vector's layer name, the PDF editor's
+  bookmark title and comment text are buttons; Enter or Space selects (the bookmark goes to
+  its page), F2 renames or edits, as a double click does. Acceptance: `a layer's name is a
+button that selects it, says it is selected, and F2 renames it`
+  (`apps/svg/src/components/LayersPanel/LayersPanel.test.ts`), `PDF Bookmarks from the
+keyboard: the title is a button that goes to its page, F2 renames, the fold button is named`
+  (`apps/pdf/tests/app/cov-pages-bookmarks.test.ts`), `PDF comments from the keyboard: the
+comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte-side-panels.test.ts`).
+- **Hidden until hover is shown on focus.** Controls that appear on hover (a slide thumbnail's
+  Duplicate, Hide and Delete) also appear while one of them has the keyboard focus.
 - **No trap.** Tab never stays inside one region unless it is a modal dialog: from inside an
   editor's frame, Tab past its last control reaches the next part of the page, and Shift+Tab
   from its first control goes back to the shell. A text surface that takes Tab (a code
@@ -31,26 +40,42 @@ and Lighthouse's accessibility score of 100 on Home and the first opens is a rel
   spec names.
 - **Escape.** Escape closes the open menu, popover or dialog, the innermost first, and the
   focus goes back to the control that opened it (shell.md, Menus; quality.md, Web platform,
-  Modal dialogs).
+  Modal dialogs). The artboard's toolbar popovers do too: `Escape inside the panel closes it and
+gives the focus back to its trigger` (`packages/artboard/src/components/ui/Popover.test.ts`).
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
-  (shell.md, Menus), tab lists with Left and Right (Home and End to the ends), a ribbon's tab
-  row likewise; a toolbar keeps plain Tab between its controls (an editor's toolbar has many
-  groups, and Tab through it is what the owner tested).
+  (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
+  Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
+  (`tabListKeydown`, `@gladoffice/ui/tab-keys`): the Docs and PDF ribbons, SVG Vector's
+  inspector and Music's panel. A toolbar keeps plain Tab between its controls (an editor's
+  toolbar has many groups, and Tab through it is what the owner tested). Acceptance:
+  `arrows move the focus to the next and previous tab and wrap at the ends`, `Home and End go
+to the ends; right-to-left mirrors the arrows` (`packages/ui/tests/tab-keys.test.ts`), `PDF
+ribbon tabs take the arrow keys and Tab enters the tab list once`
+  (`apps/pdf/tests/app/ribbon.test.ts`), `the panel tabs take the arrow keys and Tab enters the
+tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
   outline (`packages/ui/src/tokens.css`, 2 px `--accent`, offset 2 px) or a component's own
   visible change; both themes; never `outline: none` without a replacement. A focus the shell
   hands over (opening a tab) shows none (shell.md, Focus).
-- **Skip link.** The page's first Tab stop is a "Skip to editor" link, hidden until focused,
-  that moves the focus past the top bar into the open editor (or, on Home, to Home's main
-  content). It is the one visible addition of this work; it appears only while focused.
+- **Skip link.** The page's first Tab stop is a "Skip to editor" link (`skipToEditor`; on Home
+  "Skip to content", `skipToContent`), hidden until focused, that moves the focus past the top
+  bar to the open editor's File button, in its frame or in the page, or on Home to Home's
+  content (`apps/web/src/skip-link.ts`). It is the one visible addition of this work; it
+  appears only while focused. Acceptance: `focuses the File button of an editor mounted in the
+page`, `focuses the File button inside the open editor's frame`, `on Home focuses Home's
+content` (`apps/web/tests/skip-link.test.ts`).
 
 ## Names, roles and states
 
 - Every control has an accessible name in the interface language: an icon-only button has an
   `aria-label` (or `title` plus `aria-label`) from an i18n key; a visible label is part of the
   accessible name (WCAG 2.5.3: the name starts with the visible text).
-- Interactive controls do not nest (a tab holds no focusable button; its close icon is a pointer
-  shortcut beside Delete and the tab menu).
+- Interactive controls do not nest: a tab holds no focusable button (its close icon is a
+  pointer shortcut beside Delete and the tab menu, `aria-hidden`); a slide or page thumbnail's
+  Duplicate, Hide and Delete sit beside the thumbnail's button, not inside it; a video scene's
+  button sits beside its transition and length controls.
+- A value a button shows is in its name: the zoom percentage is "Zoom level 100%" (WCAG 2.5.3,
+  Label in Name).
 - Dialogs are `<dialog>` with an accessible name (`aria-labelledby` its heading, or
   `aria-label`); menus are `role="menu"` with `menuitem`, `menuitemcheckbox` or
   `menuitemradio` rows.
@@ -92,6 +117,22 @@ Acceptance:
 - `the tab close icon is not a nested control and Delete closes the tab`
 - `<card>: Tab leaves the editor frame and Shift+Tab comes back` (no keyboard trap)
 - `<card>: Escape closes the File menu and the focus returns to File`
+
+The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
+Strikethrough's ab, Numbering's 1 2 3: WCAG 2.5.3's symbolic text) and, until the owner
+decides (Open questions), the label-in-name cases of Home's create cards, format bubbles and
+template counts.
+
+## Open questions (owner)
+
+- Home's create cards are named by their action ("New document") while they show the editor's
+  name and description ("Docs · Write documents, letters and reports"), the format bubbles by
+  their action while they show extensions, and the template counts "See 1,234 Design
+  templates" while they show "1,234 templates". WCAG 2.5.3 (Label in Name, level A) asks the
+  name to contain the visible text, so speech-input users can say what they see. Proposal:
+  start each name with its visible text ("Docs, write documents, letters and reports: new
+  document"; "1,234 templates: see the Design templates"), which changes strings in 21
+  languages and the names many specs use.
 
 ## Screen reader spot checks (owner, before each release)
 
