@@ -102,7 +102,8 @@ export function boxMask(width: number, height: number, [x0, y0, x1, y1]: number[
 
 /**
  * clicks a menu button beside File (`id`: edit, select, image or filter); when the click
- * opens the menu, waits for its rows, which load on first use (image-editor.md, Budgets)
+ * opens the menu, waits for its rows, which load on first use, up to 10 s like the other
+ * lazy-load waits (image-editor.md, Budgets)
  */
 export async function clickMenu(
   $: (selector: string) => Element | null,
@@ -116,7 +117,7 @@ export async function clickMenu(
     if (!panel?.querySelector('[data-command]')) throw new Error(`the ${id} menu has no rows yet`)
     // a submenu row draws once the menu bar's submenu code is there
     if (panel.firstElementChild?.getAttribute('role') === 'separator') throw new Error(`the ${id} menu's first rows are not drawn yet`)
-  })
+  }, { timeout: 10_000 })
 }
 
 /**
