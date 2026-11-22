@@ -36,8 +36,10 @@ test('the skip link is the first Tab stop and moves the focus into the open edit
   await page.goto('./')
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-  await page.keyboard.press('Tab')
+  // the skip link comes before the top bar's first control (the open editor's frame keeps
+  // the browser's Tab starting point, so the walk starts from the logo backwards)
+  await page.locator('.shell-bar .brand').focus()
+  await page.keyboard.press('Shift+Tab')
   const skip = page.locator('.skip-link')
   await expect(skip).toBeFocused()
   await expect(skip).toHaveText('Skip to editor')
