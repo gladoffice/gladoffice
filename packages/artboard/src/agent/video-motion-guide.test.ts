@@ -331,6 +331,40 @@ describe('the video motion guide', () => {
       expect(GUIDE, part).toContain(part)
   })
 
+  it('holds the craft round', () => {
+    // 2026-11-22 (tmp/opuscar-research/REPORT-zh.md 3.2 items 2-5 and 7), in our own words
+    const NEUTRAL = VIDEO_MOTION_NEUTRAL
+    for (const text of [GUIDE, NEUTRAL])
+      for (const part of [
+        // treatment: pick one of three, the first idea is the obvious one; differ from the example
+        'before the six lines',
+        'the first idea is usually the obvious one',
+        'at least four of these six: structure, opening, signature shot, camera path, music shape, ending',
+        // sound table in the treatment, every row heard
+        'a sound table',
+        'every row of it must be heard in the final mix',
+        // hook, reconciled with the reading time
+        'the first 3 s already hold an event',
+        'a logo that builds up slowly never opens the film',
+        'still gets its reading time',
+        // sound: three layers, two real near-silences, the sound after one
+        'three layers: an ambience bed, the main foley',
+        'at least two real near-silences',
+        'the first sound after one',
+        // review: a strip every 0.2 s across each key action
+        'a landing, a catch, a bounce',
+        'a strip of frames every 0.2 s',
+        // acting: anticipation and follow-through
+        '**Anticipation**',
+        '80-150 ms',
+        'follow-through',
+      ])
+        expect(text, part).toContain(part)
+    expect(GUIDE).toContain('render --around <ms> --step 200')
+    // most actions stay silent: no rule that every action has a sound
+    expect(`${GUIDE}\n${NEUTRAL}`).not.toMatch(/every (?:visible )?action has a sound/i)
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {
