@@ -82,6 +82,8 @@ export type ShellToEditor =
   | { type: 'focus' }
   /** the user renamed the tab: the name's stem (docs/spec/shell.md, Header › Tabs › Names) */
   | { type: 'rename'; name: string }
+  /** Version history › Compare with current: the editor compares this version (version-history.md) */
+  | { type: 'compare'; file: OfficeFile }
   /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
   | { type: 'print' }
   | { type: 'theme'; theme: 'light' | 'dark' }
@@ -94,6 +96,7 @@ export type ShellToEditor =
       fromTemplate: boolean
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
+      versionHistory?: string
     }
   | { type: 'dispose' }
   /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
@@ -175,6 +178,7 @@ export type EditorToShell =
         | 'new-from-template'
         /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
         | 'leave-editor'
+        | 'version-history'
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
@@ -195,6 +199,8 @@ export type EditorToShell =
   | { type: 'composition-notes'; notes: CompositionImportNote[] }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
   | { type: 'save-formats'; formats: SaveFormat[] }
+  /** the extensions the editor's compare takes (`EditorHandle.compareExtensions`), once mounted */
+  | { type: 'compare-formats'; extensions: string[] }
 
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {

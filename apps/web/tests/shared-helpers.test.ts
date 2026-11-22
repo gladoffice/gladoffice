@@ -198,3 +198,18 @@ describe('the dialog chunk', () => {
     expect(dialogShared.test('/repo/packages/ui/src/svelte/ToastHost.svelte')).toBe(false)
   })
 })
+
+describe('the version history chunk', () => {
+  it('the store, its actions and the dialog are one chunk; the shell keeps what it shares', () => {
+    // docs/spec/version-history.md, Code and budgets
+    for (const file of [
+      'versions/store.ts',
+      'versions/actions.ts',
+      'components/VersionHistoryDialog.svelte',
+      'components/VersionHistoryDialog.svelte?svelte&type=style&lang.css',
+    ])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('version-history')
+    for (const file of ['content-digest.ts', 'lib/workspace/save.ts', 'lib/workspace/tabs.ts'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBeUndefined()
+  })
+})

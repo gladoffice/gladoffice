@@ -680,4 +680,15 @@ export default {
   libraryUseMessage: '{document}에 이미 내용이 있습니다.',
   libraryUseOverwrite: '현재 문서 덮어쓰기',
   libraryUseNew: '새로 만들기',
+  // Version history (docs/spec/version-history.md)
+  versionHistory: 'Version history',
+  versionHistoryMenu: 'Version history…',
+  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
+  versionPreview: 'Preview',
+  versionCompare: 'Compare with current',
+  versionRestore: 'Restore',
+  versionCopyName: '{name} ({time})',
+  versionsLoadFailed: 'Version history could not load: {error}',
+  versionKeepFailed: 'Could not keep a version of {name}: {error}',
+  versionMissing: 'This version is no longer stored on this device.',
 } satisfies ShellStrings

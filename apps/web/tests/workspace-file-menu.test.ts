@@ -106,7 +106,11 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
     height: 1024,
   })
   const context = await mount(site)
-  expect(workspace.fileMenuState(site)).toEqual({ fromTemplate: true, openWith: [] })
+  expect(workspace.fileMenuState(site)).toEqual({
+    fromTemplate: true,
+    openWith: [],
+    versionHistory: 'versionHistoryMenu',
+  })
   context.request!('new')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
   const created = workspace.workspace.tabs[1]!
@@ -134,6 +138,8 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
       { kind: 'sheets', label: 'label_sheets', current: false },
       { kind: 'code', label: 'label_code', current: true },
     ],
+    // the shell names File › Version history… (docs/spec/version-history.md)
+    versionHistory: 'versionHistoryMenu',
   })
   const at = workspace.workspace.tabs.indexOf(text)
   workspace.startWorkspace()
@@ -160,7 +166,11 @@ it('File New in a video tab makes a new blank video, and New from template opens
     height: 1080,
   })
   const context = await mount(video)
-  expect(workspace.fileMenuState(video)).toEqual({ fromTemplate: true, openWith: [] })
+  expect(workspace.fileMenuState(video)).toEqual({
+    fromTemplate: true,
+    openWith: [],
+    versionHistory: 'versionHistoryMenu',
+  })
   context.request!('new')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
   expect(workspace.workspace.tabs[1]).toMatchObject({
@@ -197,7 +207,11 @@ it('File New from template opens the scene list in a new 3D tab', async () => {
   const scene = workspace.createTab('scene3d')
   const context = await mount(scene)
   expect(context.template).toBeUndefined()
-  expect(workspace.fileMenuState(scene)).toEqual({ fromTemplate: true, openWith: [] })
+  expect(workspace.fileMenuState(scene)).toEqual({
+    fromTemplate: true,
+    openWith: [],
+    versionHistory: 'versionHistoryMenu',
+  })
   context.request!('new-from-template')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
   const list = workspace.workspace.tabs[1]!
@@ -219,10 +233,13 @@ it('File New from asset and New from image library open their libraries from the
     fromTemplate: false,
     newFrom: 'asset',
     openWith: [],
+    versionHistory: 'versionHistoryMenu',
   })
   const { libraries } = await import('../src/lib/libraries.svelte')
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'svg-assets', from: drawing.id }))
+  await vi.waitFor(() =>
+    expect(libraries.view).toEqual({ library: 'svg-assets', from: drawing.id }),
+  )
   expect(location.hash).toBe(`#/svg-assets?from=${drawing.id}`)
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)

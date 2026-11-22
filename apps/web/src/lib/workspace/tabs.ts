@@ -160,7 +160,7 @@ export async function reopenTab(
   kind: EditorKind,
   from?: OfficeFile,
   saved = false,
-): Promise<void> {
+): Promise<Tab | undefined> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
@@ -175,6 +175,7 @@ export async function reopenTab(
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
+  return next
 }
 
 /** Open a file in its format's other editor, and open that format there from now on. */
@@ -209,6 +210,8 @@ export function fileMenuState(
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],
+    // a viewer never saves its file: no versions (docs/spec/version-history.md)
+    ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
   }
 }
 
@@ -244,6 +247,16 @@ export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): 
   const { newLike, newFromTemplateLike } = await import('../new-link.svelte')
   if (fromTemplate) newFromTemplateLike(tab)
   else newLike(tab)
+}
+
+/**
+ * File › Version history…: the shell's dialog for the tab (docs/spec/version-history.md),
+ * loaded on its first open; a viewer never saves its file, so it keeps no versions.
+ */
+export function openVersionHistory(tab: Tab): void {
+  if (isViewer(tab.kind)) return
+  if (workspace.active !== tab.id) activate(tab.id)
+  ui.versionHistory = tab.id
 }
 
 /** File › Rename… or the tab menu's Rename: the tab's name becomes a field (Header.svelte). */

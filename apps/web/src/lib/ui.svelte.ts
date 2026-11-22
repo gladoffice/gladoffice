@@ -27,6 +27,8 @@ export const ui = $state<{
    */
   page: HomePageId | undefined
   pageQuery: string
+  /** the tab whose Version history is open (docs/spec/version-history.md) */
+  versionHistory: string | undefined
 }>({
   aiOpen: false,
   settingsOpen: false,
@@ -38,6 +40,7 @@ export const ui = $state<{
   renaming: undefined,
   page: undefined,
   pageQuery: '',
+  versionHistory: undefined,
 })
 
 /** the page card a hash route names (`viewers`, `convert?to=pdf`), if any */

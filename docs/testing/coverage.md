@@ -20,7 +20,7 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
   op layer first (the `*_apply` op catalogues and the editors' headless stores), an E2E spec
   only where the effect lives in the UI.
 - E2E specs for long-tail commands are named `*.nightly.spec.ts`: the push set leaves them out
-  and the release suites run them (`e2e/web/ci-specs.ts`), so the push tier stays within its
+  and the nightly full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
   time budget.
 - A test that exposes a bug: fix the bug when the fix is small and clearly correct; otherwise
   mark the test `fixme` (`test.fixme` / `it.todo` with the failing body kept) with a TODO.md
@@ -111,11 +111,11 @@ The guard runs in the push tier's checks.
 | pdf       |      408 |      359 |       0 |       0 |      49 |
 | scene3d   |      264 |      259 |       0 |       0 |       5 |
 | sheets    |      471 |      451 |       0 |       0 |      20 |
-| shell     |      250 |      246 |       1 |       0 |       3 |
+| shell     |      253 |      249 |       1 |       0 |       3 |
 | slides    |      481 |      481 |       0 |       0 |       0 |
 | svg       |      265 |      265 |       0 |       0 |       0 |
 | video     |      147 |      147 |       0 |       0 |       0 |
 | viewers   |      168 |      166 |       0 |       0 |       2 |
-| **All**   | **4757** | **4588** |   **3** |   **0** | **166** |
+| **All**   | **4760** | **4591** |   **3** |   **0** | **166** |
 
 <!-- coverage-counts:end -->

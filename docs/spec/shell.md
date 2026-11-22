@@ -2233,6 +2233,9 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
+- **Version history.** Every save of a tab's own file keeps a local version of it, and
+  File › Version history… lists, previews, restores and, in Docs and PDF, compares them
+  ([version-history.md](version-history.md)).
 - **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
   editor prints with its own dialog or page, never the shell page. An editor mounted
   in the shell page gets it as an `gladoffice-print-request` event on its own container.

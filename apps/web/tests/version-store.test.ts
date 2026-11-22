@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: Apache-2.0
+// The version store (docs/spec/version-history.md, What is kept; Storage and retention).
+import { beforeEach, expect, it } from 'vitest'
+import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from '@gladoffice/platform'
+import { MAX_TOTAL_BYTES, MAX_VERSIONS_PER_FILE, createVersionStore } from '../src/versions/store'
+
+/** an in-memory PlatformStorage: one Map per store, a write applied whole */
+function memoryStorage() {
+  const stores = new Map<StoreName, Map<string, unknown>>()
+  const store = (name: StoreName) => {
+    if (!stores.has(name)) stores.set(name, new Map())
+    return stores.get(name)!
+  }
+  const storage: PlatformStorage = {
+    async get<T>(name: StoreName, key: string) {
+      return structuredClone(store(name).get(key)) as T | undefined
+    },
+    async all<T>(name: StoreName) {
+      return [...store(name).values()].map((value) => structuredClone(value)) as T[]
+    },
+    async write(mutations: StorageMutation[]) {
+      for (const entry of mutations)
+        if (entry.delete) store(entry.store).delete(entry.key)
+        else store(entry.store).set(entry.key, structuredClone(entry.value))
+    },
+  }
+  return { storage, store }
+}
+
+let clock = 1000
+let ids = 0
+let memory: ReturnType<typeof memoryStorage>
+let versions: ReturnType<typeof createVersionStore>
+beforeEach(() => {
+  clock = 1000
+  ids = 0
+  memory = memoryStorage()
+  versions = createVersionStore({
+    storage: memory.storage,
+    now: () => clock,
+    createId: () => `v${++ids}`,
+  })
+})
+
+const file = (text: string, id = 'report', size?: number): OfficeFile => ({
+  id,
+  name: `${id}.docx`,
+  bytes: size === undefined ? new TextEncoder().encode(text) : new Uint8Array(size).fill(1),
+  mimeType: 'application/docx',
+  lastModified: 1,
+})
+
+async function save(saved: OfficeFile, replaced?: OfficeFile) {
+  clock += 1000
+  await versions.record(saved, replaced && Promise.resolve(replaced))
+}
+
+it('each save keeps a version, newest first, with its time, name and size', async () => {
+  await save(file('one'))
+  await save(file('two!'))
+  const list = await versions.list('report')
+  expect(list.map((entry) => [entry.savedAt, entry.name, entry.size])).toEqual([
+    [3000, 'report.docx', 4],
+    [2000, 'report.docx', 3],
+  ])
+  const newest = await versions.read(list[0]!)
+  expect(new TextDecoder().decode(newest!.bytes)).toBe('two!')
+  expect(newest).toMatchObject({ id: 'report', name: 'report.docx', lastModified: 3000 })
+  // another file's versions are its own
+  await save(file('other', 'plan'))
+  expect(await versions.list('report')).toHaveLength(2)
+  expect(await versions.list('plan')).toHaveLength(1)
+})
+
+it('a save identical to the newest version keeps no second copy', async () => {
+  await save(file('same'))
+  await save(file('same'))
+  expect(await versions.list('report')).toHaveLength(1)
+  // an older identical one is still a new version: the file went back to it
+  await save(file('changed'))
+  await save(file('same'))
+  expect(await versions.list('report')).toHaveLength(3)
+})
+
+it('the first save also keeps the copy it replaced, dated by that file', async () => {
+  const opened = { ...file('as opened'), lastModified: 1500 }
+  await save(file('edited'), opened)
+  const list = await versions.list('report')
+  expect(list.map((entry) => entry.savedAt)).toEqual([2000, 1500])
+  expect(new TextDecoder().decode((await versions.read(list[1]!))!.bytes)).toBe('as opened')
+  // only the first: a later save keeps no second copy of what it replaced
+  await save(file('again'), file('edited'))
+  expect(await versions.list('report')).toHaveLength(3)
+  // a replaced copy equal to the saved bytes, or another file's, is not kept
+  await save(file('x', 'plan'), file('x', 'plan'))
+  await save(file('y', 'notes'), file('z', 'other'))
+  expect(await versions.list('plan')).toHaveLength(1)
+  expect(await versions.list('notes')).toHaveLength(1)
+  // a replaced copy dated in the future (a wrong file clock) is still the older one
+  await save(file('new', 'clock'), { ...file('old', 'clock'), lastModified: 9e12 })
+  const clocked = await versions.list('clock')
+  expect(clocked[0]!.size).toBe(3)
+  expect(clocked[1]!.savedAt).toBeLessThan(clocked[0]!.savedAt)
+})
+
+it('a file keeps its last 20 versions, the oldest pruned first', async () => {
+  expect(MAX_VERSIONS_PER_FILE).toBe(20)
+  for (let i = 0; i < 25; i++) await save(file(`version ${i}`))
+  const list = await versions.list('report')
+  expect(list).toHaveLength(20)
+  expect(new TextDecoder().decode((await versions.read(list.at(-1)!))!.bytes)).toBe('version 5')
+  // the pruned versions' bytes are gone too
+  expect(memory.store('files').size).toBe(20)
+})
+
+it('all versions stay under 200 MiB, the oldest of any file pruned first', async () => {
+  expect(MAX_TOTAL_BYTES).toBe(200 * 1024 * 1024)
+  // the same rule at a 200-byte cap
+  versions = createVersionStore({
+    storage: memory.storage,
+    now: () => clock,
+    createId: () => `v${++ids}`,
+    maxTotalBytes: 200,
+  })
+  await save(file('', 'a', 90))
+  await save(file('', 'b', 90))
+  await save({ ...file('', 'a', 30), bytes: new Uint8Array(30).fill(2) })
+  // 210 bytes: the oldest, a's first version, goes
+  expect((await versions.list('a')).map((entry) => entry.size)).toEqual([30])
+  expect(await versions.list('b')).toHaveLength(1)
+  expect(memory.store('files').size).toBe(2)
+  // a version larger than the cap is not kept, and nothing is pruned for it
+  await save(file('', 'huge', 201))
+  expect(await versions.list('huge')).toEqual([])
+  expect(memory.store('files').size).toBe(2)
+})
+
+it('forgetting files removes their versions and bytes', async () => {
+  await save(file('one'))
+  await save(file('two'))
+  await save(file('kept', 'plan'))
+  await versions.forget(['report', 'unknown'])
+  expect(await versions.list('report')).toEqual([])
+  expect(await versions.list('plan')).toHaveLength(1)
+  expect(memory.store('files').size).toBe(1)
+})

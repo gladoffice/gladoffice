@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Version history dialog (docs/spec/version-history.md, The dialog).
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import type { VersionEntry } from '../../src/versions/store'
+
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
+const f = vi.hoisted(() => ({
+  tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
+  list: vi.fn(async (): Promise<VersionEntry[]> => []),
+  preview: vi.fn(async () => {}),
+  restore: vi.fn(async () => {}),
+  compare: vi.fn(async () => {}),
+  compares: false,
+}))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../../src/lib/workspace/state.svelte', () => ({
+  findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
+}))
+vi.mock('../../src/versions/store', () => ({ versionStore: () => ({ list: f.list }) }))
+vi.mock('../../src/versions/actions', () => ({
+  canRestore: (tab: { file?: { name: string } }, entry: VersionEntry) =>
+    tab.file?.name.split('.').pop() === entry.name.split('.').pop(),
+  canCompare: () => f.compares,
+  previewVersion: f.preview,
+  restoreVersion: f.restore,
+  compareVersion: f.compare,
+}))
+
+const { ui } = await import('../../src/lib/ui.svelte')
+const { default: VersionHistoryDialog } =
+  await import('../../src/components/VersionHistoryDialog.svelte')
+
+const version = (id: string, savedAt: number, name = 'Report.docx'): VersionEntry => ({
+  id,
+  fileId: 'report',
+  name,
+  mimeType: 'application/docx',
+  size: 2048,
+  savedAt,
+  digest: id,
+})
+
+let component: ReturnType<typeof mount> | undefined
+afterEach(async () => {
+  ui.versionHistory = undefined
+  flushSync()
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  f.tabs = []
+  f.compares = false
+  vi.clearAllMocks()
+})
+
+async function open(entries: VersionEntry[], file = { id: 'report', name: 'Report.docx' }) {
+  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', file }]
+  f.list.mockResolvedValue(entries)
+  component = mount(VersionHistoryDialog, { target: document.body })
+  ui.versionHistory = 't1'
+  flushSync()
+  await vi.waitFor(() => expect(f.list).toHaveBeenCalledWith('report'))
+  await Promise.resolve()
+  flushSync()
+  return document.querySelector<HTMLDialogElement>('#version-history-dialog')!
+}
+const button = (dialog: HTMLElement, command: string) =>
+  dialog.querySelector<HTMLButtonElement>(`[data-command="dialog.version-history.${command}"]`)
+
+it('shell: the version history dialog uses the shared dialog frame and lists versions newest first', async () => {
+  const dialog = await open([version('new', 2_000_000), version('old', 1_000_000)])
+  expect(dialog.open).toBe(true)
+  expect(dialog.classList).toContain('gladoffice-dialog')
+  expect(dialog.querySelector('h2.gladoffice-dialog-title')!.textContent).toBe('versionHistory')
+  const close = dialog.querySelector('.gladoffice-dialog-header')!.lastElementChild!
+  expect(close.classList).toContain('gladoffice-dialog-close')
+  const rows = [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+  expect(rows.map((row) => row.value)).toEqual(['new', 'old'])
+  // the newest is chosen; each row shows its time and its size
+  expect(rows[0]!.checked).toBe(true)
+  expect(dialog.querySelector('.version-row')!.textContent).toContain('2.0 kB')
+  // the primary, Restore, is last
+  const actions = [...dialog.querySelectorAll('.gladoffice-dialog-actions button')]
+  expect(actions.at(-1)!.classList).toContain('gladoffice-dialog-primary')
+  expect(actions.at(-1)).toBe(button(dialog, 'restore'))
+  // the × closes it
+  ;(close as HTMLButtonElement).click()
+  flushSync()
+  expect(ui.versionHistory).toBeUndefined()
+  expect(dialog.open).toBe(false)
+})
+
+it('a document without versions says so and offers no action', async () => {
+  const dialog = await open([])
+  expect(dialog.querySelector('.version-none')!.textContent).toBe('versionsNone')
+  expect(dialog.querySelector('.gladoffice-dialog-actions')).toBeNull()
+})
+
+it('Restore is disabled for a version in another format', async () => {
+  const dialog = await open([version('md', 2, 'Report.md'), version('docx', 1)])
+  expect(button(dialog, 'restore')!.disabled).toBe(true)
+  // Preview still opens it
+  expect(button(dialog, 'preview')!.disabled).toBe(false)
+  const docx = dialog.querySelector<HTMLInputElement>('input[value=docx]')!
+  docx.click()
+  flushSync()
+  expect(button(dialog, 'restore')!.disabled).toBe(false)
+  button(dialog, 'restore')!.click()
+  flushSync()
+  expect(f.restore).toHaveBeenCalledWith(f.tabs[0], expect.objectContaining({ id: 'docx' }))
+  // each action closes the dialog
+  expect(ui.versionHistory).toBeUndefined()
+})
+
+it('Compare shows only for a format the editor compares and hands it the version', async () => {
+  let dialog = await open([version('v', 1)])
+  expect(button(dialog, 'compare')).toBeNull()
+  button(dialog, 'preview')!.click()
+  expect(f.preview).toHaveBeenCalledWith(
+    f.tabs[0],
+    expect.objectContaining({ id: 'v' }),
+    expect.any(String),
+  )
+  await unmount(component!)
+  f.compares = true
+  dialog = await open([version('v', 1)])
+  button(dialog, 'compare')!.click()
+  expect(f.compare).toHaveBeenCalledWith(f.tabs[0], expect.objectContaining({ id: 'v' }))
+})

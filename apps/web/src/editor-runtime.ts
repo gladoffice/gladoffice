@@ -273,6 +273,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'rename') {
       fileNames.push(data.name)
       handle?.rename?.(data.name)
+    } else if (data.type === 'compare') {
+      // Version history's Compare with current (docs/spec/version-history.md)
+      handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
       // an item an insert-mode library chose for this tab (libraries.md, 5)
       void handle?.insertLibraryItem?.(data.item)
@@ -301,6 +304,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         fromTemplate: data.fromTemplate,
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
+        ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -401,6 +405,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     // Save As › Save as type (docs/spec/shell.md)
     const formats = handle?.saveFormats?.()
     if (formats) send({ type: 'save-formats', formats })
+    const compare = handle?.compareExtensions?.()
+    if (compare) send({ type: 'compare-formats', extensions: compare })
     if (focusAsked) focusGuard.handOver(() => handle?.focus?.())
     send({ type: 'mounted' })
   } catch (error) {
@@ -507,6 +513,10 @@ window.addEventListener('gladoffice-open-request', () => send({ type: 'command',
 // File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),
+)
+// File › Version history…: the shell's dialog (docs/spec/version-history.md)
+window.addEventListener('gladoffice-version-history-request', () =>
+  send({ type: 'command', command: 'version-history' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {

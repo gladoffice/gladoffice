@@ -115,3 +115,14 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
  */
 export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/
+
+/**
+ * Version history (docs/spec/version-history.md): the store, its actions and the dialog as ONE
+ * lazy chunk, `version-history`, loaded by the session's first save (to keep a version) or the
+ * first File › Version history…; in no first open and not in the shell's initial JavaScript
+ * (`versionHistoryErrors` in tools/check-web-build). Without this the store, which both load,
+ * would be cut into a chunk of its own beside the dialog's: two requests instead of one. Only
+ * modules nothing else imports: the digest helper they share with the shell stays in the shell.
+ */
+export const versionHistory =
+  /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/

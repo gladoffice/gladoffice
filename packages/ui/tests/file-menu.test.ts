@@ -258,6 +258,46 @@ it('File lists New, then New from X…, then New from template…', () => {
   ])
 })
 
+it('File lists Version history after Rename, except in a viewer', () => {
+  // docs/spec/version-history.md, The File menu row
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const rows = (viewer: boolean, versionHistory?: string) => {
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      openWith: [],
+      ...(versionHistory ? { versionHistory } : {}),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', viewer, onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    const list = found.map((row) => row.dataset.command)
+    const history = found.find((row) => row.dataset.command === 'file-menu.versions')
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-version-history-request', count)
+    history?.click()
+    window.removeEventListener('gladoffice-version-history-request', count)
+    const label = history?.textContent?.trim()
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return { list, asked, label }
+  }
+  // the shell names the row in the interface language (its offer), so it holds no string
+  const editor = rows(false, 'Historique des versions…')
+  expect(editor.list.slice(-2)).toEqual(['file-menu.rename', 'file-menu.versions'])
+  expect(editor.label).toBe('Historique des versions…')
+  expect(editor.asked).toBe(1)
+  expect(rows(true, 'Version history…').list).not.toContain('file-menu.versions')
+  // without the shell's offer (an editor on its own), no row
+  expect(rows(false).list).not.toContain('file-menu.versions')
+})
+
 it('a File row without its own colour draws its line in the border token', () => {
   // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
   const css = read('../src/file-menu.css')

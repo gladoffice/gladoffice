@@ -12,6 +12,7 @@
   import { formatCombo } from '../keys'
   import { lateText } from '../late/strings.svelte'
   import { AngleIcon } from '../rotate/angle-icon'
+  import { fontFamiliesFor } from '@gladoffice/ui/font-list'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -19,6 +20,8 @@
    * `after`: the part the options bar draws after the tool's modes (Move: after Warp)
    */
   let { ed, after = false }: { ed: EditorState; after?: boolean } = $props()
+  // the Text tool's font list loads with these options, not with the first open (Budgets)
+  const fonts = $derived(fontFamiliesFor(ed.code))
 
   /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
   const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
@@ -64,7 +67,7 @@
   <label
     >{ed.t('font')}
     <select bind:value={ed.font}>
-      {#each ed.fonts as family (family)}<option value={family}>{family}</option>{/each}
+      {#each fonts as family (family)}<option value={family}>{family}</option>{/each}
     </select></label
   >
   <label

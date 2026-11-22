@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Version history in the shell (docs/spec/version-history.md): what a save keeps, the File
+// menu row, Preview, Restore and Compare with current.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type {
+  EditorCapture,
+  EditorContext,
+  EditorHandle,
+  EditorKind,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
+import type { VersionEntry } from '../src/versions/store'
+
+const f = vi.hoisted(() => ({
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async (): Promise<unknown> => undefined),
+    forget: vi.fn(async () => {}),
+  },
+  store: {
+    record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
+    forget: vi.fn(async () => {}),
+    read: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  askSaveFormat: vi.fn(),
+  notify: vi.fn(),
+  ui: {} as { versionHistory?: string },
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: {
+    settings: {
+      get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+      set: vi.fn(async () => {}),
+    },
+    autosave: {
+      put: vi.fn(async () => {}),
+      remove: vi.fn(async () => {}),
+      get: vi.fn(),
+      list: vi.fn(async () => []),
+    },
+    files: f.files,
+  },
+}))
+vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: vi.fn(async () => 'discard'),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: f.askSaveFormat,
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: f.ui }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+let versions: typeof import('../src/versions/actions')
+const source: OfficeFile = {
+  id: 'report',
+  name: 'Report.docx',
+  bytes: new Uint8Array([1]),
+  mimeType: 'application/docx',
+  lastModified: 1,
+}
+const saved = { ...source, bytes: new Uint8Array([2]) }
+let handle: Partial<EditorHandle>
+let contexts: EditorContext[]
+async function mounted(kind: EditorKind = 'docs', file: OfficeFile = source) {
+  const tab = workspace.createTab(kind, file)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext) => {
+      contexts.push(context)
+      return {
+        save: vi.fn(async (): Promise<EditorCapture> => saved),
+        dispose: vi.fn(),
+        ...handle,
+      } as EditorHandle
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return tab
+}
+const entry = (name = 'Report.docx'): VersionEntry => ({
+  id: 'v1',
+  fileId: 'report',
+  name,
+  mimeType: 'application/docx',
+  size: 1,
+  savedAt: 5,
+  digest: 'd',
+})
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  handle = {}
+  contexts = []
+  delete f.ui.versionHistory
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+  versions = await import('../src/versions/actions')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it("a save keeps a version of the tab's file; a copy, a viewer's conversion and a failed save keep none", async () => {
+  f.files.get.mockResolvedValue(source)
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  expect(f.store.record).toHaveBeenCalledOnce()
+  const [kept, replaced] = f.store.record.mock.calls[0]!
+  expect(kept).toMatchObject({ id: 'report', name: 'Report.docx' })
+  // the copy the save replaced, read before it was written: the file's first version keeps it
+  await expect(replaced).resolves.toBe(source)
+  expect(f.files.get).toHaveBeenCalledWith('report')
+  // a later save of the tab reads no replaced copy again
+  await workspace.saveTab(tab)
+  await settle()
+  expect(f.store.record.mock.calls[1]![1]).toBeUndefined()
+
+  // a copy (an export format) keeps none: the tab's own file did not change
+  f.store.record.mockClear()
+  const icon: SaveFormat = {
+    id: 'ico',
+    extensions: ['ico'],
+    mimeType: 'image/x-icon',
+    export: true,
+  }
+  tab.saveFormats = [{ id: 'docx', extensions: ['docx'], mimeType: 'application/docx' }, icon]
+  f.askSaveFormat.mockResolvedValueOnce(icon)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  // a failed save keeps none
+  f.files.save.mockRejectedValueOnce(new Error('disk full'))
+  expect(await workspace.saveTab(tab)).toBe(false)
+  // a viewer's Save converts: a copy
+  const viewer = await mounted('ebook', { ...source, id: 'book', name: 'Book.epub' })
+  viewer.saveFormats = [icon]
+  f.askSaveFormat.mockResolvedValueOnce(icon)
+  expect(await workspace.saveTab(viewer)).toBe(true)
+  await settle()
+  expect(f.store.record).not.toHaveBeenCalled()
+})
+
+it('a failed version record is reported and the save still succeeds', async () => {
+  f.store.record.mockRejectedValueOnce(new Error('quota'))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  const reported = f.notify.mock.calls.filter(
+    ([message]) => typeof message === 'function' && message() === 'versionKeepFailed',
+  )
+  expect(reported).toHaveLength(1)
+  expect(reported[0]![1]).toBe(true)
+  expect(tab.dirty).toBe(false)
+})
+
+it('Version history in an editor in the page opens the dialog for the active tab', async () => {
+  const tab = await mounted()
+  // the shell names the File menu row; a viewer is offered none
+  expect(workspace.fileMenuState(tab).versionHistory).toBe('versionHistoryMenu')
+  contexts[0]!.request!('version-history')
+  expect(f.ui.versionHistory).toBe(tab.id)
+  // a viewer saves no versions: no dialog
+  delete f.ui.versionHistory
+  const viewer = await mounted('ebook', { ...source, id: 'book', name: 'Book.epub' })
+  expect(workspace.fileMenuState(viewer).versionHistory).toBeUndefined()
+  contexts[1]!.request!('version-history')
+  expect(f.ui.versionHistory).toBeUndefined()
+})
+
+it('removing a recent file removes its versions', async () => {
+  await workspace.forgetRecent({ ...source, id: 'old' })
+  expect(f.files.forget).toHaveBeenCalledWith(['old'])
+  expect(f.store.forget).toHaveBeenCalledWith(['old'])
+})
+
+it("an editor's compare formats reach the tab once mounted, and compare hands it the version", async () => {
+  const compareWith = vi.fn()
+  handle = { compareExtensions: () => ['DOCX', 'docm'], compareWith }
+  const tab = await mounted()
+  expect(tab.compareExtensions).toEqual(['docx', 'docm'])
+  f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([9]) })
+  expect(versions.canCompare(tab, entry())).toBe(true)
+  expect(versions.canCompare(tab, entry('Report.md'))).toBe(false)
+  await versions.compareVersion(tab, entry())
+  expect(compareWith).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.docx' }))
+})
+
+it('Preview opens the version in a new tab beside, unsaved and with no file behind it', async () => {
+  const tab = await mounted()
+  const other = workspace.createTab('docs', { ...source, id: 'other', name: 'Other.docx' })
+  workspace.workspace.active = tab.id
+  f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
+  const copy = await versions.previewVersion(tab, entry(), '22 Nov 2026, 10:00')
+  expect(workspace.workspace.tabs.indexOf(copy)).toBe(workspace.workspace.tabs.indexOf(tab) + 1)
+  expect(workspace.workspace.tabs.indexOf(other)).toBe(2)
+  expect(copy.file?.id).not.toBe('report')
+  expect([...copy.file!.bytes]).toEqual([7])
+  // "name (time)" (`versionCopyName`; the test's t returns the key)
+  expect(copy.title).toBe('versionCopyName.docx')
+  expect(copy.dirty).toBe(false)
+  expect(copy.saveAsFirst).toBe(true)
+  expect(tab.file?.id).toBe('report')
+})
+
+it('Restore reopens the tab on the version, unsaved, in its place', async () => {
+  const first = await mounted('docs', { ...source, id: 'first', name: 'First.docx' })
+  const tab = await mounted()
+  f.store.read.mockResolvedValue({ ...source, name: 'Old name.docx', bytes: new Uint8Array([7]) })
+  const next = await versions.restoreVersion(tab, entry())
+  expect(next).toBeDefined()
+  expect(workspace.workspace.tabs.includes(tab)).toBe(false)
+  expect(workspace.workspace.tabs).toEqual([first, next])
+  // its own file and name, the version's bytes, and unsaved: nothing is written yet
+  expect(next!.file).toMatchObject({ id: 'report', name: 'Report.docx' })
+  expect([...next!.file!.bytes]).toEqual([7])
+  expect(next!.dirty).toBe(true)
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('Restore is disabled for a version in another format', async () => {
+  const tab = await mounted()
+  expect(versions.canRestore(tab, entry())).toBe(true)
+  expect(versions.canRestore(tab, entry('Report.md'))).toBe(false)
+  expect(await versions.restoreVersion(tab, entry('Report.md'))).toBeUndefined()
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(f.store.read).not.toHaveBeenCalled()
+})

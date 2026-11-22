@@ -108,7 +108,15 @@ export interface EditorContext {
   chosen?: boolean
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(
-    command: 'save' | 'save-as' | 'open' | 'music-library' | 'rename' | 'new' | 'new-from-template',
+    command:
+      | 'save'
+      | 'save-as'
+      | 'open'
+      | 'music-library'
+      | 'rename'
+      | 'new'
+      | 'new-from-template'
+      | 'version-history',
   ): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
@@ -293,6 +301,13 @@ export interface EditorHandle {
   saveFormats?(): SaveFormat[]
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
+  /**
+   * The extensions the editor's own compare takes (Docs' Compare, PDF's Compare): Version
+   * history offers Compare for a version of one of these (docs/spec/version-history.md).
+   */
+  compareExtensions?(): string[]
+  /** Open the editor's compare with this file in place of a picked one. */
+  compareWith?(file: OfficeFile): void
   /**
    * The user renamed the document's tab: its name without the extension
    * (docs/spec/shell.md, Header › Tabs › Names). Not an edit: no undo step, not unsaved.
