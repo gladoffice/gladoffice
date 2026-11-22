@@ -3,10 +3,13 @@
 // Imports approved SVG assets into the library folder's bundles (docs/spec/svg-asset-library.md,
 // 14. Import into the library). Run by a developer, never at runtime.
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
-//     [--provenance <provenance.json>...] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]
+//     [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library]
+//     [--sources apps/svg/pixel-sources] [--dry-run]
 // An asset of a set style (section 4, Set styles) needs a CC0 record of its own set in a
 // --provenance file; the import keeps it in apps/svg/library-provenance.json and lists it in
-// ASSET-MODIFICATIONS.md (section 14, Provenance of the set styles).
+// ASSET-MODIFICATIONS.md (section 14, Provenance of the set styles). An asset the owner
+// accepted with named diagnostics has them waived by apps/svg/library-waivers.json (section 14,
+// Waivers).
 // Delivered files are data: they are parsed and checked, never run. Exit code 1 when an
 // approved id was refused.
 
@@ -30,6 +33,8 @@ const DEFAULT_SOURCES = join(REPO_ROOT, 'apps/svg/pixel-sources')
 const DEFAULT_PROVENANCE = join(REPO_ROOT, 'apps/svg/library-provenance.json')
 /** The asset modification record whose set-style list the import keeps */
 const DEFAULT_MODIFICATIONS = join(REPO_ROOT, 'ASSET-MODIFICATIONS.md')
+/** The owner's per-asset waivers of named checker diagnostics, in git (section 14) */
+const DEFAULT_WAIVERS = join(REPO_ROOT, 'apps/svg/library-waivers.json')
 const LIST_START = '<!-- svg-set-styles:start -->'
 const LIST_END = '<!-- svg-set-styles:end -->'
 /**
@@ -318,6 +323,7 @@ export async function importAssets({
   provenance = [],
   provenanceFile = DEFAULT_PROVENANCE,
   modificationsFile = DEFAULT_MODIFICATIONS,
+  waiversFile = DEFAULT_WAIVERS,
   batch,
   dryRun = false,
   log = console.log,
@@ -344,6 +350,34 @@ export async function importAssets({
 
   const stored = readJson(provenanceFile, { assets: {} }).assets
   const taken = new Map()
+  const waivers = readJson(waiversFile, { assets: {} }).assets
+  const said = new Set()
+  const logOnce = (line) => said.has(line) || (said.add(line), log(line))
+  /**
+   * The checker's result for a delivered asset, without the diagnostics its waiver names
+   * (rule and a part of the message); each waived one and each unused entry is logged once.
+   */
+  const checkOf = (delivered, text, file) => {
+    const check = checkAsset(text, file)
+    const waiver = waivers[delivered]
+    if (!waiver) return check
+    const used = new Set()
+    const keep = (kind) => (d) => {
+      const entry = waiver.waive.find((w) => w.rule === d.rule && d.message.includes(w.match))
+      if (!entry) return true
+      used.add(entry)
+      logOnce(`waived ${delivered} [${d.rule}]: ${d.message} (${kind}; ${waiver.decision})`)
+      return false
+    }
+    const waived = {
+      ...check,
+      errors: check.errors.filter(keep('error')),
+      warnings: check.warnings.filter(keep('warning')),
+    }
+    for (const w of waiver.waive)
+      if (!used.has(w)) logOnce(`unused waiver of ${delivered}: [${w.rule}] ${w.match}`)
+    return waived
+  }
   const checkErrors = (check) =>
     check.errors.map((e) => `[${e.rule}]${e.line ? ` line ${e.line}` : ''}: ${e.message}`)
   for (const delivered of approved) {
@@ -354,7 +388,7 @@ export async function importAssets({
     }
     let id = delivered
     let text = readFileSync(source, 'utf8')
-    let check = checkAsset(text, source)
+    let check = checkOf(delivered, text, source)
     if (check.errors.length) {
       refuse(delivered, checkErrors(check))
       continue
@@ -369,7 +403,7 @@ export async function importAssets({
       }
       text = text.replace(from, () => `"name":${JSON.stringify(name)}`)
       log(`name of ${delivered}: ${check.meta.name} → ${name}`)
-      check = checkAsset(text, source)
+      check = checkOf(delivered, text, source)
       if (check.errors.length) {
         refuse(delivered, checkErrors(check))
         continue
@@ -396,7 +430,7 @@ export async function importAssets({
       if (tags.length !== was.length) {
         text = text.replace(from, () => `"tags":${JSON.stringify(tags)}`)
         log(`tags of ${delivered}: + ${tags.slice(was.length).join(', ')}`)
-        check = checkAsset(text, source)
+        check = checkOf(delivered, text, source)
         if (check.errors.length) {
           refuse(delivered, checkErrors(check))
           continue
@@ -419,7 +453,7 @@ export async function importAssets({
         continue
       }
       ;({ id, text } = next)
-      check = checkAsset(text, join(dirname(source), `${id}.svg`))
+      check = checkOf(delivered, text, join(dirname(source), `${id}.svg`))
       if (check.errors.length) {
         refuse(delivered, checkErrors(check))
         continue
@@ -506,9 +540,10 @@ async function main(argv) {
   const batch = takeAll('--batch').at(-1)
   const sources = takeAll('--sources').at(-1)
   const provenance = takeAll('--provenance')
+  const waivers = takeAll('--waivers').at(-1)
   if (!approvedFile || !from.length || !batch || args.length) {
     console.error(
-      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--provenance <provenance.json>...] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
+      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
     )
     return 2
   }
@@ -518,6 +553,7 @@ async function main(argv) {
     out: out ? resolve(out) : DEFAULT_OUT,
     sources: sources ? resolve(sources) : DEFAULT_SOURCES,
     provenance: provenance.map((file) => resolve(file)),
+    ...(waivers ? { waiversFile: resolve(waivers) } : {}),
     batch,
     dryRun,
   })

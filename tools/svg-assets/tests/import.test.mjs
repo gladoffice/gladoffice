@@ -63,7 +63,11 @@ function records(dir = tempDir('svg-lib-records-')) {
     modificationsFile,
     '# Asset modifications\n\n<!-- svg-set-styles:start -->\n<!-- svg-set-styles:end -->\n\n## Next\n',
   )
-  return { modificationsFile, provenanceFile: join(dir, 'library-provenance.json') }
+  return {
+    modificationsFile,
+    provenanceFile: join(dir, 'library-provenance.json'),
+    waiversFile: join(dir, 'library-waivers.json'),
+  }
 }
 // never the repository's own record files
 const run = (options) => importAssets({ batch: 'P1', log: () => {}, ...records(), ...options })
@@ -666,4 +670,49 @@ test('import tags the covid-19 figures mask and medical', async () => {
       '"tags":["person","medical","masked","mask"]',
     ),
   )
+})
+
+test('import waives only the named diagnostics of a waived asset', async () => {
+  // two checker errors of one rule: <text> and <foreignObject> are not allowed
+  const broken = fixture(PERSON).replace('</svg>', '<text x="1" y="1">Hi</text><foreignObject/></svg>')
+  const dog = fixture(DOG).replace('</svg>', '<text x="1" y="1">Hi</text></svg>')
+  const from = delivery({ [PERSON]: broken, [DOG]: dog })
+  const { waiversFile, ...files } = records()
+  const waiver = (waive) => ({ decision: 'owner, 2026-11-22', reason: 'accepted as drawn', waive })
+  const write = (assets) => writeFileSync(waiversFile, JSON.stringify({ version: 1, assets }))
+  const lines = []
+  const importBoth = (out = newOut()) =>
+    run({ approved: [PERSON, DOG], from: [from], out, ...files, waiversFile, log: (l) => lines.push(l) })
+  // one diagnostic waived: the asset is still refused for the other one
+  write({ [PERSON]: waiver([{ rule: 'element', match: '<text>' }]) })
+  let result = await importBoth()
+  assert.deepEqual(result.added, [])
+  assert.deepEqual(result.refused[0].reasons, ['[element] line 78: <foreignObject> is not allowed'])
+  // the right message under another rule waives nothing
+  write({ [PERSON]: waiver([{ rule: 'view', match: '<text>' }, { rule: 'view', match: '<foreignObject>' }]) })
+  result = await importBoth()
+  assert.equal(result.refused[0].reasons.length, 2)
+  // both named: the asset goes in byte for byte; the dog, without a waiver, is refused
+  write({
+    [PERSON]: waiver([
+      { rule: 'element', match: '<text>' },
+      { rule: 'element', match: '<foreignObject>' },
+      { rule: 'setup', match: 'hand-r points' },
+    ]),
+  })
+  lines.length = 0
+  const out = newOut()
+  result = await importBoth(out)
+  assert.deepEqual(result.added, [PERSON])
+  assert.deepEqual(
+    result.refused.map((r) => r.id),
+    [DOG],
+  )
+  assert.equal(readBundle(out, 'people--flat-cut').assets[PERSON], broken)
+  assert.ok(
+    lines.some(
+      (l) => l.startsWith(`waived ${PERSON} [element]: <text>`) && l.includes('owner, 2026-11-22'),
+    ),
+  )
+  assert.ok(lines.some((l) => l.includes('unused') && l.includes('hand-r points')))
 })

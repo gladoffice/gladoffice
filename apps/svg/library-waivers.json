@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "assets": {
+    "people-peep-mask-standing-5-open-peeps": {
+      "decision": "owner, 2026-11-22",
+      "reason": "RG2-D03c: the original Open Peeps hand-on-hip pose and solid black trousers are kept, so the near arm and hand are out of the hands-down setup range and the near knee keeps its ink ring.",
+      "waive": [
+        { "rule": "setup", "match": "upper-arm-r points" },
+        { "rule": "setup", "match": "hand-r points" },
+        { "rule": "hem-on-joint", "match": "round the shin-r joint" }
+      ]
+    }
+  }
+}
