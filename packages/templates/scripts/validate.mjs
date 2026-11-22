@@ -4,9 +4,10 @@
 /**
  * Template validator CLI. Checks every templates/*.json against the document
  * schema, catalog constraints (fonts, shapes, categories), script/font coverage,
- * layout sanity, a video's motion (motion-gate.mjs) and the pieces of joined paths
- * (tools/fix-winding.ts --check, run by Bun). The actual rules live in validate-core.mjs (shared with the
- * test suite). Exits non-zero with a report.
+ * layout sanity, a video's motion (motion-gate.mjs), the pieces of joined paths
+ * (tools/fix-winding.ts --check, run by Bun) and hair over the face (tools/hair-order.ts
+ * --check). The actual rules live in validate-core.mjs (shared with the test suite).
+ * Exits non-zero with a report.
  *
  *   node scripts/validate.mjs                 # all templates
  *   node scripts/validate.mjs poster-x.json   # only the named files
@@ -91,6 +92,19 @@ if (winding.status !== 0) {
     ...(lines.length
       ? lines
       : [`fix-winding --check failed: ${winding.error?.message ?? winding.stderr}`]),
+  )
+}
+
+// hair over the face (svg-asset-library.md, 13): checked where the git-ignored asset library is
+const hair = spawnSync('bun', ['tools/hair-order.ts', '--check', ...windingIds], {
+  cwd: join(here, '..'),
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+})
+if (hair.status !== 0) {
+  const lines = (hair.stdout ?? '').split('\n').filter(Boolean)
+  errors.push(
+    ...(lines.length ? lines : [`hair-order --check failed: ${hair.error?.message ?? hair.stderr}`]),
   )
 }
 
