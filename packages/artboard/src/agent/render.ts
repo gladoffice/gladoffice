@@ -20,7 +20,7 @@ import type { ArtboardDocument } from '../types'
 import { pageHeight } from '../utils/pages'
 
 export const ARTBOARD_RENDER = renderTool(
-  'Picture of pages (slides) of the open design as the user and its exports see them. pages lists 0-based page indexes, up to 4 (default: the current page). A tall web page is drawn whole; raise scale to read it.',
+  'Picture of pages (slides) of the open design as the user and its exports see them. A tall web page is drawn whole; raise scale to read it.',
   {
     pages: {
       type: 'array',
@@ -49,7 +49,9 @@ export async function drawPage(
     number: index + 1,
     fonts: (opts.fonts as ReturnType<typeof pictureFonts> | undefined) ?? pictureFonts(),
   })
-  return rulers ? ruledCanvas(canvas, doc.width, height, { grid: opts.grid, marks: opts.marks }) : canvas
+  return rulers
+    ? ruledCanvas(canvas, doc.width, height, { grid: opts.grid, marks: opts.marks })
+    : canvas
 }
 
 export async function renderArtboard(

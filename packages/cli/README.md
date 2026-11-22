@@ -98,9 +98,11 @@ gladoffice design write deck.glad --content slides.json [--template <id>]       
 gladoffice music create --out song.gladmusic [--title Dawn] [--key "D major"] [--bpm 84] [--meter 3/4] [--chords "D | A7 | Bm G | D"] [--style ballad]
 gladoffice music create --abc tune.abc --out tune.gladmusic [--title Dawn]   # a song from ABC notation
 gladoffice music read song.gladmusic [--section a] --json    # summary + the score text the in-app AI reads
-gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
+gladoffice music read song.gladmusic --timeline --json       # each played bar's start second, meter and tempo
+gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
 gladoffice music check song.gladmusic --json
-gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30]
+gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
+gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
@@ -112,7 +114,7 @@ gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: 
 gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
-gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
+gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), word times in detail.words
