@@ -390,6 +390,19 @@
       "changes": "Retained the original long hair and heart eyes, native short sleeve silhouette, trouser crease marks and the distinct source profile and front trainers. The elevated native foot was reposed with its leg to grounded setup, leaving the jog-style crossed silhouette. The foreground bare arm remains bent toward the waist. A short hidden continuation of the narrower far arm restores its fully obscured original palm. Individually cut source cubic sleeve, forearm, hand, thigh, shin and shoe silhouettes; rounded physical joint widths and same-fabric caps tuck under the neighboring material, with true wrist and ankle ink support. Local hidden torso seam recovered where the source sleeve formerly overlapped. Original head details follow their own tilt. Rigid setup rotations in degrees clockwise: thigh-r 9.01, shin-r -24.73, foot-r 0, thigh-l 3.23, shin-l -4.86, foot-l 0, upper-arm-r -4.05, forearm-r 8.14, hand-r 20.06, upper-arm-l 3.77, forearm-l 0.85, hand-l 11.99. Official colors: skin = Skin/02 #EDB98A, primary = Mono/01-Ink #000000, secondary = Mono/01-Ink #000000, light = Chromatic/00-white #FFFFFF, outline = Mono/01-Ink #000000, shoe = Mono/01-Ink #000000.",
       "delivered": "people-peep-standing-26-open-peeps"
     },
+    "people-long-haired-runner-in-blue-humaaans": {
+      "style": "humaaans",
+      "set": "Humaaans",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.humaaans.com/",
+      "files": [
+        "Humaaans/standing-13.svg"
+      ],
+      "batch": "RG2-D01c",
+      "changes": "Kept the original Long hair, Pointing-Forward top and Skirt artwork. Rigidly reoriented the isolated far upper sleeve, forearm and native palm without length/width changes to 67.7°, 61.2° and 57.5° in grounded setup, leaving all other bone pivots, declared poses, drawing order, main artwork and paint unchanged. Added one tangential main-garment continuation within the actual source Clothes silhouette to close the previous upper slit. The lower opening remains connected to outside exactly as the native negative space does. The visible prior far wrist and digits now read along the true cuff profile. Far garment keeps the approved #2024A0 from the held version (the immutable source uses #2026A2; this is its existing owner-approved 0/−2/−2 difference); all other approved pigments exact.",
+      "delivered": "people-standing-13-humaaans"
+    },
     "people-man-in-navy-turtleneck-humaaans": {
       "style": "humaaans",
       "set": "Humaaans",
@@ -453,6 +466,19 @@
       "batch": "RG2-D01",
       "changes": "Retained original Short-2 hair, orange Hoodie, indigo Baggy-Pants, exact hollow Cube-2, the near diagonal sneaker and far planted white sneaker. Split both legs/shoes at their joints; extended only the hidden far thigh behind native baggy drape, and separated anatomical knees and ankles with closures in the source material. Near arm retains source angle; far upper rotates +18 degrees including its forearm/hand. Kept exact main #915B3C source skin in face, hands and near ankle; the pasted far ankle outline was #B28B67, outside one consistent skin gamut, so matched this tiny region to the original dominant skin instead of introducing a second person or warning. Head tilt rests on original neck; recovered short material overlaps using the shared cap builder. Native colours otherwise retained (the source 10% black fold is the equivalent opaque fill). R2 joined the far ankle on one smooth native contour and restored the covered nape. R3 hid the independent shoulder socket under a smooth continuation of the original orange bodice, with hood untouched. R4 extended only both overlapping near knee caps 5.1 native units along the original bisecting cut, closing the exposed far-side edge notch at the fully bent +18° sweep. Pivots, source contour at rest, other geometry and test recipe are unchanged.",
       "delivered": "people-sitting-08-humaaans"
+    },
+    "people-person-in-lab-coat-humaaans": {
+      "style": "humaaans",
+      "set": "Humaaans",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.humaaans.com/",
+      "files": [
+        "Humaaans/standing-17.svg"
+      ],
+      "batch": "RG2-D01c",
+      "changes": "D01b source-fidelity candidate (HELD: stock skin-consistency warning). The entire near sleeve was already in setup direction and its cuts now share the exact original uniform source frame. The original open silhouette under the sleeve is restored and both D01 enclosed gaps are gone. The real near shoulder is overlapped by exact original coat paint at the clip; includes no new outlined shape. Wrist handle aims at a real down-facing palm section; all visible lengths and contour retained. Face and both palms now use native #784931 and #B28B67. No change to shoes, trousers, coat palette, shirt or hair.",
+      "delivered": "people-standing-17-humaaans"
     },
     "people-person-in-navy-pocket-jacket-humaaans": {
       "style": "humaaans",
@@ -880,6 +906,19 @@
       "batch": "RG2-D01b",
       "changes": "Exact Head/Long, Body/Long-Sleeve and Bottom/Skirt source artwork. Body and paired legs retain their original separate dyes and source silhouettes outside the cut windows. In D01 neutral setup, the original flexed editorial stance was brought to the common ground by articulated rigid shifts and rotations; D01b retains its exact pivots, rotations, grounded trainers, four test poses and original source artwork, hair/ear detail, sleeve and skirt shapes. D01b replaces the original near/far bare knee disks with matched continuous cubic shaft edges and semicircular same-skin ends, radius 24.0 and 23.6 canonical units respectively. No stand-alone circle remains at either knee. Matching posed-source cross-sections measure at least 24.531 and 24.498 units from actual shaft widths on the revised pair. Source skin #D4A181 and #BA8B72 remain unchanged. The exact source far sleeve #AFB9C5 is restored by unifying the already overlapping same-material sleeve shapes on each independently bound bone; no shade substitute. Head hair #191847, near top #C5CFD6, skirt #2B44FF, skirt lining #1F28CF, both shoes #E4E4E4, and the original 10%-black folded-blouse shade (opaque equivalent #B1BAC1) are retained.",
       "delivered": "people-standing-08-humaaans"
+    },
+    "people-woman-in-blue-with-wavy-hair-humaaans": {
+      "style": "humaaans",
+      "set": "Humaaans",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.humaaans.com/",
+      "files": [
+        "Humaaans/standing-24.svg"
+      ],
+      "batch": "RG2-D01c",
+      "changes": "Only the overlapping proximal sleeve returns of the exact held D01b rig changed. The near cloth return was tucked against the source chest slope, with a de Casteljau split preserving its native distal cubic and a tangent at the join. The far sleeve has one continuous same-cloth return in place of the artificial rectangle and two round discs. Its exact original distal source curves, width, cuff, hand and far-side stacking remain. Its lower tangent is continuous with the original shaft to avoid a new sawtooth at the exposed edge. All bones, poses, paint declarations, swatches, torso, head, skirt, legs and shoe artwork are untouched.",
+      "delivered": "people-standing-24-humaaans"
     },
     "people-woman-in-red-jacket-and-skirt-humaaans": {
       "style": "humaaans",
