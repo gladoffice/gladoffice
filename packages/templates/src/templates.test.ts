@@ -10,8 +10,10 @@ import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 import { SOUND_NAME_RE } from '../scripts/assets-core.mjs'
 // pieces of one path (svg-asset-library.md, 13): needs the editor's path code (TypeScript)
 import { windingProblems } from '../tools/fix-winding'
-// hair over the face (svg-asset-library.md, 13): needs the git-ignored asset library, skipped without it
-import { HAIR_ORDER_PENDING, hairOrderProblems, libraryAssets } from '../tools/hair-order'
+// figures as the library draws them (svg-asset-library.md, 13): needs the git-ignored asset
+// library, skipped without it; the templates being re-cast wait in FIGURE_PENDING
+import { figureProblems, libraryAssets } from '../tools/figure-check'
+import { FIGURE_PENDING } from '../tools/lib/figure-pending.mjs'
 const svgLibrary = libraryAssets()
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -34,7 +36,7 @@ describe('every template passes full schema + catalog + script-coverage validati
     const errors = [
       ...validateTemplate(data, file, catalog),
       ...windingProblems(data),
-      ...(HAIR_ORDER_PENDING.has(data.id) ? [] : hairOrderProblems(data, svgLibrary)),
+      ...(FIGURE_PENDING.has(data.id) ? [] : figureProblems(data, svgLibrary)),
     ]
     expect(errors, `${file}\n  - ${errors.join('\n  - ')}`).toEqual([])
   })

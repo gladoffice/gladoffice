@@ -1164,23 +1164,75 @@ document opened from an asset (section 11):
   is). Acceptance: `a style is never joined across a shape painted between its pieces that
   covers one of them`, `pieces of one style join when nothing painted between them covers
   the later one`, `a shape that cannot join keeps its place, as does every element that is
-  not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`). Templates
-  are checked for the case that shows (`hairOrderProblems`,
-  `packages/templates/tools/hair-order.ts`): each library asset group is matched piece by
-  piece to the asset as the converter inserts it, by each piece's place in the group's box
-  (the rig's pivots place a cropped or resized figure); a hair piece (swatch `hair`, `beard`
-  or `mane`, any tone) that the asset paints over an overlapping `skin` piece of the same
-  bone must not sit in a shape painted before that skin piece's shape. A figure whose
-  pieces do not all match the asset (another version of it, a redrawn or recut figure) is
-  not checked. The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
-  assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where the
-  library is and skip it where it is not (`video-year-end-thank-you-g35357` waits for its
-  re-cast, which replaces the figures, in `HAIR_ORDER_PENDING`). The fix keeps every piece's coordinates: the
-  head's hair pieces leave the joined path for a shape of the same style and box placed
-  right after the skin shape (`d-gm38` in that template). Acceptance: `the validator
-  rejects a figure whose hair paints under the face, naming both shapes`, `a figure in the
-  asset's order passes`, `a figure that does not match the asset is not checked`
-  (`packages/templates/src/hair-order.test.ts`).
+  not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
+- **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
+  hair-over-the-face check of the same day, which tested hair against skin only). Every
+  library asset group of a template is drawn at rest (motion left out) and compared, pixel
+  by pixel, with the asset as the converter inserts it (`figureReports`, `figureProblems`,
+  `packages/templates/tools/figure-check.ts`, with a small rasteriser of its own in
+  `tools/lib/figure-raster.ts`: no browser, so the per-template test runs it):
+  - **Matching.** Each piece (subpath) of the figure is matched to an asset piece by its box
+    in the figure's units, the asset placed by a least-squares fit of the rig's pivots (a
+    cropped or resized figure), within 2 % of the figure's height; among pieces of nearly
+    the same box, the one whose asset paint the figure mostly paints like this piece wins
+    (a recoloured figure). A figure with a piece that matches nothing (another version of
+    the asset, a redrawn or recut figure) is reported with the number of such pieces and
+    not compared further.
+  - **Layer order** (refused). The figure is drawn twice into a grid of 200 pixels on its
+    longer side, sampling each pixel's centre with each shape's fill rule and stroke width:
+    in its own paint order, and with its pieces in the asset's paint order (each piece
+    keeping its shape's paint). Every pixel where another paint shows is out of order; 12
+    or more such pixels refuse the figure, naming the shape painted under and the shape
+    over it with most pixels. The flu-jabs grandmother's hair under her face and her
+    cardigan's lapels under the cardigan, a shop's window glass under its frames and a
+    pine tree's tiers in the wrong order are all this.
+  - **Shape** (reported, not refused): the share of the figure's silhouette outside the
+    asset's (a moved, stretched or extra shape), and the share of the asset's silhouette
+    the figure leaves out (often on purpose: a shop's door drawn on its own to swing).
+  - `bun tools/figure-check.ts --report <file.json> [ids]` writes every figure's report,
+    ranked by pixels out of order; `--check [ids]` prints the refusals (the validator runs
+    it); `--write [ids]` puts each refused figure back in its asset's order: its shapes are
+    cut into their pieces, sorted into the asset's order and joined again with
+    `mergeAllByStyle`, each joined shape's winding united (`unitedWinding`, as above), so
+    every piece keeps its coordinates and paint; the first shape cut from an old shape
+    keeps its id, the others take `<id>-2`, `<id>-3`. A fix that does not lower the count
+    is not written.
+  - The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
+    assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where
+    the library is and skip it where it is not. The templates whose figures are being
+    re-cast (SW2) are listed in `packages/templates/tools/lib/figure-pending.mjs`
+    (`FIGURE_PENDING`): their hits are reported and neither refused nor changed until the
+    fixed versions are imported; remove an id when its re-cast lands.
+  - Acceptance: `the validator rejects a figure painted out of its asset order, naming the
+    shape under and the shape over it`, `a figure in the asset's order passes, flat or in
+    its bone groups`, `a figure that does not match the asset is not checked, and nothing
+    is without the library`, `the fix puts the figure back in its asset's order and keeps
+    every piece where it was`, `a part left out on purpose is reported as missing, not as a
+    shape difference` (`packages/templates/src/figure-check.test.ts`).
+- **Limbs in motion** (figure round, owner, 2026-11-22; the original animations bent arms
+  wrongly in flu-jabs, match-day, its-ok-to-talk, sam-turns-50, welcome-to-day-one and
+  year-end-thank-you). `bun tools/arm-scan.ts --report <file.json> [ids]`
+  (`packages/templates/tools/arm-scan.ts`) samples every animated humanoid library figure
+  (its bone groups' keyframes, each turning about its pivot) 48 times across its run and at
+  every keyframe, in the figure's own units (a `side` view faces +x there, whatever mirrors
+  it outside), and reports, ranked by how far past its threshold each hit is:
+  - `backwards`: in a side view, an elbow or knee bent more than 15 degrees past straight
+    the wrong way (an elbow folds the hand forward, a knee the foot back), measured between
+    the bones' pivot-to-end lines;
+  - `gap`: a joint pulled apart, the child bone's pivot more than 3 % of the figure's height
+    away from where its parent carries it (a stretched limb; on an `x-` bone, a hand off
+    what it holds);
+  - `prop-tilt`: a held prop (an `x-` bone whose parent is a hand) turned more than 35
+    degrees from its rest;
+  - `shrunk`: a hand drawn below 0.85 of its size; `hidden`: the near hand of a side view
+    (either hand of another view), which the asset shows, less than a quarter visible for
+    at least a tenth of the run (looked at on the 48 even samples);
+  - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
+  The scan reports and refuses nothing: a cane swings, a box tilts as it is lifted, and the
+  owner judges the hits on the review page. Acceptance: `an elbow folded the wrong way is
+  bent backwards`, `a forearm moved off its elbow is a joint pulled apart`, `neighbouring
+  keyframes that turn a bone by more than 60 degrees are a jump`, `a natural motion is left
+  alone` (`packages/templates/src/arm-scan.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
 
