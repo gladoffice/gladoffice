@@ -128,6 +128,8 @@ it('extension answers pages and no-page without a GladOffice tab', () => {
   bg.native.receive(msg({ type: 'pages', id: 'p2', session: 's1' }))
   bg.native.receive(hello('s1'))
   expect(bg.native.take()).toEqual([
+    msg({ type: 'agent_stop', pageId: '1' }),
+    msg({ type: 'agent_stop', pageId: '2' }),
     msg({ type: 'pages', id: 'p2', session: 's1', pages: [] }),
     msg({ type: 'denied', id: 'h-s1', session: 's1', reason: 'no-page' }),
   ])
@@ -144,6 +146,7 @@ describe('the native port', () => {
     native.receive(msg({ type: 'call', id: 'c1', session: 's1', tool: 'tabs_list', input: {} }))
     native.receive(msg({ type: 'list_tools', id: 'l1', session: 's1' }))
     expect(native.take()).toEqual([
+      msg({ type: 'agent_stop', pageId: '1' }),
       msg({ type: 'pages', id: 'p', session: 's1', pages: [] }),
       msg({ type: 'denied', id: 'h-s1', session: 's1', reason: 'no-page' }),
       msg({
@@ -185,6 +188,7 @@ describe('the native port', () => {
     expect(bg.native.take()).toEqual([
       msg({ type: 'bye', session: 's1', reason: 'page-closed' }),
       msg({ type: 'bye', session: 's2', reason: 'page-closed' }),
+      msg({ type: 'agent_stop', pageId: '1' }),
     ])
     // later calls of s1 find no page
     bg.native.receive(msg({ type: 'call', id: 'c', session: 's1', tool: 'tabs_list', input: {} }))
@@ -426,4 +430,68 @@ it('extension asks every GladOffice tab and answers with the open ones', () => {
       open: [{ pageId: '2', tabId: 't2', title: 'a.docx', dirty: false }],
     }),
   ])
+})
+
+describe('agent host messages', () => {
+  it('extension routes agent messages between a tab and the host by page', () => {
+    const bg = setup()
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    const two = bg.openPage(2)
+    bg.native.take()
+    // no session needed; the tab's pageId replaces whatever the page wrote
+    const start = msg({ type: 'agent_start', agent: 'a1', command: 'codex-acp', args: [] })
+    one.receive({ msg: { ...start, pageId: '2', session: 'forged' } })
+    two.receive({ msg: msg({ type: 'agent_probe', id: 'p', commands: ['opencode'] }) })
+    expect(bg.native.take()).toEqual([
+      { ...start, pageId: '1' },
+      msg({ type: 'agent_probe', id: 'p', commands: ['opencode'], pageId: '2' }),
+    ])
+    // a host type from a page goes nowhere
+    one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
+    one.receive({ msg: msg({ type: 'agent_exit', agent: 'a1', code: 0, reason: 'exited' }) })
+    expect(bg.native.take()).toEqual([
+      msg({ type: 'agent_line', agent: 'a1', line: '{}', pageId: '1' }),
+    ])
+
+    // the host's answers go to the tab they name
+    const line = msg({ type: 'agent_line', agent: 'a1', line: '{"id":1}', pageId: '1' })
+    bg.native.receive(line)
+    const found = msg({ type: 'agent_found', id: 'p', found: [], mcp: true, pageId: '2' })
+    bg.native.receive(found)
+    expect(one.take()).toEqual([line])
+    expect(two.take()).toEqual([found])
+    // without a page, an unknown page or a page type: dropped
+    bg.native.receive(msg({ type: 'agent_line', agent: 'a1', line: '{}' }))
+    bg.native.receive(msg({ type: 'agent_line', agent: 'a1', line: '{}', pageId: '9' }))
+    bg.native.receive(msg({ type: 'agent_stop', pageId: '1' }))
+    expect(one.take()).toEqual([])
+    expect(two.take()).toEqual([])
+
+    // long lines travel in chunks both ways
+    const long = msg({
+      type: 'agent_line',
+      agent: 'a1',
+      line: 'x'.repeat(CHUNK_THRESHOLD_BYTES * 2),
+    })
+    for (const part of chunkMessage(long)) one.receive({ msg: part })
+    expect(bg.native.sent.length).toBeGreaterThan(1)
+    expect(bg.native.take()).toEqual([{ ...long, pageId: '1' }])
+    for (const part of chunkMessage({ ...long, pageId: '1' })) bg.native.receive(part)
+    expect(one.sent.length).toBeGreaterThan(1)
+    expect(one.take()).toEqual([{ ...long, pageId: '1' }])
+  })
+
+  it("extension stops a tab's agents when its port goes away", () => {
+    const bg = setup()
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    bg.openPage(2)
+    bg.native.take()
+    one.close()
+    expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '1' })])
+    // a reload: the same tab connects again before its old port reported closing
+    const again = bg.openPage(2)
+    expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '2' })])
+    again.close()
+    expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '2' })])
+  })
 })

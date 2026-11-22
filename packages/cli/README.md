@@ -430,6 +430,11 @@ app's own code in `detail.app_code`; no running app, a declined connection or a 
 tab is `live_unavailable` (exit 4). The MCP `live_*` tools answer the same envelope. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
 
+`GLADOFFICE_LIVE_APP`, `GLADOFFICE_LIVE_PAGE` and `GLADOFFICE_LIVE_CLIENT` are the
+defaults of `--app`, `--page-id` (and `live_connect`'s) and the client name the user
+approves; an agent host sets them for the agent it starts (`bridge-host` also starts
+the AI panel's local ACP agent, `src/live/agents.ts`; docs/spec/ai-acp.md).
+
 Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,

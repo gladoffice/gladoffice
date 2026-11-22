@@ -23,6 +23,11 @@ export function packageRoot(): string {
   return resolve(scriptDir(), '..')
 }
 
+/** The `bin/gladoffice` script of this installation. */
+export function launcherPath(): string {
+  return join(packageRoot(), 'bin', 'gladoffice')
+}
+
 /** The monorepo root when this runs inside a checkout, else null. */
 function workspaceRoot(): string | null {
   const root = resolve(packageRoot(), '..', '..')

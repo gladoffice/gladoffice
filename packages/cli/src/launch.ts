@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { join, sep } from 'node:path'
+import { sep } from 'node:path'
 import { VERSION } from './cli'
-import { packageRoot } from './resources'
 
 /** How an MCP client starts `gladoffice mcp` (clients spawn without a shell). */
 export interface McpLaunch {
@@ -10,10 +9,8 @@ export interface McpLaunch {
   env?: Record<string, string>
 }
 
-/** The `bin/gladoffice` script of this installation. */
-export function launcherPath(): string {
-  return join(packageRoot(), 'bin', 'gladoffice')
-}
+// the relay names it without loading the CLI (commands/bridge-host.ts)
+export { launcherPath } from './resources'
 
 /**
  * The package an npx entry runs (docs/spec/agent-connector.md#setup): a stable version's

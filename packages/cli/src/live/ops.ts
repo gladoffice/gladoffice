@@ -32,6 +32,10 @@ export function refused(reply: Extract<Reply, { ok: false }>): CliError {
   )
 }
 
+/** `hello.client.name`: `GLADOFFICE_LIVE_CLIENT` when an agent host set it, else `name`. */
+export const liveClientName = (env: NodeJS.ProcessEnv, name: string): string =>
+  env.GLADOFFICE_LIVE_CLIENT || name
+
 /** The endpoints, newest first, each with its GladOffice tabs. Asks the user nothing. */
 export async function liveStatus(env: NodeJS.ProcessEnv, app?: string) {
   const all = await listEndpoints(liveDirectory(env))
@@ -67,9 +71,13 @@ export class LiveSession {
     env: NodeJS.ProcessEnv,
     options: { app?: string; pageId?: string; client: { name: string; version: string } },
   ): Promise<LiveSession> {
-    const connection = await LiveConnection.open(env, options.app)
+    // an agent host pins its agent's MCP server to one page (docs/spec/ai-acp.md)
+    const app = options.app ?? (env.GLADOFFICE_LIVE_APP || undefined)
+    const pageId = options.pageId ?? (env.GLADOFFICE_LIVE_PAGE || undefined)
+    const client = { ...options.client, name: liveClientName(env, options.client.name) }
+    const connection = await LiveConnection.open(env, app)
     try {
-      const welcome = await connection.hello(options.client, options.pageId)
+      const welcome = await connection.hello(client, pageId)
       const { kind, pid, label } = connection.endpoint
       return new LiveSession(
         connection,

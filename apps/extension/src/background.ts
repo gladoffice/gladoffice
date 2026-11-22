@@ -3,9 +3,12 @@
 // GladOffice tabs whose page announced `page_ready`, opens the native port to the relay
 // while there are any, and forwards between the port (hop C, chunked) and the tabs'
 // content scripts (also chunked: a runtime port carries at most 64 MiB). It answers
-// `pages` itself and binds each session to the tab that welcomed it.
+// `pages` itself and binds each session to the tab that welcomed it. Agent host
+// messages (docs/spec/ai-acp.md) need no session: they go by the tab's pageId.
 import {
+  AGENT_PAGE_TYPES,
   NATIVE_HOST_NAME,
+  isAgentMessageType,
   REASONS,
   chunkMessage,
   createReassembler,
@@ -355,6 +358,13 @@ export function createBackground(api: BackgroundApi) {
     if (!whole) return
     if (!whole.ok) return invalid(whole, toNative)
     const msg = whole.message
+    if (isAgentMessageType(msg.type)) {
+      // the agent host's answers go to the tab they name, never by session
+      const page = msg.pageId !== undefined ? pages.get(msg.pageId) : undefined
+      const fromHost = msg.type === 'agent_line' || !AGENT_PAGE_TYPES.includes(msg.type)
+      if (!fromHost || !page?.ready) return log('dropped an agent message from the host', msg.type)
+      return toPage(page, msg)
+    }
     const session = msg.session ? sessions.get(msg.session) : undefined
     const target = () =>
       msg.pageId !== undefined
@@ -406,8 +416,7 @@ export function createBackground(api: BackgroundApi) {
         const asked = readyPages().filter(
           (page) => msg.pageId === undefined || page.pageId === msg.pageId,
         )
-        const answer = (open: OpenTab[]) =>
-          reply(msg, { type: 'open_status', id: msg.id, open })
+        const answer = (open: OpenTab[]) => reply(msg, { type: 'open_status', id: msg.id, open })
         if (!asked.length) return answer([])
         const key = checkKey(msg.session, msg.id)
         finishCheck(key)
@@ -464,6 +473,13 @@ export function createBackground(api: BackgroundApi) {
     if (!page.ready) return log('dropped a message from a page that is not ready')
     if (msg.type === 'open_status')
       return pageAnswered(checkKey(msg.session, msg.id), page.pageId, msg.open)
+    if (isAgentMessageType(msg.type)) {
+      if (!AGENT_PAGE_TYPES.includes(msg.type))
+        return log('dropped an agent message from a page', msg.type)
+      // stamped with this tab, whatever the page wrote
+      const { session: _session, ...fields } = msg
+      return toNative({ ...fields, pageId: page.pageId } as BridgeMessage)
+    }
     if (!msg.session) return log('dropped a page message without a session', msg.type)
     const session = sessions.get(msg.session)
     // a page answers only its own clients
@@ -500,6 +516,8 @@ export function createBackground(api: BackgroundApi) {
         sessions.delete(session)
         toNative(message({ type: 'bye', session, reason: REASONS.pageClosed }))
       }
+    // its agents end with it (a closed tab, a reload, a navigation)
+    if (page.ready) toNative(message({ type: 'agent_stop', pageId: page.pageId }))
     if (native && readyPages().length === 0 && closeTimer === undefined)
       closeTimer = setTimeout(() => {
         closeTimer = undefined

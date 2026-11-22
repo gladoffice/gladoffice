@@ -101,9 +101,10 @@ routes the host's answers back by it.
   is if it is an executable file; a bare name is looked up in the host's `PATH` (on
   Windows with `PATHEXT`); anything else (a relative path with a slash) is `not-found`.
   The host's own environment is passed on unchanged; the host adds nothing to it.
-- **Working folder.** The agent runs in `<GladOffice data>/agent-work` (the CLI:
-  `$GLADOFFICE_HOME/.gladoffice/agent-work`, else `~/.gladoffice/agent-work`; the app:
-  its data folder's `agent-work`), created user-only. The page sends it as
+- **Working folder.** The agent runs in an `agent-work` folder of GladOffice's own
+  settings (the CLI: its settings folder, `GLADOFFICE_CONFIG_DIR`, else
+  `~/.config/gladoffice` and the macOS and Windows equivalents, as `config-dir.ts`
+  says; the app: its app data folder), created user-only (mode 0700). The page sends it as
   `session/new`'s `cwd`. Document files never go there; the agent edits through MCP.
 - **The MCP entry.** `mcp` is ACP's stdio entry
   `{ name: "gladoffice", command, args, env: [{ name, value }] }` with an absolute
