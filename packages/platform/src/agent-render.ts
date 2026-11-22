@@ -113,7 +113,11 @@ export function ruledCanvas(
   out.height = ruled.height
   const target = out.getContext('2d')
   if (!target) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
-  target.putImageData(new ImageData(ruled.data as Uint8ClampedArray<ArrayBuffer>, ruled.width, ruled.height), 0, 0)
+  target.putImageData(
+    new ImageData(ruled.data as Uint8ClampedArray<ArrayBuffer>, ruled.width, ruled.height),
+    0,
+    0,
+  )
   return out
 }
 
@@ -122,7 +126,9 @@ export function ruledCanvas(
  * inputs): the tiles in the most compact grid, each numbered by its label in the top left
  * corner, the long side at most `RENDER_LONG_SIDE`.
  */
-export function sheetCanvas(tiles: { canvas: HTMLCanvasElement; label: string }[]): HTMLCanvasElement {
+export function sheetCanvas(
+  tiles: { canvas: HTMLCanvasElement; label: string }[],
+): HTMLCanvasElement {
   const first = tiles[0]
   if (!first) throw new AgentSurfaceError('invalid', 'There are no pages to draw.')
   const w = Math.max(...tiles.map((t) => t.canvas.width))
@@ -130,7 +136,11 @@ export function sheetCanvas(tiles: { canvas: HTMLCanvasElement; label: string }[
   const gap = Math.round(Math.max(w, h) * 0.04)
   const size = (columns: number) => {
     const rows = Math.ceil(tiles.length / columns)
-    return { columns, width: columns * w + (columns - 1) * gap, height: rows * h + (rows - 1) * gap }
+    return {
+      columns,
+      width: columns * w + (columns - 1) * gap,
+      height: rows * h + (rows - 1) * gap,
+    }
   }
   let grid = size(1)
   for (let columns = 2; columns <= tiles.length; columns++) {

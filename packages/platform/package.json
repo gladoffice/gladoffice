@@ -40,7 +40,8 @@
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
-    "./subtitles": "./src/subtitles.ts"
+    "./subtitles": "./src/subtitles.ts",
+    "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

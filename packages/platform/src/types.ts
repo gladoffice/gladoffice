@@ -426,12 +426,6 @@ export interface Platform {
    * native file dialogs and no bridge endpoint. Absent in a browser.
    */
   app?: PlatformApp
-  /**
-   * The desktop app's agent host, which starts the user's own ACP agent
-   * (docs/spec/ai-acp.md). Absent in a browser (the extension's is in `apps/web`) and in
-   * the mobile app.
-   */
-  agentHost?: AgentHost
 }
 
 export type PlatformApp = 'desktop' | 'mobile'

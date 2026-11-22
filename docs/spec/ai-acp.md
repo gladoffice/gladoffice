@@ -129,8 +129,10 @@ routes the host's answers back by it.
   JSON), `agent_send { agent, line }` and `agent_stop { agent }`, allowed for the main
   window only like every app command; the mobile app's commands answer that it has none. One
   page, so at most four agents.
-- **The page side.** `platform.agentHost` (`@gladoffice/platform`): the desktop app's
-  over its commands; on the web the extension's over hop D
+- **The page side.** The `AgentHost` port (`@gladoffice/platform` types), chosen by
+  `localAgentHost()` (`apps/web/src/agent-host-extension.ts`): in the desktop app's main
+  window `@gladoffice/platform/tauri-agent-host` over its commands (not in the platform's
+  main chunk, which every editor's first open loads); none in the mobile app; on the web the extension's over hop D
   (`apps/web/src/agent-host-extension.ts`, in the page bridge's chunk), present once the
   content script said `ext_ready`; a probe it does not answer in 3 s counts as no host.
   The startup listener hands it the `agent_*` envelopes without loading the bridge.
@@ -206,7 +208,7 @@ kept for later Sends; New chat starts a new ACP session in the same process.
 - **Shell.** `apps/web/src/workspace-agent.ts` creates this session instead of the
   provider one when the configuration's provider is `acp` (and the other kind again when
   it changes), with no attachment registry (so the composer offers none) and no Docs
-  writer; the host is `platform.agentHost`, else the extension's. `createAcpSession` loads
+  writer; the host is `panelAgentHost()` (`localAgentHost`, counted for the welcome). `createAcpSession` loads
   with the settings dialog's chunk (`@gladoffice/ai-web`).
 - **Features that call a provider directly** (an editor tool's decisions, `decide`;
   the artboard's one-shot Ask AI and Describe a design; the Docs writer) have no

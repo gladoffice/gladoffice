@@ -4,7 +4,6 @@
   import { messageForError } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { activeTab } from '../lib/workspace.svelte'
-  import { platform } from '@gladoffice/platform'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
@@ -56,11 +55,7 @@
           ...(editor ? { editor } : {}),
           // a local agent's host: the desktop app's, else the browser extension's, loaded
           // with the page bridge's chunk on the first probe (docs/spec/ai-acp.md, Settings)
-          agentHost: () =>
-            platform.agentHost ??
-            (platform.app
-              ? undefined
-              : import('../page-bridge').then((bridge) => bridge.extensionAgentHost())),
+          agentHost: () => import('../page-bridge').then((bridge) => bridge.localAgentHost()),
         })
         if (disposed) handle.dispose()
         else dispose = () => handle.dispose()

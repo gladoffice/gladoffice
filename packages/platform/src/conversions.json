@@ -3,16 +3,7 @@
     {
       "kind": "docs",
       "category": "docs",
-      "opens": [
-        "docx",
-        "docm",
-        "dotx",
-        "dotm",
-        "doc",
-        "odt",
-        "rtf",
-        "pages"
-      ],
+      "opens": ["docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "pages"],
       "targets": [
         {
           "id": "docx",
@@ -95,35 +86,13 @@
     {
       "kind": "sheets",
       "category": "sheets",
-      "opens": [
-        "xlsx",
-        "xlsm",
-        "csv",
-        "tsv",
-        "xls",
-        "ods",
-        "xltx",
-        "xltm",
-        "xlsb",
-        "numbers"
-      ],
+      "opens": ["xlsx", "xlsm", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers"],
       "targets": [
         {
           "id": "xlsx",
           "ext": "xlsx",
           "via": "save",
-          "from": [
-            "xlsx",
-            "csv",
-            "tsv",
-            "xls",
-            "ods",
-            "xltx",
-            "xltm",
-            "xlsb",
-            "numbers",
-            "json"
-          ]
+          "from": ["xlsx", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers", "json"]
         },
         {
           "id": "json",
@@ -161,9 +130,7 @@
           "id": "xlsm",
           "ext": "xlsm",
           "via": "save",
-          "from": [
-            "xlsm"
-          ]
+          "from": ["xlsm"]
         },
         {
           "id": "pdf",
@@ -180,27 +147,13 @@
     {
       "kind": "slides",
       "category": "slides",
-      "opens": [
-        "pptx",
-        "pptm",
-        "ppsx",
-        "ppt",
-        "potx",
-        "odp",
-        "key"
-      ],
+      "opens": ["pptx", "pptm", "ppsx", "ppt", "potx", "odp", "key"],
       "targets": [
         {
           "id": "pptx",
           "ext": "pptx",
           "via": "save",
-          "from": [
-            "pptx",
-            "ppt",
-            "potx",
-            "odp",
-            "key"
-          ]
+          "from": ["pptx", "ppt", "potx", "odp", "key"]
         },
         {
           "id": "ppt",
@@ -220,17 +173,13 @@
           "id": "pptm",
           "ext": "pptm",
           "via": "save",
-          "from": [
-            "pptm"
-          ]
+          "from": ["pptm"]
         },
         {
           "id": "ppsx",
           "ext": "ppsx",
           "via": "save",
-          "from": [
-            "ppsx"
-          ]
+          "from": ["ppsx"]
         },
         {
           "id": "pdf",
@@ -251,9 +200,7 @@
           "id": "handouts",
           "ext": "docx",
           "via": "export",
-          "docKind": [
-            "deck"
-          ]
+          "docKind": ["deck"]
         },
         {
           "id": "pptx",
@@ -324,18 +271,14 @@
           "id": "docx",
           "ext": "docx",
           "via": "export",
-          "docKind": [
-            "design"
-          ]
+          "docKind": ["design"]
         }
       ]
     },
     {
       "kind": "pdf",
       "category": "pdf",
-      "opens": [
-        "pdf"
-      ],
+      "opens": ["pdf"],
       "targets": [
         {
           "id": "docx",
@@ -419,12 +362,7 @@
     {
       "kind": "design",
       "category": "design",
-      "opens": [
-        "glad",
-        "vsdx",
-        "vsd",
-        "pub"
-      ],
+      "opens": ["glad", "vsdx", "vsd", "pub"],
       "targets": [
         {
           "id": "pdf",
@@ -445,18 +383,13 @@
           "id": "handouts",
           "ext": "docx",
           "via": "export",
-          "docKind": [
-            "deck"
-          ]
+          "docKind": ["deck"]
         },
         {
           "id": "pptx",
           "ext": "pptx",
           "via": "export",
-          "docKind": [
-            "deck",
-            "design"
-          ]
+          "docKind": ["deck", "design"]
         },
         {
           "id": "jpeg",
@@ -479,11 +412,7 @@
           "ext": "mp4",
           "via": "export",
           "needs": "video-encoder",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ],
+          "docKind": ["deck", "design", "video"],
           "options": "video"
         },
         {
@@ -491,33 +420,21 @@
           "ext": "webm",
           "via": "export",
           "needs": "video-encoder",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ],
+          "docKind": ["deck", "design", "video"],
           "options": "video"
         },
         {
           "id": "gif",
           "ext": "gif",
           "via": "export",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ],
+          "docKind": ["deck", "design", "video"],
           "options": "gif"
         },
         {
           "id": "apng",
           "ext": "apng",
           "via": "export",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ],
+          "docKind": ["deck", "design", "video"],
           "options": "gif"
         },
         {
@@ -525,11 +442,7 @@
           "ext": "webp",
           "via": "export",
           "needs": "webp",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ],
+          "docKind": ["deck", "design", "video"],
           "options": "gif"
         },
         {
@@ -537,28 +450,20 @@
           "ext": "hyperframes",
           "file": "zip",
           "via": "export",
-          "docKind": [
-            "deck",
-            "design",
-            "video"
-          ]
+          "docKind": ["deck", "design", "video"]
         },
         {
           "id": "docx",
           "ext": "docx",
           "via": "export",
-          "docKind": [
-            "design"
-          ]
+          "docKind": ["design"]
         },
         {
           "id": "remotion",
           "ext": "remotion",
           "file": "zip",
           "via": "export",
-          "docKind": [
-            "video"
-          ]
+          "docKind": ["video"]
         }
       ]
     },
@@ -616,118 +521,67 @@
           "id": "json",
           "ext": "json",
           "via": "save",
-          "from": [
-            "json",
-            "xml",
-            "yaml",
-            "yml",
-            "toml",
-            "csv",
-            "tsv"
-          ]
+          "from": ["json", "xml", "yaml", "yml", "toml", "csv", "tsv"]
         },
         {
           "id": "yaml",
           "ext": "yaml",
           "via": "save",
-          "from": [
-            "json",
-            "xml",
-            "yaml",
-            "toml",
-            "csv",
-            "tsv"
-          ]
+          "from": ["json", "xml", "yaml", "toml", "csv", "tsv"]
         },
         {
           "id": "toml",
           "ext": "toml",
           "via": "save",
-          "from": [
-            "json",
-            "yaml",
-            "yml",
-            "toml"
-          ]
+          "from": ["json", "yaml", "yml", "toml"]
         },
         {
           "id": "xml",
           "ext": "xml",
           "via": "save",
-          "from": [
-            "json",
-            "xml",
-            "yaml",
-            "yml",
-            "toml",
-            "csv",
-            "tsv"
-          ]
+          "from": ["json", "xml", "yaml", "yml", "toml", "csv", "tsv"]
         },
         {
           "id": "csv",
           "ext": "csv",
           "via": "save",
-          "from": [
-            "json",
-            "yaml",
-            "yml",
-            "csv"
-          ]
+          "from": ["json", "yaml", "yml", "csv"]
         },
         {
           "id": "yaml",
           "ext": "yml",
           "via": "save",
-          "from": [
-            "yml"
-          ]
+          "from": ["yml"]
         },
         {
           "id": "srt",
           "ext": "srt",
           "via": "save",
-          "from": [
-            "srt",
-            "vtt"
-          ]
+          "from": ["srt", "vtt"]
         },
         {
           "id": "vtt",
           "ext": "vtt",
           "via": "save",
-          "from": [
-            "srt",
-            "vtt"
-          ]
+          "from": ["srt", "vtt"]
         },
         {
           "id": "tsv",
           "ext": "tsv",
           "via": "save",
-          "from": [
-            "tsv"
-          ]
+          "from": ["tsv"]
         },
         {
           "id": "docx",
           "ext": "docx",
           "via": "export",
-          "from": [
-            "md",
-            "html",
-            "markdown",
-            "htm"
-          ]
+          "from": ["md", "html", "markdown", "htm"]
         },
         {
           "id": "epub",
           "ext": "epub",
           "via": "export",
-          "from": [
-            "md",
-            "markdown"
-          ],
+          "from": ["md", "markdown"],
           "options": "epub"
         }
       ]
@@ -735,14 +589,7 @@
     {
       "kind": "music",
       "category": "music",
-      "opens": [
-        "musicxml",
-        "gladmusic",
-        "mid",
-        "midi",
-        "mxl",
-        "abc"
-      ],
+      "opens": ["musicxml", "gladmusic", "mid", "midi", "mxl", "abc"],
       "targets": [
         {
           "id": "gladmusic",
@@ -924,9 +771,7 @@
       "kind": "svg",
       "category": "images",
       "feature": "svg",
-      "opens": [
-        "svg"
-      ],
+      "opens": ["svg"],
       "targets": [
         {
           "id": "png",
@@ -1023,15 +868,7 @@
     {
       "kind": "audio",
       "category": "audio",
-      "opens": [
-        "mp3",
-        "wav",
-        "m4a",
-        "flac",
-        "ogg",
-        "aac",
-        "opus"
-      ],
+      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus"],
       "targets": [
         {
           "id": "wav",
@@ -1050,14 +887,7 @@
           "notice": "lossy",
           "settings": {
             "bitrate": {
-              "choices": [
-                96,
-                128,
-                160,
-                192,
-                256,
-                320
-              ],
+              "choices": [96, 128, 160, 192, 256, 320],
               "start": 192
             }
           }
@@ -1077,14 +907,7 @@
           "notice": "lossy",
           "settings": {
             "bitrate": {
-              "choices": [
-                64,
-                96,
-                128,
-                160,
-                192,
-                256
-              ],
+              "choices": [64, 96, 128, 160, 192, 256],
               "start": 160
             }
           }
@@ -1094,15 +917,7 @@
     {
       "kind": "ebook",
       "category": "ebook",
-      "opens": [
-        "epub",
-        "mobi",
-        "azw3",
-        "azw",
-        "fb2",
-        "fbz",
-        "cbz"
-      ],
+      "opens": ["epub", "mobi", "azw3", "azw", "fb2", "fbz", "cbz"],
       "targets": [
         {
           "id": "epub",
@@ -1123,27 +938,14 @@
           "id": "docx",
           "ext": "docx",
           "via": "save",
-          "from": [
-            "epub",
-            "mobi",
-            "azw3",
-            "azw",
-            "fb2",
-            "fbz"
-          ]
+          "from": ["epub", "mobi", "azw3", "azw", "fb2", "fbz"]
         }
       ]
     },
     {
       "kind": "archive",
       "category": "archive",
-      "opens": [
-        "zip",
-        "7z",
-        "tar",
-        "gz",
-        "tgz"
-      ],
+      "opens": ["zip", "7z", "tar", "gz", "tgz"],
       "targets": [
         {
           "id": "zip",
@@ -1155,26 +957,13 @@
     {
       "kind": "font",
       "category": "font",
-      "opens": [
-        "ttf",
-        "otf",
-        "woff",
-        "woff2",
-        "ttc",
-        "otc"
-      ],
+      "opens": ["ttf", "otf", "woff", "woff2", "ttc", "otc"],
       "targets": [
         {
           "id": "ttf",
           "ext": "ttf",
           "via": "save",
-          "from": [
-            "ttf",
-            "woff",
-            "woff2",
-            "ttc",
-            "otc"
-          ]
+          "from": ["ttf", "woff", "woff2", "ttc", "otc"]
         },
         {
           "id": "woff2",
@@ -1185,23 +974,14 @@
           "id": "otf",
           "ext": "otf",
           "via": "save",
-          "from": [
-            "otf",
-            "woff",
-            "woff2",
-            "ttc",
-            "otc"
-          ]
+          "from": ["otf", "woff", "woff2", "ttc", "otc"]
         }
       ]
     },
     {
       "kind": "email",
       "category": "email",
-      "opens": [
-        "eml",
-        "msg"
-      ],
+      "opens": ["eml", "msg"],
       "targets": [
         {
           "id": "pdf",
@@ -1218,10 +998,7 @@
     {
       "kind": "calendar",
       "category": "calendar",
-      "opens": [
-        "ics",
-        "vcf"
-      ],
+      "opens": ["ics", "vcf"],
       "targets": [
         {
           "id": "csv",
@@ -1238,9 +1015,7 @@
     {
       "kind": "notebook",
       "category": "notebook",
-      "opens": [
-        "ipynb"
-      ],
+      "opens": ["ipynb"],
       "targets": [
         {
           "id": "html",
@@ -1262,12 +1037,7 @@
     {
       "kind": "video",
       "category": "video",
-      "opens": [
-        "mp4",
-        "webm",
-        "mov",
-        "m4v"
-      ],
+      "opens": ["mp4", "webm", "mov", "m4v"],
       "targets": [
         {
           "id": "webm",
@@ -1294,12 +1064,7 @@
     {
       "kind": "model",
       "category": "model",
-      "opens": [
-        "glb",
-        "gltf",
-        "obj",
-        "stl"
-      ],
+      "opens": ["glb", "gltf", "obj", "stl"],
       "targets": [
         {
           "id": "glb",
@@ -1321,12 +1086,7 @@
     {
       "kind": "paged",
       "category": "paged",
-      "opens": [
-        "djvu",
-        "djv",
-        "xps",
-        "oxps"
-      ],
+      "opens": ["djvu", "djv", "xps", "oxps"],
       "targets": [
         {
           "id": "pdf",
@@ -1343,9 +1103,7 @@
     {
       "kind": "cad",
       "category": "cad",
-      "opens": [
-        "dxf"
-      ],
+      "opens": ["dxf"],
       "targets": [
         {
           "id": "svg",
@@ -1368,12 +1126,7 @@
       "kind": "scene3d",
       "category": "scene3d",
       "feature": "3d",
-      "opens": [
-        "glb",
-        "gltf",
-        "obj",
-        "stl"
-      ],
+      "opens": ["glb", "gltf", "obj", "stl"],
       "targets": [
         {
           "id": "glb",
@@ -1403,86 +1156,36 @@
   ],
   "openWith": [
     {
-      "extensions": [
-        "md",
-        "markdown"
-      ],
-      "editors": [
-        "code",
-        "docs"
-      ]
+      "extensions": ["md", "markdown"],
+      "editors": ["code", "docs"]
     },
     {
-      "extensions": [
-        "csv",
-        "tsv"
-      ],
-      "editors": [
-        "sheets",
-        "code"
-      ]
+      "extensions": ["csv", "tsv"],
+      "editors": ["sheets", "code"]
     },
     {
-      "extensions": [
-        "html",
-        "htm"
-      ],
-      "editors": [
-        "code",
-        "docs"
-      ]
+      "extensions": ["html", "htm"],
+      "editors": ["code", "docs"]
     },
     {
-      "extensions": [
-        "svg"
-      ],
-      "editors": [
-        "svg",
-        "code",
-        "image"
-      ]
+      "extensions": ["svg"],
+      "editors": ["svg", "code", "image"]
     },
     {
-      "extensions": [
-        "txt"
-      ],
-      "editors": [
-        "code",
-        "docs"
-      ]
+      "extensions": ["txt"],
+      "editors": ["code", "docs"]
     },
     {
-      "extensions": [
-        "mp4",
-        "webm",
-        "mov",
-        "m4v"
-      ],
-      "editors": [
-        "video",
-        "audio"
-      ]
+      "extensions": ["mp4", "webm", "mov", "m4v"],
+      "editors": ["video", "audio"]
     },
     {
-      "extensions": [
-        "json"
-      ],
-      "editors": [
-        "code",
-        "sheets"
-      ]
+      "extensions": ["json"],
+      "editors": ["code", "sheets"]
     },
     {
-      "extensions": [
-        "glb",
-        "gltf",
-        "obj",
-        "stl"
-      ],
-      "editors": [
-        "model",
-        "scene3d"
-      ]
+      "extensions": ["glb", "gltf", "obj", "stl"],
+      "editors": ["model", "scene3d"]
     }
   ]
 }

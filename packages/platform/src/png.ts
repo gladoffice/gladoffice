@@ -57,7 +57,11 @@ export function pngHeader(width: number, height: number, depth: number, type: nu
 }
 
 /** RGBA rows with a filter byte (0, none) in front of each, as IDAT compresses them */
-export function pngRows(width: number, height: number, rgba: Uint8Array | Uint8ClampedArray): Uint8Array {
+export function pngRows(
+  width: number,
+  height: number,
+  rgba: Uint8Array | Uint8ClampedArray,
+): Uint8Array {
   const raw = new Uint8Array((width * 4 + 1) * height)
   for (let y = 0; y < height; y++)
     raw.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1)
@@ -80,6 +84,9 @@ export function encodePng(
     phys[8] = 1
     parts.push(pngChunk('pHYs', phys))
   }
-  parts.push(pngChunk('IDAT', zlibSync(pngRows(width, height, rgba), { level: 6 })), pngChunk('IEND', []))
+  parts.push(
+    pngChunk('IDAT', zlibSync(pngRows(width, height, rgba), { level: 6 })),
+    pngChunk('IEND', []),
+  )
   return concat(parts)
 }

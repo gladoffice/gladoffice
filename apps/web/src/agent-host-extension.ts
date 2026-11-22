@@ -16,7 +16,13 @@ import {
   type BridgeMessage,
   type Unversioned,
 } from '@gladoffice/bridge-protocol'
-import type { AgentHost, AgentHostEvent, AgentHostMcp } from '@gladoffice/platform'
+import {
+  platform,
+  type AgentHost,
+  type AgentHostEvent,
+  type AgentHostMcp,
+} from '@gladoffice/platform'
+import { tauriAgentHost } from '@gladoffice/platform/tauri-agent-host'
 import {
   extensionSaidReady,
   receiveAgentEnvelopes,
@@ -189,8 +195,16 @@ function heldAgentHost(host: AgentHost): AgentHost {
   }
 }
 
-/** The AI panel's agent host: the desktop app's, else the extension's, counted for `panelAgentWelcome`. */
-export function panelAgentHost(desktop: AgentHost | undefined): AgentHost | undefined {
-  const host = desktop ?? extensionAgentHost()
+/**
+ * This page's agent host: the desktop app's in its main window, the extension's in a
+ * browser, none in the mobile app.
+ */
+export function localAgentHost(): AgentHost | undefined {
+  if (platform.app === 'desktop') return tauriAgentHost
+  return platform.app ? undefined : extensionAgentHost()
+}
+
+/** The AI panel's agent host (`localAgentHost`), counted for `panelAgentWelcome`. */
+export function panelAgentHost(host = localAgentHost()): AgentHost | undefined {
   return host && heldAgentHost(host)
 }

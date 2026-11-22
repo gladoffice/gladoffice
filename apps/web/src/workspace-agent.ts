@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createAgentRpcClient, platform } from '@gladoffice/platform'
+import { createAgentRpcClient } from '@gladoffice/platform'
 import type {
   AgentHostPort,
   AgentLaunchRequest,
@@ -136,14 +136,14 @@ export function createWorkspaceAgentMount(options: {
   /** A local agent's session: no attachments (the composer hides them) and no Docs writer. */
   function createLocalSession(): Promise<void> {
     return Promise.all([import('@gladoffice/ai-web'), import('./page-bridge')]).then(
-      ([{ createAcpSession }, { panelAgentHost }]) => {
+      ([{ createAcpSession }, bridge]) => {
         if (disposed || !options.alive() || !ready) return
         local = true
         session = createAcpSession({
           sessionId: options.sessionId,
           surface: client.surface,
           // the desktop app's host, else the browser extension's
-          host: () => panelAgentHost(platform.agentHost),
+          host: () => bridge.panelAgentHost(),
           version: version.slice(0, 64),
           ...(options.tab ? { tab: options.tab } : {}),
           ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),

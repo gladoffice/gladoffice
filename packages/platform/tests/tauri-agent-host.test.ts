@@ -3,7 +3,8 @@
 // Agent host messages): the `agent_*` commands and the channel each agent talks on.
 import { afterEach, describe, expect, it } from 'vitest'
 import { createPlatform } from '../src/platform'
-import { tauriAgentHost, tauriFrameOptions, tauriPlatformOptions } from '../src/tauri'
+import { tauriFrameOptions, tauriPlatformOptions } from '../src/tauri'
+import { tauriAgentHost } from '../src/tauri-agent-host'
 import type { AgentHostEvent } from '../src/types'
 
 const calls: { command: string; args: Record<string, unknown> }[] = []
@@ -47,12 +48,9 @@ const line = (text: string) => JSON.stringify({ v: 1, type: 'agent_line', agent:
 describe('desktop agent host', () => {
   it('desktop agent host probes, starts, relays and stops agents over the app commands', async () => {
     fakeDesktop()
-    // only the main window's platform has it; editor frames and the mobile app do not
-    expect(createPlatform(tauriPlatformOptions()).agentHost).toBe(tauriAgentHost)
-    expect(tauriFrameOptions().agentHost).toBeUndefined()
-    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
-    expect(tauriPlatformOptions().agentHost).toBeUndefined()
-    delete (globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__
+    // the platform itself carries no agent host: the shell's AI panel loads this module
+    expect('agentHost' in createPlatform(tauriPlatformOptions())).toBe(false)
+    expect('agentHost' in tauriFrameOptions()).toBe(false)
 
     answer = (command) =>
       command === 'agent_probe' ? { found: ['/usr/bin/codex-acp', null], mcp: true } : null

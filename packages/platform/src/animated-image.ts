@@ -71,12 +71,16 @@ function readPng(png: Uint8Array): { ihdr: Uint8Array; idat: Uint8Array[] } {
  * (its `fcTL` delay is ms/1000), played `plays` times (0: forever). Each frame is whole and
  * replaces the one before.
  */
-export function writeApng(frames: readonly { png: Uint8Array; delay: number }[], plays: number): Uint8Array {
+export function writeApng(
+  frames: readonly { png: Uint8Array; delay: number }[],
+  plays: number,
+): Uint8Array {
   if (!frames.length) throw new Error('There are no frames')
   const pngs = frames.map((f) => readPng(f.png))
   const ihdr = pngs[0]!.ihdr
   const header = ihdr.join()
-  if (pngs.some((p) => p.ihdr.join() !== header)) throw new Error('The frames were encoded differently')
+  if (pngs.some((p) => p.ihdr.join() !== header))
+    throw new Error('The frames were encoded differently')
   const width = readBe32(ihdr, 0)
   const height = readBe32(ihdr, 4)
   const parts: Uint8Array[] = [
@@ -88,7 +92,17 @@ export function writeApng(frames: readonly { png: Uint8Array; delay: number }[],
   frames.forEach((frame, i) => {
     const ms = Math.max(0, Math.min(65535, Math.round(frame.delay)))
     parts.push(
-      pngChunk('fcTL', [...be32(seq++), ...be32(width), ...be32(height), ...be32(0), ...be32(0), ...be16(ms), ...be16(1000), 0, 0]),
+      pngChunk('fcTL', [
+        ...be32(seq++),
+        ...be32(width),
+        ...be32(height),
+        ...be32(0),
+        ...be32(0),
+        ...be16(ms),
+        ...be16(1000),
+        0,
+        0,
+      ]),
     )
     for (const data of pngs[i]!.idat)
       parts.push(i === 0 ? pngChunk('IDAT', data) : pngChunk('fdAT', concat([be32(seq++), data])))
@@ -101,7 +115,12 @@ export function writeApng(frames: readonly { png: Uint8Array; delay: number }[],
 
 /** a RIFF chunk: type, little-endian size, data and a pad byte to an even length */
 export function riffChunk(type: string, data: Uint8Array | number[]): Uint8Array {
-  return concat([[...type].map((c) => c.charCodeAt(0)), le32(data.length), data, data.length % 2 ? [0] : []])
+  return concat([
+    [...type].map((c) => c.charCodeAt(0)),
+    le32(data.length),
+    data,
+    data.length % 2 ? [0] : [],
+  ])
 }
 
 /** a RIFF WebP file around `chunks` */
@@ -112,7 +131,8 @@ export const riffWebp = (chunks: (Uint8Array | number[])[]): Uint8Array => {
 
 /** a still WebP's image chunks (ALPH, VP8, VP8L) as they stand, and whether it has alpha */
 function readWebp(webp: Uint8Array): { chunks: Uint8Array; alpha: boolean } {
-  if (ascii(webp, 0) !== 'RIFF' || ascii(webp, 8) !== 'WEBP') throw new Error('The browser did not write a WebP')
+  if (ascii(webp, 0) !== 'RIFF' || ascii(webp, 8) !== 'WEBP')
+    throw new Error('The browser did not write a WebP')
   const kept: Uint8Array[] = []
   let alpha = false
   for (let at = 12; at + 8 <= webp.length;) {

@@ -35,7 +35,7 @@ import {
 import type { WorkspaceControl } from './control'
 
 // the extension's agent host shares this chunk (docs/spec/ai-acp.md, The page side)
-export { extensionAgentHost, panelAgentHost, panelAgentWelcome } from './agent-host-extension'
+export { localAgentHost, panelAgentHost, panelAgentWelcome } from './agent-host-extension'
 
 /** Carries protocol messages between the page bridge and its clients. */
 export interface BridgeTransport {
