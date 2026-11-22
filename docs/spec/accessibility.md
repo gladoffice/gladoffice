@@ -146,7 +146,9 @@ template counts.
   name and description ("Docs · Write documents, letters and reports"), the format bubbles by
   their action while they show extensions, and the template counts "See 1,234 Design
   templates" while they show "1,234 templates". WCAG 2.5.3 (Label in Name, level A) asks the
-  name to contain the visible text, so speech-input users can say what they see. Proposal:
+  name to contain the visible text, so speech-input users can say what they see. The Home
+  music strip's pieces are named with the composer's full name ("… — Robert Schumann") while
+  they show the short one ("Schumann"). Proposal:
   start each name with its visible text ("Docs, write documents, letters and reports: new
   document"; "1,234 templates: see the Design templates"), which changes strings in 21
   languages and the names many specs use.

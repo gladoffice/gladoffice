@@ -92,9 +92,11 @@ const pictographs = [
  * questions): Home's create cards are named by their action ("New document") while they show
  * the editor's name and description, and the format bubbles by their action while they show
  * the extensions, and the template counts say "See 1,234 Design templates" while they show
- * "1,234 templates". Listed here so the rest of Home stays checked; remove once decided.
+ * "1,234 templates", and the music strip's pieces are named with the composer's full name while
+ * they show the short one (shell.md, the Home music strip). Listed here so the rest of Home
+ * stays checked; remove once decided.
  */
-const waitingOnOwner = ['.create-card', '.card-formats', '.card-templates']
+const waitingOnOwner = ['.create-card', '.card-formats', '.card-templates', '.home-music-open']
 
 interface Finding {
   where: string
