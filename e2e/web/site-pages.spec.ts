@@ -452,9 +452,11 @@ test('Licences stays readable on narrow screens in both themes', async ({ page }
 test('the site language dropdown navigates the same page with and without JavaScript', async ({
   browser,
   baseURL,
+  browserName,
 }) => {
-  // four pages in every site language, with and without scripts: a slow budget
-  test.setTimeout(300_000)
+  // four pages in every site language, with and without scripts: a slow budget; WebKit
+  // (WPE) takes about 2 s a page and reached the last checks after 300 s alone (2026-11-22)
+  test.setTimeout(browserName === 'webkit' ? 600_000 : 300_000)
   for (const javaScriptEnabled of [true, false]) {
     const context = await browser.newContext({ javaScriptEnabled })
     const page = await context.newPage()
