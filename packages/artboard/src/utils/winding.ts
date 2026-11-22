@@ -58,9 +58,29 @@ export function unitedWinding(d: string, fillRule?: 'evenodd'): string {
     return poly ? poly.x.map((x, i): Pt => [x, poly.y[i]!]) : []
   })
   const areas = outlines.map((o) => signedArea(o.flat()))
+  // nothing turns when every piece runs the same way
+  if (!areas.some((a) => a > 0) || !areas.some((a) => a < 0)) return d
   const n = pieces.length
+  // each outline's box: pieces whose boxes do not meet are never compared point by point
+  const [x0, y0, x1, y1] = [0, 1, 2, 3].map(() => new Float64Array(n))
+  outlines.forEach((o, i) => {
+    x0[i] = y0[i] = Infinity
+    x1[i] = y1[i] = -Infinity
+    for (const [x, y] of o) {
+      x0[i] = Math.min(x0[i]!, x)
+      y0[i] = Math.min(y0[i]!, y)
+      x1[i] = Math.max(x1[i]!, x)
+      y1[i] = Math.max(y1[i]!, y)
+    }
+  })
+  const meet = (i: number, j: number) =>
+    x0[i]! <= x1[j]! && x0[j]! <= x1[i]! && y0[i]! <= y1[j]! && y0[j]! <= y1[i]!
   const inside = (i: number, j: number) =>
     i !== j &&
+    x0[i]! >= x0[j]! &&
+    x1[i]! <= x1[j]! &&
+    y0[i]! >= y0[j]! &&
+    y1[i]! <= y1[j]! &&
     outlines[i]!.length > 2 &&
     outlines[j]!.length > 2 &&
     Math.abs(areas[i]!) <= Math.abs(areas[j]!) &&
@@ -73,7 +93,8 @@ export function unitedWinding(d: string, fillRule?: 'evenodd'): string {
   for (let a = 0; a < top.length; a++)
     for (let b = a + 1; b < top.length; b++) {
       const [i, j] = [top[a]!, top[b]!]
-      if (find(i) !== find(j) && overlap(outlines[i]!, outlines[j]!)) root[find(i)] = find(j)
+      if (meet(i, j) && find(i) !== find(j) && overlap(outlines[i]!, outlines[j]!))
+        root[find(i)] = find(j)
     }
   const largest = new Map<number, number>()
   for (const i of top) {

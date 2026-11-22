@@ -50,6 +50,9 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 5. **Check** — websites and mobile apps first: `bun tools/store-schemes.ts <slug>` (both colour
    schemes; again after any colour, role or deco change). Then `node scripts/validate.mjs <slug>`
    and `node tools/audit.mjs <slug>` both clean.
+   A filled path that joins shapes whose pieces run opposite ways and overlap fails
+   validation (a hole where they overlap; svg-asset-library.md §13): run
+   `bun tools/fix-winding.ts --write <slug>` and look at the frame again.
    Fonts must be self-hosted: a family outside `packages/fonts/hosted/manifest.json` fails
    validation. To add one, run `bun run --filter @gladoffice/templates fonts:fetch` once the template
    uses it (it downloads from Google Fonts at authoring time only; the app never does).

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Pieces of one path (docs/spec/svg-asset-library.md, 13): the repair of joined shapes.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { flatten } from '@gladoffice/artboard/utils/drawnPath'
-import { applyWinding, windingFixes } from '../tools/fix-winding'
+import { applyWinding, windingFixes, windingProblems } from '../tools/fix-winding'
 
 /** the nonzero winding number of a point under a path */
 function winding(d: string, x: number, y: number): number {
@@ -55,5 +56,25 @@ describe('fix-winding', () => {
     const text = JSON.stringify(template, null, 2)
     expect(JSON.parse(applyWinding(text, fixes)).pages[0].elements[0].children[0].path).toBe(fixed)
     expect(windingFixes(JSON.parse(applyWinding(text, fixes)))).toEqual([])
+  })
+
+  it('the validator rejects a shape whose joined pieces cancel, naming the shape and the fix', () => {
+    const t = { id: 'video-x', ...template }
+    expect(windingProblems(t)).toEqual([
+      'shape ch56 (people-chemist-flat-cut): pieces of its path run opposite ways and leave a hole where they overlap; run `bun tools/fix-winding.ts --write video-x`',
+    ])
+    expect(windingProblems(JSON.parse(applyWinding(JSON.stringify(t), windingFixes(t))))).toEqual(
+      [],
+    )
+  })
+
+  it('a delivery import repairs the joined shapes before it validates', () => {
+    // tools/import-delivery.mjs: the winding step runs fix-winding --write on the new and
+    // relaid templates, between the element ids and the validator
+    const src = readFileSync(new URL('../tools/import-delivery.mjs', import.meta.url), 'utf8')
+    const order = [...src.matchAll(/^  \['(\w+)', /gm)].map((m) => m[1])
+    expect(order.indexOf('winding')).toBeGreaterThan(order.indexOf('ids'))
+    expect(order.indexOf('winding')).toBeLessThan(order.indexOf('validate'))
+    expect(src).toMatch(/'tools\/fix-winding\.ts', '--write'/)
   })
 })

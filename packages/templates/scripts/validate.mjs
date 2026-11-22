@@ -4,7 +4,8 @@
 /**
  * Template validator CLI. Checks every templates/*.json against the document
  * schema, catalog constraints (fonts, shapes, categories), script/font coverage,
- * layout sanity and a video's motion (motion-gate.mjs). The actual rules live in validate-core.mjs (shared with the
+ * layout sanity, a video's motion (motion-gate.mjs) and the pieces of joined paths
+ * (tools/fix-winding.ts --check, run by Bun). The actual rules live in validate-core.mjs (shared with the
  * test suite). Exits non-zero with a report.
  *
  *   node scripts/validate.mjs                 # all templates
@@ -15,6 +16,7 @@
  * template-semantics.md, Translations, Source hashes) are a warning with a count per
  * language: `node tools/translations.mjs stale` lists them.
  */
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -74,6 +76,23 @@ if (motion.notes.length)
   console.warn(
     `! motion, ${motion.checked} video template(s) checked:\n  ${motion.notes.join('\n  ')}`,
   )
+
+// pieces of one path (svg-asset-library.md, 13): joined shapes whose pieces cancel. The check
+// needs the editor's path code (TypeScript), so Bun runs it, as import-delivery does
+const windingIds = only.length ? files.map((f) => f.replace(/\.json$/, '')) : []
+const winding = spawnSync('bun', ['tools/fix-winding.ts', '--check', ...windingIds], {
+  cwd: join(here, '..'),
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+})
+if (winding.status !== 0) {
+  const lines = (winding.stdout ?? '').split('\n').filter(Boolean)
+  errors.push(
+    ...(lines.length
+      ? lines
+      : [`fix-winding --check failed: ${winding.error?.message ?? winding.stderr}`]),
+  )
+}
 
 // Chinese is written in Simplified Chinese (template-semantics.md, Translations)
 for (const t of parsed)
