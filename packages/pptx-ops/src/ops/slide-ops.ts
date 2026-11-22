@@ -53,7 +53,9 @@ import {
   ANIM_EFFECTS,
   ANIM_TRIGGERS,
   TRANSITION_KINDS,
+  type HeaderFooterOptions,
   type SectionInfo,
+  type Slide,
   type ThemeSpec,
   type SlideAnimation,
   type SlideTransitionKind,
@@ -609,6 +611,25 @@ register({
   },
 })
 
+function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOptions): boolean {
+  const slots = [
+    { type: 'ftr', text: settings.footer },
+    { type: 'dt', text: settings.date, field: settings.dateAuto ? 'datetime1' : undefined },
+    { type: 'sldNum', text: settings.slideNum ? String(index + 1) : '', field: 'slidenum' },
+  ]
+  return slots.every(({ type, text, field }) => {
+    const placeholders = slide.elements.filter((el) => el.placeholder === type)
+    if (!text) return placeholders.length === 0
+    const [el] = placeholders
+    if (placeholders.length !== 1 || (el?.type !== 'text' && el?.type !== 'shape')) return false
+    const paragraphs = el.text?.paragraphs
+    return (
+      paragraphs?.map((p) => p.runs.map((r) => r.text).join('')).join('\n') === text &&
+      paragraphs.every((p) => p.runs.every((r) => r.field === field))
+    )
+  })
+}
+
 register({
   name: 'applyHeaderFooter',
   validate(op) {
@@ -617,7 +638,11 @@ register({
     }
   },
   apply(op, ctx): OpRecord {
-    if (!applyHeaderFooter(ctx.opened, op.settings as Parameters<typeof applyHeaderFooter>[1])) {
+    const settings = op.settings as HeaderFooterOptions
+    const unchanged = ctx.opened.deck.slides.every((slide, i) =>
+      hasHeaderFooter(slide, i, settings),
+    )
+    if (unchanged || !applyHeaderFooter(ctx.opened, settings)) {
       throw new GuidedError('op "applyHeaderFooter": nothing changed (same settings as before).')
     }
     return { op, after: op.settings }

@@ -76,7 +76,7 @@ placeholders).
 
 Common mistakes
 
-- Re-sending identical settings: the op reports "nothing changed" as an error; skip it when the values are already in place.
+- Re-sending identical settings: the op reports "nothing changed" when the footer, slide-number visibility and date settings already match on every slide.
 
 ### setSections
 

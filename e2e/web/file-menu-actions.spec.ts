@@ -980,6 +980,9 @@ for (const [id, target] of Object.entries(targets))
     let s = await newSession()
     const failures: string[] = []
     const shown = await menuEntries(s)
+    if (id === 'slides' || id === 'design' || id === 'website') {
+      expect(shown.has('Commands'), `${id} uses the top bar's command search`).toBe(false)
+    }
     // every entry the menu shows has a case, and every case that is not optional is shown
     for (const label of shown.keys())
       expect(Object.keys(target.entries), `a case for ${id} › ${label}`).toContain(label)

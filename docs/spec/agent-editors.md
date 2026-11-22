@@ -398,6 +398,12 @@ patch field`, `a dry run and an atomic batch report every rejected op with its i
 reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
 refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
 with its index`).
+- **Slide footers.** `slides_apply` with `applyHeaderFooter` reports “nothing changed”
+  and leaves the file untouched when every slide already has the requested footer,
+  slide-number visibility and date, including whether the date is fixed or automatic
+  (`applyHeaderFooter refuses settings that are already in place` and
+  `applyHeaderFooter changes the date mode even when its text stays the same`,
+  `packages/cli/tests/slides-ops-core.test.ts`).
 - **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
   record's `created` is the new element's durable id, computed from its bytes as
   `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
