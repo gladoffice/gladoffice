@@ -1151,6 +1151,27 @@ document opened from an asset (section 11):
   import repairs the joined shapes before it validates`
   (`packages/templates/src/fix-winding.test.ts`), `a path of thousands of separate pieces
   is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts`).
+- **Hair over the face** (owner, 2026-11-22). A generator that joins every shape of one
+  style of a still figure into one path puts that path where the style first appears, so a
+  colour used low in the figure pulls the head's pieces of that colour down with it: the
+  grandmother's near shoe is hair grey, so her hair went under her face and she looked bald
+  (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order. Templates
+  are checked for the case that shows (`hairOrderProblems`,
+  `packages/templates/tools/hair-order.ts`): each library asset group is matched piece by
+  piece to the asset as the converter inserts it, by each piece's place in the group's box
+  (the rig's pivots place a cropped or resized figure); a hair piece (swatch `hair`, `beard`
+  or `mane`, any tone) that the asset paints over an overlapping `skin` piece of the same
+  bone must not sit in a shape painted before that skin piece's shape. A figure whose
+  pieces do not all match the asset (another version of it, a redrawn or recut figure) is
+  not checked. The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
+  assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where the
+  library is and skip it where it is not (`video-year-end-thank-you-g35357` waits for its
+  re-cast, which replaces the figures, in `HAIR_ORDER_PENDING`). The fix keeps every piece's coordinates: the
+  head's hair pieces leave the joined path for a shape of the same style and box placed
+  right after the skin shape (`d-gm38` in that template). Acceptance: `the validator
+  rejects a figure whose hair paints under the face, naming both shapes`, `a figure in the
+  asset's order passes`, `a figure that does not match the asset is not checked`
+  (`packages/templates/src/hair-order.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
 

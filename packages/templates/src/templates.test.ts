@@ -10,6 +10,9 @@ import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 import { SOUND_NAME_RE } from '../scripts/assets-core.mjs'
 // pieces of one path (svg-asset-library.md, 13): needs the editor's path code (TypeScript)
 import { windingProblems } from '../tools/fix-winding'
+// hair over the face (svg-asset-library.md, 13): needs the git-ignored asset library, skipped without it
+import { HAIR_ORDER_PENDING, hairOrderProblems, libraryAssets } from '../tools/hair-order'
+const svgLibrary = libraryAssets()
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -28,7 +31,11 @@ const catalog = loadCatalog()
 // ── one test case per template (every single template is exercised) ──────────
 describe('every template passes full schema + catalog + script-coverage validation', () => {
   it.each(templates.map((t) => [t.file, t.data] as const))('%s', (file, data) => {
-    const errors = [...validateTemplate(data, file, catalog), ...windingProblems(data)]
+    const errors = [
+      ...validateTemplate(data, file, catalog),
+      ...windingProblems(data),
+      ...(HAIR_ORDER_PENDING.has(data.id) ? [] : hairOrderProblems(data, svgLibrary)),
+    ]
     expect(errors, `${file}\n  - ${errors.join('\n  - ')}`).toEqual([])
   })
 })
