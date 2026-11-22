@@ -30,4 +30,19 @@ describe('inspector', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false')
     expect(panel.classList.contains('is-open')).toBe(false)
   })
+
+  // docs/spec/accessibility.md, Keyboard › Composite widgets
+  it('the panel tabs take the arrow keys and Tab enters the tab list once', async () => {
+    const view = render(SidePanel, { context: editorContext(new Editor()) })
+    const tabs = view.getAllByRole('tab')
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1])
+    tabs[0]!.focus()
+    await fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(tabs[1])
+    await fireEvent.keyDown(tabs[1]!, { key: 'ArrowLeft' })
+    expect(document.activeElement).toBe(tabs[0])
+    await fireEvent.click(tabs[1]!)
+    flushSync()
+    expect(view.getAllByRole('tab').map((tab) => tab.tabIndex)).toEqual([-1, 0, -1])
+  })
 })

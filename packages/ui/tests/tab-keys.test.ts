@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/accessibility.md, Keyboard › Composite widgets
+import { afterEach, describe, expect, it } from 'vitest'
+import { tabListKeydown } from '../src/tab-keys'
+
+afterEach(() => document.body.replaceChildren())
+
+function strip() {
+  document.body.innerHTML = `<div role="tablist">${['a', 'b', 'c']
+    .map((id) => `<button role="tab" id="${id}">${id}</button>`)
+    .join('')}</div>`
+  return [...document.querySelectorAll<HTMLElement>('[role="tab"]')]
+}
+const press = (tabs: HTMLElement[], key: string, target: HTMLElement, rtl = false) => {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'target', { value: target })
+  return { handled: tabListKeydown(event, tabs, rtl), prevented: event.defaultPrevented }
+}
+
+describe('tabListKeydown', () => {
+  it('arrows move the focus to the next and previous tab and wrap at the ends', () => {
+    const tabs = strip()
+    expect(press(tabs, 'ArrowRight', tabs[0]!)).toEqual({ handled: true, prevented: true })
+    expect(document.activeElement?.id).toBe('b')
+    press(tabs, 'ArrowLeft', tabs[0]!)
+    expect(document.activeElement?.id).toBe('c')
+    press(tabs, 'ArrowRight', tabs[2]!)
+    expect(document.activeElement?.id).toBe('a')
+  })
+
+  it('Home and End go to the ends; right-to-left mirrors the arrows', () => {
+    const tabs = strip()
+    press(tabs, 'End', tabs[0]!)
+    expect(document.activeElement?.id).toBe('c')
+    press(tabs, 'Home', tabs[2]!)
+    expect(document.activeElement?.id).toBe('a')
+    press(tabs, 'ArrowLeft', tabs[0]!, true)
+    expect(document.activeElement?.id).toBe('b')
+  })
+
+  it('leaves other keys and modified arrows alone', () => {
+    const tabs = strip()
+    expect(press(tabs, 'Enter', tabs[0]!).handled).toBe(false)
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true })
+    Object.defineProperty(event, 'target', { value: tabs[0] })
+    expect(tabListKeydown(event, tabs)).toBe(false)
+  })
+})

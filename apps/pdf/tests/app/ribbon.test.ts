@@ -41,6 +41,26 @@ describe('Ribbon', () => {
     expect(rule(ribbonSource, 'ribbon-panel')).toContain('overflow-y: hidden;');
   });
 
+  // docs/spec/accessibility.md, Keyboard › Composite widgets
+  it('PDF ribbon tabs take the arrow keys and Tab enters the tab list once', () => {
+    viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1, -1, -1, -1]);
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tabs[1]);
+    fireEvent.keyDown(tabs[1]!, { key: 'End' });
+    expect(document.activeElement).toBe(tabs[6]);
+    fireEvent.keyDown(tabs[6]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tabs[0]);
+    fireEvent.click(tabs[4]!);
+    flushSync();
+    expect(screen.getAllByRole('tab').map((tab) => tab.tabIndex)).toEqual([
+      -1, -1, -1, -1, 0, -1, -1,
+    ]);
+  });
+
   it('PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign', () => {
     viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});

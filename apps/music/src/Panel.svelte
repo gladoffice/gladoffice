@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import {
     BPM_RANGE,
     DEFAULT_COMPRESSION,
@@ -235,7 +236,18 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
     </button>
     <!-- only tabs in the tab list; the sheet toggle sits beside it -->
-    <div class="music-tablist" role="tablist">
+    <!-- arrows move between the tabs (docs/spec/accessibility.md, Composite widgets) -->
+    <div
+      class="music-tablist"
+      role="tablist"
+      tabindex="-1"
+      onkeydown={(event) =>
+        tabListKeydown(
+          event,
+          [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')],
+          getComputedStyle(event.currentTarget).direction === 'rtl',
+        )}
+    >
       {#each [['tracks', 'tracks'], ['master', 'master'], ['song', 'song'], ['marks', 'marks']] as [id, key] (id)}
         <button
           type="button"
@@ -243,6 +255,7 @@
           class="music-tab"
           data-command={`music.tab.${id}`}
           aria-selected={tab === id}
+          tabindex={tab === id ? 0 : -1}
           onclick={() => {
             tab = id as typeof tab
             sheet = true

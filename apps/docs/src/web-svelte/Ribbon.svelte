@@ -15,6 +15,7 @@
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { isRtlUiLang } from '@gladoffice/docs-core/editor/direction'
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
   import type { RibbonActions, RibbonProps } from '../renderer/ribbon-props'
   import {
@@ -241,20 +242,11 @@
       : `${t('ribbonCollapse')} (${collapse}) · ${t('ribbonCompact')} (${compact})`
   }
   function tabKey(event: KeyboardEvent) {
-    if (event.isComposing || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-    const button = (event.target as Element).closest<HTMLButtonElement>('[data-ribbon-tab]')
-    if (!button) return
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-ribbon-tab]')]
-    let next =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? buttons.length - 1
-          : buttons.indexOf(button) +
-            ((event.key === 'ArrowRight') !== isRtlUiLang(props.lang) ? 1 : -1)
-    next = (next + buttons.length) % buttons.length
-    event.preventDefault()
-    buttons[next].focus()
+    tabListKeydown(
+      event,
+      [...root.querySelectorAll<HTMLButtonElement>('[data-ribbon-tab]')],
+      isRtlUiLang(props.lang),
+    )
   }
   // Browsers leave a partly visible focused tab where it is; on a phone the strip
   // must bring the whole tab into its scroller, in LTR and RTL. Only keyboard focus:

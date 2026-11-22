@@ -62,6 +62,19 @@ describe('music editor interaction fixes', () => {
     expect(controller.doc.master.compression).toBe(0.5)
   })
 
+  // docs/spec/accessibility.md, Keyboard › Composite widgets
+  it('the panel tabs take the arrow keys and Tab enters the tab list once', async () => {
+    const { host } = await open()
+    const tabs = () => [...host.querySelectorAll<HTMLElement>('.music-tablist [role="tab"]')]
+    expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1])
+    tabs()[0]!.focus()
+    tabs()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(document.activeElement).toBe(tabs()[1])
+    tabs()[1]!.click()
+    flushSync()
+    expect(tabs().map((tab) => tab.tabIndex)).toEqual([-1, 0, -1, -1])
+  })
+
   it('render errors follow the current dictionary and clear after correcting settings', async () => {
     vi.stubGlobal(
       'AudioContext',
