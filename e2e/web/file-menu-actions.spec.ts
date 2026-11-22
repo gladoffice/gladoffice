@@ -134,7 +134,7 @@ const tar = () => {
 
 const targets: Record<string, Target> = {
   docs: {
-    open: { link: /^New Doc$/ },
+    open: { link: /: New Doc$/ },
     entries: {
       New: { newTab: /^Untitled document/ },
       'Open…': { chooser: true },
@@ -181,7 +181,7 @@ const targets: Record<string, Target> = {
     },
   },
   sheets: {
-    open: { link: /^New Sheet$/ },
+    open: { link: /: New Sheet$/ },
     entries: {
       New: { newTab: /^Untitled spreadsheet/ },
       'Open…': { chooser: true },
@@ -222,7 +222,7 @@ const targets: Record<string, Target> = {
     },
   },
   slides: {
-    open: { link: /^New presentation$/ },
+    open: { link: /: New presentation$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled presentation') },
@@ -232,7 +232,7 @@ const targets: Record<string, Target> = {
     },
   },
   design: {
-    open: { link: /^New Design$/ },
+    open: { link: /: New Design$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled design') },
@@ -241,7 +241,7 @@ const targets: Record<string, Target> = {
     },
   },
   website: {
-    open: { link: /^New Website$/ },
+    open: { link: /: New Website$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled website') },
@@ -250,7 +250,7 @@ const targets: Record<string, Target> = {
     },
   },
   pdf: {
-    open: { link: /^New PDF$/ },
+    open: { link: /: New PDF$/ },
     entries: {
       New: { newTab: /^Untitled PDF/ },
       'Open…': { chooser: true },
@@ -263,7 +263,7 @@ const targets: Record<string, Target> = {
     },
   },
   code: {
-    open: { link: /^New Text$/ },
+    open: { link: /: New Text$/ },
     entries: {
       New: { newTab: /^Untitled text/ },
       'Open…': { chooser: true },
@@ -277,7 +277,7 @@ const targets: Record<string, Target> = {
     },
   },
   music: {
-    open: { link: /^New Score$/ },
+    open: { link: /: New Score$/ },
     entries: {
       New: { newTab: /^Untitled song/ },
       'Open…': { chooser: true },
@@ -352,7 +352,7 @@ const targets: Record<string, Target> = {
     },
   },
   image: {
-    open: { link: /^New (Image|Picture)$/ },
+    open: { link: /: New (Image|Picture)$/ },
     entries: {
       New: { newTab: /^Untitled (picture|image)/ },
       // it opens the shared image library at #/pictures, not a new tab (docs/spec/libraries.md, 2)
@@ -384,7 +384,7 @@ const targets: Record<string, Target> = {
     },
   },
   audio: {
-    open: { link: /^New Audio$/ },
+    open: { link: /: New Audio$/ },
     entries: {
       New: { newTab: /^Untitled audio/ },
       'Open…': { chooser: true },
