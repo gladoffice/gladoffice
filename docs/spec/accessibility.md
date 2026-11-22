@@ -35,9 +35,17 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   Duplicate, Hide and Delete) also appear while one of them has the keyboard focus.
 - **No trap.** Tab never stays inside one region unless it is a modal dialog: from inside an
   editor's frame, Tab past its last control reaches the next part of the page, and Shift+Tab
-  from its first control goes back to the shell. A text surface that takes Tab (a code
-  editor's indent) leaves with Escape then Tab, or Ctrl+M style toggles that the editor's own
-  spec names.
+  from its File button goes back to the shell. Some surfaces keep Tab for themselves as their
+  desktop counterparts do (the Docs page types a tab character, a sheet moves to the next
+  cell, the code editor indents; the 2026-11-22 Tab walks stayed there): **F6** (Ctrl+F6
+  where the browser keeps F6; Shift+F6 the same, as there are two places) moves the focus from
+  anywhere in the open editor to the open tab in the top bar, and from the top bar to the
+  editor's File button, as Office's F6 moves between regions (`regionKeydown` and
+  `focusTopBar` in `apps/web/src/skip-link.ts`; an editor frame sends it as the `leave-editor`
+  command from `apps/web/src/editor-runtime.ts`). The code editor also lets Tab go after
+  Escape (CodeMirror's own). Acceptance: `F6 in the editor goes to the open tab, F6 in the top
+bar goes to the editor`, `leaves Alt+F6 and other keys alone; with no tab the logo takes the
+focus` (`apps/web/tests/skip-link.test.ts`).
 - **Escape.** Escape closes the open menu, popover or dialog, the innermost first, and the
   focus goes back to the control that opened it (shell.md, Menus; quality.md, Web platform,
   Modal dialogs). The artboard's toolbar popovers do too: `Escape inside the panel closes it and
@@ -97,7 +105,7 @@ It is a manual release check, like Lighthouse (owner decision 2026-11-22): not o
 requests, the nightly run or a deploy. Run it on an idle machine against a production preview:
 
 ```bash
-GLADOFFICE_TEST_URL=http://127.0.0.1:4174 GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.json \
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.jsonl \
   flock ../tmp/e2e.lock bun run check:a11y
 ```
 
@@ -115,11 +123,13 @@ Acceptance:
 - `the skip link is the first Tab stop and moves the focus into the open editor`
 - `the skip link on Home moves the focus to Home's content`
 - `the tab close icon is not a nested control and Delete closes the tab`
-- `<card>: Tab leaves the editor frame and Shift+Tab comes back` (no keyboard trap)
+- `<card>: Shift+Tab leaves the editor, and F6 goes to the top bar and back` (no keyboard trap)
 - `<card>: Escape closes the File menu and the focus returns to File`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
-Strikethrough's ab, Numbering's 1 2 3: WCAG 2.5.3's symbolic text) and, until the owner
+Strikethrough's ab, Numbering's 1 2 3, Triplet's 3: WCAG 2.5.3's symbolic text), buttons that
+show their current value as a select does (Sheets' font and number format boxes, SVG Vector's
+paint buttons) and, until the owner
 decides (Open questions), the label-in-name cases of Home's create cards, format bubbles and
 template counts.
 

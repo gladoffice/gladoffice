@@ -1812,8 +1812,8 @@ without an intermediate welcome screen` (`apps/pdf/tests/app/mount.test.ts`).
   Download & storage, the template library, the Other viewers and Batch convert pages, every
   editor with its File menu open and every viewer, against the production preview, on an
   idle machine:
-  `GLADOFFICE_TEST_URL=<preview url> GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.json flock ../tmp/e2e.lock bun run check:a11y`.
-  Every test passes; the JSON lists each violation and the Tab walk of each editor
+  `GLADOFFICE_TEST_URL=<preview url> GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.jsonl flock ../tmp/e2e.lock bun run check:a11y`.
+  Every test passes; the report lists each violation, one JSON line each, and the Tab walk of each editor (`axe-tab.jsonl`)
   ([accessibility.md](accessibility.md), Automated scan).
 - **Screen readers** (the owner, by hand; they cannot run on the Linux build machine).
   VoiceOver with Safari on macOS and NVDA with Firefox (or Chrome) on Windows, in English and

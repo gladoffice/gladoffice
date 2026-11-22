@@ -537,6 +537,13 @@
     outline-style: none;
   }
 
+  /* the rail takes the keys (copy, paste, Delete): its keyboard focus shows, inside its edge
+     (docs/spec/accessibility.md, Keyboard › Focus shows) */
+  .pages-bar.vertical:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
   .pages-bar:not(.vertical) {
     align-items: flex-end;
     gap: 0.5rem;

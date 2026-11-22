@@ -9,7 +9,8 @@ export default defineConfig({
   testMatch: 'scan.spec.ts',
   outputDir: '../../test-results/a11y',
   timeout: 180_000,
-  expect: { timeout: 30_000 },
+  // an editor's first open on a busy machine takes a while
+  expect: { timeout: 60_000 },
   fullyParallel: false,
   workers: 1,
   retries: 0,

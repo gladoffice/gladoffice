@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keyboard regressions of the interface (docs/spec/accessibility.md, Keyboard regressions): the
 // skip link, the tab strip without nested controls, Escape and focus return in the File menu,
-// and no keyboard trap in any editor. The test names are the acceptance list in the spec.
+// and the way out of every editor (Shift+Tab from File, F6 from anywhere). The test names are the acceptance list in the spec.
 import { expect, test, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
 import { editor, fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
@@ -94,27 +94,25 @@ for (const card of cards) {
     await expect(file).toBeFocused()
   })
 
-  test(`${card.id}: Tab leaves the editor and Shift+Tab comes back to the shell`, async ({
+  test(`${card.id}: Shift+Tab leaves the editor, and F6 goes to the top bar and back`, async ({
     page,
   }) => {
     await page.goto('./')
     await page.locator(`.create-card.${card.id}`).click()
     const root = await editor(page, card.kind)
+    const file = root.locator('.gladoffice-file-menu-trigger')
     // Shift+Tab from File goes back to the shell's top bar
-    await root.locator('.gladoffice-file-menu-trigger').focus()
+    await file.focus()
     await page.keyboard.press('Shift+Tab')
     expect(await focusPlace(page)).not.toBe('editor')
-    // Tab from File walks through the editor and out of it: no keyboard trap. A text surface
-    // that takes Tab (a code editor's indent) lets it go after Escape (accessibility.md)
-    await root.locator('.gladoffice-file-menu-trigger').focus()
-    let left = false
-    for (let i = 0; i < 400 && !left; i++) {
-      const before = await focusedClass(page)
-      await page.keyboard.press('Tab')
-      if ((await focusedClass(page)) === before && before.includes('cm-content'))
-        await page.keyboard.press('Escape')
-      left = (await focusPlace(page)) !== 'editor'
+    // deep in the editor (a surface that keeps Tab for itself included), F6 is the way out
+    await file.focus()
+    for (let i = 0; i < 25; i++) await page.keyboard.press('Tab')
+    if ((await focusPlace(page)) === 'editor') {
+      await page.keyboard.press('F6')
+      await expect(page.locator('.tab[aria-selected="true"]')).toBeFocused()
     }
-    expect(left).toBe(true)
+    await page.keyboard.press('F6')
+    await expect(file).toBeFocused()
   })
 }

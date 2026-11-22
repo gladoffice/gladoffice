@@ -15,7 +15,7 @@
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import { libraryLinkAddress, newRoute } from './new-links'
   import { shellKeydown } from './shell-keys'
-  import { skipToMain } from './skip-link'
+  import { regionKeydown, skipToMain } from './skip-link'
   import { kindKey, pageTitle } from './doc-name'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
@@ -197,7 +197,13 @@
   }
 </script>
 
-<svelte:window onkeydown={shellKeydown} onhashchange={followHash} />
+<svelte:window
+  onkeydown={(event) => {
+    shellKeydown(event)
+    regionKeydown(event)
+  }}
+  onhashchange={followHash}
+/>
 
 <!-- the first Tab stop, shown only while focused (docs/spec/accessibility.md, Skip link) -->
 <a

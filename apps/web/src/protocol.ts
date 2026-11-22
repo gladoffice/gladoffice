@@ -173,6 +173,8 @@ export type EditorToShell =
         | 'rename'
         | 'new'
         | 'new-from-template'
+        /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
+        | 'leave-editor'
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }

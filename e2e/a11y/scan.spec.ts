@@ -6,9 +6,10 @@
 // nightly run or a deploy. Its own config keeps it out of the E2E suites. The test names are
 // the acceptance list in the spec.
 //
-// GLADOFFICE_A11Y_REPORT=<file.json> also writes every violation found, and the Tab walks to
-// <file>-tab.json (the audit's raw data).
-import { readFileSync, writeFileSync } from 'node:fs'
+// GLADOFFICE_A11Y_REPORT=<file.jsonl> also appends every violation found, one JSON line each,
+// and the Tab walks to <file>-tab.jsonl (the audit's raw data; a failed test restarts the
+// worker, so each result is written as it comes).
+import { appendFileSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { expect, test, type Frame, type Page } from '@playwright/test'
@@ -74,6 +75,12 @@ const pictographs = [
   'button[data-tip="Orientation"]',
   'button[data-tip="Increase decimal"]',
   'button[data-tip="Decrease decimal"]',
+  // Music: the Triplet button's 3
+  '[data-command="music.triplet"]',
+  // a button that shows its current value, not a label, as a select does: Sheets' font and
+  // number format boxes, SVG Vector's paint buttons (the colour's code and opacity)
+  '.select-like',
+  '.paint-trigger',
 ]
 
 /**
@@ -94,12 +101,12 @@ interface Finding {
   html: string[]
 }
 
-const findings: Finding[] = []
-
-test.afterAll(() => {
+/** appends one result to the report (GLADOFFICE_A11Y_REPORT), if one is asked for */
+function report(suffix: string, value: unknown) {
   const out = process.env.GLADOFFICE_A11Y_REPORT
-  if (out) writeFileSync(out, JSON.stringify(findings, null, 2))
-})
+  if (out)
+    appendFileSync(out.replace(/(\.jsonl?)?$/, `${suffix}.jsonl`), JSON.stringify(value) + '\n')
+}
 
 /** axe in one frame; violations as findings */
 async function scanFrame(frame: Frame, where: string, only?: string): Promise<Finding[]> {
@@ -165,13 +172,15 @@ async function scan(page: Page, where: string, only?: string): Promise<Finding[]
     )
     if (editorFrame) found.push(...(await scanFrame(frame, `${where} (editor frame)`, only)))
   }
-  findings.push(...found)
+  for (const finding of found) report('', finding)
   return found
 }
 
 /** what a failing test prints: one line per rule and where it is */
 const summary = (found: Finding[]) =>
-  found.map((f) => `${f.where}: ${f.rule} (${f.impact}) ${f.help}: ${f.targets.join(', ')}`)
+  found.map(
+    (f) => `${f.where}: ${f.rule} (${f.impact}) ${f.help}: ${f.targets.join(', ')} | ${f.html[0]}`,
+  )
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -356,20 +365,10 @@ async function tabWalk(page: Page, limit: number, key = 'Tab'): Promise<Stop[]> 
   return stops
 }
 
-interface WalkReport {
-  where: string
-  stops: Stop[]
-}
-const walks: WalkReport[] = []
-test.afterAll(() => {
-  const out = process.env.GLADOFFICE_A11Y_REPORT
-  if (out) writeFileSync(out.replace(/\.json$/, '-tab.json'), JSON.stringify(walks, null, 2))
-})
-
 test('Home: Tab walk', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('.create-card').first()).toBeVisible()
-  walks.push({ where: 'home', stops: await tabWalk(page, 60) })
+  report('-tab', { where: 'home', stops: await tabWalk(page, 60) })
 })
 
 for (const card of cards) {
@@ -378,6 +377,6 @@ for (const card of cards) {
     await page.locator(`.create-card.${card.id}`).click()
     await editor(page, card.kind)
     await page.waitForTimeout(500)
-    walks.push({ where: card.id, stops: await tabWalk(page, 80) })
+    report('-tab', { where: card.id, stops: await tabWalk(page, 80) })
   })
 }

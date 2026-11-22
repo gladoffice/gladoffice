@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // docs/spec/accessibility.md, Keyboard › Skip link
 import { afterEach, describe, expect, it } from 'vitest'
-import { skipToMain } from '../src/skip-link'
+import { focusTopBar, regionKeydown, skipToMain } from '../src/skip-link'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -31,5 +31,39 @@ describe('skipToMain', () => {
     expect(skipToMain()).toBe(true)
     expect(document.activeElement?.id).toBe('panels')
     expect(document.getElementById('panels')!.tabIndex).toBe(-1)
+  })
+})
+
+describe('F6 between the top bar and the open editor', () => {
+  const page = () => {
+    document.body.innerHTML = `<header class="shell-bar"><a class="brand" href="#">Home</a>
+      <button class="tab" aria-selected="false">One</button><button class="tab" id="open" aria-selected="true">Two</button></header>
+      <main id="panels"><div class="editor-panel"><div class="editor-page"><button class="gladoffice-file-menu-trigger" id="file"></button><textarea id="text"></textarea></div></div></main>`
+  }
+  const f6 = (init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key: 'F6', cancelable: true, ...init })
+    regionKeydown(event)
+    return event
+  }
+
+  it('F6 in the editor goes to the open tab, F6 in the top bar goes to the editor', () => {
+    page()
+    document.getElementById('text')!.focus()
+    expect(f6().defaultPrevented).toBe(true)
+    expect(document.activeElement?.id).toBe('open')
+    f6({ shiftKey: true })
+    expect(document.activeElement?.id).toBe('file')
+    f6({ ctrlKey: true })
+    expect(document.activeElement?.id).toBe('open')
+  })
+
+  it('leaves Alt+F6 and other keys alone; with no tab the logo takes the focus', () => {
+    page()
+    document.getElementById('text')!.focus()
+    expect(f6({ altKey: true }).defaultPrevented).toBe(false)
+    expect(document.activeElement?.id).toBe('text')
+    document.querySelectorAll('.tab').forEach((tab) => tab.remove())
+    expect(focusTopBar()).toBe(true)
+    expect(document.activeElement?.className).toBe('brand')
   })
 })
