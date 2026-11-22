@@ -15,14 +15,6 @@
       ]
     },
     {
-      "label": "Save options",
-      "text": "Save As shows the options of the chosen format and the size of the file they make, before anything is written.",
-      "src": [
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
-        "packages/image-editor/src/locales/en.ts saveOptions fileSize"
-      ]
-    },
-    {
       "label": "Largest image",
       "text": "4096 px on the longer side. A larger image is scaled down when it opens.",
       "src": ["packages/image-editor/src/doc.ts MAX_SIDE", "docs/spec/image-editor.md › Document"]
@@ -49,18 +41,6 @@
       "src": [
         "docs/spec/image-editor.md › History panel",
         "packages/image-editor/src/history.ts maxSteps = 100"
-      ]
-    },
-    {
-      "label": "Also inside other apps",
-      "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor. **Open in a new tab** moves the edit to an Image tab whose Save puts the image back.",
-      "src": [
-        "docs/spec/image-editor.md › Picture editor (intro)",
-        "docs/spec/image-editor.md › Linked tab",
-        "apps/sheets/src/renderer/WorkbookVisuals.tsx openImageEditor",
-        "apps/docs/src/web-svelte/Ribbon.svelte editPicture",
-        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openImageEditor",
-        "apps/pdf/src/app/components/dialogs/ImageToolsHost.svelte"
       ]
     }
   ],
@@ -211,6 +191,13 @@
       "h2": "Saving and exporting",
       "list": [
         {
+          "text": "Save As shows the options of the chosen format and the size of the file they make, before anything is written.",
+          "src": [
+            "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+            "packages/image-editor/src/locales/en.ts saveOptions fileSize"
+          ]
+        },
+        {
           "text": "[PNG](formats/png) keeps transparency and loses nothing at Full color; **Colors** can cut it to a palette of 256 down to 16, with **Dithering** if you like. An animation saved as PNG becomes an APNG.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
@@ -269,6 +256,22 @@
             "packages/image-editor/src/formats/bmp.ts encodeBmp",
             "packages/image-editor/src/formats/tga.ts",
             "apps/web/src/i18n/en.ts saveFormat_tga saveFormat_bmp saveFormat_ico"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "With other apps",
+      "list": [
+        {
+          "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor. **Open in a new tab** moves the edit to an Image tab whose Save puts the image back.",
+          "src": [
+            "docs/spec/image-editor.md › Picture editor (intro)",
+            "docs/spec/image-editor.md › Linked tab",
+            "apps/sheets/src/renderer/WorkbookVisuals.tsx openImageEditor",
+            "apps/docs/src/web-svelte/Ribbon.svelte editPicture",
+            "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openImageEditor",
+            "apps/pdf/src/app/components/dialogs/ImageToolsHost.svelte"
           ]
         }
       ]

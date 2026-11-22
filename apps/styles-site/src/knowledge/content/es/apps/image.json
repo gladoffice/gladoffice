@@ -16,10 +16,6 @@
       "text": "`svg`, `heic`, `heif`, `jxl` y los archivos RAW de cámara (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se abren, y Guardar escribe un PNG junto al original."
     },
     {
-      "label": "Opciones de guardado",
-      "text": "Guardar como muestra las opciones del formato elegido y el tamaño del archivo resultante antes de guardarlo."
-    },
-    {
       "label": "Imagen más grande",
       "text": "4096 px en el lado más largo. Las imágenes mayores se reducen al abrirlas."
     },
@@ -34,10 +30,6 @@
     {
       "label": "Deshacer",
       "text": "El panel Historial muestra los últimos 100 pasos con sus nombres. Haz clic en uno para volver a ese punto."
-    },
-    {
-      "label": "También en otras aplicaciones",
-      "text": "**Editar imagen** abre el mismo editor al seleccionar una imagen en las aplicaciones Documento, Hoja de cálculo, Presentación, Diseño, Sitio web y aplicación y PDF. **Abrir en una pestaña nueva** pasa la edición a una pestaña de Imagen, donde Guardar devuelve la imagen a su sitio."
     }
   ],
   "features": [
@@ -107,6 +99,9 @@
       "h2": "Guardar y exportar",
       "list": [
         {
+          "text": "Guardar como muestra las opciones del formato elegido y el tamaño del archivo resultante antes de guardarlo."
+        },
+        {
           "text": "[PNG](formats/png) conserva la transparencia y no pierde información con Color completo. **Colores** permite reducir la paleta de 256 a 16 colores, con **Tramado** opcional. Una animación guardada como PNG se convierte en APNG."
         },
         {
@@ -126,6 +121,14 @@
         },
         {
           "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32 bits sin comprimir. TGA es de 32 bits, o de 24 bits sin transparencia, con codificación por longitud de secuencias."
+        }
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "list": [
+        {
+          "text": "**Editar imagen** abre el mismo editor al seleccionar una imagen en las aplicaciones Documento, Hoja de cálculo, Presentación, Diseño, Sitio web y aplicación y PDF. **Abrir en una pestaña nueva** pasa la edición a una pestaña de Imagen, donde Guardar devuelve la imagen a su sitio."
         }
       ]
     },
