@@ -116,6 +116,54 @@
       "changes": "Exact original glasses slipped off the independently painted full head; source cuff outlines, coat lapel and pockets, fingers and distinct prosthesis and other native shoe preserved. Cut pants and trouser seams in original geometry, tuck support only where previously hidden. All native part dimensions are preserved; one uniform figure fit, with separate rigid poses. Rotations from source coordinates: upper-arm-r -20.81°; forearm-r 30.05°; hand-r 88.91°; upper-arm-l 14.83°; forearm-l -6.65°; hand-l -8.64°; thigh-r 1.83°; shin-r -8.58°; foot-r -18.0°; thigh-l -3.44°; shin-l -4.42°; foot-l 0.0°. Official materials: outline = Mono/01-Ink #000000; light = Chromatic/00-white #FFFFFF; skin = Skin/01 #FFDBB4; primary = Chromatic/08-purple #BA98DE; secondary = Mono/01-Ink #000000; hair = Hair/01-Silver #E8E1E1.",
       "delivered": "people-peep-standing-08-open-peeps"
     },
+    "people-blue-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = blue_body_rhombus, hand-l = blue_hand_rock, hand-r = blue_hand_point, eye-l = facial_part_eye_half_top, eye-r = facial_part_eye_half_top, brow-l = facial_part_eyebrow_d, brow-r = facial_part_eyebrow_d, mouth = facial_part_mouth_angry."
+    },
+    "people-blue-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = blue_body_circle, hand-l = blue_hand_peace, hand-r = blue_hand_rock, eye-l = facial_part_eye_open, eye-r = facial_part_eye_open, brow-l = facial_part_eyebrow_c, brow-r = facial_part_eyebrow_c, mouth = facial_part_mouth_happy."
+    },
+    "people-blue-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = blue_body_square, hand-l = blue_hand_point, hand-r = blue_hand_thumb, face = face_g."
+    },
+    "people-blue-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = blue_body_squircle, hand-l = blue_hand_open, hand-r = blue_hand_closed, face = face_h."
+    },
     "people-bow-high-bun-and-pullover-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -243,6 +291,54 @@
       "changes": "Retained the asymmetric source prosthesis in source colors: original socket, ring, pylon, bottom connector and both original shoes, with mechanical-art shapes on their appropriate knee and ankle parts. Preserved high flat-top and sunglasses, the original pointed lapels, lines of the chest pocket, buttons and the original white cuffs. The native eyewear bridge pivots independently over the complete original eyes and full underlying head. The exact official source was flattened to its native Béziers, then sleeves, hands, trouser knees and shoes independently cut and only rigidly placed. Neutral limb rotation deltas clockwise relative source: {'r arm': [0.0, 0.0, 0.0], 'l arm': [0.0, 0.0, 0.0], 'r leg': [-3.0, 0.0, 0], 'l leg': [0.0, 0.0, 0]}. Source-scale relative outline and proportions kept under a single final uniform viewBox fit. Hidden matching caps used at the true pivots. Names and hex: outline = Mono/01-Ink #000000, skin = Skin/02 #EDB98A, primary = Chromatic/06-sky #9FD8E5, secondary = Mono/01-Ink #000000, light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-standing-28-open-peeps"
     },
+    "people-green-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = green_body_rhombus, hand-l = green_hand_rock, hand-r = green_hand_point, eye-l = facial_part_eye_closed_down, eye-r = facial_part_eye_closed_down, brow-l = facial_part_eyebrow_b, brow-r = facial_part_eyebrow_b, mouth = facial_part_mouth_sad."
+    },
+    "people-green-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = green_body_circle, hand-l = green_hand_peace, hand-r = green_hand_rock, eye-l = facial_part_eye_closed_up, eye-r = facial_part_eye_closed_up, brow-l = facial_part_eyebrow_a, brow-r = facial_part_eyebrow_a, mouth = facial_part_mouth_smirk."
+    },
+    "people-green-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = green_body_square, hand-l = green_hand_point, hand-r = green_hand_thumb, face = face_e."
+    },
+    "people-green-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = green_body_squircle, hand-l = green_hand_open, hand-r = green_hand_closed, face = face_f."
+    },
     "people-hijab-sitter-on-block-humaaans": {
       "style": "humaaans",
       "set": "Humaaans",
@@ -307,6 +403,32 @@
       "changes": "Kept the original Head/Short-Beard, Body/Turtle-Neck and Bottom/Baggy-Pants curved source contours and colors. Inherited dark far materials take a small opaque black mix only where depth separation requires it; source hue families stay unchanged. Source face cut between jaw and nape; near sleeve cut along its source transition, and forearms/hands and legs divided at anatomical sections; closures use matching solid-color rounded overlap caps with half-width measured at each cut. Original cuffs, shoes, facial and clothing contours remain. Leveled soles by reposing the original rigid shoe pieces; neutral places both feet at the common ground. Near arm is painted ahead of the torso; far arm remains behind. Rejoined hidden trouser tops with a single same-tone waist saddle. Native left shoe vamp now paints over the independently bound far calf's unchanged original skin contour and unchanged concentric ankle cap, following the original shoe/skin layer order; all pivots retained. Source-relative segment rotations [proximal, distal, terminus] in degrees after standing fit: upper-arm-r [-5.68, -13.66, -34.02]; upper-arm-l [13.81, 24.63, 44.59]; thigh-r [-13.05, -45.97, -50.0]; thigh-l [3.03, 17.89, 0.0].",
       "delivered": "people-standing-02-humaaans"
     },
+    "people-masked-clinician-in-white-lab-coat-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-3.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Exact native colored Open Peeps medic. Cut the real sleeve, wrist, pelvis, trouser and shoe contours at the physical limb joints. Supported with same native material, one global uniform fit, true rigid sole grounding. Original mouth/eyes, face covering, straps, glasses and separate medical equipment retained where present. Palette: outline = Mono/01-Ink #000000; skin = Skin/04 #AE5D29; secondary = Chromatic/07-lavender #8FA7DF; primary = Chromatic/06-sky #9FD8E5; light = Chromatic/00-white #FFFFFF.",
+      "delivered": "people-peep-medic-3-open-peeps"
+    },
+    "people-medic-with-teal-respirator-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/doc-nurse-6.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Independent rigid anatomical cuts from the exact original colored native coat/body and head. Curves, shoe soles, cuff trims and original PPE kept at one common fit, no local rescaling. Original literal palette: outline = Mono/01-Ink #000000; light = Mono/02-Background #FFFFFF; skin = Skin/05 #694D3D; primary = Chromatic/07-lavender #8FA7DF; secondary = Chromatic/06-sky #9FD8E5; respirator = Chromatic/05-teal #9DDADB. The far leg and real shoe move 15.88 source units rigidly to the common lowest-sole support plane. The stationary lab-coat lapels and hem are separated from both arm chains. Retained the real white cuff and lavender return lips, and joined the original opaque proximal lavender cloth only at the fixed crotch, preserving genuine lower inter-leg air. Head extras: x-mask.",
+      "delivered": "people-peep-medic-6-open-peeps"
+    },
     "people-older-man-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -370,6 +492,54 @@
       "batch": "RG2-D01",
       "changes": "Flattened the exact supplied Humaaans/standing-5.svg contour and sliced source cubic paths without tracing or changing scale per part. Kept the high red collar, full balloon sleeve and original trousers flare. Source sleeves, skin, trousers and shoes are independently bound at measured shoulder, elbow, wrist, hip, knee and ankle sections. Added round same-material overlap and a closed pelvis under the source torso. The exact source arms and legs are rigidly settled into a grounded stance; relative rotations in degrees, proximal to distal: r arm (shoulder/elbow/wrist): [1.7, -7.4, -29.2]; l arm (shoulder/elbow/wrist): [18.6, 27.3, 39.3]; r leg (hip/knee/shoe): [-14.3, -46.8, -50.0]; l leg (hip/knee/shoe): [3.3, 20.3, -0.0].",
       "delivered": "people-standing-05-humaaans"
+    },
+    "people-pink-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = pink_body_rhombus, hand-l = pink_hand_rock, hand-r = pink_hand_point, eye-l = facial_part_eye_half_top_wing, eye-r = facial_part_eye_half_top_wing, brow-l = facial_part_eyebrow_b, brow-r = facial_part_eyebrow_b, mouth = facial_part_mouth_happy."
+    },
+    "people-pink-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = pink_body_circle, hand-l = pink_hand_peace, hand-r = pink_hand_rock, eye-l = facial_part_eye_half_bottom, eye-r = facial_part_eye_half_bottom, brow-l = facial_part_eyebrow_a, brow-r = facial_part_eyebrow_a, mouth = facial_part_mouth_sad."
+    },
+    "people-pink-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = pink_body_square, hand-l = pink_hand_point, hand-r = pink_hand_thumb, face = face_i."
+    },
+    "people-pink-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = pink_body_squircle, hand-l = pink_hand_open, hand-r = pink_hand_closed, face = face_j."
     },
     "people-pointing-hand-and-curly-bangs-open-peeps": {
       "style": "open-peeps",
@@ -447,6 +617,102 @@
       "batch": "RG2-D01b",
       "changes": "D01b revision of Pablo Stanley's exact standing-22 native Pony/Jogging/Trench-Coat, not swapped. Removed the visible upper-coat shoulder disc and both knee contour bulges using original shoulder Béziers and short tangent-continuous source-width joins at the real knees. All retained outside contours and same-size shoulders of the cut move affinely under their original bones. Two opaque red trousers (#FF4133 and #DB2721), exact teal and far teal (#89C5CC, #69A1AC), exact true skin on both arms (#D4A181), original far leg skin (#BA8B72), original gray shoes and indigo hair/shirt; original lapel and three original buttons use exact opaque compositions (#7BB1B8, #52767A). The original heel, toe, hair and ponytail paths and all shipped skeleton pivots/poses are unchanged.",
       "delivered": "people-standing-22-humaaans"
+    },
+    "people-purple-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = purple_body_rhombus, hand-l = purple_hand_rock, hand-r = purple_hand_point, eye-l = facial_part_eye_half_top_wing, eye-r = facial_part_eye_half_top_wing, brow-l = facial_part_eyebrow_d, brow-r = facial_part_eyebrow_d, mouth = facial_part_mouth_happy."
+    },
+    "people-purple-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = purple_body_circle, hand-l = purple_hand_peace, hand-r = purple_hand_rock, eye-l = facial_part_eye_half_bottom, eye-r = facial_part_eye_half_bottom, brow-l = facial_part_eyebrow_c, brow-r = facial_part_eyebrow_c, mouth = facial_part_mouth_sad."
+    },
+    "people-purple-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = purple_body_square, hand-l = purple_hand_point, hand-r = purple_hand_thumb, face = face_c."
+    },
+    "people-purple-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = purple_body_squircle, hand-l = purple_hand_open, hand-r = purple_hand_closed, face = face_d."
+    },
+    "people-red-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = red_body_rhombus, hand-l = red_hand_rock, hand-r = red_hand_point, eye-l = facial_part_eye_half_top, eye-r = facial_part_eye_half_top, brow-l = facial_part_eyebrow_b, brow-r = facial_part_eyebrow_b, mouth = facial_part_mouth_smirk."
+    },
+    "people-red-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = red_body_circle, hand-l = red_hand_peace, hand-r = red_hand_rock, eye-l = facial_part_eye_open, eye-r = facial_part_eye_open, brow-l = facial_part_eyebrow_a, brow-r = facial_part_eyebrow_a, mouth = facial_part_mouth_angry."
+    },
+    "people-red-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = red_body_square, hand-l = red_hand_point, hand-r = red_hand_thumb, face = face_a."
+    },
+    "people-red-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = red_body_squircle, hand-l = red_hand_open, hand-r = red_hand_closed, face = face_b."
     },
     "people-robot-kenney-toon": {
       "style": "kenney-toon",
@@ -627,6 +893,54 @@
       "batch": "RG2-D01b",
       "changes": "D01b owner return. Native Jacket-2 and Skirt source exact. The same measured original far sleeve pieces are rigidly reposed 9° more upright at the proximal arm (71°→80°), retaining visible cut contours at 1×; the repaired far elbow closes at 26.8 SVG units, below the original measured 39.46-unit true section. The unchanged near knee pivot receives only same-skin tangent-wall fairings connecting its retained native thigh and calf shafts. Matched garment and foot contours exactly unioned only within their own bones; permanently hidden duplicate skin paint behind the same bone jacket and shoes subtracted with Bézier vector cuts. This preserves the actual source-only boundary and owner-specified pigments with true clean joints. Final independent anatomic review: replaced the single remaining exterior elbow gap with a short source-red shell following the two native cut edges, within the measured 39.4556-unit section. The existing synthetic inner arc was shaped inward modestly to match the native sleeve, without changing either original end. Only the far upper sleeve path changed. There are zero enclosed nonopaque pixels in the exact severe-bend crop, and its exterior is continuous.",
       "delivered": "people-standing-15-humaaans"
+    },
+    "people-yellow-diamond-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = yellow_body_rhombus, hand-l = hand_yellow_rock, hand-r = hand_yellow_point, eye-l = facial_part_eye_closed_down, eye-r = facial_part_eye_closed_down, brow-l = facial_part_eyebrow_d, brow-r = facial_part_eyebrow_d, mouth = facial_part_mouth_smirk."
+    },
+    "people-yellow-round-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = yellow_body_circle, hand-l = hand_yellow_peace, hand-r = hand_yellow_rock, eye-l = facial_part_eye_closed_up, eye-r = facial_part_eye_closed_up, brow-l = facial_part_eyebrow_c, brow-r = facial_part_eyebrow_c, mouth = facial_part_mouth_angry."
+    },
+    "people-yellow-square-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = yellow_body_square, hand-l = hand_yellow_point, hand-r = hand_yellow_thumb, face = face_k."
+    },
+    "people-yellow-squircle-mascot-kenney-shape": {
+      "style": "kenney-shape",
+      "set": "Shape Characters",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/shape-characters",
+      "files": [
+        "Vector/overview.svg"
+      ],
+      "batch": "RG2-D04",
+      "changes": "Assembled the named original SVG atoms at fixed roles on a common 1000 × 1000 canvas. Expanded source uses and retained each path and each native gradient stop/color; rounded geometry, gradient endpoints and offsets to one decimal. Reflected the original hand, eye and brow for each anatomical left slot, including gradient endpoints. The hands float; no bones, new cuts, filler, artificial highlights, or recoloring. Slots: body = yellow_body_squircle, hand-l = hand_yellow_open, hand-r = hand_yellow_closed, face = face_l."
     },
     "people-young-person-humaaans": {
       "style": "humaaans",
