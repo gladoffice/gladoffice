@@ -30,6 +30,7 @@ import {
 } from '../web/helpers'
 import { configureProvider } from '../web/agent-helpers'
 import { openAiSettings } from '../web/bar-menu-helpers'
+import { pictographs } from '../web/label-in-name-helpers'
 
 const axeSource = readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -58,46 +59,6 @@ const content = [
   'iframe[sandbox]',
 ]
 
-/**
- * Buttons whose letters are a picture of what they do, not a label (WCAG 2.5.3, Understanding:
- * symbolic text): label-content-name-mismatch would ask their name to contain "ab" or "1 2 3".
- * Each selector says which.
- */
-const pictographs = [
-  // Docs and Sheets: Bold B, Italic I, Underline U, Strikethrough ab
-  '[data-command="home.bold"]',
-  '[data-command="home.italic"]',
-  '[data-command="home.underline"]',
-  '[data-command="home.strike"]',
-  // Docs: the Numbering button's 1 2 3
-  '[data-command="home.numbering"]',
-  // Sheets: Orientation's slanted ab, Increase and Decrease decimal's .0 and .00
-  'button[data-tip="Orientation"]',
-  'button[data-tip="Increase decimal"]',
-  'button[data-tip="Decrease decimal"]',
-  // Music: the Triplet button's 3
-  '[data-command="music.triplet"]',
-  // a button that shows its current value, not a label, as a select does: Sheets' font and
-  // number format boxes, SVG Vector's paint buttons (the colour's code and opacity)
-  '.select-like',
-  '.paint-trigger',
-  // a template card shows the template itself, its own text included (document content); its
-  // name is the template's title
-  '.template-card',
-  '.strip-item a',
-]
-
-/**
- * Known label-in-name cases waiting on an owner decision (docs/spec/accessibility.md, Open
- * questions): Home's create cards are named by their action ("New document") while they show
- * the editor's name and description, and the format bubbles by their action while they show
- * the extensions, and the template counts say "See 1,234 Design templates" while they show
- * "1,234 templates", and the music strip's pieces are named with the composer's full name while
- * they show the short one (shell.md, the Home music strip). Listed here so the rest of Home
- * stays checked; remove once decided.
- */
-const waitingOnOwner = ['.create-card', '.card-formats', '.card-templates', '.home-music-open']
-
 interface Finding {
   where: string
   rule: string
@@ -119,7 +80,7 @@ async function scanFrame(frame: Frame, where: string, only?: string): Promise<Fi
   if (!(await frame.evaluate(() => 'axe' in window))) await frame.evaluate(axeSource)
   if (only && !(await frame.locator(only).count())) return []
   const result = await frame.evaluate(
-    ({ options, exclude, only, pictographs, waitingOnOwner }) => {
+    ({ options, exclude, only, pictographs }) => {
       const run = (window as unknown as { axe: { run: (...a: unknown[]) => Promise<unknown> } }).axe
         .run
       const include = only ? [...document.querySelectorAll(only)] : [document]
@@ -130,17 +91,14 @@ async function scanFrame(frame: Frame, where: string, only?: string): Promise<Fi
           for (const v of result.violations)
             if (v.id === 'label-content-name-mismatch')
               v.nodes = v.nodes.filter(
-                (n) =>
-                  !document
-                    .querySelector(n.target.at(-1)!)
-                    ?.matches([...pictographs, ...waitingOnOwner].join(',')),
+                (n) => !document.querySelector(n.target.at(-1)!)?.matches(pictographs.join(',')),
               )
           result.violations = result.violations.filter((v) => v.nodes.length)
           return result
         },
       )
     },
-    { options: runOptions, exclude: content, only, pictographs, waitingOnOwner },
+    { options: runOptions, exclude: content, only, pictographs },
   )
   const violations = (
     result as {

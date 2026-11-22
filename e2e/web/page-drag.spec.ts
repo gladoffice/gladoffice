@@ -25,7 +25,7 @@ async function dragOver(page: Page, from: Locator, to: Locator, fx: number, fy: 
 }
 
 async function slides(page: Page, count: number) {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   for (let i = 1; i < count; i++) await frame.locator('[data-add-slide]').click()
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
@@ -88,7 +88,7 @@ test('dragging a chosen slide moves every chosen slide and Undo restores the ord
 })
 
 test('the page strip shows the insertion line between pages', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   for (let i = 0; i < 2; i++) await frame.locator('[data-page-strip] [data-add-slide]').click()
   const thumbs = frame.locator('[data-page-strip] [data-page-thumb]')

@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'चुना हुआ टेक्स्ट या चित्र हटाएँ',
   scLeave: 'चयन हटाएँ या टेक्स्ट संपादन से बाहर निकलें',
   scSearchCommands: 'कमांड खोजें',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

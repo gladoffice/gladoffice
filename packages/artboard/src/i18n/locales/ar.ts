@@ -2889,4 +2889,5 @@ export default {
   Toolbar: 'شريط الأدوات',
   'Status bar': 'شريط الحالة',
   'Side panel': 'اللوحة الجانبية',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

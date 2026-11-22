@@ -91,7 +91,9 @@ const failurePanel = (page: Page) => page.locator('.editor-panel:not([hidden]) .
 /** the shell's warning that the offline cache is full or unavailable */
 const cacheWarning = (page: Page) => page.locator('#notices').getByText(/Offline caching/)
 const releaseNotice = (page: Page) =>
-  page.locator('#notices').getByText('A new version of GladOffice is available. Reload to continue.')
+  page
+    .locator('#notices')
+    .getByText('A new version of GladOffice is available. Reload to continue.')
 
 /**
  * Every response the service worker keeps is whole: its body is as long as the file the
@@ -267,7 +269,7 @@ test.describe('a download cut half-way', () => {
   }) => {
     await controlledShell(page)
     net.slow = [{ test: assetFile, rate: 400_000 }]
-    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await page.locator('.create-card.sheets').click()
     await expect.poll(() => net.sendingNow(assetFile, 200_000), { timeout: 60_000 }).toBe(true)
     net.goDown()
     const failure = failurePanel(page)
@@ -302,7 +304,7 @@ test.describe('a download cut half-way', () => {
     }
     await controlledShell(page)
     net.slow = [{ test: assetFile, rate: 400_000 }]
-    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await page.locator('.create-card.sheets').click()
     await expect.poll(() => net.sendingNow(assetFile, 200_000), { timeout: 60_000 }).toBe(true)
     await setOnline(false)
     await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
@@ -472,7 +474,7 @@ test.describe('slow and flapping connections', () => {
     const network = await emulate(page, context)
     await network(false, 20_000)
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await page.locator('.create-card.sheets').click()
     await expect(page.locator('.editor-panel:not([hidden]) progress')).toBeVisible()
     // the editor's files wait behind the page's own, then come in: no failure meanwhile
     await page.waitForTimeout(20_000)
@@ -492,7 +494,7 @@ test.describe('slow and flapping connections', () => {
     const network = await emulate(page, context)
     await network(false, 300_000)
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await page.locator('.create-card.sheets').click()
     for (let flap = 0; flap < 6; flap++) {
       await page.waitForTimeout(2000)
       await network(flap % 2 === 0, 300_000)

@@ -676,4 +676,5 @@ export default {
   'props.marker.square': '正方形',
   'props.marker.bar': '短线',
   'io.lottie.markersIgnored': '当前支持的Lottie功能不包括线端标记，导出时已略过。',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

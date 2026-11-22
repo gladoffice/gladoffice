@@ -6,7 +6,7 @@ import { editor, fallbackFileApis } from './helpers'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
 })
 
 test('the pen draws in the show and B blanks the screen', async ({ page }) => {

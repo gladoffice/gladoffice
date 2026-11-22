@@ -4,6 +4,8 @@
 // button (in its frame or in the page), or on Home to Home's content; F6 moves it between the
 // top bar and the open editor.
 
+import { isRegionKey } from '@gladoffice/ui/region-keys'
+
 const FILE_BUTTON = '.gladoffice-file-menu-trigger'
 
 /** moves the focus as the skip link does; false when there was nowhere to go */
@@ -50,10 +52,6 @@ function inEditor(doc: Document): boolean {
  * editor's indent; docs/spec/accessibility.md, Keyboard › No trap). The editor frames send the
  * key as the `leave-editor` command (editor-runtime.ts).
  */
-export function isRegionKey(event: KeyboardEvent): boolean {
-  return event.key === 'F6' && !event.altKey && !event.metaKey
-}
-
 export function regionKeydown(event: KeyboardEvent, doc: Document = document): void {
   if (!isRegionKey(event) || event.defaultPrevented) return
   event.preventDefault()

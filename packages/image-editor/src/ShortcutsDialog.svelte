@@ -2,6 +2,7 @@
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
+  import { REGION_KEYS } from '@gladoffice/ui/region-keys'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { Key } from './i18n'
@@ -12,8 +13,8 @@
    * The Keyboard shortcuts list (docs/spec/image-editor.md, Keyboard): every row of the
    * key table the editor's key handler reads, by section, in the shared list
    * (docs/spec/editors.md, Keyboard shortcuts button), and the quick-access group's Search
-   * commands (docs/spec/command-search.md, Keys) after this list's own row in View. Loaded
-   * when first opened.
+   * commands (docs/spec/command-search.md, Keys) and the shell's F6 after this list's own row
+   * in View. Loaded when first opened.
    */
   let {
     rows,
@@ -54,6 +55,12 @@
                   id: 'searchCommands',
                   label: lateText(code, 'searchCommands'),
                   keys: [platformShortcuts(COMMAND_SEARCH_KEYS, lang, mac)],
+                },
+                // F6, the shell's (docs/spec/accessibility.md, No trap)
+                {
+                  id: 'regions',
+                  label: lateText(code, 'regions'),
+                  keys: REGION_KEYS.map((keys) => platformShortcuts(keys, lang, mac)),
                 },
               ]
             : []),

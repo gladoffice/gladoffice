@@ -38,6 +38,10 @@ export const en = {
   moveHomeCardLeft: 'Move {name} left',
   moveHomeCardRight: 'Move {name} right',
   startNew: 'Start something new',
+  /** a Home create card's name: what it shows first, then what it does (WCAG 2.5.3,
+   *  accessibility.md, Label in name): {name} `label_…`, {description} `description_…`,
+   *  {action} `action_…` */
+  createCardName: '{name}, {description}: {action}',
   label_docs: 'Document',
   label_sheets: 'Spreadsheet',
   label_slides: 'Presentation',
@@ -384,8 +388,9 @@ export const en = {
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',
-  /** a Home card's template count link: {n} the count, {kind} the card's name (Design) */
-  seeEditorTemplates: 'See {n} {kind} templates',
+  /** a Home card's template count link, its shown count first (WCAG 2.5.3, accessibility.md):
+   *  {count} the shown `templateCount`, {kind} the card's name (Design) */
+  seeEditorTemplates: '{count}: see the {kind} templates',
   pieceCount: '{n} pieces',
   searchMusic: 'Search music',
   seeAllPieces: 'See all {n} pieces',
@@ -398,8 +403,9 @@ export const en = {
   musicPieceNotFound: 'This music link leads nowhere. The piece may have been removed.',
   formatsOpenSaveTooltip: 'Opens and saves: {formats}',
   formatsExportTooltip: 'Exports: {formats}',
-  formatsOpenSaveLabel: '{action} (opens and saves: {formats})',
-  formatsCreateLabel: '{action} (exports: {formats})',
+  /** a format bubble's name, the extensions it shows first (WCAG 2.5.3, accessibility.md) */
+  formatsOpenSaveLabel: '{formats} (opens and saves): {action}',
+  formatsCreateLabel: '{formats} (exports): {action}',
   formatsCreateClickHint: 'Click to create a new file',
   formatsCreateTapHint: 'Tap to create',
   templateGallery: 'Template library',

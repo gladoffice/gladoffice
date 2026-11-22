@@ -37,7 +37,7 @@ test('Home has a Video card that opens a 16:9 video document', async ({ page }) 
     'aria-label',
     /\.mp4 \.webm \.gif \.html/,
   )
-  await page.getByRole('link', { name: 'New Video', exact: true }).click()
+  await page.locator('.create-card.movie').click()
   await expectNewVideo(page)
 })
 

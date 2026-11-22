@@ -58,4 +58,5 @@ export default {
   scNote: 'Nota',
   scSheet: 'Nuovo foglio',
   scCommandSearch: 'Cerca comandi',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

@@ -27,4 +27,5 @@ export default {
     'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu. Při prvním použití se model stáhne (asi 14 MB).',
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',
   searchCommands: 'Hledat příkazy',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

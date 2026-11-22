@@ -523,6 +523,8 @@ export const en = {
   Pan: 'Pan',
   'Zoom in / out': 'Zoom in / out',
   'This list': 'This list',
+  // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
   '⌥-drag': '⌥-drag',
   'Double-click': 'Double-click',
   '⇧-arrows': '⇧-arrows',

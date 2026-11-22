@@ -16,6 +16,7 @@ import {
   saveDownload,
   type IslandKind,
   type Kind,
+  homeCardName,
 } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -173,7 +174,7 @@ for (const item of created) {
     page,
   }) => {
     await page.setViewportSize(phone)
-    await page.getByRole('link', { name: item.action, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(item.action) }).click()
     await expectFitsPhone(page, item.kind)
   })
 }

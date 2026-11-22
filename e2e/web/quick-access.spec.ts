@@ -5,7 +5,8 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { editor, fallbackFileApis, insertSlideShape, type EditorRoot } from './helpers'
 
-type Card = 'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music' | 'svg' | 'image'
+type Card =
+  'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music' | 'svg' | 'image'
 const frameKind = (card: Card) => (card === 'web' ? 'design' : card)
 
 /** One undoable edit per editor, and how to see it is gone again. */
@@ -232,7 +233,10 @@ test('image: the library button sits right after quick access', async ({ page })
   ).toBe(true)
   // it opens the image library to insert from it
   await library.click()
-  await expect(root.locator('[data-pe-library]')).toHaveAttribute('aria-label', 'Insert from image library')
+  await expect(root.locator('[data-pe-library]')).toHaveAttribute(
+    'aria-label',
+    'Insert from image library',
+  )
 })
 
 test('svg: the library button sits right after quick access', async ({ page }) => {
@@ -300,7 +304,7 @@ test('music: the library button sits right after quick access', async ({ page })
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(library.locator('.gladoffice-library-button-label')).toBeHidden()
   await expect(
-    root.getByRole('link', { name: 'Open a piece from the music library', exact: true }),
+    root.getByRole('link', { name: 'Library: Open a piece from the music library', exact: true }),
   ).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 900 })
   await library.click()
@@ -311,7 +315,7 @@ test('music: the library button sits right after quick access', async ({ page })
 test('audio: the library button sits right after quick access', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
   const row = root.locator('.gladoffice-file-row')
   await expect(row.locator('.gladoffice-quick-access')).toBeVisible()

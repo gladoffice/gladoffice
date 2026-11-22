@@ -705,4 +705,5 @@ export default {
   'props.marker.bar': 'شرطة',
   'io.lottie.markersIgnored':
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا علامات أطراف الخطوط، لذا استُبعدت من التصدير.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

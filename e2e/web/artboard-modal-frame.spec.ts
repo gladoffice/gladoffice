@@ -31,7 +31,7 @@ async function keepsTab(dialog: Locator, frame: FrameLocator) {
 test('an artboard modal keeps Tab inside the editor frame (Slides, Insert table)', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-open-table-dialog]').click()
@@ -41,7 +41,7 @@ test('an artboard modal keeps Tab inside the editor frame (Slides, Insert table)
 test('an artboard modal keeps Tab inside the editor frame (Design, Resize design)', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: 'Resize design', exact: true }).click()

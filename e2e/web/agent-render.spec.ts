@@ -5,7 +5,15 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis, repoRoot, type EditorRoot, type Kind } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  repoRoot,
+  type EditorRoot,
+  type Kind,
+  homeCardName,
+} from './helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -130,7 +138,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function newDocument(page: Page, button: string, kind: Kind) {
-  await page.getByRole('link', { name: button, exact: true }).click()
+  await page.getByRole('link', { name: homeCardName(button) }).click()
   return editor(page, kind)
 }
 

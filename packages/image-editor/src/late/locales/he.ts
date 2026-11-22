@@ -25,4 +25,5 @@ export default {
   aiFillHint: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI. המודל יורד בשימוש הראשון (כ־14 MB).',
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
   searchCommands: 'חיפוש פקודות',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

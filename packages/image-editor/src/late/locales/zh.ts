@@ -25,4 +25,5 @@ export default {
   aiFillHint: '用AI模型去除物体或瑕疵。首次使用时会下载模型（约14 MB）。',
   aiFillHintInApp: '用AI模型去除物体或瑕疵。',
   searchCommands: '搜索命令',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

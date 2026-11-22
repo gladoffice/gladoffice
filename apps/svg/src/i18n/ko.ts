@@ -713,4 +713,5 @@ export default {
   'props.marker.square': '정사각형',
   'props.marker.bar': '막대',
   'io.lottie.markersIgnored': '이 Lottie 내보내기는 선 끝 마커를 지원하지 않아 제외했습니다.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

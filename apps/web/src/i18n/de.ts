@@ -370,7 +370,7 @@ export default {
   untitled_movie: 'Unbenanntes Video',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',
-  seeEditorTemplates: '{n} Vorlagen für {kind} anzeigen',
+  seeEditorTemplates: '{count}: see the {kind} templates',
   pieceCount: '{n} Stücke',
   searchMusic: 'Musik suchen',
   seeAllPieces: 'Alle {n} Stücke anzeigen',
@@ -383,8 +383,8 @@ export default {
   musicPieceNotFound: 'Dieser Musiklink führt ins Leere. Das Stück wurde möglicherweise entfernt.',
   formatsOpenSaveTooltip: 'Öffnen und Speichern: {formats}',
   formatsExportTooltip: 'Export: {formats}',
-  formatsOpenSaveLabel: '{action} (Öffnen und Speichern: {formats})',
-  formatsCreateLabel: '{action} (Export: {formats})',
+  formatsOpenSaveLabel: '{formats} (opens and saves): {action}',
+  formatsCreateLabel: '{formats} (exports): {action}',
   formatsCreateClickHint: 'Klicke, um eine neue Datei zu erstellen',
   formatsCreateTapHint: 'Tippe zum Erstellen',
   templateGallery: 'Vorlagenbibliothek',
@@ -720,4 +720,5 @@ export default {
   versionKeepFailed:
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
+  createCardName: '{name}, {description}: {action}',
 } satisfies ShellStrings

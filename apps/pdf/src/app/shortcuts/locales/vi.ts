@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'Xóa văn bản hoặc ảnh đã chọn',
   scLeave: 'Bỏ chọn hoặc thoát chế độ sửa văn bản',
   scSearchCommands: 'Tìm lệnh',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

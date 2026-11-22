@@ -721,4 +721,5 @@ export default {
   'props.marker.bar': 'पट्टी',
   'io.lottie.markersIgnored':
     'Lottie में निर्यात करने की यह सुविधा रेखाओं के सिरों पर चिह्नों का समर्थन नहीं करती, इसलिए वे शामिल नहीं किए गए।',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

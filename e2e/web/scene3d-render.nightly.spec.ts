@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Render image writes a PNG of the asked size that shows the cube', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New 3D scene', exact: true }).click()
+  await page.locator('.create-card.scene3d').click()
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="scene3d"]')
   await expect(root.locator('.s3-viewport canvas')).toBeVisible()
   await root.getByRole('button', { name: 'Add', exact: true }).click()

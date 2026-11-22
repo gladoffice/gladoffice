@@ -10,7 +10,7 @@ import { editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
 })
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'

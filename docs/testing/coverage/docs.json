@@ -7987,6 +7987,16 @@
         "packages/ui/tests/command-search.test.ts › Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not"
       ],
       "status": "covered"
+    },
+    {
+      "id": "shortcut.regions",
+      "surface": "shortcut",
+      "defined": "apps/docs/src/renderer/shortcuts.ts",
+      "tests": [
+        "apps/web/tests/skip-link.test.ts › F6 in the editor goes to the open tab, F6 in the top bar goes to the editor",
+        "packages/ui/tests/region-keys.test.ts › every editor's shortcuts list has the F6 row"
+      ],
+      "status": "covered"
     }
   ]
 }

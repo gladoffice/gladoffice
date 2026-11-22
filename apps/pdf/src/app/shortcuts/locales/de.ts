@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'Ausgewählten Text oder ausgewähltes Bild löschen',
   scLeave: 'Auswahl aufheben oder Textbearbeitung beenden',
   scSearchCommands: 'Befehle suchen',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

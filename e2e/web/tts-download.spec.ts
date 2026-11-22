@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openSpeechDialog(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  await page.locator('.create-card.audio').click()
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
   await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await root.locator('[data-command="menu.edit"]').click()

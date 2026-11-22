@@ -52,7 +52,7 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
   await fallbackFileApis(page)
   await page.goto('/')
   await configureProvider(page)
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   const sheetId = await activeSheet(frame)
@@ -96,9 +96,7 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
   ).toContainText('Done.')
   // The spec promises both rules, not their priority: Univer lists the newest rule first,
   // as Excel gives a new rule top priority, so compare the set of rule types.
-  await expect
-    .poll(async () => (await ruleTypes(frame)).sort())
-    .toEqual(['dataBar', 'iconSet'])
+  await expect.poll(async () => (await ruleTypes(frame)).sort()).toEqual(['dataBar', 'iconSet'])
 
   const saved = await saveDownload(page, testInfo, 'cf-icons.xlsx')
   const sheet = await (

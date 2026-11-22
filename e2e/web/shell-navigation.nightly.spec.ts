@@ -14,12 +14,12 @@ const activeTitle = (page: import('@playwright/test').Page) =>
   page.locator('.tab[aria-selected="true"] .tab-title')
 
 test('Back and Forward move between open tabs and Home', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Text', exact: true }).click()
+  await page.locator('.create-card.code').click()
   await editor(page, 'code')
   const first = await activeTitle(page).textContent()
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await expect(page.locator('#home-panel')).toBeVisible()
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   const second = await activeTitle(page).textContent()
   expect(second).not.toBe(first)
@@ -36,7 +36,7 @@ test('Back and Forward move between open tabs and Home', async ({ page }) => {
 })
 
 test('a file dropped on an editor frame opens in its own tab', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   const frame = page.frames().find((one) => one.url().includes('editor.html'))!
   await frame.evaluate(() => {

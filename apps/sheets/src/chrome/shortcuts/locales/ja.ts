@@ -58,4 +58,5 @@ export default {
   scNote: 'メモ',
   scSheet: '新しいシート',
   scCommandSearch: 'コマンドを検索',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

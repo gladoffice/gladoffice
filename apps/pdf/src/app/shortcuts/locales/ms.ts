@@ -26,4 +26,5 @@ export default {
   scDeleteText: 'Padam teks atau imej yang dipilih',
   scLeave: 'Batalkan pilihan atau keluar daripada penyuntingan teks',
   scSearchCommands: 'Cari arahan',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

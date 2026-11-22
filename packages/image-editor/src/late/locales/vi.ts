@@ -27,4 +27,5 @@ export default {
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
   searchCommands: 'Tìm lệnh',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

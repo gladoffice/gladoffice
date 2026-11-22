@@ -2,7 +2,7 @@
 // One name per document (docs/spec/shell.md, Header › Tabs › Names, Page title and tooltip,
 // Tab menu; docs/spec/editors.md, Design › No name field).
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, fileMenuItem } from './helpers'
+import { editor, fallbackFileApis, fileMenuItem, homeCardName } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -90,7 +90,7 @@ test('Close tabs to the right closes only those', async ({ page }) => {
   const home = page.getByRole('button', { name: 'GladOffice home' })
   for (const action of ['New Text', 'New Text', 'New Text']) {
     await home.click()
-    await page.getByRole('link', { name: action, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(action) }).click()
     await editor(page, 'code')
   }
   const tabs = page.locator('.tab')
@@ -107,7 +107,7 @@ test('Close all tabs closes every tab and shows Home', async ({ page }) => {
   const home = page.getByRole('button', { name: 'GladOffice home' })
   for (const action of ['New Text', 'New Text']) {
     await home.click()
-    await page.getByRole('link', { name: action, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(action) }).click()
     await editor(page, 'code')
   }
   const tabs = page.locator('.tab')
@@ -115,7 +115,7 @@ test('Close all tabs closes every tab and shows Home', async ({ page }) => {
   await tabs.nth(0).click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Close all tabs' }).click()
   await expect(tabs).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'New Text', exact: true })).toBeVisible()
+  await expect(page.locator('.create-card.code')).toBeVisible()
 })
 
 test('File › Rename renames the tab', async ({ page }) => {

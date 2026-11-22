@@ -19,7 +19,7 @@ const worldAt = (frame: FrameLocator) =>
 async function openDesign(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   const view = (await frame.locator('.artboard-viewport').boundingBox())!
   // the editor takes the focus, as it has once the user works in it

@@ -12,7 +12,7 @@ const TEXT = 'Exports carry this sentence'
 
 async function newDocument(page: Page): Promise<FrameLocator> {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await frame.locator('.tiptap').first().click()
   await page.keyboard.type(TEXT)

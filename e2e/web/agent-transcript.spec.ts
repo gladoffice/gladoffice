@@ -39,7 +39,7 @@ test('a failed request keeps the message, says why and retries', async ({ page }
     })
   })
   await configureProvider(page)
-  await page.getByRole('link', { name: 'New Text', exact: true }).click()
+  await page.locator('.create-card.code').click()
   await editor(page, 'code')
   await page.locator('#agent-dock-button').click()
   const dock = page.locator('#agent-dock')

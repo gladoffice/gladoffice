@@ -25,4 +25,5 @@ export default {
   aiFillHint: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI ระบบจะดาวน์โหลดโมเดลเมื่อใช้งานครั้งแรก (ประมาณ 14 MB)',
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
   searchCommands: 'ค้นหาคำสั่ง',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

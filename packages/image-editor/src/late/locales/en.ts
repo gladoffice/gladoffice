@@ -27,4 +27,6 @@ export const en = {
   // the same tooltip in the desktop app, which carries the model: nothing to download
   aiFillHintInApp: 'Remove an object or blemish with an AI model.',
   searchCommands: 'Search commands',
+  // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
+  regions: 'Move between the top bar and the editor',
 }

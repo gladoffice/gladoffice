@@ -368,7 +368,7 @@ export default {
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
-  seeEditorTemplates: '{n} sjablonen voor {kind} bekijken',
+  seeEditorTemplates: '{count}: see the {kind} templates',
   pieceCount: '{n} stukken',
   searchMusic: 'Muziek zoeken',
   seeAllPieces: 'Alle {n} stukken bekijken',
@@ -382,8 +382,8 @@ export default {
     'Deze link leidt niet naar een muziekstuk. Het muziekstuk is mogelijk verwijderd.',
   formatsOpenSaveTooltip: 'Opent en slaat op: {formats}',
   formatsExportTooltip: 'Exporteert: {formats}',
-  formatsOpenSaveLabel: '{action} (opent en slaat op: {formats})',
-  formatsCreateLabel: '{action} (export: {formats})',
+  formatsOpenSaveLabel: '{formats} (opens and saves): {action}',
+  formatsCreateLabel: '{formats} (exports): {action}',
   formatsCreateClickHint: 'Klik om een nieuw bestand aan te maken',
   formatsCreateTapHint: 'Tik om aan te maken',
   templateGallery: 'Sjablonenbibliotheek',
@@ -716,4 +716,5 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
+  createCardName: '{name}, {description}: {action}',
 } satisfies ShellStrings

@@ -424,6 +424,8 @@ export const en = {
   'shortcuts.group.path': 'Path',
   'shortcuts.open': 'Open keyboard shortcuts',
   'shortcuts.searchCommands': 'Search commands',
+  // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
+  'shortcuts.regions': 'Move between the top bar and the editor',
   'shortcuts.undo': 'Undo',
   'shortcuts.redo': 'Redo',
   'shortcuts.save': 'Save the project',

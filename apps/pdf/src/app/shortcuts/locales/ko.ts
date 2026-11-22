@@ -26,4 +26,5 @@ export default {
   scDeleteText: '선택한 텍스트 또는 그림 삭제',
   scLeave: '선택 해제 또는 텍스트 편집 종료',
   scSearchCommands: '명령 검색',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>;

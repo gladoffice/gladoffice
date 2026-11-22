@@ -735,4 +735,5 @@ export default {
   'props.marker.bar': 'Streep',
   'io.lottie.markersIgnored':
     'Markeringen aan lijnuiteinden zijn weggelaten omdat deze Lottie-export ze niet ondersteunt.',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

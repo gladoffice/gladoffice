@@ -2894,4 +2894,5 @@ export default {
   Toolbar: 'แถบเครื่องมือ',
   'Status bar': 'แถบสถานะ',
   'Side panel': 'แผงด้านข้าง',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

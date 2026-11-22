@@ -10,6 +10,7 @@ import {
   feature3d,
   featureSvgAndVideo,
   repoRoot,
+  homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
 
@@ -339,8 +340,15 @@ test('home is an immediately useful suite without accounts or external requests'
       name: 'One free office to rule them all. No account, no tracking',
     }),
   ).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New presentation', 'New PDF', 'New Text', 'New Score'])
-    await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
+  for (const name of [
+    'New Doc',
+    'New Sheet',
+    'New presentation',
+    'New PDF',
+    'New Text',
+    'New Score',
+  ])
+    await expect(page.getByRole('link', { name: homeCardName(name) })).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Open or drop a file', exact: false }),
   ).toBeVisible()
@@ -365,10 +373,10 @@ test('home is an immediately useful suite without accounts or external requests'
 test('mobile home fits the viewport and keeps every editor reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'New Doc', exact: true })).toBeVisible()
+  await expect(page.locator('.create-card.docs')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.getByRole('link', { name: 'New Text', exact: true }).scrollIntoViewIfNeeded()
-  await expect(page.getByRole('link', { name: 'New Text', exact: true })).toBeInViewport()
+  await page.locator('.create-card.code').scrollIntoViewIfNeeded()
+  await expect(page.locator('.create-card.code')).toBeInViewport()
 })
 
 test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', async ({ page }) => {
@@ -391,7 +399,7 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
   await page.keyboard.type(' Unsaved browser edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   await page.getByRole('tab').filter({ hasText: 'work.md' }).click()
   await expect(text).toContainText('Unsaved browser edit')

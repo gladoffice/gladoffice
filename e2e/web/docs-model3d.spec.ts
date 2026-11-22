@@ -30,7 +30,7 @@ test('a GLB inserted in a document turns, saves to docx and opens again as a 3D 
 }, testInfo) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await docsReady(page)
   await frame.getByRole('tab', { name: 'Insert', exact: true }).click()
   const chooser = page.waitForEvent('filechooser')

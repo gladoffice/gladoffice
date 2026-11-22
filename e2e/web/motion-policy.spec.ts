@@ -10,7 +10,7 @@ import type {
   ElementAnimation,
   MotionPolicy,
 } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, homeCardName } from './helpers'
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 800, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation
@@ -122,9 +122,7 @@ test.describe('Present shows a website under its motion policy', () => {
     expect(s.pause).toBe(0)
   })
 
-  test('system: a viewer who does not ask for less gets reveals and loops', async ({
-    page,
-  }) => {
+  test('system: a viewer who does not ask for less gets reveals and loops', async ({ page }) => {
     const site = await presentSite(page, siteDoc())
     await expect.poll(async () => (await state(site)).loops).toBeGreaterThan(0)
     const s = await state(site)
@@ -235,7 +233,7 @@ test('every kind that animates offers the motion policy', async ({ page }) => {
     await page.getByRole('button', { name: 'GladOffice home' }).click()
     // Home's card for Slides says New presentation (the presentation wording)
     const card = kind === 'Slides' ? 'New presentation' : `New ${kind}`
-    await page.getByRole('link', { name: card, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(card) }).click()
     const frame = await editor(page, kind === 'Slides' ? 'slides' : 'design')
     await page.keyboard.press('Escape')
     await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()

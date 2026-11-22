@@ -21,6 +21,9 @@ Many subpath exports (see `package.json`); the ones that matter:
   `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
   `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- `./region-keys`: F6, the key between the top bar and the open editor: `isRegionKey` for the
+  shell's binding, `REGION_KEYS` for every editor's Keyboard shortcuts list
+  (docs/spec/accessibility.md, No trap).
 - `./zoom-keys`: the zoom keys of Music, the picture editor and SVG (`zoomKey`, `editorZoomKey`;
   docs/spec/editors.md, Zoom keys); `ZoomGroup` re-exports them, so they load with the group.
 - `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no

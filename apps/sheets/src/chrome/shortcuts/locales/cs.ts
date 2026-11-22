@@ -58,4 +58,5 @@ export default {
   scNote: 'Poznámka',
   scSheet: 'Nový list',
   scCommandSearch: 'Hledat příkazy',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

@@ -2929,4 +2929,5 @@ export default {
   Toolbar: '도구 모음',
   'Status bar': '상태 표시줄',
   'Side panel': '측면 패널',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

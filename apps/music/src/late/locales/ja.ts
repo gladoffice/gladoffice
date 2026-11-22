@@ -3,4 +3,5 @@ import type { en } from './en'
 
 export default {
   fitWidthUpTo100: '幅に合わせる（最大100%）',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

@@ -545,4 +545,5 @@ export const th = {
   appExportedEpub: 'ส่งออก EPUB แล้ว: {path}',
   appExportEpubCanceled: 'ยกเลิกการส่งออก EPUB แล้ว',
   appExportEpubFailed: 'ส่งออก EPUB ไม่สำเร็จ: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>

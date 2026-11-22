@@ -3,7 +3,7 @@
 // from Home; the design editors open the libraries from their panels, plainly or to insert;
 // a chosen item follows the new, apply or ask rule.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg } from './helpers'
+import { editor, fallbackFileApis, featureSvg, homeCardName } from './helpers'
 
 test.setTimeout(180_000)
 
@@ -19,9 +19,12 @@ const elements = (frame: FrameLocator, type: string) =>
   frame.locator(`.artboard-viewport [data-el-type="${type}"]:not([data-page-thumb] *)`)
 
 /** a new blank document of a Home card, in the artboard editor */
-async function newDesign(page: Page, card: 'New Design' | 'New presentation'): Promise<FrameLocator> {
+async function newDesign(
+  page: Page,
+  card: 'New Design' | 'New presentation',
+): Promise<FrameLocator> {
   await page.goto('/')
-  await page.getByRole('link', { name: card, exact: true }).click()
+  await page.getByRole('link', { name: homeCardName(card) }).click()
   return editor(page, card === 'New presentation' ? 'slides' : 'design')
 }
 
@@ -79,10 +82,9 @@ test('each library opens at its address from Home', async ({ page }) => {
     await expect(page).toHaveURL(/\/(#\/home)?$/)
   }
   // the templates and the music library, as before
-  await expect(page.locator('.create-slot:has(.create-card.design) a.card-templates')).toHaveAttribute(
-    'href',
-    '#/templates?category=designs',
-  )
+  await expect(
+    page.locator('.create-slot:has(.create-card.design) a.card-templates'),
+  ).toHaveAttribute('href', '#/templates?category=designs')
   // an address opens its view; the old new-link is rewritten to it
   await page.goto('/#/sounds?q=pop')
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
@@ -102,7 +104,9 @@ test("the template library opens from a design editor's Templates panel", async 
   await expect(gallery(page)).toBeHidden()
   // back to the editor
   await expect(tab).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind="design"]')).toBeVisible()
+  await expect(
+    page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind="design"]'),
+  ).toBeVisible()
 })
 
 test('an image library picture inserts into a design as one undo step', async ({ page }) => {

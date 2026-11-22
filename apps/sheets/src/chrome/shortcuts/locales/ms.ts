@@ -58,4 +58,5 @@ export default {
   scNote: 'Nota',
   scSheet: 'Helaian baharu',
   scCommandSearch: 'Cari arahan',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

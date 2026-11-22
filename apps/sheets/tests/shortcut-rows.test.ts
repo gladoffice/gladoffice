@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { isCommandSearchKey } from '@gladoffice/ui/command-search/button'
+import { isRegionKey } from '@gladoffice/ui/region-keys'
 import { isClearSelectionHotkey } from '../src/renderer/clear-selection-keyboard'
 import { resolveGlobalShortcut, type GlobalShortcutGuards } from '../src/renderer/global-shortcuts'
 import { formatShortcutCommand } from '../src/renderer/excel-format-shortcuts'
@@ -43,6 +44,8 @@ type Evidence =
   | { clear: string }
   /** quick access's Search commands key (docs/spec/command-search.md, Keys) */
   | { search: Chord; mac: boolean }
+  /** F6, the shell's key between the top bar and the editor (accessibility.md, No trap) */
+  | { region: { key: string; ctrlKey?: boolean } }
 
 const g = (code: string, mods: Omit<Chord, 'code'> = {}): Evidence => ({
   global: { code, ...mods },
@@ -73,6 +76,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   ],
   'go-to': [g('KeyG', { mod: true }), g('F5')],
   'flash-fill': [g('KeyE', { mod: true })],
+  regions: [{ region: { key: 'F6' } }, { region: { key: 'F6', ctrlKey: true } }],
   'command-search': [
     { search: { code: 'KeyQ', alt: true }, mac: false },
     { search: { code: 'KeyU', mod: true, meta: true }, mac: true },
@@ -203,6 +207,8 @@ function holds(evidence: Evidence): boolean {
   if ('univer' in evidence) return univer(evidence.univer).includes(evidence.binding)
   if ('excel' in evidence) return excelShortcuts.includes(evidence.excel)
   if ('shell' in evidence) return shellKeys.includes(evidence.shell)
+  if ('region' in evidence)
+    return isRegionKey({ altKey: false, metaKey: false, ...evidence.region } as never)
   if ('search' in evidence)
     return isCommandSearchKey(
       { ...keyEvent(evidence.search), getModifierState: () => false } as never,

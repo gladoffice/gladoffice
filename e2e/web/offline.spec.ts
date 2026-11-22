@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, dropFile } from './helpers'
+import { editor, fallbackFileApis, dropFile, homeCardName } from './helpers'
 
 // Playwright's WebKit fails every navigation while context.setOffline(true) is
 // active, even one a service worker answers without touching the network (a
@@ -174,7 +174,7 @@ test('an editor prefetched by the installed app can be opened for the first time
   await expect(page.locator('iframe')).toHaveCount(0)
   if (webkitCannotEmulateOffline(browserName)) return
   await context.setOffline(true)
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const offline = await editor(page, 'docs')
   const text = offline.locator('.tiptap').first()
   await text.click()
@@ -224,7 +224,7 @@ for (const item of [
     await expect(page.locator('iframe')).toHaveCount(0)
     if (webkitCannotEmulateOffline(browserName)) return
     await context.setOffline(true)
-    await page.getByRole('link', { name: item.action, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(item.action) }).click()
     const frame = await editor(page, item.kind)
     await expect(frame.locator(item.ready).first()).toBeVisible()
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)

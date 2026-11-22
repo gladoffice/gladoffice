@@ -4,7 +4,7 @@ import '@gladoffice/platform/trusted-types-default'
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
-import { isRegionKey } from './skip-link'
+import { isRegionKey } from '@gladoffice/ui/region-keys'
 import {
   isBrowserLimit,
   platform,

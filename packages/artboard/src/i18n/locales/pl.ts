@@ -2970,4 +2970,5 @@ export default {
   Toolbar: 'Pasek narzędzi',
   'Status bar': 'Pasek stanu',
   'Side panel': 'Panel boczny',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

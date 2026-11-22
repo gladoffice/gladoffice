@@ -131,6 +131,14 @@ export async function useTemplate(card: Locator, options: { timeout?: number } =
 }
 
 export type IslandKind = Exclude<Kind, PageKind>
+/**
+ * A Home create card's accessible name by its action ("New Doc"): the name starts with what the
+ * card shows and ends with the action (docs/spec/accessibility.md, Label in name).
+ */
+export function homeCardName(action: string): RegExp {
+  return new RegExp(`: ${action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
+}
+
 export async function editor(page: Page, kind: PageKind): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>

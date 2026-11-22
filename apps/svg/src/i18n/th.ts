@@ -696,4 +696,5 @@ export default {
   'props.marker.bar': 'ขีด',
   'io.lottie.markersIgnored':
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับสัญลักษณ์ที่ปลายเส้น จึงไม่รวมสัญลักษณ์เหล่านี้ในไฟล์ที่ส่งออก',
+  'shortcuts.regions': 'Move between the top bar and the editor',
 } satisfies Record<EnglishKey, string>

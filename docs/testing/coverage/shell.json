@@ -1575,7 +1575,8 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "apps/web/tests/skip-link.test.ts › F6 in the editor goes to the open tab, F6 in the top bar goes to the editor"
+        "apps/web/tests/skip-link.test.ts › F6 in the editor goes to the open tab, F6 in the top bar goes to the editor",
+        "e2e/web/a11y-keyboard.spec.ts › Shift+Tab leaves the editor, and F6 goes to the top bar and back"
       ],
       "status": "covered"
     },

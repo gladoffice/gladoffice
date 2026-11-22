@@ -76,7 +76,7 @@ test.describe('the SVG assets in the gallery frame', () => {
 
   test('the SVG assets panel in Design inserts an asset from a category', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await editor(page, 'design')
     // the Elements panel's Libraries open the shell's SVG vector asset library to insert
     // (libraries.md, 5; the Uploads panel no longer holds the assets)
@@ -84,7 +84,10 @@ test.describe('the SVG assets in the gallery frame', () => {
     await frame.locator('[data-command="panel.elements.SVG vector asset library"]').click()
     const picker = page.locator('#library-dialog')
     await expect(picker).toHaveAttribute('data-library', 'svg-assets')
-    await picker.locator('aside nav').getByRole('link', { name: /^Vehicles\b/ }).click()
+    await picker
+      .locator('aside nav')
+      .getByRole('link', { name: /^Vehicles\b/ })
+      .click()
     // the cargo bike is a sample: it goes in as an SVG picture (library assets go in as
     // native elements, svg-asset-library.md 13)
     await picker.locator('[data-svg-assets-search]').fill('cargo')

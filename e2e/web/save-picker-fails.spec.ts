@@ -60,7 +60,7 @@ test('an empty document exported to PDF downloads when the picker aborts at once
   test.setTimeout(120_000)
   await failingPicker(page)
   await page.goto('/')
-  await page.getByRole('link', { name: /^New Doc$/ }).click()
+  await page.locator('.create-card.docs').click()
   const docs = page.frameLocator('iframe[data-editor-kind="docs"]')
   await docs.locator('.gladoffice-file-menu-trigger').click()
   const download = page.waitForEvent('download')

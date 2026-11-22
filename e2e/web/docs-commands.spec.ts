@@ -296,7 +296,7 @@ test('Docs editor keys work right after a document opens, before any click', asy
   // a new document from Home
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   let frame = await editor(page, 'docs')
   await expect(frame.locator('.tiptap')).toBeFocused()
   await page.keyboard.type('Typed at once')

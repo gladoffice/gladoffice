@@ -6,7 +6,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { expect, test, type FrameLocator, type Locator, type Page, type TestInfo } from '@playwright/test'
+import {
+  expect,
+  test,
+  type FrameLocator,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { recolourSwatch } from '../../packages/ui/src/swatches'
@@ -127,7 +134,7 @@ test.describe('the SVG assets source', () => {
   }, testInfo) => {
     expect(BALL.animated).toBe(true)
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await editor(page, 'design')
     await insertBall(page, frame)
     // a still export: the un-animated drawing, the same whenever it is taken
@@ -178,7 +185,7 @@ test.describe('SVG library assets go in as native elements', () => {
       join(repoRoot, 'packages/artboard/src/media/fixtures/objects-crate-shaded-game.svg'),
     )
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await editor(page, 'design')
     await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
     await frame.locator('[data-uploads-input]').setInputFiles({
@@ -224,7 +231,7 @@ test.describe('the SVG library in the SVG assets source', () => {
       if (found) bundles.push(found[1]!)
     })
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await editor(page, 'design')
     const picker = await assetLibrary(page, frame)
     // the grid shows the first 60; the filters below bring the asset into it
@@ -286,7 +293,7 @@ test.describe('provenance of an inserted library asset', () => {
     const pack = packOf(`${asset.category}--${asset.style}`)
     expect(pack).toMatch(/^svg-library-/)
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    await page.locator('.create-card.design').click()
     const frame = await editor(page, 'design')
     const picker = await assetLibrary(page, frame)
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()

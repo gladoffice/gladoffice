@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, type Kind } from './helpers'
+import { editor, fallbackFileApis, openFile, type Kind, homeCardName } from './helpers'
 
 async function emulatePlatform(page: Page, platform: string): Promise<void> {
   await page.addInitScript((value) => {
@@ -38,7 +38,7 @@ for (const [platform, open, saveAs] of [
     for (const item of [...created, { kind: 'pdf' as const, action: '' }]) {
       await page.getByRole('button', { name: 'GladOffice home' }).click()
       if (item.kind === 'pdf') await openFile(page, pdf)
-      else await page.getByRole('link', { name: item.action, exact: true }).click()
+      else await page.getByRole('link', { name: homeCardName(item.action) }).click()
       const frame = await editor(page, item.kind)
       // The trigger is a filled button in the editor's accent, never see-through.
       const trigger = frame.locator('.gladoffice-file-menu-trigger')
@@ -62,7 +62,7 @@ for (const [platform, open, saveAs] of [
 test('File > Open asks for a file from inside an editor', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Text', exact: true }).click()
+  await page.locator('.create-card.code').click()
   const frame = await editor(page, 'code')
   const chooser = page.waitForEvent('filechooser')
   await frame.locator('.gladoffice-file-menu-trigger').click()

@@ -369,7 +369,7 @@ export default {
   untitled_movie: 'Vidéo sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',
-  seeEditorTemplates: 'Voir {n} modèles : {kind}',
+  seeEditorTemplates: '{count}: see the {kind} templates',
   pieceCount: '{n} morceaux',
   searchMusic: 'Rechercher de la musique',
   seeAllPieces: 'Voir tous les {n} morceaux',
@@ -382,8 +382,8 @@ export default {
   musicPieceNotFound: 'Ce lien ne mène à aucun morceau. Le morceau a peut-être été supprimé.',
   formatsOpenSaveTooltip: 'Ouvre et enregistre : {formats}',
   formatsExportTooltip: 'Exporte : {formats}',
-  formatsOpenSaveLabel: '{action} (ouvre et enregistre : {formats})',
-  formatsCreateLabel: '{action} (export : {formats})',
+  formatsOpenSaveLabel: '{formats} (opens and saves): {action}',
+  formatsCreateLabel: '{formats} (exports): {action}',
   formatsCreateClickHint: 'Cliquez pour créer un nouveau fichier',
   formatsCreateTapHint: 'Touchez pour créer',
   templateGallery: 'Bibliothèque de modèles',
@@ -718,4 +718,5 @@ export default {
   versionKeepFailed:
     'Impossible de conserver une version de « {name} » dans l’historique : {error}',
   versionMissing: 'Cette version n’est plus stockée sur cet appareil.',
+  createCardName: '{name}, {description}: {action}',
 } satisfies ShellStrings

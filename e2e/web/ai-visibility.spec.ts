@@ -2,7 +2,7 @@
 // Without a configured provider no AI control or surface is visible in any
 // editor; configuring one shows them at once, in open editors too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, type IslandKind } from './helpers'
+import { editor, fallbackFileApis, type IslandKind, homeCardName } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -53,7 +53,7 @@ const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?
   { kind: 'slides', open: (page) => newDocument(page, 'New presentation'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
-  page.getByRole('link', { name: action, exact: true }).click()
+  page.getByRole('link', { name: homeCardName(action) }).click()
 
 for (const item of editors) {
   test(`${item.kind}: no AI is visible until a provider is configured`, async ({ page }) => {
@@ -85,7 +85,7 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
   page,
 }) => {
   await configureFakeProvider(page)
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.ai-entry').first()).toBeVisible()
   await page.getByRole('button', { name: 'AI settings', exact: true }).click()
@@ -97,7 +97,7 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
 test('docs: AI controls outside Home are hidden too (Review, View, context menu)', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   for (const tab of ['Review', 'View']) {
     await frame.getByText(tab, { exact: true }).first().click()

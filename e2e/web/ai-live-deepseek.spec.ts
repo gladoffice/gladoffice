@@ -116,7 +116,7 @@ async function visibleAi(frame: FrameLocator | Page) {
 test('configuring DeepSeek shows the AI controls, then Docs inserts a heading and Undo run removes it', async ({
   page,
 }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await page.waitForTimeout(1000)
   expect(await visibleAi(frame)).toEqual([])
@@ -144,7 +144,7 @@ test('configuring DeepSeek shows the AI controls, then Docs inserts a heading an
 })
 
 test('Sheets writes values and a SUM formula, and Undo run clears them', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await configure(page)
   await closeSettings(page)
@@ -161,7 +161,7 @@ test('Sheets writes values and a SUM formula, and Undo run clears them', async (
 })
 
 test('Slides sets the title and Undo run restores it', async ({ page }) => {
-  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   await configure(page)
   await closeSettings(page)
@@ -178,7 +178,7 @@ test('Slides sets the title and Undo run restores it', async ({ page }) => {
 })
 
 test('Design adds a text and Undo run removes it', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Design', exact: true }).click()
+  await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await configure(page)
   await closeSettings(page)
@@ -228,7 +228,7 @@ test('Music changes the tempo and Undo run restores it', async ({ page }) => {
 })
 
 test('an attached picture is read by the model', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   await configure(page)
   await closeSettings(page)
@@ -261,7 +261,7 @@ test('an attached picture is read by the model', async ({ page }) => {
 })
 
 test('a wrong key, going offline and Stop each end with a clear message', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   await configure(page, 'sk-gladoffice-not-a-real-key-0000000000')
   await closeSettings(page)
@@ -295,7 +295,7 @@ test('a wrong key, going offline and Stop each end with a clear message', async 
 })
 
 test('in Chinese the dock is translated and the AI answers', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await configure(page)
   await closeSettings(page)

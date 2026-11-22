@@ -8,7 +8,7 @@ test("Enter while composing in a sheet's text box keeps editing; a plain Enter c
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
   await grid.click({ position: { x: 200, y: 120 } })

@@ -2,7 +2,7 @@
 // docs/spec/shell.md, Disabled controls: a disabled control looks disabled (greyed label
 // and icon, no hover, the not-allowed cursor) in every editor and in the shell.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, openFile } from './helpers'
+import { editor, fallbackFileApis, openFile, homeCardName } from './helpers'
 import { samplePdf } from './pdf-helpers'
 
 const CONTROLS =
@@ -73,14 +73,14 @@ test('PDF: disabled ribbon controls look disabled', async ({ page }) => {
 })
 
 test('Docs: disabled ribbon controls look disabled', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await frame.getByRole('tab', { name: 'Review', exact: true }).click()
   await expectDisabledLook(page, frame.locator('body'))
 })
 
 test('Sheets: disabled ribbon controls look disabled', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await expectDisabledLook(page, frame.locator('.ribbon-tabs'))
 })
@@ -91,7 +91,7 @@ for (const [kind, link] of [
   ['Website & App', 'New Website'],
 ] as const) {
   test(`${kind}: disabled ribbon controls look disabled`, async ({ page }) => {
-    await page.getByRole('link', { name: link, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(link) }).click()
     const frame = await editor(page, kind === 'Slides' ? 'slides' : 'design')
     await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
     await expectDisabledLook(page, frame.locator('body'))
@@ -99,7 +99,7 @@ for (const [kind, link] of [
 }
 
 test('Music: disabled ribbon controls look disabled', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Score', exact: true }).click()
+  await page.locator('.create-card.music').click()
   const music = await editor(page, 'music')
   await expect(music.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
   await expectDisabledLook(page, music)
@@ -107,7 +107,7 @@ test('Music: disabled ribbon controls look disabled', async ({ page }) => {
 
 // Code & Text has no control that can be unavailable; its tab's menu is the shell's.
 test('Shell: disabled menu entries look disabled', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Text', exact: true }).click()
+  await page.locator('.create-card.code').click()
   await editor(page, 'code')
   await page.locator('.tab[aria-selected="true"]').click({ button: 'right' })
   await expectDisabledLook(page, page.locator('.tab-menu-panel'))

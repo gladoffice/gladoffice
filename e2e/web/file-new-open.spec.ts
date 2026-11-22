@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 const NEW = /^New(?! from)/
 
 test('File New opens a new document in Docs and Code & Text', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const docs = await editor(page, 'docs')
   // a browser keeps Ctrl+N: the item lists no key (Keys a browser keeps)
   await docs.locator('.gladoffice-file-menu-trigger').click()
@@ -24,7 +24,7 @@ test('File New opens a new document in Docs and Code & Text', async ({ page }) =
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled')
 
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('link', { name: 'New Text', exact: true }).click()
+  await page.locator('.create-card.code').click()
   await editor(page, 'code')
   await expect(page.locator('.tab')).toHaveCount(3)
   await fileMenuItem(page, NEW)

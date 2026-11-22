@@ -58,4 +58,5 @@ export default {
   scNote: 'Ghi chú',
   scSheet: 'Trang tính mới',
   scCommandSearch: 'Tìm lệnh',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

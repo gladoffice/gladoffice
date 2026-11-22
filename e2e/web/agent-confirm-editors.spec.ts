@@ -3,7 +3,7 @@
 // frame: the dock's question reaches Docs, Sheets, Slides and Design through each mount's
 // forwarding. The provider is mocked: no request leaves the machine.
 import { expect, test, type Page } from '@playwright/test'
-import { editor } from './helpers'
+import { editor, homeCardName } from './helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
@@ -31,7 +31,7 @@ test('Docs asks before deleting many blocks', async ({ page }) => {
     textReply('Kept.'),
   ])
   await configureProvider(page)
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
   await frame.locator('.tiptap').first().click()
   await page.keyboard.type(Array.from({ length: 14 }, (_, i) => `Paragraph ${i + 1}.`).join('\n'))
@@ -58,7 +58,7 @@ test('Sheets asks before deleting many rows', async ({ page }) => {
       }),
     textReply('Kept.'),
   ])
-  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible({ timeout: 60_000 })
   await denied(page, requests)
@@ -76,7 +76,9 @@ for (const kind of ['slides', 'design'] as const) {
     ])
     await configureProvider(page)
     await page
-      .getByRole('link', { name: kind === 'slides' ? 'New presentation' : 'New Design', exact: true })
+      .getByRole('link', {
+        name: homeCardName(kind === 'slides' ? 'New presentation' : 'New Design'),
+      })
       .click()
     const frame = await editor(page, kind)
     await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible({

@@ -6,6 +6,7 @@
 // windows) and Sheets also takes Control, as Excel for Mac does. Loaded with the list, never
 // in the first open.
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
+import { REGION_KEYS } from '@gladoffice/ui/region-keys'
 import type { SheetsKey } from '../i18n'
 import type { en } from './locales/en'
 
@@ -80,6 +81,8 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     row('scGroupEdit', 'flash-fill', 'appFlashFill', ['⌘E']),
     // the quick-access group's Search commands (docs/spec/command-search.md, Keys)
     row('scGroupEdit', 'command-search', 'scCommandSearch', [COMMAND_SEARCH_KEYS]),
+    // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
+    row('scGroupEdit', 'regions', 'scRegions', REGION_KEYS),
 
     row('scGroupEntry', 'edit-cell', 'scEditCell', ['F2']),
     row('scGroupEntry', 'confirm-down', 'scConfirmDown', ['Enter']),

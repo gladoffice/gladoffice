@@ -2871,4 +2871,5 @@ export default {
   Toolbar: 'סרגל כלים',
   'Status bar': 'שורת מצב',
   'Side panel': 'חלונית צד',
+  'Move between the top bar and the editor': 'Move between the top bar and the editor',
 } satisfies Record<MessageKey, string>

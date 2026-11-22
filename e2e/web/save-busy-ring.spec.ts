@@ -41,7 +41,7 @@ async function heldPicker(page: Page): Promise<void> {
 
 async function openSaveAs(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: /^New Doc$/ }).click()
+  await page.locator('.create-card.docs').click()
   const docs = page.frameLocator('iframe[data-editor-kind="docs"]')
   const tab = page.locator('[role="tab"][aria-selected="true"]')
   await expect(docs.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 60_000 })

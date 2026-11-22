@@ -3,7 +3,7 @@
 // resizing, moving or typing in an element leaves the page where it is, in Website,
 // Design and Slides.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, homeCardName } from './helpers'
 
 test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -157,7 +157,7 @@ for (const kind of ['design', 'slides'] as const) {
   }) => {
     await fallbackFileApis(page)
     await page.goto('/')
-    await page.getByRole('link', { name: link, exact: true }).click()
+    await page.getByRole('link', { name: homeCardName(link) }).click()
     const frame = await editor(page, kind)
     await addText(page, frame)
     // zoom in on the text, then scroll so it sits higher in the viewport

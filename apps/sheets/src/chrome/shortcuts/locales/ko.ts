@@ -58,4 +58,5 @@ export default {
   scNote: '메모',
   scSheet: '새 시트',
   scCommandSearch: '명령 검색',
+  scRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

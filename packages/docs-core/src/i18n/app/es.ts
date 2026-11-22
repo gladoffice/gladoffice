@@ -559,4 +559,5 @@ export const es = {
   appExportedEpub: 'EPUB exportado: {path}',
   appExportEpubCanceled: 'Exportación de EPUB cancelada',
   appExportEpubFailed: 'Error al exportar EPUB: {error}',
+  appScRegions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof zh, string>
