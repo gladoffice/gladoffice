@@ -380,11 +380,6 @@
     transition-duration: 150ms;
   }
 
-  .btn:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
-
   .btn[aria-pressed='true'] {
     border-color: var(--color-brand-400);
     background-color: var(--color-brand-50);
