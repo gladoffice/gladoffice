@@ -1135,6 +1135,22 @@ document opened from an asset (section 11):
   path: one SVG path may cut a notch through its own edge on purpose (the monstera leaf's
   splits), so the tool runs on the templates it names (or all of them, reviewed with
   before and after frames), never inside a renderer or on insert.
+- **Templates refuse such joins** (owner, 2026-11-22). The generators live outside the
+  repository, so the catalogue does not rely on anyone remembering the tool: a template
+  fails validation when `unitedWinding` would change any of its filled paths, with a
+  message that names the shape (and its asset) and the fix, `bun tools/fix-winding.ts
+  --write <id>` (the per-template test in `packages/templates/src/templates.test.ts`, push
+  tier; `node scripts/validate.mjs`, which runs `bun tools/fix-winding.ts --check`). A
+  delivery import repairs them itself: its `winding` step runs `fix-winding.ts --write` on
+  the new and relaid templates after `ids` and before `validate` (`IMPORT.md`). A shape cut
+  on purpose by an opposite piece that overlaps (not one inside another, which stays a
+  hole) is drawn with `fillRule: "evenodd"` or as separate shapes. `unitedWinding` skips a
+  path whose pieces all run one way and compares two pieces point by point only when their
+  boxes meet, so the whole catalogue is checked in seconds. Acceptance: `the validator
+  rejects a shape whose joined pieces cancel, naming the shape and the fix`, `a delivery
+  import repairs the joined shapes before it validates`
+  (`packages/templates/src/fix-winding.test.ts`), `a path of thousands of separate pieces
+  is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
 

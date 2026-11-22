@@ -2,8 +2,10 @@
 // Pieces of one path (docs/spec/svg-asset-library.md, 13): a filled shape whose path joins
 // pieces that overlap and run opposite ways shows the overlap as a hole (the chemist's bun
 // in video-acids-bases-ph-scale-g35214). This turns those pieces (`unitedWinding`); every
-// other byte of a template stays.
-// usage: bun tools/fix-winding.ts [--write] [ids...]
+// other byte of a template stays. The generators live outside the repository, so the
+// template tests reject such shapes (`windingProblems`), `--check` does the same for
+// scripts/validate.mjs, and a delivery import repairs them (tools/import-delivery.mjs, winding).
+// usage: bun tools/fix-winding.ts [--write | --check] [ids...]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,6 +43,13 @@ export function windingFixes(t: unknown): WindingFix[] {
   return out
 }
 
+/** the validator's message for each shape `windingFixes` would change */
+export const windingProblems = (t: { id?: unknown }): string[] =>
+  windingFixes(t).map(
+    (f) =>
+      `shape ${f.id}${f.asset ? ` (${f.asset})` : ''}: pieces of its path run opposite ways and leave a hole where they overlap; run \`bun tools/fix-winding.ts --write ${String(t.id)}\``,
+  )
+
 /** the template text with every fix's path replaced */
 export const applyWinding = (text: string, fixes: WindingFix[]) =>
   fixes.reduce((s, f) => s.replaceAll(JSON.stringify(f.path), JSON.stringify(f.fixed)), text)
@@ -48,6 +57,7 @@ export const applyWinding = (text: string, fixes: WindingFix[]) =>
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const write = args.includes('--write')
+  const check = args.includes('--check')
   const ids = args.filter((a) => !a.startsWith('--'))
   const files = ids.length
     ? ids.map((id) => `${id}.json`)
@@ -56,7 +66,14 @@ if (import.meta.main) {
   for (const f of files) {
     const file = join(TEMPLATES_DIR, f)
     const text = readFileSync(file, 'utf8')
-    const fixes = windingFixes(JSON.parse(text))
+    const t = JSON.parse(text)
+    if (check) {
+      const problems = windingProblems(t)
+      for (const problem of problems) console.log(`${f}: ${problem}`)
+      if (problems.length) changed++
+      continue
+    }
+    const fixes = windingFixes(t)
     if (!fixes.length) continue
     changed++
     const assets = [...new Set(fixes.map((x) => x.asset ?? '-'))].join(', ')
@@ -65,5 +82,6 @@ if (import.meta.main) {
     )
     if (write) writeFileSync(file, applyWinding(text, fixes))
   }
-  console.log(`${changed} template(s)`)
+  if (check) process.exitCode = changed ? 1 : 0
+  else console.log(`${changed} template(s)`)
 }

@@ -4,11 +4,14 @@
 // editor's first open (`/#/new/<type>`), mobile and desktop, for performance,
 // accessibility, best practices and SEO, each score the median of --runs runs. Prints a
 // Markdown table and, with --out, keeps each JSON report; exits 1 when a median is under 95.
+// --perf-report-only (the release suites during Alpha, owner 2026-11-22): performance is
+// printed but never fails; accessibility, best practices and SEO still must reach 95. Beta
+// drops the flag from .github/workflows/release-suite.yml to restore the performance gate.
 // Needs a production preview (`bun run build:web`, then `vite preview`) and Chromium
 // (CHROME_PATH, else Playwright's).
 // usage: node tools/lighthouse-pages.mjs http://127.0.0.1:4174 [--out dir] [--only home,docs]
 //   [--presets mobile,desktop] [--runs 3] [--pages name=/path,...] [--port 9333 (the
-//   browser's debugging port)]
+//   browser's debugging port)] [--perf-report-only]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +29,13 @@ export const PAGES = [
 ]
 export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 export const MINIMUM = 95
+/** the categories --perf-report-only prints without failing (Alpha; Beta gates them again) */
+export const REPORT_ONLY_IN_ALPHA = ['performance']
+
+/** the categories whose median under 95 fails the check */
+export function gated(perfReportOnly) {
+  return perfReportOnly ? CATEGORIES.filter((c) => !REPORT_ONLY_IN_ALPHA.includes(c)) : CATEGORIES
+}
 
 /** a report's four scores out of 100 and the audits below 1 in the categories under 95 */
 export function scores(report) {
@@ -58,12 +68,12 @@ export function medianScores(runs) {
   return Object.fromEntries(CATEGORIES.map((c) => [c, median(runs.map((r) => r[c]))]))
 }
 
-/** `page preset category score` of every median under the minimum (or missing) */
-export function below(rows) {
+/** `page preset category score` of every gated median under the minimum (or missing) */
+export function below(rows, categories = CATEGORIES) {
   return rows.flatMap((r) =>
-    CATEGORIES.filter((c) => r.scores[c] === null || r.scores[c] < MINIMUM).map(
-      (c) => `${r.page} ${r.preset} ${c} ${r.scores[c] ?? '?'}`,
-    ),
+    categories
+      .filter((c) => r.scores[c] === null || r.scores[c] < MINIMUM)
+      .map((c) => `${r.page} ${r.preset} ${c} ${r.scores[c] ?? '?'}`),
   )
 }
 
@@ -77,8 +87,9 @@ export function parsePages(text) {
   })
 }
 
-/** the Markdown table of `rows` ({ page, preset, scores }) */
-export function table(rows) {
+/** the Markdown table of `rows` ({ page, preset, scores }), with a note on the categories
+ * that are reported but not gated */
+export function table(rows, categories = CATEGORIES) {
   const head = ['Page', 'Preset', 'Performance', 'Accessibility', 'Best practices', 'SEO']
   const lines = [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`]
   for (const r of rows)
@@ -88,7 +99,8 @@ export function table(rows) {
         return s === null ? '?' : s < MINIMUM ? `**${s}**` : String(s)
       }).join(' | ')} |`,
     )
-  return lines.join('\n')
+  if (categories.includes('performance')) return lines.join('\n')
+  return `${lines.join('\n')}\n\nPerformance is report-only during Alpha (owner, 2026-11-22); Beta restores the 95 gate.`
 }
 
 async function main() {
@@ -107,6 +119,7 @@ async function main() {
   const presets = flag('--presets')?.split(',') ?? ['mobile', 'desktop']
   const runs = Number(flag('--runs') ?? 1)
   const pages = flag('--pages') ? parsePages(flag('--pages')) : PAGES
+  const categories = gated(args.includes('--perf-report-only'))
   if (out) mkdirSync(out, { recursive: true })
   const { default: lighthouse, desktopConfig } = await import('lighthouse')
   const { chromium } = await import('@playwright/test')
@@ -144,8 +157,8 @@ async function main() {
       rows.push({ page, preset, scores: medianScores(measured) })
     }
   }
-  console.log(table(rows))
-  const failing = below(rows)
+  console.log(table(rows, categories))
+  const failing = below(rows, categories)
   for (const line of failing) console.error(`under ${MINIMUM}: ${line}`)
   if (failing.length) process.exitCode = 1
 }

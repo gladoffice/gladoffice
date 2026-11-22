@@ -80,4 +80,20 @@ describe('unitedWinding', () => {
     expect(unitedWinding(overlap, 'evenodd')).toBe(overlap)
     expect(unitedWinding(square(0, 0, 10))).toBe(square(0, 0, 10))
   })
+
+  it('a path of thousands of separate pieces is checked in well under a second', () => {
+    // template validation runs this on every filled shape of every template (pixel art joins
+    // thousands of cells): pieces whose boxes do not meet are never compared point by point
+    let d = ''
+    for (let i = 0; i < 2000; i++) {
+      const [x, y] = [(i % 50) * 3, Math.floor(i / 50) * 3]
+      d +=
+        i % 2
+          ? `M${x} ${y}L${x + 2} ${y}L${x + 2} ${y + 2}L${x} ${y + 2}Z`
+          : `M${x} ${y}L${x} ${y + 2}L${x + 2} ${y + 2}L${x + 2} ${y}Z`
+    }
+    const start = performance.now()
+    expect(unitedWinding(d)).toBe(d)
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
 })

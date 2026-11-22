@@ -89,8 +89,13 @@ release's notes. Trigger the suite afterwards anyway.
 
 ## Release checks still done by hand
 
-- **Performance on an idle machine**, when the full suite's Lighthouse fails on
-  performance alone and nothing that loads first changed: `node tools/lighthouse-pages.mjs
+- **Lighthouse performance: Alpha report-only; Beta restores ≥ 95** (owner, 2026-11-22).
+  During Alpha the release suites run `tools/lighthouse-pages.mjs` with
+  `--perf-report-only`: performance is printed in the table but never fails the job;
+  accessibility, best practices and SEO still must reach 95. For Beta, remove the flag
+  from the `lighthouse` and `sites` jobs in `.github/workflows/release-suite.yml`.
+- **Performance on an idle machine** (from Beta, once performance gates again), when the
+  full suite's Lighthouse fails on performance alone and nothing that loads first changed: `node tools/lighthouse-pages.mjs
 <preview url> --runs 3`, with no build, test or benchmark running
   ([spec/quality.md](spec/quality.md) › Release checks).
 - **Screen-reader spot checks**: Home, a new document in each editor and the File menu,

@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   PAGES,
+  REPORT_ONLY_IN_ALPHA,
   below,
+  gated,
   median,
   medianScores,
   parsePages,
@@ -86,4 +88,26 @@ test('--pages measures other pages, such as the style and Knowledge sites', () =
     ['bauhaus', '/styles/bauhaus'],
   ])
   assert.throws(() => parsePages('styles'), /name=\/path/)
+})
+
+test('during Alpha --perf-report-only prints performance but only the other three fail', () => {
+  // owner, 2026-11-22: Alpha gates accessibility, best practices and SEO; Beta restores performance
+  assert.deepEqual(REPORT_ONLY_IN_ALPHA, ['performance'])
+  assert.deepEqual(gated(true), ['accessibility', 'best-practices', 'seo'])
+  assert.deepEqual(gated(false), ['performance', 'accessibility', 'best-practices', 'seo'])
+  const slow = { performance: 70, accessibility: 100, 'best-practices': 100, seo: 100 }
+  const rows = [
+    { page: 'docs', preset: 'mobile', scores: slow },
+    { page: 'home', preset: 'mobile', scores: { ...slow, seo: 94 } },
+  ]
+  assert.deepEqual(below(rows, gated(true)), ['home mobile seo 94'])
+  assert.deepEqual(below(rows), [
+    'docs mobile performance 70',
+    'home mobile performance 70',
+    'home mobile seo 94',
+  ])
+  // the report-only score still shows in the table, marked as under 95
+  assert.match(table(rows, gated(true)), /\| docs \| mobile \| \*\*70\*\* \| 100 \| 100 \| 100 \|/)
+  assert.match(table(rows, gated(true)), /Performance is report-only/)
+  assert.doesNotMatch(table(rows), /report-only/)
 })
