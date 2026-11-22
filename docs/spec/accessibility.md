@@ -96,7 +96,7 @@ content` (`apps/web/tests/skip-link.test.ts`).
   `LibraryButton`, whose tooltip stays the longer text). A number a control shows is a value, and the
   name says what it is before it: the zoom percentage "100%" is "Zoom level 100%", a bar,
   voice or scene number "Bar 3" (WCAG's Understanding: the visible text need only be in the
-  name). Buttons whose letters are a picture (Bold's B, Font color's A) are symbolic text, not
+  name; owner, 2026-11-23). Buttons whose letters are a picture (Bold's B, Font color's A) are symbolic text, not
   a label. Acceptance (`e2e/web/label-in-name.spec.ts`, 1.1 minutes on Chromium, so `SLOW`
   in `e2e/web/ci-specs.ts`: the full tier runs it; the check in
   `e2e/web/label-in-name-helpers.ts`, which the release scan shares): `Home: each control's
