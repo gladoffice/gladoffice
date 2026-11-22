@@ -1,0 +1,549 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The desktop agent host (docs/spec/ai-acp.md, Agent host messages): the AI panel starts
+//! the user's own ACP agent program here, finds it on the PATH, runs it without a shell
+//! and moves its JSON-RPC lines. It never parses ACP. Each message for the page goes on
+//! the agent's Tauri channel as the JSON text of an `agent_line` or `agent_exit` message.
+//! The mobile app has no agent host: its commands answer that.
+
+#[cfg(desktop)]
+pub use host::Agents;
+
+#[cfg(desktop)]
+mod host {
+    use std::collections::HashMap;
+    use std::ffi::OsStr;
+    use std::path::{Path, PathBuf};
+    use std::process::Stdio;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    use serde::Serialize;
+    use serde_json::{json, Value};
+    use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+    use tokio::process::{ChildStdout, Command};
+    use tokio::sync::mpsc;
+
+    /// Longest JSON-RPC line (`MAX_AGENT_LINE` in @gladoffice/bridge-protocol).
+    pub const MAX_LINE: usize = 16 * 1024 * 1024;
+    /// Agents the page may run at once (`MAX_AGENTS_PER_PAGE`; the app has one page).
+    pub const MAX_AGENTS: usize = 4;
+    const MAX_COMMANDS: usize = 16;
+    const MAX_ARGS: usize = 64;
+    const MAX_COMMAND: usize = 1024;
+    const MAX_ARG: usize = 4096;
+    /// How long a stopped agent has after its stdin closes before it is killed.
+    pub const STOP_GRACE: Duration = Duration::from_secs(2);
+    /// `AGENT_PANEL_CLIENT`: the client name the page welcomes for the panel's agent.
+    pub const PANEL_CLIENT: &str = "GladOffice AI panel";
+
+    /// Where an agent's messages go (its Tauri channel; a collector in tests).
+    pub type Sink = Arc<dyn Fn(String) + Send + Sync>;
+
+    enum Control {
+        Line(String),
+        Stop(&'static str),
+    }
+
+    struct Running {
+        control: mpsc::UnboundedSender<Control>,
+        pid: Option<u32>,
+    }
+
+    #[derive(Serialize, Debug)]
+    pub struct Found {
+        pub found: Vec<Option<String>>,
+        pub mcp: bool,
+    }
+
+    #[derive(Serialize, Debug)]
+    pub struct Started {
+        pub agent: String,
+        pub cwd: String,
+        pub mcp: Option<Value>,
+    }
+
+    /// The agents of the main window's page.
+    pub struct Agents {
+        work_dir: PathBuf,
+        running: Arc<Mutex<HashMap<String, Running>>>,
+        next: AtomicU64,
+    }
+
+    /// A program's path: an absolute path as it is when it is an executable file, a bare
+    /// name from `path` (with `pathext` on Windows), anything else (a relative path with a
+    /// slash) none.
+    pub fn find_program(command: &str, path: Option<&OsStr>, pathext: Option<&OsStr>) -> Option<PathBuf> {
+        let given = Path::new(command);
+        if given.is_absolute() {
+            return is_program(given).then(|| given.to_path_buf());
+        }
+        if command.is_empty() || command.contains('/') || (cfg!(windows) && command.contains('\\')) {
+            return None;
+        }
+        let exts: Vec<String> = if cfg!(windows) {
+            let list = pathext.and_then(OsStr::to_str).unwrap_or(".COM;.EXE;.BAT;.CMD");
+            list.split(';').filter(|e| !e.is_empty()).map(str::to_string).collect()
+        } else {
+            Vec::new()
+        };
+        let lower = command.to_lowercase();
+        let names: Vec<String> = if cfg!(windows) && !exts.iter().any(|e| lower.ends_with(&e.to_lowercase())) {
+            exts.iter().map(|e| format!("{command}{e}")).collect()
+        } else {
+            vec![command.to_string()]
+        };
+        for dir in std::env::split_paths(path?) {
+            if !dir.is_absolute() {
+                continue;
+            }
+            for name in &names {
+                let file = dir.join(name);
+                if is_program(&file) {
+                    return Some(file);
+                }
+            }
+        }
+        None
+    }
+
+    fn is_program(file: &Path) -> bool {
+        std::fs::metadata(file).map(|meta| meta.is_file() && executable(&meta)).unwrap_or(false)
+    }
+
+    #[cfg(unix)]
+    fn executable(meta: &std::fs::Metadata) -> bool {
+        use std::os::unix::fs::PermissionsExt;
+        meta.permissions().mode() & 0o111 != 0
+    }
+
+    #[cfg(not(unix))]
+    fn executable(_meta: &std::fs::Metadata) -> bool {
+        true
+    }
+
+    /// On this app's own PATH.
+    fn find(command: &str) -> Option<PathBuf> {
+        find_program(command, std::env::var_os("PATH").as_deref(), std::env::var_os("PATHEXT").as_deref())
+    }
+
+    /// The connector as the agent's MCP server: `gladoffice` on the PATH, pinned to this
+    /// app's page; none without it.
+    fn mcp_entry() -> Option<Value> {
+        let program = find("gladoffice")?;
+        Some(json!({
+            "name": "gladoffice",
+            "command": program.to_string_lossy(),
+            "args": ["mcp"],
+            "env": [
+                { "name": "GLADOFFICE_LIVE_APP", "value": std::process::id().to_string() },
+                { "name": "GLADOFFICE_LIVE_PAGE", "value": "main" },
+                { "name": "GLADOFFICE_LIVE_CLIENT", "value": PANEL_CLIENT },
+            ],
+        }))
+    }
+
+    fn prepare(dir: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(dir)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
+        }
+        Ok(())
+    }
+
+    /// Windows: the agent's whole process tree at once (an npm shim starts a node child).
+    #[cfg(windows)]
+    fn kill_tree(pid: u32) {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("taskkill")
+            .args(["/T", "/F", "/PID", &pid.to_string()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(0x0800_0000)
+            .status();
+    }
+
+    impl Agents {
+        pub fn new(work_dir: PathBuf) -> Arc<Self> {
+            Arc::new(Agents { work_dir, running: Arc::default(), next: AtomicU64::new(0) })
+        }
+
+        pub fn probe(&self, commands: &[String]) -> Result<Found, String> {
+            if commands.is_empty() || commands.len() > MAX_COMMANDS {
+                return Err(format!("A probe looks up 1 to {MAX_COMMANDS} programs."));
+            }
+            let found = commands.iter().map(|c| find(c).map(|p| p.to_string_lossy().into_owned())).collect();
+            Ok(Found { found, mcp: mcp_entry().is_some() })
+        }
+
+        /// Starts a program without a shell (inside the async runtime). The error is the exit
+        /// reason: `not-found` or `failed`.
+        pub fn start(&self, command: &str, args: &[String], sink: Sink) -> Result<Started, String> {
+            if command.is_empty()
+                || command.len() > MAX_COMMAND
+                || args.len() > MAX_ARGS
+                || args.iter().any(|a| a.len() > MAX_ARG)
+            {
+                return Err("failed".into());
+            }
+            let program = find(command).ok_or("not-found")?;
+            let mut running = self.running.lock().unwrap();
+            if running.len() >= MAX_AGENTS {
+                return Err("failed".into());
+            }
+            prepare(&self.work_dir).map_err(|_| "failed")?;
+            let mut child = Command::new(&program);
+            child
+                .args(args)
+                .current_dir(&self.work_dir)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                // never shown or kept: it may hold secrets
+                .stderr(Stdio::null())
+                .kill_on_drop(true);
+            #[cfg(windows)]
+            child.creation_flags(0x0800_0000);
+            let child = child.spawn().map_err(|_| "failed")?;
+            let agent = format!("a{}", self.next.fetch_add(1, Ordering::Relaxed) + 1);
+            let (control, inbox) = mpsc::unbounded_channel();
+            running.insert(agent.clone(), Running { control: control.clone(), pid: child.id() });
+            drop(running);
+            tokio::spawn(supervise(agent.clone(), child, inbox, control, sink, self.running.clone()));
+            Ok(Started { agent, cwd: self.work_dir.to_string_lossy().into_owned(), mcp: mcp_entry() })
+        }
+
+        /// One line to the agent's stdin; nothing for an agent that has ended.
+        pub fn send(&self, agent: &str, line: String) {
+            if let Some(running) = self.running.lock().unwrap().get(agent) {
+                let _ = running.control.send(Control::Line(line));
+            }
+        }
+
+        /// Closes its stdin, then kills it after two seconds (Windows: at once, with its tree).
+        pub fn stop(&self, agent: &str) {
+            if let Some(running) = self.running.lock().unwrap().get(agent) {
+                let _ = running.control.send(Control::Stop("stopped"));
+            }
+        }
+
+        /// Every agent: the main window loads a page.
+        pub fn stop_all(&self) {
+            for running in self.running.lock().unwrap().values() {
+                let _ = running.control.send(Control::Stop("stopped"));
+            }
+        }
+
+        /// The app quits: no time for the grace period, every agent ends now.
+        pub fn shutdown(&self) {
+            for running in self.running.lock().unwrap().values() {
+                let Some(pid) = running.pid else { continue };
+                #[cfg(unix)]
+                unsafe {
+                    libc::kill(pid as libc::pid_t, libc::SIGTERM);
+                }
+                #[cfg(windows)]
+                kill_tree(pid);
+            }
+        }
+
+        #[cfg(test)]
+        pub fn count(&self) -> usize {
+            self.running.lock().unwrap().len()
+        }
+    }
+
+    async fn supervise(
+        agent: String,
+        mut child: tokio::process::Child,
+        mut inbox: mpsc::UnboundedReceiver<Control>,
+        control: mpsc::UnboundedSender<Control>,
+        sink: Sink,
+        running: Arc<Mutex<HashMap<String, Running>>>,
+    ) {
+        let reader = tokio::spawn(read_lines(agent.clone(), child.stdout.take(), sink.clone(), control));
+        let mut stdin = child.stdin.take();
+        let mut reason: Option<&'static str> = None;
+        let mut kill_at: Option<tokio::time::Instant> = None;
+        let status = loop {
+            let deadline = kill_at;
+            tokio::select! {
+                status = child.wait() => break status.ok(),
+                Some(control) = inbox.recv() => match control {
+                    Control::Line(line) => {
+                        if let Some(input) = stdin.as_mut() {
+                            let mut bytes = line.into_bytes();
+                            bytes.push(b'\n');
+                            if input.write_all(&bytes).await.is_err() {
+                                stdin = None;
+                            }
+                        }
+                    }
+                    Control::Stop(why) => {
+                        if reason.is_none() {
+                            reason = Some(why);
+                            stdin = None;
+                            #[cfg(windows)]
+                            {
+                                if let Some(pid) = child.id() {
+                                    kill_tree(pid);
+                                }
+                            }
+                            kill_at = Some(tokio::time::Instant::now() + if cfg!(windows) { Duration::ZERO } else { STOP_GRACE });
+                        }
+                    }
+                },
+                _ = async { tokio::time::sleep_until(deadline.unwrap()).await }, if deadline.is_some() => {
+                    let _ = child.start_kill();
+                    kill_at = None;
+                }
+            }
+        };
+        // the lines it wrote before it ended go first
+        let _ = tokio::time::timeout(STOP_GRACE, reader).await;
+        running.lock().unwrap().remove(&agent);
+        let (reason, code) = match reason {
+            Some(reason) => (reason, None),
+            None => ("exited", status.and_then(|s| s.code())),
+        };
+        sink(json!({ "v": 1, "type": "agent_exit", "agent": agent, "code": code, "reason": reason }).to_string());
+    }
+
+    async fn read_lines(
+        agent: String,
+        stdout: Option<ChildStdout>,
+        sink: Sink,
+        control: mpsc::UnboundedSender<Control>,
+    ) {
+        let Some(stdout) = stdout else { return };
+        let mut reader = BufReader::new(stdout);
+        let mut buf = Vec::new();
+        loop {
+            buf.clear();
+            let Ok(read) = (&mut reader).take(MAX_LINE as u64 + 1).read_until(b'\n', &mut buf).await else {
+                return;
+            };
+            if read == 0 {
+                return;
+            }
+            let ended = buf.last() == Some(&b'\n');
+            if !ended && read > MAX_LINE {
+                let _ = control.send(Control::Stop("too-large"));
+                return;
+            }
+            if ended {
+                buf.pop();
+                if buf.last() == Some(&b'\r') {
+                    buf.pop();
+                }
+            }
+            if buf.is_empty() {
+                continue;
+            }
+            let line = String::from_utf8_lossy(&buf);
+            sink(json!({ "v": 1, "type": "agent_line", "agent": agent, "line": line }).to_string());
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::ffi::OsString;
+        use std::sync::mpsc as std_mpsc;
+
+        fn temp_dir(name: &str) -> PathBuf {
+            let dir = std::env::temp_dir().join(format!("gladoffice-agents-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            dir
+        }
+
+        fn node() -> String {
+            find("node").expect("the tests start node (the fake ACP agent)").to_string_lossy().into_owned()
+        }
+
+        fn fake_agent() -> String {
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../e2e/fixtures/acp/fake-acp-agent.mjs")
+                .to_string_lossy()
+                .into_owned()
+        }
+
+        /// A sink that collects the messages as JSON values.
+        fn collector() -> (Sink, std_mpsc::Receiver<Value>) {
+            let (tx, rx) = std_mpsc::channel();
+            let tx = Mutex::new(tx);
+            (Arc::new(move |text: String| tx.lock().unwrap().send(serde_json::from_str(&text).unwrap()).unwrap()), rx)
+        }
+
+        async fn next(rx: &std_mpsc::Receiver<Value>) -> Value {
+            for _ in 0..1000 {
+                if let Ok(value) = rx.try_recv() {
+                    return value;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            panic!("no message from the agent");
+        }
+
+        #[test]
+        fn agent_programs_are_found_on_the_path_or_by_absolute_path() {
+            let dir = temp_dir("path");
+            let name = if cfg!(windows) { "fake-acp.CMD" } else { "fake-acp" };
+            let program = dir.join(name);
+            std::fs::write(&program, "").unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+                let plain = dir.join("plain");
+                std::fs::write(&plain, "").unwrap();
+                let path = OsString::from(dir.as_os_str());
+                assert_eq!(find_program("plain", Some(&path), None), None, "not executable");
+                assert_eq!(find_program(&plain.to_string_lossy(), Some(&path), None), None);
+            }
+            let path = std::env::join_paths([PathBuf::from("relative"), dir.clone()]).unwrap();
+            let pathext = OsString::from(".EXE;.CMD");
+            assert_eq!(find_program("fake-acp", Some(&path), Some(&pathext)), Some(program.clone()));
+            assert_eq!(find_program(&program.to_string_lossy(), None, None), Some(program.clone()));
+            assert_eq!(find_program("no-such-agent-program", Some(&path), Some(&pathext)), None);
+            assert_eq!(find_program("./fake-acp", Some(&OsString::from(".")), None), None);
+            assert_eq!(find_program("relative/fake-acp", Some(&path), None), None);
+            assert_eq!(find_program("fake-acp", None, None), None);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        #[tokio::test]
+        async fn an_agent_runs_without_a_shell_and_relays_lines_both_ways() {
+            let work = temp_dir("run").join("agent-work");
+            let agents = Agents::new(work.clone());
+            // a shell would expand these; without one they arrive as they are
+            let odd = ["$HOME", "; echo pwned", "\"quoted\" `tick`", "*"];
+            let mut args = vec!["-e".to_string(), "console.log(JSON.stringify(process.argv.slice(1)))".into(), "--".into()];
+            args.extend(odd.iter().map(|s| s.to_string()));
+            let (sink, rx) = collector();
+            let started = agents.start(&node(), &args, sink).unwrap();
+            assert_eq!(started.cwd, work.to_string_lossy());
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                assert_eq!(std::fs::metadata(&work).unwrap().permissions().mode() & 0o777, 0o700);
+            }
+            let line = next(&rx).await;
+            assert_eq!(line["type"], "agent_line");
+            assert_eq!(serde_json::from_str::<Value>(line["line"].as_str().unwrap()).unwrap(), json!(odd));
+            let exit = next(&rx).await;
+            assert_eq!(exit, json!({ "v": 1, "type": "agent_exit", "agent": started.agent, "code": 0, "reason": "exited" }));
+
+            let (sink, rx) = collector();
+            let started = agents.start(&node(), &[fake_agent(), "--stderr".into()], sink).unwrap();
+            agents.send(&started.agent, json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }).to_string());
+            let line = next(&rx).await;
+            let reply: Value = serde_json::from_str(line["line"].as_str().unwrap()).unwrap();
+            assert_eq!(reply["id"], 1);
+            assert_eq!(reply["result"]["protocolVersion"], 1);
+            assert_eq!(line["agent"], started.agent);
+            assert_eq!(agents.start("no-such-agent-program", &[], collector().0).unwrap_err(), "not-found");
+            agents.stop(&started.agent);
+            assert_eq!(next(&rx).await["reason"], "stopped");
+            assert_eq!(agents.count(), 0);
+        }
+
+        #[tokio::test]
+        async fn agents_stop_on_request_and_when_the_page_reloads() {
+            let agents = Agents::new(temp_dir("stop").join("agent-work"));
+            let stubborn = [
+                "-e".to_string(),
+                "console.log(process.pid); process.stdin.on('end', () => {}); process.stdin.resume(); setInterval(() => {}, 1000)".into(),
+            ];
+            let mut sinks = Vec::new();
+            let mut ids = Vec::new();
+            for i in 0..MAX_AGENTS {
+                let (sink, rx) = collector();
+                let args = if i == 0 { stubborn.to_vec() } else { vec![fake_agent()] };
+                ids.push(agents.start(&node(), &args, sink).unwrap().agent);
+                sinks.push(rx);
+            }
+            // a fifth is refused
+            assert_eq!(agents.start(&node(), &[fake_agent()], collector().0).unwrap_err(), "failed");
+            let pid: u32 = next(&sinks[0]).await["line"].as_str().unwrap().parse().unwrap();
+
+            agents.stop(&ids[1]);
+            assert_eq!(next(&sinks[1]).await, json!({ "v": 1, "type": "agent_exit", "agent": ids[1], "code": null, "reason": "stopped" }));
+            assert_eq!(agents.count(), MAX_AGENTS - 1);
+
+            // the page reloads: every agent stops, the stubborn one is killed after the grace time
+            agents.stop_all();
+            for rx in [&sinks[0], &sinks[2], &sinks[3]] {
+                assert_eq!(next(rx).await["reason"], "stopped");
+            }
+            assert_eq!(agents.count(), 0);
+            #[cfg(unix)]
+            assert_ne!(unsafe { libc::kill(pid as libc::pid_t, 0) }, 0, "the stubborn agent is gone");
+            let _ = pid;
+        }
+    }
+}
+
+/// Looks the programs up on the app's PATH (docs/spec/ai-acp.md).
+#[cfg(desktop)]
+#[tauri::command]
+pub fn agent_probe(agents: tauri::State<'_, std::sync::Arc<Agents>>, commands: Vec<String>) -> Result<host::Found, String> {
+    agents.probe(&commands)
+}
+
+/// Starts a program without a shell; its lines and its end come on `channel`.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn agent_start(
+    agents: tauri::State<'_, std::sync::Arc<Agents>>,
+    command: String,
+    args: Vec<String>,
+    channel: tauri::ipc::Channel<String>,
+) -> Result<host::Started, String> {
+    let sink: host::Sink = std::sync::Arc::new(move |text| {
+        let _ = channel.send(text);
+    });
+    agents.start(&command, &args, sink)
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+pub fn agent_send(agents: tauri::State<'_, std::sync::Arc<Agents>>, agent: String, line: String) {
+    agents.send(&agent, line);
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+pub fn agent_stop(agents: tauri::State<'_, std::sync::Arc<Agents>>, agent: String) {
+    agents.stop(&agent);
+}
+
+#[cfg(mobile)]
+const NO_AGENT_HOST: &str = "The mobile app has no agent host.";
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_probe() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_start() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_send() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_stop() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
