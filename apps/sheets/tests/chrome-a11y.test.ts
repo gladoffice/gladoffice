@@ -115,7 +115,7 @@ describe('status bar zoom', () => {
     expect(slider().getAttribute('aria-valuemin')).toBe('10')
     expect(slider().getAttribute('aria-valuemax')).toBe('400')
     expect(percent().textContent?.trim()).toBe('125%')
-    expect(percent().getAttribute('aria-label')).toBe(mounted.chrome.t('appZoomLevel'))
+    expect(percent().getAttribute('aria-label')).toBe(`${mounted.chrome.t('appZoomLevel')} 125%`)
   })
 
   it('Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits', async () => {
@@ -124,7 +124,12 @@ describe('status bar zoom', () => {
     const names = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')].map((el) =>
       el.getAttribute('aria-label'),
     )
-    expect(names).toEqual(['Zoom out', 'Zoom', 'Zoom in', 'Zoom level'])
+    expect(names).toEqual([
+      'Zoom out',
+      'Zoom',
+      'Zoom in',
+      expect.stringMatching(/^Zoom level \d+%$/),
+    ])
     for (const control of group.querySelectorAll<HTMLElement>('button, [role="slider"]'))
       expect(control.getAttribute('data-tip')).toBeTruthy()
     click(button('Zoom out'))

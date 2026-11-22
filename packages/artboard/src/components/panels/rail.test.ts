@@ -271,7 +271,9 @@ describe('the rail buttons and keys', () => {
     const { rail } = await open()
     editor.updateElements([editor.page.elements[0]!.id], { x: 123 })
     flushSync()
-    thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Duplicate slide"]')!.click()
+    thumbs(rail)[0]!
+      .parentElement!.querySelector<HTMLButtonElement>('[aria-label="Duplicate slide"]')!
+      .click()
     flushSync()
     expect(editor.doc.pages).toHaveLength(2)
     expect(editor.doc.pages[1]!.elements[0]!.x).toBe(123)
@@ -283,7 +285,9 @@ describe('the rail buttons and keys', () => {
     editor.addPage()
     flushSync()
     const ids = editor.doc.pages.map((p) => p.id)
-    thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Delete slide"]')!.click()
+    thumbs(rail)[0]!
+      .parentElement!.querySelector<HTMLButtonElement>('[aria-label="Delete slide"]')!
+      .click()
     flushSync()
     expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[1]])
     const toast = lastToast()!

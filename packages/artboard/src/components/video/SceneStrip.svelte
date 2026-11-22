@@ -89,6 +89,8 @@
   {#each blocks as block, k (block.page.id)}
     {@const selected = block.index === editor.pageIndex}
     {@const w = px(block.length)}
+    <!-- the scene's button and its transition and length controls side by side, not one
+         inside the other (docs/spec/accessibility.md, Names, roles and states) -->
     <div
       class="scene"
       class:selected
@@ -96,40 +98,44 @@
       style:left="{px(block.start)}px"
       style:width="{Math.max(4, w - 2)}px"
       style:translate={moving?.index === block.index ? `${moving.dx}px 0` : undefined}
-      role="button"
-      tabindex="0"
-      data-scene={block.index}
-      aria-current={selected ? 'true' : undefined}
-      aria-label={t('Scene {n}, {s} s', { n: k + 1, s: (block.length / 1000).toFixed(1) })}
-      onpointerdown={(e) => onBlockDown(e, block)}
-      onkeydown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          e.stopPropagation()
-          choose(block.index)
-        } else if (e.key === 'Delete' || e.key === 'Backspace') {
-          // the scene, not the canvas selection (the last scene stays)
-          e.preventDefault()
-          e.stopPropagation()
-          timeline.stopPreview()
-          deletePageWithUndo(block.index)
-        }
-      }}
     >
-      <!-- a transition's wedge takes the left edge: the number starts after it -->
-      <div class="scene-head" class:after-wedge={block.page.transition && k > 0}>
-        <span class="scene-number">{k + 1}</span>
-        {#if w > thumbW + 28}
-          <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
-            <PageThumbnail
-              page={block.page}
-              width={editor.doc.width}
-              height={editor.doc.height}
-              targetWidth={thumbW}
-              defer
-            />
-          </div>
-        {/if}
+      <div
+        class="scene-body"
+        role="button"
+        tabindex="0"
+        data-scene={block.index}
+        aria-current={selected ? 'true' : undefined}
+        aria-label={t('Scene {n}, {s} s', { n: k + 1, s: (block.length / 1000).toFixed(1) })}
+        onpointerdown={(e) => onBlockDown(e, block)}
+        onkeydown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            e.stopPropagation()
+            choose(block.index)
+          } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            // the scene, not the canvas selection (the last scene stays)
+            e.preventDefault()
+            e.stopPropagation()
+            timeline.stopPreview()
+            deletePageWithUndo(block.index)
+          }
+        }}
+      >
+        <!-- a transition's wedge takes the left edge: the number starts after it -->
+        <div class="scene-head" class:after-wedge={block.page.transition && k > 0}>
+          <span class="scene-number">{k + 1}</span>
+          {#if w > thumbW + 28}
+            <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
+              <PageThumbnail
+                page={block.page}
+                width={editor.doc.width}
+                height={editor.doc.height}
+                targetWidth={thumbW}
+                defer
+              />
+            </div>
+          {/if}
+        </div>
       </div>
       {#if block.page.transition && k > 0}
         <button
@@ -193,6 +199,16 @@
     background-color: var(--color-ink-50);
     cursor: pointer;
     touch-action: none;
+  }
+
+  /* the scene's button covers its block; its ring stays inside the block's clip */
+  .scene-body {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene-body:focus-visible {
+    outline-offset: -2px;
   }
 
   .selected {

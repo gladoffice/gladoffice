@@ -1,0 +1,353 @@
+// SPDX-License-Identifier: Apache-2.0
+// The automated accessibility scan of GladOffice's own interface (docs/spec/accessibility.md,
+// Automated scan): axe-core in Home, the shell's pages and dialogs, and every editor and viewer
+// in the registry, the editor's frame included. A manual release check (docs/spec/quality.md,
+// Release checks; owner decision 2026-11-22): `bun run check:a11y`, never on pushes, the
+// nightly run or a deploy. Its own config keeps it out of the E2E suites. The test names are
+// the acceptance list in the spec.
+//
+// GLADOFFICE_A11Y_REPORT=<file.json> also writes every violation found, and the Tab walks to
+// <file>-tab.json (the audit's raw data).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { expect, test, type Frame, type Page } from '@playwright/test'
+import {
+  homeCardRegistry,
+  homePageCards,
+  kindRegistry,
+  type HomeCardEntry,
+} from '../../apps/web/src/shell-registry'
+import {
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvg,
+  featureVideo,
+  repoRoot,
+  type Kind,
+} from '../web/helpers'
+
+const axeSource = readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8')
+
+/**
+ * What the scan judges: WCAG 2.1 A and AA. Contrast is left to ui-consistency.spec.ts, which
+ * measures chrome text against its composed background in both themes on every push and leaves
+ * document content out (docs/testing/ui-consistency.md).
+ */
+const runOptions = {
+  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+  rules: { 'color-contrast': { enabled: false } },
+  iframes: false,
+  resultTypes: ['violations'],
+}
+
+/**
+ * Document content is the user's, not the interface (docs/spec/accessibility.md, Scope): a
+ * page's text, a slide, a canvas, a viewer's content. Each selector says what it holds.
+ */
+const content = [
+  // Docs' pages and any other editable text surface
+  '[contenteditable="true"]',
+  // the drawing surfaces: artboard, PDF pages, image, SVG, 3D, video frames
+  'canvas',
+  // a sandboxed frame that shows the user's own content (e-book, mail, a site's preview)
+  'iframe[sandbox]',
+]
+
+/**
+ * Buttons whose letters are a picture of what they do, not a label (WCAG 2.5.3, Understanding:
+ * symbolic text): label-content-name-mismatch would ask their name to contain "ab" or "1 2 3".
+ * Each selector says which.
+ */
+const pictographs = [
+  // Docs and Sheets: Bold B, Italic I, Underline U, Strikethrough ab
+  '[data-command="home.bold"]',
+  '[data-command="home.italic"]',
+  '[data-command="home.underline"]',
+  '[data-command="home.strike"]',
+  // Docs: the Numbering button's 1 2 3
+  '[data-command="home.numbering"]',
+  // Sheets: Orientation's slanted ab, Increase and Decrease decimal's .0 and .00
+  'button[data-tip="Orientation"]',
+  'button[data-tip="Increase decimal"]',
+  'button[data-tip="Decrease decimal"]',
+]
+
+interface Finding {
+  where: string
+  rule: string
+  impact: string | null
+  help: string
+  targets: string[]
+  html: string[]
+}
+
+const findings: Finding[] = []
+
+test.afterAll(() => {
+  const out = process.env.GLADOFFICE_A11Y_REPORT
+  if (out) writeFileSync(out, JSON.stringify(findings, null, 2))
+})
+
+/** axe in one frame; violations as findings */
+async function scanFrame(frame: Frame, where: string, only?: string): Promise<Finding[]> {
+  if (!(await frame.evaluate(() => 'axe' in window))) await frame.evaluate(axeSource)
+  if (only && !(await frame.locator(only).count())) return []
+  const result = await frame.evaluate(
+    ({ options, exclude, only, pictographs }) => {
+      const run = (window as unknown as { axe: { run: (...a: unknown[]) => Promise<unknown> } }).axe
+        .run
+      const include = only ? [...document.querySelectorAll(only)] : [document]
+      type Result = { violations: { id: string; nodes: { target: string[] }[] }[] }
+      return (run({ include, exclude: exclude.map((s) => [s]) }, options) as Promise<Result>).then(
+        (result) => {
+          // a pictograph's letters are not its label
+          for (const v of result.violations)
+            if (v.id === 'label-content-name-mismatch')
+              v.nodes = v.nodes.filter(
+                (n) => !document.querySelector(n.target.at(-1)!)?.matches(pictographs.join(',')),
+              )
+          result.violations = result.violations.filter((v) => v.nodes.length)
+          return result
+        },
+      )
+    },
+    { options: runOptions, exclude: content, only, pictographs },
+  )
+  const violations = (
+    result as {
+      violations: {
+        id: string
+        impact: string | null
+        help: string
+        nodes: { target: unknown[]; html: string }[]
+      }[]
+    }
+  ).violations
+  return violations
+    .filter((v) => v.nodes.length)
+    .map((v) => ({
+      where,
+      rule: v.id,
+      impact: v.impact,
+      help: v.help,
+      targets: v.nodes.slice(0, 12).map((n) => n.target.map(String).join(' >>> ')),
+      html: v.nodes.slice(0, 12).map((n) => n.html.slice(0, 200)),
+    }))
+}
+
+/** the shell page and every same-origin frame of the active editor; `only` limits it */
+async function scan(page: Page, where: string, only?: string): Promise<Finding[]> {
+  await page.evaluate(() => document.fonts.ready)
+  const found = await scanFrame(page.mainFrame(), `${where} (shell)`, only)
+  for (const frame of page.mainFrame().childFrames()) {
+    const element = await frame.frameElement()
+    const editorFrame = await element.evaluate(
+      (el: Element) =>
+        !!el.closest('.editor-panel:not([hidden])') &&
+        el.hasAttribute('data-editor-kind') &&
+        !el.hasAttribute('sandbox'),
+    )
+    if (editorFrame) found.push(...(await scanFrame(frame, `${where} (editor frame)`, only)))
+  }
+  findings.push(...found)
+  return found
+}
+
+/** what a failing test prints: one line per rule and where it is */
+const summary = (found: Finding[]) =>
+  found.map((f) => `${f.where}: ${f.rule} (${f.impact}) ${f.help}: ${f.targets.join(', ')}`)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+})
+
+test('Home has no axe violations', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.create-card').first()).toBeVisible()
+  expect(summary(await scan(page, 'home'))).toEqual([])
+})
+
+test('Settings has no axe violations', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(summary(await scan(page, 'settings'))).toEqual([])
+})
+
+test('Download & storage has no axe violations', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Download & storage', exact: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(summary(await scan(page, 'download-storage'))).toEqual([])
+})
+
+test('the template library has no axe violations', async ({ page }) => {
+  await page.goto('./#/templates')
+  await expect(page.locator('.template-card, [data-template-id]').first()).toBeVisible()
+  expect(summary(await scan(page, 'templates'))).toEqual([])
+})
+
+for (const { id, route } of homePageCards) {
+  test(`${id} page has no axe violations`, async ({ page }) => {
+    await page.goto(`./${route}`)
+    await page.waitForLoadState('networkidle')
+    expect(summary(await scan(page, id))).toEqual([])
+  })
+}
+
+const on = { svg: featureSvg, video: featureVideo, '3d': feature3d }
+const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
+  (card) => !card.feature || on[card.feature],
+)
+
+for (const card of cards) {
+  test(`${card.id} has no axe violations, its File menu open too`, async ({ page }) => {
+    await page.goto('./')
+    await page.locator(`.create-card.${card.id}`).click()
+    const root = await editor(page, card.kind)
+    await page.waitForTimeout(500)
+    const found = await scan(page, card.id)
+    await root.locator('.gladoffice-file-menu-trigger').click()
+    await expect(root.getByRole('menu').first()).toBeVisible()
+    found.push(...(await scan(page, `${card.id} File menu`, '[role="menu"]')))
+    expect(summary(found)).toEqual([])
+  })
+}
+
+const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
+const viewerFile: Partial<
+  Record<Kind, string | { name: string; mimeType: string; buffer: Buffer }>
+> = {
+  ebook: `${samples}/matrix.epub`,
+  archive: `${samples}/matrix.tar`,
+  font: `${samples}/viewers/matrix.otf`,
+  email: `${samples}/viewers/mail.eml`,
+  calendar: `${samples}/matrix.ics`,
+  notebook: `${samples}/matrix.ipynb`,
+  video: `${samples}/viewers/clip.mp4`,
+  model: `${samples}/viewers/cube.glb`,
+  paged: resolve(repoRoot, 'packages/djvu/tests/fixtures/bundle.djvu'),
+  cad: `${samples}/matrix.dxf`,
+  hex: { name: 'mystery.xyz', mimeType: '', buffer: Buffer.alloc(512, 0x07) },
+}
+
+for (const kind of (Object.keys(kindRegistry) as Kind[]).filter(
+  (k) => 'viewer' in kindRegistry[k],
+)) {
+  test(`${kind} viewer has no axe violations`, async ({ page }) => {
+    const file = viewerFile[kind]
+    if (!file) throw new Error(`a11y-scan.spec.ts: no sample file for the ${kind} viewer`)
+    await page.goto('./')
+    const chooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
+    await (await chooser).setFiles(file)
+    await editor(page, kind)
+    await page.waitForTimeout(500)
+    expect(summary(await scan(page, `${kind} viewer`))).toEqual([])
+  })
+}
+
+interface Stop {
+  at: string
+  name: string
+  shows: boolean
+  frame: boolean
+}
+
+/**
+ * The focused element, followed into editor frames: where it is, its name as a screen reader
+ * would start to read it, and whether its focus shows (it looks different once blurred). It
+ * leaves the element focused.
+ */
+function focusStop(page: Page): Promise<Stop> {
+  return page.evaluate(() => {
+    let doc: Document = document
+    let element = doc.activeElement
+    let frame = false
+    while (element instanceof HTMLIFrameElement && element.contentDocument) {
+      doc = element.contentDocument
+      element = doc.activeElement
+      frame = true
+    }
+    if (!element || element === doc.body) return { at: 'body', name: '', shows: false, frame }
+    const el = element as HTMLElement
+    const at = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.className).split(' ').filter(Boolean).slice(0, 2).join('.')}`
+    const labelled = el
+      .getAttribute('aria-labelledby')
+      ?.split(/\s+/)
+      .map((id) => doc.getElementById(id)?.textContent ?? '')
+      .join(' ')
+    const name = (
+      el.getAttribute('aria-label') ||
+      labelled ||
+      (el as HTMLInputElement).labels?.[0]?.textContent ||
+      el.textContent ||
+      el.getAttribute('title') ||
+      el.getAttribute('placeholder') ||
+      ''
+    )
+      .trim()
+      .slice(0, 60)
+    if (el.isContentEditable) return { at, name, shows: true, frame }
+    const look = () => {
+      for (const animation of el.getAnimations({ subtree: true })) animation.finish()
+      const style = getComputedStyle(el)
+      return [
+        style.outlineStyle === 'none' ? 'none' : `${style.outlineWidth} ${style.outlineColor}`,
+        style.boxShadow,
+        style.backgroundColor,
+        style.borderColor,
+        style.color,
+        style.textDecorationLine,
+      ].join('|')
+    }
+    const focused = look()
+    el.blur()
+    const blurred = look()
+    ;(el as HTMLElement & { focus(o?: object): void }).focus({
+      focusVisible: true,
+      preventScroll: true,
+    })
+    return { at, name, shows: focused !== blurred, frame }
+  })
+}
+
+/** Tab from the top of the page, at most `limit` times: the stops in order */
+async function tabWalk(page: Page, limit: number, key = 'Tab'): Promise<Stop[]> {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  const stops: Stop[] = []
+  for (let i = 0; i < limit; i++) {
+    await page.keyboard.press(key)
+    stops.push(await focusStop(page))
+  }
+  return stops
+}
+
+interface WalkReport {
+  where: string
+  stops: Stop[]
+}
+const walks: WalkReport[] = []
+test.afterAll(() => {
+  const out = process.env.GLADOFFICE_A11Y_REPORT
+  if (out) writeFileSync(out.replace(/\.json$/, '-tab.json'), JSON.stringify(walks, null, 2))
+})
+
+test('Home: Tab walk', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.create-card').first()).toBeVisible()
+  walks.push({ where: 'home', stops: await tabWalk(page, 60) })
+})
+
+for (const card of cards) {
+  test(`${card.id}: Tab walk`, async ({ page }) => {
+    await page.goto('./')
+    await page.locator(`.create-card.${card.id}`).click()
+    await editor(page, card.kind)
+    await page.waitForTimeout(500)
+    walks.push({ where: card.id, stops: await tabWalk(page, 80) })
+  })
+}

@@ -41,7 +41,7 @@ it('the status bar zoom group reads Present, keyboard shortcuts, zoom out, slide
     'Zoom out',
     'Zoom',
     'Zoom in',
-    'Zoom level',
+    expect.stringMatching(/^Zoom level \d+%$/),
     'Fit width',
     'Fit width & height',
   ])

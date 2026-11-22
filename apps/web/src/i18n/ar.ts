@@ -5,6 +5,8 @@ export default {
   brandHome: 'الصفحة الرئيسية لـ GladOffice',
   openTabs: 'الملفات المفتوحة',
   connectionStatus: 'حالة الاتصال',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'غير متصل',
   themeIsLight: 'المظهر: فاتح',
   themeIsDark: 'المظهر: داكن',

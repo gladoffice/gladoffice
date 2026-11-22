@@ -6,5 +6,5 @@
     "types": ["node"],
     "paths": { "@/*": ["../../apps/pdf/src/*"] }
   },
-  "include": ["*.ts", "conversion-matrix/*.ts", "../sweep/*.ts"]
+  "include": ["*.ts", "conversion-matrix/*.ts", "../sweep/*.ts", "../a11y/*.ts"]
 }

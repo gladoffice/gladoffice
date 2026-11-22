@@ -271,6 +271,12 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=h
 # (docs/testing/e2e.md); the visual diff (its spec's header); the sweep:
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 
+# the release checks run by hand before each release (docs/spec/quality.md, Release checks),
+# on an idle machine against the production preview: Lighthouse and the accessibility scan
+node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --out ../tmp/lighthouse
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe.json \
+  flock ../tmp/e2e.lock bun run check:a11y
+
 # the release gate
 node tools/ci/release-gate.mjs --sha "$(git rev-parse HEAD)" --ref main
 node tools/ci/release-check.mjs v1.0.0-alpha.1

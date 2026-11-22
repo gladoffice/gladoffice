@@ -5,6 +5,8 @@ export default {
   brandHome: 'Domovská stránka GladOffice',
   openTabs: 'Otevřené soubory',
   connectionStatus: 'Stav připojení',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Bez připojení',
   themeIsLight: 'Motiv: světlý',
   themeIsDark: 'Motiv: tmavý',

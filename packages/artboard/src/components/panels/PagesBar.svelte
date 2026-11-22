@@ -339,64 +339,68 @@
             {i + 1}
           </div>
         {/if}
-        <div
-          role="button"
-          tabindex="0"
-          data-page-thumb
-          data-page-index={i}
-          data-page-id={page.id}
-          data-chosen={chosen || active || undefined}
-          data-hidden-slide={page.hidden || undefined}
-          title={editor.masterView
-            ? shownName(page.name ?? '')
-            : page.hidden
-              ? `${label('item', i + 1)} · ${t('Hidden slide')}`
-              : label('item', i + 1)}
-          draggable={!editor.masterView}
-          ondragstart={(e) => drag.start(e, i)}
-          ondragend={() => drag.end()}
-          onclick={(e) =>
-            editor.choosePage(
-              i,
-              editor.masterView
-                ? 'only'
-                : e.shiftKey
-                  ? 'extend'
-                  : e.ctrlKey || e.metaKey
-                    ? 'toggle'
-                    : 'only',
-            )}
-          oncontextmenu={(e) => {
-            e.preventDefault()
-            if (!editor.chosenPages.includes(i)) editor.setPageIndex(i)
-            if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
-          }}
-          onkeydown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
-          }}
-          class="page-thumb"
-          class:active
-          class:chosen
-        >
-          {#if drag.drop?.index === i}
-            <!-- where the dragged pages will land -->
-            <div
-              data-page-drop
-              aria-hidden="true"
-              class="page-drop"
-              style={dropLineStyle(drag.drop, vertical ? 'y' : 'x', vertical ? 12 : 8)}
-            ></div>
-          {/if}
-          <div class="thumb-frame" class:strip={!vertical} class:faded={page.hidden}>
-            <!-- a long web page shows its first screen -->
-            <PageThumbnail
-              {page}
-              width={doc.width}
-              height={Math.min(pageHeight(doc, page), doc.height)}
-              {targetWidth}
-              number={i + 1}
-              defer
-            />
+        <!-- the page and its buttons side by side, not one inside the other
+             (docs/spec/accessibility.md, Names, roles and states) -->
+        <div class="page-thumb-wrap">
+          <div
+            role="button"
+            tabindex="0"
+            data-page-thumb
+            data-page-index={i}
+            data-page-id={page.id}
+            data-chosen={chosen || active || undefined}
+            data-hidden-slide={page.hidden || undefined}
+            title={editor.masterView
+              ? shownName(page.name ?? '')
+              : page.hidden
+                ? `${label('item', i + 1)} · ${t('Hidden slide')}`
+                : label('item', i + 1)}
+            draggable={!editor.masterView}
+            ondragstart={(e) => drag.start(e, i)}
+            ondragend={() => drag.end()}
+            onclick={(e) =>
+              editor.choosePage(
+                i,
+                editor.masterView
+                  ? 'only'
+                  : e.shiftKey
+                    ? 'extend'
+                    : e.ctrlKey || e.metaKey
+                      ? 'toggle'
+                      : 'only',
+              )}
+            oncontextmenu={(e) => {
+              e.preventDefault()
+              if (!editor.chosenPages.includes(i)) editor.setPageIndex(i)
+              if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
+            }}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
+            }}
+            class="page-thumb"
+            class:active
+            class:chosen
+          >
+            {#if drag.drop?.index === i}
+              <!-- where the dragged pages will land -->
+              <div
+                data-page-drop
+                aria-hidden="true"
+                class="page-drop"
+                style={dropLineStyle(drag.drop, vertical ? 'y' : 'x', vertical ? 12 : 8)}
+              ></div>
+            {/if}
+            <div class="thumb-frame" class:strip={!vertical} class:faded={page.hidden}>
+              <!-- a long web page shows its first screen -->
+              <PageThumbnail
+                {page}
+                width={doc.width}
+                height={Math.min(pageHeight(doc, page), doc.height)}
+                {targetWidth}
+                number={i + 1}
+                defer
+              />
+            </div>
           </div>
           <div class="page-actions" class:master={editor.masterView}>
             <button
@@ -638,6 +642,10 @@
     color: var(--color-brand-600);
   }
 
+  .page-thumb-wrap {
+    position: relative;
+  }
+
   .page-thumb {
     position: relative;
     cursor: pointer;
@@ -717,8 +725,13 @@
       0 1px 2px -1px var(--ab-black-10);
   }
 
+  /* a keyboard focus on one of them shows them too */
+  .page-actions:focus-within {
+    opacity: 100%;
+  }
+
   @media (hover: hover) {
-    .page-thumb:hover .page-actions {
+    .page-thumb-wrap:hover .page-actions {
       opacity: 100%;
     }
 

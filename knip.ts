@@ -80,6 +80,8 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // the UI sweep (docs/testing/ui-sweep.md): its config names the teardown as a string
         'e2e/sweep/{sweep.spec,playwright.config,teardown}.ts',
+        // the accessibility scan, a manual release check (docs/spec/accessibility.md)
+        'e2e/a11y/{scan.spec,playwright.config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
         // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;

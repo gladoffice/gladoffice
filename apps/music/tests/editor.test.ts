@@ -290,7 +290,7 @@ describe('music editor interaction fixes', () => {
       'Zoom out',
       'Zoom',
       'Zoom in',
-      'Zoom level',
+      expect.stringMatching(/^Zoom level \d+%$/),
       'Fit width (up to 100 %)',
     ])
     const fit = controls[4]!

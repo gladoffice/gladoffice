@@ -5,6 +5,8 @@ export default {
   brandHome: 'GladOffice-Startseite',
   openTabs: 'Geöffnete Dateien',
   connectionStatus: 'Verbindungsstatus',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'Offline',
   themeIsLight: 'Design: hell',
   themeIsDark: 'Design: dunkel',

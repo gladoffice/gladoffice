@@ -234,7 +234,7 @@
       data-zoom-percent
       data-command="zoom.level"
       data-picker
-      aria-label={labels.zoomLevel}
+      aria-label="{labels.zoomLevel} {percent}%"
       {...tip(labels.zoomLevel)}
       class={percentClass}
       onclick={editPercent}

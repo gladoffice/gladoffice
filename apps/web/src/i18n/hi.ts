@@ -5,6 +5,8 @@ export default {
   brandHome: 'GladOffice होम',
   openTabs: 'खुली फ़ाइलें',
   connectionStatus: 'कनेक्शन की स्थिति',
+  skipToEditor: 'Skip to editor',
+  skipToContent: 'Skip to content',
   offline: 'ऑफ़लाइन',
   themeIsLight: 'थीम: लाइट',
   themeIsDark: 'थीम: डार्क',

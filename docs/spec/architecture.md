@@ -2055,6 +2055,9 @@ release versions and keep their own numbers.
   `peerDependencies` from every workspace, so this split is what keeps a build tool's
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
+  axe-core (MPL-2.0) is a root `devDependency` for the manual accessibility scan only
+  (`e2e/a11y/`, accessibility.md, Automated scan; owner approval 2026-11-22): the scan injects
+  it into the page under test, and nothing imports it from the build.
 - A workspace imports another only through its package exports
   (`@gladoffice/<pkg>/<subpath>`, listed in that package's `exports`; a package without an
   `exports` field is imported by its file path under the package name), never by a relative
