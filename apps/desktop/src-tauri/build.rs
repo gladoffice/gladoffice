@@ -30,6 +30,8 @@ pub const COMMANDS: &[&str] = &[
     "agent_start",
     "agent_send",
     "agent_stop",
+    "agent_settings_get",
+    "agent_settings_set",
 ];
 
 fn main() {

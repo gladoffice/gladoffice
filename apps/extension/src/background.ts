@@ -4,17 +4,22 @@
 // while there are any, and forwards between the port (hop C, chunked) and the tabs'
 // content scripts (also chunked: a runtime port carries at most 64 MiB). It answers
 // `pages` itself and binds each session to the tab that welcomed it. Agent host
-// messages (docs/spec/ai-acp.md) need no session: they go by the tab's pageId.
+// messages (docs/spec/ai-acp.md) need no session: they go by the tab's pageId, and only
+// as the user's local agent settings (the options page's) allow, resolved from them.
 import {
   AGENT_PAGE_TYPES,
   NATIVE_HOST_NAME,
   isAgentMessageType,
+  localAgentRun,
+  normalizeLocalAgentSettings,
   REASONS,
   chunkMessage,
   createReassembler,
   message,
   parseMessage,
   replyToInvalid,
+  type AgentMessage,
+  type AgentRun,
   type BridgeMessage,
   type OpenTab,
   type PageInfo,
@@ -36,6 +41,11 @@ export interface BackgroundApi {
   onConnect(listener: (port: Port) => void): void
   /** Chrome's `runtime.lastError` text, read while a port's onDisconnect runs. */
   lastError(): string | undefined
+  /** The local agent settings the options page saved (anything; normalized here). */
+  agentSettings(): Promise<unknown>
+  onAgentSettingsChange(listener: () => void): void
+  /** Opens the extension's options page. */
+  openOptions(): void
   /** Development builds log what they drop. */
   log?(...args: unknown[]): void
 }
@@ -476,9 +486,12 @@ export function createBackground(api: BackgroundApi) {
     if (isAgentMessageType(msg.type)) {
       if (!AGENT_PAGE_TYPES.includes(msg.type))
         return log('dropped an agent message from a page', msg.type)
-      // stamped with this tab, whatever the page wrote
-      const { session: _session, ...fields } = msg
-      return toNative({ ...fields, pageId: page.pageId } as BridgeMessage)
+      // in order, each after the settings are read
+      const agentMsg = msg as AgentMessage
+      agentWork = agentWork
+        .then(() => fromPageAgent(page, agentMsg))
+        .catch((error: unknown) => log('agent message failed', error))
+      return
     }
     if (!msg.session) return log('dropped a page message without a session', msg.type)
     const session = sessions.get(msg.session)
@@ -504,6 +517,69 @@ export function createBackground(api: BackgroundApi) {
         return log('dropped a message from a page', msg.type)
     }
   }
+
+  // ---- agent host messages (docs/spec/ai-acp.md, Turning local agents on) ----
+
+  let agentWork: Promise<void> = Promise.resolve()
+  const agentSettings = () =>
+    api.agentSettings().then(normalizeLocalAgentSettings, () => normalizeLocalAgentSettings(null))
+
+  /**
+   * A tab's agent message, rebuilt from its known fields and stamped with the tab: a probe
+   * and a start carry the programs the settings allow, never the page's own.
+   */
+  async function fromPageAgent(page: Page, msg: AgentMessage) {
+    const pageId = page.pageId
+    const live = () => pages.get(pageId) === page && page.ready
+    const refuse = (agent: string) =>
+      toPage(page, message({ type: 'agent_exit', agent, code: null, reason: 'refused' }))
+    switch (msg.type) {
+      case 'agent_options':
+        return api.openOptions()
+      case 'agent_probe': {
+        if (msg.runs !== undefined) return log('dropped a probe with programs from a page')
+        const settings = await agentSettings()
+        if (!live()) return
+        if (!settings.enabled)
+          return toPage(
+            page,
+            message({ type: 'agent_found', id: msg.id, enabled: false, found: [], mcp: false }),
+          )
+        const runs: AgentRun[] = settings.agents.flatMap((entry) => {
+          const run = localAgentRun(settings, entry)
+          return run ? [{ entry, ...run }] : []
+        })
+        return toNative(message({ type: 'agent_probe', id: msg.id, runs, pageId }))
+      }
+      case 'agent_start': {
+        if (msg.run !== undefined) {
+          log('refused a start with a program from a page')
+          return refuse(msg.agent)
+        }
+        const run = localAgentRun(await agentSettings(), msg.entry)
+        if (!live()) return
+        if (!run) return refuse(msg.agent)
+        return toNative(
+          message({ type: 'agent_start', agent: msg.agent, entry: msg.entry, run, pageId }),
+        )
+      }
+      case 'agent_line':
+        return toNative(message({ type: 'agent_line', agent: msg.agent, line: msg.line, pageId }))
+      case 'agent_stop':
+        return toNative(
+          message({
+            type: 'agent_stop',
+            ...(msg.agent !== undefined ? { agent: msg.agent } : {}),
+            pageId,
+          }),
+        )
+    }
+  }
+
+  // turned off, or another agent ticked or typed: every running agent stops
+  api.onAgentSettingsChange(() => {
+    for (const page of readyPages()) toNative(message({ type: 'agent_stop', pageId: page.pageId }))
+  })
 
   function pageClosed(page: Page) {
     if (pages.get(page.pageId) !== page) return

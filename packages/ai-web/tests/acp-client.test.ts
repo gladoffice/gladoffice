@@ -18,7 +18,8 @@ async function fakeAgent(args: string[] = []) {
     onPermission: async () => ({ outcome: 'cancelled' }),
     version: '1.2.3',
   })
-  const handle = await nodeAgentHost().start('fake', args, (event) =>
+  const custom = ['fake', ...args].join(' ')
+  const handle = await nodeAgentHost({ custom }).start('custom', (event) =>
     event.type === 'line' ? client.receive(event.line) : client.close(),
   )
   send = handle.send

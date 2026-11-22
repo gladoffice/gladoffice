@@ -5,6 +5,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import type { AgentHost, AgentHostMcp } from '@gladoffice/platform'
+import { splitCommandLine } from '@gladoffice/bridge-protocol/local-agents'
 
 const FAKE_AGENT = fileURLToPath(
   new URL('../../../e2e/fixtures/acp/fake-acp-agent.mjs', import.meta.url),
@@ -22,17 +23,29 @@ interface NodeHost extends AgentHost {
   running(): number
 }
 
-/** `command` 'fake' runs the fake agent with `args`; anything else is not found. */
-export function nodeAgentHost(options: { mcp?: AgentHostMcp | null } = {}): NodeHost {
+/**
+ * The custom agent is ticked with the command line `custom` (the host's own settings, as
+ * the extension's): 'fake <args>' runs the fake agent with `args`, any other program is
+ * not found; every other agent is refused (not ticked).
+ */
+export function nodeAgentHost(
+  options: { mcp?: AgentHostMcp | null; custom?: string } = {},
+): NodeHost {
+  const [command = '', ...args] = splitCommandLine(options.custom ?? 'fake') ?? []
   const started: NodeHost['started'] = []
   const alive = new Set<ChildProcess>()
   return {
     started,
     running: () => alive.size,
-    async probe(commands) {
-      return { found: commands.map((c) => (c === 'fake' ? FAKE_AGENT : null)), mcp: true }
+    async probe() {
+      return {
+        enabled: true,
+        found: [{ entry: 'custom', path: command === 'fake' ? FAKE_AGENT : null }],
+        mcp: true,
+      }
     },
-    async start(command, args, onEvent) {
+    async start(entry, onEvent) {
+      if (entry !== 'custom') throw new Error('refused')
       if (command !== 'fake') throw new Error('not-found')
       const child = spawn(process.execPath, [FAKE_AGENT, ...args], {
         stdio: ['pipe', 'pipe', 'pipe'],

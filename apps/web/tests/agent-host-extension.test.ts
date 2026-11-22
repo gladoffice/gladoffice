@@ -59,16 +59,19 @@ const connector = (msg: Msg): Msg[] => {
         {
           type: 'agent_found',
           id: msg.id,
-          found: (msg.commands as string[]).map((command) => ({
-            command,
-            path: command === 'codex-acp' ? '/usr/bin/codex-acp' : null,
-          })),
+          enabled: true,
+          found: [
+            { entry: 'codex', path: '/usr/bin/codex-acp' },
+            { entry: 'opencode', path: null },
+          ],
           mcp: true,
         },
       ]
     case 'agent_start':
-      if (msg.command === 'missing')
+      if (msg.entry === 'opencode')
         return [{ type: 'agent_exit', agent: msg.agent, code: null, reason: 'not-found' }]
+      if (msg.entry === 'kimi')
+        return [{ type: 'agent_exit', agent: msg.agent, code: null, reason: 'refused' }]
       return [
         {
           type: 'agent_started',
@@ -96,7 +99,7 @@ describe('extension agent host', () => {
     const extension = fakeExtension(win, () => [])
     extension.send({ type: 'ext_ready' })
     await vi.waitFor(() => expect(extensionSaidReady()).toBe(true))
-    extension.send({ type: 'agent_found', id: 'p', found: [], mcp: true })
+    extension.send({ type: 'agent_found', id: 'p', enabled: false, found: [], mcp: false })
     extension.send({ type: 'agent_line', agent: 'a', line: '{}' })
     await vi.waitFor(() => expect(agentEnvelopes).toHaveBeenCalledTimes(2))
     expect(load).not.toHaveBeenCalled()
@@ -110,12 +113,16 @@ describe('extension agent host', () => {
     listenForBridge(win, async () => () => {})
     const extension = fakeExtension(win, connector)
     const host = createExtensionAgentHost(win, receiveAgentEnvelopes)
-    expect(await host.probe(['codex-acp', 'opencode'])).toEqual({
-      found: ['/usr/bin/codex-acp', null],
+    expect(await host.probe()).toEqual({
+      enabled: true,
+      found: [
+        { entry: 'codex', path: '/usr/bin/codex-acp' },
+        { entry: 'opencode', path: null },
+      ],
       mcp: true,
     })
     const events: AgentHostEvent[] = []
-    const agent = await host.start('codex-acp', ['--x'], (event) => events.push(event))
+    const agent = await host.start('codex', (event) => events.push(event))
     expect(agent.cwd).toBe('/home/u/.gladoffice/agent-work')
     expect(agent.mcp?.command).toBe('/usr/bin/gladoffice')
     agent.send('{"jsonrpc":"2.0"}')
@@ -126,9 +133,21 @@ describe('extension agent host', () => {
     await vi.waitFor(() =>
       expect(events.at(-1)).toEqual({ type: 'exit', code: null, reason: 'stopped' }),
     )
+    // the page names the agent only; the extension fills its program
     const start = extension.received.find((m) => m.type === 'agent_start')!
-    expect(start).toMatchObject({ v: 1, command: 'codex-acp', args: ['--x'] })
-    await expect(host.start('missing', [], () => {})).rejects.toThrow('not-found')
+    expect(start).toEqual({ v: 1, type: 'agent_start', agent: expect.any(String), entry: 'codex' })
+    expect(extension.received.find((m) => m.type === 'agent_probe')).toEqual({
+      v: 1,
+      type: 'agent_probe',
+      id: expect.any(String),
+    })
+    await expect(host.start('opencode', () => {})).rejects.toThrow('not-found')
+    await expect(host.start('kimi', () => {})).rejects.toThrow('refused')
+    // the extension's options page, where the user turns agents on
+    host.openSettings!()
+    await vi.waitFor(() =>
+      expect(extension.received.at(-1)).toEqual({ v: 1, type: 'agent_options' }),
+    )
   })
 
   it('a probe the extension does not answer counts as no host', async () => {
@@ -136,7 +155,7 @@ describe('extension agent host', () => {
     const win = fakeWindow()
     listenForBridge(win, async () => () => {})
     const host = createExtensionAgentHost(win, receiveAgentEnvelopes)
-    const probe = host.probe(['codex-acp'])
+    const probe = host.probe()
     const failed = expect(probe).rejects.toThrow()
     await vi.advanceTimersByTimeAsync(PROBE_MS + 1)
     await failed
@@ -145,28 +164,28 @@ describe('extension agent host', () => {
   it("the panel's agent is welcomed only while it runs", async () => {
     let exit!: (event: AgentHostEvent) => void
     const inner: AgentHost = {
-      probe: async () => ({ found: [null], mcp: true }),
-      start: async (_command, _args, onEvent) => {
+      probe: async () => ({ enabled: true, found: [], mcp: true }),
+      start: async (_entry, onEvent) => {
         exit = onEvent
         return { cwd: '/w', mcp: null, send() {}, stop() {} }
       },
     }
     const host = panelAgentHost(inner)!
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
-    const first = await host.start('a', [], () => {})
+    const first = await host.start('codex', () => {})
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(true)
     expect(panelAgentWelcome('Claude Code')).toBe(false)
     first.stop()
     first.stop()
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
-    await host.start('a', [], () => {})
+    await host.start('codex', () => {})
     exit({ type: 'exit', code: 0, reason: 'exited' })
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
     const failing = panelAgentHost({
       ...inner,
       start: async () => Promise.reject(new Error('failed')),
     })!
-    await expect(failing.start('a', [], () => {})).rejects.toThrow('failed')
+    await expect(failing.start('codex', () => {})).rejects.toThrow('failed')
     expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
   })
 })

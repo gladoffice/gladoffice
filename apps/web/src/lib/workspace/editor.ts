@@ -269,6 +269,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
       ai: ai.available,
       aiPictures: ai.pictures,
+      aiDirect: ai.direct,
       outsideAi: [...pageBridge.clients],
     } satisfies ShellToEditor,
     location.origin,

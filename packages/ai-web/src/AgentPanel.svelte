@@ -128,7 +128,7 @@
       if (untrack(() => problemTexts[problem])) continue
       void (
         problem.startsWith('acp:')
-          ? acpProblemText(problem.slice(4) as AcpProblem, current)
+          ? acpProblemText(problem.slice(4) as AcpProblem, current, isDesktopAi())
           : providerProblemText(problem as ProviderProblem, current, isDesktopAi())
       ).then(
         (text) => {

@@ -18,16 +18,16 @@ afterEach(async () => {
   await forgetConfiguration()
 })
 const TAB = { id: 'tab-7', title: 'Quarterly report', kind: 'docs' }
-/** Configure the custom agent `fake <args>` and open a session on `host`. */
+/** Open a session on the custom agent, ticked on `host` with the command line `custom`. */
 async function open(
-  command: string,
-  host: AgentHost | null = nodeAgentHost(),
+  custom: string,
+  host: AgentHost | null = nodeAgentHost({ custom }),
   extra: Partial<AcpSessionOptions> = {},
+  agent = 'custom',
 ) {
   await setConfiguration({
     provider: 'acp',
-    agent: 'custom',
-    command,
+    agent,
     apiKey: '',
     model: '',
     remember: false,
@@ -134,8 +134,8 @@ describe('acp session', () => {
     const stopped = vi.fn()
     let onEvent!: (event: AgentHostEvent) => void
     const deaf: AgentHost = {
-      probe: async () => ({ found: ['/x'], mcp: true }),
-      async start(_command, _args, listen) {
+      probe: async () => ({ enabled: true, found: [{ entry: 'custom', path: '/x' }], mcp: true }),
+      async start(_entry, listen) {
         onEvent = listen
         return {
           cwd: '/w',
@@ -204,6 +204,11 @@ describe('acp session', () => {
     const refused = await open('fake')
     await refused.session.send({ text: 'stop refusal' })
     expect(problem(refused.session)).toBe('refused')
+
+    // switched off, or the agent not ticked: the host refuses it
+    const off = await open('fake', nodeAgentHost(), {}, 'codex')
+    await off.session.send({ text: 'hi' })
+    expect(problem(off.session)).toBe('off')
   })
 
   it('acp session starts the agent only on Send and stops it on dispose', async () => {

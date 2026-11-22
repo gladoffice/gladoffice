@@ -3,7 +3,9 @@
  * The web agent host (docs/spec/ai-acp.md, Agent host messages): `bridge-host` finds,
  * starts and stops the user's own ACP agent for a page and moves its JSON-RPC lines.
  * It never parses ACP. Agents are keyed by the page (`pageId`, stamped by the extension)
- * and the id the page chose.
+ * and the id the page chose. It starts only what the extension resolved from the user's
+ * settings (`run`), and a built-in agent only with its own program from the shared list
+ * (docs/spec/ai-acp.md, Where the settings live).
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { accessSync, chmodSync, constants, mkdirSync, statSync } from 'node:fs'
@@ -13,12 +15,15 @@ import {
   MAX_AGENT_LINE,
   MAX_AGENTS_PER_HOST,
   MAX_AGENTS_PER_PAGE,
+  isBuiltInRun,
   message,
   type AgentExitReason,
   type AgentMcpServer,
   type AgentMessage,
+  type AgentProgram,
   type BridgeMessage,
 } from '@gladoffice/bridge-protocol'
+import { isWindowsBatch, resolveNpmWrapper } from './npm-wrapper'
 
 /** How long a stopped agent has after its stdin closes before it is killed. */
 const STOP_GRACE_MS = 2000
@@ -46,7 +51,7 @@ interface AgentHostOptions {
 }
 
 interface AgentHost {
-  /** A page's `agent_probe`, `agent_start`, `agent_line` or `agent_stop`. */
+  /** A page's `agent_probe`, `agent_start`, `agent_line` or `agent_stop`, resolved by the extension. */
   handle(msg: AgentMessage): void
   /** Stops every agent; resolves once all have ended. */
   stopAll(): Promise<void>
@@ -193,6 +198,12 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
     }
   }
 
+  /** What to spawn for a found program: on Windows an npm wrapper becomes node and its script. */
+  const spawnable = (program: string, args: string[]): AgentProgram | null =>
+    platform === 'win32' && isWindowsBatch(program)
+      ? resolveNpmWrapper(program, args, { node: () => findProgram('node', o.env, platform) })
+      : { command: program, args }
+
   function start(pageId: string, agent: string, command: string, args: string[]) {
     const key = keyOf(pageId, agent)
     if (
@@ -203,11 +214,14 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
       return exit(pageId, agent, 'failed', null)
     const program = findProgram(command, o.env, platform)
     if (!program) return exit(pageId, agent, 'not-found', null)
+    // never a .cmd or .bat through cmd: only an npm wrapper, as node and its script
+    const target = spawnable(program, args)
+    if (!target) return exit(pageId, agent, 'failed', null)
     let child: ChildProcess
     try {
       prepareWorkDir()
       // no shell: the program and its arguments go to the system as they are
-      child = spawn(program, args, {
+      child = spawn(target.command, target.args, {
         cwd: o.workDir,
         env: o.env,
         stdio: ['pipe', 'pipe', 'ignore'],
@@ -267,21 +281,35 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
       const pageId = msg.pageId
       if (!pageId) return log(`bridge-host: dropped ${msg.type} without a page`)
       switch (msg.type) {
-        case 'agent_probe':
+        case 'agent_probe': {
+          // only the extension's resolved form; a built-in agent only with its own program
+          const runs = (msg.runs ?? []).filter(
+            (run) => run.entry === 'custom' || isBuiltInRun(run.entry, run),
+          )
           return o.send(
             message({
               type: 'agent_found',
               id: msg.id,
-              found: msg.commands.map((command) => ({
-                command,
-                path: findProgram(command, o.env, platform),
+              enabled: msg.runs !== undefined,
+              found: runs.map((run) => ({
+                entry: run.entry,
+                path: findProgram(run.command, o.env, platform),
               })),
               mcp: o.mcp !== null,
               pageId,
             }),
           )
-        case 'agent_start':
-          return start(pageId, msg.agent, msg.command, msg.args)
+        }
+        case 'agent_start': {
+          const run = msg.run
+          if (!run || (msg.entry !== 'custom' && !isBuiltInRun(msg.entry, run))) {
+            log(`bridge-host: refused a start that the extension did not resolve`)
+            return exit(pageId, msg.agent, 'refused', null)
+          }
+          return start(pageId, msg.agent, run.command, run.args)
+        }
+        case 'agent_options':
+          return
         case 'agent_line': {
           const running = agents.get(keyOf(pageId, msg.agent))
           if (running && !running.ending) running.child.stdin?.write(`${msg.line}\n`)

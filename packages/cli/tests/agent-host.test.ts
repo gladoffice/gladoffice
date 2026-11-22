@@ -140,8 +140,9 @@ async function until<T>(check: () => T | undefined | false | '', ms = 10000): Pr
   }
 }
 
+/** A start as the extension sends it: the custom agent with the program from its settings. */
 const start = (pageId: string, agent: string, command: string, args: string[] = []) =>
-  message({ type: 'agent_start', agent, command, args, pageId })
+  message({ type: 'agent_start', agent, entry: 'custom', run: { command, args }, pageId })
 const line = (pageId: string, agent: string, text: string) =>
   message({ type: 'agent_line', agent, line: text, pageId })
 const exitOf = (host: Host, pageId: string, agent: string) =>
@@ -199,7 +200,10 @@ describe('agent host', () => {
       message({
         type: 'agent_probe',
         id: 'p1',
-        commands: ['fake-acp', 'no-such-agent-program', NODE],
+        runs: [
+          { entry: 'custom', command: 'fake-acp', args: [] },
+          { entry: 'codex', command: 'codex-acp', args: [] },
+        ],
         pageId: '7',
       }),
     )
@@ -208,11 +212,11 @@ describe('agent host', () => {
       type: 'agent_found',
       id: 'p1',
       pageId: '7',
+      enabled: true,
       mcp: true,
       found: [
-        { command: 'fake-acp', path: expect.stringContaining('fake-acp') },
-        { command: 'no-such-agent-program', path: null },
-        { command: NODE, path: NODE },
+        { entry: 'custom', path: expect.stringContaining('fake-acp') },
+        { entry: 'codex', path: null },
       ],
     })
   })
@@ -365,12 +369,80 @@ describe('agent host', () => {
     })
 
     const without = await startHost({ mcp: null })
-    without.send(message({ type: 'agent_probe', id: 'q', commands: [NODE], pageId: '7' }))
+    without.send(
+      message({
+        type: 'agent_probe',
+        id: 'q',
+        runs: [{ entry: 'custom', command: NODE, args: [] }],
+        pageId: '7',
+      }),
+    )
     expect(await until(() => without.received.find((m) => m.type === 'agent_found'))).toMatchObject(
       { mcp: false },
     )
     without.send(start('7', 'a1', NODE, QUIET))
     expect(await startedOf(without, '7', 'a1')).toMatchObject({ mcp: null })
+  })
+
+  it("agent host refuses a start without the extension's run or with a built-in agent's run changed", async () => {
+    // a PATH without the built-in agents (this machine may have them)
+    const host = await startHost({ env: { ...process.env, PATH: tempDir() } })
+    const marker = join(tempDir(), 'ran')
+    const touch = ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '')`]
+    // the page's own form, without the extension's run
+    host.send(message({ type: 'agent_start', agent: 'bare', entry: 'custom', pageId: '7' }))
+    expect(await exitOf(host, '7', 'bare')).toMatchObject({ reason: 'refused', code: null })
+    // the old form with a program: no list id, so not a valid message at all
+    host.send({
+      v: 1,
+      type: 'agent_start',
+      agent: 'old',
+      command: NODE,
+      args: touch,
+      pageId: '7',
+    } as unknown as BridgeMessage)
+    // a built-in agent's id with another program
+    host.send(
+      message({
+        type: 'agent_start',
+        agent: 'forged',
+        entry: 'opencode',
+        run: { command: NODE, args: touch },
+        pageId: '7',
+      }),
+    )
+    expect(await exitOf(host, '7', 'forged')).toMatchObject({ reason: 'refused' })
+    // a built-in agent with its own program is let through (not on this PATH)
+    host.send(
+      message({
+        type: 'agent_start',
+        agent: 'builtin',
+        entry: 'opencode',
+        run: { command: 'opencode', args: ['acp'] },
+        pageId: '7',
+      }),
+    )
+    expect(await exitOf(host, '7', 'builtin')).toMatchObject({ reason: 'not-found' })
+    // a probe without the extension's runs: nothing is on
+    host.send(message({ type: 'agent_probe', id: 'bare', pageId: '7' }))
+    expect(
+      await until(() => host.received.find((m) => m.type === 'agent_found' && m.id === 'bare')),
+    ).toMatchObject({ enabled: false, found: [] })
+    // a forged built-in in a probe is left out
+    host.send(
+      message({
+        type: 'agent_probe',
+        id: 'forged',
+        runs: [{ entry: 'codex', command: NODE, args: [] }],
+        pageId: '7',
+      }),
+    )
+    expect(
+      await until(() => host.received.find((m) => m.type === 'agent_found' && m.id === 'forged')),
+    ).toMatchObject({ enabled: true, found: [] })
+    await new Promise((r) => setTimeout(r, 300))
+    expect(host.received.some((m) => m.type === 'agent_exit' && m.agent === 'old')).toBe(false)
+    expect(existsSync(marker)).toBe(false)
   })
 
   it('bridge host refuses agent messages from socket clients', async () => {
@@ -381,8 +453,15 @@ describe('agent host', () => {
     socket.on('data', (data: Buffer) => lines.push(data.toString()))
     const send = (msg: object) => socket.write(`${JSON.stringify(msg)}\n`)
     send(message({ type: 'hello', id: 'h1', client: { name: 'A', version: '1' } }))
-    send(message({ type: 'agent_probe', id: 'p', commands: [NODE], pageId: '7' }))
-    send(message({ type: 'agent_start', agent: 'x', command: NODE, args: QUIET, pageId: '7' }))
+    send(
+      message({
+        type: 'agent_probe',
+        id: 'p',
+        runs: [{ entry: 'custom', command: NODE, args: [] }],
+        pageId: '7',
+      }),
+    )
+    send(start('7', 'x', NODE, QUIET))
     const helloMsg = await until(() => host.received.find((m) => m.type === 'hello'))
     // the host's answers for a page never reach a socket, even with its session
     host.send(

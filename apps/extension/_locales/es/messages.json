@@ -64,5 +64,50 @@
   },
   "untitled": {
     "message": "Sin título"
+  },
+  "optionsTitle": {
+    "message": "GladOffice Bridge settings"
+  },
+  "agentsHeading": {
+    "message": "Local AI agents"
+  },
+  "agentsSwitch": {
+    "message": "Let GladOffice use local AI agents"
+  },
+  "agentsNoticeLead": {
+    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+  },
+  "agentsNoticeTrust": {
+    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+  },
+  "agentsNoticeTerms": {
+    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+  },
+  "agentsNoticeResponsible": {
+    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+  },
+  "agentsNoticeTurnOff": {
+    "message": "Turn this off when you don’t need it."
+  },
+  "agentsUnderstand": {
+    "message": "I understand"
+  },
+  "agentsListHeading": {
+    "message": "Agents GladOffice may start"
+  },
+  "agentsCustom": {
+    "message": "Custom agent"
+  },
+  "agentsCustomCommand": {
+    "message": "Command line"
+  },
+  "agentsCustomNote": {
+    "message": "The agent vendor’s own terms apply to using it here."
+  },
+  "agentsSavedOn": {
+    "message": "Saved. GladOffice can start the ticked agents."
+  },
+  "agentsSavedOff": {
+    "message": "Saved. GladOffice cannot start any agent."
   }
 }

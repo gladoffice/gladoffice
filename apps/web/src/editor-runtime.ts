@@ -21,6 +21,7 @@ import { isLang, type Lang } from '@gladoffice/i18n'
 import {
   captureFailure,
   setAiAvailable,
+  setAiDirect,
   setTheme,
   type EditorToShell,
   type ShellToEditor,
@@ -178,6 +179,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentHost = createAgentHostClient({ sessionId, send })
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai, message.aiPictures)
+  setAiDirect(message.aiDirect !== false)
   // the editor's Report on GitHub (docs/spec/quality.md, Bug reports): the click is in
   // this frame, so the issue page opens here, before anything awaits, and the copy runs
   // here too; the shell says where else to send it. The frame's own file names stay out.
@@ -291,8 +293,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }),
       )
-    } else if (data.type === 'ai') agentEndpoint.setAi(data.available, data.pictures)
-    else if (data.type === 'outside-ai') {
+    } else if (data.type === 'ai') {
+      agentEndpoint.setAi(data.available, data.pictures)
+      setAiDirect(data.direct !== false)
+    } else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
     } else if (data.type === 'file-menu') {

@@ -67,11 +67,24 @@ export function reassemble(values: unknown[]): BridgeMessage[] {
 
 export const msg = <M extends BridgeMessage>(fields: Unversioned<M>): M => message<M>(fields)
 
-export function setup() {
+/** Local agents on with the custom agent ticked, as the options page saves them. */
+export const AGENTS_ON = {
+  enabled: true,
+  agents: ['custom', 'opencode'],
+  custom: '/usr/bin/node /opt/fake-acp-agent.mjs',
+}
+
+export function setup(options: { agentSettings?: unknown } = {}) {
   const natives: FakePort[] = []
   let connect: ((port: Port) => void) | undefined
   let lastError: string | undefined
+  let agentSettings: unknown = options.agentSettings
+  const settingsListeners: (() => void)[] = []
+  let optionsOpened = 0
   const api: BackgroundApi = {
+    agentSettings: async () => structuredClone(agentSettings),
+    onAgentSettingsChange: (listener) => settingsListeners.push(listener),
+    openOptions: () => optionsOpened++,
     connectNative: (name) => {
       const port = new FakePort(name)
       natives.push(port)
@@ -89,6 +102,14 @@ export function setup() {
   }
   return {
     natives,
+    /** The options page saves new local agent settings. */
+    saveAgentSettings(value: unknown) {
+      agentSettings = value
+      for (const listener of settingsListeners) listener()
+    },
+    get optionsOpened() {
+      return optionsOpened
+    },
     /** The native port the background uses now. */
     get native(): FakePort {
       const port = natives.at(-1)
@@ -115,6 +136,11 @@ export function setup() {
       return port
     },
   }
+}
+
+/** Let the background's queued agent work (it reads the settings first) finish. */
+export const settle = async () => {
+  for (let i = 0; i < 100; i++) await Promise.resolve()
 }
 
 /** The popup's latest status. */

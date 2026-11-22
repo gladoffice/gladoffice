@@ -50,9 +50,16 @@ describe('browser configuration excludes hosted accounts', () => {
     expect(() => validateConfiguration({ ...local, agent: 'claude' })).toThrow(
       'Choose a local agent',
     )
-    expect(() => validateConfiguration({ ...local, agent: 'custom', command: ' ' })).toThrow(
-      'Enter the command',
-    )
+    // a command line saved by an earlier build is dropped: the page never names a program
+    expect(
+      validateConfiguration({ ...local, agent: 'custom', command: 'bash -c x' } as AiConfiguration),
+    ).toEqual({
+      provider: 'acp',
+      apiKey: '',
+      model: '',
+      agent: 'custom',
+      remember: false,
+    })
     expect(() =>
       buildRequest(local, { system: 's', messages: [{ role: 'user', text: 'hi' }] }),
     ).toThrow('Choose a supported AI provider')

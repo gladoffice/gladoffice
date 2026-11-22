@@ -28,7 +28,8 @@ export function manifest(target: Target, { version, dev }: ManifestOptions) {
     description: '__MSG_extDescription__',
     default_locale: 'en',
     icons: icons(ICON_SIZES),
-    permissions: ['nativeMessaging'],
+    // storage: the local agent settings of the options page (docs/spec/ai-acp.md)
+    permissions: ['nativeMessaging', 'storage'],
     background:
       target === 'chrome' ? { service_worker: 'background.js' } : { scripts: ['background.js'] },
     content_scripts: [
@@ -39,6 +40,7 @@ export function manifest(target: Target, { version, dev }: ManifestOptions) {
       },
     ],
     action: { default_title: NAME, default_popup: 'popup.html', default_icon: icons([16, 32]) },
+    options_ui: { page: 'options.html', open_in_tab: true },
     ...(target === 'chrome'
       ? { minimum_chrome_version: '116', ...(dev ? { key: CHROME_DEV_EXTENSION_KEY } : {}) }
       : {

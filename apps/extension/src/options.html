@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>GladOffice Bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon-32.png" width="20" height="20" alt="" />
+      <h1>GladOffice Bridge</h1>
+    </header>
+    <section>
+      <h2 data-i18n="agentsHeading"></h2>
+      <label class="switch">
+        <input id="agents-on" type="checkbox" />
+        <span data-i18n="agentsSwitch"></span>
+      </label>
+      <div id="notice" class="notice" hidden>
+        <p data-i18n="agentsNoticeLead"></p>
+        <ul class="bullets">
+          <li data-i18n="agentsNoticeTrust"></li>
+          <li data-i18n="agentsNoticeTerms"></li>
+          <li data-i18n="agentsNoticeResponsible"></li>
+          <li data-i18n="agentsNoticeTurnOff"></li>
+        </ul>
+        <label>
+          <input id="understood" type="checkbox" />
+          <span data-i18n="agentsUnderstand"></span>
+        </label>
+      </div>
+      <h2 data-i18n="agentsListHeading"></h2>
+      <ul id="agents" class="agents"></ul>
+      <div id="custom" hidden>
+        <label>
+          <span data-i18n="agentsCustomCommand"></span>
+          <input
+            id="custom-command"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            dir="ltr"
+            maxlength="1024"
+            placeholder="qodercli --acp"
+          />
+        </label>
+        <p class="muted" data-i18n="agentsCustomNote"></p>
+      </div>
+      <p id="saved" class="muted" role="status"></p>
+    </section>
+    <script src="options.js"></script>
+  </body>
+</html>

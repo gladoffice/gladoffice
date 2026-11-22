@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //! The desktop agent host (docs/spec/ai-acp.md, Agent host messages): the AI panel starts
-//! the user's own ACP agent program here, finds it on the PATH, runs it without a shell
-//! and moves its JSON-RPC lines. It never parses ACP. Each message for the page goes on
-//! the agent's Tauri channel as the JSON text of an `agent_line` or `agent_exit` message.
-//! The mobile app has no agent host: its commands answer that.
+//! the user's own ACP agent here, by its id: the program comes from the local agent
+//! settings the user set (local_agents.rs), never from the page. It finds the program on
+//! the user's PATH (user_path.rs), runs it without a shell and moves its JSON-RPC lines.
+//! It never parses ACP. Each message for the page goes on the agent's Tauri channel as the
+//! JSON text of an `agent_line` or `agent_exit` message. The mobile app has no agent host:
+//! its commands answer that.
 
 #[cfg(desktop)]
 pub use host::Agents;
@@ -20,6 +22,9 @@ mod host {
 
     use serde::Serialize;
     use serde_json::{json, Value};
+
+    use crate::local_agents::Store;
+    use crate::user_path::user_path;
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
     use tokio::process::{ChildStdout, Command};
     use tokio::sync::mpsc;
@@ -28,7 +33,6 @@ mod host {
     pub const MAX_LINE: usize = 16 * 1024 * 1024;
     /// Agents the page may run at once (`MAX_AGENTS_PER_PAGE`; the app has one page).
     pub const MAX_AGENTS: usize = 4;
-    const MAX_COMMANDS: usize = 16;
     const MAX_ARGS: usize = 64;
     const MAX_COMMAND: usize = 1024;
     const MAX_ARG: usize = 4096;
@@ -50,9 +54,17 @@ mod host {
         pid: Option<u32>,
     }
 
+    #[derive(Serialize, Debug, PartialEq)]
+    pub struct FoundAgent {
+        pub entry: String,
+        pub path: Option<String>,
+    }
+
+    /// `agent_found`: the switch, the ticked agents with their paths, the MCP server.
     #[derive(Serialize, Debug)]
     pub struct Found {
-        pub found: Vec<Option<String>>,
+        pub enabled: bool,
+        pub found: Vec<FoundAgent>,
         pub mcp: bool,
     }
 
@@ -65,6 +77,8 @@ mod host {
 
     /// The agents of the main window's page.
     pub struct Agents {
+        /// The user's local agent settings: what may start.
+        pub settings: Store,
         work_dir: PathBuf,
         running: Arc<Mutex<HashMap<String, Running>>>,
         next: AtomicU64,
@@ -122,9 +136,9 @@ mod host {
         true
     }
 
-    /// On this app's own PATH.
+    /// On the user's PATH (the login shell's, then the app's own).
     fn find(command: &str) -> Option<PathBuf> {
-        find_program(command, std::env::var_os("PATH").as_deref(), std::env::var_os("PATHEXT").as_deref())
+        find_program(command, user_path().as_deref(), std::env::var_os("PATHEXT").as_deref())
     }
 
     /// The connector as the agent's MCP server: `gladoffice` on the PATH, pinned to this
@@ -167,21 +181,37 @@ mod host {
     }
 
     impl Agents {
-        pub fn new(work_dir: PathBuf) -> Arc<Self> {
-            Arc::new(Agents { work_dir, running: Arc::default(), next: AtomicU64::new(0) })
+        pub fn new(work_dir: PathBuf, settings: Store) -> Arc<Self> {
+            Arc::new(Agents { settings, work_dir, running: Arc::default(), next: AtomicU64::new(0) })
         }
 
-        pub fn probe(&self, commands: &[String]) -> Result<Found, String> {
-            if commands.is_empty() || commands.len() > MAX_COMMANDS {
-                return Err(format!("A probe looks up 1 to {MAX_COMMANDS} programs."));
+        /// The ticked agents and their programs' paths, while local agents are on.
+        pub fn probe(&self) -> Found {
+            let settings = self.settings.get();
+            if !settings.enabled {
+                return Found { enabled: false, found: Vec::new(), mcp: false };
             }
-            let found = commands.iter().map(|c| find(c).map(|p| p.to_string_lossy().into_owned())).collect();
-            Ok(Found { found, mcp: mcp_entry().is_some() })
+            let found = settings
+                .agents
+                .iter()
+                .filter_map(|entry| {
+                    let (command, _) = settings.run(entry)?;
+                    Some(FoundAgent { entry: entry.clone(), path: find(&command).map(|p| p.to_string_lossy().into_owned()) })
+                })
+                .collect();
+            Found { enabled: true, found, mcp: mcp_entry().is_some() }
+        }
+
+        /// Starts the agent `entry` the settings allow, with its program from them. The error
+        /// is the exit reason: `refused` (off or not ticked), `not-found` or `failed`.
+        pub fn start(&self, entry: &str, sink: Sink) -> Result<Started, String> {
+            let (command, args) = self.settings.get().run(entry).ok_or("refused")?;
+            self.start_program(&command, &args, sink)
         }
 
         /// Starts a program without a shell (inside the async runtime). The error is the exit
         /// reason: `not-found` or `failed`.
-        pub fn start(&self, command: &str, args: &[String], sink: Sink) -> Result<Started, String> {
+        fn start_program(&self, command: &str, args: &[String], sink: Sink) -> Result<Started, String> {
             if command.is_empty()
                 || command.len() > MAX_COMMAND
                 || args.len() > MAX_ARGS
@@ -196,6 +226,10 @@ mod host {
             }
             prepare(&self.work_dir).map_err(|_| "failed")?;
             let mut child = Command::new(&program);
+            // the agent finds node and its own tools on the user's PATH too
+            if let Some(path) = user_path() {
+                child.env("PATH", path);
+            }
             child
                 .args(args)
                 .current_dir(&self.work_dir)
@@ -418,13 +452,13 @@ mod host {
         #[tokio::test]
         async fn an_agent_runs_without_a_shell_and_relays_lines_both_ways() {
             let work = temp_dir("run").join("agent-work");
-            let agents = Agents::new(work.clone());
+            let agents = Agents::new(work.clone(), Store::load(None));
             // a shell would expand these; without one they arrive as they are
             let odd = ["$HOME", "; echo pwned", "\"quoted\" `tick`", "*"];
             let mut args = vec!["-e".to_string(), "console.log(JSON.stringify(process.argv.slice(1)))".into(), "--".into()];
             args.extend(odd.iter().map(|s| s.to_string()));
             let (sink, rx) = collector();
-            let started = agents.start(&node(), &args, sink).unwrap();
+            let started = agents.start_program(&node(), &args, sink).unwrap();
             assert_eq!(started.cwd, work.to_string_lossy());
             #[cfg(unix)]
             {
@@ -438,22 +472,53 @@ mod host {
             assert_eq!(exit, json!({ "v": 1, "type": "agent_exit", "agent": started.agent, "code": 0, "reason": "exited" }));
 
             let (sink, rx) = collector();
-            let started = agents.start(&node(), &[fake_agent(), "--stderr".into()], sink).unwrap();
+            let started = agents.start_program(&node(), &[fake_agent(), "--stderr".into()], sink).unwrap();
             agents.send(&started.agent, json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }).to_string());
             let line = next(&rx).await;
             let reply: Value = serde_json::from_str(line["line"].as_str().unwrap()).unwrap();
             assert_eq!(reply["id"], 1);
             assert_eq!(reply["result"]["protocolVersion"], 1);
             assert_eq!(line["agent"], started.agent);
-            assert_eq!(agents.start("no-such-agent-program", &[], collector().0).unwrap_err(), "not-found");
+            assert_eq!(agents.start_program("no-such-agent-program", &[], collector().0).unwrap_err(), "not-found");
             agents.stop(&started.agent);
             assert_eq!(next(&rx).await["reason"], "stopped");
             assert_eq!(agents.count(), 0);
         }
 
         #[tokio::test]
+        async fn an_agent_starts_only_when_on_and_ticked_with_its_program_from_the_settings() {
+            let agents = Agents::new(temp_dir("settings").join("agent-work"), Store::load(None));
+            // off by default: nothing is found and nothing starts
+            let off = agents.probe();
+            assert!(!off.enabled);
+            assert!(off.found.is_empty());
+            assert_eq!(agents.start("custom", collector().0).unwrap_err(), "refused");
+
+            let custom = format!("\"{}\" \"{}\"", node(), fake_agent());
+            agents.settings.set(&json!({ "enabled": true, "agents": ["custom", "kimi"], "custom": custom })).unwrap();
+            let found = agents.probe();
+            assert!(found.enabled);
+            assert_eq!(found.found[0], FoundAgent { entry: "custom".into(), path: Some(node()) });
+            assert_eq!(found.found[1].entry, "kimi");
+            // not ticked, or unknown: refused
+            assert_eq!(agents.start("opencode", collector().0).unwrap_err(), "refused");
+            assert_eq!(agents.start("bash", collector().0).unwrap_err(), "refused");
+            // the ticked custom agent runs the user's own command line
+            let (sink, rx) = collector();
+            let started = agents.start("custom", sink).unwrap();
+            agents.send(&started.agent, json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }).to_string());
+            let reply: Value = serde_json::from_str(next(&rx).await["line"].as_str().unwrap()).unwrap();
+            assert_eq!(reply["result"]["protocolVersion"], 1);
+            agents.stop(&started.agent);
+            assert_eq!(next(&rx).await["reason"], "stopped");
+            // turned off: refused again
+            agents.settings.set(&json!({ "enabled": false, "agents": ["custom"], "custom": custom })).unwrap();
+            assert_eq!(agents.start("custom", collector().0).unwrap_err(), "refused");
+        }
+
+        #[tokio::test]
         async fn agents_stop_on_request_and_when_the_page_reloads() {
-            let agents = Agents::new(temp_dir("stop").join("agent-work"));
+            let agents = Agents::new(temp_dir("stop").join("agent-work"), Store::load(None));
             let stubborn = [
                 "-e".to_string(),
                 "console.log(process.pid); process.stdin.on('end', () => {}); process.stdin.resume(); setInterval(() => {}, 1000)".into(),
@@ -463,11 +528,11 @@ mod host {
             for i in 0..MAX_AGENTS {
                 let (sink, rx) = collector();
                 let args = if i == 0 { stubborn.to_vec() } else { vec![fake_agent()] };
-                ids.push(agents.start(&node(), &args, sink).unwrap().agent);
+                ids.push(agents.start_program(&node(), &args, sink).unwrap().agent);
                 sinks.push(rx);
             }
             // a fifth is refused
-            assert_eq!(agents.start(&node(), &[fake_agent()], collector().0).unwrap_err(), "failed");
+            assert_eq!(agents.start_program(&node(), &[fake_agent()], collector().0).unwrap_err(), "failed");
             let pid: u32 = next(&sinks[0]).await["line"].as_str().unwrap().parse().unwrap();
 
             agents.stop(&ids[1]);
@@ -487,26 +552,49 @@ mod host {
     }
 }
 
-/// Looks the programs up on the app's PATH (docs/spec/ai-acp.md).
+/// The ticked agents and their paths, while local agents are on (docs/spec/ai-acp.md).
+/// Async: the first call may wait for the user's login shell PATH.
 #[cfg(desktop)]
 #[tauri::command]
-pub fn agent_probe(agents: tauri::State<'_, std::sync::Arc<Agents>>, commands: Vec<String>) -> Result<host::Found, String> {
-    agents.probe(&commands)
+pub async fn agent_probe(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> Result<host::Found, String> {
+    let agents = agents.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || agents.probe()).await.map_err(|e| e.to_string())
 }
 
-/// Starts a program without a shell; its lines and its end come on `channel`.
+/// Starts the ticked agent `entry` without a shell; its lines and its end come on `channel`.
 #[cfg(desktop)]
 #[tauri::command]
 pub async fn agent_start(
     agents: tauri::State<'_, std::sync::Arc<Agents>>,
-    command: String,
-    args: Vec<String>,
+    entry: String,
     channel: tauri::ipc::Channel<String>,
 ) -> Result<host::Started, String> {
+    // the user's PATH first, off the async threads
+    let _ = tauri::async_runtime::spawn_blocking(crate::user_path::user_path).await;
     let sink: host::Sink = std::sync::Arc::new(move |text| {
         let _ = channel.send(text);
     });
-    agents.start(&command, &args, sink)
+    agents.start(&entry, sink)
+}
+
+/// The local agent settings, for the AI settings (docs/spec/ai-acp.md, Where the settings live).
+#[cfg(desktop)]
+#[tauri::command]
+pub fn agent_settings_get(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> crate::local_agents::Settings {
+    agents.settings.get()
+}
+
+/// Saves the user's change from the AI settings (the switch with "I understand", a tick, the
+/// custom command line), normalized; every running agent stops.
+#[cfg(desktop)]
+#[tauri::command]
+pub fn agent_settings_set(
+    agents: tauri::State<'_, std::sync::Arc<Agents>>,
+    settings: serde_json::Value,
+) -> Result<crate::local_agents::Settings, String> {
+    let saved = agents.settings.set(&settings)?;
+    agents.stop_all();
+    Ok(saved)
 }
 
 #[cfg(desktop)]
@@ -545,5 +633,17 @@ pub fn agent_send() -> Result<(), String> {
 #[cfg(mobile)]
 #[tauri::command]
 pub fn agent_stop() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_settings_get() -> Result<(), String> {
+    Err(NO_AGENT_HOST.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+pub fn agent_settings_set() -> Result<(), String> {
     Err(NO_AGENT_HOST.into())
 }

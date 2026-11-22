@@ -86,5 +86,65 @@
   "untitled": {
     "message": "Untitled",
     "description": "Shown for a tab without a title."
+  },
+  "optionsTitle": {
+    "message": "GladOffice Bridge settings",
+    "description": "The title of the extension's options page."
+  },
+  "agentsHeading": {
+    "message": "Local AI agents",
+    "description": "Options page heading above the switch that lets GladOffice start AI agents (programs such as Codex) installed on this computer."
+  },
+  "agentsSwitch": {
+    "message": "Let GladOffice use local AI agents",
+    "description": "The switch, off by default, that lets GladOffice pages start the ticked AI agents on this computer."
+  },
+  "agentsNoticeLead": {
+    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.",
+    "description": "The notice shown when the user turns local AI agents on, first paragraph."
+  },
+  "agentsNoticeTrust": {
+    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.",
+    "description": "Notice, first point. gladoffice.com is the site's address, never translated."
+  },
+  "agentsNoticeTerms": {
+    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.",
+    "description": "Notice, second point. Anthropic and Claude are names, never translated."
+  },
+  "agentsNoticeResponsible": {
+    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).",
+    "description": "Notice, third point."
+  },
+  "agentsNoticeTurnOff": {
+    "message": "Turn this off when you don’t need it.",
+    "description": "Notice, last point."
+  },
+  "agentsUnderstand": {
+    "message": "I understand",
+    "description": "Checkbox under the notice; local AI agents stay off until the user ticks it."
+  },
+  "agentsListHeading": {
+    "message": "Agents GladOffice may start",
+    "description": "Heading above the list of AI agents, one checkbox each; only ticked ones can be started."
+  },
+  "agentsCustom": {
+    "message": "Custom agent",
+    "description": "The list's last entry: an agent whose command line the user types."
+  },
+  "agentsCustomCommand": {
+    "message": "Command line",
+    "description": "Label of the field where the user types the custom agent's command line, shown as code."
+  },
+  "agentsCustomNote": {
+    "message": "The agent vendor’s own terms apply to using it here.",
+    "description": "Note under the custom agent's command line."
+  },
+  "agentsSavedOn": {
+    "message": "Saved. GladOffice can start the ticked agents.",
+    "description": "Status after a change, with local AI agents on."
+  },
+  "agentsSavedOff": {
+    "message": "Saved. GladOffice cannot start any agent.",
+    "description": "Status after a change, with local AI agents off."
   }
 }

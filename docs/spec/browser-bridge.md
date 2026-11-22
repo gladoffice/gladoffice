@@ -399,7 +399,9 @@ remove).
 
 - `apps/extension`, Manifest V3, Chrome and Firefox manifests from one source, a zip per
   store, no remote code and no `eval`.
-- **Permissions:** only `nativeMessaging`. One content script on `PAGE_MATCHES`
+- **Permissions:** `nativeMessaging` and `storage` (the options page's local agent
+  settings, [ai-acp.md](ai-acp.md#turning-local-agents-on); only the background and the
+  options page read it). One content script on `PAGE_MATCHES`
   (`https://gladoffice.com/*`); development builds add `DEV_PAGE_MATCHES`
   (`http://localhost/*`, `http://127.0.0.1/*`). No host permissions, no `tabs`.
 - **Ids.** Chrome family: the development manifest's `key` is
@@ -428,7 +430,9 @@ remove).
     a tab cannot answer for a session bound to another tab, and messages without a
     `session` are dropped. Agent host messages ([ai-acp.md](ai-acp.md)) are the
     exception: a tab's `agent_probe`, `agent_start`, `agent_line` and `agent_stop` go to
-    the relay with the tab's `pageId` (no session), the relay's `agent_found`,
+    the relay with the tab's `pageId` (no session), probes and starts only as the
+    extension's local agent settings allow and resolved from them (ai-acp.md, Agent host
+    messages), `agent_options` opens the options page; the relay's `agent_found`,
     `agent_started`, `agent_line` and `agent_exit` go to the tab their `pageId` names
     (dropped for an unknown one), and a tab whose port goes away (closed, reloaded,
     navigated) sends `agent_stop` with only its `pageId`.
@@ -456,6 +460,9 @@ remove).
   ([agent-connector.md](agent-connector.md#browser-path-install-flow)). Opened without a
   GladOffice tab, it probes the host (opens the native port and closes it after
   `SETTLE_MS`) to tell installed from missing.
+- **Options page** (`src/options.*`, `options_ui`, opened in a tab): the local agent
+  switch, its notice, the ticked agents and the custom command
+  ([ai-acp.md](ai-acp.md#turning-local-agents-on)).
 - **Build.** `bun run --filter @gladoffice/extension build` (`scripts/build.ts`, Bun's
   bundler, one plain unminified script per entry) writes `dist/chrome/`,
   `dist/firefox/`, the store zips `gladoffice-bridge-{chrome,firefox}-<version>.zip`
@@ -463,15 +470,15 @@ remove).
   `dist/dev-chrome/` and `dist/dev-firefox/`, which never go into a zip. Firefox needs
   140 or later (`data_collection_permissions`). Icons are the app icon scaled to
   16/32/48/128.
-- **Languages.** The popup and the description use `chrome.i18n` (`_locales/<locale>/
+- **Languages.** The popup, the options page and the description use `chrome.i18n` (`_locales/<locale>/
 messages.json`, English the source and default): Chrome's folder names for the 21
   languages (`zh_CN`, `pt_BR`, …). `zh_TW` is generated at build time from `zh_CN`
   with `tools/zh-tw.mjs`'s `convertJson`, and `pt_PT` is a copy of `pt_BR`. The install
   command is never inside a translated string.
 - **Store listing** text and answers: `apps/extension/STORE.md`.
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
-  ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging`
-  justification; no remote code; no data collected (the disclosure forms say so);
+  ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging` and
+  `storage` justifications; no remote code; no data collected (the disclosure forms say so);
   privacy policy URL `https://gladoffice.com/privacy` with an extension section (P7);
   icons 16/32/48/128 and screenshots; AMO also gets the source and build instructions
   for the bundled code.
@@ -503,8 +510,9 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   object: dropped. Anything else goes to the page, which answers a malformed message as
   usual (`replyToInvalid`, routed back by its session).
 - **Agent host.** The page starts its local agent through the app's own commands
-  (`agent_probe`, `agent_start`, `agent_send`, `agent_stop`, `src-tauri/src/agents.rs`;
-  [ai-acp.md](ai-acp.md)), never over hop B.
+  (`agent_probe`, `agent_start`, `agent_send`, `agent_stop`, `agent_settings_get`,
+  `agent_settings_set`, `src-tauri/src/agents.rs`; [ai-acp.md](ai-acp.md)), never over
+  hop B.
 - **The page.** The app has one page, `pageId: 'main'` (the main window). The endpoint
   answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`
   once the page listens, else none), adds `pageId: 'main'` to a welcome, and treats a
@@ -592,7 +600,8 @@ those of a killed app.
   are accepted only from the same window and origin. Another extension with access to
   gladoffice.com could post envelopes too, but it can already script the page.
 - **What crosses.** Only the workspace control: no keys, no settings, no arbitrary
-  script. Saving anywhere happens in the CLI with the harness's rights (owner decision),
+  script. The agent host messages start only the agents the user turned on and ticked
+  outside the page ([ai-acp.md](ai-acp.md#where-the-settings-live-trust-model)). Saving anywhere happens in the CLI with the harness's rights (owner decision),
   in the desktop app too ([Desktop endpoint](#desktop-endpoint), Saving).
   Document content reaches the harness; prompt injection in it is the harness's concern,
   as with any file it reads.
@@ -664,7 +673,7 @@ To be written by W2a/b/c (names to keep):
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
 - `extension drops a bye from a client that never said hello` (W2c)
-- `extension manifests ask only for nativeMessaging and gladoffice.com` (W2c)
+- `extension manifests ask only for nativeMessaging, storage and gladoffice.com` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
   (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension), and
   `the real CLI works in the page through the real relay and the extension`: the

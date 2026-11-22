@@ -4,7 +4,13 @@
  * platform's main chunk, which every editor's first open loads; the shell's AI panel loads
  * it with the page bridge's chunk.
  */
-import type { AgentHost, AgentHostEvent, AgentHostMcp } from './types'
+import type {
+  AgentHost,
+  AgentHostEvent,
+  AgentHostFound,
+  AgentHostMcp,
+  AgentHostSettings,
+} from './types'
 import { internals, invoke } from './tauri'
 
 /**
@@ -34,12 +40,15 @@ function ipcChannel(onMessage: (message: unknown) => void): { arg: string; close
 /**
  * The desktop app's agent host (docs/spec/ai-acp.md): its `agent_*` commands; each
  * agent's lines and its end come on a channel as the JSON of `agent_line` and
- * `agent_exit`.
+ * `agent_exit`. The app keeps the local agent settings and resolves each agent from them.
  */
 export const tauriAgentHost: AgentHost = {
-  probe: (commands) =>
-    invoke<{ found: (string | null)[]; mcp: boolean }>('agent_probe', { commands }),
-  async start(command, args, onEvent) {
+  probe: () => invoke<AgentHostFound>('agent_probe', {}),
+  settings: {
+    read: () => invoke<AgentHostSettings>('agent_settings_get', {}),
+    save: (settings) => invoke<AgentHostSettings>('agent_settings_set', { settings }),
+  },
+  async start(entry, onEvent) {
     // events wait until start has answered, so the caller holds the agent first
     let held: AgentHostEvent[] | undefined = []
     const deliver = (event: AgentHostEvent) => (held ? held.push(event) : onEvent(event))
@@ -57,10 +66,11 @@ export const tauriAgentHost: AgentHost = {
     })
     let started: { agent: string; cwd: string; mcp: AgentHostMcp | null }
     try {
-      started = await invoke('agent_start', { command, args, channel: channel.arg })
+      started = await invoke('agent_start', { entry, channel: channel.arg })
     } catch (error) {
       channel.close()
-      throw new Error(error === 'not-found' ? 'not-found' : 'failed', { cause: error })
+      const reason = error === 'not-found' || error === 'refused' ? error : 'failed'
+      throw new Error(reason, { cause: error })
     }
     const { agent } = started
     // after the caller's await has resumed

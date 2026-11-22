@@ -37,43 +37,46 @@ async function mount(agentHost?: AgentHost) {
   }
   return { root, get, choose }
 }
-const hostFinding = (found: Record<string, string>, mcp = true) => {
-  const probe = vi.fn(async (commands: string[]) => ({
-    found: commands.map((c) => found[c] ?? null),
-    mcp,
+
+type Found = Awaited<ReturnType<AgentHost['probe']>>
+/** A host whose user ticked these agents (path or null), or turned agents off. */
+const hostFinding = (
+  found: Record<string, string | null>,
+  options: { mcp?: boolean; enabled?: boolean } = {},
+) => {
+  const probe = vi.fn(async (): Promise<Found> => ({
+    enabled: options.enabled ?? true,
+    found: Object.entries(found).map(([entry, path]) => ({ entry, path })),
+    mcp: options.mcp ?? true,
   }))
-  return { probe, start: vi.fn() } as unknown as AgentHost & { probe: typeof probe }
+  return { probe, start: vi.fn(), openSettings: vi.fn() } as unknown as AgentHost & {
+    probe: typeof probe
+    openSettings: ReturnType<typeof vi.fn>
+  }
 }
+const optionNames = (select: HTMLSelectElement) => [...select.options].map((o) => o.textContent)
 
 describe('local agent settings', () => {
-  it('local agent settings hide model and key and probe the chosen command', async () => {
-    const host = hostFinding({ 'codex-acp': '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
+  it('local agent settings hide model and key and probe the chosen agent', async () => {
+    const host = hostFinding({ codex: '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
     const { root, get, choose } = await mount(host)
     const option = [...get<HTMLSelectElement>('provider').options].find((o) => o.value === 'acp')
     expect(option?.textContent).toBe('Local agent (ACP)')
     choose('provider', 'acp')
     for (const id of ['model-label', 'key-label', 'thinking-label', 'pictures-label'])
       expect(get(id).hidden).toBe(true)
-    expect(get('acp-agent-label').hidden).toBe(false)
-    expect(get('acp-command-label').hidden).toBe(true)
-    expect([...get<HTMLSelectElement>('acp-agent').options].map((o) => o.textContent)).toEqual([
-      'Codex',
-      'GitHub Copilot CLI',
-      'Cursor CLI',
-      'OpenCode',
-      'Kimi Code',
-      'Custom agent',
-    ])
     await vi.waitFor(() =>
       expect(get('acp-status').textContent).toBe('Found: /usr/local/bin/codex-acp'),
     )
-    expect(host.probe).toHaveBeenLastCalledWith(['codex-acp'])
+    expect(get('acp-agent-label').hidden).toBe(false)
+    // the page names no program: one probe answers for every ticked agent
+    expect(host.probe).toHaveBeenLastCalledWith()
     choose('acp-agent', 'opencode')
     await vi.waitFor(() => expect(get('acp-status').textContent).toBe('Found: /opt/oc'))
     // Test only probes; nothing starts
     host.probe.mockClear()
     get<HTMLButtonElement>('test').click()
-    await vi.waitFor(() => expect(host.probe).toHaveBeenCalledWith(['opencode']))
+    await vi.waitFor(() => expect(host.probe).toHaveBeenCalled())
     expect(host.start).not.toHaveBeenCalled()
     // Use these settings stores a key-free configuration
     get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
@@ -86,11 +89,46 @@ describe('local agent settings', () => {
       remember: false,
     })
     expect(root.querySelector('#acp-status a')).toBeNull()
+    // no program is typed in the page, and the desktop's section stays hidden on the web
+    expect(root.getElementById('acp-command')).toBeNull()
+    expect(get('acp-local').hidden).toBe(true)
+  })
+
+  it('the agent menu lists only the ticked agents', async () => {
+    const { get, choose } = await mount(hostFinding({ opencode: '/opt/oc', custom: '/bin/q' }))
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('found'))
+    expect(optionNames(get('acp-agent'))).toEqual(['OpenCode', 'Custom agent'])
+    // none ticked: an empty menu and where to tick one
+    dispose?.()
+    const host = hostFinding({})
+    const none = await mount(host)
+    none.choose('provider', 'acp')
+    await vi.waitFor(() => expect(none.get('acp-status').dataset.status).toBe('none-ticked'))
+    expect(optionNames(none.get('acp-agent'))).toEqual([])
+    expect(none.get('acp-status').textContent).toContain(en.acpNoneTicked)
+    none.get('acp-status').querySelector<HTMLButtonElement>('button')!.click()
+    expect(host.openSettings).toHaveBeenCalledOnce()
+  })
+
+  it('switched off on the web the settings say where to turn it on and open the extension settings', async () => {
+    const host = hostFinding({ codex: '/x' }, { enabled: false })
+    const { get, choose } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('off'))
+    expect(get('acp-status').querySelector('p')!.textContent).toBe(en.acpOff)
+    expect(get('acp-agent-label').hidden).toBe(true)
+    const open = get('acp-status').querySelector<HTMLButtonElement>('button')!
+    expect(open.textContent).toBe(en.acpOpenSettings)
+    open.click()
+    expect(host.openSettings).toHaveBeenCalledOnce()
+    expect(get('acp-local').hidden).toBe(true)
   })
 
   it('a missing command shows its install and login lines', async () => {
-    const { get, choose } = await mount(hostFinding({}))
+    const { get, choose } = await mount(hostFinding({ codex: '/x', copilot: null }))
     choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('found'))
     choose('acp-agent', 'copilot')
     await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('missing'))
     const box = get('acp-status')
@@ -120,22 +158,84 @@ describe('local agent settings', () => {
   })
 
   it('a custom agent shows the vendor terms note', async () => {
-    const host = hostFinding({ qodercli: '/bin/qodercli' })
-    const { get, choose } = await mount(host)
+    const { get, choose } = await mount(hostFinding({ codex: '/x', custom: '/bin/qodercli' }))
     choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('found'))
+    expect(get('acp-terms').hidden).toBe(true)
     choose('acp-agent', 'custom')
-    expect(get('acp-command-label').hidden).toBe(false)
-    expect(get('acp-command-label').textContent).toContain(en.acpTermsNote)
-    const command = get<HTMLInputElement>('acp-command')
-    command.value = 'qodercli --acp'
-    command.dispatchEvent(new Event('change'))
     await vi.waitFor(() => expect(get('acp-status').textContent).toBe('Found: /bin/qodercli'))
-    expect(host.probe).toHaveBeenLastCalledWith(['qodercli'])
+    expect(get('acp-terms').hidden).toBe(false)
+    expect(get('acp-terms').textContent).toBe(en.acpTermsNote)
+  })
+
+  it('the desktop switch saves only after I understand and shows the notice', async () => {
+    env.platform.network = { fetch }
+    let stored = { enabled: false, agents: [] as string[], custom: '' }
+    const save = vi.fn(async (next: typeof stored) => (stored = next))
+    const host = {
+      probe: vi.fn(async () => ({
+        enabled: stored.enabled,
+        found: stored.enabled
+          ? stored.agents.map((entry) => ({ entry, path: `/bin/${entry}` }))
+          : [],
+        mcp: true,
+      })),
+      start: vi.fn(),
+      settings: { read: vi.fn(async () => stored), save },
+    } as unknown as AgentHost
+    const { get, choose, root } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-local').hidden).toBe(false))
+    await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('off'))
+    // the desktop says where it is, with no extension button
+    expect(get('acp-status').textContent).toBe(en.acpOffDesktop)
+    expect(get('acp-status').querySelector('button')).toBeNull()
+    const on = get<HTMLInputElement>('acp-on')
+    expect(on.checked).toBe(false)
+    expect(get('acp-notice').hidden).toBe(true)
+    // the switch shows the notice; nothing is saved before "I understand"
+    on.click()
+    expect(get('acp-notice').hidden).toBe(false)
+    expect(get('acp-notice').textContent).toContain(en.acpNoticeLead)
+    expect(get('acp-notice').textContent).toContain(en.acpNoticeTerms)
+    expect(save).not.toHaveBeenCalled()
+    get<HTMLInputElement>('acp-understood').click()
+    await vi.waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith({ enabled: true, agents: [], custom: '' }),
+    )
+    // ticking an agent saves it, and the agent menu follows
+    const tick = (id: string) =>
+      root.querySelector<HTMLInputElement>(`#acp-allowed input[value="${id}"]`)!.click()
+    tick('opencode')
+    await vi.waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith({ enabled: true, agents: ['opencode'], custom: '' }),
+    )
+    await vi.waitFor(() => expect(optionNames(get('acp-agent'))).toEqual(['OpenCode']))
+    // the custom agent's command line is typed here, with the vendor terms note
+    expect(get('acp-custom').hidden).toBe(true)
+    tick('custom')
+    expect(get('acp-custom').hidden).toBe(false)
+    expect(get('acp-custom').textContent).toContain(en.acpTermsNote)
+    const line = get<HTMLInputElement>('acp-custom-line')
+    line.value = ' qodercli --acp '
+    line.dispatchEvent(new Event('change'))
+    await vi.waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith({
+        enabled: true,
+        agents: ['opencode', 'custom'],
+        custom: 'qodercli --acp',
+      }),
+    )
+    // turning it off saves at once and hides the notice
+    on.click()
+    await vi.waitFor(() => expect(save).toHaveBeenLastCalledWith({ ...stored, enabled: false }))
+    expect(get('acp-notice').hidden).toBe(true)
+    expect(get<HTMLInputElement>('acp-understood').checked).toBe(false)
   })
 
   it('the desktop without the connector names the setup command, and the phone offers no local agent', async () => {
     env.platform.network = { fetch }
-    const { get, choose } = await mount(hostFinding({ 'codex-acp': '/x' }, false))
+    const { get, choose } = await mount(hostFinding({ codex: '/x' }, { mcp: false }))
     choose('provider', 'acp')
     await vi.waitFor(() => expect(get('acp-status').dataset.status).toBe('no-connector'))
     dispose?.()

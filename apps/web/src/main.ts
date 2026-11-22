@@ -208,6 +208,8 @@ void import('@gladoffice/ai-web/settings')
         .then((configuration) => {
           ai.available = configuration !== null
           ai.pictures = !configuration || modelReadsPictures(configuration) !== false
+          // a local agent runs the panel only (docs/spec/ai-acp.md)
+          ai.direct = configuration?.provider !== 'acp'
         })
         .catch(() => (ai.available = false))
     onConfigurationChange(refresh)

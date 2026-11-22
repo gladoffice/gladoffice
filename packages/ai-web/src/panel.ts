@@ -33,8 +33,9 @@ import { aiSettingsStrings, providerProblemKey } from './provider-problems'
 import { testConnection } from './provider-test'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { AgentHost } from '@gladoffice/platform'
-import { ACP_AGENTS } from './acp-agents'
-import { probeAcpAgent, renderAcpStatus } from './acp-settings'
+import { acpAgent } from './acp-agents'
+import { renderLocalAgentSettings } from './acp-local-settings'
+import { acpStatusFor, probeAcpAgents, renderAcpStatus, type AcpProbe } from './acp-settings'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
@@ -47,6 +48,8 @@ const DESKTOP: Wording = {
   savedRemembered: 'savedRememberedDesktop',
   sessionNotStored: 'sessionNotStoredDesktop',
   forgetPartial: 'forgetPartialDesktop',
+  acpOff: 'acpOffDesktop',
+  acpNoneTicked: 'acpNoneTickedDesktop',
   forgetFailed: 'forgetFailedDesktop',
   help_custom: 'help_customDesktop',
   problem_unreachable: 'problem_unreachableDesktop',
@@ -143,6 +146,7 @@ export async function mountAiPanel(
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
+    .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
   </style>
   <details open><summary>${h('settingsSummary')}</summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
@@ -151,8 +155,9 @@ export async function mountAiPanel(
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
     <p id="provider-help" class="muted"></p>
     <label id="acp-agent-label" hidden>${h('acpAgent')}<select id="acp-agent"></select></label>
-    <label id="acp-command-label" hidden>${h('acpCommand')}<input id="acp-command" autocomplete="off" spellcheck="false" dir="ltr" placeholder="qodercli --acp"><span class="muted" style="display:block">${h('acpTermsNote')}</span></label>
+    <p id="acp-terms" class="muted" hidden>${h('acpTermsNote')}</p>
     <div id="acp-status" class="acp-status" hidden></div>
+    <div id="acp-local" class="acp-local" hidden></div>
     <label id="model-label">${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
     <datalist id="models"></datalist>
     <label id="key-label">${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
@@ -186,7 +191,6 @@ export async function mountAiPanel(
   const thinking = get<HTMLSelectElement>('thinking')
   const pictures = get<HTMLInputElement>('pictures')
   const acpAgentSelect = get<HTMLSelectElement>('acp-agent')
-  const acpCommand = get<HTMLInputElement>('acp-command')
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
   // the hosts this page may connect to, where it is narrowed (the web; architecture.md,
@@ -260,26 +264,63 @@ export async function mountAiPanel(
     option.textContent = NAMES[id] ?? t(id === 'acp' ? 'localAgent' : 'customProvider')
     provider.append(option)
   }
-  for (const agent of ACP_AGENTS) {
-    const option = document.createElement('option')
-    option.value = agent.id
-    option.textContent = agent.id === 'custom' ? t('acpCustomAgent') : agent.name
-    acpAgentSelect.append(option)
+  /**
+   * The local agent: one probe of the host lists the agents the user ticked (outside the
+   * page) and their paths; the menu offers those, the status line the chosen one's.
+   */
+  let acpProbe: AcpProbe = { found: [] }
+  /** The agent the user chose or saved, kept while the menu is rebuilt. */
+  let acpChosen = ''
+  let localShown = false
+  const showAcp = () => {
+    acpAgentSelect.replaceChildren(
+      ...acpProbe.found.map(({ entry }) => {
+        const option = document.createElement('option')
+        option.value = entry
+        option.textContent = entry === 'custom' ? t('acpCustomAgent') : acpAgent(entry)!.name
+        return option
+      }),
+    )
+    if (acpProbe.found.some((f) => f.entry === acpChosen)) acpAgentSelect.value = acpChosen
+    updateHelp()
+    const host = acpProbe.host
+    renderAcpStatus(
+      get('acp-status'),
+      acpStatusFor(acpProbe, acpAgentSelect.value),
+      t,
+      host?.openSettings && (() => host.openSettings!()),
+    )
   }
-  /** Probe the chosen agent's command and show the answer (the Status line). */
+  /** The desktop app's own switch and list, read once from the app. */
+  const showLocal = async (host: AgentHost | undefined) => {
+    if (localShown || !host?.settings) return
+    localShown = true
+    const settings = host.settings
+    const saved = await settings.read().catch(() => undefined)
+    if (!saved) return
+    renderLocalAgentSettings(get('acp-local'), saved, t, (next) =>
+      settings.save(next).then(
+        () => {
+          void probe()
+          return true
+        },
+        () => false,
+      ),
+    )
+    updateHelp()
+  }
+  /** Probe the host and show the answer (the agent menu and the Status line). */
   let probeRevision = 0
   const probe = async () => {
     const revision = ++probeRevision
     const box = get('acp-status')
     if (provider.value !== 'acp') return
     renderAcpStatus(box, 'checking', t)
-    const status = await probeAcpAgent(
-      options.agentHost,
-      acpAgentSelect.value,
-      acpCommand.value,
-      !isDesktopAi(),
-    )
-    if (revision === probeRevision && provider.value === 'acp') renderAcpStatus(box, status, t)
+    const result = await probeAcpAgents(options.agentHost, !isDesktopAi())
+    if (revision !== probeRevision || provider.value !== 'acp') return
+    acpProbe = result
+    showAcp()
+    await showLocal(result.host)
   }
   /** The model suggestions: the preset's, then any the provider listed in a test. */
   const suggest = (listed: string[] = []) => {
@@ -303,9 +344,11 @@ export async function mountAiPanel(
     get('model-label').hidden = local
     get('key-label').hidden = local
     model.required = key.required = !local
-    get('acp-agent-label').hidden = !local
-    get('acp-command-label').hidden = !local || acpAgentSelect.value !== 'custom'
+    // the menu once the host listed ticked agents; the desktop's own switch and list
+    get('acp-agent-label').hidden = !local || !acpProbe.found.length || !!acpProbe.problem
+    get('acp-terms').hidden = get('acp-agent-label').hidden || acpAgentSelect.value !== 'custom'
     get('acp-status').hidden = !local
+    get('acp-local').hidden = !local || !localShown
     get('endpoint-label').hidden = choice !== 'custom'
     get('pictures-label').hidden = providerOf(choice) !== 'custom'
     get('thinking-label').hidden =
@@ -322,8 +365,7 @@ export async function mountAiPanel(
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
-      if (saved.agent) acpAgentSelect.value = saved.agent
-      acpCommand.value = saved.command ?? ''
+      acpChosen = saved.agent ?? ''
     }
   } catch {
     status.textContent = t('storageUnavailable')
@@ -347,10 +389,9 @@ export async function mountAiPanel(
     void probe()
   })
   acpAgentSelect.addEventListener('change', () => {
-    updateHelp()
-    void probe()
+    acpChosen = acpAgentSelect.value
+    showAcp()
   })
-  acpCommand.addEventListener('change', () => void probe())
   endpoint.addEventListener('input', updateHelp)
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
@@ -367,7 +408,6 @@ export async function mountAiPanel(
           apiKey: '',
           model: '',
           agent: acpAgentSelect.value,
-          ...(acpAgentSelect.value === 'custom' ? { command: acpCommand.value } : {}),
           remember: remember.checked,
         }
       : {

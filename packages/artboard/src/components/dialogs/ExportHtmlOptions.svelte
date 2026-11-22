@@ -43,13 +43,14 @@
       )}
     </p>{/if}
   {#if canGenerate && (kind === 'site' || kind === 'app')}
-    <!-- .gladoffice-ai: hidden by the host until an AI provider is configured -->
+    <!-- .gladoffice-ai: hidden by the host until an AI provider is configured;
+         .gladoffice-ai-direct: and while it is a local agent (it calls the provider itself) -->
     <button
       type="button"
       disabled={generating}
       onclick={onGenerate}
       title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
-      class="gladoffice-ai export-code"
+      class="gladoffice-ai gladoffice-ai-direct export-code"
     >
       <Icon icon={Sparkles} size={14} />
       {generating ? t('Generating code…') : t('Generate semantic code')}

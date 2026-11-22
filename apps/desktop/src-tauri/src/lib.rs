@@ -23,6 +23,10 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 mod agents;
+#[cfg(desktop)]
+mod local_agents;
+#[cfg(desktop)]
+mod user_path;
 mod atomic_save;
 pub use atomic_save::write_atomically;
 
@@ -618,7 +622,9 @@ pub fn run() {
             agents::agent_probe,
             agents::agent_start,
             agents::agent_send,
-            agents::agent_stop
+            agents::agent_stop,
+            agents::agent_settings_get,
+            agents::agent_settings_set
         ])
         .setup(|app| {
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
@@ -643,13 +649,15 @@ pub fn run() {
                     updates::schedule(app.handle().clone());
                 }
             }
-            // the agent host runs agents in a user-only folder of the app's data
+            // the agent host runs agents in a user-only folder of the app's data, as the
+            // user's local agent settings in the app's config allow (docs/spec/ai-acp.md)
             #[cfg(desktop)]
             {
-                let Ok(data) = app.path().app_data_dir() else {
+                let (Ok(data), Ok(config)) = (app.path().app_data_dir(), app.path().app_config_dir()) else {
                     return Err("GladOffice has no folder for its data.".into());
                 };
-                app.manage(agents::Agents::new(data.join("agent-work")));
+                let settings = local_agents::Store::load(Some(config.join("local-agents.json")));
+                app.manage(agents::Agents::new(data.join("agent-work"), settings));
             }
             // the bridge endpoint: only the main window hears about its mail
             #[cfg(desktop)]

@@ -23,7 +23,7 @@ it('the main entry imports nothing but its own browser-safe modules', () => {
       (match) => match[1] ?? match[2],
     )
     expect(
-      specifiers.filter((specifier) => !/^\.\/[a-z-]+$/.test(specifier!)),
+      specifiers.filter((specifier) => !/^\.\/[a-z-]+(\.json)?$/.test(specifier!)),
       name,
     ).toEqual([])
     expect(specifiers, name).not.toContain('./node')
