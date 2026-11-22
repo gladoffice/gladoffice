@@ -44,10 +44,12 @@
     {
       "glyph": "message-square-text",
       "title": "Comment, compare and measure",
-      "text": "The **Review** tab has highlight, underline, strikeout, squiggly, pinned comments with replies, text boxes, callouts, shapes, a pen and an eraser, and stamps such as Approved or Confidential, or your own from an image. **Compare documents** shows which pages of two PDFs differ. **Measure** gives distances, perimeters and areas at a scale you calibrate.",
+      "text": "The **Review** tab has highlight, underline, strikeout, squiggly, pinned comments with replies, text boxes, callouts, shapes, a pen and an eraser, and stamps such as Approved or Confidential, or your own from an image. **Compare documents** shows which pages of two PDFs differ; File › Version history… › **Compare with current** opens it on an earlier save of the same PDF. **Measure** gives distances, perimeters and areas at a scale you calibrate.",
       "src": [
         "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
         "apps/pdf/src/locales/en.json ribbon.review, review.customStamp, compare, measure",
+        "docs/spec/version-history.md › The dialog (Compare with current: PDF)",
+        "apps/pdf/tests/app/compare-version.test.ts PDF opens Compare with the version the shell hands it",
         "docs/spec/pdf-note-margin.md"
       ]
     },

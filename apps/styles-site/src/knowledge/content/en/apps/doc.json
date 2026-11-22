@@ -60,9 +60,11 @@
     {
       "glyph": "message-square-text",
       "title": "Comments, tracked changes and Compare",
-      "text": "Comment and reply, record edits with Track Changes, then accept or reject them one by one or all at once. Compare shows the differences with another document, paragraph by paragraph.",
+      "text": "Comment and reply, record edits with Track Changes, then accept or reject them one by one or all at once. Compare shows the differences with another document, paragraph by paragraph, or with an earlier save of this one: choose it in File › Version history… and press **Compare with current**.",
       "src": [
         "docs/spec/docs-review-ui.md",
+        "docs/spec/version-history.md › The dialog (Compare with current: Docs)",
+        "apps/docs/tests/compare-version.test.ts Docs compares a version the shell hands it without a picker",
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonTrackChanges, ribbonCompareTip"
       ]
     },

@@ -174,7 +174,7 @@ End to end (`e2e/web/version-history.spec.ts`, Chromium, in the batch E2E run):
 
 ## Knowledge site
 
-A line on the Knowledge hub (`apps/styles-site/src/knowledge/content/en/pages.json`, the
-apps page's list beside Commands and Settings) needs writing: File › Version history… keeps
-the last 20 saves of each document on this device. Its translations follow the Knowledge
-site's process; not written here.
+The Knowledge hub (`apps/styles-site/src/knowledge/content/en/pages.json`, "Working across the
+apps", after Commands) says what Version history… keeps and does, and the Document and PDF app
+pages name Compare with current in their compare cards (2026-11-22, English; the translations
+follow the Knowledge site's process, knowledge-site.md, Languages).
