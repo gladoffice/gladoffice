@@ -802,7 +802,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Form/survey builder (fillable PDF or exported web form, results as CSV into Sheets, no server) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] Translate a whole document with the user's own AI provider keeping the layout (Docs, Slides, Design) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] Data to video: a Sheets range into an animated chart film (bar race exists in motion) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
-- [ ] Accessibility checker for user documents (alt text, contrast, heading order, reading order) with one-click fixes and tagged PDF/UA export (owner, 2026-11-22: decide at the start of Beta whether and which to do)
+- [ ] Accessibility checker for user documents (alt text, contrast, heading order, reading order) with one-click fixes and tagged PDF/UA export, and keyboard (Tab) navigation of user documents: (1) exported websites and apps: the tab order follows the visual order, every link, button and form control is reachable without traps, a visible focus ring, a skip-to-content link; (2) PDFs: form-field tab order, and the tagged PDF/UA export sets the tab order from the structure; the app's own keyboard and accessibility pass is Alpha work, on feat/a11y-app (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] Presenter remote over the local network (phone scans a QR code; the desktop app serves) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] EPUB export from Docs (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 
