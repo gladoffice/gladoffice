@@ -26,7 +26,8 @@
  *   env <NAME>        says the value of the MCP server entry's env NAME ("unset" when absent)
  *   cwd               says the session's cwd
  *
- * Every message received is also appended as one JSON line to $FAKE_ACP_LOG when it is set.
+ * Every message received, and every MCP answer (prefixed `mcp< `), is also appended as one
+ * line to $FAKE_ACP_LOG when it is set.
  */
 import { spawn } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
@@ -252,6 +253,7 @@ async function callMcp(session, tool, input) {
     const waiting = new Map()
     let id = 0
     createInterface({ input: child.stdout }).on('line', (line) => {
+      if (log) appendFileSync(log, `mcp< ${line}\n`)
       try {
         const msg = JSON.parse(line)
         waiting.get(msg.id)?.(msg)

@@ -83,10 +83,11 @@ test('the AI panel runs a local agent through the extension and the agent edits 
       ),
     )
     await composer.press('Enter')
-    await expect(conversation).toContainText('Done.', { timeout: 90_000 })
     await expect(
       docs.locator('.ProseMirror p', { hasText: 'Written by the local agent.' }),
-    ).toBeVisible()
+    ).toBeVisible({ timeout: 90_000 })
+    // the run ends with the agent's own answer (the prompt's echo holds "say Done." too)
+    await expect(conversation.locator('p', { hasText: /^Done\.$/ })).toBeVisible()
     // the user's Send was the approval: the panel's own MCP server was never asked about
     await expect(page.locator('#bridge-dialog')).toBeHidden()
   } finally {

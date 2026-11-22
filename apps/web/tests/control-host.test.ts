@@ -411,3 +411,19 @@ it('the shell control opens bytes in a new background tab and refuses unknown ty
   ).toMatchObject({ ok: false, code: 'unsupported' })
   expect(f.files.fromFile).toHaveBeenCalledTimes(1)
 })
+
+it("a local agent's own run does not hold its tab against the agent's live tools", async () => {
+  handle = { undo: vi.fn(() => true) }
+  const tab = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const running = { snapshot: { status: 'running' } }
+  // the in-app agent's run holds the tab: an outside client waits (docs/spec/agent-rpc.md)
+  tab.agentSession = running as unknown as typeof tab.agentSession
+  expect(await control.call('undo', { tabId: tab.id })).toMatchObject({ ok: false, code: 'busy' })
+  // a local agent edits through these very tools (docs/spec/ai-acp.md, Runs and Undo)
+  tab.agentSession = { ...running, local: true } as unknown as typeof tab.agentSession
+  expect(await control.call('undo', { tabId: tab.id })).toEqual({
+    ok: true,
+    value: { changed: true },
+  })
+})

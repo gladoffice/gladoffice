@@ -191,6 +191,11 @@ kept for later Sends; New chat starts a new ACP session in the same process.
 - **Runs and Undo.** `snapshot.runs` stays empty: the agent's edits are runs of the
   bridge session, undone with the editor's Undo (or `tab_undo_run` by the agent). No
   extra UI says so (minimal UI); `undo` answers `unsupported`.
+  The session is marked `local`, so its run does not hold the tab: the workspace
+  control refuses an outside client's edits while the in-app agent converses in a tab
+  (`busy`), but not while a local agent does, since the agent edits through those very
+  tools (`a local agent's own run does not hold its tab against the agent's live tools`,
+  `apps/web/tests/control-host.test.ts`).
 - **The approval prompt.** The agent host sets `GLADOFFICE_LIVE_CLIENT` to
   `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`). From the
   moment a session starts its agent, the page bridge welcomes that name without asking,

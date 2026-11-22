@@ -209,6 +209,8 @@ describe('acp session', () => {
   it('acp session starts the agent only on Send and stops it on dispose', async () => {
     const host = nodeAgentHost()
     const { session } = await open('fake', host)
+    // marked, so its run does not hold the tab against its own live tools
+    expect(session.local).toBe(true)
     await session.inspect()
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(host.started).toHaveLength(0)

@@ -147,6 +147,11 @@ export interface AgentConfirmRequest {
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot
+  /**
+   * A local agent's session (docs/spec/ai-acp.md): it edits through the live tools, so its
+   * run does not hold the tab against them.
+   */
+  readonly local?: true
   subscribe(listener: (snapshot: AgentSessionSnapshot) => void): () => void
   inspect(options?: { selectionId?: string }): Promise<Reply<AgentContext>>
   send(input: AgentSessionSendInput): Promise<AgentSessionRunResult>

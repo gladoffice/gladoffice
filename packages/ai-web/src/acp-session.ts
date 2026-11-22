@@ -519,6 +519,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
   })
 
   return {
+    local: true,
     get snapshot() {
       return publish()
     },

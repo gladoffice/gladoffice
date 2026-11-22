@@ -75,6 +75,8 @@ const musicLibraryFiles = () =>
   ))
 
 const conversing = (tab: Tab) => {
+  // a local agent edits through these tools itself (docs/spec/ai-acp.md, Runs and Undo)
+  if (tab.agentSession?.local) return false
   const status = tab.agentSession?.snapshot.status
   return status === 'preparing' || status === 'running' || status === 'stopping'
 }
