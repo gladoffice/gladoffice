@@ -1155,7 +1155,16 @@ document opened from an asset (section 11):
   style of a still figure into one path puts that path where the style first appears, so a
   colour used low in the figure pulls the head's pieces of that colour down with it: the
   grandmother's near shoe is hair grey, so her hair went under her face and she looked bald
-  (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order. Templates
+  (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order
+  (figure round, owner, 2026-11-22): a shape joins the latest earlier shape of its paint
+  only when nothing painted after that shape overlaps it (their boxes, strokes included),
+  else it starts a new shape where it is; every element that is not a joinable shape keeps
+  its place (`mergeAllByStyle`, `packages/templates/tools/lib/merge-by-style.mjs`, plain
+  JavaScript without imports, which the video generators outside the repository use as it
+  is). Acceptance: `a style is never joined across a shape painted between its pieces that
+  covers one of them`, `pieces of one style join when nothing painted between them covers
+  the later one`, `a shape that cannot join keeps its place, as does every element that is
+  not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`). Templates
   are checked for the case that shows (`hairOrderProblems`,
   `packages/templates/tools/hair-order.ts`): each library asset group is matched piece by
   piece to the asset as the converter inserts it, by each piece's place in the group's box
