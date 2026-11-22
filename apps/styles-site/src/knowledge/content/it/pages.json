@@ -6,6 +6,67 @@
     "lead": "Cosa fa ogni app GladOffice, quali file apre e salva, cos'è un formato di file e come convertirlo in un altro.",
     "sections": [
       {
+        "h2": "Lavorare con app diverse",
+        "list": [
+          {
+            "text": "Apri un file con Ctrl+O (⌘O su Mac) o trascinalo in un punto qualsiasi della finestra. Si apre in una scheda separata nell’app corrispondente all’estensione. Se nascondi il titolo della Home, puoi fare lo stesso con il pulsante **+** dopo le schede."
+          },
+          {
+            "text": "Ctrl+K (⌘K) apre **Comandi**. Da lì puoi creare un documento di qualsiasi tipo, avviare una conversione in blocco, aprire e salvare file, cambiare scheda, tema e lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link; in Design apre i comandi specifici di Design."
+          },
+          {
+            "text": "Gli editor che elencano le scorciatoie (Documento, Foglio di calcolo, Presentazione, PDF, Design, Sito web e app, Video, Immagine, Vettoriale SVG e Musica e spartiti) hanno un pulsante **Scorciatoie da tastiera** nella barra inferiore, prima dei comandi dello zoom. Se esiste un tasto per aprire l’elenco, è indicato nel suggerimento: `?` o, nell’app Documento, Ctrl+/ (⌘/)."
+          },
+          {
+            "text": "Le scorciatoie dello zoom sono uguali nell’app PDF e negli editor con area di lavoro (Presentazione, Design, Sito web e app, Video, Immagine, Vettoriale SVG, Musica e spartiti): Ctrl+= ingrandisce, Ctrl+− riduce, Ctrl+0 adatta l’intera pagina o area di lavoro, Ctrl+Alt+0 adatta alla larghezza e Ctrl+Alt+1 mostra al 100%. Puoi agire anche con Ctrl+rotellina o avvicinando o allontanando due dita sul trackpad. Su Mac usa ⌘ al posto di Ctrl."
+          },
+          {
+            "text": "**Converti in blocco**, l’ultima scheda della Home, converte più file in una sola volta. Puoi scegliere lo stesso formato per tutti o un formato per ogni tipo."
+          },
+          {
+            "text": "Nella Home, sotto **Altri visualizzatori**, trovi i dieci visualizzatori e **Esadecimale**, che mostra qualsiasi file come sequenza di byte, a prescindere dal formato (**Apri un file in esadecimale**)."
+          },
+          {
+            "text": "Puoi nascondere o spostare le schede e le sezioni della Home. Trovi gli elementi nascosti nel menu **Nascosti**; per tornare alla disposizione iniziale scegli Impostazioni › **Ripristina la disposizione predefinita della Home**."
+          },
+          {
+            "text": "Le modifiche in **Impostazioni**, l’ingranaggio nella barra superiore, si applicano subito. **Il tuo nome** indica il nome usato nelle annotazioni PDF e nei commenti in Design e Presentazione. In **Movimento** puoi seguire il sistema o scegliere tra completo, ridotto e disattivato. Puoi anche scegliere se mostrare il titolo della Home e le descrizioni delle schede e, nel browser, se aprire i link in una nuova scheda con il tasto centrale."
+          },
+          {
+            "text": "In Impostazioni › **Backup**, **Esporta impostazioni** salva in un file le tue scelte, la disposizione della Home, il tema, la lingua e le preferenze di ogni editor. **Importa impostazioni…** le ripristina qui o su un altro dispositivo. Le chiavi dei fornitori di IA non vengono mai esportate. Nel browser puoi includere anche i documenti che vi sono salvati."
+          },
+          {
+            "text": "**Informazioni**, nella barra superiore, apre Stili, Guide, Licenze, Privacy e Informazioni su GladOffice in schede separate, così i file aperti restano al loro posto."
+          },
+          {
+            "text": "**Download e spazio di archiviazione** confronta l’app desktop con le installazioni completa e leggera dell’app web. Mostra lo spazio occupato dai file offline di GladOffice e offre **Cancella i download offline**. Nell’app desktop il pulsante apre **Aggiornamenti e spazio di archiviazione**."
+          },
+          {
+            "text": "Se lo schermo è largo 650 px o meno, i pulsanti della barra superiore si raccolgono nel pulsante **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Modelli di IA integrati",
+        "paragraphs": [
+          "Alcuni strumenti eseguono un modello di IA sul tuo dispositivo. Nel browser ogni modello viene scaricato una sola volta dal sito di GladOffice al primo utilizzo dello strumento e da quel momento funziona anche offline. Nell’app desktop i modelli sono già inclusi. Non serve un fornitore di IA: sono funzioni separate dall’assistente IA."
+        ],
+        "list": [
+          {
+            "text": "**Rimuovi sfondo** scontorna il soggetto di un’immagine nell’[app Immagine](apps/image) e nelle app Documento, Foglio di calcolo, Presentazione, Design e PDF."
+          },
+          {
+            "text": "L’opzione **IA** di Riempimento in base al contenuto e del pennello correttivo al volo nell’[app Immagine](apps/image) rimuove un oggetto o un’imperfezione."
+          },
+          {
+            "text": "Il riconoscimento del testo (OCR) trova il testo in una scansione: usa **Riconosci testo** nell’[app PDF](apps/pdf) o **Riconosci testo (OCR)** nell’[app Immagine](apps/image)."
+          },
+          {
+            "text": "La sintesi vocale legge il tuo testo in cinese e in inglese. Usa **Inserisci parlato…** nell’[app Audio](apps/audio) o **Genera narrazione da testo…** sulla traccia Voce in [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Come sono scritte queste pagine",
         "paragraphs": [
           "Ogni pagina descrive ciò che GladOffice fa oggi. Le funzioni previste sono indicate come **in arrivo**. L'elenco dei file aperti da ogni app proviene dall'app stessa, così le pagine e l'app concordano.",

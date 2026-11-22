@@ -153,7 +153,7 @@ export const nl = {
   dlgSlicerRemove: 'Slicer verwijderen (alle leden herstellen)',
   dlgTimelineInsertTitle: 'Tijdlijn invoegen',
   dlgTimelinePickNote:
-    'Kies een datumveld; klikken op maanden (Shift+klik om het bereik uit te breiden) filtert de draaitabel op datumbereik.',
+    'Kies een datumveld. Klik op maanden (⇧-klik om het bereik uit te breiden) om de draaitabel op een datumbereik te filteren.',
   dlgTimelineAria: 'Tijdlijn {name}',
   dlgTimelineClear: 'Filter wissen (alles tonen)',
   dlgTimelineRemove: 'Tijdlijn verwijderen (alle leden herstellen)',

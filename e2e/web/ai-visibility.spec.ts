@@ -9,7 +9,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-// Any visible control whose label mentions AI, in English UI text.
+// Any visible control whose label mentions AI, in English UI text: its own label and its
+// rendered text (innerText), so a labelled group or tab panel (command search's places)
+// does not count the hidden AI controls inside it.
 async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
   return frame.locator('html').evaluate(() => {
     const ai = /(^|[^A-Za-z])AI([^A-Za-z]|$)|Copilot/
@@ -22,7 +24,7 @@ async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
       const label = [
         element.getAttribute('aria-label'),
         element.getAttribute('data-tip'),
-        element.textContent,
+        (element as HTMLElement).innerText,
       ]
         .filter(Boolean)
         .join(' ')

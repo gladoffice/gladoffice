@@ -332,8 +332,10 @@ export default {
   safariKeepsCopies:
     'Safariは未保存のコピーを7日間保持します。長期保存にはアプリをインストールしてください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
-  updateReady: 'GladOfficeのアップデートがあります。',
-  newVersionReload: '新しいバージョンがあります。続行するには再読み込みしてください。',
+  updateReady:
+    'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
+  newVersionReload:
+    'GladOfficeの新しいバージョンが利用できます。続行するには再読み込みしてください。',
   reload: '再読み込み',
   reloadConfirm:
     '未保存の変更があるファイルがあります。再読み込みする前に保存してください。それでも再読み込みしますか？',
@@ -512,7 +514,7 @@ export default {
   installStorageUsed: '使用中：約{size}',
   installStorageApp: 'アプリとエディター',
   installStorageContent: 'テンプレート、画像、フォント',
-  installStorageTools: 'ツール用ファイル（旧形式、OCR、背景削除、AI塗りつぶし）',
+  installStorageTools: 'ツール用ファイル（旧形式、OCR、背景削除、AI塗りつぶし、音声合成）',
   installStoragePart: '{name}：約{size}',
   installClearOffline: 'オフライン用ダウンロードを消去',
   installClearOfflineWithSize: 'オフライン用ダウンロードを消去（約{size}）',

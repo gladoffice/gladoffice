@@ -326,8 +326,8 @@ export default {
     'ไฟล์ที่กู้คืนจากการกู้คืนในเครื่อง: {n} บันทึกสำเนาไว้เพื่อเก็บงานของคุณนอกเบราว์เซอร์นี้',
   safariKeepsCopies: 'Safari เก็บสำเนาที่ยังไม่บันทึกไว้ 7 วัน ติดตั้งแอปเพื่อเก็บไว้ต่อไป',
   restoreTabsFailed: 'กู้คืนแท็บที่เปิดอยู่ไม่ได้: {error}',
-  updateReady: 'การอัปเดต GladOffice พร้อมแล้ว',
-  newVersionReload: 'มีเวอร์ชันใหม่ โปรดโหลดใหม่เพื่อดำเนินการต่อ',
+  updateReady: 'GladOffice มีเวอร์ชันใหม่พร้อมใช้งาน. โปรดโหลดใหม่เพื่อใช้เวอร์ชันนี้',
+  newVersionReload: 'GladOffice มีเวอร์ชันใหม่พร้อมใช้งาน. โปรดโหลดใหม่เพื่อดำเนินการต่อ',
   reload: 'โหลดใหม่',
   reloadConfirm:
     'บางไฟล์มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกงานก่อนโหลดใหม่ ต้องการโหลดใหม่อยู่ดีหรือไม่?',
@@ -502,7 +502,8 @@ export default {
   installStorageUsed: 'ใช้ไปประมาณ {size}',
   installStorageApp: 'แอปและโปรแกรมแก้ไข',
   installStorageContent: 'เทมเพลต รูปภาพ และแบบอักษร',
-  installStorageTools: 'ไฟล์เครื่องมือ (รูปแบบไฟล์เก่า, OCR, การลบพื้นหลัง, การเติมด้วย AI)',
+  installStorageTools:
+    'ไฟล์เครื่องมือ (รูปแบบไฟล์เก่า, OCR, การลบพื้นหลัง, การเติมด้วย AI, การสังเคราะห์เสียงพูด)',
   installStoragePart: '{name}: ประมาณ {size}',
   installClearOffline: 'ล้างการดาวน์โหลดออฟไลน์',
   installClearOfflineWithSize: 'ล้างการดาวน์โหลดออฟไลน์ (ประมาณ {size})',

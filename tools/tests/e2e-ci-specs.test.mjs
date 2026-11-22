@@ -12,6 +12,7 @@ import {
   SLOW,
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
+import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
@@ -19,6 +20,10 @@ const globs = (specs) => specs.map((spec) => `**/${spec}`)
 /** a job's text: from its `  name:` line to the next job */
 const job = (text, name) =>
   text.split(new RegExp(`^ {2}${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\S/m)[0] ?? ''
+/** the release suites' jobs, which full.yml, release-lite.yml and release-sites.yml call */
+const suite = () => workflow('release-suite.yml')
+/** a job's `fromJSON(inputs.level == 'full' && '[…]' || '[…]')` matrix: [full, lite] */
+const levelMatrix = (text) => [...text.matchAll(/'(\[[^']*\])'/g)].map((m) => JSON.parse(m[1]))
 
 test('every spec the CI runs leave out exists', () => {
   for (const spec of [
@@ -84,10 +89,33 @@ test('the push workflow runs set push on Chromium in as many shards as its matri
   assert.match(web, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ env\.SHARDS \}\}/)
 })
 
-test('the full workflow runs set full in its shards and every server spec in the harness job', () => {
-  const full = workflow('full.yml')
-  assert.match(full, /schedule:\s+(#.*\s+)?- cron:/)
-  assert.match(full, /workflow_dispatch:/)
+test('no workflow runs on a schedule: the release suites are started by hand and share one reusable workflow', () => {
+  for (const name of readdirSync(new URL('.github/workflows/', repo)))
+    assert.doesNotMatch(workflow(name), /^\s*schedule:|cron:/m, name)
+  for (const [name, level] of [
+    ['full.yml', 'full'],
+    ['release-lite.yml', 'lite'],
+    ['release-sites.yml', 'sites'],
+  ]) {
+    const text = workflow(name)
+    assert.match(text, /^on:\s+workflow_dispatch:/m, name)
+    assert.doesNotMatch(text, /^\s+(push|pull_request|release|workflow_run):/m, name)
+    assert.match(text, /uses: \.\/\.github\/workflows\/release-suite\.yml/, name)
+    assert.match(text, new RegExp(`level: ${level}$`, 'm'), name)
+    // the suite's jobs live in release-suite.yml alone
+    assert.doesNotMatch(text, /runs-on:/, name)
+  }
+  assert.match(suite(), /^on:\s+workflow_call:/m)
+  // record-visual-baselines reaches the visual diff from both suites that run it
+  for (const name of ['full.yml', 'release-lite.yml'])
+    assert.match(
+      workflow(name),
+      /record-visual-baselines: \$\{\{ inputs\.record-visual-baselines \}\}/,
+    )
+})
+
+test('the full suite runs set full in its shards and every server spec in the harness job', () => {
+  const full = suite()
   assert.equal(full.match(/GLADOFFICE_E2E_SET: full/g)?.length, 2)
   for (const [name, count] of [
     ['LINUX_SHARDS', 8],
@@ -108,7 +136,7 @@ test('the full workflow runs set full in its shards and every server spec in the
   // the load-sensitive ones, which run alone in their own job
   for (const spec of [...NEEDS_PICTURES, ...SLOW].filter((spec) => !LOAD_SENSITIVE.includes(spec)))
     assert.ok(!ignoredSpecs('full').includes(`**/${spec}`), spec)
-  // the visual-diff harness has its own job, against baselines the full tier keeps
+  // the visual-diff harness has its own job, against baselines the suites keep
   const visual = job(full, 'visual-diff')
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
@@ -125,15 +153,18 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
     assert.ok(!NEEDS_SERVERS.includes(spec) && !NEEDS_BASELINES.includes(spec), spec)
   }
   assert.equal(new Set(ignoredSpecs('push')).size, ignoredSpecs('push').length)
-  const full = workflow('full.yml')
-  const serial = job(full, 'load-sensitive')
+  const serial = job(suite(), 'load-sensitive')
   // after the parallel shards, even when one failed
   assert.match(serial, /^ {4}needs: \[linux, other-os\]$/m)
-  assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m)
-  // every system and browser the shards cover, each in its own job
-  for (const os of ['ubuntu-latest', 'macos-latest', 'windows-latest'])
-    for (const browser of ['chromium', 'firefox', 'webkit'])
-      assert.match(serial, new RegExp(`os: ${os}, name: \\w+, browser: ${browser} \\}`))
+  assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) && inputs\.level != 'sites' \}\}$/m)
+  // full: every system and browser the shards cover, each in its own job
+  const [full] = levelMatrix(serial)
+  assert.deepEqual(
+    full.map((t) => `${t.os} ${t.browser}`),
+    ['ubuntu-latest', 'macos-latest', 'windows-latest'].flatMap((os) =>
+      ['chromium', 'firefox', 'webkit'].map((browser) => `${os} ${browser}`),
+    ),
+  )
   // without a set, one worker, no shard, the named spec files only
   assert.doesNotMatch(serial, /GLADOFFICE_E2E_SET|--shard/)
   assert.match(serial, /--project=\$\{\{ matrix\.target\.browser \}\}/)
@@ -141,8 +172,73 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   for (const spec of LOAD_SENSITIVE) assert.match(serial, new RegExp(`e2e/web/${spec}`))
 })
 
-test('the full workflow runs the UI sweep against the served build and keeps its report', () => {
-  const sweep = job(workflow('full.yml'), 'ui-sweep')
+test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and the load-sensitive specs on Linux only', () => {
+  const text = suite()
+  assert.match(job(text, 'linux'), /browser: \[chromium, firefox, webkit\]/)
+  const [fullOs, liteOs] = levelMatrix(job(text, 'other-os'))
+  assert.equal(fullOs.length, 6)
+  assert.deepEqual(
+    liteOs.map((t) => `${t.name} ${t.browser}`),
+    ['macos webkit', 'windows chromium'],
+  )
+  const [, liteSerial] = levelMatrix(job(text, 'load-sensitive'))
+  assert.deepEqual(
+    liteSerial.map((t) => `${t.name} ${t.browser}`),
+    ['linux chromium', 'linux firefox', 'linux webkit'],
+  )
+  // the condition picks the first list for full only
+  for (const name of ['other-os', 'load-sensitive'])
+    assert.match(job(text, name), /fromJSON\(inputs\.level == 'full' && '\[/, name)
+})
+
+test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites run in every level, and the sites level runs nothing else', () => {
+  const text = suite()
+  const jobs = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
+  for (const name of ['ui-sweep', 'lighthouse', 'a11y'])
+    assert.match(job(text, name), /^ {4}if: inputs\.level == 'full'$/m, name)
+  assert.doesNotMatch(job(text, 'sites'), /^ {4}if:/m)
+  // every other job is off for the sites level, by its own condition or through build
+  for (const name of jobs.filter((n) => !['sites', 'notify'].includes(n))) {
+    const body = job(text, name)
+    assert.ok(
+      /inputs\.level (!= 'sites'|== 'full')/.test(body.split('runs-on:')[0]) ||
+        /^ {4}needs: build$/m.test(body),
+      name,
+    )
+  }
+  // the sites job builds and tests both sites, Lighthouse on their pages but in lite
+  const sites = job(text, 'sites')
+  assert.match(sites, /bun run build:styles-site/)
+  assert.match(sites, /build-knowledge\.mjs --local-assets/)
+  assert.match(sites, /-c e2e\/styles-site\/playwright\.config\.ts/)
+  assert.match(sites, /-c e2e\/styles-site\/knowledge\.config\.ts/)
+  assert.match(sites, /if: \$\{\{ !cancelled\(\) && inputs\.level != 'lite' \}\}/)
+  assert.equal(sites.match(/lighthouse-pages\.mjs .*--runs 3/g)?.length, 2)
+})
+
+test('the full suite holds Lighthouse to 95 on every page in four categories over three runs, and runs the axe-core scan when the commit has it', () => {
+  const lighthouse = job(suite(), 'lighthouse')
+  assert.match(
+    lighthouse,
+    /node tools\/lighthouse-pages\.mjs http:\/\/127\.0\.0\.1:4174 --runs 3 --out lighthouse/,
+  )
+  assert.doesNotMatch(lighthouse, /--only|--presets/)
+  assert.match(lighthouse, /check-web-performance\.mjs/)
+  // Alpha: performance is report-only in the app's and the sites' Lighthouse (owner,
+  // 2026-11-22); Beta removes the flag to restore the performance gate
+  assert.match(lighthouse, /--perf-report-only/)
+  const sites = job(suite(), 'sites')
+  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 2)
+  assert.match(lighthouse, /exit "\$status"/)
+  const a11y = job(suite(), 'a11y')
+  assert.match(a11y, /scripts\['check:a11y'\]/)
+  assert.match(a11y, /::warning::.*axe-core scan was skipped/)
+  assert.match(a11y, /bun run check:a11y/)
+  assert.match(a11y, /GLADOFFICE_A11Y_REPORT:/)
+})
+
+test('the full suite runs the UI sweep against the served build and keeps its report', () => {
+  const sweep = job(suite(), 'ui-sweep')
   assert.match(sweep, /bun run sweep:ui/)
   assert.match(sweep, /GLADOFFICE_SWEEP_OUT: ui-sweep/)
   assert.match(sweep, /GLADOFFICE_TEST_URL: http:\/\/127\.0\.0\.1:4174/)
@@ -150,18 +246,22 @@ test('the full workflow runs the UI sweep against the served build and keeps its
   assert.match(sweep, /path: ui-sweep/)
 })
 
-test('a failed full run opens or updates one issue, and only that job may write issues', () => {
-  const full = workflow('full.yml')
+test('a failed release suite opens or updates one issue per level, and only that job may write issues', () => {
+  const full = suite()
   assert.match(full, /^permissions:\s+contents: read\s*$/m)
   assert.equal(full.match(/issues: write/g)?.length, 1)
+  // each caller grants it once, for the suite's notify job
+  for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
+    assert.equal(workflow(name).match(/issues: write/g)?.length, 1, name)
   const notify = job(full, 'notify')
+  assert.match(notify, /TITLE: Release suite \(\$\{\{ inputs\.level \}\}\) failing/)
   assert.match(notify, /issues: write/)
   assert.match(notify, /if: \$\{\{ failure\(\) \}\}/)
   assert.match(notify, /gh issue list --label "\$LABEL" --state open/)
   assert.match(notify, /gh issue comment/)
   assert.match(notify, /gh issue create --title "\$TITLE" --label "\$LABEL"/)
   // it waits for every other job
-  const others = [...full.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z-]+):\s*$/gm)]
+  const others = [...full.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)]
     .map((m) => m[1])
     .filter((name) => name !== 'notify')
   for (const name of others) assert.match(notify.split('runs-on:')[0], new RegExp(`\\b${name}\\b`))
@@ -187,12 +287,12 @@ test('no work runs twice across the push tier, and nothing slow is left in it', 
   assert.match(ci, /- name: Test Music MP3 wrapper\s+if: matrix\.shard == 1/)
   assert.match(ci, /- name: Sheets compatibility gate\s+if: matrix\.shard == 1/)
   assert.equal(all.match(/bun run build:web/g)?.length, 1)
-  assert.equal(workflow('full.yml').match(/cross-platform|e2e-nightly/g), null)
+  assert.equal(suite().match(/cross-platform|e2e-nightly/g), null)
   assert.ok(!existsSync(new URL('.github/workflows/cross-platform.yml', repo)))
   assert.ok(!existsSync(new URL('.github/workflows/e2e-nightly.yml', repo)))
 })
 
-test('*.nightly.spec.ts files run in the full tier only, never on push', () => {
+test('*.nightly.spec.ts files run in the release suites only, never on push', () => {
   assert.deepEqual(NIGHTLY, ['**/*.nightly.spec.ts'])
   assert.ok(ignoredSpecs('push').includes('**/*.nightly.spec.ts'))
   assert.ok(!ignoredSpecs('full').some((glob) => glob.includes('nightly')))
@@ -211,4 +311,19 @@ test('*.nightly.spec.ts files run in the full tier only, never on push', () => {
 test('the push tier checks the feature coverage map', () => {
   const checks = job(workflow('ci.yml'), 'checks')
   assert.match(checks, /^\s+run: bun run check:coverage-map$/m)
+})
+
+test('the picture-site mode serves every picture site up to the one new pictures go to', () => {
+  const mode = suite().split('- mode: picture-site')[1]?.split('- mode:')[0] ?? ''
+  const sites = NEW_PICTURE_SITE + 1
+  for (const name of ['GLADOFFICE_IMAGES_URL', 'GLADOFFICE_TEST_IMAGES_URL']) {
+    const urls = new RegExp(`${name}=(\\S+)`).exec(mode)?.[1].split(',') ?? []
+    assert.equal(urls.length, sites, name)
+  }
+  for (let n = 0; n < sites; n++)
+    assert.match(
+      mode,
+      new RegExp(`serve-static\\.mjs dist-img${n || ''} \\d`),
+      `dist-img${n || ''}`,
+    )
 })

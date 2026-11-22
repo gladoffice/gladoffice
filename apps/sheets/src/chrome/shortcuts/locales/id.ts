@@ -57,5 +57,5 @@ export default {
   scTime: 'Waktu saat ini',
   scNote: 'Catatan',
   scSheet: 'Lembar baru',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'Cari perintah',
 } satisfies Record<keyof typeof en, string>

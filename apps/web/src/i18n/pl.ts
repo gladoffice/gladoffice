@@ -331,8 +331,8 @@ export default {
   safariKeepsCopies:
     'Safari przechowuje niezapisane kopie przez 7 dni; zainstaluj aplikację, aby je zachować.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
-  updateReady: 'Aktualizacja GladOffice jest gotowa.',
-  newVersionReload: 'Dostępna jest nowa wersja. Wczytaj ponownie, aby kontynuować.',
+  updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
+  newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',
   reloadConfirm:
     'Niektóre pliki mają niezapisane zmiany. Zapisz swoją pracę przed ponownym wczytaniem. Wczytać ponownie mimo to?',
@@ -514,7 +514,7 @@ export default {
   installStorageApp: 'Aplikacja i edytory',
   installStorageContent: 'Szablony, obrazy i czcionki',
   installStorageTools:
-    'Pliki narzędzi (starsze formaty, OCR, usuwanie tła, wypełnianie z użyciem AI)',
+    'Pliki narzędzi (starsze formaty, OCR, usuwanie tła, wypełnianie z użyciem AI, synteza mowy)',
   installStoragePart: '{name}: ok. {size}',
   installClearOffline: 'Wyczyść pobrane pliki offline',
   installClearOfflineWithSize: 'Wyczyść pobrane pliki offline (około {size})',

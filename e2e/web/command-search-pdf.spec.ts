@@ -2,12 +2,12 @@
 // Search commands in the PDF editor (docs/spec/command-search.md): the button and the key
 // open it, Enter shows a ribbon menu row on its tab without running it, Run (Shift+Enter)
 // runs a command and Undo takes it back, and a colour picker offers no Run.
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
-async function open(page: Page): Promise<Locator> {
+async function open(page: Page): Promise<FrameLocator> {
   await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
@@ -18,11 +18,11 @@ async function open(page: Page): Promise<Locator> {
 }
 
 const searchKey = process.platform === 'darwin' ? 'Control+Meta+U' : 'Alt+Q'
-const field = (root: Locator) =>
+const field = (root: FrameLocator) =>
   root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
-const row = (root: Locator, name: string) =>
+const row = (root: FrameLocator, name: string) =>
   root.locator('.gladoffice-command-search-list [role="option"]').filter({ hasText: name }).first()
-const pageBox = async (root: Locator) => {
+const pageBox = async (root: FrameLocator) => {
   const box = (await root.locator('[data-testid="page-0"]').boundingBox())!
   return box.width > box.height ? 'landscape' : 'portrait'
 }

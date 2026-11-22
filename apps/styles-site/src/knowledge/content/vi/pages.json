@@ -6,6 +6,67 @@
     "lead": "Từng ứng dụng GladOffice làm được gì, mở và lưu những tệp nào, định dạng tệp là gì và cách chuyển từ định dạng này sang định dạng khác.",
     "sections": [
       {
+        "h2": "Làm việc với nhiều ứng dụng",
+        "list": [
+          {
+            "text": "Mở tệp bằng Ctrl+O (⌘O trên Mac) hoặc thả tệp vào bất kỳ đâu trong cửa sổ. Tệp mở trong thẻ riêng của ứng dụng phù hợp với phần mở rộng của tệp. Khi bạn ẩn tiêu đề trang chủ, nút **+** sau các thẻ cũng mở tệp theo cách đó."
+          },
+          {
+            "text": "Ctrl+K (⌘K) mở menu **Lệnh** để tạo tài liệu thuộc từng loại, chuyển đổi hàng loạt, mở, lưu, đổi thẻ, đổi giao diện và đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp này mở các lệnh riêng của ứng dụng đó."
+          },
+          {
+            "text": "Các trình chỉnh sửa có danh sách phím tắt (Tài liệu, Bảng tính, Bản trình bày, PDF, Thiết kế, Trang web và ứng dụng, Video, Ảnh, Đồ họa vectơ SVG và Nhạc và bản nhạc) có nút **Phím tắt** trên thanh dưới cùng, ngay trước các nút thu phóng. Chú thích khi trỏ vào nút cho biết phím mở danh sách nếu có: `?`, hoặc Ctrl+/ (⌘/) trong ứng dụng Tài liệu."
+          },
+          {
+            "text": "Ứng dụng PDF và các trình chỉnh sửa có khung vẽ (Bản trình bày, Thiết kế, Trang web và ứng dụng, Video, Ảnh, Đồ họa vectơ SVG, Nhạc và bản nhạc) dùng chung các phím thu phóng. Ctrl+= phóng to, Ctrl+− thu nhỏ, Ctrl+0 cho vừa cả trang hoặc khung vẽ, Ctrl+Alt+0 cho vừa chiều rộng, còn Ctrl+Alt+1 hiển thị ở mức 100%. Bạn cũng có thể dùng Ctrl cùng con lăn hoặc chụm ngón tay trên bàn di chuột. Trên Mac, dùng ⌘ thay cho Ctrl."
+          },
+          {
+            "text": "**Chuyển đổi hàng loạt**, thẻ cuối cùng trên trang chủ, chuyển đổi nhiều tệp cùng lúc sang cùng một định dạng hoặc định dạng riêng cho từng loại tệp."
+          },
+          {
+            "text": "**Trình xem khác** trên trang chủ liệt kê mười trình xem và **Hex**, công cụ hiển thị các byte của bất kỳ tệp nào, bất kể loại tệp (**Mở tệp ở dạng thập lục phân**)."
+          },
+          {
+            "text": "Bạn có thể ẩn hoặc di chuyển từng thẻ và từng mục trên trang chủ. Các mục đã ẩn nằm trong menu **Đã ẩn**. Cài đặt › **Khôi phục bố cục trang chủ mặc định** đưa bố cục về như khi bạn mở lần đầu."
+          },
+          {
+            "text": "**Cài đặt**, biểu tượng bánh răng trên thanh trên cùng, chứa các tùy chọn áp dụng ngay: **Tên của bạn** dùng cho chú thích PDF và bình luận trong Thiết kế và Bản trình bày; **Hiệu ứng chuyển động** (theo hệ thống, đầy đủ, giảm hoặc tắt); hiện hoặc ẩn tiêu đề và mô tả thẻ trên trang chủ; và trong trình duyệt, nhấp nút chuột giữa có mở liên kết trong thẻ trình duyệt mới hay không."
+          },
+          {
+            "text": "Trong Cài đặt › **Sao lưu**, lệnh **Xuất cài đặt** ghi các lựa chọn, bố cục trang chủ, giao diện, ngôn ngữ và tùy chọn của từng trình chỉnh sửa vào một tệp. **Nhập cài đặt…** khôi phục chúng ở đây hoặc trên thiết bị khác. Khóa của nhà cung cấp AI không bao giờ được xuất. Trong trình duyệt, tệp xuất cũng có thể chứa tài liệu lưu trong trình duyệt đó."
+          },
+          {
+            "text": "**Thông tin** trên thanh trên cùng dẫn đến các trang Kiểu, Kiến thức, Giấy phép, Quyền riêng tư và Giới thiệu. Mỗi trang mở trong một thẻ mới, nên các tệp đang mở không bị đóng."
+          },
+          {
+            "text": "**Tải xuống và lưu trữ** so sánh ứng dụng máy tính với bản cài đầy đủ và bản cài nhẹ của ứng dụng web, đồng thời cho biết tệp ngoại tuyến của GladOffice chiếm bao nhiêu chỗ. Bạn có thể chọn **Xóa tệp tải xuống để dùng ngoại tuyến**. Trong ứng dụng máy tính, nút này mở **Cập nhật và lưu trữ**."
+          },
+          {
+            "text": "Trên màn hình rộng tối đa 650 px, các nút trên thanh trên cùng được gom vào nút **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Mô hình AI tích hợp",
+        "paragraphs": [
+          "Một số công cụ chạy mô hình AI ngay trên thiết bị của bạn. Trong trình duyệt, mỗi mô hình được tải một lần từ trang web của GladOffice khi bạn dùng công cụ lần đầu, rồi hoạt động ngoại tuyến. Ứng dụng máy tính đã tích hợp sẵn chúng. Các mô hình này không cần nhà cung cấp AI và hoạt động độc lập với trợ lý AI."
+        ],
+        "list": [
+          {
+            "text": "**Xóa nền** tách chủ thể khỏi ảnh trong [ứng dụng Ảnh](apps/image) và trên ảnh trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế và PDF."
+          },
+          {
+            "text": "Tùy chọn **AI** của Tô theo nội dung và Cọ chữa lành điểm trong [ứng dụng Ảnh](apps/image) xóa vật thể hoặc khuyết điểm."
+          },
+          {
+            "text": "Nhận dạng văn bản (OCR) tìm chữ trong bản quét. Chọn **Nhận dạng văn bản** trong [ứng dụng PDF](apps/pdf) hoặc **Nhận dạng văn bản (OCR)** trong [ứng dụng Ảnh](apps/image)."
+          },
+          {
+            "text": "Tổng hợp giọng nói đọc thành tiếng văn bản tiếng Trung hoặc tiếng Anh: chọn **Chèn giọng nói…** trong [ứng dụng Âm thanh](apps/audio), hoặc **Tạo lời thuyết minh từ văn bản…** trên rãnh Giọng nói của [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Cách biên soạn các trang này",
         "paragraphs": [
           "Mỗi trang mô tả những gì GladOffice làm được hiện nay. Tính năng dự kiến được đánh dấu **sắp có**. Thông tin ứng dụng nào mở tệp nào lấy từ chính ứng dụng, nên các trang này khớp với ứng dụng.",

@@ -95,7 +95,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 - Every other test mode: the template, font and picture sites, sparse builds, CI shards, the
   render harness, and WebKit and `xmllint` on this Linux box are in
   [`docs/testing/e2e.md`](docs/testing/e2e.md).
-- CI tiers (the push gate, the nightly full suite, the release gate), what runs where and how to run each tier locally: [docs/testing/ci.md](docs/testing/ci.md).
+- CI tiers (the push gate, the release suites started by hand, the release gate), what runs where and how to run each tier locally: [docs/testing/ci.md](docs/testing/ci.md); the release runbook: [docs/RELEASE.md](docs/RELEASE.md).
 - Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.

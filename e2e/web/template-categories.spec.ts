@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
-import { galleryEntries } from '../../apps/web/src/template-counts'
+import { EDITOR_ENTRY, galleryEntries, homeChips } from '../../apps/web/src/template-counts'
 import { editor, fallbackFileApis, featureVideo, repoRoot } from './helpers'
 
 const summary = JSON.parse(
@@ -41,8 +41,11 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   await fallbackFileApis(page)
   await page.goto('/')
   const home = page.locator('.templates-section')
+  // the chips, with Video after Mobile App while Video is on (shell.md, Home strip)
   await expect(home.locator('.artboard-scroll:not([data-strip-row]) > a')).toHaveText(
-    labels(ordered(SHELF_CATEGORIES)),
+    homeChips(ordered(SHELF_CATEGORIES), featureVideo).map((id) =>
+      id === EDITOR_ENTRY.movie ? EDITOR_NAMES.movie! : labels([id])[0]!,
+    ),
   )
   await home.getByRole('link', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Hebrew aliases of the code command search (docs/spec/command-search.md, Search quality):
+// what people type when they do not know our name, keyed by command id.
+export default {
+  'toolbar.find': 'חיפוש טקסט, חיפוש והחלפה, איתור מילה',
+  'toolbar.wrap': 'גלישת שורות, שבירת שורות אוטומטית, גלישת טקסט',
+  'toolbar.checkSpelling': 'בדיקת איות, בדיקת כתיב, איתור שגיאות כתיב',
+  'toolbar.preview': 'תצוגה מקדימה חיה, תצוגת פלט, פיצול תצוגה',
+  'toolbar.syntax.plain': 'טקסט פשוט, ללא הדגשת תחביר, txt',
+  'toolbar.syntax.markdown': 'קובץ Markdown, md, README',
+  'toolbar.syntax.html': 'דף אינטרנט, קוד HTML, htm',
+  'toolbar.syntax.css': 'גיליון סגנונות, קובץ CSS, כללי עיצוב CSS',
+  'toolbar.syntax.javascript': 'קוד JavaScript, JS, Node.js, ECMAScript',
+  'toolbar.syntax.typescript': 'קוד TypeScript, ts, tsx',
+  'toolbar.syntax.yaml': 'קובץ הגדרות YAML, yml',
+  'toolbar.syntax.python': 'סקריפט Python, py',
+  'toolbar.syntax.batch': 'קובץ אצווה, סקריפט אצווה, bat, cmd',
+  'toolbar.syntax.cpp': 'קוד C++, cxx, hpp',
+  'toolbar.syntax.csharp': 'קוד C#, סי שארפ, cs, .NET',
+  'toolbar.syntax.go': 'קוד Go, golang',
+  'toolbar.syntax.latex': 'עימוד LaTeX, קובץ TeX',
+  'toolbar.syntax.powershell': 'סקריפט PowerShell, ps1, pwsh',
+  'toolbar.syntax.ruby': 'סקריפט Ruby, rb',
+  'toolbar.syntax.rust': 'קוד Rust, rs',
+  'status.encoding': 'קידוד תווים, ערכת תווים, UTF-8, GBK, Shift JIS, BOM, שינוי קידוד',
+  'status.lineEnding': 'סוף שורה, ירידת שורה, EOL, CRLF, LF, סיומות שורה של Windows',
+  'shortcut.gotoLine': 'מעבר לשורה, מספר שורה, קפיצה לשורה',
+  'file.exportWord': 'ייצוא ל־Word, המרה למסמך Word, docx',
+  'file.exportEpub': 'ייצוא ספר אלקטרוני, ספר דיגיטלי, המרה ל־EPUB',
+  'file.print': 'שליחה להדפסה, מדפסת, הדפסת מסמך',
+}

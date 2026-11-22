@@ -1036,6 +1036,7 @@
   "apps/svg/src/i18n|color.alpha": ["zh", "fr", "de", "vi"],
   "apps/svg/src/i18n|color.angle": ["fr"],
   "apps/svg/src/i18n|color.edit": ["id", "ms"],
+  "apps/svg/src/i18n|color.field": ["es"],
   "apps/svg/src/i18n|color.gradient": ["pl", "vi"],
   "apps/svg/src/i18n|color.hex": [
     "ko",
@@ -2018,6 +2019,7 @@
   "packages/artboard/src/i18n/locales|pages": ["fr"],
   "packages/artboard/src/i18n/locales|Pages": ["fr"],
   "packages/artboard/src/i18n/locales|Pen": ["nl", "ms"],
+  "packages/artboard/src/i18n/locales|Pen (⌘P)": ["nl", "ms"],
   "packages/artboard/src/i18n/locales|Pen (Ctrl+P)": ["nl", "ms"],
   "packages/artboard/src/i18n/locales|Pentagon": ["ms"],
   "packages/artboard/src/i18n/locales|Perspective": ["fr"],

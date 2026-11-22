@@ -25,5 +25,5 @@ export default {
   scMerge: 'รวมกล่องข้อความที่เลือก',
   scDeleteText: 'ลบข้อความหรือรูปภาพที่เลือก',
   scLeave: 'ยกเลิกการเลือกหรือออกจากโหมดแก้ไขข้อความ',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'ค้นหาคำสั่ง',
 } satisfies Record<keyof typeof en, string>;

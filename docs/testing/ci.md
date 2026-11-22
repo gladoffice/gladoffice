@@ -2,16 +2,25 @@
 
 # CI tiers
 
-CI runs in three tiers (lead decision, 2026-11-17; `docs/spec/quality.md` › CI holds the
-rules). The push tier is the merge gate and stays fast; everything slower runs in the full
-tier, nightly; a release reruns nothing and instead checks that both tiers passed on its
-commit. Locally, `bun run test:affected` stays the check before a commit.
+CI has a push tier and three release suites (owner decision, 2026-11-22, replacing the
+nightly full tier of 2026-11-17; `docs/spec/quality.md` › CI holds the rules). The push tier
+is the merge gate and stays fast. Everything slower runs in a release suite, started by hand
+only, early, before a release: nothing runs on a schedule, and no tag, release or deploy
+starts a suite. The release gate then only looks up the recorded green run and reruns
+nothing: trigger early, the gate reuses the recorded result. The owner's runbook, from the
+release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). Locally,
+`bun run test:affected` stays the check before a commit.
 
-| Tier         | Trigger                                                               | Workflows (jobs)                                                                                                                                                                                                      | What runs                                                                                                                                                                                                                                                                                                                                                                 | Target, estimate (4-vCPU runner)                                                                                    |
-| ------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Push         | every push to `main`, every pull request to `main`, by hand           | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                                                 | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                      | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
-| Full         | nightly at 02:00 UTC, by hand, and by the release gate on a tag       | `full.yml` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `styles-site`, `os-build` ×2, `desktop` ×4, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone; the template-, picture- and font-site modes; flow-export, video-glyphs, video-look, video-strokes with the render harness; the visual diff; the UI sweep; Lighthouse; the style site; build and web unit tests on macOS and Windows; desktop bundles | none; about 1.5-3 h wall clock (the visual diff, about 1.5 h, and the 90-min E2E shards)                            |
-| Release gate | a tag `v*` (`desktop-release.yml`); a future deploy workflow; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`package` ×2, `updates`)                                                                                                                                     | the push tier and the full tier passed on the commit (GitHub API; nothing rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                         | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
+| Tier                  | Trigger                                                                                                   | Workflows (jobs)                                                                                                                                                                                                                                           | What runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Estimate (GitHub Free: 20 jobs at once, 5 on macOS)                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Push                  | every push to `main`, every pull request to `main`, by hand                                               | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                                                                                      | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                                                                                                                   | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
+| Release suite (full)  | by hand only, before a formal release (Alpha, Beta, 1.0.0, every later minor or major); an evening before | `full.yml` → `release-suite.yml` level `full` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `a11y`, `sites`, `os-build` ×2, `desktop` ×4, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone on each; the template-, picture- (img0-img2) and font-site modes; the render harness; the visual diff; the UI sweep; Lighthouse on Home and every editor's first open (mobile and desktop, four categories, median of three runs; accessibility, best practices and SEO ≥ 95; Alpha: performance report-only; Beta: restore ≥ 95); the axe-core scan; the style and Knowledge sites with Lighthouse on their pages; build and web unit tests on macOS and Windows; desktop bundles | about 5-8 h: the 24 macOS shards (and 6 more macOS jobs) queue five at a time, 60-90 min each                       |
+| Release suite (lite)  | by hand only, before a patch (`vX.Y.Z`, Z > 0) or a tester build                                          | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `linux` ×24, `other-os` ×16, `report` ×3, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build` ×2, `desktop` ×4, `notify`)                           | the `full` set on three browsers on Linux, WebKit on macOS (the Safari engine), Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Knowledge sites (no Lighthouse); os-build; desktop bundles. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                    | about 2-3 h: 11 macOS jobs, three waves                                                                             |
+| Release suite (sites) | by hand only, after site-only changes (Knowledge text, style pages)                                       | `release-sites.yml` → `release-suite.yml` level `sites` (`sites`, `notify`)                                                                                                                                                                                | `build:styles-site` and the Knowledge build, their E2E on Chromium, Firefox and WebKit (Linux), Lighthouse on their pages (median of three runs; its accessibility category is axe-core's rules)                                                                                                                                                                                                                                                                                                                                                                                                       | about 30-60 min                                                                                                     |
+| Release gate          | a tag `v*` (`desktop-release.yml`); `bun run deploy` and `deploy:app`; a future deploy workflow; by hand  | `release-gate.yml` (`gate`), then `desktop-release.yml` (`package` ×2, `updates`)                                                                                                                                                                          | the push tier passed on the commit and a release-suite record covers it (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                                                                                                                                        | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
+
+The suite estimates are estimates until the first real runs: re-measure them from those
+runs and correct this table.
 
 ## Push tier
 
@@ -73,12 +82,12 @@ per-test timing of today's push set is the Firefox run of 2026-11-17 (`../tmp/xb
 2026-11-10 and 2026-11-14 took 3-5 h for 1,200-1,550 tests on a machine at load 40-60, so
 the Firefox timing serves as the estimate for Chromium on a runner. The 37 files over one
 minute (116 min, 728 tests; `editor-performance.spec.ts` from the Chromium run, as it skips
-Firefox) moved to the full tier as `SLOW` in `e2e/web/ci-specs.ts`; 82 min and about 900
+Firefox) moved to the release suites as `SLOW` in `e2e/web/ci-specs.ts`; 82 min and about 900
 tests stay, about 5 min per shard in sixteen. A smaller cut (two minutes per file) would
 have kept 106 min, about 7 min per shard; one at 45 s would keep 65 min. A spec file named
 `*.nightly.spec.ts` stays out of the push set by its name (`NIGHTLY` in `ci-specs.ts`) and
-runs in the full tier; acceptance: `*.nightly.spec.ts files run in the full tier only, never
-on push` (`tools/tests/e2e-ci-specs.test.mjs`).
+runs in the release suites; acceptance: `*.nightly.spec.ts files run in the release suites only,
+never on push` (`tools/tests/e2e-ci-specs.test.mjs`).
 
 A free account runs 20 jobs at once. The push tier has 24 (`checks`, `typecheck`, four
 `test`, `build`, sixteen `e2e`, `report`), but the `test` shards end about when the build
@@ -94,16 +103,28 @@ node -e "const r=require('./report.json'),t={};const w=(s)=>{for(const p of s.sp
 
 Then move files into or out of `SLOW` (a file split below a minute may come back) and set
 `SHARDS` in `web.yml` (and its test) so a shard stays near five minutes of tests. The
-nightly full tier still runs every `SLOW` file on three browsers, and the release gate
-requires it green.
+release suites still run every `SLOW` file on three browsers, and the release gate requires
+one of them green.
 
-## Full tier
+## Release suites
 
-`full.yml`, nightly at 02:00 UTC and on demand (`workflow_dispatch`, with
-`record-visual-baselines` to record new visual-diff baselines after an intended change):
+One reusable workflow, `release-suite.yml` (`workflow_call`, input `level`), holds every
+job; `full.yml`, `release-lite.yml` and `release-sites.yml` only call it with their level
+(`workflow_dispatch`, nothing else). A job that a level leaves out is skipped by its own
+`if:` or because `build` is. Start one from the Actions tab (Run workflow, branch `main`) or
+with `gh workflow run full.yml --ref main` (`release-lite.yml`, `release-sites.yml`), when
+`main` is at the release commit. Start it early, such as the evening before, so it runs
+overnight: its green run is the record the release gate looks up later, and only a product
+change after it needs a new run (Release gate, below).
+
+### Release suite (full)
+
+`full.yml`, `release-suite.yml` level `full`, with the input `record-visual-baselines` to
+record new visual-diff baselines after an intended change:
 
 - `build`: one build with every pack and `check-web-build`, shared as `web-dist-full` by the
-  E2E shards, the render harness, the visual diff, the UI sweep and Lighthouse.
+  E2E shards, the render harness, the visual diff, the UI sweep, Lighthouse and the
+  accessibility scan.
 - `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
   Firefox and WebKit, eight shards each; `other-os`: the same three browsers on macOS
   and Windows against the Linux build; `report`: one HTML report per system. The `full`
@@ -111,8 +132,8 @@ requires it green.
 - `load-sensitive`: after `linux` and `other-os` (even when a shard failed), each
   `LOAD_SENSITIVE` spec alone with `--workers=1`, one job per system and browser (nine), so
   nothing else shares its machine; its report is `playwright-report-load-sensitive-<system>-<browser>`.
-- `site-modes`: the template-site, picture-site and font-site modes, each with its own build
-  and servers (`docs/testing/e2e.md`).
+- `site-modes`: the template-site, picture-site (img0, img1 and img2) and font-site modes,
+  each with its own build and servers (`docs/testing/e2e.md`).
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
 - `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last green run,
@@ -123,23 +144,71 @@ requires it green.
   `GLADOFFICE_SWEEP_OUT=ui-sweep`; the folder (its `REPORT.md` and screenshots) is the
   artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes
   ([`ui-sweep.md`](ui-sweep.md)).
-- `lighthouse`: desktop performance and accessibility (`tools/check-web-performance.mjs`).
-- `styles-site`: the style site's build and its E2E on three browsers.
+- `lighthouse`: the complete Lighthouse release check (`docs/spec/quality.md` › Release
+  checks): `node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse`
+  with `--perf-report-only` on Home and every editor's first open that the default build
+  ships (Home's create cards,
+  `apps/web/src/shell-registry.ts`), mobile and desktop presets, performance,
+  accessibility, best practices and SEO; each score is the median of three runs, each run in
+  a fresh browser, and any gated median under 95 fails the job. Alpha: performance
+  report-only (`--perf-report-only`: printed in the table, never fails the job); Beta:
+  restore ≥ 95 by removing the flag here and in `sites` (owner, 2026-11-22). Then
+  `tools/check-web-performance.mjs` checks Home's desktop report against the Budgets (no
+  editor, engine, WASM or font request before first paint). The table is in the run's
+  summary; the reports are the artifact `lighthouse`. A runner is a dedicated VM, but its
+  CPU still varies between runs: when only performance fails and the code did not change
+  what loads first, re-measure performance locally on an idle machine (Running a tier
+  locally) and record the result in `docs/spec/quality.md`. The build has no office
+  converter (`GLADOFFICE_CONVERT_DIR` is unset in CI), unlike a deploy.
+- `a11y`: the complete axe-core scan of the app, `bun run check:a11y`
+  (`e2e/a11y/`, docs/spec/accessibility.md, Automated scan), against the build on 4174,
+  with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without
+  that script (it lands from `feat/a11y-app`) passes the job with the warning
+  `This commit has no check:a11y script yet: the axe-core scan was skipped`.
+- `sites`: the style site (`build:styles-site`) and the Knowledge site
+  (`build-knowledge.mjs --local-assets`, `GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1`), their E2E
+  on three browsers (`e2e/styles-site/playwright.config.ts` and `knowledge.config.ts`), then
+  Lighthouse on their pages (the style site's home and a style page, the Knowledge home, an
+  app page and a conversion page; median of three runs, 95 in each category; Alpha:
+  performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
+  the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
 - `desktop`: the desktop script tests, the Linux preflight, `cargo test` of `src-tauri` and the
   bundles (Linux deb and AppImage, Windows nsis, macOS dmg for both architectures), without
   the converter; the `.deb` is inspected.
-- `notify`: when any job fails, opens the issue "Full suite failing" (label `full-suite`) or
-  comments on the open one with the commit and the run's link. It is the only job with
-  `issues: write`; close the issue by hand when the suite is green again.
+- `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
+  `release-suite-full`; the other levels have their own) or comments on the open one with the
+  commit and the run's link. It is the only job with `issues: write`; close the issue by
+  hand when the suite is green again.
+
+### Release suite (lite)
+
+`release-lite.yml`, level `lite`: the jobs above with fewer systems and browsers, for a
+patch or a tester build:
+
+- `linux` as in full (three browsers, eight shards each); `other-os` on WebKit on macOS
+  (Playwright's WebKit there is the closest to Safari) and Chromium on Windows, eight shards
+  each; `load-sensitive` on Linux only (three jobs);
+- `site-modes`, `render-harness`, `visual-diff` (with `record-visual-baselines`), `sites`
+  (without Lighthouse), `os-build`, `desktop` and `notify` as in full;
+- no `ui-sweep`, no app `lighthouse` and no `a11y`.
+
+### Release suite (sites)
+
+`release-sites.yml`, level `sites`: the `sites` job alone, with Lighthouse on the site pages
+(its accessibility category runs axe-core's rules on them). Trigger it after changes inside
+the sites' own paths (`sitesPaths` in `tools/ci/release-gate.config.json`:
+`apps/styles-site/`, `e2e/styles-site/`, the two sites' Wrangler configs), such as Knowledge
+text or style pages: the gate then takes it for those changes on top of the last green full
+or lite record. A product change outside those paths needs full or lite again.
 
 ### Load-sensitive specs
 
 A spec whose time budget fails when the machine is busy goes on `LOAD_SENSITIVE` in
 `e2e/web/ci-specs.ts`, with the reason and the date, and is named in the `load-sensitive`
-job of `full.yml`. The `full` set's shards leave it out; that job runs it alone after them.
-The push tier is unchanged: such a spec is also `SLOW` (over a minute), so the push set
-leaves it out anyway. The first one is `sheets-large-csv.spec.ts` (owner decision,
+job of `release-suite.yml`. The `full` set's shards leave it out; that job runs it alone
+after them. The push tier is unchanged: such a spec is also `SLOW` (over a minute), so the
+push set leaves it out anyway. The first one is `sheets-large-csv.spec.ts` (owner decision,
 2026-11-18): the 40 MB CSV's save stops after 60 s without progress
 (`apps/sheets/src/web/bridge.ts`), and Playwright's slow Firefox WebAssembly reaches that
 under load. The limit, the timeouts and the browsers it runs in stay as they are; the spec
@@ -158,18 +227,55 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flo
 ## Release gate
 
 `tools/ci/release-gate.mjs` decides; `.github/workflows/release-gate.yml` is a reusable
-workflow (`workflow_call`) that runs it on the caller's commit and ref with `actions: write`.
+workflow (`workflow_call`, optional input `tag`, output `skipped`) that runs it on the
+caller's commit with `actions: read`. The same command runs locally (it reads the token
+from `gh auth token`) and as the first step of `bun run deploy` and `bun run deploy:app`:
 
-- **Pass** when, on that exact commit, `ci.yml` and `web.yml` each have a successful run
-  that was not a pull request's (a pull request's run tested a merge commit), and `full.yml`
-  has a successful run.
-- **Fail** with one line per workflow otherwise: a run still going ("re-run the release when
-  it passes"), a failed run (its link), no push run ("only commits pushed to main are
-  released").
-- **No full run on the commit:** the gate starts `full.yml` on the ref (when the ref points
-  at the commit) and fails with
-  `full suite not green on <sha>; started run <url>; re-run the release when it passes`.
-- An API error exits 2. The token is `GITHUB_TOKEN` or `GH_TOKEN`, else `gh auth token`.
+```bash
+node tools/ci/release-gate.mjs                 # HEAD, its v* tag if it has one
+node tools/ci/release-gate.mjs v1.0.0-alpha.1  # a tag, branch or commit
+node tools/ci/release-gate.mjs main --tag v1.0.1
+```
+
+It never starts a workflow. It passes when:
+
+1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run
+   that was not a pull request's (a pull request's run tested a merge commit).
+2. **Release-suite record**, by the tag (`--tag`; on GitHub the tag being released; else the
+   strictest `v*` tag at the commit; none counts as formal):
+
+   | Tag                                                                               | Kind       | Record that counts   |
+   | --------------------------------------------------------------------------------- | ---------- | -------------------- |
+   | `vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N` (Alpha, Beta, 1.0.0, 1.1.0, 2.0.0, …) | formal     | Release suite (full) |
+   | `vX.Y.Z` with Z > 0                                                               | patch      | full or lite         |
+   | any other pre-release (`v1.0.0-rc.1`, `v1.0.0-alpha.1.test.2`)                    | prerelease | full or lite         |
+   | no version tag (a deploy of an untagged commit)                                   | formal     | Release suite (full) |
+
+   The record is a green run on the commit itself, or on an ancestor when no product file
+   changed between that run's commit and this one (`git diff` through the compare API). The
+   newest green run is compared first, up to 20; an older one is not looked at once a newer
+   ancestor has product changes. When every product change since the newest green full or
+   lite record is a site file, a green Release suite (sites) run on a commit with no
+   product change after it covers them. What counts as a product or a site file is
+   `tools/ci/release-gate.config.json` (docs/RELEASE.md, What keeps a record valid): code,
+   config, data, assets and tests under `apps/`, `packages/`, `e2e/`, `tools/`,
+   `fixtures/`, `skills/` and `.github/` (not their Markdown, but the shipped Markdown of
+   `packages/stylepick/ai/` and `skills/`), and the root's config files; documentation,
+   `TODO.md` and notes never invalidate a record. A diff of 300 files or more counts as a
+   product change.
+
+It prints one line per check: `PASS` with the run's link, its commit and what changed
+since; `FAIL` with what to do (`trigger Release suite (full) on <sha> (gh workflow run
+full.yml --ref main, …)`, `run the gate again when it passes`, `fix it, then trigger …`);
+it exits 0 when all pass, 1 when any fails, 2 on a usage or API error. On GitHub it also
+writes the lines to the step summary.
+
+**Owner's skip, for emergencies only:** `[release-gate: skip]` in the released commit's
+message passes the release-suite check without a record (the push tier is still checked),
+with `WARNING release suite skipped by owner: …`; the gate's output `skipped` is `true`, and
+`desktop-release.yml` warns and writes "Release suite skipped by owner ([release-gate:
+skip] in the commit message)." into the release notes. The local deploy honours the same
+keyword.
 
 `desktop-release.yml` on a tag: `gate` (the reusable workflow), then `package` builds the
 Linux and Windows packages once and smoke-tests that output before attaching it:
@@ -192,8 +298,8 @@ Linux and Windows packages once and smoke-tests that output before attaching it:
 release-assets`: version, date, platforms, each URL a release asset of that tag, each
    signature its `.sig` file) before uploading it.
 
-The desktop script tests and `cargo test` no longer run in the release: the full tier ran
-them on the commit. A run by hand without a tag skips the gate and builds check packages.
+The desktop script tests and `cargo test` do not run in the release: the release suite ran
+them. A run by hand without a tag skips the gate and builds check packages.
 
 A deploy workflow, when there is one, calls the same gate before it deploys:
 
@@ -201,33 +307,23 @@ A deploy workflow, when there is one, calls the same gate before it deploys:
 jobs:
   gate:
     uses: ./.github/workflows/release-gate.yml
-    permissions:
-      actions: write
-      contents: read
   deploy:
     needs: gate
 ```
 
-Before a deploy from this machine (`bun run deploy`), run the gate by hand (it is not part
-of `tools/check-deploy.mjs`):
-
-```bash
-node tools/ci/release-gate.mjs --sha "$(git rev-parse HEAD)" --ref main
-```
-
 ## Caches
 
-| Cache                                           | Key                                                                                              | Where                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
-| Bun packages (`~/.bun/install/cache`)           | system + `bun.lock`                                                                              | `.github/actions/web-setup` |
-| packs, all (5.8 GB) or fonts (0.4 GB)           | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup` |
-| Playwright browsers                             | system + Playwright version + browsers                                                           | `.github/actions/web-setup` |
-| generated WASM (`packages/xlsx-wasm/generated`) | system + the engine's Rust sources and build script                                              | `.github/actions/wasm`      |
-| `wasm-bindgen` 0.2.114 binary                   | system + version                                                                                 | `.github/actions/wasm`      |
-| cargo registry and targets (rust-cache)         | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`      |
-| ESLint (`node_modules/.cache/eslint`)           | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`         |
-| `tauri-driver` binary                           | system                                                                                           | `desktop-release.yml`       |
-| visual-diff baselines                           | run id (newest restores)                                                                         | `full.yml` › `visual-diff`  |
+| Cache                                           | Key                                                                                              | Where                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Bun packages (`~/.bun/install/cache`)           | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
+| packs, all (5.8 GB) or fonts (0.4 GB)           | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
+| Playwright browsers                             | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
+| generated WASM (`packages/xlsx-wasm/generated`) | system + the engine's Rust sources and build script                                              | `.github/actions/wasm`              |
+| `wasm-bindgen` 0.2.114 binary                   | system + version                                                                                 | `.github/actions/wasm`              |
+| cargo registry and targets (rust-cache)         | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
+| ESLint (`node_modules/.cache/eslint`)           | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
+| `tauri-driver` binary                           | system                                                                                           | `desktop-release.yml`               |
+| visual-diff baselines                           | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
 builds it once (a few minutes) and the next run hits. The packs take about 6.2 GB of the
@@ -266,13 +362,26 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=h
   flock ../tmp/e2e.lock bunx playwright test -c e2e/web/playwright.config.ts --project=chromium \
   --workers=1 --shard 1/16
 
-# the full tier: the same with GLADOFFICE_E2E_SET=full and each --project; the load-sensitive
-# specs alone (Full tier › Load-sensitive specs); the site modes and the render harness
-# (docs/testing/e2e.md); the visual diff (its spec's header); the sweep:
+# Release suite (full or lite): the same build without GLADOFFICE_SPARSE_BUILD, then
+# GLADOFFICE_E2E_SET=full with each --project (lite: all three; the platforms' own engines
+# run on GitHub only); the load-sensitive specs alone (Release suites › Load-sensitive specs);
+# the site modes and the render harness (docs/testing/e2e.md); the visual diff (its spec's
+# header); the sweep (full only):
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
+# full only: Lighthouse on every page (on an idle machine: no build, test or benchmark
+# running; this is also the fallback when CI's performance scores are noisy) and the
+# axe-core scan, when the commit has it
+flock ../tmp/e2e.lock node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out ../tmp/lighthouse --perf-report-only
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run check:a11y
 
-# the release gate
-node tools/ci/release-gate.mjs --sha "$(git rev-parse HEAD)" --ref main
+# Release suite (sites)
+bun run build:styles-site && bunx playwright test -c e2e/styles-site/playwright.config.ts --workers=1
+GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1 node apps/styles-site/scripts/build-knowledge.mjs --local-assets
+bunx playwright test -c e2e/styles-site/knowledge.config.ts --workers=1
+
+# the release gate (looks up the records on GitHub; starts nothing)
+node tools/ci/release-gate.mjs                 # HEAD and its v* tag
+node tools/ci/release-gate.mjs main --tag v1.0.1
 node tools/ci/release-check.mjs v1.0.0-alpha.1
 ```
 
@@ -281,7 +390,10 @@ changed control clicked in light and dark, at desktop and phone width, on a dev 
 screenshots in the report (`../tmp/<job>/clickthrough/`); a finding that can be asserted gets
 a test in `e2e/web/ui-consistency.spec.ts`, which the push tier runs.
 
+A local run is not a record: the gate only counts runs on GitHub.
+
 Acceptance: `tools/tests/e2e-ci-specs.test.mjs`, `tools/ci/tests/release-gate.test.mjs`,
+`tools/tests/lighthouse-pages.test.mjs`, `tools/tests/check-deploy.test.mjs`,
 `tools/ci/tests/release-check.test.mjs`, `tools/ci/tests/test-shard.test.mjs`, `apps/desktop/scripts/ci.test.mjs` and
 `apps/desktop/scripts/release-workflow.test.mjs` (`docs/spec/quality.md` › CI lists the test
 names). The workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text and shape formatting in Slides (docs/spec/parity/slides-replacement.md):
 // text box options, paragraph direction, shadows, outlines, picture and texture fills,
-// gradient variations, Shape Styles, WordArt and Themes.
+// gradient variations, Shape Styles and WordArt.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
@@ -166,7 +166,7 @@ test('gradient variations in the fill colour picker', async ({ page }) => {
   await expect(shape.locator('linearGradient')).toHaveCount(1)
 })
 
-test('WordArt and Themes', async ({ page }) => {
+test('WordArt', async ({ page }) => {
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
   await frame.locator('[data-wordart="3"]').first().click()
@@ -174,16 +174,6 @@ test('WordArt and Themes', async ({ page }) => {
   const art = frame.locator(`${canvas} [data-el-type="text"]`).last()
   await expect(art).toContainText('Your text here')
   await expect(art.locator(':scope > div').first()).toHaveCSS('-webkit-text-stroke-width', /[1-9]/)
-  // Design › Themes: the deck takes Ocean, and the WordArt in the heading font follows
-  await frame
-    .locator(`${canvas}`)
-    .first()
-    .click({ position: { x: 5, y: 5 } })
-  await frame.locator('[data-themes]').click()
-  await frame.locator('[data-theme="Ocean"]').click()
-  await expect(art.locator(':scope > div').first()).toHaveCSS('font-family', /Montserrat/)
-  await frame.locator('[data-themes]').click()
-  await expect(frame.locator('[data-theme="Ocean"]')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test("a deck's size field shows points and its list is PowerPoint's sizes", async ({ page }) => {

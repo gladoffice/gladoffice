@@ -20,7 +20,7 @@ import type {
 } from '../types'
 import { SCHEME_ROLES } from '../types'
 import { colorKey, contrastRatio, firstColour, formatColor, mixColors, parseColor } from './color'
-import { refreshGenerated } from './generated'
+import { iconSrc } from './generated-icon'
 import { hexToOklch, oklchToHex } from './ramp'
 import { retintTile } from '../textures/tile'
 import { tileColour } from '../textures/procedural'
@@ -475,11 +475,9 @@ function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): Ca
     out = retextured(out, 'fillImage', el.fill, out.fill, maps[kind])
     out = followFill(out, firstColour(el.fill), firstColour(out.fill), maps.to)
   }
-  if (out !== el && out.type === 'image' && out.generated) {
-    // the icon's picture is drawn from its recipe
-    const icon = { ...out }
-    refreshGenerated(icon)
-    return icon
+  if (out !== el && out.type === 'image' && out.generated?.kind === 'icon') {
+    // the icon's picture is drawn from its recipe (a QR code kept its colours above)
+    return { ...out, src: iconSrc(out.generated) }
   }
   return out
 }

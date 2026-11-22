@@ -1487,6 +1487,31 @@ initial JS or another kind's first open.
   outside AIs' block`, `is a guide topic of a video document only`; `packages/cli/tests/
   guide.test.ts`: `guide design video-recipes returns the recipes guide`;
   `packages/cli/tests/mcp.test.ts`, the recipes resource.)
+  Craft round (2026-11-22; `tmp/opuscar-research/REPORT-zh.md` 3.2 items 2-5 and 7, from a
+  study of an outside video handbook whose text is CC BY-NC: the rules are our own wording,
+  nothing of it is copied or translated). Added inside existing lines, both twins, within the
+  same caps (90 and 120 lines):
+  - **treatment** (section 1): the three story lines are sketched before the six lines and
+    one is picked, because the first idea is usually the obvious one; when the style comes
+    with an example film, the new film differs from it in at least four of six points
+    (structure, opening, signature shot, camera path, music shape, ending); the treatment
+    also gets a sound table (per section: the ambience bed, the main foley, the music's
+    state), and every row of it must be heard in the final mix;
+  - **hook** (section 2, lint): the first 3 s already hold an event, and a logo that builds
+    up slowly never opens the film; an opening phrase still gets its reading time (section 7), but over a subject
+    that already moves, so the hook and the hold do not fight;
+  - **sound** (section 3): three layers (ambience bed, main foley, music); at least two real
+    near-silences in a film, and the first sound after one is among its most important. The
+    rule that effects are not needed on every event stays: no "every visible action has a
+    sound";
+  - **review** (section 9, the closing check): each key action (a landing, a catch, a
+    bounce) is stepped through on a strip of frames every 0.2 s (`render --around <ms>
+    --step 200`; the twin: "a strip of frames every 0.2 s");
+  - **acting** (section 12): anticipation, a small move the other way 80-150 ms before a
+    jump, throw or strike, and follow-through after the stop, beside the overshoot keys.
+  The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
+  for a player test and an owner decision. The twin's translations are made again from it
+  (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a

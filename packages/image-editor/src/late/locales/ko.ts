@@ -23,6 +23,6 @@ export default {
   ocrAddLayers: '텍스트 레이어로 추가',
   aiFill: 'AI',
   aiFillHint: 'AI 모델로 물체나 잡티를 제거합니다. 처음 사용할 때 모델(약 14 MB)을 다운로드합니다.',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
+  searchCommands: '명령 검색',
 } satisfies Record<keyof typeof en, string>

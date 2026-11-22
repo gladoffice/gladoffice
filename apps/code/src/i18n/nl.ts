@@ -20,8 +20,8 @@ export default {
   editorLabel: 'Tekst van {name}',
   notText: '“{name}” is geen tekstbestand en kan hier niet worden bewerkt.',
   copyErrorDetails: 'Melden op GitHub',
-  toolbar: 'Toolbar',
-  statusBar: 'Status bar',
+  toolbar: 'Werkbalk',
+  statusBar: 'Statusbalk',
   previewTooLarge: 'Dit bestand is te groot voor een voorbeeld (maximaal {limit} MB).',
   previewTooComplex:
     'Dit bestand is te complex voor een voorbeeld: te diep genest of te lange leestijd.',

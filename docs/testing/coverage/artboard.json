@@ -3318,17 +3318,6 @@
       "note": "tooltip of toolbar.page.Colors"
     },
     {
-      "id": "toolbar.page.Themes",
-      "label": "Themes",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
-      "tests": [
-        "e2e/web/slides-text.spec.ts › WordArt and Themes",
-        "packages/artboard/src/utils/theme.test.ts › a theme recolours theme colours and swaps theme fonts"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "toolbar.page.Layout",
       "label": "Layout",
       "surface": "toolbar",
@@ -7096,7 +7085,7 @@
       "defined": "packages/artboard/src/components/panels/TextPanel.svelte",
       "manual": true,
       "tests": [
-        "e2e/web/slides-text.spec.ts › WordArt and Themes"
+        "e2e/web/slides-text.spec.ts › WordArt"
       ],
       "status": "covered"
     },

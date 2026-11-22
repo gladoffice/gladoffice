@@ -335,8 +335,8 @@ export default {
   safariKeepsCopies:
     'Safari guarda las copias sin guardar durante 7 días; instala la app para conservarlas.',
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',
-  updateReady: 'Hay una actualización de GladOffice lista.',
-  newVersionReload: 'Hay una versión nueva disponible. Recarga para continuar.',
+  updateReady: 'Hay una nueva versión de GladOffice disponible. Recarga para usarla.',
+  newVersionReload: 'Hay una nueva versión de GladOffice disponible. Recarga para continuar.',
   reload: 'Recargar',
   reloadConfirm:
     'Algunos archivos tienen cambios sin guardar. Guarda tu trabajo antes de recargar. ¿Recargar de todos modos?',
@@ -518,7 +518,7 @@ export default {
   installStorageApp: 'Aplicación y editores',
   installStorageContent: 'Plantillas, imágenes y fuentes',
   installStorageTools:
-    'Archivos de herramientas (formatos antiguos, OCR, eliminación de fondo y relleno con IA)',
+    'Archivos de herramientas (formatos antiguos, OCR, eliminación de fondo, relleno con IA y voz)',
   installStoragePart: '{name}: aprox. {size}',
   installClearOffline: 'Borrar las descargas sin conexión',
   installClearOfflineWithSize: 'Borrar las descargas sin conexión (unos {size})',

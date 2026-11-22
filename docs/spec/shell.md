@@ -537,7 +537,16 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     the `rename` message, with the name's stem: Design, Website & App and Slides name the
     document with it, which a website's exported `<title>` uses), and the next save uses
     it with the format's extension (`fileNameFor`). An editor's own title reports
-    (`onTitle`) no longer rename a tab the user named. The name is kept with the session.
+    (`onTitle`) no longer rename a tab the user named. A new document keeps its
+    "Untitled …" against its editor's reports until the editor reports a real name
+    (`onTitle(title, true)`, the `title` message's `named`): an untitled design, deck,
+    website or video that takes a template in place, from a Templates panel tile or from
+    the template library the panel opens, takes the template's name, as a template opened
+    from Home does. Tests: `an untitled tab takes a real name its editor reports and keeps
+its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `an untitled design that
+takes a template in place reports its name as a real one` (`packages/artboard/src/mount.test.ts`),
+    `a template chosen for an empty design applies in place` (E2E, `e2e/web/libraries.spec.ts`).
+    The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file the browser holds a handle to is renamed in place with
       `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
@@ -2562,7 +2571,8 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
   outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
   (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
-  toast waits for it and shows. It is a
+  toast waits for it and shows, also one sent before the editor mounted (a template's pictures
+  that did not download are reported while it opens). It is a
   pill at the top centre of the editor's frame; one toast shows at a time and a new one
   replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
   error toast is announced at once (role `alert`), the others politely (role `status`).

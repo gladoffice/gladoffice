@@ -31,17 +31,20 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
-  way, with two picture sites on ports 4177 and 4178; set it together with the template
+  way, with one picture site per site the picture names use (site 0 up to `NEW_PICTURE_SITE`
+  in `packages/templates/scripts/picture-sites.mjs`; three now, on ports 4177, 4178 and 4188;
+  the build refuses a picture whose site is not listed); set it together with the template
   site, as a deploy does:
 
   ```bash
   GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ bun run build:web
+    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/ bun run build:web
   node tools/serve-static.mjs dist-tmpl 4175 &
   node tools/serve-static.mjs dist-img 4177 &
   node tools/serve-static.mjs dist-img1 4178 &
+  node tools/serve-static.mjs dist-img2 4188 &
   GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ \
+    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/ \
     GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
   ```
@@ -60,8 +63,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 
 - CI runs E2E sharded ([`ci.md`](ci.md)): Chromium in sixteen shards on every push to `main`
   and on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`,
-  the slow ones among them), all three browsers on three systems, the site modes, the render
-  harness and the visual diff nightly. To repeat a push shard locally:
+  the slow ones among them); all three browsers on three systems, the site modes, the render
+  harness and the visual diff in the release suites, started by hand before a release. To repeat a push shard locally:
   `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 --shard 1/16`.
 
 - `e2e/web/flow-export*`, `e2e/web/video-glyphs.spec.ts`, `e2e/web/video-look.spec.ts` and `e2e/web/video-strokes.spec.ts` need the artboard render

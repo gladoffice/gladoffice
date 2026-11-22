@@ -152,7 +152,7 @@ export const ja = {
   dlgSlicerRemove: 'スライサーの削除（全メンバーを復元）',
   dlgTimelineInsertTitle: 'タイムラインの挿入',
   dlgTimelinePickNote:
-    '日付フィールドを選択します。月をクリック（Shift+クリックで範囲を拡張）すると、日付範囲でピボットテーブルを絞り込めます。',
+    '日付フィールドを選択します。月をクリック（⇧-クリックで範囲を拡張）すると、ピボットテーブルを日付の範囲で絞り込めます。',
   dlgTimelineAria: 'タイムライン{name}',
   dlgTimelineClear: 'フィルターのクリア（すべて表示）',
   dlgTimelineRemove: 'タイムラインの削除（全メンバーを復元）',

@@ -556,7 +556,9 @@ describe('artboard agent template tools', () => {
     // 42,493 with real charts in the review sheet, duplicated wording trimmed (2026-11-09);
     // 37,767 with the design bench's P2 guide (2026-11-09, owner decision after r34/r35);
     // 39,290 with setGrain and setSiteSettings, design_apply's repeat of the guide-first rule
-    // dropped (the system prompt and the guide tool state it) (2026-11-19).
+    // dropped (the system prompt and the guide tool state it) (2026-11-19); 39,642 with the
+    // people-set rule in svg_asset_search (owner, 2026-11-21), then 39,287 with the input
+    // fields' repeats of their schemas and of the tool text dropped (2026-11-22).
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_300)
   })
 })

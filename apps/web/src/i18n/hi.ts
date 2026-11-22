@@ -328,8 +328,8 @@ export default {
   safariKeepsCopies:
     'Safari बिना सहेजी कॉपियाँ 7 दिन रखता है; उन्हें बनाए रखने के लिए ऐप इंस्टॉल करें।',
   restoreTabsFailed: 'खुले टैब वापस नहीं लाए जा सके: {error}',
-  updateReady: 'GladOffice का अपडेट तैयार है।',
-  newVersionReload: 'नया संस्करण उपलब्ध है। जारी रखने के लिए रीलोड करें।',
+  updateReady: 'GladOffice का नया वर्शन उपलब्ध है. नया वर्शन इस्तेमाल करने के लिए रीलोड करें.',
+  newVersionReload: 'GladOffice का नया वर्शन उपलब्ध है. जारी रखने के लिए रीलोड करें.',
   reload: 'रीलोड करें',
   reloadConfirm:
     'कुछ फ़ाइलों में बिना सहेजे बदलाव हैं। रीलोड करने से पहले अपना काम सहेजें। फिर भी रीलोड करें?',
@@ -506,7 +506,8 @@ export default {
   installStorageUsed: 'लगभग {size} उपयोग में',
   installStorageApp: 'ऐप और एडिटर',
   installStorageContent: 'टेम्प्लेट, चित्र और फ़ॉन्ट',
-  installStorageTools: 'टूल फ़ाइलें (पुराने फ़ॉर्मैट, OCR, बैकग्राउंड हटाना, AI से भरना)',
+  installStorageTools:
+    'टूल फ़ाइलें (पुराने फ़ॉर्मैट, OCR, बैकग्राउंड हटाना, AI से भरना, टेक्स्ट से आवाज़ बनाना)',
   installStoragePart: '{name}: लगभग {size}',
   installClearOffline: 'ऑफ़लाइन डाउनलोड साफ़ करें',
   installClearOfflineWithSize: 'ऑफ़लाइन डाउनलोड साफ़ करें (लगभग {size})',

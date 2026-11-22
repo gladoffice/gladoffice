@@ -98,6 +98,7 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   // lists of recent use and history
   'gladoffice-motion-recent',
   'gladoffice-style-recent',
+  'gladoffice-command-search-recent',
   /^gladoffice-docs\.list\.recent\./,
   'gladoffice.sheets.findHistory',
   'gladoffice.sheets.replaceHistory',

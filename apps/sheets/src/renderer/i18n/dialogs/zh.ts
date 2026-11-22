@@ -143,7 +143,8 @@ export const zh = {
   dlgSlicerClear: '清除筛选(全选)',
   dlgSlicerRemove: '删除切片器(恢复全部成员)',
   dlgTimelineInsertTitle: '插入日程表',
-  dlgTimelinePickNote: '选择一个日期字段，点选月份（Shift+点选扩展范围）即可按日期范围筛选透视表。',
+  dlgTimelinePickNote:
+    '选择一个日期字段，单击月份（⇧-单击可扩大范围），即可按日期范围筛选数据透视表。',
   dlgTimelineAria: '日程表{name}',
   dlgTimelineClear: '清除筛选(显示全部)',
   dlgTimelineRemove: '删除日程表(恢复全部成员)',

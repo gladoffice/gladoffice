@@ -232,7 +232,7 @@ export default {
   tlPlay: '播放',
   tlPause: '暂停',
   tlSpace: '空格键',
-  tlWheel: 'Ctrl +滚轮',
+  tlWheel: '⌘-滚轮',
   tlLoop: '循环',
   tlTime: '{seconds} s · 第{frame}帧',
   tlDuration: '长度(s)',

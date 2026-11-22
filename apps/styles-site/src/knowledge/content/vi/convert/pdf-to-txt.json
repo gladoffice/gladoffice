@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Nhận dạng văn bản đọc được ngôn ngữ nào?",
-      "a": "Có sẵn tiếng Anh; ngôn ngữ giao diện khác tải từ trang GladOffice lần đầu dùng."
+      "a": "Công cụ đọc được 21 ngôn ngữ, mỗi lượt một ngôn ngữ. Tệp của từng ngôn ngữ, kể cả tiếng Anh, được tải từ trang web của GladOffice trong lần dùng đầu tiên và lưu để dùng ngoại tuyến. Hộp thoại chọn sẵn ngôn ngữ bạn dùng gần nhất, dù trong công cụ này hay trong Nhận dạng văn bản (OCR) của [ứng dụng Ảnh](apps/image)."
     }
   ]
 }

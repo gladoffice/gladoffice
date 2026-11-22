@@ -29,10 +29,10 @@ export default {
   font: 'Czcionka',
   fontSize: 'Rozmiar czcionki',
   bold: 'Pogrubienie',
-  textHint: 'Wpisz tekst, a potem naciśnij Ctrl+Enter lub kliknij poza polem',
+  textHint: 'Wpisz tekst, a potem naciśnij ⌘↩ lub kliknij poza polem',
   selectRect: 'Zaznaczenie prostokątne',
   lasso: 'Lasso',
-  selectHint: 'Shift dodaje do zaznaczenia, Alt odejmuje',
+  selectHint: '⇧ dodaje do zaznaczenia, ⌥ usuwa z zaznaczenia',
   patchSourceHint:
     'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
   contentAwareFill: 'Wypełnienie z uwzględnieniem zawartości',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Obróć o 180°',
   fitCanvas: 'Dopasuj kanwę do zawartości',
   transformHint:
-    'Przeciągnij róg, aby zniekształcić, Shift+przeciąganie, aby skalować, przeciągnij wewnątrz, aby przesunąć',
+    'Przeciągnij za róg, aby zdeformować, użyj ⇧-przeciągnięcia, aby zmienić skalę, lub przeciągnij od środka, aby przesunąć.',
   layers: 'Warstwy',
   newLayer: 'Nowa warstwa',
   addPicture: 'Dodaj obraz jako warstwę',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Przesuń o 1 px',
   nudgeMore: 'Przesuń o 10 px',
   toolNext: 'Następne narzędzie w grupie',
-  toolNextKeys: 'Shift + litera narzędzia',
+  toolNextKeys: '⇧ i litera narzędzia',
   brushSize: 'Rozmiar pędzla',
   stepBackward: 'Krok wstecz',
   commit: 'Potwierdź',
@@ -181,7 +181,7 @@ export default {
   aligned: 'Wyrównane',
   sample: 'Próbkowanie',
   currentLayer: 'Bieżąca warstwa',
-  sourceHint: 'Alt+kliknięcie ustawia źródło',
+  sourceHint: '⌥-kliknięcie ustawia źródło',
   // adjustments and history
   brightnessContrast: 'Jasność/Kontrast',
   brightness: 'Jasność',
@@ -237,7 +237,7 @@ export default {
   layerMask: 'Maska warstwy',
   layerPixels: 'Piksele warstwy',
   maskThumbHint:
-    'Kliknij, aby malować na masce. Shift+kliknięcie wyłącza lub włącza maskę, Alt+kliknięcie pokazuje tylko ją, Ctrl+kliknięcie ją zaznacza.',
+    'Kliknij, aby malować na masce. ⇧-kliknięcie wyłącza lub włącza maskę, ⌥-kliknięcie pokazuje tylko ją, a ⌘-kliknięcie ją zaznacza.',
   groupLayers: 'Grupuj warstwy',
   ungroupLayers: 'Rozgrupuj warstwy',
   groupName: 'Grupa {n}',

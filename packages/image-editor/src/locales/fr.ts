@@ -29,10 +29,10 @@ export default {
   font: 'Police',
   fontSize: 'Taille de police',
   bold: 'Gras',
-  textHint: 'Saisissez le texte, puis appuyez sur Ctrl+Entrée ou cliquez à l’extérieur',
+  textHint: 'Saisissez le texte, puis appuyez sur ⌘↩ ou cliquez à l’extérieur',
   selectRect: 'Sélection rectangulaire',
   lasso: 'Lasso',
-  selectHint: 'Maj ajoute à la sélection, Alt soustrait',
+  selectHint: '⇧ ajoute des éléments à la sélection, ⌥ en retire',
   patchSourceHint:
     'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
   contentAwareFill: 'Remplissage selon le contenu',
@@ -50,7 +50,7 @@ export default {
   rotate180: 'Pivoter de 180°',
   fitCanvas: 'Ajuster la zone de travail au contenu',
   transformHint:
-    'Faites glisser un coin pour déformer, Maj+glisser pour redimensionner, faites glisser à l’intérieur pour déplacer',
+    'Faites glisser un coin pour déformer, ⇧-glisser pour redimensionner, ou faites glisser depuis l’intérieur pour déplacer.',
   layers: 'Calques',
   newLayer: 'Nouveau calque',
   addPicture: 'Ajouter l’image comme calque',
@@ -108,7 +108,7 @@ export default {
   nudge: 'Déplacer de 1 px',
   nudgeMore: 'Déplacer de 10 px',
   toolNext: 'Outil suivant du groupe',
-  toolNextKeys: 'Maj + lettre de l’outil',
+  toolNextKeys: '⇧ et la lettre de l’outil',
   brushSize: 'Taille du pinceau',
   stepBackward: 'Étape précédente',
   commit: 'Valider',
@@ -180,7 +180,7 @@ export default {
   aligned: 'Aligné',
   sample: 'Échantillon',
   currentLayer: 'Calque actif',
-  sourceHint: 'Alt+clic pour définir la source',
+  sourceHint: '⌥-clic pour définir la source',
   // adjustments and history
   brightnessContrast: 'Luminosité/Contraste',
   brightness: 'Luminosité',
@@ -236,7 +236,7 @@ export default {
   layerMask: 'Masque de calque',
   layerPixels: 'Pixels du calque',
   maskThumbHint:
-    'Cliquez pour peindre sur le masque. Maj+clic le désactive ou le réactive, Alt+clic l’affiche seul, Ctrl+clic le sélectionne.',
+    'Cliquez pour peindre sur le masque. ⇧-clic le désactive ou le réactive, ⌥-clic l’affiche seul, ⌘-clic le sélectionne.',
   groupLayers: 'Grouper les calques',
   ungroupLayers: 'Dissocier les calques',
   groupName: 'Groupe {n}',

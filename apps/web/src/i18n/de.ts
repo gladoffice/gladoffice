@@ -336,8 +336,10 @@ export default {
   safariKeepsCopies:
     'Safari behält ungespeicherte Kopien 7 Tage. Installieren Sie die App, um sie dauerhaft zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',
-  updateReady: 'Ein GladOffice-Update ist bereit.',
-  newVersionReload: 'Eine neue Version ist verfügbar. Laden Sie neu, um fortzufahren.',
+  updateReady:
+    'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
+  newVersionReload:
+    'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um fortzufahren.',
   reload: 'Neu laden',
   reloadConfirm:
     'Einige Dateien haben ungespeicherte Änderungen. Speichern Sie Ihre Arbeit vor dem Neuladen. Trotzdem neu laden?',
@@ -520,7 +522,7 @@ export default {
   installStorageApp: 'App und Editoren',
   installStorageContent: 'Vorlagen, Bilder und Schriftarten',
   installStorageTools:
-    'Dateien für Zusatzfunktionen (ältere Formate, OCR, Hintergrundentfernung, KI-Füllung)',
+    'Dateien für Zusatzfunktionen (ältere Formate, OCR, Hintergrundentfernung, KI-Füllung, Sprachausgabe)',
   installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline-Downloads löschen',
   installClearOfflineWithSize: 'Offline-Downloads löschen (ca. {size})',

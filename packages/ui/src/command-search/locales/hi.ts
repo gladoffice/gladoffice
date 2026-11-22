@@ -2,13 +2,13 @@
 import type { en } from './en'
 
 export default {
-  search: 'Search commands',
-  placeholder: 'Search commands',
-  results: 'Commands',
-  noResults: 'No results',
-  shortcut: 'Shortcut: {key}',
-  contextMenu: 'In the right-click menu',
-  unavailable: 'Not available here right now',
-  runCommand: 'Run command',
-  quickAccess: 'Quick access',
+  search: 'कमांड खोजें',
+  placeholder: 'कमांड खोजें',
+  results: 'कमांड',
+  noResults: 'कोई नतीजा नहीं',
+  shortcut: 'शॉर्टकट: {key}',
+  contextMenu: 'राइट-क्लिक मेनू में',
+  unavailable: 'यहाँ अभी उपलब्ध नहीं है',
+  runCommand: 'कमांड चलाएँ',
+  quickAccess: 'तुरंत पहुँच',
 } satisfies Record<keyof typeof en, string>

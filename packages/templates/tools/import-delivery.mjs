@@ -120,6 +120,7 @@ const STEPS = [
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
+  ['winding', 'joined shapes whose pieces cancel repaired (tools/fix-winding.ts --write)'],
   ['palette', 'colours of fills, strokes and text added to the palette'],
   ['nav', 'nav states on website topbar links (tools/nav-states.mjs)'],
   ['validate', 'the validator on the new templates'],
@@ -785,6 +786,25 @@ const steps = {
       unsure,
     ])
     return r.out.trim().split('\n').slice(-2).join('; ')
+  },
+
+  winding(state) {
+    // svg-asset-library.md, 13: a generator that joins shapes of one colour into one path
+    // leaves holes where opposite pieces overlap; the validator rejects them, so repair first
+    const ids = processedIds(state)
+    if (!ids.length) return 'no new or relaid templates'
+    const res = spawnSync('bun', ['tools/fix-winding.ts', '--write', ...ids], {
+      cwd: PKG,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+    const out = `${res.stdout ?? ''}${res.stderr ?? ''}`
+    writeFileSync(join(state.work, 'tools.log'), `\n$ bun tools/fix-winding.ts --write …\n${out}`, {
+      flag: 'a',
+    })
+    if (res.status !== 0)
+      stop(`bun tools/fix-winding.ts failed (exit ${res.status}):\n${tail(out, 40)}`)
+    return tail(out, 1)
   },
 
   schemes(state) {

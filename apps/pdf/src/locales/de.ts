@@ -207,7 +207,7 @@ export default {
   'status.fitWidth': 'An Breite anpassen',
   'status.fitWidthHeight': 'An Breite und Höhe anpassen',
   'status.shortcuts': 'Tastenkombinationen',
-  'status.bar': 'Status bar',
+  'status.bar': 'Statusleiste',
   'dialogs.password.title': 'Kennwort erforderlich',
   'dialogs.password.body':
     '„{name}“ ist geschützt. Geben Sie das Kennwort ein, um die Datei zu öffnen.',
@@ -874,8 +874,7 @@ export default {
   'addFiles.passwordWrong': 'Falsches Kennwort. Versuchen Sie es erneut.',
   'addFiles.thisDocument': 'Dieses Dokument',
   'addFiles.remove': '{name} entfernen',
-  'addFiles.reorder':
-    'Zum Umsortieren ziehen oder Alt+Pfeil nach oben bzw. Alt+Pfeil nach unten drücken',
+  'addFiles.reorder': 'Zum Umsortieren ziehen oder ⌥↑ bzw. ⌥↓ drücken',
   'addFiles.blankCount': 'Seitenanzahl',
   'addFiles.blankSize': 'Seitengröße',
   'addFiles.sizeCurrent': 'Wie die aktuelle Seite',

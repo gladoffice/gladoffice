@@ -332,8 +332,9 @@ export default {
   safariKeepsCopies:
     'Safari хранит несохранённые копии 7 дней. Установите приложение, чтобы сохранить их надолго.',
   restoreTabsFailed: 'Не удалось восстановить открытые вкладки: {error}',
-  updateReady: 'Доступно обновление GladOffice.',
-  newVersionReload: 'Доступна новая версия. Перезагрузите страницу, чтобы продолжить.',
+  updateReady:
+    'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы перейти на новую версию.',
+  newVersionReload: 'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы продолжить.',
   reload: 'Перезагрузить',
   reloadConfirm:
     'В некоторых файлах есть несохранённые изменения. Сохраните работу перед перезагрузкой. Всё равно перезагрузить?',
@@ -512,7 +513,8 @@ export default {
   installStorageUsed: 'Занято около {size}',
   installStorageApp: 'Приложение и редакторы',
   installStorageContent: 'Шаблоны, изображения и шрифты',
-  installStorageTools: 'Файлы инструментов (старые форматы, OCR, удаление фона, заливка с ИИ)',
+  installStorageTools:
+    'Файлы инструментов (старые форматы, OCR, удаление фона, заливка с ИИ, синтез речи)',
   installStoragePart: '{name}: около {size}',
   installClearOffline: 'Очистить загрузки для работы без интернета',
   installClearOfflineWithSize: 'Очистить загрузки для работы без интернета (около {size})',

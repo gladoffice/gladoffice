@@ -334,8 +334,10 @@ export default {
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
-  updateReady: 'Er is een GladOffice-update klaar.',
-  newVersionReload: 'Er is een nieuwe versie beschikbaar. Laad opnieuw om door te gaan.',
+  updateReady:
+    'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
+  newVersionReload:
+    'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om verder te gaan.',
   reload: 'Opnieuw laden',
   reloadConfirm:
     'Sommige bestanden hebben niet-opgeslagen wijzigingen. Sla je werk op voordat je opnieuw laadt. Toch opnieuw laden?',
@@ -517,7 +519,7 @@ export default {
   installStorageApp: 'App en editors',
   installStorageContent: 'Sjablonen, afbeeldingen en lettertypen',
   installStorageTools:
-    'Bestanden voor hulpfuncties (oudere bestandsindelingen, OCR, achtergrondverwijdering, vullen met AI)',
+    'Bestanden voor hulpfuncties (oudere bestandsindelingen, OCR, achtergrond verwijderen, vullen met AI, spraaksynthese)',
   installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline downloads wissen',
   installClearOfflineWithSize: 'Offline downloads wissen (ongeveer {size})',

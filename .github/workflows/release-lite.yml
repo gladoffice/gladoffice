@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Release suite (lite) (docs/testing/ci.md; docs/RELEASE.md): the three browser engines on
+# Linux, WebKit on macOS and Chromium on Windows, without the UI sweep, the app's Lighthouse
+# and the axe-core scan (release-suite.yml, level lite). Started by hand only, early, before
+# a patch (vX.Y.Z, Z > 0) or a tester build; the release gate looks its green run up.
+name: Release suite (lite)
+on:
+  workflow_dispatch:
+    inputs:
+      record-visual-baselines:
+        description: Record new visual-diff baselines instead of comparing (after an intended change)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release-suite-lite-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  suite:
+    uses: ./.github/workflows/release-suite.yml
+    permissions:
+      contents: read
+      issues: write
+    with:
+      level: lite
+      record-visual-baselines: ${{ inputs.record-visual-baselines }}

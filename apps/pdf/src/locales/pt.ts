@@ -202,7 +202,7 @@ export default {
   'status.fitWidth': 'Ajustar à largura',
   'status.fitWidthHeight': 'Ajustar à largura e à altura',
   'status.shortcuts': 'Atalhos de teclado',
-  'status.bar': 'Status bar',
+  'status.bar': 'Barra de status',
   'dialogs.password.title': 'Senha necessária',
   'dialogs.password.body': '"{name}" está protegido. Digite a senha para abri-lo.',
   'dialogs.password.wrong': 'A senha está incorreta. Tente novamente.',
@@ -854,8 +854,7 @@ export default {
   'addFiles.passwordWrong': 'Senha incorreta. Tente novamente.',
   'addFiles.thisDocument': 'Este documento',
   'addFiles.remove': 'Remover {name}',
-  'addFiles.reorder':
-    'Arraste para reordenar ou pressione Alt+Seta para cima ou Alt+Seta para baixo',
+  'addFiles.reorder': 'Arraste para reordenar ou pressione ⌥↑ ou ⌥↓',
   'addFiles.blankCount': 'Número de páginas',
   'addFiles.blankSize': 'Tamanho da página',
   'addFiles.sizeCurrent': 'Igual à página atual',

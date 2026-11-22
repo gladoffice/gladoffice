@@ -236,7 +236,7 @@ export default {
   tlPlay: '再生',
   tlPause: '一時停止',
   tlSpace: 'スペース',
-  tlWheel: 'Ctrl +ホイール',
+  tlWheel: '⌘-ホイール',
   tlLoop: 'ループ',
   tlTime: '{seconds} s · フレーム{frame}',
   tlDuration: '長さ(s)',

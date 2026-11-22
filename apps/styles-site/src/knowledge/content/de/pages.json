@@ -6,6 +6,67 @@
     "lead": "Was jede GladOffice-App kann, welche Dateien sie öffnet und speichert, was ein Dateiformat ist und wie Sie ein Format in ein anderes umwandeln.",
     "sections": [
       {
+        "h2": "Appübergreifend arbeiten",
+        "list": [
+          {
+            "text": "Öffnen Sie eine Datei mit Strg+O (⌘O auf dem Mac) oder ziehen Sie sie an eine beliebige Stelle im Fenster. Die zur Dateiendung passende App öffnet sie in einem eigenen Tab. Wenn Sie die Überschrift der Startseite ausblenden, übernimmt die Schaltfläche **+** hinter den Tabs dieselbe Funktion."
+          },
+          {
+            "text": "Strg+K (⌘K) öffnet **Befehle**: Sie können eine neue Datei jedes Typs anlegen, Dateien stapelweise konvertieren, öffnen und speichern sowie Tab, Erscheinungsbild und Sprache wechseln. In den Apps Dokument und Tabelle fügt Strg+K einen Link ein. In Design öffnet das Kürzel die Befehle dieser App."
+          },
+          {
+            "text": "In Editoren mit einer Liste der Tastenkürzel (Dokument, Tabelle, Präsentation, PDF, Design, Website & App, Video, Bild, SVG-Vektorgrafik und Musik & Noten) finden Sie die Schaltfläche **Tastenkürzel** in der unteren Leiste direkt vor den Zoomreglern. Der Tooltip nennt, sofern vorhanden, die Taste zum Öffnen der Liste: `?` oder in der Dokument-App Strg+/ (⌘/)."
+          },
+          {
+            "text": "Die Zoomtasten sind in der PDF-App und in den Editoren mit Arbeitsfläche identisch (Präsentation, Design, Website & App, Video, Bild, SVG-Vektorgrafik, Musik & Noten): Strg+= vergrößert, Strg+− verkleinert, Strg+0 passt die ganze Seite oder Arbeitsfläche ein, Strg+Alt+0 passt sie an die Breite an und Strg+Alt+1 zeigt sie bei 100 %. Zoomen geht auch mit Strg und dem Mausrad oder mit zwei Fingern auf dem Trackpad. Auf dem Mac verwenden Sie ⌘ statt Strg."
+          },
+          {
+            "text": "Mit **Stapelkonvertierung**, der letzten Karte auf der Startseite, können Sie viele Dateien auf einmal konvertieren: entweder alle in dasselbe Format oder je Dateityp in ein eigenes."
+          },
+          {
+            "text": "**Weitere Viewer** auf der Startseite listet die zehn Viewer sowie **Hex** auf. Mit **Datei als Hex öffnen** zeigt Hex jede Datei unabhängig vom Typ als Bytes an."
+          },
+          {
+            "text": "Sie können alle Karten und Abschnitte der Startseite ausblenden und verschieben. Ausgeblendete Elemente finden Sie im Menü **Ausgeblendet**. Über Einstellungen › **Standardlayout der Startseite wiederherstellen** kehren Sie zum Layout des ersten Besuchs zurück."
+          },
+          {
+            "text": "**Einstellungen**, das Zahnrad in der oberen Leiste, enthält Optionen, die sofort wirksam werden: **Ihr Name** für Ihre PDF-Anmerkungen und Ihre Kommentare in Design und Präsentation, **Bewegung** (Systemeinstellung, vollständig, reduziert oder keine), die Anzeige der Überschrift und Kartenbeschreibungen auf der Startseite und im Browser die Option, Links per Mittelklick in einem neuen Browser-Tab zu öffnen."
+          },
+          {
+            "text": "Unter Einstellungen › **Sicherung** speichert **Einstellungen exportieren** Ihre Auswahl, das Startseitenlayout, das Erscheinungsbild, die Sprache und die Einstellungen jedes Editors in einer Datei. Mit **Einstellungen importieren…** stellen Sie sie hier oder auf einem anderen Gerät wieder her. Schlüssel für KI-Anbieter werden nie exportiert. Im Browser kann der Export auch die dort gespeicherten Dokumente enthalten."
+          },
+          {
+            "text": "**Informationen** in der oberen Leiste verlinkt auf die Seiten „Stile“, „Wissen“, „Lizenzen“, „Datenschutz“ und „Über GladOffice“. Jede öffnet sich in einem neuen Tab, damit Ihre Dateien geöffnet bleiben."
+          },
+          {
+            "text": "**Download und Speicher** vergleicht die Desktop-App mit der vollständigen und der kompakten Installation der Web-App. Dort sehen Sie, wie viel Platz die Offline-Dateien von GladOffice benötigen, und können **Offline-Downloads löschen**. In der Desktop-App öffnet die Schaltfläche **Updates und Speicher**."
+          },
+          {
+            "text": "Ist der Bildschirm 650 px breit oder schmaler, fasst die obere Leiste ihre Schaltflächen unter **Menü** zusammen."
+          }
+        ]
+      },
+      {
+        "h2": "Integrierte KI-Modelle",
+        "paragraphs": [
+          "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell beim ersten Einsatz des Werkzeugs einmal von der Website von GladOffice heruntergeladen und funktioniert danach offline. In der Desktop-App sind die Modelle bereits integriert. Sie benötigen keinen KI-Anbieter und sind vom KI-Assistenten unabhängig."
+        ],
+        "list": [
+          {
+            "text": "**Hintergrund entfernen** stellt das Motiv eines Bildes frei. Das geht in der [Bild-App](apps/image) und bei Bildern in den Apps Dokument, Tabelle, Präsentation, Design und PDF."
+          },
+          {
+            "text": "Die Option **KI** bei „Inhaltsbasiert füllen“ und beim Bereichsreparaturpinsel in der [Bild-App](apps/image) entfernt ein Objekt oder einen Bildfehler."
+          },
+          {
+            "text": "Die Texterkennung (OCR) findet Text in einem Scan: **Text erkennen** in der [PDF-App](apps/pdf) und **Text erkennen (OCR)** in der [Bild-App](apps/image)."
+          },
+          {
+            "text": "Die Sprachausgabe liest Ihren Text auf Chinesisch oder Englisch vor: **Sprache einfügen…** in der [Audio-App](apps/audio) und **Sprechertext aus Text erzeugen…** auf der Sprachspur in [Video](apps/movie)."
+          }
+        ]
+      },
+      {
         "h2": "Wie diese Seiten entstehen",
         "paragraphs": [
           "Jede Seite beschreibt, was GladOffice heute kann. Geplante Funktionen sind als **in Vorbereitung** gekennzeichnet. Welche App welche Datei öffnet, stammt aus der App selbst. So stimmen diese Seiten mit der App überein.",

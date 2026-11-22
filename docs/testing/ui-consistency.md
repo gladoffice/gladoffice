@@ -75,7 +75,7 @@ Per kind:
 `e2e/web/ui-consistency-clickthrough.nightly.spec.ts` holds the findings of the UI consistency
 click-through, each on its own page (rules in shell.md, quality.md, viewers.md,
 spreadsheet.md and pdf.md). They open long files (a 16,400-column CSV, a scanned PDF), so they
-run in the full tier, not the push tier (owner decision 2026-11-17: the push tier stays within
+run in the release suites, not the push tier (owner decision 2026-11-17: the push tier stays within
 25 minutes):
 
 - `the <kind> File row's line is the border token or none in <theme>` (Audio, Docs, Sheets;

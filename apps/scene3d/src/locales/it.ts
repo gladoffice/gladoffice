@@ -236,7 +236,7 @@ export default {
   tlPlay: 'Riproduci',
   tlPause: 'Pausa',
   tlSpace: 'Spazio',
-  tlWheel: 'Ctrl + rotellina',
+  tlWheel: '⌘-rotellina',
   tlLoop: 'Ciclo',
   tlTime: '{seconds} s · fotogramma {frame}',
   tlDuration: 'Durata (s)',

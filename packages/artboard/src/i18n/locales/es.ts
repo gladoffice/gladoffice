@@ -28,7 +28,8 @@ export default {
   'Your page is empty': 'Tu página está vacía',
   'Press T for text, R for a rectangle — or drop an image here':
     'Pulsa T para añadir texto, R para un rectángulo — o suelta una imagen aquí',
-  'Right-click or press ⌘K for every command': 'Clic derecho o Ctrl+K para ver todos los comandos',
+  'Right-click or press ⌘K for every command':
+    'Haz clic derecho o pulsa ⌘K para ver todos los comandos',
   Zoom: 'Zoom',
   Done: 'Listo',
   'Upload image': 'Subir imagen',
@@ -316,12 +317,12 @@ export default {
   Pan: 'Desplazar',
   'Zoom in / out': 'Acercar / alejar',
   'This list': 'Esta lista',
-  '⌥-drag': 'Alt + arrastrar',
+  '⌥-drag': '⌥-arrastrar',
   'Double-click': 'Doble clic',
-  '⇧-arrows': 'Mayús + flechas',
-  '⇧-drag': 'Mayús + arrastrar',
-  '⌘-drag': 'Ctrl + arrastrar',
-  '⌘-scroll / pinch': 'Ctrl + desplazar / pellizcar',
+  '⇧-arrows': '⇧-flechas',
+  '⇧-drag': '⇧-arrastrar',
+  '⌘-drag': '⌘-arrastrar',
+  '⌘-scroll / pinch': '⌘-desplazar / pellizcar',
   'Space + drag / two fingers': 'Barra espaciadora + arrastrar / dos dedos',
   HTML: 'HTML',
   'Website folder (.zip)': 'Carpeta del sitio web (.zip)',
@@ -565,7 +566,7 @@ export default {
   'Locked — unlock to edit': 'Bloqueado — desbloquea para editar',
   'Ungroup elements': 'Desagrupar elementos',
   'Group elements': 'Agrupar elementos',
-  'Paste style (⌥⌘V)': 'Pegar estilo (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Pegar estilo (⌥⌘V)',
   Opacity: 'Opacidad',
   'Position, alignment & layer order': 'Posición, alineación y orden de capas',
   'Align to page': 'Alinear a la página',
@@ -577,7 +578,7 @@ export default {
   'Layer order': 'Orden de capas',
   Transform: 'Transformar',
   Rotate: 'Girar',
-  'Duplicate (⌘D)': 'Duplicar (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplicar (⌘D)',
   Color: 'Color',
   Blur: 'Desenfoque',
   Thickness: 'Grosor',
@@ -654,7 +655,7 @@ export default {
     'Todos los cambios guardados — haz clic para guardar de nuevo',
   'Unsaved changes': 'Cambios sin guardar',
   Saved: 'Guardado',
-  'Present full screen (⌥⌘P)': 'Presentar en pantalla completa (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Presentar en pantalla completa (⌥⌘P)',
   'Export design': 'Exportar diseño',
   'Page background color': 'Color de fondo de la página',
   'Text color': 'Color del texto',
@@ -887,9 +888,9 @@ export default {
   'Pick the effect to add.': 'Elige el efecto que quieres agregar.',
   // ── slide show tools
   Pen: 'Lápiz',
-  'Pen (⌘P)': 'Lápiz (Ctrl+P)',
+  'Pen (⌘P)': 'Lápiz (⌘P)',
   'Laser pointer': 'Puntero láser',
-  'Laser pointer (⌘L)': 'Puntero láser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Puntero láser (⌘L)',
   'Black screen': 'Pantalla en negro',
   'Black screen (B)': 'Pantalla en negro (B)',
   'Slide show tools': 'Herramientas de presentación',
@@ -921,7 +922,7 @@ export default {
   Dissolve: 'Disolver',
   Random: 'Aleatorio',
   // ── more commands
-  'Format Painter (⇧⌘C)': 'Copiar formato (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Copiar formato (⇧⌘C)',
   'Reset slide': 'Restablecer diapositiva',
   'Dash dot': 'Guion y punto',
   // ── find and replace
@@ -1287,7 +1288,6 @@ export default {
   'Your text here': 'Tu texto aquí',
   'Left-to-right': 'De izquierda a derecha',
   'Right-to-left': 'De derecha a izquierda',
-  Themes: 'Temas',
   'Rectangle: Single Corner Snipped': 'Rectángulo: una esquina recortada',
   'Rectangle: Top Corners Snipped': 'Rectángulo: esquinas superiores recortadas',
   'Rectangle: Diagonal Corners Snipped': 'Rectángulo: esquinas opuestas recortadas',
@@ -2531,7 +2531,7 @@ export default {
   'Removes auto layout; every element stays where it is':
     'Quita el diseño automático; todos los elementos permanecen en su sitio',
   'Lays out the group as a row or a column (⇧A)':
-    'Organiza el grupo en una fila o una columna (Shift+A)',
+    'Organiza el grupo en una fila o una columna (⇧A)',
   'Ungroup (keeps positions)': 'Desagrupar (conservar posiciones)',
   'Fixes the laid-out positions first, so nothing moves':
     'Fija primero las posiciones del diseño para que nada se mueva',
@@ -2694,7 +2694,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'Modelos 3D',
   '3D model': 'Modelo 3D',
-  'Light field': 'Light field',
+  'Light field': 'Campo de luz',
   'Insert 3D model': 'Insertar modelo 3D',
   'Turn|3D model': 'Girar',
   'View|3D model': 'Ver',
@@ -2870,7 +2870,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Añade texto o suelta un vídeo. Las escenas se reproducen una tras otra; ajusta su duración en la línea de tiempo.',
   'Play full screen': 'Reproducir en pantalla completa',
-  'Play full screen (⌥⌘P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Reproducir en pantalla completa (⌥⌘P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Suelta aquí tu imagen',
   'Drop your video here': 'Suelta aquí tu vídeo',
@@ -2983,8 +2983,8 @@ export default {
   'Site address': 'Dirección del sitio',
   'Enter an https:// or http:// address':
     'Introduce una dirección que empiece por https:// o http://',
-  'Top bar': 'Top bar',
-  Toolbar: 'Toolbar',
-  'Status bar': 'Status bar',
-  'Side panel': 'Side panel',
+  'Top bar': 'Barra superior',
+  Toolbar: 'Barra de herramientas',
+  'Status bar': 'Barra de estado',
+  'Side panel': 'Panel lateral',
 } satisfies Record<MessageKey, string>

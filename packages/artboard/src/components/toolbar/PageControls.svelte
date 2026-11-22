@@ -5,7 +5,6 @@
     FilePlus2,
     Image as ImageIcon,
     LayoutTemplate,
-    SwatchBook,
     Palette,
     Table2,
     Trash2,
@@ -27,7 +26,6 @@
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
   import { bulkButtonShown } from '../../utils/bulk'
-  import { applyTheme, THEMES, themeOf } from '../../utils/theme'
   import { preview } from '../responsive/preview.svelte'
 
   /** Toolbar with nothing selected: page background, whole-design colors, pages, bulk create. */
@@ -80,48 +78,6 @@
 </Popover>
 
 {#if resolveKind(editor.doc) === 'deck'}
-  <!-- Design › Themes: colours and fonts on every slide -->
-  <Popover width={300}>
-    {#snippet trigger(open)}
-      <button
-        type="button"
-        data-themes
-        data-command="toolbar.page.Themes"
-        title={t('Themes')}
-        class="artboard-tool-btn {open ? 'open' : ''}"
-      >
-        <Icon icon={SwatchBook} size={14} />
-        {t('Themes')}
-      </button>
-    {/snippet}
-    {#snippet children(close)}
-      <div class="themes" data-theme-gallery>
-        {#each THEMES as theme (theme.name)}
-          {@const current = themeOf(editor.doc).name === theme.name}
-          <button
-            type="button"
-            data-theme={theme.name}
-            aria-pressed={current}
-            class="theme {current ? 'current' : ''}"
-            onclick={() => {
-              editor.mapDocument((d) => applyTheme(d, theme))
-              close()
-            }}
-          >
-            <span class="theme-head">
-              <span class="sample" style:font-family="'{theme.fonts.major}', sans-serif">Aa</span>
-              <span class="theme-name">{t(theme.name!)}</span>
-            </span>
-            <span class="accents">
-              {#each ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const as slot (slot)}
-                <span class="accent" style:background={theme.colors[slot]}></span>
-              {/each}
-            </span>
-          </button>
-        {/each}
-      </div>
-    {/snippet}
-  </Popover>
   <!-- Change Layout: placeholders move by role, everything else stays -->
   <Popover width={300}>
     {#snippet trigger(open)}
@@ -240,76 +196,6 @@
 
   .open {
     box-shadow: 0 0 0 2px var(--color-brand-300);
-  }
-
-  .themes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding: 0.75rem;
-  }
-
-  .theme {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-100);
-    padding: 0.5rem;
-    text-align: left;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .theme:hover {
-      border-color: var(--color-brand-300);
-    }
-  }
-
-  .current {
-    border-color: var(--color-brand-400);
-    background-color: color-mix(in oklab, var(--color-brand-50) 60%, transparent);
-  }
-
-  .theme-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem;
-  }
-
-  .sample {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    color: var(--color-ink-900);
-  }
-
-  .theme-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-ink-600);
-  }
-
-  .accents {
-    display: flex;
-    overflow: hidden;
-    border-radius: 0.25rem;
-  }
-
-  .accent {
-    height: 0.75rem;
-    flex: 1;
   }
 
   .counter {

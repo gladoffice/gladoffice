@@ -25,5 +25,5 @@ export default {
   scMerge: '選択したテキストボックスを結合',
   scDeleteText: '選択したテキストまたは画像を削除',
   scLeave: '選択を解除するか、テキストの編集を終了',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'コマンドを検索',
 } satisfies Record<keyof typeof en, string>;

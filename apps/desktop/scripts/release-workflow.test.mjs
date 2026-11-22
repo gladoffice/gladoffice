@@ -58,11 +58,12 @@ test('a release signs its update packages, publishes latest.json and builds the 
 
 test('a release passes the release gate first and is smoke-tested before it is attached', () => {
   const gate = read('../../../.github/workflows/release-gate.yml')
-  // the gate is a reusable workflow that only reads runs and may start the full suite
+  // the gate is a reusable workflow that only reads runs: it starts no suite
   assert.match(gate, /on:\s+workflow_call:/)
-  assert.match(gate, /node tools\/ci\/release-gate\.mjs --sha "\$\(git rev-parse HEAD\)"/)
-  assert.match(gate, /actions: write/)
-  assert.doesNotMatch(gate, /contents: write|secrets\./)
+  assert.match(gate, /node tools\/ci\/release-gate\.mjs HEAD/)
+  assert.match(gate, /actions: read/)
+  assert.doesNotMatch(gate, /actions: write|contents: write|secrets\.|dispatches/)
+  assert.match(gate, /value: \$\{\{ jobs\.gate\.outputs\.skipped \}\}/)
   // the release calls it for tags, and builds nothing before it passes
   assert.match(
     workflow,
@@ -70,7 +71,12 @@ test('a release passes the release gate first and is smoke-tested before it is a
   )
   const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
   assert.match(pkg, /needs: gate/)
-  // nothing the full suite ran on the commit is rerun
+  assert.doesNotMatch(workflow, /actions: write/)
+  // the owner's skip says so in the release notes
+  assert.match(pkg, /SKIPPED: \$\{\{ needs\.gate\.outputs\.skipped \}\}/)
+  assert.match(pkg, /Release suite skipped by owner/)
+  assert.match(pkg, /--notes "\$notes"/)
+  // nothing the release suite ran on the commit is rerun
   assert.doesNotMatch(workflow, /node --test|cargo test/)
   // the tag names the app's version before anything is built
   assert.ok(pkg.indexOf('release-check.mjs "$GITHUB_REF_NAME"') < pkg.indexOf('bunx tauri build'))

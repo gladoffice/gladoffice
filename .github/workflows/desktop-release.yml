@@ -7,8 +7,9 @@
 # signatures and the release its latest.json; with the apt key (APT_GPG_PRIVATE_KEY) the
 # apt repository for apt.gladoffice.com is built, signed and kept as a workflow artifact
 # (docs/spec/desktop.md, Updates and Apt repository).
-# A tag is released only through the release gate (release-gate.yml; docs/testing/ci.md):
-# the commit passed the push tier and the full suite, so nothing is rerun here. The packages
+# A tag is released only through the release gate (release-gate.yml; docs/RELEASE.md): the
+# commit passed the push tier and a release suite started by hand before the tag, so
+# nothing is rerun here. The packages
 # are built once, then smoke-tested before they are attached: the version, the web build
 # inside them in Chromium, the installed Linux package launched under Xvfb, and latest.json.
 name: Desktop release
@@ -26,7 +27,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/release-gate.yml
     permissions:
-      actions: write
+      actions: read
       contents: read
   package:
     needs: gate
@@ -161,12 +162,18 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          SKIPPED: ${{ needs.gate.outputs.skipped }}
         run: |
           set -euo pipefail
+          notes=""
+          if [ "$SKIPPED" = "true" ]; then
+            notes="Release suite skipped by owner ([release-gate: skip] in the commit message)."
+            echo "::warning::$notes"
+          fi
           # not a prerelease: .../releases/latest/download/<asset> skips prereleases, and the
           # Install dialog links there. Both jobs may try to create it; one wins.
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "" \
+            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

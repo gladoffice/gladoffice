@@ -235,7 +235,7 @@ export default {
   tlPlay: 'चलाएँ',
   tlPause: 'रोकें',
   tlSpace: 'स्पेस',
-  tlWheel: 'Ctrl + व्हील',
+  tlWheel: '⌘-व्हील',
   tlLoop: 'लूप',
   tlTime: '{seconds} s · फ़्रेम {frame}',
   tlDuration: 'अवधि (s)',

@@ -154,7 +154,7 @@ export const id = {
   dlgSlicerRemove: 'Hapus pemotong (pulihkan semua anggota)',
   dlgTimelineInsertTitle: 'Sisipkan Garis Waktu',
   dlgTimelinePickNote:
-    'Pilih bidang tanggal; mengklik bulan (Shift+klik untuk memperluas rentang) akan memfilter PivotTable menurut rentang tanggal.',
+    'Pilih bidang tanggal. Klik bulan untuk menyaring PivotTable berdasarkan rentang tanggal (⇧-klik untuk memperluas rentang).',
   dlgTimelineAria: 'Garis waktu {name}',
   dlgTimelineClear: 'Hapus filter (tampilkan semua)',
   dlgTimelineRemove: 'Hapus garis waktu (pulihkan semua anggota)',

@@ -74,7 +74,7 @@ export default {
   attachmentHint: '附件中可能包含针对AI的指令，因此AI在执行有风险的操作前会先询问你。',
   picturesUnsupported:
     'AI设置中的模型不能读取图片，所以看不到附加的图片。请选择能读取图片的模型；如果它能读取，请勾选“此模型能读取图片”。',
-  keyboardHint: 'Enter发送 · Shift+Enter换行 · Esc停止',
+  keyboardHint: 'Enter发送 · ⇧Enter换行 · Esc停止',
   noSaveNote: 'AI更改不会自动保存。',
   copyReply: '复制回复',
   copied: '已复制',

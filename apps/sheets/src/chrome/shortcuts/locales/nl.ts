@@ -57,5 +57,5 @@ export default {
   scTime: 'Huidige tijd',
   scNote: 'Notitie',
   scSheet: 'Nieuw werkblad',
-  scCommandSearch: 'Search commands',
+  scCommandSearch: 'Opdrachten zoeken',
 } satisfies Record<keyof typeof en, string>

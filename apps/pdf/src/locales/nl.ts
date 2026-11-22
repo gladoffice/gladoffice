@@ -202,7 +202,7 @@ export default {
   'status.fitWidth': 'Aanpassen aan breedte',
   'status.fitWidthHeight': 'Aanpassen aan breedte en hoogte',
   'status.shortcuts': 'Sneltoetsen',
-  'status.bar': 'Status bar',
+  'status.bar': 'Statusbalk',
   'dialogs.password.title': 'Wachtwoord vereist',
   'dialogs.password.body':
     '“{name}” is beveiligd. Voer het wachtwoord in om het bestand te openen.',
@@ -861,8 +861,7 @@ export default {
   'addFiles.passwordWrong': 'Onjuist wachtwoord. Probeer het opnieuw.',
   'addFiles.thisDocument': 'Dit document',
   'addFiles.remove': '{name} verwijderen',
-  'addFiles.reorder':
-    'Sleep om de volgorde te wijzigen of druk op Alt+Pijl-omhoog of Alt+Pijl-omlaag',
+  'addFiles.reorder': 'Sleep om de volgorde te wijzigen of druk op ⌥↑ of ⌥↓',
   'addFiles.blankCount': 'Aantal pagina’s',
   'addFiles.blankSize': 'Paginaformaat',
   'addFiles.sizeCurrent': 'Gelijk aan de huidige pagina',

@@ -151,7 +151,7 @@ export const th = {
   dlgSlicerRemove: 'ลบตัวแบ่งส่วนข้อมูล (คืนค่าสมาชิกทั้งหมด)',
   dlgTimelineInsertTitle: 'แทรกไทม์ไลน์',
   dlgTimelinePickNote:
-    'เลือกเขตข้อมูลวันที่ คลิกเดือน (Shift+คลิกเพื่อขยายช่วง) เพื่อกรอง PivotTable ตามช่วงวันที่',
+    'เลือกเขตข้อมูลวันที่ แล้วคลิกเดือนเพื่อกรอง PivotTable ตามช่วงวันที่ (⇧-คลิกเพื่อขยายช่วง)',
   dlgTimelineAria: 'ไทม์ไลน์ {name}',
   dlgTimelineClear: 'ล้างตัวกรอง (แสดงทั้งหมด)',
   dlgTimelineRemove: 'ลบไทม์ไลน์ (คืนค่าสมาชิกทั้งหมด)',

@@ -332,8 +332,8 @@ export default {
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; pasang aplikasi untuk mengekalkannya.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
-  updateReady: 'Kemas kini GladOffice sudah sedia.',
-  newVersionReload: 'Versi baharu tersedia. Muat semula untuk meneruskan.',
+  updateReady: 'Versi baharu GladOffice tersedia. Muat semula untuk menggunakannya.',
+  newVersionReload: 'Versi baharu GladOffice tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',
   reloadConfirm:
     'Sesetengah fail mempunyai perubahan yang belum disimpan. Simpan kerja anda sebelum memuat semula. Muat semula juga?',
@@ -512,7 +512,8 @@ export default {
   installStorageUsed: 'Digunakan kira-kira {size}',
   installStorageApp: 'Aplikasi dan alat penyuntingan',
   installStorageContent: 'Templat, imej dan fon',
-  installStorageTools: 'Fail untuk alat (format lama, OCR, pembuangan latar belakang, isian AI)',
+  installStorageTools:
+    'Fail alat (format lama, OCR, alih keluar latar belakang, isian AI, teks ke pertuturan)',
   installStoragePart: '{name}: kira-kira {size}',
   installClearOffline: 'Kosongkan muat turun luar talian',
   installClearOfflineWithSize: 'Kosongkan muat turun luar talian (kira-kira {size})',

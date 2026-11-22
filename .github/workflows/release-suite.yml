@@ -1,0 +1,814 @@
+# SPDX-License-Identifier: Apache-2.0
+# The release suites (docs/testing/ci.md; docs/RELEASE.md), one reusable workflow that
+# full.yml, release-lite.yml and release-sites.yml call by hand (never on a schedule, a tag
+# or a deploy): the release gate only looks their runs up (release-gate.yml).
+# `level` picks what runs:
+# - full: one build with every pack and its bundle check; every e2e/web spec but those that
+#   need another server or local baselines (e2e/web/ci-specs.ts, set `full`) on Chromium,
+#   Firefox and WebKit on Linux, macOS and Windows, eight shards each, against the Linux
+#   build, one merged HTML report per system; then the load-sensitive specs
+#   (LOAD_SENSITIVE) alone on each system and browser; the template-, picture- and
+#   font-site modes; flow-export, video-glyphs, video-look and video-strokes with the
+#   artboard render harness; the visual diff against the baselines of the last green run;
+#   the UI sweep; Lighthouse on Home and every editor's first open (tools/lighthouse-pages.mjs,
+#   mobile and desktop, four categories, median of three runs; during Alpha performance is
+#   report-only, --perf-report-only); the axe-core scan of the app
+#   (`bun run check:a11y`); the style and Knowledge sites with their Lighthouse; on macOS and
+#   Windows the static build and the web unit tests; the desktop bundles for Linux, Windows
+#   and macOS (check builds, never released from here).
+# - lite: the same Linux shards on three browsers and the load-sensitive specs on Linux,
+#   macOS on WebKit only (the Safari engine), Windows on Chromium only, the site modes, the
+#   render harness, the visual diff, the style and Knowledge sites (without Lighthouse),
+#   os-build and the desktop bundles; no UI sweep, app Lighthouse or axe-core scan.
+# - sites: the style and Knowledge sites alone: their builds, their E2E on three browsers
+#   and Lighthouse on their pages (its accessibility category is axe-core's rules).
+# A failed run opens one issue per level, or comments on the open one (job `notify`).
+name: Release suite
+on:
+  workflow_call:
+    inputs:
+      level:
+        description: full, lite or sites
+        type: string
+        required: true
+      record-visual-baselines:
+        description: Record new visual-diff baselines instead of comparing (after an intended change)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  LINUX_SHARDS: 8
+  OS_SHARDS: 8
+jobs:
+  build:
+    if: inputs.level != 'sites'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: Build static distribution
+        run: bun run build:web
+      - name: Enforce browser-only graph and initial JS budget
+        run: node tools/check-web-build.mjs
+      - name: Keep the build for the other jobs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-dist-full
+          path: |
+            dist
+            apps/sheets/fixtures/generated
+          include-hidden-files: true
+          # mostly WebP, WOFF2 and minified code
+          compression-level: 1
+          retention-days: 2
+          if-no-files-found: error
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    # a Chromium shard of the push set took 38.5 min of 8 locally; Firefox and WebKit are slower
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with ${{ matrix.browser }}
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: ${{ matrix.browser }}
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Round trips, shard ${{ matrix.shard }} of ${{ env.LINUX_SHARDS }}
+        shell: bash
+        env:
+          GLADOFFICE_E2E_SET: full
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.browser }} \
+            --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob
+      - name: Shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-linux-${{ matrix.browser }}-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-linux-${{ matrix.browser }}-${{ matrix.shard }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # the platform's own engines (WebKit on macOS), against the Linux build: the static
+  # output is the same everywhere; os-build builds on each system
+  other-os:
+    needs: build
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # full: three browsers on each system; lite: WebKit on macOS, Chromium on Windows
+        target: >-
+          ${{ fromJSON(inputs.level == 'full' && '[
+            {"os": "macos-latest", "name": "macos", "browser": "chromium"},
+            {"os": "macos-latest", "name": "macos", "browser": "firefox"},
+            {"os": "macos-latest", "name": "macos", "browser": "webkit"},
+            {"os": "windows-latest", "name": "windows", "browser": "chromium"},
+            {"os": "windows-latest", "name": "windows", "browser": "firefox"},
+            {"os": "windows-latest", "name": "windows", "browser": "webkit"}
+          ]' || '[
+            {"os": "macos-latest", "name": "macos", "browser": "webkit"},
+            {"os": "windows-latest", "name": "windows", "browser": "chromium"}
+          ]') }}
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with ${{ matrix.target.browser }}
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: ${{ matrix.target.browser }}
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Round trips, shard ${{ matrix.shard }} of ${{ env.OS_SHARDS }}
+        shell: bash
+        env:
+          GLADOFFICE_E2E_SET: full
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
+            --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob
+      - name: Shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  report:
+    needs: [linux, other-os]
+    if: ${{ !cancelled() && inputs.level != 'sites' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [linux, macos, windows]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Shard reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: blob-${{ matrix.group }}-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: One HTML report
+        run: bunx playwright merge-reports --reporter html all-blob-reports
+      - name: Keep the report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ matrix.group }}
+          path: playwright-report
+          retention-days: 14
+
+  # The load-sensitive specs (e2e/web/ci-specs.ts, LOAD_SENSITIVE; docs/testing/ci.md),
+  # which set `full` leaves out: each system and browser in its own job after the shards,
+  # with one worker and nothing else running in the job (owner decision, 2026-11-18)
+  load-sensitive:
+    needs: [linux, other-os]
+    if: ${{ !cancelled() && inputs.level != 'sites' }}
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # full: every system and browser the shards cover; lite: Linux only
+        target: >-
+          ${{ fromJSON(inputs.level == 'full' && '[
+            {"os": "ubuntu-latest", "name": "linux", "browser": "chromium"},
+            {"os": "ubuntu-latest", "name": "linux", "browser": "firefox"},
+            {"os": "ubuntu-latest", "name": "linux", "browser": "webkit"},
+            {"os": "macos-latest", "name": "macos", "browser": "chromium"},
+            {"os": "macos-latest", "name": "macos", "browser": "firefox"},
+            {"os": "macos-latest", "name": "macos", "browser": "webkit"},
+            {"os": "windows-latest", "name": "windows", "browser": "chromium"},
+            {"os": "windows-latest", "name": "windows", "browser": "firefox"},
+            {"os": "windows-latest", "name": "windows", "browser": "webkit"}
+          ]' || '[
+            {"os": "ubuntu-latest", "name": "linux", "browser": "chromium"},
+            {"os": "ubuntu-latest", "name": "linux", "browser": "firefox"},
+            {"os": "ubuntu-latest", "name": "linux", "browser": "webkit"}
+          ]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with ${{ matrix.target.browser }}
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: ${{ matrix.target.browser }}
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Load-sensitive round trips, alone
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
+            e2e/web/sheets-large-csv.spec.ts --workers=1 --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # each site mode needs its own build and servers (docs/testing/e2e.md)
+  site-modes:
+    if: inputs.level != 'sites'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: template-site
+            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/
+            servers: node tools/serve-static.mjs dist-tmpl 4175
+            waits: http://127.0.0.1:4175/
+            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/
+            specs: e2e/web/template-site.spec.ts
+          - mode: picture-site
+            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/
+            servers: node tools/serve-static.mjs dist-tmpl 4175 & node tools/serve-static.mjs dist-img 4177 & node tools/serve-static.mjs dist-img1 4178 & node tools/serve-static.mjs dist-img2 4188
+            waits: http://127.0.0.1:4175/ http://127.0.0.1:4177/ http://127.0.0.1:4178/ http://127.0.0.1:4188/
+            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/
+            specs: e2e/web/template-site.spec.ts
+          - mode: font-site
+            build-env: GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/
+            servers: node tools/serve-static.mjs dist-font 4176
+            waits: http://127.0.0.1:4176/
+            test-env: GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/
+            specs: e2e/web/font-site.spec.ts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack and three browser engines
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+          browsers: chromium firefox webkit
+      - name: Build for ${{ matrix.mode }}
+        shell: bash
+        run: env ${{ matrix.build-env }} bun run build:web
+      - name: ${{ matrix.mode }} round trips
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          ( ${{ matrix.servers }} ) > servers.log 2>&1 &
+          for url in http://127.0.0.1:4174/ ${{ matrix.waits }}; do
+            for _ in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
+          done
+          env ${{ matrix.test-env }} bunx playwright test -c e2e/web/playwright.config.ts \
+            ${{ matrix.specs }} --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ matrix.mode }}
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-${{ matrix.mode }}
+          path: |
+            test-results/web
+            preview.log
+            servers.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # the specs that render through the artboard harness (docs/testing/e2e.md), against the
+  # same build as the shards
+  render-harness:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack and three browser engines
+        uses: ./.github/actions/web-setup
+        with:
+          packs: all
+          browsers: chromium firefox webkit
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Render harness round trips
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          GLADOFFICE_RENDER_URL: http://127.0.0.1:4400/
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          ( cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 ) > servers.log 2>&1 &
+          for url in http://127.0.0.1:4174/ http://127.0.0.1:4400/render.html; do
+            for _ in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
+          done
+          bunx playwright test -c e2e/web/playwright.config.ts \
+            e2e/web/flow-export.spec.ts e2e/web/video-glyphs.spec.ts e2e/web/video-look.spec.ts \
+            e2e/web/video-strokes.spec.ts \
+            --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-render-harness
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-render-harness
+          path: |
+            test-results/web
+            preview.log
+            servers.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The visual diff (e2e/web/visual-diff.spec.ts) against the baselines of the last green
+  # run: a run without baselines, or one started with record-visual-baselines, records
+  # them; a run that passes keeps them for the next (the cache saves only on success), so
+  # a changed look keeps failing until a run records it.
+  visual-diff:
+    needs: build
+    runs-on: ubuntu-latest
+    # one pass took 1.1 h locally at load 10-30 (308 tests, one worker)
+    timeout-minutes: 180
+    env:
+      GLADOFFICE_VISUAL_BASELINES: ${{ github.workspace }}/visual-baselines
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Baselines of the last green run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: visual-baselines
+          key: visual-baselines-${{ github.run_id }}
+          restore-keys: visual-baselines-
+      - name: Compare with the baselines, or record them
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          RECORD: ${{ inputs.record-visual-baselines }}
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          update=""
+          if [ "$RECORD" = "true" ] || [ ! -d visual-baselines/chromium ]; then
+            echo "Recording the visual-diff baselines"
+            update="--update-snapshots"
+          fi
+          bunx playwright test -c e2e/web/playwright.config.ts e2e/web/visual-diff.spec.ts \
+            --project=chromium $update --reporter=list
+      - name: Differences
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-diff
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # the UI sweep (e2e/sweep): a report of every kind's controls, not a gate
+  ui-sweep:
+    needs: build
+    if: inputs.level == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: UI sweep
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          GLADOFFICE_SWEEP_OUT: ui-sweep
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bun run sweep:ui
+      - name: Keep the sweep
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-sweep
+          path: ui-sweep
+          retention-days: 14
+          if-no-files-found: warn
+
+  # Lighthouse on Home and every editor's first open, mobile and desktop, all four
+  # categories, each the median of three runs, at least 95 (docs/spec/quality.md, Release
+  # checks; during Alpha performance is report-only: --perf-report-only, owner 2026-11-22;
+  # Beta drops the flag here and in the sites job to restore it), and the Budgets check of Home's desktop report (tools/check-web-performance.mjs)
+  lighthouse:
+    needs: build
+    if: inputs.level == 'full'
+    runs-on: ubuntu-latest
+    # 13 pages x 2 presets x 3 runs, about 40 s each
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Lighthouse on Home and every editor
+        shell: bash
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          status=0
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse --perf-report-only > lighthouse.md || status=1
+          cat lighthouse.md >> "$GITHUB_STEP_SUMMARY"
+          node tools/check-web-performance.mjs lighthouse/home-desktop-1.json || status=1
+          exit "$status"
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse
+          path: |
+            lighthouse
+            lighthouse.md
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The axe-core scan of the app (docs/spec/accessibility.md, Automated scan), when this
+  # commit has it: until its script lands the job says so and passes
+  a11y:
+    needs: build
+    if: inputs.level == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Accessibility scan (axe-core)
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          GLADOFFICE_A11Y_REPORT: ${{ github.workspace }}/a11y/report.json
+        run: |
+          if ! node -e "process.exit(require('./package.json').scripts['check:a11y'] ? 0 : 1)"; then
+            echo "::warning::This commit has no check:a11y script yet: the axe-core scan was skipped"
+            exit 0
+          fi
+          mkdir -p a11y
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bun run check:a11y
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: a11y
+          path: |
+            a11y
+            test-results/a11y
+            preview.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # the style site and the Knowledge site: in every level, as they read the app's data
+  # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with the hosted fonts and three browser engines
+        uses: ./.github/actions/web-setup
+        with:
+          packs: fonts
+          browsers: chromium firefox webkit
+      - name: Build the style site
+        run: bun run build:styles-site
+      # the fonts from the site's own origin, the links to pages not written yet as text
+      # (e2e/styles-site/knowledge.config.ts)
+      - name: Build the Knowledge site
+        env:
+          GLADOFFICE_KNOWLEDGE_ALLOW_MISSING: '1'
+        run: node apps/styles-site/scripts/build-knowledge.mjs --local-assets
+      # each config serves its folder itself: dist-styles/ on 4263, dist-knowledge/ on 4900
+      - name: Style site round trips
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-styles
+          PLAYWRIGHT_HTML_OPEN: never
+        run: bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
+      - name: Knowledge site round trips
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-knowledge
+          PLAYWRIGHT_HTML_OPEN: never
+        run: bunx playwright test -c e2e/styles-site/knowledge.config.ts --reporter=list,html
+      - name: Lighthouse on the site pages
+        if: ${{ !cancelled() && inputs.level != 'lite' }}
+        shell: bash
+        run: |
+          node tools/serve-static.mjs dist-styles 4263 --pages > servers.log 2>&1 &
+          node tools/serve-static.mjs dist-knowledge 4900 --pages >> servers.log 2>&1 &
+          for url in http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/knowledge; do
+            for _ in {1..60}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
+          done
+          status=0
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles --perf-report-only \
+            --pages styles=/styles/,style=/styles/bauhaus > lighthouse-sites.md || status=1
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/knowledge --perf-report-only \
+            --pages knowledge=/knowledge,app=/apps/pdf,conversion=/conversions/heic-to-jpg >> lighthouse-sites.md || status=1
+          cat lighthouse-sites.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-sites
+          path: |
+            playwright-report-styles
+            playwright-report-knowledge
+            lighthouse-sites
+            lighthouse-sites.md
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-sites
+          path: |
+            test-results/styles-site
+            test-results/knowledge-site
+            servers.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # the static build and the web unit tests on macOS and Windows
+  os-build:
+    if: inputs.level != 'sites'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          save-cargo: 'true'
+          packs: all
+      - name: Web unit tests
+        shell: bash
+        run: bun run test:web:unit
+      - name: Build static distribution
+        shell: bash
+        run: bun run build:web
+      - name: Enforce browser-only graph and initial JS budget
+        shell: bash
+        run: node tools/check-web-build.mjs
+
+  # the desktop bundle for each system (Linux deb and AppImage, Windows nsis, macOS dmg as
+  # a Beta check); desktop-release.yml builds the released ones
+  desktop:
+    if: inputs.level != 'sites'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+            args: ''
+          - os: windows-latest
+            bundles: nsis
+            args: ''
+          - os: macos-latest
+            bundles: dmg
+            args: --target aarch64-apple-darwin
+          - os: macos-latest
+            bundles: dmg
+            args: --target x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tauri system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          packs: all
+      - name: Desktop verification script tests
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs
+      # Native prerequisite probes currently cover Linux only. macOS/Windows
+      # readiness is established by their own Cargo tests and bundle build below.
+      - name: Linux desktop preflight
+        if: runner.os == 'Linux'
+        run: node apps/desktop/scripts/preflight.mjs
+      - name: Spreadsheet engine WASM and the macOS targets
+        uses: ./.github/actions/wasm
+        with:
+          targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Native desktop tests
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Desktop bundle
+        working-directory: apps/desktop
+        env:
+          # a check build: the converter package is a release asset only the release
+          # workflow downloads (docs/spec/desktop.md, Release workflow)
+          GLADOFFICE_CONVERT_DIR: ''
+        run: bunx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
+      # Test fixtures do not certify the product: inspect the actual build output
+      # and fail before upload if no package exists or any inspection fails.
+      - name: Verify generated Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(apps/desktop/src-tauri/target/release/bundle/deb/*.deb)
+          if [ "${#packages[@]}" -eq 0 ]; then
+            echo "::error::No generated deb packages found"
+            exit 1
+          fi
+          for package in "${packages[@]}"; do
+            # the release's own post-step: the apt question and the Debian version
+            node apps/desktop/scripts/deb-apt-source.mjs "$package"
+            node apps/desktop/scripts/verify-deb.mjs "$package"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gladoffice-${{ matrix.bundles }}-${{ strategy.job-index }}
+          path: |
+            apps/desktop/src-tauri/target/**/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/**/release/bundle/appimage/*.AppImage
+            apps/desktop/src-tauri/target/**/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/**/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  # One issue per level for a failing release suite: opened by the first failure, commented
+  # on by the next ones while it stays open (docs/testing/ci.md, Release suite (full)).
+  notify:
+    needs:
+      [
+        build,
+        linux,
+        other-os,
+        report,
+        load-sensitive,
+        site-modes,
+        render-harness,
+        visual-diff,
+        ui-sweep,
+        lighthouse,
+        a11y,
+        sites,
+        os-build,
+        desktop,
+      ]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LEVEL: ${{ inputs.level }}
+          TITLE: Release suite (${{ inputs.level }}) failing
+          LABEL: release-suite-${{ inputs.level }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          body="Release suite (${LEVEL}) failed on ${GITHUB_SHA} (${GITHUB_REF_NAME}, ${GITHUB_EVENT_NAME}): ${RUN}"
+          gh label create "$LABEL" --color B60205 --description "A release suite failed" 2>/dev/null || true
+          issue=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$TITLE" --label "$LABEL" --body "$body"
+          fi

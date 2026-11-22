@@ -833,8 +833,8 @@ keeps the flow order`).
     empty text removes them; video-gaps item 17, 2026-11-18: an outside agent had no way
     to write them),
     `setBackground` (Format Background: reset, fill, picture, hide background
-    graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
-    colour or font overrides), `findReplace` (Replace All, optionally one page; case
+    graphics, Apply to All), `applyTheme` (a built-in theme and colour or font
+    overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
     `addSection`, `renameSection`, `removeSection`, `moveSection`.

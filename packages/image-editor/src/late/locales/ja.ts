@@ -24,6 +24,6 @@ export default {
   aiFill: 'AI',
   aiFillHint:
     'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',
+  searchCommands: 'コマンドを検索',
 } satisfies Record<keyof typeof en, string>

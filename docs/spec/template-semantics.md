@@ -155,6 +155,10 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   are listed as never present. The fields of each element type, the vocabularies
   (categories, styles, looks, uses, occasions, roles, fonts, shapes, assets) and the layout
   rules stay in the validator (`scripts/validate-core.mjs`).
+- **Joined paths.** A filled path whose pieces run opposite ways where they overlap (a
+  generator joined shapes of one colour without turning them) fails validation, naming the
+  shape and `bun tools/fix-winding.ts --write <id>`; a delivery import repairs it first
+  (svg-asset-library.md, 13, Templates refuse such joins).
 - **Made from the types.** No schema generator is a dependency, so the schema is written by
   hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
   `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,

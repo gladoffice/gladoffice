@@ -25,5 +25,5 @@ export default {
   scMerge: 'Scal zaznaczone pola tekstowe',
   scDeleteText: 'Usuń zaznaczony tekst lub obraz',
   scLeave: 'Anuluj zaznaczenie lub zakończ edycję tekstu',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'Szukaj poleceń',
 } satisfies Record<keyof typeof en, string>;

@@ -25,5 +25,5 @@ export default {
   scMerge: 'चुने हुए टेक्स्ट बॉक्स मिलाएँ',
   scDeleteText: 'चुना हुआ टेक्स्ट या चित्र हटाएँ',
   scLeave: 'चयन हटाएँ या टेक्स्ट संपादन से बाहर निकलें',
-  scSearchCommands: 'Search commands',
+  scSearchCommands: 'कमांड खोजें',
 } satisfies Record<keyof typeof en, string>;

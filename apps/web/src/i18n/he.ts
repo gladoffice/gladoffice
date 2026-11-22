@@ -322,8 +322,8 @@ export default {
   safariKeepsCopies:
     'Safari שומר עותקים שלא נשמרו למשך 7 ימים; יש להתקין את האפליקציה כדי לשמור אותם לאורך זמן.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
-  updateReady: 'עדכון של GladOffice מוכן.',
-  newVersionReload: 'זמינה גרסה חדשה. טען מחדש כדי להמשיך.',
+  updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
+  newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',
   reloadConfirm:
     'בחלק מהקבצים יש שינויים שלא נשמרו. כדאי לשמור לפני טעינה מחדש. לטעון מחדש בכל זאת?',
@@ -498,7 +498,8 @@ export default {
   installStorageUsed: 'בשימוש: כ-{size}',
   installStorageApp: 'האפליקציה וכלי העריכה',
   installStorageContent: 'תבניות, תמונות וגופנים',
-  installStorageTools: 'קובצי עזר (פורמטים ישנים, OCR, הסרת רקע, מילוי באמצעות AI)',
+  installStorageTools:
+    'קובצי עזר (פורמטים ישנים, OCR, הסרת רקע, מילוי באמצעות AI והמרת טקסט לדיבור)',
   installStoragePart: '{name}: כ־{size}',
   installClearOffline: 'ניקוי הורדות לא מקוונות',
   installClearOfflineWithSize: 'ניקוי הורדות לא מקוונות (כ-{size})',

@@ -28,7 +28,8 @@ export default {
   'Your page is empty': 'Votre page est vide',
   'Press T for text, R for a rectangle — or drop an image here':
     'Appuyez sur T pour du texte, R pour un rectangle — ou déposez une image ici',
-  'Right-click or press ⌘K for every command': 'Clic droit ou Ctrl+K pour toutes les commandes',
+  'Right-click or press ⌘K for every command':
+    'Faites un clic droit ou appuyez sur ⌘K pour voir toutes les commandes',
   Zoom: 'Zoom',
   Done: 'Terminé',
   'Upload image': 'Importer une image',
@@ -316,12 +317,12 @@ export default {
   Pan: 'Défiler',
   'Zoom in / out': 'Zoom avant / arrière',
   'This list': 'Cette liste',
-  '⌥-drag': 'Alt + glisser',
+  '⌥-drag': '⌥-glisser',
   'Double-click': 'Double-clic',
-  '⇧-arrows': 'Maj + flèches',
-  '⇧-drag': 'Maj + glisser',
-  '⌘-drag': 'Ctrl + glisser',
-  '⌘-scroll / pinch': 'Ctrl + molette / pincer',
+  '⇧-arrows': '⇧-flèches',
+  '⇧-drag': '⇧-glisser',
+  '⌘-drag': '⌘-glisser',
+  '⌘-scroll / pinch': '⌘-défilement / pincer',
   'Space + drag / two fingers': 'Espace + glisser / deux doigts',
   HTML: 'HTML',
   'Website folder (.zip)': 'Dossier du site web (.zip)',
@@ -565,7 +566,7 @@ export default {
   'Locked — unlock to edit': 'Verrouillé — déverrouillez pour modifier',
   'Ungroup elements': 'Dissocier les éléments',
   'Group elements': 'Grouper les éléments',
-  'Paste style (⌥⌘V)': 'Coller le style (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Coller le style (⌥⌘V)',
   Opacity: 'Opacité',
   'Position, alignment & layer order': 'Position, alignement et ordre des calques',
   'Align to page': 'Aligner sur la page',
@@ -577,7 +578,7 @@ export default {
   'Layer order': 'Ordre des calques',
   Transform: 'Transformation',
   Rotate: 'Rotation',
-  'Duplicate (⌘D)': 'Dupliquer (Ctrl+D)',
+  'Duplicate (⌘D)': 'Dupliquer (⌘D)',
   Color: 'Couleur',
   Blur: 'Flou',
   Thickness: 'Épaisseur',
@@ -653,7 +654,7 @@ export default {
     'Tout est enregistré — cliquez pour enregistrer à nouveau',
   'Unsaved changes': 'Non enregistré',
   Saved: 'Enregistré',
-  'Present full screen (⌥⌘P)': 'Présenter en plein écran (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Présenter en plein écran (⌥⌘P)',
   'Export design': 'Exporter le design',
   'Page background color': 'Couleur de fond de la page',
   'Text color': 'Couleur du texte',
@@ -886,9 +887,9 @@ export default {
   'Pick the effect to add.': "Choisissez l'effet à ajouter.",
   // ── slide show tools
   Pen: 'Stylo',
-  'Pen (⌘P)': 'Stylo (Ctrl+P)',
+  'Pen (⌘P)': 'Stylo (⌘P)',
   'Laser pointer': 'Pointeur laser',
-  'Laser pointer (⌘L)': 'Pointeur laser (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Pointeur laser (⌘L)',
   'Black screen': 'Écran noir',
   'Black screen (B)': 'Écran noir (B)',
   'Slide show tools': 'Outils du diaporama',
@@ -919,7 +920,7 @@ export default {
   Dissolve: 'Dissolution',
   Random: 'Aléatoire',
   // ── more commands
-  'Format Painter (⇧⌘C)': 'Reproduire la mise en forme (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Reproduire la mise en forme (⇧⌘C)',
   'Reset slide': 'Réinitialiser la diapositive',
   'Dash dot': 'Tiret point',
   // ── find and replace
@@ -1285,7 +1286,6 @@ export default {
   'Your text here': 'Votre texte ici',
   'Left-to-right': 'De gauche à droite',
   'Right-to-left': 'De droite à gauche',
-  Themes: 'Thèmes',
   'Rectangle: Single Corner Snipped': 'Rectangle : un coin rogné',
   'Rectangle: Top Corners Snipped': 'Rectangle : coins du haut rognés',
   'Rectangle: Diagonal Corners Snipped': 'Rectangle : coins opposés rognés',
@@ -2537,8 +2537,7 @@ export default {
   'Add auto layout': 'Ajouter une disposition automatique',
   'Removes auto layout; every element stays where it is':
     'Supprime la disposition automatique ; chaque élément reste à sa place',
-  'Lays out the group as a row or a column (⇧A)':
-    'Dispose le groupe en ligne ou en colonne (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': 'Dispose le groupe en ligne ou en colonne (⇧A)',
   'Ungroup (keeps positions)': 'Dissocier (conserver les positions)',
   'Fixes the laid-out positions first, so nothing moves':
     'Fige d’abord les positions calculées pour que rien ne bouge',
@@ -2701,7 +2700,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': 'Modèles 3D',
   '3D model': 'Modèle 3D',
-  'Light field': 'Light field',
+  'Light field': 'Champ lumineux',
   'Insert 3D model': 'Insérer un modèle 3D',
   'Turn|3D model': 'Tourner',
   'View|3D model': 'Afficher',
@@ -2877,7 +2876,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Ajoutez du texte ou déposez une vidéo. Les scènes se lisent l’une après l’autre ; réglez leur durée dans la timeline.',
   'Play full screen': 'Lire en plein écran',
-  'Play full screen (⌥⌘P)': 'Lire en plein écran (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Lire en plein écran (⌥⌘P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Déposez votre image ici',
   'Drop your video here': 'Déposez votre vidéo ici',
@@ -2991,8 +2990,8 @@ export default {
   'Site address': 'Adresse du site',
   'Enter an https:// or http:// address':
     'Saisissez une adresse commençant par https:// ou http://',
-  'Top bar': 'Top bar',
-  Toolbar: 'Toolbar',
-  'Status bar': 'Status bar',
-  'Side panel': 'Side panel',
+  'Top bar': 'Barre supérieure',
+  Toolbar: 'Barre d’outils',
+  'Status bar': 'Barre d’état',
+  'Side panel': 'Panneau latéral',
 } satisfies Record<MessageKey, string>

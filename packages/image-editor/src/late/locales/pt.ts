@@ -25,6 +25,6 @@ export default {
   aiFill: 'AI',
   aiFillHint:
     'Remove objetos ou imperfeições com um modelo de IA. O modelo é baixado no primeiro uso (cerca de 14 MB).',
-  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
-  searchCommands: 'Search commands',
+  aiFillHintInApp: 'Remove objetos ou imperfeições com um modelo de IA.',
+  searchCommands: 'Buscar comandos',
 } satisfies Record<keyof typeof en, string>
