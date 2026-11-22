@@ -15,7 +15,8 @@ import type {
   UndoStatus,
 } from '@gladoffice/platform'
 import type { AgentAttachmentRegistry } from './agent-attachments'
-import type { ProviderProblem } from './provider-problems'
+import type { AcpProblem, ProviderProblem } from './provider-problems'
+export type { AcpProblem } from './provider-problems'
 import type { ProviderErrorKind } from './client'
 import type { AgentStyleChoice } from './agent-review'
 import type { AgentAccess } from './settings'
@@ -80,7 +81,14 @@ export type AgentDisplayEntry =
       problem?: ProviderProblem | null
       /** `final`: the summaries of what the run changed. */
       changes?: readonly string[]
+      /** `failed`: the local agent's problem, when it was one (docs/spec/ai-acp.md). */
+      acp?: AcpProblemNote | null
     }
+export interface AcpProblemNote {
+  problem: AcpProblem
+  /** `login`: the agent's login steps from the agent list, shown apart from the text. */
+  command?: string
+}
 /** Model-facing directive at the end of each editor's prompt (docs/spec/ai.md, Prompt caching). */
 export const REPLY_LANGUAGE_DIRECTIVE =
   "\n\nReply in the language of the user's latest message, whatever the language of the document, the tools or earlier messages. Never think aloud in visible text: before or between tool calls write at most one short sentence, and keep tool names, ids and deliberation out of every reply."
@@ -120,6 +128,8 @@ export interface AgentSessionSnapshot {
   stopped?: boolean
   /** The provider problem of the last run's error, when it was one. */
   problem?: ProviderProblem | null
+  /** The local agent's problem of the last run's error, when it was one. */
+  acp?: AcpProblemNote | null
   /** What the model is doing before its text shows: thinking or writing a step. */
   phase?: 'thinking' | 'tool-input' | null
   /**

@@ -131,9 +131,11 @@ routes the host's answers back by it.
   page, so at most four agents.
 - **The page side.** `platform.agentHost` (`@gladoffice/platform`): the desktop app's
   over its commands; on the web the extension's over hop D
-  (`apps/web/src/agent-host-extension.ts`), present once the content script said
-  `ext_ready`. `probe(commands)`, `start(agent, command, args, onMessage)` → `{ send(line),
-stop() }`. Without either, the settings say how to get one (below).
+  (`apps/web/src/agent-host-extension.ts`, in the page bridge's chunk), present once the
+  content script said `ext_ready`; a probe it does not answer in 3 s counts as no host.
+  The startup listener hands it the `agent_*` envelopes without loading the bridge.
+  `probe(commands)`, `start(command, args, onEvent)` → `{ cwd, mcp, send(line), stop() }`
+  (the host picks the `agent` id). Without either, the settings say how to get one (below).
 
 ## The client (`packages/ai-web/src/acp-client.ts`)
 
@@ -198,7 +200,14 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   not start or did not answer `initialize`), `login` (it needs a login it could not do
   itself; the message names the agent's login command when the list has one),
   `exited`, `refused`, `protocol` (an answer GladOffice cannot read). Agent error text
-  is never shown.
+  is never shown. The snapshot and the failed note carry it as
+  `acp: { problem, command? }` (`command`: the login steps), the panel's text from the
+  settings dictionary (`acpProblem_*`) and the command after it, apart.
+- **Shell.** `apps/web/src/workspace-agent.ts` creates this session instead of the
+  provider one when the configuration's provider is `acp` (and the other kind again when
+  it changes), with no attachment registry (so the composer offers none) and no Docs
+  writer; the host is `platform.agentHost`, else the extension's. `createAcpSession` loads
+  with the settings dialog's chunk (`@gladoffice/ai-web`).
 
 ## Settings
 
@@ -209,7 +218,8 @@ dialog shows, instead of model, key, Thinking and pictures:
 - **Command** (Custom agent only): a text field and the risk note.
 - **Status**: one line from a probe of the chosen command when the provider or agent
   changes and on Test: "Found: <path>", or "Not found on this computer. Install it:"
-  with the install line and Copy, then the login line and Copy. On the web without the
+  with the install line and Copy, then the login line and Copy (a login of several steps,
+  `copilot` then `/login`, shows them as one line; Copy copies the command). On the web without the
   extension: "Needs the GladOffice browser extension and connector" with a link to
   `https://gladoffice.com/connector` (new tab) and the setup command
   `npx gladoffice setup`; on the desktop without `gladoffice` on the `PATH`, the same

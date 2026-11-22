@@ -19,7 +19,13 @@
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
-  import { providerProblemText, type ProviderProblem } from './provider-problems'
+  import {
+    acpProblemText,
+    providerProblemText,
+    type AcpProblem,
+    type ProviderProblem,
+  } from './provider-problems'
+  import type { AcpProblemNote } from './agent-session-types'
   import { isDesktopAi } from './settings'
 
   let {
@@ -102,13 +108,17 @@
       : ''
   })
   // provider problems in the panel's language (the settings dictionary, loaded on demand)
-  let problemTexts = $state.raw<Partial<Record<ProviderProblem, string>>>({})
+  // (a local agent's under `acp:<problem>`, docs/spec/ai-acp.md)
+  let problemTexts = $state.raw<Record<string, string>>({})
   let problemLang = ''
   $effect(() => {
-    const wanted = new Set<ProviderProblem>()
-    for (const entry of messages)
+    const wanted = new Set<ProviderProblem | `acp:${AcpProblem}`>()
+    for (const entry of messages) {
       if (entry.role === 'note' && entry.problem) wanted.add(entry.problem)
+      if (entry.role === 'note' && entry.acp) wanted.add(`acp:${entry.acp.problem}`)
+    }
     if (snapshot.session.problem) wanted.add(snapshot.session.problem)
+    if (snapshot.session.acp) wanted.add(`acp:${snapshot.session.acp.problem}`)
     const current = lang
     if (current !== problemLang) {
       problemLang = current
@@ -116,7 +126,11 @@
     }
     for (const problem of wanted) {
       if (untrack(() => problemTexts[problem])) continue
-      void providerProblemText(problem, current, isDesktopAi()).then(
+      void (
+        problem.startsWith('acp:')
+          ? acpProblemText(problem.slice(4) as AcpProblem, current)
+          : providerProblemText(problem as ProviderProblem, current, isDesktopAi())
+      ).then(
         (text) => {
           if (alive && problemLang === current) problemTexts = { ...problemTexts, [problem]: text }
         },
@@ -124,11 +138,15 @@
       )
     }
   })
-  /** A failure in words: the provider problem when known, else the coarse kind. */
+  /** A failure in words: the provider's or local agent's problem when known, else the coarse kind. */
   const failureText = (
     problem: ProviderProblem | null | undefined,
     kind: Parameters<typeof agentPanelErrorKey>[0],
-  ) => (problem && problemTexts[problem]) || t(agentPanelErrorKey(kind))
+    acp?: AcpProblemNote | null,
+  ) =>
+    (acp && problemTexts[`acp:${acp.problem}`]) ||
+    (problem && problemTexts[problem]) ||
+    t(agentPanelErrorKey(kind))
   // long prompts fold after this many lines
   const FOLD_LINES = 20
   const queueDisabled = $derived(
@@ -348,7 +366,8 @@
             <div class="note failed row" data-note="failed">
               <p>
                 {t('failedNote')}
-                {failureText(message.problem, message.errorKind)}
+                {failureText(message.problem, message.errorKind, message.acp)}
+                {#if message.acp?.command}<code dir="ltr">{message.acp.command}</code>{/if}
               </p>
               {#if index === lastFailed && snapshot.hasLastRequest && available}
                 <button
@@ -460,6 +479,7 @@
       {:else if snapshot.session.error}{failureText(
           snapshot.session.problem,
           snapshot.session.errorKind,
+          snapshot.session.acp,
         )}
       {:else if snapshot.session.stopped}{t('stopped')}{/if}
     </div>

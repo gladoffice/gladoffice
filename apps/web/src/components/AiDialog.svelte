@@ -4,6 +4,7 @@
   import { messageForError } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { activeTab } from '../lib/workspace.svelte'
+  import { platform } from '@gladoffice/platform'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
@@ -53,6 +54,13 @@
           lang,
           formStyles: formStyles(),
           ...(editor ? { editor } : {}),
+          // a local agent's host: the desktop app's, else the browser extension's, loaded
+          // with the page bridge's chunk on the first probe (docs/spec/ai-acp.md, Settings)
+          agentHost: () =>
+            platform.agentHost ??
+            (platform.app
+              ? undefined
+              : import('../page-bridge').then((bridge) => bridge.extensionAgentHost())),
         })
         if (disposed) handle.dispose()
         else dispose = () => handle.dispose()
@@ -76,7 +84,8 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title">{t('aiDialogTitle')}</h2>
-    <button data-close
+    <button
+      data-close
       id="ai-close"
       type="button"
       class="gladoffice-dialog-close"

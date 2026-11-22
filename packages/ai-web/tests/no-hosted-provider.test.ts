@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) Tom Chen & GladOffice contributors.
 import { describe, expect, it, vi } from 'vitest'
+import { buildRequest } from '../src/client'
 import { validateConfiguration } from '../src/settings'
 import { PROVIDERS, type AiConfiguration } from '../src/types'
 
@@ -15,7 +16,8 @@ const config: AiConfiguration = {
 
 describe('browser configuration excludes hosted accounts', () => {
   it('exposes only direct BYOK providers', () => {
-    expect(PROVIDERS).toEqual(['anthropic', 'openai', 'gemini', 'custom'])
+    // and the user's own local agent, which needs no key (docs/spec/ai-acp.md)
+    expect(PROVIDERS).toEqual(['anthropic', 'openai', 'gemini', 'custom', 'acp'])
   })
 
   it('rejects a retired hosted provider even when an old saved setting includes a key', () => {
@@ -24,7 +26,7 @@ describe('browser configuration excludes hosted accounts', () => {
   })
 
   it('requires the user’s own key for every supported browser provider', () => {
-    for (const provider of PROVIDERS) {
+    for (const provider of PROVIDERS.filter((p) => p !== 'acp')) {
       expect(() =>
         validateConfiguration({
           ...config,
@@ -34,5 +36,25 @@ describe('browser configuration excludes hosted accounts', () => {
         }),
       ).toThrow('Enter your own API key')
     }
+  })
+
+  it('a local agent needs no key and never builds a provider request', () => {
+    const local: AiConfiguration = { ...config, provider: 'acp', agent: 'codex', apiKey: 'x' }
+    expect(validateConfiguration(local)).toEqual({
+      provider: 'acp',
+      apiKey: '',
+      model: '',
+      agent: 'codex',
+      remember: false,
+    })
+    expect(() => validateConfiguration({ ...local, agent: 'claude' })).toThrow(
+      'Choose a local agent',
+    )
+    expect(() => validateConfiguration({ ...local, agent: 'custom', command: ' ' })).toThrow(
+      'Enter the command',
+    )
+    expect(() =>
+      buildRequest(local, { system: 's', messages: [{ role: 'user', text: 'hi' }] }),
+    ).toThrow('Choose a supported AI provider')
   })
 })

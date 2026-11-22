@@ -6,8 +6,6 @@
 import {
   CHROME_DEV_EXTENSION_ID,
   CHUNK_THRESHOLD_BYTES,
-  NATIVE_HOST_NAME,
-  chromeAllowedOrigins,
   chunkMessage,
   createLineDecoder,
   createReassembler,
@@ -16,12 +14,12 @@ import {
   type BridgeMessage,
   type Unversioned,
 } from '@gladoffice/bridge-protocol'
-import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFile, execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { createServer, type Server, type Socket } from 'node:net'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { useExtension } from './extension-helpers'
 import { editor, repoRoot } from './helpers'
 
 test.skip(
@@ -116,56 +114,8 @@ const of =
   (m: BridgeMessage): m is Extract<BridgeMessage, { type: T }> =>
     m.type === type && (session === undefined || m.session === session)
 
-let root: string
-let extension: string
-
-test.beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'gladoffice-bridge-e2e-'))
-  const out = join(root, 'build')
-  execFileSync('bun', ['apps/extension/scripts/build.ts', '--out', out], {
-    cwd: repoRoot,
-    stdio: 'pipe',
-  })
-  extension = join(out, 'dev-chrome')
-})
-// Playwright runs afterAll even when the skip above kept beforeAll from running.
-test.afterAll(() => {
-  if (root) rmSync(root, { recursive: true, force: true })
-})
-
-/**
- * A Chromium profile with the development extension and, given one, a native host: the
- * fake host relaying to a port of this test, or a shell line that starts another one.
- */
-async function launch(name: string, host?: number | { exec: string }): Promise<BrowserContext> {
-  const profile = join(root, name)
-  if (host !== undefined) {
-    const hosts = join(profile, 'NativeMessagingHosts')
-    mkdirSync(hosts, { recursive: true })
-    const launcher = join(root, `${name}-host.sh`)
-    const fake = resolve(repoRoot, 'e2e/web/fixtures/fake-bridge-host.mjs')
-    const line =
-      typeof host === 'number' ? `exec "${process.execPath}" "${fake}" ${host} "$@"` : host.exec
-    writeFileSync(launcher, `#!/bin/sh\n${line}\n`, { mode: 0o755 })
-    writeFileSync(
-      join(hosts, `${NATIVE_HOST_NAME}.json`),
-      JSON.stringify({
-        name: NATIVE_HOST_NAME,
-        description: 'GladOffice bridge test host',
-        path: launcher,
-        type: 'stdio',
-        allowed_origins: chromeAllowedOrigins(),
-      }),
-    )
-  }
-  const context = await chromium.launchPersistentContext(profile, {
-    channel: 'chromium',
-    headless: true,
-    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
-  })
-  if (!context.serviceWorkers().length) await context.waitForEvent('serviceworker')
-  return context
-}
+const profiles = useExtension()
+const launch = profiles.launch
 
 /** A page on the GladOffice origin that speaks hop D the way the page bridge does. */
 const STUB = `<!doctype html><title>Bridge stub</title><script>
@@ -321,7 +271,7 @@ test('the real CLI works in the page through the real relay and the extension', 
   // the launcher builds the bundle from the checkout when it is missing or stale
   execFileSync(process.execPath, [cli, '--version'], { stdio: 'pipe' })
   // the relay's endpoint directory, apart from the user's own
-  const xdg = mkdtempSync(join(root, 'xdg-'))
+  const xdg = mkdtempSync(join(profiles.root(), 'xdg-'))
   const env = { ...process.env, XDG_RUNTIME_DIR: xdg }
   const live = (...args: string[]) =>
     new Promise<Record<string, unknown>>((done, fail) =>
