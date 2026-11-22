@@ -10,6 +10,7 @@ import {
   UnsupportedCapabilityError,
 } from './errors'
 import type {
+  AgentHost,
   BrowserFileHandle,
   BrowserPickers,
   OfficeFile,
@@ -48,6 +49,8 @@ export interface PlatformOptions {
   fetch?: typeof fetch
   /** Which GladOffice app hosts the page (`Platform.app`). */
   app?: PlatformApp
+  /** The desktop app's agent host (`Platform.agentHost`). */
+  agentHost?: AgentHost
   /**
    * The pickers' AbortError always means the user closed them (the app's own dialogs), never
    * a browser picker that failed to open (docs/spec/shell.md, Saving).
@@ -556,6 +559,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }),
     },
     ...(options.keychain ? { keychain: options.keychain } : {}),
+    ...(options.agentHost ? { agentHost: options.agentHost } : {}),
     ...(options.fetch ? { network: { fetch: options.fetch } } : {}),
     ...(options.app ? { app: options.app } : {}),
   }

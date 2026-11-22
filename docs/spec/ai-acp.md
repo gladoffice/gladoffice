@@ -118,13 +118,17 @@ routes the host's answers back by it.
 - **Stopping.** `agent_stop`, the page closing or reloading (the extension sends
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
   of them when the main window loads a page), and the host's own end (stdin closed,
-  SIGTERM, the app quitting) stop the agent: its stdin is closed, then it is killed
-  after two seconds (on Windows at once, with its process tree).
+  SIGTERM) stop the agent: its stdin is closed, then it is killed after two seconds
+  (on Windows at once, with its process tree). When the desktop app quits there is no
+  time for that: each agent gets SIGTERM (Windows: its tree killed) at once.
 - **Hosts.** Web: `bridge-host` (`packages/cli/src/live/agents.ts`, called from
   `relay.ts`). Desktop: `apps/desktop/src-tauri/src/agents.rs` with the commands
-  `agent_probe`, `agent_start` (its messages come back on a Tauri channel as the same
-  JSON), `agent_send` and `agent_stop`, allowed for the main window only like every app
-  command.
+  `agent_probe { commands }` → `{ found, mcp }`, `agent_start { command, args, channel }`
+  → `{ agent, cwd, mcp }` (the app picks the agent id; `not-found` or `failed` as the
+  error; its `agent_line` and `agent_exit` come back on the Tauri channel as the same
+  JSON), `agent_send { agent, line }` and `agent_stop { agent }`, allowed for the main
+  window only like every app command; the mobile app's commands answer that it has none. One
+  page, so at most four agents.
 - **The page side.** `platform.agentHost` (`@gladoffice/platform`): the desktop app's
   over its commands; on the web the extension's over hop D
   (`apps/web/src/agent-host-extension.ts`), present once the content script said
