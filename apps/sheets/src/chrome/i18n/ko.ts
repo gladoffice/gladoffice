@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': '글꼴 {count}개 검색…',
   'No fonts match': '일치하는 글꼴이 없습니다',
   'Font family': '글꼴',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

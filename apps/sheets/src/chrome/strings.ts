@@ -19,6 +19,11 @@ export const en = {
   'Search {count} fonts…': 'Search {count} fonts…',
   'No fonts match': 'No fonts match',
   'Font family': 'Font family',
+  // names for Univer's unnamed controls (univer-names.ts)
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 }
 export type ChromeStringKey = keyof typeof en
 export type ChromeStrings = Record<ChromeStringKey, string>

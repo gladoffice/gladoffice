@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Names for the controls of Univer's own UI that Univer leaves unnamed (axe scan of
+ * 2026-11-22; docs/spec/accessibility.md, Names, roles and states): the Name Box, its defined
+ * names list, the sheet bar's Add sheet and sheet list buttons, the progress bar's Cancel and
+ * the gridlines toggle. Univer's DOM can remount with the workbench, so the names are set on
+ * every mutation, in the interface language (`t`). Returns the teardown.
+ */
+export interface UniverNames {
+  nameBox: string
+  definedNames: string
+  addSheet: string
+  allSheets: string
+  cancel: string
+  gridlines: string
+}
+
+const set = (el: Element | null | undefined, name: string, value: string): void => {
+  if (el && el.getAttribute(name) !== value) el.setAttribute(name, value)
+}
+
+/** names the controls inside `root` once */
+export function nameUniverControls(root: ParentNode, names: UniverNames): void {
+  const nameBox = root.querySelector('[data-u-comp="defined-name"]')
+  set(nameBox?.querySelector('input'), 'aria-label', names.nameBox)
+  // the defined names list opens from an <a> without a link: a button, by its role
+  const list = nameBox?.querySelector('a[aria-haspopup]')
+  set(list, 'role', 'button')
+  set(list, 'aria-label', names.definedNames)
+  for (const add of root.querySelectorAll('[data-u-comp="sheet-bar-append-button"]'))
+    set(add, 'aria-label', names.addSheet)
+  // the sheet list's trigger is a <div> carrying the menu's ARIA around its button: the
+  // button says it opens the menu, the <div> holds nothing a screen reader reads
+  for (const trigger of root.querySelectorAll('div[data-slot="dropdown-menu-trigger"]')) {
+    const button = trigger.querySelector('button')
+    if (!button) continue
+    set(button, 'aria-label', names.allSheets)
+    set(button, 'aria-haspopup', 'menu')
+    const expanded = trigger.getAttribute('aria-expanded')
+    if (expanded !== null) set(button, 'aria-expanded', expanded)
+    for (const attribute of ['aria-haspopup', 'aria-expanded'])
+      if (trigger.hasAttribute(attribute)) trigger.removeAttribute(attribute)
+  }
+  for (const toggle of root.querySelectorAll(
+    'button[data-u-command="sheet.command.toggle-gridlines"]',
+  ))
+    set(toggle, 'aria-label', names.gridlines)
+  // the progress bar's close button (an icon)
+  for (const bar of root.querySelectorAll('.univer-bg-primary-600'))
+    set(
+      bar.parentElement?.parentElement?.querySelector('button:not([aria-label])'),
+      'aria-label',
+      names.cancel,
+    )
+}
+
+export function installUniverNames(names: () => UniverNames): () => void {
+  const container = document.getElementById('univer-container')
+  if (!container) return () => {}
+  const apply = (): void => nameUniverControls(container, names())
+  apply()
+  const observer = new MutationObserver(apply)
+  observer.observe(container, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-expanded', 'aria-label'],
+  })
+  return () => observer.disconnect()
+}

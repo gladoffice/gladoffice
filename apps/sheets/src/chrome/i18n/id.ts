@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': 'Cari {count} font…',
   'No fonts match': 'Tidak ada font yang cocok',
   'Font family': 'Jenis font',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

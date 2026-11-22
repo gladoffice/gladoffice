@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': 'חיפוש ב-{count} גופנים…',
   'No fonts match': 'אין גופנים תואמים',
   'Font family': 'משפחת גופנים',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

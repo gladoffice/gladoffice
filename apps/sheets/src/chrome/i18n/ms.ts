@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': 'Cari {count} fon…',
   'No fonts match': 'Tiada fon yang sepadan',
   'Font family': 'Keluarga fon',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

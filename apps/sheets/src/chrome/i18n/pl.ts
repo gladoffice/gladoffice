@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': 'Szukaj wśród {count} czcionek…',
   'No fonts match': 'Brak pasujących czcionek',
   'Font family': 'Rodzina czcionek',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

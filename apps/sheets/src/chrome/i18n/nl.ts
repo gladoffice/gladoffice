@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': '{count} lettertypen zoeken…',
   'No fonts match': 'Geen overeenkomende lettertypen',
   'Font family': 'Lettertypefamilie',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings

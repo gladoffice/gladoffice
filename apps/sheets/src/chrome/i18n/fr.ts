@@ -13,4 +13,8 @@ export default {
   'Search {count} fonts…': 'Rechercher parmi {count} polices…',
   'No fonts match': 'Aucune police trouvée',
   'Font family': 'Police',
+  nameBox: 'Name Box',
+  definedNames: 'Defined names',
+  addSheet: 'Add sheet',
+  allSheets: 'All sheets',
 } satisfies ChromeStrings
