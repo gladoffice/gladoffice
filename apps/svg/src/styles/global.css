@@ -813,9 +813,16 @@
 
 .gladoffice-svg .layer-name {
   overflow: hidden;
+  min-width: 0;
   padding: 0 var(--space-1);
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .gladoffice-svg .layer-name-input {

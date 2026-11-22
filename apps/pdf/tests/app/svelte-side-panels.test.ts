@@ -157,6 +157,30 @@ it('PDF comment and annotation properties edit real annotations and retain undo'
   expect(readAnnotations(documentStore.getState().doc!, 0)).toHaveLength(2);
 });
 
+// docs/spec/accessibility.md, Keyboard: a row a pointer selects has a focusable control
+it('PDF comments from the keyboard: the comment is a button that selects it and F2 edits it', async () => {
+  await open();
+  const doc = documentStore.getState().doc!;
+  createAnnotation(doc, 0, {
+    subtype: ANNOT.SQUARE,
+    name: 'note',
+    contents: 'Keyboard note',
+    rect: { left: 20, bottom: 20, right: 80, top: 80 },
+  });
+  documentStore.getState().bump();
+  const ui = setup();
+  fireEvent.click(ui.getByTestId('panel-comments'));
+  flushSync();
+  const comment = ui.getByRole('button', { name: 'Keyboard note' });
+  // a keyboard press on a button arrives as its click
+  comment.click();
+  flushSync();
+  expect(comment).toHaveAttribute('aria-current', 'true');
+  fireEvent.keyDown(comment, { key: 'F2' });
+  flushSync();
+  expect(ui.getByTestId('comment-editor')).toHaveFocus();
+});
+
 it('PDF field properties edit names and flags and show the restored value after undo', async () => {
   await open();
   createField(documentStore.getState().doc!, 0, {

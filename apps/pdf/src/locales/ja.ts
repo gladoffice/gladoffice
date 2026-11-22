@@ -180,6 +180,8 @@ export default {
   'panels.bookmarkDefault': '{page}ページ',
   'panels.bookmarkAdd': '現在のページのしおりを追加',
   'panels.bookmarkRename': '名前の変更',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': '現在のページを指定',
   'panels.bookmarkIndent': 'インデント（前のしおりの子にする）',
   'panels.bookmarkOutdent': 'インデント解除',

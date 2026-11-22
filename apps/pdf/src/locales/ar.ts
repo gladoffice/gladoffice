@@ -179,6 +179,8 @@ export default {
   'panels.bookmarkDefault': 'صفحة {page}',
   'panels.bookmarkAdd': 'إضافة إشارة مرجعية للصفحة الحالية',
   'panels.bookmarkRename': 'إعادة تسمية',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'الإشارة إلى الصفحة الحالية',
   'panels.bookmarkIndent': 'زيادة المسافة البادئة (جعلها تابعة للإشارة المرجعية السابقة)',
   'panels.bookmarkOutdent': 'إنقاص المسافة البادئة',

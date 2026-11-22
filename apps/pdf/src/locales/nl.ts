@@ -179,6 +179,8 @@ export default {
   'panels.bookmarkDefault': 'Pagina {page}',
   'panels.bookmarkAdd': 'Bladwijzer voor de huidige pagina toevoegen',
   'panels.bookmarkRename': 'Naam wijzigen',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Naar de huidige pagina laten verwijzen',
   'panels.bookmarkIndent': 'Inspringen (onderliggend item van de vorige bladwijzer maken)',
   'panels.bookmarkOutdent': 'Uitspringen',

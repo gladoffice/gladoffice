@@ -180,6 +180,8 @@ export default {
   'panels.bookmarkDefault': 'Pagina {page}',
   'panels.bookmarkAdd': 'Aggiungi un segnalibro per la pagina corrente',
   'panels.bookmarkRename': 'Rinomina',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Punta alla pagina corrente',
   'panels.bookmarkIndent': 'Aumenta rientro (rendi figlio del segnalibro precedente)',
   'panels.bookmarkOutdent': 'Riduci rientro',

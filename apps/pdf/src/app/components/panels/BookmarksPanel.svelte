@@ -210,6 +210,11 @@
         <button
           type="button"
           class={['twisty', b.children.length === 0 && 'leaf']}
+          aria-label={t(isCollapsed ? 'panels.bookmarkExpand' : 'panels.bookmarkCollapse', {
+            name: b.title || '—',
+          })}
+          aria-expanded={b.children.length ? !isCollapsed : undefined}
+          tabindex={b.children.length ? undefined : -1}
           onclick={(event) => {
             event.stopPropagation();
             const next = new Set(collapsed);
@@ -235,7 +240,20 @@
             }}
             onclick={(event) => event.stopPropagation()}
           />
-        {:else}<span class="title">{b.title || '—'}</span>{/if}
+        {:else}
+          <!-- the row's keyboard stop: Enter or Space goes to the bookmark (the row's click),
+               F2 renames (docs/spec/accessibility.md, Keyboard) -->
+          <button
+            type="button"
+            class="title"
+            aria-current={selected?.join('.') === key ? 'true' : undefined}
+            onkeydown={(event) => {
+              if (event.key === 'F2') {
+                event.preventDefault();
+                editing = { path, title: b.title };
+              }
+            }}>{b.title || '—'}</button
+          >{/if}
         <span class="target">{b.pageIndex !== null ? b.pageIndex + 1 : b.uri ? '↗' : ''}</span>
       </div>
       {#if !isCollapsed && b.children.length > 0}{@render tree(b.children, path, depth + 1)}{/if}
@@ -313,6 +331,14 @@
 
   .title {
     flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -100,15 +100,25 @@
                     });
                 }}></textarea>
             {:else}
-              <p
+              <!-- the comment's keyboard stop: Enter or Space selects it and shows its page (the
+                   row's click), F2 edits it (docs/spec/accessibility.md, Keyboard) -->
+              <button
+                type="button"
                 class={['note-text', !a.contents && 'placeholder']}
+                aria-current={isSel ? 'true' : undefined}
                 ondblclick={(event) => {
                   event.stopPropagation();
                   editing = a.name;
                 }}
+                onkeydown={(event) => {
+                  if (event.key === 'F2') {
+                    event.preventDefault();
+                    editing = a.name;
+                  }
+                }}
               >
                 {a.contents || t('comments.noText')}
-              </p>
+              </button>
             {/if}
             {#each replies as r (r.index)}
               <div class="reply" data-testid={`comment-${g.pageIndex}-${r.index}`}>
@@ -278,8 +288,17 @@
   }
 
   .note-text {
+    display: block;
+    width: 100%;
     margin-top: 0.25rem;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
     white-space: pre-wrap;
+    cursor: pointer;
   }
 
   .placeholder {

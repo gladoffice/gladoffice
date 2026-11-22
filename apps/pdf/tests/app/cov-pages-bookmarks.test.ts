@@ -149,3 +149,27 @@ it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes 
   expect(await savedOutline()).toEqual([leaf('Page 1', 0, [leaf('Chapter', 3)])]);
   await waitFor(() => expect(side.getByTestId('bookmark-0.0')).toHaveTextContent('Chapter'));
 });
+
+// docs/spec/accessibility.md, Keyboard: a row a pointer selects has a focusable control
+it('PDF Bookmarks from the keyboard: the title is a button that goes to its page, F2 renames, the fold button is named', async () => {
+  viewStore.setState({ leftPanel: 'bookmarks' });
+  const side = renderSvelte(LeftPanel, {});
+  fireEvent.click(command('bookmarks.Add'));
+  await outlineIs([leaf('Page 1', 0)]);
+  viewStore.getState().goToPage(2);
+  flushSync();
+  fireEvent.click(command('bookmarks.Add'));
+  await outlineIs([leaf('Page 1', 0), leaf('Page 3', 2)]);
+  const title = side.getByRole('button', { name: 'Page 3' });
+  viewStore.getState().goToPage(0);
+  flushSync();
+  // a keyboard press on a button arrives as its click
+  title.click();
+  flushSync();
+  expect(viewStore.getState().currentPage).toBe(2);
+  expect(title).toHaveAttribute('aria-current', 'true');
+  fireEvent.keyDown(title, { key: 'F2' });
+  flushSync();
+  expect(command<HTMLInputElement>('bookmarks.Rename.input').value).toBe('Page 3');
+  expect(side.getAllByRole('button', { name: /^(Expand|Collapse) Page 1$/ })).toHaveLength(1);
+});

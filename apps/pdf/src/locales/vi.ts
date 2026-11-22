@@ -179,6 +179,8 @@ export default {
   'panels.bookmarkDefault': 'Trang {page}',
   'panels.bookmarkAdd': 'Thêm dấu trang cho trang hiện tại',
   'panels.bookmarkRename': 'Đổi tên',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Trỏ đến trang hiện tại',
   'panels.bookmarkIndent': 'Thụt vào (đặt làm con của dấu trang trước)',
   'panels.bookmarkOutdent': 'Thụt ra',

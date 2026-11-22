@@ -173,9 +173,20 @@
             }}
           />
         {:else}
-          <!-- Foreign layers show the preserved tag so they stay identifiable. -->
-          <span class="layer-name" title={node.type === 'foreign' ? node.tag : undefined}
-            >{node.name}</span
+          <!-- Foreign layers show the preserved tag so they stay identifiable. The name is the
+               row's keyboard stop: Enter or Space selects (the row's click), F2 renames
+               (docs/spec/accessibility.md, Keyboard). -->
+          <button
+            type="button"
+            class="layer-name"
+            title={node.type === 'foreign' ? node.tag : undefined}
+            aria-pressed={selectedIds.includes(id)}
+            onkeydown={(event) => {
+              if (event.key === 'F2') {
+                event.preventDefault()
+                renaming = { id, value: node.name }
+              }
+            }}>{node.name}</button
           >
         {/if}
         {#if attachedBone}

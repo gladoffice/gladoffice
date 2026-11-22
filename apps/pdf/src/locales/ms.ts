@@ -180,6 +180,8 @@ export default {
   'panels.bookmarkDefault': 'Halaman {page}',
   'panels.bookmarkAdd': 'Tambah penanda halaman untuk halaman semasa',
   'panels.bookmarkRename': 'Namakan semula',
+  'panels.bookmarkExpand': 'Expand {name}',
+  'panels.bookmarkCollapse': 'Collapse {name}',
   'panels.bookmarkSetTarget': 'Tuju ke halaman semasa',
   'panels.bookmarkIndent': 'Inden (jadikan anak kepada penanda halaman sebelumnya)',
   'panels.bookmarkOutdent': 'Nyah-inden',
