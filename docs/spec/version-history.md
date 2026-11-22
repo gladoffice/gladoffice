@@ -114,8 +114,10 @@ history**, the × in the header.
 
 ## Strings
 
-English in the source dictionaries, other languages English until translated (i18n.md,
-Translation process), all in the shell's dictionary (`apps/web/src/i18n/en.ts`):
+The shell's dictionaries use the interface language for the menu, dialog and notices
+(i18n.md, Translation process). The menu row keeps its trailing ellipsis. The preview copy
+name uses the document name and the localized save time with the language's punctuation.
+The English source (`apps/web/src/i18n/en.ts`) defines these keys:
 `versionHistoryMenu` (the File menu row), `versionHistory`, `versionsNone`, `versionPreview`,
 `versionCompare`, `versionRestore`, `versionCopyName`, `versionsLoadFailed`, `versionKeepFailed`,
 `versionMissing`.
@@ -166,6 +168,7 @@ End to end (`e2e/web/version-history.spec.ts`, Chromium, in the batch E2E run):
 
 - `two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy`
 - `Docs compares a version with the current document`
+- `Version history follows a live language switch and names the preview in Chinese`
 - and the File menu row in `e2e/web/file-menu-actions.spec.ts` (every editor's entry opens the
   dialog).
 

@@ -704,14 +704,16 @@ export default {
   libraryUseOverwrite: 'Huidige overschrijven',
   libraryUseNew: 'Nieuw',
   // Version history (docs/spec/version-history.md)
-  versionHistory: 'Version history',
-  versionHistoryMenu: 'Version history…',
-  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
-  versionPreview: 'Preview',
-  versionCompare: 'Compare with current',
-  versionRestore: 'Restore',
+  versionHistory: 'Versiegeschiedenis',
+  versionHistoryMenu: 'Versiegeschiedenis…',
+  versionsNone:
+    'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
+  versionPreview: 'Voorbeeld',
+  versionCompare: 'Vergelijken met huidige versie',
+  versionRestore: 'Herstellen',
   versionCopyName: '{name} ({time})',
-  versionsLoadFailed: 'Version history could not load: {error}',
-  versionKeepFailed: 'Could not keep a version of {name}: {error}',
-  versionMissing: 'This version is no longer stored on this device.',
+  versionsLoadFailed: 'De versiegeschiedenis kon niet worden geladen: {error}',
+  versionKeepFailed:
+    'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
+  versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
 } satisfies ShellStrings
