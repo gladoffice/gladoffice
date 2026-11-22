@@ -57,13 +57,13 @@ describe("Univer's unnamed controls", () => {
     const teardown = installUniverNames(() => names)
     const trigger = document.querySelector('[data-slot="dropdown-menu-trigger"]')!
     trigger.setAttribute('aria-expanded', 'true')
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(trigger.querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.hasAttribute('aria-expanded')).toBe(false)
     const add = document.createElement('button')
     add.dataset['uComp'] = 'sheet-bar-append-button'
     document.getElementById('univer-container')!.append(add)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(add.getAttribute('aria-label')).toBe('Add sheet')
     teardown()
   })

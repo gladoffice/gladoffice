@@ -56,14 +56,30 @@ export function nameUniverControls(root: ParentNode, names: UniverNames): void {
 export function installUniverNames(names: () => UniverNames): () => void {
   const container = document.getElementById('univer-container')
   if (!container) return () => {}
-  const apply = (): void => nameUniverControls(container, names())
-  apply()
-  const observer = new MutationObserver(apply)
-  observer.observe(container, {
+  const options: MutationObserverInit = {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-expanded', 'aria-label'],
+    attributeFilter: ['aria-expanded'],
+  }
+  let frame = 0
+  // its own changes never wake it: it stops watching while it names, and Univer's bursts of
+  // changes are named once a frame
+  const observer = new MutationObserver(() => {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      apply()
+    })
   })
-  return () => observer.disconnect()
+  const apply = (): void => {
+    observer.disconnect()
+    nameUniverControls(container, names())
+    observer.observe(container, options)
+  }
+  apply()
+  return () => {
+    cancelAnimationFrame(frame)
+    observer.disconnect()
+  }
 }
