@@ -326,6 +326,17 @@ details:not([open]) > .menu-pop {
   color: var(--brand-wordmark);
   font-weight: 650;
 }
+/* Each language's name carries its own lang (screen readers, and the glyphs of Chinese,
+   Japanese and Korean). WebKit on Linux looks fonts up per family and locale, so 21 locales
+   times the whole UI stack froze a first opening for several seconds (WebKit E2E, 2026-11-22):
+   the names take system-ui, the stack's first family wherever it exists, and outside Chinese,
+   Japanese and Korean, whose locale picks the glyphs, WebKit looks them up in one locale. */
+:is(.language-list, .bar-submenu) a[lang] {
+  font-family: system-ui, sans-serif;
+}
+:is(.language-list, .bar-submenu) a[lang]:not(:lang(zh), :lang(ja), :lang(ko)) {
+  -webkit-locale: 'en';
+}
 /* On a phone the button can sit nearer the middle than the menu is wide: hang the
    menu from the header's end edge instead, so it stays inside the window in both
    directions (docs/spec/shell.md). */
