@@ -1233,6 +1233,39 @@ document opened from an asset (section 11):
   bent backwards`, `a forearm moved off its elbow is a joint pulled apart`, `neighbouring
   keyframes that turn a bone by more than 60 degrees are a jump`, `a natural motion is left
   alone` (`packages/templates/src/arm-scan.test.ts`).
+- **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
+  as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
+  library figure that stands (`people`; `animals` with a size class; `vehicles` of the
+  classes `car`, `bus`, `van`, `bicycle`, `train`; `objects` and `nature` of the classes
+  `chair`, `sofa`, `table`, `storage`, `street-furniture`, `lamp-floor`, `tool-large`,
+  `furniture-low`, `appliance`, `bin`, `chest`, `potted-plant`; never a `pixel` sprite)
+  gets a soft contact shadow (`addContacts`, `packages/templates/tools/ground-contact.ts`):
+  - Two flat ellipses under the lowest edge of the figure, centred on its footprint (the
+    width of what it draws in its lowest 3 %, at least 30 % of its width): an outer one 115 %
+    of the footprint wide at 12 % opacity and a core 70 % wide at 16 %, each 13 % as high as
+    it is wide, their middles a little above the lowest edge (variant A of three the owner's
+    review page compared, 2026-11-22: a soft contact without a visible edge; one flat ellipse
+    showed a band, three faint layers disappeared on light floors).
+  - Its colour is the surface under the feet darkened (the colour × 0.45): the topmost
+    shape or library figure painted before the figure at the middle of its lowest edge, else
+    the page's background. Document content, never a chrome token.
+  - It is placed just before the figure in the figure's parent, so whatever carries the
+    figure (a walk, a camera) carries the shadow; the figure's own motion is copied without
+    its vertical moves and turns, so the shadow follows sideways and stays on the ground
+    when the figure jumps. Its ids are the figure's with `-cs`, `-cs2`; a second run adds
+    nothing.
+  - A figure with nothing under its feet but the page gets a floor line: a bar 0.3 % of the
+    page high, the background darkened (× 0.8), three page widths long at the feet, in the
+    scene-wide group that carries the figure (the camera), under the figure and its shadow
+    (id: the figure's with `-floor-line`).
+  - `bun tools/ground-contact.ts [--write] [--report <file.json>] [ids]`; the templates
+    being re-cast (`FIGURE_PENDING`) are reported, not changed. A generated video template
+    gets its shadows the same way, by `--write` on the template once it is written.
+  - Acceptance: `a standing figure gets a soft contact shadow under its feet, the floor
+    darkened, just before it`, `the shadow follows the figure sideways and stays on the
+    ground when it jumps`, `a figure with nothing under its feet gets a floor line across
+    the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
+    (`packages/templates/src/ground-contact.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
 
