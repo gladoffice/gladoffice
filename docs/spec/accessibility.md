@@ -84,7 +84,7 @@ content` (`apps/web/tests/skip-link.test.ts`).
   button sits beside its transition and length controls.
 - Univer's own controls in Sheets that Univer leaves unnamed are named from the Sheets chrome,
   in the interface language, again whenever Univer remounts: the Name Box, its defined names
-  list (a named button), Add sheet, the sheet list (its menu ARIA on its button, not on the
+  list (a named button), Add sheet, the sheet tabs' Previous and Next sheets arrows, the sheet list (its menu ARIA on its button, not on the
   `<div>` around it), the gridlines toggle and the progress bar's Cancel
   (`apps/sheets/src/chrome/univer-names.ts`). Acceptance: `get names and roles, and the sheet
 list menu ARIA moves to its button`, `names them again when Univer remounts or opens the
