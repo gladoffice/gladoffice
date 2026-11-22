@@ -98,8 +98,10 @@ release's notes. Trigger the suite afterwards anyway.
   full suite's Lighthouse fails on performance alone and nothing that loads first changed: `node tools/lighthouse-pages.mjs
 <preview url> --runs 3`, with no build, test or benchmark running
   ([spec/quality.md](spec/quality.md) › Release checks).
-- **Screen-reader spot checks**: Home, a new document in each editor and the File menu,
-  with NVDA (Windows) or Orca (Linux) and VoiceOver (macOS).
+- **Screen-reader spot checks** (owner, before every formal release, while the full suite
+  runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen
+  readers (Home, opening Docs, the Docs ribbon, Settings, Save As), with VoiceOver and Safari
+  on macOS and NVDA with Firefox or Chrome on Windows, in English and one other language.
 - The rest of [spec/quality.md](spec/quality.md) › Release checks: a real AI provider with
   each key, saving in place in Chrome or Edge, installing as a PWA, the desktop bundles on
   each system, and Cloudflare's statistics features off.
