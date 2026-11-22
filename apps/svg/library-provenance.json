@@ -468,6 +468,19 @@
       "batch": "RG2-D00",
       "changes": "Preserved the original Hijab face, smile, white inner lining and source scarf creases (including the lower right crescent), long sleeves and decorated shoes. Reposed the bent sleeve to rest, backed the scarf at both neck pivots, smoothed only the hidden-to-visible shoulder joins, restored both shoe/ankle openings and filled under the original scooped jumper hem with black trouser geometry. The figure was recut into rigid source-curve sleeve, forearm, hand, thigh, shin and foot parts. Same-material centre caps and tucked outline underlays support the authentic wrist, shoulder and hip pivots; recovered hidden cloth under folds. No alternate source files. World rotations from the original templates (degrees clockwise): upper-arm-r -1.1, forearm-r 52.9, hand-r 18.6, upper-arm-l -1.3, forearm-l -0.3, hand-l -0.5, thigh-r 1.5, shin-r 1.2, foot-r 0.1, thigh-l -1.7, shin-l 11.1, foot-l -0.0. Official Open Peeps material swatches: outline = Mono/01-Ink #000000, skin = Skin/05 #694D3D, primary = Chromatic/05-teal #9DDADB, secondary = Mono/01-Ink #000000, light = Chromatic/00-white #FFFFFF."
     },
+    "people-kneeling-person-with-bun-and-smile-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Sitting/peep-sitting-10.svg"
+      ],
+      "batch": "RG2-D03b",
+      "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: outline = Mono/01-Ink #000000; secondary = Chromatic/08-purple #BA98DE; skin = Skin/04 #AE5D29; light = Chromatic/00-white #FFFFFF; primary = Mono/01-Ink #000000. D03b replaces invalid elbow closure with same-pigment skin radius 13.6u at measured source joint; actual exterior I0/I13 ink, true I9 negative space, native I14 wrinkle, both original elbow/wrist and shoulder/sleeve contours, and far wrist/thigh contact. Recovered local original shoe/hand opacity without changing the original pose overrides or pocket geometry.",
+      "delivered": "people-peep-sitting-10-open-peeps"
+    },
     "people-kneeling-sitter-in-medical-mask-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -623,6 +636,19 @@
       "batch": "RG2-D03",
       "changes": "Cut and rigidly aligned the actual source Bézier outlines at shoulders, elbows, wrists, pelvis, knees and ankles. Preserved original upright head/face, hair and footwear motifs. Matching anatomically measured layered skin/fabric/ink caps tuck into actual neighbor contours. No native contour length scales except one common fit. Detached whole segments rotate relative to source (positive clockwise): upper-arm-r -1.93°, forearm-r 12.98°, hand-r 3.06°, upper-arm-l 0.41°, forearm-l 0.30°, hand-l -7.40°, thigh-r 7.70°, shin-r 1.28°, foot-r 0.00°, thigh-l 0.57°, shin-l 9.00°, foot-l 4.00°. Palette: outline = Mono/01-Ink #000000; skin = Skin/01 #FFDBB4; primary = Mono/01-Ink #000000; secondary = Chromatic/09-blush #E86BBB; light = Mono/02-Background #FFFFFF; hair = Hair/01-Silver #E8E1E1.",
       "delivered": "people-peep-mask-standing-4-open-peeps"
+    },
+    "people-masked-person-with-silver-moustache-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/pose-mask-2.svg"
+      ],
+      "batch": "RG2-D03b",
+      "changes": "Repaired shoulder seating, original COVID palette, hand and wrist visibility, and true forearm and cuff ink in the permitted arms-down setup. Physical sleeve outlines are faired and the elbow closure remains fully hidden; final near cuff lip restores a native-width smooth line. The original mask and color roles remain.",
+      "delivered": "people-peep-mask-standing-2-open-peeps"
     },
     "people-masked-seated-person-in-magenta-jacket-open-peeps": {
       "style": "open-peeps",
