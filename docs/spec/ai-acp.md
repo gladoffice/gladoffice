@@ -112,7 +112,7 @@ routes the host's answers back by it.
   program on its `PATH` (installed with `npx gladoffice setup`), or answers null.
   `env` pins the live tools to this page: `GLADOFFICE_LIVE_APP` (the endpoint's pid),
   `GLADOFFICE_LIVE_PAGE` (the tab's `pageId`; `main` on the desktop) and
-  `GLADOFFICE_LIVE_CLIENT` (the client name below). The CLI's live client reads them as
+  `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below). The CLI's live client reads them as
   the defaults of `--app`, `--page-id` and `hello.client.name`.
 - **Stopping.** `agent_stop`, the page closing or reloading (the extension sends
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
@@ -182,10 +182,11 @@ kept for later Sends; New chat starts a new ACP session in the same process.
 - **Runs and Undo.** `snapshot.runs` stays empty: the agent's edits are runs of the
   bridge session, undone with the editor's Undo (or `tab_undo_run` by the agent). No
   extra UI says so (minimal UI); `undo` answers `unsupported`.
-- **The approval prompt.** The page bridge welcomes the session's client name
-  `GLADOFFICE_LIVE_CLIENT` = "<agent name> (AI panel)" without asking, for the tab, from
-  the moment the session starts its agent: the user's Send is the approval. The header
-  indicator shows it as for any outside client, with Disconnect.
+- **The approval prompt.** The agent host sets `GLADOFFICE_LIVE_CLIENT` to
+  `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`). From the
+  moment a session starts its agent, the page bridge welcomes that name without asking,
+  for the tab: the user's Send is the approval. The header indicator shows it as for any
+  outside client, with Disconnect.
 - **Problems** (`AcpProblem`, one fixed English message each, localized in the panel):
   `no-host` (no extension or desktop app), `not-found` (the command is not on the
   `PATH`), `no-connector` (desktop without `gladoffice` on the `PATH`), `start` (it did

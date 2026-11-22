@@ -3,6 +3,12 @@
 // (docs/spec/ai-acp.md, Agent host messages). The host only finds, starts and stops
 // programs and moves JSON-RPC lines; the page speaks ACP.
 
+/**
+ * `hello.client.name` of the MCP server an agent host gives an agent
+ * (`GLADOFFICE_LIVE_CLIENT`); the page welcomes it without asking while an AI panel
+ * session runs its agent (docs/spec/ai-acp.md, The approval prompt).
+ */
+export const AGENT_PANEL_CLIENT = 'GladOffice AI panel'
 /** Longest JSON-RPC line between a page and its agent. */
 export const MAX_AGENT_LINE = 16 * 1024 * 1024
 /** Programs one probe may look up. */
