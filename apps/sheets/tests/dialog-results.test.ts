@@ -369,6 +369,15 @@ describe('Insert / Delete Cells dialog', () => {
 })
 
 describe('Advanced Filter dialog', () => {
+  async function startFilter(b: Book, range: string) {
+    await withPlugin(b, UniverSheetsFilterPlugin)
+    // The toggle comes with Univer's filter UI plugin.
+    b.univer.__getInjector().get(ICommandService).registerCommand(SmartToggleSheetsFilterCommand)
+    b.select(range)
+    await run(b, 'filter-toggle')
+    expect(b.sheet.getFilter()).not.toBeNull()
+  }
+
   it('OK applies the custom criteria to the auto-filter and hides the other rows', async () => {
     const b = boot({
       0: { 0: { v: 'Item' }, 1: { v: 'Amount' } },
@@ -376,12 +385,7 @@ describe('Advanced Filter dialog', () => {
       2: { 0: { v: 'b' }, 1: { v: 50 } },
       3: { 0: { v: 'c' }, 1: { v: 30 } },
     })
-    await withPlugin(b, UniverSheetsFilterPlugin)
-    // the toggle command comes with Univer's filter UI plugin; register it as the UI does
-    b.univer.__getInjector().get(ICommandService).registerCommand(SmartToggleSheetsFilterCommand)
-    b.select('A1:B4')
-    await run(b, 'filter-toggle')
-    expect(b.sheet.getFilter()).not.toBeNull()
+    await startFilter(b, 'A1:B4')
     const error = handleApplyAdvancedFilter(b.data, {
       colId: 1,
       and: true,
@@ -397,11 +401,19 @@ describe('Advanced Filter dialog', () => {
   })
 
   it('reports a filter that is gone instead of applying', async () => {
-    const b = boot({ 0: { 0: { v: 'x' } } })
-    await withPlugin(b, UniverSheetsFilterPlugin)
+    const b = boot({ 0: { 0: { v: 'Name' } }, 1: { 0: { v: 'Ada' } } })
+    await startFilter(b, 'A1:A2')
+    await run(b, 'filter-toggle')
     expect(
-      handleApplyAdvancedFilter(b.data, { colId: 0, and: true, filters: [] } as never),
-    ).not.toBeNull()
+      handleApplyAdvancedFilter(b.data, {
+        colId: 0,
+        and: true,
+        filters: [{ operator: 'equal', val: 'Alan' }],
+      }),
+    ).toBe('The current sheet has no AutoFilter — turn it on again and retry.')
+    expect(b.sheet.getFilter()).toBeNull()
+    expect(b.sheet.getSheet().getRowFiltered(1)).toBeFalsy()
+    expect(values(b, 'A2')).toEqual([['Ada']])
   })
 })
 

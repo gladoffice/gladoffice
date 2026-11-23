@@ -67,8 +67,22 @@ describe('the controller and the view', () => {
   it('adding a light or a camera frames it', async () => {
     const { controller, view } = controllerOf()
     const light = await controller.addLight('directional')
+    expect(controller.find(light)).toMatchObject({
+      kind: 'light',
+      light: { light: 'directional' },
+      position: [2, 4, 3],
+    })
+    expect(controller.selection).toEqual([light])
+    const point = await controller.addLight('point')
+    expect(controller.find(point)).toMatchObject({ kind: 'light', light: { light: 'point' } })
     const camera = await controller.addCamera()
-    expect(view.framed).toEqual([[light], [camera]])
+    expect(controller.find(camera)).toMatchObject({
+      kind: 'camera',
+      camera: { camera: 'perspective' },
+      position: [0, 1.6, 5],
+    })
+    expect(controller.selection).toEqual([camera])
+    expect(view.framed).toEqual([[light], [point], [camera]])
   })
 
   it('a gizmo drag moves, turns and scales every selected object by the same change, one undo step', async () => {
@@ -161,10 +175,13 @@ describe('the controller and the view', () => {
   })
 
   it('a material image that cannot be read says so', async () => {
-    const { doc, controller } = controllerOf([box('a')])
+    const material = { map: 'existing-image', color: '#3366ff' }
+    const { doc, controller } = controllerOf([box('a', { material })])
     vi.spyOn(doc, 'addAsset').mockRejectedValue(new Error('not a model or an image'))
     await controller.setPicture('a', { name: 'notes.txt', bytes: new Uint8Array([1]) })
     expect(controller.message).toBe('notes.txt could not be added: not a model or an image')
+    expect(controller.find('a')?.material).toEqual(material)
+    expect(doc.steps).toBe(0)
   })
 })
 

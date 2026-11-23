@@ -142,17 +142,27 @@ it('Escape in the discard question keeps editing', async () => {
 
 it('Escape with no edits closes the Edit image modal at once', async () => {
   const { openImageEditor } = await import('../src/index')
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.textContent = 'Edit image'
+  opener.focus()
   const plain = openImageEditor({ src: new Blob(), lang: () => 'en' })
   await opened()
+  expect(modal()!.contains(document.activeElement)).toBe(true)
   await fireEvent.keyDown(window, { key: 'Escape' })
   expect(await plain).toBeNull()
+  expect(modal()).toBeNull()
   expect(question()).toBeNull()
+  expect(document.activeElement).toBe(opener)
   // an edit undone again leaves nothing to lose
   const { result } = await openEdited()
   await fireEvent.click(document.querySelector('[data-pe-undo]')!)
   await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).toBeNull())
   await fireEvent.keyDown(window, { key: 'Escape' })
   expect(await result).toBeNull()
+  expect(modal()).toBeNull()
+  expect(question()).toBeNull()
+  expect(document.activeElement).toBe(opener)
+  expect(encoded).toEqual([])
 })
 
 it("Open in a new tab hands back the modal's picture with its unsaved changes", async () => {
