@@ -11,7 +11,7 @@
       ]
     },
     "people-peep-sitting-15-open-peeps": {
-      "decision": "pending owner confirmation (coordinator, 2026-11-23)",
+      "decision": "owner, 2026-11-23",
       "reason": "palette restored (7 colour patches, 3 swatches) per RG2-D03e; bone groups kept separate for the converter",
       "waive": [{ "rule": "size", "match": "over half the limit" }]
     }
