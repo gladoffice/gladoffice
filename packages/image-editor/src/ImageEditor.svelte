@@ -9,7 +9,6 @@
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
-  import { followRing, ringImage } from './editor/brush-cursor'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
@@ -339,16 +338,16 @@
           style:width="{ed.vw}px"
           style:height="{ed.vh}px"
           style:cursor={ed.canvasCursor}
-          {@attach followRing(ed)}
+          {@attach ed.cursorCode?.followRing(ed)}
         ></canvas>
-        {#if ed.canvasCursor === 'none' && ed.brushRing !== null}
+        {#if ed.canvasCursor === 'none' && ed.brushRing !== null && ed.cursorCode}
           <!-- a brush too large for a cursor image: its outline, moved by the pointer events themselves (Brush cursor) -->
           <div
             class="pe-brush-ring"
             bind:this={ed.ringEl}
             style:width="{Math.ceil(ed.brushRing) + 4}px"
             style:height="{Math.ceil(ed.brushRing) + 4}px"
-            style:background-image={ringImage(ed.brushRing)}
+            style:background-image={ed.cursorCode.ringImage(ed.brushRing)}
             data-pe-brush-ring
           ></div>
         {/if}

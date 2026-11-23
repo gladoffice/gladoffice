@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
-import { startPress } from '@gladoffice/ui/press-menu'
 import type { RailGroup, ToolId } from '../tools/registry'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
@@ -39,11 +38,18 @@ export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
  * logic; on the current group the flyout opens at once, else a short press chooses the
  * shown tool and a long one opens the flyout; the release chooses what is under it.
  */
+/**
+ * The long press (`@gladoffice/ui/press-menu`), fetched right after the editor's first open
+ * (docs/spec/image-editor.md, Budgets); a press before it arrives is a plain click.
+ */
+let press: typeof import('@gladoffice/ui/press-menu') | undefined
+void import('@gladoffice/ui/press-menu').then((module) => (press = module))
+
 export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
-  if (e.button !== 0) return
+  if (e.button !== 0 || !press) return
   if (group.tools.length < 2) return
   const button = e.currentTarget as HTMLElement
-  startPress(e, {
+  press.startPress(e, {
     current: ed.activeGroup === group.group.id,
     open: () => openFlyout(ed, group, button),
     chooseTrigger: () => void choose(ed, ed.shownTool(group).id),

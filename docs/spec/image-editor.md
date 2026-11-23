@@ -2204,7 +2204,11 @@ The owner round of 2026-11-23 keeps the first open under its cap the same way: t
 slider field of the options bar's brush row, the brush size and the Layers header loads right
 after the first paint (`src/editor/SliderFieldLazy.svelte`, `lazyPart`; the field draws when
 it arrives), and where a pasted picture lands and the view that shows it load on the first
-paste (`src/paste.ts`); the Copy's place stays with the tab (`src/clipboard.ts`).
+paste (`src/paste.ts`); the Copy's place stays with the tab (`src/clipboard.ts`). The
+rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
+(`src/editor/brush-cursor.ts`; the plain cursor until it arrives) and the light list's
+thumbnails (`src/thumb.ts`) are fetched right after the first open; a press on the rail
+before the long press arrives is a plain click.
 
 ## Acceptance (test names)
 

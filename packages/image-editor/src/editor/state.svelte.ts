@@ -34,7 +34,6 @@ import {
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
-import { brushCursor } from './brush-cursor'
 import type { SelectionRuns } from '../patch'
 
 /** what the editor reads from its props, as they are when read */
@@ -313,7 +312,11 @@ export class EditorState {
     return this.brush.size * this.view.zoom
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
-  canvasCursor = $derived(this.brushRing === null ? this.cursor : (brushCursor(this.brushRing) ?? 'none'))
+  /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
+  cursorCode = $state.raw<typeof import('./brush-cursor')>()
+  canvasCursor = $derived(
+    this.brushRing === null || !this.cursorCode ? this.cursor : (this.cursorCode.brushCursor(this.brushRing) ?? 'none'),
+  )
   /** the outline element of a brush too large for a cursor image */
   ringEl = $state<HTMLElement>()
 
@@ -324,6 +327,7 @@ export class EditorState {
   )
 
   constructor(host: Host, starting: boolean) {
+    void import('./brush-cursor').then((module) => (this.cursorCode = module))
     this.host = host
     this.doc = untrack(() => host.doc)
     this.added = untrack(() => host.packs)

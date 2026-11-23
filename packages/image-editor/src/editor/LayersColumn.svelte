@@ -5,8 +5,7 @@
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
-  import { BLEND_MODES, type BlendMode } from '../pixels'
-  import { layerThumb } from '../thumb'
+  import { BLEND_MODES, type BlendMode, type Pixels } from '../pixels'
   import { addPicture, newLayer } from './actions'
   import { layersModel, selectLayer } from './commands'
   import { adjustmentMenu } from './popups'
@@ -20,6 +19,14 @@
   async function animation() {
     if (ed.animated) ed.framesClosed = !ed.framesClosed
     else (await ed.loadAnimation()).make()
+  }
+
+  /** a row's thumbnail, drawn by `../thumb` (fetched after the first open, Budgets), again when the picture changes */
+  const thumbCode = import('../thumb')
+  const thumb = (pixels: () => Pixels) => (canvas: HTMLCanvasElement) => {
+    void ed.version
+    const p = pixels()
+    void thumbCode.then(({ drawThumb }) => drawThumb(canvas, p))
   }
 </script>
 
@@ -86,7 +93,7 @@
           aria-label={ed.t('layerPixels')}
           title={ed.t('layerPixels')}
           onclick={(e) => (e.ctrlKey || e.metaKey ? layerSelection(ed, index) : selectLayer(ed, index))}
-          data-pe-layer-thumb><canvas {@attach layerThumb(() => layer.pixels, () => ed.version)}></canvas></button
+          data-pe-layer-thumb><canvas {@attach thumb(() => layer.pixels)}></canvas></button
         >
         <LayerName
           name={index === 0 && layer.name === 'Background' ? ed.t('background') : layer.name}
