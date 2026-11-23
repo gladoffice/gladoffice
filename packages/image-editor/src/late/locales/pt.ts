@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'Indisponível neste dispositivo',
   fontSearch: 'Pesquisar {count} fontes…',
   fontNoMatch: 'Nenhuma fonte corresponde',
+  textItalic: 'Itálico',
+  textUnderline: 'Sublinhado',
+  textColor: 'Cor do texto',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Forma',
+  shapeLayer: 'Camada de forma',
+  fillColor: 'Cor de preenchimento',
+  rasterize: 'Rasterizar',
+  rasterizeQuestion:
+    'É preciso rasterizar esta camada de forma para continuar. Depois disso, não será mais possível editar a forma.',
 } satisfies Record<keyof typeof en, string>

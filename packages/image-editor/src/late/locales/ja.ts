@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'このデバイスでは使用できません',
   fontSearch: '{count}個のフォントを検索…',
   fontNoMatch: '一致するフォントがありません',
+  textItalic: '斜体',
+  textUnderline: '下線',
+  textColor: '文字色',
+  shapeLayerName: '{shape}{n}',
+  shapeName: 'シェイプ',
+  shapeLayer: 'シェイプレイヤー',
+  fillColor: '塗りの色',
+  rasterize: 'ラスタライズ',
+  rasterizeQuestion:
+    '続行するには、このシェイプレイヤーをラスタライズする必要があります。ラスタライズすると、シェイプを編集できなくなります。',
 } satisfies Record<keyof typeof en, string>

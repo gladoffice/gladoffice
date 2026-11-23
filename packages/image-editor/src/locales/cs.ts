@@ -390,6 +390,7 @@ export default {
   transparent: 'Průhledné',
   editMask: 'Upravit masku',
   editText: 'Upravit text',
+  textStyle: 'Styl textu',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Snímky',
   animation: 'Animace',
@@ -444,4 +445,8 @@ export default {
   yellow: 'Žlutá',
   black: 'Černá',
   absolute: 'Absolutní',
+  layerMenu: 'Vrstva',
+  rasterizeLayer: 'Rastrovat vrstvu',
+  editShape: 'Upravit tvar',
+  makeShape: 'Vytvořit tvar',
 } satisfies Record<keyof typeof en, string>

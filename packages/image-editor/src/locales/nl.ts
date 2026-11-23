@@ -393,6 +393,7 @@ export default {
   transparent: 'Transparant',
   editMask: 'Masker bewerken',
   editText: 'Tekst bewerken',
+  textStyle: 'Tekststijl',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Frames',
   animation: 'Animatie',
@@ -447,4 +448,8 @@ export default {
   yellow: 'Geel',
   black: 'Zwart',
   absolute: 'Absoluut',
+  layerMenu: 'Laag',
+  rasterizeLayer: 'Laag rasteren',
+  editShape: 'Vorm bewerken',
+  makeShape: 'Vorm maken',
 } satisfies Record<keyof typeof en, string>

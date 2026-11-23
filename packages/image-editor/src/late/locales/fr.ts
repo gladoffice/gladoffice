@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'Non disponible sur cet appareil',
   fontSearch: 'Rechercher parmi {count} polices…',
   fontNoMatch: 'Aucune police correspondante',
+  textItalic: 'Italique',
+  textUnderline: 'Souligné',
+  textColor: 'Couleur du texte',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Forme',
+  shapeLayer: 'Calque de forme',
+  fillColor: 'Couleur de remplissage',
+  rasterize: 'Pixelliser',
+  rasterizeQuestion:
+    'Pour continuer, vous devez pixelliser ce calque de forme. Sa forme ne sera alors plus modifiable.',
 } satisfies Record<keyof typeof en, string>

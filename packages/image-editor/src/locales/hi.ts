@@ -392,6 +392,7 @@ export default {
   transparent: 'पारदर्शी',
   editMask: 'मास्क संपादित करें',
   editText: 'टेक्स्ट संपादित करें',
+  textStyle: 'टेक्स्ट की शैली',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'फ़्रेम',
   animation: 'एनिमेशन',
@@ -446,4 +447,8 @@ export default {
   yellow: 'पीला',
   black: 'काला',
   absolute: 'निरपेक्ष',
+  layerMenu: 'लेयर',
+  rasterizeLayer: 'लेयर को रास्टराइज़ करें',
+  editShape: 'आकृति संपादित करें',
+  makeShape: 'आकृति बनाएँ',
 } satisfies Record<keyof typeof en, string>

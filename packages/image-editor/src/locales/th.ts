@@ -388,6 +388,7 @@ export default {
   transparent: 'โปร่งใส',
   editMask: 'แก้ไขมาสก์',
   editText: 'แก้ไขข้อความ',
+  textStyle: 'สไตล์ข้อความ',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'เฟรม',
   animation: 'แอนิเมชัน',
@@ -442,4 +443,8 @@ export default {
   yellow: 'เหลือง',
   black: 'ดำ',
   absolute: 'สัมบูรณ์',
+  layerMenu: 'เลเยอร์',
+  rasterizeLayer: 'แปลงเลเยอร์เป็นพิกเซล',
+  editShape: 'แก้ไขรูปร่าง',
+  makeShape: 'สร้างรูปร่าง',
 } satisfies Record<keyof typeof en, string>

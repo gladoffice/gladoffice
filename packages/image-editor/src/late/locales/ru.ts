@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'Недоступно на этом устройстве',
   fontSearch: 'Поиск по шрифтам ({count})…',
   fontNoMatch: 'Подходящих шрифтов нет',
+  textItalic: 'Курсив',
+  textUnderline: 'Подчёркнутый',
+  textColor: 'Цвет текста',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Фигура',
+  shapeLayer: 'Слой-фигура',
+  fillColor: 'Цвет заливки',
+  rasterize: 'Растрировать',
+  rasterizeQuestion:
+    'Чтобы продолжить, растрируйте слой-фигуру. После этого фигуру нельзя будет редактировать.',
 } satisfies Record<keyof typeof en, string>

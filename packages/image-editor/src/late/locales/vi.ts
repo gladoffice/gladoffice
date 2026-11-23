@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'Không khả dụng trên thiết bị này',
   fontSearch: 'Tìm trong {count} phông chữ…',
   fontNoMatch: 'Không có phông chữ phù hợp',
+  textItalic: 'Nghiêng',
+  textUnderline: 'Gạch chân',
+  textColor: 'Màu văn bản',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Hình dạng',
+  shapeLayer: 'Lớp hình dạng',
+  fillColor: 'Màu tô',
+  rasterize: 'Chuyển thành điểm ảnh',
+  rasterizeQuestion:
+    'Hãy chuyển lớp hình dạng này thành điểm ảnh để tiếp tục. Sau đó, hình dạng sẽ không còn chỉnh sửa được.',
 } satisfies Record<keyof typeof en, string>

@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'इस डिवाइस पर उपलब्ध नहीं',
   fontSearch: '{count} फ़ॉन्ट में खोजें…',
   fontNoMatch: 'कोई फ़ॉन्ट मेल नहीं खाता',
+  textItalic: 'इटैलिक',
+  textUnderline: 'रेखांकित',
+  textColor: 'टेक्स्ट का रंग',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'आकृति',
+  shapeLayer: 'आकृति लेयर',
+  fillColor: 'फ़िल का रंग',
+  rasterize: 'रास्टराइज़ करें',
+  rasterizeQuestion:
+    'आगे बढ़ने के लिए इस आकृति लेयर को रास्टराइज़ करना होगा। इसके बाद आकृति को संपादित नहीं किया जा सकेगा।',
 } satisfies Record<keyof typeof en, string>

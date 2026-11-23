@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'Niedostępne na tym urządzeniu',
   fontSearch: 'Szukaj wśród {count} czcionek…',
   fontNoMatch: 'Brak pasujących czcionek',
+  textItalic: 'Kursywa',
+  textUnderline: 'Podkreślenie',
+  textColor: 'Kolor tekstu',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Kształt',
+  shapeLayer: 'Warstwa kształtu',
+  fillColor: 'Kolor wypełnienia',
+  rasterize: 'Rasteryzuj',
+  rasterizeQuestion:
+    'Aby kontynuować, zrasteryzuj tę warstwę kształtu. Po rasteryzacji edycja kształtu nie będzie możliwa.',
 } satisfies Record<keyof typeof en, string>

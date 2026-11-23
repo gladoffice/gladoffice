@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'Niet beschikbaar op dit apparaat',
   fontSearch: '{count} lettertypen zoeken…',
   fontNoMatch: 'Geen overeenkomende lettertypen',
+  textItalic: 'Cursief',
+  textUnderline: 'Onderstrepen',
+  textColor: 'Tekstkleur',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Vorm',
+  shapeLayer: 'Vormlaag',
+  fillColor: 'Vulkleur',
+  rasterize: 'Rasteren',
+  rasterizeQuestion:
+    'Je moet deze vormlaag rasteren om door te gaan. Daarna kun je de vorm niet meer bewerken.',
 } satisfies Record<keyof typeof en, string>

@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'V tomto zařízení není k dispozici',
   fontSearch: 'Hledat v písmech ({count})…',
   fontNoMatch: 'Žádné písmo neodpovídá hledání',
+  textItalic: 'Kurzíva',
+  textUnderline: 'Podtržení',
+  textColor: 'Barva textu',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Tvar',
+  shapeLayer: 'Vrstva tvaru',
+  fillColor: 'Barva výplně',
+  rasterize: 'Rastrovat',
+  rasterizeQuestion:
+    'Před pokračováním je nutné tuto vrstvu tvaru rastrovat. Její tvar pak už nebude možné upravit.',
 } satisfies Record<keyof typeof en, string>

@@ -388,6 +388,7 @@ export default {
   transparent: '透明',
   editMask: '编辑蒙版',
   editText: '编辑文字',
+  textStyle: '文字样式',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: '帧',
   animation: '动画',
@@ -442,4 +443,8 @@ export default {
   yellow: '黄色',
   black: '黑色',
   absolute: '绝对',
+  layerMenu: '图层',
+  rasterizeLayer: '栅格化图层',
+  editShape: '编辑形状',
+  makeShape: '创建形状',
 } satisfies Record<keyof typeof en, string>

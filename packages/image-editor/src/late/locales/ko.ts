@@ -33,4 +33,14 @@ export default {
   fontUnavailable: '이 기기에서 사용할 수 없음',
   fontSearch: '글꼴 {count}개 검색…',
   fontNoMatch: '일치하는 글꼴 없음',
+  textItalic: '기울임꼴',
+  textUnderline: '밑줄',
+  textColor: '텍스트 색상',
+  shapeLayerName: '{shape} {n}',
+  shapeName: '도형',
+  shapeLayer: '도형 레이어',
+  fillColor: '채우기 색상',
+  rasterize: '래스터화',
+  rasterizeQuestion:
+    '계속하려면 이 도형 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 도형을 편집할 수 없습니다.',
 } satisfies Record<keyof typeof en, string>

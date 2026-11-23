@@ -33,4 +33,14 @@ export default {
   fontUnavailable: 'לא זמין במכשיר הזה',
   fontSearch: 'חיפוש ב-{count} גופנים…',
   fontNoMatch: 'אין גופנים תואמים',
+  textItalic: 'נטוי',
+  textUnderline: 'קו תחתון',
+  textColor: 'צבע הטקסט',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'צורה',
+  shapeLayer: 'שכבת צורה',
+  fillColor: 'צבע מילוי',
+  rasterize: 'המרה לפיקסלים',
+  rasterizeQuestion:
+    'כדי להמשיך, יש להמיר את שכבת הצורה הזו לפיקסלים. לאחר ההמרה לא ניתן יהיה לערוך את הצורה.',
 } satisfies Record<keyof typeof en, string>
