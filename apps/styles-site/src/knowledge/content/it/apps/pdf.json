@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Commenta, confronta e misura",
-      "text": "La scheda **Revisione** offre evidenziazione, sottolineatura, barratura, sottolineatura ondulata, commenti ancorati con risposte, caselle di testo, richiami, forme, penna e gomma. Usa timbri come Approvato o Riservato o ricavane uno da una tua immagine. **Confronta documenti** mostra quali pagine di due PDF sono diverse. **Misura** calcola distanze, perimetri e aree secondo la scala che imposti."
+      "text": "Nella scheda **Revisione** puoi evidenziare, sottolineare, barrare o sottolineare con una linea ondulata, inserire commenti ancorati con risposte, caselle di testo, richiami e forme, usare penna e gomma e applicare timbri come Approvato o Riservato, oppure crearne uno da un’immagine. **Confronta documenti** mostra quali pagine differiscono tra due PDF. File › Cronologia versioni… › **Confronta con la versione corrente** avvia il confronto con una versione precedente dello stesso PDF. Con **Misura** puoi misurare distanze, perimetri e aree su una scala che calibri tu."
     },
     {
       "glyph": "signature",

@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) mở menu **Lệnh** để tạo tài liệu thuộc từng loại, chuyển đổi hàng loạt, mở, lưu, đổi thẻ, đổi giao diện và đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp này mở các lệnh riêng của ứng dụng đó."
           },
           {
+            "text": "Trong trình đơn Tệp của mỗi trình chỉnh sửa đều có mục **Lịch sử phiên bản…**. Mỗi lần bạn lưu, một bản sao của tài liệu được giữ lại trong trình duyệt này hoặc trong ứng dụng máy tính: tối đa 20 bản lưu gần nhất cho mỗi tài liệu và tổng cộng 200 MiB cho tất cả tài liệu. Chọn một phiên bản rồi nhấn **Xem trước** để mở nó trong thẻ mới bên cạnh tài liệu, hoặc nhấn **Khôi phục** để mở lại thẻ hiện tại ở phiên bản đó. Bản khôi phục chưa được lưu nên tài liệu sẽ không thay đổi cho đến khi bạn lưu. Trong ứng dụng [Tài liệu](apps/doc) và [PDF](apps/pdf), **So sánh với phiên bản hiện tại** cho biết những gì đã thay đổi kể từ bản lưu đó."
+          },
+          {
             "text": "Các trình chỉnh sửa có danh sách phím tắt (Tài liệu, Bảng tính, Bản trình bày, PDF, Thiết kế, Trang web và ứng dụng, Video, Ảnh, Đồ họa vectơ SVG và Nhạc và bản nhạc) có nút **Phím tắt** trên thanh dưới cùng, ngay trước các nút thu phóng. Chú thích khi trỏ vào nút cho biết phím mở danh sách nếu có: `?`, hoặc Ctrl+/ (⌘/) trong ứng dụng Tài liệu."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Trên màn hình rộng tối đa 650 px, các nút trên thanh trên cùng được gom vào nút **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Sử dụng bàn phím",
+        "list": [
+          {
+            "text": "Khi nhấn Tab lần đầu trên một trang, bạn sẽ đến liên kết **Chuyển thẳng đến trình chỉnh sửa** (trên Trang chủ là **Chuyển thẳng đến nội dung**). Liên kết chỉ hiện khi có tiêu điểm. Khi bạn kích hoạt liên kết, tiêu điểm sẽ bỏ qua thanh trên cùng và chuyển đến nút **Tệp** của trình chỉnh sửa đang mở."
+          },
+          {
+            "text": "Nhấn F6 ở bất kỳ đâu trong trình chỉnh sửa đang mở để chuyển tiêu điểm tới thẻ của nó trên thanh trên cùng. Nhấn lại từ thanh trên cùng để trở về nút **Tệp** của trình chỉnh sửa. Nếu trình duyệt dùng riêng phím F6, hãy nhấn Ctrl+F6. Dùng phím tắt này ở những nơi Tab có chức năng khác: chèn ký tự tab trên trang tài liệu, chuyển sang ô tiếp theo trong bảng tính hoặc thụt lề trong trình chỉnh sửa mã."
+          },
+          {
+            "text": "Tab và Shift+Tab đưa bạn qua từng điều khiển theo thứ tự đọc: thanh trên cùng, hàng chứa nút Tệp và thanh công cụ hoặc dải băng của trình chỉnh sửa, các bảng điều khiển, tài liệu rồi đến thanh trạng thái. Nhấn Shift+Tab từ nút **Tệp** để trở về thanh trên cùng. Các nút thường chỉ hiện khi bạn trỏ chuột vào một mục, chẳng hạn như Nhân đôi, Ẩn và Xóa trên hình thu nhỏ của trang chiếu, cũng hiện khi một trong các nút đó nhận tiêu điểm. Trên thanh trên cùng, Delete đóng thẻ đang có tiêu điểm."
+          },
+          {
+            "text": "Escape đóng trình đơn, bảng bật lên hoặc hộp thoại đang mở, bắt đầu từ lớp trong cùng, rồi đưa tiêu điểm trở lại điều khiển đã mở nó."
+          },
+          {
+            "text": "Các thẻ trên dải băng trong [Tài liệu](apps/doc) và [PDF](apps/pdf), các thẻ trong bảng thuộc tính của [Đồ họa vectơ SVG](apps/svg) và các thẻ trong bảng điều khiển của [Âm nhạc và bản nhạc](apps/music) đều được nhóm lại: mỗi nhóm chỉ cần một lần nhấn Tab để đến. Dùng phím mũi tên trái (Left) và phải (Right) để chuyển thẻ (hướng di chuyển đảo ngược trong ngôn ngữ viết từ phải sang trái), Home và End để tới thẻ đầu và cuối, Enter hoặc Space để mở thẻ."
+          },
+          {
+            "text": "Bạn cũng có thể dùng bàn phím với những hàng thường được nhấp bằng chuột, như tên lớp trong trình chỉnh sửa đồ họa vectơ SVG, hay tiêu đề dấu trang và bình luận trong ứng dụng PDF. Nhấn Enter hoặc Space để chọn (nếu là dấu trang, bạn sẽ đến trang tương ứng). Nhấn F2 để đổi tên hoặc chỉnh sửa, giống như khi nhấp đúp."
+          }
+        ]
+      },
+      {
+        "h2": "Dùng AI với tác nhân lập trình của bạn",
+        "paragraphs": [
+          "Trong **Cài đặt AI**, nhà cung cấp **Tác nhân cục bộ (ACP)** cho phép bảng AI dùng tác nhân lập trình mà bạn đã cài đặt và đăng nhập trên máy tính. Chi phí được tính vào gói thuê bao của tác nhân thay vì qua khóa API. GladOffice chỉ khởi chạy tác nhân khi bạn nhấn Gửi. Tác nhân chỉnh sửa tài liệu đang mở qua máy chủ MCP của GladOffice. Bạn có thể hoàn tác từng chỉnh sửa và trả lời mọi yêu cầu cấp quyền ngay trong bảng AI."
+        ],
+        "list": [
+          {
+            "text": "Các tác nhân cục bộ mặc định bị tắt. Bạn phải bật chúng tại nơi mà trang web không thể thay đổi cài đặt. Trên web, hãy mở phần cài đặt của tiện ích mở rộng GladOffice cho trình duyệt (trong Cài đặt AI có nút **Mở cài đặt tiện ích mở rộng**), rồi bật **Cho phép GladOffice dùng tác nhân AI cục bộ**. Trong ứng dụng máy tính, công tắc này nằm trong Cài đặt AI, dưới mục **Tác nhân cục bộ trên máy tính này**. Sau đó, đánh dấu những tác nhân mà GladOffice được phép khởi chạy."
+          },
+          {
+            "text": "Khi bạn bật tác nhân cục bộ, một thông báo sẽ hiện ra. Nhấn **Tôi hiểu** để xác nhận. Bạn phải tin cậy gladoffice.com vì mã trên trang này có thể khởi chạy những tác nhân bạn đã chọn và trả lời yêu cầu cấp quyền của chúng. Điều khoản của nhà cung cấp tác nhân phải cho phép ứng dụng bên thứ ba sử dụng gói thuê bao của bạn. Một số nhà cung cấp không cho phép việc này và bạn không thể dùng gói thuê bao Claude tại đây."
+          },
+          {
+            "text": "Danh sách gồm Codex (thông qua bộ điều hợp ACP của Codex là `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode và Kimi Code. Với **Tác nhân tùy chỉnh**, bạn có thể nhập dòng lệnh của bất kỳ tác nhân nào khác hỗ trợ ACP. Nếu không tìm thấy tác nhân, Cài đặt AI sẽ hiển thị lệnh cài đặt và lệnh đăng nhập, mỗi lệnh đều có nút **Sao chép**."
+          },
+          {
+            "text": "Trên web, tác nhân cục bộ cần cả tiện ích mở rộng GladOffice cho trình duyệt lẫn trình kết nối; ứng dụng máy tính chỉ cần trình kết nối. Cài đặt AI hiển thị lệnh thiết lập: `npx gladoffice setup`. Ứng dụng di động không có tác nhân cục bộ."
+          },
+          {
+            "text": "Kiểm tra chính tả và Dịch trang chiếu trên thanh công cụ trang chiếu gửi yêu cầu trực tiếp đến nhà cung cấp, nên hai lệnh này được ẩn khi bạn chọn tác nhân cục bộ làm nhà cung cấp."
           }
         ]
       },

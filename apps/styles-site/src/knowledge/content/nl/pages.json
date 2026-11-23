@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) opent **Opdrachten**: een nieuw document van elk type maken, Batchconversie, openen, opslaan, wisselen van tabblad, thema en taal. In Document en Spreadsheet voeg je met Ctrl+K een link in. In Ontwerp opent die toets de opdrachten van Ontwerp zelf."
           },
           {
+            "text": "In het menu Bestand van elke editor vind je **Versiegeschiedenis…**. Elke keer dat je opslaat, blijft er een kopie van het document bewaard in deze browser of in de desktopapp: de laatste 20 versies per document, tot 200 MiB in totaal. Kies een versie en druk op **Voorbeeld** om deze op een nieuw tabblad naast het document te openen. Met **Herstellen** open je de versie opnieuw op het huidige tabblad zonder deze op te slaan. Er verandert dus niets totdat je zelf opslaat. In de apps [Document](apps/doc) en [PDF](apps/pdf) laat **Vergelijken met huidige versie** zien wat er sinds die versie is veranderd."
+          },
+          {
             "text": "De editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren) hebben onderaan de knop **Sneltoetsen**, direct vóór de zoomknoppen. De knopinfo vermeldt de sneltoets als die er is: `?`, of Ctrl+/ (⌘/) in Document."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Bij een schermbreedte van 650 px of minder komen de knoppen in de bovenbalk samen onder één knop **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Het toetsenbord gebruiken",
+        "list": [
+          {
+            "text": "Met Tab kom je op een pagina eerst bij **Direct naar de editor** (op de startpagina: **Direct naar de inhoud**). Deze link is alleen zichtbaar als hij de focus heeft. Activeer de link om de bovenbalk over te slaan en direct naar de knop **Bestand** van de geopende editor te gaan."
+          },
+          {
+            "text": "Met F6 verplaats je de focus vanuit de geopende editor naar het bijbehorende tabblad in de bovenbalk. Vanuit de bovenbalk brengt dezelfde toets je terug naar de knop **Bestand** van de editor. Houdt de browser F6 voor zichzelf, druk dan op Ctrl+F6. Deze sneltoets is handig wanneer Tab een andere functie heeft: een tabteken invoegen in een document, naar de volgende cel gaan in een spreadsheet of code laten inspringen in de code-editor."
+          },
+          {
+            "text": "Met Tab en Shift+Tab bereik je alle bedieningselementen in leesvolgorde: de bovenbalk, de rij met het menu Bestand en de werkbalk of het lint van de editor, de panelen, het document en de statusbalk. Vanaf de knop **Bestand** ga je met Shift+Tab terug naar de bovenbalk. Knoppen die verschijnen als je ergens naar wijst, zoals Dupliceren, Verbergen en Verwijderen bij een diaminiatuur, worden ook zichtbaar als een ervan de focus krijgt. In de bovenbalk sluit Delete het tabblad dat de focus heeft."
+          },
+          {
+            "text": "Met Escape sluit je het geopende menu, pop-upvenster of dialoogvenster, te beginnen bij het binnenste. De focus gaat terug naar het bedieningselement waarmee je het opende."
+          },
+          {
+            "text": "De linttabbladen in [Document](apps/doc) en [PDF](apps/pdf), de inspectietabbladen in [SVG-vector](apps/svg) en de paneeltabbladen in [Muziek en partituren](apps/music) vormen per groep één stop voor Tab. Met de pijltoetsen Left en Right ga je van tabblad naar tabblad (omgekeerd bij talen die van rechts naar links worden geschreven). Met Home en End ga je naar het eerste en laatste tabblad. Met Enter of Space open je een tabblad."
+          },
+          {
+            "text": "Rijen waarop je normaal klikt, kun je ook met het toetsenbord bedienen: de naam van een laag in SVG-vector en de titel van een bladwijzer of een opmerking in de PDF-app. Met Enter of Space selecteer je het item (een bladwijzer brengt je naar de bijbehorende pagina). Met F2 kun je het net als met een dubbelklik hernoemen of bewerken."
+          }
+        ]
+      },
+      {
+        "h2": "AI met je eigen programmeeragent",
+        "paragraphs": [
+          "In **AI-instellingen** laat de aanbieder **Lokale agent (ACP)** het AI-paneel werken met een programmeeragent die je op je computer hebt geïnstalleerd en waarbij je bent ingelogd. Het gebruik valt onder het eigen abonnement van de agent in plaats van een API-sleutel. GladOffice start de agent pas als je op Verzenden drukt. De agent bewerkt het geopende document via de MCP-server van GladOffice. Je kunt elke bewerking ongedaan maken en de agent vraagt in het paneel om toestemming."
+        ],
+        "list": [
+          {
+            "text": "Lokale agents staan uit totdat je ze aanzet in instellingen die een webpagina niet kan wijzigen. Open op het web de instellingen van de GladOffice-browserextensie (via de knop **Extensie-instellingen openen** in de AI-instellingen) en schakel **GladOffice toestaan lokale AI-agents te gebruiken** in. In de desktopapp staat dezelfde schakelaar in de AI-instellingen onder **Lokale agents op deze computer**. Vink vervolgens de agents aan die GladOffice mag starten."
+          },
+          {
+            "text": "Bij het inschakelen verschijnt een melding die je bevestigt met **Ik begrijp het**. Je moet gladoffice.com vertrouwen: code op die site kan de aangevinkte agents starten en hun toestemmingsvragen beantwoorden. De voorwaarden van de aanbieder moeten het gebruik van je abonnement door een app van derden toestaan. Sommige aanbieders staan dit niet toe. Claude-abonnementen kun je hier niet gebruiken."
+          },
+          {
+            "text": "De lijst bevat Codex (via de ACP-adapter `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode en Kimi Code. Bij **Aangepaste agent** kun je de opdrachtregel opgeven van elke andere agent die ACP ondersteunt. Als een agent niet wordt gevonden, zie je in de AI-instellingen de opdrachten om de agent te installeren en om in te loggen, elk met de knop **Kopiëren**."
+          },
+          {
+            "text": "Op het web heeft een lokale agent de GladOffice-browserextensie en de connector nodig. In de desktopapp is de connector voldoende. In de AI-instellingen vind je de opdracht om deze in te stellen: `npx gladoffice setup`. De mobiele app heeft geen lokale agents."
+          },
+          {
+            "text": "Spelling controleren en Dia vertalen op de diawerkbalk benaderen een aanbieder rechtstreeks. Daarom zijn ze verborgen zolang een lokale agent als aanbieder is ingesteld."
           }
         ]
       },

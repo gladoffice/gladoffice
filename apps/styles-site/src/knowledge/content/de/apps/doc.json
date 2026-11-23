@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Kommentare, Änderungsverfolgung und Vergleichen",
-      "text": "Kommentieren und antworten, zeichnen Sie Bearbeitungen mit Änderungen nachverfolgen auf und nehmen Sie sie einzeln oder alle zusammen an oder lehnen Sie sie ab. Vergleichen zeigt Absatz für Absatz die Unterschiede zu einem anderen Dokument."
+      "text": "Schreiben und beantworten Sie Kommentare. Zeichnen Sie Bearbeitungen mit der Änderungsverfolgung auf und nehmen Sie sie einzeln oder gesammelt an oder lehnen Sie sie ab. Mit „Vergleichen“ sehen Sie Absatz für Absatz die Unterschiede zu einem anderen Dokument. Für den Vergleich mit einem früheren Speicherstand desselben Dokuments wählen Sie diesen unter Datei › Versionsverlauf… aus und klicken auf **Mit aktueller Version vergleichen**."
     },
     {
       "glyph": "book-open",

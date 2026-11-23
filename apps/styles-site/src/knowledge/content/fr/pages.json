@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) ouvre le menu **Commandes**, qui permet de créer un document de chaque type, de convertir des fichiers par lot, d’ouvrir et d’enregistrer des fichiers, de changer d’onglet, de thème et de langue. Dans Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cet éditeur."
           },
           {
+            "text": "Dans chaque éditeur, le menu Fichier propose **Historique des versions…**. Chaque enregistrement conserve une copie du document dans ce navigateur ou dans l’application de bureau, dans la limite des 20 derniers enregistrements par document et de 200 Mio au total. Choisissez une version et appuyez sur **Aperçu** pour l’ouvrir dans un nouvel onglet à côté du document, ou sur **Restaurer** pour la rouvrir dans l’onglet actuel. Rien ne change tant que vous ne l’enregistrez pas. Dans les applications [Document](apps/doc) et [PDF](apps/pdf), **Comparer à la version actuelle** montre ce qui a changé depuis cet enregistrement."
+          },
+          {
             "text": "Les éditeurs qui proposent une liste de raccourcis (Document, Feuille de calcul, Présentation, PDF, Design, Site web et application, Vidéo, Image, SVG vectoriel et Musique et partitions) affichent le bouton **Raccourcis clavier** dans la barre inférieure, juste avant les commandes de zoom. Son infobulle indique le raccourci d’ouverture s’il existe : `?`, ou Ctrl+/ (⌘/) dans Document."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Sur un écran de 650 px de large ou moins, les boutons de la barre supérieure sont regroupés sous un seul bouton **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Utiliser le clavier",
+        "list": [
+          {
+            "text": "Sur chaque page, le premier appui sur Tab sélectionne **Aller à l’éditeur** (sur l’accueil, **Aller au contenu**). Ce lien n’apparaît que lorsqu’il a le focus. Activez-le pour passer la barre supérieure et atteindre le bouton **Fichier** de l’éditeur ouvert."
+          },
+          {
+            "text": "Où que vous soyez dans l’éditeur ouvert, F6 place le focus sur son onglet dans la barre supérieure. Depuis cette barre, la même touche ramène le focus au bouton **Fichier** de l’éditeur. Si le navigateur se réserve F6, appuyez sur Ctrl+F6. Ce raccourci est utile là où Tab a une autre fonction : insérer une tabulation dans une page de document, passer à la cellule suivante dans une feuille de calcul ou mettre du code en retrait dans l’éditeur."
+          },
+          {
+            "text": "Tab et Shift+Tab parcourent toutes les commandes dans l’ordre de lecture : la barre supérieure, la rangée du menu Fichier et la barre d’outils ou le ruban de l’éditeur, ses panneaux, le document et la barre d’état. Depuis le bouton **Fichier**, Shift+Tab ramène à la barre supérieure. Les boutons qui apparaissent au survol, comme Dupliquer, Masquer et Supprimer sur une miniature de diapositive, apparaissent aussi lorsque l’un d’eux a le focus. Dans la barre supérieure, Delete ferme l’onglet qui a le focus."
+          },
+          {
+            "text": "Escape ferme le menu, le volet contextuel ou la boîte de dialogue, en commençant par l’élément le plus imbriqué, puis rend le focus à la commande qui l’a ouvert."
+          },
+          {
+            "text": "Une seule pression sur Tab permet d’atteindre chaque groupe d’onglets : ceux du ruban de [Document](apps/doc) ou de [PDF](apps/pdf), ceux de l’inspecteur de [Dessin vectoriel SVG](apps/svg) ou ceux des panneaux de [Musique et partitions](apps/music). Les flèches Left et Right passent d’un onglet à l’autre (le sens est inversé dans les langues qui s’écrivent de droite à gauche). Home et End vont au premier et au dernier onglet. Enter ou Space ouvre l’onglet sélectionné."
+          },
+          {
+            "text": "Les lignes sur lesquelles vous cliquez sont aussi accessibles au clavier, par exemple le nom d’un calque dans Dessin vectoriel SVG, ou le titre d’un signet ou un commentaire dans l’application PDF. Enter ou Space sélectionne l’élément (un signet mène à sa page). F2 permet de le renommer ou de le modifier, comme un double-clic."
+          }
+        ]
+      },
+      {
+        "h2": "Utiliser votre propre agent de programmation pour l’IA",
+        "paragraphs": [
+          "Dans **Paramètres de l’IA**, le fournisseur **Agent local (ACP)** permet au panneau d’IA d’utiliser un agent de programmation installé sur votre ordinateur et auquel vous vous êtes connecté. C’est l’abonnement de cet agent qui couvre l’utilisation, sans clé API. GladOffice ne lance l’agent que lorsque vous appuyez sur Envoyer. Il modifie le document ouvert via le serveur MCP de GladOffice. Chaque modification peut être annulée, et les demandes d’autorisation de l’agent apparaissent dans le panneau."
+        ],
+        "list": [
+          {
+            "text": "Les agents locaux restent désactivés tant que vous ne les activez pas dans les paramètres, qu’une page web ne peut pas modifier. Sur le web, ouvrez les paramètres de l’extension de navigateur GladOffice (le bouton **Ouvrir les paramètres de l’extension** se trouve dans Paramètres de l’IA) et activez **Autoriser GladOffice à utiliser des agents d’IA locaux**. Dans l’application de bureau, ce réglage se trouve dans Paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut lancer."
+          },
+          {
+            "text": "À l’activation, un avertissement s’affiche. Confirmez avec **J’ai compris**. Vous devez faire confiance à gladoffice.com : le code de ce site peut lancer les agents que vous cochez et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent autoriser l’utilisation de votre abonnement par une application tierce. Certains l’interdisent, et les abonnements Claude ne sont pas utilisables ici."
+          },
+          {
+            "text": "La liste comprend Codex (via son adaptateur ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode et Kimi Code. **Agent personnalisé** accepte la ligne de commande de tout autre agent compatible avec ACP. Si un agent est introuvable, vous trouverez dans les paramètres de l’IA sa commande d’installation et sa commande de connexion, chacune avec le bouton **Copier**."
+          },
+          {
+            "text": "Sur le web, un agent local nécessite l’extension de navigateur GladOffice et le connecteur. Dans l’application de bureau, seul le connecteur est nécessaire. Vous trouverez la commande de configuration dans les paramètres de l’IA : `npx gladoffice setup`. L’application mobile ne prend pas en charge les agents locaux."
+          },
+          {
+            "text": "Les commandes Vérifier l’orthographe et Traduire la diapositive de la barre d’outils des diapositives interrogent directement un fournisseur. Elles sont donc masquées lorsque le fournisseur choisi est un agent local."
           }
         ]
       },

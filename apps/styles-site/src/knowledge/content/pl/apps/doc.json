@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentarze, śledzenie zmian i porównywanie",
-      "text": "Komentuj i odpowiadaj, rejestruj edycje za pomocą Śledź zmiany, a następnie akceptuj lub odrzucaj je pojedynczo lub wszystkie naraz. Porównaj pokazuje różnice względem innego dokumentu, akapit po akapicie."
+      "text": "Dodawaj komentarze i odpowiadaj na nie. Włącz śledzenie zmian, a następnie akceptuj lub odrzucaj zmiany pojedynczo albo wszystkie naraz. Funkcja Porównaj pokazuje różnice między dokumentami, akapit po akapicie. Możesz też porównać dokument z jego wcześniejszą wersją: wybierz ją w menu Plik › Historia wersji… i naciśnij **Porównaj z bieżącą wersją**."
     },
     {
       "glyph": "book-open",

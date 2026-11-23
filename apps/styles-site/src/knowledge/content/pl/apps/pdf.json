@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentowanie, porównywanie i pomiary",
-      "text": "Karta **Recenzja** oferuje wyróżnienie, podkreślenie, przekreślenie, faliste podkreślenie, przypięte komentarze z odpowiedziami, pola tekstowe, objaśnienia, kształty, pióro, gumkę i stemple, np. Zatwierdzono lub Poufne. Możesz też utworzyć własny stempel z obrazu. **Porównaj dokumenty** pokazuje, które strony dwóch PDF-ów się różnią. **Zmierz** podaje odległości, obwody i pola w skalibrowanej przez ciebie skali."
+      "text": "Na karcie **Recenzja** możesz wyróżniać tekst, podkreślać go linią prostą lub falistą i przekreślać. Do dyspozycji masz też przypięte komentarze z odpowiedziami, pola tekstowe, objaśnienia, kształty, pióro, gumkę i stemple, np. Zatwierdzono lub Poufne. Możesz również utworzyć własny stempel z obrazu. **Porównaj dokumenty** pokazuje, które strony dwóch plików PDF się różnią. Polecenie Plik › Historia wersji… › **Porównaj z bieżącą wersją** uruchamia porównanie z wcześniejszą wersją tego samego pliku PDF. Za pomocą polecenia **Zmierz** obliczysz odległości, obwody i pola powierzchni w skali, którą samodzielnie skalibrujesz."
     },
     {
       "glyph": "signature",

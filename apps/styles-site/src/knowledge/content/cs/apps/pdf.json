@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentování, porovnávání a měření",
-      "text": "Karta **Revize** nabízí zvýrazňování, podtržení, přeškrtnutí, vlnovku, připnuté komentáře s odpověďmi, textová pole, popisky, tvary, pero, gumu a razítka, například Schváleno nebo Důvěrné. Vlastní razítko vytvoříte z obrázku. **Porovnat dokumenty** zobrazí, které stránky dvou PDF se liší. **Měřit** vypočítá vzdálenosti, obvody a plochy v měřítku, které zkalibrujete."
+      "text": "Na kartě **Revize** můžete text zvýraznit, podtrhnout rovnou či vlnitou čarou nebo přeškrtnout. Najdete tu také připnuté komentáře s odpověďmi, textová pole, popisky, tvary, pero, gumu a razítka, například Schváleno nebo Důvěrné. Vlastní razítko si můžete vytvořit z obrázku. Funkce **Porovnat dokumenty** ukáže, které stránky dvou souborů PDF se liší. Volbou Soubor › Historie verzí… › **Porovnat s aktuální verzí** porovnáte tentýž soubor PDF s dříve uloženou verzí. Pomocí funkce **Měřit** změříte vzdálenosti, obvody a plochy v měřítku, které si zkalibrujete."
     },
     {
       "glyph": "signature",

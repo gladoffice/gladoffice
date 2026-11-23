@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) membuka menu **Perintah** untuk membuat dokumen baru dari setiap jenis, menjalankan konversi massal, membuka dan menyimpan berkas, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, Ctrl+K membuka perintah khusus editor itu."
           },
           {
+            "text": "Menu File di setiap editor memiliki pilihan **Riwayat versi…**. Setiap kali Anda menyimpan, salinan dokumen disimpan di browser ini atau di aplikasi desktop. Riwayat menyimpan 20 versi terakhir per dokumen dengan batas total 200 MiB untuk semua dokumen. Pilih satu versi lalu tekan **Pratinjau** untuk membukanya di tab baru di sebelah dokumen. Tekan **Pulihkan** untuk membuka kembali tab saat ini dengan versi tersebut. Versi yang dipulihkan belum disimpan, jadi dokumen tidak berubah sampai Anda menyimpannya. Di aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), **Bandingkan dengan versi saat ini** menunjukkan perubahan sejak versi itu disimpan."
+          },
+          {
             "text": "Editor yang memiliki daftar pintasan (Dokumen, Spreadsheet, Presentasi, PDF, Desain, Situs Web & Aplikasi, Video, Gambar, Vektor SVG, dan Musik & Partitur) menampilkan tombol **Pintasan keyboard** di bilah bawah, tepat sebelum kontrol pembesaran. Jika daftar dapat dibuka lewat keyboard, petunjuk tombol menyebutkan pintasannya: `?`, atau Ctrl+/ (⌘/) di aplikasi Dokumen."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Jika layar selebar 650 px atau kurang, tombol di bilah atas digabungkan ke satu tombol **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan keyboard",
+        "list": [
+          {
+            "text": "Saat Anda pertama kali menekan Tab di suatu halaman, fokus beralih ke **Langsung ke editor** (di Beranda, **Langsung ke konten**). Tautan ini hanya terlihat saat mendapat fokus. Jika diaktifkan, tautan ini melewati bilah atas dan memindahkan fokus ke tombol **File** di editor yang terbuka."
+          },
+          {
+            "text": "F6 memindahkan fokus dari mana saja di editor yang terbuka ke tab editor tersebut di bilah atas. Dari bilah atas, tombol yang sama mengembalikan fokus ke tombol **File** di editor. Jika browser memakai F6 untuk fungsi lain, tekan Ctrl+F6. Gunakan pintasan ini ketika Tab memiliki fungsi tersendiri: menyisipkan karakter tab di halaman dokumen, berpindah ke sel berikutnya di lembar kerja, atau menambah indentasi di editor kode."
+          },
+          {
+            "text": "Tab dan Shift+Tab menjangkau setiap kontrol sesuai urutan baca: bilah atas, baris File dan bilah alat atau pita editor, panel, dokumen, lalu bilah status. Dari tombol **File**, tekan Shift+Tab untuk kembali ke bilah atas. Tombol yang biasanya muncul saat penunjuk diarahkan ke suatu objek, seperti Duplikat, Sembunyikan, dan Hapus pada gambar mini slide, juga muncul saat salah satunya mendapat fokus. Di bilah atas, Delete menutup tab yang mendapat fokus."
+          },
+          {
+            "text": "Escape menutup menu, panel sembul, atau dialog yang terbuka, dimulai dari yang paling dalam, lalu mengembalikan fokus ke kontrol yang membukanya."
+          },
+          {
+            "text": "Deretan tab pita di aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), tab pemeriksa di [Vektor SVG](apps/svg), dan tab panel di [Musik dan Partitur](apps/music) masing-masing menjadi satu titik singgah Tab. Gunakan tombol panah kiri (Left) dan kanan (Right) untuk berpindah tab (arahnya terbalik dalam bahasa yang ditulis dari kanan ke kiri), Home dan End untuk menuju tab pertama dan terakhir, serta Enter atau Space untuk membukanya."
+          },
+          {
+            "text": "Baris yang biasanya diklik juga dapat diakses dengan keyboard, misalnya nama lapisan di Vektor SVG serta judul markah atau komentar di aplikasi PDF. Enter atau Space memilih item tersebut (untuk markah, Anda akan dibawa ke halamannya). F2 mengganti nama atau menyuntingnya, sama seperti klik ganda."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan AI dengan agen pemrograman sendiri",
+        "paragraphs": [
+          "Di **Pengaturan AI**, penyedia **Agen lokal (ACP)** memungkinkan panel AI menggunakan agen pemrograman yang sudah terpasang di komputer Anda. Anda harus sudah masuk ke akun agen tersebut. Dengan demikian, pemakaian ditanggung oleh langganan agen tersebut, bukan melalui kunci API. GladOffice hanya menjalankan agen saat Anda menekan Kirim. Agen menyunting dokumen yang terbuka melalui server MCP GladOffice. Setiap suntingan dapat diurungkan, dan setiap permintaan izin akan muncul di panel."
+        ],
+        "list": [
+          {
+            "text": "Agen lokal tidak aktif sampai Anda mengaktifkannya lewat pengaturan yang tidak dapat diubah oleh halaman web. Di web, buka pengaturan ekstensi browser GladOffice (tersedia tombol **Buka pengaturan ekstensi** di Pengaturan AI), lalu aktifkan **Izinkan GladOffice menggunakan agen AI lokal**. Di aplikasi desktop, sakelar yang sama tersedia di Pengaturan AI, di bagian **Agen lokal di komputer ini**. Setelah itu, centang agen yang boleh dijalankan oleh GladOffice."
+          },
+          {
+            "text": "Saat Anda mengaktifkan agen lokal, muncul pemberitahuan yang perlu Anda konfirmasi dengan **Saya mengerti**. Pastikan Anda memercayai gladoffice.com karena kode di situs itu dapat menjalankan agen yang Anda centang dan menjawab permintaan izinnya. Ketentuan penyedia agen harus mengizinkan aplikasi pihak ketiga menggunakan langganan Anda. Sebagian penyedia tidak mengizinkannya, dan langganan Claude tidak dapat digunakan di sini."
+          },
+          {
+            "text": "Daftar ini mencakup Codex (melalui adaptor ACP-nya, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode, dan Kimi Code. Untuk agen lain yang mendukung ACP, masukkan baris perintahnya di **Agen kustom**. Jika agen tidak ditemukan, Pengaturan AI menampilkan perintah pemasangan dan perintah masuk, masing-masing dengan tombol **Salin**."
+          },
+          {
+            "text": "Di web, agen lokal memerlukan ekstensi browser GladOffice dan konektor. Di aplikasi desktop, yang diperlukan adalah konektor. Pengaturan AI menampilkan perintah untuk menyiapkannya: `npx gladoffice setup`. Agen lokal tidak tersedia di aplikasi seluler."
+          },
+          {
+            "text": "Periksa ejaan dan Terjemahkan slide di bilah alat slide mengirim permintaan langsung ke penyedia. Karena itu, keduanya disembunyikan saat agen lokal dipilih sebagai penyedia."
           }
         ]
       },

@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Comentar, comparar y medir",
-      "text": "La pestaña **Revisar** incluye resaltado, subrayado, tachado, subrayado ondulado, comentarios anclados con respuestas, cuadros de texto, llamadas, formas, un lápiz y una goma. Usa sellos como Aprobado o Confidencial o crea uno con tu propia imagen. **Comparar documentos** indica qué páginas difieren entre dos PDF. **Medir** calcula distancias, perímetros y áreas a una escala que tú calibras."
+      "text": "La pestaña **Revisar** permite resaltar, subrayar, tachar y aplicar subrayado ondulado. También incluye comentarios anclados con respuestas, cuadros de texto, llamadas, formas, un lápiz, una goma de borrar y sellos como Aprobado o Confidencial. También puedes crear un sello a partir de una imagen. **Comparar documentos** indica qué páginas difieren entre dos PDF. Archivo › Historial de versiones… › **Comparar con la versión actual** abre esa herramienta con una versión anterior del mismo PDF. **Medir** calcula distancias, perímetros y áreas a una escala que tú calibras."
     },
     {
       "glyph": "signature",

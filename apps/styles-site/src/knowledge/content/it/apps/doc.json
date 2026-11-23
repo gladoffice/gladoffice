@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Commenti, revisioni e confronto",
-      "text": "Commenta e rispondi, registra modifiche con Revisioni e accettale o rifiutale una per una o tutte insieme. Confronta mostra le differenze con un altro documento, paragrafo per paragrafo."
+      "text": "Aggiungi commenti e risposte, registra le modifiche con Revisioni, poi accettale o rifiutale una alla volta o tutte insieme. Confronta mostra le differenze rispetto a un altro documento, paragrafo per paragrafo, oppure rispetto a una versione precedente dello stesso documento: selezionala in File › Cronologia versioni… e premi **Confronta con la versione corrente**."
     },
     {
       "glyph": "book-open",

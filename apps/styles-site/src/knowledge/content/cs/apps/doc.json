@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentáře, sledování změn a porovnání",
-      "text": "Komentujte a odpovídejte, zaznamenávejte úpravy pomocí Sledování změn a pak je přijímejte či odmítejte jednotlivě nebo všechny najednou. Porovnat ukáže rozdíly oproti jinému dokumentu po odstavcích."
+      "text": "Přidávejte komentáře a odpovídejte na ně. Zapněte sledování změn a úpravy pak přijímejte nebo odmítejte jednotlivě či všechny najednou. Funkce Porovnat zobrazí rozdíly oproti jinému dokumentu odstavec po odstavci. Chcete-li porovnat dokument s jeho dříve uloženou verzí, vyberte ji v nabídce Soubor › Historie verzí… a stiskněte **Porovnat s aktuální verzí**."
     },
     {
       "glyph": "book-open",
