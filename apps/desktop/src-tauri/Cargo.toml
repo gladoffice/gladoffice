@@ -34,6 +34,8 @@ tauri-plugin-dialog = "2"
 # the native confirmation of local agent settings (src/agent_confirm.rs): rfd is the dialog
 # plugin's own backend, used directly to choose the default button and read which one was pressed
 rfd = { version = "0.16", default-features = false }
+# the per-run token of the agent's MCP entry (src/agents.rs); already in the lock file
+getrandom = "0.3"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }

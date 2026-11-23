@@ -25,6 +25,30 @@ fn resolve(path: &Path) -> Option<PathBuf> {
     })
 }
 
+/// Whether `path` is one of `dirs` or inside one, as given or resolved (symbolic links and
+/// dot segments), the folders compared as given and resolved too. Letter case counts only
+/// where file names are case-sensitive by default (not on Windows or macOS).
+pub fn inside(path: &str, dirs: &[PathBuf]) -> bool {
+    let given = Path::new(path);
+    let forms: Vec<PathBuf> = std::iter::once(given.to_path_buf()).chain(resolve(given)).collect();
+    let roots: Vec<PathBuf> =
+        dirs.iter().flat_map(|dir| std::iter::once(dir.clone()).chain(std::fs::canonicalize(dir).ok())).collect();
+    forms.iter().any(|form| roots.iter().any(|root| starts_with(form, root)))
+}
+
+fn starts_with(path: &Path, dir: &Path) -> bool {
+    let fold = |part: std::path::Component| {
+        let text = part.as_os_str().to_string_lossy().into_owned();
+        if cfg!(any(windows, target_os = "macos")) {
+            text.to_lowercase()
+        } else {
+            text
+        }
+    };
+    let mut parts = path.components().map(fold);
+    dir.components().map(fold).all(|part| parts.next().as_ref() == Some(&part))
+}
+
 impl GrantedPaths {
     pub fn new(entries: Vec<String>) -> Self {
         let mut granted = Self { entries };
@@ -164,6 +188,34 @@ mod tests {
         assert!(!granted.allows("report.docx"));
         assert!(!granted.allows(&scratch.path("report.docx.bak")));
         assert!(!granted.allows(&scratch.0.to_string_lossy()));
+    }
+
+    #[test]
+    fn the_apps_private_folders_are_inside_through_links_and_dot_segments() {
+        let scratch = Scratch::new();
+        let private = scratch.0.join("config");
+        std::fs::create_dir(&private).unwrap();
+        std::fs::write(private.join("local-agents.json"), b"{}").unwrap();
+        std::fs::create_dir(scratch.0.join("other")).unwrap();
+        let dirs = [private.clone()];
+        assert!(inside(&private.join("local-agents.json").to_string_lossy(), &dirs));
+        assert!(inside(&private.join("new.json").to_string_lossy(), &dirs), "a file not written yet");
+        assert!(inside(&private.to_string_lossy(), &dirs));
+        assert!(inside(&scratch.path("other/../config/local-agents.json"), &dirs));
+        assert!(!inside(&scratch.file("report.docx"), &dirs));
+        assert!(!inside(&scratch.path("config-old.json"), &dirs), "a sibling with the same start");
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(private.join("local-agents.json"), scratch.0.join("agents.txt")).unwrap();
+            assert!(inside(&scratch.path("agents.txt"), &dirs));
+            std::os::unix::fs::symlink(&private, scratch.0.join("folder")).unwrap();
+            assert!(inside(&scratch.path("folder/local-agents.json"), &dirs));
+            // the folder named through a link is compared resolved
+            assert!(inside(&private.join("local-agents.json").to_string_lossy(), &[scratch.0.join("folder")]));
+        }
+        if cfg!(any(windows, target_os = "macos")) {
+            assert!(inside(&private.join("LOCAL-AGENTS.JSON").to_string_lossy().to_uppercase(), &dirs));
+        }
     }
 
     #[test]

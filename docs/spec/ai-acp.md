@@ -140,6 +140,25 @@ switch and the list of programs live outside the page.
     the app itself here. Such a flaw could call `agent_settings_set` too, so the app asks
     once more in a native dialog before a change that widens what can be started (Native
     confirmation, below; owner decision, 2026-11-23).
+  - The file commands for documents (`read_file`, `write_file` and the grants of the open
+    and save dialogs, launch arguments and OS open events) never reach the app's own
+    folders (its config and data folders, which hold `local-agents.json` and
+    `granted-paths.json`): a path inside them, as given or resolved through symbolic links
+    and dot segments (letter case ignored on Windows and macOS), is never granted and is
+    refused even when an earlier run granted it.
+  - A change revokes pending starts too. `agent_start` reads the settings first (a refused
+    start runs nothing, not even the login shell), then finds the program; just before it
+    spawns, under the lock that registers running agents, it checks again that nothing
+    saved settings, loaded a page or cleared the data meanwhile and that the settings still
+    give the same program and arguments, else it answers `refused`.
+  - The desktop host pins each line the page sends (Agent host messages): its MCP entry
+    is made once per start, with a fresh `GLADOFFICE_LIVE_TOKEN` (128 random bits as 32
+    lowercase hex digits, after `GLADOFFICE_LIVE_CLIENT`), and kept with the running
+    agent, so the entry `agent_start` answered is the only one the agent gets.
+  - Clear all data (docs/spec/desktop.md, Updates and storage) resets the local agent
+    settings first, as one settings change: off, nothing ticked, no custom command,
+    `local-agents.json` removed, every agent stopped and pending starts refused, before it
+    answers.
 - **Native confirmation (desktop).** Inside `agent_settings_set`, in Rust (page code
   cannot skip it), the app compares the new settings with the saved ones. What can be
   started is the set of agents that `run` resolves (on, ticked, and for the custom one a
@@ -175,7 +194,10 @@ switch and the list of programs live outside the page.
   (`$SHELL -l -i -c` printing `PATH` between markers, stdin closed, five seconds at
   most, then the shell is killed), and uses it, followed by the app's own entries not in
   it, to find programs and as the agent's `PATH`. Without `$SHELL`, on a timeout or a
-  failure it keeps its own `PATH`. Windows keeps the app's own `PATH`.
+  failure it keeps its own `PATH`. The five seconds cover reading the shell's output too:
+  the PATH counts once both markers came, even while a startup file's background job keeps
+  the output open; without them in time the shell is killed and the app's own `PATH` is
+  used. Windows keeps the app's own `PATH`.
 - **Windows, through the browser.** npm installs a program as a `.cmd` wrapper, which
   Node will not start without a shell (and a shell would expand the arguments).
   `bridge-host` never starts a `.cmd` or `.bat` through `cmd`: it reads an npm wrapper
@@ -226,7 +248,9 @@ back by it.
   start while off or for an agent not ticked. `bridge-host` refuses the page form (see
   Where the settings live). `refused` reaches the panel as the problem `off`.
 - **Limits.** `command` 1 to 1,024 characters, at most 64 args, each at most 4,096, a line at most
-  16 MiB (a longer line from the agent stops it with `too-large`). At most four agents
+  16 MiB (a longer line from the agent stops it with `too-large`; on the desktop a longer
+  line from the page stops it with `too-large` too, and so does more than 32 MiB of the
+  page's input waiting for an agent that does not read it). At most four agents
   per page and sixteen per host; a fifth `agent_start` answers `agent_exit` `failed`.
 - **Finding a program** (`agent_probe`, `agent_start`): an absolute path is taken as it
   is if it is an executable file; a bare name is looked up in the host's `PATH` (on
@@ -251,7 +275,9 @@ back by it.
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
   of them when the main window loads a page), and the host's own end (stdin closed,
   SIGTERM) stop the agent: its stdin is closed, then it is killed after two seconds
-  (on Windows at once, with its process tree). When the desktop app quits there is no
+  (on Windows at once, with its process tree). On the desktop the lines are written by
+  their own task, so a stop or the agent's end never waits behind a write the agent does
+  not read: the writer is cancelled, which closes stdin and drops what waits. When the desktop app quits there is no
   time for that: each agent gets SIGTERM (Windows: its tree killed) at once.
 - **Hosts.** Web: `bridge-host` (`packages/cli/src/live/agents.ts`, called from
   `relay.ts`). Desktop: `apps/desktop/src-tauri/src/agents.rs` with the commands
@@ -444,7 +470,17 @@ Desktop (`cargo test` in `apps/desktop/src-tauri`):
 - `a_cancelled_confirmation_leaves_the_settings_file_unchanged`
 - `the_confirmation_lists_names_and_full_command_lines_with_control_characters_escaped`
 - `every_confirmation_locale_has_the_english_keys`
-- `the_login_shell_path_is_read_between_markers_and_falls_back`
+- `the_login_shell_path_is_read_between_markers_and_falls_back` (extended: a background
+  job holding the output)
+- `the_page_cannot_give_the_agent_another_mcp_server_or_folder`
+- `each_run_gets_its_own_mcp_token`
+- `a_hellos_client_token_reaches_the_page_unchanged`
+- `the_local_agent_settings_file_is_never_granted_as_a_document`
+- `the_apps_private_folders_are_inside_through_links_and_dot_segments`
+- `a_start_is_refused_when_revoked_between_finding_and_spawning_it`
+- `an_agent_that_does_not_read_stops_in_time_and_input_is_bounded`
+- `clearing_all_data_turns_local_agents_off_and_stops_them`
+- `a_refused_start_is_answered_before_the_login_shell_runs`
 - `every_app_command_is_allowed_only_for_the_main_windows_own_content` (extended)
 
 Client and session (`packages/ai-web/tests/acp-*.test.ts`):

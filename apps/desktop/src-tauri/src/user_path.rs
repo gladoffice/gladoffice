@@ -36,7 +36,10 @@ pub fn joined(first: &OsString, then: Option<&OsString>) -> OsString {
     std::env::join_paths(dirs).unwrap_or_else(|_| first.clone())
 }
 
-/// Runs `shell -l -i -c` printing PATH between markers, stdin closed, killed after `limit`.
+/// Runs `shell -l -i -c` printing PATH between markers, stdin closed. The whole lookup,
+/// reading the output included, ends after `limit`: a startup file's background job that
+/// keeps the output open does not hold it up once both markers came, and the shell is
+/// killed when they have not come in time.
 #[cfg(unix)]
 pub fn login_shell_path(shell: &std::path::Path, limit: Duration) -> Option<OsString> {
     use std::io::Read;
@@ -53,24 +56,34 @@ pub fn login_shell_path(shell: &std::path::Path, limit: Duration) -> Option<OsSt
         .spawn()
         .ok()?;
     let mut stdout = child.stdout.take()?;
-    let reader = std::thread::spawn(move || {
-        let mut out = Vec::new();
-        let _ = stdout.read_to_end(&mut out);
-        out
-    });
-    let deadline = std::time::Instant::now() + limit;
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if std::time::Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return None;
+    let (chunks, received) = std::sync::mpsc::channel::<Vec<u8>>();
+    // left behind when the deadline passes: it ends when the last writer closes the output
+    std::thread::spawn(move || {
+        let mut buf = [0u8; 4096];
+        while let Ok(read @ 1..) = stdout.read(&mut buf) {
+            if chunks.send(buf[..read].to_vec()).is_err() {
+                return;
             }
         }
-    }
-    between_markers(&reader.join().ok()?, MARK)
+    });
+    let deadline = std::time::Instant::now() + limit;
+    let mut out = Vec::new();
+    let path = loop {
+        let left = deadline.saturating_duration_since(std::time::Instant::now());
+        match received.recv_timeout(left) {
+            Ok(chunk) => {
+                out.extend(chunk);
+                if let Some(path) = between_markers(&out, MARK) {
+                    break Some(path);
+                }
+            }
+            // the output closed without both markers, or the time is up
+            Err(_) => break None,
+        }
+    };
+    let _ = child.kill();
+    let _ = child.wait();
+    path
 }
 
 /// The PATH to find agents with and give them: the login shell's, then the app's own; the
@@ -130,6 +143,15 @@ mod tests {
             let hanging = fake("hanging-sh", "sleep 30");
             assert_eq!(login_shell_path(&hanging, Duration::from_millis(300)), None);
             assert!(started.elapsed() < Duration::from_secs(5));
+            // a startup file's background job keeps the output open after the shell ended
+            let started = std::time::Instant::now();
+            let job = fake("job-sh", "sleep 5 & PATH=/login/bin; export PATH; eval \"$4\"");
+            assert_eq!(login_shell_path(&job, LIMIT), Some(OsString::from("/login/bin")));
+            assert!(started.elapsed() < Duration::from_secs(2), "the job is not waited for");
+            let started = std::time::Instant::now();
+            let silent = fake("silent-sh", "sleep 5 &");
+            assert_eq!(login_shell_path(&silent, Duration::from_millis(300)), None);
+            assert!(started.elapsed() < Duration::from_secs(2), "the time limit covers reading the output");
             // a relative or missing shell
             assert_eq!(login_shell_path(std::path::Path::new("sh"), LIMIT), None);
             assert_eq!(login_shell_path(&dir.join("missing"), LIMIT), None);
