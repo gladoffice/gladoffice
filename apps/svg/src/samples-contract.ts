@@ -62,8 +62,6 @@ const FIELDS = new Set([
   'uses',
   'styles',
 ])
-/** the one Lottie warning a still may carry: a gradient drawn in its first stop */
-const STILL_WARNING = 'io.lottie.gradientApproximation'
 /** markup no sample has, whatever the Lottie export says */
 const FORBIDDEN: [RegExp, string][] = [
   [/<script\b/i, 'a script'],
@@ -169,8 +167,8 @@ export function manifestProblems(
 
 /**
  * What is wrong with one sample file; and whether it is animated. Text and pictures are
- * refused through the Lottie export, which skips them with a warning; an animation exports
- * with no warning, a still with none but the gradient approximation.
+ * refused through the Lottie export, which skips them with a warning; a sample exports with
+ * no warning.
  */
 export function fileProblems(
   sample: Pick<SvgSample, 'id' | 'width' | 'height' | 'thumbTime'> & { animated?: boolean },
@@ -205,11 +203,8 @@ export function fileProblems(
     problems.push(`${at}: the manifest says animated ${sample.animated}, the file is ${animated}`)
   if (sample.thumbTime > (animated ? project.duration : 0))
     problems.push(`${at}: thumbTime ${sample.thumbTime} is after the end`)
-  const { warnings, warningMessages } = exportLottie(project)
-  warnings.forEach((warning, i) => {
-    if (animated || warningMessages[i]?.key !== STILL_WARNING)
-      problems.push(`${at}: Lottie export: ${warning}`)
-  })
+  for (const warning of exportLottie(project).warnings)
+    problems.push(`${at}: Lottie export: ${warning}`)
   if (!artworkToDotLottie(text)) problems.push(`${at}: no dotLottie export`)
   if (Object.values(project.nodes).some((node) => node.type === 'foreign'))
     problems.push(`${at}: has markup the editor does not draw itself`)

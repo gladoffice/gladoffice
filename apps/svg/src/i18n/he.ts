@@ -525,8 +525,6 @@ export default {
   'io.lottie.nonPathAnimation': 'האנימציה “pathD” בצומת “{node}” מכילה ערך שאינו נתיב ולכן דולגה.',
   'io.lottie.incompatibleTopology':
     'לאנימציית הנתיב בצומת “{node}” יש טופולוגיית קודקודים לא תואמת והיא יוצאה כפריימי מפתח מסוג החזקה.',
-  'io.lottie.gradientApproximation':
-    'מעבר הצבעים של {target} בצומת “{node}” הוחלף בקירוב בעצירה הראשונה שלו.',
   'io.lottie.invalidGradientStop':
     'העצירה הראשונה במעבר הצבעים של {target} בצומת “{node}” היא בצבע לא תקין ולכן דולגה.',
   'io.lottie.invalidPaint': '{target} בצבע “{color}” בצומת “{node}” אינו תקין ולכן דולג.',

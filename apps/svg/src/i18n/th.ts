@@ -527,7 +527,6 @@ export default {
   'io.lottie.nonPathAnimation': 'แอนิเมชัน “pathD” บนโหนด “{node}” มีค่าที่ไม่ใช่พาธ จึงถูกข้าม',
   'io.lottie.incompatibleTopology':
     'แอนิเมชันพาธบนโหนด “{node}” มีโทโพโลยีจุดยอดที่เข้ากันไม่ได้ จึงถูกส่งออกเป็นคีย์เฟรมแบบคงค่า',
-  'io.lottie.gradientApproximation': 'การไล่สีของ{target}บนโหนด “{node}” ถูกประมาณด้วยจุดหยุดแรก',
   'io.lottie.invalidGradientStop':
     'จุดหยุดแรกของการไล่สีของ{target}บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
   'io.lottie.invalidPaint': 'สี “{color}” ของ{target}บนโหนด “{node}” ไม่ถูกต้อง จึงถูกข้าม',

@@ -546,8 +546,6 @@ export default {
     'La animación «pathD» del nodo «{node}» contiene un valor que no es un trazado y se omitió.',
   'io.lottie.incompatibleTopology':
     'La animación de trazado del nodo «{node}» tiene una topología de vértices incompatible y se exportó como fotogramas clave de retención.',
-  'io.lottie.gradientApproximation':
-    'El degradado de {target} del nodo «{node}» se aproximó con su primera parada.',
   'io.lottie.invalidGradientStop':
     'La primera parada del degradado de {target} del nodo «{node}» tiene un color no válido y se omitió.',
   'io.lottie.invalidPaint':

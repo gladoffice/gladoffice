@@ -542,8 +542,6 @@ export default {
     'Animasi “pathD” pada node “{node}” berisi nilai non-path dan dilewati.',
   'io.lottie.incompatibleTopology':
     'Animasi path pada node “{node}” memiliki topologi vertex yang tidak kompatibel dan diekspor sebagai keyframe hold.',
-  'io.lottie.gradientApproximation':
-    'Gradien {target} pada node “{node}” diperkirakan dengan stop pertamanya.',
   'io.lottie.invalidGradientStop':
     'Stop gradien {target} pertama pada node “{node}” memiliki warna tidak valid dan dilewati.',
   'io.lottie.invalidPaint': 'Warna {target} “{color}” pada node “{node}” tidak valid dan dilewati.',

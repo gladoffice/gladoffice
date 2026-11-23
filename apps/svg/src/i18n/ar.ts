@@ -532,8 +532,6 @@ export default {
     'تحتوي الحركة “pathD” في العقدة “{node}” على قيمة ليست مسارًا وتم تخطيها.',
   'io.lottie.incompatibleTopology':
     'حركة المسار في العقدة “{node}” لها طوبولوجيا رؤوس غير متوافقة وتم تصديرها كإطارات رئيسية بوضع التثبيت.',
-  'io.lottie.gradientApproximation':
-    'تم تقريب التدرج اللوني لـ{target} في العقدة “{node}” بنقطة التوقف الأولى.',
   'io.lottie.invalidGradientStop':
     'لنقطة التوقف الأولى في التدرج اللوني لـ{target} في العقدة “{node}” لون غير صالح وتم تخطيها.',
   'io.lottie.invalidPaint': 'لون {target} “{color}” في العقدة “{node}” غير صالح وتم تخطيه.',

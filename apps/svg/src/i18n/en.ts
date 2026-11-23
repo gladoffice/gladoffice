@@ -575,10 +575,8 @@ export const en = {
     'Animation “pathD” on node “{node}” contains a non-path value and was skipped.',
   'io.lottie.incompatibleTopology':
     'Path animation on node “{node}” has incompatible vertex topology and was exported as hold keyframes.',
-  'io.lottie.gradientApproximation':
-    'The {target} gradient on node “{node}” was approximated with its first stop.',
   'io.lottie.invalidGradientStop':
-    'The first {target} gradient stop on node “{node}” has an invalid color and was skipped.',
+    'A {target} gradient stop on node “{node}” has an invalid color and was left out.',
   'io.lottie.invalidPaint':
     'The {target} color “{color}” on node “{node}” is invalid and was skipped.',
   'io.lottie.nonColorAnimation':

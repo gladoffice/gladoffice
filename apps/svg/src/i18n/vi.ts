@@ -543,8 +543,6 @@ export default {
     'Hoạt ảnh “pathD” trên node “{node}” chứa giá trị không phải đường dẫn nên đã bị bỏ qua.',
   'io.lottie.incompatibleTopology':
     'Hoạt ảnh đường dẫn trên node “{node}” có cấu trúc đỉnh không tương thích và đã được xuất dưới dạng keyframe giữ.',
-  'io.lottie.gradientApproximation':
-    'Gradient {target} trên node “{node}” đã được xấp xỉ bằng điểm dừng đầu tiên của nó.',
   'io.lottie.invalidGradientStop':
     'Điểm dừng gradient {target} đầu tiên trên node “{node}” có màu không hợp lệ nên đã bị bỏ qua.',
   'io.lottie.invalidPaint':

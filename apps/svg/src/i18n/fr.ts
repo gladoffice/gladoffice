@@ -553,8 +553,6 @@ export default {
     'L’animation « pathD » du nœud « {node} » contient une valeur qui n’est pas un tracé et a été ignorée.',
   'io.lottie.incompatibleTopology':
     'L’animation de tracé du nœud « {node} » a une topologie de sommets incompatible et a été exportée en images clés de maintien.',
-  'io.lottie.gradientApproximation':
-    'Le dégradé {target} du nœud « {node} » a été approximé avec son premier point.',
   'io.lottie.invalidGradientStop':
     'Le premier point du dégradé {target} du nœud « {node} » a une couleur non valide et a été ignoré.',
   'io.lottie.invalidPaint':

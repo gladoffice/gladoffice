@@ -547,8 +547,6 @@ export default {
     'L’animazione “pathD” sul nodo “{node}” contiene un valore che non è un tracciato ed è stata saltata.',
   'io.lottie.incompatibleTopology':
     'L’animazione del tracciato sul nodo “{node}” ha una topologia dei vertici incompatibile ed è stata esportata come fotogrammi chiave di tipo hold.',
-  'io.lottie.gradientApproximation':
-    'La sfumatura di {target} sul nodo “{node}” è stata approssimata con il suo primo punto colore.',
   'io.lottie.invalidGradientStop':
     'Il primo punto colore della sfumatura di {target} sul nodo “{node}” ha un colore non valido ed è stato saltato.',
   'io.lottie.invalidPaint':

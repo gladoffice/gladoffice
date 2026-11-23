@@ -544,8 +544,6 @@ export default {
     'Animasi “pathD” pada nod “{node}” mengandungi nilai bukan laluan dan telah dilangkau.',
   'io.lottie.incompatibleTopology':
     'Animasi laluan pada nod “{node}” mempunyai topologi verteks yang tidak serasi dan telah dieksport sebagai bingkai kunci tahan.',
-  'io.lottie.gradientApproximation':
-    'Kecerunan {target} pada nod “{node}” telah dianggarkan dengan perhentian pertamanya.',
   'io.lottie.invalidGradientStop':
     'Perhentian kecerunan {target} pertama pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
   'io.lottie.invalidPaint':

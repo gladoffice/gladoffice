@@ -548,8 +548,6 @@ export default {
     'Animacja „pathD” w węźle „{node}” zawiera wartość niebędącą ścieżką i została pominięta.',
   'io.lottie.incompatibleTopology':
     'Animacja ścieżki w węźle „{node}” ma niezgodną topologię wierzchołków i została wyeksportowana jako klatki kluczowe typu przytrzymanie.',
-  'io.lottie.gradientApproximation':
-    'Gradient {target} w węźle „{node}” został przybliżony jego pierwszym punktem.',
   'io.lottie.invalidGradientStop':
     'Pierwszy punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
   'io.lottie.invalidPaint':

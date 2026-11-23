@@ -539,8 +539,6 @@ export default {
     'नोड “{node}” पर ऐनिमेशन “pathD” में गैर-पाथ मान है और उसे छोड़ दिया गया।',
   'io.lottie.incompatibleTopology':
     'नोड “{node}” के पाथ ऐनिमेशन की वर्टेक्स टोपोलॉजी असंगत है और उसे होल्ड कीफ़्रेम के रूप में निर्यात किया गया।',
-  'io.lottie.gradientApproximation':
-    'नोड “{node}” के {target} ग्रेडिएंट को उसके पहले स्टॉप से अनुमानित किया गया।',
   'io.lottie.invalidGradientStop':
     'नोड “{node}” के {target} ग्रेडिएंट के पहले स्टॉप का रंग अमान्य है और उसे छोड़ दिया गया।',
   'io.lottie.invalidPaint':

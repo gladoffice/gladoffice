@@ -537,8 +537,6 @@ export default {
     '노드 “{node}”의 애니메이션 “pathD”에 패스가 아닌 값이 있어 건너뛰었습니다.',
   'io.lottie.incompatibleTopology':
     '노드 “{node}”의 패스 애니메이션은 꼭짓점 토폴로지가 호환되지 않아 정지 키프레임으로 내보냈습니다.',
-  'io.lottie.gradientApproximation':
-    '노드 “{node}”의 {target} 그라디언트를 첫 번째 정지점으로 근사했습니다.',
   'io.lottie.invalidGradientStop':
     '노드 “{node}”의 첫 번째 {target} 그라디언트 정지점 색상이 올바르지 않아 건너뛰었습니다.',
   'io.lottie.invalidPaint':

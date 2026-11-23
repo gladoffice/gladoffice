@@ -545,8 +545,6 @@ export default {
     'A animação “pathD” no nó “{node}” contém um valor que não é um traçado e foi ignorada.',
   'io.lottie.incompatibleTopology':
     'A animação de traçado no nó “{node}” tem topologia de vértices incompatível e foi exportada como quadros-chave do tipo Manter.',
-  'io.lottie.gradientApproximation':
-    'O gradiente de {target} no nó “{node}” foi aproximado com o primeiro marcador.',
   'io.lottie.invalidGradientStop':
     'O primeiro marcador do gradiente de {target} no nó “{node}” tem uma cor inválida e foi ignorado.',
   'io.lottie.invalidPaint': 'A cor de {target} “{color}” no nó “{node}” é inválida e foi ignorada.',

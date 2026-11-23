@@ -547,8 +547,6 @@ export default {
     'Animatie “pathD” op knooppunt “{node}” bevat een waarde die geen pad is en is overgeslagen.',
   'io.lottie.incompatibleTopology':
     'De padanimatie op knooppunt “{node}” heeft een incompatibele hoekpunttopologie en is geëxporteerd als hold-keyframes.',
-  'io.lottie.gradientApproximation':
-    'Het verloop van {target} op knooppunt “{node}” is benaderd met de eerste stop.',
   'io.lottie.invalidGradientStop':
     'De eerste verloopstop van {target} op knooppunt “{node}” heeft een ongeldige kleur en is overgeslagen.',
   'io.lottie.invalidPaint':

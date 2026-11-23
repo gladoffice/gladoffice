@@ -547,8 +547,6 @@ export default {
     'Animace „pathD“ u uzlu „{node}“ obsahuje hodnotu, která není cestou, a byla přeskočena.',
   'io.lottie.incompatibleTopology':
     'Animace cesty u uzlu „{node}“ má nekompatibilní topologii vrcholů a byla exportována jako klíčové snímky typu Přidržet.',
-  'io.lottie.gradientApproximation':
-    'Přechod ({target}) u uzlu „{node}“ byl aproximován jeho první zarážkou.',
   'io.lottie.invalidGradientStop':
     'První zarážka přechodu ({target}) u uzlu „{node}“ má neplatnou barvu a byla přeskočena.',
   'io.lottie.invalidPaint':

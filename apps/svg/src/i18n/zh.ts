@@ -521,7 +521,6 @@ export default {
   'io.lottie.multipleSubpaths': '路径节点“{node}”包含多条子路径，仅导出了第一条。',
   'io.lottie.nonPathAnimation': '节点“{node}”的动画“pathD”包含非路径值，已跳过。',
   'io.lottie.incompatibleTopology': '节点“{node}”的路径动画顶点拓扑不兼容，已导出为定格关键帧。',
-  'io.lottie.gradientApproximation': '节点“{node}”的{target}渐变已用其第一个色标近似表示。',
   'io.lottie.invalidGradientStop': '节点“{node}”的第一个{target}渐变色标的颜色无效，已跳过。',
   'io.lottie.invalidPaint': '节点“{node}”的{target}颜色“{color}”无效，已跳过。',
   'io.lottie.nonColorAnimation': '节点“{node}”的动画“{property}”包含非颜色值，已跳过。',

@@ -550,8 +550,6 @@ export default {
     'Animation „pathD“ am Knoten „{node}“ enthält einen Wert, der kein Pfad ist, und wurde übersprungen.',
   'io.lottie.incompatibleTopology':
     'Die Pfadanimation am Knoten „{node}“ hat eine inkompatible Eckpunkt-Topologie und wurde als Halten-Keyframes exportiert.',
-  'io.lottie.gradientApproximation':
-    'Der Verlauf von {target} am Knoten „{node}“ wurde mit seinem ersten Farbstopp angenähert.',
   'io.lottie.invalidGradientStop':
     'Der erste Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
   'io.lottie.invalidPaint':

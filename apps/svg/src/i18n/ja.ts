@@ -539,8 +539,6 @@ export default {
     'ノード「{node}」のアニメーション「pathD」にパス以外の値が含まれているため、スキップしました。',
   'io.lottie.incompatibleTopology':
     'ノード「{node}」のパスアニメーションは頂点のトポロジーに互換性がないため、ホールドキーフレームとしてエクスポートしました。',
-  'io.lottie.gradientApproximation':
-    'ノード「{node}」の{target}のグラデーションを、最初の分岐点で近似しました。',
   'io.lottie.invalidGradientStop':
     'ノード「{node}」の{target}のグラデーションの最初の分岐点のカラーが無効なため、スキップしました。',
   'io.lottie.invalidPaint':

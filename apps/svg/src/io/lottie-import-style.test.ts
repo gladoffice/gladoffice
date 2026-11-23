@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseColor } from '@gladoffice/ui/color'
 import type { Paint, Project, SceneNode } from '../model/types'
+import { exportLottie } from './lottie-export'
 import { importLottie } from './lottie-import'
 
 type Json = Record<string, unknown>
@@ -228,5 +229,19 @@ describe('Lottie import: style', () => {
     expect(warningMessages).toEqual([
       { key: 'io.lottie.animatedGradient', vars: { path: 'lottie.layers[0].shapes[0].it[1]' } },
     ])
+  })
+
+  it('a gradient exports as a Lottie gradient and imports back', () => {
+    for (const name of ['gradient-fill', 'gradient-stroke']) {
+      const first = importLottie(fixture(name))
+      const exported = exportLottie(first.project)
+      expect(exported.warningMessages).toEqual([])
+      const second = importLottie(exported.lottie)
+      const paints = (project: Project) =>
+        Object.values(project.nodes)
+          .filter((node) => node.type !== 'group')
+          .map((node) => [node.fill, node.stroke?.paint ?? null])
+      expectClose(paints(second.project), paints(first.project))
+    }
   })
 })
