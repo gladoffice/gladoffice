@@ -632,7 +632,11 @@ that editing stays fast, with no change to what is drawn or stored:
   grid does not move). A tile that comes near later joins the next batch. Each tile's render
   is a layout boundary (`contain: strict`, inside a plain block: Chromium does not make a flex
   item a boundary), so drawing it lays out only the tile. The tiles stay live renders of the
-  template: the template library has no thumbnail pictures to show instead.
+  template: the template library has no thumbnail pictures to show instead. A tile's page
+  badges sit on a plain semi-opaque scrim, never a backdrop blur: some 60 blurred badges
+  roughly doubled every frame's cost while thumbnails drew (the video editor's tiles and
+  scenes took 29 s with it, 19 s without; owner decision, 2026-11-23). Their text stays at
+  4.5:1 or more over a white page in both themes.
 - **Moving.** While a move (or a drag to reorder) is under way, the moved elements are on
   their own compositor layers (`will-change`), so the page under them is not redrawn at every
   pointer step; the hint is removed when the pointer is released.
@@ -653,7 +657,9 @@ after another while the next fits in the idle period, at least one, and the last
 (`packages/fonts`, `tests/package.test.ts`) `families asked for together are declared in one
 stylesheet, their face lists arriving frames apart`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
 turns idle load their fonts in one batch`, `a tile that asks later waits for the next idle
-batch; a failed load still lets tiles draw`; (`layout/resolve.test.ts`) `a text deep in
+batch; a failed load still lets tiles draw`; (`theme.test.ts`) `the Templates tiles' page
+badges draw no backdrop blur and their text reads 4.5:1 over white in both themes`;
+(`layout/resolve.test.ts`) `a text deep in
 hugging groups is measured once per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
 screen`, `keeps a turned element whose corner reaches into the screen, and the page when all
 show`; (`e2e/web/editor-performance.spec.ts`, Chromium, budgets several times a quiet
