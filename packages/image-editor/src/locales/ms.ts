@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Alih',
   zoomTool: 'Zum',
+  zoomToolButton: 'Alat zum',
   foreground: 'Warna latar depan',
   backgroundColor: 'Warna latar belakang',
   swapColors: 'Tukar warna',

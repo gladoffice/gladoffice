@@ -68,7 +68,7 @@ describe('status bar', () => {
     expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Keyboard shortcuts',
       'Hand',
-      'Zoom',
+      'Zoom tool',
       'Zoom out',
       'Zoom',
       'Zoom in',
@@ -83,7 +83,7 @@ describe('status bar', () => {
     expect(controls[8]!.title).toBe('Fit width & height (Ctrl+0)')
     // Hand and Zoom name their keys
     expect(controls[1]!.title).toBe('Hand (H)')
-    expect(controls[2]!.title).toBe('Zoom (Z)')
+    expect(controls[2]!.title).toBe('Zoom tool (Z)')
   })
 
   it('the percentage takes a typed zoom within 10–3200 %', async () => {

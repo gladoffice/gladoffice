@@ -73,6 +73,7 @@ export default {
   // frame
   move: 'הזזה',
   zoomTool: 'זום',
+  zoomToolButton: 'כלי הזום',
   foreground: 'צבע קדמה',
   backgroundColor: 'צבע רקע',
   swapColors: 'החלפת צבעים',

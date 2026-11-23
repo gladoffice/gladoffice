@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'मूव',
   zoomTool: 'ज़ूम',
+  zoomToolButton: 'ज़ूम टूल',
   foreground: 'फ़ोरग्राउंड रंग',
   backgroundColor: 'बैकग्राउंड रंग',
   swapColors: 'रंग बदलें',

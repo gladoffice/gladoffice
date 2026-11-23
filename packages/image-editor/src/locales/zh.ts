@@ -72,6 +72,7 @@ export default {
   // frame
   move: '移动',
   zoomTool: '缩放',
+  zoomToolButton: '缩放工具',
   foreground: '前景色',
   backgroundColor: '背景色',
   swapColors: '切换前景色和背景色',

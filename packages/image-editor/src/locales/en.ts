@@ -73,6 +73,8 @@ export const en = {
   // frame
   move: 'Move',
   zoomTool: 'Zoom',
+  // the status bar's Zoom tool button, apart from the zoom slider's "Zoom" (editors.md, View tools)
+  zoomToolButton: 'Zoom tool',
   foreground: 'Foreground color',
   backgroundColor: 'Background color',
   swapColors: 'Swap colors',

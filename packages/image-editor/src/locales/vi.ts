@@ -72,6 +72,7 @@ export default {
   // frame
   move: 'Di chuyển',
   zoomTool: 'Thu phóng',
+  zoomToolButton: 'Công cụ Thu phóng',
   foreground: 'Màu nền trước',
   backgroundColor: 'Màu nền sau',
   swapColors: 'Hoán đổi màu',

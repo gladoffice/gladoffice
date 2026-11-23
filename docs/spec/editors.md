@@ -209,7 +209,10 @@ and Zoom, in the bottom bar's zoom group instead of the left tool bar: one share
 
 - **Hand** and **Zoom** are icon buttons (`data-view-tool="hand"`, `data-view-tool="zoom"`),
   pressed (`aria-pressed`) while that tool is the current one; a click chooses the tool, as
-  its key (H, Z) does. Their tooltips name the tool and its key.
+  its key (H, Z) does. Their tooltips name the tool and its key. Zoom's accessible name and
+  tooltip are **Zoom tool** ("Zoom tool (Z)"), never "Zoom", which is the zoom slider's name
+  beside it (accessibility fix, 2026-11-23; the image editor's `zoomToolButton`, SVG's
+  `shortcuts.zoomTool`).
 - **Zoom's menu:** a press held 350 ms opens a small menu at that moment, from the shared
   press logic (`@gladoffice/ui/press-menu`, as the image editor's rail flyouts): **Zoom
   in** and **Zoom out** (`data-view-zoom-mode`), the Zoom tool's mode; releasing on one

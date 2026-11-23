@@ -72,6 +72,7 @@ export default {
   // frame
   move: '이동',
   zoomTool: '확대/축소',
+  zoomToolButton: '돋보기 도구',
   foreground: '전경색',
   backgroundColor: '배경색',
   swapColors: '색상 바꾸기',

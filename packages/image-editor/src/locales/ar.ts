@@ -73,6 +73,7 @@ export default {
   // frame
   move: 'نقل',
   zoomTool: 'تكبير/تصغير',
+  zoomToolButton: 'أداة التكبير',
   foreground: 'لون المقدمة',
   backgroundColor: 'لون الخلفية',
   swapColors: 'تبديل الألوان',

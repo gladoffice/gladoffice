@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Перемещение',
   zoomTool: 'Масштаб',
+  zoomToolButton: 'Инструмент «Масштаб»',
   foreground: 'Основной цвет',
   backgroundColor: 'Фоновый цвет',
   swapColors: 'Поменять цвета',

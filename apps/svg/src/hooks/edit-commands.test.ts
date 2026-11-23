@@ -364,7 +364,7 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     expect(hand.dataset.command).toBe('svg.tool.hand')
     expect(zoom.dataset.command).toBe('svg.tool.zoom')
     expect(hand.title).toBe('Pan (H)')
-    expect(zoom.title).toBe('Zoom (Z)')
+    expect(zoom.title).toBe('Zoom tool (Z)')
     expect(view.container.querySelector('.toolbar [data-command="svg.tool.zoom"]')).toBeNull()
     hand.click()
     flushSync()

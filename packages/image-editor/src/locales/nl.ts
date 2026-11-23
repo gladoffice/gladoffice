@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Verplaatsen',
   zoomTool: 'Zoom',
+  zoomToolButton: 'Tool Zoomen',
   foreground: 'Voorgrondkleur',
   backgroundColor: 'Achtergrondkleur',
   swapColors: 'Kleuren wisselen',

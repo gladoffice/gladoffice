@@ -59,13 +59,13 @@
       zoomOut={ed.zoomOut}
       labels={{
         hand: ed.t('hand'),
-        zoom: ed.t('zoomTool'),
+        zoom: ed.t('zoomToolButton'),
         zoomIn: ed.t('zoomIn'),
         zoomOut: ed.t('zoomOut'),
       }}
       titles={{
         hand: `${ed.t('hand')} (${ed.keyHint('tool:hand')})`,
-        zoom: `${ed.t('zoomTool')} (${ed.keyHint('tool:zoom')})`,
+        zoom: `${ed.t('zoomToolButton')} (${ed.keyHint('tool:zoom')})`,
       }}
       onHand={() => void choose(ed, 'hand')}
       onZoom={() => void choose(ed, 'zoomTool')}

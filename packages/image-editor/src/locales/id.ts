@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Pindahkan',
   zoomTool: 'Zum',
+  zoomToolButton: 'Alat Zoom',
   foreground: 'Warna latar depan',
   backgroundColor: 'Warna latar belakang',
   swapColors: 'Tukar warna',

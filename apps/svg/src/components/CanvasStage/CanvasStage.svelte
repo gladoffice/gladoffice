@@ -487,7 +487,7 @@
               zoomOut={editor.tool.zoomOut}
               labels={{
                 hand: t('tool.pan'),
-                zoom: t('canvas.zoomSlider'),
+                zoom: t('shortcuts.zoomTool'),
                 zoomIn: t('canvas.zoomIn'),
                 zoomOut: t('canvas.zoomOut'),
               }}
@@ -497,7 +497,7 @@
                   shortcut: t('shortcuts.keys.hand'),
                 }),
                 zoom: t('tool.tooltip', {
-                  tool: t('canvas.zoomSlider'),
+                  tool: t('shortcuts.zoomTool'),
                   shortcut: t('shortcuts.keys.zoomTool'),
                 }),
               }}

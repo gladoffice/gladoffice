@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Déplacer',
   zoomTool: 'Zoom',
+  zoomToolButton: 'Outil Zoom',
   foreground: 'Couleur de premier plan',
   backgroundColor: 'Couleur d’arrière-plan',
   swapColors: 'Permuter les couleurs',

@@ -72,6 +72,7 @@ export default {
   // frame
   move: '移動',
   zoomTool: 'ズーム',
+  zoomToolButton: 'ズームツール',
   foreground: '描画色',
   backgroundColor: '背景色',
   swapColors: '描画色と背景色を入れ替え',

@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Przesuń',
   zoomTool: 'Lupa',
+  zoomToolButton: 'Narzędzie Powiększanie',
   foreground: 'Kolor pierwszego planu',
   backgroundColor: 'Kolor tła',
   swapColors: 'Zamień kolory',

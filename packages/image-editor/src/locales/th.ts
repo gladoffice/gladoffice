@@ -72,6 +72,7 @@ export default {
   // frame
   move: 'ย้าย',
   zoomTool: 'ซูม',
+  zoomToolButton: 'เครื่องมือซูม',
   foreground: 'สีพื้นหน้า',
   backgroundColor: 'สีพื้นหลัง',
   swapColors: 'สลับสี',

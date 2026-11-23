@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Přesunout',
   zoomTool: 'Lupa',
+  zoomToolButton: 'Nástroj Lupa',
   foreground: 'Barva popředí',
   backgroundColor: 'Barva pozadí',
   swapColors: 'Prohodit barvy',

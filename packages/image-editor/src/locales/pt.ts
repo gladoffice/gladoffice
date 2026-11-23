@@ -74,6 +74,7 @@ export default {
   // frame
   move: 'Mover',
   zoomTool: 'Zoom',
+  zoomToolButton: 'Ferramenta Zoom',
   foreground: 'Cor de primeiro plano',
   backgroundColor: 'Cor de plano de fundo',
   swapColors: 'Trocar cores',

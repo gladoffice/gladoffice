@@ -254,7 +254,7 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   expect(names).toEqual([
     'Keyboard shortcuts',
     'Hand',
-    'Zoom',
+    'Zoom tool',
     'Zoom out',
     'Zoom',
     'Zoom in',
