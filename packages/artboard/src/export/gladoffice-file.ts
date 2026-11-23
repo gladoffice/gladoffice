@@ -1303,6 +1303,11 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
+  // a newer file is refused whole, never opened with its new fields dropped (forward safety)
+  if (typeof d.schema === 'number' && d.schema > GLAD_SCHEMA_VERSION)
+    throw new Error(
+      `This design was made with a newer GladOffice (file schema ${d.schema}; this version reads ${GLAD_SCHEMA_VERSION}). Update GladOffice to open it.`,
+    )
   if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)
   fillDefaults(d)

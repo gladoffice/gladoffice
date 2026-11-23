@@ -446,6 +446,17 @@ Video).
   first, and the checks reset a malformed one to the same value, so there is one source
   for both. Optional fields keep their own rule (absent means unset). Position and size,
   ids and the document's own fields are always written.
+- **Forward safety** (owner direction, 2026-11-23). Later versions will add fields (an
+  animated presentation's slide timelines, pause points, segment notes); a version that
+  reads only some of a file must never open it and drop the rest on the next save. So
+  `document.json` always carries `schema`, a later format that adds meaning raises it,
+  and a reader that meets a schema newer than its own refuses the whole file with
+  "This design was made with a newer GladOffice (file schema N; this version reads 4).
+  Update GladOffice to open it." (the open error, the CLI's and the MCP tools' error).
+  It is not opened read-only: a refusal is simpler and loses nothing. An older schema
+  is "Not a valid .glad design file: schema is not 4". A field this version does not
+  know in a schema 4 file is dropped, as before: a new field always comes with a new
+  schema.
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
@@ -468,6 +479,7 @@ Video).
   - `read(write(doc)) equals doc for every element type`
   - `read(write(doc)) equals doc for templates of every kind`
   - `refuses a plain JSON file, a zip without the mimetype and schema 3`
+  - `a file made with a newer GladOffice is refused, never opened with fields dropped`
   - `sniffMagic names a .glad and reads its kind without unzipping`
 
 ### Rich text (phase 8a)

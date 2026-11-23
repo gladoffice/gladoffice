@@ -10,7 +10,8 @@ import { createDocument, createImage, createShape, createText } from '../utils/f
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
 
-const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 const SVG = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
 
 function pictureDoc(): ArtboardDocument {
@@ -20,7 +21,11 @@ function pictureDoc(): ArtboardDocument {
     createImage({ src: PNG }),
     createImage({ src: PNG, x: 300 }),
     createImage({ src: SVG }),
-    createMedia({ kind: 'audio', src: 'data:audio/mpeg;base64,SUQzBAAAAAAA', mimeType: 'audio/mpeg' }),
+    createMedia({
+      kind: 'audio',
+      src: 'data:audio/mpeg;base64,SUQzBAAAAAAA',
+      mimeType: 'audio/mpeg',
+    }),
   )
   return doc
 }
@@ -111,6 +116,21 @@ describe('.glad package', () => {
     })
     await expect(readGlad(schema3)).rejects.toThrow('schema is not 4')
     await expect(readGlad(zipSync({ mimetype }))).rejects.toThrow('no document.json')
+  })
+
+  it('a file made with a newer GladOffice is refused, never opened with fields dropped', async () => {
+    const doc = {
+      ...createDocument({ name: 'x', width: 1, height: 1 }),
+      schema: 5,
+      slideTimeline: [],
+    }
+    const newer = zipSync({
+      mimetype: [new TextEncoder().encode(GLADOFFICE_MIME), { level: 0 }],
+      'document.json': new TextEncoder().encode(JSON.stringify(doc)),
+    })
+    await expect(readGlad(newer)).rejects.toThrow(
+      'This design was made with a newer GladOffice (file schema 5; this version reads 4). Update GladOffice to open it.',
+    )
   })
 
   it('a media path with no entry stays a plain string, and the checks clear it', async () => {

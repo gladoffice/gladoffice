@@ -35,6 +35,8 @@ import {
   groupOf,
   type Box,
 } from './samples'
+import { serializeDoc } from '../../export/gladoffice-file'
+import { writeGlad } from '../../export/glad-package'
 
 export { namesFrom, NO_NAMES, type ShowcaseNames } from './names'
 
@@ -99,12 +101,14 @@ export function motionShowcase(names: ShowcaseNames = bundledNames()): ShowcaseD
 }
 
 /**
- * A showcase document as a `.glad` file: its name, its text and an id that changes with
- * the text, so a build with new effects opens a new tab instead of showing the old one.
+ * A showcase document as a `.glad` file: its name, its bytes and an id that changes with
+ * the document, so a build with new effects opens a new tab instead of showing the old one.
  */
-export function showcaseFile(doc: ArtboardDocument): { id: string; name: string; text: string } {
-  const text = JSON.stringify({ ...doc, schema: 4 })
-  return { id: `${doc.id}-${fnv1a(text).toString(36)}`, name: `${doc.name}.glad`, text }
+export async function showcaseFile(
+  doc: ArtboardDocument,
+): Promise<{ id: string; name: string; bytes: Uint8Array }> {
+  const id = `${doc.id}-${fnv1a(serializeDoc(doc)).toString(36)}`
+  return { id, name: `${doc.name}.glad`, bytes: await writeGlad(doc) }
 }
 
 // ── shared pieces
