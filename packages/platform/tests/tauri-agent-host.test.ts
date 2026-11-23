@@ -74,14 +74,20 @@ describe('desktop agent host', () => {
           ? args.settings
           : null
     expect(await tauriAgentHost.settings!.read()).toEqual(settings)
-    expect(await tauriAgentHost.settings!.save({ ...settings, enabled: false })).toEqual({
+    expect(await tauriAgentHost.settings!.save({ ...settings, enabled: false }, 'de')).toEqual({
       ...settings,
       enabled: false,
     })
+    // the language only picks the words of the app's native confirmation
     expect(calls.at(-1)).toEqual({
       command: 'agent_settings_set',
-      args: { settings: { ...settings, enabled: false } },
+      args: { settings: { ...settings, enabled: false }, language: 'de' },
     })
+    // the user cancelled the app's confirmation; any other error is a failure
+    answer = () => Promise.reject('cancelled')
+    await expect(tauriAgentHost.settings!.save(settings)).rejects.toThrow(/^cancelled$/)
+    answer = () => Promise.reject('disk full')
+    await expect(tauriAgentHost.settings!.save(settings)).rejects.toThrow(/^failed$/)
 
     let channel = 0
     answer = (command, args) => {

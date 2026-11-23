@@ -17,16 +17,21 @@ const NOTICE: readonly AiPanelKey[] = [
   'acpNoticeTurnOff',
 ]
 
+/** How a save ended: kept, cancelled in the app's native confirmation, or failed. */
+export type LocalAgentSaved = 'saved' | 'cancelled' | 'failed'
+
 /**
  * Build the section in `box` from the saved settings. `save` stores the next settings and
- * answers whether it could; the section is DOM text only (no markup from data).
+ * answers how that ended; a cancel puts the controls back to the saved settings. The
+ * section is DOM text only (no markup from data).
  */
 export function renderLocalAgentSettings(
   box: HTMLElement,
   saved: AgentHostSettings,
   t: (key: AiPanelKey) => string,
-  save: (settings: AgentHostSettings) => Promise<boolean>,
+  save: (settings: AgentHostSettings) => Promise<LocalAgentSaved>,
 ): void {
+  let current = saved
   const doc = box.ownerDocument
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, id?: string) => {
     const element = doc.createElement(tag)
@@ -72,6 +77,13 @@ export function renderLocalAgentSettings(
     notice.hidden = !on.input.checked
     custom.hidden = !ticks.some((tick) => tick.value === 'custom' && tick.checked)
   }
+  /** The controls as `settings` say (after a cancel). */
+  const restore = (settings: AgentHostSettings) => {
+    on.input.checked = understood.input.checked = settings.enabled
+    for (const tick of ticks) tick.checked = settings.agents.includes(tick.value)
+    line.value = settings.custom
+    show()
+  }
   const store = async () => {
     status.textContent = ''
     const next: AgentHostSettings = {
@@ -80,7 +92,16 @@ export function renderLocalAgentSettings(
       agents: ticks.filter((tick) => tick.checked).map((tick) => tick.value),
       custom: line.value.trim(),
     }
-    if (!(await save(next))) status.textContent = t('acpSaveFailed')
+    const result = await save(next)
+    if (result === 'saved') current = next
+    else if (result === 'cancelled') restore(current)
+    status.textContent = t(
+      result === 'saved'
+        ? 'acpSaved'
+        : result === 'cancelled'
+          ? 'acpSaveCancelled'
+          : 'acpSaveFailed',
+    )
   }
   on.input.addEventListener('change', () => {
     // switched on: the notice first, nothing saved before "I understand"; switched off:

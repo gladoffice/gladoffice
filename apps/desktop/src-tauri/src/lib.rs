@@ -22,6 +22,8 @@ use tauri::{AppHandle, Emitter};
 #[cfg(desktop)]
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
+#[cfg(desktop)]
+mod agent_confirm;
 mod agents;
 #[cfg(desktop)]
 mod local_agents;

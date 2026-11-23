@@ -201,4 +201,6 @@ export default {
   acpUnderstand: 'Saya faham',
   acpAllowed: 'Ejen yang boleh dimulakan oleh GladOffice',
   acpSaveFailed: 'Tetapan tidak dapat disimpan.',
+  acpSaved: 'Saved.',
+  acpSaveCancelled: 'Cancelled; nothing was changed.',
 } satisfies AiPanelStrings

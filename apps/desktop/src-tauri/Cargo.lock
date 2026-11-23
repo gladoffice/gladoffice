@@ -1448,6 +1448,7 @@ dependencies = [
  "libc",
  "ndk-context",
  "reqwest",
+ "rfd",
  "rustls-platform-verifier",
  "semver",
  "serde",

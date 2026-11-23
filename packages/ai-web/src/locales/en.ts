@@ -201,6 +201,8 @@ export const en = {
   acpUnderstand: 'I understand',
   acpAllowed: 'Agents GladOffice may start',
   acpSaveFailed: 'The setting could not be saved.',
+  acpSaved: 'Saved.',
+  acpSaveCancelled: 'Cancelled; nothing was changed.',
 }
 
 export type AiPanelKey = keyof typeof en

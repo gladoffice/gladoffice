@@ -496,10 +496,15 @@ export interface AgentHost {
   ): Promise<{ cwd: string; mcp: AgentHostMcp | null; send(line: string): void; stop(): void }>
   /** The browser extension's: open its options page, where the user turns agents on. */
   openSettings?(): void
-  /** The desktop app's: its settings, changed only on the user's click in the AI settings. */
+  /**
+   * The desktop app's: its settings, changed only on the user's click in the AI settings.
+   * A change that widens what can be started is saved only after the user allows it in the
+   * app's native dialog, worded in `language` (an @gladoffice/i18n code); `save` rejects with
+   * an Error whose message is `cancelled` when the user cancels it, else `failed`.
+   */
   settings?: {
     read(): Promise<AgentHostSettings>
-    save(settings: AgentHostSettings): Promise<AgentHostSettings>
+    save(settings: AgentHostSettings, language?: string): Promise<AgentHostSettings>
   }
 }
 

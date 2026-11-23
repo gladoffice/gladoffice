@@ -199,4 +199,6 @@ export default {
   acpUnderstand: '이해했습니다',
   acpAllowed: 'GladOffice에서 시작할 수 있는 에이전트',
   acpSaveFailed: '설정을 저장할 수 없습니다.',
+  acpSaved: 'Saved.',
+  acpSaveCancelled: 'Cancelled; nothing was changed.',
 } satisfies AiPanelStrings
