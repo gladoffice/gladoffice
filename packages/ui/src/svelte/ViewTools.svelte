@@ -19,6 +19,7 @@
     onHand,
     onZoom,
     onZoomMode,
+    commands,
     buttonClass = '',
   }: {
     /** the view tool in use, if one is */
@@ -31,12 +32,16 @@
     onHand: () => void
     onZoom: () => void
     onZoomMode: (out: boolean) => void
+    /** the buttons' `data-command` ids, for command search ("image.tool.hand") */
+    commands?: { hand: string; zoom: string }
     /** both buttons' classes */
     buttonClass?: string
   } = $props()
 
   let zoomButton = $state<HTMLButtonElement>()
   let menu = $state<HTMLElement>()
+  // no aria-haspopup on Zoom: its click chooses the tool (command search runs it); the menu
+  // is the long press's, and aria-expanded says when it is open
   let at = $state<{ x: number; y: number } | null>(null)
 
   async function open() {
@@ -87,6 +92,7 @@
   aria-pressed={tool === 'hand'}
   title={titles.hand}
   data-view-tool="hand"
+  data-command={commands?.hand}
   onclick={onHand}><Icon icon={Hand} /></button
 >
 <button
@@ -95,10 +101,10 @@
   class="gladoffice-view-zoom {buttonClass}"
   aria-label={labels.zoom}
   aria-pressed={tool === 'zoom'}
-  aria-haspopup="menu"
   aria-expanded={at !== null}
   title={titles.zoom}
   data-view-tool="zoom"
+  data-command={commands?.zoom}
   onpointerdown={(e) => {
     if (e.button !== 0) return
     startPress(e, {
@@ -159,5 +165,8 @@
   }
   .gladoffice-view-menu {
     z-index: 1050;
+  }
+  button {
+    cursor: pointer;
   }
 </style>

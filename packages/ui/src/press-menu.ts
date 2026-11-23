@@ -112,13 +112,14 @@ export function startPress(event: PointerEvent, handlers: PressHandlers): void {
       { type: 'up', over: item ? 'item' : at && trigger.contains(at) ? 'trigger' : 'elsewhere' },
       item,
     )
-    // the click this release makes is the press's, not a second choice
-    const swallow = (c: MouseEvent): void => {
+    // the click this release makes on the button is the press's, not a second choice (a
+    // release elsewhere clicks a common ancestor, which chooses nothing)
+    const swallow = (c: Event): void => {
       c.preventDefault()
       c.stopImmediatePropagation()
     }
-    window.addEventListener('click', swallow, true)
-    setTimeout(() => window.removeEventListener('click', swallow, true))
+    trigger.addEventListener('click', swallow, { capture: true, once: true })
+    setTimeout(() => trigger.removeEventListener('click', swallow, true))
   }
   const cancel = (e: PointerEvent): void => {
     if (e.pointerId !== event.pointerId) return
