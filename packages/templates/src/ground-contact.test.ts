@@ -15,9 +15,10 @@ const meta = new Map([
   [ID, { category: 'people', style: 'flat-cut' }],
   ['objects-cup', { category: 'objects', style: 'flat-cut', size: { class: 'cup' } }],
 ])
-type El = Record<string, unknown> & { id: string; children?: El[] }
+type KeyframeMotion = { effect: 'keyframes'; duration: number; params: { kf: string } }
+type El = Record<string, unknown> & { id: string; children?: El[]; animation?: KeyframeMotion }
 
-function scene(opts: { floor?: boolean; motion?: unknown; asset?: string } = {}) {
+function scene(opts: { floor?: boolean; motion?: KeyframeMotion; asset?: string } = {}) {
   const g = assetElements(SVG, { width: 400 }).group as unknown as El
   // standing with its feet 100 px into the floor
   const fig: El = { ...g, id: 'man', assetId: opts.asset ?? ID, x: 800, y: 800 - Number(g.height) }
@@ -54,7 +55,7 @@ const bottomOf = (fig: El) => Number(fig.y) + Number(fig.height)
 describe('standing on the ground', () => {
   it('a standing figure gets a soft contact shadow under its feet, the floor darkened, just before it', () => {
     const { t, cam, fig } = scene()
-    const [c] = addContacts(t as never, meta as never)
+    const [c] = addContacts(t, meta)
     expect(c!.surface).toBe('#c8a070')
     const ids = cam.children!.map((e) => e.id)
     expect(ids).toEqual(['floor', 'man-cs', 'man-cs2', 'man'])
@@ -72,11 +73,15 @@ describe('standing on the ground', () => {
       { offset: 0, x: 0, y: 0 },
       { offset: 1, x: 300, y: -120, rotate: 10 },
     ]
-    const motion = { effect: 'keyframes', duration: 1000, params: { kf: JSON.stringify(kf) } }
+    const motion: KeyframeMotion = {
+      effect: 'keyframes',
+      duration: 1000,
+      params: { kf: JSON.stringify(kf) },
+    }
     const { t, cam } = scene({ motion })
-    addContacts(t as never, meta as never)
-    const shadow = cam.children![1]! as unknown as { animation: { params: { kf: string } } }
-    expect(JSON.parse(shadow.animation.params.kf)).toEqual([
+    addContacts(t, meta)
+    const shadow = cam.children![1]!
+    expect(JSON.parse(shadow.animation!.params.kf)).toEqual([
       { offset: 0, x: 0 },
       { offset: 1, x: 300 },
     ])
@@ -84,7 +89,7 @@ describe('standing on the ground', () => {
 
   it('a figure with nothing under its feet gets a floor line across the scene', () => {
     const { t, cam, fig } = scene({ floor: false })
-    const [c] = addContacts(t as never, meta as never)
+    const [c] = addContacts(t, meta)
     expect(c!.surface).toBeNull()
     const line = cam.children!.find((e) => e.id === 'man-floor-line')!
     expect(Number(line.width)).toBeGreaterThanOrEqual(1920)
@@ -93,11 +98,11 @@ describe('standing on the ground', () => {
 
   it('a figure that does not stand gets nothing, and a second run adds nothing', () => {
     const cup = scene({ asset: 'objects-cup' })
-    expect(addContacts(cup.t as never, meta as never)).toEqual([])
+    expect(addContacts(cup.t, meta)).toEqual([])
     const { t, cam } = scene()
-    addContacts(t as never, meta as never)
+    addContacts(t, meta)
     const once = cam.children!.length
-    expect(addContacts(t as never, meta as never)).toEqual([])
+    expect(addContacts(t, meta)).toEqual([])
     expect(cam.children!.length).toBe(once)
   })
 })

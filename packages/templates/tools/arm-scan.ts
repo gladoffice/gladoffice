@@ -518,8 +518,8 @@ export function joinSplitBones(t: unknown): (string | number)[][] {
         const H = n(o.height) || 1
         const bone = o.assetRig.bones[String(src.name)]
         const ends = [bone?.pivot, bone?.end]
-          .filter((p): p is number[] => p?.length === 2)
-          .map((p) => [(p[0]! / 100) * W, (p[1]! / 100) * H] as [number, number])
+          .filter((p): p is [number, number] => p?.length === 2)
+          .map((p) => [(p[0] / 100) * W, (p[1] / 100) * H] as [number, number])
         let far = 0
         for (let k = 0; k <= SAMPLES; k++) {
           const mv = moved(src, m, m.delay + (m.duration * k) / SAMPLES)!

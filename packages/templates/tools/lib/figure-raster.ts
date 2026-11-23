@@ -3,6 +3,7 @@
 // 13, Figures as the library draws them): its shapes in paint order with their outlines in the
 // figure's own units (offsets, turns and flips applied, motion at rest), and a small rasteriser
 // that tells, per pixel, which shape shows there (fill rule and stroke width kept).
+import type { AssetRig } from '@gladoffice/artboard/types'
 import { flatten } from '@gladoffice/artboard/utils/drawnPath'
 
 export interface FigureNode {
@@ -25,9 +26,7 @@ export interface FigureNode {
   opacity?: unknown
   pivot?: unknown
   assetId?: unknown
-  assetRig?: {
-    bones?: Record<string, { parent?: string | null; pivot?: number[]; end?: number[] }>
-  }
+  assetRig?: AssetRig
   children?: FigureNode[]
   [k: string]: unknown
 }
