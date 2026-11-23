@@ -57,9 +57,9 @@ test('select, move, undo: the outline comes back with the pixels', async ({ page
   await page.keyboard.press('v')
   await drag(page, canvas, [0.35, 0.37], [0.6, 0.37])
   await page.keyboard.press('ControlOrMeta+z')
-  // the outline is back where it was: Delete clears there, not where it had been moved
-  await page.keyboard.press('Delete')
-  await expect.poll(() => colourAt(canvas, 0.35, 0.37)).not.toEqual([255, 255, 255])
+  // the outline is back where it was: a fill of the selection lands there, not where it had been moved
+  await page.keyboard.press('Alt+Backspace')
+  await expect.poll(() => colourAt(canvas, 0.35, 0.37)).toEqual([0, 0, 0])
   expect(await colourAt(canvas, 0.6, 0.37)).toEqual([255, 255, 255])
 })
 

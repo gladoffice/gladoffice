@@ -71,6 +71,9 @@
         lang={isLang(code) ? code : 'en'}
         height={280}
         onPick={(family) => {
+          // the focus goes back to the button before the picker goes, so it stays in the
+          // options bar and an open text box stays open (Tools › Text)
+          button?.focus({ preventScroll: true })
           open = false
           onPick(family)
         }}

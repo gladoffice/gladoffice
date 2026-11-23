@@ -63,7 +63,16 @@
     {/if}
   {/if}
 {:else if ed.tool === 'text'}
-  <FontButton value={ed.font} label={ed.t('font')} code={ed.code} onPick={(family) => (ed.font = family)} />
+  <FontButton
+    value={ed.font}
+    label={ed.t('font')}
+    code={ed.code}
+    onPick={(family) => {
+      ed.font = family
+      // an open text box takes the focus back, its selection kept
+      if (ed.text) void import('./text-box').then((box) => box.optionsChanged(ed))
+    }}
+  />
   <SliderField label={ed.t('fontSize')} min={4} max={1000} bind:value={ed.fontSize} fieldClass="pe-number" fieldAttrs={{ 'data-pe-font-size': '' }} />
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
 {:else if ed.tool === 'selectColor'}
