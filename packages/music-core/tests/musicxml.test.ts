@@ -17,7 +17,7 @@ import { importMusicXml as importWithMix, exportMusicXml } from '../src/intercha
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
 import { checkScore } from '../src/check'
-import { parseMusicFile, serializeText } from '../src/file'
+import { parseMusicFile } from '../src/file'
 import {
   eventPitches,
   newScore,
@@ -679,7 +679,6 @@ describe('MusicXML import fidelity (schema 4)', () => {
       [67, 5],
       [69, 6],
     ])
-    expect(serializeText(doc)).toContain('"schema": 4')
     full(doc)
     await roundTrip(doc)
   })
@@ -759,7 +758,6 @@ describe('MusicXML import fidelity (schema 4)', () => {
     ])
     expect(doc.sections[0]!.bars[0]!.partial).toBe(240)
     expect(track(doc, 0).filter((e) => e.pitch !== null)).toHaveLength(5)
-    expect(serializeText(doc)).toContain('"schema": 4')
     full(doc)
     await roundTrip(doc)
   })

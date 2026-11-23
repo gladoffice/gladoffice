@@ -145,8 +145,7 @@ const TUPLET = /^(\d+):(\d+)\/(\d+)$/
 
 function writeEvent(e: NoteEvent, names: string[]): string {
   const name = (p: number) => names[p] ?? String(p)
-  let out =
-    e.pitch === null ? 'r' : [e.pitch, ...(e.chord ?? [])].map(name).join('+')
+  let out = e.pitch === null ? 'r' : [e.pitch, ...(e.chord ?? [])].map(name).join('+')
   out += `/${e.dur.base}${'.'.repeat(e.dur.dots ?? 0)}`
   if (e.tie) out += e.tie === true ? '~' : `~${e.tie.map(name).join('+')}`
   if (e.vel !== undefined) out += `@${num(e.vel)}`
@@ -311,7 +310,8 @@ function readMark(e: NoteEvent, mark: string): void {
     case 'trem': {
       const [marks, ...flags] = value.split(',')
       e.trem = { marks: readInt(marks!) as 1 | 2 | 3 | 4 }
-      for (const flag of flags) e.trem[oneOf(flag, ['pair', 'unmeasured'] as const, 'a tremolo flag')] = true
+      for (const flag of flags)
+        e.trem[oneOf(flag, ['pair', 'unmeasured'] as const, 'a tremolo flag')] = true
       return
     }
     case 'orn':
@@ -427,9 +427,7 @@ function readBar(line: string): BarMarks {
       bar[token as (typeof BAR_FLAGS)[number]] = true
       continue
     }
-    const mark = /^(key|timeSig|partial|tempo|ramp|tempoAt|ending|repeatEnd|jump)=(.*)$/.exec(
-      token,
-    )
+    const mark = /^(key|timeSig|partial|tempo|ramp|tempoAt|ending|repeatEnd|jump)=(.*)$/.exec(token)
     if (!mark) {
       let beat = '1'
       const symbol = token.startsWith('{')
@@ -798,11 +796,7 @@ function at<T>(path: string, value: unknown, read: (line: string) => T): T {
   }
 }
 
-function readLines(
-  value: unknown,
-  path: string,
-  count: number,
-): Record<string, (string | null)[]> {
+function readLines(value: unknown, path: string, count: number): Record<string, (string | null)[]> {
   if (value === undefined) return {}
   if (!isRecord(value)) throw new MusicFileError('expected an object of per-bar strings', path)
   for (const [id, list] of Object.entries(value)) {
@@ -816,7 +810,8 @@ function readSection(raw: unknown, s: number): Section {
   const path = `sections[${s}]`
   if (!isRecord(raw)) throw new MusicFileError('expected a section object', path)
   const { bars, notes, barPatterns, patterns, ...rest } = raw
-  if (!Array.isArray(bars)) throw new MusicFileError('expected an array of bar strings', `${path}.bars`)
+  if (!Array.isArray(bars))
+    throw new MusicFileError('expected an array of bar strings', `${path}.bars`)
   const noteLines = readLines(notes, `${path}.notes`, bars.length)
   const patternLines = readLines(barPatterns, `${path}.barPatterns`, bars.length)
   const section = {
@@ -827,8 +822,7 @@ function readSection(raw: unknown, s: number): Section {
       const { chords, repeatEnd, fine, toCoda, jump, ...start } = marks
       const barNotes: Record<string, NoteEvent[]> = {}
       for (const [id, list] of Object.entries(noteLines))
-        if (list[b] !== null)
-          barNotes[id] = at(`${path}.notes.${id}[${b}]`, list[b], readEvents)
+        if (list[b] !== null) barNotes[id] = at(`${path}.notes.${id}[${b}]`, list[b], readEvents)
       let overrides: PatternOverrides | undefined
       for (const [id, list] of Object.entries(patternLines))
         if (list[b] !== null)
@@ -864,7 +858,7 @@ function readOverrides(value: unknown, path: string): PatternOverrides {
 export function readMusicText(input: string): MusicDoc {
   let raw: unknown
   try {
-    raw = JSON.parse(input.replace(/^﻿/, ''))
+    raw = JSON.parse(input.replace(/^\uFEFF/, ''))
   } catch (error) {
     throw new MusicFileError(`not JSON (${(error as Error).message})`, '')
   }

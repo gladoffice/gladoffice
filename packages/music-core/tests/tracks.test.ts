@@ -316,10 +316,9 @@ describe('music track clefs (owner decision #5)', () => {
     const doc = undoable(newScore(), [{ op: 'set_track_clef', track: 'melody', clef: 'alto' }])
     expect(track(doc, 'melody').clef).toBe('alto')
     expect(trackClef(doc, 'melody')).toBe('alto')
-    // stored as schema 4 and read back
+    // stored and read back
     const bytes = serialize(doc)
     expect(parseMusicFile(bytes).tracks.find((t) => t.id === 'melody')!.clef).toBe('alto')
-    expect(JSON.parse(new TextDecoder().decode(bytes)).schema).toBe(4)
     const cleared = undoable(doc, [{ op: 'set_track_clef', track: 'melody', clef: null }])
     expect(track(cleared, 'melody').clef).toBeUndefined()
     // an auto track, a drum voice and an unknown clef are refused
@@ -338,7 +337,6 @@ describe('music track clefs (owner decision #5)', () => {
     expect(musicOpCatalogBody().ops.some((o) => o.op === 'set_track_clef')).toBe(true)
     // a clef on an auto track does not open
     const bad = JSON.parse(new TextDecoder().decode(serialize(newScore())))
-    bad.schema = 4
     bad.tracks.find((t: { id: string }) => t.id === 'pad').clef = 'bass'
     expect(() => parseMusicFile(JSON.stringify(bad))).toThrow(/only a notes track has a clef/)
   })

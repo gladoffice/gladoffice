@@ -2,7 +2,6 @@
 // Schema 3: performance marks and expression text (docs/spec/music.md, Schema 3).
 import { describe, expect, it } from 'vitest'
 import {
-  MusicFileError,
   applyMusicOps,
   arrange,
   checkScore,
@@ -82,28 +81,22 @@ function everything(): MusicDoc {
 }
 
 describe('music schema 3 file', () => {
-  it('music file writes schema 3 only for a schema 3 mark and round-trips every one', () => {
-    const plain = score([[n(60, 4, { dyn: 'p' }), n(62, 4), n(64, 2)]])
-    expect(serializeText(plain)).toContain('"schema": 2')
-    const loud = score([[n(60, 4, { dyn: 'fff' }), n(62, 4), n(64, 2)]])
-    expect(serializeText(loud)).toContain('"schema": 3')
+  it('music file round-trips every schema 3 mark', () => {
     const doc = everything()
     const text = serializeText(doc)
-    expect(text).toContain('"schema": 3')
     const parsed = parseMusicFile(text)
     expect(serializeText(parsed)).toBe(text)
     expect(parsed.sections[0]!.bars[0]!.notes.melody![1]!.slur).toEqual({ start: [1, 2], end: [1] })
     expect(parsed.sections[0]!.bars[1]!.tempoAt).toEqual([{ at: 96, bpm: 60 }])
   })
 
-  it('music file writes several sources and a repair record as schema 3', () => {
+  it('music file round-trips several sources and a repair record', () => {
     const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
     doc.meta.source = {
       url: 'https://example.org/main',
       license: 'CC0',
       deviations: [{ kind: 'dropped', part: 'Violin I', measure: 1, what: 'down-bow' }],
     }
-    expect(serializeText(doc)).toContain('"schema": 2')
     doc.meta.source.others = [
       { url: 'https://example.org/reference', edition: 'Manuscript', license: 'public-domain' },
     ]
@@ -113,33 +106,14 @@ describe('music schema 3 file', () => {
       { kind: 'differs', measure: 1, what: 'reference has a dotted rhythm' },
     )
     const text = serializeText(doc)
-    expect(text).toContain('"schema": 3')
     const parsed = parseMusicFile(text)
     expect(parsed.meta.source).toEqual(doc.meta.source)
     expect(serializeText(parsed)).toBe(text)
-    for (const [field, change] of [
-      ['others', (s: Record<string, unknown>) => delete s.record],
-      ['record', (s: Record<string, unknown>) => delete s.others],
-    ] as const) {
-      const old = JSON.parse(text)
-      old.schema = 2
-      old.meta.source.deviations = old.meta.source.deviations.slice(0, 1)
-      change(old.meta.source)
-      expect(() => parseMusicFile(JSON.stringify(old))).toThrow(
-        new RegExp(`meta\\.source\\.${field}`),
-      )
-    }
-    const kinds = JSON.parse(text)
-    kinds.schema = 2
-    delete kinds.meta.source.others
-    delete kinds.meta.source.record
-    expect(() => parseMusicFile(JSON.stringify(kinds))).toThrow(/deviations\[1\]\.kind/)
   })
 
-  it('music file writes a corrected OMR reading as schema 3', () => {
+  it('music file round-trips a corrected OMR reading', () => {
     const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
     doc.meta.source = { url: 'https://example.org/scan', license: 'public-domain', deviations: [] }
-    expect(serializeText(doc)).toContain('"schema": 2')
     doc.meta.source.deviations.push({
       kind: 'corrected',
       part: 'Piano',
@@ -147,33 +121,12 @@ describe('music schema 3 file', () => {
       what: 'crops/bar-01.png: OMR D4, print C#4',
       explained: 'both readings C#4; owner decision 2026-10-24',
     })
-    const text = serializeText(doc)
-    expect(text).toContain('"schema": 3')
-    expect(parseMusicFile(text).meta.source).toEqual(doc.meta.source)
-    const old = JSON.parse(text)
-    old.schema = 2
-    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/deviations\[0\]\.kind/)
-  })
-
-  it('music parse refuses a schema 3 mark in a schema 2 file', () => {
-    const doc = JSON.parse(serializeText(score([[n(60, 4, { dyn: 'p' }), n(62, 4), n(64, 2)]])))
-    doc.sections[0].bars[0].notes.melody[1].slur = { start: [1] }
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(MusicFileError)
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(
-      /needs schema 3.*|sections\[0\]\.bars\[0\]\.notes\.melody\[1\]\.slur/,
-    )
-    delete doc.sections[0].bars[0].notes.melody[1].slur
-    doc.sections[0].bars[0].notes.melody[0].dyn = 'sf'
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(/melody\[0\]\.dyn/)
-    doc.schema = 3
-    expect(() => parseMusicFile(JSON.stringify(doc))).not.toThrow()
+    expect(parseMusicFile(serializeText(doc)).meta.source).toEqual(doc.meta.source)
   })
 
   it('music parse refuses an ornament without its auxiliary and stray tremolo pairs', () => {
     const bad = (events: NoteEvent[], message: RegExp, extra: Partial<Bar> = {}) => {
-      const doc = JSON.parse(serializeText(score([events], [extra])))
-      doc.schema = 3
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(message)
+      expect(() => parseMusicFile(serializeText(score([events], [extra])))).toThrow(message)
     }
     bad([n(60, 4, { orn: { type: 'trill' } }), n(62, 4), n(64, 2)], /needs its upper/)
     bad([n(60, 4, { orn: { type: 'turn', upper: 62 } }), n(62, 4), n(64, 2)], /needs its lower/)

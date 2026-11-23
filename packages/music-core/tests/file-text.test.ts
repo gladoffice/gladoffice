@@ -85,7 +85,13 @@ describe('gladmusic compact text', () => {
       },
       { pitch: 62, dur: { base: 16, dots: 2 }, tie: true, voice: 2, grace: 'appoggiatura' },
       { pitch: null, dur: { base: 64 }, voice: 8 },
-      { pitch: 64, chord: [67], dur: { base: 1 }, blend: true, orn: { type: 'trill', upper: 65, line: true } },
+      {
+        pitch: 64,
+        chord: [67],
+        dur: { base: 1 },
+        blend: true,
+        orn: { type: 'trill', upper: 65, line: true },
+      },
     ]
     const line = writeEvents(events, 'C major')
     expect(readEvents(line)).toEqual([events[0], events[3], events[1], events[2]])
@@ -148,7 +154,9 @@ describe('gladmusic compact text', () => {
     doc.sections[1]!.bars[1]!.patterns = { [drum]: null }
     doc.sections[1]!.patterns = { [drum]: { role: 'drums', steps: [1, 0, 0, 0] } }
     const text = roundTrip(doc)
-    expect(text).toContain(`"barPatterns": {\n        "${drum}": [\n          null,\n          "silent",`)
+    expect(text).toContain(
+      `"barPatterns": {\n        "${drum}": [\n          null,\n          "silent",`,
+    )
   })
 
   it('text with spaces, braces and backslashes is braced and escaped', () => {
@@ -164,9 +172,13 @@ describe('gladmusic compact text', () => {
     const text = writeMusicText(sample())
     const broken = text.replace('"D5/4', '"D5/3')
     expect(() => parseMusicFile(broken)).toThrow(MusicFileError)
-    expect(() => parseMusicFile(broken)).toThrow(/sections\[\d+\]\.notes\.\w+\[\d+\]: "3" is not a duration/)
+    expect(() => parseMusicFile(broken)).toThrow(
+      /sections\[\d+\]\.notes\.\w+\[\d+\]: "3" is not a duration/,
+    )
     expect(() => parseMusicFile(text.replace('"D5/4', '"H5/4'))).toThrow(/"H5" is not a pitch/)
-    expect(() => parseMusicFile(text.replace('"D5/4', '"D5/4;wobble'))).toThrow(/"wobble" is not a mark/)
+    expect(() => parseMusicFile(text.replace('"D5/4', '"D5/4;wobble'))).toThrow(
+      /"wobble" is not a mark/,
+    )
   })
 
   it("pitches are spelled in the bar's key and any spelling reads", () => {

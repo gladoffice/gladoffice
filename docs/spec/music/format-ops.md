@@ -328,21 +328,20 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
   renders (`renderScore`), the CLI and the editor's playback (`MusicRenderer`, both its
   full and its progressive render) share the cut points (`tailCuts`,
   `packages/music-core/src/synth/cuts.ts`), so they agree. The file stores
-  `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true` (schema 4, like the
-  section mix). Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
+  `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true`, like the
+  section mix. Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
 cutTails sets and clears the cut for one track or the whole section`, `a gap section with
 cutTails after a ringing pad renders at digital silence after the fade`, `without cutTails
 the pad's release and the reverb tail ring into the gap`, `cutTails on one track cuts only
 that track's notes`, `the reverb takes the section's own sound after a cut`, `the editor's
 renderer and its progressive render match renderScore with cut tails`, `a file with
-cutTails round-trips and an older file reads unchanged`. Deleting
+cutTails round-trips and a file without it reads unchanged`. Deleting
   a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
   section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
 sets and clears a track's level and mute in one section`, `a section mix follows its track
 when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
   `a section mix mutes or lowers a track in that section only`;
-  (`packages/music-core/tests/file.test.ts`): `a section mix is schema 4 and names known
-tracks`.
+  (`packages/music-core/tests/file.test.ts`): `a section mix names known tracks`.
 - `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
 - `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,

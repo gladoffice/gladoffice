@@ -21,7 +21,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 ```ts
 interface MusicDoc {
   format: 'gladmusic'
-  schema: 1 | 2 | 3 | 4 // the lowest that holds the score ("Schema 2" to "Schema 4" below)
+  schema: 1 // the file format's version (format-ops.md, File format)
   meta: { title: string; composer?: string; source?: ScoreSource } // source: schema 2
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
@@ -110,8 +110,7 @@ Decisions taken while building (change them if you disagree):
   takes the level of the section its bar is in for its whole sound, so a note ringing into
   the next section is not cut or stepped. Solo stays song-wide: a soloed track muted in a
   section is silent there. Audio renders and playback follow it; MIDI, MusicXML and ABC
-  exports do not carry it (they have no per-section mix). A score with a section mix is
-  written as schema 4.
+  exports do not carry it (they have no per-section mix).
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
@@ -154,8 +153,9 @@ note** counts as nothing. A time-signature change re-fills the bars it governs a
 
 ### Schema 2: classical notation
 
-Everything here is optional and additive; a score that uses none of it is still
-schema 1 and is written as such.
+Everything here is optional and additive. "Schema 2", "Schema 3" and "Schema 4" name the
+feature groups as development added them; the file has one version (format-ops.md, File
+format), so a group's name says nothing about how a score is written.
 
 - **Tuplets.** `tuplet: {n, m, unit}` on the first event of a group: n notes of `unit`
   in the time of m (a triplet of eighths is `{n: 3, m: 2, unit: 8}`). The group is that
@@ -217,8 +217,7 @@ schema 1 and is written as such.
 
 The marks classical sources write that change how notes are played or drawn
 (owner, 2026-10-24: they were dropped by the first MusicXML importer). Like schema 2,
-everything is optional and additive: a score that uses none of it is written exactly as
-before (schema 1 or 2), and only a score that uses a mark below is written as schema 3.
+everything is optional and additive.
 
 ```ts
 interface NoteEvent {
@@ -336,14 +335,13 @@ interface ScoreSource {
 Schema 4 holds the additions of 2026-10-24 and 2026-10-25, none released before it: the
 fields the classical imports need (Import fidelity), the master's bus compressor (Master
 compression), lyrics and blended chords (Lyrics and blended chords), and the section mix
-(Score model, Section mix; 2026-11-14). A score that uses any of them is written as
-schema 4.
+(Score model, Section mix; 2026-11-14).
 
 #### Import fidelity
 
 What the classical imports lost in their second review (2026-10-24): marks and timings
 that sound, which schema 3 could not hold. As before, everything is optional and
-additive, and only a score that uses something below is written as schema 4.
+additive.
 
 ```ts
 interface NoteEvent {
@@ -410,11 +408,7 @@ interface Master {
 - **Default on, file unchanged.** A score without `compression` plays at amount 1, so
   every existing file gets it without being rewritten. `compression` is stored only when
   it differs from 1 (`set_master` with 1 removes it), so a score that keeps the default
-  is written exactly as before (schema 1, 2 or 3 unless it uses an import-fidelity
-  field). A score that stores it (turned off, or another amount) is written as schema 4, which an app that reads up to schema 3
-  refuses with its "unsupported schema version" message instead of a confusing unknown
-  key; a file that says 1, 2 or 3 but has `master.compression` is refused with that
-  path. Amounts outside 0-2 open, and `check` reports them.
+  is written exactly as before. Amounts outside 0-2 open, and `check` reports them.
 - **The compressor** follows the approved reference chain,
   `ffmpeg acompressor threshold=-24dB ratio=3 attack=20 release=400 makeup=4dB` then
   `loudnorm`, at amount `a`:
@@ -459,7 +453,7 @@ interface Master {
 Owner, 2026-10-25 (pre-launch editing, part 1): sung text under the notes, and a notes
 track that can play a chord the way an auto pad does, so an auto track can be frozen
 into notes without changing its sound (Tracks › Freeze). Like the rest of schema 4,
-both are optional and additive; a score that uses either is written as schema 4.
+both are optional and additive.
 
 ```ts
 interface NoteEvent {

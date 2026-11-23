@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   DRUM_PRESETS,
@@ -9,7 +7,6 @@ import {
   PRESETS,
   checkScore,
   defaultParams,
-  gladmusicJsonSchema,
   paramSpecs,
   parseMusicFile,
   presetAuthor,
@@ -91,13 +88,6 @@ describe('music presets', () => {
   it('every preset has an author', () => {
     for (const preset of PRESET_NAMES) expect(presetAuthor(preset).trim(), preset).not.toBe('')
     expect(presetAuthor('epiano')).toBe('GPT 6.1 Sol xhigh')
-  })
-
-  it('the schema file lists every preset', () => {
-    const path = fileURLToPath(new URL('../schema/gladmusic-4.json', import.meta.url))
-    const text = readFileSync(path, 'utf8')
-    for (const preset of PRESET_NAMES) expect(text, preset).toContain(`"${preset}"`)
-    expect(JSON.parse(text)).toEqual(gladmusicJsonSchema())
   })
 })
 

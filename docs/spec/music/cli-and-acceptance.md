@@ -299,7 +299,7 @@ Decided by the owner, not built yet:
 - `music ops freeze_track rejects off-grid events and bars that differ between passes`
 - `music arrange plays a blended chord as one event`
 - `music arrange arpeggio never plays the same pitch twice in its pool`
-- `music file writes schema 4 for lyrics and blended chords and refuses them in schema 3`
+- `music file round-trips lyrics and blended chords`
 - `music parse refuses a lyric on a rest, a repeated verse and a blend without a chord`
 - `music clipboard copies a notes range across bars and pastes it over another bar`
 - `music clipboard insert pushes later notes and cuts at the bar line`
@@ -375,9 +375,9 @@ Decided by the owner, not built yet:
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 - `music MIDI plays tremolos, ornaments, accents and pizzicato`
-- `music file writes schema 3 only for a schema 3 mark and round-trips every one`
-- `music file writes schema 4 only for a schema 4 field and round-trips every one`
-- `music parse refuses a schema 4 field in a schema 3 file and a chordVel of the wrong length`
+- `music file round-trips every schema 3 mark`
+- `music file round-trips every schema 4 field`
+- `music parse refuses a chordVel of the wrong length and pedalAt out of order`
 - `music arrange rolls arpeggios, shortens staccatissimo and accents marcato`
 - `music arrange plays chord velocities and pedal marks inside an event`
 - `music import explains only harmless deviations by rule`
@@ -396,9 +396,8 @@ Decided by the owner, not built yet:
 - `music notation draws a pedal mark inside an event at its time`
 - `music notation draws a drum-voice notes track on a percussion staff`
 - `music notation lays out a bar longer than its time signature`
-- `music parse refuses a schema 3 mark in a schema 2 file`
-- `music file writes several sources and a repair record as schema 3`
-- `music file writes a corrected OMR reading as schema 3`
+- `music file round-trips several sources and a repair record`
+- `music file round-trips a corrected OMR reading`
 - `music parse refuses an ornament without its auxiliary and stray tremolo pairs`
 - `music arrange plays extreme dynamics and accents with a recovery`
 - `music arrange connects slurred notes and leaves the last one alone`
@@ -521,8 +520,6 @@ Decided by the owner, not built yet:
 - `existing warnings, chord errors and full-score hints follow live language changes`
 - `music feedback overlays use shared light and dark tokens while paper stays fixed`
 - `music file round-trips the sample score byte-identically`
-- `music file writes schema 1 unless a schema 2 feature is used`
-- `music parse refuses a schema 2 field in a schema 1 file`
 - `music parse rejects a tuplet group that does not close`
 - `music file round-trips every schema 2 feature`
 - `music ops keep every voice of every bar exactly full`
@@ -570,7 +567,7 @@ Decided by the owner, not built yet:
 - `music master compression never clips with the limiter and keeps loud peaks`
 - `music master compression renders deterministically and equals partial and incremental renders`
 - `music master compression off is bit-identical to the schema 3 chain`
-- `music file writes schema 4 only for a stored compression and refuses it in schema 3`
+- `music file writes compression only when it is stored`
 - `music ops set_master stores compression only when it is not the default`
 - `music import mix spreads a string quartet like the stage`
 - `music import mix keeps a solo piano centred and voice with piano close`
