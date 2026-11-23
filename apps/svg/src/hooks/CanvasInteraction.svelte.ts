@@ -34,6 +34,7 @@ import {
 import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
+import { ZOOM_STEP } from './useKeyboardShortcuts.svelte'
 import type { Editor, ToolName } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
@@ -407,6 +408,19 @@ export class CanvasInteraction {
       return
     }
     if (event.button !== 0) return
+    // the Zoom tool: one step about the pointer; Alt, or the Zoom out mode, zooms out
+    // (docs/spec/svg-editor.md, Zoom)
+    if (activeTool === 'zoom') {
+      event.preventDefault()
+      const bounds = event.currentTarget.getBoundingClientRect()
+      const out = event.altKey !== this.#editor.tool.zoomOut
+      this.zoomAtViewportPoint(
+        zoom * (out ? 1 / ZOOM_STEP : ZOOM_STEP),
+        event.clientX - bounds.left,
+        event.clientY - bounds.top,
+      )
+      return
+    }
     if (activeTool === 'node' && this.nodeEditing.onPointerDown(event)) return
 
     const start = this.toProjectPoint(event.clientX, event.clientY)

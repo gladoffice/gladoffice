@@ -22,6 +22,33 @@ function added(app: ReturnType<typeof mountApp>): SceneNode {
 }
 
 describe('drawing tools', { timeout: 30_000 }, () => {
+  it('H chooses Hand and Z the Zoom tool', () => {
+    const app = mountApp()
+    app.key({ key: 'h' })
+    expect(app.editor.tool.active).toBe('hand')
+    app.key({ key: 'z' })
+    expect(app.editor.tool.active).toBe('zoom')
+    // Ctrl+Z stays Undo
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.editor.tool.active).toBe('zoom')
+  })
+
+  it('the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out', () => {
+    const app = mountApp()
+    const { viewport } = app.editor
+    viewport.setViewport(1, 0, 0)
+    app.key({ key: 'z' })
+    app.click(400, 300)
+    expect(viewport.zoom).toBeCloseTo(1.25)
+    app.click(400, 300, { altKey: true })
+    expect(viewport.zoom).toBeCloseTo(1)
+    app.editor.tool.zoomOut = true
+    app.click(400, 300)
+    expect(viewport.zoom).toBeCloseTo(0.8)
+    app.click(400, 300, { altKey: true })
+    expect(viewport.zoom).toBeCloseTo(1)
+  })
+
   it('the tool letters pick their tools, the toolbar too', () => {
     const app = mountApp()
     for (const [letter, tool] of [
@@ -33,6 +60,7 @@ describe('drawing tools', { timeout: 30_000 }, () => {
       ['p', 'pen'],
       ['t', 'text'],
       ['h', 'hand'],
+      ['z', 'zoom'],
       ['v', 'select'],
     ] as const) {
       app.key({ key: letter })

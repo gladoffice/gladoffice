@@ -16,6 +16,7 @@
         ['shortcuts.keys.text', 'shortcuts.textTool'],
         ['bones.toolKey', 'bones.toolShortcut'],
         ['shortcuts.keys.hand', 'shortcuts.handTool'],
+        ['shortcuts.keys.zoomTool', 'shortcuts.zoomTool'],
       ],
     },
     {

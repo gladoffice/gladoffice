@@ -225,6 +225,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     p: 'pen',
     t: 'text',
     h: 'hand',
+    z: 'zoom',
   } as const
   const tool = shortcuts[toolKey as keyof typeof shortcuts]
   if (tool && !modifier && !event.altKey) editor.tool.setTool(tool)
