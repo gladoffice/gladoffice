@@ -5,6 +5,37 @@
 import { blank, fitInto, type Pixels } from './pixels'
 import { bounds } from './selection'
 
+/**
+ * Where the editor's last Copy or Cut came from (docs/spec/image-editor.md, Where it lands):
+ * its picture (held weakly, so a closed picture goes) and its box. A pasted picture of the
+ * box's size is taken for it.
+ */
+let copied: { doc: WeakRef<object>; box: [number, number, number, number] } | null = null
+
+/** notes the place of a copy from `doc`'s box [x0, y0, x1, y1) */
+export function noteCopy(doc: object, box: readonly number[]): void {
+  copied = { doc: new WeakRef(doc), box: [box[0]!, box[1]!, box[2]!, box[3]!] }
+}
+
+/**
+ * The box a pasted picture of width × height is centred in, in a `doc` of its size: the
+ * place it was copied from in the same picture (always) or with `inPlace`; in another
+ * picture that place when it fits inside, else the canvas. Null for a picture the editor
+ * did not copy (it lands as before).
+ */
+export function pasteBox(
+  doc: { width: number; height: number },
+  width: number,
+  height: number,
+  inPlace = false,
+): [number, number, number, number] | null {
+  if (!copied) return null
+  const [x0, y0, x1, y1] = copied.box
+  if (x1 - x0 !== width || y1 - y0 !== height) return null
+  if (inPlace || copied.doc.deref() === doc) return [x0, y0, x1, y1]
+  return x0 >= 0 && y0 >= 0 && x1 <= doc.width && y1 <= doc.height ? [x0, y0, x1, y1] : [0, 0, doc.width, doc.height]
+}
+
 /** the picture in a paste event's data, if it holds one */
 export function pictureIn(data: DataTransfer | null): File | null {
   if (!data) return null

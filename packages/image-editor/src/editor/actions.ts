@@ -5,10 +5,12 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
-import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
+import { noteCopy, pasteBox, pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
 import { blank, fitInto, type Pixels } from '../pixels'
 import { bounds, clearSelected } from '../selection'
 import type { Turn } from '../size/turn'
+import { contentBox } from '../transform'
+import { reveal } from '../view'
 import { draw } from './canvas'
 import { finishPending } from './commands'
 import type { EditorState } from './state.svelte'
@@ -150,8 +152,12 @@ export async function addPicture(ed: EditorState) {
 export const newLayer = (ed: EditorState) => ed.doc.addLayer(blank(ed.doc.width, ed.doc.height), ed.t('layerName', { n: ed.doc.layers.length + 1 }))
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
-/** the picture as a new layer, centred on the selection's bounds or the canvas; one step */
-async function pastePicture(ed: EditorState, blob: Blob) {
+/**
+ * The picture as a new layer, one step: a copy of this editor's where it was copied from (or
+ * centred on another picture's canvas when it does not fit there), any other picture centred
+ * on the selection's bounds or the canvas; the view then shows it (Where it lands, After a paste)
+ */
+async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
   const { doc } = ed
   const { decode } = await import('../codec')
   let picture: Pixels
@@ -161,8 +167,10 @@ async function pastePicture(ed: EditorState, blob: Blob) {
     ed.notice = ed.t('cannotOpen')
     return
   }
-  const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
-  doc.addLayer(placeAt(picture, doc.width, doc.height, box), ed.t('layerName', { n: doc.layers.length + 1 }), 'paste')
+  const box = pasteBox(doc, picture.width, picture.height, inPlace) ?? (doc.selection && bounds(doc.selection, doc.width, doc.height))
+  const layer = doc.addLayer(placeAt(picture, doc.width, doc.height, box), ed.t('layerName', { n: doc.layers.length + 1 }), 'paste')
+  const shown = contentBox(layer.pixels)
+  if (shown && ed.vw && ed.vh) ed.view = reveal(ed.view, shown, ed.vw, ed.vh)
 }
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
 /** the one picture file of a drop; null when it holds anything else, which the shell opens */
@@ -196,11 +204,11 @@ export async function onDrop(ed: EditorState, e: DragEvent) {
   doc.addLayer(fitInto(picture, doc.width, doc.height), ed.t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
 }
 /** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
-export async function pasteFromMenu(ed: EditorState) {
+export async function pasteFromMenu(ed: EditorState, inPlace = false) {
   const found = await readClipboardPicture()
-  if (found === 'refused') ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint('paste') })
+  if (found === 'refused') ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
   else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
-  else await pastePicture(ed, found)
+  else await pastePicture(ed, found, inPlace)
 }
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
@@ -222,8 +230,10 @@ async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   if (!picture) return
   const layer = doc.layer
   const mask = doc.selection
-  if (!(await writePicture(picture))) ed.notice = refused
-  else if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
+  const box = (mask && bounds(mask, doc.width, doc.height)) || [0, 0, doc.width, doc.height]
+  if (!(await writePicture(picture))) return void (ed.notice = refused)
+  noteCopy(doc, box)
+  if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
 }
 export const copyFromMenu = (ed: EditorState, cut: boolean) =>
   void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
@@ -242,5 +252,8 @@ export function onPaste(ed: EditorState, e: ClipboardEvent) {
   if (!file) return
   e.preventDefault()
   e.stopImmediatePropagation()
-  void pastePicture(ed, file)
+  // Ctrl/⌘+Shift+V (its key press noted by editor/keys.ts): Paste in place
+  const inPlace = ed.pasteInPlace
+  ed.pasteInPlace = false
+  void pastePicture(ed, file, inPlace)
 }

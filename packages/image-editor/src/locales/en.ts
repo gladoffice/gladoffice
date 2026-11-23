@@ -83,6 +83,7 @@ export const en = {
   imageMenu: 'Image',
   editMenu: 'Edit',
   paste: 'Paste',
+  pasteInPlace: 'Paste in place',
   pasteNoPicture: 'No image on the clipboard.',
   pastePressKeys: 'The clipboard cannot be read here. Press {keys} to paste.',
   cut: 'Cut',

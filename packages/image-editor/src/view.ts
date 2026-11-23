@@ -42,6 +42,30 @@ export function zoomAbout(view: View, zoom: number, px: number, py: number): Vie
   return { zoom: z, x: px - ((px - view.x) / view.zoom) * z, y: py - ((py - view.y) / view.zoom) * z }
 }
 
+/**
+ * The view moved just enough, at its zoom, to show the picture box [x0, y0, x1, y1) with
+ * `margin` screen px round it where there is room; a box larger than the viewport is
+ * fitted and centred instead, zoomed out (docs/spec/image-editor.md, After a paste).
+ */
+export function reveal(view: View, box: readonly number[], vw: number, vh: number, margin = 16): View {
+  const [x0, y0, x1, y1] = box as [number, number, number, number]
+  const { zoom } = view
+  if ((x1 - x0) * zoom > vw || (y1 - y0) * zoom > vh) {
+    const z = Math.max(MIN_ZOOM, Math.min((vw - 2 * margin) / (x1 - x0), (vh - 2 * margin) / (y1 - y0)))
+    return { zoom: z, x: (vw - (x0 + x1) * z) / 2, y: (vh - (y0 + y1) * z) / 2 }
+  }
+  /** the offset on one axis: the box's ends a, b (screen) inside 0..size, with the margin where it fits */
+  const along = (a: number, b: number, size: number) => {
+    const m = Math.min(margin, Math.max(0, (size - (b - a)) / 2))
+    return a < m ? m - a : b > size - m ? size - m - b : 0
+  }
+  return {
+    zoom,
+    x: view.x + along(view.x + x0 * zoom, view.x + x1 * zoom, vw),
+    y: view.y + along(view.y + y0 * zoom, view.y + y1 * zoom, vh),
+  }
+}
+
 /** two fingers: their middle and their distance, in viewport pixels */
 export interface Fingers {
   x: number

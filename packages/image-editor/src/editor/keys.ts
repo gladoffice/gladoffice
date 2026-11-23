@@ -201,6 +201,8 @@ export function keyHandlers(ed: EditorState) {
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
+    // the paste event after Ctrl/⌘+Shift+V is Paste in place (Cut, copy and paste)
+    if (row?.id === 'paste' || row?.id === 'pasteInPlace') ed.pasteInPlace = row.id === 'pasteInPlace'
     if (!row || row.passive || !act(ed, actions, row, e)) return
     used()
   }

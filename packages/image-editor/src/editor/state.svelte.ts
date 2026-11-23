@@ -143,6 +143,8 @@ export class EditorState {
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
   dropped = $state.raw<Uint8Array | null>(null)
+  /** the next paste event is Paste in place (Ctrl/⌘+Shift+V was pressed) */
+  pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
   /** the name of the selection step the press under way made (recorded when it ends) */

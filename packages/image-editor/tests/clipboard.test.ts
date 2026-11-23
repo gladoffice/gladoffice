@@ -4,7 +4,8 @@
 // clipboard's picture as a new layer; Ctrl/⌘+C and Ctrl/⌘+X put the selected pixels on it.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { selectedPixels } from '../src/clipboard'
+import { noteCopy, pasteBox, selectedPixels } from '../src/clipboard'
+import { reveal } from '../src/view'
 import { at, boxMask, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
@@ -150,7 +151,7 @@ describe('paste', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run', async () => {
+  it('the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run', async () => {
     const { root, $ } = mountEditor()
     await clickMenu($, 'edit')
     const rows = [
@@ -162,8 +163,9 @@ describe('paste', () => {
       'Cut Ctrl+X',
       'Copy Ctrl+C',
       'Paste Ctrl+V',
+      'Paste in place Ctrl+Shift+V',
     ])
-    expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false])
+    expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false, false])
   })
 
   it('Edit › Undo and Edit › Redo step through the history', async () => {
@@ -183,6 +185,59 @@ describe('paste', () => {
     await clickMenu($, 'edit')
     await run('data-pe-redo')
     expect(doc.layers).toHaveLength(2)
+  })
+})
+
+describe('where a paste lands', () => {
+  const doc = { width: 100, height: 80 }
+  const other = { width: 50, height: 40 }
+
+  it('a copy pastes back where it was copied from in the same picture, in view or not', () => {
+    noteCopy(doc, [60, 50, 73, 61])
+    expect(pasteBox(doc, 13, 11)).toEqual([60, 50, 73, 61])
+    // a picture of another size is not the copy
+    expect(pasteBox(doc, 12, 11)).toBeNull()
+  })
+
+  it('a copy pasted into another picture keeps its coordinates when it fits there', () => {
+    noteCopy(doc, [10, 5, 23, 16])
+    expect(pasteBox(other, 13, 11)).toEqual([10, 5, 23, 16])
+  })
+
+  it('a copy that does not fit at its coordinates in another picture is centred on the canvas', () => {
+    noteCopy(doc, [60, 50, 73, 61])
+    expect(pasteBox(other, 13, 11)).toEqual([0, 0, 50, 40])
+  })
+
+  it('Paste in place keeps the copy\'s coordinates in another picture too', () => {
+    noteCopy(doc, [60, 50, 73, 61])
+    expect(pasteBox(other, 13, 11, true)).toEqual([60, 50, 73, 61])
+  })
+
+  it('a paste out of view pans the view to it at the same zoom', () => {
+    // 200 % with the picture's top-left corner at (0, 0): the box at x 300–320 is beyond a 400 px view's right edge
+    const view = reveal({ zoom: 2, x: 0, y: 0 }, [210, 10, 220, 20], 400, 300)
+    expect(view.zoom).toBe(2)
+    expect(view.x + 220 * 2).toBe(400 - 16)
+    expect(view.y).toBe(0)
+    // a box in view leaves the view as it is
+    expect(reveal({ zoom: 2, x: 0, y: 0 }, [10, 10, 20, 20], 400, 300)).toEqual({ zoom: 2, x: 0, y: 0 })
+  })
+
+  it('a piece larger than the view zooms out to fit', () => {
+    const view = reveal({ zoom: 4, x: 0, y: 0 }, [0, 0, 200, 100], 400, 300)
+    expect(view.zoom).toBeCloseTo((400 - 32) / 200)
+    expect(view.x + 100 * view.zoom).toBeCloseTo(200)
+  })
+
+  it('the pasted layer is the active one', async () => {
+    const { doc, root } = mountEditor()
+    doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'top')
+    doc.active = 0
+    paste(root, [png(7, 3)])
+    await waitFor(() => expect(doc.layers).toHaveLength(3))
+    expect(doc.active).toBe(1)
+    expect(doc.layers[1]!.name).not.toBe('top')
   })
 })
 
