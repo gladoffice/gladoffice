@@ -2,7 +2,7 @@
 // The skip link and F6 (docs/spec/accessibility.md, Keyboard › Skip link, No trap): the page's
 // first Tab stop moves the keyboard focus past the top bar, into the open editor at its File
 // button (in its frame or in the page), or on Home to Home's content; F6 moves it between the
-// top bar and the open editor.
+// top bar and the open editor; with no editor open (Home) F6 is left to the browser.
 
 import { isRegionKey } from '@gladoffice/ui/region-keys'
 
@@ -54,6 +54,8 @@ function inEditor(doc: Document): boolean {
  */
 export function regionKeydown(event: KeyboardEvent, doc: Document = document): void {
   if (!isRegionKey(event) || event.defaultPrevented) return
+  // Home has no second region to move to: keep the browser's own F6
+  if (!doc.querySelector('.editor-panel:not([hidden])')) return
   event.preventDefault()
   if (inEditor(doc)) focusTopBar(doc)
   else skipToMain(doc)
