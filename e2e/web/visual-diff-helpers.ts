@@ -313,7 +313,22 @@ const inflight = new WeakMap<Page, { count: number; last: number }>()
  */
 export async function preparePage(page: Page, theme: Theme): Promise<void> {
   await fallbackFileApis(page)
+  // the fixed clock fakes the idle callbacks too: their deadline has no time left, and while
+  // any timer is pending each waits 50 ms or its timeout, so the editor's thumbnails drew
+  // one element per wait (over 40 s in the video editor). The browser's own are kept: they
+  // change no picture, only when it is drawn
+  await page.addInitScript(() => {
+    const idle = globalThis as unknown as Record<string, unknown>
+    idle.__visualIdle = [idle.requestIdleCallback, idle.cancelIdleCallback]
+  })
   await page.clock.setFixedTime(new Date('2026-06-01T09:00:00Z'))
+  await page.addInitScript(() => {
+    const idle = globalThis as unknown as Record<string, unknown>
+    const kept = idle.__visualIdle as [typeof requestIdleCallback, typeof cancelIdleCallback]
+    // a browser without idle callbacks (WebKit) keeps the clock's
+    if (kept?.[0]) [globalThis.requestIdleCallback, globalThis.cancelIdleCallback] = kept
+    delete idle.__visualIdle
+  })
   await page.addInitScript((theme) => {
     try {
       localStorage.setItem('gladoffice-theme', theme)
