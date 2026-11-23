@@ -3655,6 +3655,23 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
 short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
+- **Slider field** (owner decision, 2026-11-23; `packages/ui/src/svelte/SliderField.svelte`):
+  a value with a slider is a number field with a small dropdown arrow, exactly Photoshop's
+  Opacity control. The field takes a typed value (an empty or half-typed field, or one out
+  of range while typing, changes nothing; Enter or leaving the field clamps it to the range
+  and sets it) and ArrowUp/ArrowDown step it; an optional unit (%, px, °) follows the
+  number. The arrow (or Alt+ArrowDown in the field) opens a horizontal slider in a popover
+  under the field, kept in the window (`dropdownOf`, Menus stay in the window); the slider
+  has the focus, the arrow keys move it, and Escape closes it and gives the field the focus
+  back (it never closes a dialog around it), as does a press outside. The value follows
+  the slider live (`oninput`), and `onchange` comes once when a drag ends, so an undoable
+  value is one step a drag. Props: value (bindable), min, max, step, unit, label (shown, or
+  only the accessible name with `hideLabel`), oninput, onchange, disabled and data
+  attributes for the field and the slider. The image editor uses it for every slider it
+  has (image-editor.md, Look). Acceptance (`packages/ui/tests/slider-field.test.ts`): `the
+slider field takes a typed value and ignores a half-typed one`, `the slider field clamps
+on Enter and steps with the arrow keys`, `the arrow opens the slider, Escape closes it and
+refocuses the field`, `a slider drag sets the value live and changes once at the end`.
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,

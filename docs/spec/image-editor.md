@@ -431,7 +431,14 @@ Shift+letter steps through the group's tools.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
   when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
-  2026-11-13). It holds the tool's fields only.
+  2026-11-13). It holds the tool's fields only. Every value with a slider (size, opacity,
+  hardness, smoothing, strength, exposure, tolerance, Width, Contrast and Frequency of the
+  magnetic lasso, Straighten, Liquify's size and strength) is the shared **slider field**
+  (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
+  2026-11-23): a number field with a small arrow that opens the slider under it, as in
+  Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
+  options bar is a slider field`, `the brush size field takes a typed size and its arrow
+  opens the slider`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
@@ -911,7 +918,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
   burn, Hard light, Soft light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
-  (the W3C compositing formulas). A select in the Layers panel above the opacity.
+  (the W3C compositing formulas). A select in the Layers header row (Layers, below).
 - **Layer masks:** a layer may have a mask (0–255 a pixel; it multiplies the layer's
   alpha). Layers panel: Add mask (from the selection when there is one, else white),
   a mask thumbnail beside the layer's (a click makes the mask the paint target, a click on
@@ -934,6 +941,27 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   a pixel layer. The flattened picture is always written. Other formats save the visible
   result, as before.
 - The compositing of these loads on use (Budgets, below).
+
+- **Lock** (owner decision, 2026-11-23, Photoshop's Lock all): every layer row has a lock
+  button (lucide Lock / LockOpen, `aria-pressed`, `data-pe-lock`) beside the eye; a locked
+  row shows the closed lock at all times, an unlocked row shows the open lock only on hover
+  or focus (always on a touch screen). Locking and unlocking is one undo step (Layer lock,
+  through `setLayer`, like visibility). A locked layer, its mask and every layer of a locked
+  group refuse every pixel and position edit: the paint, retouch, fill, shape and Move tools
+  on the canvas, Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
+  Apply mask, Merge down into or out of it, its opacity and blend mode, and Delete layer.
+  Each refusal changes nothing, records no step and says "The layer is locked." in the
+  notice line. Selecting, hiding, renaming and moving it in the stack still work, as does
+  every operation on the whole picture (crop, image and canvas size, rotate). The check is
+  one place, `PictureDoc.lockedLayer` in `src/doc.ts`: `edit`, `removeLayer`, `mergeDown`
+  and the opacity of `setLayer` refuse there, `begin` throws (a tool that would paint asks
+  first), and the canvas asks it before a painting tool's press (`refusesLocked`,
+  `src/editor/lock.ts`). A duplicate of a locked layer is unlocked, as in Photoshop. PSD
+  writes and reads the lock as Photoshop's lock all (`protected`: transparency, composite
+  and position). Acceptance (`tests/layer-lock.test.ts`): `a locked layer refuses a pixel
+  edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
+  unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
+  on the canvas`, `PSD keeps the layer lock`.
 
 ### Layer styles (audit P8)
 
@@ -1926,10 +1954,32 @@ the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quic
 Layers and History column is not beside the canvas; a **Layers** button in the status bar
 (shown only there) opens it as a sheet over the canvas at the inline end, and a second
 press closes it (the button is pressed while the sheet is open). Everything in it works as
-in the column. **Brush size** (#24, I-N8): beside the Size slider of the Brush, Eraser,
+in the column. **Brush size** (#24, I-N8; owner decision, 2026-11-23): the Size of the Brush, Eraser,
 Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
-Quick selection, a number field (1–300 px) shows the size and takes a typed one; an empty
-or half-typed field changes nothing. Acceptance (`tests/layers-phone.test.ts`): `a
+Quick selection is a slider field (shell.md, Slider field): a number field (1–300 px) shows
+the size and takes a typed one, and its arrow opens the slider; an empty or half-typed
+field changes nothing. **Slider fields everywhere** (owner decision, 2026-11-23): every
+slider with a number in the editor is a slider field: the options bar's (Options bar,
+above), the adjustment dialogs' (Brightness/Contrast, Hue/Saturation and every adjustment
+with sliders, Black & White, Colour balance, Threshold), the filter dialogs', Layer Style's
+and Rotate by angle's. The dialogs keep their live preview: the value previews while the
+slider moves, as before. The text tool's options are converted separately; the format
+Quality dialog and Batch convert keep their own slider. Acceptance
+(`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
+**Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
+title and above the list, one header row holds the blend-mode select (no visible label;
+its name is Blend mode) and the layer opacity: the Opacity label and a slider field
+(0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
+active layer's opacity as one undo step (one step a drag, not one a pixel). Under the list
+stay the layer buttons. Each row (in the light list and in the full Layers panel) is
+about 38 px high with a 32 px thumbnail of the layer (the full panel's thumbnail, also in
+the light list) framed by a 1 px `--layer-thumb-border` line, black in the light theme;
+the eye and the lock (Layer model, Lock) come before it. Acceptance
+(`tests/layers-header.test.ts`): `the layers header row has the blend select without a
+label and the opacity field`, `a drag of the opacity slider is one undo step`, `the light
+layer list shows a thumbnail of each layer`; E2E (`e2e/web/image-editor-layer-lock.spec.ts`,
+Chromium): `the layers header row sets the opacity in one undo step`, `a locked layer
+refuses a brush stroke and Delete layer`. Acceptance (`tests/layers-phone.test.ts`): `a
 double-click on a layer's name renames it in one undo step and Escape keeps the name`,
 `the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
 opens the layers and history as a sheet and closes it`, `the brush size has a number field
