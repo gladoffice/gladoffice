@@ -12,7 +12,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { readGlad } from '../../packages/artboard/src/export/glad-package'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 
-export const GLAD_MIME = 'application/vnd.gladoffice+json'
+export const GLAD_MIME = 'application/vnd.gladoffice.design+zip'
 const KINDS = new Set(['deck', 'design', 'site', 'app', 'video'])
 
 /** the document as `.glad` bytes */

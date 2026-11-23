@@ -71,7 +71,7 @@ describe('file routing', () => {
   it('a .glad deck opens in Slides and every other kind in Design', async () => {
     const file = async (doc: object) => ({
       name: 'Talk.glad',
-      mimeType: 'application/vnd.gladoffice+json',
+      mimeType: 'application/vnd.gladoffice.design+zip',
       bytes: await gladFile(doc),
     })
     expect(kindForFile(await file({ kind: 'deck' }))).toBe('slides')
