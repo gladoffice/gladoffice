@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import ZoomGroup, { zoomKey } from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ZoomGroup, { ViewTools, zoomKey } from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import { MAX_ZOOM, MIN_ZOOM, zoomAbout } from '../view'
-  import { zoomBy } from './commands'
+  import { choose, zoomBy } from './commands'
   import type { EditorState } from './state.svelte'
 
   /** the status bar's zoom group and the shared zoom keys, loaded after the editor's first open (docs/spec/image-editor.md, Status bar; Budgets) */
@@ -50,7 +50,30 @@
   sliderClass="pe-zoom-slider"
   percentClass="pe-num pe-zoom-percent"
   fieldClass="pe-num pe-zoom-percent"
-/>
+>
+  {#snippet before()}
+    <!-- Hand and Zoom, before Zoom out (Look, Status bar; editors.md, View tools) -->
+    <ViewTools
+      tool={ed.tool === 'hand' ? 'hand' : ed.tool === 'zoomTool' ? 'zoom' : null}
+      zoomOut={ed.zoomOut}
+      labels={{
+        hand: ed.t('hand'),
+        zoom: ed.t('zoomTool'),
+        zoomIn: ed.t('zoomIn'),
+        zoomOut: ed.t('zoomOut'),
+      }}
+      titles={{
+        hand: `${ed.t('hand')} (${ed.keyHint('tool:hand')})`,
+        zoom: `${ed.t('zoomTool')} (${ed.keyHint('tool:zoom')})`,
+      }}
+      onHand={() => void choose(ed, 'hand')}
+      onZoom={() => void choose(ed, 'zoomTool')}
+      onZoomMode={(out) => (ed.zoomOut = out)}
+      commands={{ hand: 'image.tool.hand', zoom: 'image.tool.zoomTool' }}
+      buttonClass="pe-view-tool"
+    />
+  {/snippet}
+</ZoomGroup>
 
 <style>
   /* right after the keyboard button, as Present before Zoom out in the design editor */
@@ -62,6 +85,11 @@
   }
   :global(.pe-zoom-slider) {
     display: flex;
+  }
+  /* the view tools are pressed in the kind colour, as the rail's current tool */
+  :global(.pe-view-tool[aria-pressed='true']) {
+    color: var(--accent);
+    background: var(--bg-selected);
   }
   :global(.pe-zoom-percent) {
     width: 48px;

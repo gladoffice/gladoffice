@@ -3,12 +3,23 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
-  import { resetColors, swapColors } from './commands'
-  import { closePopups, groupClick, openFlyout, pressEnd, pressStart } from './popups'
+  import { VIEW_GROUPS, type RailGroup } from '../tools/registry'
+  import { choose, resetColors, swapColors } from './commands'
+  import { closePopups, openFlyout, pressGroup } from './popups'
   import type { EditorState } from './state.svelte'
 
   /** the grouped tool rail and the colours (docs/spec/image-editor.md, Tool rail) */
   let { ed }: { ed: EditorState } = $props()
+
+  /** Hand and Zoom are in the status bar's zoom group (Tool rail) */
+  const groups = $derived(ed.rail.filter((g) => !VIEW_GROUPS.includes(g.group.id)))
+  /** "Lasso (L, Shift+L)": the letter, and Shift+letter where the group has more tools */
+  const tip = (group: RailGroup, name: string) => {
+    const { letter } = group.group
+    return group.tools.length > 1
+      ? `${name} (${letter}, ${ed.combo(`Shift+${letter}`)})`
+      : `${name} (${letter})`
+  }
 </script>
 
 <div
@@ -18,22 +29,20 @@
   aria-label={ed.t('tools')}
   {@attach menuBarStyles}
 >
-  {#each ed.rail as group (group.group.id)}
+  {#each groups as group (group.group.id)}
     {@const shown = ed.shownTool(group)}
     <div class="pe-group">
       <button
         type="button"
         class="gladoffice-tool-button"
         aria-label={ed.t(shown.name)}
-        title={`${ed.t(shown.name)} (${group.group.letter})`}
+        title={tip(group, ed.t(shown.name))}
         aria-pressed={ed.activeGroup === group.group.id}
         data-pe-tool={shown.id}
         data-command="image.tool.{shown.id}"
         data-pe-group={group.group.id}
-        onclick={() => groupClick(ed, group)}
-        onpointerdown={(e) => pressStart(ed, e, group)}
-        onpointerup={() => pressEnd(ed)}
-        onpointerleave={() => pressEnd(ed)}
+        onclick={() => void choose(ed, shown.id)}
+        onpointerdown={(e) => pressGroup(ed, e, group)}
         oncontextmenu={(e) => {
           e.preventDefault()
           if (group.tools.length > 1) openFlyout(ed, group, e.currentTarget)
@@ -49,6 +58,12 @@
           aria-expanded={ed.flyout?.group === group}
           onclick={(e) =>
             ed.flyout?.group === group ? closePopups(ed) : openFlyout(ed, group, e.currentTarget)}
+          onkeydown={(e) => {
+            if (e.key !== 'ArrowDown') return
+            e.preventDefault()
+            e.stopPropagation()
+            openFlyout(ed, group, e.currentTarget)
+          }}
           data-pe-more={group.group.id}
         ></button>
       {/if}
@@ -128,6 +143,13 @@
   .pe-group {
     position: relative;
     flex: none;
+  }
+  /* a finger holds a group for its flyout and slides onto a tool: no panning and no
+     long-press callout on the button (Tool rail) */
+  .pe-group > button:first-child {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
   }
   /* the tools are the shared toolbar buttons (menu-bar.css, .gladoffice-tool-button) */
   /* the small arrow in the corner of a group with more tools */
@@ -212,6 +234,10 @@
       flex-wrap: nowrap;
       overflow-y: auto;
       scrollbar-width: none;
+    }
+    /* the phone's rail scrolls up and down: a vertical swipe on a button still scrolls it */
+    .pe-group > button:first-child {
+      touch-action: pan-y;
     }
   }
   /* a touch screen: 44 px (usability review, 2026-11-13) */

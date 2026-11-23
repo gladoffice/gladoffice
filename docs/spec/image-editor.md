@@ -167,10 +167,10 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
 the width and starts a tall picture at its top`, `the status bar's zoom group reads
 keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height`,
-`the Zoom button's menu sets the Zoom tool's mode and a click then zooms out`, `the
+`the
 percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
 while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
-fits the width and Ctrl+Alt+1 shows 100 %`.
+fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoom tool's mode and a click then zooms out`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.

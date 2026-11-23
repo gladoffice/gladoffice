@@ -86,7 +86,7 @@ export function refreshCursor(ed: EditorState) {
     pan || held === 'hand' || (!held && tool === 'hand')
       ? 'grab'
       : held === 'zoom' || tool === 'zoomTool'
-        ? altDown
+        ? altDown !== (!held && ed.zoomOut)
           ? 'zoom-out'
           : 'zoom-in'
         : busy
@@ -148,7 +148,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   if (e.button !== 0) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
-    ed.view = zoomAbout(ed.view, step(ed.view.zoom, e.altKey ? -1 : 1), sx, sy)
+    // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
+    const out = e.altKey !== (using === 'zoomTool' && ed.zoomOut)
+    ed.view = zoomAbout(ed.view, step(ed.view.zoom, out ? -1 : 1), sx, sy)
     return
   }
   if (ed.handler) {

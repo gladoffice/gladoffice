@@ -164,7 +164,7 @@
   }
 
   $effect(() => {
-    void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown]
+    void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown, ed.zoomOut]
     untrack(() => refreshCursor(ed))
   })
 
@@ -499,7 +499,12 @@
           .pe-notices
         )
         button:not(
-          :where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *)
+          :where(
+              .gladoffice-tool-button,
+              .gladoffice-dialog-close,
+              .gladoffice-dialog-actions *,
+              .gladoffice-menu > button
+            )
         )
     ) {
     cursor: pointer;

@@ -37,9 +37,16 @@
           ><span class="gladoffice-menu-check" aria-hidden="true"
             >{def.id === ed.tool ? '✓' : ''}</span
           ><Icon icon={def.icon} size={16} />{ed.t(def.name)}</span
-        ><kbd>{ed.flyout.group.group.letter}</kbd></button
+        ></button
       >
     {/each}
+    <!-- the group's keys once, not on every row (Tool rail) -->
+    <div class="pe-flyout-keys" role="none" data-pe-flyout-keys>
+      <kbd>{ed.flyout.group.group.letter}</kbd> · <kbd
+        >{ed.combo(`Shift+${ed.flyout.group.group.letter}`)}</kbd
+      >
+      {ed.t('toolNext')}
+    </div>
   </div>
 {/if}
 {#if ed.menu?.id === 'adjustment'}
@@ -71,5 +78,13 @@
   /* the shared menu's surface and rows (@gladoffice/ui/menu-bar.css), opened at its anchor */
   .gladoffice-menu.pe-popup {
     z-index: 1050;
+  }
+  .pe-flyout-keys {
+    margin-top: var(--space-1);
+    padding: 6px 10px 4px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+    white-space: nowrap;
   }
 </style>
