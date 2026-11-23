@@ -3,6 +3,7 @@
 // track is renamed in its header or its settings, one undoable step, saved and exported.
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { parseMusicFile } from '@gladoffice/music-core'
 import { editor, fallbackFileApis, fileMenuItem, openFile, saveDownload } from './helpers'
 
 const sample = 'fixtures/music/morning-light.gladmusic'
@@ -56,7 +57,7 @@ test('music e2e renames a track in its header and its settings, with undo, redo,
 
   // saved and opened again
   const { path, bytes } = await saveDownload(page, testInfo, 'renamed.gladmusic')
-  const saved = JSON.parse(bytes.toString('utf8')) as { tracks: { id: string; name: string }[] }
+  const saved = parseMusicFile(bytes)
   expect(saved.tracks.find((t) => t.id === 'melody')!.name).toBe('Violin I')
   expect(saved.tracks.find((t) => t.id === 'low')!.name).toBe('Bratsche — 中提琴')
   await openFile(page, path)
