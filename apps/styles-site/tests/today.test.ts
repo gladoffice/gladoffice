@@ -79,7 +79,7 @@ describe("today's occasion", () => {
   })
 
   it('only the first date counts for an occasion kept on two dates by two traditions', () => {
-    expect(FIRST_DATE_ONLY).toEqual(['easter', 'thanksgiving', 'vesak'])
+    expect(FIRST_DATE_ONLY).toEqual(['easter', 'thanksgiving', 'mothers-day', 'vesak'])
     expect(id(local(2026, 4, 12))).toBe('0412')
     expect(id(local(2027, 5, 2))).toBe('0502')
     expect(id(local(2026, 11, 26))).toBe('thanksgiving')

@@ -150,7 +150,7 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   page fields; the fields every element type has, the element types and a group's
   `children`; `i18n` (with `zh` and `fr`), `motion`, `colorScheme`, `audio` and `captions`
   in full; the limits that need no catalogue (`created`'s form, at least 3 tags, 2 palette
-  colours, 0-3 uses, 0-2 occasions, sizes of at least 50). The fields the catalogue build
+  colours, 0-3 uses, 0-5 occasions, an integer `importance` 0-100, sizes of at least 50). The fields the catalogue build
   derives (`pageCount`, `scroll`, `photos`, `images`, `tr`) and `custom` (page and element)
   are listed as never present. The fields of each element type, the vocabularies
   (categories, styles, looks, uses, occasions, roles, fonts, shapes, assets) and the layout
@@ -181,7 +181,9 @@ schema rejects what a template never carries`.
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library
-lists templates newest first. The time is internal metadata for ordering only.
+lists templates newest first. The time is internal metadata for ordering only. Since
+2026-11-23 the library orders by importance and occasion first and by the creation time
+only between equal scores (Importance and the library's order).
 
 - **Field `created`** (top level, required), directly after `id`: the moment the file was
   first written, ISO 8601 UTC to the second (`"2026-10-29T14:03:22Z"`). The validator
@@ -200,10 +202,9 @@ lists templates newest first. The time is internal metadata for ordering only.
   template branch whose templates predate the field** (a pool that does not write it) runs
   the backfill before it is merged into `next`.
 - **Order.** The catalogue build (`scripts/build-index.mjs`) writes `src/index.json` and the
-  category files newest first, ties by file name ascending; the gallery's own orders sit on
-  it (shell.md, Home › Templates), and so do the other lists in catalogue order (the agent
-  host's `templates` without a query, the CLI's `design search` without one, ties between
-  equally relevant search results). Home's strip pools do not follow it: within each
+  category files newest first, ties by file name ascending; the browser's ranking
+  (Importance and the library's order) keeps it between equal scores, and the CLI's
+  `design search` without a query lists in it. Home's strip pools do not follow it: within each
   preference tier they pick by file name, as before (`scripts/shelf-core.mjs`), so a new
   batch does not take over Home, and `src/shelf.json` lists its cards by file name.
 - **Never shown** (owner decision, 2026-10-29). No page shows the creation time: not the
@@ -224,6 +225,99 @@ interface language first` (`packages/artboard/src/gallery/filters.test.ts`); `th
 shows the creation time` (`packages/artboard/src/gallery/TemplateCard.test.ts`); `the
 template page never shows the creation time`
 (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+
+## Importance and the library's order
+
+Owner decisions, 2026-11-23: the Template library puts the templates people most likely want
+first, and a template made for an occasion rises as the occasion comes near. Everything is
+computed in the browser from bundled data; nothing is sent anywhere.
+
+- **Field `importance`** (top level, optional), directly after `created`: an integer 0-100,
+  how useful and broadly wanted the template is all year round. It is evergreen: no time or
+  season goes into it (the occasion boost below does that), and no author gets a bonus
+  (Fable-made templates included). A template without it counts as **50**
+  (`DEFAULT_IMPORTANCE`). The validator rejects anything but an integer 0-100. It is never
+  shown: not on cards, the template page, previews, Home or exported help.
+- **Where it comes from.** A Dot scoring package scores the catalogue and delivers one TSV
+  file, UTF-8, one template per line, no header, three tab-separated columns:
+  `id<TAB>importance<TAB>occasion ids`. `id` is a template id (its file name without
+  `.json`); `importance` an integer 0-100; the third column the ids of the occasions the
+  template fits, comma-separated without spaces, possibly empty (the line then ends with
+  the second tab, or after the second column). Blank lines and lines starting with `#` are
+  skipped. `node packages/templates/tools/import-importance.mjs <file.tsv>` (`--dry-run`
+  only reports) checks the whole file before it writes anything: every id names a template,
+  no id twice, every importance an integer 0-100, every occasion id in the vocabulary
+  (Occasions); a file with any error writes nothing and names each bad line. It then sets
+  `importance` (directly after `created`) and merges the occasions into the template's
+  `occasions` (its own first, then the new ones, without repeats, at most 5; more than 5
+  is an error of that line), keeping every other byte of the file
+  (`tools/lib/json-text-edit.mjs`; a new `occasions` goes after `looks`, else `styles`, else
+  `created`). Run the catalogue build afterwards.
+- **Catalogue.** The catalogue build carries `importance` (when the file has it) and
+  `occasions` into the category metadata (`catalog/<category>.json`) and the summary
+  (`src/index.json`), so the browser orders without loading a category. The summary's
+  order stays newest first (Creation time); that is the tie order below. With every
+  template scored, `importance` adds about 24 KB Brotli to the summary (quality.md,
+  Budgets: 250 KB for `index.json` and `shelf.json` together; about 214 KB before it).
+- **Effective score** = `importance` (50 without one) + the template's **occasion boost**,
+  the largest boost of its occasions (0 without any). The Template library lists templates
+  by effective score, highest first; equal scores keep the catalogue order: newest first
+  (`created`), then file name. The "All" view, each category and category group, the
+  filters, the style picker's templates, the in-browser agent host's `templates` without a
+  query and every other list built on the library's index in the browser follow it
+  (`templateLibrary.index`, ranked once when the library loads; `TEMPLATE_INDEX` keeps the
+  catalogue order). "My language first" and a query's relevance sit on it as they sat on
+  the catalogue order. Home's strip pools (by file name) and the CLI's lists (no browser,
+  no today) keep the catalogue order.
+- **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
+  `d` be the whole days from the user's local today to the occasion's next start date:
+  - `d > L`: 0;
+  - `0 < d <= L`: `B × (1 − d/L)^1.5` (so `d = L` gives 0, half-way about 35 % of `B`);
+  - the start day itself and every further day of an occasion that lasts several days
+    (`days`, Occasions): `B`;
+  - from the day after it ends: 0 (no tail), until the next one comes within `L`.
+- **Tiers** (`tier` of each occasion, Occasions). The numbers live in one place,
+  `OCCASION_TIERS` in `packages/templates/src/importance.ts`:
+
+  | tier | occasions | `L` (days) | `B` |
+  | --- | --- | --- | --- |
+  | `major` | Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr, Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day, New Year's Eve | 42 | 40 |
+  | `normal` | the other cultural, religious, commercial and seasonal days | 14 | 25 |
+  | `minor` | UN, international, awareness, fun and science days | 7 | 12 |
+
+- **Region.** The user's region is the region subtag of the browser's language
+  (`navigator.language`: `en-CA` → `CA`), else of the interface language (`zh-TW` → `TW`),
+  else none (`userRegion`). An occasion with `regions` (Occasions) is kept only there:
+  elsewhere, and when the region is unknown, its boost is `B × 0.5` (`OUTSIDE_REGION`). An
+  occasion with `regionDates` takes, in a region it names, only that region's date series,
+  and everywhere else the series no region claims (Thanksgiving: Canada's October date in
+  `CA`, the United States' November date elsewhere; Mother's Day: Mothering Sunday in `GB`
+  and `IE`). An occasion with several dates a year and no `regionDates` (western and
+  Orthodox Easter) takes the larger boost of its dates.
+- **Deterministic.** The boost is a pure function of the occasion data, the date and the
+  region (`occasionBoost`, `rankTemplates`); tests pass their own date.
+- **Data.** The browser takes the occasions' tiers, fixed dates, lengths and regions from
+  `src/occasion-calendar.json` (written by the catalogue build from
+  `occasions/occasions.json`) and the movable dates from
+  `occasions/calendars/occasion-dates-1901-2100.json`; both are bundled with the template
+  library's index, not loaded apart.
+
+Acceptance (`packages/templates/src/importance.test.ts`): `the boost is 0 beyond the lead
+window and at its edge`, `the boost grows as the occasion comes near`, `the boost is full on
+the day and on every day of a multi-day occasion`, `the boost is 0 from the day after an
+occasion ends`, `Chinese New Year 2027 is boosted from its lunar date`, `Eid al-Fitr is
+boosted from its Umm al-Qura date`, `a regional occasion outside its region gets half the
+boost`, `Canada's Thanksgiving is October's, elsewhere November's`, `Mothering Sunday is
+Mother's Day in the United Kingdom`, `a template with several occasions takes the largest
+boost`, `the library orders by importance plus boost, ties newest first then by file
+name`, `a template without importance counts as 50`, `the region comes from the browser
+language, else the interface language`, `the occasion calendar is the vocabulary's`;
+`the validator accepts an integer importance 0-100 only`, `a template lists at most 5
+occasions` (`packages/templates/src/elements-validate.test.ts`); `the catalogue carries
+importance and occasions into the summary` (`packages/templates/src/catalog.test.ts`);
+`the import sets importance and merges occasions keeping every other byte`, `the import
+refuses unknown ids, bad importance, unknown occasions and more than 5 occasions, and
+writes nothing then` (`packages/templates/src/import-importance.test.ts`).
 
 ## Styles and looks
 
@@ -384,7 +478,37 @@ language and by its date.
   `dates` = `{ "<year>": ["MM-DD", …] }` for 2026-2030, the first day when it lasts several, two
   dates when two countries keep it on different days). `kind` is one of `un`, `international`,
   `religious`, `cultural`, `seasonal`, `awareness`, `fun`, `science`, `commercial`. A row may
-  add `"humorous": true` (see Primary and secondary below). Every
+  add `"humorous": true` (see Primary and secondary below). Every row has a `tier`, and some
+  rows add `days`, `regions` and `regionDates`; they order the Template library (owner
+  decisions, 2026-11-23; Importance and the library's order):
+  - `tier`: `major`, `normal` or `minor`. `major` is the owner's list of major days
+    (Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr,
+    Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day and
+    New Year's Eve); otherwise `kind` decides: `cultural`, `religious`, `seasonal` and
+    `commercial` are `normal`; `un`, `international`, `awareness`, `fun` and `science` are
+    `minor`. A row moves to another tier only by an owner decision.
+  - `days`: how many days the occasion lasts, counted from its date (the first day), only
+    when more than one: Chinese New Year 15 (to the Lantern Festival), Rio Carnival 5
+    (Friday to Shrove Tuesday), Eid al-Fitr 3, Eid al-Adha 4, Ramadan 30 (a 29-day
+    Ramadan's 30th day is Eid al-Fitr, boosted anyway), Passover 8, Chuseok 3, Sharad
+    Navratri 9, Diwali 3 (its date is the main day, Lakshmi Puja, followed by Govardhan Puja
+    and Bhai Dooj; Dhanteras and Choti Diwali, the two days before, fall in the lead-up),
+    Hanukkah 8, Rosh Hashanah 2, Oktoberfest 16, Songkran 3, Las Posadas 9.
+  - `regions`: ISO 3166-1 alpha-2 codes of the countries that keep a regional occasion:
+    Thanksgiving (`US`, `CA`), Chuseok (`KR`), Loy Krathong (`TH`), Enkutatash (`ET`), Rio
+    Carnival (`BR`), Apple Day (`GB`), Bonfire Night (`GB`), Mother's Day in Mexico (`MX`),
+    Children's Day in Japan and Korea (`JP`, `KR`), National Youth Day of India (`IN`) and
+    Shichi-Go-San (`JP`). Every other occasion is kept everywhere.
+  - `regionDates`: region → index of the date series (`occasion-dates-1901-2100.json`) a
+    movable occasion takes there, where countries keep it on different days: Thanksgiving
+    `{ "CA": 1 }` (the second Monday of October; series 0 is the United States' fourth
+    Thursday of November) and Mother's Day `{ "GB": 1, "IE": 1 }` (Mothering Sunday, three
+    weeks before western Easter; series 0 is the second Sunday of May). Other per-country
+    dates are added only where templates need them.
+
+  Tests: `every occasion has a tier, and the major ones are the owner's list`, `multi-day
+occasions name their length`, `regions and region dates name countries and date series`
+  (`packages/templates/src/occasions.test.ts`). Every
   calendar day, 29 February included, has exactly one occasion (the most international, best
   known, not political one; owner rules in TODO.md and `plans/366-days.md`); the movable ones
   are listed apart. `occasions/i18n/<lang>.json` (`{ "<id>": ["name", "search term", …] }`)
@@ -403,10 +527,11 @@ language and by its date.
   rules, verified day by day against the Hong Kong Observatory tables, whose files are not
   shipped), the official Umm al-Qura calendar 1356-1500 AH, 1937-2077
   (`hijri-umalqura-1356-1500.json`, from the KACST converter; no Hijri dates outside it), and
-  the dates of 35 occasions (`occasion-dates-1901-2100.json`): 28 in every year
+  the dates of 36 occasions (`occasion-dates-1901-2100.json`): 29 in every year
   1901-2100 (the Chinese festivals, Qingming and the solstices, the Islamic and Jewish feasts,
-  Easter western and orthodox, Thanksgiving of the United States and Canada and the weekday
-  rules) and seven from official lists and their calendars, each only in the years that can
+  Easter western and orthodox, Thanksgiving of the United States and Canada, Mother's Day
+  of the United States and of the United Kingdom, Cyber Monday (the Monday after the United
+  States' Thanksgiving, added 2026-11-23) and the weekday rules) and seven from official lists and their calendars, each only in the years that can
   be established reliably (owner rule, 2026-11-01: accuracy before coverage; a year without a
   date is `_`, so an occasion's first year is its "since"): Holi, Diwali (Lakshmi Puja),
   Sharad Navratri (Ghatasthapana) and Makar Sankranti 1901-2100 from a drik panchang for New
@@ -433,8 +558,8 @@ matches its vectors both ways and has no dates outside 1356-1500`, `the movable 
 dates match their vectors and the vocabulary`, `the solar terms match their vectors and no other
 day is a term day`, `the seven occasions from official lists start in
 their first year and leave doubtful years out` (`src/calendars/calendars.test.ts`).
-- **Templates.** `occasions` (after `looks`) lists 0-2 ids; the validator accepts only ids of
-  the vocabulary. A template made for an occasion lists it; an existing template that fully
+- **Templates.** `occasions` (after `looks`) lists 0-5 ids (owner decision, 2026-11-23; it
+  was 0-2); the validator accepts only ids of the vocabulary. A template made for an occasion lists it; an existing template that fully
   fits an occasion gets it too instead of a new template.
 - **Primary and secondary** (owner decisions, 2026-10-29). Every occasion has one primary
   website: a mainstream style that most people would expect for that day, fitting its theme

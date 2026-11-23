@@ -153,6 +153,13 @@ export function validateTemplate(t, fname, cat, notes = []) {
   // template-semantics.md, Creation time
   const created = createdProblem(t.created)
   if (created) errors.push(created)
+  // template-semantics.md, Importance and the library's order
+  const importance = t.importance
+  if (
+    importance !== undefined &&
+    !(Number.isInteger(importance) && importance >= 0 && importance <= 100)
+  )
+    errors.push(`importance must be an integer 0-100, not ${JSON.stringify(importance)}`)
   if (typeof t.name !== 'string' || t.name.length < 3) errors.push('name required')
   if (!cat.CATEGORIES.has(t.category)) errors.push(`unknown category "${t.category}"`)
   if (t.author !== undefined && (typeof t.author !== 'string' || t.author.length < 2))
@@ -197,12 +204,14 @@ export function validateTemplate(t, fname, cat, notes = []) {
           )
   }
   if (t.occasions !== undefined) {
-    if (!Array.isArray(t.occasions) || t.occasions.length > 2)
-      errors.push('occasions must be an array of 0-2 occasion ids')
+    // 0-5 (owner decision, 2026-11-23)
+    if (!Array.isArray(t.occasions) || t.occasions.length > 5)
+      errors.push('occasions must be an array of 0-5 occasion ids')
     else
-      for (const id of t.occasions)
+      for (const [i, id] of t.occasions.entries())
         if (!cat.OCCASIONS?.has(id))
           errors.push(`unknown occasion "${id}": use an id from occasions/occasions.json`)
+        else if (t.occasions.indexOf(id) !== i) errors.push(`occasion "${id}" twice`)
   }
   errors.push(...usesProblems(t.uses, cat.USES))
   // every template has at least one use (owner decision, 2026-11-02); [] stays valid but is a warning

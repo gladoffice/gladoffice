@@ -1052,11 +1052,12 @@ with Video on`, `See all counts the gallery's templates with Video off`
   "See all" opens the gallery, which has search, category, size,
   model, Style and Looks filters; it has no language, photo or colour filter (colour: owner
   decision, 2026-10-31: removed; every template can be recoloured), and templates
-  in the interface language come first. Without a query the gallery lists templates newest
-  first (owner decision, 2026-10-29): the catalogue's order, by each template's `created`
-  time, ties by file name (template-semantics.md, Creation time); "My language first" moves
+  in the interface language come first. Without a query the gallery lists templates by
+  effective score, importance plus the boost of a coming occasion, highest first, equal
+  scores newest first by `created`, then by file name (owner decisions, 2026-10-29 and
+  2026-11-23; template-semantics.md, Importance and the library's order); "My language first" moves
   the interface language's templates ahead without changing the order within each group,
-  and a query orders by relevance. The creation time is never shown. Acceptance: `the
+  and a query orders by relevance. Neither the creation time nor the importance is shown. Acceptance: `the
 gallery keeps the catalogue order with the interface language first`
   (`packages/artboard/src/gallery/filters.test.ts`), `the catalogue lists templates newest
 first, ties by file name` (`packages/templates/src/catalog.test.ts`). The gallery adds cards in pages of 48 as it scrolls, and a card

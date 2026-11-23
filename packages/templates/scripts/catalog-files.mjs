@@ -120,7 +120,15 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   mkdirSync(join(root, 'src/search'), { recursive: true })
   write(
     'index.json',
-    metas.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
+    // what the browser orders by without a category file (template-semantics.md,
+    // Importance and the library's order)
+    metas.map(({ id, category, tr, occasions, importance }) => ({
+      id,
+      category,
+      ...(tr ? { tr } : {}),
+      ...(occasions ? { occasions } : {}),
+      ...(importance !== undefined ? { importance } : {}),
+    })),
   )
   /** template id → the interface languages whose Home pool holds it */
   const shelf = new Map()

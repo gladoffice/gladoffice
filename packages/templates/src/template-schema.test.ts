@@ -38,6 +38,7 @@ const TEMPLATE_KEYS = [
   'id',
   'from',
   'created',
+  'importance',
   'name',
   'category',
   'tags',
