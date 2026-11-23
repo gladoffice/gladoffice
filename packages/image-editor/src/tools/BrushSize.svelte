@@ -5,7 +5,7 @@
    * slider field (1–300 px) whose arrow opens the slider; an empty or half-typed field
    * changes nothing.
    */
-  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import SliderField from '../editor/SliderFieldLazy.svelte'
 
   let { brush, label }: { brush: { size: number }; label: string } = $props()
 </script>

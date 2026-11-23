@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
-  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import SliderField from './SliderFieldLazy.svelte'
   import BrushSize from '../tools/BrushSize.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'

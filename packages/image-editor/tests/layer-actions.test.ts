@@ -55,7 +55,12 @@ describe('the Layers column', () => {
   it("the opacity field sets the active layer's opacity in one undo step", async () => {
     const doc = twoLayers()
     const { root } = mountEditor({ doc })
-    const field = root.querySelector<HTMLInputElement>('[data-pe-opacity-field]')!
+    // the slider field loads right after the first paint (Budgets)
+    const field = await waitFor(() => {
+      const found = root.querySelector<HTMLInputElement>('[data-pe-opacity-field]')
+      expect(found).not.toBeNull()
+      return found!
+    })
     await fireEvent.input(field, { target: { value: '40' } })
     expect(doc.layers[1]!.opacity).toBe(1)
     await fireEvent.change(field)

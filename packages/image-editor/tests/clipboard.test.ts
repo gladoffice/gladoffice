@@ -4,8 +4,8 @@
 // clipboard's picture as a new layer; Ctrl/⌘+C and Ctrl/⌘+X put the selected pixels on it.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { noteCopy, pasteBox, selectedPixels } from '../src/clipboard'
-import { reveal } from '../src/view'
+import { noteCopy, selectedPixels } from '../src/clipboard'
+import { pasteBox, reveal } from '../src/paste'
 import { at, boxMask, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size

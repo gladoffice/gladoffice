@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import SliderField from './SliderFieldLazy.svelte'
   import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Lock, LockOpen, Merge, Plus, RectangleCircle, Sparkles, Trash2 } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'

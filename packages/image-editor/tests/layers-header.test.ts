@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Layers header row and rows (docs/spec/image-editor.md, Look › Layers): the blend select
 // and the opacity slider field above the list, a thumbnail in each row.
-import { fireEvent } from '@testing-library/svelte'
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { mountEditor, solid, stubBrowser } from './harness'
@@ -19,8 +19,12 @@ function twoLayers(): PictureDoc {
   return doc
 }
 
-it('the layers header row has the blend select without a label and the opacity field', () => {
+/** the slider field loads right after the first paint (Budgets): wait for it */
+const fieldIn = (root: Element) => waitFor(() => expect(root.querySelector('[data-pe-opacity-field]')).not.toBeNull())
+
+it('the layers header row has the blend select without a label and the opacity field', async () => {
   const { $, root } = mountEditor({ doc: twoLayers() })
+  await fieldIn(root)
   const head = $('[data-pe-layers-head]')!
   const list = root.querySelector('.pe-layers ul')!
   // above the list, under the title
@@ -40,7 +44,8 @@ it('the layers header row has the blend select without a label and the opacity f
 
 it('a drag of the opacity slider is one undo step', async () => {
   const doc = twoLayers()
-  const { $ } = mountEditor({ doc })
+  const { $, root } = mountEditor({ doc })
+  await fieldIn(root)
   const steps = doc.history.steps.length
   await fireEvent.click($('[data-pe-layers-head] .gladoffice-slider-arrow')!)
   const slider = document.querySelector<HTMLInputElement>('[data-pe-opacity-slider]')!

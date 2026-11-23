@@ -2200,6 +2200,11 @@ The other new tools are small pixel loops and load with the editor. The spot hea
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
 open or the initial shell; the build prints each one's size.
+The owner round of 2026-11-23 keeps the first open under its cap the same way: the shared
+slider field of the options bar's brush row, the brush size and the Layers header loads right
+after the first paint (`src/editor/SliderFieldLazy.svelte`, `lazyPart`; the field draws when
+it arrives), and where a pasted picture lands and the view that shows it load on the first
+paste (`src/paste.ts`); the Copy's place stays with the tab (`src/clipboard.ts`).
 
 ## Acceptance (test names)
 

@@ -5,12 +5,10 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
-import { noteCopy, pasteBox, pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
+import { noteCopy, pictureIn, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
 import { blank, fitInto, type Pixels } from '../pixels'
 import { bounds, clearSelected } from '../selection'
 import type { Turn } from '../size/turn'
-import { contentBox } from '../transform'
-import { reveal } from '../view'
 import { draw } from './canvas'
 import { finishPending } from './commands'
 import type { EditorState } from './state.svelte'
@@ -152,25 +150,12 @@ export async function addPicture(ed: EditorState) {
 export const newLayer = (ed: EditorState) => ed.doc.addLayer(blank(ed.doc.width, ed.doc.height), ed.t('layerName', { n: ed.doc.layers.length + 1 }))
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
-/**
- * The picture as a new layer, one step: a copy of this editor's where it was copied from (or
- * centred on another picture's canvas when it does not fit there), any other picture centred
- * on the selection's bounds or the canvas; the view then shows it (Where it lands, After a paste)
- */
+/** the picture as a new layer where it lands, the view then showing it (src/paste.ts, loaded on the first paste) */
 async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
-  const { doc } = ed
-  const { decode } = await import('../codec')
-  let picture: Pixels
-  try {
-    picture = (await decode(blob)).pixels
-  } catch {
-    ed.notice = ed.t('cannotOpen')
-    return
-  }
-  const box = pasteBox(doc, picture.width, picture.height, inPlace) ?? (doc.selection && bounds(doc.selection, doc.width, doc.height))
-  const layer = doc.addLayer(placeAt(picture, doc.width, doc.height, box), ed.t('layerName', { n: doc.layers.length + 1 }), 'paste')
-  const shown = contentBox(layer.pixels)
-  if (shown && ed.vw && ed.vh) ed.view = reveal(ed.view, shown, ed.vw, ed.vh)
+  const { pastePicture: paste } = await import('../paste')
+  const view = await paste(ed.doc, blob, ed.t('layerName', { n: ed.doc.layers.length + 1 }), ed.view, ed.vw, ed.vh, inPlace)
+  if (view) ed.view = view
+  else ed.notice = ed.t('cannotOpen')
 }
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
 /** the one picture file of a drop; null when it holds anything else, which the shell opens */
