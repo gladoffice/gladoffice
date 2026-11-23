@@ -7,16 +7,12 @@ export {
   MAX_SECTIONS,
   MAX_TRACKS,
   MusicFileError,
-  gladmusicJsonSchema,
   parseMusicFile,
-  requiredSchema,
-  schema2Path,
-  schema3Path,
-  schema4Path,
   serialize,
   serializeText,
   validateReferences,
 } from './file'
+export { readMusicText, writeMusicText } from './file-text'
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,

@@ -226,7 +226,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   if (!bars.length) throw new Error('MusicXML: score has no measures')
   const doc: MusicDoc = {
     format: 'gladmusic',
-    schema: 2,
+    schema: 1,
     meta: { title, ...(composer ? { composer } : {}) },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,

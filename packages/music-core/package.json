@@ -19,12 +19,12 @@
     "./score-text": "./src/score-text.ts",
     "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
-    "./synth/prng": "./src/synth/prng.ts"
+    "./synth/prng": "./src/synth/prng.ts",
+    "./file-text": "./src/file-text.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "schema": "bun scripts/write-schema.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@gladoffice/platform": "*",
