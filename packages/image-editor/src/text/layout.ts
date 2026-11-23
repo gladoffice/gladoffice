@@ -17,7 +17,7 @@ export interface Metrics {
 /** a piece's width and its font's ascent and descent */
 export type Measure = (text: string, style: RunStyle) => Metrics
 
-export interface Piece {
+interface Piece {
   text: string
   style: RunStyle
   /** where it starts and its baseline, in picture pixels */
@@ -25,7 +25,7 @@ export interface Piece {
   baseline: number
   width: number
 }
-export interface Line {
+interface Line {
   top: number
   baseline: number
   bottom: number

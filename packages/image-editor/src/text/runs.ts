@@ -26,7 +26,7 @@ export type MixedStyle = { [K in keyof RunStyle]: RunStyle[K] | undefined }
 const FIELDS = ['font', 'size', 'bold', 'italic', 'underline', 'color'] as const
 
 /** a text source's base style (`TextSpec`'s own fields; italic and underline default to off) */
-export interface Styled {
+interface Styled {
   font: string
   size: number
   bold: boolean
@@ -47,7 +47,7 @@ export const baseStyle = (s: Styled): RunStyle => ({
 export const runsOf = (s: Styled & { value: string; runs?: readonly Run[] }): Run[] =>
   s.runs?.length ? s.runs.map((r) => ({ text: r.text, style: { ...r.style } })) : normalize([{ text: s.value, style: baseStyle(s) }])
 
-export const sameStyle = (a: RunStyle, b: RunStyle): boolean => FIELDS.every((k) => a[k] === b[k])
+const sameStyle = (a: RunStyle, b: RunStyle): boolean => FIELDS.every((k) => a[k] === b[k])
 
 /** the plain text of runs */
 export const plain = (runs: readonly Run[]): string => runs.map((r) => r.text).join('')
