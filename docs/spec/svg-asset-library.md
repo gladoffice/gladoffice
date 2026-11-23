@@ -1390,7 +1390,10 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   provenance (`delivered`). Current waivers: `people-peep-mask-standing-5-open-peeps` (owner,
   2026-11-22: the hand-on-hip pose keeps its near arm and hand out of the "hands down" setup
   range, `[setup]` upper-arm-r and hand-r, and the knee's ink ring stays, `[hem-on-joint]`
-  shin-r).
+  shin-r) and `people-peep-sitting-15-open-peeps` (RG2-D03e, pending owner confirmation:
+  `[size]`, 41,899 B against the 40,960 B warning line, under the 81,920 B limit; the restored
+  palette adds 7 colour patches and 3 swatches, and the bone groups stay separate for the
+  converter).
 - **Parts libraries** (RG2-D04's `parts/`, 86 atoms of the Kenney Shape mascots): not imported;
   the import takes complete assets only, and a parts library waits for a spec decision.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
