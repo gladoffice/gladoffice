@@ -3,7 +3,8 @@
 // saves (docs/spec/image-editor.md, Formats and Full picture editor → Layer model). Blend
 // modes, masks, groups and adjustment layers are kept both ways; an adjustment layer goes
 // as ag-psd has it (`LayerData.psd`), turned into ours on the page; of the layer effects, the
-// four of our layer styles are kept (psd-effects.ts).
+// four of our layer styles are kept (psd-effects.ts); shape layers are vector shape layers
+// (psd-shape.ts).
 import {
   initializeCanvas,
   readPsd,
@@ -15,6 +16,7 @@ import {
 import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
+import { shapeFromPsd, shapeToPsd } from './psd-shape'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
 initializeCanvas(
@@ -127,11 +129,14 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
         data.kind = 'adjustment'
         data.psd = layer.adjustment
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
-      } else if (layer.imageData) {
-        data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
+      } else if (layer.imageData || layer.vectorMask) {
+        if (layer.imageData) data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
         const style = styleFromPsd(layer.effects)
         if (style) data.style = style
+        // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
+        shapeFromPsd(layer, data, width, height)
+        if (!data.pixels.width) continue
       } else continue
       layers.push(data)
     }
@@ -173,6 +178,7 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       } else {
         Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
         if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
+        if (layer.shape) Object.assign(out, shapeToPsd(layer.shape))
       }
     }
     if (layer.mask)

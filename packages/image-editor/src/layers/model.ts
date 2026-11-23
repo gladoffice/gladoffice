@@ -397,4 +397,6 @@ const model: FullModel = {
 /** the document composites and changes its layers through the layer model from now on */
 export function install(doc: PictureDoc): void {
   doc.full = model
+  // a document with shape layers (a PSD) moves and transforms their geometry (Shape layers)
+  if (doc.layers.some((l) => l.shape)) void import('../shape/layer')
 }

@@ -27,10 +27,11 @@ export function fitLayersToEditor<L extends { pixels: Pixels; mask?: { pixels: P
   return {
     width: w,
     height: h,
-    layers: layers.map((l) => ({
-      ...l,
-      pixels: fit(l.pixels),
-      ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
-    })),
+    layers: layers.map((l) => {
+      const fitted = { ...l, pixels: fit(l.pixels), ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}) }
+      // a shape's geometry is not scaled with it: a scaled-down shape layer opens as pixels
+      if (k < 1) delete (fitted as { shape?: unknown }).shape
+      return fitted
+    }),
   }
 }

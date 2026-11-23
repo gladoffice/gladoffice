@@ -5,14 +5,14 @@
 import type { Color, LayerEffectsInfo, UnitsValue } from 'ag-psd'
 import type { LayerStyle } from '../pixels'
 
-const px = (value: number): UnitsValue => ({ units: 'Pixels', value })
+export const px = (value: number): UnitsValue => ({ units: 'Pixels', value })
 const num = (v: UnitsValue | undefined, fallback: number) => (v && Number.isFinite(v.value) ? v.value : fallback)
 const pct = (v: number | undefined, fallback: number) => Math.round((v ?? fallback / 100) * 100)
 
-function toColor(hex: string): Color {
+export function toColor(hex: string): Color {
   return { r: parseInt(hex.slice(1, 3), 16), g: parseInt(hex.slice(3, 5), 16), b: parseInt(hex.slice(5, 7), 16) }
 }
-function fromColor(c: Color | undefined, fallback: string): string {
+export function fromColor(c: Color | undefined, fallback: string): string {
   if (!c) return fallback
   const v = c as Partial<Record<'r' | 'g' | 'b' | 'fr' | 'fg' | 'fb', number>>
   const ch = (a: 'r' | 'g' | 'b') => {

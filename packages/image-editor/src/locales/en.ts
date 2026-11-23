@@ -469,4 +469,9 @@ export const en = {
   yellow: 'Yellow',
   black: 'Black',
   absolute: 'Absolute',
+  // shape layers (Layer model › Shape layers): the menu bar's Layer menu, and history step names
+  layerMenu: 'Layer',
+  rasterizeLayer: 'Rasterize layer',
+  editShape: 'Edit shape',
+  makeShape: 'Make shape',
 }
