@@ -5,6 +5,7 @@
 // instead of the parser's "end of central directory not found".
 import { closeSync, openSync, readSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
+import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
@@ -37,9 +38,15 @@ function head(path: string, length: number): Buffer {
 }
 
 const MAIN_TYPE: [RegExp, OfficeFamily][] = [
-  [/wordprocessingml\.(document|template)\.main|ms-word\.(document|template)\.macroEnabled/i, 'docx'],
+  [
+    /wordprocessingml\.(document|template)\.main|ms-word\.(document|template)\.macroEnabled/i,
+    'docx',
+  ],
   [/spreadsheetml\.(sheet|template)\.main|ms-excel\.(sheet|template)\.macroEnabled/i, 'xlsx'],
-  [/presentationml\.(presentation|slideshow|template)\.main|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled/i, 'pptx'],
+  [
+    /presentationml\.(presentation|slideshow|template)\.main|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled/i,
+    'pptx',
+  ],
 ]
 
 /**
@@ -75,6 +82,11 @@ function mainPartByRelationship(
 function sniffOffice(path: string): { family: OfficeFamily } | { problem: string } {
   if (statSync(path).size === 0) return { problem: 'is empty (0 bytes)' }
   const start = head(path, 512)
+  if (isGladPackage(start))
+    return {
+      problem:
+        'is a GladOffice design (.glad), not an Office document; read it with `gladoffice design read`',
+    }
   if (start[0] === 0x50 && start[1] === 0x4b) {
     const dir = readZipDirectory(path)
     if (!dir)
@@ -109,12 +121,15 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
 }
 
 /**
- * The kind a file's bytes say when they are an Office package or a PDF, else undefined
- * (text, or anything else). `info` describes a .docx saved as .txt as the docx it is.
+ * The kind a file's bytes say when they are an Office package, a PDF or a `.glad` package,
+ * else undefined (text, or anything else). `info` describes a .docx saved as .txt as the
+ * docx it is.
  */
-export function sniffFormat(path: string): OfficeFamily | 'pdf' | undefined {
+export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undefined {
   if (statSync(path).size === 0) return undefined
-  if (head(path, 5).toString('latin1') === '%PDF-') return 'pdf'
+  const start = head(path, 512)
+  if (start.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf'
+  if (isGladPackage(start)) return 'glad'
   const found = sniffOffice(path)
   return 'family' in found ? found.family : undefined
 }

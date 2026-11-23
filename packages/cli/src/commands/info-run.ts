@@ -19,10 +19,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx, 'any')
   const named = extension(path)
   // a file whose bytes say another kind (a .docx saved as .txt) is described as what it is
-  const sniffed = FAMILY[named] || named === 'pdf' ? undefined : sniffFormat(path)
+  const sniffed =
+    FAMILY[named] || named === 'pdf' || named === 'glad' ? undefined : sniffFormat(path)
   const ext = sniffed ?? named
   // the package limits of the kind it is, which its extension did not apply
-  if (sniffed && sniffed !== 'pdf') assertPackageWithinLimits(path, sniffed)
+  if (sniffed && sniffed !== 'pdf' && sniffed !== 'glad') assertPackageWithinLimits(path, sniffed)
   const stat = statSync(path)
   const base = {
     path,
@@ -180,7 +181,7 @@ async function describeMusic(path: string): Promise<Description> {
 
 async function describeGlad(path: string): Promise<Description> {
   const { parseDesign } = await import('../formats/design')
-  const doc = parseDesign(new TextDecoder().decode(readInput(path)), path)
+  const doc = await parseDesign(readInput(path), path)
   return {
     headline: `${doc.kind ?? 'design'} "${doc.name}", ${doc.width}×${doc.height} px, ${doc.pages.length} page(s)`,
     fields: {

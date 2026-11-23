@@ -12,7 +12,7 @@ import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
-import { run, tempDir, writeMinimalPdf } from './helpers'
+import { readGladFile, run, tempDir, writeMinimalPdf } from './helpers'
 import { injectRecipes } from './scene-helpers'
 
 // every apply domain, the 3D one included (docs/spec/scene3d.md, Feature switch)
@@ -99,7 +99,7 @@ const CASES: Case[] = [
     make: (dir) => made(['design', 'create', '--blank', '794x1123'], dir, 'd.glad'),
     good: (mark) => ({ op: 'addElement', page: 0, element: { type: 'text', text: mark } }),
     bad: { op: 'addElement', page: 9, element: { type: 'text', text: 'nope' } },
-    seen: fileText,
+    seen: async (file) => JSON.stringify(await readGladFile(file)),
   },
   {
     domain: 'text',

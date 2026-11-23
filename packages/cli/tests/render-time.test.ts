@@ -13,10 +13,10 @@ import type {
 } from '@gladoffice/artboard/types'
 import { findBrowser } from '../src/formats/diagrams'
 import { serializeDesign } from '../src/formats/design'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 /** a 600 × 300 white video scene with one big black text playing `animation` */
-function video(text: string, animation: ElementAnimation): string {
+async function video(text: string, animation: ElementAnimation): Promise<string> {
   const doc: ArtboardDocument = { ...createDocument({ width: 600, height: 300 }), kind: 'video' }
   const scene = doc.pages[0]!
   scene.advanceAfter = 3000
@@ -25,7 +25,7 @@ function video(text: string, animation: ElementAnimation): string {
   scene.elements = [Object.assign(el, { color: '#000000', animation })]
   const dir = tempDir()
   const file = join(dir, 'motion.glad')
-  writeFileSync(file, serializeDesign(doc))
+  writeFileSync(file, await serializeDesign(doc))
   return file
 }
 
@@ -51,7 +51,7 @@ const step = (effect: AnimationEffect, over: Partial<ElementAnimation> = {}): El
 
 describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
   it('render --time draws text segments mid-rise', async () => {
-    const file = video('Hm', step('text-rise', { split: 'line', delay: 300 }))
+    const file = await video('Hm', step('text-rise', { split: 'line', delay: 300 }))
     const end = await ink(file, 2000)
     expect(end).toBeGreaterThan(1000)
     // before the step: nothing; half-way: the line partly risen inside its clip
@@ -62,7 +62,7 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
   }, 180_000)
 
   it("render --time draws a count-up's number at that time", async () => {
-    const file = video('100', step('count-up'))
+    const file = await video('100', step('count-up'))
     const end = await ink(file, 2000)
     // 900 ms into 1200 the number reads 75, two figures where the end has three
     const mid = await ink(file, 900)
@@ -70,16 +70,16 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
   }, 180_000)
 
   it('render --time shows nothing of a decode before its step starts', async () => {
-    const file = video('Oslo', step('decode', { delay: 600, duration: 800 }))
+    const file = await video('Oslo', step('decode', { delay: 600, duration: 800 }))
     expect(await ink(file, 400)).toBe(0)
     expect(await ink(file, 2000)).toBeGreaterThan(1000)
   }, 180_000)
 
   it('render --time draws the film look over the frame', async () => {
     // a white scene, darkened by the grade and its corners by the vignette (film-post.md, 11.3)
-    const file = video('', step('fade'))
-    const doc = JSON.parse(readFileSync(file, 'utf8'))
-    writeFileSync(file, JSON.stringify({ ...doc, film: { brightness: 0.5, vignette: 1 } }))
+    const file = await video('', step('fade'))
+    const doc = await readGladFile(file)
+    await writeGladFile(file, { ...doc, film: { brightness: 0.5, vignette: 1 } })
     const r = await run(['render', file, '--out', tempDir(), '--time', '2000', '--json'])
     expect(r.code, r.stdout).toBe(0)
     const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
@@ -92,8 +92,8 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
 
   it('render --time draws a light field at its clock, as the export does', async () => {
     // a ribbon growing from a point (docs/spec/video.md, 14): its light at 0.1 s and at 1.5 s
-    const file = video('', step('fade'))
-    const doc = JSON.parse(readFileSync(file, 'utf8')) as ArtboardDocument
+    const file = await video('', step('fade'))
+    const doc = (await readGladFile(file)) as ArtboardDocument
     const scene = doc.pages[0]!
     scene.background = '#000000'
     scene.elements = [
@@ -117,7 +117,7 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
         },
       } as ArtboardDocument['pages'][number]['elements'][number],
     ]
-    writeFileSync(file, JSON.stringify(doc))
+    await writeGladFile(file, doc)
     const lit = async (time: number) => {
       const r = await run(['render', file, '--out', tempDir(), '--time', String(time), '--json'])
       expect(r.code, r.stdout).toBe(0)

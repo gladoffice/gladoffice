@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladoffice/artboard/types'
-import { parseGladOfficeFile, serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import {
   applyDesignOps,
@@ -31,8 +31,8 @@ import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * GladOffice designs (`.glad`, the artboard JSON project the Design, Website & App
- * and Slides editors save): read, edit with a small op set, validate with
+ * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
+ * Video editors save: docs/spec/editors/design.md, The .glad file): read, edit with a small op set, validate with
  * the template validator CI runs (packages/templates/scripts/validate-core.mjs)
  * and create from a template or a blank size. The document model, factory, parser
  * and the op catalog are the editor's own (packages/artboard/src, DOM-free modules;
@@ -48,25 +48,35 @@ export type { ElementSummary, PageSummary }
 
 // ── files ──────────────────────────────────────────────────────────────
 
-export function parseDesign(text: string, file: string): ArtboardDocument {
+/**
+ * a `.glad` file's bytes as the document; a file that is not one is a CliError, and one made
+ * by a newer GladOffice keeps the reader's own sentence (design.md, Forward safety)
+ */
+export async function parseDesign(bytes: Uint8Array, file: string): Promise<ArtboardDocument> {
   try {
-    return parseGladOfficeFile(text)
+    return await readGlad(bytes)
   } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    const invalid = /^Not a valid \.glad design file: /
     throw new CliError(
       EXIT.file,
-      `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
+      invalid.test(message)
+        ? `${file} is not a valid .glad design: ${message.replace(invalid, '')}`
+        : message,
       undefined,
       {
         reason: 'invalid_file',
-        suggestion: 'run `gladoffice design check <file>` for the details',
+        suggestion: invalid.test(message)
+          ? 'run `gladoffice design check <file>` for the details'
+          : 'update GladOffice (the CLI and the MCP server) to read this file',
       },
     )
   }
 }
 
-/** the design as a file, stamped as edited now (the editor stamps its own edits) */
-export function serializeDesign(doc: ArtboardDocument): string {
-  return serializeDoc({ ...doc, updatedAt: Date.now() })
+/** the design as a `.glad` file, stamped as edited now (the editor stamps its own edits) */
+export function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
+  return writeGlad({ ...doc, updatedAt: Date.now() })
 }
 
 // ── validation ─────────────────────────────────────────────────────────
