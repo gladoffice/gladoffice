@@ -713,9 +713,10 @@ describe.skipIf(!built)("today's style in the build", () => {
     expect(gzipSync(head).length).toBeLessThan(4096)
     // one stylesheet per occasion, in one folder named by their content
     const sheets = files.filter((f) => /^t\/[0-9a-f]{10}\/[a-z0-9-]+\.css$/.test(f))
-    // under its id, and a fixed date's under its MMDD too
+    // under its id, with one MMDD sheet per fixed date
     expect(sheets.length).toBe(
-      data!.today.occasions.length + data!.today.occasions.filter((o) => o.date).length,
+      data!.today.occasions.length +
+        new Set(data!.today.occasions.flatMap((o) => (o.date ? [o.date] : []))).size,
     )
     expect(head).toContain(`/styles/${sheets[0]!.slice(0, 13)}`)
     for (const sheet of sheets.slice(0, 20)) {

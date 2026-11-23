@@ -52,9 +52,12 @@ export function buildToday(
   }
   const folder = hashOf([...sheets].map(([id, css]) => `${id}\n${css}`).join('\n'))
   for (const [id, css] of sheets) files.set(`${folder}/${id}.css`, css)
-  // a fixed date's sheet under its MMDD too, so the head needs no table of fixed days
-  for (const occasion of occasions)
-    if (occasion.date) files.set(`${folder}/${occasion.date.replace('-', '')}.css`, sheets.get(occasion.id)!)
+  // The first fixed-date occasion supplies that day's default theme.
+  for (const occasion of occasions) {
+    if (!occasion.date) continue
+    const path = `${folder}/${occasion.date.replace('-', '')}.css`
+    if (!files.has(path)) files.set(path, sheets.get(occasion.id)!)
+  }
   const head = todayHead({
     b: site(`t/${folder}/`),
     m: movableDays(

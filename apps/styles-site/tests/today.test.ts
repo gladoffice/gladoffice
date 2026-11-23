@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrast } from '@gladoffice/stylepick/core/color'
+import { occasionsOn, type CalendarData } from '../src/lib/day-card'
+import { buildToday } from '../src/lib/today-build'
+import { SITE_LANGS, type SiteData } from '../src/lib/types'
 import {
   CHOICE_KEY,
   FIRST_DATE_ONLY,
@@ -116,6 +119,65 @@ describe("today's occasion", () => {
       day: '2026-04-05',
     })
     expect(pickToday(T, now, '?today=soon')).toMatchObject({ key: '0114', day: '2026-01-14' })
+  })
+
+  it('choosing a regional occasion opens its theme while the shared date uses its default', () => {
+    const names = (name: string) =>
+      Object.fromEntries(SITE_LANGS.map((lang) => [lang, name])) as Record<
+        (typeof SITE_LANGS)[number],
+        string
+      >
+    const today: SiteData['today'] = {
+      themes: [
+        {
+          light: {},
+          dark: {},
+          display: { family: 'Inter', weight: 700 },
+          body: { family: 'Inter', weight: 400 },
+          radius: 8,
+          control: 8,
+          line: 1,
+          shape: 'soft',
+        },
+      ],
+      occasions: [
+        {
+          id: 'world-sickle-cell-day',
+          template: 'website-default',
+          theme: 0,
+          date: '06-19',
+          names: names('World Sickle Cell Day'),
+        },
+        {
+          id: 'juneteenth',
+          template: 'website-regional',
+          theme: 0,
+          date: '06-19',
+          names: names('Juneteenth'),
+        },
+      ],
+      movable: { easter: { '2026': ['04-05'] } },
+      tables: {} as SiteData['today']['tables'],
+    }
+    const { files } = buildToday(
+      { today, fonts: {} },
+      { pageStyles: [], thumbUrl: '/thumb/__ID__.webp', years: [2026, 2027] },
+    )
+    const calendar = JSON.parse(
+      [...files].find(([path]) => path.startsWith('calendar-en-'))![1],
+    ) as CalendarData
+    expect(occasionsOn(calendar, '2026-06-19').map((i) => calendar.o[i]![1])).toEqual([
+      'World Sickle Cell Day',
+      'Juneteenth',
+    ])
+
+    const now = local(2026, 6, 19)
+    const sheetFor = (query: string) => {
+      const key = pickToday({ b: '', m: {} }, now, query).key
+      return [...files].find(([path]) => path.endsWith(`/${key}.css`))?.[1]
+    }
+    expect(sheetFor('')).toContain('--today-template:"website-default"')
+    expect(sheetFor('?occasion=juneteenth')).toContain('--today-template:"website-regional"')
   })
 
   it('the address wins over the stored choice, which wins over today, and none is the default look', () => {
