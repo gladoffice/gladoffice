@@ -2,6 +2,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { decodeSummary } from '@gladoffice/templates/summary-core'
 import {
   closeActive,
   dropFile,
@@ -553,9 +554,9 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
 })
 
 test('a template link opens its preview', async ({ page }) => {
-  const [summary] = JSON.parse(
-    await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
-  ) as { id: string }[]
+  const [summary] = decodeSummary(
+    JSON.parse(await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
+  )
   const first = JSON.parse(
     await readFile(resolve(repoRoot, `packages/templates/templates/${summary!.id}.json`), 'utf8'),
   ) as { id: string; name: string }

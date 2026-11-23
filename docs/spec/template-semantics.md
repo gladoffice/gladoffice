@@ -257,8 +257,10 @@ computed in the browser from bundled data; nothing is sent anywhere.
   `occasions` into the category metadata (`catalog/<category>.json`) and the summary
   (`src/index.json`), so the browser orders without loading a category. The summary's
   order stays newest first (Creation time); that is the tie order below. With every
-  template scored, `importance` adds about 24 KB Brotli to the summary (quality.md,
-  Budgets: 250 KB for `index.json` and `shelf.json` together; about 214 KB before it).
+  template scored, `importance` added about 24 KB Brotli to the summary (quality.md,
+  Budgets: 250 KB for `index.json` and `shelf.json` together; about 214 KB before it, 248.5
+  KiB after); since 2026-11-23 both files are stored in columns (architecture.md, Templates
+  › Summary format), where `importance` is one array of about 10 KB.
 - **Effective score** = `importance` (50 without one) + the template's **occasion boost**,
   the largest boost of its occasions (0 without any). The Template library lists templates
   by effective score, highest first; equal scores keep the catalogue order: newest first

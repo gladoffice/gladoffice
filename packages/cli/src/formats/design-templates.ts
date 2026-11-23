@@ -36,6 +36,7 @@ import {
   takeTemplate,
 } from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
+import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
 import { designFromTemplate, type LoadedTemplate } from './design'
@@ -58,7 +59,8 @@ function library(): TemplateCatalog {
     const src = join(libraryDir(), '..', 'src')
     const lexicons = new Map<string, Record<string, string[]>>()
     catalogue = {
-      index: readJson(join(src, 'index.json')),
+      // the summary is stored in columns (architecture.md, Templates › Summary format)
+      index: decodeSummary(readJson<Columns>(join(src, 'index.json'))),
       loadCategory: async (category) => readJson(join(src, 'catalog', `${category}.json`)),
       loadSearchResources: async (category) => ({
         ...readJson<object>(join(src, 'search', `${category}.json`)),

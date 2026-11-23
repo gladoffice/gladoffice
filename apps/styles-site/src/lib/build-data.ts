@@ -21,6 +21,7 @@ import { browseData } from '@gladoffice/stylepick/tools/picker/data'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
 import { occasionDates, type OccasionData } from '@gladoffice/templates/calendars/occasion-dates'
+import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { toTraditional } from '../../../../tools/zh-tw.mjs'
 import { SITE_ROOT, STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
 import { previewLangs } from './preview.mjs'
@@ -157,10 +158,9 @@ export async function buildSiteData(): Promise<SiteData> {
     }
     return names
   }
-  // the catalogue's order: src/index.json lists the templates newest first
-  const catalogueAt = new Map(
-    (readIf<{ id: string }[]>(join(TEMPLATES, 'src', 'index.json')) ?? []).map((t, i) => [t.id, i]),
-  )
+  // the catalogue's order: src/index.json lists the templates newest first, in columns
+  const summary = readIf<Columns>(join(TEMPLATES, 'src', 'index.json'))
+  const catalogueAt = new Map((summary ? decodeSummary(summary) : []).map((t, i) => [t.id, i]))
   const templates: SiteData['templates'] = {}
   for (const t of catalog) {
     const names: Partial<Record<SiteLang, string>> = {}
