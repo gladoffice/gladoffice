@@ -385,7 +385,11 @@ fallback in both themes`
   are white on every editor's tile, even where white falls below 3:1 on the base (Design 1.85:1,
   Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
-  editor reports its kind, `EditorContext.onDocKind`). Tests
+  editor reports its kind, `EditorContext.onDocKind`). Before the editor runs (routing, a
+  tab's first tile, a Recent file) the kind comes from the `.glad` package's stored `kind`
+  entry, read without unzipping (`gladKind`, `@gladoffice/platform/zip-head`;
+  editors/design.md, The .glad file); Batch convert reads a package without one
+  (`gladExportKind`, async). Tests
   (`apps/web/tests/kind-colours.test.ts`): `text on every kind accent and its hover
 reaches 4.5:1 in both themes`, `every kind accent reads as text on the surfaces in both
 themes`, `tile glyphs are white on every tile`, `AI controls: text on the violet and
@@ -2237,8 +2241,7 @@ never shows a download bar`.
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text: UTF-8 with no NUL byte
     anywhere, or UTF-16 with a BOM) may take any name,
-    except RTF, which stays a document, and a design (`.glad`, JSON text), which stays
-    a design. Tests:
+    except RTF, which stays a document, and a design (`.glad`), which stays a design. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`
     - `rejects a .glad design saved under a .pdf name before opening a writer`
     - `lets plain text take another extension`

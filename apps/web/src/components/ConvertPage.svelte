@@ -192,7 +192,7 @@
         listFile(
           file,
           /\.glad$/i.test(file.name)
-            ? gladExportKind(new Uint8Array(await file.arrayBuffer()))
+            ? await gladExportKind(new Uint8Array(await file.arrayBuffer()))
             : undefined,
         ),
       ),

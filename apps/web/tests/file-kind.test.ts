@@ -18,6 +18,7 @@ import {
   readHashRoute,
   viewerKinds,
 } from '../src/file-kind'
+import { gladFile, page } from './glad-file'
 
 // the cards and editors with 3D on: the tests below check every kind (scene3d.md, Feature switch)
 const homeCategories = listHomeCategories(true)
@@ -67,32 +68,33 @@ describe('file routing', () => {
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
   })
-  it('a .glad deck opens in Slides and every other kind in Design', () => {
-    const file = (doc: object) => ({
+  it('a .glad deck opens in Slides and every other kind in Design', async () => {
+    const file = async (doc: object) => ({
       name: 'Talk.glad',
       mimeType: 'application/vnd.gladoffice+json',
-      bytes: new TextEncoder().encode(JSON.stringify(doc)),
+      bytes: await gladFile(doc),
     })
-    expect(kindForFile(file({ schema: 3, kind: 'deck', pages: [] }))).toBe('slides')
-    expect(kindForFile(file({ schema: 3, pages: [], kind: 'site' }))).toBe('design')
-    expect(kindForFile(file({ schema: 3, pages: [] }))).toBe('design')
+    expect(kindForFile(await file({ kind: 'deck' }))).toBe('slides')
+    expect(kindForFile(await file({ kind: 'site' }))).toBe('design')
+    expect(kindForFile(await file({}))).toBe('design')
     // a text that only mentions a deck is not one
-    const quoted = { schema: 3, pages: [{ elements: [{ text: '"kind":"deck"' }] }] }
-    expect(kindForFile(file(quoted))).toBe('design')
+    const quoted = { pages: [{ ...page, elements: [{ text: '"kind":"deck"' }] }] }
+    expect(kindForFile(await file(quoted))).toBe('design')
+    // plain JSON (schema 3) is no .glad any more (design.md, The .glad file)
+    const json = new TextEncoder().encode(JSON.stringify({ schema: 3, kind: 'deck', pages: [] }))
+    expect(gladKind(json)).toBeUndefined()
   })
-  it('a website or app shows the Website & App tile and a deck the Slides one', () => {
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    expect(gladKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
-    expect(gladKind(bytes({ schema: 3, kind: 'app', pages: [] }))).toBe('app')
-    expect(gladKind(bytes({ schema: 3, pages: [] }))).toBeUndefined()
+  it('a website or app shows the Website & App tile and a deck the Slides one', async () => {
+    expect(gladKind(await gladFile({ kind: 'site' }))).toBe('site')
+    expect(gladKind(await gladFile({ kind: 'app' }))).toBe('app')
+    expect(gladKind(await gladFile({}))).toBeUndefined()
+    expect(gladKind(await gladFile({ kind: 'design' }))).toBeUndefined()
     // a document that does not say exports as the artboard reads it (Batch convert's targets)
-    expect(gladExportKind(bytes({ schema: 3, pages: [{}], width: 800, height: 600 }))).toBe(
-      'design',
-    )
-    expect(gladExportKind(bytes({ schema: 3, pages: [{}, {}], width: 1920, height: 1080 }))).toBe(
-      'deck',
-    )
-    expect(gladExportKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
+    expect(await gladExportKind(await gladFile({ width: 800, height: 600 }))).toBe('design')
+    const twoSlides = { pages: [page, { ...page, id: 'p2' }], width: 1920, height: 1080 }
+    expect(await gladExportKind(await gladFile(twoSlides))).toBe('deck')
+    expect(await gladExportKind(await gladFile({ kind: 'site' }))).toBe('site')
+    expect(await gladExportKind(new TextEncoder().encode('{"pages":[]}'))).toBeUndefined()
     expect(tileKind('design', 'site')).toBe('web')
     expect(tileKind('design', 'app')).toBe('web')
     expect(tileKind('design', 'deck')).toBe('slides')
@@ -100,29 +102,23 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
-  it('a video tab takes the video tile and colour', () => {
+  it('a video tab takes the video tile and colour', async () => {
     // a video is a design document (video.md, 2): its tab and recent file show Video's tile,
     // never the Video viewer's (the viewer keeps its own neutral tile)
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    expect(gladKind(bytes({ schema: 3, kind: 'video', pages: [] }))).toBe('video')
+    const video = await gladFile({ kind: 'video' })
+    expect(gladKind(video)).toBe('video')
     expect(tileKind('design', 'video')).toBe('movie')
     expect(tileKind('video')).toBe('video')
-    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: bytes({ kind: 'video' }) })).toBe(
-      'design',
-    )
+    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: video })).toBe('design')
   })
-  it("a deck's video clip does not make the deck a video", () => {
+  it("a deck's video clip does not make the deck a video", async () => {
     // a media element names its own kind ("video" or "audio"); only the document's counts
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    const deck = {
-      schema: 3,
-      pages: [{ elements: [{ type: 'media', kind: 'video' }] }],
-      kind: 'deck',
-    }
-    expect(gladKind(bytes(deck))).toBe('deck')
-    expect(kindForFile({ name: 'Media.glad', mimeType: '', bytes: bytes(deck) })).toBe('slides')
-    const design = { schema: 3, pages: [{ elements: [{ type: 'media', kind: 'video' }] }] }
-    expect(gladKind(bytes(design))).toBeUndefined()
+    const clip = { type: 'media', kind: 'video', src: 'https://example.com/a.mp4' }
+    const deck = await gladFile({ pages: [{ ...page, elements: [clip] }], kind: 'deck' })
+    expect(gladKind(deck)).toBe('deck')
+    expect(kindForFile({ name: 'Media.glad', mimeType: '', bytes: deck })).toBe('slides')
+    const design = await gladFile({ pages: [{ ...page, elements: [clip] }] })
+    expect(gladKind(design)).toBeUndefined()
   })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
