@@ -38,6 +38,10 @@ the agent edits through).
   control like every outside harness ([browser-bridge.md](browser-bridge.md)), so each
   edit is an editor run the user can undo. Every permission the agent asks for
   (`session/request_permission`) is asked in the panel.
+- **The host owns the agent's MCP servers and folder.** A page chooses what the agent is
+  told, never what it starts: every page → agent line is parsed by the host, and
+  `mcpServers` and `cwd` in its `params` are replaced with the host's own values before
+  the line reaches the agent (Agent host messages, Pinned lines; Security).
 - **No AI control before a provider.** Choosing "Local agent (ACP)" in the AI settings
   and pressing Use these settings configures the provider; until then nothing shows
   ([ai.md](ai.md), Settings).
@@ -116,6 +120,13 @@ switch and the list of programs live outside the page.
   permission). Web pages cannot read or write extension storage, and the content script
   never touches it: only the background reads it. The page can ask the extension to open
   its options page (`agent_options`), nothing more.
+  - Several options tabs: each shows the stored settings and follows them as they change
+    (`chrome.storage.onChanged`). A control saves only its own field over the settings
+    stored at that moment (a tick adds or removes that one agent; the command line; the
+    switch off), so a stale tab never writes back old values. Only ticking "I understand"
+    with the switch on turns agents on, and only when the stored settings are still the
+    ones this tab last showed; otherwise the tab shows the stored settings again and
+    saves nothing.
   - What it protects: a page script cannot turn agents on, add a program or change the
     custom command; it can start only what the user ticked, while the switch is on.
   - What it does not: while the switch is on, code on gladoffice.com can start a ticked
@@ -203,8 +214,15 @@ switch and the list of programs live outside the page.
   `bridge-host` never starts a `.cmd` or `.bat` through `cmd`: it reads an npm wrapper
   (at most 64 KiB) and starts what it names, `node.exe` next to the wrapper (else `node`
   on the `PATH`) with the script the wrapper passes `%*` to, resolved inside the
-  wrapper's folder, then the agent's arguments. A `.cmd` or `.bat` that is not an npm
-  wrapper for node, or whose script is missing, answers `failed`. The desktop app starts
+  wrapper's folder, then the agent's arguments. A wrapper is npm's only when it is one of
+  cmd-shim's two node forms line for line (blank lines, spacing and case aside): cmd-shim
+  4+ (`IF EXIST "%dp0%\node.exe"`, `SET "_prog=node"`, then
+  `endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%" "%dp0%\<script>" %*`)
+  or the older `@IF EXIST "%~dp0\node.exe" ( "%~dp0\node.exe" "%~dp0\<script>" %* ) ELSE ( … node "%~dp0\<script>" %* )`
+  with the same script both times; the script is always the argument node gets, never a
+  file another program would read. A `.cmd` or `.bat` in any other form (a comment
+  mentioning node, another program given a sibling file), or whose script is missing,
+  answers `failed`. The desktop app starts
   wrappers itself (Rust quotes `.cmd` arguments safely, or refuses).
 
 ## Shape
@@ -218,7 +236,8 @@ desktop: page ─[Tauri IPC]─ the app (agent host, Rust)
 ```
 
 The page holds the whole ACP client. The agent host only finds commands, starts and
-stops processes and moves lines; it never parses ACP.
+stops processes and moves lines; it reads a page's lines only to pin the agent's MCP
+servers and folder (Pinned lines, below).
 
 ## Agent host messages (bridge protocol v1)
 
@@ -235,7 +254,7 @@ back by it.
 | `agent_found`   | host → page      | `id`, `enabled`, `found: [{ entry, path }]`, `mcp` | `enabled` the switch; `found` the ticked agents, `path` absolute or null; `mcp` whether the host can give the agent our MCP server |
 | `agent_start`   | page → host      | `agent`, `entry`; from the extension also `run`    | Start that agent (no shell)                                                                                                        |
 | `agent_started` | host → page      | `agent`, `cwd`, `mcp`                              | Running; `cwd` the folder it runs in; `mcp` the stdio MCP server entry, or null                                                    |
-| `agent_line`    | both             | `agent`, `line`                                    | One JSON-RPC message as its JSON text (no newline)                                                                                 |
+| `agent_line`    | both             | `agent`, `line`                                    | One JSON-RPC message as its JSON text (no newline); page → agent lines are pinned by the host (Pinned lines)                       |
 | `agent_stop`    | page → host      | `agent?`                                           | Stop that agent; without `agent` every agent of the page                                                                           |
 | `agent_exit`    | host → page      | `agent`, `code`, `reason`                          | It ended: `exited` (`code` its exit code), `not-found`, `failed` (could not start), `stopped`, `too-large`, `refused`              |
 | `agent_options` | page → extension | —                                                  | Open the extension's options page (never sent on to the host)                                                                      |
@@ -269,8 +288,24 @@ back by it.
   program on its `PATH` (installed with `npx gladoffice setup`), or answers null.
   `env` pins the live tools to this page: `GLADOFFICE_LIVE_APP` (the endpoint's pid),
   `GLADOFFICE_LIVE_PAGE` (the tab's `pageId`; `main` on the desktop) and
-  `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below). The CLI's live client reads them as
-  the defaults of `--app`, `--page-id` and `hello.client.name`.
+  `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below), then `GLADOFFICE_LIVE_TOKEN`, a
+  run token the host makes for each agent it starts (128 random bits as 32 lowercase hex
+  digits). The CLI's live client reads them as the defaults of `--app`, `--page-id` and
+  `hello.client.name`, and sends the token as `hello.client.token`.
+- **Pinned lines.** The host parses each page → agent line as JSON
+  (`pinAgentLine(line, { mcp, cwd })` in `@gladoffice/bridge-protocol`; the desktop app
+  the same rule in Rust). A line that is not a JSON object is dropped. When `params` is an
+  object with a `mcpServers` key (any method), its value becomes `[mcp]`, the host's own
+  entry for this agent, or `[]` when the host has none; when it has a `cwd` key, its value
+  becomes the host's working folder. The agent gets the object serialized again, so a
+  duplicate key or a parser difference cannot reach it. The MCP entry is fixed when the
+  agent starts and is the one `agent_started.mcp` reports. The extension does the same
+  before it sends a line to the native host, with the `mcp` and `cwd` of the
+  `agent_started` it passed on for that tab and agent; a line for an agent it saw no
+  start for is dropped.
+- **Pending input.** A host holds at most 32 MiB (`MAX_AGENT_PENDING`) of input an agent
+  has not read yet; a line that would go past it stops the agent with `too-large`.
+  Stopping drops input still waiting, so a slow reader cannot hold a stop up.
 - **Stopping.** `agent_stop`, the page closing or reloading (the extension sends
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
   of them when the main window loads a page), and the host's own end (stdin closed,
@@ -303,6 +338,19 @@ back by it.
   `openSettings()` (posts `agent_options`), the desktop app's `settings`
   (`read()`, `save(settings)`). Without either host, the settings say how to get one
   (below).
+
+### Security
+
+The page speaks ACP to an agent that runs with the user's rights. ACP lets the client
+name MCP servers (`session/new` and `session/load` `mcpServers`: a `command`, its `args`
+and `env`) and the session's folder (`cwd`); an agent that starts the stdio servers it
+is given would start whatever program a page put there, outside the ticked list and the
+desktop confirmation. So the host, not the page, owns those fields (Pinned lines): a
+page's own servers never reach the agent, and the agent's folder is always `agent-work`.
+The agent's own tool permissions are a separate matter (`session/request_permission`).
+No other client → agent field of ACP v1 names a program or a folder (prompt content such
+as a `resource_link` is data the agent reads, not something it starts); a field that does
+in a later ACP version joins Pinned lines on every host.
 
 ## The client (`packages/ai-web/src/acp-client.ts`)
 
@@ -362,10 +410,16 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   tools (`a local agent's own run does not hold its tab against the agent's live tools`,
   `apps/web/tests/control-host.test.ts`).
 - **The approval prompt.** The agent host sets `GLADOFFICE_LIVE_CLIENT` to
-  `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`). From the
-  moment a session starts its agent, the page bridge welcomes that name without asking,
-  for the tab: the user's Send is the approval. The header indicator shows it as for any
-  outside client, with Disconnect.
+  `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`) and
+  `GLADOFFICE_LIVE_TOKEN` to the run's token. The panel's agent host wrapper
+  (`panelAgentHost`, the extension's and the desktop app's alike) keeps the token of each
+  panel agent running (from `started.mcp.env`), and the page bridge welcomes a hello
+  without asking only when its name is `AGENT_PANEL_CLIENT` and its `client.token` is one
+  of them: the user's Send is the approval. The name alone is public, so any other hello
+  with that name is asked like every client. When that run ends (its agent exits or is
+  stopped) the token is forgotten and the sessions it welcomed get
+  `bye { reason: 'agent-ended' }` and end. The header indicator shows such a session as for
+  any outside client, with Disconnect.
 - **Problems** (`AcpProblem`, one fixed English message each, localized in the panel):
   `no-host` (no extension or desktop app), `not-found` (the command is not on the
   `PATH`), `no-connector` (desktop without `gladoffice` on the `PATH`), `start` (it did
@@ -429,9 +483,11 @@ No other UI is added.
 Protocol (`packages/bridge-protocol/tests/`):
 
 - `bridge protocol accepts the agent host messages and refuses malformed ones`
+- `bridge protocol refuses malformed fields` (a hello's `client.token`: 1 to 128 characters, no control characters)
 - `agent lines over the native limit travel in chunks`
 - `local agent settings are normalized and resolve only ticked agents while on`
 - `a command line splits into words like a shell without expanding anything`
+- `a page's agent line gets the host's MCP servers and folder and anything but a JSON object is dropped`
 
 Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 `e2e/fixtures/acp/fake-acp-agent.mjs`):
@@ -442,10 +498,14 @@ Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 - `agent host stops an agent on agent_stop and every agent of a page without one`
 - `agent host stops every agent when the browser goes away`
 - `agent host gives the agent its MCP server pinned to the page`
+- `agent host gives each agent a fresh run token`
 - `bridge host refuses agent messages from socket clients`
 - `agent host refuses a start without the extension's run or with a built-in agent's run changed`
 - `an npm wrapper on Windows starts node with its script and other wrappers are refused`
 - `live client takes the app, page and client name from the environment`
+- `live client sends the run token from the environment in its hello`
+- `agent host replaces a page's MCP servers and folder with its own before the agent reads them`
+- `agent host stops an agent that does not read its input past the pending limit and drops queued input on stop`
 
 Extension (`apps/extension/tests/`):
 
@@ -456,7 +516,9 @@ Extension (`apps/extension/tests/`):
 - `extension refuses a page's message that carries its own program`
 - `extension stops every agent when its local agent settings change`
 - `extension opens its options page when a tab asks`
+- `extension pins a tab's agent lines to the host's MCP server and folder and drops lines for an agent it saw no start for`
 - `options page turns agents on only after I understand and saves the ticked agents`
+- `options page saves one field over the stored settings and a stale tab never turns agents on`
 
 Desktop (`cargo test` in `apps/desktop/src-tauri`):
 
@@ -510,6 +572,8 @@ Settings (`packages/ai-web/tests/acp-settings.test.ts`):
 Shell (`apps/web/tests/`):
 
 - `a local agent hides the controls that call a provider directly` (`ai-gate.test.ts`)
+- `the panel's agent is welcomed only with a live run's token and its run's end is announced` (`agent-host-extension.test.ts`)
+- `page bridge welcomes the AI panel's own agent without asking only with its run's token and ends it with the run` (`page-bridge.test.ts`)
 
 E2E (`e2e/web/acp-agent.spec.ts`, Chromium, the unpacked extension with the profile's
 native host running the checkout's `bridge-host` and the fake agent as the custom agent,

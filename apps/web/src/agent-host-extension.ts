@@ -4,7 +4,7 @@
  * hop D. The page posts `agent_*` messages to the content script, which the extension routes
  * to the connector's bridge-host, and reads the host's answers, which the startup listener
  * (page-bridge-listener.ts) hands over. Present once the content script said `ext_ready`.
- * Also the count of panel agents running, for the page bridge's welcome without asking.
+ * Also the AI panel's runs by their token, for the page bridge's welcome without asking.
  * Loaded with the page bridge's chunk (page-bridge.ts re-exports it).
  */
 import {
@@ -15,6 +15,7 @@ import {
   type AgentMessage,
   type AgentStartMessage,
   type BridgeMessage,
+  type ClientInfo,
   type Unversioned,
 } from '@gladoffice/bridge-protocol'
 import {
@@ -165,41 +166,58 @@ function extensionAgentHost(): AgentHost | undefined {
   return (shared ??= createExtensionAgentHost(window, receiveAgentEnvelopes))
 }
 
-let panelAgents = 0
 /**
- * The page bridge welcomes the panel's own MCP server without asking while an AI panel
- * session runs its agent: the user's Send is the approval (docs/spec/ai-acp.md).
+ * The AI panel's running agents, by the run token their host put in their MCP entry
+ * (`GLADOFFICE_LIVE_TOKEN`): the page bridge welcomes the panel's own MCP server without
+ * asking only with one of them, and ends what it welcomed when that run ends
+ * (docs/spec/ai-acp.md, The approval prompt).
  */
-export const panelAgentWelcome = (name: string): boolean =>
-  name === AGENT_PANEL_CLIENT && panelAgents > 0
+export interface PanelRuns {
+  /** The live run token a hello is welcomed by without asking, else undefined. */
+  welcomes(client: ClientInfo): string | undefined
+  /** Calls `ended` with a run's token once that run ends. */
+  onEnd(ended: (token: string) => void): void
+}
 
-/** `host`, counting the agents it runs for `panelAgentWelcome`. */
+const runTokens = new Set<string>()
+const runEnded = new Set<(token: string) => void>()
+export const panelRuns: PanelRuns = {
+  welcomes: (client) =>
+    client.name === AGENT_PANEL_CLIENT && client.token && runTokens.has(client.token)
+      ? client.token
+      : undefined,
+  onEnd: (ended) => void runEnded.add(ended),
+}
+
+const runTokenOf = (mcp: AgentHostMcp | null) =>
+  mcp?.env.find((e) => e.name === 'GLADOFFICE_LIVE_TOKEN')?.value || undefined
+
+/** `host`, keeping the token of each agent it runs for `panelRuns`. */
 function heldAgentHost(host: AgentHost): AgentHost {
   return {
     ...host,
     probe: () => host.probe(),
     async start(entry, onEvent) {
-      let held = true
-      panelAgents++
+      let token: string | undefined
+      let over = false
       const release = () => {
-        if (held) panelAgents--
-        held = false
+        over = true
+        if (token === undefined || !runTokens.delete(token)) return
+        for (const ended of runEnded) ended(token)
       }
-      try {
-        const handle = await host.start(entry, (event) => {
-          if (event.type === 'exit') release()
-          onEvent(event)
-        })
-        return {
-          ...handle,
-          stop() {
-            release()
-            handle.stop()
-          },
-        }
-      } catch (error) {
-        release()
-        throw error
+      const handle = await host.start(entry, (event) => {
+        if (event.type === 'exit') release()
+        onEvent(event)
+      })
+      token = runTokenOf(handle.mcp)
+      // an agent that exited before its start resolved is no run to welcome
+      if (token !== undefined && !over) runTokens.add(token)
+      return {
+        ...handle,
+        stop() {
+          release()
+          handle.stop()
+        },
       }
     },
   }
@@ -214,7 +232,7 @@ export function localAgentHost(): AgentHost | undefined {
   return platform.app ? undefined : extensionAgentHost()
 }
 
-/** The AI panel's agent host (`localAgentHost`), counted for `panelAgentWelcome`. */
+/** The AI panel's agent host (`localAgentHost`), its runs kept for `panelRuns`. */
 export function panelAgentHost(host = localAgentHost()): AgentHost | undefined {
   return host && heldAgentHost(host)
 }

@@ -35,18 +35,53 @@ export function formFromSettings(stored: unknown): OptionsForm {
   }
 }
 
-/** What is saved: on only once the user ticked "I understand". */
-export function settingsFromForm(form: OptionsForm): LocalAgentSettings {
-  return normalizeLocalAgentSettings({
-    enabled: form.on && form.understood,
-    agents: form.agents,
-    custom: form.custom.trim(),
-  })
-}
-
 /** What shows: the notice with "I understand" while the switch is on. */
 export const optionsView = (form: OptionsForm) => ({
   notice: form.on,
   enabled: form.on && form.understood,
   customField: form.agents.includes('custom'),
 })
+
+/** One control's change on the options page. */
+export type OptionsChange =
+  | { kind: 'agent'; id: LocalAgentId; ticked: boolean }
+  | { kind: 'custom'; custom: string }
+  /** The switch turned off, or "I understand" unticked. */
+  | { kind: 'off' }
+  /** "I understand" ticked with the switch on: the one change that turns agents on. */
+  | { kind: 'understood' }
+
+/** Two settings are the same (the agents in the same order). */
+export const sameSettings = (a: LocalAgentSettings, b: LocalAgentSettings) =>
+  a.enabled === b.enabled &&
+  a.custom === b.custom &&
+  a.agents.length === b.agents.length &&
+  a.agents.every((id, i) => b.agents[i] === id)
+
+/**
+ * The settings to save for one change, applied to what is `stored` now, never to the
+ * tab's whole form; `seen` is what this tab last showed. Turning agents on needs the stored
+ * settings to be still `seen` (a stale tab never turns them on): null then, save nothing.
+ */
+export function applyChange(
+  stored: unknown,
+  seen: LocalAgentSettings,
+  change: OptionsChange,
+): LocalAgentSettings | null {
+  const now = normalizeLocalAgentSettings(stored)
+  switch (change.kind) {
+    case 'agent':
+      return {
+        ...now,
+        agents: OPTION_AGENTS.map((a) => a.id).filter((id) =>
+          id === change.id ? change.ticked : now.agents.includes(id),
+        ),
+      }
+    case 'custom':
+      return normalizeLocalAgentSettings({ ...now, custom: change.custom.trim() })
+    case 'off':
+      return { ...now, enabled: false }
+    case 'understood':
+      return sameSettings(now, normalizeLocalAgentSettings(seen)) ? { ...now, enabled: true } : null
+  }
+}

@@ -6,7 +6,7 @@ import type { AgentHost, AgentHostEvent } from '@gladoffice/platform'
 import {
   createExtensionAgentHost,
   panelAgentHost,
-  panelAgentWelcome,
+  panelRuns,
   PROBE_MS,
 } from '../src/agent-host-extension'
 import {
@@ -161,31 +161,66 @@ describe('extension agent host', () => {
     await failed
   })
 
-  it("the panel's agent is welcomed only while it runs", async () => {
-    let exit!: (event: AgentHostEvent) => void
+  it("the panel's agent is welcomed only with a live run's token and its run's end is announced", async () => {
+    const exits: ((event: AgentHostEvent) => void)[] = []
+    let next = 0
+    const tokenOf = (n: number) => n.toString(16).padStart(32, '0')
     const inner: AgentHost = {
       probe: async () => ({ enabled: true, found: [], mcp: true }),
       start: async (_entry, onEvent) => {
-        exit = onEvent
-        return { cwd: '/w', mcp: null, send() {}, stop() {} }
+        exits.push(onEvent)
+        const token = tokenOf(++next)
+        const env = [
+          { name: 'GLADOFFICE_LIVE_CLIENT', value: 'GladOffice AI panel' },
+          { name: 'GLADOFFICE_LIVE_TOKEN', value: token },
+        ]
+        return {
+          cwd: '/w',
+          mcp: { name: 'gladoffice', command: '/n', args: [], env },
+          send() {},
+          stop() {},
+        }
       },
     }
+    const ended: string[] = []
+    panelRuns.onEnd((token) => ended.push(token))
+    const panel = (token?: string) => ({
+      name: 'GladOffice AI panel',
+      version: '1',
+      ...(token ? { token } : {}),
+    })
     const host = panelAgentHost(inner)!
-    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+    expect(panelRuns.welcomes(panel(tokenOf(1)))).toBeUndefined()
     const first = await host.start('codex', () => {})
-    expect(panelAgentWelcome('GladOffice AI panel')).toBe(true)
-    expect(panelAgentWelcome('Claude Code')).toBe(false)
+    const second = await host.start('codex', () => {})
+    expect(panelRuns.welcomes(panel(tokenOf(1)))).toBe(tokenOf(1))
+    expect(panelRuns.welcomes(panel(tokenOf(2)))).toBe(tokenOf(2))
+    // the public name alone, another token, or the token under another name: asked as usual
+    expect(panelRuns.welcomes(panel())).toBeUndefined()
+    expect(panelRuns.welcomes(panel(tokenOf(9)))).toBeUndefined()
+    expect(
+      panelRuns.welcomes({ name: 'Claude Code', version: '1', token: tokenOf(1) }),
+    ).toBeUndefined()
     first.stop()
     first.stop()
-    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
-    await host.start('codex', () => {})
-    exit({ type: 'exit', code: 0, reason: 'exited' })
-    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
+    expect(ended).toEqual([tokenOf(1)])
+    expect(panelRuns.welcomes(panel(tokenOf(1)))).toBeUndefined()
+    expect(panelRuns.welcomes(panel(tokenOf(2)))).toBe(tokenOf(2))
+    exits[1]!({ type: 'exit', code: 0, reason: 'exited' })
+    second.stop()
+    expect(ended).toEqual([tokenOf(1), tokenOf(2)])
+    expect(panelRuns.welcomes(panel(tokenOf(2)))).toBeUndefined()
+    // a host without an MCP entry gives no token to welcome
+    const bare = panelAgentHost({
+      ...inner,
+      start: async () => ({ cwd: '/w', mcp: null, send() {}, stop() {} }),
+    })!
+    ;(await bare.start('codex', () => {})).stop()
+    expect(ended).toHaveLength(2)
     const failing = panelAgentHost({
       ...inner,
       start: async () => Promise.reject(new Error('failed')),
     })!
     await expect(failing.start('codex', () => {})).rejects.toThrow('failed')
-    expect(panelAgentWelcome('GladOffice AI panel')).toBe(false)
   })
 })

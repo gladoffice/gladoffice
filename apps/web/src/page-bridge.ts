@@ -13,6 +13,7 @@ import {
   message,
   pageEnvelope,
   readPageEvent,
+  REASONS,
   replyToInvalid,
   type BridgeMessage,
   type ByeMessage,
@@ -32,10 +33,11 @@ import {
   type WelcomeMessage,
   type WindowMessageEvent,
 } from '@gladoffice/bridge-protocol'
+import type { PanelRuns } from './agent-host-extension'
 import type { WorkspaceControl } from './control'
 
 // the extension's agent host shares this chunk (docs/spec/ai-acp.md, The page side)
-export { localAgentHost, panelAgentHost, panelAgentWelcome } from './agent-host-extension'
+export { localAgentHost, panelAgentHost, panelRuns } from './agent-host-extension'
 
 /** Carries protocol messages between the page bridge and its clients. */
 export interface BridgeTransport {
@@ -71,10 +73,11 @@ export interface PageBridgeOptions {
   /** Paths ignore case (Windows and macOS). */
   caselessPaths?: boolean
   /**
-   * Whether `name` is welcomed now without asking: the AI panel's own MCP server while its
-   * session runs the agent (docs/spec/ai-acp.md, The approval prompt).
+   * The AI panel's agent runs: a hello with a live run's token is welcomed without asking,
+   * and ended with `bye { reason: 'agent-ended' }` when that run ends (docs/spec/ai-acp.md,
+   * The approval prompt).
    */
-  welcomes?(name: string): boolean
+  panelRuns?: PanelRuns
 }
 
 /** Two real paths name the same file: exactly, or ignoring case where the system does. */
@@ -92,6 +95,8 @@ interface Session {
   /** Its `session` id; '' for a transport without session ids. */
   key: string
   name?: string
+  /** The AI panel run that welcomed it without asking (its token). */
+  run?: string
   /** When it was welcomed (the indicator's order); undefined until then. */
   welcomed?: number
   control?: Promise<WorkspaceControl>
@@ -144,7 +149,6 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
 
   /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
   async function approval(session: Session, name: string): Promise<boolean | undefined> {
-    if (options.welcomes?.(name)) return true
     const known = answers.get(name)
     if (known !== undefined) return known
     let prompt = prompts.get(name)
@@ -196,7 +200,9 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
       sessions.set(key, session)
     }
     session.leave?.()
-    const allowed = await approval(session, msg.client.name)
+    const run = options.panelRuns?.welcomes(msg.client)
+    session.run = run
+    const allowed = run !== undefined || (await approval(session, msg.client.name))
     if (!current(session) || allowed === undefined) return
     const id = msg.id !== undefined ? { id: msg.id } : {}
     if (!allowed) return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'declined' })
@@ -317,6 +323,13 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
   }
 
   transport.listen(receive)
+  options.panelRuns?.onEnd((token) => {
+    for (const session of [...sessions.values()])
+      if (session.run === token) {
+        send<ByeMessage>(session.key, { type: 'bye', reason: REASONS.agentEnded })
+        end(session)
+      }
+  })
   return {
     disconnect() {
       for (const session of [...sessions.values()]) {

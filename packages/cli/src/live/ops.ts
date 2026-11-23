@@ -74,7 +74,13 @@ export class LiveSession {
     // an agent host pins its agent's MCP server to one page (docs/spec/ai-acp.md)
     const app = options.app ?? (env.GLADOFFICE_LIVE_APP || undefined)
     const pageId = options.pageId ?? (env.GLADOFFICE_LIVE_PAGE || undefined)
-    const client = { ...options.client, name: liveClientName(env, options.client.name) }
+    // and the run token an agent host gave its agent's MCP server (docs/spec/ai-acp.md)
+    const token = env.GLADOFFICE_LIVE_TOKEN || undefined
+    const client = {
+      ...options.client,
+      name: liveClientName(env, options.client.name),
+      ...(token ? { token } : {}),
+    }
     const connection = await LiveConnection.open(env, app)
     try {
       const welcome = await connection.hello(client, pageId)

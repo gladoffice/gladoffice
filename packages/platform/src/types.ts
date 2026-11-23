@@ -480,8 +480,9 @@ export interface AgentHostFound {
 }
 /**
  * Finds, starts and stops the user's own agent programs and moves their JSON-RPC lines
- * (docs/spec/ai-acp.md, Agent host messages). It never parses ACP. The page names an
- * agent of the list; the host takes its program from the user's settings.
+ * (docs/spec/ai-acp.md, Agent host messages); it reads a line only to pin the agent's MCP
+ * servers and folder (Pinned lines). The page names an agent of the list; the host takes
+ * its program from the user's settings.
  */
 export interface AgentHost {
   probe(): Promise<AgentHostFound>
