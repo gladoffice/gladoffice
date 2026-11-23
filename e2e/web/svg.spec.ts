@@ -94,6 +94,8 @@ test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, nev
   await page.goto('/')
   await page.locator('.create-card.svg').click()
   const svg = await editor(page, 'svg')
+  // the device's own scale (Desktop Safari's is 2); a page zoom would change it
+  const dpr = await page.evaluate(() => window.devicePixelRatio)
   const group = svg.locator('.zoom-controls [data-zoom-group]')
   await expect(group.locator('button, [role="slider"]')).toHaveCount(6)
   const labels = await group
@@ -133,7 +135,7 @@ test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, nev
   await page.mouse.click(slider.x + slider.width / 2, slider.y + slider.height / 2)
   await expect(percent).toHaveText('100%')
   // the page itself never zoomed
-  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(1)
+  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(dpr)
   // a phone: no slider
   await page.setViewportSize({ width: 600, height: 800 })
   await expect(group.getByRole('slider')).toBeHidden()

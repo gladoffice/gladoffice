@@ -18,7 +18,13 @@ const hiddenKey = 'gladoffice-home-layout'
 const homeCards = listHomeCards(feature3d)
 const without3d = (ids: string[]) => (feature3d ? ids : ids.filter((id) => id !== 'scene3d'))
 
-test('hidden Home items open and restore from one persistent dropdown', async ({ page }) => {
+test('hidden Home items open and restore from one persistent dropdown', async ({
+  page,
+  browserName,
+}) => {
+  // about thirty hovers and clicks; WebKit (WPE) takes 4-7 s for each hide, alone too, and
+  // ran out of the 180 s three times on 2026-11-22 while still restoring
+  test.slow(browserName === 'webkit', 'WebKit lays the Home grid out again slowly')
   const menu = page.locator('#home-hidden-items')
   const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await expect(trigger).toHaveCount(0)

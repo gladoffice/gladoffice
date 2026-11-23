@@ -3,7 +3,7 @@
 // What a layer's capture clones (docs/spec/editors/design-animation.md, Capture extent and
 // scale, Clone cost).
 import { describe, expect, it } from 'vitest'
-import { captureFilter } from './layers'
+import { captureFilter, loadedSandbox } from './layers'
 
 /** the nodes a clone filtered by `keep` would hold, as ids or tag names */
 function cloned(root: Element, keep: (n: Node) => boolean): string[] {
@@ -50,5 +50,20 @@ describe('captureFilter', () => {
       'svg',
       'path',
     ])
+  })
+})
+
+describe('loadedSandbox', () => {
+  it("a capture's style sandbox is handed over only once its page has loaded", async () => {
+    let done = false
+    const ready = loadedSandbox(document).then((frame) => ((done = true), frame))
+    const frame = document.body.querySelector('iframe')!
+    expect(frame.srcdoc).toContain('<body>')
+    expect(frame.style.visibility).toBe('hidden')
+    await Promise.resolve()
+    expect(done).toBe(false)
+    frame.dispatchEvent(new Event('load'))
+    expect(await ready).toBe(frame)
+    frame.remove()
   })
 })

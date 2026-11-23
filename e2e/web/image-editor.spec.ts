@@ -203,6 +203,8 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
   await expect(canvas).toBeVisible()
+  // the device's own scale (Desktop Safari's is 2); a page zoom would change it
+  const dpr = await page.evaluate(() => window.devicePixelRatio)
   const active = root.locator('[data-pe-group][aria-pressed="true"]')
   const bar = root.locator('[data-pe-options]')
   const height = (await bar.boundingBox())!.height
@@ -241,7 +243,7 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   // by key code: the Minus key zooms out on any layout; the page itself never zooms
   await page.keyboard.press('Control+Minus')
   await expect(percent).not.toHaveText('100%')
-  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(1)
+  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(dpr)
   // the status bar: Keyboard shortcuts right before the zoom group, and the two fits
   const status = root.locator('.pe-status')
   const names = await status

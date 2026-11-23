@@ -300,7 +300,11 @@ for (const viewport of viewports) {
 
       test(`Docs live language preserves content selection and bounded popup controls in ${lang}`, async ({
         page,
+        browserName,
       }) => {
+        // WebKit (WPE on Linux) opens the document in 15-25 s and walks the rest in 25-35 s:
+        // every step passes, the whole ran 60 s against the 55 s cap alone (2026-11-22)
+        test.slow(browserName === 'webkit', 'WebKit opens and relabels Docs slowly')
         const initial = lang === 'en' ? 'fr' : 'en'
         const { frame, content, ribbon } = await openDocs(page, initial)
         await content.click()

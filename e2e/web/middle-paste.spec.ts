@@ -27,8 +27,16 @@ async function openDesign(page: Page) {
   return frame
 }
 
-/** a middle-button drag across the canvas; resolves once the page has moved */
-async function middlePan(page: Page, frame: FrameLocator) {
+/**
+ * a middle-button drag across the canvas; resolves once the page has moved. `released` runs
+ * at once after the release, as a browser's paste follows it (the guard lasts 600 ms, less
+ * than a slow browser takes for the checks below)
+ */
+async function middlePan<T>(
+  page: Page,
+  frame: FrameLocator,
+  released: () => Promise<T> = async () => undefined as T,
+): Promise<T> {
   const view = (await frame.locator('.artboard-viewport').boundingBox())!
   // on the canvas beside the page: the empty new page's size chooser sits at the centre and
   // keeps its presses (docs/spec/editors/presentation.md, New-document sizes)
@@ -38,9 +46,11 @@ async function middlePan(page: Page, frame: FrameLocator) {
   await page.mouse.down({ button: 'middle' })
   await page.mouse.move(start.x + 60, start.y + 40, { steps: 4 })
   await page.mouse.up({ button: 'middle' })
+  const result = await released()
   const after = await worldAt(frame)
   expect(Math.round(after.x - before.x)).toBe(60)
   expect(Math.round(after.y - before.y)).toBe(40)
+  return result
 }
 
 test('Design: a middle-button drag pans and the paste it triggers adds nothing', async ({
@@ -48,19 +58,20 @@ test('Design: a middle-button drag pans and the paste it triggers adds nothing',
 }) => {
   const frame = await openDesign(page)
   const count = await frame.locator(texts).count()
-  await middlePan(page, frame)
   // the primary-selection paste a Linux browser sends right after the middle release
-  const cancelled = await frame.locator('body').evaluate(() => {
-    const data = new DataTransfer()
-    data.setData('text/plain', 'primary selection')
-    const e = new ClipboardEvent('paste', {
-      clipboardData: data,
-      bubbles: true,
-      cancelable: true,
-    })
-    ;(document.activeElement ?? document.body).dispatchEvent(e)
-    return e.defaultPrevented
-  })
+  const cancelled = await middlePan(page, frame, () =>
+    frame.locator('body').evaluate(() => {
+      const data = new DataTransfer()
+      data.setData('text/plain', 'primary selection')
+      const e = new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      })
+      ;(document.activeElement ?? document.body).dispatchEvent(e)
+      return e.defaultPrevented
+    }),
+  )
   expect(cancelled).toBe(true)
   await page.waitForTimeout(200)
   await expect(frame.locator(texts)).toHaveCount(count)

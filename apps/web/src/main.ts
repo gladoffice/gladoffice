@@ -119,12 +119,17 @@ else if (!platform.app)
 
 registerServiceWorker(
   (apply) =>
-    notify(() => t('updateReady'), false, {
-      label: () => t('reload'),
-      run: () => {
-        if (confirmReload()) void prepareReload().then(apply)
+    notify(
+      () => t('updateReady'),
+      false,
+      {
+        label: () => t('reload'),
+        run: () => {
+          if (confirmReload()) void prepareReload().then(apply)
+        },
       },
-    }),
+      { key: 'new-release' },
+    ),
   (error) =>
     notify(
       () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
@@ -188,12 +193,17 @@ const onStaleChunk = staleChunkHandler({
     ),
   reload: reloadForNewRelease,
   offer: () =>
-    notify(() => t('newVersionReload'), false, {
-      label: () => t('reload'),
-      run: () => {
-        if (confirmReload()) reloadForNewRelease()
+    notify(
+      () => t('newVersionReload'),
+      false,
+      {
+        label: () => t('reload'),
+        run: () => {
+          if (confirmReload()) reloadForNewRelease()
+        },
       },
-    }),
+      { key: 'new-release' },
+    ),
 })
 window.addEventListener('vite:preloadError', (event) => {
   if (isStalePreload(event)) void onStaleChunk()

@@ -2559,8 +2559,12 @@ an error). Plain status messages leave after 7 s; errors, notices with actions (
 or more buttons) and notices that name what an import left out stay until dismissed: the
 user must not miss them, and a slow opening could outlast the timer. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
-is shown as written. Tests: `a notice that stays follows a language switch; an editor
-note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`.
+is shown as written. Two offers of the same thing are one notice: a notice raised with a key is
+not shown while one with that key is (the service worker's "Update ready · Reload" and the
+stale-chunk "Reload to continue" both offer the new release, key `new-release`; whichever
+comes first stays). Tests: `a notice that stays follows a language switch; an editor
+note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`,
+`a notice with a key is not shown again while one with that key is`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
