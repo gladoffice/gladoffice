@@ -3,8 +3,7 @@
 // shape layer, a redraw from a changed source, and the Move tool's side of a move or a free
 // transform (`shapeMoves`, set as this module loads). Loaded with the shape tools, the Pen's
 // Make shape, or a document that has a shape layer.
-import { withShape, type PictureDoc } from '../doc'
-import { shapeMoves } from '../editor/transform'
+import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { Step } from '../history'
 import type { Key } from '../i18n'
 import type { Layer } from '../pixels'

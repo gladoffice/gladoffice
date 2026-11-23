@@ -9,7 +9,7 @@
   import type { EditorState } from '../editor/state.svelte'
   import Icon from '../Icon.svelte'
   import { lateText } from '../late/strings.svelte'
-  import { Bold, Italic, Underline } from '../vendor/lucide/icons'
+  import { Bold, Italic, Underline } from '../vendor/lucide/late-icons'
   import FontButton from './FontButton.svelte'
   import { applyStyle, baseStyle, fromRuns, rangeStyle, runsOf, type MixedStyle, type StylePatch } from './runs'
 

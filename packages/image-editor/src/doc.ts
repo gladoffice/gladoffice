@@ -6,6 +6,7 @@ import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
 import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
+import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
 
 export const MAX_SIDE = 4096
@@ -39,6 +40,13 @@ export interface FullModel {
  * Thrown by `begin` on a locked layer (docs/spec/image-editor.md, Layer model › Lock): a tool
  * that would paint asks `lockedLayer` first, so this only stops an edit nothing checked.
  */
+/**
+ * The shape layers' side of a Move or free transform (docs/spec/image-editor.md, Layer model ›
+ * Shape layers): `src/shape/layer.ts` sets it when it loads (here, so that module needs nothing of the editor's); it maps the active shape layer's
+ * geometry from `box` onto `quad`, redraws it into the edit and puts the shape into its step.
+ */
+export const shapeMoves: { map?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => void } = {}
+
 export class LockedLayerError extends Error {}
 
 /**

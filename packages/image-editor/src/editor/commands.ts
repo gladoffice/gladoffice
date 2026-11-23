@@ -48,6 +48,9 @@ export async function startMode(ed: EditorState, def: ModeDef) {
 export async function layersModel(ed: EditorState) {
   const model = await import('../layers/model')
   model.install(ed.doc)
+  // a document with shape layers (a PSD) moves and transforms their geometry (Shape layers); loaded
+  // from the editor, not the model, which the AI and the command line load without the editor
+  if (ed.doc.layers.some((l) => l.shape)) void import('../shape/layer')
   return model
 }
 export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {

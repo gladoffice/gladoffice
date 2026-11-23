@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's Move tool: a drag, the free transform and the arrow keys
 // (docs/spec/image-editor.md, Code layout).
-import type { PictureDoc } from '../doc'
+import { shapeMoves, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
 import { Adjustments, type Pending } from '../pending'
@@ -11,12 +11,6 @@ import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
 
-/**
- * The shape layers' side of a Move or free transform (docs/spec/image-editor.md, Layer model ›
- * Shape layers): `src/shape/layer.ts` sets it when it loads; it maps the active shape layer's
- * geometry from `box` onto `quad`, redraws it into the edit and puts the shape into its step.
- */
-export const shapeMoves: { map?: (doc: PictureDoc, edit: TileEdit, box: Box, quad: Quad) => void } = {}
 
 /**
  * The Move tool's Auto-select (docs/spec/image-editor.md, Tools › Move): the index of the

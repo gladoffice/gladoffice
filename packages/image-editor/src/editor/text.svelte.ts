@@ -14,36 +14,10 @@ function startText(ed: EditorState, px: number, py: number) {
   void textCommit()
   requestAnimationFrame(() => ed.textArea?.focus())
 }
-/** a click with the Text tool: the text layer under it opens again, else a new box */
+/** a click with the Text tool: the text layer under it opens again, else a new box (src/text/reopen.ts) */
 export async function textClick(ed: EditorState, px: number, py: number) {
-  const texts = ed.doc.layers.filter((l) => l.text && l.visible && !l.kind)
-  if (!texts.length) return startText(ed, px, py)
-  const { textAt, textBoxOf, runsOf, baseStyle } = await textCommit()
-  const reach = 4 / ed.view.zoom
-  // the topmost text layer whose lettering is under the click
-  const hit = [...texts].reverse().find((l) => {
-    const [x0, y0, x1, y1] = textBoxOf(l)
-    return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
-  })
-  if (!hit) return startText(ed, px, py)
-  const at = textAt(hit)
-  const runs = runsOf(at)
-  // the defaults and the foreground colour take its first character's style
-  const first = runs[0]?.style ?? baseStyle(at)
-  ed.font = first.font
-  ed.fontSize = first.size
-  ed.bold = first.bold
-  ed.italic = first.italic
-  ed.underline = first.underline
-  ed.colors.foreground = first.color
-  ed.textBox.extra = at.box.extra
-  ed.textBox.css = at.box.css
-  // the old lettering hides while its box is open
-  hit.visible = false
-  recomposite(ed)
-  ed.textLayer = hit
-  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at) }
-  requestAnimationFrame(() => ed.textArea?.focus())
+  if (!ed.doc.layers.some((l) => l.text && l.visible && !l.kind)) return startText(ed, px, py)
+  if (!(await (await import('../text/reopen')).reopenText(ed, px, py))) startText(ed, px, py)
 }
 /** closes the text box without a change; a text layer being edited shows again */
 export function dropText(ed: EditorState) {
