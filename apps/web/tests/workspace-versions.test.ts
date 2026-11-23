@@ -21,6 +21,7 @@ const f = vi.hoisted(() => ({
     lastSaveResult: vi.fn(),
     get: vi.fn(async (): Promise<unknown> => undefined),
     forget: vi.fn(async () => {}),
+    rename: vi.fn(async (): Promise<string> => 'none'),
   },
   store: {
     record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
@@ -254,6 +255,29 @@ it('Restore reopens the tab on the version, unsaved, in its place', async () => 
   expect([...next!.file!.bytes]).toEqual([7])
   expect(next!.dirty).toBe(true)
   expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('after a rename that saves anew, Restore keeps the name and the next save asks where', async () => {
+  const tab = await mounted()
+  // a writable handle the browser cannot rename in place: the next save asks where
+  f.files.rename.mockResolvedValueOnce('save-as')
+  await workspace.renameTab(tab, 'Draft')
+  expect(tab.saveAsFirst).toBe(true)
+  f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
+  const next = (await versions.restoreVersion(tab, entry()))!
+  expect(next.title).toBe(tab.title)
+  expect(next.file?.name).toBe('Draft.docx')
+  expect(next.renamed).toBe(true)
+  expect(next.saveAsFirst).toBe(true)
+  await workspace.mountInPage(next, document.createElement('div'), async () => ({
+    mountEditor: async () =>
+      ({ save: vi.fn(async () => ({ ...saved, name: 'Draft.docx' })), dispose: vi.fn() }) as never,
+  }))
+  expect(await workspace.saveTab(next)).toBe(true)
+  expect(f.files.save).toHaveBeenLastCalledWith(
+    expect.objectContaining({ name: 'Draft.docx' }),
+    expect.objectContaining({ saveAs: true }),
+  )
 })
 
 it('Restore is disabled for a version in another format', async () => {

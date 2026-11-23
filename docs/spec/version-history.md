@@ -103,7 +103,9 @@ history**, the × in the header.
     As formats are.
   - **Restore** (the primary): the tab reopens in its place on the version (`reopenTab`), so a
     tab with unsaved changes first asks Save, Discard or Cancel, as closing it does. The reopened
-    tab keeps its file, name and place, and is **unsaved**: nothing is written until the user
+    tab keeps its file, name (the user's too) and place, and a pending Save As: after a Rename…
+    the browser could not make on disk (shell.md, Tabs › Names) its next save still asks where,
+    never overwriting the file under its old name. It is **unsaved**: nothing is written until the user
     saves, and that save is the newest version. The version the file had before stays in the
     list, so a restore is undone by restoring that one, or by closing the tab without saving.
     Restore is disabled for a version in another format than the tab's file now (after a Save As
@@ -157,6 +159,7 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
 - `Preview opens the version in a new tab beside, unsaved and with no file behind it`
 - `Restore reopens the tab on the version, unsaved, in its place`
+- `after a rename that saves anew, Restore keeps the name and the next save asks where`
 - `Restore is disabled for a version in another format` (also in the dialog's tests)
 
 Dialog (`apps/web/tests/components/version-history-dialog.test.ts`):

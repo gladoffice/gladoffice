@@ -42,14 +42,25 @@ export async function previewVersion(tab: Tab, entry: VersionEntry, time: string
 
 /**
  * Restore: the tab reopens in its place on the version (asking about unsaved changes first,
- * as closing does), keeps its file and name, and is unsaved until the user saves.
+ * as closing does), keeps its file, name and pending Save As, and is unsaved until the user
+ * saves.
  */
 export async function restoreVersion(tab: Tab, entry: VersionEntry): Promise<Tab | undefined> {
   const own = tab.file
   if (!own || !canRestore(tab, entry)) return
   const file = await read(entry)
   const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name })
-  if (next && next !== tab) next.dirty = true
+  if (next && next !== tab) {
+    next.dirty = true
+    // the user's name, a pending Save As (a rename the browser could not make on disk) and
+    // the file's history state stay: the next save must not overwrite the old name's file
+    next.title = tab.title
+    next.named = tab.named
+    next.renamed = tab.renamed
+    next.saveAsFirst = tab.saveAsFirst
+    next.versionKept = tab.versionKept
+    next.firstReplaced = tab.firstReplaced
+  }
   return next
 }
 
