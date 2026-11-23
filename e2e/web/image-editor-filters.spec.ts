@@ -42,7 +42,7 @@ test('a Gaussian blur previews, applies and undoes', async ({ page }) => {
   await root.locator('[data-pe-command-gaussianBlur]').click()
   const radius = root.locator('[data-pe-dialog] [data-pe-filter-field="radius"]')
   await expect(radius).toBeVisible()
-  await root.locator('[data-pe-dialog] input[type="number"]').fill('20')
+  await radius.fill('20')
   await expect.poll(() => centre(canvas)).toBeGreaterThan(40)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
 
@@ -110,7 +110,7 @@ test('motion blur previews, applies and undoes', async ({ page }) => {
   await root.locator('[data-pe-command-motionBlur]').click()
   const dialog = root.locator('[data-pe-dialog]')
   await expect(dialog.locator('[data-pe-filter-field="blurDistance"]')).toBeVisible()
-  await dialog.locator('[data-pe-filter-field="blurDistance"] + input[type="number"]').fill('150')
+  await dialog.locator('[data-pe-filter-field="blurDistance"]').fill('150')
   await expect.poll(() => centre(canvas)).toBeGreaterThan(60)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
   await dialog.locator('[data-pe-adjust-ok]').click()
