@@ -20,6 +20,7 @@ import { livePieces } from '../../animation/pieces'
 import { boilId } from '../../animation/parts'
 import { pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './scene'
 import { sampleTimeline } from '../../animation/sample'
@@ -84,7 +85,7 @@ export function loadedSandbox(doc: Document): Promise<HTMLIFrameElement> {
   const loaded = new Promise<HTMLIFrameElement>((done) =>
     frame.addEventListener('load', () => done(frame), { once: true }),
   )
-  frame.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>'
+  frame.srcdoc = trustedHtml('<!DOCTYPE html><meta charset="UTF-8"><title></title><body>')
   doc.body.appendChild(frame)
   return loaded
 }
