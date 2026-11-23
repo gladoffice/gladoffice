@@ -120,5 +120,8 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
   }
   if (!doc.selection) return false
   setSelection(ed, shiftMask(doc.selection, doc.width, doc.height, dx, dy))
+  // one step a run of nudges less than a second apart, counted from the end of the last
+  const { time, step } = ed.outlineNudged
+  ed.outlineNudged = { time: performance.now(), step: doc.selectionStep('nudgeOutline', performance.now() - time < 1000 ? step : null) }
   return true
 }

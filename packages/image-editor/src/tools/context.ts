@@ -107,10 +107,16 @@ export interface ToolContext {
   cancellable(): AbortSignal
   /** a share (0–1) as a percentage in the UI language's number format */
   percent(share: number): string
-  /** a new selection met with the current one: replaced, added (Shift) or taken away (Alt) */
-  select(mask: Uint8Array, mode: SelectMode): void
-  /** sets the selection (null: none) and redraws its marching ants */
-  setSelection(mask: Uint8Array | null): void
+  /**
+   * a new selection met with the current one: replaced, added (Shift) or taken away (Alt); a
+   * history step named after the tool, or `label`
+   */
+  select(mask: Uint8Array, mode: SelectMode, label?: Key): void
+  /**
+   * sets the selection (null: none) and redraws its marching ants; with `label` a history
+   * step of its own, else part of the step under way (a warp's)
+   */
+  setSelection(mask: Uint8Array | null, label?: Key): void
   /** redraws the flattened picture in `box` ([x0, y0, x1, y1) in picture pixels; all by default) after a change of pixels */
   recomposite(box?: Box): void
   /** asks for a redraw of the canvas (and the active tool's overlay) at the next frame */

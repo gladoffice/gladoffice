@@ -63,7 +63,7 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
     signal.throwIfAborted()
     // the picture's size changed meanwhile (an undone crop): the mask no longer fits
     if (doc.width !== width || doc.height !== height) return ctx.notice('')
-    ctx.select(scaleMask(found, picture.width, picture.height, width, height), 'replace')
+    ctx.select(scaleMask(found, picture.width, picture.height, width, height), 'replace', 'selectSubject')
     ctx.notice('')
   } catch (error) {
     ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('selectSubjectFailed'))

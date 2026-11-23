@@ -37,8 +37,13 @@ export interface FullModel {
 export class PictureDoc {
   layers: Layer[] = []
   active = 0
-  /** 0–255 a pixel, or null for no selection (everything) */
+  /**
+   * 0–255 a pixel, or null for no selection (everything). A mask is never changed in place:
+   * a change sets a new one, so the history's steps can hold the old ones by reference.
+   */
   selection: Uint8Array | null = null
+  /** the selection of the history's current state (the selection is part of each step) */
+  private recordedSelection: Uint8Array | null = null
   readonly history = new History()
   /** bumps on every change; the view redraws when it moves */
   version = 0
@@ -104,23 +109,68 @@ export class PictureDoc {
     this.layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
     this.active = 0
     this.target = 'pixels'
-    this.selection = null
+    this.selection = this.recordedSelection = null
     this.changed()
   }
 
   /** the steps `group` is collecting, while it runs */
   private grouped: Step[] | null = null
 
-  /** records a step done already (a layer operation of `src/layers/`) */
-  record(step: Step | null): void {
-    if (!step) return
+  /**
+   * Records a step done already (a layer operation of `src/layers/`), with the selection
+   * before it (the history's) and after it (the current one), which undo and redo bring back
+   * (docs/spec/image-editor.md, The selection is part of the history). Returns the step as
+   * recorded.
+   */
+  record(step: Step | null): Step | null {
+    if (!step) return null
     if (this.grouped) {
       this.grouped.push(step)
-      return this.changed()
+      this.changed()
+      return step
     }
-    this.history.push(step)
+    const recorded = this.withSelection(step, this.recordedSelection, this.selection)
+    this.history.push(recorded)
     this.stepCount++
     this.changed()
+    return recorded
+  }
+  /** `step` that also sets the selection to `before` on undo and `after` on redo */
+  private withSelection(step: Step, before: Uint8Array | null, after: Uint8Array | null): Step {
+    this.recordedSelection = after
+    const set = (mask: Uint8Array | null) => {
+      this.selection = this.recordedSelection = mask
+    }
+    return {
+      label: step.label,
+      ...(step.prefix ? { prefix: step.prefix } : {}),
+      bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
+      selection: [before, after],
+      undo: () => {
+        step.undo()
+        set(before)
+      },
+      redo: () => {
+        step.redo()
+        set(after)
+      },
+    }
+  }
+  /**
+   * The selection's change since the last step, as a step of its own named `label` (a
+   * selection tool or command); nothing when it did not change. With `join` still the last
+   * step, the change joins it instead (a run of outline nudges), keeping its selection from
+   * before. Returns the step the change is in.
+   */
+  selectionStep(label: Key, join?: Step | null): Step | null {
+    const after = this.selection
+    if (after === this.recordedSelection) return null
+    const none = { label, bytes: 0, undo() {}, redo() {} }
+    if (!join?.selection || this.grouped || this.history.last !== join) return this.record(none)
+    const joined = this.withSelection(none, join.selection[0], after)
+    this.history.replaceLast(joined)
+    this.changed()
+    return joined
   }
   undo(): void {
     if (this.history.undo()) {
@@ -192,22 +242,23 @@ export class PictureDoc {
   commitInto(edit: TileEdit, step?: Step | null): Step | null {
     const next = edit.finish()
     if (!next) return null
-    if (!step || this.grouped || this.history.last !== step) {
-      this.record(next)
-      return next
-    }
-    const joined: Step = {
-      label: step.label,
-      bytes: step.bytes + next.bytes,
-      undo: () => {
-        next.undo()
-        step.undo()
+    if (!step || this.grouped || this.history.last !== step) return this.record(next)
+    const joined = this.withSelection(
+      {
+        label: step.label,
+        bytes: step.bytes + next.bytes,
+        undo: () => {
+          next.undo()
+          step.undo()
+        },
+        redo: () => {
+          step.redo()
+          next.redo()
+        },
       },
-      redo: () => {
-        step.redo()
-        next.redo()
-      },
-    }
+      step.selection?.[0] ?? null,
+      this.selection,
+    )
     this.history.replaceLast(joined)
     this.changed()
     return joined

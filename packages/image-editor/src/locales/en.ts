@@ -120,6 +120,8 @@ export const en = {
   stepLayerVisibility: 'Layer visibility',
   stepMoveLayer: 'Move layer',
   stepRename: 'Rename layer',
+  loadSelection: 'Load selection',
+  nudgeOutline: 'Nudge outline',
   // selection and crop
   selectEllipse: 'Ellipse select',
   lassoPolygon: 'Polygonal lasso',

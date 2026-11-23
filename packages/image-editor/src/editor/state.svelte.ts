@@ -143,6 +143,12 @@ export class EditorState {
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
   dropped = $state.raw<Uint8Array | null>(null)
+  /** a press on the canvas is under way (from pointerdown to pointerup) */
+  pressing = false
+  /** the name of the selection step the press under way made (recorded when it ends) */
+  selectionLabel: Key | null = null
+  /** the last run of outline nudges: one history step while they are less than a second apart */
+  outlineNudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
 
   // ---- the context tools, commands and panels get ----
   dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)

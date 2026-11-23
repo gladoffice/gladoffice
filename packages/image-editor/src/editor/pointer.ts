@@ -9,7 +9,7 @@ import { handleReach, pinch, step, toPicture, zoomAbout, type Fingers } from '..
 import { contentAwareFill, finishPatch } from './actions'
 import { draw, marqueeQuad, recomposite } from './canvas'
 import { closePopups } from './popups'
-import { deselect, insideSelection, select } from './select'
+import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
 import { cancelTransform, commitTransform, renderTransform, startTransform } from './transform'
@@ -121,6 +121,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     // not an active pointer (a synthetic event)
   }
   closePopups(ed)
+  if (e.button === 0) ed.pressing = true
   const [sx, sy] = local(ed, e)
   // touch: a second finger pinches and pans (docs/spec/image-editor.md, Zoom and pan)
   if (e.pointerType === 'touch') {
@@ -174,7 +175,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       strength: brush.strength / 100,
       mask: doc.selection,
     })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100) }
+    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)
@@ -303,6 +304,15 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
 }
 
 export async function onPointerUp(ed: EditorState, e: PointerEvent) {
+  try {
+    await release(ed, e)
+  } finally {
+    // a selection the press made (Quick selection, a closed outline) is one step
+    endPress(ed)
+  }
+}
+
+async function release(ed: EditorState, e: PointerEvent) {
   const { doc } = ed
   if (ed.touches.delete(e.pointerId) && ed.pinching) {
     ed.pinching = ed.touches.size ? 'ending' : null
