@@ -31,7 +31,7 @@ import {
 } from '../scripts/picture-records.mjs'
 import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
 import type { PictureEntry } from './picture-rank'
-import { decode } from './picture-search'
+import { browseOrder, decode, isStyleSample, type LibraryEntry } from './picture-search'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -349,6 +349,8 @@ describe('the browser index', () => {
       // without colour names in the record, from its palette
       1 << head.colours.indexOf('black'),
       [],
+      0,
+      -1,
     ])
     expect(cut).toEqual([
       'cut.webp',
@@ -360,6 +362,8 @@ describe('the browser index', () => {
       head.kinds.indexOf('decoration'),
       (1 << head.colours.indexOf('red')) | (1 << head.colours.indexOf('grey')),
       [head.keywords.indexOf('teapot'), head.keywords.indexOf('still life')],
+      0,
+      -1,
     ])
     expect(decode(cut!, head)).toMatchObject({
       name: 'cut.webp',
@@ -372,6 +376,56 @@ describe('the browser index', () => {
       suggested: true,
     })
     expect(files['print.text.json']).toEqual(['', ''])
+  })
+
+  it('the browser index rows carry the template count, the import day and the typical flag', () => {
+    const files = libraryIndex(
+      {
+        'a.webp': record({ styles: ['woodcut'] }),
+        'b.webp': record({ styles: ['woodcut'] }),
+        'c.webp': record({ styles: ['woodcut'] }),
+      },
+      styles,
+      undefined,
+      {
+        uses: new Map([['a.webp', 3]]),
+        manifest: {
+          'a.webp': { createdAt: '2026-10-01' },
+          'b.webp': { createdAt: '2026-11-01', origin: 'typical' },
+        },
+      },
+    )
+    const head = files['index.json'] as IndexHead
+    expect(head.days).toEqual(['2026-11-01', '2026-10-01'])
+    const [a, b, c] = (files['print.json'] as IndexRow[]).map((row) => decode(row, head))
+    expect(a).toMatchObject({ name: 'a.webp', uses: 3, day: 1, typical: false })
+    expect(b).toMatchObject({ name: 'b.webp', uses: 0, day: 0, typical: true })
+    expect(c).toMatchObject({ name: 'c.webp', uses: 0, day: -1, typical: false })
+    // an older index without the fields decodes as unused, of no day
+    const old = (files['print.json'] as IndexRow[])[0]!.slice(0, 9) as IndexRow
+    expect(decode(old, head)).toMatchObject({ uses: 0, day: -1 })
+  })
+
+  it('a template that uses a picture moves it up', () => {
+    const pictures = {
+      'a.webp': record({ styles: ['woodcut'] }),
+      'z.webp': record({ styles: ['woodcut'] }),
+    }
+    const order = (templates: { id: string; pages: { elements: unknown[] }[] }[]) => {
+      const uses = new Map(
+        [...pictureUses(templates)].map(([name, use]) => [name, use.templates.size]),
+      )
+      const files = libraryIndex(pictures, styles, undefined, { uses })
+      const head = files['index.json'] as IndexHead
+      const entries = (files['print.json'] as IndexRow[]).map((row) => decode(row, head))
+      return browseOrder(entries, []).map((e) => e.name)
+    }
+    expect(order([])).toEqual(['a.webp', 'z.webp'])
+    const template = {
+      id: 't',
+      pages: [{ elements: [{ type: 'image', role: 'picture', src: 'asset:z.webp' }] }],
+    }
+    expect(order([template])).toEqual(['z.webp', 'a.webp'])
   })
 
   it('every picture is in the browser index with its kind', () => {
@@ -692,10 +746,9 @@ describe('style sample pictures', () => {
     const real = all.names.filter((n) => !isStyleSample(n))
     expect(all.names).toEqual([...real, ...all.names.filter(isStyleSample)])
     expect(all.names.filter(isStyleSample)).toHaveLength(samples)
-    // each part in name order
-    expect(real).toEqual([...real].sort())
-    const after = all.names.slice(real.length)
-    expect(after).toEqual([...after].sort())
+    // each part in the browse order (libraries.md, 8)
+    expectBrowseOrder(real)
+    expectBrowseOrder(all.names.slice(real.length))
     // a query: the real nature pictures first, then the samples, each part by relevance
     const nature = await everything({ query: 'nature', lang: 'en' })
     const firstSample = nature.names.findIndex(isStyleSample)
@@ -743,7 +796,72 @@ describe('style names rank last', () => {
   })
 })
 
+/** the package's index entries by name, decoded from its files */
+function packageEntries(): Map<string, LibraryEntry> {
+  const dir = join(__dirname, 'library')
+  const head = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as IndexHead
+  const out = new Map<string, LibraryEntry>()
+  for (const name of [...head.parts.flat(), ...head.extra])
+    for (const row of JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as IndexRow[]) {
+      const entry = decode(row, head)
+      out.set(entry.name, entry)
+    }
+  return out
+}
+
+/** the rail: the subject groups in the names file's order */
+const RAIL = Object.keys(
+  (
+    JSON.parse(readFileSync(join(__dirname, 'library', 'names.en.json'), 'utf8')) as {
+      groups: Record<string, string>
+    }
+  ).groups,
+)
+
+/**
+ * `names` (one part: real pictures or samples) are in the browse order: the rail's groups in
+ * order, then the most used, a typical picture first, the newest day first, the name
+ */
+function expectBrowseOrder(names: string[]) {
+  const entries = packageEntries()
+  const key = (name: string) => {
+    const e = entries.get(name)!
+    const group = RAIL.indexOf(e.subject?.split('/')[0] ?? '')
+    return [
+      group < 0 ? RAIL.length : group,
+      -e.uses,
+      e.typical ? 0 : 1,
+      e.day < 0 ? Infinity : e.day,
+    ]
+  }
+  for (let i = 1; i < names.length; i++) {
+    const [a, b] = [key(names[i - 1]!), key(names[i]!)]
+    const at = a.findIndex((v, k) => v !== b[k])
+    if (at < 0) expect(names[i - 1]! < names[i]!, `${names[i - 1]} before ${names[i]}`).toBe(true)
+    else expect(a[at]! < b[at]!, `${names[i - 1]} before ${names[i]} (key ${at})`).toBe(true)
+  }
+}
+
 describe('every picture of the package index', () => {
+  it('browse without a query lists the subject groups in rail order, most used first, typical then newest on ties', async () => {
+    const { browsePictures } = await import('./picture-library')
+    const page = await browsePictures({ offset: 0, n: 100000 })
+    const names = page.pictures.map((p) => p.name)
+    const real = names.filter((n) => !isStyleSample(n))
+    expect(names).toEqual([...real, ...names.filter(isStyleSample)])
+    expectBrowseOrder(real)
+    expectBrowseOrder(names.slice(real.length))
+    // the index knows the uses: the first group's first picture is used by templates
+    const entries = packageEntries()
+    expect(entries.get(names[0]!)!.uses).toBeGreaterThan(0)
+    expect(entries.get(names[0]!)!.subject?.split('/')[0]).toBe(RAIL[0])
+    // a group keeps the same order
+    const food = (await browsePictures({ group: 'food', offset: 0, n: 100000 })).pictures.map(
+      (p) => p.name,
+    )
+    expect(food).toEqual(names.filter((n) => entries.get(n)!.subject?.startsWith('food/')))
+  })
+
   it('search takes kinds and finds textures and decorations', async () => {
     const { pictureLibrary } = await import('./picture-library')
     const textures = await pictureLibrary.search!('paper', { n: 20, kinds: ['texture'] })
@@ -796,9 +914,11 @@ describe('every picture of the package index', () => {
     ).pictures as Record<string, LibraryRecord>
     expect(first.total).toBe(Object.keys(records).length)
     const names = first.pictures.map((p) => p.name)
-    expect([...names].sort()).toEqual(names)
     const next = await browsePictures({ offset: 60, n: 60 })
-    expect(next.pictures[0]!.name > names.at(-1)!).toBe(true)
+    const both = await browsePictures({ offset: 0, n: 120 })
+    expect([...names, ...next.pictures.map((p) => p.name)]).toEqual(
+      both.pictures.map((p) => p.name),
+    )
     expect((await browsePictures({ offset: 0, n: 60 })).pictures).toEqual(first.pictures)
 
     const filtered = await browsePictures({

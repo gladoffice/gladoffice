@@ -42,7 +42,9 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 ## Rules
 
 - Generated, never edited by hand: `src/index.json`, `src/catalog/`, `src/search/`, `src/counts.json`,
-  `src/lexicon-shards.json`, `src/occasion-calendar.json` (`scripts/build-index.mjs`, run once at the end by the orchestrator),
+  `src/lexicon-shards.json`, `src/occasion-calendar.json`, `src/library/` and the libraries' browse order counts
+  `apps/svg/library-usage.json` and `packages/music-core/src/sfx/usage.json` (docs/spec/libraries.md, 8)
+  (`scripts/build-index.mjs`, run once at the end by the orchestrator),
   `assets/library.json` (`scripts/build-library.mjs`), `generated/` (`scripts/build-translations.mjs`).
 - `importance` comes only from the scoring import (`tools/import-importance.mjs <file.tsv>`),
   never by hand.

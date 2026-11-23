@@ -1458,7 +1458,10 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   offered) and **Category** (All categories and the eight categories, Tiles
   included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
-  else changes: choosing an asset fetches it and the host places it as today (an asset in
+  else changes: without a search the grid lists the assets in the browse order
+  (libraries.md, 8: the category rail, the templates that use each, rigged characters,
+  the newest batch; `browse`, set by `loadSvgAssets` from `apps/svg/library-usage.json`),
+  with a search in its own order. Choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
@@ -1481,6 +1484,8 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
 [path] }`. It only reads; a template made before provenance existed carries no
   `assetId` and is not listed.
+  `assetUses(templates)` counts, for every asset, the templates that use it (each once); the
+  template build writes the counts into `apps/svg/library-usage.json` (libraries.md, 8).
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing

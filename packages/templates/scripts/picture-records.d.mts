@@ -66,9 +66,22 @@ export interface LibrarySources {
 
 /**
  * A row of a browser index shard:
- * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords]`.
+ * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
+ * (`uses` and `day` for the browse order; older indexes lack them).
  */
-export type IndexRow = [string, number[], number, number, number, number, number, number, number[]]
+export type IndexRow = [
+  string,
+  number[],
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number[],
+  number?,
+  number?,
+]
 
 /** `library/index.json` */
 export interface IndexHead {
@@ -87,6 +100,8 @@ export interface IndexHead {
   kinds: PictureKind[]
   colours: ColourName[]
   keywords: string[]
+  /** the import days (`createdAt`), newest first */
+  days?: string[]
 }
 
 /** `library/names.<lang>.json`: the browser's names in one language. */
@@ -109,6 +124,7 @@ export const INDEX_FLAGS: Readonly<{
   cutout: number
   thumb: number
   notSuggested: number
+  typical: number
 }>
 export const PICTURE_KINDS: readonly PictureKind[]
 export const COLOUR_NAMES: readonly ColourName[]
@@ -160,7 +176,12 @@ export function libraryIndex(
   pictures: Record<string, LibraryRecord>,
   styles: { id: string; group: string }[],
   similarSubjects?: (subject: string) => string[],
-  options?: { size?: (text: string) => number; budget?: number },
+  options?: {
+    size?: (text: string) => number
+    budget?: number
+    uses?: Map<string, number>
+    manifest?: Record<string, { createdAt?: string; origin?: string }>
+  },
 ): Record<string, unknown>
 export function libraryNames(
   head: { subjects: string[]; styles: string[] },

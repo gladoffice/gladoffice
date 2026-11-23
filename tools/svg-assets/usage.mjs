@@ -25,6 +25,33 @@ function countAsset(elements, id) {
   return n
 }
 
+/** Adds the asset ids of `elements` (groups' children included) to `out`. */
+function collectAssets(elements, out) {
+  for (const el of elements ?? []) {
+    if (typeof el?.assetId === 'string') out.add(el.assetId)
+    if (Array.isArray(el?.assetIds))
+      for (const id of el.assetIds) if (typeof id === 'string') out.add(id)
+    if (Array.isArray(el?.children)) collectAssets(el.children, out)
+  }
+  return out
+}
+
+/**
+ * How many of `templates` use each asset (an element's `assetId`, or `assetIds`), each
+ * template once: the browse order's count (docs/spec/libraries.md, 8).
+ * @param {Iterable<{ pages?: { elements?: unknown[] }[] }>} templates
+ * @returns {Map<string, number>}
+ */
+export function assetUses(templates) {
+  const uses = new Map()
+  for (const template of templates) {
+    const ids = new Set()
+    for (const page of template.pages ?? []) collectAssets(page.elements, ids)
+    for (const id of ids) uses.set(id, (uses.get(id) ?? 0) + 1)
+  }
+  return uses
+}
+
 /** The templates in `dir` that use `id`: `{ id, title, elements }`, sorted by id. */
 function templatesUsing(id, dir = DEFAULT_TEMPLATES) {
   const out = []
