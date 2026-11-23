@@ -6,13 +6,13 @@ import { flatten, signedArea } from './drawnPath'
 import { absoluteCommands, commandsPath } from './pathCommands'
 import { polyHas, type Pt } from './polygon'
 
-type Cmd = ReturnType<typeof absoluteCommands>[number]
+type PathCommand = ReturnType<typeof absoluteCommands>[number]
 
 /** one piece (M to the next M) drawn the other way round: same edges, reversed */
-function reversed(piece: Cmd[]): Cmd[] {
+function reversed(piece: PathCommand[]): PathCommand[] {
   const drawn = piece.filter((c) => c.op !== 'Z')
   const ends = drawn.map((c) => c.pts.slice(-2))
-  const out: Cmd[] = [{ op: 'M', pts: ends[ends.length - 1]! }]
+  const out: PathCommand[] = [{ op: 'M', pts: ends[ends.length - 1]! }]
   for (let k = drawn.length - 1; k > 0; k--) {
     const { op, pts } = drawn[k]!
     const to = ends[k - 1]!
@@ -47,7 +47,7 @@ function overlap(a: Pt[], b: Pt[]): boolean {
  */
 export function unitedWinding(d: string, fillRule?: 'evenodd'): string {
   if (fillRule === 'evenodd') return d
-  const pieces: Cmd[][] = []
+  const pieces: PathCommand[][] = []
   for (const c of absoluteCommands(d)) {
     if (c.op === 'M' || !pieces.length) pieces.push([])
     pieces[pieces.length - 1]!.push(c)

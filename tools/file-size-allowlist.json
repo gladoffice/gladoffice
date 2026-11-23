@@ -42,7 +42,7 @@
   "packages/templates/src/category-synonyms.ts": 1477,
   "packages/templates/tools/delivery/jobs.mjs": 1016,
   "packages/templates/tools/import-delivery-core.mjs": 1230,
-  "packages/templates/tools/import-delivery.mjs": 1416,
+  "packages/templates/tools/import-delivery.mjs": 1263,
   "packages/templates/tools/infer-roles-core.mjs": 2912,
   "packages/templates/tools/translations.mjs": 1398,
   "packages/templates/tools/website-qa-page.mjs": 1174,
