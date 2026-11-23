@@ -205,7 +205,9 @@ canonical name.
 
 `.gladmusic` is the GladOffice music editor's score: sections of bars, notes
 tracks and auto tracks that play patterns from the chord symbols, synthesized
-instruments, a mix and a master. `music read` prints the score as the in-app AI
+instruments, a mix and a master; the file is UTF-8 JSON whose bars, notes and auto
+patterns are compact strings, one per bar (`docs/spec/music/format-ops.md`, File
+format). `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
 one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text

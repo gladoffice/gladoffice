@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportAbc, exportMusicXml, parseMusicFile } from '@gladoffice/music-core'
+import { exportAbc, exportMusicXml, parseMusicFile, serializeText } from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
 import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
@@ -223,9 +223,9 @@ describe('music command', () => {
     const path = await song(dir)
     const clean = await cli(['music', 'check', path], dir)
     expect(clean.json().detail.counts).toEqual({ error: 0, warning: 0, info: 0 })
-    const doc = JSON.parse(readFileSync(path, 'utf8'))
-    doc.sections[0].bars[2].chords = [{ beat: 1, symbol: 'Qzz' }]
-    writeFileSync(path, JSON.stringify(doc))
+    const doc = parseMusicFile(readFileSync(path))
+    doc.sections[0]!.bars[2]!.chords = [{ beat: 1, symbol: 'Qzz' }]
+    writeFileSync(path, serializeText(doc))
     const r = await cli(['music', 'check', path], dir)
     expect(r.code).toBe(0)
     const issue = r.json().detail.issues[0]
@@ -496,7 +496,10 @@ describe('music command', () => {
       env: { ...env, GLADOFFICE_MUSIC_LIBRARY: join(dir, 'nothing-here') },
     })
     expect(nowhere.code).toBe(4)
-    expect(nowhere.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'library:music' } })
+    expect(nowhere.json()).toMatchObject({
+      code: 'unavailable',
+      detail: { needs: 'library:music' },
+    })
   })
 
   it('music search with no match lists the values the other filters allow', async () => {
