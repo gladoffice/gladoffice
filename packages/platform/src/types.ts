@@ -571,3 +571,16 @@ export interface PlatformStorage {
   all<T>(store: StoreName): Promise<T[]>
   write(mutations: StorageMutation[]): Promise<void>
 }
+/** A storage that can read, decide and write in one transaction no other write interleaves with. */
+export interface TransactionalStorage extends PlatformStorage {
+  /**
+   * Read `read.key` of `read.store` and every key of `keysOf`, then write the mutations `plan`
+   * makes of them (in those two stores only), all in one read-write transaction. `plan` runs
+   * synchronously inside the transaction; if it throws, nothing is written.
+   */
+  update<T>(
+    read: { store: StoreName; key: string },
+    keysOf: StoreName,
+    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+  ): Promise<void>
+}

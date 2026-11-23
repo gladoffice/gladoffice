@@ -114,4 +114,33 @@ describe('IndexedDB durability', () => {
     expect(await storage.get('settings', 'x')).toBe(1)
     await storage.close()
   })
+
+  it('update reads, plans and writes in one transaction that no other write interleaves with', async () => {
+    const storage = new IndexedDbStorage('update-test', () => factory)
+    await storage.write([{ store: 'files', key: 'stray', value: 1 }])
+    // two overlapping read-modify-writes: each sees the other's result, none is lost
+    const add = (name: string) =>
+      storage.update<string[]>({ store: 'settings', key: 'names' }, 'files', (names = [], keys) => [
+        { store: 'settings', key: 'names', value: [...names, name] },
+        { store: 'files', key: name, value: keys.length },
+      ])
+    await Promise.all([add('a'), add('b')])
+    expect(await storage.get('settings', 'names')).toEqual(['a', 'b'])
+    expect(await storage.get('files', 'a')).toBe(1)
+    expect(await storage.get('files', 'b')).toBe(2)
+    // a plan that throws, or writes outside the read stores, writes nothing
+    await expect(
+      storage.update({ store: 'settings', key: 'names' }, 'files', () => {
+        throw new Error('no plan')
+      }),
+    ).rejects.toThrow()
+    await expect(
+      storage.update({ store: 'settings', key: 'names' }, 'files', () => [
+        { store: 'files', key: 'stray', delete: true },
+        { store: 'handles', key: 'x', value: 1 },
+      ]),
+    ).rejects.toThrow()
+    expect(await storage.get('files', 'stray')).toBe(1)
+    await storage.close()
+  })
 })

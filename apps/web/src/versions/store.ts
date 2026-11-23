@@ -3,8 +3,8 @@
 import {
   IndexedDbStorage,
   type OfficeFile,
-  type PlatformStorage,
   type StorageMutation,
+  type TransactionalStorage,
 } from '@gladoffice/platform'
 import { contentDigest } from '../content-digest'
 
@@ -33,7 +33,7 @@ export function createVersionStore({
   maxPerFile = MAX_VERSIONS_PER_FILE,
   maxTotalBytes = MAX_TOTAL_BYTES,
 }: {
-  storage?: PlatformStorage
+  storage?: TransactionalStorage
   now?: () => number
   createId?: () => string
   /** the caps, smaller in tests */
@@ -42,21 +42,31 @@ export function createVersionStore({
 } = {}) {
   const readIndex = async () => (await storage.get<VersionEntry[]>('settings', INDEX)) ?? []
 
-  /** the index with `entries` written, the bytes of `added` and the deletions of `dropped` */
-  const write = (
-    entries: VersionEntry[],
-    added: { entry: VersionEntry; bytes: Uint8Array }[],
-    dropped: VersionEntry[],
-  ) => {
-    const kept = new Set(entries.map((entry) => entry.id))
-    const mutations: StorageMutation[] = [{ store: 'settings', key: INDEX, value: entries }]
-    for (const { entry, bytes } of added)
-      if (kept.has(entry.id)) mutations.push({ store: 'files', key: entry.id, value: bytes })
-    for (const entry of dropped)
-      if (!added.some((one) => one.entry.id === entry.id))
-        mutations.push({ store: 'files', key: entry.id, delete: true })
-    return storage.write(mutations)
-  }
+  /**
+   * Read the index, change it and write it with its bytes in one transaction, so no other
+   * record or forget works from the same old index; bytes the new index does not name (pruned,
+   * forgotten, or left by an interrupted write) are deleted in it too.
+   */
+  const change = (
+    plan: (index: VersionEntry[]) => {
+      entries: VersionEntry[]
+      added?: { entry: VersionEntry; bytes: Uint8Array }[]
+    },
+  ) =>
+    storage.update<VersionEntry[]>(
+      { store: 'settings', key: INDEX },
+      'files',
+      (index = [], keys) => {
+        const { entries, added = [] } = plan(index)
+        const kept = new Set(entries.map((entry) => entry.id))
+        const mutations: StorageMutation[] = [{ store: 'settings', key: INDEX, value: entries }]
+        for (const { entry, bytes } of added)
+          if (kept.has(entry.id)) mutations.push({ store: 'files', key: entry.id, value: bytes })
+        for (const key of keys)
+          if (!kept.has(key)) mutations.push({ store: 'files', key, delete: true })
+        return mutations
+      },
+    )
 
   const entryFor = (file: OfficeFile, savedAt: number, digest: string): VersionEntry => ({
     id: createId(),
@@ -92,31 +102,28 @@ export function createVersionStore({
     async record(saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>): Promise<void> {
       if (saved.bytes.byteLength > maxTotalBytes) return
       const at = now()
-      const [index, digest] = await Promise.all([readIndex(), contentDigest(saved.bytes)])
-      const own = index
-        .filter((entry) => entry.fileId === saved.id)
-        .sort((a, b) => b.savedAt - a.savedAt)
-      if (own[0]?.digest === digest) return
-      const added: { entry: VersionEntry; bytes: Uint8Array }[] = []
-      const before = own.length ? undefined : await replaced?.catch(() => undefined)
-      if (before?.id === saved.id && before.bytes.byteLength <= maxTotalBytes) {
-        const old = await contentDigest(before.bytes)
+      // the digests first: a transaction cannot wait for them
+      const before = await replaced?.catch(() => undefined)
+      const usable = before?.id === saved.id && before.bytes.byteLength <= maxTotalBytes
+      const [digest, old] = await Promise.all([
+        contentDigest(saved.bytes),
+        usable ? contentDigest(before.bytes) : undefined,
+      ])
+      await change((index) => {
+        const own = index
+          .filter((entry) => entry.fileId === saved.id)
+          .sort((a, b) => b.savedAt - a.savedAt)
+        if (own[0]?.digest === digest) return { entries: index }
+        const added: { entry: VersionEntry; bytes: Uint8Array }[] = []
         // a file's clock can be wrong or in the future: the copy it replaced is older
-        if (old !== digest)
+        if (!own.length && before && old !== undefined && old !== digest)
           added.push({
             entry: entryFor(before, Math.min(before.lastModified, at - 1), old),
             bytes: before.bytes,
           })
-      }
-      added.push({ entry: entryFor(saved, at, digest), bytes: saved.bytes })
-      const all = [...index, ...added.map(({ entry }) => entry)]
-      const kept = prune(all)
-      const ids = new Set(kept.map((entry) => entry.id))
-      await write(
-        kept,
-        added,
-        all.filter((entry) => !ids.has(entry.id)),
-      )
+        added.push({ entry: entryFor(saved, at, digest), bytes: saved.bytes })
+        return { entries: prune([...index, ...added.map(({ entry }) => entry)]), added }
+      })
     },
     /** the file's versions, newest first */
     async list(fileId: string): Promise<VersionEntry[]> {
@@ -139,15 +146,8 @@ export function createVersionStore({
     },
     /** remove every version of these files (Recent files › Remove, Clear history) */
     async forget(fileIds: string[]): Promise<void> {
-      const index = await readIndex()
       const gone = new Set(fileIds)
-      const dropped = index.filter((entry) => gone.has(entry.fileId))
-      if (!dropped.length) return
-      await write(
-        index.filter((entry) => !gone.has(entry.fileId)),
-        [],
-        dropped,
-      )
+      await change((index) => ({ entries: index.filter((entry) => !gone.has(entry.fileId)) }))
     },
   }
 }

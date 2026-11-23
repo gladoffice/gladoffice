@@ -32,7 +32,10 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - **What the first save replaced.** When a file has no version yet, its first save also keeps
   the copy that save replaces (the stored copy of the opened file, read before the save writes
   it), dated by that file's own last-modified time, unless its bytes equal the saved ones. So
-  the document as it was opened can be restored after the first save.
+  the document as it was opened can be restored after the first save. The tab holds that copy
+  for its file id until a record of that file has succeeded: a first record that fails (an
+  IndexedDB error) is retried with the same copy by the tab's next save, which would otherwise
+  read the already overwritten file.
 - **A save never waits for a version.** The version is written after the save has finished;
   a failure says so in a notice ("Could not keep a version of {name}: {error}") and the
   save itself has still succeeded. A browser with no local storage at all is not told again:
@@ -44,7 +47,11 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
   database (`gladoffice-browser-v1`) is needed (the PDF font cache does the same). Through
   `IndexedDbStorage` of `@gladoffice/platform`: the `settings` store holds the index (key
   `index`, the entries without bytes), the `files` store holds each version's bytes under its
-  id. A record writes the index, the bytes and the pruned bytes' deletions in one transaction.
+  id. A record computes its digests first (and reads the copy its save replaced), then reads
+  the index, prunes and writes the index, the bytes and the pruned bytes' deletions in one
+  read-write transaction (`IndexedDbStorage.update`), so two records or a record and a forget
+  of one window never work from the same old index. Forget does the same. Each such
+  transaction also deletes bytes no index entry names (left by an interrupted or older write).
 - The desktop and mobile apps use the same web storage (their webviews keep IndexedDB); the
   desktop app has no data-folder store for documents (desktop.md).
 - **Retention:** at most **20 versions per file** and **200 MiB** for the versions of all
@@ -54,8 +61,8 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - Removing a file from Recent files, or Clear history, removes its versions too, as it removes
   the copy kept of it. Delete all local data (Download & storage) deletes the database with
   every other one.
-- Two windows saving at once may each rewrite the index; the later one wins (a version may be
-  missing from the list, never a wrong one). Accepted for Alpha.
+- Two windows saving at once share the database, so the transaction above orders their
+  records too.
 
 ## The File menu row
 
@@ -96,7 +103,9 @@ history**, the × in the header.
     As formats are.
   - **Restore** (the primary): the tab reopens in its place on the version (`reopenTab`), so a
     tab with unsaved changes first asks Save, Discard or Cancel, as closing it does. The reopened
-    tab keeps its file, name and place, and is **unsaved**: nothing is written until the user
+    tab keeps its file, name (the user's too) and place, and a pending Save As: after a Rename…
+    the browser could not make on disk (shell.md, Tabs › Names) its next save still asks where,
+    never overwriting the file under its old name. It is **unsaved**: nothing is written until the user
     saves, and that save is the newest version. The version the file had before stays in the
     list, so a restore is undone by restoring that one, or by closing the tab without saving.
     Restore is disabled for a version in another format than the tab's file now (after a Save As
@@ -133,16 +142,24 @@ Store (`apps/web/tests/version-store.test.ts`):
 - `all versions stay under 200 MiB, the oldest of any file pruned first` (a version over the
   cap is not kept)
 - `forgetting files removes their versions and bytes`
+- `overlapping records and forgets work from the current index and leave no stray bytes`
+- `bytes no entry names are deleted by the next record or forget`
+
+Storage (`packages/platform/tests/storage.test.ts`):
+
+- `update reads, plans and writes in one transaction that no other write interleaves with`
 
 Shell (`apps/web/tests/workspace-versions.test.ts`):
 
 - `a save keeps a version of the tab's file; a copy, a viewer's conversion and a failed save keep none`
 - `a failed version record is reported and the save still succeeds`
+- `after a failed first record the next save still keeps the copy the first save replaced`
 - `Version history in an editor in the page opens the dialog for the active tab`
 - `removing a recent file removes its versions`
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
 - `Preview opens the version in a new tab beside, unsaved and with no file behind it`
 - `Restore reopens the tab on the version, unsaved, in its place`
+- `after a rename that saves anew, Restore keeps the name and the next save asks where`
 - `Restore is disabled for a version in another format` (also in the dialog's tests)
 
 Dialog (`apps/web/tests/components/version-history-dialog.test.ts`):
