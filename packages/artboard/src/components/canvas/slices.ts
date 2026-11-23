@@ -32,15 +32,21 @@ export function firstElements(els: CanvasElement[], n: number): CanvasElement[] 
   return take(els)
 }
 
-/** at most this many milliseconds of drawing per idle period */
+/**
+ * milliseconds of drawing in a slice that has no idle period to fill: called after the idle
+ * callback's timeout, or where the browser has no idle callbacks
+ */
 const SLICE = 8
 
 /**
  * One idle step for `whenIdleSlices`: draws one element more at a time (`drawTo(n)` draws
- * the first `n`) while the idle period lasts, at most `SLICE` ms, stopping when the last
- * element's time would not fit again (elements differ: a group's own box costs little, a
- * drawn stitch outline much), and at least one. True while some are left; the last go
- * draws the whole page (`drawTo(Infinity)`), which may have changed meanwhile.
+ * the first `n`) while the idle period lasts (`SLICE` ms without one), stopping when the
+ * last element's time would not fit again (elements differ: a group's own box costs little,
+ * a drawn stitch outline much), and at least one. The whole period, not a few ms of it:
+ * every slice costs the editor a frame (style, layout, layerizing the whole page: 20-60 ms
+ * in the video editor), so small slices drew a thumbnail in tens of frames. True while some
+ * are left; the last go draws the whole page (`drawTo(Infinity)`), which may have changed
+ * meanwhile.
  */
 export function sliceDrawer(
   total: () => number,
@@ -50,8 +56,7 @@ export function sliceDrawer(
   let drawn = 0
   return (deadline) => {
     const start = clock()
-    const room =
-      deadline && !deadline.didTimeout ? Math.min(SLICE, deadline.timeRemaining()) : SLICE
+    const room = deadline && !deadline.didTimeout ? deadline.timeRemaining() : SLICE
     while (drawn < total()) {
       const at = clock()
       drawTo(++drawn)
