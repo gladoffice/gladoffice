@@ -1,17 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // The version store (docs/spec/version-history.md, What is kept; Storage and retention).
 import { beforeEach, expect, it } from 'vitest'
-import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from '@gladoffice/platform'
+import type {
+  OfficeFile,
+  StorageMutation,
+  StoreName,
+  TransactionalStorage,
+} from '@gladoffice/platform'
 import { MAX_TOTAL_BYTES, MAX_VERSIONS_PER_FILE, createVersionStore } from '../src/versions/store'
 
-/** an in-memory PlatformStorage: one Map per store, a write applied whole */
+/** an in-memory storage: one Map per store, a write applied whole, an update read and applied at once */
 function memoryStorage() {
   const stores = new Map<StoreName, Map<string, unknown>>()
   const store = (name: StoreName) => {
     if (!stores.has(name)) stores.set(name, new Map())
     return stores.get(name)!
   }
-  const storage: PlatformStorage = {
+  const apply = (mutations: StorageMutation[]) => {
+    for (const entry of mutations)
+      if (entry.delete) store(entry.store).delete(entry.key)
+      else store(entry.store).set(entry.key, structuredClone(entry.value))
+  }
+  const storage: TransactionalStorage = {
     async get<T>(name: StoreName, key: string) {
       return structuredClone(store(name).get(key)) as T | undefined
     },
@@ -19,9 +29,15 @@ function memoryStorage() {
       return [...store(name).values()].map((value) => structuredClone(value)) as T[]
     },
     async write(mutations: StorageMutation[]) {
-      for (const entry of mutations)
-        if (entry.delete) store(entry.store).delete(entry.key)
-        else store(entry.store).set(entry.key, structuredClone(entry.value))
+      apply(mutations)
+    },
+    async update<T>(
+      read: { store: StoreName; key: string },
+      keysOf: StoreName,
+      plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    ) {
+      const value = structuredClone(store(read.store).get(read.key)) as T | undefined
+      apply(plan(value, [...store(keysOf).keys()]))
     },
   }
   return { storage, store }
@@ -143,4 +159,41 @@ it('forgetting files removes their versions and bytes', async () => {
   expect(await versions.list('report')).toEqual([])
   expect(await versions.list('plan')).toHaveLength(1)
   expect(memory.store('files').size).toBe(1)
+})
+
+it('overlapping records and forgets work from the current index and leave no stray bytes', async () => {
+  versions = createVersionStore({
+    storage: memory.storage,
+    now: () => clock,
+    createId: () => `v${++ids}`,
+    maxTotalBytes: 6,
+  })
+  // two saves of one window at once, at a six-byte cap: the later prunes the earlier
+  await Promise.all([
+    versions.record(file('', 'a', 6)),
+    versions.record({ ...file('', 'b', 6), bytes: new Uint8Array(6).fill(2) }),
+  ])
+  const entries = [...(await versions.list('a')), ...(await versions.list('b'))]
+  expect(entries).toHaveLength(1)
+  expect([...memory.store('files').keys()]).toEqual([entries[0]!.id])
+  // a forget overlapping a record of another file keeps that record and removes all of its own
+  versions = createVersionStore({
+    storage: memory.storage,
+    now: () => clock,
+    createId: () => `v${++ids}`,
+  })
+  await Promise.all([versions.forget(['a', 'b']), versions.record(file('kept', 'c'))])
+  expect(await versions.list('a')).toEqual([])
+  expect(await versions.list('b')).toEqual([])
+  expect(await versions.list('c')).toHaveLength(1)
+  expect(memory.store('files').size).toBe(1)
+})
+
+it('bytes no entry names are deleted by the next record or forget', async () => {
+  memory.store('files').set('stray', new Uint8Array(3))
+  await save(file('one'))
+  expect([...memory.store('files').keys()]).toEqual(['v1'])
+  memory.store('files').set('stray', new Uint8Array(3))
+  await versions.forget(['unknown'])
+  expect([...memory.store('files').keys()]).toEqual(['v1'])
 })
