@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's Move tool: a drag, the free transform and the arrow keys
 // (docs/spec/image-editor.md, Code layout).
+import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
@@ -8,6 +9,29 @@ import { boxQuad, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
+
+/**
+ * The Move tool's Auto-select (docs/spec/image-editor.md, Tools › Move): the index of the
+ * topmost visible pixel layer with a visible pixel at the picture point (x, y), its alpha
+ * through the layer's opacity, its mask and its groups' opacity at least 8 of 255; -1 for none.
+ */
+export function layerAt(doc: PictureDoc, x: number, y: number): number {
+  const px = Math.floor(x)
+  const py = Math.floor(y)
+  if (px < 0 || py < 0 || px >= doc.width || py >= doc.height) return -1
+  const p = py * doc.width + px
+  const byId = new Map(doc.layers.map((l) => [l.id, l]))
+  for (let i = doc.layers.length - 1; i >= 0; i--) {
+    const layer = doc.layers[i]!
+    if (layer.kind || !layer.visible || layer.pixels.width !== doc.width) continue
+    let alpha = (layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
+    if (layer.mask && layer.mask.visible) alpha *= layer.mask.pixels.data[p * 4]! / 255
+    for (let up = layer.parent === undefined ? undefined : byId.get(layer.parent); up && alpha > 0; up = up.parent === undefined ? undefined : byId.get(up.parent))
+      alpha = up.visible ? alpha * up.opacity : 0
+    if (alpha * 255 >= 8) return i
+  }
+  return -1
+}
 
 /** starts moving the selection's pixels (or the layer's); returns what `moving` became */
 export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true) {

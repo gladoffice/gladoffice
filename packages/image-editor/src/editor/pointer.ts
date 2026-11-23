@@ -12,7 +12,8 @@ import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { cancelTransform, commitTransform, renderTransform, startTransform } from './transform'
+import { selectLayer } from './commands'
+import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
@@ -160,6 +161,12 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { tool } = ed
   if (tool === 'picker') return pick(ed, px, py, e.altKey ? 'background' : 'foreground')
   if (e.altKey && (tool === 'brush' || tool === 'eraser')) return pick(ed, px, py)
+  // Move without a selection: the layer under the pointer becomes the active one and the
+  // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead
+  if (tool === 'move' && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
+    const hit = layerAt(doc, px, py)
+    if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
+  }
   if (doc.layer.kind && ['brush', 'eraser', 'smudge', 'move'].includes(tool)) {
     ed.notice = ed.t('noPixels')
     return
