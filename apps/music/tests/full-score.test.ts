@@ -130,7 +130,6 @@ describe('music full score', () => {
 
   it('music score splits auto tracks at changing bar lengths', () => {
     const doc = newScore()
-    doc.schema = 2
     doc.sections[0]!.bars = [
       { notes: {}, partial: 48, chords: [{ beat: 1, symbol: 'C' }] },
       { notes: {}, timeSig: [3, 4] },
