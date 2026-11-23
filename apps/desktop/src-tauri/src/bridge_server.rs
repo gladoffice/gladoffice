@@ -59,8 +59,8 @@ impl Bridge {
     }
 
     /// NDJSON from the page, routed to the clients.
-    pub fn from_page(&self, bytes: &[u8]) {
-        self.router.lock().unwrap().from_page(bytes);
+    pub fn receive_from_page(&self, bytes: &[u8]) {
+        self.router.lock().unwrap().receive_from_page(bytes);
     }
 
     /// The main window starts loading a page.
@@ -110,7 +110,7 @@ impl Bridge {
                     Ok(bytes) => Ok(bytes.as_slice()),
                     Err(TooLarge) => Err(TooLarge),
                 };
-                let mail = self.router.lock().unwrap().from_client(&session, line);
+                let mail = self.router.lock().unwrap().receive_from_client(&session, line);
                 self.mail(mail);
             }
         }
@@ -233,7 +233,7 @@ mod tests {
             serde_json::from_slice(bridge.take_outbox().trim_ascii_end()).unwrap();
         assert_eq!(mail["type"], "hello");
         let session = mail["session"].as_str().unwrap().to_owned();
-        bridge.from_page(format!(r#"{{"v":1,"type":"welcome","id":"c1","session":"{session}","app":{{"kind":"desktop","version":"0","controlVersion":1}}}}"#).as_bytes());
+        bridge.receive_from_page(format!(r#"{{"v":1,"type":"welcome","id":"c1","session":"{session}","app":{{"kind":"desktop","version":"0","controlVersion":1}}}}"#).as_bytes());
         let welcome: serde_json::Value =
             serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
         assert_eq!(welcome["type"], "welcome");

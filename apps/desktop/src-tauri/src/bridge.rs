@@ -36,7 +36,7 @@ const FROM_CLIENT: [&str; 7] = [
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Os {
     Linux,
-    MacOs,
+    Mac,
     Windows,
 }
 
@@ -45,7 +45,7 @@ impl Os {
         if cfg!(windows) {
             Os::Windows
         } else if cfg!(target_os = "macos") {
-            Os::MacOs
+            Os::Mac
         } else {
             Os::Linux
         }
@@ -81,7 +81,7 @@ pub fn endpoint_directory(os: Os, var: &dyn Fn(&str) -> Option<OsString>, home: 
             .unwrap_or_else(|| home.join("AppData").join("Local"))
             .join("GladOffice")
             .join("run"),
-        Os::MacOs => home
+        Os::Mac => home
             .join("Library")
             .join("Caches")
             .join("GladOffice")
@@ -306,7 +306,7 @@ impl Router {
             .insert(session.into(), Session { sink, bound: false });
     }
 
-    fn to_page(&mut self, value: &Value) {
+    fn enqueue_for_page(&mut self, value: &Value) {
         self.outbox.extend_from_slice(line(value).as_bytes());
         self.outbox.push(b'\n');
         if !self.ready {
@@ -321,7 +321,7 @@ impl Router {
     }
 
     /// One line from a socket client. Answers `true` when the page has new mail.
-    pub fn from_client(&mut self, session: &str, input: Result<&[u8], TooLarge>) -> bool {
+    pub fn receive_from_client(&mut self, session: &str, input: Result<&[u8], TooLarge>) -> bool {
         let Ok(bytes) = input else {
             self.answer(
                 session,
@@ -391,7 +391,7 @@ impl Router {
         }
         // hop B never carries a session: whatever the client set is replaced
         message.insert("session".into(), json!(session));
-        self.to_page(&Value::Object(message));
+        self.enqueue_for_page(&Value::Object(message));
         true
     }
 
@@ -403,12 +403,12 @@ impl Router {
         if !state.bound {
             return false;
         }
-        self.to_page(&json!({ "v": PROTOCOL_VERSION, "type": "bye", "reason": "closed", "session": session }));
+        self.enqueue_for_page(&json!({ "v": PROTOCOL_VERSION, "type": "bye", "reason": "closed", "session": session }));
         true
     }
 
     /// NDJSON from the page: each message goes to its session's client, without `session`.
-    pub fn from_page(&mut self, bytes: &[u8]) {
+    pub fn receive_from_page(&mut self, bytes: &[u8]) {
         for text in bytes.split(|&b| b == b'\n') {
             let Ok(Value::Object(mut message)) = serde_json::from_slice::<Value>(text) else {
                 continue;
@@ -520,7 +520,7 @@ mod tests {
     }
 
     fn send(router: &mut Router, session: &str, value: Value) -> bool {
-        router.from_client(session, Ok(value.to_string().as_bytes()))
+        router.receive_from_client(session, Ok(value.to_string().as_bytes()))
     }
 
     #[test]
@@ -569,7 +569,7 @@ mod tests {
             Path::new("/home/ada/.cache/gladoffice/run")
         );
         assert_eq!(
-            endpoint_directory(Os::MacOs, &runtime, home),
+            endpoint_directory(Os::Mac, &runtime, home),
             Path::new("/home/ada/Library/Caches/GladOffice/run")
         );
         let local = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from("L"));
@@ -670,7 +670,7 @@ mod tests {
         assert_eq!(mail[0]["session"], "s1");
         assert_eq!(mail[0]["client"]["name"], "A");
         assert_eq!(mail[1]["session"], "s2");
-        router.from_page(b"{\"v\":1,\"type\":\"welcome\",\"id\":\"c1\",\"session\":\"s1\",\"app\":{\"kind\":\"desktop\"}}\n{\"v\":1,\"type\":\"result\",\"id\":\"c1\",\"session\":\"s2\",\"reply\":{\"ok\":true}}\n{\"v\":1,\"type\":\"result\",\"session\":\"gone\"}\n");
+        router.receive_from_page(b"{\"v\":1,\"type\":\"welcome\",\"id\":\"c1\",\"session\":\"s1\",\"app\":{\"kind\":\"desktop\"}}\n{\"v\":1,\"type\":\"result\",\"id\":\"c1\",\"session\":\"s2\",\"reply\":{\"ok\":true}}\n{\"v\":1,\"type\":\"result\",\"session\":\"gone\"}\n");
         assert_eq!(
             a.take(),
             [
@@ -697,7 +697,7 @@ mod tests {
         assert_eq!(mail[0]["type"], "open_check");
         assert_eq!(mail[0]["session"], "s1");
         assert_eq!(mail[0]["path"], "/home/u/a.docx");
-        router.from_page(b"{\"v\":1,\"type\":\"open_status\",\"id\":\"o1\",\"session\":\"s1\",\"open\":[{\"pageId\":\"page\",\"tabId\":\"t1\",\"title\":\"a.docx\",\"dirty\":true}]}\n");
+        router.receive_from_page(b"{\"v\":1,\"type\":\"open_status\",\"id\":\"o1\",\"session\":\"s1\",\"open\":[{\"pageId\":\"page\",\"tabId\":\"t1\",\"title\":\"a.docx\",\"dirty\":true}]}\n");
         assert_eq!(
             a.take(),
             [
@@ -796,8 +796,8 @@ mod tests {
             "s1",
             json!({ "v": 1, "type": "chunk", "id": "x" })
         ));
-        assert!(!router.from_client("s1", Ok(b"not json")));
-        assert!(!router.from_client("s1", Ok(b"[1]")));
+        assert!(!router.receive_from_client("s1", Ok(b"not json")));
+        assert!(!router.receive_from_client("s1", Ok(b"[1]")));
         assert!(a.take().is_empty());
         assert!(!send(&mut router, "s1", json!({ "v": 2, "type": "hello" })));
         assert_eq!(
@@ -807,7 +807,7 @@ mod tests {
                 json!("<close>")
             ]
         );
-        assert!(!router.from_client("s1", Err(TooLarge)));
+        assert!(!router.receive_from_client("s1", Err(TooLarge)));
         assert_eq!(
             a.take(),
             [

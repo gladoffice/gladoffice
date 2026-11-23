@@ -173,9 +173,11 @@ record new visual-diff baselines after an intended change:
   performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
-- `desktop`: the desktop script tests, the Linux preflight, `cargo test` of `src-tauri` and the
-  bundles (Linux deb and AppImage, Windows nsis, macOS dmg for both architectures), without
-  the converter; the `.deb` is inspected.
+- `desktop`: the desktop script tests, the Linux preflight, `cargo test` and
+  `cargo clippy --all-targets -- -D warnings` of `src-tauri`, then the bundles (Linux deb
+  and AppImage, Windows nsis, macOS dmg for both architectures), without the converter.
+  The `.deb` is inspected. Acceptance in `apps/desktop/scripts/ci.test.mjs`:
+  `desktop CI rejects native Clippy warnings on all targets before bundling`.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
   `release-suite-full`; the other levels have their own) or comments on the open one with the
   commit and the run's link. It is the only job with `issues: write`; close the issue by
@@ -299,8 +301,8 @@ Linux and Windows packages once and smoke-tests that output before attaching it:
 release-assets`: version, date, platforms, each URL a release asset of that tag, each
    signature its `.sig` file) before uploading it.
 
-The desktop script tests and `cargo test` do not run in the release: the release suite ran
-them. A run by hand without a tag skips the gate and builds check packages.
+The release suite runs the desktop script tests, `cargo test` and Clippy. A run by hand
+without a tag skips the gate and builds check packages.
 
 A deploy workflow, when there is one, calls the same gate before it deploys:
 
