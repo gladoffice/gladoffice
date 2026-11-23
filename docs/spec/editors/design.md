@@ -470,7 +470,8 @@ Video).
   and the files tools write for them (`gladoffice design create|write`, the MCP `design_*`
   tools, exports and conversions), are packages.
 - **Acceptance** (`packages/artboard/src/export/glad-package.test.ts`,
-  `glad-defaults.test.ts`, `packages/platform/tests/magic.test.ts`):
+  `glad-defaults.test.ts`, `packages/templates/src/glad-package.integration.test.ts`,
+  `packages/platform/tests/zip-head.test.ts`):
   - `a .glad is a zip whose first entry is the stored mimetype`
   - `pictures move to media once per hash and come back as the same data URLs`
   - `compressed media are stored, others deflated`

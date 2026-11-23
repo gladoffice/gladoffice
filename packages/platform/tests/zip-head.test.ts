@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+// A .glad package named from its first entries (docs/spec/editors/design.md, The .glad file).
+import { describe, expect, it } from 'vitest'
+import { zipSync, strToU8 } from 'fflate'
+import { sniffMagic } from '../src/magic'
+import { gladPackageKind, isGladPackage } from '../src/zip-head'
+
+const MIME = 'application/vnd.gladoffice+json'
+const stored = (text: string): [Uint8Array, { level: 0 }] => [strToU8(text), { level: 0 }]
+
+describe('.glad sniffing', () => {
+  it('sniffMagic names a .glad and reads its kind without unzipping', () => {
+    const glad = zipSync({
+      mimetype: stored(MIME),
+      kind: stored('video'),
+      'document.json': strToU8('{}'),
+    })
+    expect(sniffMagic(glad)).toEqual({ id: 'glad', label: 'GladOffice design', ext: 'glad' })
+    expect(isGladPackage(glad)).toBe(true)
+    expect(gladPackageKind(glad)).toBe('video')
+    const kindless = zipSync({ mimetype: stored(MIME), 'document.json': strToU8('{}') })
+    expect(gladPackageKind(kindless)).toBeUndefined()
+  })
+
+  it('an Office zip or a deflated mimetype is not a .glad', () => {
+    const pptx = zipSync({
+      '[Content_Types].xml': strToU8('<x/>'),
+      'ppt/presentation.xml': strToU8('<p/>'),
+    })
+    expect(sniffMagic(pptx)?.id).toBe('pptx')
+    expect(isGladPackage(pptx)).toBe(false)
+    const deflated = zipSync({ mimetype: [strToU8(MIME), { level: 9 }] })
+    expect(isGladPackage(deflated)).toBe(false)
+    expect(isGladPackage(strToU8('{"schema":4}'))).toBe(false)
+    expect(gladPackageKind(new Uint8Array(3))).toBeUndefined()
+  })
+})
