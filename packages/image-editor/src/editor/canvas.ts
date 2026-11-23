@@ -60,7 +60,7 @@ export function draw(ed: EditorState) {
 }
 
 function paint(ed: EditorState) {
-  const { canvas, vw, vh, doc, patchDrag, ants, antsOffset, marquee, lasso, moving, handler, tool, pointer, held, brush } = ed
+  const { canvas, vw, vh, doc, patchDrag, ants, antsOffset, marquee, lasso, moving, handler } = ed
   if (!canvas || !vw || !vh) return
   const dpr = window.devicePixelRatio || 1
   if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
@@ -145,17 +145,6 @@ function paint(ed: EditorState) {
   if (handler?.overlay) {
     ctx.save()
     handler.overlay(ctx)
-    ctx.restore()
-  }
-  // the brush outline
-  const outlined = handler ? handler.brushOutline : tool === 'brush' || tool === 'eraser' || tool === 'smudge'
-  if (pointer && outlined && !held) {
-    ctx.save()
-    ctx.globalCompositeOperation = 'difference'
-    ctx.beginPath()
-    ctx.arc(x + pointer[0] * zoom, y + pointer[1] * zoom, Math.max(1, (brush.size / 2) * zoom), 0, Math.PI * 2)
-    ctx.strokeStyle = '#fff'
-    ctx.stroke()
     ctx.restore()
   }
 }

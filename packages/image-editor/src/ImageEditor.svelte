@@ -9,6 +9,7 @@
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
+  import { followRing, ringImage } from './editor/brush-cursor'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
@@ -328,14 +329,27 @@
           onpointercancel={(e) => onPointerUp(ed, e)}
           onpointerleave={() => {
             ed.pointer = null
+            if (ed.ringEl) ed.ringEl.style.visibility = 'hidden'
             draw(ed)
           }}
           onwheel={(e) => onWheel(ed, e)}
           oncontextmenu={(e) => e.preventDefault()}
           style:width="{ed.vw}px"
           style:height="{ed.vh}px"
-          style:cursor={ed.cursor}
+          style:cursor={ed.canvasCursor}
+          {@attach followRing(ed)}
         ></canvas>
+        {#if ed.canvasCursor === 'none' && ed.brushRing !== null}
+          <!-- a brush too large for a cursor image: its outline, moved by the pointer events themselves (Brush cursor) -->
+          <div
+            class="pe-brush-ring"
+            bind:this={ed.ringEl}
+            style:width="{Math.ceil(ed.brushRing) + 4}px"
+            style:height="{Math.ceil(ed.brushRing) + 4}px"
+            style:background-image={ringImage(ed.brushRing)}
+            data-pe-brush-ring
+          ></div>
+        {/if}
         {#if ed.starting && start}
           {#await import('./StartCard.svelte') then card}
             <card.default
@@ -560,6 +574,14 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+  }
+  .pe-brush-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    visibility: hidden;
+    will-change: transform;
   }
   .pe-viewport {
     position: relative;

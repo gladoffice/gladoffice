@@ -34,6 +34,7 @@ import {
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
+import { brushCursor } from './brush-cursor'
 import type { SelectionRuns } from '../patch'
 
 /** what the editor reads from its props, as they are when read */
@@ -299,6 +300,21 @@ export class EditorState {
     const box = bounds(this.doc.selection, this.doc.width, this.doc.height)
     return box && { width: box[2] - box[0], height: box[3] - box[1] }
   })
+  /**
+   * the brush outline's diameter on screen while a tool that paints with the brush's dabs is
+   * chosen and nothing else owns the pointer (the hand, zoom, a pan, a long job); else null
+   * (Tools › Brush cursor)
+   */
+  brushRing = $derived.by(() => {
+    const outlined = this.handler ? this.handler.brushOutline : ['brush', 'eraser', 'smudge'].includes(this.tool)
+    if (!outlined || this.held || this.busy || this.cursor === 'grab') return null
+    return this.brush.size * this.view.zoom
+  })
+  /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
+  canvasCursor = $derived(this.brushRing === null ? this.cursor : (brushCursor(this.brushRing) ?? 'none'))
+  /** the outline element of a brush too large for a cursor image */
+  ringEl = $state<HTMLElement>()
+
   textStyle = $derived(
     this.text
       ? `left:${this.view.x + this.text.x * this.view.zoom}px;top:${this.view.y + this.text.y * this.view.zoom}px;font:${this.bold ? 'bold ' : ''}${this.fontSize * this.view.zoom}px "${this.font}";color:${this.colors.foreground};${this.textBox.css}`
