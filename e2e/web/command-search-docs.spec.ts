@@ -4,6 +4,7 @@
 // takes it back, and a value picker has no Run.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, type EditorRoot } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 const SEARCH_KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
 
@@ -29,22 +30,24 @@ test('docs: search, Enter and the target is highlighted', async ({ page }) => {
   // the button opens it
   await root.locator('[data-command="quick.search"]').click()
   await expect(field(root)).toBeFocused()
+  await recordPulses(field(root))
   await field(root).fill('landscape')
   await page.keyboard.press('Enter')
   const target = root.locator('[data-command="layout.orient"][data-value="landscape"]')
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
-  await expect(target).toHaveClass(/gladoffice-command-search-pulse/)
+  await expectPulse(target)
   await page.keyboard.press('Escape')
   // the key opens it too, from the document
   await root.locator('.editor-scroll .tiptap').first().click()
   await page.keyboard.press(SEARCH_KEY)
   await expect(field(root)).toBeFocused()
+  await recordPulses(field(root))
   await field(root).fill('bold')
   await page.keyboard.press('Enter')
   const bold = root.locator('[data-command="home.bold"]')
   await expect(bold).toBeFocused()
-  await expect(bold).toHaveClass(/gladoffice-command-search-pulse/)
+  await expectPulse(bold)
   // nothing ran: the document is as it was
   expect(await root.locator('.editor-scroll .tiptap').first().innerHTML()).toBe(before)
 })

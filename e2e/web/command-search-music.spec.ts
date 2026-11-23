@@ -3,10 +3,9 @@
 // open it, Enter shows the command where it lives and highlights it, and nothing runs.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.setTimeout(120_000)
-
-const PULSE = /gladoffice-command-search-pulse/
 
 async function open(page: Page): Promise<Locator> {
   await page.goto('/')
@@ -22,6 +21,7 @@ async function search(page: Page, root: Locator, query: string): Promise<void> {
     '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
   )
   await expect(field).toBeFocused()
+  await recordPulses(field)
   await field.fill(query)
   await expect(
     root.locator('.gladoffice-command-search-list [role="option"]').first(),
@@ -42,7 +42,7 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
   await search(page, root, 'click track')
   await expect(metronome).toBeVisible()
   await expect(metronome).toBeFocused()
-  await expect(metronome).toHaveClass(PULSE)
+  await expectPulse(metronome)
 
   // the key: "lyrics" finds the Marks tab that holds them (an alias of the tab); it is shown, not opened
   await page.keyboard.press(process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ')
@@ -51,6 +51,7 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
     '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
   )
   await field.fill('lyrics')
+  await recordPulses(field)
   await root
     .locator('.gladoffice-command-search-list [role="option"]', { hasText: 'Marks' })
     .locator('.gladoffice-command-search-name')
@@ -58,7 +59,7 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
   const marks = root.locator('[role="tab"][data-command="music.tab.marks"]')
   await expect(marks).toBeVisible()
   await expect(marks).toBeFocused()
-  await expect(marks).toHaveClass(PULSE)
+  await expectPulse(marks)
   await expect(marks).not.toHaveAttribute('aria-selected', 'true')
 
   // nothing ran: no step to undo, the metronome kept its state
@@ -103,8 +104,9 @@ test('music: Run executes a command, Undo reverts it, value pickers have no Run'
   await root.locator('[data-command="quick.search"]').click()
   await field.fill('loop')
   const loopRow = root.locator('.gladoffice-command-search-list [role="option"]').first()
+  await recordPulses(loopRow)
   await loopRow.locator('.gladoffice-command-search-name').click()
   await expect(loop).toBeFocused()
-  await expect(loop).toHaveClass(PULSE)
+  await expectPulse(loop)
   await expect(loop).toHaveAttribute('aria-pressed', pressed!)
 })
