@@ -240,14 +240,18 @@ turning to -2.5 degrees). Scenery is level at every moment:
   `node scripts/validate.mjs` both run it); the templates whose figures are being re-cast
   (`tools/lib/figure-pending.mjs`) wait for their re-import.
 - `node tools/level-cameras.mjs [--write] [ids]` sets those turns to 0 and changes nothing
-  else (each motion's `kf` string is replaced where it is); the same `levelCameras`
+  else: each matched motion's `kf` is set at its own path in the JSON text
+  (`levelCamerasText`, `tools/lib/level-cameras-text.mjs`), so another element with the
+  same keyframes text keeps it, a `kf` written as an array is levelled too, and only the
+  motions actually rewritten are reported; the same `levelCameras`
   (`tools/lib/level-cameras.mjs`, plain JavaScript without imports) is what the video
   generators outside the repository call before they write a template.
 - Acceptance: `a camera that turns a little at any moment is levelled and nothing else
 moves`, `a room that turns a little is levelled`, `a spin, a shake, a level camera and a
 group that is no scenery are kept`, `a shake or a spin that ends turned a little ends level,
 the rest kept`, `the camera ids`, `the validator refuses a camera that
-turns a little` (`packages/templates/tools/lib/level-cameras.test.mjs`).
+turns a little`, `the writer levels only the matched motions, by path, strings and arrays`
+(`packages/templates/tools/lib/level-cameras.test.mjs`).
 
 ## Batch variety
 
