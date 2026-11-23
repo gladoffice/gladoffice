@@ -201,6 +201,6 @@ export default {
   acpUnderstand: 'Rozumím',
   acpAllowed: 'Agenti, které může GladOffice spouštět',
   acpSaveFailed: 'Nastavení se nepodařilo uložit.',
-  acpSaved: 'Saved.',
-  acpSaveCancelled: 'Cancelled; nothing was changed.',
+  acpSaved: 'Uloženo.',
+  acpSaveCancelled: 'Ukládání bylo zrušeno. Nic se nezměnilo.',
 } satisfies AiPanelStrings

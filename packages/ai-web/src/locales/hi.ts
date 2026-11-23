@@ -198,6 +198,6 @@ export default {
   acpUnderstand: 'मुझे समझ आ गया है',
   acpAllowed: 'वे एजेंट जिन्हें चलाने की GladOffice को अनुमति है',
   acpSaveFailed: 'सेटिंग सहेजी नहीं जा सकी।',
-  acpSaved: 'Saved.',
-  acpSaveCancelled: 'Cancelled; nothing was changed.',
+  acpSaved: 'सहेजा गया।',
+  acpSaveCancelled: 'सहेजना रद्द किया गया। कोई बदलाव नहीं हुआ।',
 } satisfies AiPanelStrings

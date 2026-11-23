@@ -1,8 +1,8 @@
 {
-  "title": "Allow local AI agents?",
-  "lead": "GladOffice will be able to start these programs on this computer:",
-  "warning": "They run with your account and can change your documents. Allow only programs you trust.",
-  "allow": "Allow",
-  "cancel": "Cancel",
-  "customAgent": "Custom agent"
+  "title": "允许使用本地AI智能体？",
+  "lead": "允许后，GladOffice可以在此电脑上启动以下程序：",
+  "warning": "这些程序会使用你的账号运行，并可修改你的文档。请仅允许你信任的程序运行。",
+  "allow": "允许",
+  "cancel": "取消",
+  "customAgent": "自定义智能体"
 }

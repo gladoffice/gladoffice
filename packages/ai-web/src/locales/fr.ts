@@ -207,6 +207,6 @@ export default {
   acpUnderstand: 'J’ai compris',
   acpAllowed: 'Agents que GladOffice est autorisé à lancer',
   acpSaveFailed: 'Impossible d’enregistrer le paramètre.',
-  acpSaved: 'Saved.',
-  acpSaveCancelled: 'Cancelled; nothing was changed.',
+  acpSaved: 'Paramètre enregistré.',
+  acpSaveCancelled: 'Enregistrement annulé. Aucune modification.',
 } satisfies AiPanelStrings

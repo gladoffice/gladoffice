@@ -204,6 +204,6 @@ export default {
   acpUnderstand: 'Ho capito',
   acpAllowed: 'Agenti che GladOffice può avviare',
   acpSaveFailed: 'Impossibile salvare l’impostazione.',
-  acpSaved: 'Saved.',
-  acpSaveCancelled: 'Cancelled; nothing was changed.',
+  acpSaved: 'Impostazione salvata.',
+  acpSaveCancelled: 'Salvataggio annullato. Nessuna modifica apportata.',
 } satisfies AiPanelStrings
