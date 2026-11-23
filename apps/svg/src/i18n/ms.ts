@@ -571,10 +571,6 @@ export default {
     'Condong teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity':
-    'Kelegapan isian teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity':
-    'Kelegapan strok teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownLineCap':
     'Hujung garisan tidak dikenali pada {path}.lc telah diganti dengan tumpul.',
   'io.lottie.unknownLineJoin':
@@ -583,8 +579,6 @@ export default {
     'Panjang sengkang teranimasi pada {path}.d tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry':
     'Entri sengkang tidak dikenali “{name}” pada {path}.d telah diabaikan.',
-  'io.lottie.unsupportedGradient':
-    'Bentuk kecerunan pada {path} tidak disokong dan telah dilangkau.',
   'io.lottie.multipleFills':
     'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
   'io.lottie.multipleStrokes':

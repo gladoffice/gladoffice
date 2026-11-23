@@ -573,17 +573,12 @@ export default {
     'Animované zkosení u {path} není podporováno; byla použita jeho první hodnota.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
   'io.lottie.duplicateId': 'Duplicitní id uzlu Lottie „{id}“ bylo nahrazeno.',
-  'io.lottie.animatedFillOpacity':
-    'Animovaná neprůhlednost výplně u {path}.o není podporována; byla použita její první hodnota.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animovaná neprůhlednost obrysu u {path}.o není podporována; byla použita její první hodnota.',
   'io.lottie.unknownLineCap':
     'Neznámé zakončení čáry u {path}.lc bylo nahrazeno zakončením na plocho (butt).',
   'io.lottie.unknownLineJoin': 'Neznámý spoj čar u {path}.lj byl nahrazen ostrým spojem (miter).',
   'io.lottie.animatedDashLengths':
     'Animované délky čárkování u {path}.d nejsou podporovány; byly použity jejich první hodnoty.',
   'io.lottie.unknownDashEntry': 'Neznámá položka čárkování „{name}“ u {path}.d byla ignorována.',
-  'io.lottie.unsupportedGradient': 'Tvar s přechodem u {path} není podporován a byl přeskočen.',
   'io.lottie.multipleFills': 'Více výplní u {path} bylo zredukováno na první podporovanou výplň.',
   'io.lottie.multipleStrokes': 'Více obrysů u {path} bylo zredukováno na první podporovaný obrys.',
   'io.lottie.animatedGeometry':

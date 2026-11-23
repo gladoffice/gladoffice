@@ -574,17 +574,11 @@ export default {
     'Geanimeerde scheeftrekking bij {path} wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.skewIgnored': 'De scheeftrekking op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.duplicateId': 'Dubbele Lottie-knooppunt-id “{id}” is vervangen.',
-  'io.lottie.animatedFillOpacity':
-    'Geanimeerde vuldekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
-  'io.lottie.animatedStrokeOpacity':
-    'Geanimeerde lijndekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.unknownLineCap': 'Onbekend lijneinde op {path}.lc is vervangen door vlak (butt).',
   'io.lottie.unknownLineJoin': 'Onbekende hoekstijl op {path}.lj is vervangen door punt (miter).',
   'io.lottie.animatedDashLengths':
     'Geanimeerde streeplengtes op {path}.d worden niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unknownDashEntry': 'Onbekende streepinvoer “{name}” op {path}.d is genegeerd.',
-  'io.lottie.unsupportedGradient':
-    'De verloopvorm op {path} wordt niet ondersteund en is overgeslagen.',
   'io.lottie.multipleFills':
     'Meerdere vullingen op {path} zijn teruggebracht tot de eerste ondersteunde vulling.',
   'io.lottie.multipleStrokes':

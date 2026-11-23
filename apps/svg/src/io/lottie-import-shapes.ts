@@ -29,7 +29,7 @@ import {
   markerType,
   uniqueId,
 } from './lottie-import-read'
-import { readStyle } from './lottie-import-style'
+import { readStyle, shiftStyle } from './lottie-import-style'
 
 function identityTransform(): Transform {
   return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }
@@ -247,7 +247,7 @@ export function importContainer(
         : item.smId,
       context,
     )
-    if (result) directGeometry.push({ ...result, itemIndex })
+    if (result) directGeometry.push({ ...shiftStyle(result), itemIndex })
   })
 
   const shouldGroup =

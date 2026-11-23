@@ -666,7 +666,7 @@ describe('importLottie', () => {
     expect(axisSkew.project.nodes[axisSkew.project.rootIds[0]].transform.skewX ?? 0).toBe(0)
   })
 
-  it('warns and continues past assets, unsupported layers, masks, mattes, gradients, and expressions', () => {
+  it('warns and continues past assets, unsupported layers, masks, mattes, and expressions', () => {
     const json: Record<string, unknown> = {
       v: '5.7.4',
       fr: 30,
@@ -695,7 +695,6 @@ describe('importLottie', () => {
             o: { a: 0, k: 100 },
           },
           shapes: [
-            { ty: 'gf', nm: 'Gradient fill' },
             { ty: 'rc', p: { a: 0, k: [10, 10] }, s: { a: 0, k: [20, 20] }, r: { a: 0, k: 0 } },
           ],
         },
@@ -713,7 +712,6 @@ describe('importLottie', () => {
     expect(result.warnings.some((warning) => warning.includes('Image layer'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Masks'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Matte'))).toBe(true)
-    expect(result.warnings.some((warning) => warning.includes('Gradient shape'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Expression'))).toBe(true)
   })
 

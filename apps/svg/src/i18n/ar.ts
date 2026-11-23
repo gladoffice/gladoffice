@@ -555,16 +555,11 @@ export default {
   'io.lottie.animatedSkew': 'الميل المتحرك في {path} غير مدعوم؛ تم استخدام قيمته الأولى.',
   'io.lottie.skewIgnored': 'تحويل الإمالة في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.duplicateId': 'تم استبدال معرّف عقدة Lottie المكرر “{id}”.',
-  'io.lottie.animatedFillOpacity':
-    'تعتيم التعبئة المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
-  'io.lottie.animatedStrokeOpacity':
-    'تعتيم الحد المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
   'io.lottie.unknownLineCap': 'تم استبدال نهاية الخط غير المعروفة في {path}.lc بنهاية مسطحة.',
   'io.lottie.unknownLineJoin': 'تم استبدال وصلة الخط غير المعروفة في {path}.lj بوصلة حادة.',
   'io.lottie.animatedDashLengths':
     'أطوال الشرطات المتحركة في {path}.d غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unknownDashEntry': 'تم تجاهل إدخال الشرطات غير المعروف “{name}” في {path}.d.',
-  'io.lottie.unsupportedGradient': 'شكل التدرج اللوني في {path} غير مدعوم وتم تخطيه.',
   'io.lottie.multipleFills': 'تم تقليص التعبئات المتعددة في {path} إلى أول تعبئة مدعومة.',
   'io.lottie.multipleStrokes': 'تم تقليص الحدود المتعددة في {path} إلى أول حد مدعوم.',
   'io.lottie.animatedGeometry':

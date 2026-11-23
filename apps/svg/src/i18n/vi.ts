@@ -569,17 +569,12 @@ export default {
     'Skew hoạt ảnh tại {path} không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.skewIgnored': 'Biến đổi nghiêng (skew) tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.duplicateId': 'ID node Lottie “{id}” bị trùng nên đã được thay thế.',
-  'io.lottie.animatedFillOpacity':
-    'Độ mờ đục màu tô hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
-  'io.lottie.animatedStrokeOpacity':
-    'Độ mờ đục nét viền hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.unknownLineCap': 'Đầu mút đường không xác định tại {path}.lc đã được thay bằng butt.',
   'io.lottie.unknownLineJoin':
     'Chỗ nối đường không xác định tại {path}.lj đã được thay bằng miter.',
   'io.lottie.animatedDashLengths':
     'Độ dài nét đứt hoạt ảnh tại {path}.d không được hỗ trợ; đã dùng các giá trị đầu tiên của chúng.',
   'io.lottie.unknownDashEntry': 'Mục nét đứt không xác định “{name}” tại {path}.d đã bị bỏ qua.',
-  'io.lottie.unsupportedGradient': 'Hình gradient tại {path} không được hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.multipleFills':
     'Nhiều màu tô tại {path} đã được rút gọn còn màu tô đầu tiên được hỗ trợ.',
   'io.lottie.multipleStrokes':

@@ -607,16 +607,13 @@ export const en = {
   'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Skew transform at {path} is unsupported and was ignored.',
   'io.lottie.duplicateId': 'Duplicate Lottie node id “{id}” was replaced.',
-  'io.lottie.animatedFillOpacity':
-    'Animated fill opacity at {path}.o is unsupported; its first value was used.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animated stroke opacity at {path}.o is unsupported; its first value was used.',
   'io.lottie.unknownLineCap': 'Unknown line cap at {path}.lc was replaced with butt.',
   'io.lottie.unknownLineJoin': 'Unknown line join at {path}.lj was replaced with miter.',
   'io.lottie.animatedDashLengths':
     'Animated dash lengths at {path}.d are unsupported; their first values were used.',
   'io.lottie.unknownDashEntry': 'Unknown dash entry “{name}” at {path}.d was ignored.',
-  'io.lottie.unsupportedGradient': 'Gradient shape at {path} is unsupported and was skipped.',
+  'io.lottie.animatedGradient':
+    'Animated gradient at {path} is unsupported; its first value was used.',
   'io.lottie.multipleFills': 'Multiple fills at {path} were reduced to the first supported fill.',
   'io.lottie.multipleStrokes':
     'Multiple strokes at {path} were reduced to the first supported stroke.',

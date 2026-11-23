@@ -575,10 +575,6 @@ export default {
   'io.lottie.skewIgnored':
     'La trasformazione di inclinazione in {path} non è supportata ed è stata ignorata.',
   'io.lottie.duplicateId': 'L’id nodo Lottie duplicato “{id}” è stato sostituito.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacità animata del riempimento in {path}.o non è supportata; è stato usato il suo primo valore.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacità animata del contorno in {path}.o non è supportata; è stato usato il suo primo valore.',
   'io.lottie.unknownLineCap':
     'L’estremità di linea sconosciuta in {path}.lc è stata sostituita con piatta (butt).',
   'io.lottie.unknownLineJoin':
@@ -587,8 +583,6 @@ export default {
     'Le lunghezze animate del tratteggio in {path}.d non sono supportate; sono stati usati i loro primi valori.',
   'io.lottie.unknownDashEntry':
     'La voce di tratteggio sconosciuta “{name}” in {path}.d è stata ignorata.',
-  'io.lottie.unsupportedGradient':
-    'La forma sfumatura in {path} non è supportata ed è stata saltata.',
   'io.lottie.multipleFills':
     'I riempimenti multipli in {path} sono stati ridotti al primo riempimento supportato.',
   'io.lottie.multipleStrokes':

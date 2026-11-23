@@ -562,16 +562,11 @@ export default {
   'io.lottie.animatedSkew': '{path}의 애니메이션 기울임은 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.skewIgnored': '{path}: 기울이기 변형은 지원되지 않아 무시했습니다.',
   'io.lottie.duplicateId': '중복된 Lottie 노드 id를 대체했습니다: “{id}”.',
-  'io.lottie.animatedFillOpacity':
-    '{path}.o: 애니메이션된 칠 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
-  'io.lottie.animatedStrokeOpacity':
-    '{path}.o: 애니메이션된 획 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownLineCap': '{path}.lc: 알 수 없는 선 끝 모양을 butt로 대체했습니다.',
   'io.lottie.unknownLineJoin': '{path}.lj: 알 수 없는 선 모서리를 miter로 대체했습니다.',
   'io.lottie.animatedDashLengths':
     '{path}.d: 애니메이션된 점선 길이는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownDashEntry': '{path}.d: 알 수 없는 점선 항목을 무시했습니다(“{name}”).',
-  'io.lottie.unsupportedGradient': '{path}: 그라디언트 도형은 지원되지 않아 건너뛰었습니다.',
   'io.lottie.multipleFills': '{path}: 칠이 여러 개여서 지원되는 첫 번째 칠만 남겼습니다.',
   'io.lottie.multipleStrokes': '{path}: 획이 여러 개여서 지원되는 첫 번째 획만 남겼습니다.',
   'io.lottie.animatedGeometry':

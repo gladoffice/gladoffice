@@ -547,15 +547,10 @@ export default {
   'io.lottie.animatedSkew': 'ไม่รองรับการเอียงที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',
   'io.lottie.skewIgnored': 'ไม่รองรับการเอียงที่ {path} จึงถูกละเว้น',
   'io.lottie.duplicateId': 'แทนที่ id ของโหนด Lottie “{id}” ที่ซ้ำกันแล้ว',
-  'io.lottie.animatedFillOpacity':
-    'ไม่รองรับความทึบของสีเติมที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
-  'io.lottie.animatedStrokeOpacity':
-    'ไม่รองรับความทึบของเส้นขอบที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
   'io.lottie.unknownLineCap': 'แทนที่ปลายเส้นที่ไม่รู้จักที่ {path}.lc ด้วย butt แล้ว',
   'io.lottie.unknownLineJoin': 'แทนที่รอยต่อเส้นที่ไม่รู้จักที่ {path}.lj ด้วย miter แล้ว',
   'io.lottie.animatedDashLengths': 'ไม่รองรับความยาวเส้นประที่เคลื่อนไหวที่ {path}.d จึงใช้ค่าแรก',
   'io.lottie.unknownDashEntry': 'ละเว้นรายการเส้นประที่ไม่รู้จัก “{name}” ที่ {path}.d',
-  'io.lottie.unsupportedGradient': 'ไม่รองรับรูปทรงไล่สีที่ {path} จึงถูกข้าม',
   'io.lottie.multipleFills': 'สีเติมหลายรายการที่ {path} ถูกลดเหลือสีเติมแรกที่รองรับ',
   'io.lottie.multipleStrokes': 'เส้นขอบหลายรายการที่ {path} ถูกลดเหลือเส้นขอบแรกที่รองรับ',
   'io.lottie.animatedGeometry': 'ไม่รองรับเรขาคณิตของ {shape} ที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',

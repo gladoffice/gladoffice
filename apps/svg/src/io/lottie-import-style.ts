@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Lottie import, part 3: colours and the fill and stroke of a shape list.
-import { clamp } from '../model/geometry'
-import type { Paint, Stroke } from '../model/types'
+// Lottie import, part 3: colours, gradients and the fill and stroke of a shape list.
+import { parseColor } from '@gladoffice/ui/color'
+import { clamp, transformPaint } from '../model/geometry'
+import type { GradientStop, Paint, Stroke, Vec2 } from '../model/types'
 import {
+  type GeometryResult,
   type JsonObject,
   type ImportContext,
+  type ParsedProperty,
   type StyleResult,
   type TrackSpec,
   fail,
@@ -14,9 +17,11 @@ import {
   stringAt,
   warn,
   decodeScalar,
+  decodeVector,
   readProperty,
   propertyTrack,
 } from './lottie-import-read'
+import { bakedTrack, valueAt } from './lottie-import-sample'
 
 function decodeColor(value: unknown, path: string): number[] {
   const color = arrayAt(value, path)
@@ -44,32 +49,130 @@ function colorString(value: number[], opacity = 1): string {
   return `rgba(${red},${green},${blue},${Number(alpha.toFixed(6))})`
 }
 
-function readFill(
+type Painted = { paint: Paint; tracks: TrackSpec[] }
+
+/** A solid `c` and `o` (fl, st): an animated opacity is baked into the colour track's alpha. */
+function readSolid(
   item: JsonObject,
   path: string,
+  property: 'fillColor' | 'strokeColor',
   context: ImportContext,
-): { paint: Paint; tracks: TrackSpec[] } {
+): Painted {
   const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
   const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes)
+  const colorAt = (time: number) =>
+    colorString(valueAt(color, time), clamp(valueAt(opacity, time) / 100))
+  // the editor interpolates each channel and the alpha linearly: affine in either source
+  const track = bakedTrack(property, [color, opacity], colorAt, context, true)
+  return {
+    paint: { kind: 'solid', color: colorString(color.value, clamp(opacity.value / 100)) },
+    tracks: track ? [track] : [],
+  }
+}
+
+function decodeNumbers(value: unknown, path: string): number[] {
+  return arrayAt(value, path).map((part, index) => numberAt(part, `${path}[${index}]`))
+}
+
+type Sample = { offset: number; value: number[] }
+
+/** The stops' value at `offset`, linear between them and held beyond the ends. */
+function sampleStops(stops: Sample[], offset: number): number[] {
+  if (offset <= stops[0].offset) return stops[0].value
+  for (let index = 1; index < stops.length; index += 1) {
+    const right = stops[index]
+    if (offset > right.offset) continue
+    const left = stops[index - 1]
+    const span = right.offset - left.offset
+    const t = span <= 0 ? 1 : (offset - left.offset) / span
+    return left.value.map((value, channel) => value + (right.value[channel] - value) * t)
+  }
+  return stops.at(-1)!.value
+}
+
+/**
+ * A Lottie gradient's `g.k` (`count` colour stops `[offset, r, g, b]`, then opacity stops
+ * `[offset, alpha]`) as editor stops: the opacity stops folded in at every offset of either
+ * kind, times `opacity`.
+ */
+function gradientStops(values: number[], count: number, opacity: number): GradientStop[] {
+  const colors: Sample[] = []
+  for (let index = 0; index < count && index * 4 + 3 < values.length; index += 1)
+    colors.push({ offset: values[index * 4], value: values.slice(index * 4 + 1, index * 4 + 4) })
+  if (colors.length === 0) return []
+  const alphas: Sample[] = []
+  for (let index = colors.length * 4; index + 1 < values.length; index += 2)
+    alphas.push({ offset: values[index], value: [values[index + 1]] })
+  const offsets = [...colors, ...alphas]
+    .map((stop) => stop.offset)
+    .sort((left, right) => left - right)
+    .filter((offset, index, sorted) => index === 0 || offset - sorted[index - 1] > 1e-9)
+  return offsets.map((offset) => ({
+    offset: clamp(offset),
+    color: colorString([...sampleStops(colors, offset), 1]),
+    opacity: clamp((alphas.length > 0 ? sampleStops(alphas, offset)[0] : 1) * opacity),
+  }))
+}
+
+/**
+ * A gradient fill or stroke (gf, gs) in the list's coordinates, as lottie-web draws it: linear
+ * from `s` to `e`; radial around `s` with radius `|e − s|` and its focal point at `h` percent
+ * of the radius (at most 99), `a` degrees from the `s`→`e` direction. An animated gradient
+ * keeps its first value with a warning.
+ */
+function readGradient(item: JsonObject, path: string, context: ImportContext): Painted {
+  const start = readProperty(item.s, `${path}.s`, [0, 0], decodeVector, context)
+  const end = readProperty(item.e, `${path}.e`, [0, 0], decodeVector, context)
+  const highlight = readProperty(item.h, `${path}.h`, 0, decodeScalar, context)
+  const angle = readProperty(item.a, `${path}.a`, 0, decodeScalar, context)
+  const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
+  const gradient = item.g === undefined ? {} : objectAt(item.g, `${path}.g`)
+  const count = gradient.p === undefined ? 0 : numberAt(gradient.p, `${path}.g.p`)
+  const values = readProperty(gradient.k, `${path}.g.k`, [], decodeNumbers, context)
+  const sources: ParsedProperty<unknown>[] = [start, end, highlight, angle, opacity, values]
+  if (sources.some((source) => source.keyframes))
     warn(
       context,
-      `Animated fill opacity at ${path}.o is unsupported; its first value was used.`,
-      'io.lottie.animatedFillOpacity',
+      `Animated gradient at ${path} is unsupported; its first value was used.`,
+      'io.lottie.animatedGradient',
       { path },
     )
-  const alpha = clamp(opacity.value / 100)
-  const tracks: TrackSpec[] = []
-  if (color.keyframes) {
-    tracks.push({
-      property: 'fillColor',
-      keyframes: color.keyframes.map((keyframe) => ({
-        ...keyframe,
-        value: colorString(keyframe.value, alpha),
-      })),
-    })
+  const stops = gradientStops(values.value, count, clamp(opacity.value / 100))
+  if (stops.length === 0) return { paint: { kind: 'none' }, tracks: [] }
+  const from = { x: start.value[0], y: start.value[1] }
+  const to = { x: end.value[0], y: end.value[1] }
+  const type = item.t === undefined ? 1 : numberAt(item.t, `${path}.t`)
+  if (type !== 2) return { paint: { kind: 'linear-gradient', from, to, stops }, tracks: [] }
+  const radius = Math.hypot(to.x - from.x, to.y - from.y)
+  if (radius <= 0) {
+    // players draw everything outside a radius of 0 in the last stop
+    const last = stops.at(-1)!
+    const { r, g, b } = parseColor(last.color)!
+    const color = colorString([r / 255, g / 255, b / 255, 1], last.opacity)
+    return { paint: { kind: 'solid', color }, tracks: [] }
   }
-  return { paint: { kind: 'solid', color: colorString(color.value, alpha) }, tracks }
+  const distance = radius * Math.max(-0.99, Math.min(0.99, highlight.value / 100))
+  const direction = Math.atan2(to.y - from.y, to.x - from.x) + (angle.value * Math.PI) / 180
+  const focal = {
+    x: from.x + Math.cos(direction) * distance,
+    y: from.y + Math.sin(direction) * distance,
+  }
+  return {
+    paint: {
+      kind: 'radial-gradient',
+      center: from,
+      radius,
+      ...(distance === 0 ? {} : { focal }),
+      stops,
+    },
+    tracks: [],
+  }
+}
+
+function readFill(item: JsonObject, path: string, context: ImportContext): Painted {
+  return item.ty === 'gf'
+    ? readGradient(item, path, context)
+    : readSolid(item, path, 'fillColor', context)
 }
 
 function readStroke(
@@ -77,15 +180,10 @@ function readStroke(
   path: string,
   context: ImportContext,
 ): { stroke: Stroke; tracks: TrackSpec[] } {
-  const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
-  const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes)
-    warn(
-      context,
-      `Animated stroke opacity at ${path}.o is unsupported; its first value was used.`,
-      'io.lottie.animatedStrokeOpacity',
-      { path },
-    )
+  const painted =
+    item.ty === 'gs'
+      ? readGradient(item, path, context)
+      : readSolid(item, path, 'strokeColor', context)
   const width = readProperty(item.w, `${path}.w`, 1, decodeScalar, context)
   const lineCaps: Record<number, Stroke['cap']> = { 1: 'butt', 2: 'round', 3: 'square' }
   const lineJoins: Record<number, Stroke['join']> = { 1: 'miter', 2: 'round', 3: 'bevel' }
@@ -135,23 +233,13 @@ function readStroke(
       }
     })
   }
-  const alpha = clamp(opacity.value / 100)
-  const tracks: TrackSpec[] = []
-  if (color.keyframes) {
-    tracks.push({
-      property: 'strokeColor',
-      keyframes: color.keyframes.map((keyframe) => ({
-        ...keyframe,
-        value: colorString(keyframe.value, alpha),
-      })),
-    })
-  }
+  const tracks = [...painted.tracks]
   const widthTrack = propertyTrack('strokeWidth', width)
   if (widthTrack) tracks.push(widthTrack)
   if (dashOffsetTrack) tracks.push(dashOffsetTrack)
   return {
     stroke: {
-      paint: { kind: 'solid', color: colorString(color.value, alpha) },
+      paint: painted.paint,
       width: Math.max(0, width.value),
       cap: lineCaps[capNumber] ?? 'butt',
       join: lineJoins[joinNumber] ?? 'miter',
@@ -162,6 +250,7 @@ function readStroke(
   }
 }
 
+/** The fill and stroke of a shape list: its first fill (fl, gf) and its first stroke (st, gs). */
 export function readStyle(items: JsonObject[], path: string, context: ImportContext): StyleResult {
   let fill: Paint = { kind: 'none' }
   let stroke: Stroke | null = null
@@ -169,14 +258,8 @@ export function readStyle(items: JsonObject[], path: string, context: ImportCont
   let foundFill = false
   let foundStroke = false
   items.forEach((item, index) => {
-    if (item.ty === 'gf' || item.ty === 'gs') {
-      warn(
-        context,
-        `Gradient shape at ${path}[${index}] is unsupported and was skipped.`,
-        'io.lottie.unsupportedGradient',
-        { path: `${path}[${index}]` },
-      )
-    } else if (item.ty === 'fl' && item.hd !== true) {
+    if (item.hd === true) return
+    if (item.ty === 'fl' || item.ty === 'gf') {
       if (foundFill)
         warn(
           context,
@@ -184,13 +267,13 @@ export function readStyle(items: JsonObject[], path: string, context: ImportCont
           'io.lottie.multipleFills',
           { path },
         )
-      if (!foundFill) {
+      else {
         const result = readFill(item, `${path}[${index}]`, context)
         fill = result.paint
         tracks.push(...result.tracks)
         foundFill = true
       }
-    } else if (item.ty === 'st' && item.hd !== true) {
+    } else if (item.ty === 'st' || item.ty === 'gs') {
       if (foundStroke)
         warn(
           context,
@@ -198,7 +281,7 @@ export function readStyle(items: JsonObject[], path: string, context: ImportCont
           'io.lottie.multipleStrokes',
           { path },
         )
-      if (!foundStroke) {
+      else {
         const result = readStroke(item, `${path}[${index}]`, context)
         stroke = result.stroke
         tracks.push(...result.tracks)
@@ -207,4 +290,20 @@ export function readStyle(items: JsonObject[], path: string, context: ImportCont
     }
   })
   return { fill, stroke, tracks }
+}
+
+/** `paint` in the coordinates of a shape whose own origin sits at `offset`. */
+export function shiftPaint(paint: Paint, offset: Vec2): Paint {
+  return transformPaint(paint, { a: 1, b: 0, c: 0, d: 1, e: -offset.x, f: -offset.y })
+}
+
+/**
+ * A geometry result whose gradients (read in the list's coordinates) are moved into its
+ * node's own coordinates (the node's origin sits at `offset`).
+ */
+export function shiftStyle<T extends GeometryResult>(result: T): T {
+  const { node, offset } = result
+  if (offset.x === 0 && offset.y === 0) return result
+  const stroke = node.stroke && { ...node.stroke, paint: shiftPaint(node.stroke.paint, offset) }
+  return { ...result, node: { ...node, fill: shiftPaint(node.fill, offset), stroke } }
 }

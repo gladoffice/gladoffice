@@ -547,16 +547,11 @@ export default {
   'io.lottie.animatedSkew': 'הטיה מונפשת ב-{path} אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.skewIgnored': 'טרנספורם הטיה ב-{path} אינו נתמך והוזנח.',
   'io.lottie.duplicateId': 'מזהה צומת Lottie כפול “{id}” הוחלף.',
-  'io.lottie.animatedFillOpacity':
-    'אטימות מילוי מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
-  'io.lottie.animatedStrokeOpacity':
-    'אטימות קו מתאר מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.unknownLineCap': 'קצה קו לא מוכר ב-{path}.lc הוחלף ב“שטוח”.',
   'io.lottie.unknownLineJoin': 'חיבור קווים לא מוכר ב-{path}.lj הוחלף ב“חד”.',
   'io.lottie.animatedDashLengths':
     'אורכי קווקו מונפשים ב-{path}.d אינם נתמכים; נעשה שימוש בערכים הראשונים שלהם.',
   'io.lottie.unknownDashEntry': 'ערך קווקו לא מוכר “{name}” ב-{path}.d הוזנח.',
-  'io.lottie.unsupportedGradient': 'צורת מעבר צבעים ב-{path} אינה נתמכת ולכן דולגה.',
   'io.lottie.multipleFills': 'כמה מילויים ב-{path} צומצמו למילוי הנתמך הראשון.',
   'io.lottie.multipleStrokes': 'כמה קווי מתאר ב-{path} צומצמו לקו המתאר הנתמך הראשון.',
   'io.lottie.animatedGeometry':

@@ -581,17 +581,11 @@ export default {
     'L’inclinaison animée à l’emplacement {path} n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.skewIgnored': 'La déformation de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.duplicateId': 'L’id de nœud Lottie en double « {id} » a été remplacé.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacité de remplissage animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacité de contour animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.unknownLineCap': 'L’extrémité inconnue de {path}.lc a été remplacée par butt.',
   'io.lottie.unknownLineJoin': 'La jointure inconnue de {path}.lj a été remplacée par miter.',
   'io.lottie.animatedDashLengths':
     'Les longueurs de tirets animées de {path}.d ne sont pas prises en charge ; leurs premières valeurs ont été utilisées.',
   'io.lottie.unknownDashEntry': 'Entrée de tirets inconnue « {name} » ignorée dans {path}.d.',
-  'io.lottie.unsupportedGradient':
-    'La forme de dégradé de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.multipleFills':
     'Les remplissages multiples de {path} ont été réduits au premier remplissage pris en charge.',
   'io.lottie.multipleStrokes':

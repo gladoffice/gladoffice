@@ -572,10 +572,6 @@ export default {
   'io.lottie.skewIgnored':
     'A transformação de inclinação em {path} não é compatível e foi ignorada.',
   'io.lottie.duplicateId': 'O id de nó do Lottie duplicado “{id}” foi substituído.',
-  'io.lottie.animatedFillOpacity':
-    'A opacidade animada do preenchimento em {path}.o não é compatível; foi usado o primeiro valor.',
-  'io.lottie.animatedStrokeOpacity':
-    'A opacidade animada do contorno em {path}.o não é compatível; foi usado o primeiro valor.',
   'io.lottie.unknownLineCap':
     'A ponta de linha desconhecida em {path}.lc foi substituída por reta.',
   'io.lottie.unknownLineJoin':
@@ -584,8 +580,6 @@ export default {
     'Os comprimentos de tracejado animados em {path}.d não são compatíveis; foram usados os primeiros valores.',
   'io.lottie.unknownDashEntry':
     'A entrada de tracejado desconhecida “{name}” em {path}.d foi ignorada.',
-  'io.lottie.unsupportedGradient':
-    'A forma de gradiente em {path} não é compatível e foi ignorada.',
   'io.lottie.multipleFills':
     'Vários preenchimentos em {path} foram reduzidos ao primeiro preenchimento compatível.',
   'io.lottie.multipleStrokes':
