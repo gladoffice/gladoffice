@@ -48,7 +48,7 @@ function everyType(): CanvasElement[] {
 describe('.glad defaults', () => {
   it('the writer leaves out defaults and the reader fills them back', () => {
     const doc = createDocument({ name: 'x', width: 100, height: 100 })
-    doc.pages[0]!.elements.push(createText({ text: '' }), createShape({ rotation: 30 }))
+    doc.pages[0]!.elements.push(createText({ text: '', color: '#000000' }), createShape({ rotation: 30 }))
     const json = JSON.parse(serializeDoc(doc))
     const [text, shape] = json.pages[0].elements
     expect(json.pages[0].background).toBeUndefined()

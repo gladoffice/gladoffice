@@ -7,22 +7,36 @@ This guide is for an AI that makes a file for a user to open in GladOffice
 
 - **Word, Excel and PowerPoint:** write standard `.docx`, `.xlsx` or `.pptx` files with
   any library you like. GladOffice opens them as they are; nothing here applies to them.
-- **Designs, presentations, websites and app mockups:** write a `.glad` file, the JSON
-  project the GladOffice Design, Website & App and Slides editors save. The rest of this
-  guide is about it.
+- **Designs, presentations, websites, app mockups and videos:** write a `.glad` file,
+  the project the GladOffice Design, Website & App, Slides and Video editors save. The
+  rest of this guide is about it.
 
-The exact rules GladOffice applies when it opens a `.glad` file are published as a
-JSON Schema (2020-12), generated from the app's own file reader:
+## The package
+
+A `.glad` file is a ZIP archive (any zip library writes one):
+
+1. `mimetype`, the first entry, stored without compression: the text
+   `application/vnd.gladoffice+json`, nothing else.
+2. `kind` (optional), stored: the document's `kind` word, as in `document.json`.
+3. `document.json`: the document, one JSON object (below).
+4. `media/…` (optional): pictures, audio and video the document uses, named
+   `media/<16 hex digits>.<ext>` (`webp`, `jpg`, `png`, `gif`, `svg`, `mp3`, `m4a`, `ogg`,
+   `wav`, `mp4`, `webm`, …). A string in `document.json` that is exactly such a path
+   stands for that file. A `data:` URL inline in `document.json` works too.
+
+The exact rules GladOffice applies to `document.json` are published as a JSON Schema
+(2020-12), generated from the app's own file reader:
 https://gladoffice.com/schema/glad.json (this version, pinned:
-https://gladoffice.com/schema/glad-3.json). A file the schema rejects does not open.
+https://gladoffice.com/schema/glad-4.json). A document the schema rejects does not open,
+and a newer `schema` than the app reads is refused with "made with a newer GladOffice".
 
 ## The document
 
-A `.glad` file is one JSON object:
+`document.json` is one JSON object:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `schema` | yes | always `3` |
+| `schema` | yes | always `4` |
 | `name` | yes | the document's name (a string) |
 | `width`, `height` | yes | the page size in px, both greater than 0 |
 | `pages` | yes | at least one page |
@@ -166,7 +180,7 @@ A design (a square post):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Summer reading",
   "kind": "design",
   "width": 1080,
@@ -190,7 +204,7 @@ A presentation (opens in Slides):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Quarterly review",
   "kind": "deck",
   "width": 1920,
@@ -222,7 +236,7 @@ A website (two pages, linked):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Harbour Bakery",
   "kind": "site",
   "width": 1440,
@@ -261,7 +275,7 @@ An app (two screens; the button opens the second):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Plant care",
   "kind": "app",
   "width": 390,
@@ -295,12 +309,12 @@ An app (two screens; the button opens the second):
 
 ### The shortest file that opens
 
-GladOffice fills the defaults in the tables above when it opens a file, so this opens
-too. Write the full form when you can: it says what you mean.
+GladOffice fills the defaults in the tables above when it opens a file, so this
+`document.json` opens too. Write the full form when you can: it says what you mean.
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Hello",
   "id": "hello",
   "width": 1080,
@@ -319,7 +333,7 @@ too. Write the full form when you can: it says what you mean.
 
 ## Checking a file
 
-- Validate it against https://gladoffice.com/schema/glad.json. The schema checks what
+- Validate `document.json` against https://gladoffice.com/schema/glad.json. The schema checks what
   decides whether the file opens; GladOffice resets a malformed optional value (an
   unknown colour, font or effect) to its default or drops it, without an error.
 - Keep every id unique, every `link.page` an existing page id, every colour `#rgb` or

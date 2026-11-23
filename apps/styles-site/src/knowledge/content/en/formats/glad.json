@@ -22,12 +22,12 @@
     },
     {
       "label": "Kind of file",
-      "value": "JSON text, a snapshot of the document",
-      "src": ["packages/artboard/src/export/gladoffice-file.ts serializeDoc"]
+      "value": "A ZIP package: the document as JSON, with its pictures, audio and video",
+      "src": ["packages/artboard/src/export/glad-package.ts writeGlad"]
     },
     {
       "label": "Version",
-      "value": "Schema 3",
+      "value": "Schema 4",
       "src": ["packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"]
     },
     {
@@ -57,7 +57,7 @@
       "h2": "What is inside",
       "list": [
         {
-          "text": "`schema` (always 3), `name`, `width`, `height` and `kind`.",
+          "text": "`document.json`: `schema` (always 4), `name`, `width`, `height` and `kind`.",
           "src": ["apps/web/public/agents.md › The document"]
         },
         {
@@ -65,7 +65,7 @@
           "src": ["packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"]
         },
         {
-          "text": "Images, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.",
+          "text": "Images, video and audio are stored in the file's `media` folder, each once, never as links to another site. Fonts are named by their family, not embedded.",
           "src": [
             "docs/spec/editors.md › Design › Storage (a picture's src is the file's own data)",
             "packages/artboard/src/export/glad-schema.ts GLAD_MEDIA_SRC",
@@ -153,9 +153,12 @@
       ]
     },
     {
-      "q": "Can I rename a .glad file to .json?",
-      "a": "You can read it as JSON, but GladOffice will not save a design under another extension, because renaming is not converting.",
-      "src": ["docs/spec/shell.md › Saving (a design stays a design)"]
+      "q": "Can I open a .glad file as a ZIP?",
+      "a": "Yes. Any ZIP tool shows `document.json` and the `media` folder inside it, but GladOffice will not save a design under another extension, because renaming is not converting.",
+      "src": [
+        "docs/spec/editors/design.md › The .glad file",
+        "docs/spec/shell.md › Saving (a design stays a design)"
+      ]
     }
   ],
   "related": ["formats/svg", "formats/pptx", "formats/pdf"]
