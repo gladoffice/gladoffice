@@ -373,6 +373,7 @@ describe('agent host', () => {
           { name: 'GLADOFFICE_LIVE_APP', value: String(host.pid) },
           { name: 'GLADOFFICE_LIVE_PAGE', value: 'tab-9' },
           { name: 'GLADOFFICE_LIVE_CLIENT', value: AGENT_PANEL_CLIENT },
+          { name: 'GLADOFFICE_LIVE_TOKEN', value: expect.stringMatching(/^[0-9a-f]{32}$/) },
         ],
       },
     })
@@ -443,23 +444,41 @@ describe('agent host', () => {
     for (let i = 0; i < 3; i++) host.send(line('7', 'deaf', big(MAX_AGENT_PENDING / 3)))
     expect(await exitOf(host, '7', 'deaf')).toMatchObject({ reason: 'too-large' })
 
-    // reads only once stopped, and counts what it gets before its stdin ends
+    // starts reading only once told to (after the stop), and counts what it gets before its stdin ends
     const count = join(tempDir(), 'count')
+    const go = join(tempDir(), 'go')
     host.send(
       start('7', 'slow', NODE, [
         '-e',
-        `let n = 0; setTimeout(() => { process.stdin.on('data', (d) => (n += d.length)); process.stdin.on('end', () => { require('fs').writeFileSync(${JSON.stringify(count)}, String(n)); process.exit(0) }) }, 500)`,
+        `const fs = require('fs'); let n = 0; const wait = setInterval(() => { if (!fs.existsSync(${JSON.stringify(go)})) return; clearInterval(wait); process.stdin.on('data', (d) => (n += d.length)); process.stdin.on('end', () => { fs.writeFileSync(${JSON.stringify(count)}, String(n)); process.exit(0) }) }, 20)`,
       ]),
     )
     await startedOf(host, '7', 'slow')
+    // the host handles messages in order: the line is queued before the stop
     host.send(line('7', 'slow', big(8 * 1024 * 1024)))
-    await new Promise((r) => setTimeout(r, 100))
     host.send(message({ type: 'agent_stop', agent: 'slow', pageId: '7' }))
+    await new Promise((r) => setTimeout(r, 300))
+    writeFileSync(go, '')
     expect(await exitOf(host, '7', 'slow')).toMatchObject({ reason: 'stopped' })
     // the queued line never reached it
     const got = existsSync(count) ? Number(readFileSync(count, 'utf8')) : 0
     expect(got).toBeLessThan(8 * 1024 * 1024)
   }, 60000)
+
+  it('agent host gives each agent a fresh run token', async () => {
+    const host = await startHost()
+    const tokenOf = async (pageId: string, agent: string) => {
+      const started = await startedOf(host, pageId, agent)
+      const env = started.type === 'agent_started' ? (started.mcp?.env ?? []) : []
+      return env.find((e) => e.name === 'GLADOFFICE_LIVE_TOKEN')?.value
+    }
+    host.send(start('7', 'a1', NODE, QUIET))
+    host.send(start('7', 'a2', NODE, QUIET))
+    host.send(start('8', 'a1', NODE, QUIET))
+    const tokens = [await tokenOf('7', 'a1'), await tokenOf('7', 'a2'), await tokenOf('8', 'a1')]
+    for (const token of tokens) expect(token).toMatch(/^[0-9a-f]{32}$/)
+    expect(new Set(tokens).size).toBe(3)
+  })
 
   it("agent host refuses a start without the extension's run or with a built-in agent's run changed", async () => {
     // a PATH without the built-in agents (this machine may have them)
@@ -589,6 +608,26 @@ describe('agent host', () => {
       plain.close()
       expect(app.hellos.at(-1)).toBe('codex')
       expect(app.helloPages.at(-1)).toBeUndefined()
+    } finally {
+      await app.close()
+    }
+  })
+
+  it('live client sends the run token from the environment in its hello', async () => {
+    const app = await startFakeApp()
+    try {
+      const token = '0123456789abcdef'.repeat(2)
+      const env = { ...app.env, GLADOFFICE_LIVE_CLIENT: AGENT_PANEL_CLIENT }
+      const session = await LiveSession.start(
+        { ...env, GLADOFFICE_LIVE_TOKEN: token },
+        { client: { name: 'codex', version: '1' } },
+      )
+      session.close()
+      expect(app.helloTokens.at(-1)).toBe(token)
+      // without it, no token
+      const plain = await LiveSession.start(env, { client: { name: 'codex', version: '1' } })
+      plain.close()
+      expect(app.helloTokens.at(-1)).toBeUndefined()
     } finally {
       await app.close()
     }

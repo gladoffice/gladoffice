@@ -458,18 +458,46 @@ describe('page bridge', () => {
     expect(to('s1')).toHaveLength(4)
   })
 
-  it("page bridge welcomes the AI panel's own agent without asking while it runs", async () => {
-    let running = true
-    const { transport, user, to } = setup('web', 0, undefined, {
-      welcomes: (name) => running && name === 'GladOffice AI panel',
+  it("page bridge welcomes the AI panel's own agent without asking only with its run's token and ends it with the run", async () => {
+    const live = new Set(['t1'])
+    let ended!: (token: string) => void
+    const { transport, user, to, controls } = setup('web', 0, undefined, {
+      panelRuns: {
+        welcomes: (client) =>
+          client.name === 'GladOffice AI panel' && client.token && live.has(client.token)
+            ? client.token
+            : undefined,
+        onEnd: (listener) => void (ended = listener),
+      },
     })
-    transport.deliver(hello('s1', 'GladOffice AI panel'))
+    const panel = (session: string, token?: string) => ({
+      ...hello(session, 'GladOffice AI panel'),
+      client: { name: 'GladOffice AI panel', version: '1', ...(token ? { token } : {}) },
+    })
+    transport.deliver(panel('s1', 't1'))
     await vi.waitFor(() => expect(to('s1')).toEqual([welcome('s1')]))
     expect(user.ask).not.toHaveBeenCalled()
-    // once its agent stopped, the name is asked like any other
-    running = false
-    transport.deliver(hello('s2', 'GladOffice AI panel'))
+    // the public name without the run's token is asked like any other client
+    transport.deliver(panel('s2'))
+    transport.deliver(panel('s3', 'forged'))
     await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(false)
+    await vi.waitFor(() => expect(to('s3')).toHaveLength(1))
+    expect(to('s2')).toEqual([{ v: 1, type: 'denied', id: 'h', reason: 'declined', session: 's2' }])
+    // s1 works, until its run ends: then it gets bye and its runs end
+    transport.deliver({ type: 'list_tools', id: 'l', session: 's1' })
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(2))
+    live.delete('t1')
+    ended('t1')
+    expect(to('s1').at(-1)).toEqual({ v: 1, type: 'bye', reason: 'agent-ended', session: 's1' })
+    await vi.waitFor(() => expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1))
+    transport.deliver({ type: 'list_tools', id: 'l2', session: 's1' })
+    await vi.waitFor(() =>
+      expect(to('s1').at(-1)).toMatchObject({ type: 'denied', reason: 'not-welcomed' }),
+    )
+    // another run's end touches nothing
+    ended('t9')
+    expect(transport.sent.filter((m) => m.type === 'bye')).toHaveLength(1)
   })
 
   it('page bridge welcomes a desktop client over a transport without session ids', async () => {

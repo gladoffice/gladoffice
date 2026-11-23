@@ -8,8 +8,8 @@ import { isLocalAgentId, type LocalAgentId } from './local-agents'
 
 /**
  * `hello.client.name` of the MCP server an agent host gives an agent
- * (`GLADOFFICE_LIVE_CLIENT`); the page welcomes it without asking while an AI panel
- * session runs its agent (docs/spec/ai-acp.md, The approval prompt).
+ * (`GLADOFFICE_LIVE_CLIENT`); the page welcomes it without asking only with the token of a
+ * live AI panel run (`GLADOFFICE_LIVE_TOKEN`; docs/spec/ai-acp.md, The approval prompt).
  */
 export const AGENT_PANEL_CLIENT = 'GladOffice AI panel'
 /** Longest JSON-RPC line between a page and its agent. */

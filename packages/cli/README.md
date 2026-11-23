@@ -432,7 +432,8 @@ own undo group (`tab_undo_run`).
 
 `GLADOFFICE_LIVE_APP`, `GLADOFFICE_LIVE_PAGE` and `GLADOFFICE_LIVE_CLIENT` are the
 defaults of `--app`, `--page-id` (and `live_connect`'s) and the client name the user
-approves; an agent host sets them for the agent it starts (`bridge-host` also starts
+approves; `GLADOFFICE_LIVE_TOKEN`, the run token, goes in the hello as `client.token`. An
+agent host sets them for the agent it starts (`bridge-host` also starts
 the AI panel's local ACP agent, `src/live/agents.ts`, only as the extension resolved it from
 the user's settings, and an npm `.cmd` wrapper on Windows as node and its script,
 `src/live/npm-wrapper.ts`; docs/spec/ai-acp.md).

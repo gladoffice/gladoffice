@@ -9,6 +9,7 @@
  * (docs/spec/ai-acp.md, Where the settings live).
  */
 import { spawn, type ChildProcess } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { accessSync, chmodSync, constants, mkdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -173,6 +174,8 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
         { name: 'GLADOFFICE_LIVE_APP', value: String(o.pid) },
         { name: 'GLADOFFICE_LIVE_PAGE', value: pageId },
         { name: 'GLADOFFICE_LIVE_CLIENT', value: AGENT_PANEL_CLIENT },
+        // this run's own: the page welcomes the panel's name only with it (The approval prompt)
+        { name: 'GLADOFFICE_LIVE_TOKEN', value: randomBytes(16).toString('hex') },
       ],
     }
 

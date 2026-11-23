@@ -250,8 +250,10 @@ back by it.
   program on its `PATH` (installed with `npx gladoffice setup`), or answers null.
   `env` pins the live tools to this page: `GLADOFFICE_LIVE_APP` (the endpoint's pid),
   `GLADOFFICE_LIVE_PAGE` (the tab's `pageId`; `main` on the desktop) and
-  `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below). The CLI's live client reads them as
-  the defaults of `--app`, `--page-id` and `hello.client.name`.
+  `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below), then `GLADOFFICE_LIVE_TOKEN`, a
+  run token the host makes for each agent it starts (128 random bits as 32 lowercase hex
+  digits). The CLI's live client reads them as the defaults of `--app`, `--page-id` and
+  `hello.client.name`, and sends the token as `hello.client.token`.
 - **Pinned lines.** The host parses each page → agent line as JSON
   (`pinAgentLine(line, { mcp, cwd })` in `@gladoffice/bridge-protocol`; the desktop app
   the same rule in Rust). A line that is not a JSON object is dropped. When `params` is an
@@ -368,10 +370,16 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   tools (`a local agent's own run does not hold its tab against the agent's live tools`,
   `apps/web/tests/control-host.test.ts`).
 - **The approval prompt.** The agent host sets `GLADOFFICE_LIVE_CLIENT` to
-  `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`). From the
-  moment a session starts its agent, the page bridge welcomes that name without asking,
-  for the tab: the user's Send is the approval. The header indicator shows it as for any
-  outside client, with Disconnect.
+  `AGENT_PANEL_CLIENT` ("GladOffice AI panel", `@gladoffice/bridge-protocol`) and
+  `GLADOFFICE_LIVE_TOKEN` to the run's token. The panel's agent host wrapper
+  (`panelAgentHost`, the extension's and the desktop app's alike) keeps the token of each
+  panel agent running (from `started.mcp.env`), and the page bridge welcomes a hello
+  without asking only when its name is `AGENT_PANEL_CLIENT` and its `client.token` is one
+  of them: the user's Send is the approval. The name alone is public, so any other hello
+  with that name is asked like every client. When that run ends (its agent exits or is
+  stopped) the token is forgotten and the sessions it welcomed get
+  `bye { reason: 'agent-ended' }` and end. The header indicator shows such a session as for
+  any outside client, with Disconnect.
 - **Problems** (`AcpProblem`, one fixed English message each, localized in the panel):
   `no-host` (no extension or desktop app), `not-found` (the command is not on the
   `PATH`), `no-connector` (desktop without `gladoffice` on the `PATH`), `start` (it did
@@ -435,6 +443,7 @@ No other UI is added.
 Protocol (`packages/bridge-protocol/tests/`):
 
 - `bridge protocol accepts the agent host messages and refuses malformed ones`
+- `bridge protocol refuses malformed fields` (a hello's `client.token`: 1 to 128 characters, no control characters)
 - `agent lines over the native limit travel in chunks`
 - `local agent settings are normalized and resolve only ticked agents while on`
 - `a command line splits into words like a shell without expanding anything`
@@ -449,10 +458,12 @@ Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 - `agent host stops an agent on agent_stop and every agent of a page without one`
 - `agent host stops every agent when the browser goes away`
 - `agent host gives the agent its MCP server pinned to the page`
+- `agent host gives each agent a fresh run token`
 - `bridge host refuses agent messages from socket clients`
 - `agent host refuses a start without the extension's run or with a built-in agent's run changed`
 - `an npm wrapper on Windows starts node with its script and other wrappers are refused`
 - `live client takes the app, page and client name from the environment`
+- `live client sends the run token from the environment in its hello`
 - `agent host replaces a page's MCP servers and folder with its own before the agent reads them`
 - `agent host stops an agent that does not read its input past the pending limit and drops queued input on stop`
 
@@ -510,6 +521,8 @@ Settings (`packages/ai-web/tests/acp-settings.test.ts`):
 Shell (`apps/web/tests/`):
 
 - `a local agent hides the controls that call a provider directly` (`ai-gate.test.ts`)
+- `the panel's agent is welcomed only with a live run's token and its run's end is announced` (`agent-host-extension.test.ts`)
+- `page bridge welcomes the AI panel's own agent without asking only with its run's token and ends it with the run` (`page-bridge.test.ts`)
 
 E2E (`e2e/web/acp-agent.spec.ts`, Chromium, the unpacked extension with the profile's
 native host running the checkout's `bridge-host` and the fake agent as the custom agent,

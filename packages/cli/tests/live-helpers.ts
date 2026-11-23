@@ -133,6 +133,8 @@ export interface FakeApp {
   hellos: string[]
   /** Every hello's pageId (undefined when it named none). */
   helloPages: (string | undefined)[]
+  /** Every hello's client token (undefined when it sent none). */
+  helloTokens: (string | undefined)[]
   calls: FakeCall[]
   /** Answers a call; the default plays a docs tab `t1` named Report.docx. */
   answer: (call: FakeCall) => Reply | Promise<Reply>
@@ -202,6 +204,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     dir,
     hellos: [],
     helloPages: [],
+    helloTokens: [],
     calls: [],
     answer: defaultAnswer,
     loading: 0,
@@ -237,6 +240,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
         case 'hello':
           app.hellos.push(msg.client.name)
           app.helloPages.push(msg.pageId)
+          app.helloTokens.push(msg.client.token)
           send(
             message({
               type: 'welcome',

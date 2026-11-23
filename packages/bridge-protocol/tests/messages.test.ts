@@ -19,6 +19,11 @@ const valid: BridgeMessage[] = [
   { v: 1, type: 'hello', id: 'h1', client: { name: 'Claude Code', version: '2.1' } },
   {
     v: 1,
+    type: 'hello',
+    client: { name: 'GladOffice AI panel', version: '1', token: '0123456789abcdef'.repeat(2) },
+  },
+  {
+    v: 1,
     type: 'welcome',
     id: 'h1',
     pageId: 'p1',
@@ -106,6 +111,10 @@ describe('bridge messages', () => {
       { v: 1, type: 'hello', client: { name: '', version: '1' } },
       { v: 1, type: 'hello', client: { name: 'a\u0007b', version: '1' } },
       { v: 1, type: 'hello', client: { name: 'x'.repeat(65), version: '1' } },
+      { v: 1, type: 'hello', client: { name: 'A', version: '1', token: '' } },
+      { v: 1, type: 'hello', client: { name: 'A', version: '1', token: 'x'.repeat(129) } },
+      { v: 1, type: 'hello', client: { name: 'A', version: '1', token: 'a\nb' } },
+      { v: 1, type: 'hello', client: { name: 'A', version: '1', token: 7 } },
       { v: 1, type: 'welcome', app: { kind: 'phone', version: '1', controlVersion: 1 } },
       { v: 1, type: 'welcome', app: { kind: 'web', version: '1', controlVersion: 0 } },
       { v: 1, type: 'call', tool: 'tabs_list', input: {} },
