@@ -71,6 +71,8 @@ export interface Layer {
   anim?: { loop: number }
   /** a pixel layer's effects, drawn from its pixels when it is composited (src/layers/style.ts) */
   style?: LayerStyle
+  /** Photoshop's Lock all: no pixel or position edit, no delete (docs/spec/image-editor.md, Layer model › Lock) */
+  locked?: boolean
 }
 
 /** the layer style's effects (docs/spec/image-editor.md, Layer styles): opacity in %, sizes in px, colours #rrggbb */

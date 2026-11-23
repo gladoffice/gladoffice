@@ -118,6 +118,7 @@ export const en = {
   stepFill: 'Fill',
   stepLayerOpacity: 'Layer opacity',
   stepLayerVisibility: 'Layer visibility',
+  stepLayerLock: 'Layer lock',
   stepMoveLayer: 'Move layer',
   stepRename: 'Rename layer',
   // selection and crop
@@ -245,6 +246,9 @@ export const en = {
   unfoldGroup: 'Expand group',
   newAdjustmentLayer: 'New adjustment layer',
   noPixels: 'The active layer has no pixels.',
+  lockLayer: 'Lock layer',
+  unlockLayer: 'Unlock layer',
+  layerLocked: 'The layer is locked.',
   // selection 2
   quickSelect: 'Quick selection',
   selectSubject: 'Select subject',

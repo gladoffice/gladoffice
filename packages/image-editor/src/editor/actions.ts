@@ -22,7 +22,7 @@ export async function finishPatch(ed: EditorState) {
   ed.patchDrag = null
   if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
   const box = bounds(mask, doc.width, doc.height)
-  if (!box) return draw(ed)
+  if (!box || doc.lockedLayer()) return draw(ed)
   ed.busy = true
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
@@ -53,7 +53,7 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
   // one long action at a time: the keys that would start another do nothing
   if (ed.busy) return
   const box = mask && bounds(mask, doc.width, doc.height)
-  if (!mask || !box) return
+  if (!mask || !box || doc.lockedLayer()) return
   ed.busy = true
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()

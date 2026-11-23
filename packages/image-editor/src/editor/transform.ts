@@ -13,7 +13,8 @@ import type { EditorState } from './state.svelte'
 export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true) {
   const { doc } = ed
   const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
-  if (!box) return null
+  // a locked layer refuses (and says so; Layer model › Lock)
+  if (!box || doc.lockedLayer()) return null
   const edit = doc.begin(label)
   edit.touchAll()
   const quad = boxQuad(box)

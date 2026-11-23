@@ -8,6 +8,7 @@ import { edgeHandles, insideQuad, moveEdge, scale, type Point, type Quad } from 
 import { handleReach, pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
 import { draw, marqueeQuad, recomposite } from './canvas'
+import { refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { deselect, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
@@ -151,6 +152,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     ed.view = zoomAbout(ed.view, step(ed.view.zoom, e.altKey ? -1 : 1), sx, sy)
     return
   }
+  if (refusesLocked(ed, e.altKey)) return
   if (ed.handler) {
     ed.pointerTool = ed.handler
     ed.handler.down(pointerOf(ed, e, clicks))

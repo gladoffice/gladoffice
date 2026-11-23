@@ -114,6 +114,8 @@
   })
 
   doc.onChange = () => docChanged(ed)
+  // an edit refused on a locked layer says so (Layer model › Lock)
+  doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
