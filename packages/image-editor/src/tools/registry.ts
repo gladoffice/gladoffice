@@ -124,6 +124,10 @@ export interface ToolInfo {
 export type ToolDef = ToolInfo &
   ({ builtin: true } | { create: ToolFactory } | { load: () => Promise<ToolFactory> })
 
+/** the rail icon of the tool `id` names, if it names one (a History step named after its tool) */
+export const toolIcon = (id: string): IconNode | undefined =>
+  Object.hasOwn(CATALOGUE, id) ? CATALOGUE[id as ToolId].icon : undefined
+
 /** the catalogue's facts of a tool */
 function toolInfo(id: ToolId): ToolInfo {
   const { group, icon } = CATALOGUE[id]

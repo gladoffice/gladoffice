@@ -71,3 +71,14 @@ describe('history rows', () => {
     expect(rule?.[1]).toMatch(/justify-content: flex-start/)
   })
 })
+
+describe('History panel icons', () => {
+  it("a step named after a tool shows the tool's icon, a command's step none", async () => {
+    const { toolIcon } = await import('../src/tools/registry')
+    const { Brush } = await import('../src/vendor/lucide/icons')
+    expect(toolIcon('brush')).toBe(Brush)
+    expect(toolIcon('selectRect')).toBeDefined()
+    expect(toolIcon('mergeDown')).toBeUndefined()
+    expect(toolIcon('toString')).toBeUndefined()
+  })
+})

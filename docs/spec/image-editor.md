@@ -755,7 +755,8 @@ In the inline-end column under Layers, as Photoshop's History panel: the opening
 (**Open**) and every undo step, oldest first, each with its name (the tool or command:
 Brush, Crop, Curves, Merge down, Rectangle select, Deselect…) and the icon of the tool that
 made it where there is one (the rail's icon; a command's step has none), the current state
-marked and the undone steps after it dimmed. A click on a row undoes or
+marked and the undone steps after it dimmed. Acceptance (`tests/history-panel.test.ts`): `a step
+named after a tool shows the tool's icon, a command's step none`. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
 follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
 left-aligned, like the layer names. While an operation is pending its rows are disabled:

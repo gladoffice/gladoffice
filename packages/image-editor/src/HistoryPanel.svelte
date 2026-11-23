@@ -6,14 +6,19 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { jump } from './history'
+  import Icon from './Icon.svelte'
   import type { ToolContext } from './tools/context'
+  import { toolIcon } from './tools/registry'
 
   let { ctx }: { ctx: ToolContext } = $props()
 
   const rows = $derived.by(() => {
     void ctx.version
     const { steps, position } = ctx.doc.history
-    return { labels: steps.map((s) => (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label)), position }
+    return {
+      steps: steps.map((s) => ({ label: (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label), icon: toolIcon(s.label) })),
+      position,
+    }
   })
   let list = $state<HTMLElement>()
   $effect(() => {
@@ -23,14 +28,15 @@
 </script>
 
 <div class="pe-history" bind:this={list}>
-  {#each [ctx.t('stepOpen'), ...rows.labels] as label, i (i)}
+  {#each [{ label: ctx.t('stepOpen'), icon: undefined }, ...rows.steps] as { label, icon }, i (i)}
     <button
       type="button"
       class:pe-undone={i > rows.position}
       aria-current={i === rows.position ? 'step' : undefined}
       disabled={ctx.pending}
       onclick={() => jump(ctx.doc.history, i, ctx.undo, ctx.redo)}
-      data-pe-history-step={i}>{label}</button
+      data-pe-history-step={i}
+      ><span class="pe-history-icon" aria-hidden="true">{#if icon}<Icon {icon} size={14} />{/if}</span>{label}</button
     >
   {/each}
 </div>
@@ -48,6 +54,13 @@
     justify-content: flex-start;
     flex: none;
     cursor: pointer;
+  }
+  /* the tool's icon before its step's name, as Photoshop's History panel; an empty cell keeps the names in line */
+  .pe-history-icon {
+    display: inline-flex;
+    flex: none;
+    width: 14px;
+    margin-inline-end: 6px;
   }
   .pe-history button[aria-current] {
     background: var(--bg-selected);
