@@ -140,7 +140,7 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
 
 ## Files
 
-- **`.glad`** (schema 3): `model3d` is an element type. A file whose 3D model has no GLB
+- **`.glad`** (schema 4): `model3d` is an element type. A file whose 3D model has no GLB
   data URL as `src`, whose GLB names a buffer or picture by an address instead of a `data:`
   URL (three.js would fetch it wherever the model shows, an exported website included;
   security review 2026-11-13), or no camera of finite numbers does not open (as a clip that
