@@ -538,5 +538,5 @@ export const he = {
   appExportedEpub: 'EPUB יוצא: {path}',
   appExportEpubCanceled: 'ייצוא ה-EPUB בוטל',
   appExportEpubFailed: 'ייצוא EPUB נכשל: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'מעבר בין הסרגל העליון לעורך',
 } satisfies Record<keyof typeof zh, string>

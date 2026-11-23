@@ -2943,5 +2943,5 @@ export default {
   Toolbar: 'Panel nástrojů',
   'Status bar': 'Stavový řádek',
   'Side panel': 'Postranní panel',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'Přepnout mezi horní lištou a editorem',
 } satisfies Record<MessageKey, string>

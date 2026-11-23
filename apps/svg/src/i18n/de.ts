@@ -746,5 +746,5 @@ export default {
   'props.marker.bar': 'Querstrich',
   'io.lottie.markersIgnored':
     'Markierungen an Linienenden gehören nicht zum unterstützten Lottie-Funktionsumfang und wurden ausgelassen.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Zwischen der oberen Leiste und dem Editor wechseln',
 } satisfies Record<EnglishKey, string>

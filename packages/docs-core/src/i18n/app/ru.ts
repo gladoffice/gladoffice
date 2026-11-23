@@ -557,5 +557,5 @@ export const ru = {
   appExportedEpub: 'EPUB экспортирован: {path}',
   appExportEpubCanceled: 'Экспорт EPUB отменен',
   appExportEpubFailed: 'Не удалось экспортировать EPUB: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'Переключиться между верхней панелью и редактором',
 } satisfies Record<keyof typeof zh, string>

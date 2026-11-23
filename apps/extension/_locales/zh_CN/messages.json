@@ -66,48 +66,48 @@
     "message": "无标题"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "GladOffice Bridge设置"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "本地AI智能体"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "允许GladOffice使用本地AI智能体"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "开启后，GladOffice页面可在这台电脑上启动你在下方勾选的AI智能体。这些智能体会使用你的账号和订阅来编辑你的文档。"
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "你必须信任gladoffice.com，因为该网站上运行的代码可以启动你勾选的智能体，并代你回应它们的权限请求。"
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "使用智能体前，请确认其服务商的条款允许第三方应用以这种方式使用你的订阅。有些服务商禁止这种用法。例如，Anthropic的Claude订阅不能在此处使用。"
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "如果违反服务商的条款，你需要自行承担后果，例如账号受限或被关闭。"
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "不需要时，请关闭此功能。"
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "我已了解"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "允许GladOffice启动的智能体"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "自定义智能体"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "命令行"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "在此处使用该智能体须遵守其服务商的条款。"
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "已保存。GladOffice可以启动已勾选的智能体。"
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "已保存。GladOffice无法启动任何智能体。"
   }
 }

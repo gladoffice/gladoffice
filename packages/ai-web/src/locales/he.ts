@@ -173,26 +173,26 @@ export default {
   acpProblem_refused: 'הסוכן דחה את הבקשה.',
   acpProblem_protocol: 'הסוכן שלח תשובה ש-GladOffice לא הצליח לקרוא.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'הסוכנים המקומיים כבויים או שהסוכן הזה לא סומן. יש להפעיל אותו בהגדרות ההרחבה של GladOffice.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'הסוכנים המקומיים כבויים או שהסוכן הזה לא סומן. יש להפעיל אותו בהגדרות AI, תחת “סוכנים מקומיים במחשב הזה”.',
+  acpOff: 'יש להפעיל את האפשרות בהגדרות ההרחבה של GladOffice.',
+  acpOffDesktop: 'יש להפעיל את האפשרות בהמשך, תחת “סוכנים מקומיים במחשב הזה”.',
+  acpNoneTicked: 'יש לסמן סוכן בהגדרות ההרחבה של GladOffice.',
+  acpNoneTickedDesktop: 'יש לסמן סוכן בהמשך.',
+  acpOpenSettings: 'פתיחת הגדרות ההרחבה',
+  acpLocalTitle: 'סוכנים מקומיים במחשב הזה',
+  acpSwitch: 'לאפשר ל-GladOffice להשתמש בסוכני AI מקומיים',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'כשהאפשרות מופעלת, דפי GladOffice יכולים להפעיל במחשב הזה את סוכני ה-AI שיסומנו בהמשך. הסוכנים האלה משתמשים בחשבון ובמינוי שלך כדי לערוך את המסמכים שלך.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'יש לתת אמון באתר gladoffice.com. קוד שרץ באתר הזה יכול להפעיל את הסוכנים שסימנת ולהשיב בשמך לבקשות ההרשאה שלהם.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'לפני השימוש בסוכן, יש לוודא שתנאי הספק שלו מתירים לאפליקציה של צד שלישי להשתמש במינוי שלך בדרך הזו. ספקים מסוימים אוסרים זאת. לדוגמה, אי אפשר להשתמש כאן במינויי Claude של Anthropic.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'האחריות להשלכות של הפרת תנאי הספק מוטלת עליך. למשל, החשבון שלך עלול להיות מוגבל או להיסגר.',
+  acpNoticeTurnOff: 'יש לכבות את האפשרות כשאין בה צורך.',
+  acpUnderstand: 'הבנתי',
+  acpAllowed: 'סוכנים ש-GladOffice רשאי להפעיל',
+  acpSaveFailed: 'לא ניתן היה לשמור את ההגדרה.',
 } satisfies AiPanelStrings

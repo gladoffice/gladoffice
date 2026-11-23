@@ -66,48 +66,48 @@
     "message": "ללא כותרת"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "הגדרות GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "סוכני AI מקומיים"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "לאפשר ל-GladOffice להשתמש בסוכני AI מקומיים"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "כשהאפשרות מופעלת, דפי GladOffice יכולים להפעיל במחשב הזה את סוכני ה-AI שיסומנו בהמשך. הסוכנים האלה משתמשים בחשבון ובמינוי שלך כדי לערוך את המסמכים שלך."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "יש לתת אמון באתר gladoffice.com. קוד שרץ באתר הזה יכול להפעיל את הסוכנים שסימנת ולהשיב בשמך לבקשות ההרשאה שלהם."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "לפני השימוש בסוכן, יש לוודא שתנאי הספק שלו מתירים לאפליקציה של צד שלישי להשתמש במינוי שלך בדרך הזו. ספקים מסוימים אוסרים זאת. לדוגמה, אי אפשר להשתמש כאן במינויי Claude של Anthropic."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "האחריות להשלכות של הפרת תנאי הספק מוטלת עליך. למשל, החשבון שלך עלול להיות מוגבל או להיסגר."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "יש לכבות את האפשרות כשאין בה צורך."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "הבנתי"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "סוכנים ש-GladOffice רשאי להפעיל"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "סוכן מותאם אישית"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "שורת פקודה"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "השימוש בסוכן כאן כפוף לתנאים של ספק הסוכן."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "ההגדרה נשמרה. GladOffice יכול להפעיל את הסוכנים שסומנו."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "ההגדרה נשמרה. GladOffice אינו יכול להפעיל אף סוכן."
   }
 }

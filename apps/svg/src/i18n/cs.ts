@@ -727,5 +727,5 @@ export default {
   'props.marker.bar': 'Příčka',
   'io.lottie.markersIgnored':
     'Podporovaná část formátu Lottie neumí značky na koncích čar, proto byly vynechány.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Přepnout mezi horní lištou a editorem',
 } satisfies Record<EnglishKey, string>

@@ -739,5 +739,5 @@ export default {
   'props.marker.bar': 'Kreska',
   'io.lottie.markersIgnored':
     'Znaczniki na końcach linii pominięto, ponieważ nie są obsługiwane w używanym podzbiorze funkcji Lottie.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Przełącz się między górnym paskiem a edytorem',
 } satisfies Record<EnglishKey, string>

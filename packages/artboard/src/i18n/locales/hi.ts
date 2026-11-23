@@ -2938,5 +2938,5 @@ export default {
   Toolbar: 'टूलबार',
   'Status bar': 'स्टेटस बार',
   'Side panel': 'साइड पैनल',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'ऊपरी बार और एडिटर के बीच जाएँ',
 } satisfies Record<MessageKey, string>

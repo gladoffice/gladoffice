@@ -2831,5 +2831,5 @@ export default {
   Toolbar: '工具栏',
   'Status bar': '状态栏',
   'Side panel': '侧边栏',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': '在顶栏与编辑器之间切换焦点',
 } satisfies Record<MessageKey, string>

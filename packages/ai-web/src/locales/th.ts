@@ -172,26 +172,26 @@ export default {
   acpProblem_refused: 'เอเจนต์ปฏิเสธคำขอ',
   acpProblem_protocol: 'เอเจนต์ส่งคำตอบที่ GladOffice อ่านไม่ได้',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'เอเจนต์ในเครื่องปิดอยู่ หรือยังไม่ได้เลือกเอเจนต์นี้ ให้เปิดใช้งานในการตั้งค่าส่วนขยายของ GladOffice',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'เอเจนต์ในเครื่องปิดอยู่ หรือยังไม่ได้เลือกเอเจนต์นี้ ให้เปิดใช้งานที่หัวข้อ “เอเจนต์บนคอมพิวเตอร์เครื่องนี้” ในการตั้งค่า AI',
+  acpOff: 'เปิดใช้งานในการตั้งค่าส่วนขยายของ GladOffice',
+  acpOffDesktop: 'เปิดใช้งานด้านล่างในหัวข้อ “เอเจนต์บนคอมพิวเตอร์เครื่องนี้”',
+  acpNoneTicked: 'เลือกเอเจนต์ในการตั้งค่าส่วนขยายของ GladOffice',
+  acpNoneTickedDesktop: 'เลือกเอเจนต์ด้านล่าง',
+  acpOpenSettings: 'เปิดการตั้งค่าส่วนขยาย',
+  acpLocalTitle: 'เอเจนต์บนคอมพิวเตอร์เครื่องนี้',
+  acpSwitch: 'อนุญาตให้ GladOffice ใช้เอเจนต์ AI ในเครื่อง',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'เมื่อเปิดใช้งาน หน้า GladOffice จะเรียกใช้เอเจนต์ AI บนคอมพิวเตอร์เครื่องนี้ได้ตามที่คุณเลือกไว้ด้านล่าง เอเจนต์เหล่านั้นจะใช้บัญชีและแพ็กเกจที่คุณสมัครไว้เพื่อแก้ไขเอกสารของคุณ',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'คุณต้องไว้วางใจ gladoffice.com เพราะโค้ดที่ทำงานบนเว็บไซต์นี้สามารถเรียกใช้เอเจนต์ที่คุณเลือกและตอบคำขออนุญาตของเอเจนต์แทนคุณได้',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'ก่อนใช้เอเจนต์ ให้ตรวจสอบว่าข้อกำหนดของผู้ให้บริการอนุญาตให้แอปของบุคคลที่สามใช้แพ็กเกจที่คุณสมัครไว้ในลักษณะนี้หรือไม่ ผู้ให้บริการบางรายไม่อนุญาต เช่น แพ็กเกจ Claude ของ Anthropic ใช้กับฟีเจอร์นี้ไม่ได้',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'คุณต้องรับผิดชอบต่อผลที่ตามมาจากการละเมิดข้อกำหนดของผู้ให้บริการ เช่น บัญชีถูกจำกัดการใช้งานหรือถูกปิด',
+  acpNoticeTurnOff: 'ปิดการตั้งค่านี้เมื่อไม่ต้องใช้งาน',
+  acpUnderstand: 'ฉันเข้าใจ',
+  acpAllowed: 'เอเจนต์ที่ GladOffice ได้รับอนุญาตให้เรียกใช้',
+  acpSaveFailed: 'ไม่สามารถบันทึกการตั้งค่าได้',
 } satisfies AiPanelStrings

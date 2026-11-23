@@ -60,54 +60,54 @@
     "message": "Tidak ada tab GladOffice yang terhubung. Muat ulang tab GladOffice yang terbuka sebelum Anda memasang ekstensi ini."
   },
   "defaultPage": {
-    "message": "Default"
+    "message": "Bawaan"
   },
   "untitled": {
     "message": "Tanpa judul"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "Pengaturan GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "Agen AI lokal"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "Izinkan GladOffice menggunakan agen AI lokal"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "Jika opsi ini aktif, halaman GladOffice dapat menjalankan agen AI di komputer ini sesuai pilihan Anda di bawah. Agen tersebut menggunakan akun dan langganan Anda untuk mengedit dokumen Anda."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "Anda harus memercayai gladoffice.com karena kode yang berjalan di situs tersebut dapat menjalankan agen yang Anda centang dan menanggapi permintaan izin dari agen tersebut atas nama Anda."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "Sebelum memakai agen, periksa apakah ketentuan penyedianya mengizinkan aplikasi pihak ketiga menggunakan langganan Anda dengan cara ini. Sebagian penyedia melarangnya. Misalnya, langganan Claude dari Anthropic tidak dapat digunakan di sini."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "Anda bertanggung jawab atas konsekuensi pelanggaran ketentuan penyedia, misalnya jika akun Anda dibatasi atau ditutup."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "Nonaktifkan opsi ini saat tidak diperlukan."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "Saya mengerti"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "Agen yang boleh dijalankan oleh GladOffice"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "Agen kustom"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "Baris perintah"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "Penggunaan agen di sini tunduk pada ketentuan penyedianya."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "Tersimpan. GladOffice dapat menjalankan agen yang dicentang."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "Tersimpan. GladOffice tidak dapat menjalankan agen apa pun."
   }
 }

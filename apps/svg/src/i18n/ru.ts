@@ -726,5 +726,5 @@ export default {
   'props.marker.bar': 'Черта',
   'io.lottie.markersIgnored':
     'Маркеры на концах линий пропущены: эта функция экспорта в Lottie их не поддерживает.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Переключиться между верхней панелью и редактором',
 } satisfies Record<EnglishKey, string>

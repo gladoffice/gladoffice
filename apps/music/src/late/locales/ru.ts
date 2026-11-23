@@ -3,5 +3,5 @@ import type { en } from './en'
 
 export default {
   fitWidthUpTo100: 'По ширине (до 100 %)',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Переключиться между верхней панелью и редактором',
 } satisfies Record<keyof typeof en, string>

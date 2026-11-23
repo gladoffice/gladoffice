@@ -66,48 +66,48 @@
     "message": "ไม่มีชื่อ"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "การตั้งค่า GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "เอเจนต์ AI ในเครื่อง"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "อนุญาตให้ GladOffice ใช้เอเจนต์ AI ในเครื่อง"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "เมื่อเปิดใช้งาน หน้า GladOffice จะเรียกใช้เอเจนต์ AI บนคอมพิวเตอร์เครื่องนี้ได้ตามที่คุณเลือกไว้ด้านล่าง เอเจนต์เหล่านั้นจะใช้บัญชีและแพ็กเกจที่คุณสมัครไว้เพื่อแก้ไขเอกสารของคุณ"
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "คุณต้องไว้วางใจ gladoffice.com เพราะโค้ดที่ทำงานบนเว็บไซต์นี้สามารถเรียกใช้เอเจนต์ที่คุณเลือกและตอบคำขออนุญาตของเอเจนต์แทนคุณได้"
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "ก่อนใช้เอเจนต์ ให้ตรวจสอบว่าข้อกำหนดของผู้ให้บริการอนุญาตให้แอปของบุคคลที่สามใช้แพ็กเกจที่คุณสมัครไว้ในลักษณะนี้หรือไม่ ผู้ให้บริการบางรายไม่อนุญาต เช่น แพ็กเกจ Claude ของ Anthropic ใช้กับฟีเจอร์นี้ไม่ได้"
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "คุณต้องรับผิดชอบต่อผลที่ตามมาจากการละเมิดข้อกำหนดของผู้ให้บริการ เช่น บัญชีถูกจำกัดการใช้งานหรือถูกปิด"
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "ปิดการตั้งค่านี้เมื่อไม่ต้องใช้งาน"
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "ฉันเข้าใจ"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "เอเจนต์ที่ GladOffice ได้รับอนุญาตให้เรียกใช้"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "เอเจนต์แบบกำหนดเอง"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "บรรทัดคำสั่ง"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "การใช้เอเจนต์ที่นี่อยู่ภายใต้ข้อกำหนดของผู้ให้บริการรายนั้น"
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "บันทึกแล้ว GladOffice สามารถเรียกใช้เอเจนต์ที่เลือกไว้ได้"
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "บันทึกแล้ว GladOffice ไม่สามารถเรียกใช้เอเจนต์ใดได้"
   }
 }

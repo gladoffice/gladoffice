@@ -179,26 +179,26 @@ export default {
   acpProblem_refused: 'De agent heeft het verzoek geweigerd.',
   acpProblem_protocol: 'De agent stuurde een antwoord dat GladOffice niet kon lezen.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'Lokale agenten staan uit of deze agent is niet aangevinkt. Schakel de agent in via de instellingen van de GladOffice-extensie.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'Lokale agenten staan uit of deze agent is niet aangevinkt. Schakel de agent in bij ‘Lokale agenten op deze computer’ in de AI-instellingen.',
+  acpOff: 'Schakel deze functie in via de instellingen van de GladOffice-extensie.',
+  acpOffDesktop: 'Schakel deze functie hieronder in bij ‘Lokale agenten op deze computer’.',
+  acpNoneTicked: 'Vink een agent aan in de instellingen van de GladOffice-extensie.',
+  acpNoneTickedDesktop: 'Vink hieronder een agent aan.',
+  acpOpenSettings: 'Extensie-instellingen openen',
+  acpLocalTitle: 'Lokale agenten op deze computer',
+  acpSwitch: 'GladOffice toestaan lokale AI-agenten te gebruiken',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'Als je deze functie inschakelt, kunnen GladOffice-pagina’s op deze computer de AI-agenten starten die je hieronder aanvinkt. Die agenten gebruiken je account en abonnement om je documenten te bewerken.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'Je moet gladoffice.com vertrouwen. De code op die site kan aangevinkte agenten starten en namens jou reageren op hun verzoeken om toestemming.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'Controleer voordat je een agent gebruikt of de voorwaarden van de aanbieder toestaan dat een app van derden je abonnement op deze manier gebruikt. Sommige aanbieders verbieden dit. Zo kun je Claude-abonnementen van Anthropic hier niet gebruiken.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'Je bent zelf verantwoordelijk voor de gevolgen als je de voorwaarden van een aanbieder schendt. Je account kan bijvoorbeeld worden beperkt of gesloten.',
+  acpNoticeTurnOff: 'Schakel deze functie uit als je die niet nodig hebt.',
+  acpUnderstand: 'Ik begrijp het',
+  acpAllowed: 'Agenten die GladOffice mag starten',
+  acpSaveFailed: 'De instelling kon niet worden opgeslagen.',
 } satisfies AiPanelStrings

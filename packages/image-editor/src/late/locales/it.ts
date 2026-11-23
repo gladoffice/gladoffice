@@ -26,5 +26,5 @@ export default {
     'Rimuove oggetti o imperfezioni con un modello di IA. Il modello viene scaricato al primo utilizzo (circa 14 MB).',
   aiFillHintInApp: 'Rimuove oggetti o imperfezioni con un modello di IA.',
   searchCommands: 'Cerca comandi',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Sposta il focus tra la barra superiore e l’editor',
 } satisfies Record<keyof typeof en, string>

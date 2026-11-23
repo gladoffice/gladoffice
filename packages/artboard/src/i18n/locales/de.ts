@@ -2982,5 +2982,5 @@ export default {
   Toolbar: 'Symbolleiste',
   'Status bar': 'Statusleiste',
   'Side panel': 'Seitenleiste',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'Zwischen der oberen Leiste und dem Editor wechseln',
 } satisfies Record<MessageKey, string>

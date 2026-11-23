@@ -26,5 +26,5 @@ export default {
   scDeleteText: '選択したテキストまたは画像を削除',
   scLeave: '選択を解除するか、テキストの編集を終了',
   scSearchCommands: 'コマンドを検索',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: '上部バーとエディターの間でフォーカスを移動',
 } satisfies Record<keyof typeof en, string>;

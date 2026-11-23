@@ -176,26 +176,25 @@ export default {
   acpProblem_refused: 'رفض الوكيل الطلب.',
   acpProblem_protocol: 'أرسل الوكيل ردًا تعذّر على GladOffice قراءته.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'الوكلاء المحليون معطّلون، أو لم تحدّد هذا الوكيل. فعّله من إعدادات إضافة GladOffice.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'الوكلاء المحليون معطّلون، أو لم تحدّد هذا الوكيل. فعّله من إعدادات الذكاء الاصطناعي، ضمن «الوكلاء المحليون على هذا الكمبيوتر».',
+  acpOff: 'فعّل هذه الميزة من إعدادات إضافة GladOffice.',
+  acpOffDesktop: 'فعّل هذه الميزة أدناه، ضمن «الوكلاء المحليون على هذا الكمبيوتر».',
+  acpNoneTicked: 'حدّد وكيلًا في إعدادات إضافة GladOffice.',
+  acpNoneTickedDesktop: 'حدّد وكيلًا أدناه.',
+  acpOpenSettings: 'فتح إعدادات الإضافة',
+  acpLocalTitle: 'الوكلاء المحليون على هذا الكمبيوتر',
+  acpSwitch: 'السماح لـ GladOffice باستخدام وكلاء الذكاء الاصطناعي المحليين',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'عند تفعيل هذا الخيار، يمكن لصفحات GladOffice أن تشغّل على هذا الكمبيوتر وكلاء الذكاء الاصطناعي الذين تحدّدهم أدناه. ويستخدم هؤلاء الوكلاء حسابك واشتراكك لتعديل مستنداتك.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'يجب أن تثق بموقع gladoffice.com. فالكود الذي يعمل على هذا الموقع يمكنه تشغيل الوكلاء الذين تحدّدهم والرد على طلبات الأذونات نيابةً عنك.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
-  acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'قبل استخدام أي وكيل، تحقّق من أن شروط مزوّده تسمح باستخدام اشتراكك بهذه الطريقة عبر تطبيق تابع لجهة خارجية. بعض المزوّدين يمنعون ذلك. مثلًا، لا يمكن استخدام اشتراكات Claude من Anthropic هنا.',
+  acpNoticeResponsible: 'أنت مسؤول عن عواقب مخالفة شروط المزوّد، مثل تقييد حسابك أو إغلاقه.',
+  acpNoticeTurnOff: 'عطّل هذه الميزة عندما لا تحتاج إليها.',
+  acpUnderstand: 'فهمت',
+  acpAllowed: 'الوكلاء الذين يُسمح لـ GladOffice بتشغيلهم',
+  acpSaveFailed: 'تعذّر حفظ الإعداد.',
 } satisfies AiPanelStrings

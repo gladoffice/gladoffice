@@ -87,7 +87,8 @@ content` (`apps/web/tests/skip-link.test.ts`).
   accessible name that starts with that text, so a speech-input user can say what they see; a
   longer name only adds to it. Home's create cards are "<name>, <description>: <action>"
   ("Document, Reports, letters, papers and more, Word-compatible: New Doc",
-  `createCardName`); the format bubbles start with the extensions they show (".pdf .html .png
+  `createCardName`), with localized punctuation in Chinese and Japanese. The format bubbles
+  start with the extensions they show (".pdf .html .png
   (exports): New Doc", `formatsCreateLabel`, `formatsOpenSaveLabel`); the template counts
   with the count ("1,234 templates: see the Design templates", `seeEditorTemplates`); the
   Home music strip's pieces with the title and the short composer name they show, the full
@@ -102,7 +103,8 @@ content` (`apps/web/tests/skip-link.test.ts`).
   `e2e/web/label-in-name-helpers.ts`, which the release scan shares): `Home: each control's
 accessible name starts with its visible text`, `<card>: each control's accessible name starts
 with its visible text` (the top bar and the editor's first-open chrome for every card in
-  `homeCardRegistry`).
+  `homeCardRegistry`). The Home component test `Home create card names start with the title
+and use Chinese and Japanese punctuation` covers the localized names.
 - Interactive controls do not nest: a tab holds no focusable button (its close icon is a
   pointer shortcut beside Delete and the tab menu, `aria-hidden`); a slide or page thumbnail's
   Duplicate, Hide and Delete sit beside the thumbnail's button, not inside it; a video scene's

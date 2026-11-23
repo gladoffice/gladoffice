@@ -181,26 +181,26 @@ export default {
   acpProblem_refused: 'Tác nhân đã từ chối yêu cầu.',
   acpProblem_protocol: 'Tác nhân đã gửi phản hồi mà GladOffice không đọc được.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'Tính năng tác nhân cục bộ đang tắt hoặc tác nhân này chưa được chọn. Hãy bật trong phần cài đặt tiện ích mở rộng GladOffice.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'Tính năng tác nhân cục bộ đang tắt hoặc tác nhân này chưa được chọn. Hãy bật trong cài đặt AI, ở mục “Tác nhân cục bộ trên máy tính này”.',
+  acpOff: 'Bật tùy chọn này trong phần cài đặt tiện ích mở rộng GladOffice.',
+  acpOffDesktop: 'Bật tùy chọn này ở mục “Tác nhân cục bộ trên máy tính này” bên dưới.',
+  acpNoneTicked: 'Chọn một tác nhân trong phần cài đặt tiện ích mở rộng GladOffice.',
+  acpNoneTickedDesktop: 'Chọn một tác nhân bên dưới.',
+  acpOpenSettings: 'Mở cài đặt tiện ích mở rộng',
+  acpLocalTitle: 'Tác nhân cục bộ trên máy tính này',
+  acpSwitch: 'Cho phép GladOffice dùng tác nhân AI cục bộ',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'Khi bật tùy chọn này, các trang GladOffice có thể khởi chạy trên máy tính này các tác nhân AI mà bạn chọn bên dưới. Các tác nhân đó dùng tài khoản và gói đăng ký của bạn để chỉnh sửa tài liệu của bạn.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'Bạn phải tin cậy gladoffice.com vì mã chạy trên trang web này có thể khởi chạy các tác nhân bạn chọn và thay bạn trả lời yêu cầu cấp quyền của chúng.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'Trước khi dùng một tác nhân, hãy kiểm tra xem điều khoản của nhà cung cấp có cho phép ứng dụng bên thứ ba dùng gói đăng ký của bạn theo cách này hay không. Một số nhà cung cấp không cho phép. Ví dụ, bạn không thể dùng gói đăng ký Claude của Anthropic tại đây.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'Bạn chịu trách nhiệm về hậu quả nếu vi phạm điều khoản của nhà cung cấp, chẳng hạn như tài khoản bị hạn chế hoặc bị đóng.',
+  acpNoticeTurnOff: 'Tắt tùy chọn này khi không cần dùng.',
+  acpUnderstand: 'Tôi hiểu',
+  acpAllowed: 'Tác nhân mà GladOffice được phép khởi chạy',
+  acpSaveFailed: 'Không lưu được cài đặt.',
 } satisfies AiPanelStrings

@@ -179,26 +179,26 @@ export default {
   acpProblem_refused: 'Agent požadavek odmítl.',
   acpProblem_protocol: 'Agent poslal odpověď, kterou GladOffice nedokázal přečíst.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'Místní agenti jsou vypnutí nebo tento agent není zaškrtnutý. Povolte ho v nastavení rozšíření GladOffice.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'Místní agenti jsou vypnutí nebo tento agent není zaškrtnutý. Povolte ho v nastavení AI v části „Místní agenti v tomto počítači“.',
+  acpOff: 'Zapněte tuto možnost v nastavení rozšíření GladOffice.',
+  acpOffDesktop: 'Zapněte tuto možnost níže v části „Místní agenti v tomto počítači“.',
+  acpNoneTicked: 'Zaškrtněte agenta v nastavení rozšíření GladOffice.',
+  acpNoneTickedDesktop: 'Zaškrtněte agenta níže.',
+  acpOpenSettings: 'Otevřít nastavení rozšíření',
+  acpLocalTitle: 'Místní agenti v tomto počítači',
+  acpSwitch: 'Povolit GladOffice používat místní agenty AI',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'Po zapnutí této možnosti mohou stránky GladOffice v tomto počítači spouštět agenty AI, které níže zaškrtnete. Tito agenti budou k úpravám vašich dokumentů používat váš účet a předplatné.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'Musíte důvěřovat webu gladoffice.com. Kód běžící na tomto webu může spouštět agenty, které zaškrtnete, a vaším jménem odpovídat na jejich žádosti o oprávnění.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'Před použitím agenta ověřte, že podmínky jeho poskytovatele dovolují, aby vaše předplatné tímto způsobem využívala aplikace třetí strany. Někteří poskytovatelé to zakazují. Například předplatné Claude od společnosti Anthropic zde nelze použít.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'Za následky porušení podmínek poskytovatele odpovídáte vy. Může jít například o omezení nebo zrušení účtu.',
+  acpNoticeTurnOff: 'Pokud tuto možnost nepotřebujete, vypněte ji.',
+  acpUnderstand: 'Rozumím',
+  acpAllowed: 'Agenti, které může GladOffice spouštět',
+  acpSaveFailed: 'Nastavení se nepodařilo uložit.',
 } satisfies AiPanelStrings

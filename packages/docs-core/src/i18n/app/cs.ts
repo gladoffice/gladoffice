@@ -551,5 +551,5 @@ export const cs = {
   appExportedEpub: 'EPUB exportováno: {path}',
   appExportEpubCanceled: 'Export EPUB zrušen',
   appExportEpubFailed: 'Export EPUB se nezdařil: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'Přepnout mezi horní lištou a editorem',
 } satisfies Record<keyof typeof zh, string>

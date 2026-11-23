@@ -2931,5 +2931,5 @@ export default {
   Toolbar: 'Thanh công cụ',
   'Status bar': 'Thanh trạng thái',
   'Side panel': 'Bảng bên',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
 } satisfies Record<MessageKey, string>

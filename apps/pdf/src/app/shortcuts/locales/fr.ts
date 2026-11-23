@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'Supprimer la sélection (texte ou image)',
   scLeave: 'Annuler la sélection ou quitter la modification du texte',
   scSearchCommands: 'Rechercher des commandes',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'Basculer entre la barre supérieure et l’éditeur',
 } satisfies Record<keyof typeof en, string>;

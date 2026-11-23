@@ -66,48 +66,48 @@
     "message": "Bez názvu"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "Nastavení GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "Místní agenti AI"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "Povolit GladOffice používat místní agenty AI"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "Po zapnutí této možnosti mohou stránky GladOffice v tomto počítači spouštět agenty AI, které níže zaškrtnete. Tito agenti budou k úpravám vašich dokumentů používat váš účet a předplatné."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "Musíte důvěřovat webu gladoffice.com. Kód běžící na tomto webu může spouštět agenty, které zaškrtnete, a vaším jménem odpovídat na jejich žádosti o oprávnění."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "Před použitím agenta ověřte, že podmínky jeho poskytovatele dovolují, aby vaše předplatné tímto způsobem využívala aplikace třetí strany. Někteří poskytovatelé to zakazují. Například předplatné Claude od společnosti Anthropic zde nelze použít."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "Za následky porušení podmínek poskytovatele odpovídáte vy. Může jít například o omezení nebo zrušení účtu."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "Pokud tuto možnost nepotřebujete, vypněte ji."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "Rozumím"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "Agenti, které může GladOffice spouštět"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "Vlastní agent"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "Příkazový řádek"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "Při použití agenta zde platí podmínky jeho poskytovatele."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "Uloženo. GladOffice může spouštět zaškrtnuté agenty."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "Uloženo. GladOffice nemůže spustit žádného agenta."
   }
 }

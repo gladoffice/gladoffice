@@ -58,5 +58,5 @@ export default {
   scNote: '备注',
   scSheet: '新建工作表',
   scCommandSearch: '搜索命令',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: '在顶栏与编辑器之间切换焦点',
 } satisfies Record<keyof typeof en, string>

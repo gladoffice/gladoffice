@@ -2974,5 +2974,5 @@ export default {
   Toolbar: 'Barra de ferramentas',
   'Status bar': 'Barra de status',
   'Side panel': 'Painel lateral',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'Alternar o foco entre a barra superior e o editor',
 } satisfies Record<MessageKey, string>

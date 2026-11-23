@@ -66,48 +66,48 @@
     "message": "بدون عنوان"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "إعدادات GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "وكلاء الذكاء الاصطناعي المحليون"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "السماح لـ GladOffice باستخدام وكلاء الذكاء الاصطناعي المحليين"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "عند تفعيل هذا الخيار، يمكن لصفحات GladOffice أن تشغّل على هذا الكمبيوتر وكلاء الذكاء الاصطناعي الذين تحدّدهم أدناه. ويستخدم هؤلاء الوكلاء حسابك واشتراكك لتعديل مستنداتك."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "يجب أن تثق بموقع gladoffice.com. فالكود الذي يعمل على هذا الموقع يمكنه تشغيل الوكلاء الذين تحدّدهم والرد على طلبات الأذونات نيابةً عنك."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "قبل استخدام أي وكيل، تحقّق من أن شروط مزوّده تسمح باستخدام اشتراكك بهذه الطريقة عبر تطبيق تابع لجهة خارجية. بعض المزوّدين يمنعون ذلك. مثلًا، لا يمكن استخدام اشتراكات Claude من Anthropic هنا."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "أنت مسؤول عن عواقب مخالفة شروط المزوّد، مثل تقييد حسابك أو إغلاقه."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "عطّل هذه الميزة عندما لا تحتاج إليها."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "فهمت"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "الوكلاء الذين يُسمح لـ GladOffice بتشغيلهم"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "وكيل مخصص"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "سطر الأوامر"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "تسري شروط مزوّد الوكيل عند استخدامه هنا."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "تم حفظ الإعداد. يمكن لـ GladOffice تشغيل الوكلاء المحدّدين."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "تم حفظ الإعداد. لا يمكن لـ GladOffice تشغيل أي وكيل."
   }
 }
