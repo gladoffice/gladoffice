@@ -32,7 +32,10 @@ payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
 
 - `resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
   This package-owned shared-MIME definition binds `*.glad` case-insensitively to
-  `application/vnd.gladoffice+json`, with `application/json` as its superclass.
+  `application/vnd.gladoffice+json`, with `application/zip` as its superclass and a
+  magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local
+  header, then `mimetypeapplication/vnd.gladoffice+json` at offset 30, as EPUB's rule;
+  editors/design.md, The .glad file).
   It does not redefine system MIME types, install generated MIME caches, set a
   default application or add maintainer scripts. The distribution's shared-MIME
   database integration remains responsible for its normal installed update.

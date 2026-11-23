@@ -24,7 +24,12 @@ const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/vnd.gladoffice+json">
     <comment>GladOffice document</comment>
-    <sub-class-of type="application/json"/>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\\003\\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice+json"/>
+      </match>
+    </magic>
     <glob pattern="*.glad"/>
   </mime-type>
 </mime-info>
@@ -287,7 +292,11 @@ test(
       )
       assert.match(
         readFileSync(join(directory, 'subclasses'), 'utf8'),
-        /^application\/vnd\.gladoffice\+json application\/json$/m,
+        /^application\/vnd\.gladoffice\+json application\/zip$/m,
+      )
+      // a .glad without its name is still one: the stored mimetype first (design.md, The .glad file)
+      assert.ok(
+        readFileSync(join(directory, 'magic')).includes('mimetypeapplication/vnd.gladoffice+json'),
       )
     } finally {
       rmSync(directory, { recursive: true, force: true })
