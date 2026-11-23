@@ -156,7 +156,11 @@ it('Esc in the tracks drops the selected audio clip', async () => {
   timeline.clip = 'a1'
   flushSync()
   const tracks = view.getByRole('group', { name: 'Tracks' })
+  const clip = tracks.querySelector('[data-clip="a1"]')!
+  expect(clip.getAttribute('aria-pressed')).toBe('true')
   await fireEvent.keyDown(tracks, { key: 'Escape' })
   expect(timeline.clip).toBeNull()
+  expect(clip.getAttribute('aria-pressed')).toBe('false')
+  expect(editor.doc.audio).toMatchObject([{ id: 'a1', start: 0, duration: 4000 }])
   view.unmount()
 })

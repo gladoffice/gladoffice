@@ -1278,6 +1278,7 @@ describe('ops that name an element and a page', () => {
     const site = deck()
     site.kind = 'site'
     const { agent, value } = open(site)
+    const before = serializeDoc(editor.doc)
     value(await agent.beginRun({ runId: 'site', attachmentIds: [] }))
     const reply = value(
       await agent.execute({
@@ -1290,5 +1291,8 @@ describe('ops that name an element and a page', () => {
       }),
     )
     expect(JSON.parse(reply.output).failure.error).toMatch(/website/)
+    expect(serializeDoc(editor.doc)).toBe(before)
+    expect(editor.past).toHaveLength(0)
+    value(await agent.endRun({ runId: 'site' }))
   })
 })

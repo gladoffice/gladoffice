@@ -193,14 +193,18 @@ describe('Timeline edits', () => {
   })
 
   it("a layer row's disclosure shows and hides its tracks", () => {
-    const { view, keyframe } = setup()
-    expect(keyframe('k0')).not.toBeNull()
-    view.getByRole('button', { name: 'Collapse a animation tracks' }).click()
+    const { view, keyframe, keys } = setup()
+    const collapse = view.getByRole('button', { name: 'Collapse a animation tracks' })
+    collapse.click()
     flushSync()
     expect(keyframe('k0')).toBeNull()
-    view.getByRole('button', { name: 'Expand a animation tracks' }).click()
+    const expand = view.getByRole('button', { name: 'Expand a animation tracks' })
+    expect(keys().map(({ time }) => time)).toEqual([0, 500, 1000])
+    expand.click()
     flushSync()
-    expect(keyframe('k0')).not.toBeNull()
+    expect(
+      [keyframe('k0'), keyframe('k1'), keyframe('k2')].map((key) => key.dataset.keyframeId),
+    ).toEqual(['k0', 'k1', 'k2'])
   })
 
   it('Ctrl+wheel zooms the timeline; Shift+wheel scrolls it sideways', () => {

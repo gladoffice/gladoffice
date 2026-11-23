@@ -949,10 +949,10 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
+        "apps/web/tests/components/convert-page.test.ts › turning off PDF bookmarks reaches the conversion run",
         "e2e/web/docs-pdf-outline.spec.ts › Export PDF writes bookmarks from the headings"
       ],
-      "status": "partial",
-      "note": "the setting's PDF outline is tested through Docs' Export PDF (the same export settings); the Convert page's checkbox itself has no test"
+      "status": "covered"
     },
     {
       "id": "convert.remove-file",

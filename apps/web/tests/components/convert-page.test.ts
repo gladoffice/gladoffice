@@ -513,6 +513,22 @@ it('changed video settings reach the run', async () => {
   })
 })
 
+it('turning off PDF bookmarks reaches the conversion run', async () => {
+  const target = show('to=pdf')
+  await add(target, 'report.docx')
+  target.querySelector<HTMLDetailsElement>('[data-convert-settings]')!.open = true
+  flushSync()
+  const bookmarks = within(target).getByRole('checkbox', {
+    name: 'Bookmarks from headings',
+  })
+  expect(bookmarks).toHaveProperty('checked', true)
+  fireEvent.click(bookmarks)
+  expect(await runSettings(target)).toMatchObject({ export: { pdf: { bookmarks: false } } })
+  await vi.waitFor(() =>
+    expect(exportFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'report.pdf' })),
+  )
+})
+
 it('a changed GIF frame rate and page-image scale reach the run', async () => {
   const target = show()
   await add(target, 'deck.pptx', 'scan.pdf')

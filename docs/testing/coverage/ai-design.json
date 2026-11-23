@@ -941,10 +941,11 @@
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
       "tests": [
         "packages/cli/tests/slides-ops-core.test.ts › applyHeaderFooter puts the footer and slide numbers on every slide and hides them again",
-        "packages/cli/tests/slides-ops-core.test.ts › applyHeaderFooter refuses settings that are already in place"
+        "packages/cli/tests/slides-ops-core.test.ts › applyHeaderFooter refuses settings that are already in place",
+        "packages/cli/tests/slides-ops-core.test.ts › applyHeaderFooter changes the date mode even when its text stays the same",
+        "packages/cli/tests/slides-ops-core.test.ts › applyHeaderFooter refuses to clear placeholders a second time"
       ],
-      "status": "partial",
-      "note": "BUG: the op guide says identical settings fail with \"nothing changed\", but the engine removes and re-adds the placeholders and always reports a change (it.fails test); the footer, slide numbers and hiding are covered"
+      "status": "covered"
     },
     {
       "id": "slides-op.applyTheme",

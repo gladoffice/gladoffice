@@ -91,6 +91,13 @@ describe('music bar menu', () => {
     expect(editor.getAttribute('aria-label') ?? editor.textContent).toContain(
       en.chordAt.replace('{bar}', '3').replace('{beat}', '1'),
     )
+    const choice = [...editor.querySelectorAll<HTMLButtonElement>('.music-chip-button')].find(
+      (button) => button.textContent?.trim() === 'Dm',
+    )!
+    flushSync(() => choice.click())
+    const saved = bars(await ui.saved())
+    expect(saved.slice(0, 4).map((bar) => bar.chords?.[0]?.symbol)).toEqual(['C', 'G', 'Dm', 'F'])
+    expect(saved[2]!.chords).toEqual([{ beat: 1, symbol: 'Dm' }])
   })
 })
 

@@ -52,6 +52,10 @@ async function open(original?: OfficeFile) {
   return { host, handle, view, status, button, syntaxButton }
 }
 
+// jsdom lays nothing out when CodeMirror scrolls to a match.
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect ??= () => new DOMRect()
+
 afterEach(() => document.body.replaceChildren())
 
 describe('Code & Text chrome', () => {
@@ -107,11 +111,21 @@ describe('Code & Text chrome', () => {
   })
 
   it('find opens the search panel', async () => {
-    const { host, button, handle } = await open(file('a.txt', 'x'))
+    const source = 'red blue red'
+    const { host, button, handle, view } = await open(file('a.txt', source))
     expect(host.querySelector('.cm-search')).toBeNull()
     button('Find').click()
     flushSync()
-    expect(host.querySelector('.cm-search')).not.toBeNull()
+    const input = host.querySelector<HTMLInputElement>('.cm-search input[name="search"]')!
+    input.focus()
+    input.value = 'red'
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    const next = host.querySelector<HTMLButtonElement>('.cm-search button[name="next"]')!
+    next.click()
+    expect(view.state.selection.main).toMatchObject({ from: 0, to: 3 })
+    next.click()
+    expect(view.state.selection.main).toMatchObject({ from: 9, to: 12 })
+    expect(view.state.doc.toString()).toBe(source)
     handle.dispose()
   })
 

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { aacConfigBytes, muxM4a } from '../src/encode/mp4-mux'
+import { runEncoder } from '../src/encode/webcodecs'
+import { encode } from '../src/formats'
+
+vi.mock('../src/encode/webcodecs', () => ({ runEncoder: vi.fn() }))
 
 /** the boxes of an MP4 level: type, start of body, end */
 function boxes(b: Uint8Array, from = 0, to = b.length) {
@@ -56,5 +60,33 @@ describe('the M4A writer', () => {
     expect(view.getUint32(elst.body + 8)).toBe(2000)
     expect(view.getUint32(elst.body + 12)).toBe(1024)
     expect([...aacConfigBytes(48000, 2)]).toEqual([0x11, 0x90])
+  })
+
+  it('Save As M4A keeps the AAC packets and plays only the requested frames', async () => {
+    // Supply the packets the browser codec would return, including priming and a spare tail.
+    const packets = [Uint8Array.of(1, 2), Uint8Array.of(3), Uint8Array.of(4, 5), Uint8Array.of(6)]
+    vi.mocked(runEncoder).mockResolvedValueOnce({
+      packets: packets.map((data, i) => ({
+        data,
+        timestamp: Math.round(((i - 1) * 1024e6) / 48000),
+      })),
+    })
+    const left = new Float32Array(1500).fill(0.25)
+    const right = new Float32Array(1500).fill(-0.25)
+    const file = await encode('m4a', [left, right], 48000)
+    const [config, pcm, frame] = vi.mocked(runEncoder).mock.calls[0]!
+    expect(config).toMatchObject({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2 })
+    expect(pcm).toEqual([left, right])
+    expect(frame).toBe(1024)
+
+    const view = new DataView(file.buffer, file.byteOffset, file.byteLength)
+    const trak = ['moov', 'trak']
+    const elst = find(file, [...trak, 'edts', 'elst'])
+    expect(view.getUint32(elst.body + 8)).toBe(1500)
+    expect(view.getUint32(elst.body + 12)).toBe(1024)
+    const stco = find(file, [...trak, 'mdia', 'minf', 'stbl', 'stco'])
+    const mdat = find(file, ['mdat'])
+    expect(view.getUint32(stco.body + 8)).toBe(mdat.body)
+    expect([...file.subarray(mdat.body, mdat.end)]).toEqual([1, 2, 3, 4, 5])
   })
 })

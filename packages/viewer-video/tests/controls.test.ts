@@ -229,11 +229,14 @@ test('Full screen puts the picture full screen and the button then leaves it', a
   await Promise.resolve()
   flushSync()
   expect(stage.requestFullscreen).toHaveBeenCalledTimes(1)
+  expect(document.fullscreenElement).toBe(stage)
+  expect(container.querySelector('[aria-label="Full screen"]')).toBeNull()
   control('Exit full screen').click()
   await Promise.resolve()
   flushSync()
   expect(document.exitFullscreen).toHaveBeenCalledTimes(1)
-  expect(control('Full screen')).not.toBeNull()
+  expect(document.fullscreenElement).toBeNull()
+  expect(control('Full screen').getAttribute('aria-label')).toBe('Full screen')
   delete (document as { fullscreenElement?: unknown }).fullscreenElement
 })
 

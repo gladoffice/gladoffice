@@ -837,6 +837,9 @@ describe('package validity', () => {
     const out = join(dir, 'table.xlsx')
     expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
     await expectSingleStylesPart(out)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<c r="A2"[^>]*><is><t[^>]*>Apple<\/t>/)
+    expect(sheet).toMatch(/<c r="B2"[^>]*><v>2<\/v><\/c>/)
   })
 
   it('writes the styles part once in a multi-sheet workbook', async () => {
@@ -854,5 +857,12 @@ describe('package validity', () => {
     const out = join(dir, 'multi.xlsx')
     expect((await run(['create', '--type', 'xlsx', '--from', multi, '--out', out])).code).toBe(0)
     await expectSingleStylesPart(out)
+    const workbook = await part(out, 'xl/workbook.xml')
+    expect([...workbook.matchAll(/<sheet name="([^"]+)"/g)].map((match) => match[1])).toEqual([
+      'Data',
+      'Notes',
+    ])
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).toContain('<v>1</v>')
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toMatch(/<t[^>]*>hello<\/t>/)
   })
 })

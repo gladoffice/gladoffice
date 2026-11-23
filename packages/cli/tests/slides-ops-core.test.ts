@@ -223,6 +223,34 @@ describe('slides ops: text, background, theme, size and layout', () => {
   )
 
   it(
+    'applyHeaderFooter refuses to clear placeholders a second time',
+    async () => {
+      const { file } = businessDeck()
+      await applyOk(file, [
+        {
+          op: 'applyHeaderFooter',
+          settings: { footer: 'Acme', date: '2026-11-22', slideNum: true },
+        },
+      ])
+      const clear = {
+        op: 'applyHeaderFooter',
+        settings: { footer: null, date: null, slideNum: false },
+      }
+      await applyOk(file, [clear])
+      for (const slide of (await model(file)).slides) {
+        const placeholders = slide.elements.map((element) => element.placeholder)
+        for (const type of ['ftr', 'dt', 'sldNum']) expect(placeholders).not.toContain(type)
+      }
+      const cleared = readFileSync(file)
+      const result = await applyOps(file, [clear])
+      expect(result.code).toBe(1)
+      expect(result.json.detail.failures[0].message).toContain('nothing changed')
+      expect(readFileSync(file).equals(cleared)).toBe(true)
+    },
+    T,
+  )
+
+  it(
     'findReplace replaces across the deck, on one slide only, and refuses when nothing matches',
     async () => {
       const { file } = businessDeck()

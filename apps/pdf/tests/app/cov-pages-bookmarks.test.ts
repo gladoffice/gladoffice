@@ -69,21 +69,28 @@ async function outlineIs(expected: Node[]) {
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());
 }
 
-it('PDF Pages tab Bookmarks and Attachments buttons show their panels', () => {
+it('PDF Pages tab Bookmarks and Attachments buttons show their panels', async () => {
   renderSvelte(Ribbon, {});
   const side = renderSvelte(LeftPanel, {});
   expect(side.getByTestId('pages-panel')).toBeInTheDocument();
   fireEvent.click(command('ribbon.layout.bookmarks'));
   flushSync();
   expect(viewStore.getState().leftPanel).toBe('bookmarks');
-  expect(side.getByTestId('bookmarks-panel')).toBeInTheDocument();
+  expect(side.getByTestId('bookmarks-panel')).toHaveTextContent('No bookmarks.');
   expect(side.queryByTestId('pages-panel')).toBeNull();
   expect(command('ribbon.layout.bookmarks')).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(command('bookmarks.Add'));
+  await outlineIs([leaf('Page 1', 0)]);
   fireEvent.click(command('ribbon.layout.attachments'));
   flushSync();
   expect(viewStore.getState().leftPanel).toBe('attachments');
-  expect(side.getByTestId('attachments-panel')).toBeInTheDocument();
+  expect(side.getByTestId('attachments-panel')).toHaveTextContent('No attached files.');
+  expect(command('ribbon.layout.attachments')).toHaveAttribute('aria-pressed', 'true');
+  expect(command('ribbon.layout.bookmarks')).toHaveAttribute('aria-pressed', 'false');
   expect(side.queryByTestId('bookmarks-panel')).toBeNull();
+  fireEvent.click(command('ribbon.layout.bookmarks'));
+  flushSync();
+  expect(side.getByTestId('bookmark-0')).toHaveTextContent('Page 1');
 });
 
 it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo', async () => {

@@ -195,15 +195,27 @@ describe('the show menu', () => {
   })
 
   it('Black screen and White screen blank the slide, and the menu brings it back', () => {
-    present(2)
+    present(3, 1)
     menuItem('Black screen')
-    expect(document.querySelector('[data-show-screen="black"]')).not.toBeNull()
+    expect(document.querySelector('[data-show-screen="black"]')?.classList.contains('black')).toBe(
+      true,
+    )
     menuItem('Unblack screen')
     expect(document.querySelector('[data-show-screen]')).toBeNull()
+    expect(shown()).toBe('2 / 3')
     menuItem('White screen')
-    expect(document.querySelector('[data-show-screen="white"]')).not.toBeNull()
+    expect(document.querySelector('[data-show-screen="white"]')?.classList.contains('black')).toBe(
+      false,
+    )
     menuItem('Unwhite screen')
     expect(document.querySelector('[data-show-screen]')).toBeNull()
+    expect(shown()).toBe('2 / 3')
+    menuItem('Black screen')
+    click(document.querySelector('[data-show-screen="black"]')!)
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+    expect(shown()).toBe('2 / 3')
+    click(document.querySelector('.present-mode')!, { clientX: window.innerWidth - 1 })
+    expect(shown()).toBe('3 / 3')
   })
 
   it('End Show ends the show on the slide shown', () => {

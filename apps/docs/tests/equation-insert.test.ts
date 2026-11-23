@@ -54,12 +54,32 @@ describe('equation insertion', () => {
 
   it('every builtin gallery equation converts without error', async () => {
     const { editor } = await openDoc()
-    for (const eq of BUILTIN_EQUATIONS) {
-      expect(() => insertEquationFromLatex(editor, eq.latex), eq.nameKey).not.toThrow()
+    const expected = {
+      appEqCircleArea: 'msup',
+      appEqBinomial: 'mfrac',
+      appEqSumExpansion: 'mfrac',
+      appEqFourier: 'msub',
+      appEqPythagorean: 'msup',
+      appEqQuadratic: 'msqrt',
+      appEqTaylor: 'mfrac',
+      appEqTrigIdentity: 'mfrac',
     }
-    expect(editor.view.dom.querySelectorAll('.doc-formula-math').length).toBe(
-      BUILTIN_EQUATIONS.length,
-    )
+    for (const [index, eq] of BUILTIN_EQUATIONS.entries()) {
+      insertEquationFromLatex(editor, eq.latex)
+      const formulas = editor.view.dom.querySelectorAll('.doc-formula-math')
+      expect(formulas, eq.nameKey).toHaveLength(index + 1)
+      const expectedTag = expected[eq.nameKey as keyof typeof expected]
+      expect(expectedTag, eq.nameKey).toBeDefined()
+      let equation: HTMLElement | undefined
+      editor.state.doc.forEach((node, offset) => {
+        if (node.attrs.formulaDisplay?.latex === eq.latex)
+          equation = editor.view.nodeDOM(offset) as HTMLElement
+      })
+      expect(
+        equation?.querySelector(`.doc-formula-math ${expectedTag}`),
+        eq.nameKey,
+      ).toBeInstanceOf(Element)
+    }
     editor.destroy()
   })
 })

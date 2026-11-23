@@ -2,6 +2,7 @@
 // Each effect of the Effects menu applied through its dialog with its settings, checked by
 // the sound it leaves (docs/spec/audio.md, Effects). Without a Worker the effect runs inline.
 import { describe, expect, it } from 'vitest'
+import { loudness } from '@gladoffice/audio-core'
 import {
   RATE,
   applyEffect,
@@ -114,9 +115,13 @@ describe('audio Effects dialog', () => {
   })
 
   it('Loudness match raises a quiet sound toward its target', async () => {
-    await withSound(sine(440, 2, 0.02))
+    const source = await withSound(sine(440, 2, 0.02))
     await applyEffect('effect.loudness', [-14])
-    expect(rms((await saved())[0]!)).toBeGreaterThan(0.1)
+    const out = await saved()
+    expect(out[0]).toHaveLength(source.length)
+    expect(loudness(out, RATE)).toBeCloseTo(-14, 1)
+    click('quick.undo')
+    expect(rms((await saved())[0]!)).toBeCloseTo(rms(source), 4)
   })
 
   it('Noise reduction cleans the track with the profile taken from the noise alone', async () => {
