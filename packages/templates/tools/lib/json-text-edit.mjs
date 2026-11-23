@@ -14,7 +14,8 @@ function locate(text, path) {
     if (!node) return { parent: null, index: -1, node: null }
     parent = node
     if (node.type === 'object') {
-      index = node.entries.findIndex((e) => e.key === step)
+      // a key named twice: the last one, the one JSON.parse reads
+      index = node.entries.findLastIndex((e) => e.key === step)
       node = index < 0 ? null : node.entries[index].node
     } else if (node.type === 'array') {
       index = Number(step)

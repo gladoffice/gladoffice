@@ -252,7 +252,9 @@ computed in the browser from bundled data; nothing is sent anywhere.
   `occasions` (its own first, then the new ones, without repeats, at most 5; more than 5
   is an error of that line), keeping every other byte of the file
   (`tools/lib/json-text-edit.mjs`; a new `occasions` goes after `looks`, else `styles`, else
-  `created`). Run the catalogue build afterwards.
+  `created`). A key the file names twice is edited where `JSON.parse` reads it (the last
+  one), and each changed file is parsed again to check that it says what was imported.
+  Run the catalogue build afterwards.
 - **Catalogue.** The catalogue build carries `importance` (when the file has it) and
   `occasions` into the category metadata (`catalog/<category>.json`) and the summary
   (`src/index.json`), so the browser orders without loading a category. The summary's
@@ -319,7 +321,8 @@ occasions` (`packages/templates/src/elements-validate.test.ts`); `the catalogue 
 importance and occasions into the summary` (`packages/templates/src/catalog.test.ts`);
 `the import sets importance and merges occasions keeping every other byte`, `the import
 refuses unknown ids, bad importance, unknown occasions and more than 5 occasions, and
-writes nothing then` (`packages/templates/src/import-importance.test.ts`).
+writes nothing then`, `the import edits the key JSON.parse reads when a template names it
+twice` (`packages/templates/src/import-importance.test.ts`).
 
 ## Styles and looks
 
