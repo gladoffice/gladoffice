@@ -110,7 +110,13 @@ function worker(
       respondWith: (response: Promise<Response>) => (answer = response),
       waitUntil: (work: Promise<unknown>) => (after = work),
     })
-    const response = answer && (await answer)
+    // a failed answer (a cancelled request) still waits for the work kept going after it
+    const response =
+      answer &&
+      (await answer.catch(async (error: unknown) => {
+        if (settle) await after
+        throw error
+      }))
     if (settle) await after
     return response
   }
@@ -716,6 +722,50 @@ describe('service worker across a release', () => {
       await answer.catch(() => undefined)
       expect(stores.get('gladoffice-tts')?.entries.size).toBe(0)
       expect(next.messages).toEqual([])
+    })
+
+    it('a cancelled download drops a piece whose cache write was still pending', async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      // a cache that commits each write only when the test lets it
+      const cache = new MemoryCache()
+      let commit = () => {}
+      const committed = new Promise<void>((resolve) => (commit = resolve))
+      cache.put = async (request: Request | string, response: Response) => {
+        const bytes = await response.arrayBuffer()
+        await committed
+        cache.entries.set(typeof request === 'string' ? request : request.url, new Response(bytes))
+      }
+      stores.set('gladoffice-tts', cache)
+      // the first piece arrives whole; the second hangs until Cancel aborts it
+      next.network.mockImplementationOnce(async (request) =>
+        Object.defineProperty(new Response(`network ${String(request)}`), 'type', {
+          value: 'basic',
+        }),
+      )
+      next.network.mockImplementationOnce(
+        (_request, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) =>
+            init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)),
+          ),
+      )
+      const cancel = new AbortController()
+      // each answer below waits for the worker's work after it (its cache write) too
+      const first = next.respond(`${tts}model.onnx.0.gz`, true, cancel.signal)
+      await vi.waitFor(() => expect(next.network).toHaveBeenCalledOnce())
+      const second = next.respond(`${tts}model.onnx.1.gz`, true, cancel.signal)
+      await vi.waitFor(() => expect(next.network).toHaveBeenCalledTimes(2))
+      cancel.abort(new DOMException('Cancelled', 'AbortError'))
+      // the page forgets what is stored of the folder (nothing yet), then the first write lands
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      commit()
+      expect(await (await first)?.text()).toBe(`network ${SCOPE}${tts}model.onnx.0.gz`)
+      await second.catch(() => undefined)
+      expect(cache.entries.size).toBe(0)
+      // Retry is a download of its own: what it stores stays
+      await next.get(`${tts}model.onnx.0.gz`)
+      expect(cache.entries.size).toBe(1)
     })
 
     it("answers the converter's other files from the cache when the host answers with an error", async () => {

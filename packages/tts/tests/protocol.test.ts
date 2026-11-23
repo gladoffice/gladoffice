@@ -114,6 +114,35 @@ describe('speech worker protocol', () => {
     expect(replies.at(-1)).toEqual({ type: 'done', id: 2 })
   })
 
+  it('a request after a cancelled first download waits until what was stored is forgotten', async () => {
+    const replies: TtsReply[] = []
+    let forgotten = () => {}
+    const forget = vi.fn(() => new Promise<void>((resolve) => (forgotten = resolve)))
+    const open = vi.fn(
+      (_f: unknown, _p: unknown, signal: AbortSignal) =>
+        new Promise<OpenedSpeech>((_resolve, reject) =>
+          signal.addEventListener('abort', () => reject(signal.reason)),
+        ),
+    )
+    const handle = speechHandler(open, (reply) => replies.push(reply), forget)
+    const first = handle(speak(1, 'one.'))
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce())
+    await handle({ type: 'cancel', id: 1 })
+    // Retry at once: it must not download while the cancelled download is being forgotten
+    open.mockImplementationOnce(async () => opened())
+    const retry = handle(speak(2, 'two.'))
+    await vi.waitFor(() => expect(forget).toHaveBeenCalledOnce())
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(open).toHaveBeenCalledOnce()
+    expect(replies).toEqual([])
+    forgotten()
+    await first
+    await retry
+    expect(replies[0]).toEqual({ type: 'error', id: 1, message: 'AbortError' })
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(replies.at(-1)).toEqual({ type: 'done', id: 2 })
+  })
+
   it('a running request stops at once on Cancel, and a queued one never starts', async () => {
     const replies: TtsReply[] = []
     let release = () => {}

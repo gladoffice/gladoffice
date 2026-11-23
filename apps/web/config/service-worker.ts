@@ -114,20 +114,24 @@ function cacheWriteFailed(error) {
 // CORS preflight, which a static host does not answer. On our own origin the host's
 // fallback page never takes the place of a missing file. A request the page cancels
 // (Cancel during a first download) cancels the worker's own, so nothing of it is stored.
-function fromFileSite(event, name, strategy) {
+// A heavy file's folder (the last argument) makes the request part of that folder's download.
+function fromFileSite(event, name, strategy, folder) {
   const request = event.request.url;
   const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
   const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
   let stored = Promise.resolve();
+  const download = folder && downloading(folder, event.request.signal);
   const network = () => fetch(request, { mode: 'cors', credentials: 'omit', signal: event.request.signal }).then(async answer => {
     const url = new URL(request);
     const response = url.origin === SCOPE.origin ? await withoutFallbackFrame(url, withoutFallbackPage(url, answer)) : answer;
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(cacheWriteFailed);
+      if (download) download.written.add(request);
     }
     return response;
   });
+  const settled = () => download && downloaded(name, folder, download, event.request.signal);
   let answer;
   if (strategy === 'cache-first') answer = cached().then(hit => hit || network());
   else if (strategy === 'network-first')
@@ -142,8 +146,35 @@ function fromFileSite(event, name, strategy) {
     event.respondWith(cached().then(hit => hit || fresh));
     return;
   }
-  event.waitUntil(answer.then(() => stored, () => {}));
+  event.waitUntil(answer.then(() => stored, () => {}).then(settled));
   event.respondWith(answer);
+}
+// A heavy folder's download: its requests in flight together, and what they wrote. When the
+// page cancels it, every piece it wrote goes once the last request has settled, a piece that
+// arrived whole before Cancel too: the page forgets what is stored as soon as its own request
+// fails, which can be before such a piece's write lands (docs/spec/tts.md, 6). A request after
+// Cancel (Retry) starts a download of its own.
+const DOWNLOADS = new Map();
+function downloading(folder, signal) {
+  let download = DOWNLOADS.get(folder);
+  if (!download) DOWNLOADS.set(folder, download = { running: 0, written: new Set(), cancelled: false });
+  download.running++;
+  signal?.addEventListener('abort', () => cancelled(folder, download));
+  return download;
+}
+function cancelled(folder, download) {
+  download.cancelled = true;
+  if (DOWNLOADS.get(folder) === download) DOWNLOADS.delete(folder);
+}
+async function downloaded(name, folder, download, signal) {
+  if (signal?.aborted) cancelled(folder, download);
+  if (--download.running) return;
+  if (DOWNLOADS.get(folder) === download) DOWNLOADS.delete(folder);
+  if (!download.cancelled) return;
+  try {
+    const open = await caches.open(name);
+    for (const request of download.written) await open.delete(request);
+  } catch { /* storage that cannot be read holds nothing to forget */ }
 }
 self.addEventListener('install', event => SITES_ONLY ? self.skipWaiting() : event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -247,7 +278,7 @@ self.addEventListener('fetch', event => {
   // the heavy files: a folder named by their content, so cache first too
   const heavy = HEAVY.find(h => url.href.startsWith(h.root));
   if (heavy) {
-    fromFileSite(event, heavy.cache, 'cache-first');
+    fromFileSite(event, heavy.cache, 'cache-first', heavy.folder || heavy.root);
     return;
   }
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {

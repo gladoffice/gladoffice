@@ -270,7 +270,13 @@ closes the dialog with null`.
   the service worker stored of the folder (`forgetStored`). The service worker's own request
   for a piece follows the page's (`event.request.signal`): without that it finished each piece
   after Cancel and stored it after `forgetStored` ran, so an offline retry opened the model
-  from the cache (Firefox E2E, 2026-11-23). Speech files are not in the
+  from the cache (Firefox E2E, 2026-11-23). A piece that arrived whole before Cancel can
+  still be waiting for its cache write when `forgetStored` runs, so the service worker also
+  treats a heavy folder's requests in flight together as one download: when the page cancels
+  it, the worker deletes every piece that download wrote once its last request has settled,
+  and a request after Cancel starts a download of its own. The speech worker answers a
+  cancelled first download only after `forgetStored` has finished, so a Retry queued behind it
+  never downloads while the old files go. Speech files are not in the
   Install dialog's full offline plan.
 - **Worker protocol** (`src/protocol.ts`): `speak { id, request, folder, ort }` →
   `progress { loaded, total }` (first use), `chunk { chunk }` (audio transferred), `done`, or
@@ -385,7 +391,9 @@ limit`, `never cuts inside a word`.
 - `tests/g2p-zh.test.ts`, `tests/g2p-en.test.ts`: the golden sets (3, 4).
 - `apps/web/tests/service-worker-cache.test.ts`: `keeps speech files across releases and
 drops another release's folder`, `stores nothing of a speech file whose request the page
-cancelled`; `apps/web/tests/offline-files.test.ts`: `measures and
+cancelled`, `a cancelled download drops a piece whose cache write was still pending`;
+`tests/protocol.test.ts`: `a request after a cancelled first download waits until what was
+stored is forgotten`; `apps/web/tests/offline-files.test.ts`: `measures and
 removes the speech cache`.
 - E2E (Chromium): `generate narration adds a voice clip and word-timed captions` (then Save
   As MP4 and `tools/verify-mp4.mjs` finds audio), `insert speech adds speech at the cursor`,
