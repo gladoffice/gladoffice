@@ -124,8 +124,8 @@ The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are 
 - **Search:** every word of the query must match the sound's name (in the interface language
   and English), its category's name (both) or a tag; a Latin word matches the start of a
   word, a word in a script without spaces anywhere. Ranked: name, then category, then tag;
-  ties in the order of the names in the interface language. Pure code
-  (`packages/music-core/src/sfx/search.ts`), no DOM.
+  ties in the order of the names in the interface language. No query lists every sound in
+  the browse order (8). Pure code (`packages/music-core/src/sfx/search.ts`), no DOM.
 - **View** (`@gladoffice/audio/sound-library`): the gallery frame in a `.gallery-dialog`,
   heading **Sound effects library**; the rail lists the categories with their counts, All
   first; the search box; the grid's cards show the name, the length and a ▶ button that plays
@@ -193,7 +193,7 @@ style's sample pictures). Samples crowded the results (a search for "nature" sho
 nature pictures only far down). Now every list of pictures, with or without a query, in the
 browser and in `picture_search`, puts the **real photos and illustrations first** and the
 **style sample pictures after** them; within each group the order is as before (relevance
-for a query, the library's order without one). Counts do not change.
+for a query, the browse order of 8 without one). Counts do not change.
 Within a group, a match in a picture's subject, keywords, subject sentence, colour or kind
 ranks above a match in its style's name: a style name counts only for a query word nothing
 else matched, and a picture that matched a style name comes right after those of the same
@@ -232,6 +232,64 @@ uses), `AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
 `href(category)` for the rail's links, `onView({ category, query })` when they change, and
 `onpick(item)`.
 
+## 8. Browse order (owner decision, 2026-11-23)
+
+A library view that lists items **without a query** lists them in the browse order: the
+picture library browser (`browsePictures`), the SVG asset picker (`filterSvgAssets`) and the
+sound effects library (`searchSfx`), wherever they open (Home, an editor, insert mode, the
+editors' own pickers). A query keeps its relevance order (4, 6; svg-asset-library.md, 4).
+Nothing is scored by hand and nothing is delivered for it: the order comes from the
+templates and from data each library already has, counted at build time.
+
+1. **Category.** The rail is unchanged. All lists one category after another in the rail's
+   order (pictures: the subject groups in the names file's order; SVG assets:
+   `SVG_ASSET_CATEGORIES`; sounds: `SFX_CATEGORIES`); a picture without a subject group comes
+   after the groups. The pictures' outer rule stays (6): the real photos and illustrations,
+   then the style samples, each part in this order. The SVG samples stay before the library
+   assets, in their manifest's order.
+2. **Use**, most first: how many templates (`packages/templates/templates/*.json`) use the
+   item, each template once however often it uses it:
+   - a picture: a template with an `asset:<name>` image, page background or fill
+     (`pictureUses`, IMAGES.md §12);
+   - an SVG asset: a template with an element (groups' children included) whose `assetId` is
+     the id or whose `assetIds` lists it (`assetUses`, `tools/svg-assets/usage.mjs`,
+     svg-asset-library.md, 14);
+   - a sound: a template with a `sound` (an effect's), a `transitionSound` (a page's) or an
+     audio clip's `src` that names it.
+3. **Ties:**
+   - pictures: a typical picture (`origin: "typical"`, `assets/manifest.json`) first;
+   - SVG assets: a standard rig's character (`humanoid-v1`, `quadruped-v1`) first, then an
+     asset that moves its own way (`parts`, the pixel `frames`), then a still (`none`);
+   - sounds: the shorter first (`seconds`), so short interface sounds come before long
+     loops.
+4. **Newest import first:**
+   - pictures: by the manifest's `createdAt` (a date), the newest first;
+   - SVG assets: by `batch`, in the order of `SVG_BATCHES`
+     (`apps/svg/src/library-order.ts`, the batches oldest first, as their packs were
+     published), the newest first; a batch the list does not hold is newer than every listed
+     one, so a new import needs no code change (add it to the end of the list with the next
+     change there), and an asset without a batch (`null`) is the oldest;
+   - sounds: the later row of `SFX` first (the SFX1 rows follow the first 22).
+5. **Last**, for a fixed order: the picture's name, the SVG asset's id (code-point order);
+   the sounds are already in a fixed order.
+
+**Where the counts live:**
+
+- Pictures: the browser index (IMAGES.md §12) holds each row's template count and import
+  day and a typical flag; `writeLibraryIndex` reads the manifest and the templates for them.
+  Every file stays within its 48 KB gzip budget (a shard the fields push over it is split, as
+  before).
+- SVG assets: `apps/svg/library-usage.json` (in git beside `library-provenance.json`; the
+  library folder is a pack and needs no rebuild): `{ "version": 1, "uses": { "<id>": n } }`,
+  the ids that a template uses (n ≥ 1) in code-point order. The picker's module bundles it.
+- Sounds: `packages/music-core/src/sfx/usage.json`, the same shape by sound id.
+- `scripts/build-index.mjs` (the template build) writes the index and both files from the
+  templates, so a new or changed template moves its items on the next build.
+
+**Not here:** the CLI and the MCP server list no library without a query (`design pictures`
+needs a topic, `svg_asset_search` a query; there is no sound listing), and the in-app
+`picture_search` without a query ranks pictures for a frame; their orders are unchanged.
+
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,
@@ -264,6 +322,20 @@ Pictures (`packages/templates/src/picture-library.test.ts`): `style sample pictu
 after real photos and illustrations, each group in its own order`;
 (`packages/image-editor/tests/library.test.ts`) `the picture browser takes its category and
 search from its host and reports changes`.
+
+Browse order (8): pictures (`packages/templates/src/picture-library.test.ts`) `browse
+without a query lists the subject groups in rail order, most used first, typical then newest
+on ties`, `the browser index rows carry the template count, the import day and the typical
+flag`, `a template that uses a picture moves it up`; SVG assets
+(`apps/svg/src/library-order.test.ts`) `the SVG browse order is the category rail, then most
+used, rigged characters, newest batch and id`, `a batch the list does not hold is the newest
+and a missing one the oldest`, `a template that uses an SVG asset moves it up`, `the picker
+browses in the browse order and searches in its own`; sounds
+(`packages/music-core/src/sfx/library.test.ts`) `an empty search lists the sounds by
+category, most used, shortest and newest`, `a template that uses a sound moves it up`; the
+counts (`tools/tests/library-usage.test.mjs`) `asset uses count each template once, assetIds
+included`, `sound uses count effects, page transitions and audio clips`, `the usage files
+are rebuilt from the templates`.
 
 E2E (Chromium, `e2e/web/libraries.spec.ts`): `each library opens at its address from Home`,
 `the template library opens from a design editor's Templates panel`, `an image library

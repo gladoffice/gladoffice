@@ -13,6 +13,7 @@
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
 import manifest from '../samples/samples.json'
+import { svgBrowseOrder } from './library-order'
 
 /** One sample of `samples/samples.json` */
 export interface SvgSample {
@@ -183,7 +184,7 @@ export interface SvgLibraryEntry {
   swatches: number
   /** the shipped pose ids */
   poses: string[]
-  batch: string
+  batch: string | null
 }
 
 /** One SVG asset as a picker shows it: names and tags in the reader's language */
@@ -210,6 +211,8 @@ export interface SvgAsset {
   rig?: string
   /** a library asset's pack, from its bundle (svg-asset-library.md, 13 Provenance) */
   pack?: string
+  /** a library asset's place in the browse order (libraries.md, 8); the samples come first */
+  browse?: number
 }
 
 /** A sample as an asset, its name and tags from `translations` where they have them */
@@ -252,6 +255,7 @@ function libraryAsset(
   translations: SampleTranslations | null,
   library: string,
   packs: Readonly<Record<string, string>>,
+  browse: number,
 ): SvgAsset {
   const { id, category, style, rig } = entry
   const name = own(translations?.names, id) ?? entry.name
@@ -274,6 +278,7 @@ function libraryAsset(
     rig,
     library: true,
     ...(pack ? { pack } : {}),
+    browse,
   }
 }
 
@@ -331,9 +336,14 @@ export async function loadSvgAssets(
           fetcher,
         )
       : null
+  const browse = new Map(
+    svgBrowseOrder(entries, SVG_ASSET_CATEGORIES).map((entry, at) => [entry, at]),
+  )
   return [
     ...samples.map((sample) => svgAsset(sample, translations, base)),
-    ...entries.map((entry) => libraryAsset(entry, libraryTranslations, library, packs)),
+    ...entries.map((entry) =>
+      libraryAsset(entry, libraryTranslations, library, packs, browse.get(entry)!),
+    ),
   ]
 }
 
@@ -364,7 +374,8 @@ export interface SvgAssetFilter {
 }
 
 /**
- * The assets the picker shows for `filter`, in their own order, and each category's count:
+ * The assets the picker shows for `filter`: with a search in their own order, without one in
+ * the browse order (the samples first, then the library's; libraries.md, 8); and each category's count:
  * how many choosing it would show with the other filters and the search (`total`, All's).
  */
 export function filterSvgAssets(
@@ -379,6 +390,7 @@ export function filterSvgAssets(
     (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
   )
   for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++
+  if (!query.trim()) matching.sort((a, b) => (a.browse ?? -1) - (b.browse ?? -1))
   const shown = category ? matching.filter((asset) => asset.category === category) : matching
   return { shown, counts, total: matching.length }
 }

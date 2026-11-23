@@ -646,6 +646,7 @@ describe('the library in the SVG assets source', () => {
       style: 'flat-cut',
       rig: 'humanoid-v1',
       library: true,
+      browse: 0,
     })
     expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
   })

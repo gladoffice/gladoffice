@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { decodeSummary } from '@gladoffice/templates/summary-core'
 import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
 import { EDITOR_ENTRY, galleryEntries, homeChips } from '../../apps/web/src/template-counts'
 import { editor, fallbackFileApis, featureVideo, repoRoot } from './helpers'
 
-const summary = JSON.parse(
-  readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
-) as {
-  id: string
-  category: string
-}[]
+const summary = decodeSummary(
+  JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
+)
 const counts = new Map<string, number>()
 for (const meta of summary) counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1)
 const ordered = (categories: readonly string[]) =>

@@ -14,6 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
+import { decodeSummary } from '@gladoffice/templates/summary-core'
 import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
@@ -29,8 +30,8 @@ test.skip(
 )
 
 const templates = resolve(repoRoot, 'packages/templates')
-const firstId = (
-  JSON.parse(readFileSync(resolve(templates, 'src/index.json'), 'utf8')) as { id: string }[]
+const firstId = decodeSummary(
+  JSON.parse(readFileSync(resolve(templates, 'src/index.json'), 'utf8')),
 )[0]!.id
 const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
   (name) => /^[^.].*\.(webp|svg|png|jpg)$/.test(name) && !/^img[1-9]\d*-/.test(name),

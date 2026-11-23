@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // Scenery stays level (docs/spec/motion/checker.md, Scenery stays level): sets every small turn
-// of the cameras' and scenery groups' keyframes to 0, spins and shakes kept
+// of the cameras' and scenery groups' keyframes to 0, spins and shakes kept (one that ends
+// turned a little ends level)
 // (tools/lib/level-cameras.mjs); every other byte of a template stays.
 // usage: node tools/level-cameras.mjs [--write] [ids...]   (without --write: a preview)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'

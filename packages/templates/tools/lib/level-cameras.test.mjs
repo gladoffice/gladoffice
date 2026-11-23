@@ -75,6 +75,31 @@ describe('scenery stays level', () => {
     expect(levelCameras(page(spin, shake, level, other))).toBe(0)
   })
 
+  it('a shake or a spin that ends turned a little ends level, the rest kept', () => {
+    const shake = cam('s1-cam', [
+      { offset: 0, x: 0, rotate: 0 },
+      { offset: 0.2, x: 14, rotate: 0.6 },
+      { offset: 0.4, x: -8, rotate: -0.4 },
+      { offset: 0.6, x: 10, rotate: 0.3 },
+      { offset: 0.8, x: -12, rotate: -0.5 },
+      { offset: 1, x: 0, y: -66, scale: 2.2, rotate: 2.8 },
+    ])
+    const spin = cam('cam4', [
+      { offset: 0, rotate: -90 },
+      { offset: 1, rotate: -3 },
+    ])
+    const big = cam('cam6', [
+      { offset: 0, rotate: 0 },
+      { offset: 1, rotate: 360 },
+    ])
+    const before = kfOf(shake)
+    expect(levelCameras(page(shake, spin, big))).toBe(2)
+    expect(kfOf(shake).map((k) => k.rotate)).toEqual([0, 0.6, -0.4, 0.3, -0.5, 0])
+    expect(kfOf(shake).map(({ rotate, ...k }) => k)).toEqual(before.map(({ rotate, ...k }) => k))
+    expect(kfOf(spin).map((k) => k.rotate)).toEqual([-90, 0])
+    expect(kfOf(big).map((k) => k.rotate)).toEqual([0, 360])
+  })
+
   it('the camera ids', () => {
     const ids = ['cam1', 'a-cam', 'p2-cam', 's4cam', 'c1cam', 'ecam', 'camE', 'cam5a']
     for (const id of ids) expect(isCamera({ type: 'group', id }), id).toBe(true)

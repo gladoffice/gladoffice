@@ -6,7 +6,9 @@
 // child's pivot away from where its parent carries it: a stretched limb, a hand off its held
 // prop), a bone split (a bone the asset draws in several groups, such as a shin and its sock,
 // whose groups move apart: the sock kicks while the bare shin stays), a held prop (an `x-` bone on a hand) turned far from its rest, a hand scaled down or
-// hidden behind the body where the asset shows it, and neighbouring keyframes of one bone
+// hidden behind the body where the asset shows it, a hand past the sides or top of its layer's
+// inset clip (an inset ends at the figure's box: a near-arm layer cut at a table top hid an arm
+// reaching forward, and the far arm showed in its place), and neighbouring keyframes of one bone
 // that turn it by more than JUMP degrees. A report, ranked; nothing is refused.
 // `--write` keeps held props that hang or hold something (a tote, a cup) upright as the hand
 // turns (`uprightProps`) and gives a split bone's still groups the motion of its moving one
@@ -47,7 +49,7 @@ export interface LimbHit {
   template: string
   group: string
   asset: string
-  kind: 'backwards' | 'gap' | 'split' | 'prop-tilt' | 'shrunk' | 'hidden' | 'jump'
+  kind: 'backwards' | 'gap' | 'split' | 'prop-tilt' | 'shrunk' | 'hidden' | 'clipped' | 'jump'
   bone: string
   /** ms on the figure's run where it is worst */
   at: number
@@ -172,6 +174,10 @@ export function figureLimbs(g: FigureNode, view: string | undefined): Omit<LimbH
     }
   }
   const rest = visible()
+  // the layer's own inset clip, if any (a polygon or another shape is the author's own cut)
+  const clip = ((g as { animations?: unknown }).animations as FigureNode[] | undefined)
+    ?.map((a) => motionOf({ animation: a } as FigureNode))
+    .find((m) => m?.kf.some((k) => (k as { inset?: unknown }).inset))
   // the near hand in a side view; both hands in any other
   const watched = hands
     .filter((b) => view !== 'side' || b === 'hand-r')
@@ -248,6 +254,25 @@ export function figureLimbs(g: FigureNode, view: string | undefined): Omit<LimbH
           const wrong = -sign * bend
           if (wrong > BACKWARDS) note('backwards', l, wrong, t)
         }
+    if (clip) {
+      const p = Math.min(1, Math.max(0, (t - clip.delay) / clip.duration))
+      const [top, right, , left] = ((keyframesAt(clip.kf, p) as { inset?: number[] }).inset ?? [
+        0, 0, 0, 0,
+      ]) as number[]
+      for (const b of hands) {
+        const tip = pt(bones[b]?.end)
+        const m = of(b)
+        if (!tip || !m) continue
+        const [x, y] = apply(m, ...tip)
+        // the bottom is the deliberate cut (a table top, a frame); the sides and top are the box's
+        const past = Math.max(
+          (n(left) / 100) * W - x,
+          x - (1 - n(right) / 100) * W,
+          (n(top) / 100) * H - y,
+        )
+        if (past > GAP * H) note('clipped', b, past / H, t)
+      }
+    }
     if (watched.length && even.has(t)) {
       const seen = visible((c, i) => ms[i])
       for (const b of watched) if (seen(b) < 0.25) note('hidden', b, 1 - seen(b), t)
@@ -424,6 +449,7 @@ export const severity = (h: Pick<LimbHit, 'kind' | 'value' | 'share'>) =>
     'prop-tilt': Math.abs(h.value) / PROP_TILT,
     shrunk: SHRUNK / Math.max(0.01, h.value),
     hidden: h.share * 10,
+    clipped: h.value / GAP,
     jump: h.value / JUMP,
   })[h.kind]
 
@@ -518,8 +544,8 @@ export function joinSplitBones(t: unknown): (string | number)[][] {
         const H = n(o.height) || 1
         const bone = o.assetRig.bones[String(src.name)]
         const ends = [bone?.pivot, bone?.end]
-          .filter((p): p is number[] => p?.length === 2)
-          .map((p) => [(p[0]! / 100) * W, (p[1]! / 100) * H] as [number, number])
+          .filter((p): p is [number, number] => p?.length === 2)
+          .map((p) => [(p[0] / 100) * W, (p[1] / 100) * H] as [number, number])
         let far = 0
         for (let k = 0; k <= SAMPLES; k++) {
           const mv = moved(src, m, m.delay + (m.duration * k) / SAMPLES)!

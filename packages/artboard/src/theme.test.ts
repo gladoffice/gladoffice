@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio } from './utils/color'
+import { contrastRatio, mixColors } from './utils/color'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const theme = read('./theme.css')
@@ -135,6 +135,30 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     expect(rule).toContain('min-height: var(--control-height)')
     expect(rule).toContain('border: 1px solid var(--border-strong)')
     expect(css).not.toContain('.artboard-select:focus')
+  })
+
+  // owner decision 2026-11-23 (docs/spec/editors/design-editing.md, Canvas performance)
+  it("the Templates tiles' page badges draw no backdrop blur and their text reads 4.5:1 over white in both themes", () => {
+    const tile = panel('TemplateTile.svelte')
+    const open = tile.indexOf('  .badge {')
+    const rule = tile.slice(open, tile.indexOf('}', open))
+    expect(tile).not.toContain('backdrop-filter')
+    const fill =
+      /background-color: color-mix\(in oklab, var\(--color-scrim\) (\d+)%, transparent\);/.exec(
+        rule,
+      )
+    expect(fill, rule).not.toBeNull()
+    expect(rule).toContain('color: var(--color-on-scrim);')
+    const share = Number(fill![1]) / 100
+    for (const [name, own] of Object.entries(artboard)) {
+      const tokens = name === 'dark' ? { ...artboard.light, ...own } : own
+      const scrim = hex(tokens['--color-scrim']!)
+      const text = hex(tokens['--color-on-scrim']!)
+      expect(
+        contrastRatio(text, mixColors('#ffffff', scrim, share)),
+        `${name}: badge text over white`,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   // UI sweep 2026-11-18: the template dialog's language picker kept the browser's select

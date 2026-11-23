@@ -4,9 +4,32 @@
  * must match a sound's name (in the interface language and English), its category's name
  * (both; a category's id is its English name) or one of its tags. A Latin word matches the
  * start of a word, a word in a script without spaces anywhere. Ranked name first, then
- * category, then tag; ties in the order of the names in the interface language. No DOM.
+ * category, then tag; ties in the order of the names in the interface language. No query
+ * lists every sound in the browse order. No DOM.
  */
-import { SFX, type SfxCategory, type SfxId } from './ids'
+import { SFX, SFX_CATEGORIES, type SfxCategory, type SfxId } from './ids'
+import usage from './usage.json'
+
+/** how many templates use each sound (`usage.json`, the template build's; libraries.md, 8) */
+const USES: Readonly<Record<string, number>> = (usage as { uses: Record<string, number> }).uses
+
+/**
+ * Every sound in the browse order (docs/spec/libraries.md, 8): the categories in the rail's
+ * order, then the templates that use it (`uses`, most first), the shorter first, the later
+ * row of `SFX` first.
+ */
+export function sfxBrowseOrder(uses: Readonly<Record<string, number>> = USES): SfxId[] {
+  const count = (id: string) => (Object.hasOwn(uses, id) ? uses[id]! : 0)
+  return SFX.map((sound, row) => ({ sound, row }))
+    .sort(
+      (a, b) =>
+        SFX_CATEGORIES.indexOf(a.sound.category) - SFX_CATEGORIES.indexOf(b.sound.category) ||
+        count(b.sound.id) - count(a.sound.id) ||
+        a.sound.seconds - b.sound.seconds ||
+        b.row - a.row,
+    )
+    .map(({ sound }) => sound.id)
+}
 
 /** the names the interface language gives the sounds and the categories */
 export interface SfxNames {
@@ -30,11 +53,12 @@ const NO_SPACES =
 const WEIGHTS = [4, 2, 1] as const
 
 /**
- * The sounds every word of `query` matches, best first; every sound, in the order of their
- * names in `lang`, for an empty query.
+ * The sounds every word of `query` matches, best first; every sound, in the browse order
+ * (`sfxBrowseOrder`), for an empty query.
  */
 export function searchSfx(query: string, names: SfxNames, lang: string): SfxId[] {
   const terms = [...new Set(normalize(query).split(' ').filter(Boolean))]
+  if (!terms.length) return sfxBrowseOrder()
   const scored: { id: SfxId; name: string; score: number }[] = []
   for (const sound of SFX) {
     const name = names.sounds[sound.id]
