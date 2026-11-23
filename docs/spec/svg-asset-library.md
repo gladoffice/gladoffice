@@ -1294,7 +1294,9 @@ tools/complete-palettes.mjs`).
     figure (a walk, a camera) carries the shadow; the figure's own motion is copied without
     its vertical moves and turns, so the shadow follows sideways and stays on the ground
     when the figure jumps. Its ids are the figure's with `-cs`, `-cs2`; a second run adds
-    nothing.
+    nothing, and a figure any of whose new ids the template already uses gets none. The
+    writer puts in exactly the elements this run created (by identity, not by id) and
+    refuses to write a template whose ids are then not unique.
   - A figure with nothing under its feet but the page gets a floor line: a bar 0.3 % of the
     page high, the background darkened (× 0.8), three page widths long at the feet, in the
     scene-wide group that carries the figure (the camera), under the figure and its shadow
@@ -1305,7 +1307,9 @@ tools/complete-palettes.mjs`).
   - Acceptance: `a standing figure gets a soft contact shadow under its feet, the floor
 darkened, just before it`, `the shadow follows the figure sideways and stays on the
 ground when it jumps`, `a figure with nothing under its feet gets a floor line across
-the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
+the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`,
+`a figure whose shadow ids are taken gets none, and the writer never copies an existing
+element`, `the writer inserts exactly the added shadows`
     (`packages/templates/src/ground-contact.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
