@@ -1127,7 +1127,7 @@ document opened from an asset (section 11):
   generator that joins several shapes of one style into one path must turn each joined
   shape (all its pieces) to run the way the first one runs, or a bun ellipse and the hair
   it overlaps leave a hole. Templates joined without that are repaired with `bun
-  packages/templates/tools/fix-winding.ts [--write] [ids]`: a piece of a filled `nonzero`
+packages/templates/tools/fix-winding.ts [--write] [ids]`: a piece of a filled `nonzero`
   path that lies inside no other piece and overlaps another such piece runs the way the
   largest piece of its overlapping group runs (`unitedWinding`,
   `packages/artboard/src/utils/winding.ts`); a piece inside another turns with it, so a
@@ -1139,7 +1139,7 @@ document opened from an asset (section 11):
   repository, so the catalogue does not rely on anyone remembering the tool: a template
   fails validation when `unitedWinding` would change any of its filled paths, with a
   message that names the shape (and its asset) and the fix, `bun tools/fix-winding.ts
-  --write <id>` (the per-template test in `packages/templates/src/templates.test.ts`, push
+--write <id>` (the per-template test in `packages/templates/src/templates.test.ts`, push
   tier; `node scripts/validate.mjs`, which runs `bun tools/fix-winding.ts --check`). A
   delivery import repairs them itself: its `winding` step runs `fix-winding.ts --write` on
   the new and relaid templates after `ids` and before `validate` (`IMPORT.md`). A shape cut
@@ -1147,10 +1147,10 @@ document opened from an asset (section 11):
   hole) is drawn with `fillRule: "evenodd"` or as separate shapes. `unitedWinding` skips a
   path whose pieces all run one way and compares two pieces point by point only when their
   boxes meet, so the whole catalogue is checked in seconds. Acceptance: `the validator
-  rejects a shape whose joined pieces cancel, naming the shape and the fix`, `a delivery
-  import repairs the joined shapes before it validates`
+rejects a shape whose joined pieces cancel, naming the shape and the fix`, `a delivery
+import repairs the joined shapes before it validates`
   (`packages/templates/src/fix-winding.test.ts`), `a path of thousands of separate pieces
-  is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts`).
+is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts`).
 - **Hair over the face** (owner, 2026-11-22). A generator that joins every shape of one
   style of a still figure into one path puts that path where the style first appears, so a
   colour used low in the figure pulls the head's pieces of that colour down with it: the
@@ -1162,9 +1162,9 @@ document opened from an asset (section 11):
   its place (`mergeAllByStyle`, `packages/templates/tools/lib/merge-by-style.mjs`, plain
   JavaScript without imports, which the video generators outside the repository use as it
   is). Acceptance: `a style is never joined across a shape painted between its pieces that
-  covers one of them`, `pieces of one style join when nothing painted between them covers
-  the later one`, `a shape that cannot join keeps its place, as does every element that is
-  not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
+covers one of them`, `pieces of one style join when nothing painted between them covers
+the later one`, `a shape that cannot join keeps its place, as does every element that is
+not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
 - **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
   hair-over-the-face check of the same day, which tested hair against skin only). Every
   library asset group of a template is drawn at rest (motion left out) and compared, pixel
@@ -1205,17 +1205,17 @@ document opened from an asset (section 11):
     reason in `packages/templates/tools/figure-accepted.json` (template id, group id) and not
     refused.
   - The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
-    assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where
+assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where
     the library is and skip it where it is not. The templates whose figures are being
     re-cast (SW2) are listed in `packages/templates/tools/lib/figure-pending.mjs`
     (`FIGURE_PENDING`): their hits are reported and neither refused nor changed until the
     fixed versions are imported; remove an id when its re-cast lands.
   - Acceptance: `the validator rejects a figure painted out of its asset order, naming the
-    shape under and the shape over it`, `a figure in the asset's order passes, flat or in
-    its bone groups`, `a figure that does not match the asset is not checked, and nothing
-    is without the library`, `the fix puts the figure back in its asset's order and keeps
-    every piece where it was`, `a part left out on purpose is reported as missing, not as a
-    shape difference` (`packages/templates/src/figure-check.test.ts`).
+shape under and the shape over it`, `a figure in the asset's order passes, flat or in
+its bone groups`, `a figure that does not match the asset is not checked, and nothing
+is without the library`, `the fix puts the figure back in its asset's order and keeps
+every piece where it was`, `a part left out on purpose is reported as missing, not as a
+shape difference` (`packages/templates/src/figure-check.test.ts`).
 - **Limbs in motion** (figure round, owner, 2026-11-22; the original animations bent arms
   wrongly in flu-jabs, match-day, its-ok-to-talk, sam-turns-50, welcome-to-day-one and
   year-end-thank-you). `bun tools/arm-scan.ts --report <file.json> [ids]`
@@ -1234,17 +1234,31 @@ document opened from an asset (section 11):
   - `shrunk`: a hand drawn below 0.85 of its size; `hidden`: the near hand of a side view
     (either hand of another view), which the asset shows, less than a quarter visible for
     at least a tenth of the run (looked at on the 48 even samples);
+  - `split`: a bone the asset draws in several groups (a shin and its sock, a chest and
+    its stripes) whose groups move more than 3 % of the figure's height apart (owner,
+    2026-11-23: in `video-club-awards-night-g35324` the soccer player's sock and boot kicked
+    while the bare shin and the sock's white band under it stayed, so the leg looked
+    misplaced and the two socks different; the generator keyed only one group per bone);
   - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
-  The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
-  judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
-  that hangs or holds something (an `x-` bone named `tote`, `bag`, `sack`, `cup`, `mug`,
-  `glass`, `tray`, `bucket` or `lantern`) upright as the hand turns, its keyframes' turns
-  set to 0 (`uprightProps`): it turns about its grip, which its moves still carry, so it
-  stays in the hand. Acceptance: `an elbow folded the wrong way is bent backwards`, `a
-  forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes that turn a
-  bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
-  or cup is kept upright as the hand turns, and a phone turns with it`
-  (`packages/templates/src/arm-scan.test.ts`).
+    The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
+    judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
+    that hangs or holds something (an `x-` bone named `tote`, `bag`, `sack`, `cup`, `mug`,
+    `glass`, `tray`, `bucket` or `lantern`) upright as the hand turns, its keyframes' turns
+    set to 0 (`uprightProps`): it turns about its grip, which its moves still carry, so it
+    stays in the hand. A second is too: `--write` gives a split bone's still groups the
+    motion of its moving ones, turning about the same point (`joinSplitBones`). `--rejoin`
+    with template ids re-joins the pulled-apart limbs of those templates' figures
+    (`rejoinLimbs`): each child bone, parents first, keeps its turns and scale and gets the
+    moves that put its pivot where its parent carries it, at its own keyframes, its parent's
+    and in-betweens wherever either turns more than 30 degrees (finer, up to 64 keyframes,
+    until the joint holds between them; those pieces play linear), so a swimmer's stroke keeps
+    the forearm on the elbow all the way round. Acceptance: `an elbow folded the wrong way is bent backwards`, `a
+forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes that turn a
+bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
+or cup is kept upright as the hand turns, and a phone turns with it`, `a bone drawn in
+two groups that move apart is split, and joining them mends it`, `a forearm pulled off a
+swinging upper arm is joined again along the swing`
+    (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
   library figure that stands (`people`; `animals` with a size class; `vehicles` of the
@@ -1261,7 +1275,7 @@ document opened from an asset (section 11):
   - A figure whose feet are off the page as it rests (a crowd cut off at the bottom) gets
     nothing: there is nothing to ground, and the validator refuses an element entirely off
     the page. The shadows' colours join the template's palette (`node
-    tools/complete-palettes.mjs`).
+tools/complete-palettes.mjs`).
   - Its colour is the surface under the feet darkened (the colour × 0.45): the topmost
     shape or library figure painted before the figure at the middle of its lowest edge, else
     the page's background. Document content, never a chrome token.
@@ -1278,9 +1292,9 @@ document opened from an asset (section 11):
     being re-cast (`FIGURE_PENDING`) are reported, not changed. A generated video template
     gets its shadows the same way, by `--write` on the template once it is written.
   - Acceptance: `a standing figure gets a soft contact shadow under its feet, the floor
-    darkened, just before it`, `the shadow follows the figure sideways and stays on the
-    ground when it jumps`, `a figure with nothing under its feet gets a floor line across
-    the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
+darkened, just before it`, `the shadow follows the figure sideways and stays on the
+ground when it jumps`, `a figure with nothing under its feet gets a floor line across
+the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
     (`packages/templates/src/ground-contact.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
@@ -1475,7 +1489,7 @@ nothing`, `import records the provenance of a set-style asset and lists it in
 ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
 numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
 in sentence case and keeps proper nouns`, `import tags the covid-19 figures mask and medical`,
-`import waives only the named diagnostics of a waived asset`
+  `import waives only the named diagnostics of a waived asset`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assetElements } from '@gladoffice/artboard/media/svg-asset-native'
-import { figureLimbs, uprightProps } from '../tools/arm-scan'
+import { figureLimbs, joinSplitBones, rejoinLimbs, uprightProps } from '../tools/arm-scan'
 
 const SVG = readFileSync(
   new URL(
@@ -82,6 +82,61 @@ describe('limbs in motion', () => {
       { offset: 1, rotate: 0 },
     ]
     expect(figureLimbs(walker({ head: nod }), 'side')).toEqual([])
+  })
+
+  it('a bone drawn in two groups that move apart is split, and joining them mends it', () => {
+    // the soccer player's sock is a second shin group; a kick that moves one of them leaves the
+    // other where it was (video-club-awards-night-g35324)
+    const kick = [
+      { offset: 0, rotate: 0, x: 0, y: 0 },
+      { offset: 1, rotate: 60, x: 10, y: -5 },
+    ]
+    const g = walker({ 'shin-r': kick, 'foot-r': kick }) as unknown as {
+      children: Bone[]
+      [k: string]: unknown
+    }
+    const i = g.children.findIndex((c) => c.name === 'shin-r')
+    const shin = g.children[i]!
+    // the sock: the shin's lower half, its own group with the shin's pivot in its own box
+    const [y, h] = [shin.y, shin.height] as number[]
+    const pivot = shin.pivot as number[]
+    const sock = {
+      ...shin,
+      id: `${String(shin.id)}-2`,
+      y: y + h / 2,
+      height: h / 2,
+      pivot: [pivot[0]!, (((pivot[1]! / 100) * h - h / 2) / (h / 2)) * 100],
+      animation: undefined,
+    }
+    g.children.splice(i + 1, 0, sock)
+    expect(kinds(figureLimbs(g as never, 'side'))).toContain('split shin-r')
+    const t = { id: 't', pages: [{ elements: [g] }] }
+    expect(joinSplitBones(t)).toHaveLength(1)
+    expect(kinds(figureLimbs(g as never, 'side'))).not.toContain('split shin-r')
+  })
+
+  it('a forearm pulled off a swinging upper arm is joined again along the swing', () => {
+    // a stroke: the upper arm swings 190 degrees, the forearm's moves are right only at the
+    // keyframes, so between them it leaves the elbow (the swimmer, video-club-awards-night-g35324)
+    const swing = (r: number) => [
+      { offset: 0, rotate: 0, x: 0, y: 0, ease: 'glide' },
+      { offset: 0.5, rotate: -160 + r, x: 0, y: 0, ease: 'glide' },
+      { offset: 1, rotate: 30 + r, x: 0, y: 0 },
+    ]
+    const g = walker({ 'upper-arm-r': swing(0), 'forearm-r': swing(-10), 'hand-r': swing(-10) })
+    expect(kinds(figureLimbs(g, 'side'))).toContain('gap forearm-r')
+    expect(rejoinLimbs(g)).toEqual(['forearm-r', 'hand-r'])
+    const after = figureLimbs(g, 'side').filter((h) => h.kind === 'gap')
+    expect(after).toEqual([])
+    const kids = (g as unknown as { children: Bone[] }).children
+    const kf = (b: string) =>
+      JSON.parse(
+        (kids.find((c) => c.name === b)!.animation as { params: { kf: string } }).params.kf,
+      )
+    expect(kf('forearm-r').length).toBeLessThanOrEqual(64)
+    // the upper arm keeps its keyframes; the forearm keeps its turns at its own keyframes
+    expect(kf('upper-arm-r')).toEqual(swing(0))
+    expect(kf('forearm-r').find((k: { offset: number }) => k.offset === 0.5).rotate).toBe(-170)
   })
 
   it('a held tote or cup is kept upright as the hand turns, and a phone turns with it', () => {
