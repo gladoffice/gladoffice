@@ -79,7 +79,7 @@
         ],
         "list": [
           {
-            "text": "Agenci lokalni są domyślnie wyłączeni. Włączasz ich w miejscu, którego strona internetowa nie może zmienić. W wersji internetowej otwórz ustawienia rozszerzenia GladOffice w przeglądarce (przycisk **Otwórz ustawienia rozszerzenia** w ustawieniach AI) i włącz opcję **Zezwalaj GladOffice na używanie lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik znajdziesz w ustawieniach AI, w sekcji **Agenci lokalni na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
+            "text": "Agenci lokalni są domyślnie wyłączeni. Włączasz ich w miejscu, którego strona internetowa nie może zmienić. W wersji internetowej otwórz ustawienia rozszerzenia GladOffice w przeglądarce (przycisk **Otwórz ustawienia rozszerzenia** w ustawieniach AI) i włącz opcję **Zezwól GladOffice na korzystanie z lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik znajdziesz w ustawieniach AI, w sekcji **Lokalni agenci na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
           },
           {
             "text": "Po włączeniu opcji pojawi się powiadomienie. Potwierdź je przyciskiem **Rozumiem**. Musisz ufać witrynie gladoffice.com, ponieważ jej kod może uruchamiać zaznaczonych agentów i odpowiadać na ich prośby o uprawnienia. Warunki dostawcy agenta muszą zezwalać na używanie subskrypcji w aplikacji innej firmy. Niektórzy dostawcy na to nie zezwalają. Nie można tu korzystać z subskrypcji Claude."

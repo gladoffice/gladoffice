@@ -79,7 +79,7 @@
         ],
         "list": [
           {
-            "text": "Gli agenti locali restano disattivati finché non li abiliti in impostazioni che una pagina web non può modificare. Sul web, apri le impostazioni dell’estensione GladOffice per il browser (nelle Impostazioni AI trovi il pulsante **Apri le impostazioni dell’estensione**) e attiva **Consenti a GladOffice di usare agenti AI locali**. Nell’app desktop trovi lo stesso interruttore nelle Impostazioni AI, sotto **Agenti locali su questo computer**. Poi seleziona gli agenti che GladOffice può avviare."
+            "text": "Gli agenti locali restano disattivati finché non li abiliti in impostazioni che una pagina web non può modificare. Sul web, apri le impostazioni dell’estensione GladOffice per il browser (nelle Impostazioni AI trovi il pulsante **Apri le impostazioni dell’estensione**) e attiva **Consenti a GladOffice di usare gli agenti di IA locali**. Nell’app desktop trovi **Consenti a GladOffice di usare gli agenti AI locali** nelle Impostazioni AI, sotto **Agenti locali su questo computer**. Poi seleziona gli agenti che GladOffice può avviare."
           },
           {
             "text": "Quando li attivi compare un avviso da confermare con **Ho capito**. Devi fidarti di gladoffice.com: il codice del sito può avviare gli agenti che selezioni e rispondere alle loro richieste di autorizzazione. Le condizioni del fornitore dell’agente devono consentire l’uso dell’abbonamento da parte di un’app di terzi. Alcuni fornitori non lo permettono; qui non puoi usare gli abbonamenti Claude."
