@@ -221,6 +221,8 @@ void import('@gladoffice/ai-web/settings')
           // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
           // docs/spec/ai-copy-prompt.md)
           ai.direct = !noEndpoint(configuration?.provider)
+          // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
+          ai.prompt = configuration?.provider === 'prompt'
         })
         .catch(() => (ai.available = false))
     onConfigurationChange(refresh)

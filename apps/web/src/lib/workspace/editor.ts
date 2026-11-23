@@ -281,6 +281,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       ai: ai.available,
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
+      aiPrompt: ai.prompt,
       outsideAi: [...pageBridge.clients],
     } satisfies ShellToEditor,
     location.origin,

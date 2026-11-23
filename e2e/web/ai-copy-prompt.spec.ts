@@ -92,3 +92,26 @@ test('copy prompt: touching the dialog stops its countdown', async ({ page }) =>
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
 })
+
+test('copy prompt: translate slide copies a prompt for the chosen language', async ({ page }) => {
+  const requests = await copyPromptProvider(page)
+  await page.locator('.create-card.slides').click()
+  const slides = await editor(page, 'slides')
+  const tabId = (await page
+    .locator('.tab[role=tab][aria-selected=true]')
+    .getAttribute('id'))!.replace(/^tab-/, '')
+  // the control that calls a provider itself stays with copy prompt
+  await slides.locator('[data-slide-review]').click()
+  await slides.locator('[data-translate-slide="ja"]').click()
+  await expect(dialog(page)).toBeVisible()
+  await expect(dialog(page)).toContainText('Prompt copied.')
+  const prompt = await dialog(page).locator('textarea').inputValue()
+  expect(prompt).toContain(`tab id "${tabId}"`)
+  expect(prompt).toContain('slide 1 of this presentation')
+  expect(prompt).toContain('into Japanese (ja)')
+  expect(prompt).toContain('live_tab_execute')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toHaveCount(0)
+  expect(requests).toEqual([])
+})

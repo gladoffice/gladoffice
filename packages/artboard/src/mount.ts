@@ -510,6 +510,16 @@ export async function mountEditor(
               annotation,
             })
         : undefined,
+    askAgent:
+      context.agentHost && context.agentSessionId
+        ? (instruction) =>
+            context.agentHost?.requestAgent({
+              requestId: crypto.randomUUID(),
+              sessionId: context.agentSessionId!,
+              intent: 'send',
+              instruction,
+            })
+        : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
       if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))

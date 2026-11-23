@@ -50,4 +50,27 @@ describe('AI gate', () => {
       'components/toolbar/SlideReview.svelte',
     ])
   })
+
+  it('copy prompt keeps them and flags the frame', () => {
+    // docs/spec/ai-copy-prompt.md (5): those controls copy a prompt through the dock
+    setAiDirect(false, true)
+    expect(document.documentElement.dataset.gladofficeAiDirect).toBe('prompt')
+    setAiDirect(false)
+    expect(document.documentElement.dataset.gladofficeAiDirect).toBe('off')
+    expect(read('apps/web/src/main.ts')).toContain(
+      "ai.prompt = configuration?.provider === 'prompt'",
+    )
+    expect(read('apps/web/src/lib/workspace/editor.ts')).toContain('aiPrompt: ai.prompt')
+    expect(read('apps/web/src/App.svelte')).toContain('prompt: ai.prompt')
+    expect(read('apps/web/src/editor-runtime.ts')).toContain(
+      'setAiDirect(message.aiDirect !== false, message.aiPrompt === true)',
+    )
+    expect(read('apps/web/src/editor-runtime.ts')).toContain(
+      'setAiDirect(data.direct !== false, data.prompt === true)',
+    )
+    // the artboard reads the flag at the click
+    expect(read('packages/artboard/src/host/ai-mode.ts')).toContain(
+      "dataset.gladofficeAiDirect === 'prompt'",
+    )
+  })
 })

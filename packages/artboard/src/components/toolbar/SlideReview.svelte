@@ -3,8 +3,14 @@
   import { Languages, SpellCheck } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { reviewSlide, TRANSLATE_LANGUAGES, type ReviewMode } from '../../slides/review'
+  import {
+    reviewPrompt,
+    reviewSlide,
+    TRANSLATE_LANGUAGES,
+    type ReviewMode,
+  } from '../../slides/review'
   import { getEditorConfig } from '../config'
+  import { copiesPrompt } from '../../host/ai-mode'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -12,12 +18,16 @@
   /**
    * Check spelling and Translate slide (docs/spec/editors.md): the user's own AI provider
    * on the current slide's text. `.gladoffice-ai` keeps it hidden until a provider is set.
+   * With copy prompt the dock copies a prompt for the user's own AI tool instead
+   * (docs/spec/ai-copy-prompt.md, 5).
    */
-  const ask = getEditorConfig().askAi
+  const config = getEditorConfig()
+  const ask = config.askAi
   let busy = $state(false)
 
   const run = async (mode: ReviewMode) => {
     if (!ask || busy || editor.masterView) return
+    if (copiesPrompt()) return config.askAgent?.(reviewPrompt(mode))
     busy = true
     try {
       const result = await reviewSlide(mode, ask)
@@ -44,7 +54,8 @@
 </script>
 
 {#if ask}
-  <!-- .gladoffice-ai-direct: it calls the provider itself, so a local agent hides it too -->
+  <!-- .gladoffice-ai-direct: it calls the provider itself, so a local agent hides it too
+       (copy prompt keeps it: the dock copies a prompt instead) -->
   <span class="gladoffice-ai gladoffice-ai-direct">
     <Popover width={220}>
       {#snippet trigger(open)}

@@ -27,6 +27,11 @@ export interface EditorConfig {
     display: string
     images: AgentImage[]
   }) => void
+  /**
+   * hand a request to the in-app AI: the dock sends it as the user's message (with copy
+   * prompt it copies the prompt: docs/spec/ai-copy-prompt.md, 5); absent without an agent host
+   */
+  askAgent?: (instruction: string) => void
   /** template catalog shown in the Templates panel; the panel is empty without it */
   templates?: TemplateLibrary
   /**

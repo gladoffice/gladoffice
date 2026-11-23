@@ -69,17 +69,55 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
      Docs Synonyms and Translate in the context menu) gets `[the selected text]` in place
      of the quote with this provider (`agent-panel-launch.ts`). Pictures (an annotated
      page's) are left out; the harness renders the page itself.
-4. **Hidden.** What cannot work by a pasted prompt hides, with the classes ACP already
-   uses: the shell's `ai` message carries `direct: false` for `acp` and `prompt`
-   (`noEndpoint`, `packages/ai-web/src/settings.ts`), so `.gladoffice-ai-direct` hides.
+4. **Hidden.** What cannot work by a pasted prompt hides. The shell's `ai` message
+   carries `direct: false` for `acp` and `prompt` (`noEndpoint`,
+   `packages/ai-web/src/settings.ts`); with `acp` the editor frame then hides
+   `.gladoffice-ai-direct`, with `prompt` those controls copy a prompt instead (5).
    Generating pictures, sound or video with a provider model and real-time features
    (completion as you type, live suggestions) would hide the same way; GladOffice has
-   none today (searched 2026-11-23).
-5. **One module.** The prompt builder, the countdown and the session are
+   none today (searched 2026-11-23). Only Test connection and composer attachments hide
+   with this provider (owner, 2026-11-23): there is nothing to test, and a web page never
+   learns where a picked file is on disk (a `File` has a name and bytes, no path, in the
+   browser and in the desktop app's web view alike), so the prompt could only name a file
+   the AI tool cannot find; the prompt holds no file content either (3). The user types
+   the file's path in the message instead.
+5. **Direct controls copy a prompt too** (owner, 2026-11-23). The artboard's controls
+   that call a provider themselves (Slides Check spelling and Translate slide, Website &
+   App Generate semantic code) stay shown with this provider and send an action-specific
+   request through the dock instead, so the same session builds, copies and shows the
+   prompt. The flag: the shell's `ai` message and the mount carry `prompt: true`
+   (`aiPrompt`) when the provider is `prompt`, and the editor frame sets
+   `data-gladoffice-ai-direct="prompt"` on its root (`setAiDirect`,
+   `apps/web/src/protocol.ts`) instead of `off`, so `.gladoffice-ai-direct` stays shown;
+   the artboard reads it at the click (`copiesPrompt`, `packages/artboard/src/host/ai-mode.ts`)
+   and hands its request to `EditorConfig.askAgent` (`AgentHostPort.requestAgent`,
+   `intent: 'send'`, as Annotate for AI). Such a send carries no captured selection, and the
+   dock leaves the editor's live selection out of it (`agent-panel-launch.ts`), as for an
+   annotated page. The requests, in English, each under the
+   4,096-character limit of an editor instruction:
+   - **Check spelling** (the current slide, as without this provider): fix spelling
+     mistakes, typos and clear grammar mistakes in the text boxes and table cells of slide
+     _n_ (its page id), with the same rule sentence the in-app request uses, as undoable
+     edits through `live_tab_execute`, keeping styling and layout; then list each change
+     (before → after) or say nothing needed fixing (`reviewPrompt`,
+     `packages/artboard/src/slides/review.ts`).
+   - **Translate slide** (the chosen language): translate the text of slide _n_ in place
+     into that language (its English name and code), with the in-app request's rule
+     sentence, keeping each run's styling and the layout; then list the paragraphs changed
+     (`reviewPrompt`).
+   - **Generate semantic code** (Website or App, as chosen in the Export dialog): read the
+     design through `live_tab_inspect` (and a picture of its first page when the tab's
+     tools offer one), rebuild it as one self-contained, responsive HTML file under the
+     same rules the in-app request gives (`SEMANTIC_RULES`,
+     `packages/artboard/src/export/semantic.ts`), write it as a new file named after the
+     design (never the design's own file) and open it in GladOffice with `live_file_open`,
+     where the in-app action opens its reply as code (`semanticCodePrompt`). The Export
+     dialog closes, as after the in-app action.
+6. **One module.** The prompt builder, the countdown and the session are
    `packages/ai-web/src/copy-prompt.ts`; the dialog is
-   `packages/ai-web/src/CopyPromptDialog.svelte`, shown by `AgentPanel.svelte`. Editors
-   change nothing: every editor control reaches the provider through the dock's session
-   (`AgentHostPort.requestAgent` → the dock → `session.send`).
+   `packages/ai-web/src/CopyPromptDialog.svelte`, shown by `AgentPanel.svelte`. Every
+   other editor control reaches the provider through the dock's session
+   (`AgentHostPort.requestAgent` → the dock → `session.send`) and changes nothing.
 
 ## AI entry points (2026-11-23)
 
@@ -97,17 +135,17 @@ Every control that asks a provider, and what it does with this provider.
 | Music: AI button                                                                                 | `apps/music/src/mount.svelte.ts:284`                                                                                                                                                               | copy prompt (compose)                                 |
 | Design, Slides, Website & App, Video: Annotate for AI                                            | `packages/artboard/src/mount.ts:505`                                                                                                                                                               | copy prompt (comment and marks; pictures left out)    |
 | Every other editor with an agent surface (Picture, SVG Vector, Audio, Code & Text, viewers)      | the dock button in the shell (`apps/web/src/components/AgentDock.svelte`)                                                                                                                          | copy prompt                                           |
-| Slides: Check spelling, Translate slide                                                          | `packages/artboard/src/components/toolbar/SlideReview.svelte:48` → `island.ts:144` (`askAi`)                                                                                                       | hidden (`.gladoffice-ai-direct`)                      |
-| Website & App export: Generate semantic code                                                     | `packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte:53` → `island.ts:144`                                                                                                           | hidden (`.gladoffice-ai-direct`)                      |
+| Slides: Check spelling, Translate slide                                                          | `packages/artboard/src/components/toolbar/SlideReview.svelte:48` → `island.ts:144` (`askAi`)                                                                                                       | copy prompt (`reviewPrompt`; 5)                       |
+| Website & App export: Generate semantic code                                                     | `packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte:53` → `island.ts:144`                                                                                                           | copy prompt (`semanticCodePrompt`; 5)                 |
 | Editor tools' decisions inside a run (`decide`)                                                  | `packages/artboard/src/agent/surface.ts:117`                                                                                                                                                       | answer nothing, as without a provider (no control)    |
 | Docs AI writer (streamed writing inside a provider run)                                          | `apps/web/src/agent-writer-host.ts:71`                                                                                                                                                             | not created (no control)                              |
-| Composer attachments                                                                             | `packages/ai-web/src/AgentComposer.svelte`                                                                                                                                                         | hidden (no attachment registry, as for ACP)           |
+| Composer attachments                                                                             | `packages/ai-web/src/AgentComposer.svelte`                                                                                                                                                         | hidden (no path to name; 4)                           |
 | Settings: Test connection                                                                        | `packages/ai-web/src/panel.ts` (`test`)                                                                                                                                                            | hidden                                                |
 | Picture, sound or video generation by a provider model; completion as you type, live suggestions | none                                                                                                                                                                                               | would hide                                            |
 
 Check spelling, Translate slide and Generate semantic code take the provider's reply
-inside the app (a slide's paragraphs, a code file), so they hide as for a local agent; the
-same requests typed in the dock copy a prompt.
+inside the app with an API provider; with this provider the AI tool makes the same change
+through the live tools (5). A local agent (ACP) still hides them.
 
 ## Acceptance (test names)
 
@@ -122,6 +160,17 @@ Unit (`packages/ai-web/tests/copy-prompt.test.ts`):
 - `prompt session reports a failed copy`
 - `a quoted selection becomes a placeholder with the prompt provider`
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
+- `a typed send without a captured selection does not depend on the live one`
+  (`packages/ai-web/tests/agent-panel-launch.test.ts`)
+
+Artboard (`packages/artboard/src/ai-prompts.test.ts`, jsdom):
+
+- `check spelling asks for fixes on the current slide and a list of changes`
+- `translate slide asks for the chosen language in place`
+- `generate semantic code asks for one HTML file opened with live_file_open`
+- `each request fits an editor instruction`
+- `with copy prompt, check spelling hands its request to the dock and asks no provider`
+- `with copy prompt, generate semantic code hands its request to the dock and closes the dialog`
 
 Settings (`packages/ai-web/tests/copy-prompt-settings.test.ts`):
 
@@ -136,10 +185,12 @@ Dialog (`packages/ai-web/tests/copy-prompt-dialog.test.ts`, jsdom):
 
 Shell (`apps/web/tests/ai-gate.test.ts`):
 
-- `a local agent hides the controls that call a provider directly` (now also `prompt`)
+- `a local agent hides the controls that call a provider directly`
+- `copy prompt keeps them and flags the frame`
 - `the dock copies prompts when copy prompt is the provider` (`workspace-agent-acp.test.ts`)
 
 E2E (`e2e/web/ai-copy-prompt.spec.ts`, Chromium):
 
 - `copy prompt: an AI action copies the prompt and the dialog closes itself`
 - `copy prompt: touching the dialog stops its countdown`
+- `copy prompt: translate slide copies a prompt for the chosen language`

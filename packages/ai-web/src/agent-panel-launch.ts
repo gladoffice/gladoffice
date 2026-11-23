@@ -174,8 +174,9 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
               ? '[the selected text]'
               : (context.selection?.summary ?? ''),
           )
-        // an annotated page names its own elements: the live selection plays no part
-        const ignoresSelection = !!request.annotation && request.selectionId === undefined
+        // a send the editor made without a capture (an annotated page names its own
+        // elements; a copy-prompt request names its slide) leaves the live selection out
+        const ignoresSelection = request.intent === 'send' && request.selectionId === undefined
         if (!ignoresSelection && context.selection?.id !== request.selectionId)
           return fail('stale', 'The captured editor selection changed.')
         if (blocked()) return fail('busy', 'Wait for the current editor action to finish.')

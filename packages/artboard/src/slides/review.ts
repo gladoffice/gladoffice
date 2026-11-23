@@ -78,22 +78,51 @@ const COMMON = [
   'Reply with JSON only: an array of {"id", "text"} with just the paragraphs you changed ([] when none). No comments, no code fences, no line breaks inside a text.',
 ]
 
+/** What to change, the same for the in-app request and a copied prompt. */
+const RULE = {
+  spelling:
+    'Fix spelling mistakes, typos and clear grammar mistakes only. Keep the wording, meaning, language, tone, capitalisation, names, numbers and punctuation otherwise. Do not translate.',
+  translate:
+    'Translate every paragraph naturally and concisely, as slide text. Keep names, numbers, links, code and symbols. A paragraph already in that language stays as it is.',
+}
+const target = (mode: ReviewMode & { kind: 'translate' }) =>
+  `${languageName(mode.lang)} (${mode.lang})`
+
 /** The request for the model (English: the user never sees it). */
 function reviewRequest(items: SlideParagraph[], mode: ReviewMode): SemanticRequest {
   const task =
     mode.kind === 'spelling'
-      ? [
-          'You check the spelling of the text of one presentation slide.',
-          'Fix spelling mistakes, typos and clear grammar mistakes only. Keep the wording, meaning, language, tone, capitalisation, names, numbers and punctuation otherwise. Do not translate.',
-        ]
-      : [
-          `You translate the text of one presentation slide into ${languageName(mode.lang)} (${mode.lang}).`,
-          'Translate every paragraph naturally and concisely, as slide text. Keep names, numbers, links, code and symbols. A paragraph already in that language stays as it is.',
-        ]
+      ? ['You check the spelling of the text of one presentation slide.', RULE.spelling]
+      : [`You translate the text of one presentation slide into ${target(mode)}.`, RULE.translate]
   return {
     system: [...task, ...COMMON].join('\n'),
     text: JSON.stringify(items.map(({ id, text }) => ({ id, text }))),
   }
+}
+
+/**
+ * The request a copied prompt carries (docs/spec/ai-copy-prompt.md, 5): the user's own AI
+ * tool reads the current slide and changes it through the live tools.
+ */
+export function reviewPrompt(mode: ReviewMode, store = editor): string {
+  const slide = `slide ${store.pageIndex + 1} of this presentation (page id ${JSON.stringify(store.page.id)}, the slide shown in the editor)`
+  const task =
+    mode.kind === 'spelling'
+      ? [
+          `Check the spelling of the text on ${slide}: its text boxes and table cells.`,
+          RULE.spelling,
+        ]
+      : [
+          `Translate the text on ${slide} into ${target(mode)} in place: its text boxes and table cells.`,
+          RULE.translate,
+        ]
+  return [
+    ...task,
+    "Change the text in place with live_tab_execute, as undoable edits, keeping each run's styling and the layout.",
+    mode.kind === 'spelling'
+      ? 'Then list what you changed (before → after), or say that nothing needed fixing.'
+      : 'Then list the paragraphs you changed.',
+  ].join(' ')
 }
 
 const languageName = (lang: Lang) =>
@@ -149,11 +178,7 @@ function newRuns(item: SlideParagraph, text: string): TextRun[] {
 }
 
 /** Apply the changes to the page (mutates it); a paragraph changed since it was read stays. */
-function applyReview(
-  page: Page,
-  items: SlideParagraph[],
-  changes: Map<string, string>,
-): number {
+function applyReview(page: Page, items: SlideParagraph[], changes: Map<string, string>): number {
   let changed = 0
   for (const item of items) {
     const text = changes.get(item.id)
