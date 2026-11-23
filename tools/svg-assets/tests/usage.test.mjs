@@ -84,3 +84,82 @@ test("usage counts a composed map's assetIds", () => {
   )
   assert.equal(run([FOX, '--templates', dir]).text.split('\n')[0], 'poster-level\tLevel\t1')
 })
+
+/** an asset file: the fox drawn with `d`, its metadata naming it `name` */
+const foxSvg = (d, name = 'Fox') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"id":"${FOX}","name":"${name}"}</gladoffice:asset></metadata><path d="${d}" fill="#c06030"/></svg>`
+
+/** a library folder (or a pack's extracted copy under `<root>/<pack>`) holding the fox as `svg` */
+function library(dir, svg) {
+  mkdirSync(join(dir, 'bundles'), { recursive: true })
+  writeFileSync(
+    join(dir, 'bundles', 'animals--rounded-cartoon.json'),
+    JSON.stringify({ version: 1, assets: { [FOX]: svg } }),
+  )
+  return dir
+}
+
+/** templates whose fox groups recorded the packs `packs` (one template per pack) */
+function packedTemplates(packs) {
+  const dir = tempDir('gladoffice-svg-stale-t-')
+  for (const [i, pack] of packs.entries())
+    writeFileSync(
+      join(dir, `video-fox-${i}.json`),
+      JSON.stringify({
+        id: `video-fox-${i}`,
+        name: `Fox ${i}`,
+        pages: [
+          { elements: [{ type: 'group', id: 'a', assetId: FOX, assetPack: pack, children: [] }] },
+        ],
+      }),
+    )
+  // no pack recorded: not judged
+  writeFileSync(
+    join(dir, 'video-fox-x.json'),
+    JSON.stringify({
+      id: 'video-fox-x',
+      name: 'X',
+      pages: [{ elements: [{ type: 'group', id: 'b', assetId: FOX }] }],
+    }),
+  )
+  return dir
+}
+
+test('usage --stale lists the elements whose recorded pack draws the asset otherwise than the library', () => {
+  const packs = tempDir('gladoffice-svg-stale-p-')
+  library(join(packs, 'svg-library-old-01', 'apps/svg/library'), foxSvg('M0 0L10 10Z'))
+  library(join(packs, 'svg-library-new-01', 'apps/svg/library'), foxSvg('M0 0L20 20Z'))
+  const lib = library(tempDir('gladoffice-svg-stale-l-'), foxSvg('M0 0L20 20Z'))
+  const args = [
+    '--stale',
+    '--templates',
+    packedTemplates(['svg-library-old-01', 'svg-library-new-01']),
+  ]
+  const { code, text } = run([...args, '--packs', packs, '--library', lib])
+  assert.equal(code, 0)
+  assert.deepEqual(text.split('\n'), [
+    `video-fox-0\t${FOX}\tsvg-library-old-01\t1\tredrawn`,
+    '1 stale element group(s) in 1 template(s)',
+  ])
+  assert.deepEqual(JSON.parse(run([...args, '--packs', packs, '--library', lib, '--json']).text), [
+    {
+      template: 'video-fox-0',
+      id: FOX,
+      pack: 'svg-library-old-01',
+      elements: 1,
+      status: 'redrawn',
+    },
+  ])
+})
+
+test('usage --stale ignores a change of metadata and names a pack it cannot read', () => {
+  const packs = tempDir('gladoffice-svg-stale-p-')
+  library(join(packs, 'svg-library-old-01', 'apps/svg/library'), foxSvg('M0 0L10 10Z', 'Old fox'))
+  const lib = library(tempDir('gladoffice-svg-stale-l-'), foxSvg('M0 0L10 10Z', 'Red fox'))
+  const dir = packedTemplates(['svg-library-old-01', 'svg-library-gone-01'])
+  const { text } = run(['--stale', '--templates', dir, '--packs', packs, '--library', lib])
+  assert.deepEqual(text.split('\n'), [
+    `video-fox-1\t${FOX}\tsvg-library-gone-01\t1\tpack not extracted`,
+    '1 stale element group(s) in 1 template(s)',
+  ])
+})
