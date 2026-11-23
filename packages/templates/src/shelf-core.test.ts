@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { pickShelf } from '../../artboard/src/gallery/shelves'
 import { readNames, shelfCard } from '../scripts/catalog-files.mjs'
+import { decodeShelf, decodeSummary } from '../scripts/summary-core.mjs'
 import {
   SHELF_LANGS,
   SHELF_POOL,
@@ -76,7 +77,7 @@ it('the Home strip shows the fixed video example right after the mobile app card
 it('the video example is a Home shelf candidate in every language', () => {
   const root = fileURLToPath(new URL('..', import.meta.url))
   const json = (file: string) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
-  const shelf = json('./shelf.json') as { id: string }[]
+  const shelf = decodeShelf(json('./shelf.json'), decodeSummary(json('./index.json')))
   const meta = (json('./catalog/mobile-video.json') as { id: string }[]).find(
     (entry) => entry.id === SHELF_VIDEO,
   )

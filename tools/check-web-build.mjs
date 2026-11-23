@@ -6,6 +6,7 @@ import { constants, gzipSync } from 'node:zlib'
 import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
 import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
 import { kindsWith } from '../apps/web/src/shell-registry.ts'
+import { decodeSummary } from '../packages/templates/scripts/summary-core.mjs'
 import {
   checkModuleGraph,
   feature3dOffErrors,
@@ -448,8 +449,8 @@ async function main() {
   console.log(
     `stylepick picker data: ${pickerFiles.length} files, largest browse ${(largest('browse') / 1024).toFixed(1)} KB gzip, largest search ${(largest('search') / 1024).toFixed(1)} KB gzip.`,
   )
-  const summary = JSON.parse(
-    readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8'),
+  const summary = decodeSummary(
+    JSON.parse(readFileSync(resolve(root, 'packages/templates/src/index.json'), 'utf8')),
   )
   for (const category of new Set(summary.map((m) => m.category)))
     for (const folder of ['catalog', 'search'])

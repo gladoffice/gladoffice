@@ -3,12 +3,13 @@
 // (docs/spec/shell.md, Category groups and Library count buttons).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { decodeSummary } from '@gladoffice/templates/summary-core'
 import { expect, test } from '@playwright/test'
 import { fallbackFileApis, featureVideo, repoRoot } from './helpers'
 
-const summary = JSON.parse(
-  readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
-) as { category: string }[]
+const summary = decodeSummary(
+  JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
+)
 const count = (...categories: string[]) =>
   summary.filter((meta) => categories.includes(meta.category)).length
 
