@@ -23,6 +23,37 @@ const summaryEntries = () => decodeSummary(json('./index.json'))
 const shelfCards = () => decodeShelf(json('./shelf.json'), summaryEntries())
 
 describe('category catalogue', () => {
+  it('regional templates and Midsummer celebrations are grouped by what they are made for', () => {
+    const summary = json('./index.json') as { id: string; occasions?: string[] }[]
+    const idsFor = (occasion: string) =>
+      summary.filter((entry) => entry.occasions?.includes(occasion)).map((entry) => entry.id)
+
+    expect(idsFor('christmas-eve')).not.toContain('mobile-video-were-engaged-g35310')
+    expect(idsFor('summer-solstice')).toEqual(
+      expect.arrayContaining([
+        'card-midsommar-woven-wreath-g7193',
+        'invitation-uppsala-summer-playbill-g9264',
+        'story-midsummer-supper-club-g35059',
+        'uppsala-midsummer-invite-astra150',
+        'vertical-post-borgund-timber-playhouse-g3376',
+        'vertical-post-meridian-solstice-herbarium-g5085',
+      ]),
+    )
+    expect(idsFor('summer-solstice')).not.toContain('website-saint-johns-almanac-g33617')
+    expect(idsFor('summer-solstice')).not.toContain('website-mola-yoga-day-g33614')
+    expect(idsFor('tet')).toHaveLength(11)
+    expect(idsFor('seollal')).toEqual(['vertical-post-dalbit-seollal-garden-glyph-g7367'])
+    for (const id of [...idsFor('tet'), ...idsFor('seollal')]) {
+      expect(idsFor('chinese-new-year')).not.toContain(id)
+    }
+    expect(idsFor('juneteenth')).toContain('flyer-freedom-day-marquee-g3200')
+    expect(idsFor('juneteenth')).not.toContain('resume-abernathy-archive-current-g5200')
+    expect(idsFor('cinco-de-mayo')).toContain('flyer-talavera-workshop-fiesta-g5173')
+    expect(idsFor('bastille-day')).toContain('flyer-july-bal-village-mosaic-g7240')
+    expect(idsFor('onam')).toEqual(['poster-local1000-kerala-onam-sadya-g20854'])
+    expect(idsFor('yalda')).toEqual(['invitation-local1000-yalda-night-pomegranate-g20954'])
+  })
+
   it('the catalogue build writes the style and picture counts Home names', () => {
     expect(json('./counts.json')).toEqual({
       styles: (json('../styles/styles.json') as unknown[]).length,

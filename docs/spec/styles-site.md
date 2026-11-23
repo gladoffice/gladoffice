@@ -866,7 +866,7 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     over the derived theme.
 - **Which occasion is today** (`todayOf`, `apps/styles-site/src/lib/today.mjs`), for the
   visitor's local date (the browser's calendar day, not UTC): a movable occasion on that date
-  wins over the day's fixed-date occasion; of two movable ones the earlier in `MOVABLE_ORDER`
+  wins over the day's default fixed-date occasion; of two movable ones the earlier in `MOVABLE_ORDER`
   (major feasts first: Easter, Eid al-Fitr, Eid al-Adha, Chinese New Year, Diwali, …), then
   the vocabulary's order. Where an occasion falls on two dates in a year for two traditions,
   the site (Home and the calendar) uses only the first, the most international
@@ -883,13 +883,17 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   `occasions.json`'s `dates` are used only for an occasion the tables lack.
 - **Delivery, without a flash** (owner decision, 2026-11-01: a small head, one small sheet
   per theme). Each occasion's theme is its own stylesheet, `/styles/t/<hash>/<id>.css`, and
-  a fixed-date occasion's also `/styles/t/<hash>/<MMDD>.css` (`themeSheet`; the folder is
-  named by the sheets' content and `/styles/t/*` is cached as immutable): it imports the two
+  the first fixed-date occasion of each day also has `/styles/t/<hash>/<MMDD>.css`.
+  The other fixed-date occasions are selectable by id in the calendar
+  (`choosing a regional occasion opens its theme while the shared date uses its default`,
+  `apps/styles-site/tests/today.test.ts`). The folder is
+  named by the sheets' content and `/styles/t/*` is cached as immutable. Each sheet
+  (`themeSheet`) imports the two
   faces' `/styles/f/<font>.css` (`font-display: swap`, from the font site), sets the theme's
   `--s-*` variables (light and dark sets, as a style page's `styleVars`), the shape
   language's `--today-*` variables, and for the occasion menu `--today-id`, `--today-template`,
   `--today-name-<lang>` in every site language and the template's first style
-  (`--today-style`, `--today-style-name-<lang>`). 766 sheets of about
+  (`--today-style`, `--today-style-name-<lang>`). Each sheet is about
   1.6 KB (0.8 KB compressed). Every page but a style page inlines one small script in
   `<head>` (`todayHead`, the same on every page, under 4 KB, 1.7 KB compressed): the sheets'
   folder and the movable occasions of the build's year and the next (`{ year: { MMDD: id } }`),

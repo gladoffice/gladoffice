@@ -500,7 +500,10 @@ language and by its date.
     Thanksgiving (`US`, `CA`), Chuseok (`KR`), Loy Krathong (`TH`), Enkutatash (`ET`), Rio
     Carnival (`BR`), Apple Day (`GB`), Bonfire Night (`GB`), Mother's Day in Mexico (`MX`),
     Children's Day in Japan and Korea (`JP`, `KR`), National Youth Day of India (`IN`) and
-    Shichi-Go-San (`JP`). Every other occasion is kept everywhere.
+    Shichi-Go-San (`JP`). The regional additions are Tết (`VN`), Seollal (`KR`),
+    Juneteenth (`US`, 19 June), Cinco de Mayo (`MX`, `US`, 5 May), Bastille Day
+    (`FR`, 14 July), Onam in Kerala (`IN`) and Yalda Night (`IR`, using 21 December).
+    Every other occasion is kept everywhere.
   - `regionDates`: region → index of the date series (`occasion-dates-1901-2100.json`) a
     movable occasion takes there, where countries keep it on different days: Thanksgiving
     `{ "CA": 1 }` (the second Monday of October; series 0 is the United States' fourth
@@ -509,14 +512,16 @@ language and by its date.
     dates are added only where templates need them.
 
   Tests: `every occasion has a tier, and the major ones are the owner's list`, `multi-day
-occasions name their length`, `regions and region dates name countries and date series`
-  (`packages/templates/src/occasions.test.ts`). Every
-  calendar day, 29 February included, has exactly one occasion (the most international, best
-  known, not political one; owner rules in TODO.md and `plans/366-days.md`); the movable ones
-  are listed apart. `occasions/i18n/<lang>.json` (`{ "<id>": ["name", "search term", …] }`)
+occasions name their length`, `regions and region dates name countries and date series`,
+  and `regional occasions have their dates, regions and names in every lexicon language`
+  (`packages/templates/src/occasions.test.ts`). The first 366 entries give each day, including
+  29 February, its default occasion (the most international, best known, not political one;
+  owner rules in TODO.md and `plans/366-days.md`). Further fixed-date and movable occasions
+  follow those defaults. `occasions/i18n/<lang>.json` (`{ "<id>": ["name", "search term", …] }`)
   names them in the other lexicon languages; `en.json` and `zh.json` add search terms (other
   names, same-day observances) to the vocabulary's names, as for looks. The names are
   translated by Codex Sol (AGENTS.md, Who does what); Traditional Chinese is generated.
+
 - **Dates.** A fixed-date occasion is found by its date as people type it in each language:
   `12-25`, `12/25`, `25/12`, `25.12.`, `Dec 25`, `December 25`, `25 décembre`,
   `12월 25일`… These forms are not translated: `scripts/occasion-names.mjs` writes them from the
@@ -529,11 +534,15 @@ occasions name their length`, `regions and region dates name countries and date 
   rules, verified day by day against the Hong Kong Observatory tables, whose files are not
   shipped), the official Umm al-Qura calendar 1356-1500 AH, 1937-2077
   (`hijri-umalqura-1356-1500.json`, from the KACST converter; no Hijri dates outside it), and
-  the dates of 36 occasions (`occasion-dates-1901-2100.json`): 29 in every year
+  the dates of 39 occasions (`occasion-dates-1901-2100.json`): 32 in every year
   1901-2100 (the Chinese festivals, Qingming and the solstices, the Islamic and Jewish feasts,
   Easter western and orthodox, Thanksgiving of the United States and Canada, Mother's Day
   of the United States and of the United Kingdom, Cyber Monday (the Monday after the United
-  States' Thanksgiving, added 2026-11-23) and the weekday rules) and seven from official lists and their calendars, each only in the years that can
+  States' Thanksgiving, added 2026-11-23), Tết (the Chinese New Year's date rule for this
+  catalogue), Seollal (the first day of Korea's lunisolar year, calculated in Korea time),
+  Onam (Thiruvonam in the Malayalam month of Chingam, calculated for Thiruvananthapuram
+  by `plans/calendars/scripts/onam.py` and encoded by the shared calendar generator)
+  and the weekday rules) and seven from official lists and their calendars, each only in the years that can
   be established reliably (owner rule, 2026-11-01: accuracy before coverage; a year without a
   date is `_`, so an occasion's first year is its "since"): Holi, Diwali (Lakshmi Puja),
   Sharad Navratri (Ghatasthapana) and Makar Sankranti 1901-2100 from a drik panchang for New
@@ -559,10 +568,13 @@ occasions name their length`, `regions and region dates name countries and date 
 matches its vectors both ways and has no dates outside 1356-1500`, `the movable occasion
 dates match their vectors and the vocabulary`, `the solar terms match their vectors and no other
 day is a term day`, `the seven occasions from official lists start in
-their first year and leave doubtful years out` (`src/calendars/calendars.test.ts`).
+their first year and leave doubtful years out`, `Tết shares the Chinese New Year date rule,
+Seollal uses Korean dates, and Onam follows Kerala's calendar`
+  (`src/calendars/calendars.test.ts`).
 - **Templates.** `occasions` (after `looks`) lists 0-5 ids (owner decision, 2026-11-23; it
   was 0-2); the validator accepts only ids of the vocabulary. A template made for an occasion lists it; an existing template that fully
-  fits an occasion gets it too instead of a new template.
+  fits an occasion gets it too instead of a new template. Midsummer festival templates use
+  `summer-solstice`; an incidental mention of a holiday does not qualify.
 - **Primary and secondary** (owner decisions, 2026-10-29). Every occasion has one primary
   website: a mainstream style that most people would expect for that day, fitting its theme
   and culture, not sombre on a festive day and not playful on a solemn one. Novelty styles
@@ -574,9 +586,11 @@ their first year and leave doubtful years out` (`src/calendars/calendars.test.ts
   occasion. The production rows record the role (`occasionRole: primary|secondary`), and
   `packages/templates/occasions/primaries.json` (`{ "<occasion id>": "<template id>" }`) names
   each occasion's primary website in the repository (the style site's Today's style reads
-  it; styles-site.md). Tests:
+  it; styles-site.md). When the catalogue has no matching website, Tết, Seollal, Juneteenth,
+  Cinco de Mayo, Bastille Day, Onam and Yalda Night use a related existing website for the
+  day's theme. Its template tags still describe its own subject. Tests:
   `marks the humorous occasions, which may take a novelty style as their primary website`,
-  `every occasion names its primary website, a website template that lists it`
+  `every occasion names its primary website, with related websites for the new regional occasions`
   (`packages/templates/src/occasions.test.ts`).
 - **Pictures and motif of an occasion template** (owner decisions, 2026-10-30). A style's
   showcase pictures (`asset:<style>--still.webp`, `--scene`, `--person`) are never the first
@@ -590,12 +604,13 @@ their first year and leave doubtful years out` (`src/calendars/calendars.test.ts
   occasions with the weight of tags (`s`). The catalogue entry lists the ids (`occasions`).
   A query word that is a date the lexicon knows searches for its occasions only, not for its
   digits and characters, which every dated template contains (`templateSearch.ts`, `slot`).
-- Tests: `the occasion vocabulary has one occasion per calendar day and valid movable dates`
+- Tests: `the occasion vocabulary has a default for every calendar day and valid movable dates`
   (`packages/templates/src/occasions.test.ts`), `template occasions come from the occasion
 vocabulary` (`packages/templates/src/elements-validate.test.ts`), `writes the date of an
 occasion as each language writes it` (`packages/templates/src/occasions.test.ts`), `an
 occasion's name in any language and its date find its templates`
-  (`packages/templates/src/search.multilingual.test.ts`).
+  (`packages/templates/src/search.multilingual.test.ts`), `regional templates and Midsummer
+celebrations are grouped by what they are made for` (`packages/templates/src/catalog.test.ts`).
 
 ## Uses
 

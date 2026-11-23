@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { occasionDateTerms, readOccasions } from '../scripts/occasion-names.mjs'
+import { occasionDateTerms, readOccasionNames, readOccasions } from '../scripts/occasion-names.mjs'
 
 interface Occasion {
   id: string
@@ -39,7 +39,7 @@ const valid = (mmdd: string) => {
 describe('occasions (template-semantics.md, Occasions)', () => {
   const rows = readOccasions() as Occasion[]
 
-  it('the occasion vocabulary has one occasion per calendar day and valid movable dates', () => {
+  it('the occasion vocabulary has a default for every calendar day and valid movable dates', () => {
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
     for (const r of rows) {
       expect(r.id, r.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
@@ -47,16 +47,19 @@ describe('occasions (template-semantics.md, Occasions)', () => {
       expect(r.en.trim(), r.id).not.toBe('')
       expect(r.zh.trim(), r.id).not.toBe('')
     }
-    const fixed = rows.filter((r) => r.date)
-    // 2024 is a leap year: every day of it, 29 February included, once
-    const days = new Set<string>()
+    // 2024 is a leap year: each day gets one default, including 29 February
+    const days: string[] = []
     for (let t = Date.UTC(2024, 0, 1); t < Date.UTC(2025, 0, 1); t += 86400000) {
       const d = new Date(t)
-      days.add(
+      days.push(
         `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
       )
     }
-    expect(fixed.map((r) => r.date).sort()).toEqual([...days].sort())
+    expect(rows.slice(0, days.length).map((r) => r.date)).toEqual(days)
+    for (const r of rows.slice(days.length).filter((r) => r.date)) {
+      expect(days, r.id).toContain(r.date)
+      expect(r.regions?.length, r.id).toBeGreaterThan(0)
+    }
     for (const r of rows.filter((r) => !r.date)) {
       expect(r.rule?.trim(), r.id).toBeTruthy()
       expect(Object.keys(r.dates ?? {}), r.id).toEqual(['2026', '2027', '2028', '2029', '2030'])
@@ -136,6 +139,33 @@ describe('occasions (template-semantics.md, Occasions)', () => {
     expect(rows.find((r) => r.id === 'mothers-day')?.regionDates).toEqual({ GB: 1, IE: 1 })
   })
 
+  const regional = {
+    tet: { regions: ['VN'] },
+    seollal: { regions: ['KR'] },
+    juneteenth: { regions: ['US'], date: '06-19' },
+    'cinco-de-mayo': { regions: ['MX', 'US'], date: '05-05' },
+    'bastille-day': { regions: ['FR'], date: '07-14' },
+    onam: { regions: ['IN'] },
+    yalda: { regions: ['IR'], date: '12-21' },
+  }
+
+  it('regional occasions have their dates, regions and names in every lexicon language', () => {
+    const names = readOccasionNames() as Record<string, Record<string, string[]>>
+    const languages = readdirSync(join(__dirname, '..', 'lexicon'))
+      .filter((file) => file.endsWith('.json') && file !== 'concepts.json')
+      .map((file) => file.slice(0, -5))
+    expect(Object.keys(names).sort()).toEqual([...languages, 'zh-TW'].sort())
+    for (const [id, expected] of Object.entries(regional)) {
+      expect(
+        rows.find((r) => r.id === id),
+        id,
+      ).toMatchObject(expected)
+      for (const [lang, table] of Object.entries(names)) {
+        expect(table[id]?.[0]?.trim(), `${id} ${lang}`).toBeTruthy()
+      }
+    }
+  })
+
   it('marks the humorous occasions, which may take a novelty style as their primary website', () => {
     expect(rows.filter((r) => 'humorous' in r && r.humorous !== true)).toEqual([])
     expect(
@@ -154,7 +184,7 @@ describe('occasions (template-semantics.md, Occasions)', () => {
     ])
   })
 
-  it('every occasion names its primary website, a website template that lists it', () => {
+  it('every occasion names its primary website, with related websites for the new regional occasions', () => {
     const dir = join(__dirname, '..')
     const primaries = JSON.parse(
       readFileSync(join(dir, 'occasions', 'primaries.json'), 'utf8'),
@@ -165,7 +195,8 @@ describe('occasions (template-semantics.md, Occasions)', () => {
       expect(existsSync(file), `${occasion}: ${id}`).toBe(true)
       const t = JSON.parse(readFileSync(file, 'utf8')) as { category: string; occasions?: string[] }
       expect(t.category, id).toBe('website')
-      expect(t.occasions, id).toContain(occasion)
+      if (Object.hasOwn(regional, occasion)) expect(t.occasions ?? [], id).not.toContain(occasion)
+      else expect(t.occasions, id).toContain(occasion)
     }
   })
 

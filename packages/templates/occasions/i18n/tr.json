@@ -399,5 +399,12 @@
 "makar-sankranti":["Makar Sankranti", "makara sankranti", "uttarayan", "uttarayan uçurtma festivali"],
 "enkutatash":["Enkutataş", "etiyopya yeni yılı", "enkutatash", "etiyopya yılbaşı"],
 "rare-disease-day":["Dünya Nadir Hastalıklar Günü", "nadir hastalıklar günü", "uluslararası nadir hastalıklar günü"],
-"programmers-day":["Dünya Yazılımcılar Günü", "programcılar günü", "programcı günü", "yazılımcı günü"]
+"programmers-day":["Dünya Yazılımcılar Günü", "programcılar günü", "programcı günü", "yazılımcı günü"],
+"tet":["Tết (Vietnam Ay Yeni Yılı)"],
+"seollal":["Seollal (Kore Ay Yeni Yılı)"],
+"juneteenth":["Juneteenth (Kölelikten Kurtuluş Günü)"],
+"cinco-de-mayo":["Cinco de Mayo"],
+"bastille-day":["Fransa Ulusal Bayramı (Bastille Günü)"],
+"onam":["Onam"],
+"yalda":["Yelda Gecesi"]
 }

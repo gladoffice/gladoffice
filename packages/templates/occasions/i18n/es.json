@@ -399,5 +399,12 @@
 "makar-sankranti":["Makar Sankranti", "Makara Sankranti", "Uttarayan", "festival de cometas de Uttarayan"],
 "enkutatash":["Enkutatash", "año nuevo etíope", "año nuevo de Etiopía"],
 "rare-disease-day":["Día Mundial de las Enfermedades Raras", "día internacional de las enfermedades raras", "día de las enfermedades poco frecuentes"],
-"programmers-day":["Día del Programador", "día de los programadores", "día de las personas programadoras"]
+"programmers-day":["Día del Programador", "día de los programadores", "día de las personas programadoras"],
+"tet":["Tết (Año Nuevo lunar vietnamita)"],
+"seollal":["Seollal (Año Nuevo lunar coreano)"],
+"juneteenth":["Juneteenth (Día de la Emancipación)"],
+"cinco-de-mayo":["Cinco de Mayo"],
+"bastille-day":["Fiesta Nacional de Francia (Día de la Bastilla)"],
+"onam":["Onam"],
+"yalda":["Noche de Yalda"]
 }
