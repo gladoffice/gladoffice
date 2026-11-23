@@ -823,7 +823,8 @@ pieces on first use and serves them offline without a request`, `serves the conv
 other files from the network first and from the cache offline`, `keeps OCR language
 files across releases and drops another release's OCR folder and converter modules`, `keeps Remove
 Background's files across releases and drops another release's folder`, `keeps speech files
-across releases and drops another release's folder`,
+across releases and drops another release's folder`, `stores nothing of a speech file whose
+request the page cancelled`,
     `never caches the host's fallback page in place of a converter piece`, `answers the
 converter's other files from the cache when the host answers with an error`, `never
 caches the host's fallback page in place of the converter frame`;

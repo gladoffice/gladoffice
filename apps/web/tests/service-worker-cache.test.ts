@@ -99,11 +99,14 @@ function worker(
    * what the worker answers for a GET of `path`, or undefined if it lets it through;
    * `settle` also waits for the work it keeps going after answering (cache writes)
    */
-  const respond = async (path: string, settle = true) => {
+  const respond = async (path: string, settle = true, signal?: AbortSignal) => {
     let answer: Promise<Response> | undefined
     let after: Promise<unknown> = Promise.resolve()
+    const request = new Request(new URL(path, SCOPE).href)
+    // the page's own signal: Node's Request follows one only weakly
+    if (signal) Object.defineProperty(request, 'signal', { value: signal })
     listeners.get('fetch')!({
-      request: new Request(new URL(path, SCOPE).href),
+      request,
       respondWith: (response: Promise<Response>) => (answer = response),
       waitUntil: (work: Promise<unknown>) => (after = work),
     })
@@ -680,6 +683,39 @@ describe('service worker across a release', () => {
         heavy: heavy({ tts: '' }),
       }).activate()
       expect(stores.get('gladoffice-tts')?.entries.size).toBe(0)
+    })
+
+    it('stores nothing of a speech file whose request the page cancelled', async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      stores.set('gladoffice-tts', readingCache())
+      // the host sends half the piece, then the rest once the test lets it
+      let rest = () => {}
+      next.network.mockImplementationOnce(async (_request, init?: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('the first half'))
+            init?.signal?.addEventListener('abort', () => controller.error(init.signal!.reason))
+            rest = () => {
+              if (init?.signal?.aborted) return
+              controller.enqueue(new TextEncoder().encode(' and the rest'))
+              controller.close()
+            }
+          },
+        })
+        return Object.defineProperty(new Response(body), 'type', { value: 'basic' })
+      })
+      const cancel = new AbortController()
+      const piece = `${SCOPE}${tts}model.onnx.0.gz`
+      const answer = next.respond(piece, true, cancel.signal)
+      await vi.waitFor(() => expect(next.network).toHaveBeenCalledOnce())
+      // Cancel: the page's request is aborted, and the worker's own request with it
+      cancel.abort(new DOMException('Cancelled', 'AbortError'))
+      rest()
+      await answer.catch(() => undefined)
+      expect(stores.get('gladoffice-tts')?.entries.size).toBe(0)
+      expect(next.messages).toEqual([])
     })
 
     it("answers the converter's other files from the cache when the host answers with an error", async () => {
