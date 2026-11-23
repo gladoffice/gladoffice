@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Comentar, comparar e medir",
-      "text": "A guia **Revisão** inclui realce, sublinhado, tachado, sublinhado ondulado, comentários fixados com respostas, caixas de texto, chamadas, formas, caneta, borracha e carimbos como Aprovado ou Confidencial. Você também pode criar carimbos a partir de imagens. **Comparar documentos** mostra quais páginas diferem entre dois PDFs. **Medir** calcula distâncias, perímetros e áreas em uma escala calibrada por você."
+      "text": "A guia **Revisão** permite realçar, sublinhar, tachar e aplicar sublinhado ondulado. Ela também oferece comentários fixados com respostas, caixas de texto, chamadas, formas, caneta, borracha e carimbos como Aprovado ou Confidencial. Você também pode criar um carimbo a partir de uma imagem. **Comparar documentos** mostra quais páginas diferem entre dois PDFs. Arquivo › Histórico de versões… › **Comparar com a versão atual** abre a comparação com uma versão anterior do mesmo PDF. **Medir** calcula distâncias, perímetros e áreas em uma escala calibrada por você."
     },
     {
       "glyph": "signature",

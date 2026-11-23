@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komen, perubahan dijejaki dan Banding",
-      "text": "Tambah komen dan balas, rekod suntingan dengan Jejak Perubahan, kemudian terima atau tolak satu demi satu atau serentak. Banding menunjukkan perbezaan dengan dokumen lain, perenggan demi perenggan."
+      "text": "Tambah komen dan balas, rekod suntingan dengan Jejak Perubahan, kemudian terima atau tolak perubahan itu satu demi satu atau serentak. Ciri perbandingan menunjukkan perbezaan antara dokumen ini dengan dokumen lain, perenggan demi perenggan, atau dengan versi dokumen ini yang disimpan sebelum ini. Untuk membandingkan dengan versi terdahulu, pilih versi itu dalam Fail › Sejarah versi… dan tekan **Bandingkan dengan versi semasa**."
     },
     {
       "glyph": "book-open",

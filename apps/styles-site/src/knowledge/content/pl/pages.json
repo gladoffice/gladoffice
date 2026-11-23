@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) otwiera menu **Polecenia**. Możesz w nim utworzyć nowy dokument dowolnego typu, konwertować pliki wsadowo, otwierać i zapisywać pliki oraz zmieniać kartę, motyw lub język. W aplikacjach Dokument i Arkusz kalkulacyjny Ctrl+K wstawia link, a w aplikacji Projekt otwiera jej własne polecenia."
           },
           {
+            "text": "W menu Plik każdego edytora znajdziesz polecenie **Historia wersji…**. Przy każdym zapisie kopia dokumentu trafia do tej przeglądarki lub aplikacji komputerowej. Zachowywanych jest 20 ostatnich zapisów każdego dokumentu, do 200 MiB łącznie. Wybierz wersję i naciśnij **Podgląd**, aby otworzyć ją w nowej karcie obok dokumentu. Polecenie **Przywróć** otworzy tę wersję ponownie w bieżącej karcie bez zapisywania, więc nic się nie zmieni, dopóki jej nie zapiszesz. W aplikacjach [Dokument](apps/doc) i [PDF](apps/pdf) polecenie **Porównaj z bieżącą wersją** pokazuje, co zmieniło się od tamtego zapisu."
+          },
+          {
             "text": "Edytory z listą skrótów (Dokument, Arkusz kalkulacyjny, Prezentacja, PDF, Projekt, Witryna i aplikacja, Wideo, Obraz, Grafika wektorowa SVG oraz Muzyka i nuty) mają przycisk **Skróty klawiszowe** na dolnym pasku tuż przed regulacją powiększenia. Podpowiedź wskazuje skrót do tej listy, jeśli jest dostępny: `?` lub Ctrl+/ (⌘/) w aplikacji Dokument."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Na ekranie o szerokości 650 px lub mniejszej przyciski na górnym pasku trafiają pod jeden przycisk **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Obsługa za pomocą klawiatury",
+        "list": [
+          {
+            "text": "Po naciśnięciu Tab na stronie najpierw trafisz na łącze **Przejdź do edytora** (na stronie głównej: **Przejdź do treści**). Łącze jest widoczne tylko wtedy, gdy ma fokus. Użyj go, aby pominąć górny pasek i przejść do przycisku **Plik** w otwartym edytorze."
+          },
+          {
+            "text": "F6 przenosi fokus z dowolnego miejsca w otwartym edytorze na jego kartę na górnym pasku, a z górnego paska z powrotem na przycisk **Plik** w edytorze. Jeśli przeglądarka przechwytuje F6, naciśnij Ctrl+F6. Ten skrót przydaje się tam, gdzie Tab ma inną funkcję: w dokumencie wstawia tabulator, w arkuszu kalkulacyjnym przechodzi do następnej komórki, a w edytorze kodu zwiększa wcięcie."
+          },
+          {
+            "text": "Za pomocą Tab i Shift+Tab przejdziesz przez wszystkie elementy sterujące w kolejności czytania: górny pasek, wiersz z menu Plik i pasek narzędzi lub wstążkę edytora, jego panele, dokument i pasek stanu. Z przycisku **Plik** skrót Shift+Tab przenosi z powrotem na górny pasek. Przyciski, które pojawiają się po najechaniu wskaźnikiem, np. Duplikuj, Ukryj i Usuń na miniaturze slajdu, pojawiają się również wtedy, gdy jeden z nich ma fokus. Na górnym pasku Delete zamyka kartę, która ma fokus."
+          },
+          {
+            "text": "Escape zamyka otwarte menu, panel wyskakujący lub okno dialogowe, zaczynając od elementu najbardziej zagnieżdżonego, i przywraca fokus elementowi, który je otworzył."
+          },
+          {
+            "text": "Karty wstążki w aplikacjach [Dokument](apps/doc) i [PDF](apps/pdf), karty inspektora w aplikacji [Grafika wektorowa SVG](apps/svg) oraz karty paneli w aplikacji [Muzyka i nuty](apps/music) tworzą w każdej grupie jeden punkt nawigacji klawiszem Tab. Strzałki Left i Right przełączają karty (w odwrotnym kierunku w językach pisanych od prawej do lewej). Home i End prowadzą do pierwszej i ostatniej karty, a Enter lub Space otwiera wybraną kartę."
+          },
+          {
+            "text": "Za pomocą klawiatury obsłużysz też wiersze, które zwykle klikasz: nazwę warstwy w aplikacji Grafika wektorowa SVG oraz tytuł zakładki lub komentarz w aplikacji PDF. Enter lub Space zaznacza element (zakładka przenosi na odpowiednią stronę), a F2 pozwala zmienić jego nazwę lub treść, tak jak dwukrotne kliknięcie."
+          }
+        ]
+      },
+      {
+        "h2": "AI z własnym agentem programistycznym",
+        "paragraphs": [
+          "W sekcji **Ustawienia AI** wybierz dostawcę **Lokalny agent (ACP)**, aby panel AI korzystał z agenta programistycznego zainstalowanego na twoim komputerze. Musisz się wcześniej do niego zalogować. Użycie jest rozliczane w ramach subskrypcji agenta, bez klucza API. GladOffice uruchamia agenta dopiero po naciśnięciu przycisku Wyślij. Agent edytuje otwarty dokument przez serwer MCP GladOffice. Każdą zmianę możesz cofnąć, a wszystkie prośby o uprawnienia pojawiają się w panelu."
+        ],
+        "list": [
+          {
+            "text": "Agenci lokalni są domyślnie wyłączeni. Włączasz ich w miejscu, którego strona internetowa nie może zmienić. W wersji internetowej otwórz ustawienia rozszerzenia GladOffice w przeglądarce (przycisk **Otwórz ustawienia rozszerzenia** w ustawieniach AI) i włącz opcję **Zezwalaj GladOffice na używanie lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik znajdziesz w ustawieniach AI, w sekcji **Agenci lokalni na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
+          },
+          {
+            "text": "Po włączeniu opcji pojawi się powiadomienie. Potwierdź je przyciskiem **Rozumiem**. Musisz ufać witrynie gladoffice.com, ponieważ jej kod może uruchamiać zaznaczonych agentów i odpowiadać na ich prośby o uprawnienia. Warunki dostawcy agenta muszą zezwalać na używanie subskrypcji w aplikacji innej firmy. Niektórzy dostawcy na to nie zezwalają. Nie można tu korzystać z subskrypcji Claude."
+          },
+          {
+            "text": "Na liście są Codex (przez adapter ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode i Kimi Code. W polu **Własny agent** możesz podać polecenie uruchamiające dowolnego innego agenta obsługującego ACP. Jeśli nie uda się znaleźć agenta, w ustawieniach AI zobaczysz polecenie instalacji i polecenie logowania, każde z przyciskiem **Kopiuj**."
+          },
+          {
+            "text": "W wersji internetowej lokalny agent wymaga rozszerzenia GladOffice do przeglądarki i łącznika. W aplikacji komputerowej wystarczy łącznik. W ustawieniach AI znajdziesz polecenie do jego konfiguracji: `npx gladoffice setup`. Aplikacja mobilna nie obsługuje lokalnych agentów."
+          },
+          {
+            "text": "Polecenia Sprawdź pisownię i Przetłumacz slajd na pasku narzędzi slajdu wysyłają zapytania bezpośrednio do dostawcy. Są więc ukryte, gdy dostawcą jest lokalny agent."
           }
         ]
       },

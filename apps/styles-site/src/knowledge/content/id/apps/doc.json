@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentar, pelacakan perubahan, dan Bandingkan",
-      "text": "Beri komentar dan balasan, catat pengeditan dengan Lacak Perubahan, lalu terima atau tolak satu per satu atau sekaligus. Bandingkan menunjukkan perbedaan dengan dokumen lain, paragraf demi paragraf."
+      "text": "Beri komentar dan balasan, catat suntingan dengan Lacak Perubahan, lalu terima atau tolak satu per satu atau sekaligus. Fitur Bandingkan menampilkan perbedaan dengan dokumen lain, paragraf demi paragraf, atau dengan versi terdahulu dari dokumen yang sama. Untuk membandingkan dengan versi terdahulu, pilih versi tersebut di File › Riwayat versi… lalu tekan **Bandingkan dengan versi saat ini**."
     },
     {
       "glyph": "book-open",

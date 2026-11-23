@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Commenter, comparer et mesurer",
-      "text": "L’onglet **Révision** permet de surligner, souligner, barrer ou souligner d’un trait ondulé. Il propose des commentaires épinglés avec réponses, des zones de texte, des légendes, des formes, un stylo, une gomme et des tampons comme Approuvé ou Confidentiel. Vous pouvez aussi créer un tampon à partir d’une image. **Comparer les documents** indique quelles pages de deux PDF diffèrent. **Mesurer** donne les distances, périmètres et aires à l’échelle que vous définissez."
+      "text": "Dans l’onglet **Révision**, vous pouvez surligner, souligner, barrer ou souligner d’un trait ondulé. Vous y trouverez aussi des commentaires épinglés avec leurs réponses, des zones de texte, des bulles, des formes, un stylo, une gomme et des tampons comme Approuvé ou Confidentiel. Vous pouvez créer votre propre tampon à partir d’une image. **Comparer les documents** indique quelles pages diffèrent entre deux PDF. Fichier › Historique des versions… › **Comparer à la version actuelle** lance cette comparaison avec une version antérieure du même PDF. **Mesurer** donne les distances, les périmètres et les aires à l’échelle que vous définissez."
     },
     {
       "glyph": "signature",

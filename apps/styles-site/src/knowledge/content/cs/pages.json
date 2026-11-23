@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) otevře nabídku **Příkazy**: nový dokument libovolného typu, dávkový převod, otevření, uložení, přepnutí karty, změna motivu a jazyka. V Dokumentu a Tabulce vloží Ctrl+K odkaz, v Návrhu otevře příkazy tohoto editoru."
           },
           {
+            "text": "V nabídce Soubor každého editoru najdete položku **Historie verzí…**. Při každém uložení zůstane v tomto prohlížeči nebo v desktopové aplikaci kopie dokumentu. Uchovává se posledních 20 uložení každého dokumentu, celkem nejvýše 200 MiB. Vyberte verzi a stisknutím tlačítka **Náhled** ji otevřete na nové kartě vedle dokumentu. Tlačítkem **Obnovit** ji znovu otevřete na aktuální kartě, zatím bez uložení. Nic se tedy nezmění, dokud ji neuložíte. V aplikacích [Dokument](apps/doc) a [PDF](apps/pdf) ukáže příkaz **Porovnat s aktuální verzí**, co se od daného uložení změnilo."
+          },
+          {
             "text": "Editory se seznamem zkratek (Dokument, Tabulka, Prezentace, PDF, Návrh, Web a aplikace, Video, Obrázek, Vektorový editor SVG a Hudba a noty) mají na spodní liště hned před ovládáním měřítka tlačítko **Klávesové zkratky**. Je-li k dispozici zkratka pro otevření seznamu, uvidíte ji v popisku: `?`, v aplikaci Dokument pak Ctrl+/ (⌘/)."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Na obrazovce široké 650 px nebo méně se tlačítka horní lišty skryjí pod jediné tlačítko **Nabídka**."
+          }
+        ]
+      },
+      {
+        "h2": "Ovládání pomocí klávesnice",
+        "list": [
+          {
+            "text": "Prvním prvkem, na který na stránce přejdete klávesou Tab, je odkaz **Přejít přímo do editoru** (na úvodní stránce **Přejít přímo na obsah**). Odkaz je vidět jen tehdy, když je na něm fokus. Jeho aktivací přeskočíte horní lištu a přejdete na tlačítko **Soubor** v otevřeném editoru."
+          },
+          {
+            "text": "Klávesou F6 přesunete fokus odkudkoli v otevřeném editoru na jeho kartu na horní liště a z horní lišty zpět na tlačítko **Soubor** v editoru. Pokud si prohlížeč vyhrazuje F6 pro sebe, stiskněte Ctrl+F6. Tuto zkratku využijete tam, kde má Tab jinou funkci: v dokumentu vloží tabulátor, v tabulce přejde na další buňku a v editoru kódu zvětší odsazení."
+          },
+          {
+            "text": "Klávesami Tab a Shift+Tab projdete všechny ovládací prvky v pořadí čtení: horní lištu, řádek s nabídkou Soubor a panel nástrojů nebo pás karet editoru, jeho panely, dokument a stavový řádek. Z tlačítka **Soubor** vás Shift+Tab vrátí na horní lištu. Tlačítka, která se zobrazí po najetí ukazatelem, například Duplikovat, Skrýt a Odstranit u miniatury snímku, se zobrazí i tehdy, když některé z nich získá fokus. Na horní liště klávesou Delete zavřete kartu, na které je fokus."
+          },
+          {
+            "text": "Escape zavře otevřenou nabídku, překryvný panel nebo dialogové okno, vždy nejdříve to nejhlouběji vnořené. Fokus se vrátí na prvek, kterým jste je otevřeli."
+          },
+          {
+            "text": "Karty pásu karet v aplikacích [Dokument](apps/doc) a [PDF](apps/pdf), karty inspektoru v aplikaci [Vektorová grafika SVG](apps/svg) a karty panelů v aplikaci [Hudba a noty](apps/music) tvoří v každé skupině jedinou zastávku pro Tab. Šipkami Left a Right přecházíte mezi kartami (v jazycích psaných zprava doleva obráceně). Home a End přejdou na první a poslední kartu, Enter nebo Space vybranou kartu otevře."
+          },
+          {
+            "text": "Z klávesnice můžete ovládat i řádky, na které obvykle klikáte: název vrstvy ve Vektorové grafice SVG a název záložky nebo komentář v aplikaci PDF. Klávesou Enter nebo Space položku vyberete (záložka vás přenese na příslušnou stránku). Pomocí F2 ji přejmenujete nebo upravíte stejně jako dvojitým kliknutím."
+          }
+        ]
+      },
+      {
+        "h2": "AI s vlastním programovacím agentem",
+        "paragraphs": [
+          "V části **Nastavení AI** propojí poskytovatel **Místní agent (ACP)** panel AI s programovacím agentem, kterého máte nainstalovaného na počítači a ke kterému jste přihlášeni. Používá se tak předplatné agenta namísto klíče API. GladOffice spustí agenta až po stisknutí tlačítka Odeslat. Agent upravuje otevřený dokument prostřednictvím serveru MCP sady GladOffice. Každou úpravu můžete vrátit zpět a případné žádosti agenta o oprávnění se zobrazí v panelu."
+        ],
+        "list": [
+          {
+            "text": "Místní agenti jsou vypnutí, dokud je nepovolíte v nastavení, které webová stránka nemůže změnit. Na webu otevřete nastavení rozšíření GladOffice v prohlížeči (v nastavení AI najdete tlačítko **Otevřít nastavení rozšíření**) a zapněte volbu **Povolit GladOffice používat místní agenty AI**. V desktopové aplikaci najdete stejný přepínač v nastavení AI pod položkou **Místní agenti v tomto počítači**. Potom zaškrtněte agenty, které smí GladOffice spouštět."
+          },
+          {
+            "text": "Po zapnutí se zobrazí upozornění, které potvrdíte tlačítkem **Rozumím**. Webu gladoffice.com musíte důvěřovat, protože jeho kód může spustit zaškrtnuté agenty a odpovídat na jejich žádosti o oprávnění. Podmínky poskytovatele agenta musí umožňovat použití vašeho předplatného v aplikaci třetí strany. Někteří poskytovatelé to nepovolují. Předplatné Claude zde nelze použít."
+          },
+          {
+            "text": "V seznamu jsou Codex (prostřednictvím adaptéru ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode a Kimi Code. Do pole **Vlastní agent** můžete zadat příkaz pro spuštění libovolného jiného agenta, který podporuje ACP. Pokud se agenta nepodaří najít, zobrazí se v nastavení AI příkaz k instalaci a příkaz k přihlášení, každý s tlačítkem **Kopírovat**."
+          },
+          {
+            "text": "Na webu potřebuje místní agent rozšíření GladOffice pro prohlížeč a konektor. Desktopové aplikaci stačí konektor. Příkaz k jeho nastavení najdete v nastavení AI: `npx gladoffice setup`. Mobilní aplikace místní agenty nepodporuje."
+          },
+          {
+            "text": "Příkazy Zkontrolovat pravopis a Přeložit snímek na panelu nástrojů snímku se obracejí přímo na poskytovatele. Pokud je poskytovatelem místní agent, jsou proto skryté."
           }
         ]
       },

@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) abre **Comandos**: crear un documento de cada tipo, convertir por lotes, abrir, guardar, cambiar de pestaña y elegir el tema o el idioma. En Documento y Hoja de cálculo, Ctrl+K inserta un enlace; en Diseño, abre los comandos propios de Diseño."
           },
           {
+            "text": "El menú Archivo de cada editor incluye **Historial de versiones…**. Cada vez que guardas, se conserva una copia del documento en este navegador o en la aplicación de escritorio: hasta 20 versiones por documento y 200 MiB en total. Elige una versión y pulsa **Vista previa** para abrirla en una pestaña nueva junto al documento, o **Restaurar** para volver a abrir la pestaña con esa versión sin guardar. Nada cambia hasta que la guardes. En las aplicaciones [Documento](apps/doc) y [PDF](apps/pdf), **Comparar con la versión actual** muestra qué ha cambiado desde entonces."
+          },
+          {
             "text": "Los editores con una lista de atajos (Documento, Hoja de cálculo, Presentación, PDF, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras) tienen un botón **Atajos de teclado** en la barra inferior, justo antes de los controles de zoom. La ayuda del botón indica la tecla que abre la lista, cuando la hay: `?`, o Ctrl+/ (⌘/) en Documento."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "En una pantalla de 650 px de ancho o menos, los botones de la barra superior se agrupan en un botón **Menú**."
+          }
+        ]
+      },
+      {
+        "h2": "Usar el teclado",
+        "list": [
+          {
+            "text": "Al pulsar Tab por primera vez en una página, llegas a **Saltar al editor** (en Inicio, **Saltar al contenido**). El enlace solo aparece cuando tiene el foco. Si lo activas, el foco salta la barra superior y pasa al botón **Archivo** del editor abierto."
+          },
+          {
+            "text": "F6 lleva el foco desde cualquier punto del editor abierto hasta su pestaña en la barra superior, y desde esa barra hasta el botón **Archivo** del editor. Si el navegador se reserva F6, pulsa Ctrl+F6. Usa este atajo donde Tab tiene otra función: insertar una tabulación en una página de documento, ir a la siguiente celda en una hoja de cálculo o aplicar sangría en el editor de código."
+          },
+          {
+            "text": "Con Tab y Shift+Tab recorres todos los controles en orden de lectura: la barra superior, la fila del menú Archivo y la barra de herramientas o cinta del editor, sus paneles, el documento y la barra de estado. Desde el botón **Archivo**, Shift+Tab vuelve a la barra superior. Los botones que aparecen al pasar el puntero, como Duplicar, Ocultar y Eliminar en la miniatura de una diapositiva, también aparecen cuando uno de ellos tiene el foco. En la barra superior, Delete cierra la pestaña que tiene el foco."
+          },
+          {
+            "text": "Escape cierra el menú, panel emergente o cuadro de diálogo abierto, empezando por el más interno, y devuelve el foco al control que lo abrió."
+          },
+          {
+            "text": "Las pestañas de la cinta de [Documento](apps/doc) y [PDF](apps/pdf), las del inspector de [Gráficos vectoriales SVG](apps/svg) y las de los paneles de [Música y partituras](apps/music) forman un único punto de parada de Tab en cada grupo. Las flechas Left y Right te llevan de una pestaña a otra (en sentido inverso en los idiomas que se escriben de derecha a izquierda). Home y End van a la primera y la última; Enter o Space abre la pestaña seleccionada."
+          },
+          {
+            "text": "También puedes usar el teclado en las filas en las que normalmente harías clic, como el nombre de una capa en Gráficos vectoriales SVG o el título de un marcador o un comentario en la aplicación PDF. Enter o Space selecciona el elemento (un marcador te lleva a su página). Con F2 puedes cambiarle el nombre o editarlo, igual que con un doble clic."
+          }
+        ]
+      },
+      {
+        "h2": "Usar la IA con tu propio agente de programación",
+        "paragraphs": [
+          "En **Ajustes de IA**, el proveedor **Agente local (ACP)** conecta el panel de IA con un agente de programación que hayas instalado en tu equipo y en el que hayas iniciado sesión. El uso se carga a la suscripción del agente, sin necesidad de una clave de API. GladOffice solo inicia el agente cuando pulsas Enviar. El agente edita el documento abierto mediante el servidor MCP de GladOffice. Puedes deshacer cada cambio y ver en el panel cualquier solicitud de permiso del agente."
+        ],
+        "list": [
+          {
+            "text": "Los agentes locales están desactivados hasta que los habilitas en unos ajustes que ninguna página web puede modificar. En la web, abre los ajustes de la extensión de GladOffice para el navegador (en Ajustes de IA tienes el botón **Abrir los ajustes de la extensión**) y activa **Permitir que GladOffice use agentes de IA locales**. En la aplicación de escritorio encontrarás el mismo interruptor en Ajustes de IA, bajo **Agentes locales en este equipo**. Luego marca los agentes que GladOffice puede iniciar."
+          },
+          {
+            "text": "Al activarlos, aparece un aviso que debes confirmar con **Entendido**. Debes confiar en gladoffice.com, ya que el código del sitio puede iniciar los agentes que marques y responder a sus solicitudes de permiso. Las condiciones del proveedor del agente deben permitir que una aplicación de terceros utilice tu suscripción. Algunos proveedores no lo permiten y las suscripciones de Claude no se pueden usar aquí."
+          },
+          {
+            "text": "La lista incluye Codex (mediante su adaptador ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode y Kimi Code. **Agente personalizado** admite la línea de comandos de cualquier otro agente compatible con ACP. Si no se encuentra un agente, Ajustes de IA muestra el comando de instalación y el de inicio de sesión, cada uno con un botón **Copiar**."
+          },
+          {
+            "text": "En la web, un agente local necesita la extensión de GladOffice para el navegador y el conector. En la aplicación de escritorio solo hace falta el conector. En Ajustes de IA verás el comando para configurarlo: `npx gladoffice setup`. La aplicación móvil no admite agentes locales."
+          },
+          {
+            "text": "Las opciones Revisar ortografía y Traducir diapositiva de la barra de herramientas de diapositivas consultan directamente a un proveedor, por lo que no aparecen cuando el proveedor seleccionado es un agente local."
           }
         ]
       },

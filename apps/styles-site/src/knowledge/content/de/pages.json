@@ -15,6 +15,9 @@
             "text": "Strg+K (⌘K) öffnet **Befehle**: Sie können eine neue Datei jedes Typs anlegen, Dateien stapelweise konvertieren, öffnen und speichern sowie Tab, Erscheinungsbild und Sprache wechseln. In den Apps Dokument und Tabelle fügt Strg+K einen Link ein. In Design öffnet das Kürzel die Befehle dieser App."
           },
           {
+            "text": "Im Menü Datei jedes Editors finden Sie **Versionsverlauf…**. Bei jedem Speichern bleibt eine Kopie des Dokuments in diesem Browser oder in der Desktop-App erhalten: bis zu 20 Speicherstände je Dokument und insgesamt bis zu 200 MiB. Wählen Sie eine Version und klicken Sie auf **Vorschau**, um sie in einem neuen Tab neben dem Dokument zu öffnen. Mit **Wiederherstellen** öffnen Sie die Version ungespeichert im bisherigen Tab. Erst wenn Sie speichern, ändert sich etwas. In den Apps [Dokument](apps/doc) und [PDF](apps/pdf) zeigt **Mit aktueller Version vergleichen**, was sich seit diesem Speicherstand geändert hat."
+          },
+          {
             "text": "In Editoren mit einer Liste der Tastenkürzel (Dokument, Tabelle, Präsentation, PDF, Design, Website & App, Video, Bild, SVG-Vektorgrafik und Musik & Noten) finden Sie die Schaltfläche **Tastenkürzel** in der unteren Leiste direkt vor den Zoomreglern. Der Tooltip nennt, sofern vorhanden, die Taste zum Öffnen der Liste: `?` oder in der Dokument-App Strg+/ (⌘/)."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Ist der Bildschirm 650 px breit oder schmaler, fasst die obere Leiste ihre Schaltflächen unter **Menü** zusammen."
+          }
+        ]
+      },
+      {
+        "h2": "Bedienung mit der Tastatur",
+        "list": [
+          {
+            "text": "Mit Tab erreichen Sie auf jeder Seite zuerst **Zum Editor springen** (auf der Startseite **Zum Inhalt springen**). Der Link erscheint nur, wenn er den Fokus hat. Er überspringt die obere Leiste und setzt den Fokus auf die Schaltfläche **Datei** des geöffneten Editors."
+          },
+          {
+            "text": "F6 setzt den Fokus von jeder Stelle im geöffneten Editor auf dessen Tab in der oberen Leiste und von dort zurück auf die Schaltfläche **Datei** des Editors. Wenn der Browser F6 selbst verwendet, drücken Sie Ctrl+F6. Das hilft dort, wo Tab eine eigene Funktion hat: Auf einer Dokumentseite fügt die Taste einen Tabulator ein, in einer Tabelle springt sie zur nächsten Zelle und im Code-Editor rückt sie den Code ein."
+          },
+          {
+            "text": "Mit Tab und Shift+Tab erreichen Sie alle Bedienelemente in Lesereihenfolge: die obere Leiste, die Menüzeile mit Datei und die Symbolleiste oder das Menüband des Editors, seine Bedienfelder, das Dokument und die Statusleiste. Von **Datei** führt Shift+Tab zurück zur oberen Leiste. Schaltflächen, die beim Überfahren mit der Maus erscheinen, werden auch dann eingeblendet, wenn eine davon den Fokus hat, etwa Duplizieren, Ausblenden und Löschen bei einer Folienminiatur. In der oberen Leiste schließt Delete den fokussierten Tab."
+          },
+          {
+            "text": "Escape schließt das offene Menü, Einblendfenster oder Dialogfeld, bei verschachtelten Elementen zuerst das innerste. Danach erhält das Bedienelement, das es geöffnet hat, wieder den Fokus."
+          },
+          {
+            "text": "Die Registerkarten im Menüband von [Dokument](apps/doc) und [PDF](apps/pdf), die Inspektor-Registerkarten von [SVG-Vektorgrafik](apps/svg) und die Bedienfeld-Registerkarten von [Musik und Noten](apps/music) bilden jeweils einen einzigen Tab-Stopp. Mit den Pfeiltasten Left und Right wechseln Sie die Registerkarte (bei Sprachen mit Schreibrichtung von rechts nach links umgekehrt). Home und End springen zur ersten und letzten Registerkarte, Enter oder Space öffnet sie."
+          },
+          {
+            "text": "Anklickbare Zeilen lassen sich auch per Tastatur bedienen, etwa ein Ebenenname in SVG-Vektorgrafik oder ein Lesezeichentitel oder Kommentar in der PDF-App. Enter oder Space wählt den Eintrag aus (ein Lesezeichen führt zu seiner Seite). Mit F2 können Sie ihn wie bei einem Doppelklick umbenennen oder bearbeiten."
+          }
+        ]
+      },
+      {
+        "h2": "KI mit Ihrem eigenen Programmieragenten nutzen",
+        "paragraphs": [
+          "Unter **KI-Einstellungen** können Sie mit dem Anbieter **Lokaler Agent (ACP)** das KI-Bedienfeld über einen Programmieragenten nutzen, den Sie auf Ihrem Computer installiert und bei dem Sie sich angemeldet haben. Die Nutzung läuft über das Abonnement des Agenten statt über einen API-Schlüssel. GladOffice startet ihn erst, wenn Sie auf Senden klicken. Der Agent bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice. Jede Änderung lässt sich rückgängig machen. Fordert der Agent eine Berechtigung an, erscheint die Anfrage im Bedienfeld."
+        ],
+        "list": [
+          {
+            "text": "Lokale Agenten sind zunächst ausgeschaltet. Sie aktivieren sie an einer Stelle, deren Einstellungen Webseiten nicht ändern können. Öffnen Sie im Web die Einstellungen der GladOffice-Browsererweiterung (unter KI-Einstellungen über **Erweiterungseinstellungen öffnen**) und aktivieren Sie **GladOffice die Nutzung lokaler KI-Agenten erlauben**. In der Desktop-App finden Sie denselben Schalter in den KI-Einstellungen unter **Lokale Agenten auf diesem Computer**. Wählen Sie anschließend die Agenten aus, die GladOffice starten darf."
+          },
+          {
+            "text": "Beim Aktivieren erscheint ein Hinweis, den Sie mit **Verstanden** bestätigen. Sie müssen gladoffice.com vertrauen, denn Code auf dieser Website kann die ausgewählten Agenten starten und ihre Berechtigungsanfragen beantworten. Die Bedingungen des Agentenanbieters müssen die Nutzung Ihres Abonnements durch eine Drittanbieter-App erlauben. Manche Anbieter lassen das nicht zu. Claude-Abonnements lassen sich hier nicht verwenden."
+          },
+          {
+            "text": "Die Liste enthält Codex (über seinen ACP-Adapter `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode und Kimi Code. Unter **Benutzerdefinierter Agent** können Sie die Befehlszeile eines anderen ACP-kompatiblen Agenten eingeben. Wird ein Agent nicht gefunden, zeigen die KI-Einstellungen den Installations- und den Anmeldebefehl an, jeweils mit der Schaltfläche **Kopieren**."
+          },
+          {
+            "text": "Im Web benötigt ein lokaler Agent die GladOffice-Browsererweiterung und den Konnektor, in der Desktop-App nur den Konnektor. In den KI-Einstellungen steht der Befehl zur Einrichtung: `npx gladoffice setup`. Die mobile App unterstützt keine lokalen Agenten."
+          },
+          {
+            "text": "Die Befehle „Rechtschreibung prüfen“ und „Folie übersetzen“ in der Folien-Symbolleiste wenden sich direkt an einen Anbieter. Sie sind daher ausgeblendet, solange ein lokaler Agent als Anbieter ausgewählt ist."
           }
         ]
       },

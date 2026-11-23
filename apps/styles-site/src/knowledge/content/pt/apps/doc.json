@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Comentários, controle de alterações e comparação",
-      "text": "Comente e responda, registre edições com Controlar Alterações e aceite-as ou rejeite-as uma a uma ou todas de uma vez. Comparar mostra as diferenças em relação a outro documento, parágrafo por parágrafo."
+      "text": "Adicione comentários e responda a eles. Registre as edições com Controlar Alterações e aceite ou rejeite as alterações uma a uma ou todas de uma vez. Comparar mostra as diferenças em relação a outro documento, parágrafo por parágrafo. Para comparar com uma versão anterior do mesmo documento, selecione-a em Arquivo › Histórico de versões… e clique em **Comparar com a versão atual**."
     },
     {
       "glyph": "book-open",
