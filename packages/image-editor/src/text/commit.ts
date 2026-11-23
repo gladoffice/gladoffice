@@ -4,11 +4,16 @@
 // committed. The editor's Text tool gives the box's place, text, font, size, bold and colour;
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
+import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import type { PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
 import { contentBox } from '../transform'
 import { hasEffects, textExtra } from './extra'
+import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
+import { baseStyle, largest, runsOf, type Run } from './runs'
+
+export { LINE } from './layout'
 
 type Box = [number, number, number, number]
 
@@ -38,11 +43,15 @@ export interface TextSpec {
   bold: boolean
   /** `#rrggbb` */
   color: string
+  italic?: boolean
+  underline?: boolean
+  /**
+   * the text's runs, each with its own style (Tools › Text: styles on selected characters);
+   * absent: one run of the whole `value` in the base style above (font … underline)
+   */
+  runs?: Run[]
   box: TextBox
 }
-
-/** the line height of the text box (its CSS `line-height`) */
-export const LINE = 1.25
 
 /**
  * How far below its line box's top CSS sets a line's baseline: half the leading plus the
@@ -51,51 +60,69 @@ export const LINE = 1.25
  */
 export function cssBaseline(c: CanvasRenderingContext2D, size: number): number {
   const m = c.measureText('') as Partial<TextMetrics> | undefined
-  const ascent = m?.fontBoundingBoxAscent ?? size * 0.8
-  const descent = m?.fontBoundingBoxDescent ?? size * 0.2
-  return (size * LINE - (ascent + descent)) / 2 + ascent
+  return aboveBaseline(size, m?.fontBoundingBoxAscent ?? size * 0.8, m?.fontBoundingBoxDescent ?? size * 0.2)
 }
-
-/** the CSS font of a text */
-const cssFont = (spec: Pick<TextSpec, 'bold' | 'size' | 'font'>): string =>
-  `${spec.bold ? 'bold ' : ''}${spec.size}px "${spec.font}"`
 
 /** the name a text gives its layer: its first line */
 const nameOf = (value: string): string => value.trim().split('\n')[0]!.slice(0, 32)
 
 /** the text drawn on a transparent picture of the document's size */
 async function render(doc: PictureDoc, spec: TextSpec): Promise<Pixels> {
-  const font = cssFont(spec)
-  try {
-    // a GladOffice font loads from our own font site first (docs/spec/fonts.md)
-    await (await import('@gladoffice/fonts')).ensureFont(spec.font, spec.bold ? 700 : 400, spec.value)
-    await document.fonts?.load(font, spec.value)
-  } catch {
-    // the font is drawn with what the device has
-  }
+  const runs = runsOf(spec)
+  await loadFonts(runs)
   const c = document.createElement('canvas')
   c.width = doc.width
   c.height = doc.height
   const c2d = c.getContext('2d', { willReadFrequently: true })!
-  c2d.font = font
+  c2d.font = cssFont(spec)
   const extra = textExtra(spec.box.extra)
   if (hasEffects(extra)) {
     // vertical text, stroke and shadow load only for a text that has them
-    ;(await import('./draw')).drawText(c2d, spec, extra, font)
+    ;(await import('./draw')).drawText(c2d, spec, runs, extra)
   } else {
-    c2d.fillStyle = spec.color
     c2d.textBaseline = 'alphabetic'
-    const top = cssBaseline(c2d, spec.size)
-    spec.value.split('\n').forEach((line, i) => c2d.fillText(line, spec.x, spec.y + top + i * spec.size * LINE))
+    for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c2d), baseStyle(spec)))
+      for (const p of line.pieces) {
+        c2d.font = cssFont(p.style)
+        c2d.fillStyle = p.style.color
+        c2d.fillText(p.text, p.x, p.baseline)
+        if (p.style.underline) {
+          const u = underline(p.style.size)
+          c2d.fillRect(p.x, p.baseline + u.offset, p.width, u.thickness)
+        }
+      }
   }
   return { width: doc.width, height: doc.height, data: c2d.getImageData(0, 0, doc.width, doc.height).data }
+}
+
+/** every run's font, weight and style loaded: a GladOffice font from our own font site first (docs/spec/fonts.md) */
+async function loadFonts(runs: readonly Run[]): Promise<void> {
+  const faces = new Map<string, { style: Run['style']; text: string }>()
+  for (const run of runs) {
+    const key = cssFont({ ...run.style, size: 16 })
+    const face = faces.get(key)
+    if (face) face.text += run.text
+    else faces.set(key, { style: run.style, text: run.text })
+  }
+  try {
+    const { ensureFont } = await import('@gladoffice/fonts')
+    await Promise.all(
+      [...faces].map(async ([key, { style, text }]) => {
+        await ensureFont(style.font, style.bold ? 700 : 400, text, style.italic)
+        await document.fonts?.load(key, text)
+      }),
+    )
+  } catch {
+    // the font is drawn with what the device has
+  }
 }
 
 /** the text's extent from its size alone, for a drawing that left no pixels to measure */
 function extent(spec: TextSpec): Box {
   const lines = spec.value.split('\n')
-  const long = Math.max(...lines.map((l) => [...l].length)) * spec.size * 0.6
-  const deep = lines.length * spec.size * 1.25
+  const size = largest(runsOf(spec), spec.size)
+  const long = Math.max(...lines.map((l) => [...l].length)) * size * 0.6
+  const deep = lines.length * size * 1.25
   return textExtra(spec.box.extra).vertical
     ? [spec.x - deep, spec.y, spec.x, spec.y + long]
     : [spec.x, spec.y, spec.x + long, spec.y + deep]
@@ -129,7 +156,13 @@ export function textBoxOf(layer: Layer): Box {
 export function textAt(layer: Layer): TextSpec {
   const [dx, dy] = moved(layer)
   const spec = layer.text!.spec
-  return { ...spec, x: spec.x + dx, y: spec.y + dy, box: { extra: { ...spec.box.extra }, css: spec.box.css } }
+  return {
+    ...spec,
+    x: spec.x + dx,
+    y: spec.y + dy,
+    ...(spec.runs ? { runs: runsOf(spec) } : {}),
+    box: { extra: { ...spec.box.extra }, css: spec.box.css },
+  }
 }
 
 /**
@@ -137,19 +170,55 @@ export function textAt(layer: Layer): TextSpec {
  * the old pixels, text and name. An empty text changes nothing.
  */
 export async function editText(ctx: ToolContext, layer: Layer, spec: TextSpec): Promise<void> {
-  const { doc } = ctx
   if (!spec.value.trim() || !layer.text) return
-  const pixels = await render(doc, spec)
-  const before = { text: layer.text, name: layer.name }
+  redraw(ctx, layer, spec, await render(ctx.doc, spec), 'editText')
+}
+
+/** the last layer restyle's step and when it ended (a run less than a second apart is one step) */
+let restyled: { time: number; step: Step | null; layer: Layer | null } = { time: -Infinity, step: null, layer: null }
+/** the newest restyle waiting while one is drawn (a slider drag sends many) */
+let queued: { ctx: ToolContext; layer: Layer; spec: TextSpec } | null = null
+let drawing: Promise<void> | null = null
+
+/**
+ * A text layer's characters restyled with no box open (Tools › Text: the options bar on a
+ * selected text layer): redrawn at once, one undo step (Text style) a change; changes less
+ * than a second apart, a slider drag among them, join one step, as nudges do. Resolves when
+ * the newest change is drawn.
+ */
+export function restyleText(ctx: ToolContext, layer: Layer, spec: TextSpec): Promise<void> {
+  queued = { ctx, layer, spec }
+  drawing ??= (async () => {
+    try {
+      while (queued) {
+        const job: { ctx: ToolContext; layer: Layer; spec: TextSpec } = queued
+        queued = null
+        if (!job.layer.text || !job.spec.value) continue
+        const pixels = await render(job.ctx.doc, job.spec)
+        const now = performance.now()
+        const join = restyled.layer === job.layer && now - restyled.time < 1000 ? restyled.step : null
+        restyled = { time: performance.now(), step: redraw(job.ctx, job.layer, job.spec, pixels, 'textStyle', join), layer: job.layer }
+      }
+    } finally {
+      drawing = null
+    }
+  })()
+  return drawing
+}
+
+/** the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still the last step) */
+function redraw(ctx: ToolContext, layer: Layer, spec: TextSpec, pixels: Pixels, label: 'editText' | 'textStyle', join: Step | null = null): Step | null {
+  const { doc } = ctx
+  const before = { text: layer.text!, name: layer.name }
   // a layer named after its text takes the new first line
   const after = { text: sourceOf(pixels, spec), name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name }
-  const edit = doc.begin('editText', layer)
+  const edit = doc.begin(label, layer)
   edit.touchAll()
   layer.pixels.data.set(pixels.data)
   Object.assign(layer, after)
   const tiles = edit.finish()
-  doc.record({
-    label: 'editText',
+  const step: Step = {
+    label,
     bytes: tiles?.bytes ?? 0,
     undo: () => {
       tiles?.undo()
@@ -159,5 +228,7 @@ export async function editText(ctx: ToolContext, layer: Layer, spec: TextSpec): 
       tiles?.redo()
       Object.assign(layer, after)
     },
-  })
+  }
+  // the doc joins a pixel edit to the last step (nudges); the text goes with the pixels
+  return doc.commitInto({ finish: () => step } as TileEdit, join)
 }
