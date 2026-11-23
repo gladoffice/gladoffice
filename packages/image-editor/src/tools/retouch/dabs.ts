@@ -13,6 +13,8 @@ type Box = [number, number, number, number]
 interface DabsContext {
   doc: { width: number; height: number; selection: Uint8Array | null }
   brush: { size: number; hardness: number; smoothing: number }
+  /** the view's zoom sets the smoothing string's length in picture pixels (none: 1, the agent's) */
+  view?: { zoom: number }
 }
 
 export class Dabs {
@@ -42,7 +44,7 @@ export class Dabs {
     this.width = doc.width
     this.height = doc.height
     this.coverage = new Uint8Array(doc.width * doc.height)
-    this.smoother = new Smoother(brush.smoothing / 100)
+    this.smoother = new Smoother(brush.smoothing / 100, ctx.view?.zoom)
     this.size = brush.size
     this.hard = Math.min(0.99, Math.max(0, hardness))
     this.mask = doc.selection
