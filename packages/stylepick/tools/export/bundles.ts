@@ -13,6 +13,7 @@ import { DATA } from '../../src/core/data'
 import { stylePrompt, type PromptExample } from '../../src/prompt'
 import { fontFolderUrl } from '../../src/prompt/style-prompt'
 import { designTokens, tokensCss, tokensJson } from '../../src/tokens'
+import { stylePicturesByStyle } from '../../src/picker/pictures.mjs'
 import { ROOT, readJson } from '../lib/data'
 import { promptData } from '../prompts/data'
 
@@ -35,25 +36,12 @@ const DEFAULT_OUT = join(ROOT, '..', '..', 'dist-style-bundles')
 export const BUNDLE_FILES = ['DESIGN.md', 'tokens.css', 'tokens.json', 'links.json'] as const
 export type BundleFile = (typeof BUNDLE_FILES)[number]
 
-/** the showcase themes a style page shows, in its order */
-const THEMES = ['still', 'scene', 'person']
-
 /** each style's showcase pictures (`stimuli/manifest.json`), in the style page's order */
 let pictureNames: Map<string, { theme: string; name: string }[]> | undefined
 function picturesOf(id: string) {
-  if (!pictureNames) {
-    pictureNames = new Map()
-    for (const s of readJson<{ id: string; style: string; theme: string }[]>(
-      'stimuli/manifest.json',
-    )) {
-      if (!THEMES.includes(s.theme)) continue
-      const list = pictureNames.get(s.style) ?? []
-      list.push({ theme: s.theme, name: `${s.id}.webp` })
-      pictureNames.set(s.style, list)
-    }
-    for (const list of pictureNames.values())
-      list.sort((a, b) => THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme))
-  }
+  pictureNames ??= stylePicturesByStyle(
+    readJson<Parameters<typeof stylePicturesByStyle>[0]>('stimuli/manifest.json'),
+  )
   return pictureNames.get(id) ?? []
 }
 

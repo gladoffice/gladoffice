@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../i18n'
-  import { roundPicture } from './pictures'
 
   /** The style picker's Not sure?: one round, two pictures */
   let {
@@ -38,7 +37,7 @@
         <span class="round-frame" style:aspect-ratio="3 / 2">
           <img
             crossorigin="anonymous"
-            src={thumb(roundPicture(round[side]))}
+            src={thumb(round[side])}
             alt=""
             class="round-picture"
             style:object-fit="contain"

@@ -1048,6 +1048,10 @@ written with the engine's (5.8.11), one pair per interface language (zh-TW gener
 - `browsePath(lang)` → `<hash>/picker/browse-<lang>.json` (≤ 80 KB gzip, checked for every language):
   styles with names, categories, facets and pictures; the category tree; the facet definitions;
   each item's options with names and suits. Packed without repeated keys; `browse` unpacks it.
+  A style's pictures are one digit (still and scene, those and a person picture, none yet) when
+  they are the plain `<id>--<theme>` ones on `img0`; a style whose pictures have other names
+  (`img2-<id>--still`, architecture.md, Pictures site → `img2`) adds a tenth field listing
+  them, comma-separated, so the picker never builds a picture name from a style id.
 - `styleNamesPath(lang)` → `<hash>/picker/style-names-<lang>.json` (≤ 32 KB gzip, checked):
   style id → name, the browse file's names alone, for a template preview's Style row
   (shell.md, Preview facts link to the gallery); generated with the rest, never in git.
@@ -1092,8 +1096,11 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
   toward the chosen style (0.6 on that axis, 0.2 on the rest); `result` ranks styles by distance to
   the estimate. Seeded: the same choices give the same rounds.
 - Picture names resolve through `pictureUrl(`${name}.webp`)`; cards use the thumbnail
-  (`{ thumb: true }`). The map is `stimuli/manifest.json`. It holds `still` and `scene` for
-  every style and `person` for 379 styles. `flags: ['crop-square-tight']`
+  (`{ thumb: true }`), and the duel shows each style's own still picture from its card. The map
+  is `stimuli/manifest.json`. It holds `still` and `scene` for
+  every style and `person` for 379 styles; a row's `site` (N ≥ 1) puts its picture on picture
+  site N as `img<N>-<id>.webp` (`stylePictureFile`, `@gladoffice/stylepick/picker/pictures`;
+  architecture.md, Pictures site → `img2`). `flags: ['crop-square-tight']`
   marks a person picture that is fine at 3:2 but not in a square or portrait slot. Style colours
   come from the still and scene pictures only.
 - Search indexing, favourites (tuned ones included) and recent belong to the app. A tuned

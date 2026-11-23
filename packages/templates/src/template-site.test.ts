@@ -299,13 +299,17 @@ it('img0 takes no new pictures, and every picture site stays under 20,000 files'
   ) as { assets: Record<string, { origin?: string; thumb?: unknown }> }
   const counts: number[] = []
   let img0Pictures = 0
+  let img0StylePictures = 0
   for (const [name, record] of Object.entries(manifest.assets)) {
     const site = pictureSite(name)
     counts[site] = (counts[site] ?? 1) + (record.thumb ? 2 : 1)
     if (site === 0 && record.origin !== 'stylepick') img0Pictures++
+    if (site === 0 && record.origin === 'stylepick') img0StylePictures++
   }
-  // img0 was closed on 2026-11-19 at 14,386 pictures besides the style pictures; it may shrink
+  // img0 was closed on 2026-11-19 at 14,386 pictures besides the style pictures, and to style
+  // pictures on 2026-11-22 at 2,610 (they go to the open site since); it may shrink
   expect(img0Pictures).toBeLessThanOrEqual(14_386)
+  expect(img0StylePictures).toBeLessThanOrEqual(2_610)
   counts.forEach((count, site) => {
     expect(count, `img${site}`).toBeLessThanOrEqual(20_000)
     if (count >= 18_000 && site >= NEW_PICTURE_SITE)

@@ -39,7 +39,7 @@ export interface StyleCard {
   /** `<level-1>/<level-2>` */
   category: string
   facets: StyleFacets
-  /** `<id>--still`, `<id>--scene`, and `<id>--person` when there is one */
+  /** `<id>--still`, `<id>--scene`, and `<id>--person` when there is one (`img<N>-` in front on picture site N) */
   pictures: string[]
 }
 
@@ -73,7 +73,7 @@ export interface StyleChoice {
 
 /** a "Not sure?" session (stylepick.md §7.1) */
 export interface StyleSession {
-  /** two pictures (`<style>--still`) to choose between, and the temperament axis asked */
+  /** two styles' still pictures (`<style>--still`, on any picture site) to choose between, and the temperament axis asked */
   round(): { a: string; b: string; axis: StyleAxis }
   choose(side: 'a' | 'b'): void
   done(): boolean

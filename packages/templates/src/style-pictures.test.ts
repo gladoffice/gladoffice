@@ -17,7 +17,9 @@ import { loadAssets } from '../scripts/assets-core.mjs'
 import { loadCatalog } from '../scripts/validate-core.mjs'
 import { pictureFitsSlot, SQUARE_TIGHT_MIN_ASPECT } from '../scripts/picture-library.mjs'
 import { checkStylePictures, stimuliNotImported } from '../scripts/style-pictures-core.mjs'
-import { importStylePictures } from '../tools/images/import-style-pictures.mjs'
+import { importStylePictures, stylePictureRecord } from '../tools/images/import-style-pictures.mjs'
+import { NEW_PICTURE_SITE } from '../scripts/picture-sites.mjs'
+import { stylePictureFile } from '@gladoffice/stylepick/picker/pictures'
 
 /** A WebP file (VP8X header) of `width`×`height`, padded to `bytes`. */
 function webp(width: number, height: number, bytes = 64, seed = 0): Buffer {
@@ -120,15 +122,15 @@ describe('import-style-pictures', () => {
     rows.push({ ...rows[0]!, id: 'ink-wash--scene', theme: 'scene', status: 'needs-human' })
     const report = importStylePictures({ rows, folders: [from], sources, root: assets, styles })
     expect(report.added).toEqual([
-      'geo-abstract--scene.webp',
-      'ink-wash--still.webp',
-      'photo-editorial--person.webp',
+      'img2-geo-abstract--scene.webp',
+      'img2-ink-wash--still.webp',
+      'img2-photo-editorial--person.webp',
     ])
     expect(report).toMatchObject({ updated: [], unchanged: 0, skipped: 1, copied: 7, kept: [] })
     const manifest = JSON.parse(read(join(assets, 'manifest.json'))).assets
     // earlier records stay first; new ones follow in name order
     expect(Object.keys(manifest)).toEqual(['zz-template.webp', ...report.added])
-    expect(manifest['photo-editorial--person.webp']).toEqual({
+    expect(manifest['img2-photo-editorial--person.webp']).toEqual({
       kind: 'photo',
       method: 'native',
       generator: 'Dot: image_gen; model not reported',
@@ -147,20 +149,20 @@ describe('import-style-pictures', () => {
       sha256: rows[1]!.sha256,
       thumb: { width: 600, height: 400, bytes: 100 },
     })
-    expect(manifest['ink-wash--still.webp']).toMatchObject({
+    expect(manifest['img2-ink-wash--still.webp']).toMatchObject({
       kind: 'illustration',
       author: 'Codex (byeskills)',
       subject: 'still-life',
     })
-    expect(manifest['ink-wash--still.webp'].flags).toBeUndefined()
-    expect(manifest['geo-abstract--scene.webp']).toMatchObject({
+    expect(manifest['img2-ink-wash--still.webp'].flags).toBeUndefined()
+    expect(manifest['img2-geo-abstract--scene.webp']).toMatchObject({
       method: 'code',
       source: 'src/geo-abstract--scene.svg',
       subject: 'landscape',
     })
     expect(readdirSync(join(assets, 'img', 'thumb')).sort()).toEqual(report.added)
     expect(existsSync(join(assets, 'src', 'geo-abstract--scene.svg'))).toBe(true)
-    expect(existsSync(join(assets, 'img', 'ink-wash--scene.webp'))).toBe(false)
+    expect(existsSync(join(assets, 'img', 'img2-ink-wash--scene.webp'))).toBe(false)
     expect(checkStylePictures(new Set(styles.keys()), loadAssets(assets))).toEqual([])
   })
 
@@ -179,16 +181,16 @@ describe('import-style-pictures', () => {
     const grown = [...rows, addRow(from, sources, 'photo-editorial--still')]
     let report = importStylePictures({ rows: grown, folders: [from], root: assets, styles })
     expect(report).toMatchObject({ unchanged: 1, copied: 4 })
-    expect(report.added).toEqual(['ink-wash--scene.webp', 'photo-editorial--still.webp'])
+    expect(report.added).toEqual(['img2-ink-wash--scene.webp', 'img2-photo-editorial--still.webp'])
     expect(Object.keys(JSON.parse(read(join(assets, 'manifest.json'))).assets)).toEqual([
       'zz-template.webp',
-      'ink-wash--still.webp',
-      'ink-wash--scene.webp',
-      'photo-editorial--still.webp',
+      'img2-ink-wash--still.webp',
+      'img2-ink-wash--scene.webp',
+      'img2-photo-editorial--still.webp',
     ])
     report = importStylePictures({ rows: grown.slice(1), folders: [from], root: assets, styles })
-    expect(report.kept).toEqual(['ink-wash--still.webp'])
-    expect(existsSync(join(assets, 'img', 'ink-wash--still.webp'))).toBe(true)
+    expect(report.kept).toEqual(['img2-ink-wash--still.webp'])
+    expect(existsSync(join(assets, 'img', 'img2-ink-wash--still.webp'))).toBe(true)
   })
 
   it('re-imports a picture whose hash changed', () => {
@@ -196,8 +198,8 @@ describe('import-style-pictures', () => {
     importStylePictures({ rows, folders: [from], root: assets, styles })
     const [row] = [addRow(from, sources, 'ink-wash--still', 7)]
     const report = importStylePictures({ rows: [row!], folders: [from], root: assets, styles })
-    expect(report).toMatchObject({ updated: ['ink-wash--still.webp'], copied: 1 })
-    expect(sha(readFileSync(join(assets, 'img', 'ink-wash--still.webp')))).toBe(row!.sha256)
+    expect(report).toMatchObject({ updated: ['img2-ink-wash--still.webp'], copied: 1 })
+    expect(sha(readFileSync(join(assets, 'img', 'img2-ink-wash--still.webp')))).toBe(row!.sha256)
     expect(
       stimuliNotImported([row!], JSON.parse(read(join(assets, 'manifest.json'))).assets),
     ).toEqual([])
@@ -238,6 +240,37 @@ describe('import-style-pictures', () => {
       ).toThrow(/id must be|unknown style|unknown flag|not found/)
   })
 
+  it("a new style's pictures go to the open picture site and the row says so", () => {
+    const { assets, from, sources, rows } = fixture(['ink-wash--scene'])
+    // a picture imported before 2026-11-22: on img0, its row without `site`; it keeps its name
+    const manifest = JSON.parse(read(join(assets, 'manifest.json')))
+    manifest.assets['ink-wash--scene.webp'] = stylePictureRecord(rows[0], 'east-asian', {
+      width: 600,
+      height: 400,
+      bytes: 100,
+    })
+    writeFileSync(join(assets, 'manifest.json'), JSON.stringify(manifest))
+    const fresh = [
+      addRow(from, sources, 'ink-wash--scene', 3),
+      addRow(from, sources, 'photo-editorial--still'),
+    ]
+    const report = importStylePictures({ rows: fresh, folders: [from], root: assets, styles })
+    expect(report.sited).toEqual(['photo-editorial--still'])
+    expect(fresh.map((row) => row.site)).toEqual([undefined, NEW_PICTURE_SITE])
+    expect(report.updated).toEqual(['ink-wash--scene.webp'])
+    expect(report.added).toEqual(['img2-photo-editorial--still.webp'])
+    expect(existsSync(join(assets, 'img', 'img2-photo-editorial--still.webp'))).toBe(true)
+    expect(existsSync(join(assets, 'img', 'thumb', 'img2-photo-editorial--still.webp'))).toBe(true)
+    expect(
+      stimuliNotImported(fresh, JSON.parse(read(join(assets, 'manifest.json'))).assets),
+    ).toEqual([])
+    // a row named for a closed site may not add a picture there
+    const closed = { ...addRow(from, sources, 'geo-abstract--still'), site: 1 }
+    expect(() =>
+      importStylePictures({ rows: [closed], folders: [from], sources, root: assets, styles }),
+    ).toThrow(/geo-abstract--still: .*picture site 1 is closed/)
+  })
+
   it('never overwrites a picture of another origin', () => {
     const { assets, from, rows } = fixture(['ink-wash--still'])
     const manifest = JSON.parse(read(join(assets, 'manifest.json')))
@@ -255,14 +288,14 @@ describe('style picture validation', () => {
     importStylePictures({ rows, folders: [from], root: assets, styles })
     const path = join(assets, 'manifest.json')
     const manifest = JSON.parse(read(path))
-    const still = manifest.assets['ink-wash--still.webp']
+    const still = manifest.assets['img2-ink-wash--still.webp']
     still.subject = 'landscape'
     still.flags = ['tight']
     still.license = ''
-    manifest.assets['photo-editorial--person.webp'].thumb.bytes = 5
+    manifest.assets['img2-photo-editorial--person.webp'].thumb.bytes = 5
     writeFileSync(path, JSON.stringify(manifest))
     writeFileSync(join(assets, 'img', 'thumb', 'stray.webp'), webp(600, 400))
-    writeFileSync(join(assets, 'img', 'thumb', 'photo-editorial--person.webp'), webp(600, 600))
+    writeFileSync(join(assets, 'img', 'thumb', 'img2-photo-editorial--person.webp'), webp(600, 600))
     const errors = checkStylePictures(new Set(['ink-wash']), loadAssets(assets)).join('\n')
     expect(errors).toMatch(/ink-wash--still.webp": license required/)
     expect(errors).toMatch(/subject must be "still-life"/)
@@ -271,6 +304,18 @@ describe('style picture validation', () => {
     expect(errors).toMatch(/thumbnail is 600×600, recorded 600×400/)
     expect(errors).toMatch(/thumbnail bytes 64 ≠ recorded 5/)
     expect(errors).toMatch(/"thumb\/stray.webp" has no picture record/)
+  })
+
+  it('validates a style picture on another picture site', () => {
+    const { assets, from, sources, rows } = fixture(['ink-wash--still'])
+    importStylePictures({ rows, folders: [from], sources, root: assets, styles })
+    const loaded = loadAssets(assets)
+    expect(Object.keys(loaded.manifest)).toContain('img2-ink-wash--still.webp')
+    expect(checkStylePictures(new Set(styles.keys()), loaded)).toEqual([])
+    loaded.manifest['img2-ink-wash--still.webp']!.styles = ['photo-editorial']
+    expect(checkStylePictures(new Set(styles.keys()), loaded).join('\n')).toMatch(
+      /styles must be \["ink-wash"\]/,
+    )
   })
 
   it('every style picture is valid', () => {
@@ -284,6 +329,6 @@ describe('style picture validation', () => {
     const { manifest, files } = loadAssets()
     expect(rows.length).toBeGreaterThan(2000)
     expect(stimuliNotImported(rows, manifest)).toEqual([])
-    for (const row of rows) expect(files.has(`${row.id}.webp`), row.id).toBe(true)
+    for (const row of rows) expect(files.has(stylePictureFile(row)), row.id).toBe(true)
   })
 })

@@ -16,6 +16,7 @@
     "./picker/brief": "./src/picker/brief.ts",
     "./picker/browse": "./src/picker/browse.ts",
     "./picker/pack": "./src/picker/pack.ts",
+    "./picker/pictures": "./src/picker/pictures.mjs",
     "./core/i18n": "./src/core/i18n.ts",
     "./tools/picker/data": "./tools/picker/data.ts",
     "./tools/prompts/data": "./tools/prompts/data.ts",
