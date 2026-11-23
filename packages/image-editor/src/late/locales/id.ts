@@ -26,5 +26,5 @@ export default {
     'Hapus objek atau noda pada gambar dengan model AI. Model diunduh saat pertama kali digunakan (sekitar 14 MB).',
   aiFillHintInApp: 'Hapus objek atau noda pada gambar dengan model AI.',
   searchCommands: 'Cari perintah',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Beralih antara bilah atas dan editor',
 } satisfies Record<keyof typeof en, string>

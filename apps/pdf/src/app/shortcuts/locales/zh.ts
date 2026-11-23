@@ -26,5 +26,5 @@ export default {
   scDeleteText: '删除所选文字或图片',
   scLeave: '取消选择或退出文字编辑',
   scSearchCommands: '搜索命令',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: '在顶栏与编辑器之间切换焦点',
 } satisfies Record<keyof typeof en, string>;

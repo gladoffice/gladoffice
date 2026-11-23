@@ -66,48 +66,48 @@
     "message": "Без названия"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "Настройки GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "Локальные ИИ-агенты"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "Разрешить GladOffice использовать локальных ИИ-агентов"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "Если включить эту функцию, страницы GladOffice смогут запускать на этом компьютере ИИ-агентов, которых вы отметите ниже. Эти агенты будут использовать ваш аккаунт и подписку, чтобы редактировать ваши документы."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "Вы должны доверять сайту gladoffice.com. Код, выполняемый на этом сайте, может запускать отмеченных вами агентов и отвечать от вашего имени, когда они запрашивают разрешения."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "Прежде чем использовать агента, проверьте, допускают ли условия его поставщика такое использование вашей подписки сторонним приложением. Некоторые поставщики запрещают это. Например, подписки на Claude от Anthropic здесь использовать нельзя."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "Вы несёте ответственность за последствия нарушения условий поставщика. Это может привести, например, к ограничению доступа к аккаунту или его закрытию."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "Отключайте эту функцию, когда она вам не нужна."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "Я понимаю"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "Агенты, которых GladOffice может запускать"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "Свой агент"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "Командная строка"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "При использовании агента здесь действуют условия его поставщика."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "Сохранено. GladOffice может запускать отмеченных агентов."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "Сохранено. GladOffice не может запустить ни одного агента."
   }
 }

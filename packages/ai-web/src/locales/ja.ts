@@ -180,26 +180,27 @@ export default {
   acpProblem_refused: 'エージェントがリクエストを受け付けませんでした。',
   acpProblem_protocol: 'エージェントから、GladOfficeが読み取れない回答が返されました。',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'ローカルエージェントの利用がオフになっているか、このエージェントにチェックが入っていません。GladOffice拡張機能の設定で、利用をオンにしてこのエージェントにチェックを入れてください。',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'ローカルエージェントの利用がオフになっているか、このエージェントにチェックが入っていません。AI設定の「このコンピューターのローカルエージェント」で、利用をオンにしてこのエージェントにチェックを入れてください。',
+  acpOff: 'GladOffice拡張機能の設定で、この機能をオンにしてください。',
+  acpOffDesktop:
+    '下の「このコンピューターのローカルエージェント」で、この機能をオンにしてください。',
+  acpNoneTicked: 'GladOffice拡張機能の設定で、エージェントにチェックを入れてください。',
+  acpNoneTickedDesktop: '下の一覧でエージェントにチェックを入れてください。',
+  acpOpenSettings: '拡張機能の設定を開く',
+  acpLocalTitle: 'このコンピューターのローカルエージェント',
+  acpSwitch: 'GladOfficeによるローカルAIエージェントの利用を許可',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'オンにすると、GladOfficeのページは、下の一覧でチェックを入れたAIエージェントをこのコンピューターで起動できます。エージェントは、お使いのアカウントとサブスクリプションで文書を編集します。',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'gladoffice.comを信頼していることが前提です。このサイトで動くコードは、チェックを入れたエージェントを起動できます。エージェントが権限を求めると、あなたに代わって応答することもできます。',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'エージェントを使う前に、このようにサードパーティーのアプリでサブスクリプションを使うことが、プロバイダーの利用規約で認められているか確認してください。この使い方を禁止しているプロバイダーもあります。たとえば、AnthropicのClaudeサブスクリプションはここでは使えません。',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'プロバイダーの利用規約に違反した場合、アカウントの制限や閉鎖など、その結果はご自身の責任となります。',
+  acpNoticeTurnOff: '不要なときは、この機能をオフにしてください。',
+  acpUnderstand: '内容を理解しました',
+  acpAllowed: 'GladOfficeに起動を許可するエージェント',
+  acpSaveFailed: '設定を保存できませんでした。',
 } satisfies AiPanelStrings

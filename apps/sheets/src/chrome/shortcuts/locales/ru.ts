@@ -58,5 +58,5 @@ export default {
   scNote: 'Примечание',
   scSheet: 'Новый лист',
   scCommandSearch: 'Поиск команд',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'Переключиться между верхней панелью и редактором',
 } satisfies Record<keyof typeof en, string>

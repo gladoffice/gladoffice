@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'Usuń zaznaczony tekst lub obraz',
   scLeave: 'Anuluj zaznaczenie lub zakończ edycję tekstu',
   scSearchCommands: 'Szukaj poleceń',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'Przełącz się między górnym paskiem a edytorem',
 } satisfies Record<keyof typeof en, string>;

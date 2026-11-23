@@ -177,26 +177,26 @@ export default {
   acpProblem_refused: '에이전트가 요청을 거부했습니다.',
   acpProblem_protocol: '에이전트가 GladOffice에서 읽을 수 없는 답변을 보냈습니다.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    '로컬 에이전트 기능이 꺼져 있거나 이 에이전트가 선택되어 있지 않습니다. GladOffice 확장 프로그램 설정에서 이 기능을 켜고 해당 에이전트를 선택하세요.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    '로컬 에이전트 기능이 꺼져 있거나 이 에이전트가 선택되어 있지 않습니다. AI 설정의 “이 컴퓨터의 로컬 에이전트”에서 이 기능을 켜고 해당 에이전트를 선택하세요.',
+  acpOff: 'GladOffice 확장 프로그램 설정에서 이 기능을 켜세요.',
+  acpOffDesktop: '아래 “이 컴퓨터의 로컬 에이전트”에서 이 기능을 켜세요.',
+  acpNoneTicked: 'GladOffice 확장 프로그램 설정에서 에이전트를 선택하세요.',
+  acpNoneTickedDesktop: '아래 목록에서 에이전트를 선택하세요.',
+  acpOpenSettings: '확장 프로그램 설정 열기',
+  acpLocalTitle: '이 컴퓨터의 로컬 에이전트',
+  acpSwitch: 'GladOffice에서 로컬 AI 에이전트 사용 허용',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    '이 기능을 켜면 GladOffice 페이지가 아래 목록에서 선택한 AI 에이전트를 이 컴퓨터에서 시작할 수 있습니다. 에이전트는 사용자의 계정과 구독을 이용해 문서를 편집합니다.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'gladoffice.com을 신뢰해야 합니다. 이 사이트에서 실행되는 코드는 선택한 에이전트를 시작하고 사용자를 대신해 에이전트의 권한 요청에 응답할 수 있습니다.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    '에이전트를 사용하기 전에 제공업체의 이용 약관에서 타사 앱이 구독을 이런 방식으로 사용할 수 있는지 확인하세요. 일부 제공업체는 이를 금지합니다. 예를 들어 Anthropic의 Claude 구독은 여기에서 사용할 수 없습니다.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    '제공업체의 이용 약관을 위반해 계정이 제한되거나 폐쇄되는 등의 결과가 발생하면 그 책임은 사용자 본인에게 있습니다.',
+  acpNoticeTurnOff: '필요하지 않을 때는 이 기능을 끄세요.',
+  acpUnderstand: '이해했습니다',
+  acpAllowed: 'GladOffice에서 시작할 수 있는 에이전트',
+  acpSaveFailed: '설정을 저장할 수 없습니다.',
 } satisfies AiPanelStrings

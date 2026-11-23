@@ -66,48 +66,48 @@
     "message": "無題"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "GladOffice Bridgeの設定"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "ローカルAIエージェント"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "GladOfficeによるローカルAIエージェントの利用を許可"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "オンにすると、GladOfficeのページは、下の一覧でチェックを入れたAIエージェントをこのコンピューターで起動できます。エージェントは、お使いのアカウントとサブスクリプションで文書を編集します。"
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "gladoffice.comを信頼していることが前提です。このサイトで動くコードは、チェックを入れたエージェントを起動できます。エージェントが権限を求めると、あなたに代わって応答することもできます。"
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "エージェントを使う前に、このようにサードパーティーのアプリでサブスクリプションを使うことが、プロバイダーの利用規約で認められているか確認してください。この使い方を禁止しているプロバイダーもあります。たとえば、AnthropicのClaudeサブスクリプションはここでは使えません。"
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "プロバイダーの利用規約に違反した場合、アカウントの制限や閉鎖など、その結果はご自身の責任となります。"
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "不要なときは、この機能をオフにしてください。"
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "内容を理解しました"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "GladOfficeに起動を許可するエージェント"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "カスタムエージェント"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "コマンドライン"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "ここでの利用には、エージェントの提供元の利用規約が適用されます。"
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "保存しました。GladOfficeはチェックを入れたエージェントを起動できます。"
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "保存しました。GladOfficeはどのエージェントも起動できません。"
   }
 }

@@ -178,26 +178,26 @@ export default {
   acpProblem_refused: 'Agen menolak permintaan.',
   acpProblem_protocol: 'Agen mengirim jawaban yang tidak dapat dibaca GladOffice.',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    'Fitur agen lokal nonaktif atau agen ini belum dicentang. Aktifkan di pengaturan ekstensi GladOffice.',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    'Fitur agen lokal nonaktif atau agen ini belum dicentang. Aktifkan di Pengaturan AI, pada bagian “Agen lokal di komputer ini”.',
+  acpOff: 'Aktifkan opsi ini di pengaturan ekstensi GladOffice.',
+  acpOffDesktop: 'Aktifkan opsi ini pada bagian “Agen lokal di komputer ini” di bawah.',
+  acpNoneTicked: 'Centang agen di pengaturan ekstensi GladOffice.',
+  acpNoneTickedDesktop: 'Centang agen di bawah.',
+  acpOpenSettings: 'Buka pengaturan ekstensi',
+  acpLocalTitle: 'Agen lokal di komputer ini',
+  acpSwitch: 'Izinkan GladOffice menggunakan agen AI lokal',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    'Jika opsi ini aktif, halaman GladOffice dapat menjalankan agen AI di komputer ini sesuai pilihan Anda di bawah. Agen tersebut menggunakan akun dan langganan Anda untuk mengedit dokumen Anda.',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    'Anda harus memercayai gladoffice.com karena kode yang berjalan di situs tersebut dapat menjalankan agen yang Anda centang dan menanggapi permintaan izin dari agen tersebut atas nama Anda.',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
+    'Sebelum memakai agen, periksa apakah ketentuan penyedianya mengizinkan aplikasi pihak ketiga menggunakan langganan Anda dengan cara ini. Sebagian penyedia melarangnya. Misalnya, langganan Claude dari Anthropic tidak dapat digunakan di sini.',
   acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    'Anda bertanggung jawab atas konsekuensi pelanggaran ketentuan penyedia, misalnya jika akun Anda dibatasi atau ditutup.',
+  acpNoticeTurnOff: 'Nonaktifkan opsi ini saat tidak diperlukan.',
+  acpUnderstand: 'Saya mengerti',
+  acpAllowed: 'Agen yang boleh dijalankan oleh GladOffice',
+  acpSaveFailed: 'Pengaturan gagal disimpan.',
 } satisfies AiPanelStrings

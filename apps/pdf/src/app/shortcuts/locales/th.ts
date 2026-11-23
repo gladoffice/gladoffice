@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'ลบข้อความหรือรูปภาพที่เลือก',
   scLeave: 'ยกเลิกการเลือกหรือออกจากโหมดแก้ไขข้อความ',
   scSearchCommands: 'ค้นหาคำสั่ง',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
 } satisfies Record<keyof typeof en, string>;

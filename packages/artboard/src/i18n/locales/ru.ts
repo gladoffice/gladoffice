@@ -2958,5 +2958,5 @@ export default {
   Toolbar: 'Панель инструментов',
   'Status bar': 'Строка состояния',
   'Side panel': 'Боковая панель',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': 'Переключиться между верхней панелью и редактором',
 } satisfies Record<MessageKey, string>

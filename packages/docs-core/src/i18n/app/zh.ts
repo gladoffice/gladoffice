@@ -555,5 +555,5 @@ export const zh = {
   appExportedEpub: '已导出EPUB: {path}',
   appExportEpubCanceled: '已取消导出EPUB',
   appExportEpubFailed: '导出EPUB失败：{error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: '在顶栏与编辑器之间切换焦点',
 }

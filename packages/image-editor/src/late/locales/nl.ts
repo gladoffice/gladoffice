@@ -26,5 +26,5 @@ export default {
     'Verwijder met een AI-model een object of oneffenheid. Het model wordt bij het eerste gebruik gedownload (ongeveer 14 MB).',
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
   searchCommands: 'Opdrachten zoeken',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Wisselen tussen de bovenbalk en de editor',
 } satisfies Record<keyof typeof en, string>

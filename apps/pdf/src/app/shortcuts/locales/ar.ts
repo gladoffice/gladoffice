@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'حذف النص أو الصورة المحددة',
   scLeave: 'إلغاء التحديد أو الخروج من تحرير النص',
   scSearchCommands: 'البحث عن الأوامر',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'التنقّل بين الشريط العلوي والمحرر',
 } satisfies Record<keyof typeof en, string>;

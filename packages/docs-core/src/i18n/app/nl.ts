@@ -566,5 +566,5 @@ export const nl = {
   appExportedEpub: 'EPUB geëxporteerd: {path}',
   appExportEpubCanceled: 'EPUB-export geannuleerd',
   appExportEpubFailed: 'EPUB-export mislukt: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'Wisselen tussen de bovenbalk en de editor',
 } satisfies Record<keyof typeof zh, string>

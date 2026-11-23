@@ -58,5 +58,5 @@ export default {
   scNote: 'הערה',
   scSheet: 'גיליון חדש',
   scCommandSearch: 'חיפוש פקודות',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'מעבר בין הסרגל העליון לעורך',
 } satisfies Record<keyof typeof en, string>

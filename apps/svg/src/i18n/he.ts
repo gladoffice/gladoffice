@@ -692,5 +692,5 @@ export default {
   'props.marker.square': 'ריבוע',
   'props.marker.bar': 'קו רוחבי',
   'io.lottie.markersIgnored': 'הייצוא ל־Lottie אינו תומך בסמנים בקצות הקווים, ולכן הם הושמטו.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'מעבר בין הסרגל העליון לעורך',
 } satisfies Record<EnglishKey, string>

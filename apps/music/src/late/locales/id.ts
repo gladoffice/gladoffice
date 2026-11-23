@@ -3,5 +3,5 @@ import type { en } from './en'
 
 export default {
   fitWidthUpTo100: 'Sesuaikan dengan lebar (maks. 100%)',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Beralih antara bilah atas dan editor',
 } satisfies Record<keyof typeof en, string>

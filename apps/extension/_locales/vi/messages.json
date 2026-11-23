@@ -66,48 +66,48 @@
     "message": "Không có tiêu đề"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "Cài đặt GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "Tác nhân AI cục bộ"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "Cho phép GladOffice dùng tác nhân AI cục bộ"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "Khi bật tùy chọn này, các trang GladOffice có thể khởi chạy trên máy tính này các tác nhân AI mà bạn chọn bên dưới. Các tác nhân đó dùng tài khoản và gói đăng ký của bạn để chỉnh sửa tài liệu của bạn."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "Bạn phải tin cậy gladoffice.com vì mã chạy trên trang web này có thể khởi chạy các tác nhân bạn chọn và thay bạn trả lời yêu cầu cấp quyền của chúng."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "Trước khi dùng một tác nhân, hãy kiểm tra xem điều khoản của nhà cung cấp có cho phép ứng dụng bên thứ ba dùng gói đăng ký của bạn theo cách này hay không. Một số nhà cung cấp không cho phép. Ví dụ, bạn không thể dùng gói đăng ký Claude của Anthropic tại đây."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "Bạn chịu trách nhiệm về hậu quả nếu vi phạm điều khoản của nhà cung cấp, chẳng hạn như tài khoản bị hạn chế hoặc bị đóng."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "Tắt tùy chọn này khi không cần dùng."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "Tôi hiểu"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "Tác nhân mà GladOffice được phép khởi chạy"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "Tác nhân tùy chỉnh"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "Dòng lệnh"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "Khi sử dụng tác nhân tại đây, bạn cần tuân thủ điều khoản của nhà cung cấp."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "Đã lưu. GladOffice có thể khởi chạy các tác nhân đã chọn."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "Đã lưu. GladOffice không thể khởi chạy bất kỳ tác nhân nào."
   }
 }

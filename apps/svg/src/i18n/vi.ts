@@ -728,5 +728,5 @@ export default {
   'props.marker.bar': 'Vạch ngang',
   'io.lottie.markersIgnored':
     'Dấu ở hai đầu đường không thuộc phần tính năng Lottie được hỗ trợ nên đã bị bỏ qua.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
 } satisfies Record<EnglishKey, string>

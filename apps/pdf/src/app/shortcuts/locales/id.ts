@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'Hapus teks atau gambar yang dipilih',
   scLeave: 'Batalkan pilihan atau keluar dari pengeditan teks',
   scSearchCommands: 'Cari perintah',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'Beralih antara bilah atas dan editor',
 } satisfies Record<keyof typeof en, string>;

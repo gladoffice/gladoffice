@@ -58,5 +58,5 @@ export default {
   scNote: 'Nota',
   scSheet: 'Nuovo foglio',
   scCommandSearch: 'Cerca comandi',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'Sposta il focus tra la barra superiore e l’editor',
 } satisfies Record<keyof typeof en, string>

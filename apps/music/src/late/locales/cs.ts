@@ -3,5 +3,5 @@ import type { en } from './en'
 
 export default {
   fitWidthUpTo100: 'Přizpůsobit šířce (max. 100 %)',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Přepnout mezi horní lištou a editorem',
 } satisfies Record<keyof typeof en, string>

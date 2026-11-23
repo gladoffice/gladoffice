@@ -27,5 +27,5 @@ export default {
     'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA. Il se télécharge à la première utilisation (environ 14 MB).',
   aiFillHintInApp: 'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA.',
   searchCommands: 'Rechercher des commandes',
-  regions: 'Move between the top bar and the editor',
+  regions: 'Basculer entre la barre supérieure et l’éditeur',
 } satisfies Record<keyof typeof en, string>

@@ -2931,5 +2931,5 @@ export default {
   Toolbar: 'ツールバー',
   'Status bar': 'ステータスバー',
   'Side panel': 'サイドパネル',
-  'Move between the top bar and the editor': 'Move between the top bar and the editor',
+  'Move between the top bar and the editor': '上部バーとエディターの間でフォーカスを移動',
 } satisfies Record<MessageKey, string>

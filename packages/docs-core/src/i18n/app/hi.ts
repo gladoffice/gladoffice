@@ -551,5 +551,5 @@ export const hi = {
   appExportedEpub: 'EPUB निर्यात किया गया: {path}',
   appExportEpubCanceled: 'EPUB निर्यात रद्द किया गया',
   appExportEpubFailed: 'EPUB निर्यात विफल: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'ऊपरी बार और एडिटर के बीच जाएँ',
 } satisfies Record<keyof typeof zh, string>

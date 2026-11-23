@@ -735,5 +735,5 @@ export default {
   'props.marker.bar': 'Barra',
   'io.lottie.markersIgnored':
     'O subconjunto de Lottie usado na exportação não aceita marcadores nas extremidades das linhas. Esses marcadores foram omitidos.',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': 'Alternar o foco entre a barra superior e o editor',
 } satisfies Record<EnglishKey, string>

@@ -720,5 +720,5 @@ export default {
   'props.marker.bar': '棒',
   'io.lottie.markersIgnored':
     'このLottie書き出し機能は線端のマーカーに対応していないため、省略しました。',
-  'shortcuts.regions': 'Move between the top bar and the editor',
+  'shortcuts.regions': '上部バーとエディターの間でフォーカスを移動',
 } satisfies Record<EnglishKey, string>

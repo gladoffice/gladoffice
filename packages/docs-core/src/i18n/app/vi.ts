@@ -549,5 +549,5 @@ export const vi = {
   appExportedEpub: 'Đã xuất EPUB: {path}',
   appExportEpubCanceled: 'Đã hủy xuất EPUB',
   appExportEpubFailed: 'Xuất EPUB thất bại: {error}',
-  appScRegions: 'Move between the top bar and the editor',
+  appScRegions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
 } satisfies Record<keyof typeof zh, string>

@@ -26,5 +26,5 @@ export default {
   scDeleteText: 'מחיקת הטקסט או התמונה שנבחרו',
   scLeave: 'ביטול הבחירה או יציאה מעריכת טקסט',
   scSearchCommands: 'חיפוש פקודות',
-  scRegions: 'Move between the top bar and the editor',
+  scRegions: 'מעבר בין הסרגל העליון לעורך',
 } satisfies Record<keyof typeof en, string>;

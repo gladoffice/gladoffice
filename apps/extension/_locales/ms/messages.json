@@ -66,48 +66,48 @@
     "message": "Tanpa tajuk"
   },
   "optionsTitle": {
-    "message": "GladOffice Bridge settings"
+    "message": "Tetapan GladOffice Bridge"
   },
   "agentsHeading": {
-    "message": "Local AI agents"
+    "message": "Ejen AI setempat"
   },
   "agentsSwitch": {
-    "message": "Let GladOffice use local AI agents"
+    "message": "Benarkan GladOffice menggunakan ejen AI setempat"
   },
   "agentsNoticeLead": {
-    "message": "When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents."
+    "message": "Apabila ciri ini dihidupkan, halaman GladOffice boleh memulakan ejen AI pada komputer ini mengikut pilihan anda di bawah. Ejen tersebut menggunakan akaun dan langganan anda untuk menyunting dokumen anda."
   },
   "agentsNoticeTrust": {
-    "message": "You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you."
+    "message": "Anda mesti mempercayai gladoffice.com kerana kod yang berjalan pada laman itu boleh memulakan ejen yang anda tandakan dan menjawab permintaan kebenaran ejen tersebut bagi pihak anda."
   },
   "agentsNoticeTerms": {
-    "message": "Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here."
+    "message": "Sebelum menggunakan ejen, semak sama ada terma pembekalnya membenarkan apl pihak ketiga menggunakan langganan anda dengan cara ini. Sesetengah pembekal melarangnya. Sebagai contoh, langganan Claude daripada Anthropic tidak boleh digunakan di sini."
   },
   "agentsNoticeResponsible": {
-    "message": "You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account)."
+    "message": "Anda bertanggungjawab atas akibat melanggar terma pembekal, contohnya jika akaun anda dihadkan atau ditutup."
   },
   "agentsNoticeTurnOff": {
-    "message": "Turn this off when you don’t need it."
+    "message": "Matikan ciri ini apabila tidak diperlukan."
   },
   "agentsUnderstand": {
-    "message": "I understand"
+    "message": "Saya faham"
   },
   "agentsListHeading": {
-    "message": "Agents GladOffice may start"
+    "message": "Ejen yang boleh dimulakan oleh GladOffice"
   },
   "agentsCustom": {
-    "message": "Custom agent"
+    "message": "Ejen tersuai"
   },
   "agentsCustomCommand": {
-    "message": "Command line"
+    "message": "Baris perintah"
   },
   "agentsCustomNote": {
-    "message": "The agent vendor’s own terms apply to using it here."
+    "message": "Penggunaan ejen di sini tertakluk pada terma pembekalnya."
   },
   "agentsSavedOn": {
-    "message": "Saved. GladOffice can start the ticked agents."
+    "message": "Disimpan. GladOffice boleh memulakan ejen yang ditandakan."
   },
   "agentsSavedOff": {
-    "message": "Saved. GladOffice cannot start any agent."
+    "message": "Disimpan. GladOffice tidak boleh memulakan mana-mana ejen."
   }
 }

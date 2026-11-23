@@ -26,5 +26,5 @@ export default {
     'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي. يُنزّل النموذج عند أول استخدام (حوالي 14 MB).',
   aiFillHintInApp: 'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي.',
   searchCommands: 'البحث عن الأوامر',
-  regions: 'Move between the top bar and the editor',
+  regions: 'التنقّل بين الشريط العلوي والمحرر',
 } satisfies Record<keyof typeof en, string>

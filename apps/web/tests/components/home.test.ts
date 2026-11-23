@@ -923,6 +923,22 @@ it('a Home layout saved with the picture card keeps the Image card', () => {
   expect(layout.hidden).toEqual(['image', 'recent'])
 })
 
+it('Home create card names start with the title and use Chinese and Japanese punctuation', async () => {
+  const target = showHome()
+  const card = target.querySelector<HTMLAnchorElement>('.create-card.docs')!
+  for (const language of ['zh', 'zh-TW', 'ja'] as const) {
+    await setLanguage(language)
+    flushSync()
+
+    const title = card.querySelector('.card-title')!.textContent!
+    const description = card.querySelector('.card-description')!.textContent
+    const name = card.getAttribute('aria-label')
+    expect(name?.startsWith(title)).toBe(true)
+    expect(name?.[title.length]).toMatch(/[，、]/)
+    expect(name?.slice(title.length + 1)).toBe(`${description}：${t('action_docs')}`)
+  }
+})
+
 it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => {
   const target = showHome()
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(

@@ -3,5 +3,5 @@ import type { en } from './en'
 
 export default {
   fitWidthUpTo100: 'ملاءمة العرض (حتى 100%)',
-  regions: 'Move between the top bar and the editor',
+  regions: 'التنقّل بين الشريط العلوي والمحرر',
 } satisfies Record<keyof typeof en, string>

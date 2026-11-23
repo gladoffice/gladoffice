@@ -160,26 +160,25 @@ export default {
   acpProblem_refused: '智能体拒绝了该请求。',
   acpProblem_protocol: '智能体发来了GladOffice无法读取的回答。',
   acpProblem_off:
-    'Local agents are off, or this agent is not ticked. Turn it on in the GladOffice extension settings.',
+    '本地智能体功能未开启，或未勾选此智能体。请在GladOffice扩展程序的设置中开启此功能并勾选该智能体。',
   acpProblem_offDesktop:
-    'Local agents are off, or this agent is not ticked. Turn it on in AI settings, under Local agents on this computer.',
-  acpOff: 'Turn this on in the GladOffice extension settings.',
-  acpOffDesktop: 'Turn this on below, under Local agents on this computer.',
-  acpNoneTicked: 'Tick an agent in the GladOffice extension settings.',
-  acpNoneTickedDesktop: 'Tick an agent below.',
-  acpOpenSettings: 'Open extension settings',
-  acpLocalTitle: 'Local agents on this computer',
-  acpSwitch: 'Let GladOffice use local AI agents',
+    '本地智能体功能未开启，或未勾选此智能体。请在AI设置的“此电脑上的本地智能体”中开启此功能并勾选该智能体。',
+  acpOff: '请在GladOffice扩展程序的设置中开启此功能。',
+  acpOffDesktop: '请在下方的“此电脑上的本地智能体”中开启此功能。',
+  acpNoneTicked: '请在GladOffice扩展程序的设置中勾选一个智能体。',
+  acpNoneTickedDesktop: '请在下方勾选一个智能体。',
+  acpOpenSettings: '打开扩展程序设置',
+  acpLocalTitle: '此电脑上的本地智能体',
+  acpSwitch: '允许GladOffice使用本地AI智能体',
   acpNoticeLead:
-    'When this is on, GladOffice pages can start the AI agents you tick below on this computer, and those agents use your account and subscription to edit your documents.',
+    '开启后，GladOffice页面可在这台电脑上启动你在下方勾选的AI智能体。这些智能体会使用你的账号和订阅来编辑你的文档。',
   acpNoticeTrust:
-    'You must trust gladoffice.com: code running on that site can start the agents you tick and answer their permission requests for you.',
+    '你必须信任gladoffice.com，因为该网站上运行的代码可以启动你勾选的智能体，并代你回应它们的权限请求。',
   acpNoticeTerms:
-    'Before using an agent, check that its provider’s terms allow your subscription to be used this way (by a third-party app). Some forbid it — for example Anthropic’s Claude subscriptions cannot be used here.',
-  acpNoticeResponsible:
-    'You are responsible for the consequences of breaking a provider’s terms (for example a limited or closed account).',
-  acpNoticeTurnOff: 'Turn this off when you don’t need it.',
-  acpUnderstand: 'I understand',
-  acpAllowed: 'Agents GladOffice may start',
-  acpSaveFailed: 'The setting could not be saved.',
+    '使用智能体前，请确认其服务商的条款允许第三方应用以这种方式使用你的订阅。有些服务商禁止这种用法。例如，Anthropic的Claude订阅不能在此处使用。',
+  acpNoticeResponsible: '如果违反服务商的条款，你需要自行承担后果，例如账号受限或被关闭。',
+  acpNoticeTurnOff: '不需要时，请关闭此功能。',
+  acpUnderstand: '我已了解',
+  acpAllowed: '允许GladOffice启动的智能体',
+  acpSaveFailed: '无法保存设置。',
 } satisfies AiPanelStrings
