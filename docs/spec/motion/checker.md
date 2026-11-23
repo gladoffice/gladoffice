@@ -230,7 +230,11 @@ turning to -2.5 degrees). Scenery is level at every moment:
   such a layer itself.
 - Every turn in a camera's or a scenery group's keyframes must be 0. Two kinds of turn are
   deliberate and stay: a spin (any turn of 20 degrees or more in the motion) and a shake (the
-  turn changing direction three times or more, as a camera shakes or a boat rocks).
+  turn changing direction three times or more, as a camera shakes or a boat rocks). A kept
+  spin or shake still ends level: when its last turn is not 0 and under 20 degrees, that
+  last turn is 0 and the rest of the motion stays (owner, 2026-11-23: two shakes drifted
+  to 3.5 and 2.8 degrees, `story-black-friday-3-days-left-g35303` `cam5` and
+  `video-how-a-qr-code-stores-data-g35236` `s1-cam`).
 - The template validator refuses a camera or scenery group that turns a little
   (`cameraProblems`, through `validate-core.mjs`, so the per-template test and
   `node scripts/validate.mjs` both run it); the templates whose figures are being re-cast
@@ -241,7 +245,8 @@ turning to -2.5 degrees). Scenery is level at every moment:
   generators outside the repository call before they write a template.
 - Acceptance: `a camera that turns a little at any moment is levelled and nothing else
 moves`, `a room that turns a little is levelled`, `a spin, a shake, a level camera and a
-group that is no scenery are kept`, `the camera ids`, `the validator refuses a camera that
+group that is no scenery are kept`, `a shake or a spin that ends turned a little ends level,
+the rest kept`, `the camera ids`, `the validator refuses a camera that
 turns a little` (`packages/templates/tools/lib/level-cameras.test.mjs`).
 
 ## Batch variety

@@ -7,8 +7,9 @@
 // `s4cam`, `camE`, `cam5a`); a scenery group is a group, no library figure, that holds a
 // scene layer of the asset library or is one. Every turn in their keyframes is set to 0 and
 // nothing else moves. A turn of SPIN degrees or more is a spin and a turn that changes
-// direction SHAKE times or more is a shake: deliberate moves, kept. Plain JavaScript without
-// imports, so the generators outside the repository can use it as it is.
+// direction SHAKE times or more is a shake: deliberate moves, kept, but one that ends turned a
+// little (under SPIN) ends level (owner, 2026-11-23). Plain JavaScript without imports, so the
+// generators outside the repository can use it as it is.
 
 /** a turn at least this large (degrees) is a spin, not a tilt */
 export const SPIN = 20
@@ -55,10 +56,11 @@ function keyframed(el) {
 
 const turn = (k) => (typeof k.rotate === 'number' ? k.rotate : 0)
 
-/** the keyframes with every turn removed, or null when they are level, a spin or a shake */
+/** the keyframes with every turn removed; for a spin or a shake that ends turned a little
+ * (owner, 2026-11-23), only its last turn removed; null when nothing changes */
 export function levelled(kf) {
   const turns = kf.filter((k) => typeof k.rotate === 'number').map(turn)
-  if (!turns.some(Boolean) || turns.some((r) => Math.abs(r) >= SPIN)) return null
+  if (!turns.some(Boolean)) return null
   let flips = 0
   let dir = 0
   for (let i = 1; i < turns.length; i++) {
@@ -66,7 +68,12 @@ export function levelled(kf) {
     if (d && dir && d !== dir) flips++
     if (d) dir = d
   }
-  if (flips >= SHAKE) return null
+  if (flips >= SHAKE || turns.some((r) => Math.abs(r) >= SPIN)) {
+    const end = turns[turns.length - 1]
+    if (!end || Math.abs(end) >= SPIN) return null
+    const last = kf.findLastIndex((k) => typeof k.rotate === 'number')
+    return kf.map((k, i) => (i === last ? { ...k, rotate: 0 } : k))
+  }
   return kf.map((k) => (typeof k.rotate === 'number' ? { ...k, rotate: 0 } : k))
 }
 
@@ -91,7 +98,7 @@ export function tiltedCameras(t) {
 export const cameraProblems = (t) =>
   tiltedCameras(t).map(
     ([el]) =>
-      `${isCamera(el) ? 'camera' : 'scenery'} ${el.id}: its motion turns it a little (under ${SPIN} degrees, no shake); scenery stays level (node tools/level-cameras.mjs --write ${t.id})`,
+      `${isCamera(el) ? 'camera' : 'scenery'} ${el.id}: its motion turns it a little, or a spin or shake ends turned (under ${SPIN} degrees); scenery stays level (node tools/level-cameras.mjs --write ${t.id})`,
   )
 
 /** every camera and scenery group of a template (parsed) levelled in place; how many motions changed */
