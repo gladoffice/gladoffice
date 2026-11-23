@@ -220,8 +220,9 @@ and Zoom, in the bottom bar's zoom group instead of the left tool bar: one share
   stays in the window. In the Zoom out mode a click with the Zoom tool zooms out (Alt: in)
   and the button shows the zoom-out icon.
 - The component knows no editor: the current tool, the mode, the labels, the tooltips and
-  the actions come in as props. It loads with the zoom group (`ZoomGroup`'s chunk), after
-  each editor's first open.
+  the actions come in as props. It loads beside the zoom group, after each editor's first
+  open, as a chunk of its own that only the image editor and SVG Vector fetch (the zoom group
+  does not re-export it, so the other editors' first opens do not carry it).
 
 Acceptance (`packages/ui/tests/view-tools.test.ts`): `the view tools show Hand and Zoom,
 the current one pressed, and a click chooses it`, `a long press on Zoom opens its menu and

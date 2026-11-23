@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import ZoomGroup, { ViewTools, zoomKey } from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ViewTools from '@gladoffice/ui/svelte/ViewTools.svelte'
+  import ZoomGroup, { zoomKey } from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import { MAX_ZOOM, MIN_ZOOM, zoomAbout } from '../view'
   import { choose, zoomBy } from './commands'
   import type { EditorState } from './state.svelte'

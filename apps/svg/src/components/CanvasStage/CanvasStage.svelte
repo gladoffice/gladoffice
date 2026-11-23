@@ -196,6 +196,8 @@
 
   /** the shared zoom group (`@gladoffice/ui`), out of the editor's first open (Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
+  /** Hand and Zoom before Zoom out (editors.md, View tools): only the editors that show them load them */
+  const viewTools = import('@gladoffice/ui/svelte/ViewTools.svelte')
 </script>
 
 <main class="canvas-stage">
@@ -449,7 +451,7 @@
         keys={t('shortcuts.keys.open')}
         onclick={() => (editor.view.shortcutsOpen = true)}
       />
-      {#await zoomGroup then { default: ZoomGroup, ViewTools }}
+      {#await Promise.all([zoomGroup, viewTools]) then [{ default: ZoomGroup }, { default: ViewTools }]}
         <ZoomGroup
           {zoom}
           min={ZOOM_MIN}

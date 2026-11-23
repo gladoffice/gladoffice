@@ -11,9 +11,6 @@
   // that loads the group after its first open (Music, the picture editor, SVG) gets its
   // keys from this chunk, so no first open grows
   export { editorZoomKey, zoomKey } from '../zoom-keys'
-  // the view tools, Hand and Zoom, that the image editor and SVG show before Zoom out
-  // (editors.md, View tools) come with the group too: no chunk of their own
-  export { default as ViewTools } from './ViewTools.svelte'
 </script>
 
 <script lang="ts">
