@@ -48,36 +48,44 @@
     {
       "glyph": "layers",
       "title": "Layers, masks and layer styles",
-      "text": "Add, duplicate, reorder, hide, group and merge layers, each with its own opacity and one of 16 blend modes. Layers take masks and adjustment layers, and **Layer style** adds a drop shadow, stroke, outer glow or colour overlay that follows every later edit.",
+      "text": "Add, duplicate, reorder, hide, group and merge layers, each with its own opacity and one of 16 blend modes. Layers take masks and adjustment layers, and **Layer style** adds a drop shadow, stroke, outer glow or colour overlay that follows every later edit. The lock beside a layer's eye stops every change to its pixels and position, until you unlock it. A locked layer can still be selected, hidden, renamed and moved in the list, and PSD keeps the lock. The layer's blend mode and opacity sit above the list.",
       "src": [
         "docs/spec/image-editor.md › Document",
         "docs/spec/image-editor.md › Layer model",
         "docs/spec/image-editor.md › Layer styles (audit P8)",
         "packages/image-editor/src/locales/en.ts layerStyle dropShadow outerGlow colorOverlay",
-        "packages/image-editor/tests/layers.test.ts"
+        "packages/image-editor/tests/layers.test.ts",
+        "docs/spec/image-editor.md › Full image editor › Layer model (Lock)",
+        "docs/spec/image-editor.md › Look (Layers)",
+        "packages/image-editor/tests/layer-lock.test.ts a locked layer refuses a pixel edit, delete, merge and opacity and says so"
       ]
     },
     {
       "glyph": "lasso",
       "title": "Selections",
-      "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso, select by colour and quick selection, and Select › Select subject. The Pen tool draws a path that becomes a selection, a fill or a stroke. Shift adds to a selection, Alt subtracts.",
+      "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso, select by colour and quick selection, and Select › Select subject. The Pen tool draws a path that becomes a selection, a fill or a stroke. Shift adds to a selection, Alt subtracts. A selection is part of the history: Undo and Redo bring the outline back with the pixels, and a new selection is an undo step of its own.",
       "src": [
         "docs/spec/image-editor.md › Tools",
         "docs/spec/image-editor.md › Selection tools",
         "packages/image-editor/src/packs/select.ts",
         "packages/image-editor/src/packs/select2.ts",
         "packages/image-editor/src/packs/pen.ts",
-        "packages/image-editor/src/locales/en.ts quickSelect selectSubject pen makeSelection fillPath strokePath"
+        "packages/image-editor/src/locales/en.ts quickSelect selectSubject pen makeSelection fillPath strokePath",
+        "docs/spec/image-editor.md › Selection tools (The selection is part of the history)",
+        "packages/image-editor/tests/history-selection.test.ts undoing a Move brings the selection back with the pixels"
       ]
     },
     {
       "glyph": "brush",
       "title": "Brushes and paint tools",
-      "text": "Brush, eraser, smudge, paint bucket, gradient, shapes, blur, sharpen, dodge and burn. A pen's pressure changes the brush size.",
+      "text": "Brush, eraser, smudge, paint bucket, gradient, shapes, blur, sharpen, dodge and burn. A pen's pressure changes the brush size. With the brush tools the pointer is the brush's outline, at its size and the current zoom. **Smoothing** pulls the stroke behind the pointer on a string, so a shaky hand draws a calm line; 0 % paints at the pointer.",
       "src": [
         "docs/spec/image-editor.md › Tools",
         "docs/spec/image-editor.md › Paint tools",
-        "packages/image-editor/src/packs/paint.ts"
+        "packages/image-editor/src/packs/paint.ts",
+        "docs/spec/image-editor.md › Tools (Brush cursor, Smoothing)",
+        "packages/image-editor/tests/brush-cursor.test.ts the ring is a dark circle inside a light one",
+        "packages/image-editor/tests/smoothing.test.ts with no smoothing the pen is at the pointer"
       ]
     },
     {
@@ -127,6 +135,20 @@
       ]
     },
     {
+      "glyph": "move",
+      "title": "Move, paste and zoom",
+      "text": "With the Move tool, a press on the canvas picks the topmost layer with a visible pixel under the pointer and the same drag moves it. Hold Ctrl (⌘ on a Mac) to move the active layer instead. With a selection, the drag moves the selected pixels. A pasted image becomes the active layer, and the view moves to show it when it is out of view. A copy from this editor pastes back where it was copied from. **Edit › Paste in place** (Ctrl+Shift+V) keeps those coordinates in any image. Hand and Zoom are in the bottom bar beside the zoom controls; H and Z still choose them. Hold the Zoom button for Zoom in or Zoom out.",
+      "src": [
+        "docs/spec/image-editor.md › Tools Move (Auto-select)",
+        "packages/image-editor/tests/move-autoselect.test.ts the topmost layer with a visible pixel wins",
+        "docs/spec/image-editor.md › Cut, copy and paste",
+        "packages/image-editor/tests/clipboard.test.ts Paste in place keeps the copy's coordinates in another picture too",
+        "packages/image-editor/tests/clipboard.test.ts the pasted layer is the active one",
+        "docs/spec/image-editor.md › Document (Status bar)",
+        "docs/spec/image-editor.md › Tool rail (Hand and Zoom are not on the rail)"
+      ]
+    },
+    {
       "glyph": "crop",
       "title": "Crop, rotate, resize and warp",
       "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. **Image › Rotate by angle…** turns the image by any angle and grows the canvas to fit, and Image size…, Canvas size… and Fit canvas to content set its size. With the Move tool, **Transform** (Ctrl+Alt+Shift+T) scales a layer or drags its corners for perspective, **Warp** bends it with a grid, and Filter › Liquify pushes, twirls, puckers and bloats it.",
@@ -143,24 +165,26 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments and filters",
-      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field: type a value, or press its arrow to open the slider.",
       "src": [
         "packages/image-editor/src/packs/adjust.ts commands",
         "packages/image-editor/src/adjust/registry.ts",
         "docs/spec/image-editor.md › Further adjustments (audit P10)",
         "docs/spec/image-editor.md › Further filters (audit P10)",
         "packages/image-editor/src/packs/filters.ts commands",
-        "packages/image-editor/src/locales/en.ts"
+        "packages/image-editor/src/locales/en.ts",
+        "docs/spec/image-editor.md › Look (Brush size, Slider fields everywhere)",
+        "packages/image-editor/tests/slider-fields.test.ts every slider of the options bar is a slider field"
       ]
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Click to type with any font from the font list, in any size and colour, bold or not, across or top to bottom, with a stroke and a shadow. The text becomes a layer of its own.",
+      "text": "Click to type in any size and colour, bold or not, across or top to bottom, with a stroke and a shadow. **Font** is the same font picker as in SVG Vector: every GladOffice font and your device's own, with search. The text box stays open while you change its options, and the text becomes a layer of its own.",
       "src": [
-        "docs/spec/image-editor.md › Tools Text",
+        "docs/spec/image-editor.md › Tools Text (Font, The box stays open while its options change)",
         "packages/image-editor/src/packs/text2.ts",
-        "packages/image-editor/src/locales/en.ts textOrientation vertical stroke shadow"
+        "packages/image-editor/tests/text-box.test.ts a font or size change applies to the open box"
       ]
     },
     {
