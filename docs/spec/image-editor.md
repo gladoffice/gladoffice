@@ -220,53 +220,120 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
 - **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
   pixels under it, by strength); runs on the main thread, limited to each dab's square, so
   it follows the pointer at once (owner brief: the light version's smudge is basic).
-- **Text:** a click opens a text box; font, size, colour and bold; Enter starts a new
-  line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as a new layer named
-  after its text; Escape drops it. The options bar shows no hint line (owner, 2026-11-23).
-  **Font** is the suite's shared font picker (`@gladoffice/fonts`, `FontField.svelte`, as
-  SVG Vector's Text › Font; docs/spec/fonts.md): every GladOffice font and the device's own,
-  with search; a GladOffice font is loaded (`ensureFont`) before the text is drawn. **The
-  box stays open while its options change** (owner, 2026-11-23): a press on a control of the
-  options bar (font, size, bold, colour, the Text options) does not commit the text; the
-  text's selection is kept, and the box takes the focus back with its selection when the
-  control is done. A text box holds one style (a text layer's source is one font, size,
-  weight and colour), so a change applies to the whole text of the box. The text is
-  committed when the focus leaves both the box and the options bar (a click on the canvas,
-  another control of the editor). **The box and the drawn text line up** (owner,
-  2026-11-23): the box has no border of its own in the layout (its dashed frame is an
-  outline) and the drawn lines sit where CSS sets them: each line's baseline at its line
-  box's top plus half the leading plus the font's ascent (`fontBoundingBoxAscent`), with
-  the line height 1.25 em, so clicking into a text and committing it moves no letter.
+- **Text:** a click opens a text box; Enter starts a new line, Ctrl/⌘+Enter, a click
+  outside or the tool switch commits it as a new layer named after its text; Escape drops
+  it. The options bar shows no hint line (owner, 2026-11-23).
+  **Styles on selected characters** (owner, 2026-11-23, Photoshop-like): a text holds
+  **runs**, each a piece of the text with its own style: font, size, bold, italic,
+  underline and colour (`src/text/runs.ts`; offsets are UTF-16 indices of the plain text,
+  "\n" separates lines). A text source keeps its base style (`TextSpec`'s font, size,
+  bold, colour, italic, underline: the style of an empty box) and its `runs` (absent: one
+  run of the whole text in the base style, which is what the AI's `text` op and Recognize
+  text make). Runs are kept normalized: no empty run, no two neighbours of the same style.
+  **Options bar:** Font (the suite's shared font picker, `@gladoffice/fonts`,
+  `FontField.svelte`, as SVG Vector's Text › Font; docs/spec/fonts.md: every GladOffice
+  font and the device's own, with search; a GladOffice font is loaded, `ensureFont`, for
+  every run's family, weight and style before the text is drawn), Size (slider field),
+  **Bold**, **Italic** and **Underline** toggles (`aria-pressed`, `mixed` when the
+  characters differ) and a **Colour** swatch (new text starts with the foreground colour).
+  The bar shows, in this order: the open box's selected characters (a field they differ in
+  is blank: no family on the font button, an empty size field, a mixed toggle, a striped
+  swatch), else the style the box types next at its caret, else (Text tool, no box open,
+  the active layer a text layer) the style common to all its characters, else the defaults
+  of the next text. A change applies to the selected characters only; with a caret only,
+  to what is typed next (the pending typing style, dropped when the caret moves) and to
+  the defaults; with the text layer selected and no box open, to all its characters,
+  redrawn at once, one undo step (Text style) a change, a slider drag or a run of changes
+  less than a second apart joining one step (as nudges do); otherwise to the defaults.
+  **Typing** takes the style of the character before the caret (at the start, the first
+  character's), or the pending typing style; text typed over a selection takes its first
+  character's style. Ctrl/⌘+B, I and U toggle bold, italic and underline as the toggles do.
+  **The box** (`src/text/TextBox.svelte`, loaded when a box first opens) is a
+  `contenteditable` element whose spans show the runs; the runs are authoritative: an
+  input is read back as plain text and compared with the old text (common start and end)
+  to find what was replaced, then the spans are drawn again and the selection is put back
+  by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
+  the composed text is taken when the composition ends. Enter inserts a line break in the
+  runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
+  (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
+  caret's height (a zero-width character that is never part of the text, in the style
+  typed next). **The box stays open while its options change** (owner, 2026-11-23): a
+  press on a control of the options bar (font, size, the toggles, colour, the Text options)
+  does not commit the text; the box's selection is kept, and the box takes the focus back
+  with its selection when the control is done. The text is committed when the focus
+  leaves both the box and the options bar (a click on the canvas, another control of the
+  editor). **Undo inside the box:** while it is open, Ctrl/⌘+Z, Ctrl/⌘+Shift+Z and Ctrl+Y
+  (and Edit › Undo and Redo) step through the box's own changes, as a pending operation
+  (Pending operations): each style change is one step, a burst of typing (inputs less
+  than a second apart) one step; with none left, Undo closes the box as Escape does.
+  **The box and the drawn text line up** (owner, 2026-11-23): the box has no border of its
+  own in the layout (its dashed frame is an outline), and the text is laid out as CSS lays
+  out the box, whose spans each carry their font and the unitless line height 1.25 inside
+  a container of font size 0 (no strut taller than the text): each piece of a run on a
+  line has half its leading plus its font's ascent (`fontBoundingBoxAscent` of that font
+  and size) above the baseline and the rest of its 1.25 em below; a line's baseline is its
+  top plus the largest "above" of its pieces, the next line starts at that baseline plus
+  the largest "below"; an empty line takes the style of its newline. Pieces advance by
+  their measured width. Italic is the font's italic; underline is a bar a tenth of the
+  size thick, its top a twentieth of the size under the baseline, in the run's colour (as Chromium
+  draws the box's underline, measured; a canvas cannot read a font's own underline metrics),
+  and the box's underline skips no descenders (`text-decoration-skip-ink: none`), as drawn.
+  Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
 options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
-baseline: half the leading plus the ascent`, `the text options show no hint`; E2E
+baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
+the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
+model split and merge`, `a style applied to a range changes only that range`, `typing
+inherits the caret style and a pending typing style`, `the range style shows mixed fields
+as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
+style`, `a layer-level restyle is one undo step`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
-applies to its text`.
+applies to its text`; (`e2e/web/image-editor-text.spec.ts`): `selected words take their own
+colour and size and undo brings the text back`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
-  layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
-  font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
-  pixels, which are the text drawn as before. With the Text tool a click on a visible text
-  layer's lettering (its content's box, the topmost such layer) reopens the box on it with
-  its text and settings (the options bar and the foreground colour take them), and the old
-  lettering hides while the box is open. Committing redraws the same layer from the edited
-  text, in one undo step (Edit text) that brings back the old pixels and the old text; a
-  layer whose name was its text's first line takes the new first line. Escape, or an empty
-  text, leaves the layer as it was. Where the layer's content was moved since (Move, a
-  nudge), the box opens where the lettering is now and the redrawn text stays there. A
-  text layer is otherwise a pixel layer: every tool, filter and transform works on its
-  pixels; re-editing redraws it from its text, unscaled and unturned, replacing what was
-  painted, merged or transformed on it (undo brings that back). A duplicate of a text
-  layer is a text layer too. The text source lives only while the picture is open: every
-  format, PSD included, saves a text layer's pixels as before (PSD's own type layers are
-  not written), so saving and reopening, Apply in the Edit image modal and the AI see
-  pixels. Texts the AI's `text` op draws are text layers too. Acceptance
-  (`tests/text-edit.test.ts`): `a committed text keeps its source on its layer`, `a click
-with the Text tool on a text layer reopens its text and settings`, `editing a text
-redraws its layer in one undo step that brings back the old text`, `Escape or an empty
-text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
-duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
-  `a committed text is edited again with the Text tool and undo brings back the old text`.
+  layer a text makes is a **text layer**: it keeps its text's source (the text and its
+  runs, its place, its base style and the Text options' orientation, stroke and shadow)
+  beside its pixels, which are the text drawn as before. With the Text tool a click on a
+  visible text layer's lettering (its content's box, the topmost such layer) reopens the
+  box on it with its runs and settings (the defaults and the foreground colour take its
+  first character's style), and the old lettering hides while the box is open. Committing
+  redraws the same layer from the edited text, in one undo step (Edit text) that brings
+  back the old pixels, runs and name; a layer whose name was its text's first line takes
+  the new first line. Escape, or an empty text, leaves the layer as it was. Where the
+  layer's content was moved since (Move, a nudge), the box opens where the lettering is
+  now and the redrawn text stays there. A text layer is otherwise a pixel layer: every
+  tool, filter and transform works on its pixels; re-editing redraws it from its text,
+  unscaled and unturned, replacing what was painted, merged or transformed on it (undo
+  brings that back). A duplicate of a text layer is a text layer too. Texts the AI's
+  `text` op draws and Recognize text's lines are text layers too (one run each).
+  **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
+  layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
+  its drawn pixels, so every reader shows it as drawn: its text (lines joined by "\r", as
+  Photoshop stores them), the transform `[1, 0, 0, 1, x, y]` of its anchor (the first
+  line's baseline at the left; for vertical text the first column's middle at the top;
+  the anchor is the box's corner plus 0.925 of the first line's largest size down, or half
+  of 1.25 of it left, the same rule both ways, so our own files reopen to the pixel), the
+  base style and one style run a run (font `{ name: family }`, fontSize, fauxBold,
+  fauxItalic, underline, fillColor), the stroke of the Text options as each run's
+  strokeFlag, strokeColor and outlineWidth, and `orientation: 'vertical'` for vertical
+  text. The shadow of the Text options is not a type-layer setting: it is saved in the
+  pixels only, and a reopened text has none. Every other format saves a text layer's
+  pixels. **Opening** a PSD type layer (ours or Photoshop's) gives a text layer: its pixels
+  from the file, its source from the type data: one run a style run, the family from the
+  font name (a PostScript name loses its style suffix such as `-Bold` or `-Italic`, which
+  sets bold or italic, and an `MT`, `PS` or `PSMT` ending; words written together are
+  split, so `TimesNewRomanPSMT` is Times New Roman), size, bold (fauxBold or a Bold
+  suffix), italic, underline and colour, the place from the transform, so the Text tool
+  reopens it with its runs. A picture scaled down on opening scales its texts' sources
+  with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+layer`, `a click with the Text tool on a text layer reopens its text and settings`,
+`editing a text redraws its layer in one undo step that brings back the old text`, `Escape
+or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
+`a duplicate of a text layer is a text layer`; (`tests/text-psd.test.ts`): `PSD round trip
+of runs keeps the runs and the pixels`, `a Photoshop font name gives its family and style`.
+E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text is edited again with the Text
+tool and undo brings back the old text`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
   the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it
@@ -824,7 +891,8 @@ a crop frame that was changed, Mesh warp and Liquify, and an outline being drawn
 each (a Move drag, a run of nudges, a stroke, a fill, a content-aware fill).
 
 - **Ctrl/⌘+Z** first steps back the latest adjustment inside the operation (a drag of the
-  frame, a flip, an aspect, a warp point, a liquify stroke, an outline's last corner); when
+  frame, a flip, an aspect, a warp point, a liquify stroke, an outline's last corner, an
+  open text box's last style change or burst of typing, Tools › Text); when
   none is left, it cancels the operation and the picture is as it was before it.
 - **Ctrl/⌘+Shift+Z** or **Ctrl+Y** redoes those adjustments; a new adjustment drops the
   ones stepped back.
@@ -1237,6 +1305,9 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   `text-orientation: mixed`) as the browser sets them.
 - **Effects:** Stroke (width 0–50 px, colour) and Shadow (offset x and y, blur, colour,
   opacity), set in the Text options and drawn when the text is committed.
+- **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
+  colour; a column is as wide as 1.25 times the largest size in it, the columns placed
+  from the right one after the other, and an underline runs down the left of its piece.
 
 ### More adjustments and filters
 
@@ -2213,7 +2284,10 @@ rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
 thumbnails (`src/thumb.ts`) are fetched right after the first open, and so is the History
 panel's list (`src/HistoryPanelLazy.svelte`); a press on the rail before the long press
 arrives is a plain click. What the open text box asks of the options bar
-(`src/editor/text-box.ts`) is fetched when a text box first opens.
+(`src/editor/text-box.ts`) is fetched when a text box first opens. The text box itself, its runs
+and its editing (`src/text/TextBox.svelte`, `src/text/runs.ts`, `src/text/editing.svelte.ts`)
+and the Text tool's options (`src/text/TextToolOptions.svelte`) load with the Text tool:
+the options when it is first chosen, the box when a box first opens (2026-11-23).
 
 ## Acceptance (test names)
 

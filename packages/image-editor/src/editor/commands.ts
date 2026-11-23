@@ -113,6 +113,8 @@ export function pendingOp(ed: EditorState): Pending | null {
       }
     )
   }
+  // an open text box steps back its own changes (Tools › Text)
+  if (ed.text && ed.textEdit) return ed.textEdit.pending()
   return transformPending(ed) ?? ed.handler?.pending?.() ?? null
 }
 /** a pointer gesture under way (a stroke, an outline, a drag) */

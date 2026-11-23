@@ -21,6 +21,7 @@
     label,
     hideLabel = false,
     disabled = false,
+    mixed = false,
     oninput,
     onchange,
     fieldAttrs = {},
@@ -39,6 +40,8 @@
     /** keeps the label as the accessible name only */
     hideLabel?: boolean
     disabled?: boolean
+    /** the values it stands for differ (a text's selected characters): the field shows empty until a value is set */
+    mixed?: boolean
     /** every change, live (typing, the slider moving, a step) */
     oninput?: (value: number) => void
     /** a change that is done: a drag released, a typed value committed, a step */
@@ -84,7 +87,7 @@
       set(clamp(n))
       onchange?.(value)
     }
-    event.currentTarget.value = shown
+    event.currentTarget.value = mixed ? '' : shown
   }
   function close(refocus = false): void {
     open = false
@@ -132,7 +135,7 @@
       {max}
       {step}
       {disabled}
-      value={shown}
+      value={mixed ? '' : shown}
       aria-label={label}
       oninput={typed}
       onchange={committed}

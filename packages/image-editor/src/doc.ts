@@ -500,7 +500,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked', 'text'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made

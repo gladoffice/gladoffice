@@ -9,6 +9,7 @@
   import { lateText, type LateKey } from '../late/strings.svelte'
 
   let {
+    /** the family; empty when the selected characters have several (shown as a dash) */
     value,
     label,
     code,
@@ -60,7 +61,7 @@
   aria-haspopup="listbox"
   aria-expanded={open}
   onclick={() => (open = !open)}
-  data-pe-font><span class="pe-font-name" style:font-family={`"${value}"`}>{value}</span><span class="pe-font-arrow" aria-hidden="true"></span></button
+  data-pe-font><span class="pe-font-name" style:font-family={value ? `"${value}"` : undefined}>{value || '—'}</span><span class="pe-font-arrow" aria-hidden="true"></span></button
 >
 {#if open && picker}
   <div class="pe-font-drop" bind:this={drop} {@attach dropdownOf(button)} data-pe-font-picker>

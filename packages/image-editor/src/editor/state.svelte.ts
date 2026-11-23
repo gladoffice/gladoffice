@@ -12,6 +12,8 @@ import type { Smoother, Stroke } from '../paint'
 import type { Layer, Pixels } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { TextBox } from '../text/commit'
+import type { TextEditing } from '../text/editing.svelte'
+import type { Run, RunStyle } from '../text/runs'
 import type { Animator } from '../animation/strip.svelte'
 import type {
   CommandDef,
@@ -88,6 +90,8 @@ export class EditorState {
   font = $state('Arial')
   fontSize = $state(48)
   bold = $state(false)
+  italic = $state(false)
+  underline = $state(false)
   busy = $state(false)
   notice = $state('')
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
@@ -180,10 +184,13 @@ export class EditorState {
   cursor = $state('crosshair')
 
   // ---- text ----
-  text = $state<{ x: number; y: number; value: string } | null>(null)
+  /** the open text box: its place, plain text, runs and the style of an empty box (Tools › Text) */
+  text = $state<{ x: number; y: number; value: string; runs: Run[]; base: RunStyle } | null>(null)
+  /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
+  textEdit = $state.raw<TextEditing | null>(null)
   /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */
   textLayer: Layer | null = null
-  textArea = $state<HTMLTextAreaElement>()
+  textArea = $state<HTMLElement>()
   /** what a pack's Text options add (src/text/commit.ts) */
   textBox = $state<TextBox>({ extra: {}, css: '' })
 
@@ -319,12 +326,6 @@ export class EditorState {
   )
   /** the outline element of a brush too large for a cursor image */
   ringEl = $state<HTMLElement>()
-
-  textStyle = $derived(
-    this.text
-      ? `left:${this.view.x + this.text.x * this.view.zoom}px;top:${this.view.y + this.text.y * this.view.zoom}px;font:${this.bold ? 'bold ' : ''}${this.fontSize * this.view.zoom}px "${this.font}";color:${this.colors.foreground};${this.textBox.css}`
-      : '',
-  )
 
   constructor(host: Host, starting: boolean) {
     void import('./brush-cursor').then(({ brushCursor, followRing, ringImage }) => (this.cursorCode = { brushCursor, followRing, ringImage }))

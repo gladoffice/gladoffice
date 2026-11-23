@@ -37,4 +37,8 @@ export const en = {
   fontUnavailable: 'Not available on this device',
   fontSearch: 'Search {count} fonts…',
   fontNoMatch: 'No fonts match',
+  // the Text tool's options (Tools › Text: styles on selected characters): toggles and the text colour swatch
+  textItalic: 'Italic',
+  textUnderline: 'Underline',
+  textColor: 'Text color',
 }

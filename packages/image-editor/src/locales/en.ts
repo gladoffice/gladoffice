@@ -413,6 +413,8 @@ export const en = {
   editMask: 'Edit mask',
   // History step name: a text layer's text edited again with the Text tool
   editText: 'Edit text',
+  // History step name: a text layer's characters restyled from the options bar, no box open
+  textStyle: 'Text style',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation): the Frames group's
   // name, the frame strip under the canvas and its history step names
   frames: 'Frames',

@@ -98,7 +98,7 @@ test('a committed text is edited again with the Text tool and undo brings back t
   // a click on the lettering opens it again, with its text
   await page.mouse.click(at.x + 8, at.y + 12)
   await expect(text).toBeFocused()
-  await expect(text).toHaveValue('Hi')
+  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('\u200b', ''))).toBe('Hi')
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Hello')
   await page.keyboard.press('Control+Enter')
@@ -110,4 +110,69 @@ test('a committed text is edited again with the Text tool and undo brings back t
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(layer).toContainText('Hi')
   await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+})
+
+// Styles on selected characters (docs/spec/image-editor.md, Tools › Text; owner, 2026-11-23)
+test('selected words take their own colour and size and undo brings the text back', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await root.locator('[data-pe-group="text"]').click()
+  const box = (await canvas.boundingBox())!
+  const at = { x: box.x + box.width / 2 - 120, y: box.y + box.height / 2 - 40 }
+  await page.mouse.click(at.x, at.y)
+  const text = root.locator('[data-pe-text]')
+  await expect(text).toBeFocused()
+  await page.keyboard.type('one two three')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  await expect(root.locator('[data-pe-layer="1"]')).toContainText('one two three')
+  await expect.poll(async () => (await drawn(canvas)).width).toBeGreaterThan(20)
+  const before = await drawn(canvas)
+  expect(before.red).toBe(0)
+
+  // reopened with the Text tool; "two three" selected by its offsets in the box's spans
+  await page.mouse.click(at.x + 8, at.y + 12)
+  await expect(text).toBeFocused()
+  await text.evaluate((node) => {
+    const spans = [...node.querySelectorAll('span:not([data-pe-text-end])')]
+    const first = spans[0]!.firstChild as Text
+    const last = spans.at(-1)!.firstChild as Text
+    getSelection()!.setBaseAndExtent(first, 4, last, last.data.length)
+  })
+  const options = root.locator('[data-pe-options]')
+  await options.locator('[data-pe-text-color]').fill('#ff0000')
+  const size = options.locator('[data-pe-font-size]')
+  await size.fill('96')
+  await size.press('Enter')
+  await expect(text).toBeFocused()
+  // the box shows two runs: "one " as it was, then the restyled words
+  await expect.poll(() => text.evaluate((node) => node.querySelectorAll('span:not([data-pe-text-end])').length)).toBe(2)
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+
+  // only the right part is red, and the lettering is taller there
+  await expect.poll(async () => (await drawn(canvas)).red).toBeGreaterThan(50)
+  const after = await canvas.evaluate((node) => {
+    const c = node as HTMLCanvasElement
+    const { data, width, height } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+    let [redLeft, darkLeft] = [width, width]
+    for (let y = height / 4; y < (height * 3) / 4; y++)
+      for (let x = width / 4; x < (width * 3) / 4; x++) {
+        const i = (Math.floor(y) * width + Math.floor(x)) * 4
+        const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!]
+        if (r > 200 && g < 80 && b < 80) redLeft = Math.min(redLeft, x)
+        else if (r < 80 && g < 80 && b < 80) darkLeft = Math.min(darkLeft, x)
+      }
+    return { redLeft, darkLeft }
+  })
+  expect(after.darkLeft).toBeLessThan(after.redLeft - 10)
+  expect((await drawn(canvas)).height).toBeGreaterThan(before.height * 1.5)
+
+  // one undo brings back the one-colour text
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(async () => (await drawn(canvas)).red).toBe(0)
+  expect((await drawn(canvas)).height).toBe(before.height)
+  await expect(root.locator('[data-pe-layer="1"]')).toContainText('one two three')
 })
