@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  fontOnDevice: 'Trên thiết bị này',
+  fontGladOffice: 'Phông chữ GladOffice',
+  fontInDocument: 'Trong tài liệu này',
+  fontShowAll: 'Hiện tất cả phông chữ trên thiết bị này',
+  fontUnavailable: 'Không khả dụng trên thiết bị này',
+  fontSearch: 'Tìm trong {count} phông chữ…',
+  fontNoMatch: 'Không có phông chữ phù hợp',
 } satisfies Record<keyof typeof en, string>

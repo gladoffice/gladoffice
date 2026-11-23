@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي.',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقّل بين الشريط العلوي والمحرر',
+  fontOnDevice: 'على هذا الجهاز',
+  fontGladOffice: 'خطوط GladOffice',
+  fontInDocument: 'في هذا المستند',
+  fontShowAll: 'عرض كل الخطوط على هذا الجهاز',
+  fontUnavailable: 'غير متاح على هذا الجهاز',
+  fontSearch: 'البحث في الخطوط ({count})…',
+  fontNoMatch: 'لا توجد خطوط مطابقة',
 } satisfies Record<keyof typeof en, string>

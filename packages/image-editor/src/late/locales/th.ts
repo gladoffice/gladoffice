@@ -26,4 +26,11 @@ export default {
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
   searchCommands: 'ค้นหาคำสั่ง',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  fontOnDevice: 'ในอุปกรณ์นี้',
+  fontGladOffice: 'ฟอนต์ GladOffice',
+  fontInDocument: 'ในเอกสารนี้',
+  fontShowAll: 'แสดงฟอนต์ทั้งหมดบนอุปกรณ์นี้',
+  fontUnavailable: 'ไม่พร้อมใช้งานบนอุปกรณ์นี้',
+  fontSearch: 'ค้นหาจาก {count} ฟอนต์…',
+  fontNoMatch: 'ไม่พบฟอนต์ที่ตรงกัน',
 } satisfies Record<keyof typeof en, string>

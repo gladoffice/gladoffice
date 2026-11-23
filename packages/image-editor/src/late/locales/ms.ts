@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Buang objek atau cela pada imej menggunakan model AI.',
   searchCommands: 'Cari arahan',
   regions: 'Beralih antara bar atas dengan editor',
+  fontOnDevice: 'Pada peranti ini',
+  fontGladOffice: 'Fon GladOffice',
+  fontInDocument: 'Dalam dokumen ini',
+  fontShowAll: 'Tunjukkan semua fon pada peranti ini',
+  fontUnavailable: 'Tidak tersedia pada peranti ini',
+  fontSearch: 'Cari {count} fon…',
+  fontNoMatch: 'Tiada fon yang sepadan',
 } satisfies Record<keyof typeof en, string>

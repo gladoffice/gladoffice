@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',
   searchCommands: 'Hledat příkazy',
   regions: 'Přepnout mezi horní lištou a editorem',
+  fontOnDevice: 'V tomto zařízení',
+  fontGladOffice: 'Písma GladOffice',
+  fontInDocument: 'V tomto dokumentu',
+  fontShowAll: 'Zobrazit všechna písma v tomto zařízení',
+  fontUnavailable: 'V tomto zařízení není k dispozici',
+  fontSearch: 'Hledat v písmech ({count})…',
+  fontNoMatch: 'Žádné písmo neodpovídá hledání',
 } satisfies Record<keyof typeof en, string>

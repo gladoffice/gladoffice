@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'Hapus objek atau noda pada gambar dengan model AI.',
   searchCommands: 'Cari perintah',
   regions: 'Beralih antara bilah atas dan editor',
+  fontOnDevice: 'Di perangkat ini',
+  fontGladOffice: 'Font GladOffice',
+  fontInDocument: 'Di dokumen ini',
+  fontShowAll: 'Tampilkan semua font di perangkat ini',
+  fontUnavailable: 'Tidak tersedia di perangkat ini',
+  fontSearch: 'Cari {count} font…',
+  fontNoMatch: 'Tidak ada font yang cocok',
 } satisfies Record<keyof typeof en, string>

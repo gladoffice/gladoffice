@@ -26,4 +26,11 @@ export default {
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',
   regions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  fontOnDevice: '이 기기',
+  fontGladOffice: 'GladOffice 글꼴',
+  fontInDocument: '이 문서',
+  fontShowAll: '이 기기의 모든 글꼴 표시',
+  fontUnavailable: '이 기기에서 사용할 수 없음',
+  fontSearch: '글꼴 {count}개 검색…',
+  fontNoMatch: '일치하는 글꼴 없음',
 } satisfies Record<keyof typeof en, string>

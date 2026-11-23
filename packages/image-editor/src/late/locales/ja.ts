@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',
   searchCommands: 'コマンドを検索',
   regions: '上部バーとエディターの間でフォーカスを移動',
+  fontOnDevice: 'このデバイス上',
+  fontGladOffice: 'GladOfficeフォント',
+  fontInDocument: 'このドキュメント内',
+  fontShowAll: 'このデバイス上のすべてのフォントを表示',
+  fontUnavailable: 'このデバイスでは使用できません',
+  fontSearch: '{count}個のフォントを検索…',
+  fontNoMatch: '一致するフォントがありません',
 } satisfies Record<keyof typeof en, string>
