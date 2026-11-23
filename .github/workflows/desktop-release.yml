@@ -17,6 +17,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      skip-release-suite:
+        description: "Owner only, emergencies: release this tag without a release-suite record (run on the tag: gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -26,6 +31,8 @@ jobs:
   gate:
     if: startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/release-gate.yml
+    with:
+      owner-skip: ${{ github.event_name == 'workflow_dispatch' && inputs.skip-release-suite }}
     permissions:
       actions: read
       contents: read
@@ -167,7 +174,7 @@ jobs:
           set -euo pipefail
           notes=""
           if [ "$SKIPPED" = "true" ]; then
-            notes="Release suite skipped by owner ([release-gate: skip] in the commit message)."
+            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
             echo "::warning::$notes"
           fi
           # not a prerelease: .../releases/latest/download/<asset> skips prereleases, and the

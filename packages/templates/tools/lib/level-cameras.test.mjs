@@ -2,6 +2,7 @@
 // Scenery stays level (docs/spec/motion/checker.md, Scenery stays level).
 import { describe, expect, it } from 'vitest'
 import { cameraProblems, isCamera, levelCameras } from './level-cameras.mjs'
+import { levelCamerasText } from './level-cameras-text.mjs'
 
 const cam = (id, kf, children) => ({
   id,
@@ -116,5 +117,25 @@ describe('scenery stays level', () => {
     )
     expect(cameraProblems(t)).toHaveLength(1)
     expect(cameraProblems(t)[0]).toContain('camera p1-cam')
+  })
+})
+
+describe('the level-cameras writer', () => {
+  it('the writer levels only the matched motions, by path, strings and arrays', () => {
+    const kf = [
+      { offset: 0, rotate: 2 },
+      { offset: 1, rotate: 3 },
+    ]
+    const logo = { ...cam('logo', kf), children: [{ id: 'mark', type: 'text' }] }
+    const arrayCam = cam('cam2', kf)
+    arrayCam.animation = { effect: 'keyframes', duration: 3000, params: { kf } }
+    const text = JSON.stringify(page(cam('cam1', kf), logo, arrayCam), null, 2)
+    const { text: out, ids } = levelCamerasText(text)
+    expect(ids).toEqual(['cam1', 'cam2'])
+    const [c1, lg, c2] = JSON.parse(out).pages[0].elements
+    expect(kfOf(c1).map((k) => k.rotate)).toEqual([0, 0])
+    expect(kfOf(lg).map((k) => k.rotate)).toEqual([2, 3])
+    expect(c2.animation.params.kf.map((k) => k.rotate)).toEqual([0, 0])
+    expect(levelCamerasText(out)).toEqual({ text: out, ids: [] })
   })
 })

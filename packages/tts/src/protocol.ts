@@ -63,18 +63,17 @@ export function speechHandler(
       const signal = abort.signal
       try {
         signal.throwIfAborted()
-        if (!opened) {
-          const opening = open(
-            message,
-            (loaded, total) => post({ type: 'progress', id, loaded, total }),
-            signal,
-          )
-          opened = opening
-          opening.catch(async () => {
-            opened = null
-            if (signal.aborted) await forget(message.folder)
-          })
-        }
+        // a failed open is forgotten, and a cancelled one's stored files with it before this
+        // request answers, so a Retry queued behind it never downloads while they go
+        opened ??= open(
+          message,
+          (loaded, total) => post({ type: 'progress', id, loaded, total }),
+          signal,
+        ).catch(async (error: unknown) => {
+          opened = null
+          if (signal.aborted) await forget(message.folder)
+          throw error
+        })
         const speech = await opened
         if (message.whole) {
           const result = await speakWhole(speakOpened(speech, request, signal))

@@ -66,4 +66,13 @@ describe('F6 between the top bar and the open editor', () => {
     expect(focusTopBar()).toBe(true)
     expect(document.activeElement?.className).toBe('brand')
   })
+
+  it('on Home with no editor open F6 is left to the browser', () => {
+    document.body.innerHTML = `<header class="shell-bar"><a class="brand" href="#">Home</a></header>
+      <main id="panels"><section><button id="card">Open</button></section></main>`
+    document.getElementById('card')!.focus()
+    expect(f6().defaultPrevented).toBe(false)
+    expect(f6().defaultPrevented).toBe(false)
+    expect(document.activeElement?.id).toBe('card')
+  })
 })

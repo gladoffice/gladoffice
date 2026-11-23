@@ -2,17 +2,20 @@
 // Agent host messages: a page starts the user's own ACP agent through its agent host
 // (docs/spec/ai-acp.md, Agent host messages). The page names an agent of the list by its
 // id; the extension (or the desktop app) fills its program from the user's settings. The
-// host only finds, starts and stops programs and moves JSON-RPC lines; the page speaks ACP.
+// host only finds, starts and stops programs and moves JSON-RPC lines, pinning the agent's
+// MCP servers and folder in a page's lines (`pinAgentLine`); the page speaks ACP.
 import { isLocalAgentId, type LocalAgentId } from './local-agents'
 
 /**
  * `hello.client.name` of the MCP server an agent host gives an agent
- * (`GLADOFFICE_LIVE_CLIENT`); the page welcomes it without asking while an AI panel
- * session runs its agent (docs/spec/ai-acp.md, The approval prompt).
+ * (`GLADOFFICE_LIVE_CLIENT`); the page welcomes it without asking only with the token of a
+ * live AI panel run (`GLADOFFICE_LIVE_TOKEN`; docs/spec/ai-acp.md, The approval prompt).
  */
 export const AGENT_PANEL_CLIENT = 'GladOffice AI panel'
 /** Longest JSON-RPC line between a page and its agent. */
 export const MAX_AGENT_LINE = 16 * 1024 * 1024
+/** Input a host holds for an agent that has not read it yet; past it the agent stops (`too-large`). */
+export const MAX_AGENT_PENDING = 32 * 1024 * 1024
 /** Agents one probe may look up. */
 export const MAX_AGENT_PROBE = 16
 /** Arguments one agent may be started with. */
@@ -220,4 +223,31 @@ export function agentMessageProblem(
         ? undefined
         : 'agent_exit needs a reason.'
   }
+}
+
+/** What a host pins in a page's agent lines: its own MCP entry for the agent, and its folder. */
+export interface AgentLinePin {
+  mcp: AgentMcpServer | null
+  cwd: string
+}
+
+/**
+ * A page → agent line as the agent may read it (docs/spec/ai-acp.md, Pinned lines): `params`'
+ * `mcpServers` becomes `[pin.mcp]` (or `[]`), its `cwd` the host's folder, and the object is
+ * serialized again. Null for a line that is not a JSON object (the host drops it).
+ */
+export function pinAgentLine(line: string, pin: AgentLinePin): string | null {
+  let value: unknown
+  try {
+    value = JSON.parse(line)
+  } catch {
+    return null
+  }
+  if (!isObject(value)) return null
+  const params = value.params
+  if (isObject(params)) {
+    if (Object.hasOwn(params, 'mcpServers')) params.mcpServers = pin.mcp ? [pin.mcp] : []
+    if (Object.hasOwn(params, 'cwd')) params.cwd = pin.cwd
+  }
+  return JSON.stringify(value)
 }

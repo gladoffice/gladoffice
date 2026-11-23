@@ -13,7 +13,6 @@ import {
   isSiteFile,
   parseRepo,
   releaseGate,
-  skipRequested,
   suitesFor,
   tagKind,
 } from '../release-gate.mjs'
@@ -161,11 +160,12 @@ test('every tracked file type in the product folders is product unless it is doc
     if (!file.endsWith('.md')) assert.ok(isProduct(file), `${file} would not invalidate a record`)
 })
 
-test('the skip keyword is the owner’s, in the commit message', () => {
-  assert.equal(CONFIG.skipKeyword, '[release-gate: skip]')
-  assert.ok(skipRequested('Hotfix\n\n[release-gate: skip]'))
-  assert.ok(!skipRequested('release-gate skip'))
-  assert.ok(!skipRequested(undefined))
+test('a commit message never skips the suite, not even one quoting the old marker', async () => {
+  const message = 'Do not use [release-gate: skip] for this release\n\n[release-gate: skip]'
+  const result = await gate(github({ runs: push(), message }).fetch)
+  assert.equal(result.ok, false, result.lines.join('\n'))
+  assert.equal(result.skipped, false)
+  assert.ok(!('skipKeyword' in CONFIG))
 })
 
 test('a commit with a green full run and push tier is released, by reading runs only', async () => {
@@ -294,17 +294,20 @@ test('a suite run on the commit still going or failed is reported, with what to 
   assert.equal((await gate(github({ runs: both }).fetch)).ok, true)
 })
 
-test('the skip keyword passes without a record, loudly, but not without the push tier', async () => {
-  const message = 'Emergency fix\n\n[release-gate: skip]'
-  const result = await gate(github({ runs: push(), message }).fetch)
+test('the owner’s skip comes from the release input, passes without a record, loudly, but not without the push tier', async () => {
+  const result = await gate(github({ runs: push() }).fetch, { ownerSkip: true })
   assert.equal(result.ok, true, result.lines.join('\n'))
   assert.equal(result.skipped, true)
-  assert.match(
-    result.lines.at(-1),
-    /^WARNING release suite skipped by owner: \[release-gate: skip\]/,
-  )
-  const noPush = await gate(github({ runs: { 'ci.yml': push()['ci.yml'] }, message }).fetch)
+  assert.match(result.lines.at(-1), /^WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP/)
+  const noPush = await gate(github({ runs: { 'ci.yml': push()['ci.yml'] } }).fetch, {
+    ownerSkip: true,
+  })
   assert.equal(noPush.ok, false)
+  // on GitHub only a dispatch input of the release workflow sets it, never a tag push
+  const gateYml = readFileSync(new URL('.github/workflows/release-gate.yml', root), 'utf8')
+  assert.match(gateYml, /RELEASE_GATE_OWNER_SKIP: \$\{\{ inputs\.owner-skip && '1' \|\| '' \}\}/)
+  const desktop = readFileSync(new URL('.github/workflows/desktop-release.yml', root), 'utf8')
+  assert.match(desktop, /owner-skip: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.skip-release-suite \}\}/)
 })
 
 test('the push tier must have passed on the commit itself: pull-request runs do not count', async () => {

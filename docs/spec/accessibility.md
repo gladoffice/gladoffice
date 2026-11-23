@@ -40,7 +40,8 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   cell, the code editor indents; the 2026-11-22 Tab walks stayed there): **F6** (Ctrl+F6
   where the browser keeps F6; Shift+F6 the same, as there are two places) moves the focus from
   anywhere in the open editor to the open tab in the top bar, and from the top bar to the
-  editor's File button, as Office's F6 moves between regions (`regionKeydown` and
+  editor's File button, as Office's F6 moves between regions; with no editor open (Home)
+  there is no second region, so the key is left to the browser (`regionKeydown` and
   `focusTopBar` in `apps/web/src/skip-link.ts`; an editor frame sends it as the `leave-editor`
   command from `apps/web/src/editor-runtime.ts`; the keys are `REGION_KEYS` and
   `isRegionKey` in `@gladoffice/ui/region-keys`). Every editor's Keyboard shortcuts list
@@ -51,7 +52,7 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   (`packages/ui/tests/region-keys.test.ts`, which also checks that `isRegionKey` takes every
   key the row shows), `F6 in the editor goes to the open tab, F6 in the top
 bar goes to the editor`, `leaves Alt+F6 and other keys alone; with no tab the logo takes the
-focus` (`apps/web/tests/skip-link.test.ts`).
+focus`, `on Home with no editor open F6 is left to the browser` (`apps/web/tests/skip-link.test.ts`).
 - **Escape.** Escape closes the open menu, popover or dialog, the innermost first, and the
   focus goes back to the control that opened it (shell.md, Menus; quality.md, Web platform,
   Modal dialogs). The artboard's toolbar popovers do too: `Escape inside the panel closes it and

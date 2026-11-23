@@ -38,18 +38,18 @@ Every message is a JSON object `{ v: 1, type, ... }`. The types, their fields an
 validators are in `@gladoffice/bridge-protocol` (`src/messages.ts`); this table is the
 contract.
 
-| Type         | Direction             | Fields                             | Answer                                                                                |
-| ------------ | --------------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
-| `hello`      | client → page         | `id?`, `client: { name, version }` | `welcome { id?, app: { kind, version, controlVersion } }` or `denied { id?, reason }` |
-| `list_tools` | client → page         | `id?`                              | `tools { id?, version, tools }`: exactly `control.listTools()`                        |
-| `call`       | client → page         | `id`, `tool`, `input` (an object)  | `result { id, reply }`: exactly `control.call()`'s `Reply`                            |
-| `cancel`     | client → page         | `id` (of a pending call)           | none; the call ends with its own `result` (`stale`)                                   |
-| `bye`        | either side           | `reason`                           | none; the page ends that client's runs (`endRuns()`)                                  |
-| `pages`      | client → extension    | `id?`                              | `pages { id?, pages: [{ pageId, title, focused }] }`                                  |
-| `open_check` | client → page         | `id`, `path`                       | `open_status { id, open: [{ pageId, tabId, title, dirty }] }`, without `hello`        |
-| `page_ready` | page → content script | —                                  | hop D only                                                                            |
-| `ext_ready`  | content script → page | —                                  | hop D only                                                                            |
-| `chunk`      | hop C, both ways      | `id`, `seq`, `last`, `data`        | hop C only                                                                            |
+| Type         | Direction             | Fields                                     | Answer                                                                                |
+| ------------ | --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `hello`      | client → page         | `id?`, `client: { name, version, token? }` | `welcome { id?, app: { kind, version, controlVersion } }` or `denied { id?, reason }` |
+| `list_tools` | client → page         | `id?`                                      | `tools { id?, version, tools }`: exactly `control.listTools()`                        |
+| `call`       | client → page         | `id`, `tool`, `input` (an object)          | `result { id, reply }`: exactly `control.call()`'s `Reply`                            |
+| `cancel`     | client → page         | `id` (of a pending call)                   | none; the call ends with its own `result` (`stale`)                                   |
+| `bye`        | either side           | `reason`                                   | none; the page ends that client's runs (`endRuns()`)                                  |
+| `pages`      | client → extension    | `id?`                                      | `pages { id?, pages: [{ pageId, title, focused }] }`                                  |
+| `open_check` | client → page         | `id`, `path`                               | `open_status { id, open: [{ pageId, tabId, title, dirty }] }`, without `hello`        |
+| `page_ready` | page → content script | —                                          | hop D only                                                                            |
+| `ext_ready`  | content script → page | —                                          | hop D only                                                                            |
+| `chunk`      | hop C, both ways      | `id`, `seq`, `last`, `data`                | hop C only                                                                            |
 
 - **Common fields.** `session` and `pageId` may appear on any message (below). Unknown
   properties are ignored, so v1 can gain optional ones; an unknown `type` is refused.
@@ -74,9 +74,14 @@ contract.
   - a malformed `call` with a usable `id`: a `result` with that `id` whose reply is
     `{ ok: false, code: 'invalid', message }`;
   - anything else malformed: dropped (logged in development builds).
+- **`client.token`.** Optional, 1 to 128 characters without control characters: the
+  run token an agent host gave the AI panel's MCP server (`GLADOFFICE_LIVE_TOKEN`;
+  docs/spec/ai-acp.md, The approval prompt). The CLI's live client sends it when that
+  variable is set. Only the page reads it; it is never shown or kept.
 - **Reasons.** `bye`: `disconnect` (the user pressed Disconnect, or the client quits),
   `closed` (the socket client went away), `page-closed`, `unsupported-version`,
-  `too-large`. `denied`: `declined` (the user said no), `no-page` (no GladOffice tab is
+  `too-large`, `agent-ended` (the AI panel's agent whose run welcomed it ended;
+  docs/spec/ai-acp.md, The approval prompt). `denied`: `declined` (the user said no), `no-page` (no GladOffice tab is
   open, or none with that `pageId`). Others are allowed and shown as they are.
 
 ### Sessions and pages

@@ -199,8 +199,14 @@ export class Tab {
   saveFormats?: SaveFormat[]
   /** the extensions the editor's compare takes, lower case (docs/spec/version-history.md) */
   compareExtensions?: string[]
-  /** a save of this tab kept a version: the next save need not read the copy it replaces */
-  versionKept = false
+  /** the file id a record of this tab succeeded for: its saves need not read what they replace */
+  versionKept?: string
+  /**
+   * The copy the first save of a file replaced, read before that save wrote it, held until a
+   * record of that file succeeds, so a failed first record can be retried with it
+   * (docs/spec/version-history.md, What the first save replaced).
+   */
+  firstReplaced?: { fileId: string; copy: Promise<OfficeFile | undefined> }
   /**
    * A linked tab (docs/spec/shell.md, Linked tabs): its Save writes back into the part
    * `linkId` of the host tab's document. In memory only, never in the session.

@@ -62,6 +62,10 @@ export function planImportance(tsv, read, occasionIds) {
     let out = setAt(text, ['importance'], Number(value), ['created'])
     if (occasions.length > own.length)
       out = setAt(out, ['occasions'], occasions, ['looks', 'styles', 'created'])
+    // the file read back says what was imported
+    const back = JSON.parse(out)
+    if (back.importance !== Number(value) || (back.occasions ?? []).join() !== occasions.join())
+      return void errors.push(`${at}: ${id} could not be edited (a key it names twice?)`)
     if (out !== text) changes.set(id, out)
   })
   return { errors, changes: errors.length ? new Map() : changes }

@@ -36,10 +36,14 @@ export const isScenery = (el) =>
     (typeof el.assetId !== 'string' || LAYER.test(el.assetId)) &&
     holdsLayer(el))
 
-/** the element's keyframes motions: [motion, its keyframes list] */
+/** the element's keyframes motions: [motion, its keyframes list, the motion's path in the element] */
 function keyframed(el) {
   const out = []
-  for (const a of [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])]) {
+  const motions = [
+    [el.animation, ['animation']],
+    ...(Array.isArray(el.animations) ? el.animations.map((a, i) => [a, ['animations', i]]) : []),
+  ]
+  for (const [a, at] of motions) {
     if (!a || a.effect !== 'keyframes' || !a.params?.kf) continue
     let kf = a.params.kf
     if (typeof kf === 'string') {
@@ -49,7 +53,7 @@ function keyframed(el) {
         continue
       }
     }
-    if (Array.isArray(kf)) out.push([a, kf])
+    if (Array.isArray(kf)) out.push([a, kf, at])
   }
   return out
 }
@@ -77,20 +81,23 @@ export function levelled(kf) {
   return kf.map((k) => (typeof k.rotate === 'number' ? { ...k, rotate: 0 } : k))
 }
 
-/** each camera or scenery group whose motion turns a little: [group, motion, levelled keyframes] */
+/**
+ * each camera or scenery group whose motion turns a little: [group, motion, levelled
+ * keyframes, the path of the motion's `kf` from the template's root]
+ */
 export function tiltedCameras(t) {
   const out = []
-  const visit = (v) => {
-    if (Array.isArray(v)) return v.forEach(visit)
+  const visit = (v, path) => {
+    if (Array.isArray(v)) return v.forEach((x, i) => visit(x, [...path, i]))
     if (!v || typeof v !== 'object') return
     if (isScenery(v))
-      for (const [a, kf] of keyframed(v)) {
+      for (const [a, kf, at] of keyframed(v)) {
         const fixed = levelled(kf)
-        if (fixed) out.push([v, a, fixed])
+        if (fixed) out.push([v, a, fixed, [...path, ...at, 'params', 'kf']])
       }
-    for (const x of Object.values(v)) if (x && typeof x === 'object') visit(x)
+    for (const [k, x] of Object.entries(v)) if (x && typeof x === 'object') visit(x, [...path, k])
   }
-  visit(t)
+  visit(t, [])
   return out
 }
 

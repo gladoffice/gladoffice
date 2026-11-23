@@ -80,9 +80,13 @@ trigger.
 
 ## Owner's skip (emergencies only)
 
-`[release-gate: skip]` in the released commit's message makes the gate pass without a
-release-suite record; the push tier is still checked. Only the owner uses it, for an
-emergency fix that cannot wait for a suite. The gate prints
+The skip is an input of the release, never text in a commit (a commit or a merge can quote
+any marker): on GitHub, run the desktop release on the tag by hand with the input
+`skip-release-suite` (`gh workflow run desktop-release.yml --ref <tag> -f
+skip-release-suite=true`; a tag push alone never skips); for the local deploy,
+`RELEASE_GATE_OWNER_SKIP=1 bun run deploy`. The gate then passes without a release-suite
+record; the push tier is still checked. Only the owner uses it, for an emergency fix that
+cannot wait for a suite. The gate prints
 `WARNING release suite skipped by owner`, the local deploy shows the same, and the
 desktop release warns and writes "Release suite skipped by owner" into the GitHub
 release's notes. Trigger the suite afterwards anyway.

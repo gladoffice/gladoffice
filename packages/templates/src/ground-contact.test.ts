@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assetElements } from '@gladoffice/artboard/media/svg-asset-native'
-import { addContacts, darker } from '../tools/ground-contact'
+import { addContacts, darker, withInserted } from '../tools/ground-contact'
 
 const ID = 'people-walker-jacket-flat-cut'
 const SVG = readFileSync(
@@ -104,5 +104,25 @@ describe('standing on the ground', () => {
     const once = cam.children!.length
     expect(addContacts(t, meta)).toEqual([])
     expect(cam.children!.length).toBe(once)
+  })
+
+  it('a figure whose shadow ids are taken gets none, and the writer never copies an existing element', () => {
+    const { t, cam } = scene()
+    const taken: El = { id: 'man-cs2', type: 'shape', shapeId: 'rect', x: 0, y: 0, width: 10, height: 10 }
+    cam.children!.push(taken)
+    const text = JSON.stringify(t, null, 2)
+    const contacts = addContacts(t, meta)
+    expect(contacts.flatMap((c) => c.added)).toEqual([])
+    const out = JSON.parse(withInserted(text, t))
+    const ids = out.pages[0].elements[0].children.map((e: El) => e.id)
+    expect(ids.filter((id: string) => id === 'man-cs2')).toHaveLength(1)
+    expect(out).toEqual(JSON.parse(text))
+  })
+
+  it('the writer inserts exactly the added shadows', () => {
+    const { t } = scene()
+    const text = JSON.stringify(t, null, 2)
+    addContacts(t, meta)
+    expect(JSON.parse(withInserted(text, t))).toEqual(JSON.parse(JSON.stringify(t)))
   })
 })

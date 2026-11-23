@@ -23,9 +23,31 @@ export function styleKey(s) {
     s.strokeCap,
     s.strokeJoin,
     s.strokeStyle,
+    s.blend,
     s.deco,
   ])
 }
+
+/** a colour that lets what is under it show through */
+const SEE_THROUGH = /^(?:#(?:[0-9a-f]{3}[0-9a-e]|[0-9a-f]{6}(?!ff)[0-9a-f]{2})$|rgba|hsla|transparent)/i
+
+/**
+ * whether overlapping pieces of a shape's paint show their overlap (translucent, blended,
+ * even-odd or stroked in another colour), so pieces that overlap must stay apart
+ */
+function layered(s) {
+  const stroked = (s.strokeWidth ?? 0) > 0 && s.stroke && s.stroke !== s.fill
+  return (
+    (s.opacity ?? 1) < 1 ||
+    SEE_THROUGH.test(s.fill ?? '') ||
+    (s.blend !== undefined && s.blend !== 'normal') ||
+    s.fillRule === 'evenodd' ||
+    Boolean(stroked)
+  )
+}
+
+/** whether a shape may join these pieces of its paint: never over one of them when layered */
+const joins = (items, k) => !layered(k) || !items.some((o) => overlaps(o, k))
 
 /** a shape's path in its parent's units (the converter's M L Q C Z: every number pair a point) */
 export function parentPath(s) {
@@ -84,7 +106,7 @@ export function mergeChildren(kids) {
   }
   for (const k of kids) {
     const sk = styleKey(k)
-    if (sk && sk === key) {
+    if (sk && sk === key && joins(run, k)) {
       run.push(k)
       continue
     }
@@ -123,7 +145,7 @@ export function mergeAllByStyle(kids) {
     if (key)
       for (let i = slots.length - 1; i >= 0; i--) {
         if (slots[i].key === key) {
-          at = i
+          if (joins(slots[i].items, k)) at = i
           break
         }
         if (slots[i].items.some((o) => overlaps(o, k))) break

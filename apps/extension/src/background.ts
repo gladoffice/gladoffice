@@ -5,19 +5,22 @@
 // content scripts (also chunked: a runtime port carries at most 64 MiB). It answers
 // `pages` itself and binds each session to the tab that welcomed it. Agent host
 // messages (docs/spec/ai-acp.md) need no session: they go by the tab's pageId, and only
-// as the user's local agent settings (the options page's) allow, resolved from them.
+// as the user's local agent settings (the options page's) allow, resolved from them, and
+// a tab's agent lines go pinned to the host's own MCP server and folder.
 import {
   AGENT_PAGE_TYPES,
   NATIVE_HOST_NAME,
   isAgentMessageType,
   localAgentRun,
   normalizeLocalAgentSettings,
+  pinAgentLine,
   REASONS,
   chunkMessage,
   createReassembler,
   message,
   parseMessage,
   replyToInvalid,
+  type AgentLinePin,
   type AgentMessage,
   type AgentRun,
   type BridgeMessage,
@@ -103,6 +106,13 @@ export function createBackground(api: BackgroundApi) {
   const pages = new Map<string, Page>()
   const sessions = new Map<string, Session>()
   const popups = new Set<Port>()
+  /** What each running agent's lines are pinned to, from the `agent_started` passed on, by page and agent. */
+  const agentPins = new Map<string, AgentLinePin>()
+  const agentKey = (pageId: string, agent: string) => `${pageId}\u0000${agent}`
+  const forgetPins = (pageId?: string) => {
+    for (const key of [...agentPins.keys()])
+      if (pageId === undefined || key.startsWith(`${pageId}\u0000`)) agentPins.delete(key)
+  }
   let host: HostState = 'idle'
   let detail: string | undefined
   let native: Port | undefined
@@ -277,6 +287,7 @@ export function createBackground(api: BackgroundApi) {
     native = undefined
     clearTimer(settleTimer)
     nativeReassembler.clear()
+    forgetPins()
     // the pages end their runs
     for (const [session, { pageId }] of sessions) {
       const page = pages.get(pageId)
@@ -303,6 +314,7 @@ export function createBackground(api: BackgroundApi) {
     const port = native
     native = undefined
     sessions.clear()
+    forgetPins()
     if (port) {
       port.disconnect()
       setHost(host === 'connected' ? 'installed' : host === 'connecting' ? 'idle' : host)
@@ -373,6 +385,9 @@ export function createBackground(api: BackgroundApi) {
       const page = msg.pageId !== undefined ? pages.get(msg.pageId) : undefined
       const fromHost = msg.type === 'agent_line' || !AGENT_PAGE_TYPES.includes(msg.type)
       if (!fromHost || !page?.ready) return log('dropped an agent message from the host', msg.type)
+      if (msg.type === 'agent_started')
+        agentPins.set(agentKey(page.pageId, msg.agent), { mcp: msg.mcp, cwd: msg.cwd })
+      if (msg.type === 'agent_exit') agentPins.delete(agentKey(page.pageId, msg.agent))
       return toPage(page, msg)
     }
     const session = msg.session ? sessions.get(msg.session) : undefined
@@ -563,8 +578,13 @@ export function createBackground(api: BackgroundApi) {
           message({ type: 'agent_start', agent: msg.agent, entry: msg.entry, run, pageId }),
         )
       }
-      case 'agent_line':
-        return toNative(message({ type: 'agent_line', agent: msg.agent, line: msg.line, pageId }))
+      case 'agent_line': {
+        // only to an agent the host started for this tab, with its MCP server and folder
+        const pin = agentPins.get(agentKey(pageId, msg.agent))
+        const line = pin && pinAgentLine(msg.line, pin)
+        if (!line) return log('dropped an agent line')
+        return toNative(message({ type: 'agent_line', agent: msg.agent, line, pageId }))
+      }
       case 'agent_stop':
         return toNative(
           message({
@@ -585,6 +605,7 @@ export function createBackground(api: BackgroundApi) {
     if (pages.get(page.pageId) !== page) return
     pages.delete(page.pageId)
     page.reassembler.clear()
+    forgetPins(page.pageId)
     // a closed tab has nothing open
     for (const key of [...openChecks.keys()]) pageAnswered(key, page.pageId, [])
     for (const [session, { pageId }] of sessions)

@@ -12,8 +12,10 @@
  * green Release suite (sites) on a commit with no product change after it covers the rest.
  * A formal release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`; a commit without a version
  * tag counts as one) needs Release suite (full); a patch (`vX.Y.Z`, Z > 0) or any other
- * pre-release (a tester build) needs full or lite. The keyword `[release-gate: skip]` in the
- * commit's message skips the suite record (owner only, for emergencies) with a warning.
+ * pre-release (a tester build) needs full or lite. The owner's emergency skip of the suite
+ * record (with a warning) comes from the release's own input, never from the commit:
+ * RELEASE_GATE_OWNER_SKIP=1 in the environment (on GitHub set only by the dispatch input
+ * `skip-release-suite` of desktop-release.yml; locally by the owner who deploys).
  *
  *   node tools/ci/release-gate.mjs [<commit, branch or tag>] [--tag <tag>] [--repo owner/name]
  *
@@ -96,15 +98,11 @@ export function isSiteFile(path, config = CONFIG) {
   )
 }
 
-/** whether the commit message holds the owner's skip keyword */
-export function skipRequested(message, config = CONFIG) {
-  return (message ?? '').includes(config.skipKeyword)
-}
-
 /**
  * Checks `sha` in `repo` for a release tagged `tag` (none: formal). Resolves to
- * `{ ok, skipped, lines }`; rejects on an API error.
- * @param {{ sha?: string, repo?: string, tag?: string, token?: string,
+ * `{ ok, skipped, lines }`; rejects on an API error. `ownerSkip`: the owner's emergency skip
+ * of the suite record, from the release's input (RELEASE_GATE_OWNER_SKIP).
+ * @param {{ sha?: string, repo?: string, tag?: string, token?: string, ownerSkip?: boolean,
  *   fetch?: typeof globalThis.fetch, api?: string }} options
  */
 export async function releaseGate({
@@ -112,6 +110,7 @@ export async function releaseGate({
   repo,
   tag,
   token,
+  ownerSkip = false,
   fetch = globalThis.fetch,
   api = 'https://api.github.com',
 }) {
@@ -155,10 +154,9 @@ export async function releaseGate({
     )
   }
 
-  const message = (await get(`/commits/${sha}`)).commit?.message
-  if (skipRequested(message)) {
+  if (ownerSkip) {
     lines.push(
-      `WARNING release suite skipped by owner: ${CONFIG.skipKeyword} in the message of ${sha}; no release-suite record was checked`,
+      `WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP for ${sha}; no release-suite record was checked`,
     )
     return { ok: lines.every((l) => !l.startsWith('FAIL')), skipped: true, lines }
   }
@@ -305,6 +303,7 @@ async function main() {
       (process.env.GITHUB_REPOSITORY ||
         parseRepo(run('git', ['remote', 'get-url', 'origin']) ?? '')),
     token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || run('gh', ['auth', 'token']),
+    ownerSkip: process.env.RELEASE_GATE_OWNER_SKIP === '1',
     api: process.env.GITHUB_API_URL || undefined,
   })
   for (const line of result.lines) console.log(line)

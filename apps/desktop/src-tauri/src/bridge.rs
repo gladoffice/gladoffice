@@ -684,6 +684,18 @@ mod tests {
     }
 
     #[test]
+    fn a_hellos_client_token_reaches_the_page_unchanged() {
+        let mut router = Router::default();
+        let _a = client(&mut router, "s1");
+        router.take_outbox();
+        let client = json!({ "name": "GladOffice AI panel", "version": "1", "token": "0123456789abcdef0123456789abcdef" });
+        assert!(send(&mut router, "s1", json!({ "v": 1, "type": "hello", "id": "h", "client": client })));
+        let mail = page_mail(&mut router);
+        assert_eq!(mail[0]["client"], client);
+        assert_eq!(mail[0]["session"], "s1");
+    }
+
+    #[test]
     fn the_router_passes_open_check_to_the_page_without_a_hello() {
         let mut router = Router::default();
         let a = client(&mut router, "s1");

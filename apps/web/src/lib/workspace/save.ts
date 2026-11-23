@@ -187,10 +187,14 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
  */
 function replacedCopy(tab: Tab): Promise<OfficeFile | undefined> | undefined {
   const id = tab.file?.id
-  if (!id || tab.versionKept) return undefined
-  return Promise.resolve()
+  if (!id || tab.versionKept === id) return undefined
+  // a first record that failed: its copy, as the file now holds the failed save's bytes
+  if (tab.firstReplaced?.fileId === id) return tab.firstReplaced.copy
+  const copy = Promise.resolve()
     .then(() => platform.files.get(id))
     .catch(() => undefined)
+  tab.firstReplaced = { fileId: id, copy }
+  return copy
 }
 
 /**
@@ -198,9 +202,12 @@ function replacedCopy(tab: Tab): Promise<OfficeFile | undefined> | undefined {
  * no local storage at all is told so by recovery already, so only another failure is shown.
  */
 function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>) {
-  tab.versionKept = true
   void import('../../versions/store')
     .then(({ versionStore }) => versionStore().record(saved, replaced))
+    .then(() => {
+      tab.versionKept = saved.id
+      if (tab.firstReplaced?.fileId === saved.id) tab.firstReplaced = undefined
+    })
     .catch((error: unknown) => {
       if (error instanceof PlatformError && error.code === 'storage-unavailable') return
       notify(

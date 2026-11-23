@@ -46,6 +46,20 @@ describe('import-importance', () => {
     expect([...same.changes.keys()]).toEqual(['poster-c'])
   })
 
+  it('the import edits the key JSON.parse reads when a template names it twice', () => {
+    const twice =
+      '{\n  "id": "poster-e",\n  "importance": 10,\n  "occasions": ["easter"],\n  "importance": 20,\n  "occasions": ["christmas"]\n}\n'
+    const { errors, changes } = planImportance(
+      'poster-e\t50\tdiwali',
+      (id: string) => (id === 'poster-e' ? twice : undefined),
+      OCCASIONS,
+    )
+    expect(errors).toEqual([])
+    const parsed = JSON.parse(changes.get('poster-e')!)
+    expect(parsed.importance).toBe(50)
+    expect(parsed.occasions).toEqual(['christmas', 'diwali'])
+  })
+
   it('the import refuses unknown ids, bad importance, unknown occasions and more than 5 occasions, and writes nothing then', () => {
     const { errors, changes } = plan(
       [

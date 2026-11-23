@@ -592,8 +592,9 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`, or no version tag), full or lite for
   a patch or a tester build, on the commit or on an ancestor with no product change since
   (`tools/ci/release-gate.config.json`), plus a green sites run when only site files changed.
-  It starts and reruns nothing; `[release-gate: skip]` in the commit message is the owner's
-  emergency skip, with a warning and a note in the release. `desktop-release.yml` then builds
+  It starts and reruns nothing; the owner's emergency skip is an input of the release
+  (`RELEASE_GATE_OWNER_SKIP=1`: the desktop release's dispatch input `skip-release-suite`, or
+  set for a local deploy), never text in a commit, with a warning and a note in the release. `desktop-release.yml` then builds
   once and smoke-tests the output.
 - `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
   flaky in the report. Actions are pinned by full commit SHA with a version comment.

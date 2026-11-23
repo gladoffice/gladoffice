@@ -244,6 +244,9 @@ export function shadowFor(fig: El, colour: string, variant: Variant): El[] | nul
   })
 }
 
+/** the elements `addContacts` created, for `withInserted` */
+const INSERTED = new WeakSet<El>()
+
 /** every standing figure of a template given its contact shadow (and a floor where none is) */
 export function addContacts(
   t: {
@@ -258,8 +261,16 @@ export function addContacts(
   const out: Contact[] = []
   const PW = n(t.width) || 1920
   const PH = n(t.height) || 1080
+  // every id the template uses, inside library figures too: a new element never takes one
+  const ids = new Set<unknown>()
+  const collect = (v: unknown): void => {
+    if (Array.isArray(v)) return v.forEach(collect)
+    if (!v || typeof v !== 'object') return
+    if (typeof (v as El).id === 'string') ids.add((v as El).id)
+    Object.values(v).forEach(collect)
+  }
+  collect(t.pages)
   for (const [pi, page] of (t.pages ?? []).entries()) {
-    const ids = new Set(placed(page.elements).map((p) => p.el.id))
     const figures = placed(page.elements).filter(
       (p) =>
         p.el.type === 'group' && typeof p.el.assetId === 'string' && stands(meta.get(p.el.assetId)),
@@ -288,14 +299,16 @@ export function addContacts(
         added: [],
       }
       const shadows = shadowFor(fig, colour, variant)
-      if (!shadows) continue
+      if (!shadows || shadows.some((sh) => ids.has(sh.id))) continue
       // feet below or beside the page as it rests (a crowd cut off at the bottom): nothing to
       // ground, and the validator refuses an element entirely off the page
       const s0 = shadows[0]!
       const [sx, sy] = [now.ox + n(s0.x), now.oy + n(s0.y)]
       if (sx > PW || sy > PH || sx + n(s0.width) < 0 || sy + n(s0.height) < 0) continue
       now.siblings.splice(now.index, 0, ...shadows)
+      for (const sh of shadows) INSERTED.add(sh)
       contact.added.push(...shadows.map((s) => s.id))
+      for (const sh of shadows) ids.add(sh.id)
       // nothing under the feet but the page: a floor line across the scene at the feet, in
       // the scene-wide group that carries the figure, under the figure and its shadow
       const id = `${fig.id}${FLOOR}`
@@ -309,7 +322,7 @@ export function addContacts(
         const under = holder.findIndex(
           (e) => e.id === shadows[0]!.id || e === fig || now.carriers.some((c) => c.el === e),
         )
-        holder.splice(Math.max(0, under), 0, {
+        const line = {
           id,
           deco: 'drawing',
           type: 'shape',
@@ -322,7 +335,9 @@ export function addContacts(
           opacity: 1,
           fill: darker(bg, 0.8),
           strokeWidth: 0,
-        } as El)
+        } as El
+        holder.splice(Math.max(0, under), 0, line)
+        INSERTED.add(line)
         contact.added.push(id)
         ids.add(id)
       }
@@ -339,20 +354,18 @@ const before = (a: Path, b: Path) => {
       return typeof a[i] === 'number' ? (a[i] as number) < (b[i] as number) : a[i]! < b[i]!
   return a.length < b.length
 }
-/** the template text with the added elements written in, every other byte as it was */
-export function withInserted(
-  text: string,
-  t: { pages: { elements: El[] }[] },
-  contacts: Contact[],
-): string {
-  const added = new Set(contacts.flatMap((c) => c.added))
+/**
+ * the template text with the elements `addContacts` put into `t` written in (known by
+ * identity, never by id), every other byte as it was
+ */
+export function withInserted(text: string, t: { pages: { elements: El[] }[] }): string {
   const edits: { path: Path; values: El[] }[] = []
   // each new element goes in before the next element that was there; paths are the old ones
   const walk = (els: El[], path: Path) => {
     let fresh = 0
     let waiting: El[] = []
     els.forEach((e, i) => {
-      if (added.has(e.id)) {
+      if (INSERTED.has(e)) {
         waiting.push(e)
         fresh++
         return
@@ -391,7 +404,17 @@ if (import.meta.main) {
     const contacts = addContacts(t, meta, variant)
     all.push(...contacts.map((c) => (pending ? { ...c, added: [] } : c)))
     if (write && !pending && contacts.some((c) => c.added.length)) {
-      writeFileSync(join(TEMPLATES_DIR, f), withInserted(text, t, contacts))
+      const out = withInserted(text, t)
+      // the written template's ids stay unique
+      const seen = new Set<string>()
+      const twice = new Set<string>()
+      JSON.stringify(JSON.parse(out), (k, v) => {
+        if (k === 'id' && typeof v === 'string') (seen.has(v) ? twice : seen).add(v)
+        return v
+      })
+      const clash = contacts.flatMap((c) => c.added).filter((id) => twice.has(id))
+      if (clash.length) throw new Error(`${f}: ids would repeat (${clash.join(', ')}); not written`)
+      writeFileSync(join(TEMPLATES_DIR, f), out)
     }
   }
   if (report) writeFileSync(report, `${JSON.stringify(all, null, 1)}\n`)

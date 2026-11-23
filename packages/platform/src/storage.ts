@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PlatformError, platformError } from './errors'
-import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from './types'
+import type { OfficeFile, StorageMutation, StoreName, TransactionalStorage } from './types'
 
 /** Compare recovery content, not timestamps: a later identical recovery is still redundant. */
 export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile): boolean {
@@ -21,7 +21,7 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */
-export class IndexedDbStorage implements PlatformStorage {
+export class IndexedDbStorage implements TransactionalStorage {
   private database: Promise<IDBDatabase> | undefined
   constructor(
     private readonly name = 'gladoffice-browser-v1',
@@ -141,36 +141,66 @@ export class IndexedDbStorage implements PlatformStorage {
 
   async write(mutations: StorageMutation[]): Promise<void> {
     if (!mutations.length) return
+    return this.transact([...new Set(mutations.map((entry) => entry.store))], (tx) =>
+      apply(tx, mutations),
+    )
+  }
+
+  async update<T>(
+    read: { store: StoreName; key: string },
+    keysOf: StoreName,
+    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+  ): Promise<void> {
+    return this.transact([...new Set([read.store, keysOf])], (tx, fail) => {
+      const value = tx.objectStore(read.store).get(read.key)
+      const keys = tx.objectStore(keysOf).getAllKeys()
+      // requests in one transaction succeed in order: both results are in by the second's
+      keys.onsuccess = () => {
+        try {
+          apply(tx, plan(value.result as T | undefined, (keys.result as IDBValidKey[]).map(String)))
+        } catch (error) {
+          fail(error)
+        }
+      }
+    })
+  }
+
+  /** one read-write transaction over `stores`; `run` (or its `fail`) aborts it on an error */
+  private async transact(
+    stores: StoreName[],
+    run: (tx: IDBTransaction, fail: (error: unknown) => void) => void,
+  ): Promise<void> {
     const db = await this.open()
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction
       try {
-        tx = db.transaction([...new Set(mutations.map((entry) => entry.store))], 'readwrite')
+        tx = db.transaction(stores, 'readwrite')
       } catch (error) {
         reject(platformError(error, 'Write local storage'))
         return
       }
+      let failed = false
+      const fail = (error: unknown) => {
+        failed = true
+        try {
+          tx.abort()
+        } catch {
+          /* already finished */
+        }
+        reject(platformError(error, 'Write local storage'))
+      }
       tx.oncomplete = () => resolve()
-      tx.onabort = () =>
-        reject(platformError(tx.error ?? new Error('Transaction aborted'), 'Write local storage'))
+      tx.onabort = () => {
+        if (!failed)
+          reject(platformError(tx.error ?? new Error('Transaction aborted'), 'Write local storage'))
+      }
       tx.onerror = () => {
         /* Do not preventDefault: failing requests must abort the entire write. */
       }
       try {
-        for (const entry of mutations) {
-          const store = tx.objectStore(entry.store)
-          if (entry.delete && entry.ifFileEquals) {
-            const request = store.get(entry.key)
-            request.onsuccess = () => {
-              if (equalFileContent(request.result as OfficeFile | undefined, entry.ifFileEquals!))
-                store.delete(entry.key)
-            }
-          } else if (entry.delete) store.delete(entry.key)
-          else store.put(entry.value, entry.key)
-        }
+        run(tx, fail)
       } catch (error) {
-        tx.abort()
-        reject(platformError(error, 'Write local storage'))
+        fail(error)
       }
     })
   }
@@ -179,5 +209,20 @@ export class IndexedDbStorage implements PlatformStorage {
     const database = this.database
     this.database = undefined
     if (database) (await database).close()
+  }
+}
+
+/** queue `mutations` in `tx`; a store outside its scope throws, which aborts it */
+function apply(tx: IDBTransaction, mutations: StorageMutation[]): void {
+  for (const entry of mutations) {
+    const store = tx.objectStore(entry.store)
+    if (entry.delete && entry.ifFileEquals) {
+      const request = store.get(entry.key)
+      request.onsuccess = () => {
+        if (equalFileContent(request.result as OfficeFile | undefined, entry.ifFileEquals!))
+          store.delete(entry.key)
+      }
+    } else if (entry.delete) store.delete(entry.key)
+    else store.put(entry.value, entry.key)
   }
 }

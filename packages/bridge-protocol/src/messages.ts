@@ -28,6 +28,11 @@ export interface ClientInfo {
   /** Shown to the user: "<name> wants to control GladOffice". */
   name: string
   version: string
+  /**
+   * The run token an agent host gave the AI panel's MCP server (`GLADOFFICE_LIVE_TOKEN`):
+   * the page welcomes the panel's name without asking only with a live one.
+   */
+  token?: string
 }
 export interface AppInfo {
   kind: EndpointKind
@@ -188,6 +193,8 @@ export const REASONS = {
   noPage: 'no-page',
   unsupportedVersion: 'unsupported-version',
   tooLarge: 'too-large',
+  /** The AI panel's agent run that welcomed the client ended (sent by the page). */
+  agentEnded: 'agent-ended',
 } as const
 
 export type ParseFailure = {
@@ -216,6 +223,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isText = (value: unknown, min: number, max: number): value is string =>
   typeof value === 'string' && value.length >= min && value.length <= max
 const isId = (value: unknown): value is string => isText(value, 1, MAX_ID)
+const hasControl = (text: string) => [...text].some((c) => c < ' ' || c === '\u007f')
 const optional = (value: unknown, check: (value: unknown) => boolean) =>
   value === undefined || check(value)
 
@@ -227,8 +235,9 @@ function problem(type: MessageType, m: Record<string, unknown>): string | undefi
       const client = m.client
       if (!isObject(client) || !isText(client.name, 1, 64) || !isText(client.version, 0, 64))
         return 'hello needs client {name (1 to 64 characters), version}.'
-      if ([...client.name].some((c) => c < ' ' || c === '\u007f'))
-        return 'client.name has control characters.'
+      if (hasControl(client.name)) return 'client.name has control characters.'
+      if (!optional(client.token, (t) => isText(t, 1, MAX_ID) && !hasControl(t)))
+        return 'client.token is 1 to 128 characters without control characters.'
       return optional(m.id, isId) ? undefined : 'id must be a short string.'
     }
     case 'welcome': {

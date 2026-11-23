@@ -181,6 +181,24 @@ describe('limbs in motion', () => {
     expect(kf('forearm-r').find((k: { offset: number }) => k.offset === 0.5).rotate).toBe(-170)
   })
 
+  it('a re-joined limb keeps its own turns and scale exactly; only the new moves are rounded', () => {
+    const g = walker({
+      'forearm-r': [
+        { offset: 0, x: 60, rotate: 12.345, scale: 0.94 },
+        { offset: 1, x: 60, rotate: -7.891, scale: 0.97 },
+      ],
+    })
+    expect(rejoinLimbs(g)).toContain('forearm-r')
+    const kids = (g as unknown as { children: Bone[] }).children
+    const kf = JSON.parse(
+      (kids.find((c) => c.name === 'forearm-r')!.animation as { params: { kf: string } }).params
+        .kf,
+    ) as { offset: number; rotate: number; scale: number; x: number }[]
+    expect(kf[0]).toMatchObject({ offset: 0, rotate: 12.345, scale: 0.94 })
+    expect(kf.at(-1)).toMatchObject({ offset: 1, rotate: -7.891, scale: 0.97 })
+    expect(kf[0]!.x).not.toBe(60)
+  })
+
   it('a held tote or cup is kept upright as the hand turns, and a phone turns with it', () => {
     const turn = JSON.stringify([
       { offset: 0, rotate: 0, x: 0 },

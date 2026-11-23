@@ -10,6 +10,7 @@ import {
   encodeLine,
   message,
   type AppInfo,
+  type ClientInfo,
   type BridgeMessage,
   type ByeMessage,
   type Json,
@@ -166,10 +167,7 @@ export class LiveConnection {
   }
 
   /** Asks the page for a session; the user approves `name` there. */
-  async hello(
-    client: { name: string; version: string },
-    pageId?: string,
-  ): Promise<{ app: AppInfo; pageId?: string }> {
+  async hello(client: ClientInfo, pageId?: string): Promise<{ app: AppInfo; pageId?: string }> {
     const answer = await this.request({ type: 'hello', client, ...(pageId ? { pageId } : {}) })
     if (answer.type === 'denied')
       throw unavailable(

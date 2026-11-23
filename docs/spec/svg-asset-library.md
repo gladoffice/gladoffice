@@ -1158,13 +1158,18 @@ is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts
   (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order
   (figure round, owner, 2026-11-22): a shape joins the latest earlier shape of its paint
   only when nothing painted after that shape overlaps it (their boxes, strokes included),
-  else it starts a new shape where it is; every element that is not a joinable shape keeps
+  else it starts a new shape where it is. A paint whose overlaps show is layered: below
+  full opacity, a fill or stroke with alpha (`#rrggbbaa`, `rgba`, `hsla`, `transparent`), a
+  blend mode, the even-odd rule, or a stroke of another colour than its fill; a shape of a
+  layered paint joins only when its box overlaps no piece it would join, so two half-opaque
+  shapes keep their darker overlap. Every element that is not a joinable shape keeps
   its place (`mergeAllByStyle`, `packages/templates/tools/lib/merge-by-style.mjs`, plain
   JavaScript without imports, which the video generators outside the repository use as it
   is). Acceptance: `a style is never joined across a shape painted between its pieces that
 covers one of them`, `pieces of one style join when nothing painted between them covers
 the later one`, `a shape that cannot join keeps its place, as does every element that is
-not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
+not a shape`, `overlapping pieces of a layered paint never join, apart ones do`
+(`packages/templates/tools/lib/merge-by-style.test.mjs`).
 - **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
   hair-over-the-face check of the same day, which tested hair against skin only). Every
   library asset group of a template is drawn at rest (motion left out) and compared, pixel
@@ -1258,7 +1263,8 @@ shape difference` (`packages/templates/src/figure-check.test.ts`).
     stays in the hand. A second is too: `--write` gives a split bone's still groups the
     motion of its moving ones, turning about the same point (`joinSplitBones`). `--rejoin`
     with template ids re-joins the pulled-apart limbs of those templates' figures
-    (`rejoinLimbs`): each child bone, parents first, keeps its turns and scale and gets the
+    (`rejoinLimbs`): each child bone, parents first, keeps its turns and scale (exactly as
+    written at its own keyframes, as sampled at new ones; only the new moves are rounded) and gets the
     moves that put its pivot where its parent carries it, at its own keyframes, its parent's
     and in-betweens wherever either turns more than 30 degrees (finer, up to 64 keyframes,
     until the joint holds between them; those pieces play linear), so a swimmer's stroke keeps
@@ -1268,7 +1274,8 @@ bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a h
 or cup is kept upright as the hand turns, and a phone turns with it`, `a bone drawn in
 two groups that move apart is split, and joining them mends it`, `a forearm pulled off a
 swinging upper arm is joined again along the swing`, `a hand reaching past the sides of
-its layer's inset clip is clipped; a polygon clip open to the sides is not`
+its layer's inset clip is clipped; a polygon clip open to the sides is not`, `a re-joined
+limb keeps its own turns and scale exactly; only the new moves are rounded`
     (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
@@ -1294,7 +1301,9 @@ tools/complete-palettes.mjs`).
     figure (a walk, a camera) carries the shadow; the figure's own motion is copied without
     its vertical moves and turns, so the shadow follows sideways and stays on the ground
     when the figure jumps. Its ids are the figure's with `-cs`, `-cs2`; a second run adds
-    nothing.
+    nothing, and a figure any of whose new ids the template already uses gets none. The
+    writer puts in exactly the elements this run created (by identity, not by id) and
+    refuses to write a template whose ids are then not unique.
   - A figure with nothing under its feet but the page gets a floor line: a bar 0.3 % of the
     page high, the background darkened (× 0.8), three page widths long at the feet, in the
     scene-wide group that carries the figure (the camera), under the figure and its shadow
@@ -1305,7 +1314,9 @@ tools/complete-palettes.mjs`).
   - Acceptance: `a standing figure gets a soft contact shadow under its feet, the floor
 darkened, just before it`, `the shadow follows the figure sideways and stays on the
 ground when it jumps`, `a figure with nothing under its feet gets a floor line across
-the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
+the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`,
+`a figure whose shadow ids are taken gets none, and the writer never copies an existing
+element`, `the writer inserts exactly the added shadows`
     (`packages/templates/src/ground-contact.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)

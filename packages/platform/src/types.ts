@@ -480,8 +480,9 @@ export interface AgentHostFound {
 }
 /**
  * Finds, starts and stops the user's own agent programs and moves their JSON-RPC lines
- * (docs/spec/ai-acp.md, Agent host messages). It never parses ACP. The page names an
- * agent of the list; the host takes its program from the user's settings.
+ * (docs/spec/ai-acp.md, Agent host messages); it reads a line only to pin the agent's MCP
+ * servers and folder (Pinned lines). The page names an agent of the list; the host takes
+ * its program from the user's settings.
  */
 export interface AgentHost {
   probe(): Promise<AgentHostFound>
@@ -569,4 +570,17 @@ export interface PlatformStorage {
   get<T>(store: StoreName, key: string): Promise<T | undefined>
   all<T>(store: StoreName): Promise<T[]>
   write(mutations: StorageMutation[]): Promise<void>
+}
+/** A storage that can read, decide and write in one transaction no other write interleaves with. */
+export interface TransactionalStorage extends PlatformStorage {
+  /**
+   * Read `read.key` of `read.store` and every key of `keysOf`, then write the mutations `plan`
+   * makes of them (in those two stores only), all in one read-write transaction. `plan` runs
+   * synchronously inside the transaction; if it throws, nothing is written.
+   */
+  update<T>(
+    read: { store: StoreName; key: string },
+    keysOf: StoreName,
+    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+  ): Promise<void>
 }
