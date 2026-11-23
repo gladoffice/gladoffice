@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Cut, copy and paste in the picture editor (docs/spec/image-editor.md): a PNG on the
+// Cut, copy and paste in the image editor (docs/spec/image-editor.md): a PNG on the
 // system clipboard pastes with Ctrl+V as a new layer centred on the canvas, undoes in one
 // step, and Edit › Paste does the same through the async Clipboard API; Edit › Undo and
 // Redo; a selection copied with Ctrl+C pastes back as a new layer.
@@ -100,9 +100,10 @@ test('a selection copied with Ctrl+C pastes back as a new layer', async ({ page 
   await expect
     .poll(() => page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types)))
     .toContain('image/png')
-  // without the selection the copy lands centred on the canvas
+  // without the selection the copy lands where it was copied from (the same picture), not centred
   await page.keyboard.press('ControlOrMeta+d')
   await page.keyboard.press('ControlOrMeta+v')
   await expect(layers).toHaveCount(2)
-  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([0, 255, 0])
+  await expect.poll(() => colourAt(canvas, 0.3, 0.32)).toEqual([0, 255, 0])
+  expect(await colourAt(canvas, 0.5, 0.5)).toEqual([255, 255, 255])
 })
