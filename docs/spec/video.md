@@ -276,8 +276,13 @@ piece only as far as it is asked` (`packages/music-library/tests/preview.test.ts
   - **Keeping content**: a video does not keep its content in a template (owner
     decision, 2026-11-21): another template's scenes, timing and music do not fit it. A
     video with content asks "Use this template" with two choices only: "Replace the whole
-    design" (the default) and "New file" (the template in a new tab, template-semantics.md,
-    New file); an empty video takes the template at once. The in-app agent's
+    design" and "New file" (the template in a new tab, template-semantics.md, New file);
+    an empty video takes the template at once. The dialog stacks, top to bottom and with no
+    divider, the template's Language list, "Replace the whole design" outlined in the danger
+    colour (destructive, so not the filled default: Enter never replaces the video, Escape
+    cancels) and "New file", as the other design-based kinds' stacked dialog does
+    (`choiceDialog`'s `stacked` option, owner 2026-11-23). Tests: `a video's template
+    dialog stacks Language, Replace and New file` (`components/OverlayHost.test.ts`). The in-app agent's
     `apply_template` and the CLI's `design apply-template` take a template whole into a
     video (`keepsContent` is false for a video; the agent asks before replacing the user's
     video, as for `sampleContent: true`). Tests: `a video's Use this template dialog offers

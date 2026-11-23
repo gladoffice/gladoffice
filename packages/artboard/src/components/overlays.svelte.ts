@@ -56,6 +56,7 @@ export const overlays = $state({
     message?: string
     choices: DialogChoice[]
     picker?: DialogPicker
+    stacked?: boolean
     resolve: (id: string | null) => void
   } | null,
   menu: null as { x: number; y: number; items: MenuItem[] } | null,
@@ -94,6 +95,8 @@ export function choiceDialog<T extends string>(opts: {
   message?: string
   choices: DialogChoice<T>[]
   picker?: DialogPicker
+  /** one choice per line, in the given order (more than two choices or a hint do it too) */
+  stacked?: boolean
 }): Promise<T | null> {
   return new Promise((resolve) => {
     // a still-open dialog is dismissed by the new one

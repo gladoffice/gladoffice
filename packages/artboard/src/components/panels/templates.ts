@@ -410,14 +410,15 @@ export async function chooseAndApply(
     title: t('Use this template'),
     message: n > 1 ? t('This template has {count} pages.', { count: n }) : undefined,
     picker,
+    // a video's: Language, the replace choice in red (not the default), New file
+    stacked: video,
     choices: [
       ...keeping,
       ...partial,
       {
         id: 'design',
         label: t('Replace the whole design'),
-        primary: video,
-        danger: !video,
+        danger: true,
         hint: differs
           ? t('Changes the size to {width} × {height} px', {
               width: template.width,

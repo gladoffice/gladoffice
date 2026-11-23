@@ -153,3 +153,41 @@ it('the choice dialog wraps Tab at its first and last choice, so it never leaves
   expect(document.activeElement).toBe(first)
   finishDialog(null)
 })
+
+it("a video's template dialog stacks Language, Replace and New file", async () => {
+  apps.push(mount(OverlayHost, { target: document.body }))
+  const video = { ...createDocument({ width: 1080, height: 1080 }), kind: 'video' as DocKind }
+  video.pages[0]!.elements = [createText({ text: 'My reel' })]
+  editor.loadDoc(video)
+  const template: Template = {
+    id: 'reel',
+    name: 'reel',
+    category: 'video',
+    tags: [],
+    width: 1080,
+    height: 1080,
+    palette: [],
+    pages: [{ ...createPage(), elements: [createText({ role: 'title', text: 'Sample' })] }],
+  }
+  const languages = { meta: { lang: 'en', tr: ['fr'] }, load: async () => template }
+  const applying = chooseAndApply(template, languages, () => {})
+  flushSync()
+  const choices = document.querySelector<HTMLElement>('[role="alertdialog"] .choices')!
+  // top to bottom: the Language list, the replace choice outlined in red, New file; no divider
+  expect(choices.classList.contains('stacked')).toBe(true)
+  expect(choices.querySelector('.separator')).toBeNull()
+  const parts = [...choices.children].map((node) =>
+    node.matches('[data-dialog-picker]') ? 'picker' : node.firstChild?.textContent?.trim(),
+  )
+  expect(parts).toEqual(['picker', 'Replace the whole design', 'New file', 'Cancel'])
+  const [replace, newFile] = [...choices.querySelectorAll<HTMLButtonElement>('button.choice')]
+  expect(replace!.classList.contains('danger')).toBe(true)
+  expect(replace!.classList.contains('primary')).toBe(false)
+  expect(replace!.classList.contains('stacked')).toBe(true)
+  expect(newFile!.classList.contains('danger')).toBe(false)
+  // nothing destructive is the default: Enter does not replace the video
+  expect(choices.querySelector('[data-primary]')).toBeNull()
+  expect(document.activeElement).not.toBe(replace)
+  finishDialog(null)
+  await applying
+})

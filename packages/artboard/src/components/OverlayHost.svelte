@@ -18,7 +18,9 @@
 
   const stacked = $derived(
     !!overlays.dialog &&
-      (overlays.dialog.choices.length > 2 || overlays.dialog.choices.some((c) => c.hint)),
+      (!!overlays.dialog.stacked ||
+        overlays.dialog.choices.length > 2 ||
+        overlays.dialog.choices.some((c) => c.hint)),
   )
 
   /** in a row the primary choice comes last (docs/spec/shell.md, One dialog frame) */
