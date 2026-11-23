@@ -60,7 +60,7 @@ describe('import', () => {
       reason: 'clipped samples: 3',
     })
     expect(gateReason(ok, { ...meta, name: ' ' }, good)).toEqual({ reason: 'no name' })
-    expect(gateReason(ok, meta, '{"format":"gladmusic","schema":2}')).toMatchObject({
+    expect(gateReason(ok, meta, '{"format":"gladmusic","schema":1}')).toMatchObject({
       reason: expect.stringMatching(/^does not parse/),
     })
     // a bar one quarter short opens, but check reports it

@@ -5,12 +5,14 @@
  * that development used to the compact format (docs/spec/music/format-ops.md, File format).
  * The development JSON is the score model itself, so it is read with JSON.parse; empty
  * containers are dropped as the writer drops them, and each piece must read back from its
- * new text deep-equal and pass the strict gate. Without --write it only checks and counts.
+ * new text deep-equal and pass the strict gate. With --write it also sets the catalogue's
+ * byte sizes; without it, it only checks and counts.
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseMusicFile, writeMusicText, type MusicDoc } from '@gladoffice/music-core'
+import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
 const write = process.argv.includes('--write')
@@ -73,3 +75,10 @@ for (const file of files) {
 console.log(
   `${converted} of ${files.length} files ${write ? 'converted' : 'checked'}: ${before} → ${after} bytes`,
 )
+if (write) {
+  const library = join(PACKAGE, 'library')
+  const index = readIndex(library)
+  for (const piece of index.catalog.pieces)
+    piece.bytes = statSync(join(library, 'pieces', `${piece.id}.gladmusic`)).size
+  writeIndex(index.catalog, index.descriptions, library)
+}

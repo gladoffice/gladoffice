@@ -6,6 +6,7 @@
  * scheduled right after the one before, on the same sample.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
+import { readMusicText } from '@gladoffice/music-core/file-text'
 import { loadPreviewData } from './data-source'
 import { previewService, type PreviewReply, type PreviewRequest } from './preview-render'
 
@@ -117,7 +118,7 @@ export class PreviewPlayer implements PreviewControl {
   prepare(id: string, load: () => Promise<string>): void {
     if (this.piece?.id === id) return
     this.text(id, load)
-      .then((text) => this.send({ type: 'prepare', key: id, doc: JSON.parse(text) as MusicDoc }))
+      .then((text) => this.send({ type: 'prepare', key: id, doc: readMusicText(text) }))
       .catch(() => {})
   }
 
@@ -134,7 +135,7 @@ export class PreviewPlayer implements PreviewControl {
     this.text(id, load)
       .then((text) => {
         if (request !== this.request) return
-        this.send({ type: 'play', id: request, key: id, doc: JSON.parse(text) as MusicDoc })
+        this.send({ type: 'play', id: request, key: id, doc: readMusicText(text) })
       })
       .catch((error: unknown) => {
         if (request !== this.request) return

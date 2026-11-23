@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { dataFilesFor, registerData } from '@gladoffice/music-core/data'
 import { MusicRenderer } from '@gladoffice/music-core/engine'
 import type { LibraryCatalog } from '../src/catalog'
@@ -115,9 +115,9 @@ describe('preview render', () => {
     const post = vi.fn<(request: PreviewRequest) => void>()
     const connect = vi.fn<Connect>(() => ({ post, dispose: vi.fn() }))
     const player = new PreviewPlayer(connect)
-    player.toggle('a', async () => JSON.stringify(first))
+    player.toggle('a', async () => serializeText(first))
     await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1))
-    player.toggle('b', async () => JSON.stringify(second))
+    player.toggle('b', async () => serializeText(second))
     await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(3))
     expect(connect).toHaveBeenCalledTimes(1)
     expect(post.mock.calls.map(([request]) => request.type)).toEqual(['play', 'stop', 'play'])
@@ -210,7 +210,7 @@ function harness() {
 describe('preview player', () => {
   it('the preview plays the first chunk at once and the next ones back to back', async () => {
     const { context, posts, player, playId, chunk, reply } = harness()
-    player.toggle('a', async () => JSON.stringify(piece(shortPiece.id)))
+    player.toggle('a', async () => serializeText(piece(shortPiece.id)))
     expect(player.status).toBe('loading')
     await vi.waitFor(() => expect(posts.some((p) => p.type === 'play')).toBe(true))
     reply({ id: playId(), kind: 'begin', length: 7 * SAMPLE_RATE, sampleRate: SAMPLE_RATE })
@@ -237,7 +237,7 @@ describe('preview player', () => {
 
   it('a late chunk waits and the preview goes on from where it stopped', async () => {
     const { context, posts, player, chunk } = harness()
-    player.toggle('a', async () => JSON.stringify(piece(shortPiece.id)))
+    player.toggle('a', async () => serializeText(piece(shortPiece.id)))
     await vi.waitFor(() => expect(posts.some((p) => p.type === 'play')).toBe(true))
     chunk(0, 1)
     const zero = context.starts[0]!.at
@@ -258,7 +258,7 @@ describe('preview player', () => {
 
   it('pointing at ▶ prepares the piece without sound and the click reuses it', async () => {
     const { context, posts, player } = harness()
-    const text = JSON.stringify(piece(shortPiece.id))
+    const text = serializeText(piece(shortPiece.id))
     const load = vi.fn(async () => text)
     player.prepare('a', load)
     player.prepare('a', load)
