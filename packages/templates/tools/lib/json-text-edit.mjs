@@ -30,10 +30,19 @@ function lineIndent(text, pos) {
   return /** @type {RegExpExecArray} */ (/^[ \t]*/.exec(text.slice(start)))[0]
 }
 
-/** a value as JSON: laid out over lines (2 spaces deeper per level) when its container is */
-function format(value, multiline, indent) {
+/** the indentation one level adds in a container (its first member's against its own), else 2 */
+function unitOf(text, container) {
+  const first =
+    container?.type === 'object' ? container.entries[0]?.kStart : container?.items?.[0]?.start
+  if (first === undefined) return 2
+  const step = lineIndent(text, first).length - lineIndent(text, container.start).length
+  return step > 0 ? step : 2
+}
+
+/** a value as JSON: laid out over lines (`unit` spaces deeper per level) when its container is */
+function format(value, multiline, indent, unit = 2) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
-  if (multiline) return JSON.stringify(value, null, 2).replace(/\n/g, `\n${indent}`)
+  if (multiline) return JSON.stringify(value, null, unit).replace(/\n/g, `\n${indent}`)
   if (Array.isArray(value)) return `[${value.map((v) => format(v, false)).join(', ')}]`
   const keys = Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${format(v, false)}`)
   return `{${keys.join(', ')}}`
@@ -47,7 +56,8 @@ export function setAt(text, path, value) {
   if (node) {
     const multiline = slice(text, parent.start, parent.end).includes('\n')
     const indent = lineIndent(text, node.start)
-    return text.slice(0, node.start) + format(value, multiline, indent) + text.slice(node.end)
+    const unit = unitOf(text, parent)
+    return text.slice(0, node.start) + format(value, multiline, indent, unit) + text.slice(node.end)
   }
   const { node: obj } = locate(text, path.slice(0, -1))
   if (!obj || obj.type !== 'object') throw new Error(`no object at ${JSON.stringify(path)}`)
@@ -64,6 +74,21 @@ export function setAt(text, path, value) {
   const multiline = sep.includes('\n')
   const body = `${sep}${key}: ${format(value, multiline, lineIndent(text, last.kStart))}`
   return text.slice(0, last.node.end) + body + text.slice(last.node.end)
+}
+
+/**
+ * the text with `values` put into an array before its item at `path`, each laid out as the
+ * array's items are (on lines of their own at the item's indentation, or inline)
+ */
+export function insertBefore(text, path, values) {
+  const { parent, node } = locate(text, path)
+  if (!node || parent?.type !== 'array') throw new Error(`no array item at ${JSON.stringify(path)}`)
+  const multiline = slice(text, parent.start, parent.end).includes('\n')
+  const indent = lineIndent(text, node.start)
+  const unit = unitOf(text, parent)
+  const sep = multiline ? `,\n${indent}` : ', '
+  const body = values.map((v) => format(v, multiline, indent, unit)).join(sep)
+  return text.slice(0, node.start) + body + sep + text.slice(node.start)
 }
 
 /** the text without the key or item at `path`, its comma and the space before it */

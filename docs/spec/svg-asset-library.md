@@ -1155,23 +1155,133 @@ document opened from an asset (section 11):
   style of a still figure into one path puts that path where the style first appears, so a
   colour used low in the figure pulls the head's pieces of that colour down with it: the
   grandmother's near shoe is hair grey, so her hair went under her face and she looked bald
-  (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order. Templates
-  are checked for the case that shows (`hairOrderProblems`,
-  `packages/templates/tools/hair-order.ts`): each library asset group is matched piece by
-  piece to the asset as the converter inserts it, by each piece's place in the group's box
-  (the rig's pivots place a cropped or resized figure); a hair piece (swatch `hair`, `beard`
-  or `mane`, any tone) that the asset paints over an overlapping `skin` piece of the same
-  bone must not sit in a shape painted before that skin piece's shape. A figure whose
-  pieces do not all match the asset (another version of it, a redrawn or recut figure) is
-  not checked. The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
-  assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where the
-  library is and skip it where it is not (`video-year-end-thank-you-g35357` waits for its
-  re-cast, which replaces the figures, in `HAIR_ORDER_PENDING`). The fix keeps every piece's coordinates: the
-  head's hair pieces leave the joined path for a shape of the same style and box placed
-  right after the skin shape (`d-gm38` in that template). Acceptance: `the validator
-  rejects a figure whose hair paints under the face, naming both shapes`, `a figure in the
-  asset's order passes`, `a figure that does not match the asset is not checked`
-  (`packages/templates/src/hair-order.test.ts`).
+  (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order
+  (figure round, owner, 2026-11-22): a shape joins the latest earlier shape of its paint
+  only when nothing painted after that shape overlaps it (their boxes, strokes included),
+  else it starts a new shape where it is; every element that is not a joinable shape keeps
+  its place (`mergeAllByStyle`, `packages/templates/tools/lib/merge-by-style.mjs`, plain
+  JavaScript without imports, which the video generators outside the repository use as it
+  is). Acceptance: `a style is never joined across a shape painted between its pieces that
+  covers one of them`, `pieces of one style join when nothing painted between them covers
+  the later one`, `a shape that cannot join keeps its place, as does every element that is
+  not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
+- **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
+  hair-over-the-face check of the same day, which tested hair against skin only). Every
+  library asset group of a template is drawn at rest (motion left out) and compared, pixel
+  by pixel, with the asset as the converter inserts it (`figureReports`, `figureProblems`,
+  `packages/templates/tools/figure-check.ts`, with a small rasteriser of its own in
+  `tools/lib/figure-raster.ts`: no browser, so the per-template test runs it). A part hidden
+  at rest (opacity 0: a sprite's other frames, shown in turn by its motion) is left out:
+  - **Matching.** Each piece (subpath) of the figure is matched to an asset piece by its box
+    in the figure's units, the asset placed by a least-squares fit of the rig's pivots (a
+    cropped or resized figure), within 2 % of the figure's height; among pieces of nearly
+    the same box, the one whose asset paint the figure mostly paints like this piece wins
+    (a recoloured figure). A figure with a piece that matches nothing (another version of
+    the asset, a redrawn or recut figure) is reported with the number of such pieces and
+    not compared further.
+  - **Layer order** (refused). The figure is drawn twice into a grid of 200 pixels on its
+    longer side, sampling each pixel's centre with each shape's fill rule and stroke width:
+    in its own paint order, and with its pieces in the asset's paint order (each piece
+    keeping its shape's paint, neighbouring pieces of one shape painted together with its
+    fill rule, so a ring keeps its hole). Every pixel where another paint shows is out of
+    order; 12 or more such pixels refuse the figure, naming the shape painted under and the
+    shape over it with most pixels. The flu-jabs grandmother's hair under her face and her
+    cardigan's lapels under the cardigan, a shop's window glass under its frames and a
+    pine tree's tiers in the wrong order are all this.
+  - **Shape** (reported, not refused): the share of the figure's silhouette outside the
+    asset's (a moved, stretched or extra shape), and the share of the asset's silhouette
+    the figure leaves out (often on purpose: a shop's door drawn on its own to swing).
+  - `bun tools/figure-check.ts --report <file.json> [ids]` writes every figure's report,
+    ranked by pixels out of order; `--check [ids]` prints the refusals (the validator runs
+    it); `--write [ids]` puts each refused figure back in its asset's order: its shapes are
+    cut into their pieces, sorted into the asset's order and joined again with
+    `mergeAllByStyle`, each joined shape's winding united (`unitedWinding`, as above), so
+    every piece keeps its coordinates and paint; the first shape cut from an old shape
+    keeps its id, the others take `<id>-2`, `<id>-3`. A fix that does not lower the count
+    is not written. A turned or flipped shape and a group move whole, where their first
+    piece belongs.
+  - A figure whose order differs from the asset's on purpose (a lit bulb's glow over its
+    socket, a phone's sample screen covered for the template's own app) is listed with the
+    reason in `packages/templates/tools/figure-accepted.json` (template id, group id) and not
+    refused.
+  - The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
+    assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where
+    the library is and skip it where it is not. The templates whose figures are being
+    re-cast (SW2) are listed in `packages/templates/tools/lib/figure-pending.mjs`
+    (`FIGURE_PENDING`): their hits are reported and neither refused nor changed until the
+    fixed versions are imported; remove an id when its re-cast lands.
+  - Acceptance: `the validator rejects a figure painted out of its asset order, naming the
+    shape under and the shape over it`, `a figure in the asset's order passes, flat or in
+    its bone groups`, `a figure that does not match the asset is not checked, and nothing
+    is without the library`, `the fix puts the figure back in its asset's order and keeps
+    every piece where it was`, `a part left out on purpose is reported as missing, not as a
+    shape difference` (`packages/templates/src/figure-check.test.ts`).
+- **Limbs in motion** (figure round, owner, 2026-11-22; the original animations bent arms
+  wrongly in flu-jabs, match-day, its-ok-to-talk, sam-turns-50, welcome-to-day-one and
+  year-end-thank-you). `bun tools/arm-scan.ts --report <file.json> [ids]`
+  (`packages/templates/tools/arm-scan.ts`) samples every animated humanoid library figure
+  (its bone groups' keyframes, each turning about its pivot) 48 times across its run and at
+  every keyframe, in the figure's own units (a `side` view faces +x there, whatever mirrors
+  it outside), and reports, ranked by how far past its threshold each hit is:
+  - `backwards`: in a side view, an elbow or knee bent more than 15 degrees past straight
+    the wrong way (an elbow folds the hand forward, a knee the foot back), measured between
+    the bones' pivot-to-end lines;
+  - `gap`: a joint pulled apart, the child bone's pivot more than 3 % of the figure's height
+    away from where its parent carries it (a stretched limb; on an `x-` bone, a hand off
+    what it holds);
+  - `prop-tilt`: a held prop (an `x-` bone whose parent is a hand) turned more than 35
+    degrees from its rest;
+  - `shrunk`: a hand drawn below 0.85 of its size; `hidden`: the near hand of a side view
+    (either hand of another view), which the asset shows, less than a quarter visible for
+    at least a tenth of the run (looked at on the 48 even samples);
+  - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
+  The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
+  judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
+  that hangs or holds something (an `x-` bone named `tote`, `bag`, `sack`, `cup`, `mug`,
+  `glass`, `tray`, `bucket` or `lantern`) upright as the hand turns, its keyframes' turns
+  set to 0 (`uprightProps`): it turns about its grip, which its moves still carry, so it
+  stays in the hand. Acceptance: `an elbow folded the wrong way is bent backwards`, `a
+  forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes that turn a
+  bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
+  or cup is kept upright as the hand turns, and a phone turns with it`
+  (`packages/templates/src/arm-scan.test.ts`).
+- **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
+  as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
+  library figure that stands (`people`; `animals` with a size class; `vehicles` of the
+  classes `car`, `bus`, `van`, `bicycle`, `train`; `objects` and `nature` of the classes
+  `chair`, `sofa`, `table`, `storage`, `street-furniture`, `lamp-floor`, `tool-large`,
+  `furniture-low`, `appliance`, `bin`, `chest`, `potted-plant`; never a `pixel` sprite)
+  gets a soft contact shadow (`addContacts`, `packages/templates/tools/ground-contact.ts`):
+  - Two flat ellipses under the lowest edge of the figure, centred on its footprint (the
+    width of what it draws in its lowest 3 %, at least 30 % of its width): an outer one 115 %
+    of the footprint wide at 12 % opacity and a core 70 % wide at 16 %, each 13 % as high as
+    it is wide, their middles a little above the lowest edge (variant A of three the owner's
+    review page compared, 2026-11-22: a soft contact without a visible edge; one flat ellipse
+    showed a band, three faint layers disappeared on light floors).
+  - A figure whose feet are off the page as it rests (a crowd cut off at the bottom) gets
+    nothing: there is nothing to ground, and the validator refuses an element entirely off
+    the page. The shadows' colours join the template's palette (`node
+    tools/complete-palettes.mjs`).
+  - Its colour is the surface under the feet darkened (the colour × 0.45): the topmost
+    shape or library figure painted before the figure at the middle of its lowest edge, else
+    the page's background. Document content, never a chrome token.
+  - It is placed just before the figure in the figure's parent, so whatever carries the
+    figure (a walk, a camera) carries the shadow; the figure's own motion is copied without
+    its vertical moves and turns, so the shadow follows sideways and stays on the ground
+    when the figure jumps. Its ids are the figure's with `-cs`, `-cs2`; a second run adds
+    nothing.
+  - A figure with nothing under its feet but the page gets a floor line: a bar 0.3 % of the
+    page high, the background darkened (× 0.8), three page widths long at the feet, in the
+    scene-wide group that carries the figure (the camera), under the figure and its shadow
+    (id: the figure's with `-floor-line`).
+  - `bun tools/ground-contact.ts [--write] [--report <file.json>] [ids]`; the templates
+    being re-cast (`FIGURE_PENDING`) are reported, not changed. A generated video template
+    gets its shadows the same way, by `--write` on the template once it is written.
+  - Acceptance: `a standing figure gets a soft contact shadow under its feet, the floor
+    darkened, just before it`, `the shadow follows the figure sideways and stays on the
+    ground when it jumps`, `a figure with nothing under its feet gets a floor line across
+    the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`
+    (`packages/templates/src/ground-contact.test.ts`).
 
 ## 14. Import into the library (owner, 2026-11-17)
 

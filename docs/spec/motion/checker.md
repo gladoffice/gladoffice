@@ -212,6 +212,30 @@ text-stack` takes that check's fails into the entries of templates whose motion 
     `tempoLookup`), a template picture (`asset:…`) taken as the library's 1,536 px on its
     long side at its recorded aspect (`assets/library.json`).
 
+## Cameras start level
+
+Owner, 2026-11-22 (figure round): the old video generators opened many scenes with the
+camera group turned about 1.5 degrees, easing to level (`video-what-one-home-throws-away-g35347`,
+`cam1`), so counters and buildings looked slanted as the scene began. Every camera starts
+level:
+
+- A camera is a group whose id ends in `cam` with an optional number (`cam1`, `a-cam`,
+  `p2-cam`). Its keyframes' opening turn (every keyframe naming `rotate` before the first
+  level one, all of them when none is level) must be 0; a turn of 20 degrees or more in the
+  opening is a spin, a deliberate move, and is allowed. A turn later in the scene is the
+  scene's own move and stays.
+- The template validator refuses a camera that opens tilted (`cameraProblems`, through
+  `validate-core.mjs`, so the per-template test and `node scripts/validate.mjs` both run
+  it); the templates whose figures are being re-cast (`tools/lib/figure-pending.mjs`) wait
+  for their re-import.
+- `node tools/level-cameras.mjs [--write] [ids]` sets the opening turn to 0 and changes
+  nothing else (each motion's `kf` string is replaced where it is); the same
+  `levelCameras` (`tools/lib/level-cameras.mjs`, plain JavaScript without imports) is what
+  the video generators outside the repository call before they write a template.
+- Acceptance: `a camera that opens tilted is levelled and nothing else moves`, `a spin, a
+  camera that opens level and a group that is no camera are kept`, `the validator refuses
+  a camera that opens tilted` (`packages/templates/tools/lib/level-cameras.test.mjs`).
+
 ## Batch variety
 
 Owner rule, 2026-11-15: no two video templates of a batch share a shot sequence or a

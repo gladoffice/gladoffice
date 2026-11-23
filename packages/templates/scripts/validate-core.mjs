@@ -22,6 +22,8 @@ import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import { createdProblem } from '../tools/lib/created.mjs'
+import { cameraProblems } from '../tools/lib/level-cameras.mjs'
+import { FIGURE_PENDING } from '../tools/lib/figure-pending.mjs'
 import {
   checkColor,
   filmProblems,
@@ -266,6 +268,8 @@ export function validateTemplate(t, fname, cat, notes = []) {
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
   errors.push(...soundProblems(t, cat))
+  // every camera starts level (docs/spec/motion/checker.md, Cameras start level)
+  if (!FIGURE_PENDING.has(t.id)) errors.push(...cameraProblems(t))
   // a video template's film look (docs/spec/motion/film-post.md, 11.1)
   if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))
     errors.push('film: only templates of the video categories carry film settings')
