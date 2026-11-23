@@ -24,6 +24,18 @@ test("the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do", 
       buttons.map((b) => b.getAttribute('data-view-tool') ?? b.getAttribute('data-command') ?? ''),
     )
   expect(order.slice(0, 4)).toEqual(['shortcuts.list', 'hand', 'zoom', 'zoom.out'])
+  // Zoom is a menu button: ArrowDown opens its menu, whose rows carry the commands; Escape
+  // closes it and gives the focus back
+  await expect(zoom).toHaveAttribute('aria-haspopup', 'menu')
+  await zoom.focus()
+  await page.keyboard.press('ArrowDown')
+  const menu = root.locator('[data-view-zoom-menu]')
+  await expect(menu).toBeVisible()
+  await expect(zoom).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu.locator('[data-command="svg.zoomTool.out"]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(zoom).toBeFocused()
   await hand.click()
   await expect(hand).toHaveAttribute('aria-pressed', 'true')
   // the keys, from the canvas

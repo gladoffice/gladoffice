@@ -29,7 +29,7 @@ describe('hit sizes', () => {
   it('every control of the editor is at least 24 px on a desktop', () => {
     // the corner arrow is the group button's own drawing, no target of its own
     expect(rail).not.toMatch(/pe-more|[.'"]pe-group\b/)
-    const arrow = rule(rail, '.pe-rail [data-pe-group][aria-expanded]::after {')
+    const arrow = rule(rail, '.pe-rail [data-pe-group][aria-haspopup]::after {')
     expect(arrow).toMatch(/pointer-events: none/)
     const swap = rule(rail, '.pe-rail .pe-reset {')
     expect(px(swap, 'width')).toBeGreaterThanOrEqual(20)

@@ -92,7 +92,7 @@ export default {
   'image.tool.shapeLine': 'लाइन टूल, सीधी रेखा, लाइन खींचें',
   'image.tool.shapeArrow': 'तीर, तीर वाली लाइन, दिशा का निशान',
   'image.tool.hand': 'हैंड टूल, कैनवस खिसकाएँ, व्यू घसीटें, पैन',
-  'image.tool.zoomTool': 'ज़ूम टूल, आवर्धक, क्लिक से बड़ा करें',
+  'image.zoomTool.in': 'ज़ूम टूल, आवर्धक, क्लिक से बड़ा करें',
   'image.colors.foreground': 'फ़ोरग्राउंड रंग, सामने का रंग, ब्रश का रंग',
   'image.colors.background': 'बैकग्राउंड रंग, पीछे का रंग, दूसरा रंग',
   'image.colors.swap': 'सामने और पीछे का रंग बदलें, रंग अदलें, दोनों रंग उलटें',

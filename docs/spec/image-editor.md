@@ -473,9 +473,11 @@ decisions, 2026-11-23, items 5 and 12):
   control of its own). A right-click on such a button opens the flyout too. The keyboard:
   Enter and Space choose the shown tool, as a click; ArrowDown (Alt+ArrowDown too) opens the
   flyout, its current tool focused; Escape closes it and gives the focus back to the button.
-  The button says `aria-expanded` while its flyout is open and, as the status bar's Zoom
-  (editors.md, View tools), no `aria-haspopup`: its click chooses the tool, which command
-  search runs.
+  Such a button is a menu button (owner decision, 2026-11-23): `aria-haspopup="menu"`, and
+  `aria-expanded` while its flyout is open. It is no command search target (no
+  `data-command`); the group's tools are, each found by name and chosen by Run as in the
+  flyout, which it leaves closed (command-search.md, Menu buttons' rows). A group of one tool
+  is a plain button and command.
 - The flyout lists each tool's icon and name (no letter on each row), moves with the arrow
   keys, chooses with Enter or a click, and closes with Escape (the focus back on the button
   that opened it) or a click outside. Its **footer** names the group's keys once: the letter

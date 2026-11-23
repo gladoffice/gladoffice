@@ -32,16 +32,17 @@
     onHand: () => void
     onZoom: () => void
     onZoomMode: (out: boolean) => void
-    /** the buttons' `data-command` ids, for command search ("image.tool.hand") */
-    commands?: { hand: string; zoom: string }
+    /**
+     * the `data-command` ids, for command search: Hand's ("image.tool.hand") and the rows of
+     * Zoom's menu; Zoom is a menu button, its rows are the commands
+     */
+    commands?: { hand: string; zoomIn: string; zoomOut: string }
     /** both buttons' classes */
     buttonClass?: string
   } = $props()
 
   let zoomButton = $state<HTMLButtonElement>()
   let menu = $state<HTMLElement>()
-  // no aria-haspopup on Zoom: its click chooses the tool (command search runs it); the menu
-  // is the long press's, and aria-expanded says when it is open
   let at = $state<{ x: number; y: number } | null>(null)
 
   async function open() {
@@ -101,10 +102,10 @@
   class="gladoffice-view-zoom {buttonClass}"
   aria-label={labels.zoom}
   aria-pressed={tool === 'zoom'}
+  aria-haspopup="menu"
   aria-expanded={at !== null}
   title={titles.zoom}
   data-view-tool="zoom"
-  data-command={commands?.zoom}
   onpointerdown={(e) => {
     if (e.button !== 0) return
     startPress(e, {
@@ -144,6 +145,7 @@
         role="menuitemradio"
         aria-checked={zoomOut === out}
         data-view-zoom-mode={out ? 'out' : 'in'}
+        data-command={out ? commands?.zoomOut : commands?.zoomIn}
         onclick={() => choose(out)}
         ><span class="gladoffice-menu-label"
           ><span class="gladoffice-menu-check" aria-hidden="true">{zoomOut === out ? '✓' : ''}</span

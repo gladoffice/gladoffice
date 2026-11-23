@@ -97,7 +97,7 @@ export default {
   'image.tool.shapeLine': 'straight line, stroke',
   'image.tool.shapeArrow': 'pointer, line',
   'image.tool.hand': 'pan, scroll, grab',
-  'image.tool.zoomTool': 'magnify, magnifier, enlarge view, zoom in',
+  'image.zoomTool.in': 'magnify, magnifier, enlarge view, zoom in',
   // colours
   'image.colors.foreground': 'colour, paint color, primary color, brush color',
   'image.colors.background': 'colour, secondary color',

@@ -90,7 +90,7 @@ export default {
   'image.tool.shapeLine': 'ציור קו ישר, מקטע קו',
   'image.tool.shapeArrow': 'ציור חץ, קו עם ראש חץ',
   'image.tool.hand': 'כלי יד, הזזת משטח עבודה, גרירת תצוגה',
-  'image.tool.zoomTool': 'זכוכית מגדלת, זום בלחיצה, כלי הגדלה',
+  'image.zoomTool.in': 'זכוכית מגדלת, זום בלחיצה, כלי הגדלה',
   'image.colors.foreground': 'צבע קדמי, צבע מכחול, צבע ראשי',
   'image.colors.background': 'צבע רקע, צבע משני',
   'image.colors.swap': 'החלפת צבע קדמי ורקע, החלפה בין שני הצבעים',

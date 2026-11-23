@@ -56,6 +56,7 @@ test('a rail group is one button and the keyboard opens its flyout from it', asy
   // no wrapper and no second button: the group's button is the rail's own child
   await expect(root.locator('.pe-rail > [data-pe-group="marquee"]')).toHaveCount(1)
   await expect(root.locator('.pe-rail button button, .pe-rail [data-pe-more]')).toHaveCount(0)
+  await expect(marquee).toHaveAttribute('aria-haspopup', 'menu')
   await expect(marquee).toHaveAttribute('aria-expanded', 'false')
   // the corner arrow is the button's own drawing, in its bottom-right corner
   const arrow = await marquee.evaluate((b) => {
@@ -91,6 +92,8 @@ test('Hand and Zoom sit in the status bar before Zoom out and H and Z still choo
   const zoom = status.locator('[data-view-tool="zoom"]')
   await expect(zoom).toBeVisible()
   await expect(root.locator('.pe-rail [data-pe-group="hand"], .pe-rail [data-pe-group="zoom"]')).toHaveCount(0)
+  // Zoom is a menu button (editors.md, View tools)
+  await expect(zoom).toHaveAttribute('aria-haspopup', 'menu')
   // the order: keyboard shortcuts, Hand, Zoom, Zoom out
   const order = await status
     .locator('button')

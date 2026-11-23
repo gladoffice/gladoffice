@@ -504,7 +504,7 @@
               onHand={() => editor.tool.setTool('hand')}
               onZoom={() => editor.tool.setTool('zoom')}
               onZoomMode={(out) => (editor.tool.zoomOut = out)}
-              commands={{ hand: 'svg.tool.hand', zoom: 'svg.tool.zoom' }}
+              commands={{ hand: 'svg.tool.hand', zoomIn: 'svg.zoomTool.in', zoomOut: 'svg.zoomTool.out' }}
               buttonClass="zoom-button view-tool"
             />
           {/snippet}

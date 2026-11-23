@@ -36,10 +36,15 @@ async function adapter() {
 async function closeAll(root: HTMLElement) {
   const open = root.querySelector<HTMLElement>('.gladoffice-menubar-button[aria-expanded="true"]')
   if (open) await fireEvent.click(open)
-  for (const opener of root.querySelectorAll<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]'))
+  // a menu button whose click chooses a tool (a rail group, Zoom) does not toggle its menu:
+  // Escape closes those (Tool rail; editors.md, View tools)
+  for (const opener of root.querySelectorAll<HTMLElement>(
+    '[aria-haspopup="menu"][aria-expanded="true"]:not([data-pe-group], [data-view-tool])',
+  ))
     await fireEvent.click(opener)
-  // a rail group's flyout: its button opens it but does not toggle it (Tool rail)
   if (root.querySelector('[data-pe-flyout]')) await fireEvent.keyDown(document.body, { key: 'Escape' })
+  const zoom = root.querySelector('[data-view-zoom-menu]')
+  if (zoom) await fireEvent.keyDown(zoom, { key: 'Escape' })
 }
 
 /** the alias file's keys (packages/ui/src/command-search/aliases/image/en.ts), read as text */
@@ -165,7 +170,8 @@ const DIRECT = [
   'image.tool.spotHeal',
   'image.tool.stamp',
   'image.tool.text',
-  'image.tool.zoomTool',
+  'image.zoomTool.in',
+  'image.zoomTool.out',
   'shortcuts.list',
   'zoom.fit-page',
   'zoom.fit-width',
@@ -220,10 +226,10 @@ describe('command search', () => {
       await closeAll(root)
     }
     // the rail's tools and colours, the Layers column's buttons, the tools' modes
-    for (const control of root.querySelectorAll('.pe-rail [data-pe-tool], .pe-colors :is(button, input), .pe-layer-actions > button'))
+    for (const control of root.querySelectorAll('.pe-rail [data-command], .pe-colors :is(button, input), .pe-layer-actions > button'))
       expect(listed(control), control.outerHTML).toBe(true)
     // a group's other tools in its flyout
-    for (const group of root.querySelectorAll<HTMLElement>('[data-pe-group][aria-expanded]')) {
+    for (const group of root.querySelectorAll<HTMLElement>('[data-pe-group][aria-haspopup]')) {
       await fireEvent.contextMenu(group)
       await waitFor(() => expect(root.querySelector('[data-pe-flyout-tool]')).not.toBeNull())
       for (const row of root.querySelectorAll('[data-pe-flyout-tool]')) expect(listed(row), row.outerHTML).toBe(true)
@@ -242,6 +248,39 @@ describe('command search', () => {
       await closeAll(root)
     }
   }, 120_000)
+
+  it('image: a menu button is no command; its rows are, and Run chooses one and closes the menu', async () => {
+    const { root, source } = await adapter()
+    await waitFor(() => expect(root.querySelector('[data-view-tool="zoom"]')).not.toBeNull(), { timeout: 10_000 })
+    const commands = await source.commands()
+    const find = (id: string) => commands.find((c) => c.id === id)
+    // the rail groups with more tools and Zoom are menu buttons with no command of their own
+    for (const opener of root.querySelectorAll('.pe-rail [aria-haspopup="menu"], [data-view-tool="zoom"]')) {
+      expect(opener.getAttribute('aria-haspopup'), opener.outerHTML.slice(0, 80)).toBe('menu')
+      expect(opener.hasAttribute('data-command')).toBe(false)
+    }
+    expect(find('image.tool.zoomTool')).toBeUndefined()
+    // every tool of a group and Zoom in and out are commands Run chooses
+    expect(find('image.tool.selectEllipse')).toMatchObject({ name: 'Ellipse select', path: ['Tools'], shortcut: 'M', direct: true })
+    expect(find('image.zoomTool.out')).toMatchObject({ name: 'Zoom out', path: ['Zoom tool'], direct: true })
+    const pressed = () => root.querySelector('.pe-rail [aria-pressed="true"]')?.getAttribute('data-pe-tool')
+    // Run: the row reveal returns, clicked, chooses the tool and leaves no menu open
+    ;(await source.reveal('image.tool.selectEllipse') as HTMLElement).click()
+    await waitFor(() => expect(pressed()).toBe('selectEllipse'))
+    expect(root.querySelector('[role="menu"]')).toBeNull()
+    expect(root.querySelector('[data-pe-group="marquee"]')!.getAttribute('aria-expanded')).toBe('false')
+    // a tool that is not the group's shown one, from another group whose flyout is closed
+    ;(await source.reveal('image.tool.lassoPolygon') as HTMLElement).click()
+    await waitFor(() => expect(pressed()).toBe('lassoPolygon'))
+    expect(root.querySelector('[role="menu"]')).toBeNull()
+    // Zoom out: the Zoom tool in its zoom-out mode, its menu closed
+    const zoom = root.querySelector('[data-view-tool="zoom"]')!
+    ;(await source.reveal('image.zoomTool.out') as HTMLElement).click()
+    await waitFor(() => expect(zoom.getAttribute('aria-pressed')).toBe('true'))
+    expect(zoom.getAttribute('aria-expanded')).toBe('false')
+    expect(root.querySelector('[role="menu"]')).toBeNull()
+    expect(root.querySelector('[data-view-zoom-mode="out"]')).toBeNull()
+  }, 60_000)
 
   it('image: commands carry their paths, keys and places', async () => {
     const { root, source } = await adapter()

@@ -20,6 +20,26 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
     dictionaries: () => [[getLocaleMap(editor.locale) ?? en, en]],
     // Edit › Delete removes the selection without asking
     noRun: ['svg.edit.delete'],
+    // Zoom is a menu button: its menu's Zoom in and Zoom out are the commands (docs/spec/
+    // command-search.md, Menu buttons' rows; editors.md, View tools)
+    menuRows: () => {
+      const row = (id: string, name: string) => ({
+        id,
+        name,
+        path: [editor.t('shortcuts.zoomTool')],
+        place: 'toolbar' as const,
+        direct: true,
+      })
+      return [
+        {
+          opener: '[data-view-tool="zoom"]',
+          commands: [
+            row('svg.zoomTool.in', editor.t('canvas.zoomIn')),
+            row('svg.zoomTool.out', editor.t('canvas.zoomOut')),
+          ],
+        },
+      ]
+    },
     // the shortcuts list's rows that no menu row or drawn control shows (same key or name)
     more: () => {
       const shown = new Set<string>()
@@ -27,7 +47,8 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
         for (const row of menu.entries?.() ?? [])
           if (row !== 'separator')
             shown.add(row.label).add(('shortcut' in row && row.shortcut) || '')
-      for (const control of root()?.querySelectorAll('[data-command]') ?? [])
+      // a menu button's key too (Zoom's): its rows are the commands, the key is shown on it
+      for (const control of root()?.querySelectorAll('[data-command], [aria-haspopup="menu"]') ?? [])
         shown.add(/\(([^()]+)\)$/.exec(control.getAttribute('title') ?? '')?.[1] ?? '')
       for (const key of root()?.querySelectorAll('.gladoffice-file-menu-key') ?? [])
         shown.add(key.textContent?.trim() ?? '')

@@ -109,3 +109,33 @@ test('image: Run executes a direct command and Undo reverts it', async ({ page }
   await expectPulse(button)
   await expect(layers).toHaveCount(before)
 })
+
+test("image: a rail group's tools and Zoom's modes are the commands, and Run leaves no menu open", async ({
+  page,
+}) => {
+  const root = await open(page)
+  const rows = root.locator('.gladoffice-command-search-list [role="option"]')
+  const pressed = root.locator('.pe-rail [aria-pressed="true"]')
+  // the group buttons with more tools and Zoom are menu buttons, no commands
+  await expect(root.locator('[data-pe-group="marquee"]')).toHaveAttribute('aria-haspopup', 'menu')
+  await expect(root.locator('[data-pe-group="marquee"]')).not.toHaveAttribute('data-command', /./)
+  await expect(root.locator('[data-view-tool="zoom"]')).toHaveAttribute('aria-haspopup', 'menu')
+  // Ellipse select: Run chooses it, the marquee group then shows it, no flyout stays open
+  await root.locator('[data-command="quick.search"]').click()
+  await search(root, 'ellipse select')
+  await expect(rows.first()).toContainText('Ellipse select')
+  await page.keyboard.press('Shift+Enter')
+  await expect(pressed).toHaveAttribute('data-pe-tool', 'selectEllipse')
+  await expect(root.locator('[data-pe-group="marquee"]')).toHaveAttribute('data-pe-tool', 'selectEllipse')
+  await expect(root.locator('[role="menu"]')).toHaveCount(0)
+  // Zoom tool › Zoom out: Run chooses the Zoom tool in its zoom-out mode, its menu closed
+  await page.keyboard.press(KEY)
+  await search(root, 'zoom out')
+  const zoomOut = rows.filter({ has: root.locator('.gladoffice-command-search-path', { hasText: 'Zoom tool' }) })
+  await expect(zoomOut).toHaveCount(1)
+  await zoomOut.locator('.gladoffice-command-search-run').click()
+  const zoom = root.locator('[data-view-tool="zoom"]')
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true')
+  await expect(zoom).toHaveAttribute('aria-expanded', 'false')
+  await expect(root.locator('[role="menu"]')).toHaveCount(0)
+})

@@ -177,3 +177,23 @@ export async function revealInToolbar(
     return menu ? named(menu)[0] : null
   })
 }
+
+/**
+ * The row `id` of the menu a menu button opens (a tool group's flyout, Zoom's menu): the
+ * button's menu is opened as the keyboard opens it, ArrowDown on the button (docs/spec/
+ * command-search.md, Menu buttons' rows), unless it is open already.
+ */
+export async function revealOpenerRow(
+  root: Element,
+  opener: Element | null,
+  id: string,
+): Promise<HTMLElement | null> {
+  if (!opener) return null
+  if (opener.getAttribute('aria-expanded') !== 'true')
+    opener.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    )
+  return waitForElement(() =>
+    root.querySelector<HTMLElement>(`[role="menu"] ${commandSelector(id)}`),
+  )
+}

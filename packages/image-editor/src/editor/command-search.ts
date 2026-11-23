@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's command search (docs/spec/command-search.md, The index and the
 // adapters): the shared generic adapter over what the editor draws and its menus' models;
-// here only what it does not draw now (a group's other tools, the tools' modes, New adjustment
+// here only what it does not draw now (the rail groups' and Zoom's menu rows, the tools' modes, New adjustment
 // layer's rows, the keys with no control) and how to show those. Loaded on use.
 import { IS_MAC } from '@gladoffice/i18n'
 import { domSource, waitForElement, type CommandSearchSource, type SearchCommand } from '@gladoffice/ui/command-search'
@@ -11,8 +11,8 @@ import { lateText } from '../late/strings.svelte'
 import { en as lateEn } from '../late/locales/en'
 import { barMenus } from './HeadMenus.svelte'
 import { entries } from './menu-rows'
+import { VIEW_GROUPS } from '../tools/registry'
 import { canStep, choose, editing } from './commands'
-import { closePopups, openFlyout } from './popups'
 import type { EditorState } from './state.svelte'
 
 /** the adapter for the editor whose state is `ed` */
@@ -41,20 +41,41 @@ export function source(ed: EditorState): CommandSearchSource {
     direct: true,
   })
 
-  function more(): SearchCommand[] {
+  /**
+   * the menu buttons whose rows are the commands (docs/spec/command-search.md, Menu buttons'
+   * rows): a rail group with more tools, its flyout's tools; Zoom, its menu's Zoom in and out
+   */
+  function menuRows() {
     const tools = ed.t('tools')
-    const out: SearchCommand[] = [
-      // a group's tools its rail button does not show now: in the group's flyout
-      ...ed.rail.flatMap((group) =>
-        group.tools.map((def) => ({
-          id: `image.tool.${def.id}`,
-          name: ed.t(def.name),
-          path: [tools],
-          shortcut: group.group.letter,
-          place: 'toolbar' as const,
-          direct: true,
+    const row = (id: string, name: string, path: string, shortcut?: string): SearchCommand => ({
+      id,
+      name,
+      path: [path],
+      ...(shortcut ? { shortcut } : {}),
+      place: 'toolbar',
+      direct: true,
+    })
+    return [
+      ...ed.rail
+        .filter((group) => group.tools.length > 1 && !VIEW_GROUPS.includes(group.group.id))
+        .map((group) => ({
+          opener: `.pe-rail [data-pe-group="${group.group.id}"]`,
+          commands: group.tools.map((def) =>
+            row(`image.tool.${def.id}`, ed.t(def.name), tools, group.group.letter),
+          ),
         })),
-      ),
+      {
+        opener: '[data-view-tool="zoom"]',
+        commands: [
+          row('image.zoomTool.in', ed.t('zoomIn'), ed.t('zoomToolButton')),
+          row('image.zoomTool.out', ed.t('zoomOut'), ed.t('zoomToolButton')),
+        ],
+      },
+    ]
+  }
+
+  function more(): SearchCommand[] {
+    const out: SearchCommand[] = [
       ...ed.modes.map((mode) => option(mode.tool, `image.mode.${mode.id}`, ed.t(mode.name), mode.shortcut)),
       ...adjustments.map((a) => ({
         id: `image.adjustment.${a.id}`,
@@ -65,7 +86,9 @@ export function source(ed: EditorState): CommandSearchSource {
       })),
     ]
     // the keys whose action has no control: a row is a control's when its key or its name is shown on one
-    const shown = new Set<string>(out.flatMap((c) => [c.name, c.shortcut ?? '']))
+    const shown = new Set<string>(
+      [...out, ...menuRows().flatMap((m) => m.commands)].flatMap((c) => [c.name, c.shortcut ?? '']),
+    )
     const text = (at: Element, selector: string) => at.querySelector(selector)?.textContent?.trim() ?? ''
     for (const control of ed.root?.querySelectorAll('[data-command]') ?? []) {
       shown.add(control.getAttribute('aria-label') ?? text(control, '.gladoffice-file-menu-label'))
@@ -97,16 +120,10 @@ export function source(ed: EditorState): CommandSearchSource {
     // removes the layer without asking; opens a menu or a field to pick in
     noRun: ['image.layers.delete', 'image.layers.adjustment'],
     more,
+    menuRows,
     async reveal(id) {
       const [, kind, rest] = /^image\.(\w+)\.(.+)$/.exec(id) ?? []
-      if (kind === 'tool') {
-        const id = ed.toolDefs.get(rest as never)?.group
-        const group = ed.rail.find((g) => g.group.id === id)
-        if (ed.flyout?.group !== group) {
-          closePopups(ed)
-          if (group && group.tools.length > 1) openFlyout(ed, group)
-        }
-      } else if (kind === 'adjustment') {
+      if (kind === 'adjustment') {
         if (ed.menu?.id !== 'adjustment') $('[data-pe-new-adjustment]')?.click()
       } else if (kind === 'mode') {
         const tool = ed.modes.find((m) => m.id === rest)?.tool

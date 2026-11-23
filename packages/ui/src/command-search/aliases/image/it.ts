@@ -104,7 +104,7 @@ export default {
   'image.tool.shapeLine': 'linea, traccia linea, disegna linea retta',
   'image.tool.shapeArrow': 'freccia, linea con freccia, freccia direzionale',
   'image.tool.hand': 'mano, sposta area di lavoro, trascina vista, panoramica',
-  'image.tool.zoomTool': 'lente, strumento zoom, ingrandisci con clic',
+  'image.zoomTool.in': 'lente, strumento zoom, ingrandisci con clic',
   'image.colors.foreground': 'colore di primo piano, colore primario, colore pennello',
   'image.colors.background': 'colore di sfondo, colore secondario',
   'image.colors.swap': 'scambia colori, inverti primo piano e sfondo',

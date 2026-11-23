@@ -252,12 +252,13 @@
     const rows = [...ed.popup.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')]
     ;(rows.find((row) => row.getAttribute('aria-checked') === 'true') ?? rows[0])?.focus()
   })
-  // a press outside closes it (the buttons that open one toggle it themselves)
+  // a press outside closes it (the button that opened it toggles it or keeps it itself; another
+  // menu button, such as another rail group's, closes it)
   $effect(() => {
     if (!ed.flyout && !ed.menu) return
     const outside = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
-      if (!target?.closest('.gladoffice-menu, [aria-haspopup]')) closePopups(ed)
+      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]')) closePopups(ed)
     }
     window.addEventListener('pointerdown', outside, true)
     return () => window.removeEventListener('pointerdown', outside, true)

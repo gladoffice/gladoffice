@@ -102,7 +102,7 @@ export default {
   'image.tool.shapeLine': 'garis lurus, ruas garis, garis pemisah, gambar garis',
   'image.tool.shapeArrow': 'panah, garis berujung panah, gambar panah',
   'image.tool.hand': 'tangan, geser kanvas, seret tampilan, pan',
-  'image.tool.zoomTool': 'kaca pembesar, alat zoom, perbesar tampilan',
+  'image.zoomTool.in': 'kaca pembesar, alat zoom, perbesar tampilan',
   'image.colors.foreground': 'warna latar depan, warna utama, warna kuas',
   'image.colors.background': 'warna latar belakang, warna kedua, warna sekunder',
   'image.colors.swap': 'tukar warna, tukar latar depan dan belakang, tukar warna utama dan kedua',

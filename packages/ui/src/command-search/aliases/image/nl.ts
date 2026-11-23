@@ -102,7 +102,7 @@ export default {
   'image.tool.shapeLine': 'rechte lijn tekenen, lijnstuk',
   'image.tool.shapeArrow': 'pijl tekenen, lijn met pijlpunt',
   'image.tool.hand': 'handgereedschap, canvas slepen, weergave verschuiven',
-  'image.tool.zoomTool': 'vergrootglas, zoomen door te klikken, zoomgereedschap',
+  'image.zoomTool.in': 'vergrootglas, zoomen door te klikken, zoomgereedschap',
   'image.colors.foreground': 'voorgrondkleur, penseelkleur, hoofdkleur',
   'image.colors.background': 'achtergrondkleur, secundaire kleur',
   'image.colors.swap': 'voor- en achtergrondkleur omwisselen, kleuren omwisselen',

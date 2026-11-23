@@ -31,31 +31,33 @@
 >
   {#each groups as group (group.group.id)}
     {@const shown = ed.shownTool(group)}
-    <!-- one button a group: a group with more tools says aria-expanded and draws the corner
-         arrow; no aria-haspopup, as the status bar's Zoom: its click chooses the tool, which
-         command search runs (Tool rail) -->
+    {@const menu = group.tools.length > 1}
+    <!-- one button a group: a group with more tools is a menu button (its flyout) and draws
+         the corner arrow; command search finds its flyout's tools, not the button, so only a
+         group of one tool has a data-command (Tool rail) -->
     <button
       type="button"
       class="gladoffice-tool-button"
       aria-label={ed.t(shown.name)}
       title={tip(group, ed.t(shown.name))}
       aria-pressed={ed.activeGroup === group.group.id}
-      aria-expanded={group.tools.length > 1 ? ed.flyout?.group === group : undefined}
+      aria-haspopup={menu ? 'menu' : undefined}
+      aria-expanded={menu ? ed.flyout?.group === group : undefined}
       data-pe-tool={shown.id}
-      data-command="image.tool.{shown.id}"
+      data-command={menu ? undefined : `image.tool.${shown.id}`}
       data-pe-group={group.group.id}
       onclick={() => void choose(ed, shown.id)}
       onpointerdown={(e) => pressGroup(ed, e, group)}
       onkeydown={(e) => {
         // ArrowDown (Alt+ArrowDown too) opens the flyout from the keyboard
-        if (e.key !== 'ArrowDown' || group.tools.length < 2) return
+        if (e.key !== 'ArrowDown' || !menu) return
         e.preventDefault()
         e.stopPropagation()
         openFlyout(ed, group)
       }}
       oncontextmenu={(e) => {
         e.preventDefault()
-        if (group.tools.length > 1) openFlyout(ed, group)
+        if (menu) openFlyout(ed, group)
       }}><Icon icon={shown.icon} size={16} /></button
     >
   {/each}
@@ -139,7 +141,7 @@
   }
   /* the tools are the shared toolbar buttons (menu-bar.css, .gladoffice-tool-button); a group
      with more tools draws a small arrow in its bottom-right corner */
-  .pe-rail [data-pe-group][aria-expanded]::after {
+  .pe-rail [data-pe-group][aria-haspopup]::after {
     content: '';
     position: absolute;
     inset-inline-end: 2px;

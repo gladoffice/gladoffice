@@ -92,7 +92,7 @@ export default {
   'image.tool.shapeLine': 'vẽ đoạn thẳng, thêm đường kẻ, đường thẳng',
   'image.tool.shapeArrow': 'mũi tên, đường có mũi tên, đầu mũi tên',
   'image.tool.hand': 'bàn tay, kéo khung vẽ, di chuyển chế độ xem, cuộn ảnh',
-  'image.tool.zoomTool': 'kính lúp, công cụ thu phóng, phóng to',
+  'image.zoomTool.in': 'kính lúp, công cụ thu phóng, phóng to',
   'image.colors.foreground': 'màu tiền cảnh, màu cọ, màu vẽ chính',
   'image.colors.background': 'màu hậu cảnh, màu phụ, màu nền',
   'image.colors.swap': 'đổi chỗ hai màu, đổi màu tiền cảnh hậu cảnh, hoán đổi màu',

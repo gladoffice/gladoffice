@@ -21,11 +21,8 @@ export function openFlyout(ed: EditorState, group: RailGroup) {
 /** the arrow keys move through the popup's rows, Escape closes it */
 export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
   if (e.key === 'Escape') {
-    // the button that opened it takes the focus back (shell.md, Editor families): a menu's
-    // button or a rail group's (Tool rail)
-    const opener = ed.root?.querySelector<HTMLElement>(
-      ':is([aria-haspopup], [data-pe-group])[aria-expanded="true"]',
-    )
+    // the button that opened it takes the focus back (shell.md, Editor families)
+    const opener = ed.root?.querySelector<HTMLElement>('[aria-haspopup][aria-expanded="true"]')
     closePopups(ed)
     opener?.focus()
     return true

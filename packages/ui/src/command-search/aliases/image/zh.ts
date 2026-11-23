@@ -88,7 +88,7 @@ export default {
   'image.tool.shapeLine': '画直线，线段工具',
   'image.tool.shapeArrow': '画箭头，箭头线条',
   'image.tool.hand': '抓手工具，平移画布，拖动画布',
-  'image.tool.zoomTool': '放大镜工具，点按缩放，缩放工具',
+  'image.zoomTool.in': '放大镜工具，点按缩放，缩放工具',
   'image.colors.foreground': '前景色，画笔颜色，设置主色',
   'image.colors.background': '背景色，设置底色，第二颜色',
   'image.colors.swap': '互换前景色和背景色，交换前后景色',
