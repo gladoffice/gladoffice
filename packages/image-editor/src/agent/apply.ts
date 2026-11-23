@@ -194,6 +194,7 @@ function needPixels(doc: PictureDoc, def: OpDef): void {
       `layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`,
       def,
     )
+  if (doc.lockedLayer(layer)) throw fail(`layer #${doc.active} is locked: unlock it first`, def)
 }
 
 /** `render` on the active layer (or its mask) inside the selection, one step named `label` */

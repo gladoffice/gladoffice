@@ -5,7 +5,7 @@
 <script lang="ts">
   import Icon from '../Icon.svelte'
   import type { EditorState } from '../editor/state.svelte'
-  import { drawThumb } from '../layers/LayersPanel.svelte'
+  import { drawThumb } from '../thumb'
   import type { Layer } from '../pixels'
   import { Layers, Pause, Play, Repeat, Ungroup } from '../vendor/lucide/anim-icons'
   import { Eye, EyeOff, Plus, Trash2, X } from '../vendor/lucide/icons'

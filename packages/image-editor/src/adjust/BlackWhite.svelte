@@ -4,6 +4,7 @@
 <script lang="ts">
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustDialogProps } from './registry'
 
   let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
@@ -36,10 +37,7 @@
   cancel={() => (cancel(), close())}
 >
   {#each COLORS as key (key)}
-    <label class="pe-adjust-slider"
-      ><span>{ctx.t(key)}</span>
-      <input type="range" min="-200" max="300" bind:value={values[key]} data-pe-slider={key} /><span class="pe-num">{values[key]}</span></label
-    >
+    <SliderField class="pe-adjust-slider" label={ctx.t(key)} min={-200} max={300} bind:value={() => values[key] as number, (v) => ((values as Record<string, number>)[key] = v)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-slider': key }} />
   {/each}
   <span class="pe-tint">
     <label><input type="checkbox" bind:checked={values.tint} data-pe-tint /> {ctx.t('tint')}</label>
@@ -48,12 +46,6 @@
 </Buttons>
 
 <style>
-  .pe-adjust-slider span:first-child {
-    flex: 1;
-  }
-  .pe-adjust-slider input {
-    width: 160px;
-  }
   .pe-tint {
     display: flex;
     align-items: center;

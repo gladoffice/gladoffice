@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Gradient: Type, Colors, Reverse, Opacity. -->
 <script lang="ts">
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { GradientHandler } from '../gradient.svelte'
 
@@ -25,4 +26,4 @@
   </select></label
 >
 <label><input type="checkbox" bind:checked={state.reverse} /> {ctx.t('reverse')}</label>
-<label>{ctx.t('opacity')} <input type="range" min="1" max="100" bind:value={state.opacity} /><span class="pe-num">{state.opacity}</span></label>
+<SliderField label={ctx.t('opacity')} min={1} max={100} bind:value={state.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />

@@ -125,8 +125,8 @@ describe('adjustment dialogs', () => {
     await openSubmenu($, 'adjustments')
     expect($('[data-pe-command-curves]')!.textContent!.trim()).toBe('Curves… Ctrl+M')
     await fireEvent.click($('[data-pe-command-brightnessContrast]')!)
-    await waitFor(() => expect($('[data-pe-dialog] input[type="range"]')).not.toBeNull())
-    const slider = $<HTMLInputElement>('[data-pe-dialog] input[type="range"]')!
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-slider]')).not.toBeNull())
+    const slider = $<HTMLInputElement>('[data-pe-dialog] [data-pe-slider]')!
     await fireEvent.input(slider, { target: { value: '60' } })
     await press('Escape')
     expect($('[data-pe-dialog]')).toBeNull()
@@ -134,7 +134,7 @@ describe('adjustment dialogs', () => {
     expect(at(edited.layer.pixels, 5, 5)).toEqual([100, 100, 100, 255])
 
     await press('u', { ctrlKey: true })
-    await waitFor(() => expect($('[data-pe-dialog] input[type="range"]')).not.toBeNull())
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-slider]')).not.toBeNull())
     const lightness = $<HTMLInputElement>('[data-pe-dialog] [data-pe-slider="lightness"]')!
     await fireEvent.input(lightness, { target: { value: '50' } })
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)

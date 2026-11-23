@@ -206,6 +206,16 @@ export const Lasso: IconNode = [
   ['circle', { cx: '5', cy: '16', r: '2' }],
 ]
 
+export const Lock: IconNode = [
+  ['rect', { width: '18', height: '11', x: '3', y: '11', rx: '2', ry: '2' }],
+  ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }],
+]
+
+export const LockOpen: IconNode = [
+  ['rect', { width: '18', height: '11', x: '3', y: '11', rx: '2', ry: '2' }],
+  ['path', { d: 'M7 11V7a5 5 0 0 1 9.9-1' }],
+]
+
 export const Magnet: IconNode = [
   ['path', { d: 'm12 15 4 4' }],
   ['path', { d: 'M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z' }],

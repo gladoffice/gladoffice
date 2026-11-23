@@ -5,6 +5,7 @@
      when first chosen. -->
 <script lang="ts">
   import DialogHeader from '../DialogHeader.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { Key } from '../i18n'
   import type { DialogProps } from '../tools/context'
   import { rotateByAngle } from './angle'
@@ -17,11 +18,6 @@
   const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
   let angle = $state(0)
 
-  /** a number typed or slid (an empty or half-typed field changes nothing) */
-  function typed(e: Event & { currentTarget: HTMLInputElement }) {
-    const n = e.currentTarget.valueAsNumber
-    if (Number.isFinite(n)) angle = Math.round(Math.min(MAX, Math.max(-MAX, n)) * 10) / 10
-  }
 
   export function ok() {
     if (apply) apply(angle)
@@ -42,29 +38,18 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-rotate-angle" {onkeydown} data-pe-rotate-angle-dialog>
   <DialogHeader title={rt('rotateAngle')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
-  <label class="pe-rotate-angle-row"
-    ><span>{rt('rotateAngleField')}</span>
-    <input
-      type="number"
-      class="pe-number"
-      min={-MAX}
-      max={MAX}
-      step="0.1"
-      value={angle}
-      oninput={typed}
-      aria-describedby="pe-rotate-angle-hint"
-      data-pe-rotate-angle-value
-    /> °</label
-  >
-  <input
-    type="range"
+  <!-- a number typed or slid (an empty or half-typed field changes nothing) -->
+  <SliderField
+    class="pe-adjust-slider"
+    label={rt('rotateAngleField')}
     min={-MAX}
     max={MAX}
-    step="0.1"
-    value={angle}
-    oninput={typed}
-    aria-label={rt('rotateAngleField')}
-    data-pe-rotate-angle-slider
+    step={0.1}
+    unit="°"
+    bind:value={angle}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'aria-describedby': 'pe-rotate-angle-hint', 'data-pe-rotate-angle-value': '' }}
+    sliderAttrs={{ 'data-pe-rotate-angle-slider': '' }}
   />
   <p id="pe-rotate-angle-hint" class="pe-rotate-angle-hint">{rt('rotateAngleHint')}</p>
   <div class="gladoffice-dialog-actions">
@@ -80,18 +65,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-  .pe-rotate-angle-row {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .pe-rotate-angle-row span {
-    flex: 1;
-    min-width: 72px;
-  }
-  .pe-rotate-angle input[type='range'] {
-    cursor: pointer;
   }
   .pe-rotate-angle-hint {
     margin: 0;

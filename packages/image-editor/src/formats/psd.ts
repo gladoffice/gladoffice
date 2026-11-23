@@ -114,6 +114,9 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
         data.mask = { visible: !layer.mask.disabled, pixels: placeMask(layer.mask, width, height) }
       if (layer.id !== undefined && selected.has(layer.id)) data.active = true
+      // Photoshop's lock all (Layer model › Lock)
+      const lock = layer.protected
+      if (lock && (lock.all || (lock.transparency && lock.composite && lock.position))) data.locked = true
       if (layer.children) {
         data.id = ++ids
         data.kind = 'group'
@@ -159,6 +162,7 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       layer.kind === 'group' && layer.id !== undefined ? groupOf(layer.id) : layer.kind === 'group' ? { children: [] } : {}
     Object.assign(out, { name: layer.name, hidden: !layer.visible, opacity: layer.opacity, id: i + 1 })
     if (layer.active) selected = i + 1
+    if (layer.locked) out.protected = { transparency: true, composite: true, position: true }
     if (layer.kind === 'group') {
       out.opened = !layer.folded
       out.blendMode = BLENDS[layer.blend ?? 'passThrough']

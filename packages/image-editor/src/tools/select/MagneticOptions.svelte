@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The magnetic lasso's options: Width, Contrast and Frequency (docs/spec/image-editor.md). -->
 <script lang="ts">
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { MagneticHandler } from '../magnetic'
 
@@ -8,7 +9,7 @@
   const o = $derived((handler as MagneticHandler).state)
 </script>
 
-<label>{ctx.t('width')} <input type="range" min="1" max="40" bind:value={o.width} /><span class="pe-num">{o.width}</span></label>
-<label>{ctx.t('contrast')} <input type="range" min="1" max="100" bind:value={o.contrast} /><span class="pe-num">{o.contrast}</span></label>
-<label>{ctx.t('frequency')} <input type="range" min="0" max="100" bind:value={o.frequency} /><span class="pe-num">{o.frequency}</span></label>
+<SliderField label={ctx.t('width')} min={1} max={40} bind:value={o.width} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-width': '' }} />
+<SliderField label={ctx.t('contrast')} min={1} max={100} bind:value={o.contrast} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-contrast': '' }} />
+<SliderField label={ctx.t('frequency')} min={0} max={100} bind:value={o.frequency} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-frequency': '' }} />
 <span class="pe-hint">{ctx.t('magneticHint')}</span>

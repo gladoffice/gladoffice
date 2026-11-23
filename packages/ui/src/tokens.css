@@ -136,6 +136,8 @@ html {
   --border-subtle: #efefef;
   --border-strong: #d9d9d9;
   --border-hover: #d3d7dd;
+  /* the 1 px frame of a layer thumbnail (picture editor's Layers): black, as in Photoshop */
+  --layer-thumb-border: #000000;
   --text: #242424;
   --text-primary: #232425;
   /* secondary text, all 4.5:1 or more on every chrome surface up to --bg-hover-strong in
@@ -388,6 +390,7 @@ html {
   --border-subtle: #3a3a3a;
   --border-strong: #555;
   --border-hover: #555;
+  --layer-thumb-border: #808080;
   --text: #e4e4e4;
   --text-primary: #e4e4e4;
   --text-secondary: #acacac;
@@ -538,6 +541,7 @@ html {
     --border-subtle: #3a3a3a;
     --border-strong: #555;
     --border-hover: #555;
+    --layer-thumb-border: #808080;
     --text: #e4e4e4;
     --text-primary: #e4e4e4;
     --text-secondary: #acacac;

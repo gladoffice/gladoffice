@@ -191,6 +191,7 @@ export const pen: ToolFactory = (ctx) => {
       const { doc, brush } = ctx
       if (!points) return
       if (doc.layer.kind) return ctx.notice(ctx.t('noPixels'))
+      if (doc.lockedLayer()) return
       drawing = false
       const edit = doc.begin('strokePath')
       const stroke = new Stroke(doc.layer.pixels, edit, {

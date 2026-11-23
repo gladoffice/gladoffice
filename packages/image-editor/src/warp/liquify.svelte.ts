@@ -184,6 +184,7 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
         ctx.notice(ctx.t('noPixels'))
         return ctx.exitMode?.()
       }
+      if (doc.lockedLayer()) return ctx.exitMode?.()
       const edit = doc.begin('liquify')
       edit.touchAll()
       const fw = Math.ceil(p.width / CELL) + 1

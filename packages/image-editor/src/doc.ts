@@ -34,6 +34,12 @@ export interface FullModel {
   mergeDown(doc: PictureDoc, i: number): void
 }
 
+/**
+ * Thrown by `begin` on a locked layer (docs/spec/image-editor.md, Layer model › Lock): a tool
+ * that would paint asks `lockedLayer` first, so this only stops an edit nothing checked.
+ */
+export class LockedLayerError extends Error {}
+
 export class PictureDoc {
   layers: Layer[] = []
   active = 0
@@ -229,8 +235,27 @@ export class PictureDoc {
     return step
   }
 
+  /** says that an edit was refused because its layer is locked (the editor shows a notice) */
+  onLocked: () => void = () => {}
+  /**
+   * Whether `layer` (a layer, a layer's mask, or a layer inside a locked group) is locked,
+   * and if so says it once through `onLocked` (docs/spec/image-editor.md, Layer model › Lock):
+   * every refusal of an edit asks here.
+   */
+  lockedLayer(layer: Layer | undefined = this.layer): boolean {
+    let at = layer && this.layers.find((l) => l === layer || l.mask === layer)
+    while (at && !at.locked) {
+      const parent = at.parent
+      at = parent === undefined ? undefined : this.layers.find((l) => l.id === parent)
+    }
+    if (!at) return false
+    this.onLocked()
+    return true
+  }
+
   /** starts a pixel edit named `label` on a layer (the active one by default) */
   begin(label: Key, layer: Layer = this.layer): TileEdit {
+    if (this.lockedLayer(layer)) throw new LockedLayerError(`layer "${layer.name}" is locked`)
     this.settle()
     return new TileEdit(() => layer.pixels, label, this.changed)
   }
@@ -269,6 +294,7 @@ export class PictureDoc {
   }
   /** one edit: `change` runs after the whole layer (or `box`) is saved for undo */
   edit(label: Key, change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
+    if (this.lockedLayer(layer)) return
     const e = this.begin(label, layer)
     if (box) e.touch(box[0]!, box[1]!, box[2]!, box[3]!)
     else e.touchAll()
@@ -320,6 +346,7 @@ export class PictureDoc {
     return layer
   }
   removeLayer(i = this.active): void {
+    if (this.lockedLayer(this.layers[i])) return
     if (this.full && this.advanced) return this.full.removeLayer(this, i)
     if (this.layers.length < 2) return
     const layer = this.layers[i]!
@@ -350,11 +377,18 @@ export class PictureDoc {
       () => move(to, from),
     )
   }
-  setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name'>>): void {
+  setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name' | 'locked'>>): void {
     const layer = this.layers[i]!
-    const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name }
+    if (props.opacity !== undefined && this.lockedLayer(layer)) return
+    const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name, locked: layer.locked }
     const label: Key =
-      props.name !== undefined ? 'stepRename' : props.opacity !== undefined ? 'stepLayerOpacity' : 'stepLayerVisibility'
+      props.name !== undefined
+        ? 'stepRename'
+        : props.opacity !== undefined
+          ? 'stepLayerOpacity'
+          : props.locked !== undefined
+            ? 'stepLayerLock'
+            : 'stepLayerVisibility'
     this.structural(
       label,
       () => Object.assign(layer, props),
@@ -363,7 +397,7 @@ export class PictureDoc {
   }
   /** merges a layer into the one below it, keeping the look */
   mergeDown(i = this.active): void {
-    if (i < 1) return
+    if (i < 1 || this.lockedLayer(this.layers[i]) || this.lockedLayer(this.layers[i - 1])) return
     if (this.full && this.advanced) return this.full.mergeDown(this, i)
     const top = this.layers[i]!
     const below = this.layers[i - 1]!
@@ -466,7 +500,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made

@@ -275,6 +275,7 @@ export class EditorState {
       group: layer?.kind === 'group',
       adjustment: layer?.kind === 'adjustment',
       mask: Boolean(layer?.mask),
+      locked: Boolean(layer?.locked),
     }
   })
   activeOpacity = $derived.by(() => {

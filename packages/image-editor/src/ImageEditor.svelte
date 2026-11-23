@@ -115,6 +115,8 @@
   })
 
   doc.onChange = () => docChanged(ed)
+  // an edit refused on a locked layer says so (Layer model › Lock)
+  doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
@@ -490,6 +492,15 @@
     box-sizing: border-box;
     width: 4.5em;
     height: 28px;
+  }
+  /* a slider field in a dialog row: its name takes the room, the field ends the row
+     (Look › Slider fields everywhere) */
+  .pe-root :global(.pe-dialog .gladoffice-slider-field) {
+    display: flex;
+  }
+  .pe-root :global(.pe-dialog .gladoffice-slider-field > label) {
+    flex: 1;
+    min-width: 72px;
   }
   .pe-root :global(.pe-num) {
     min-width: 2.5em;

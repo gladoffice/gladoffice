@@ -137,17 +137,25 @@ describe('layers', () => {
     expect(status).toMatch(/\n {2}\.pe-status \.pe-layers-toggle \{\s*display: none;/)
   })
 
-  it('the brush size has a number field beside its slider', async () => {
-    const { $ } = mountEditor()
+  it('the brush size field takes a typed size and its arrow opens the slider', async () => {
+    const { $, root } = mountEditor()
     const field = $<HTMLInputElement>('[data-pe-size-field]')!
-    const slider = $<HTMLInputElement>('[data-pe-size]')!
-    expect(field.value).toBe(slider.value)
+    expect(field).toBe($('[data-pe-size]'))
+    expect(field.type).toBe('number')
     await fireEvent.input(field, { target: { value: '120' } })
-    expect(slider.value).toBe('120')
-    // too large is held at 300; empty changes nothing
+    expect(field.value).toBe('120')
+    // too large is held at 300 when committed; empty changes nothing
     await fireEvent.input(field, { target: { value: '900' } })
-    expect(slider.value).toBe('300')
+    await fireEvent.change(field)
+    expect(field.value).toBe('300')
     await fireEvent.input(field, { target: { value: '' } })
+    await fireEvent.change(field)
+    expect(field.value).toBe('300')
+    // the arrow opens the slider under the field
+    await fireEvent.click(field.parentElement!.querySelector('.gladoffice-slider-arrow')!)
+    const slider = root.querySelector<HTMLInputElement>('[data-pe-size-slider]')!
     expect(slider.value).toBe('300')
+    await fireEvent.input(slider, { target: { value: '40' } })
+    expect(field.value).toBe('40')
   })
 })

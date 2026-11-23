@@ -3,6 +3,7 @@
      (docs/spec/image-editor.md, More adjustments). -->
 <script lang="ts">
   import Buttons from './Buttons.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import Histogram from './Histogram.svelte'
   import { luma } from './maths'
   import type { AdjustDialogProps } from './registry'
@@ -40,17 +41,5 @@
   cancel={() => (cancel(), close())}
 >
   <Histogram {bins} marks={[values.level]} />
-  <label class="pe-threshold"
-    ><span>{ctx.t('level')}</span>
-    <input type="range" min="1" max="255" bind:value={values.level} data-pe-slider="level" /><span class="pe-num">{values.level}</span></label
-  >
+  <SliderField class="pe-adjust-slider" label={ctx.t('level')} min={1} max={255} bind:value={values.level} fieldClass="pe-number" fieldAttrs={{ 'data-pe-slider': 'level' }} />
 </Buttons>
-
-<style>
-  .pe-threshold span:first-child {
-    flex: 1;
-  }
-  .pe-threshold input {
-    width: 160px;
-  }
-</style>

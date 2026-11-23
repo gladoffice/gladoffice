@@ -148,6 +148,9 @@ function setParent(layer: Layer, parent: number | undefined): void {
 function removeLayer(doc: PictureDoc, i: number): void {
   const [start, end] = range(doc.layers, i)
   if (end - start + 1 >= doc.layers.length) return
+  // a group with a locked layer in it stays, as in Photoshop
+  const locked = doc.layers.slice(start, end + 1).find((l) => l.locked)
+  if (locked && doc.lockedLayer(locked)) return
   restructure(doc, 'deleteLayer', () => {
     doc.layers.splice(start, end - start + 1)
     doc.active = Math.min(start, doc.layers.length - 1)
@@ -162,6 +165,8 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
   const copies = doc.layers.slice(start, end + 1).map((l) => {
     const copy: Layer = { ...l, ...makeLayer(l.kind ? l.pixels : clone(l.pixels), l.name) }
     Object.assign(copy, { visible: l.visible, opacity: l.opacity })
+    // a duplicate is unlocked, as in Photoshop
+    delete copy.locked
     if (l.mask) copy.mask = { ...makeLayer(clone(l.mask.pixels), ''), visible: l.mask.visible }
     if (l.adjustment) copy.adjustment = structuredClone(l.adjustment)
     ids.set(l.id, copy.id)
@@ -230,7 +235,7 @@ export function ungroup(doc: PictureDoc): void {
 export function setStyle(doc: PictureDoc, i: number, style: LayerStyle | undefined): void {
   const layer = doc.layers[i]!
   const empty = (s: LayerStyle | undefined) => !s || !Object.values(s).some(Boolean)
-  if (layer.kind || JSON.stringify(empty(layer.style) ? {} : layer.style) === JSON.stringify(empty(style) ? {} : style)) return
+  if (doc.lockedLayer(layer) || layer.kind || JSON.stringify(empty(layer.style) ? {} : layer.style) === JSON.stringify(empty(style) ? {} : style)) return
   restructure(doc, 'layerStyle', () => {
     if (style === undefined || empty(style)) delete layer.style
     else layer.style = style
@@ -239,7 +244,7 @@ export function setStyle(doc: PictureDoc, i: number, style: LayerStyle | undefin
 
 export function setBlend(doc: PictureDoc, i: number, blend: BlendMode | 'passThrough'): void {
   const layer = doc.layers[i]!
-  if ((layer.blend ?? (layer.kind === 'group' ? 'passThrough' : 'normal')) === blend) return
+  if ((layer.blend ?? (layer.kind === 'group' ? 'passThrough' : 'normal')) === blend || doc.lockedLayer(layer)) return
   restructure(doc, 'blendMode', () => {
     layer.blend = blend
   })
@@ -274,7 +279,7 @@ export function addMask(doc: PictureDoc, i = doc.active): void {
 
 export function deleteMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
-  if (!layer.mask) return
+  if (!layer.mask || doc.lockedLayer(layer)) return
   restructure(doc, 'deleteMask', () => {
     delete layer.mask
     doc.target = 'pixels'
@@ -295,6 +300,7 @@ export function toggleMask(doc: PictureDoc, i = doc.active): void {
 export function applyMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   const mask = layer.mask
+  if (doc.lockedLayer(layer)) return
   if (!mask || layer.kind) return deleteMask(doc, i)
   restructure(doc, 'applyMask', () => {
     const edit = doc.begin('applyMask', layer)
@@ -343,6 +349,7 @@ export function addAdjustmentLayer(
 /** an adjustment layer's new values, one step named after the adjustment */
 export function setAdjustment(doc: PictureDoc, layer: Layer, values: Record<string, unknown>, label: Key): void {
   const id = layer.adjustment!.id
+  if (doc.lockedLayer(layer)) return
   restructure(doc, label, () => {
     layer.adjustment = { id, values }
   })

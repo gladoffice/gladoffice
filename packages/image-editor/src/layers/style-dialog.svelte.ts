@@ -73,7 +73,7 @@ class StyleSession implements AdjustSession {
 /** Layer style…: the dialog for the active pixel layer, with its style */
 export async function openLayerStyle(ctx: ToolContext): Promise<void> {
   const layer = ctx.doc.layers[ctx.doc.active]
-  if (!layer || layer.kind) return
+  if (!layer || layer.kind || ctx.doc.lockedLayer(layer)) return
   install(ctx.doc)
   const { default: Dialog } = await import('./LayerStyle.svelte')
   ctx.dialog(Dialog, { values: valuesOf(layer.style), session: new StyleSession(ctx, layer) })
