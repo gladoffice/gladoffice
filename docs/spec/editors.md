@@ -147,7 +147,8 @@ from one button, in one place, with one look:
 - **The button** is `@gladoffice/ui/svelte/ShortcutsButton.svelte`: the lucide Keyboard
   icon, named "Keyboard shortcuts", its tooltip the name and the key that opens the list
   ("Keyboard shortcuts (?)"; Docs, where `?` is typed text, says Ctrl+/ or ⌘/). It is the
-  last control before the zoom group's Zoom out (−) in the editor's bottom bar: the status
+  last control before the zoom group's Zoom out (−) in the editor's bottom bar (where an
+  editor has the view tools, Hand and Zoom, they come between it and Zoom out): the status
   bar of Design, Website & App, Slides and Video (after Present), the picture editor, Music,
   Docs, Sheets and PDF, and SVG's zoom bar. It carries `data-shortcuts-button`. Where no key
   opens the list (Sheets and PDF: `?` is typed text in a cell or a form field, and Excel and
@@ -199,3 +200,30 @@ Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−
 Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code`, `zoom keys: a field keeps them, a button
 does not`, `editor zoom keys: inside the editor or on the page's body,
 not another part of the page, a hidden editor or a modal dialog`.
+
+## View tools
+
+Owner decision, 2026-11-23 (item 8). The picture editor and SVG keep their view tools, Hand
+and Zoom, in the bottom bar's zoom group instead of the left tool bar: one shared component,
+`@gladoffice/ui/svelte/ViewTools.svelte`, between the Keyboard shortcuts button and Zoom out.
+
+- **Hand** and **Zoom** are icon buttons (`data-view-tool="hand"`, `data-view-tool="zoom"`),
+  pressed (`aria-pressed`) while that tool is the current one; a click chooses the tool, as
+  its key (H, Z) does. Their tooltips name the tool and its key.
+- **Zoom's menu:** a press held 350 ms opens a small menu at that moment, from the shared
+  press logic (`@gladoffice/ui/press-menu`, as the picture editor's rail flyouts): **Zoom
+  in** and **Zoom out** (`data-view-zoom-mode`), the Zoom tool's mode; releasing on one
+  chooses it, releasing on the button chooses the Zoom tool and keeps the menu open. A
+  right-click or ArrowDown on the button opens it too; the arrow keys move in it, Escape
+  closes it and gives the focus back. It is the shared menu surface (`gladoffice-menu`),
+  placed by the shared menu helper (`menuAt`), so it opens upward from a bottom bar and
+  stays in the window. In the Zoom out mode a click with the Zoom tool zooms out (Alt: in)
+  and the button shows the zoom-out icon.
+- The component knows no editor: the current tool, the mode, the labels, the tooltips and
+  the actions come in as props. It loads with the zoom group (`ZoomGroup`'s chunk), after
+  each editor's first open.
+
+Acceptance (`packages/ui/tests/view-tools.test.ts`): `the view tools show Hand and Zoom,
+the current one pressed, and a click chooses it`, `a long press on Zoom opens its menu and
+a release on Zoom out sets the mode`, `the zoom menu moves with the arrow keys and Escape
+closes it and focuses Zoom`.

@@ -145,7 +145,11 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
   selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
   **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),
-  then the shared zoom group
+  then the **view tools**, Hand and Zoom (the shared `@gladoffice/ui/svelte/ViewTools.svelte`,
+  editors.md, View tools; owner decision, 2026-11-23, item 8): a click chooses that tool, as
+  H and Z do, and the button of the current one is pressed; a press held 350 ms on Zoom (or
+  a right-click, or ArrowDown) opens a small menu, Zoom in and Zoom out, the Zoom tool's
+  mode (Tool rail, Zoom tool), opening upward from the bar. Then the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
   button sits right before Zoom out, where Present sits there): Zoom out, the slider
   (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
@@ -162,7 +166,8 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
 800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
 the width and starts a tall picture at its top`, `the status bar's zoom group reads
-keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height`, `the
+keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height`,
+`the Zoom button's menu sets the Zoom tool's mode and a click then zooms out`, `the
 percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
 while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
 fits the width and Ctrl+Alt+1 shows 100 %`.
@@ -384,12 +389,50 @@ removes the selected object in one undo step, from our own origin`.
 ## Tool rail (owner, 2026-11-11)
 
 The rail is grouped like Photoshop's: one button a group, showing the group's tool used
-last (the first one at the start). A click chooses that tool. The group's other tools are
-in a **flyout** that opens on a long press (400 ms), a right-click, or a click on the small
-arrow in the button's corner (shown only on groups with more than one tool); the flyout
-lists each tool's icon, name and letter, moves with the arrow keys, chooses with Enter or a
-click and closes with Escape or a click outside. The group's letter chooses its shown tool;
-Shift+letter steps through the group's tools.
+last (the first one at the start). The group's other tools are in a **flyout** (owner
+decisions, 2026-11-23, items 5 and 12):
+
+- **Mouse and touch on a group with more than one tool** (the press logic is the shared
+  `@gladoffice/ui/press-menu`, a small pure state machine). When the group is **not** the
+  current one, a short press chooses its shown tool; a press held 350 ms opens the flyout at
+  that moment (not on release); then releasing on one of the flyout's tools chooses it and
+  closes the flyout, releasing on the group's button chooses the shown tool and leaves the
+  flyout open, and releasing anywhere else chooses nothing and leaves it open. When the
+  group **is** the current one, the press opens the flyout at once (on pointer down);
+  releasing on a tool chooses it and closes the flyout; releasing on the button or
+  elsewhere changes nothing and leaves it open. A finger does the same (hold, slide, lift):
+  the release is read from the point under the finger, not the captured button, the
+  buttons take no browser panning sideways (`touch-action: pan-y` on a phone's scrolling
+  rail, `none` elsewhere) and no long-press callout.
+- A right-click, or a click on the small arrow in the button's corner (shown only on groups
+  with more than one tool), opens the flyout too; ArrowDown or Enter on that arrow opens it
+  from the keyboard. Enter and Space on the group's button choose its shown tool, as a click.
+- The flyout lists each tool's icon and name (no letter on each row), moves with the arrow
+  keys, chooses with Enter or a click, and closes with Escape (the focus back on the button
+  that opened it) or a click outside. Its **footer** names the group's keys once: the letter
+  and Shift with the letter in the platform's form, "M · Shift+M Next tool in the group"
+  (`⇧M` on macOS); it is not a menu row.
+- **Letters:** the group's letter chooses its shown tool (the one used last); Shift+letter
+  steps to the group's next tool (and wraps). A group button's tooltip names the tool and its
+  letter, "Brush (B)"; a group with more than one tool adds Shift+letter, "Lasso (L,
+  Shift+L)".
+- **Hand and Zoom are not on the rail** (owner decision, 2026-11-23, item 8): they are the
+  view tools of the status bar's zoom group (Look, Status bar), before its Zoom out. H, Z,
+  Space and Ctrl+Space still choose or hold them.
+
+Acceptance (`tests/toolbar.test.ts`): `a short press chooses the group's tool and a long
+press opens its flyout at 350 ms`, `releasing on a flyout tool after a long press chooses it
+and closes the flyout`, `a press on the current group opens its flyout at once and a release
+on the button keeps it open`, `the flyout lists the tools without letters and shows the
+group's keys once in its footer`, `the rail has no Hand or Zoom; the tooltips name the letter
+and Shift+letter`; (`tests/keys.test.ts`) `a group's letter chooses its last used tool and
+Shift+letter steps through the group`; (`packages/ui/tests/press-menu.test.ts`) `a press
+that is not on the current group chooses on a short release and opens the menu at the
+threshold`, `a release after the menu opened chooses the item under it, the trigger's
+default or nothing`, `a press on the current group opens the menu at once and a release on
+the trigger changes nothing`. E2E (`e2e/web/image-editor-rail.spec.ts`): `a long press on a
+rail group and a drag onto a flyout tool chooses it`, `Hand and Zoom sit in the status bar
+before Zoom out and H and Z still choose them`.
 
 | Group      | Letter | Tools, in order                                                   |
 | ---------- | ------ | ----------------------------------------------------------------- |
@@ -408,8 +451,9 @@ Shift+letter steps through the group's tools.
 | Dodge      | O      | Dodge, Burn                                                       |
 | Text       | T      | Text                                                              |
 | Shapes     | U      | Rectangle, Rounded rectangle, Ellipse, Polygon, Star, Line, Arrow |
-| Hand       | H      | Hand                                                              |
-| Zoom       | Z      | Zoom                                                              |
+
+Hand (H) and Zoom (Z) are tool groups for the keys and the shortcuts list, but they sit in
+the status bar's zoom group, not on the rail (above).
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
@@ -424,7 +468,10 @@ Shift+letter steps through the group's tools.
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
   foreground; the gradient runs from foreground to background; Ctrl/⌘+Backspace fills with
   the background. The colour picker sets the foreground (Alt-click: the background).
-- **Zoom tool:** a click zooms in one step about the pointer, Alt-click zooms out.
+- **Zoom tool:** a click zooms in one step about the pointer, Alt-click zooms out. Its mode,
+  set from the Zoom button's menu in the status bar (Zoom in, Zoom out), swaps the two: in
+  the Zoom out mode a click zooms out and Alt-click in; the button then shows the zoom-out
+  icon. Ctrl+Space held always zooms in (Alt: out), whatever the mode.
 - **Content-aware fill tool:** draws a freehand outline like Lasso and fills its inside on
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
@@ -488,8 +535,8 @@ dropped on the canvas becomes a new layer in one undo step`, `a drop of another 
 left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
 separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
 colour`.
-- Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
-  end of the row.
+- Every rail button and menu row shows its shortcut in its tooltip or at the end of the
+  row; a flyout shows its group's keys once, in its footer.
 
 ## Selection tools (owner, 2026-11-11)
 
@@ -701,7 +748,7 @@ form of the platform.
 
 | Keys                                         | Action                                                                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| V M L W C I J B S E G R O T U H Z            | the group's tool; with Shift, the group's next tool                                                                                       |
+| V M L W C I J B S E G R O T U H Z            | the group's tool used last; with Shift, the group's next tool (H and Z: the status bar's Hand and Zoom)                                   |
 | `[` `]`                                      | brush size down, up; with Shift, hardness down, up (by 25)                                                                                |
 | 1 … 9, 0                                     | opacity 10 % … 90 %, 100 % of the tool (its strength or exposure where it has no opacity); with a tool that has none, of the active layer |
 | X, D                                         | swap, reset the foreground and background colours                                                                                         |

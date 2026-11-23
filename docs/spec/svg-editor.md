@@ -252,6 +252,15 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     width** and **Fit width & height**, with the fits' keys in their tooltips. Below 640 px
     the slider is hidden. The group (and with it the keys) loads after the editor's first
     open, so the first open does not grow (quality.md, Budgets).
+  - **Hand and Zoom** (owner decision, 2026-11-23, item 8) are in the zoom group, not the
+    tool rail: the shared view tools (`@gladoffice/ui/svelte/ViewTools.svelte`, editors.md,
+    View tools) between the Keyboard shortcuts button and Zoom out. Hand pans with a drag,
+    as before; **Zoom** is a tool now: a click on the canvas zooms in one 125 % step about
+    the pointer, Alt-click zooms out, and the Zoom button's menu (a press held 350 ms, a
+    right-click or ArrowDown) sets its mode, Zoom in or Zoom out (Zoom out swaps the two,
+    and the button shows the zoom-out icon). Its key is **Z** (free: Ctrl/Cmd+Z stays
+    Undo); H chooses Hand, Space-drag and a middle drag still pan. The shortcuts list has a
+    Zoom tool row. The tool rail has no groups, so it has no flyouts.
   - **The fits** mean what they mean in the design editor: Fit width & height puts the
     whole artboard inside the canvas (the fit margins as when it comes up), Fit width
     fills the canvas's width with the artboard's width (a taller artboard then starts at
@@ -1208,6 +1217,9 @@ Exclude for two shapes`
 - `the wheel pans and Ctrl+wheel zooms`
 - `Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor`
 - `the zoom group reads −, slider, +, percentage, Fit width and Fit width & height`
+- `the zoom bar has Hand and Zoom before Zoom out and the rail has no Hand` (`hooks/edit-commands.test.ts`)
+- `the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out` (`hooks/tools-and-keys.test.ts`)
+- `H chooses Hand and Z the Zoom tool` (`hooks/tools-and-keys.test.ts`); E2E (`e2e/web/svg-view-tools.spec.ts`): `the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do`
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen or polygon point`
 - `the active drawing tool shows its hint`
