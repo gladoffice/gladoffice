@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Lottie import: the entry (docs/spec/svg-editor.md, Lottie import). The layers are in
+// lottie-import-layers.ts, a shape list in lottie-import-shapes.ts.
 import type { TranslationMessage } from '../i18n'
-import { createGroup } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import {
   type JsonObject,
@@ -11,137 +12,38 @@ import {
   numberAt,
   stringAt,
   warn,
-  addTrackSpecs,
-  parseTransform,
-  markerType,
-  uniqueId,
 } from './lottie-import-read'
-import { importContainer, registerNode } from './lottie-import-shapes'
+import { importLayers } from './lottie-import-layers'
 
-function containsExpression(value: unknown, visited = new Set<object>()): boolean {
-  if (typeof value !== 'object' || value === null) return false
-  if (visited.has(value)) return false
-  visited.add(value)
-  if (Array.isArray(value)) return value.some((entry) => containsExpression(entry, visited))
-  const object = value as JsonObject
-  if (typeof object.x === 'string' && object.x.trim()) return true
-  return Object.values(object).some((entry) => containsExpression(entry, visited))
+/** The editor's own background layer (docs/spec/svg-editor.md, Artboard settings). */
+function isBackgroundLayer(layer: JsonObject): boolean {
+  return layer.ty === 1 && layer.mn === 'gladoffice:background' && typeof layer.sc === 'string'
 }
 
-function importLayer(layer: JsonObject, index: number, context: ImportContext): SceneNode | null {
-  const path = `lottie.layers[${index}]`
-  const name = typeof layer.nm === 'string' && layer.nm.trim() ? layer.nm : `Layer ${index + 1}`
-  if (layer.ty !== 4) {
-    const labels: Record<number, string> = { 0: 'precomposition', 2: 'image', 5: 'text' }
-    const type =
-      typeof layer.ty === 'number' ? (labels[layer.ty] ?? `type ${layer.ty}`) : 'unknown type'
-    warn(
-      context,
-      `Unsupported ${type} layer “${name}” was skipped.`,
-      'io.lottie.unsupportedLayer',
-      { type, name },
-    )
-    return null
-  }
-  if (
-    layer.hasMask === true ||
-    (Array.isArray(layer.masksProperties) && layer.masksProperties.length > 0)
-  ) {
-    warn(
-      context,
-      `Masks on layer “${name}” are unsupported and were ignored.`,
-      'io.lottie.masksIgnored',
-      { name },
-    )
-  }
-  if (layer.tt !== undefined && layer.tt !== 0) {
-    warn(
-      context,
-      `Matte on layer “${name}” is unsupported and was ignored.`,
-      'io.lottie.matteIgnored',
-      { name },
-    )
-  }
-  if (layer.td !== undefined && layer.td !== 0) {
-    warn(
-      context,
-      `Matte source on layer “${name}” is unsupported and was ignored.`,
-      'io.lottie.matteSourceIgnored',
-      { name },
-    )
-  }
-  if (layer.ddd === 1)
-    warn(context, `3D transform on layer “${name}” was imported as 2D.`, 'io.lottie.threeDLayer', {
-      name,
-    })
-  if (containsExpression(layer))
-    warn(
-      context,
-      `Expressions on layer “${name}” are unsupported and were ignored.`,
-      'io.lottie.expressionsIgnored',
-      { name },
-    )
-  const shapes = arrayAt(layer.shapes, `${path}.shapes`).map((value, shapeIndex) =>
-    objectAt(value, `${path}.shapes[${shapeIndex}]`),
-  )
-  const transform = parseTransform(layer.ks, `${path}.ks`, context)
-  return importContainer(
-    shapes,
-    `${path}.shapes`,
-    name,
-    markerType(layer.mn),
-    layer.smId,
-    transform,
-    layer.hd !== true,
-    context,
-    markerType(layer.mn) === 'group',
-  )
+/** The document's assets by id: pictures and precompositions. */
+function assetsById(root: JsonObject): Map<string, JsonObject> {
+  const assets = new Map<string, JsonObject>()
+  if (root.assets === undefined) return assets
+  arrayAt(root.assets, 'lottie.assets').forEach((asset, index) => {
+    const object = objectAt(asset, `lottie.assets[${index}]`)
+    if (typeof object.id === 'string' && !assets.has(object.id)) assets.set(object.id, object)
+  })
+  return assets
 }
 
-/**
- * Wraps a parented layer's node in one group per parent layer (innermost first), each with
- * that parent's transform: players draw a child with `parent · child`. Parents do not pass
- * their opacity or visibility down, so the groups keep opacity 1 and stay visible.
- */
-function parentedNode(
-  node: SceneNode,
-  layer: JsonObject,
-  layers: JsonObject[],
-  byIndex: Map<number, number>,
-  context: ImportContext,
-): SceneNode {
-  let current = node
-  const seen = new Set<number>()
-  let parent = layer.parent
-  while (typeof parent === 'number' && byIndex.has(parent) && !seen.has(parent)) {
-    seen.add(parent)
-    const index = byIndex.get(parent)!
-    const parentLayer = layers[index]
-    const transform = parseTransform(parentLayer.ks, `lottie.layers[${index}].ks`, context)
-    const group = createGroup({
-      id: uniqueId(undefined, context),
-      name:
-        typeof parentLayer.nm === 'string' && parentLayer.nm.trim()
-          ? parentLayer.nm
-          : `Layer ${index + 1}`,
-      transform: transform.transform,
-      fill: { kind: 'none' },
-      stroke: null,
-      children: [current.id],
-    })
-    registerNode(group, context)
-    addTrackSpecs(
-      group.id,
-      transform.tracks.filter((track) => track.property !== 'opacity'),
-      context,
-    )
-    current = group
-    parent = parentLayer.parent
+/** The document's fonts by name (`fName`). */
+function fontsByName(root: JsonObject): Map<string, JsonObject> {
+  const fonts = new Map<string, JsonObject>()
+  const list = (root.fonts as JsonObject | undefined)?.list
+  if (!Array.isArray(list)) return fonts
+  for (const font of list) {
+    if (typeof font === 'object' && font !== null && typeof (font as JsonObject).fName === 'string')
+      fonts.set((font as JsonObject).fName as string, font as JsonObject)
   }
-  return current
+  return fonts
 }
 
-/** Import shape layers from the supported Lottie/bodymovin 5.7 subset. */
+/** Import a Lottie (bodymovin 5.x) animation as an editor document. */
 export function importLottie(json: Record<string, unknown>): {
   project: Project
   warnings: string[]
@@ -171,10 +73,10 @@ export function importLottie(json: Record<string, unknown>): {
     tracks: [],
     usedIds: new Set(),
   }
-  if (!/^5\.7(?:\.|$)/.test(version)) {
+  if (!/^5\./.test(version)) {
     warn(
       context,
-      `Lottie version “${version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.`,
+      `Lottie version “${version}” is outside the targeted 5.x format; supported content was imported where possible.`,
       'io.lottie.version',
       { version },
     )
@@ -185,59 +87,33 @@ export function importLottie(json: Record<string, unknown>): {
       'The Lottie document uses 3D layers; supported shape content was imported as 2D.',
       'io.lottie.document3d',
     )
-  if (root.assets !== undefined) {
-    const assets = arrayAt(root.assets, 'lottie.assets')
-    assets.forEach((asset, index) => {
-      const object = objectAt(asset, `lottie.assets[${index}]`)
-      const kind =
-        object.p !== undefined ? 'image' : object.layers !== undefined ? 'precomposition' : 'asset'
-      warn(
-        context,
-        `Unsupported ${kind} “${String(object.id ?? index)}” was skipped.`,
-        'io.lottie.unsupportedAsset',
-        { type: kind, id: String(object.id ?? index) },
-      )
-    })
-  }
-  if (root.fonts !== undefined || root.chars !== undefined) {
+  if (root.chars !== undefined) {
     warn(
       context,
-      'Lottie fonts and text glyphs are unsupported and were skipped.',
-      'io.lottie.fontsSkipped',
+      'Lottie text glyph shapes were left out; text layers use their fonts.',
+      'io.lottie.glyphsLeftOut',
     )
   }
   const layers = arrayAt(root.layers, 'lottie.layers').map((value, index) =>
     objectAt(value, `lottie.layers[${index}]`),
   )
-  const byIndex = new Map<number, number>()
-  layers.forEach((layer, index) => {
-    if (typeof layer.ind === 'number' && !byIndex.has(layer.ind)) byIndex.set(layer.ind, index)
-  })
-  const importedLayers: SceneNode[] = []
-  let background = 'rgba(0,0,0,0)'
-  layers.forEach((layer, index) => {
-    // A null layer draws nothing; its transform reaches the layers parented to it.
-    if (layer.ty === 3) return
-    // the editor's own background layer (docs/spec/svg-editor.md, Artboard settings)
-    if (layer.ty === 1 && layer.mn === 'gladoffice:background' && typeof layer.sc === 'string') {
-      background = layer.sc
-      return
-    }
-    const node = importLayer(layer, index, context)
-    if (node) importedLayers.push(parentedNode(node, layer, layers, byIndex, context))
-  })
-  const rootIds = importedLayers.map((node) => node.id).reverse()
+  const background = layers.find(isBackgroundLayer)
+  const nodes = importLayers(
+    layers.filter((layer) => !isBackgroundLayer(layer)),
+    { assets: assetsById(root), fonts: fontsByName(root), outFrame, stack: [] },
+    context,
+  )
   const project: Project = {
     version: 1,
     id: crypto.randomUUID(),
     name: typeof root.nm === 'string' && root.nm.trim() ? root.nm : 'Imported Lottie',
     width,
     height,
-    background,
+    background: background ? (background.sc as string) : 'rgba(0,0,0,0)',
     fps,
     duration: ((outFrame - inFrame) * 1000) / fps,
     nodes: context.nodes,
-    rootIds,
+    rootIds: nodes.map((node) => node.id),
     tracks: context.tracks,
   }
   return { project, warnings, warningMessages }

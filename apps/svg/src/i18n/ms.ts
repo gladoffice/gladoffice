@@ -565,8 +565,6 @@ export default {
   'io.lottie.expressionIgnored': 'Ungkapan pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.splitPosition':
     'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
-  'io.lottie.animatedAnchor':
-    'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.animatedSkew':
     'Condong teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
@@ -594,19 +592,12 @@ export default {
   'io.lottie.unsupportedShape':
     'Jenis bentuk “{type}” yang tidak disokong pada {path} telah dilangkau.',
   'io.lottie.unsupportedLayer': 'Lapisan {type} “{name}” yang tidak disokong telah dilangkau.',
-  'io.lottie.masksIgnored': 'Topeng pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.matteIgnored': 'Matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
-  'io.lottie.matteSourceIgnored':
-    'Sumber matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada lapisan “{name}” telah diimport sebagai 2D.',
   'io.lottie.expressionsIgnored':
     'Ungkapan pada lapisan “{name}” tidak disokong dan telah diabaikan.',
-  'io.lottie.version':
-    'Versi Lottie “{version}” berada di luar subset 5.7.x yang disasarkan; bentuk yang disokong diimport jika boleh.',
   'io.lottie.document3d':
     'Dokumen Lottie menggunakan lapisan 3D; kandungan bentuk yang disokong telah diimport sebagai 2D.',
-  'io.lottie.unsupportedAsset': '{type} “{id}” yang tidak disokong telah dilangkau.',
-  'io.lottie.fontsSkipped': 'Fon dan glif teks Lottie tidak disokong dan telah dilangkau.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Tulang',
   'bones.toolKey': 'B',

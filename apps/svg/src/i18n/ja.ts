@@ -559,8 +559,6 @@ export default {
     'クリッピング、マスク、フィルターの属性はLottieサブセットで未対応のため、無視しました。',
   'io.lottie.expressionIgnored': '{path}のエクスプレッションは未対応のため、無視しました。',
   'io.lottie.splitPosition': '{path}.pの次元分割された位置を、x/yトラックに結合しました。',
-  'io.lottie.animatedAnchor':
-    '{path}.aのアニメーションするアンカーポイントは未対応のため、最初の値を使用しました。',
   'io.lottie.animatedSkew':
     '{path}のアニメーションするスキューは未対応のため、最初の値を使用しました。',
   'io.lottie.skewIgnored': '{path}のスキュー変形は未対応のため、無視しました。',
@@ -582,19 +580,12 @@ export default {
     '{path}のアニメーションする{shape}のジオメトリは未対応のため、最初の値を使用しました。',
   'io.lottie.unsupportedShape': '{path}の未対応のシェイプタイプ「{type}」をスキップしました。',
   'io.lottie.unsupportedLayer': '未対応の{type}レイヤー「{name}」をスキップしました。',
-  'io.lottie.masksIgnored': 'レイヤー「{name}」のマスクは未対応のため、無視しました。',
   'io.lottie.matteIgnored': 'レイヤー「{name}」のトラックマットは未対応のため、無視しました。',
-  'io.lottie.matteSourceIgnored':
-    'レイヤー「{name}」のトラックマットのソースは未対応のため、無視しました。',
   'io.lottie.threeDLayer': 'レイヤー「{name}」の3D変形を2Dとしてインポートしました。',
   'io.lottie.expressionsIgnored':
     'レイヤー「{name}」のエクスプレッションは未対応のため、無視しました。',
-  'io.lottie.version':
-    'Lottieのバージョン「{version}」は対象の5.7.xサブセットの範囲外です。対応するシェイプは可能な限りインポートしました。',
   'io.lottie.document3d':
     'このLottieドキュメントは3Dレイヤーを使用しています。対応するシェイプの内容は2Dとしてインポートしました。',
-  'io.lottie.unsupportedAsset': '未対応の{type}「{id}」をスキップしました。',
-  'io.lottie.fontsSkipped': 'Lottieのフォントとテキストのグリフは未対応のため、スキップしました。',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'ボーン',
   'bones.toolKey': 'B',

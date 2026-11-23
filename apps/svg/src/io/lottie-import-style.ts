@@ -35,7 +35,7 @@ function byte(value: number): string {
     .padStart(2, '0')
 }
 
-function colorString(value: number[], opacity = 1): string {
+export function colorString(value: number[], opacity = 1): string {
   const alpha = clamp((value[3] ?? 1) * opacity)
   const red = Math.round(clamp(value[0]) * 255)
   const green = Math.round(clamp(value[1]) * 255)

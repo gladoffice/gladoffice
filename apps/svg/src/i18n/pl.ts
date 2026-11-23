@@ -569,8 +569,6 @@ export default {
   'io.lottie.expressionIgnored': 'Wyrażenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.splitPosition':
     'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
-  'io.lottie.animatedAnchor':
-    'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
   'io.lottie.animatedSkew':
     'Animowane pochylenie w {path} nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
@@ -596,21 +594,13 @@ export default {
     'Animowana geometria kształtu {shape} w {path} nie jest obsługiwana; użyto jej pierwszych wartości.',
   'io.lottie.unsupportedShape': 'Nieobsługiwany typ kształtu „{type}” w {path} został pominięty.',
   'io.lottie.unsupportedLayer': 'Nieobsługiwana warstwa {type} „{name}” została pominięta.',
-  'io.lottie.masksIgnored': 'Maski na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
   'io.lottie.matteIgnored':
     'Maska przezroczystości (matte) na warstwie „{name}” nie jest obsługiwana i została pominięta.',
-  'io.lottie.matteSourceIgnored':
-    'Źródło maski przezroczystości (matte) na warstwie „{name}” nie jest obsługiwane i zostało pominięte.',
   'io.lottie.threeDLayer': 'Przekształcenie 3D na warstwie „{name}” zostało zaimportowane jako 2D.',
   'io.lottie.expressionsIgnored':
     'Wyrażenia na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
-  'io.lottie.version':
-    'Wersja Lottie „{version}” wykracza poza docelowy podzbiór 5.7.x; obsługiwane kształty zaimportowano, o ile było to możliwe.',
   'io.lottie.document3d':
     'Dokument Lottie używa warstw 3D; obsługiwaną zawartość kształtów zaimportowano jako 2D.',
-  'io.lottie.unsupportedAsset': 'Nieobsługiwany zasób {type} „{id}” został pominięty.',
-  'io.lottie.fontsSkipped':
-    'Czcionki i glify tekstu Lottie nie są obsługiwane i zostały pominięte.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Kość',
   'bones.toolKey': 'B',

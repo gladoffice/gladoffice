@@ -666,7 +666,7 @@ describe('importLottie', () => {
     expect(axisSkew.project.nodes[axisSkew.project.rootIds[0]].transform.skewX ?? 0).toBe(0)
   })
 
-  it('warns and continues past assets, unsupported layers, masks, mattes, gradients, and expressions', () => {
+  it('warns and continues past linked images, unsupported layers, mattes and expressions', () => {
     const json: Record<string, unknown> = {
       v: '5.7.4',
       fr: 30,
@@ -675,18 +675,15 @@ describe('importLottie', () => {
       w: 100,
       h: 100,
       nm: 'Warnings',
-      assets: [
-        { id: 'photo', p: 'photo.png' },
-        { id: 'precomp', layers: [] },
-      ],
+      assets: [{ id: 'photo', u: 'images/', p: 'photo.png' }],
       layers: [
-        { ty: 5, nm: 'Text layer' },
-        { ty: 2, nm: 'Image layer' },
+        { ty: 13, nm: 'Camera layer' },
+        { ty: 2, nm: 'Image layer', refId: 'photo' },
+        { ty: 4, nm: 'Matte', td: 1, shapes: [] },
         {
           ty: 4,
           nm: 'Supported remainder',
-          hasMask: true,
-          tt: 1,
+          tt: 2,
           ks: {
             a: { a: 0, k: [0, 0, 0] },
             p: { a: 0, k: [0, 0, 0], x: 'wiggle(2, 10)' },
@@ -695,7 +692,6 @@ describe('importLottie', () => {
             o: { a: 0, k: 100 },
           },
           shapes: [
-            { ty: 'gf', nm: 'Gradient fill' },
             { ty: 'rc', p: { a: 0, k: [10, 10] }, s: { a: 0, k: [20, 20] }, r: { a: 0, k: 0 } },
           ],
         },
@@ -705,15 +701,10 @@ describe('importLottie', () => {
     const result = importLottie(json)
 
     expect(result.project.rootIds).toHaveLength(1)
-    expect(result.warnings.some((warning) => warning.includes('image “photo”'))).toBe(true)
-    expect(result.warnings.some((warning) => warning.includes('precomposition “precomp”'))).toBe(
-      true,
-    )
-    expect(result.warnings.some((warning) => warning.includes('text layer'))).toBe(true)
-    expect(result.warnings.some((warning) => warning.includes('Image layer'))).toBe(true)
-    expect(result.warnings.some((warning) => warning.includes('Masks'))).toBe(true)
+    expect(Object.keys(result.project.nodes)).toHaveLength(1)
+    expect(result.warnings.some((warning) => warning.includes('camera layer'))).toBe(true)
+    expect(result.warnings.some((warning) => warning.includes('Image “photo”'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Matte'))).toBe(true)
-    expect(result.warnings.some((warning) => warning.includes('Gradient shape'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Expression'))).toBe(true)
   })
 

@@ -568,8 +568,6 @@ export default {
   'io.lottie.expressionIgnored': 'L’espressione su {path} non è supportata ed è stata ignorata.',
   'io.lottie.splitPosition':
     'La posizione a dimensioni separate in {path}.p è stata combinata in tracce x/y.',
-  'io.lottie.animatedAnchor':
-    'Il punto di ancoraggio animato in {path}.a non è supportato; è stato usato il suo primo valore.',
   'io.lottie.animatedSkew':
     'L’inclinazione animata in {path} non è supportata; è stato usato il suo primo valore.',
   'io.lottie.skewIgnored':
@@ -598,21 +596,12 @@ export default {
   'io.lottie.unsupportedShape':
     'Il tipo di forma non supportato “{type}” in {path} è stato saltato.',
   'io.lottie.unsupportedLayer': 'Il livello {type} non supportato “{name}” è stato saltato.',
-  'io.lottie.masksIgnored':
-    'Le maschere sul livello “{name}” non sono supportate e sono state ignorate.',
   'io.lottie.matteIgnored': 'Il matte sul livello “{name}” non è supportato ed è stato ignorato.',
-  'io.lottie.matteSourceIgnored':
-    'La sorgente matte sul livello “{name}” non è supportata ed è stata ignorata.',
   'io.lottie.threeDLayer': 'La trasformazione 3D sul livello “{name}” è stata importata in 2D.',
   'io.lottie.expressionsIgnored':
     'Le espressioni sul livello “{name}” non sono supportate e sono state ignorate.',
-  'io.lottie.version':
-    'La versione Lottie “{version}” è al di fuori del sottoinsieme 5.7.x previsto; le forme supportate sono state importate dove possibile.',
   'io.lottie.document3d':
     'Il documento Lottie usa livelli 3D; il contenuto delle forme supportate è stato importato in 2D.',
-  'io.lottie.unsupportedAsset': '{type} non supportato “{id}” saltato.',
-  'io.lottie.fontsSkipped':
-    'I font Lottie e i glifi di testo non sono supportati e sono stati saltati.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Osso',
   'bones.toolKey': 'B',

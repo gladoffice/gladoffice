@@ -561,8 +561,6 @@ export default {
     'Atribut clipping, masking, dan filter tidak didukung oleh subset Lottie dan diabaikan.',
   'io.lottie.expressionIgnored': 'Expression pada {path} tidak didukung dan diabaikan.',
   'io.lottie.splitPosition': 'Posisi dimensi terpisah pada {path}.p digabungkan menjadi track x/y.',
-  'io.lottie.animatedAnchor':
-    'Jangkar beranimasi pada {path}.a tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.animatedSkew':
     'Skew beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi skew pada {path} tidak didukung dan diabaikan.',
@@ -585,17 +583,11 @@ export default {
     'Geometri {shape} beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape': 'Tipe bentuk “{type}” pada {path} tidak didukung dan dilewati.',
   'io.lottie.unsupportedLayer': 'Layer {type} “{name}” tidak didukung dan dilewati.',
-  'io.lottie.masksIgnored': 'Mask pada layer “{name}” tidak didukung dan diabaikan.',
   'io.lottie.matteIgnored': 'Matte pada layer “{name}” tidak didukung dan diabaikan.',
-  'io.lottie.matteSourceIgnored': 'Sumber matte pada layer “{name}” tidak didukung dan diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada layer “{name}” diimpor sebagai 2D.',
   'io.lottie.expressionsIgnored': 'Expression pada layer “{name}” tidak didukung dan diabaikan.',
-  'io.lottie.version':
-    'Versi Lottie “{version}” berada di luar subset 5.7.x yang ditargetkan; bentuk yang didukung diimpor sebisa mungkin.',
   'io.lottie.document3d':
     'Dokumen Lottie menggunakan layer 3D; konten bentuk yang didukung diimpor sebagai 2D.',
-  'io.lottie.unsupportedAsset': '{type} “{id}” tidak didukung dan dilewati.',
-  'io.lottie.fontsSkipped': 'Font dan glif teks Lottie tidak didukung dan dilewati.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Tulang',
   'bones.toolKey': 'B',

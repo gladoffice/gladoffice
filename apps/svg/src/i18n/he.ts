@@ -542,8 +542,6 @@ export default {
     'מאפייני חיתוך, מיסוך ומסננים אינם נתמכים בתת-הקבוצה של Lottie ולכן הוזנחו.',
   'io.lottie.expressionIgnored': 'ביטוי ב-{path} אינו נתמך והוזנח.',
   'io.lottie.splitPosition': 'מיקום בממדים מפוצלים ב-{path}.p אוחד לרצועות x/y.',
-  'io.lottie.animatedAnchor':
-    'נקודת עיגון מונפשת ב-{path}.a אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.animatedSkew': 'הטיה מונפשת ב-{path} אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.skewIgnored': 'טרנספורם הטיה ב-{path} אינו נתמך והוזנח.',
   'io.lottie.duplicateId': 'מזהה צומת Lottie כפול “{id}” הוחלף.',
@@ -563,16 +561,10 @@ export default {
     'גאומטריה מונפשת של {shape} ב-{path} אינה נתמכת; נעשה שימוש בערכים הראשונים שלה.',
   'io.lottie.unsupportedShape': 'סוג הצורה הלא נתמך “{type}” ב-{path} דולג.',
   'io.lottie.unsupportedLayer': 'שכבת {type} לא נתמכת “{name}” דולגה.',
-  'io.lottie.masksIgnored': 'מסכות בשכבה “{name}” אינן נתמכות והוזנחו.',
   'io.lottie.matteIgnored': 'מט בשכבה “{name}” אינו נתמך והוזנח.',
-  'io.lottie.matteSourceIgnored': 'מקור מט בשכבה “{name}” אינו נתמך והוזנח.',
   'io.lottie.threeDLayer': 'טרנספורם תלת-ממדי בשכבה “{name}” יובא כדו-ממדי.',
   'io.lottie.expressionsIgnored': 'ביטויים בשכבה “{name}” אינם נתמכים והוזנחו.',
-  'io.lottie.version':
-    'גרסת Lottie “{version}” נמצאת מחוץ לתת-הקבוצה היעד 5.7.x; צורות נתמכות יובאו במידת האפשר.',
   'io.lottie.document3d': 'מסמך ה-Lottie משתמש בשכבות תלת-ממדיות; תוכן צורות נתמך יובא כדו-ממדי.',
-  'io.lottie.unsupportedAsset': '{type} לא נתמך “{id}” דולג.',
-  'io.lottie.fontsSkipped': 'גופנים וגליפי טקסט של Lottie אינם נתמכים ודולגו.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'עצם',
   'bones.toolKey': 'B',

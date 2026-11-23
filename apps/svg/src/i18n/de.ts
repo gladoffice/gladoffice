@@ -572,8 +572,6 @@ export default {
     'Der Ausdruck bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.splitPosition':
     'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
-  'io.lottie.animatedAnchor':
-    'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
   'io.lottie.animatedSkew':
     'Animierte Neigung bei {path} wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.skewIgnored':
@@ -601,22 +599,13 @@ export default {
     'Der nicht unterstützte Formtyp „{type}“ bei {path} wurde übersprungen.',
   'io.lottie.unsupportedLayer':
     'Die nicht unterstützte Ebene „{name}“ vom Typ {type} wurde übersprungen.',
-  'io.lottie.masksIgnored':
-    'Masken auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
   'io.lottie.matteIgnored':
     'Das Matte auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
-  'io.lottie.matteSourceIgnored':
-    'Die Matte-Quelle auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.threeDLayer': 'Die 3D-Transformation auf der Ebene „{name}“ wurde als 2D importiert.',
   'io.lottie.expressionsIgnored':
     'Ausdrücke auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
-  'io.lottie.version':
-    'Die Lottie-Version „{version}“ liegt außerhalb der anvisierten 5.7.x-Teilmenge; unterstützte Formen wurden nach Möglichkeit importiert.',
   'io.lottie.document3d':
     'Das Lottie-Dokument verwendet 3D-Ebenen; unterstützte Forminhalte wurden als 2D importiert.',
-  'io.lottie.unsupportedAsset': 'Das nicht unterstützte Element {type} „{id}“ wurde übersprungen.',
-  'io.lottie.fontsSkipped':
-    'Lottie-Schriften und Text-Glyphen werden nicht unterstützt und wurden übersprungen.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Knochen',
   'bones.toolKey': 'B',

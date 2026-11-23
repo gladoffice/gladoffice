@@ -6,6 +6,7 @@
  * artboard module. Only `artworkToDotLottie` parses (with the page's DOMParser).
  */
 import { strFromU8, strToU8, zipSync, type Zippable } from 'fflate'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { artworkProject } from './artwork'
 import { exportLottie } from './io/lottie-export'
@@ -102,5 +103,34 @@ export function dotLottieAnimation(bytes: Uint8Array): Record<string, unknown> {
       .filter((name) => folders.some((folder) => name.startsWith(folder)) && name.endsWith('.json'))
       .sort()[0]
   if (!path) throw new Error('No animation in the dotLottie file.')
-  return JSON.parse(strFromU8(files[path]!)) as Record<string, unknown>
+  return withImages(JSON.parse(strFromU8(files[path]!)) as Record<string, unknown>, files)
+}
+
+const IMAGE_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+}
+
+/**
+ * The animation with each picture asset whose file is in the container (`images/`, or `i/`
+ * in version 2) read into a data URL, as a Lottie file with embedded pictures has it.
+ */
+function withImages(
+  animation: Record<string, unknown>,
+  files: Record<string, Uint8Array>,
+): Record<string, unknown> {
+  if (!Array.isArray(animation.assets)) return animation
+  const assets = animation.assets.map((asset: unknown) => {
+    if (typeof asset !== 'object' || asset === null) return asset
+    const { p: name } = asset as { p?: unknown }
+    if (typeof name !== 'string' || name.startsWith('data:')) return asset
+    const type = IMAGE_TYPES[name.split('.').pop()!.toLowerCase()]
+    const bytes = files[`images/${name}`] ?? files[`i/${name}`]
+    if (!type || !bytes) return asset
+    return { ...asset, u: '', p: `data:${type};base64,${toBase64(bytes)}`, e: 1 }
+  })
+  return { ...animation, assets }
 }

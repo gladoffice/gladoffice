@@ -575,8 +575,6 @@ export default {
     'L’expression sur {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.splitPosition':
     'La position à dimensions séparées de {path}.p a été combinée en pistes x/y.',
-  'io.lottie.animatedAnchor':
-    'Le point d’ancrage animé de {path}.a n’est pas pris en charge ; sa première valeur a été utilisée.',
   'io.lottie.animatedSkew':
     'L’inclinaison animée à l’emplacement {path} n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.skewIgnored': 'La déformation de {path} n’est pas prise en charge et a été ignorée.',
@@ -600,22 +598,13 @@ export default {
     'La géométrie animée {shape} de {path} n’est pas prise en charge ; ses premières valeurs ont été utilisées.',
   'io.lottie.unsupportedShape': 'Type de forme « {type} » non pris en charge ignoré dans {path}.',
   'io.lottie.unsupportedLayer': 'Calque {type} « {name} » non pris en charge ignoré.',
-  'io.lottie.masksIgnored':
-    'Les masques du calque « {name} » ne sont pas pris en charge et ont été ignorés.',
   'io.lottie.matteIgnored':
     'Le cache du calque « {name} » n’est pas pris en charge et a été ignoré.',
-  'io.lottie.matteSourceIgnored':
-    'La source du cache du calque « {name} » n’est pas prise en charge et a été ignorée.',
   'io.lottie.threeDLayer': 'La transformation 3D du calque « {name} » a été importée en 2D.',
   'io.lottie.expressionsIgnored':
     'Les expressions du calque « {name} » ne sont pas prises en charge et ont été ignorées.',
-  'io.lottie.version':
-    'La version Lottie « {version} » est en dehors du sous-ensemble 5.7.x visé ; les formes prises en charge ont été importées dans la mesure du possible.',
   'io.lottie.document3d':
     'Le document Lottie utilise des calques 3D ; le contenu de forme pris en charge a été importé en 2D.',
-  'io.lottie.unsupportedAsset': '{type} « {id} » non pris en charge ignoré.',
-  'io.lottie.fontsSkipped':
-    'Les polices et les glyphes de texte Lottie ne sont pas pris en charge et ont été ignorés.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Os',
   'bones.toolKey': 'B',

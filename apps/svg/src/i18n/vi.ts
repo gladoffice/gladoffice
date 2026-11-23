@@ -563,8 +563,6 @@ export default {
     'Các thuộc tính cắt, mặt nạ và bộ lọc không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.expressionIgnored': 'Biểu thức tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.splitPosition': 'Vị trí tách theo chiều tại {path}.p đã được gộp thành các track x/y.',
-  'io.lottie.animatedAnchor':
-    'Điểm neo hoạt ảnh tại {path}.a không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.animatedSkew':
     'Skew hoạt ảnh tại {path} không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.skewIgnored': 'Biến đổi nghiêng (skew) tại {path} không được hỗ trợ và đã bị bỏ qua.',
@@ -588,20 +586,12 @@ export default {
     'Hình học {shape} hoạt ảnh tại {path} không được hỗ trợ; đã dùng các giá trị đầu tiên của nó.',
   'io.lottie.unsupportedShape': 'Kiểu hình “{type}” không được hỗ trợ tại {path} đã bị bỏ qua.',
   'io.lottie.unsupportedLayer': 'Lớp {type} “{name}” không được hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.masksIgnored': 'Mặt nạ trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.matteIgnored': 'Matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
-  'io.lottie.matteSourceIgnored':
-    'Nguồn matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.threeDLayer': 'Biến đổi 3D trên lớp “{name}” đã được nhập dưới dạng 2D.',
   'io.lottie.expressionsIgnored':
     'Các biểu thức trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
-  'io.lottie.version':
-    'Phiên bản Lottie “{version}” nằm ngoài tập con 5.7.x được nhắm đến; các hình được hỗ trợ đã được nhập khi có thể.',
   'io.lottie.document3d':
     'Tài liệu Lottie dùng các lớp 3D; nội dung hình được hỗ trợ đã được nhập dưới dạng 2D.',
-  'io.lottie.unsupportedAsset': '{type} “{id}” không được hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.fontsSkipped':
-    'Phông chữ và glyph văn bản của Lottie không được hỗ trợ nên đã bị bỏ qua.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Xương',
   'bones.toolKey': 'B',

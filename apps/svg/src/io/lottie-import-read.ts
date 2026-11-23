@@ -2,8 +2,9 @@
 // Lottie import, part 1 (lottie-import.ts): the import context types, JSON access, animated
 // properties and tracks, the layer transform and skew, colours, shape paths and style.
 import { sampleTrack } from '../engine/sample'
-import { clamp } from '../model/geometry'
+import { applyMatrix, clamp, matrixForTransform } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
+import { bakedTrack, valueAt } from './lottie-import-sample'
 import type {
   AnimatableProperty,
   AnimTrack,
@@ -58,7 +59,7 @@ export interface TransformResult {
   tracks: TrackSpec[]
 }
 
-interface BezierShape {
+export interface BezierShape {
   vertices: Vec2[]
   inTangents: Vec2[]
   outTangents: Vec2[]
@@ -256,16 +257,11 @@ export function parseTransform(
   const object = value === undefined ? {} : objectAt(value, path)
   const tracks: TrackSpec[] = []
   const anchor = readProperty(object.a, `${path}.a`, [0, 0, 0], decodeVector, context)
-  if (anchor.keyframes)
-    warn(
-      context,
-      `Animated anchor at ${path}.a is unsupported; its first value was used.`,
-      'io.lottie.animatedAnchor',
-      { path },
-    )
   const [anchorX, anchorY] = anchor.value
 
   let position: ParsedProperty<number[]>
+  let positionAt: (time: number) => number[]
+  let positionSources: ParsedProperty<unknown>[]
   const positionObject =
     typeof object.p === 'object' && object.p !== null && !Array.isArray(object.p)
       ? (object.p as JsonObject)
@@ -288,8 +284,13 @@ export function parseTransform(
     if (xTrack) tracks.push(xTrack)
     if (yTrack) tracks.push(yTrack)
     position = { value: [x.value, y.value, 0], keyframes: null }
+    positionAt = (time) => [valueAt(x, time), valueAt(y, time)]
+    positionSources = [x, y]
   } else {
     position = readProperty(object.p, `${path}.p`, [0, 0, 0], decodeVector, context)
+    const parsed = position
+    positionAt = (time) => valueAt(parsed, time)
+    positionSources = [parsed]
     if (position.keyframes) {
       tracks.push({
         property: 'x',
@@ -357,6 +358,34 @@ export function parseTransform(
     )
   }
   const firstSkew = skewX ?? skewAt(skew.value, scaleX, scaleY)
+  if (anchor.keyframes) {
+    // x(t) = p(t) − a₀ + L(t) · (a₀ − a(t)): the editor's anchor stays a₀
+    const sources = [anchor, ...positionSources, rotation, scale]
+    const axisAt = (axis: 0 | 1) => (time: number) => {
+      const linear = matrixForTransform({
+        x: 0,
+        y: 0,
+        rotation: valueAt(rotation, time),
+        scaleX: valueAt(scale, time)[0] / 100,
+        scaleY: valueAt(scale, time)[1] / 100,
+        anchorX: 0,
+        anchorY: 0,
+        skewX: firstSkew,
+      })
+      const [ax, ay] = valueAt(anchor, time)
+      const moved = applyMatrix(linear, { x: anchorX - ax, y: anchorY - ay })
+      return (
+        positionAt(time)[axis] - (axis === 0 ? anchorX : anchorY) + (axis === 0 ? moved.x : moved.y)
+      )
+    }
+    const kept = tracks.filter((track) => track.property !== 'x' && track.property !== 'y')
+    tracks.length = 0
+    tracks.push(
+      ...kept,
+      bakedTrack('x', sources, axisAt(0), context)!,
+      bakedTrack('y', sources, axisAt(1), context)!,
+    )
+  }
   return {
     transform: {
       x: position.value[0] - anchorX,

@@ -550,8 +550,6 @@ export default {
     'سمات القص والإخفاء بالأقنعة والمرشحات غير مدعومة في المجموعة الفرعية من Lottie وتم تجاهلها.',
   'io.lottie.expressionIgnored': 'التعبير في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.splitPosition': 'تم دمج الموضع المنفصل الأبعاد في {path}.p في قناتي x/y.',
-  'io.lottie.animatedAnchor':
-    'نقطة الارتكاز المتحركة في {path}.a غير مدعومة؛ تم استخدام قيمتها الأولى.',
   'io.lottie.animatedSkew': 'الميل المتحرك في {path} غير مدعوم؛ تم استخدام قيمته الأولى.',
   'io.lottie.skewIgnored': 'تحويل الإمالة في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.duplicateId': 'تم استبدال معرّف عقدة Lottie المكرر “{id}”.',
@@ -571,17 +569,11 @@ export default {
     'هندسة {shape} المتحركة في {path} غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unsupportedShape': 'تم تخطي نوع الشكل غير المدعوم “{type}” في {path}.',
   'io.lottie.unsupportedLayer': 'تم تخطي طبقة {type} غير المدعومة “{name}”.',
-  'io.lottie.masksIgnored': 'الأقنعة على الطبقة “{name}” غير مدعومة وتم تجاهلها.',
   'io.lottie.matteIgnored': 'الماتّ على الطبقة “{name}” غير مدعوم وتم تجاهله.',
-  'io.lottie.matteSourceIgnored': 'مصدر الماتّ على الطبقة “{name}” غير مدعوم وتم تجاهله.',
   'io.lottie.threeDLayer': 'تم استيراد التحويل ثلاثي الأبعاد على الطبقة “{name}” كثنائي الأبعاد.',
   'io.lottie.expressionsIgnored': 'التعبيرات على الطبقة “{name}” غير مدعومة وتم تجاهلها.',
-  'io.lottie.version':
-    'إصدار Lottie “{version}” خارج المجموعة الفرعية المستهدفة 5.7.x؛ تم استيراد الأشكال المدعومة قدر الإمكان.',
   'io.lottie.document3d':
     'يستخدم مستند Lottie طبقات ثلاثية الأبعاد؛ تم استيراد محتوى الأشكال المدعوم كثنائي الأبعاد.',
-  'io.lottie.unsupportedAsset': 'تم تخطي {type} غير المدعوم “{id}”.',
-  'io.lottie.fontsSkipped': 'خطوط Lottie ورموز النصوص غير مدعومة وتم تخطيها.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'عظمة',
   'bones.toolKey': 'B',
