@@ -244,7 +244,9 @@ it('Home create cards and template counts are links to their routes', async () =
   for (const card of cards) expect(card.querySelector('a, button')).toBeNull()
   const counts = await vi.waitFor(() => {
     // the template counts; the image count has its own test
-    const found = [...target.querySelectorAll<HTMLAnchorElement>('a.card-templates:not(.image)')]
+    const found = [
+      ...target.querySelectorAll<HTMLAnchorElement>('a.card-templates:not(.image, .svg, .audio)'),
+    ]
     expect(found).toHaveLength(4)
     return found
   })
@@ -306,7 +308,7 @@ it("Home's 3D card counts the sample scenes", async () => {
   const empty = showHome()
   runIdle()
   await vi.waitFor(() =>
-    expect(empty.querySelectorAll('a.card-templates:not(.image)')).toHaveLength(4),
+    expect(empty.querySelectorAll('a.card-templates:not(.image, .svg, .audio)')).toHaveLength(4),
   )
   expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
 })
@@ -320,15 +322,14 @@ it('the svg card counts assets', async () => {
   svgAssets.SVG_ASSET_COUNT = 1284
   try {
     const target = showHome()
+    // from the first paint, with the library's name until the count loads (no layout jump)
+    const link = target.querySelector<HTMLAnchorElement>(
+      '.create-slot:has(.create-card.svg) a.card-templates',
+    )!
+    expect(link).not.toBeNull()
+    expect(link.textContent).toBe('SVG assets')
     runIdle()
-    const link = await vi.waitFor(() => {
-      const found = target.querySelector<HTMLAnchorElement>(
-        '.create-slot:has(.create-card.svg) a.card-templates',
-      )
-      expect(found).not.toBeNull()
-      return found!
-    })
-    expect(link.textContent).toBe('1,284 assets')
+    await vi.waitFor(() => expect(link.textContent).toBe('1,284 assets'))
     expect(link.title).toBe('Open the SVG assets')
     // a click opens the SVG assets library at its own address, with no new tab
     expect(link.getAttribute('href')).toBe('#/svg-assets')
@@ -368,15 +369,15 @@ it('the audio card counts the sound effects and links to them', async () => {
   const { SFX } = await import('@gladoffice/music-core/sfx-ids')
   const target = showHome()
   const selector = '.create-slot:has(.create-card.audio) a.card-templates'
-  // not in the first paint: the list loads once Home is idle, as the SVG and 3D counts do
-  expect(target.querySelector(selector)).toBeNull()
+  // the pill is there from the first paint with the library's name; the list loads once
+  // Home is idle and its length replaces the name (no layout jump)
+  const link = target.querySelector<HTMLAnchorElement>(selector)!
+  expect(link).not.toBeNull()
+  expect(link.textContent).toBe('Sound effects library')
   runIdle()
-  const link = await vi.waitFor(() => {
-    const found = target.querySelector<HTMLAnchorElement>(selector)
-    expect(found).not.toBeNull()
-    return found!
-  })
-  expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`)
+  await vi.waitFor(() =>
+    expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`),
+  )
   expect(link.title).toBe('Open the sound effects')
   expect(link.closest('.create-card')).toBeNull()
   // the locale's number format and label
@@ -851,17 +852,17 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   expect(links.map((link) => link.textContent)).toEqual([
     'Styles',
     'Knowledge',
-    'About',
-    'Privacy',
     'Licenses',
+    'Privacy',
+    'About',
     'GitHub',
   ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     'styles/',
     'knowledge',
-    'about',
-    'privacy',
     'licenses',
+    'privacy',
+    'about',
     'https://github.com/gladoffice/gladoffice',
   ])
   const hint = footer.querySelector('.site-footer-hint')!

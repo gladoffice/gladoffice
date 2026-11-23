@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Templates inside the editor (docs/spec/editors.md, Design: Templates).
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, Template } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { finishDialog, overlays, pickInDialog } from '../overlays.svelte'
 import { chooseAndApply, previewPage, type TemplateLanguages } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 afterEach(() => {
-  overlays.toast = null
+  clearToast()
 })
 
 const template = (category: string): Template => ({
@@ -58,7 +59,7 @@ it('templates in master view preserve slide dimensions and the previous undo ste
     expect(saved.width).toBe(1920)
     expect(saved.pages[0]!.elements[0]!.x).toBe(1700)
     expect(editor.doc).toBe(before)
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
     editor.undo()
     expect(editor.page.elements[0]!.x).toBe(x)
     editor.closeMasterView()
@@ -128,7 +129,7 @@ it('applying a template is one undo step', async () => {
   expect(first!.notes).toBe('A third text')
   expect(second!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual(['Second slide'])
   expect(editor.doc.pages.map((p) => p.id)).toEqual(doc.pages.map((p) => p.id))
-  expect(overlays.toast?.message).toBe('Template applied. Moved to the notes: 1.')
+  expect(lastToast()?.text).toBe('Template applied. Moved to the notes: 1.')
   editor.undo()
   expect(editor.doc).toBe(before)
 
@@ -295,9 +296,7 @@ it('applying a template to one page of a design is one undo step', async () => {
   expect(texts(0)).toEqual(['Jazz night', 'Doors at seven'])
   expect(texts(1)).toEqual([long])
   expect(editor.doc.pages[2]).toBe(before.pages[1])
-  expect(overlays.toast?.message).toBe(
-    'Template applied. Text with no place in it is on new pages: 1.',
-  )
+  expect(lastToast()?.text).toBe('Template applied. Text with no place in it is on new pages: 1.')
   editor.undo()
   expect(editor.doc).toBe(before)
 })
@@ -340,7 +339,6 @@ const translated = (
   meta: TemplateLanguages['meta'] = { lang: 'en', tr: ['fr', 'de'] },
 ): TemplateLanguages => ({
   meta,
-  loaded: '',
   load: async (code) => {
     loads.push(code)
     return code === 'fr' ? frenchPoster() : posterTemplate()
@@ -423,4 +421,57 @@ it('applies the template in the chosen language', async () => {
   finishDialog('add')
   await applying
   expect(loads).toEqual(['fr'])
+})
+
+it('a template replacing a video puts the playhead back at the start', async () => {
+  const { timeline } = await import('../video/state.svelte')
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  timeline.length = 10_000
+  timeline.seek(4_000)
+  await chooseAndApply(template('video'))
+  await vi.waitFor(() => expect(timeline.playhead).toBe(0))
+  expect(timeline.previewing).toBe(false)
+})
+
+it('New file opens the template as a new document and leaves this one unchanged', async () => {
+  designWithContent()
+  const before = editor.doc
+  const opened: ArtboardDocument[] = []
+  const applying = chooseAndApply(posterTemplate(), undefined, (doc) => void opened.push(doc))
+  const ids = overlays.dialog?.choices.map((c) => c.id) ?? []
+  // right below the choice that replaces the whole design
+  expect(ids.slice(-2)).toEqual(['design', 'new'])
+  expect(overlays.dialog?.choices.at(-1)).toMatchObject({ label: 'New file' })
+  finishDialog('new')
+  await applying
+  expect(editor.doc).toBe(before)
+  expect(opened).toHaveLength(1)
+  expect(opened[0]!.template).toBe(posterTemplate().id)
+  expect(opened[0]!.pages[0]!.background).toBe('#fdf6e3')
+
+  // in a deck, below the deck's whole-replace choice; without a host, no New file
+  const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  deck.pages[0]!.elements = [createText({ text: 'Quarterly results' })]
+  editor.loadDoc(deck)
+  let asked = chooseAndApply(presentation(), undefined, () => {})
+  expect(overlays.dialog?.choices.map((c) => c.id).slice(-2)).toEqual(['design', 'new'])
+  finishDialog(null)
+  await asked
+  asked = chooseAndApply(presentation())
+  expect(overlays.dialog?.choices.map((c) => c.id)).not.toContain('new')
+  finishDialog(null)
+  await asked
+})
+
+it("a video's Use this template dialog offers only Replace the whole design and New file", async () => {
+  const video = { ...createDocument({ width: 1080, height: 1080 }), kind: 'video' as const }
+  video.pages[0]!.elements = [createText({ text: 'My reel' })]
+  editor.loadDoc(video)
+  const applying = chooseAndApply(template('video'), undefined, () => {})
+  expect(overlays.dialog?.choices.map((c) => c.id)).toEqual(['design', 'new'])
+  expect(overlays.dialog?.choices[0]).toMatchObject({ primary: true })
+  finishDialog(null)
+  await applying
+  // nothing of the video is kept, so no tile draws its content
+  expect(await previewPage(editor.doc, 0, template('video'))).toBeNull()
 })

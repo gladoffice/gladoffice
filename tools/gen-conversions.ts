@@ -109,7 +109,7 @@ const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder', webp: 'webp' } as c
  * choices and start values are `@gladoffice/platform/export-settings`
  */
 const OPTION_GROUPS: Partial<Record<EditorKind, Record<string, ExportOptionGroup>>> = {
-  docs: { epub: 'epub' },
+  docs: { epub: 'epub', pdf: 'pdf' },
   code: { epub: 'epub' },
   slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
   design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },

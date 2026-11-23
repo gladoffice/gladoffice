@@ -107,7 +107,8 @@ const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent
 
 /**
  * `design apply-template`: a document with content keeps it when the template is of its
- * kind; an empty design, or `sample`, takes the template whole.
+ * kind; an empty design, a video (docs/spec/video.md, 1), or `sample`, takes the template
+ * whole.
  */
 export function applyTemplateTo(
   doc: ArtboardDocument,
@@ -115,7 +116,7 @@ export function applyTemplateTo(
   sample: boolean,
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
   const t = inlined(template)
-  if (sample || !hasContent(doc)) {
+  if (sample || !hasContent(doc) || resolveKind(doc) === 'video') {
     const next = structuredClone(doc)
     // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
     const music = templateMusicFor(next, template)

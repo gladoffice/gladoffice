@@ -116,3 +116,82 @@ heading and its acceptance test names; the anchors below keep old links to this 
 
 The music editor (phase 1: notation, chords, a synthesizer, WAV export and AI editing
 through the same undoable operations) is specified in [music.md](music.md).
+
+## Zoom keys
+
+Owner request, 2026-11-20. The editors in the shell page with a canvas or a score (Music,
+the picture editor, SVG) take the zoom keys of the artboard and PDF editors from one
+shared module, `@gladoffice/ui/zoom-keys`:
+
+- Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 is Fit width & height,
+  Ctrl/⌘+Alt+0 Fit width and Ctrl/⌘+Alt+1 100 % (`zoomKey`). They match the key too and
+  the key code (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`,
+  `Digit1`, `Numpad1`), so any keyboard layout works; plain keys are never zoom keys.
+- They work wherever focus is in the editor, or on nothing (the page's body), but not
+  while the editor is hidden behind another tab, in a modal dialog or in a field (an
+  input, a select, a text area or editable content: the shared `isEditableTarget`), which
+  keeps its keys (`editorZoomKey`). An editor reads them on the window's way down
+  (capture), so no control that keeps its keys on their way up swallows them, and
+  prevents the default, so the browser never zooms the page.
+- They load with the zoom group: `ZoomGroup.svelte` re-exports them, and these editors
+  import the group after their first open, so no first open grows (quality.md, Budgets);
+  for the moment before it is there, no zoom key acts.
+- Ctrl/⌘+wheel (a trackpad pinch arrives as Ctrl+wheel) zooms over the canvas or the
+  score as each editor's spec says.
+
+## Keyboard shortcuts button
+
+Owner request, 2026-11-20. Every editor that lists its keyboard shortcuts opens the list
+from one button, in one place, with one look:
+
+- **The button** is `@gladoffice/ui/svelte/ShortcutsButton.svelte`: the lucide Keyboard
+  icon, named "Keyboard shortcuts", its tooltip the name and the key that opens the list
+  ("Keyboard shortcuts (?)"; Docs, where `?` is typed text, says Ctrl+/ or ⌘/). It is the
+  last control before the zoom group's Zoom out (−) in the editor's bottom bar: the status
+  bar of Design, Website & App, Slides and Video (after Present), the picture editor, Music,
+  Docs, Sheets and PDF, and SVG's zoom bar. It carries `data-shortcuts-button`. Where no key
+  opens the list (Sheets and PDF: `?` is typed text in a cell or a form field, and Excel and
+  Acrobat give the list no key), the tooltip is the name alone. PDF's status bar is 28 px
+  high, so there the button takes the bar's own 20 px icon-button size.
+- **The list** is `@gladoffice/ui/svelte/ShortcutsDialog.svelte`, the design editor's
+  layout: a modal `<dialog>` in the shared dialog frame titled "Keyboard shortcuts", the
+  groups in two columns (one on a phone), each group's name small and upper-case, each row
+  its name at the start and its keys in key caps at the end, a long name wrapping beside
+  its keys; an optional note under the groups (the design editor's "On a Mac, use ⌘ for
+  Ctrl and ⌥ for Alt.", which keeps its ⌘ and ⌥ on every system: the Windows key-name
+  rewrite skips it) and an
+  optional filter field above them (Docs, whose list is long). It carries
+  `data-shortcuts-dialog`. Each editor gives only its rows, in its own strings, as before.
+- The list loads when first opened, never in an editor's first open; the button is a few
+  hundred bytes in the editors' shared `FileMenu` chunk (quality.md, Budgets).
+- No menu holds the list any more (Docs' File menu and SVG's Help menu lose their entry);
+  each editor's key (`?`, Docs' Ctrl/⌘+/) still opens it, and command search points at
+  its button (command-search.md).
+- **Sheets and PDF** (owner decision, 2026-11-20) list only the keys they really handle,
+  each row checked by a test against the code that binds it: Sheets against its own key
+  tables (`global-shortcuts.ts`, `excel-format-shortcuts.ts`, `excel-shortcuts.ts`), the
+  shell's keys and Univer's shortcut registrations; PDF against its key handlers
+  (`hooks/keyboardShortcuts.ts`, `view/keyboard-navigation.ts`,
+  `editor/hooks/editorKeyboardShortcuts.ts`) and the shell's keys. Their rows' names and
+  group titles are a dictionary of their own, loaded with the list
+  (`apps/sheets/src/chrome/shortcuts/`, `apps/pdf/src/app/shortcuts/`); a name the editor
+  already translates is reused. Sheets shows the keys of where it runs: Alt+Page Down / Up
+  for the next and previous sheet in a browser tab, Ctrl+Page Down / Up in the app, and the
+  keys Excel for Mac adds only on a Mac.
+- Editors with no shortcuts list (Audio, Code & Text, the 3D editor, the viewers) get no
+  button until the owner decides.
+
+Acceptance: (`packages/ui/tests/shortcuts.test.ts`) `the shortcuts button names the list
+and its key`, `the shortcuts button with no key shows its name alone`, `the shortcuts dialog shows each group's rows with their keys`, `the
+shortcuts dialog filters rows by name or keys`, `the shortcuts dialog closes from its close
+button and Escape`; (`packages/artboard/src/components/dialogs/shortcuts-note.test.ts`) `the
+footer keeps the Mac symbols ⌘ and ⌥ off a Mac`; each editor's status bar test `the shortcuts button is the last control
+before Zoom out` (Sheets and PDF: `… and opens the list`); (`apps/sheets/tests/shortcut-rows.test.ts`)
+`every Sheets shortcut row is a key Sheets binds`, `the Sheets list shows the browser's or the
+app's sheet keys`; (`apps/pdf/tests/app/shortcut-rows.test.ts`) `every PDF shortcut row is a key
+the PDF editor handles`.
+
+Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−, Ctrl+0,
+Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code`, `zoom keys: a field keeps them, a button
+does not`, `editor zoom keys: inside the editor or on the page's body,
+not another part of the page, a hidden editor or a modal dialog`.

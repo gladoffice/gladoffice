@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/dom';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import Modal from '@/app/components/dialogs/Modal.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
@@ -30,7 +30,8 @@ function setup(autofocus = false) {
       title: 'PDF modal',
       onClose,
       children: createRawSnippet(() => ({
-        render: () => `<input aria-label="Content" ${autofocus ? 'autofocus' : ''}>`,
+        render: () =>
+          `<div><input aria-label="Content"><input aria-label="Second" ${autofocus ? 'data-autofocus' : ''}></div>`,
       })),
     },
   });
@@ -44,7 +45,7 @@ it('PDF modal closes on Escape, the close button and a backdrop click but not on
   expect(dialog).toHaveAccessibleDescription('PDF modal');
   vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 380, 200));
   fireEvent.click(dialog, { clientX: 110, clientY: 110 });
-  fireEvent.click(screen.getByRole('textbox'));
+  fireEvent.click(screen.getByRole('textbox', { name: 'Content' }));
   expect(onClose).not.toHaveBeenCalled();
   // Browsers dispatch cancel for Escape; jsdom has no native dialog keyboard handling.
   const escape = new Event('cancel', { cancelable: true });
@@ -55,18 +56,41 @@ it('PDF modal closes on Escape, the close button and a backdrop click but not on
   expect(onClose).toHaveBeenCalledTimes(3);
   expect(dialog).toHaveAttribute('open');
 });
-it('PDF modal focuses its first control and returns focus to the launcher on close', async () => {
+it('a PDF dialog keeps Tab inside, closes on Escape and gives focus back to its opener', async () => {
   const launcher = document.createElement('button');
   document.body.append(launcher);
-  for (const autofocus of [false, true]) {
-    launcher.focus();
-    const { component, dialog } = setup(autofocus);
-    expect(
-      autofocus ? screen.getByRole('textbox') : screen.getByRole('button', { name: 'Close' }),
-    ).toHaveFocus();
-    await unmount(component);
-    mounted.splice(mounted.indexOf(component), 1);
-    expect(dialog).not.toHaveAttribute('open');
-    expect(launcher).toHaveFocus();
-  }
+  launcher.focus();
+  const { component, dialog, onClose } = setup();
+  // the first control after the close button takes the focus (the shared modal contract)
+  const content = screen.getByRole('textbox', { name: 'Content' });
+  const last = screen.getByRole('textbox', { name: 'Second' });
+  const close = screen.getByRole('button', { name: 'Close' });
+  expect(content).toHaveFocus();
+  // Tab at the last control wraps to the first instead of leaving the editor frame
+  last.focus();
+  const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  last.dispatchEvent(tab);
+  expect(tab.defaultPrevented).toBe(true);
+  expect(close).toHaveFocus();
+  const back = new KeyboardEvent('keydown', {
+    key: 'Tab',
+    shiftKey: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  close.dispatchEvent(back);
+  expect(last).toHaveFocus();
+  // the Escape keydown itself closes (in a search field with text Chromium fires no cancel)
+  const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  content.dispatchEvent(escape);
+  expect(escape.defaultPrevented).toBe(true);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  await unmount(component);
+  mounted.splice(mounted.indexOf(component), 1);
+  expect(dialog).not.toHaveAttribute('open');
+  expect(launcher).toHaveFocus();
+});
+it("a PDF dialog's data-autofocus control takes the first focus", () => {
+  setup(true);
+  expect(screen.getByRole('textbox', { name: 'Second' })).toHaveFocus();
 });

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PDF to plain text",
     "text": "Plain text opens in any editor and can be searched, quoted, translated or fed to other tools. It is the simplest way to reuse the words of a report or an article without its layout.",
-    "src": [
-      "general: plain text as a universal interchange format"
-    ]
+    "src": ["general: plain text as a universal interchange format"]
   },
   "steps": [
     {
@@ -48,35 +46,25 @@
   "kept": [
     {
       "text": "All the text of the chosen pages, in the order the PDF stores it.",
-      "src": [
-        "apps/pdf/src/engine/convert/text.ts documentText"
-      ]
+      "src": ["apps/pdf/src/engine/convert/text.ts documentText"]
     },
     {
       "text": "Line breaks within each page.",
-      "src": [
-        "apps/pdf/src/engine/convert/text.ts documentText"
-      ]
+      "src": ["apps/pdf/src/engine/convert/text.ts documentText"]
     },
     {
       "text": "Letters of any language, because the file is saved as UTF-8.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toText (TextEncoder)"
-      ]
+      "src": ["apps/pdf/src/app/convert/convertActions.ts toText (TextEncoder)"]
     }
   ],
   "changes": [
     {
       "text": "Fonts, sizes, colours, images and links are gone; only the characters remain.",
-      "src": [
-        "general: plain text holds characters only"
-      ]
+      "src": ["general: plain text holds characters only"]
     },
     {
       "text": "Tables become lines of text, with no cell borders.",
-      "src": [
-        "apps/pdf/src/engine/convert/text.ts documentText (extractPageText)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/text.ts documentText (extractPageText)"]
     },
     {
       "text": "Pages are separated by a form feed character on its own line. Most editors show it as a small symbol or a page break.",
@@ -87,9 +75,7 @@
     },
     {
       "text": "Some PDFs do not record which letter each glyph is; their text comes out as wrong characters.",
-      "src": [
-        "general: ToUnicode maps and text extraction, ISO 32000"
-      ]
+      "src": ["general: ToUnicode maps and text extraction, ISO 32000"]
     },
     {
       "text": "A scanned page gives no text until you run Recognize text on it.",
@@ -110,10 +96,13 @@
   "faq": [
     {
       "q": "Which languages can Recognize text read?",
-      "a": "English is included, and the other interface languages download from GladOffice's own site the first time you use them.",
+      "a": "It reads 21 languages, one per run. Each language's file, English too, downloads from GladOffice's own site the first time you use it and is kept for offline use. The dialog starts in the language you chose last, there or in Recognize text (OCR) of the [Image app](apps/image).",
       "src": [
-        "docs/spec/editors.md › PDF OCR",
-        "apps/pdf/src/locales/en.json dialogs.ocr.downloadHint"
+        "docs/spec/editors/pdf.md › OCR, OCR language",
+        "docs/spec/architecture.md › Heavy files on use (pdf/tessdata, every language)",
+        "packages/i18n/src/ocr-languages.ts OCR_FOR_LANG, rememberedOcrLanguage",
+        "apps/pdf/src/app/components/dialogs/OcrDialog.svelte",
+        "docs/spec/image-editor.md › Recognize text (one remembered language)"
       ]
     }
   ]

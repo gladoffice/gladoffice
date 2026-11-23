@@ -1,6 +1,6 @@
 {
   "title": "MOV kostenlos in MP4 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandeln Sie iPhone- und Mac-MOV lokal in MP4 um. Beim ganzen Video wird das Bild kopiert statt neu codiert. Gratis, ohne Upload oder Konto.",
+  "description": "MOV-Videos von iPhone und Mac lokal in MP4 umwandeln. Speichern Sie ab Videoanfang, wird H.264 ohne Neucodierung kopiert. Kostenlos, ohne Upload.",
   "h1": "MOV in MP4 umwandeln",
   "lead": "Speichern Sie QuickTime-MOV als MP4, das mehr Apps und Websites akzeptieren.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Die Bildgröße des Videos."
+      "text": "Die Bildgröße des Videos, sofern der H.264-Encoder Ihres Browsers sie unterstützt."
     },
     {
-      "text": "Beim ganzen Video: H.264- oder H.265-Bild und AAC-Ton unverändert kopiert, ohne Verlust."
+      "text": "Speichern Sie ab Videoanfang, werden H.264-Bild und AAC-Ton unverändert und verlustfrei kopiert."
     },
     {
       "text": "Die Tonspur, kopiert oder passend zu MP4 neu codiert."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Ein Ausschnitt, der nicht exakt an einem Schlüsselbild beginnt, wird als H.264 neu codiert und verliert etwas Qualität."
+      "text": "Ein Ausschnitt, der später als am Videoanfang beginnt, wird als H.264 neu codiert und verliert dabei etwas an Qualität."
     },
     {
       "text": "Ohne WebCodecs wird das Video während der Wiedergabe aufgenommen. Speichern dauert so lange wie das Video; das Bild wird neu codiert."
     },
     {
-      "text": "H.265 (HEVC) in MOV bleibt H.265 in MP4 und spielt nur bei entsprechender Unterstützung."
+      "text": "Ein H.265- (HEVC) oder ProRes-Bild wird als H.264 neu codiert. Dadurch läuft das MP4 fast überall, allerdings mit etwas Qualitätsverlust."
     },
     {
       "text": "MP4 wird nur angeboten, wenn der Browser H.264 codieren kann, auch wenn das Bild kopiert wird."

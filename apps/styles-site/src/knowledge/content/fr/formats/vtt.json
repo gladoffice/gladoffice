@@ -47,6 +47,12 @@
           "text": "Vers SRT, en-tête, identifiants, paramètres des sous-titres et blocs `NOTE`, `STYLE` et `REGION` sont supprimés. `<i>`, `<b>` et `<u>` sont gardés ; les balises de voix et de classe sont retirées."
         }
       ]
+    },
+    {
+      "h2": "WebVTT dans l’éditeur Vidéo",
+      "paragraphs": [
+        "Pour utiliser un fichier `.vtt` comme sous-titres d’une vidéo créée dans l’éditeur [Vidéo](apps/movie), déposez-le sur la vidéo ou choisissez Importer des sous-titres… dans le menu de la piste Sous-titres. Les paramètres des segments et les styles ne sont pas repris. Exporter les sous-titres (.vtt) dans ce menu les réenregistre en WebVTT. L’exportation HyperFrames inclut un fichier `captions.vtt` dans son ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Puis-je regarder la vidéo avec ces sous-titres dans GladOffice ?",
-      "a": "Non. [L’application Vidéo](apps/video) lit la vidéo mais ne charge pas de fichiers de sous-titres."
+      "a": "Pas dans l’[application Vidéo](apps/video), qui lit un fichier vidéo sans charger de sous-titres. En revanche, les sous-titres importés dans l’éditeur Vidéo sont incrustés dans la vidéo que vous y créez."
     }
   ]
 }

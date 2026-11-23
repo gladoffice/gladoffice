@@ -30,6 +30,9 @@
     },
     {
       "text": "Le texte sélectionnable et recherchable, et les liens web cliquables."
+    },
+    {
+      "text": "Les titres du document deviennent des signets imbriqués et cliquables dans un lecteur PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Les polices absentes de votre appareil sont remplacées par des polices proches, nommées dans l’avis après exportation."
-    },
-    {
-      "text": "Les titres ne produisent pas de signets PDF."
     }
   ],
   "sections": [

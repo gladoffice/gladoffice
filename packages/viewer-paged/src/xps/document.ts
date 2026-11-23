@@ -8,7 +8,7 @@
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { PagedError, type PagedDocument, type Raster } from '../paged'
-import { encodePng } from '../png'
+import { encodePng } from '@gladoffice/platform/png'
 import {
   deobfuscateFont,
   pageText,

@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Abre, edita e salva como `.xlsx`. Exporta a planilha ativa como PDF, CSV ou TSV e a pasta de trabalho como página da web; salva a planilha ativa como JSON ou a pasta de trabalho como `.xls` ou `.ods` pelo conversor."
+      "text": "Abre, edita e salva a pasta de trabalho como `.xlsx`. Arquivo › Salvar como… grava a planilha ativa como CSV, TSV ou JSON, ou a pasta de trabalho inteira como `.xls` ou `.ods` pelo conversor de documentos. Arquivo › Exportar PDF… gera um PDF da planilha ativa, e Exportar HTML… gera uma página da web com todas as planilhas. Ao combinar arquivos no aplicativo PDF, um XLSX (ou XLSM, XLS, ODS ou CSV) gera as mesmas páginas que a exportação PDF da planilha ativa."
     }
   ],
   "compare": {

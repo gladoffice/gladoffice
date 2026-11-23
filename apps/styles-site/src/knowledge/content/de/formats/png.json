@@ -59,7 +59,7 @@
       "h2": "Was die App Bild mit PNG macht",
       "paragraphs": [
         "Die App Bild öffnet PNG mit dem eigenen Decoder des Browsers und speichert verlustfrei einschließlich Transparenz. Ein neues Bild wird als PNG gespeichert, wenn Sie kein anderes Format wählen. Auch SVG, HEIC, JPEG XL und Kamera-RAW-Dateien, die die App Bild öffnet, aber nicht schreibt, werden als PNG gespeichert.",
-        "Der Editor arbeitet mit 8 Bit pro Kanal, daher öffnet eine 16-Bit-PNG mit 8 Bit. Eine animierte PNG öffnet mit ihrem ersten Bild. Text-Chunks und Farbprofile werden beim Speichern eines geänderten Bildes nicht geschrieben."
+        "Der Editor arbeitet mit 8 Bit je Kanal. Daher öffnet sich ein 16-Bit-PNG mit 8 Bit. Ein animiertes PNG (APNG) öffnet sich als Bildfolge mit Bilddauern; als PNG gespeicherte Animationen werden als APNG geschrieben. „Speichern unter“ kann ein statisches PNG für kleinere Dateien auf eine Palette mit 256 bis 16 Farben reduzieren. Textblöcke und Farbprofile werden beim Speichern eines geänderten Bildes nicht mitgeschrieben."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Kann ich einen PNG-Hintergrund transparent machen?",
-      "a": "Ja. Verwenden Sie Bild › Hintergrund entfernen oder wählen Sie den Hintergrund aus und drücken Sie Entf. Speichern Sie dann als PNG."
+      "a": "Ja. Verwenden Sie Bild › Hintergrund entfernen… oder wählen Sie den Hintergrund aus und drücken Sie Entf. Speichern Sie anschließend als PNG."
     }
   ]
 }

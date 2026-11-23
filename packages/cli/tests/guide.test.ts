@@ -8,7 +8,10 @@ import { SUPPORTED_DSL_OPS } from '../src/formats/xlsx-dsl'
 import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
-import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import {
+  VIDEO_MOTION_GUIDE,
+  VIDEO_RECIPES_GUIDE,
+} from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { run } from './helpers'
@@ -195,7 +198,9 @@ describe('guide navigation', () => {
     const r = await run(['guide'])
     expect(r.code).toBe(0)
     expect(r.stdout).toContain('docs: block, content')
-    expect(r.stdout).toContain('audio: edit, level, repair, time, space, channels, labels, tracks')
+    expect(r.stdout).toContain(
+      'audio: edit, sound, level, repair, time, space, channels, labels, tracks',
+    )
     expect(r.stdout).toMatch(/^ {2}slides: .*; also design, spec$/m)
     expect(r.stdout).toContain('"12pt"')
     expect(r.stdout).toContain('n(-60..12 dB)')
@@ -229,6 +234,7 @@ describe('guides on the command line', () => {
       ['design', 'check'],
       ['design', 'design'],
       ['design', 'video-motion'],
+      ['design', 'video-recipes'],
       ['design', 'keyframes'],
       ['design', 'video-explainer'],
     ]
@@ -257,6 +263,11 @@ describe('the full design guide', () => {
     expect((await run(['guide', 'design'])).stdout).toContain(
       '`gladoffice guide design video-motion`',
     )
+  })
+
+  it('guide design video-recipes returns the recipes guide', async () => {
+    const r = await run(['guide', 'design', 'video-recipes', '--json'])
+    expect(r.json().summary).toBe(VIDEO_RECIPES_GUIDE)
   })
 
   it('guide design video-explainer returns the explainer guide', async () => {

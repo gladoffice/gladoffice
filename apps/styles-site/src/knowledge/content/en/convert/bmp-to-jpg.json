@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write the BMP again.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write the BMP again.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -32,15 +32,14 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/shell.svelte.ts SAVES (bmp saves as BMP)"
+        "packages/image-editor/src/shell.svelte.ts SAVES (bmp saves as BMP)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     },
     {
       "title": "Choose where it goes",
       "text": "Pick a place and name, or let the browser download it.",
-      "src": [
-        "docs/spec/shell.md › Files, Saving"
-      ]
+      "src": ["docs/spec/shell.md › Files, Saving"]
     }
   ],
   "kept": [
@@ -71,21 +70,15 @@
     },
     {
       "text": "Transparent areas of a 32-bit BMP become white.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (JPEG on white)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (JPEG on white)"]
     },
     {
       "text": "The file becomes far smaller, especially for photos.",
-      "src": [
-        "general: JPEG compression of photographs versus uncompressed bitmaps"
-      ]
+      "src": ["general: JPEG compression of photographs versus uncompressed bitmaps"]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
-      "src": [
-        "docs/spec/image-editor.md › Document"
-      ]
+      "src": ["docs/spec/image-editor.md › Document"]
     }
   ],
   "sections": [
@@ -94,10 +87,7 @@
       "paragraphs": [
         "Choose JPG for photos and colour scans. For screenshots, diagrams and text, PNG is lossless and often small enough: see [BMP to PNG](convert/bmp-to-png)."
       ],
-      "src": [
-        "packages/image-editor/src/codec.ts encode",
-        "general: choosing between JPEG and PNG"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode", "general: choosing between JPEG and PNG"]
     }
   ],
   "related": [

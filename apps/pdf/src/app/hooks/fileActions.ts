@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t } from 'i18next';
+import { showToast } from '@gladoffice/ui/toast-bus';
+import { t } from '@/app/i18n.svelte';
 import { getPlatform, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
 import { documentStore } from '@/app/stores/documentStore';
@@ -25,9 +26,9 @@ export function requestOpen(): void {
 export async function openFile(file: OpenedFile, password?: string): Promise<void> {
   const ui = uiStore.getState();
   if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
-    ui.toast(
-      'info',
+    showToast(
       t('app.largeFile', { name: file.name, size: Math.round(file.bytes.length / 2 ** 20) }),
+      'info',
     );
   }
   try {

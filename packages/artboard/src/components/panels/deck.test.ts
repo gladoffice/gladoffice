@@ -6,8 +6,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseGladOfficeFile } from '../../export/gladoffice-file'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import { overlays } from '../overlays.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -69,6 +69,53 @@ describe('slides layout', () => {
     const design = await open({ width: 1080, height: 1080 })
     expect(design.host.querySelector('[data-slide-rail]')).toBeNull()
     expect(design.host.querySelector('[data-speaker-notes]')).toBeNull()
+  })
+
+  // every deck opens with its slides shown (docs/spec/editors/presentation.md, owner decision 2026-11-21)
+  const fold = (host: HTMLElement) => {
+    host.querySelector<HTMLElement>('[data-command="panel.status.Pages"]')!.click()
+    flushSync()
+  }
+  const reopen = async (blank: ArtboardEditorContext['blank']) => {
+    dispose?.()
+    document.body.replaceChildren()
+    return (await open(blank)).host
+  }
+
+  it('a deck opened after the rail was folded shows the rail', async () => {
+    const first = await open(deck)
+    fold(first.host)
+    expect(first.host.querySelector('[data-slide-rail]')).toBeNull()
+    expect(localStorage.getItem('artboard:rail-collapsed')).toBeNull()
+    const next = await reopen(deck)
+    expect(next.querySelector('[data-slide-rail]')).not.toBeNull()
+  })
+
+  it('folding the rail holds within the open deck', async () => {
+    const { host } = await open(deck)
+    host.querySelector<HTMLElement>('[data-add-slide]')!.click()
+    flushSync()
+    fold(host)
+    editor.pageIndex = 0
+    flushSync()
+    expect(host.querySelector('[data-slide-rail]')).toBeNull()
+    fold(host)
+    expect(host.querySelector('[data-slide-rail]')).not.toBeNull()
+  })
+
+  it('a design keeps its remembered page strip after a deck opens', async () => {
+    const design = await open({ width: 1080, height: 1080 })
+    fold(design.host)
+    expect(design.host.querySelector('[data-page-strip]')).toBeNull()
+    expect(localStorage.getItem('artboard:pages-collapsed')).toBe('1')
+    const slides = await reopen(deck)
+    expect(slides.querySelector('[data-slide-rail]')).not.toBeNull()
+    fold(slides)
+    const again = await reopen({ width: 1080, height: 1080 })
+    expect(again.querySelector('[data-page-strip]')).toBeNull()
+    expect(localStorage.getItem('artboard:pages-collapsed')).toBe('1')
+    fold(again)
+    expect(again.querySelector('[data-page-strip]')).not.toBeNull()
   })
 
   it('the rail handle resizes with the arrow keys and a double-click resets it', async () => {
@@ -207,13 +254,13 @@ describe('slides layout', () => {
     const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
     rail.querySelector<HTMLButtonElement>('[data-add-slide]')!.click()
     flushSync()
-    overlays.toast = null
+    clearToast()
     editor.chooseAllPages()
     rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', ctrlKey: true, bubbles: true }))
     flushSync()
     // the last slide cannot go: nothing is deleted, so there is nothing to undo
     expect(editor.doc.pages).toHaveLength(2)
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
   })
 
   it('the rail scrolls the current slide into view past a collapsed section', async () => {

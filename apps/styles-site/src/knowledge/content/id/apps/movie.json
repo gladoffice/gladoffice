@@ -21,7 +21,7 @@
     },
     {
       "label": "Ekspor video",
-      "text": "MP4 atau WebM pada 720p, 1080p, atau ukuran video sendiri, 30 atau 60 bingkai per detik"
+      "text": "MP4 atau WebM pada 720p, 1080p, atau ukuran asli video, dengan 30 atau 60 bingkai per detik; juga GIF, APNG, atau WebP animasi"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Efek masuk, penekanan, keluar, dan pengulangan muncul sebagai segmen pada baris tiap elemen yang dapat diseret untuk mengubah waktunya. Adegan memiliki transisi, dan Animasi otomatis mengatur waktu seluruh adegan untuk Anda."
     },
     {
+      "glyph": "step-forward",
+      "title": "Bingkai kunci",
+      "text": "**Tambah bingkai kunci** pada baris elemen menetapkan posisi, skala, rotasi, opasitas, keburaman, kemiringan, dan kliping pada posisi penunjuk putar. Setiap bingkai kunci memiliki pengaturan transisi kecepatannya sendiri. Elemen bergerak di antara bingkai kunci."
+    },
+    {
       "glyph": "music",
       "title": "Musik, efek suara, dan suara",
-      "text": "Tiga jalur suara: Musik dari pustaka musik atau berkas Anda sendiri, Efek suara bawaan, serta Suara yang direkam dari mikrofon saat video diputar. Tiap klip memiliki volume, fade, dan pengulangan."
+      "text": "Tiga jalur audio: Musik dari pustaka musik atau berkas Anda sendiri, Efek suara bawaan, dan Suara yang direkam melalui mikrofon, diunggah, atau dibuat dari teks. Setiap klip memiliki pengaturan volume, pemudaran, pengulangan, dan kecepatan. Untuk klip musik, **Kecilkan saat ada suara** mengurangi volumenya ketika seseorang berbicara."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narasi dari teks",
+      "text": "Di jalur Suara, **+** › **Buat narasi dari teks…** membacakan naskah dengan model ucapan bawaan (Kokoro), menggunakan salah satu dari 8 suara Mandarin atau 4 suara Inggris dengan kecepatan yang Anda pilih. Tekan **Pratinjau** untuk mendengar bagian awal, lalu **Buat**. Narasi ditambahkan pada posisi penunjuk putar, dengan takarir yang diselaraskan kata demi kata."
     },
     {
       "glyph": "captions",
       "title": "Takarir",
-      "text": "Tambahkan baris takarir di baris tersendiri, atau impor berkas `.srt` atau `.vtt`. Takarir menjadi bagian gambar video hasil ekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di sampingnya."
+      "text": "Tambahkan takarir pada baris khusus atau impor berkas `.srt` atau `.vtt`. Anda dapat mengekspor takarir ke kedua format. **Gaya takarir…** mengatur font, ukuran, dan warna. **Kata yang diucapkan** dan **Kata berikutnya** mengatur warna takarir yang disorot kata demi kata. Takarir menjadi bagian permanen dari gambar video yang diekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di samping video."
     },
     {
       "glyph": "scissors",
-      "title": "Klip video dan audio",
-      "text": "Berkas video atau audio yang ditempatkan pada adegan diputar sendiri selama tampil. Pangkas, pisahkan pada kepala putar dengan S, serta atur kecepatannya dari 0.25× hingga 4×, volume, dan fade-nya."
+      "title": "Klip video",
+      "text": "Berkas video yang ditempatkan pada adegan diputar otomatis selama tampil. Pangkas video, bagi pada posisi penunjuk putar dengan S, bisukan, dan atur kecepatan dari 0.25× hingga 4×, volume, serta pemudarannya. Berkas audio yang Anda tambahkan masuk ke jalur Musik."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "Kecepatan klip juga mengubah nadanya; tidak ada peregangan waktu."
         },
         {
-          "text": "Tidak ada chroma key atau keyframe untuk properti apa pun di kanvas."
+          "text": "Tidak tersedia kunci kroma. Bingkai kunci mengubah posisi, skala, rotasi, opasitas, keburaman, kemiringan, dan kliping, bukan properti lain seperti warna."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Bisakah saya membuka MP4 dan mengeditnya di sini?",
       "a": "Tidak sebagai berkas tersendiri. Tempatkan MP4 pada adegan sebagai klip, lalu pangkas, pisahkan, dan percepat di sana. Hasil ekspor adalah video baru; MP4 Anda tidak berubah."
+    },
+    {
+      "q": "Apa yang diunduh oleh Narasi dari teks, dan bahasa apa yang didukung?",
+      "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
     }
   ],
   "related": [

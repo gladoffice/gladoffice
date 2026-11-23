@@ -19,15 +19,17 @@ export default {
   // About
   aboutTitle: 'Acerca de {brand}',
   aboutDescription:
-    'GladOffice es una suite ofimática gratuita que funciona en tu navegador, sin cuenta. Tus archivos permanecen en tu dispositivo.',
-  aboutIntro: '{brand} es una suite ofimática gratuita que funciona en tu navegador.',
+    'GladOffice es una suite ofimática gratuita y de código abierto para el navegador y el escritorio. No requiere cuenta ni te rastrea. Tus archivos permanecen en tu dispositivo.',
+  aboutIntro:
+    '{brand} es una suite ofimática gratuita y de código abierto para el navegador y el escritorio.',
   aboutApps:
-    'Incluye documentos, hojas de cálculo, presentaciones, PDF, diseño, maquetas de sitios web y aplicaciones, y código y texto.',
-  aboutNoAccount: 'No necesitas una cuenta.',
+    'Incluye herramientas para documentos, hojas de cálculo, presentaciones, PDF, diseño, prototipos de sitios web y aplicaciones, vídeo, imágenes, dibujos vectoriales, música, audio, código y texto.',
+  aboutNoAccount: 'No necesitas una cuenta y no hay rastreo.',
   aboutOffline: 'Funciona sin conexión.',
   aboutLocal: 'Tus archivos permanecen en tu dispositivo.',
   aboutFormats: 'Abre y guarda archivos Word, Excel, PowerPoint y PDF.',
-  aboutAi: 'IA opcional con tu propio proveedor.',
+  aboutAi:
+    'La IA es opcional y puedes usar tu propio proveedor. El reconocimiento de texto, la eliminación de fondos y objetos y la conversión de texto a voz se ejecutan en tu dispositivo.',
   versionHeading: 'Versión',
   version: 'Versión {version}',
   licensesPointer: 'Código fuente, licencias y permisos: {licenses}.',
@@ -62,6 +64,8 @@ export default {
   picturesHeading: 'Imágenes',
   picturesText:
     'Los colaboradores de GladOffice crean sus imágenes con ayuda de la IA y las dedican al dominio público bajo CC0 1.0 Universal.',
+  illustrationsText:
+    'Algunos personajes de la biblioteca de recursos SVG son dibujos de cuatro colecciones dedicadas al dominio público bajo CC0 1.0. Se trata de Humaaans y Open Peeps, de Pablo Stanley, y de Toon Characters 1 y Shape Characters, de Kenney. Gracias a sus autores. Para GladOffice, los dibujos se volvieron a recortar en piezas separadas y se les añadió un esqueleto de animación. Las figuras de Open Peeps se colorearon con la paleta oficial de esa colección. La fuente de cada dibujo figura en {assets}.',
   iconsHeading: 'Iconos',
   iconLibrariesText:
     'Los iconos proceden de bibliotecas de iconos de terceros: Phosphor Icons, Octicons y Fluent UI System Icons bajo la licencia MIT, y Lucide bajo la licencia ISC. Sus licencias completas se encuentran en {notices}.',
@@ -89,12 +93,14 @@ export default {
     'GenOffice de Mainfunc, Inc. (Genspark), Apache-2.0 (el editor de documentos y los motores que leen, escriben y convierten archivos .docx, .xlsx y .pptx);',
   builtOnDocs: 'Tiptap y ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc y Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract y QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract y QuickJS (PDF; Tesseract también reconoce texto en imágenes);',
   builtOnCode: 'CodeMirror, marked, KaTeX y Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow y tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz y Mediabunny (diseño de página, fuentes y vídeo);',
   builtOn3d: 'three.js (modelos y escenas 3D);',
-  builtOnPictures: 'ONNX Runtime y U²-Net (eliminación de fondos de imágenes);',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (eliminación de fondos de imágenes) y MI-GAN (eliminación de objetos e imperfecciones; se entrenó con el conjunto de datos Places2, que sus autores ofrecen para la investigación académica y la educación);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba y pypinyin (síntesis de voz sin conexión; los datos de entrenamiento de las voces en chino de Kokoro se obtuvieron bajo licencia de LongMaoData);',
   enginesText:
@@ -144,32 +150,32 @@ export default {
   noneTracking: 'Sin publicidad ni seguimiento mediante complementos de redes sociales.',
   noneAccounts: 'Sin cuentas.',
   noneCookies:
-    'No se envían cookies ni datos similares a un servidor. Lo que GladOffice guarda en tu navegador (ajustes como el idioma y el tema, archivos recientes y copias de recuperación) solo sirve para que la aplicación funcione: permanece en tu navegador, nunca se sincroniza entre dispositivos y se elimina cuando borras los datos de navegación de este sitio. El sitio en sí es estático; la aplicación se ejecuta localmente en tu navegador.',
+    'No se envían cookies ni datos similares a ningún servidor. GladOffice solo guarda en el navegador lo necesario para que la aplicación funcione: tu configuración (como el idioma, el tema y el nombre que indiques para los comentarios), la lista de archivos recientes y las copias de recuperación. Estos datos permanecen en el navegador, nunca se sincronizan entre dispositivos y se eliminan si borras los datos de este sitio en el navegador. En Configuración puedes exportar tus ajustes a un archivo, incluir los documentos guardados en el navegador si lo deseas y volver a importarlos. El archivo permanece donde lo guardes y nunca se exportan las claves de los proveedores de IA. El sitio es estático; la aplicación se ejecuta localmente en tu navegador.',
   noneFonts:
     'Sin fuentes externas. Todas las fuentes se alojan en nuestro propio dominio; no usamos Google Fonts ni ningún otro servicio de fuentes.',
   noneResources:
     'Sin recursos externos. Las plantillas y los demás archivos se alojan en nuestro propio dominio; no cargamos ni incrustamos contenido de otros sitios.',
   documentsHeading: 'Tus documentos',
   documentsText:
-    'Los documentos que abres, creas y editas nunca salen de tu dispositivo. La lista de archivos recientes y las copias de recuperación que protegen el trabajo sin guardar se conservan en el almacenamiento de tu navegador (IndexedDB). La caché sin conexión solo contiene la aplicación, las plantillas y las fuentes, nunca tus documentos.',
+    'Los documentos que abres, creas y editas nunca salen de tu dispositivo. La lista de archivos recientes y las copias de recuperación que protegen el trabajo sin guardar se conservan en el almacenamiento del navegador (IndexedDB). La caché sin conexión solo contiene la aplicación y los archivos que esta descarga de nuestros propios sitios (plantillas, imágenes, música y fuentes, así como el conversor, los datos de reconocimiento de texto, los modelos de IA y las voces una vez que los has utilizado), nunca tus documentos.',
   aiHeading: 'IA',
   aiText:
-    'La IA está desactivada por defecto. Solo después de configurar tu propio proveedor de IA y pulsar Enviar se envía el contenido, directamente desde tu navegador a ese proveedor, según su política de privacidad. Ninguno de nuestros servidores actúa como intermediario y tus claves permanecen en tu dispositivo.',
+    'La IA está desactivada de forma predeterminada. Solo cuando configuras tu propio proveedor de IA y pulsas Enviar se transmite contenido directamente desde tu navegador a ese proveedor, conforme a su política de privacidad. No interviene ningún servidor nuestro y tus claves permanecen en tu dispositivo. El reconocimiento de texto, la eliminación de fondos, la eliminación de objetos con IA y la conversión de texto a voz no necesitan proveedor: se ejecutan en tu dispositivo con modelos y datos descargados de nuestro propio sitio la primera vez que los usas. Lo que procesan permanece en tu dispositivo.',
   externalHeading: 'Contenido externo en los documentos',
   externalText:
-    'No se cargan las imágenes que un documento enlaza desde otros sitios: GladOffice muestra un marcador de posición o un enlace en su lugar, por lo que abrir un documento nunca conecta con otro sitio.',
+    'Las imágenes que un documento enlaza desde otros sitios no se cargan: GladOffice muestra un marcador de posición o un enlace. Así, al abrir un documento no se establece contacto con ningún otro sitio. El contenido que tú insertes en Design, Website & App y Slides, como un vídeo o un mapa, solo se carga desde su sitio al pulsar Vista previa; si exportas un sitio, este carga el contenido de la forma habitual. Cuando firmas un documento con un sello de tiempo, solo se envía una huella digital de la firma al servidor de sellado de tiempo que indiques.',
   logsHeading: 'Registros del servidor',
   logsText:
     'El sitio consta de páginas estáticas alojadas en Cloudflare; no operamos ningún servidor propio ni conservamos registros de acceso. Para servir las páginas y bloquear ataques, Cloudflare procesa datos técnicos de cada visita (como la dirección IP y datos del navegador, y una cookie de seguridad cuando es necesaria) de acuerdo con {cloudflarePolicy}, fuera de nuestro control. Hemos desactivado todas las funciones opcionales de estadísticas de Cloudflare (como Web Analytics y las métricas de rendimiento del navegador), y nuestras páginas no contienen ningún script de analítica; el panel solo muestra los totales integrados en la plataforma, nunca visitantes individuales.',
   cloudflarePolicy: 'su propia política de privacidad',
   logsOtherSites:
-    'Nuestros otros sitios bajo gladoffice.com (los sitios de plantillas, tmpl…; de fuentes, font…; de imágenes, img…) y los archivos del conversor de documentos se alojan de la misma manera.',
+    'Los demás sitios que tenemos en gladoffice.com (los de plantillas, tmpl…; los de fuentes, font…; los de imágenes, img…; las imágenes del sitio de estilos, thumb… y preview…; y el repositorio de paquetes de la aplicación de escritorio, apt…) y los archivos del conversor de documentos se alojan del mismo modo.',
   extensionHeading: 'Extensión del navegador y herramientas de IA en tu ordenador',
   extensionText:
     'La extensión de navegador de GladOffice es opcional. Solo funciona en gladoffice.com, solicita un único permiso (para comunicarse con un programa de tu ordenador), no recopila nada y no envía nada a Internet. Solo transmite mensajes entre la página de GladOffice y la herramienta de línea de comandos de GladOffice de tu ordenador, mediante la cual una herramienta de IA que ejecutes tú puede leer y editar los documentos abiertos en la página. No se establece ninguna conexión hasta que lo permitas en la página; mientras haya una herramienta conectada, la página lo indica y puedes desconectarla en cualquier momento. La aplicación de escritorio acepta las mismas conexiones, solo desde tu propio ordenador. Lo que una herramienta de este tipo envíe a su proveedor de IA depende de esa herramienta y de ese proveedor.',
   desktopHeading: 'Aplicaciones de escritorio y móviles, línea de comandos',
   desktopText:
-    'Las aplicaciones de escritorio y móviles y la herramienta de línea de comandos no recopilan nada. En las aplicaciones, la IA funciona como se describe arriba, salvo que las solicitudes se envían desde la aplicación en lugar del navegador y las claves que decides recordar se guardan en el almacenamiento seguro del sistema. La herramienta de línea de comandos no realiza solicitudes de red por sí misma.',
+    'Las aplicaciones de escritorio y para móviles y la herramienta de línea de comandos no recopilan ningún dato. En las aplicaciones, la IA funciona como se ha descrito, salvo que las solicitudes se envían desde la aplicación y no desde un navegador, y las claves que decidas recordar se guardan en el almacenamiento seguro del sistema. Aproximadamente una vez al día, la aplicación de escritorio busca una versión nueva en GitHub, donde se publican sus versiones. No envía ningún identificador aparte del número de versión. En Actualizaciones y almacenamiento puedes elegir que se te avise antes o que no se busquen actualizaciones. La herramienta de línea de comandos no realiza solicitudes de red por su cuenta.',
   changesHeading: 'Cambios',
   changesText: 'Cuando esta página cambia, actualizamos la fecha que aparece al final.',
   questionsHeading: 'Sugerencias y preguntas',

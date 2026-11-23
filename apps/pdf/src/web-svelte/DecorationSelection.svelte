@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import i18next from 'i18next';
+  import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
   import type { DecorationSelectionProps } from './decoration-selection';
 
@@ -15,7 +15,6 @@
     onSelect,
     onRemove,
   }: DecorationSelectionProps = $props();
-  const t = $derived(i18next.getFixedT(lang));
   const selected = $derived(regions.find((region) => region.groupId === selectedId));
   let pending = $state(false);
   let error = $state('');

@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
 const PX_PER_INCH = 144
@@ -42,15 +43,13 @@ export function wcagScale(doc: { kind?: DocKind; width: number; height: number }
   return 1
 }
 
-/** the template categories that open as a video document (docs/spec/video.md, 1) */
-const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
 
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {
   if (category === 'presentation') return 'deck'
   if (category === 'website') return 'site'
   if (category === 'mobile-app') return 'app'
-  if (VIDEO_CATEGORIES.includes(category)) return 'video'
+  if (isVideoCategory(category)) return 'video'
   return 'design'
 }
 

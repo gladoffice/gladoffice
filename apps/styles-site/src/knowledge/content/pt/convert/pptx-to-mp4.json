@@ -1,6 +1,6 @@
 {
   "title": "Converta PowerPoint em vídeo MP4 grátis, sem envio | GladOffice",
-  "description": "Transforme PPTX em vídeo MP4 ou WebM no navegador, com animações e transições, a 720p ou 1080p. Grátis, sem envio. Etapas e limites.",
+  "description": "Converta PPTX em vídeo MP4 ou WebM a 720p ou 1080p no navegador, com animações, transições e som. Grátis e sem upload. Veja as etapas e limitações.",
   "h1": "Converta PowerPoint em vídeo MP4",
   "lead": "Crie um vídeo da apresentação que reproduz animações e transições como a exibição de slides.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação. Defina primeiro os tempos se alguns slides precisarem durar mais."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar a apresentação. Ajuste antes a duração dos slides que precisarem ficar mais tempo na tela."
     },
     {
       "title": "Escolha Vídeo",
-      "text": "Escolha Arquivo › Exportar design e selecione **Vídeo**. Escolha MP4 ou WebM, 720p ou 1080p, 30 ou 60 fps e segundos por slide: 3, 5, 8 ou 10."
+      "text": "Em Arquivo › Exportar design, escolha **Vídeo**. Em **Exportar como**, selecione MP4 ou WebM. Defina **Resolução** em 720p ou 1080p, **Taxa de quadros** em 30 ou 60 fps e **Segundos por página** em 3, 5, 8 ou 10. **Som** vem ativado quando a apresentação contém áudio."
     },
     {
       "title": "Exporte",
@@ -30,6 +30,9 @@
       "text": "Clipes de vídeo nos slides reproduzem seus próprios quadros quando o navegador consegue decodificá-los."
     },
     {
+      "text": "Os sons da apresentação em uma só faixa: o áudio dos clipes, os sons de animações e transições e a música de fundo, nos mesmos instantes em que tocam durante a apresentação."
+    },
+    {
       "text": "As proporções do slide: 1080p de uma apresentação 16:9 tem 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "O vídeo ainda não tem som: nenhuma faixa de áudio é gravada, e o aviso informa quando a apresentação tem clipes."
+      "text": "O formato do áudio depende do navegador: no MP4, é AAC quando o navegador consegue codificá-lo, como Chrome, Edge e Safari, e Opus no Firefox. Se o navegador não codificar nenhum áudio, o vídeo será salvo sem som e um aviso informará isso."
     },
     {
       "text": "Slides ocultos são ignorados."
@@ -54,7 +57,13 @@
     {
       "h2": "Quais navegadores exportam vídeo",
       "paragraphs": [
-        "Chrome, Edge, Firefox para computador e Safari 26 codificam vídeo com WebCodecs do navegador, mais rápido que o tempo real. Outros navegadores gravam em tempo real com MediaRecorder, e o progresso informa. Um navegador que não consegue fazer nenhum dos dois informa que não pode exportar vídeo. Nenhum codificador de vídeo é baixado; é usado o próprio do navegador."
+        "Chrome, Edge e Firefox para computador, Safari 26 e navegadores WebKit para Linux codificam pelo WebCodecs do navegador em menos tempo que a duração do vídeo. Outros gravam em tempo real com MediaRecorder, sem som, e indicam isso no progresso. Se nenhum método estiver disponível, o navegador informa que não pode exportar vídeo. Nenhum codificador é baixado: usa-se o do navegador."
+      ]
+    },
+    {
+      "h2": "Várias apresentações de uma vez",
+      "paragraphs": [
+        "A conversão em lote cria o mesmo vídeo sem abrir a janela. Em **Configurações** › **Vídeo**, defina Resolução (altura de 720p ou 1080p), Taxa de quadros (30 ou 60 fps) e Qualidade (média, alta ou muito alta; a janela de exportação usa alta). Slides sem duração definida ficam na tela por 5 segundos. Sem codificador de vídeo, a apresentação é ignorada com o aviso “Este navegador não consegue gravar vídeo”."
       ]
     }
   ],

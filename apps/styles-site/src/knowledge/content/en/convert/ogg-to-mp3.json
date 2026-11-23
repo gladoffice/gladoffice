@@ -1,15 +1,13 @@
 {
   "title": "Convert OGG to MP3 free, in your browser, no upload | GladOffice",
-  "description": "Convert OGG files with Vorbis or Opus sound to MP3 on your own device, at 192 kbit/s stereo. Free, no upload, no account. What changes and answers.",
+  "description": "Convert OGG files with Vorbis or Opus sound to MP3 on your own device, at 96 to 320 kbit/s. Free, no upload, no account. What changes and answers.",
   "h1": "Convert OGG to MP3",
   "lead": "Turn an Ogg Vorbis or Ogg Opus file into an MP3 that every player takes.",
   "app": "audio",
   "why": {
     "h2": "Why convert OGG to MP3",
     "text": "Ogg files come from games, free software, browsers and voice apps. Many car stereos, older players and some programs do not play them, while MP3 plays almost everywhere.",
-    "src": [
-      "general: Ogg Vorbis and Opus device support"
-    ]
+    "src": ["general: Ogg Vorbis and Opus device support"]
   },
   "steps": [
     {
@@ -25,11 +23,14 @@
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type. In the **Save as MP3** dialog, pick a **Bitrate** from 96 to 320 kbit/s (192 to start) and press **Save**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
@@ -52,20 +53,20 @@
     },
     {
       "text": "Stereo channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     }
   ],
   "changes": [
     {
-      "text": "The sound is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step.",
+      "text": "The sound is decoded and encoded again as MP3 at the bitrate you pick: a second lossy step.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
         "apps/audio/src/encode/stereo.ts stereo",
-        "general: generation loss in lossy codecs"
+        "general: generation loss in lossy codecs",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
@@ -77,10 +78,7 @@
     },
     {
       "text": "A mono file becomes a stereo MP3; a file with more than two channels keeps the first two.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     }
   ],
   "sections": [
@@ -89,27 +87,22 @@
       "paragraphs": [
         "An `.ogg` file can hold Vorbis or Opus sound; the Audio app reads which one from the file's first page and takes the right sample rate. You do not need to know which one it is to convert it."
       ],
-      "src": [
-        "packages/audio-core/src/sniff.ts sniffRate",
-        "general: RFC 3533; RFC 7845"
-      ]
+      "src": ["packages/audio-core/src/sniff.ts sniffRate", "general: RFC 3533; RFC 7845"]
     }
   ],
   "faq": [
     {
       "q": "My OGG file does not open. Why?",
       "a": "The Audio app decodes Ogg with your browser. If the browser cannot decode it, the tab says \"This browser cannot decode\" with the file name. Try another current browser.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/locales/en.ts cannotDecode"
-      ]
+      "src": ["apps/audio/src/decode.ts decodeAudio", "apps/audio/src/locales/en.ts cannotDecode"]
     },
     {
       "q": "Is the MP3 bigger than the OGG?",
-      "a": "Often, yes. Ogg files are usually encoded at lower bit rates than 192 kbit/s, the MP3's fixed rate.",
+      "a": "Often, yes. Ogg files are usually encoded at lower bit rates than the MP3's 192 kbit/s default. Pick 96 or 128 kbit/s in the **Save as MP3** dialog for a smaller file.",
       "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "general: typical Vorbis and Opus bit rates"
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],

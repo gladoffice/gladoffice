@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
-import { navigationAction } from '@/app/view/keyboard-navigation';
+import { isEditableTarget, navigationAction } from '@/app/view/keyboard-navigation';
 
 const context = {
   pageCount: 7,
@@ -60,4 +60,24 @@ it('PDF navigation yields to native modal dialogs used by XFA confirmation', () 
   dialog.open = true;
   const button = dialog.appendChild(document.createElement('button'));
   expect(navigationAction(event('ArrowRight', button), context)).toBeNull();
+});
+it('PDF keys stay inert in fields and ARIA text and value widgets', () => {
+  const box = document.createElement('div');
+  box.setAttribute('contenteditable', 'true');
+  box.innerHTML = '<p>text</p><span contenteditable="false"><b>island</b></span>';
+  const slider = document.createElement('div');
+  slider.setAttribute('role', 'slider');
+  const input = document.createElement('input');
+  document.body.append(box, slider, input);
+  const text = box.querySelector('p')!.firstChild!;
+  expect(isEditableTarget(input)).toBe(true);
+  // a text node counts as its parent; a contenteditable="false" island does not type
+  expect(isEditableTarget(text)).toBe(true);
+  expect(isEditableTarget(box.querySelector('b'))).toBe(false);
+  expect(isEditableTarget(slider)).toBe(true);
+  expect(isEditableTarget(document.body)).toBe(false);
+  expect(navigationAction(event('ArrowRight', slider), context)).toBeNull();
+  box.remove();
+  slider.remove();
+  input.remove();
 });

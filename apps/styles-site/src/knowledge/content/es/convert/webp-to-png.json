@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como PNG",
-      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen PNG (.png)** en **Tipo**. **Opciones de PNG** empieza en **Color completo**, que conserva cada píxel. Pulsa **Aceptar** y elige dónde guardar el archivo."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Un WebP animado solo abre su primer fotograma, así que PNG es una imagen fija."
+      "text": "Un WebP animado se abre como una serie de fotogramas y se guarda como PNG animado (APNG) con las mismas duraciones. Los programas que no admiten APNG muestran el primer fotograma."
     },
     {
       "text": "El PNG suele ser mayor que el WebP, a menudo varias veces para fotos."

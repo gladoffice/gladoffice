@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso unire WebP, JPG e PNG in un solo PDF?",
-      "a": "Sì. La finestra Combina file accetta insieme immagini PNG, JPEG, GIF, BMP e WebP, oltre a PDF e file Office."
+      "a": "Sì. La finestra Combina file accetta immagini WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC e PSD, oltre ai PDF e ai file Office."
     }
   ],
   "related": [

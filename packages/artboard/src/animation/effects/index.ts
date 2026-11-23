@@ -91,6 +91,7 @@ import { spotlight } from './spotlight'
 import { textBlur } from './text-blur'
 import { textPop } from './text-pop'
 import { wordSwap } from './word-swap'
+import { textStream } from './text-stream'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
@@ -99,6 +100,7 @@ import { barRace } from './bar-race'
 import { breeze } from './breeze'
 import { cardFlip } from './card-flip'
 import { chartGrow } from './chart-grow'
+import { chartFocus } from './chart-focus'
 import { confetti } from './confetti'
 import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
@@ -142,6 +144,7 @@ import { sliderReveal } from './slider-reveal'
 // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
 import { axisLens, axisMorph } from './axis'
 import { shaderBg } from './shader-bg'
+import { livingPhoto } from './living-photo'
 import { turntable3d } from './turntable-3d'
 // the signature effects (docs/spec/motion.md, 9.17)
 import { backlight } from './backlight'
@@ -257,6 +260,7 @@ const ALL: MotionEffect[] = [
   textBlur,
   textPop,
   wordSwap,
+  textStream,
   trackIn,
   odometer,
   flipBoard,
@@ -282,6 +286,7 @@ const ALL: MotionEffect[] = [
   chartGrow,
   progressFill,
   barRace,
+  chartFocus,
   cardFlip,
   confetti,
   fallLoop,
@@ -326,6 +331,7 @@ const ALL: MotionEffect[] = [
   rowBuild,
   // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
   shaderBg,
+  livingPhoto,
   turntable3d,
   axisMorph,
   axisLens,

@@ -34,6 +34,9 @@
     },
     {
       "text": "Linki internetowe (`http`, `https` i `mailto`) pozostają klikalne."
+    },
+    {
+      "text": "Każdy nagłówek od `#` do `######` staje się zakładką zagnieżdżoną zgodnie z jego poziomem."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Każda strona ma obraz 192 dpi wszystkiego poza tekstem, więc plik jest większy niż PDF samego tekstu."
     },
     {
-      "text": "Nagłówki nie stają się zakładkami PDF."
-    },
-    {
       "text": "Wzory są częścią obrazu strony, więc ich znaków nie można wyszukiwać."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Inne sposoby tworzenia PDF z Markdown",
       "paragraphs": [
-        "W [aplikacji Kod i tekst](apps/text) polecenie Plik › Drukuj… drukuje renderowany podgląd Markdown ze wzorami i diagramami. W oknie drukowania przeglądarki możesz zapisać go jako PDF.",
+        "W [aplikacji Kod i tekst](apps/text) polecenie Plik › Drukuj… drukuje podgląd Markdown wraz z formułami i diagramami. W oknie drukowania przeglądarki możesz zapisać go jako PDF.",
         "[PDF](apps/pdf) też przyjmuje Markdown przez Narzędzia główne › Połącz pliki, co pozwala połączyć z innymi plikami w jeden PDF. Rysuje strony jako obrazy, więc tekst nie jest tam zaznaczalny."
       ]
     }

@@ -55,15 +55,15 @@
     {
       "h2": "Wat de Afbeelding-app met GIF doet",
       "paragraphs": [
-        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent met één laag per frame, het eerste frame onderaan; elke laag is de hele afbeelding zoals die er op dat frame uitziet. Framevertragingen en het herhalingsaantal blijven niet behouden. Bestand › Lagen exporteren als afbeeldingen… slaat de lagen op als `frame-001.png`, `frame-002.png` enzovoort, in één ZIP.",
-        "Opslaan als GIF zet lagen om naar frames. Eén zichtbare laag maakt een stilstaand beeld. Meerdere zichtbare lagen maken een animatie, één frame per laag van onder naar boven, elk over de voorgaande frames getekend, met 100 ms ertussen en eindeloze herhaling. Elk frame krijgt een eigen palet van maximaal 256 kleuren en transparantie is per pixel aan of uit."
+        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent als frames in een strook onder het canvas. Elk frame bevat de volledige afbeelding van dat moment, met een eigen vertraging. Het aantal herhalingen blijft behouden. Speel de animatie af, wijzig een vertraging, orden frames opnieuw, voeg ze toe of verwijder ze. Schakel eventueel Uienhuid in om de aangrenzende frames te zien. Bestand › Lagen exporteren als afbeeldingen… bewaart de frames als `frame-001.png`, `frame-002.png`, enzovoort, in één ZIP.",
+        "Opslaan als GIF vraagt om het aantal kleuren (256 tot 16 per frame) en dithering. Met **Oorspronkelijke timing gebruiken** behoudt een animatie de vertraging van elk frame. Zet de optie uit om met **Framevertraging** één vertraging voor alle frames in te stellen. GIF rondt vertragingen af op honderdsten van seconden. Ook een afbeelding met meerdere zichtbare lagen en zonder frames wordt als animatie opgeslagen, met één frame per laag, van onder naar boven. Elk frame wordt boven op de vorige getekend. Transparantie staat per pixel aan of uit."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opent een geanimeerde GIF met één laag per frame, exporteert de frames als PNG-bestanden en slaat GIF op door elke zichtbare laag om te zetten naar een frame van een animatie."
+      "text": "Opent een geanimeerde GIF als frames met hun vertraging, speelt ze af, laat je ze bewerken en slaat de GIF op met behoud van de timing en het aantal herhalingen."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Kan ik de snelheid van de animatie wijzigen?",
-      "a": "Nee. Elk frame dat de Afbeelding-app schrijft duurt 100 ms, dus tien frames spelen in één seconde af, ongeacht de timing van de GIF die je opende."
+      "a": "Ja. Onder elk frame in de strook staat de vertraging in ms. **Vertraging instellen** geeft de geselecteerde frames in één keer dezelfde vertraging. De **Snelheid** van het voorbeeld (0,5×, 1× of 2×) verandert alleen hoe snel het voorbeeld afspeelt tijdens het bewerken. Het bestand behoudt de ingestelde vertragingen."
     }
   ]
 }

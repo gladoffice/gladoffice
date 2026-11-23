@@ -76,7 +76,7 @@ test('a blank design starts from Home', async ({ page }, testInfo) => {
 })
 
 test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   await editor(page, 'slides')
   const saved = await saveDownload(page, testInfo, 'deck.glad')
   expect(saved.download.suggestedFilename()).toBe('Untitled presentation.glad')
@@ -84,7 +84,7 @@ test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo
 
 test('a .glad file reopens in the editor its kind names', async ({ page }, testInfo) => {
   for (const [button, kind, name] of [
-    ['New Slides', 'slides', 'Talk.glad'],
+    ['New presentation', 'slides', 'Talk.glad'],
     ['New Design', 'design', 'Poster.glad'],
   ] as const) {
     await page.getByRole('link', { name: button, exact: true }).click()

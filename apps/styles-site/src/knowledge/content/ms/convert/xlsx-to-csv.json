@@ -57,7 +57,7 @@
     {
       "h2": "Eksport CSV atau Simpan Sebagai",
       "paragraphs": [
-        "Fail › Eksport CSV… menulis salinan dan membiarkan `.xlsx` terbuka supaya anda boleh terus menyunting buku kerja. Ia tidak bertanya tentang formula yang hilang terlebih dahulu kerana item menu sudah menyatakan CSV.",
+        "Fail › Eksport CSV… menghasilkan salinan dan membiarkan `.xlsx` terbuka supaya anda boleh terus menyunting buku kerja. Ia tidak bertanya dahulu tentang kehilangan formula kerana nama pilihan menu sudah menyatakan CSV. Fail › Simpan Sebagai… dengan CSV dalam **Simpan sebagai jenis** menghasilkan fail yang sama, tetapi bertanya dahulu. Buku kerja masih terbuka pada tab itu.",
         "Fail yang anda buka sebagai `.csv` berbeza: Simpan menulis CSV semula, dan aplikasi memberi amaran apabila buku kerja mengandungi lebih daripada nilai. Lihat [CSV kepada XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Ia sepatutnya kelihatan seperti pada skrin kerana eksport menulis teks yang dipaparkan. Nilai `1,234.50` ditulis sebagai `\"1,234.50\"`. Tetapkan format nombor biasa dahulu jika program lain memerlukan nombor mentah."
     },
     {
-      "q": "Mengapa Eksport CSV belum tersedia pada buku kerja besar?",
-      "a": "Buku kerja besar memuatkan baris di latar belakang. Eksport menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+      "q": "Mengapakah Eksport CSV mengambil masa untuk buku kerja yang besar?",
+      "a": "Eksport memerlukan setiap baris. Jika anda memilihnya ketika baki buku kerja masih dimuatkan, bar status memaklumkannya. Eksport bermula secara automatik selepas pemuatan selesai."
+    },
+    {
+      "q": "Helaian manakah yang ditulis oleh penukaran kelompok?",
+      "a": "Satu helaian bagi setiap buku kerja: helaian yang aktif apabila fail dibuka. Penukaran kelompok menyimpannya sebagai CSV tanpa dialog tentang kehilangan formula."
     }
   ],
   "related": [

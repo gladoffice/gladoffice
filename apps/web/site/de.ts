@@ -19,15 +19,16 @@ export default {
   // About
   aboutTitle: 'Über {brand}',
   aboutDescription:
-    'GladOffice ist eine kostenlose Office-Suite, die ohne Konto in Ihrem Browser läuft. Ihre Dateien bleiben auf Ihrem Gerät.',
-  aboutIntro: '{brand} ist eine kostenlose Office-Suite, die in Ihrem Browser läuft.',
+    'GladOffice ist eine kostenlose, quelloffene Office-Suite für Browser und Desktop. Kein Konto nötig, kein Tracking. Ihre Dateien bleiben auf Ihrem Gerät.',
+  aboutIntro: '{brand} ist eine kostenlose, quelloffene Office-Suite für Browser und Desktop.',
   aboutApps:
-    'Sie bietet Dokumente, Tabellen, Präsentationen, PDF, Design, Website- und App-Entwürfe sowie Code und Text.',
-  aboutNoAccount: 'Kein Konto nötig.',
+    'Sie können Dokumente, Tabellen, Präsentationen, PDFs, Designs, Entwürfe für Websites und Apps, Videos, Bilder, Vektorgrafiken, Musik, Audio, Code und Text bearbeiten.',
+  aboutNoAccount: 'Kein Konto erforderlich, kein Tracking.',
   aboutOffline: 'Funktioniert offline.',
   aboutLocal: 'Ihre Dateien bleiben auf Ihrem Gerät.',
   aboutFormats: 'Öffnet und speichert Word-, Excel-, PowerPoint- und PDF-Dateien.',
-  aboutAi: 'Optionale KI mit Ihrem eigenen Anbieter.',
+  aboutAi:
+    'KI ist optional und nutzt Ihren eigenen Anbieter. Texterkennung, Hintergrundentfernung, Objektentfernung und Sprachausgabe laufen auf Ihrem Gerät.',
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Quellcode, Lizenzen und Nutzungsrechte: {licenses}.',
@@ -63,6 +64,8 @@ export default {
   picturesHeading: 'Bilder',
   picturesText:
     'Die Bilder von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt und unter CC0 1.0 Universal der Gemeinfreiheit gewidmet.',
+  illustrationsText:
+    'Einige der Figuren in der SVG-Asset-Bibliothek sind Zeichnungen aus vier Sets, die unter CC0 1.0 der Gemeinfreiheit gewidmet wurden. Es handelt sich um Humaaans und Open Peeps von Pablo Stanley sowie Toon Characters 1 und Shape Characters von Kenney. Vielen Dank an die Urheber. Die Zeichnungen wurden für GladOffice neu in Einzelteile zerlegt und mit einem Animationsskelett versehen. Die Figuren aus Open Peeps wurden mit der offiziellen Farbpalette dieses Sets koloriert. Die Quelle jeder Zeichnung ist in {assets} aufgeführt.',
   iconsHeading: 'Symbole',
   iconLibrariesText:
     'Die Symbole stammen aus Symbolbibliotheken von Drittanbietern: Phosphor Icons, Octicons und Fluent UI System Icons unter der MIT-Lizenz sowie Lucide unter der ISC-Lizenz. Die vollständigen Lizenzen finden Sie in {notices}.',
@@ -90,12 +93,14 @@ export default {
     'GenOffice von Mainfunc, Inc. (Genspark), Apache-2.0 (der Dokumenteditor und die Engines zum Lesen, Schreiben und Konvertieren von .docx-, .xlsx- und .pptx-Dateien);',
   builtOnDocs: 'Tiptap und ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc und Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract und QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract und QuickJS (für PDF; Tesseract erkennt auch Text in Bildern);',
   builtOnCode: 'CodeMirror, marked, KaTeX und Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow und tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz und Mediabunny (Layout, Schriftarten und Video);',
   builtOn3d: 'three.js (3D-Modelle und 3D-Szenen);',
-  builtOnPictures: 'ONNX Runtime und U²-Net (Entfernen von Bildhintergründen);',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (zum Entfernen von Bildhintergründen) und MI-GAN (zum Entfernen von Objekten und Bildfehlern; trainiert mit dem Datensatz Places2, den seine Autoren für akademische Forschung und Lehre anbieten);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba und pypinyin (Offline-Sprachsynthese; die Trainingsdaten der chinesischen Kokoro-Stimmen wurden von LongMaoData lizenziert);',
   enginesText:
@@ -146,32 +151,32 @@ export default {
   noneTracking: 'Keine Werbung und kein Tracking durch Social-Media-Plugins.',
   noneAccounts: 'Keine Konten.',
   noneCookies:
-    'Keine Cookies oder ähnlichen Daten, die an einen Server gesendet werden. Was GladOffice in Ihrem Browser speichert (Einstellungen wie Sprache und Design, zuletzt verwendete Dateien, Wiederherstellungskopien), dient allein dem Betrieb der App: Es bleibt in Ihrem Browser, wird nie zwischen Geräten synchronisiert und wird gelöscht, wenn Sie die Browserdaten für diese Website löschen. Die Website selbst ist statisch; die App läuft lokal in Ihrem Browser.',
+    'Es werden keine Cookies oder vergleichbaren Daten an einen Server gesendet. Was GladOffice in Ihrem Browser speichert, dient ausschließlich dem Betrieb der App: Ihre Einstellungen (etwa Sprache, Design und der von Ihnen für Kommentare angegebene Name), die Liste zuletzt verwendeter Dateien und Wiederherstellungskopien. Diese Daten bleiben in Ihrem Browser, werden nie zwischen Geräten synchronisiert und werden gelöscht, wenn Sie die Browserdaten dieser Website löschen. In den Einstellungen können Sie Ihre Einstellungen in eine Datei exportieren, auf Wunsch zusammen mit den im Browser gespeicherten Dokumenten, und sie wieder importieren. Die Datei bleibt an dem von Ihnen gewählten Speicherort. Schlüssel für KI-Anbieter werden nie exportiert. Die Website selbst ist statisch; die App läuft lokal in Ihrem Browser.',
   noneFonts:
     'Keine externen Schriftarten. Alle Schriftarten werden auf unserer eigenen Domain bereitgestellt; wir nutzen weder Google Fonts noch andere Schriftdienste.',
   noneResources:
     'Keine externen Ressourcen. Vorlagen und andere Dateien werden auf unserer eigenen Domain bereitgestellt; wir laden oder betten keine Inhalte anderer Websites ein.',
   documentsHeading: 'Ihre Dokumente',
   documentsText:
-    'Die Dokumente, die Sie öffnen, erstellen und bearbeiten, verlassen Ihr Gerät nie. Die Liste der zuletzt verwendeten Dateien und die Wiederherstellungskopien zum Schutz nicht gespeicherter Arbeit liegen im Browserspeicher (IndexedDB). Der Offline-Cache enthält nur die App, Vorlagen und Schriftarten, niemals Ihre Dokumente.',
+    'Dokumente, die Sie öffnen, erstellen oder bearbeiten, verlassen Ihr Gerät nicht. Die Liste zuletzt verwendeter Dateien und die Wiederherstellungskopien, die ungespeicherte Änderungen schützen, liegen im Browserspeicher (IndexedDB). Der Offline-Cache enthält ausschließlich die App und die Dateien, die sie von unseren eigenen Websites herunterlädt: Vorlagen, Bilder, Musik und Schriften sowie nach deren erster Nutzung den Konverter, Texterkennungsdaten, KI-Modelle und Stimmen. Ihre Dokumente werden dort nie gespeichert.',
   aiHeading: 'KI',
   aiText:
-    'KI ist standardmäßig deaktiviert. Erst wenn Sie Ihren eigenen KI-Anbieter einrichten und auf Senden klicken, werden Inhalte direkt aus Ihrem Browser an diesen Anbieter gesendet; dabei gilt dessen Datenschutzerklärung. Keiner unserer Server ist zwischengeschaltet, und Ihre Schlüssel bleiben auf Ihrem Gerät.',
+    'KI ist standardmäßig ausgeschaltet. Erst wenn Sie Ihren eigenen KI-Anbieter eingerichtet haben und auf „Senden“ klicken, werden Inhalte direkt aus Ihrem Browser an diesen Anbieter übermittelt. Dabei gilt dessen Datenschutzerklärung. Es ist kein Server von uns zwischengeschaltet, und Ihre Schlüssel bleiben auf Ihrem Gerät. Texterkennung, Hintergrundentfernung, Objektentfernung mit KI und Sprachausgabe brauchen keinen Anbieter. Sie laufen auf Ihrem Gerät; die Modelle und Daten werden bei der ersten Nutzung von unserer eigenen Website heruntergeladen. Die verarbeiteten Inhalte bleiben auf Ihrem Gerät.',
   externalHeading: 'Externe Inhalte in Dokumenten',
   externalText:
-    'Bilder, die ein Dokument von anderen Websites verlinkt, werden nicht geladen: GladOffice zeigt stattdessen einen Platzhalter oder Link an. Beim Öffnen eines Dokuments wird daher nie eine andere Website kontaktiert.',
+    'Bilder, die in einem Dokument von anderen Websites verlinkt sind, werden nicht geladen. Stattdessen zeigt GladOffice einen Platzhalter oder Link an, sodass beim Öffnen eines Dokuments nie eine andere Website kontaktiert wird. Inhalte wie Videos oder Karten, die Sie selbst in Design, Website & App und Slides einbetten, werden erst dann von der jeweiligen Website geladen, wenn Sie auf „Vorschau“ klicken. Eine von Ihnen exportierte Website lädt sie wie üblich. Wenn Sie ein Dokument mit Zeitstempel signieren, wird nur ein Fingerabdruck der Signatur an den von Ihnen angegebenen Zeitstempelserver gesendet.',
   logsHeading: 'Serverprotokolle',
   logsText:
     'Die Website besteht aus statischen Seiten, die bei Cloudflare gehostet werden; wir betreiben keinen eigenen Server und führen keine Zugriffsprotokolle. Um Seiten bereitzustellen und Angriffe abzuwehren, verarbeitet Cloudflare technische Angaben zu jedem Besuch (etwa IP-Adresse und Browserinformationen sowie bei Bedarf ein Sicherheitscookie) gemäß {cloudflarePolicy}, außerhalb unserer Kontrolle. Wir haben sämtliche optionalen Statistikfunktionen von Cloudflare deaktiviert (etwa Web Analytics und Browser-Performance-Auswertungen), und unsere Seiten enthalten keinerlei Analyseskripte; das Dashboard zeigt nur die in der Plattform integrierten Gesamtsummen, niemals einzelne Besucher.',
   cloudflarePolicy: 'seiner eigenen Datenschutzerklärung',
   logsOtherSites:
-    'Unsere anderen Websites unter gladoffice.com (Vorlagen-Websites, tmpl…; Schrift-Websites, font…; Bilder-Websites, img…) und die Dateien des Dokumentkonverters werden auf dieselbe Weise gehostet.',
+    'Unsere anderen Websites unter gladoffice.com (Vorlagen: tmpl…; Schriften: font…; Bilder: img…; Bilder der Stil-Website: thumb… und preview…; Paketquelle der Desktop-App: apt…) und die Dateien des Dokumentkonverters werden auf dieselbe Weise gehostet.',
   extensionHeading: 'Browsererweiterung und KI-Tools auf Ihrem Computer',
   extensionText:
     'Die GladOffice-Browsererweiterung ist optional. Sie läuft nur auf gladoffice.com, verlangt nur eine Berechtigung (mit einem Programm auf Ihrem Computer zu kommunizieren), erfasst nichts und sendet nichts ins Internet. Sie übermittelt lediglich Nachrichten zwischen der GladOffice-Seite und dem GladOffice-Kommandozeilentool auf Ihrem Computer. Darüber kann ein KI-Tool, das Sie selbst ausführen, die auf der Seite geöffneten Dokumente lesen und bearbeiten. Ohne Ihre Erlaubnis auf der Seite wird keine Verbindung hergestellt; solange ein Tool verbunden ist, zeigt die Seite dies an, und Sie können die Verbindung jederzeit trennen. Die Desktop-App akzeptiert dieselben Verbindungen, ausschließlich von Ihrem eigenen Computer. Was ein solches Tool an seinen KI-Anbieter weitergibt, hängt von diesem Tool und diesem Anbieter ab.',
   desktopHeading: 'Desktop- und mobile Apps, Kommandozeile',
   desktopText:
-    'Die Desktop- und mobilen Apps sowie das Kommandozeilentool erfassen nichts. In den Apps funktioniert KI wie oben beschrieben; die Anfragen gehen jedoch von der App statt vom Browser aus, und Schlüssel, die Sie speichern möchten, werden im sicheren Speicher des Systems abgelegt. Das Kommandozeilentool stellt selbst keine Netzwerkanfragen.',
+    'Die Desktop- und Mobil-Apps sowie das Befehlszeilenwerkzeug erfassen keine Daten. In den Apps funktioniert KI wie oben beschrieben, mit zwei Unterschieden: Anfragen gehen von der App statt von einem Browser aus; Schlüssel, die Sie speichern möchten, werden im sicheren Speicher des Systems abgelegt. Die Desktop-App sucht etwa einmal täglich auf GitHub, wo ihre Versionen veröffentlicht werden, nach einer neuen Version. Sie übermittelt dabei außer ihrer Versionsnummer keine Kennung. Unter „Updates und Speicher“ können Sie festlegen, dass Sie vorher benachrichtigt werden oder dass überhaupt nicht nach Updates gesucht wird. Das Befehlszeilenwerkzeug sendet von sich aus keine Netzwerkanfragen.',
   changesHeading: 'Änderungen',
   changesText: 'Wenn sich diese Seite ändert, aktualisieren wir das Datum am Ende.',
   questionsHeading: 'Anregungen und Fragen',

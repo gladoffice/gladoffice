@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
 import { CELL_STYLE_PRESETS } from './cell-styles'
+import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import {
   columnIndex,
   columnLabel,
@@ -303,6 +304,20 @@ const editChartSchema = z.object({
       value: z.string().max(255).nullable().optional(),
     })
     .optional(),
+  /** value-axis bounds and major unit (axis-based charts); null resets one to automatic */
+  valueAxis: z
+    .object({
+      min: z.number().finite().nullable().optional(),
+      max: z.number().finite().nullable().optional(),
+      majorUnit: z.number().finite().positive().nullable().optional(),
+    })
+    .optional(),
+  /** series index ("0"-based, as string) → the value axis it plots on */
+  seriesAxis: z
+    .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
+    .optional(),
+  /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
+  trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
   /** rename a series and/or repoint its data at new single-row/column ranges */
   seriesData: z
     .array(
@@ -659,7 +674,19 @@ const cfFormatSchema = z
     message: 'The rule format must set at least one property.',
   })
 
-export const cfRuleSchema = z.discriminatedUnion('kind', [
+export /** A color-scale, data-bar or icon threshold (docs/spec/sheets-agent.md, Icon sets and thresholds). */
+const cfThresholdSchema = z.object({
+  type: z.enum(['min', 'max', 'num', 'percent', 'percentile', 'formula']),
+  /** num: a number; percent and percentile: 0-100; formula: "=…"; none for min and max */
+  value: z.union([z.number().finite(), z.string().max(8192)]).optional(),
+})
+
+const cfIconThresholdSchema = cfThresholdSchema.extend({
+  /** false: the icon starts above the value instead of at it */
+  gte: z.boolean().optional(),
+})
+
+const cfRuleSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('number'),
     operator: z.enum([
@@ -712,10 +739,28 @@ export const cfRuleSchema = z.discriminatedUnion('kind', [
     minColor: hexColorSchema,
     midColor: hexColorSchema.optional(),
     maxColor: hexColorSchema,
+    /** default {type: "min"} */
+    min: cfThresholdSchema.optional(),
+    /** with midColor; default {type: "percentile", value: 50} */
+    mid: cfThresholdSchema.optional(),
+    /** default {type: "max"} */
+    max: cfThresholdSchema.optional(),
   }),
   z.object({
     kind: z.literal('dataBar'),
     color: hexColorSchema.optional(),
+    min: cfThresholdSchema.optional(),
+    max: cfThresholdSchema.optional(),
+  }),
+  z.object({
+    kind: z.literal('iconSet'),
+    icons: z.enum(OOXML_ICON_SET_NAMES),
+    /** one per icon above the lowest, ascending; default an even percent split */
+    thresholds: z.array(cfIconThresholdSchema).max(4).optional(),
+    /** reverses the icon order */
+    reverse: z.boolean().optional(),
+    /** false shows the icons only */
+    showValue: z.boolean().optional(),
   }),
 ])
 
@@ -1100,7 +1145,7 @@ const groupRowsSchema = z
     sheetId: z.string().min(1),
     /** 1-based first row of the span */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(100_000),
+    count: z.number().int().min(1).max(100_000).describe('number of rows, 1-100000'),
     /** default "group" */
     action: outlineActionSchema.optional(),
   })
@@ -1110,7 +1155,7 @@ const groupColsSchema = z.object({
   op: z.literal('group_cols'),
   sheetId: z.string().min(1),
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(16_384),
+  count: z.number().int().min(1).max(16_384).describe('number of columns, 1-16384'),
   action: outlineActionSchema.optional(),
 })
 
@@ -2284,11 +2329,32 @@ export function expandToPrimitiveOps(
         operation.axisTitles === undefined &&
         operation.dataLabels === undefined &&
         operation.grouping === undefined &&
+        operation.valueAxis === undefined &&
+        (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
+        (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
         (!operation.seriesData || operation.seriesData.length === 0)
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / seriesData.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
         )
+      }
+      const bounds = operation.valueAxis
+      if (
+        bounds &&
+        bounds.min === undefined &&
+        bounds.max === undefined &&
+        bounds.majorUnit === undefined
+      ) {
+        throw new Error(
+          'edit_chart valueAxis needs min, max or majorUnit (null resets one to automatic).',
+        )
+      }
+      if (
+        typeof bounds?.min === 'number' &&
+        typeof bounds.max === 'number' &&
+        bounds.min >= bounds.max
+      ) {
+        throw new Error('edit_chart valueAxis needs min below max.')
       }
       for (const entry of operation.seriesData ?? []) {
         if (
@@ -2309,6 +2375,8 @@ export function expandToPrimitiveOps(
       ) {
         throw new Error(`add_conditional_format with operator "${rule.operator}" needs value2.`)
       }
+      const problem = cfScaleProblem(rule)
+      if (problem) throw new Error(`add_conditional_format ${rule.kind}: ${problem}.`)
       expanded.push(operation)
     } else if (operation.op === 'set_data_validation') {
       const rule = operation.validation
@@ -2470,6 +2538,26 @@ export function layoutOpLabel(op: LayoutOperation): string {
           op.axisTitles.value === null
             ? 'clear value-axis title'
             : `value axis "${op.axisTitles.value}"`,
+        )
+      }
+      if (op.valueAxis !== undefined) {
+        const bound = (value: number | null | undefined) =>
+          value === undefined ? undefined : value === null ? 'auto' : String(value)
+        const min = bound(op.valueAxis.min)
+        const max = bound(op.valueAxis.max)
+        const unit = bound(op.valueAxis.majorUnit)
+        parts.push(
+          `value axis ${[min === undefined ? '' : `min ${min}`, max === undefined ? '' : `max ${max}`, unit === undefined ? '' : `major unit ${unit}`].filter(Boolean).join(', ')}`,
+        )
+      }
+      for (const [index, axis] of Object.entries(op.seriesAxis ?? {})) {
+        parts.push(`series ${index} on the ${axis} axis`)
+      }
+      for (const [index, kind] of Object.entries(op.trendlines ?? {})) {
+        parts.push(
+          kind === 'none'
+            ? `remove series ${index} trendline`
+            : `series ${index} ${kind} trendline`,
         )
       }
       for (const entry of op.seriesData ?? []) {
@@ -2646,7 +2734,33 @@ function cfRuleLabel(rule: CfRule): string {
       return `color scale ${rule.minColor} → ${rule.maxColor}`
     case 'dataBar':
       return `data bar${rule.color ? ` ${rule.color}` : ''}`
+    case 'iconSet':
+      return `icon set ${rule.icons}`
   }
+}
+
+/// Threshold checks the schema cannot express: types per slot, value ranges, icon counts.
+function cfScaleProblem(rule: CfRule): string | null {
+  const slots: [CfThreshold | undefined, 'min' | 'mid' | 'max' | 'icon', string][] = []
+  if (rule.kind === 'colorScale') {
+    if (rule.mid !== undefined && rule.midColor === undefined) return 'mid needs midColor'
+    slots.push([rule.min, 'min', 'min'], [rule.mid, 'mid', 'mid'], [rule.max, 'max', 'max'])
+  } else if (rule.kind === 'dataBar') {
+    slots.push([rule.min, 'min', 'min'], [rule.max, 'max', 'max'])
+  } else if (rule.kind === 'iconSet') {
+    const expected = iconCount(rule.icons) - 1
+    if (rule.thresholds !== undefined && rule.thresholds.length !== expected) {
+      return `${rule.icons} needs ${expected} thresholds (one per icon above the lowest)`
+    }
+    rule.thresholds?.forEach((threshold, index) => {
+      slots.push([threshold, 'icon', `thresholds[${index}]`])
+    })
+  }
+  for (const [threshold, slot, label] of slots) {
+    const problem = threshold === undefined ? null : cfThresholdProblem(threshold, slot)
+    if (problem) return `${label}: ${problem}`
+  }
+  return null
 }
 
 function dvRuleLabel(rule: DvRule): string {
@@ -2701,4 +2815,43 @@ export function structuralOpLabel(op: StructuralOperation): string {
     case 'subtotal':
       return `Subtotal ${op.range}: ${op.function} of ${op.columns.join(', ')} at each change in ${op.groupBy}`
   }
+}
+
+export type CfValueType = 'min' | 'max' | 'num' | 'percent' | 'percentile' | 'formula'
+
+/// A threshold: `min`/`max` take the data's extremes; `num` a number; `percent` and
+/// `percentile` 0-100; `formula` a formula starting with `=`.
+export interface CfThreshold {
+  readonly type: CfValueType
+  readonly value?: number | string | undefined
+}
+
+/// Icons in a set: the leading digit of its OOXML name (3Arrows, 4Rating, 5Quarters).
+export function iconCount(iconSet: string): number {
+  return Number(/^\d/.exec(iconSet)?.[0] ?? 3)
+}
+
+/// Why a threshold cannot stand in its slot, or null. `slot` is where it sits: min accepts
+/// `min`, max accepts `max`, neither is valid in the middle or in an icon set.
+export function cfThresholdProblem(
+  threshold: CfThreshold,
+  slot: 'min' | 'mid' | 'max' | 'icon',
+): string | null {
+  const { type, value } = threshold
+  if (type === 'min' || type === 'max') {
+    if (slot !== type) return `type "${type}" only fits the ${type} threshold`
+    return value === undefined ? null : `type "${type}" takes no value`
+  }
+  if (type === 'formula') {
+    return typeof value === 'string' && value.startsWith('=')
+      ? null
+      : 'type "formula" needs value: a formula starting with ='
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return `type "${type}" needs a numeric value`
+  }
+  if ((type === 'percent' || type === 'percentile') && (value < 0 || value > 100)) {
+    return `type "${type}" needs a value from 0 to 100`
+  }
+  return null
 }

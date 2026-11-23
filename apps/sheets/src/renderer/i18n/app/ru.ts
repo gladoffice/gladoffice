@@ -1279,4 +1279,5 @@ export const ru = {
   appPicture: 'Изображение',
   appClipboardAccess: 'Разрешите GladOffice доступ к буферу обмена.',
   appAdvancedOptions: 'Дополнительные параметры',
+  appKeyboardShortcuts: 'Сочетания клавиш',
 } satisfies Record<keyof typeof zh, string>

@@ -1,6 +1,6 @@
 {
   "title": "Ubah MP4 ke MP3 gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ambil suara dari video MP4 dan simpan sebagai MP3 di perangkat Anda. Pangkas dahulu jika mau. Stereo 192 kbit/s. Gratis, tanpa unggahan atau akun.",
+  "description": "Ambil audio dari video MP4 dan simpan sebagai MP3 pada 96–320 kbit/s di perangkat Anda. Pangkas dulu jika perlu. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah MP4 ke MP3",
   "lead": "Simpan suara video, rekaman pembicaraan, atau klip sebagai MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai, lalu pilih **Audio MP3 (.mp3)** di Simpan sebagai jenis. Di dialog **Simpan sebagai MP3**, pilih **Laju bit** dari 96 hingga 320 kbit/s (awalnya 192), tekan **Simpan**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Gambar tidak disertakan: MP3 hanya memuat suara."
     },
     {
-      "text": "MP3 dienkode pada 192 kbit/s konstan. Suara dalam video sudah terkompresi, sehingga kompresi kedua ini menghilangkan sedikit lagi."
+      "text": "MP3 dikodekan pada laju bit konstan pilihan Anda. Audio dalam video sudah dikompresi, sehingga kompresi kedua ini sedikit mengurangi detailnya."
     },
     {
       "text": "Suara surround hanya mempertahankan dua kanal pertama, depan kiri dan kanan. Ujaran di kanal tengah film 5.1 hilang."

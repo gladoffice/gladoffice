@@ -2,7 +2,7 @@
   "title": "Word-DOC gratis naar PDF omzetten, zonder upload | GladOffice",
   "description": "Maak in je browser een PDF van een oud Word 97-2003-.doc-bestand. Selecteerbare tekst, paginagrootten en kopteksten behouden. Gratis, zonder upload of account.",
   "h1": "DOC naar PDF omzetten",
-  "lead": "Maak van een oud Word 97-2003-document een PDF die overal opent. De DOC wordt gelezen en de PDF geschreven binnen je browser.",
+  "lead": "Zet een oud Word 97-2003-document om naar een PDF die overal kan worden geopend.",
   "app": "doc",
   "why": {
     "h2": "Waarom DOC naar PDF omzetten",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Web- en e-maillinks, die aanklikbaar blijven."
+    },
+    {
+      "text": "Koppen worden bladwijzers, zodat je een oud, lang rapport of een oude, lange handleiding per sectie kunt lezen."
     }
   ],
   "changes": [

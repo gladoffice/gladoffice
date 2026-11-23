@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -33,7 +33,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -47,17 +48,13 @@
     },
     {
       "text": "Edits you make in the Image app before saving, such as a crop or added text.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers"]
     }
   ],
   "changes": [
     {
       "text": "Transparent areas become white, because JPEG has no transparency. A design on a clear background gets a white one.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (JPEG on white)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (JPEG on white)"]
     },
     {
       "text": "All layers are flattened into one lossy JPEG image, at the quality you choose.",
@@ -71,15 +68,11 @@
     },
     {
       "text": "Layer effects (drop shadows, strokes, glows) are not kept.",
-      "src": [
-        "packages/image-editor/src/formats/psd.ts (effects are not kept)"
-      ]
+      "src": ["packages/image-editor/src/formats/psd.ts (effects are not kept)"]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",
-      "src": [
-        "packages/image-editor/src/formats/psd.ts bytes"
-      ]
+      "src": ["packages/image-editor/src/formats/psd.ts bytes"]
     },
     {
       "text": "Large documents are scaled down to 4096 pixels on the longer side.",

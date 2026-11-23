@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Come inserisco tutti i fogli di una cartella di lavoro in un PDF?",
-      "a": "Esporta ogni foglio con File › Esporta PDF…, poi unisci i file con Combina nell'[app PDF](apps/pdf). L'app PDF può anche accettare direttamente file `.xlsx` e convertirli nello stesso modo."
+      "a": "Esporta ogni foglio con File › Esporta PDF…, poi unisci i file nell’[app PDF](apps/pdf) con Home › Crea › Combina file. L’app PDF accetta anche i file `.xlsx` direttamente e li converte allo stesso modo."
     },
     {
       "q": "Quale formato carta usa il PDF?",

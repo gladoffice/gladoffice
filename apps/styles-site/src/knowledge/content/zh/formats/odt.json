@@ -30,7 +30,7 @@
     {
       "h2": "什么是ODT文件",
       "paragraphs": [
-        "OpenDocument是一组开放办公格式：ODT用于文本，[ODS](formats/ods)用于电子表格，[ODP](formats/odp)用于幻灯片。格式由OASIS发布，并成为ISO标准，任何人都可无需许可实现它。",
+        "OpenDocument是一组开放办公格式：ODT用于文本，[ODS](formats/ods)用于电子表格，[ODP](formats/odp)用于演示文稿。格式由OASIS发布，并成为ISO标准，任何人都可无需许可实现它。",
         "LibreOffice和Apache OpenOffice默认以ODT保存文本文档。Microsoft Word也能打开和保存，但跨程序时部分格式可能变化。"
       ]
     },

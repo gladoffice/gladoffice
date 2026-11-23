@@ -19,7 +19,7 @@
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+      "text": "Wählen Sie Datei › Speichern unter und unter „Dateityp“ **MP3-Audio (.mp3)**. Wählen Sie im Dialog **Als MP3 speichern** eine **Bitrate** von 96 bis 320 kbit/s (Vorgabe: 192) und klicken Sie auf **Speichern**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Der Ton wird dekodiert und erneut mit 192 kbit/s als MP3 kodiert: ein zweiter verlustbehafteter Schritt."
+      "text": "Der Ton wird decodiert und mit der gewählten Bitrate als MP3 neu codiert. Das ist ein zweiter verlustbehafteter Schritt."
     },
     {
       "text": "Eine Mono-Sprachnachricht wird zu einer Stereo-MP3 mit demselben Ton auf beiden Kanälen."
     },
     {
-      "text": "Sprachnachrichten werden häufig mit niedriger Bitrate kodiert. Daher ist die MP3 mit 192 kbit/s meist um ein Mehrfaches größer als die `.opus`-Datei."
+      "text": "Sprachnachrichten werden oft mit niedriger Bitrate codiert. Das MP3 ist daher selbst bei 96 kbit/s meist um ein Mehrfaches größer als die `.opus`-Datei."
     },
     {
       "text": "Tags im Header `OpusTags` werden nicht übernommen."

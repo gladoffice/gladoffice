@@ -20,7 +20,11 @@ export const ASSET_LIMITS = {
   templateBytes: 1_500_000,
   /** a data URL in a picture source this long or longer must be a shipped picture */
   embeddedChars: 8192,
+  /** a template's sound file (template-semantics.md, Sound file): about 60 s of LAME V2 */
+  soundBytes: 1_500_000,
 }
+/** a template's sound file, beside the pictures in assets/img (template-semantics.md, Sound file) */
+export const SOUND_NAME_RE = /^[a-z0-9][a-z0-9-]*\.mp3$/
 const KINDS = new Set(['photo', 'illustration', 'texture', 'pattern', 'graphic'])
 const METHODS = new Set(['native', 'api', 'code', 'cutout', 'extracted'])
 
@@ -185,4 +189,22 @@ function cutoutProblems(name, meta, manifest) {
   )
     errors.push(`asset "${name}": cutoutBox {x, y, width, height} required for a cut-out`)
   return errors
+}
+
+/**
+ * Problems of the template sound file `name` (template-semantics.md, Sound file): a slug
+ * ending .mp3 and, when `assets` holds the pictures folder, there, at most
+ * `ASSET_LIMITS.soundBytes`, starting with an ID3 tag or an MPEG audio frame.
+ */
+export function soundFileProblems(name, assets) {
+  if (!SOUND_NAME_RE.test(name)) return [`a sound file named as a slug ending .mp3 ("${name}")`]
+  if (!assets?.files) return []
+  const file = assets.files.get(name)
+  if (!file) return [`its sound file in assets/img (missing ${name})`]
+  if (file.bytes > ASSET_LIMITS.soundBytes)
+    return [`a sound file of at most ${ASSET_LIMITS.soundBytes} bytes (${name}: ${file.bytes} bytes)`]
+  const head = readFileSync(file.path).subarray(0, 3)
+  const mp3 =
+    head.toString('latin1') === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0)
+  return mp3 ? [] : [`an MP3 sound file (${name} is not one)`]
 }

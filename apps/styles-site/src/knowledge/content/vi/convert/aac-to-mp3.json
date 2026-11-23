@@ -1,6 +1,6 @@
 {
   "title": "Đổi AAC sang MP3 miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi luồng âm thanh .aac thô sang MP3 stereo 192 kbit/s ngay trên thiết bị. Miễn phí, không tải lên hay tài khoản. Những thay đổi và giải đáp.",
+  "description": "Chuyển luồng .aac thô thành MP3 ở 96–320 kbit/s trên thiết bị. Miễn phí, không tải lên, không cần tài khoản. Xem thay đổi và câu hỏi thường gặp.",
   "h1": "Đổi AAC sang MP3",
   "lead": "Chuyển tệp `.aac` không có vỏ chứa từ máy ghi, luồng phát hoặc công cụ video thành MP3 phát được trên mọi thiết bị.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng MP3",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp. Trong hộp thoại **Lưu thành MP3**, chọn **Tốc độ bit** từ 96 đến 320 kbit/s (mặc định 192) rồi bấm **Lưu**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "AAC được giải mã và mã hóa lại thành MP3 ở 192 kbit/s: thêm một bước mất dữ liệu."
+      "text": "AAC được giải mã rồi mã hóa lại thành MP3 ở tốc độ bit bạn chọn. Đây là lần nén mất dữ liệu thứ hai."
     },
     {
       "text": "MP3 có tần số 32, 44.1 hoặc 48 kHz; tần số khác được lấy mẫu lại thành 48 kHz."

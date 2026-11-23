@@ -41,7 +41,7 @@
       "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : vérifiez graphiques et mises en forme particulières après l’enregistrement."
     },
     {
-      "text": "Si le convertisseur ne peut pas fonctionner, le fichier s’ouvre comme nouveau `.xlsx` avec seulement valeurs, formules et formats de date."
+      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre comme un nouveau `.xlsx` sans ses styles. Les formules sont transcrites dans la syntaxe Excel et les dates sont conservées. Pour une formule sans équivalent Excel, par exemple si elle utilise une fonction propre à LibreOffice, seule la valeur est conservée."
     }
   ],
   "sections": [

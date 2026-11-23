@@ -34,13 +34,14 @@ async function noPageScroll(page: Page) {
   ).toBeLessThanOrEqual(1)
 }
 
-test('Shell phone palette and About keep settings and dismissal reachable', async ({ page }) => {
-  await command(page, 'About GladOffice')
-  const about = page.locator('#about-dialog')
-  await inspectPhoneDialog(about)
-  for (const link of await about.getByRole('link').all()) await expectReachable(link)
-  await expect(about.locator('#about-version')).toContainText('1.0.0-alpha.1')
-  await dismissPhoneDialog(about, 'Close')
+test('Shell phone palette and Install keep settings and dismissal reachable', async ({ page }) => {
+  // the Install dialog carries the version since the About dialog went (shell.md, Version)
+  await command(page, 'Install GladOffice')
+  const install = page.locator('#install-dialog')
+  await inspectPhoneDialog(install)
+  await expectReachable(install.locator('#install-version'))
+  await expect(install.locator('#install-version')).toContainText('1.0.0-alpha.1')
+  await dismissPhoneDialog(install, 'Close')
   await command(page, 'Switch to dark theme')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.keyboard.press('ControlOrMeta+k')
@@ -55,7 +56,9 @@ test('Shell phone palette and About keep settings and dismissal reachable', asyn
 })
 
 test('Shell phone AI settings apply and forget a custom provider', async ({ page }) => {
-  await clickReachable(page.locator('#ai-button'))
+  // AI settings is a row of the bar's Menu on a phone (shell.md, Header › Narrow bar)
+  await clickReachable(page.locator('#bar-menu-button'))
+  await clickReachable(page.locator('#bar-menu-list a[href="#/ai-settings"]'))
   const dialog = page.locator('#ai-dialog')
   await expect(dialog.locator('#provider')).toBeVisible()
   await dialog.locator('#provider').selectOption('custom')

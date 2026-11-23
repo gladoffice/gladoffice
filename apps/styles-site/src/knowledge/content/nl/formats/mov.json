@@ -37,8 +37,8 @@
     {
       "h2": "MOV in GladOffice",
       "paragraphs": [
-        "De [Video-app](apps/video) opent een MOV en speelt die af met de eigen speler van je browser. Of die afspeelt, hangt af van de codec: een MOV die je browser niet kan decoderen, toont \"Deze video kan niet in deze browser worden afgespeeld\".",
-        "Als die afspeelt, kun je opslaan als MP4, WebM of geanimeerde GIF. De hele video opslaan als MP4 kopieert beeld en geluid zonder opnieuw te coderen als MP4 de codecs kan bevatten, zoals bij H.264, H.265 en AAC."
+        "De [Video-app](apps/video) opent MOV en speelt het af in de videospeler van je browser. Of het afspeelt, hangt af van de codec. Bij een MOV die je browser niet kan decoderen, zie je ‘Deze video kan niet in deze browser worden afgespeeld’. Kan alleen het beeld niet worden gedecodeerd, zoals bij ProRes, dan speelt het geluid en meldt de app dat het beeld niet kan worden weergegeven.",
+        "Als de video afspeelt, kun je die opslaan als MP4, WebM of een geanimeerde GIF. Bij opslaan als MP4 vanaf het begin worden H.264-beeld en AAC-audio gekopieerd zonder hercodering. H.265- of ProRes-beeld wordt opnieuw gecodeerd als H.264."
       ]
     }
   ],

@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Mở thiết kế, xuất PNG, JPG, PDF, SVG, HTML, video và GIF động."
+      "text": "Mở thiết kế và xuất PNG, JPG, PDF, SVG, HTML, video và ảnh động GIF, APNG hoặc WebP."
     },
     {
       "app": "slides",

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, berserta saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih tempat simpanan. Fail › Simpan sahaja akan menulis BMP semula."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Kad **Pilihan JPEG** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 90, serta saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan. Jika anda hanya memilih Fail › Simpan, fail BMP ditulis semula."
     },
     {
       "title": "Pilih destinasi",

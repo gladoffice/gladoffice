@@ -13,6 +13,8 @@ document. The picture editor (`@gladoffice/image-editor`) uses the same dialog o
 - `.`: `openRemoveBackground({ src, lang, signal?, target? })` resolves with
   `{ dataUrl, pixels }` on Apply, or `null` on Cancel or abort.
 - `./colour`: `removeBackground`, `cornerColor` (pure pixel functions).
+- `./mask`: `resample`, `modelInput`, `subjectMask`, `feather` (pure plane work, no model;
+  `@gladoffice/living-photo` resamples with it).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
 - The model is served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
   shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
@@ -23,7 +25,12 @@ document. The picture editor (`@gladoffice/image-editor`) uses the same dialog o
 - `src/RemoveBackgroundDialog.svelte`: the dialog. `src/colour.ts`, `src/mask.ts`: pixel work.
 - `src/client.ts`, `src/worker.ts`, `src/protocol.ts`: the worker, its messages and the model's name.
 - `src/i18n.ts`, `src/locales/`: strings (English bundled). `tests/`: unit tests.
-- `assets/`: `u2netp_fp16.onnx` and its licences (recorded in `ASSET-MODIFICATIONS.md`).
+- `assets/`: `u2netp_fp16.onnx` and its licences; `assets/inpaint/`: the licence of the picture
+  editor's AI fill model (MI-GAN 512, fp16), whose file is the `inpaint` release pack in
+  `inpaint/` (not in git; `bun run assets:fetch`). Both recorded in `ASSET-MODIFICATIONS.md`.
+- `@gladoffice/cutout/folder`: the page's URLs of the models' folder (`cutout/<hash>/`) and the
+  runtime's (`ort/<hash>/`), and the AI fill model's name, shared by Remove Background and the
+  picture editor's AI fill (both open onnxruntime through `@gladoffice/heavy-files/ort`).
 
 ## Test
 

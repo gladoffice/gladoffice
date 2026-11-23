@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De ODP openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het bestand. De Office-converter zet het om naar PowerPoint XML voor de editor; de eerste keer wordt ongeveer 35 MB gedownload."
+      "text": "Druk op deze pagina op **Presentatie openen** en kies Bestand › Openen… om het bestand te selecteren. De documentconverter zet het om naar PowerPoint XML voor de editor. Bij het eerste gebruik wordt de converter gedownload, ongeveer 35 MB."
     },
     {
       "title": "Opslaan als PPTX",

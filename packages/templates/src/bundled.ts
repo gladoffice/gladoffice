@@ -24,7 +24,8 @@ for (const [path, load] of Object.entries(loaders)) {
 
 // Every shipped asset's bundled URL, loaded only for the pictures a template uses: an
 // eager glob made the first load import every one of the thousands of pictures
-const urls = import.meta.glob<string>('../assets/img/*.{webp,svg,png,jpg}', {
+// (and a video template's sound file, template-semantics.md, Sound file)
+const urls = import.meta.glob<string>('../assets/img/*.{webp,svg,png,jpg,mp3}', {
   query: '?url',
   import: 'default',
 })

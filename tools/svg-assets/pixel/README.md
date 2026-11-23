@@ -8,7 +8,7 @@ into the asset's SVG. Library integration (the `pixel` style in
 `docs/spec/svg-asset-library.md`, the checker, frame playback in the editors) waits for the
 owner's review of the pilot; until then this file is the format's specification.
 
-Node 20 or later, no dependencies, no network.
+Node 20 or later (`insert.mjs`: 22.18 or later), no dependencies, no network.
 
 ```bash
 node tools/svg-assets/pixel/build.mjs <file.px | folder>... [--out dir]          # .px → <id>.svg
@@ -17,6 +17,8 @@ node tools/svg-assets/pixel/preview.mjs <file.px | folder>... [--map m.pxmap]...
 node tools/svg-assets/pixel/seams.mjs <file.px | folder>... [--report r.md]       # tile seams across a set
 node tools/svg-assets/pixel/check-picture.mjs <file.png>... --scale k --palette id[,id] [--max-kb 400]
 node tools/svg-assets/pixel/compose.mjs <map.pxmap> <folder>... --out m.svg|m.png [--scale k] [--frame f] [--palette moss-4]
+node tools/svg-assets/pixel/insert.mjs <asset-id> [--scale 4] [--x n --y n] [--clip walk] [--flip] [--palette moss-4] [--prefix id] [--out el.json]
+node tools/svg-assets/pixel/insert.mjs <map.pxmap> <folder>... [--scale 4] [--x n --y n] [--frame f] [--palette moss-4] [--prefix id]
 node tools/svg-assets/pixel/editor.mjs <folder> [--port 4190]                    # the editor, served
 node tools/svg-assets/pixel/editor.mjs --standalone editor.html                  # the editor, one file
 node --test tools/svg-assets/pixel/tests/*.test.mjs
@@ -132,6 +134,18 @@ abbb
 An asset larger than a cell is drawn from its cell's top left corner, in row order.
 `compose.mjs` turns a map into one picture: an SVG in art pixels, or a PNG at a whole scale
 (nearest neighbour), at one frame and optionally in a four-shade palette.
+
+`insert.mjs` prints the native elements a template places (artboard element JSON, one
+group) for an asset or a composed map, made by the app's own converter
+(`packages/artboard/src/media/svg-asset-native.ts`), so a template gets exactly what the
+host's insert makes (svg-asset-library.md section 15, Insert for templates): whole scales
+only, `--x`/`--y` snapped to multiples of the scale, the asset's `assetId` (and `assetPack`
+when read from a library bundle that `packs.json` pins), a map as one group with the
+`assetIds` it draws. Assets are read from `apps/svg/library` (`--library dir|none`), else
+built from their `.px` (`apps/svg/pixel-sources`, or the folders given). It needs Node 22.18
+or later (Node's type stripping loads the converter) and the repository's layout around it:
+`packages/artboard/src/media/svg-asset-native.ts`, `utils/id.ts`, `utils/pathCommands.ts`
+and `packages/ui/src/swatches.ts` (the type imports are stripped, not loaded).
 
 ## The editor
 

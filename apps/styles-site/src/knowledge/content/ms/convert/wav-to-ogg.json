@@ -1,6 +1,6 @@
 {
   "title": "Tukar WAV kepada OGG Opus percuma tanpa muat naik | GladOffice",
-  "description": "Tukar WAV kepada Ogg Opus pada peranti anda: stereo, 48 kHz, 160 kbit/s. Percuma, tanpa muat naik. Untuk permainan dan web. Apa yang kekal dan berubah.",
+  "description": "Tukar WAV kepada Ogg Opus pada peranti anda: stereo, 48 kHz, 64 hingga 256 kbit/s. Percuma, tanpa muat naik. Untuk permainan dan laman web. Lihat perubahannya.",
   "h1": "Tukar WAV kepada OGG",
   "lead": "Mampat WAV kepada Ogg Opus kecil untuk permainan, halaman web atau aplikasi.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai Ogg Opus",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis, kemudian simpan. Jika tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai Ogg Opus**, pilih **Kadar bit** antara 64 hingga 256 kbit/s (nilai awal 160) dan tekan **Simpan**. Jika format itu tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Opus kehilangan data. WAV dikodkan pada 160 kbit/s."
+      "text": "Opus menggunakan pemampatan dengan kehilangan. WAV dikodkan pada kadar bit yang anda pilih, iaitu 160 kbit/s jika tidak diubah."
     },
     {
       "text": "Bunyi disampel semula kepada 48 kHz."

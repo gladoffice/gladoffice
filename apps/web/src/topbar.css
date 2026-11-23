@@ -219,11 +219,19 @@
   background: var(--hover);
   color: var(--text);
 }
-/* Opens on hover, tap or keyboard; lists every language in its own script. */
-.language-menu {
+/* Opens on hover, tap or keyboard; lists every language in its own script. The Information
+   menu (docs/spec/shell.md, Header) opens the same way and wears the same list. */
+.language-menu,
+.info-menu {
   position: relative;
 }
 .language-list {
+  grid-template-columns: repeat(3, auto);
+}
+.info-list {
+  grid-template-columns: auto;
+}
+:is(.language-list, .info-list) {
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 6px);
@@ -231,7 +239,6 @@
   display: grid;
   /* each column as wide as its longest one-line name */
   width: max-content;
-  grid-template-columns: repeat(3, auto);
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--border);
@@ -267,32 +274,36 @@ details:not([open]) > .menu-pop {
   }
 }
 /* Keep the native disclosure's contents painted throughout the popup's exit. */
-.language-menu::details-content {
+:is(.language-menu, .info-menu)::details-content {
   transition: content-visibility 0.2s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-pop,
-  .language-menu::details-content {
+  :is(.language-menu, .info-menu)::details-content {
     transition: none;
   }
 }
 /* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
    from the button: the list scrolls, so it would clip a bridge of its own. */
-.language-button {
+:is(.language-button, .info-button) {
   position: relative;
 }
-:is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+:is(
+  .language-button[aria-expanded='true'],
+  .language-menu[open] .language-button,
+  .info-button[aria-expanded='true']
+)::after {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
   height: 8px;
 }
-.language-list :is(button, a) {
+:is(.language-list, .info-list) :is(button, a) {
   /* every script, whatever its line box, sits centred in the same row height */
   display: flex;
   align-items: center;
   min-height: 34px;
-  padding: 7px 10px;
+  padding: var(--menu-row-padding);
   /* a two-word name such as Bahasa Indonesia stays on one line; the columns widen */
   white-space: nowrap;
   text-decoration: none;
@@ -306,8 +317,8 @@ details:not([open]) > .menu-pop {
   line-height: 1.25;
   cursor: pointer;
 }
-.language-list :is(button, a):hover,
-.language-list :is(button, a):focus-visible {
+:is(.language-list, .info-list) :is(button, a):hover,
+:is(.language-list, .info-list) :is(button, a):focus-visible {
   background: var(--hover);
   outline: none;
 }
@@ -315,21 +326,39 @@ details:not([open]) > .menu-pop {
   color: var(--brand-wordmark);
   font-weight: 650;
 }
+/* Each language's name carries its own lang (screen readers, and the glyphs of Chinese,
+   Japanese and Korean). WebKit on Linux looks fonts up per family and locale, so 21 locales
+   times the whole UI stack froze a first opening for several seconds (WebKit E2E, 2026-11-22):
+   the names take system-ui, the stack's first family wherever it exists, and outside Chinese,
+   Japanese and Korean, whose locale picks the glyphs, WebKit looks them up in one locale. */
+:is(.language-list, .bar-submenu) a[lang] {
+  font-family: system-ui, sans-serif;
+}
+:is(.language-list, .bar-submenu) a[lang]:not(:lang(zh), :lang(ja), :lang(ko)) {
+  -webkit-locale: 'en';
+}
 /* On a phone the button can sit nearer the middle than the menu is wide: hang the
    menu from the header's end edge instead, so it stays inside the window in both
    directions (docs/spec/shell.md). */
 @media (max-width: 640px) {
-  .language-menu {
+  .language-menu,
+  .info-menu {
     position: static;
   }
   .language-list {
     grid-template-columns: repeat(2, 1fr);
+  }
+  :is(.language-list, .info-list) {
     top: calc(100% + 4px);
     inset-inline-end: 12px;
     max-width: calc(100% - 24px);
   }
   /* The menu now starts below the header, further from the button. */
-  :is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+  :is(
+    .language-button[aria-expanded='true'],
+    .language-menu[open] .language-button,
+    .info-button[aria-expanded='true']
+  )::after {
     height: 20px;
   }
 }
@@ -353,10 +382,10 @@ details:not([open]) > .menu-pop {
   }
 }
 /* Native disclosure has the same icon control as Home's button. */
-summary.language-button {
+summary:is(.language-button, .info-button) {
   list-style: none;
 }
-summary.language-button::-webkit-details-marker {
+summary:is(.language-button, .info-button)::-webkit-details-marker {
   display: none;
 }
 
@@ -433,73 +462,175 @@ summary.language-button::-webkit-details-marker {
   }
 }
 
-/* The site links' menu takes the bar's About and theme switch on a phone (docs/spec/shell.md,
-   Top bar): icon and text items after the links, hidden wherever the bar keeps them. */
-.site-nav .site-nav-tool {
+/* The narrow bar (docs/spec/shell.md, Header › Narrow bar; owner decision 2026-11-20): at
+   650 px and narrower, where the bar itself narrows, every icon of the bar and the site
+   links' menu give way to one Menu (BarMenu.svelte); wider, the Menu is hidden. */
+.bar-menu {
   display: none;
+  position: static;
 }
 @media (max-width: 650px) {
-  .shell-bar:has(.site-nav) :is(#about-button, #theme-button) {
+  .bar-menu {
+    display: block;
+  }
+  .shell-tools
+    > :is(
+      .site-navigation,
+      .site-nav,
+      .language-menu,
+      #theme-button,
+      #agent-dock-button,
+      #ai-button,
+      .info-menu,
+      #download-button,
+      #settings-button,
+      #github-link
+    ) {
     display: none;
-  }
-  .site-nav .site-nav-tool {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    text-align: start;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .site-nav .site-nav-tool[hidden] {
-    display: none;
-  }
-  .site-nav .site-nav-tool::after {
-    content: none;
-  }
-  /* a rule between the links and the bar's own controls */
-  .site-nav a:not(.site-nav-tool) + .site-nav-tool {
-    position: relative;
-    margin-top: 5px;
-  }
-  .site-nav a:not(.site-nav-tool) + .site-nav-tool::before {
-    content: '';
-    position: absolute;
-    inset: -4px 4px auto;
-    height: 1px;
-    background: var(--border);
-  }
-  .site-nav .site-nav-tool:hover,
-  .site-nav .site-nav-tool:focus-visible {
-    background: var(--hover);
-    color: var(--text);
-  }
-  .site-nav a:not(.site-nav-tool) {
-    min-height: 44px;
-    align-content: center;
   }
 }
-.site-nav-tool .theme-to-light,
-[data-theme='dark'] .site-nav-tool .theme-to-dark {
+summary.bar-menu-button {
+  position: relative;
+  list-style: none;
+}
+summary.bar-menu-button::-webkit-details-marker {
   display: none;
 }
-[data-theme='dark'] .site-nav-tool .theme-to-light {
+/* the hover bridge over the gap down to the list, which hangs from the bar's end */
+.bar-menu-button[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 20px;
+}
+:is(.bar-menu-list, .bar-submenu) {
+  position: absolute;
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  padding: var(--menu-panel-padding);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+.bar-menu-list {
+  min-width: 200px;
+  top: calc(100% + 4px);
+  inset-inline-end: 12px;
+  max-width: calc(100% - 24px);
+}
+/* a submenu opens beside its row, towards the middle of the window: the Menu hangs from the
+   bar's end, so the other side has no room (to the left in left-to-right text, to the right
+   in right-to-left text); where the middle has too little room, bar-menu.ts lets it overlap
+   the Menu, inside the window */
+.bar-sub {
+  position: relative;
+}
+.bar-submenu {
+  /* its max height (here and from bar-menu.ts) holds its padding and border too */
+  box-sizing: border-box;
+  top: -7px;
+  inset-inline-end: calc(100% + 6px);
+  z-index: 41;
+  width: max-content;
+  min-width: 150px;
+  max-width: min(260px, 100vw - 16px);
+  max-height: calc(100dvh - var(--shell-bar-height) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* the gap to the submenu keeps it open while the pointer crosses */
+.bar-sub:has(> [aria-expanded='true'])::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 8px;
+}
+/* a row: the app's menu row with a mouse (the File menu's padding and type), a 44 px target
+   with nothing more on a touch screen (owner decision, 2026-11-20) */
+.bar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--menu-row-font-size);
+  line-height: normal;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (pointer: fine) {
+  .bar-menu-item {
+    min-height: 0;
+    padding: var(--menu-row-padding);
+  }
+  :is(.bar-menu-list, .bar-submenu) {
+    gap: 0;
+  }
+}
+.bar-menu-item[hidden] {
+  display: none;
+}
+.bar-menu-item:hover,
+.bar-menu-item:focus-visible,
+.bar-menu-item[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+  outline: none;
+}
+.bar-menu-item:is([aria-current='page'], [aria-checked='true'], [aria-current='true']) {
+  color: var(--brand-wordmark);
+  font-weight: 650;
+}
+.bar-menu-item > span {
+  flex: 1;
+}
+/* the submenu's arrow points where it opens */
+.bar-menu-chevron {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+[dir='rtl'] .bar-menu-chevron {
+  transform: scaleX(-1);
+}
+/* a rule between the site's pages and the bar's own rows */
+.bar-menu-page + :not(.bar-menu-page) {
+  position: relative;
+  margin-top: 5px;
+}
+.bar-menu-page + :not(.bar-menu-page)::before {
+  content: '';
+  position: absolute;
+  inset: -4px 4px auto;
+  height: 1px;
+  background: var(--border);
+}
+.bar-menu-item .theme-to-light,
+[data-theme='dark'] .bar-menu-item .theme-to-dark {
+  display: none;
+}
+[data-theme='dark'] .bar-menu-item .theme-to-light {
   display: inline;
 }
-[data-theme='dark'] .site-nav-tool svg.theme-to-light {
+[data-theme='dark'] .bar-menu-item svg.theme-to-light {
   display: block;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .site-nav-tool .theme-to-dark {
+  :root:not([data-theme]) .bar-menu-item .theme-to-dark {
     display: none;
   }
-  :root:not([data-theme]) .site-nav-tool .theme-to-light {
+  :root:not([data-theme]) .bar-menu-item .theme-to-light {
     display: inline;
   }
 }
@@ -545,15 +676,10 @@ summary.language-button::-webkit-details-marker {
   opacity: 0;
 }
 
-/* Below 640 px the GitHub link leaves the bar (docs/spec/shell.md, Header; owner decision
-   2026-11-05): into the site links' menu, or, in the app while a document tab is open, to
-   the About dialog. With a document open the logo shows its mark only and the tab strip
-   keeps room for the active tab, its close button included; the icon buttons narrow. */
+/* Phones with a document open (docs/spec/shell.md, Header; owner decision 2026-11-05): the
+   logo shows its mark only and the tab strip keeps room for the active tab, its close button
+   included; the bar's icons are in the Menu (Narrow bar, above). */
 @media (max-width: 639.98px) {
-  .shell-bar:has(.site-nav) #github-link,
-  .shell-bar:has(.tab-strip > .tab) #github-link {
-    display: none;
-  }
   .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) {
     box-sizing: content-box;
     width: 24px;
@@ -564,11 +690,6 @@ summary.language-button::-webkit-details-marker {
   }
   .tab-strip:has(> .tab) {
     min-width: 120px;
-  }
-}
-@media (min-width: 640px) {
-  .site-nav .site-nav-tool[data-github] {
-    display: none;
   }
 }
 
@@ -638,12 +759,23 @@ summary.language-button::-webkit-details-marker {
 }
 :root[data-title-bar-overlay]
   .shell-bar
-  :is(a, button, input, select, textarea, summary, label, [role='tab'], .language-menu) {
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    label,
+    [role='tab'],
+    .language-menu,
+    .info-menu
+  ) {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
 /* a drag region swallows the press that closes an open menu */
-:root[data-title-bar-overlay]:has(.language-menu[open]) .shell-bar,
+:root[data-title-bar-overlay]:has(:is(.language-menu, .info-menu, .bar-menu)[open]) .shell-bar,
 :root[data-title-bar-overlay].gladoffice-popover-open .shell-bar {
   -webkit-app-region: no-drag;
   app-region: no-drag;

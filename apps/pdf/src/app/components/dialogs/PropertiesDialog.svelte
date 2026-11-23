@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { t, watch, lang } from '@/web-svelte/reactive';
+  import { t, lang } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -20,7 +20,7 @@
       ? `${(n / 1024 / 1024).toLocaleString(lang, { maximumFractionDigits: 2 })} MB`
       : `${Math.round(n / 1024).toLocaleString(lang)} KB`;
   }
-  const document = watch(documentStore);
+  const document = documentStore;
   const doc = $derived(document.current.doc);
   const file = $derived(document.current.file);
   const pages = $derived(document.current.pages);

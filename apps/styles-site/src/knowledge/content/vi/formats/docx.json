@@ -62,14 +62,15 @@
       "h2": "GladOffice xử lý DOCX thế nào",
       "paragraphs": [
         "Ứng dụng Tài liệu đọc và ghi DOCX trong trình duyệt. Khi lưu, phần chưa đổi được ghi lại nguyên trạng; mỗi lần lưu kết thúc bằng bước sửa giúp tệp hợp lệ với Office.",
-        "DOCX có mật khẩu mở được giải mã trong trình duyệt sau khi bạn nhập mật khẩu, và giữ mật khẩu khi lưu."
+        "Tệp DOCX cần mật khẩu mở sẽ được giải mã trong trình duyệt sau khi bạn nhập mật khẩu và vẫn giữ mật khẩu khi lưu. Nếu lưu thành DOC, ODT, RTF, Markdown, văn bản hoặc trang web, ứng dụng ghi bản sao không có mật khẩu và báo cho bạn.",
+        "Trang chủ › Gộp tệp và Trang › Chèn trong ứng dụng PDF cũng nhận DOCX, DOCM, DOC, ODT và RTF. Ứng dụng Tài liệu dàn trang tệp trong nền và trả về các trang giống như khi dùng lệnh Xuất PDF trong ứng dụng đó."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Mở, sửa DOCX với nhận xét, theo dõi thay đổi và bố trí trang, lưu lại, xuất PDF, trang PNG, HTML và EPUB."
+      "text": "Mở, chỉnh sửa và lưu lại DOCX có nhận xét, thay đổi được theo dõi và bố cục trang. Tệp › Xuất PDF tạo PDF có dấu trang theo tiêu đề. Xuất trang thành ảnh và Tệp › Xuất (HTML, EPUB) tạo các bản sao khác; Lưu dưới dạng ghi thành DOC, ODT, RTF, mẫu hoặc Markdown."
     }
   ],
   "compare": {

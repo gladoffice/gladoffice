@@ -48,6 +48,7 @@ describe('the package', () => {
       ['GladOffice Joy Sans', [400], '春日山水 ABC かな', 'GladOfficeJoySans-'],
       ['Zhuque Fangsong', [400], '春日山水 ABC かな', 'ZhuqueFangsong-'],
       ['Resource Han Rounded CN', [400, 700], '春日山水 ABC かな 體國', 'Resource-Han-Rounded-CN-'],
+      ['Fusion Pixel 12px', [400], '春日山水 ABC かな 한글 體國', 'Fusion-Pixel-12px-Prop-zh-Hans-'],
     ]
     for (const [family, weights, text, name] of cases) {
       expect(previewable(family)).toBe(true)

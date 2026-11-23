@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert a spreadsheet to PDF",
     "text": "A PDF looks the same on every screen and printer and cannot be changed by accident. Reports, invoices and price lists are usually sent as PDF, so the reader does not need Excel and sees the pages as you laid them out.",
-    "src": [
-      "general: PDF as a fixed-layout exchange format, ISO 32000"
-    ]
+    "src": ["general: PDF as a fixed-layout exchange format, ISO 32000"]
   },
   "steps": [
     {
@@ -55,15 +53,11 @@
     },
     {
       "text": "Fills, borders, charts and images exactly as drawn.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › File › Export PDF"]
     },
     {
       "text": "Excel's column widths: long text never widens a column, and unwrapped text runs into empty neighbours as on screen.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"]
     },
     {
       "text": "Real text in the fonts the sheet uses, embedded so the PDF looks the same everywhere, and searchable.",
@@ -76,9 +70,7 @@
   "changes": [
     {
       "text": "Only the active sheet is exported.",
-      "src": [
-        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"
-      ]
+      "src": ["apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"]
     },
     {
       "text": "At most 50,000 cells go into one export. A larger sheet needs a smaller Print Area, and the app says so.",
@@ -89,15 +81,11 @@
     },
     {
       "text": "Each page is an image of fills, lines, charts and images with the text laid over it, so the file is larger than one made from text and lines alone.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › File › Export PDF"]
     },
     {
       "text": "Rotated or vertical text and the text inside charts stay part of the page image, so they cannot be selected.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › File › Export PDF"]
     },
     {
       "text": "A font GladOffice cannot embed is replaced by a similar Liberation or Carlito face, and the status message names it.",
@@ -124,10 +112,10 @@
   "faq": [
     {
       "q": "How do I put every sheet of a workbook into one PDF?",
-      "a": "Export each sheet with File › Export PDF…, then join the files with Combine files in the [PDF app](apps/pdf). The PDF app can also take `.xlsx` files directly and convert them the same way.",
+      "a": "Export each sheet with File › Export PDF…, then join the files in the [PDF app](apps/pdf) with Home › Create › Combine files. The PDF app can also take `.xlsx` files directly and convert them the same way.",
       "src": [
         "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
-        "docs/spec/editors.md › PDF ribbon › Add files dialog"
+        "docs/spec/editors/pdf.md › Add files dialog (Excel: xlsx, xlsm, xls, ods, csv; Create mode)"
       ]
     },
     {

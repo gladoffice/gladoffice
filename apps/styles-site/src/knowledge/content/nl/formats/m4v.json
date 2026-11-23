@@ -34,7 +34,7 @@
       "h2": "M4V in GladOffice",
       "paragraphs": [
         "De [Video-app](apps/video) geeft een M4V als MP4 aan je browser, dus die speelt af waar je browser de codec erin afspeelt. Een beveiligde M4V speelt niet af: de app meldt \"Deze video kan niet in deze browser worden afgespeeld\".",
-        "De hele video opslaan als MP4 kopieert beeld en geluid zonder opnieuw te coderen."
+        "Als je vanaf het begin opslaat als MP4, worden H.264-video en AAC-audio ongewijzigd gekopieerd. H.265-video wordt opnieuw gecodeerd als H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Kan ik een M4V-bestand hernoemen naar MP4?",
-      "a": "Vaak wel, omdat de structuur hetzelfde is. Opslaan als MP4 in de Video-app schrijft een nieuw MP4-bestand; als je de hele video opslaat, worden beeld en geluid gekopieerd. Geen van beide manieren verwijdert kopieerbeveiliging."
+      "a": "Vaak wel, omdat de structuur hetzelfde is. Opslaan als MP4 in de Video-app schrijft een nieuw MP4-bestand. Geen van beide manieren verwijdert de kopieerbeveiliging."
     }
   ]
 }

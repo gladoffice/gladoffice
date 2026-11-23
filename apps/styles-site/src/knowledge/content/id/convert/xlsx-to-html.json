@@ -60,8 +60,8 @@
       "a": "Ekspor mengambil setiap lembar yang terlihat. Lembar tersembunyi tidak disertakan, jadi lembar yang Anda sembunyikan sebelum ekspor tidak ada dalam halaman."
     },
     {
-      "q": "Mengapa Ekspor HTML belum siap pada buku kerja besar?",
-      "a": "Buku kerja besar memuat barisnya di latar belakang. Ekspor menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika Anda mencoba lebih awal."
+      "q": "Mengapa Ekspor HTML menunggu saat buku kerja berukuran besar?",
+      "a": "Semua lembar yang terlihat disertakan dalam halaman sehingga ekspor memerlukan seluruh buku kerja. Jika Anda memilih ekspor saat buku kerja dimuat, bilah status menampilkan pesan. Ekspor dimulai setelah pemuatan selesai."
     },
     {
       "q": "Apakah halaman berfungsi di ponsel?",

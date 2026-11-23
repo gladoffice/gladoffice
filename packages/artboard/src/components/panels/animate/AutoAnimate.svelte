@@ -47,11 +47,21 @@
     })
 </script>
 
-<button type="button" onclick={() => animateAll(false)} class="auto-animate">
+<button
+  type="button"
+  data-command="panel.animate.Auto-animate this page"
+  onclick={() => animateAll(false)}
+  class="auto-animate"
+>
   <Icon icon={AnimateIcon} size={14} />
   {isVideo(editor.doc) ? t('Auto-animate this scene') : t('Auto-animate this page')}
 </button>
-<button type="button" onclick={() => animateAll(true)} class="auto-animate-all">
+<button
+  type="button"
+  data-command="panel.animate.Auto-animate all pages"
+  onclick={() => animateAll(true)}
+  class="auto-animate-all"
+>
   {isVideo(editor.doc) ? t('Auto-animate all scenes') : t('Auto-animate all pages')}
 </button>
 

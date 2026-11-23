@@ -47,7 +47,13 @@
       "text": "Se eliminan `<font color>` y otras etiquetas, por lo que se pierden los colores. El texto interior permanece."
     },
     {
-      "text": "Los códigos de posición como `{\\an8}` no se convierten y quedan en el texto. Elimínalos o fija manualmente una posición `line:` en el segmento."
+      "text": "Se eliminan los códigos de posición como `{\\an8}`, de modo que un subtítulo destinado a la parte superior aparece abajo. Añade a mano el ajuste `line:` al segmento para moverlo."
+    },
+    {
+      "text": "Los caracteres `&`, `<` y `>` del texto se escriben como `&amp;`, `&lt;` y `&gt;`, tal como exige WebVTT. `&nbsp;` se convierte en un espacio de no separación."
+    },
+    {
+      "text": "Se eliminan las líneas vacías dentro de cada segmento de subtítulo porque, en WebVTT, una línea vacía indica su final."
     },
     {
       "text": "El archivo se escribe como UTF-8, sea cual sea la codificación SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "¿Y si mi SRT tiene un segmento incorrecto?",
-      "a": "Se omite un bloque sin línea de tiempos válida. Los demás segmentos se convierten."
+      "a": "Se omite cualquier bloque que no tenga una línea de tiempos válida o cuya hora final no sea posterior a la inicial. Los demás segmentos sí se convierten."
     }
   ],
   "related": [

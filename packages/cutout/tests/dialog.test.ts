@@ -10,6 +10,8 @@ const subject = vi.hoisted(() => ({
   isStored: vi.fn(async () => false),
 }))
 vi.mock('../src/client', () => subject)
+const app = vi.hoisted(() => ({ desktop: false }))
+vi.mock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => app.desktop }))
 
 import RemoveBackgroundDialog from '../src/RemoveBackgroundDialog.svelte'
 
@@ -61,6 +63,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   subject.findSubject.mockReset()
+  subject.isStored.mockImplementation(async () => false)
+  app.desktop = false
   document.body.replaceChildren()
 })
 
@@ -119,6 +123,25 @@ it('one-click remove is the default and starts at once, then Apply hands back th
   expect([...result.pixels.data].filter((_, i) => i % 4 === 3)).toEqual([
     0, 0, 255, 255, 0, 0, 255, 255,
   ])
+})
+
+it('in the desktop app the model is built in: no first-use note and no download progress', async () => {
+  app.desktop = true
+  subject.isStored.mockImplementation(async () => true)
+  let progress: (loaded: number, total: number) => void = () => {}
+  subject.findSubject.mockImplementation((_pixels, onProgress) => {
+    progress = onProgress
+    return new Promise(() => {})
+  })
+  open()
+  loading[0]!.onload?.()
+  flushSync()
+  await tick()
+  progress(40, 100)
+  await tick()
+  expect(document.querySelector('[data-cutout-first-use]')).toBeNull()
+  expect(document.body.textContent).not.toContain('Downloading')
+  expect(document.body.textContent).toContain('Finding')
 })
 
 it('By color removes the corner colour without the model, and Cancel gives nothing', async () => {

@@ -16,8 +16,8 @@
       "text": "No. La aplicación Fuente es un visor."
     },
     {
-      "label": "No abre",
-      "text": "Colecciones de fuentes (`.ttc`, `.otc`)"
+      "label": "Colecciones de fuentes (`.ttc`, `.otc`)",
+      "text": "Se abre la primera fuente del archivo, que es la que se guarda con Guardar como. No se pueden elegir las demás."
     }
   ],
   "features": [

@@ -114,7 +114,7 @@ export default {
   deleteBar: 'Padam bar',
   addEditChord: 'Tambah/sunting kord',
   keyboardShortcuts:
-    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; L: lirik; Alt+Atas/Bawah: tukar trek; Space: main atau henti.',
+    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; L: lirik; ⌥Atas/Bawah: tukar trek; Bar ruang: main atau jeda.',
   editChord: 'Sunting kord',
   hintSelect:
     'Pilih panjang nota, kemudian klik pada palang nota untuk menulis nota, atau taip A–G. Seret nota untuk menukar nadanya.',
@@ -580,11 +580,11 @@ export default {
   zoomOut: 'Zum keluar',
   zoomIn: 'Zum masuk',
   zoomLevel: 'Tahap zum',
-  fitWidthHeight: 'Muat pada lebar dan ketinggian',
   partTooLarge: 'salah satu bahagiannya melebihi {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan papan kekunci',
+  searchCommands: 'Cari arahan',
   pasteAsNewBars: 'Tampal sebagai bar baharu',
   pasteNothing: 'Salin not atau bar dahulu, kemudian tampal.',
   // owner decision #5, 2026-11-14

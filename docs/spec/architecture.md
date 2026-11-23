@@ -13,6 +13,7 @@
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                              | Apache-2.0              |
 | `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                   | Apache-2.0              |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                       | Apache-2.0              |
+| `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                               | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                               | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                               | Apache-2.0 + MIT |
 | `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the picture editor only through host capabilities | MIT              |
@@ -23,6 +24,7 @@
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
 | `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
 | `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
@@ -129,7 +131,7 @@ given switches has): no `import()`, no imports but types, so the shell's initial
   entry module whose chunk is the kind's editor (`editorSources` in
   `apps/web/config/build-env.ts`), where it mounts (`island`: an editor frame, loaded by
   `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), its
-  first-open request budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
+  first-open time budget (`firstOpenMs`, read as `FIRST_OPEN_MS`; [quality.md](quality.md), Budgets, First-open time), and for the viewers, Audio, the 3D editor and the hex view
   its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
   [quality.md](quality.md), Budgets), and for the editors the lazy parts an opened editor
   fetches while idle and those it loads on first use (`likelyAfterOpen`, `onUseAfterOpen`;
@@ -239,7 +241,7 @@ never stall in Converting`.
   (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
   the measurements and why further data trimming and code splitting were not kept.
   The packaged release is
-  `../convert-release-2026-10-15/convert`; set
+  `../convert-release-2026-11-13/convert`; set
   `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
   remains the baseline for the browser comparison tests.
   Acceptance: `LibreOffice's main thread converts each job from its message port`,
@@ -361,7 +363,7 @@ package's folders, licences and convert script and installs the repository's fra
   - Designs (`packages/artboard/src/export/glad-corpus.test.ts`, acceptance
     `every design opens, saves stable, keeps an edit and exports SVG and HTML`, and
     `glad-corpus-pptx.test.ts`, `every design exports PowerPoint that reimports with its
-    pages and text`): every `.glad`, every `.pptx` as Slides imports it and every `.svg`
+pages and text`): every `.glad`, every `.pptx` as Slides imports it and every `.svg`
     or picture placed as an upload places it. A `.glad` saves the same twice and keeps a
     move and a text edit; every page exports SVG and the HTML export (folder or single
     file) has every page, each text box's first word and no outside request; designs and
@@ -704,7 +706,14 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `mediabunny-without-node.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
   `retire-service-worker-in-dev.ts`, `production-preview-headers.ts`, `static-output.ts`, …);
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
-  the workspace aliases (`workspace-aliases.ts`). `static-output.ts` runs after the bundle:
+  the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
+  (`apps/web/config/shared-helpers.ts`), with one exception:
+  middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
+  the editors (coordinator, owner-delegated, 2026-11-20); `tools/check-web-build.mjs` checks
+  that it is in no first open (`middleClickOpeningErrors`). Command search is one lazy chunk too
+  (`command-search`, `commandSearch` in `shared-helpers.ts`; owner, 2026-11-20): the popover,
+  matcher, index, generic adapter and Run, for every editor, on the first click or key; only the
+  button and its key handler are in a first open (docs/spec/command-search.md). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
   (`asset-sites.ts`), the licences and notices (`licenses-output.ts`), the service worker
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
@@ -746,9 +755,9 @@ when the page finished loading before the call`). The desktop app registers none
   installable and registers file handlers for its formats.
 - **Heavy files on use: the converter, OCR and Remove Background** (decided 2026-10-23;
   Remove Background 2026-11-02; speech 2026-11-18). The converter's files (`convert/`, about
-  35 MB per module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21) and the
-  model files (Remove Background's `cutout/<hash>/`, the shared runtime `ort/<hash>/` and
-  speech's `tts/<hash>/`) are
+  35 MB per module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21; the PDF and
+  image editors share them through `@gladoffice/ocr`) and the model files (Remove
+  Background's `cutout/<hash>/`, the shared runtime `ort/<hash>/` and speech's `tts/<hash>/`) are
   never precached and never in the asset list: the worker stores each one the first time
   a page uses it, in a cache that is not versioned and so survives releases,
   `gladoffice-convert`, `gladoffice-ocr`, `gladoffice-cutout`, `gladoffice-ort` and
@@ -785,18 +794,26 @@ when the page finished loading before the call`). The desktop app registers none
       raw, about 2.5 MB compressed on the way) and WebGPU (`ort.webgpu.min.mjs` with the
       asyncify binary, 29 MB raw, about 4.3 MB). A page downloads only the build it uses;
       the worker hands the binary to onnxruntime itself (`env.wasm.wasmBinary`).
-    - `cutout/<hash>/`: Remove Background's U²-Net small (`u2netp_fp16.onnx`, 2.4 MB), read
-      only by onnxruntime, as data.
+    - `cutout/<hash>/`: Remove Background's U²-Net small (`u2netp_fp16.onnx`, 2.4 MB) and the
+      picture editor's AI fill model (MI-GAN 512, `migan_pipeline_fp16.onnx`, 14.2 MB, from the
+      `inpaint` release pack, `packages/cutout/inpaint/`; left out, with a warning, when the
+      pack is missing; image-editor.md, Content-aware fill, AI mode; added
+      2026-11-20), read only by onnxruntime, as data. Each model downloads only when its own
+      tool first needs it; both run on the one runtime of `ort/<hash>/`.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
   - tesseract.js keeps no copy of its own (`cacheMethod: 'none'`), so the language data
     is stored once, packed.
-  - The About dialog shows how much these caches hold ("Offline files for older formats,
-    text recognition and background removal: 84 MB") with **Remove**, which deletes the
-    caches (speech and the shared runtime included; the line keeps its wording); the next
-    use downloads again. The line is absent while both are empty. The browser's own
-    site settings also clear them.
+  - The Install dialog's Storage shows how much these caches hold (speech and the shared
+    runtime included) as its "Tool files" part, and its **Clear offline downloads** deletes
+    them with the other offline downloads (shell.md, Install › Storage); the next use
+    downloads again. The browser's own site settings also clear them.
+  - The desktop and mobile apps carry all of them in their embedded build, and neither
+    service worker keeps them (desktop.md, What the app carries; mobile.md): nothing
+    downloads there, and no dialog announces a
+    first-use download or shows download progress (`filesInApp`,
+    `@gladoffice/heavy-files/in-app`; desktop.md, Web-only features).
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
 immutable` (`/convert/*.gz`, `/pdf/tessdata/*`, `/cutout/*`, `/ort/*`, `/tts/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
@@ -812,7 +829,7 @@ converter's other files from the cache when the host answers with an error`, `ne
 caches the host's fallback page in place of the converter frame`;
     (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter, OCR and
 cutout caches`, `measures and removes the speech cache`; (`apps/web/tests/static-headers.test.ts`)
-`hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
+    `hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
 opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
   release still asks for its own hashed files; one it never loaded is gone from the
@@ -822,7 +839,12 @@ opens offline after the converter was used once`.
   fallback answer `index.html`), which the browser rejects as a script.
   - **Reload once.** When a lazy script or style fails to load (Vite's
     `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
-    to import), the shell reloads the page to pick up the new release. Before reloading
+    to import), the shell reloads the page to pick up the new release. Vite sends
+    `vite:preloadError` for every failed `import()`, also for a lazy module that loaded and
+    then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
+    brings such an error back and the notice below would then stay after every reload
+    (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
+release`). Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in
@@ -844,7 +866,8 @@ exists, its install fails or it never takes over`.)
   - **Unsaved work is never reloaded silently.** With unsaved changes, or when the
     build already used its reload, the shell shows a notice that stays: "A new version
     is available. Reload to continue." with **Reload**, which keeps recovery copies and
-    asks first when files have unsaved changes, as "Update ready · Reload" does.
+    asks first when files have unsaved changes, as "Update ready · Reload" does. When
+    that offer is already up, it stays instead (one release, one notice; shell.md, Notices).
   - **No HTML in place of a build file.** The service worker never stores, and answers
     404 for, an HTML response to a request for a build file that is not HTML (the host's
     fallback page), so no cache keeps a page in place of a chunk
@@ -1178,7 +1201,8 @@ style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     and Knowledge sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
     prompt names each family's stylesheet and downloads on its own site (`FONT_SITES`,
     `packages/stylepick/src/prompt/style-prompt.ts`). The desktop and mobile apps name both
-    sites. Until the first `font1-` family arrives, `dist-font1/` holds only its `_headers`.
+    sites. The first `font1-` family is Fusion Pixel 12px (`font1-fusionpixel12px`, 2026-11-19;
+    fonts.md, The pixel Chinese family).
     When `font1` nears 20,000 files, raise `NEW_FONT_SITE` and open `font2` the same way.
     Acceptance: `a family's slug gives its font site` (`packages/fonts/tests/urls.test.ts`),
     `puts each family on the font site its slug gives` (`apps/web/tests/font-site.test.ts`),
@@ -1273,6 +1297,45 @@ the build check`), and when a build without the variable has no `dist/templates/
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
+  - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
+    `video`, `mobile-video` and `social-story`) has two data files, made by
+    `node packages/templates/tools/motion-previews.mjs <id…> | --all` (a new video template
+    gets its pair the same way): a poster `<id>.webp` (640 px on the long side, a real frame
+    at the film's signature moment) and a 3-second muted looping clip `<id>.mp4` (H.264
+    yuv420p, 360 px on the long side, 30 fps, faststart, no audio track, starting at exactly
+    the poster's frame; its last five frames blend back into the first, so the loop returns to
+    the poster without a jump). The frames are the video export's own (the CLI's `render
+--time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
+    cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
+    packed folder (group `motion`, optional until its first pack is published; Large files
+    outside git, below). A build copies the folder, when present, into the template files'
+    `motion/` folder (`dist-tmpl/motion/`, served from tmpl0 in a deploy, or
+    `dist/templates/motion/`); dev servers and unit tests read the package's folder, like the
+    pictures. `motionPreview` (`packages/templates/src/pictures.ts`, beside `pictureUrl`) is
+    the one place that turns an id into these URLs, and the artboard reaches it only through
+    `TemplateLibrary.motion`. In a deploy build the main site's CSP adds the template origin
+    to `media-src` (and to `img-src`, as for the pictures); the template site's CORS and
+    CORP `cross-origin` already let the main site's COEP accept them. The service worker
+    leaves the clips to the network (browsers fetch video in ranges, which a cache cannot
+    hold) and keeps the posters in the template cache. Not on `thumb0`: the style site's
+    build rebuilds that site wholesale. A missing folder, or a missing file, is no error: a
+    card without a poster draws its live render. A build (or dev server) whose checkout has no
+    poster in the folder asks for none (`GLADOFFICE_MOTION` empty, `hasMotionPreviews` in
+    `apps/web/config/template-site.ts`), so a build without the motion pack makes no request
+    that would 404 (batch36 E2E, 2026-11-21). The production run keeps its manifest in
+    `packages/templates/src/motion-previews.json` (template id → `{ t, source }`: the poster
+    time in ms and whether it came from the film's plan, automatically or was checked); the
+    app does not read it. Without an entry the tool scores frames every 0.5 s (full: detail
+    and coverage; settled: little change from the frames around it; never the opening second
+    or the last 3 s) and writes a sheet of the best candidates to `.render/motion-sheets/` for
+    a check, which records the chosen moment as `checked`. Tool tests: `the automatic poster is
+a full, settled frame, never the opening or the end`, `the clip ends fading into its first
+frame, so the loop does not jump` (`packages/templates/tools/motion-previews.test.mjs`). Acceptance: `a motion preview is a video template's poster and clip, beside
+the template files in every build mode` (`packages/templates/src/template-site.test.ts`),
+    `copies the motion previews beside the template files when there are any`, `lets the
+main site play media from the template origin only`
+    (`apps/web/tests/template-site.test.ts`), `leaves motion clips to the network and keeps
+posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and `src/shelf.json`, the Home strip's daily rotation
     pools for every interface language, reduced to what a card needs (shell.md, Home ›
@@ -1561,6 +1624,9 @@ the picture site`, `a picture's name gives its picture site`).
     template files' `svg/library/`. It is optional until its first pack is published.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
     tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
+  - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
+    clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
+    until its first pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
@@ -1822,16 +1888,26 @@ default until it is released. Four switches:
 | `FEATURE_SVG`          | `GLADOFFICE_FEATURE_SVG`          | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch)  |
 | `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
 | `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
+| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)             |
 
 - **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
   and Video on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
-  `FEATURE_SVG` and `FEATURE_VIDEO`, each read from a bare identifier
+  `FEATURE_SVG`, `FEATURE_VIDEO` and `FEATURE_LIVING`, each read from a bare identifier
   (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
   build (`packages/cli/build.mjs`) define them from the environment variables of the same
-  names. Vitest and the dev servers see no value, so each takes its default: 3D off, SVG
-  and Video on.
+  names. Vitest and the dev servers see no value, so each takes its default: 3D and Living
+  Photo off, SVG and Video on. A unit test that needs a switch on mocks the module
+  (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
+  and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
+  card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
+- **Workers fold at the import.** Vite emits a worker (`new Worker(new URL(…))`) for every
+  module it loads, and it loads the target of an `import()` whose guard is an imported
+  constant, even when the guard folds away later. So an `import()` that reaches a worker
+  behind a switch also tests the bare identifier in its own module, before the constant
+  (`packages/artboard/src/components/lazy-parts.ts`, Living Photo's Detect worker; a unit
+  test that opens the panel sets that identifier on `globalThis` as well); the off-build check (`tools/check-web-build.mjs`) fails on a worker that holds the part.
 - **Off means invisible and unreachable.** Every entry point checks the constant: Home
   cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
   routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
@@ -1849,8 +1925,10 @@ default until it is released. Four switches:
 - **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_…)`,
   which the build folds to `false`, so the part's chunks are not reachable from the first
   open. `node tools/check-web-build.mjs` proves it on the off build: the build report says
-  `feature3d` and `featureSvg`, and the check refuses any chunk that holds the 3D editor or
-  model library (3D off) or the SVG editor's entry, components or samples (SVG off).
+  `feature3d`, `featureSvg` and `featureLiving`, and the check refuses any chunk that holds
+  the 3D editor or model library (3D off), the SVG editor's entry, components or samples
+  (SVG off), or Living Photo's runtime, analysis, brush or panel (Living Photo off; its
+  data model, cleaning and plan stay, so documents that hold it open and save unchanged).
   Shared code that renders existing content (the 3D model viewer, posters, the export
   viewer, the SVG artwork reader `@gladoffice/svg/artwork`) is not behind the switch.
   Video is the design editor on a video document, so its code is shared and nothing is
@@ -1899,7 +1977,7 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
 
 Versions follow SemVer. The root `package.json` carries the product version, and
 `apps/web/package.json` and `packages/cli/package.json` carry the same one; the build
-shows it with its commit (`shell.md` → About), and the About dialog adds the release
+shows it with its commit (`shell.md` → Version), and the Install dialog's title adds the release
 name, "Alpha" or "Beta", taken from the prerelease tag. Release names, like GladOffice,
 are never translated. The other workspace packages are private and keep `0.1.0`.
 
@@ -2154,7 +2232,7 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `i18n`, `markdown-docx`,
-  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`;
+  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 
@@ -2166,12 +2244,14 @@ browser), `ebook`, `djvu` and the other viewers, `cli` itself and every app.
 
 The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/` and
 `generated/` folders) imports no UI framework (Svelte, React, Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
-environment-free subpaths, whose own module is checked by the same rule:
+environment-free subpaths, whose own module (with the package's own files it imports) is
+checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
 timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
 `font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
-`wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
+`wordart-presets` and `toast-bus`, and the root of `@gladoffice/living-photo` (Living Photo's
+data model: types, clean, plan; its runtime, analyse and brush subpaths stay out). A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
 `self.x`) is used only where a `typeof` test of the bare global says it exists: the branch
@@ -2232,13 +2312,16 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
 | `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
+| `@gladoffice/ui/svelte/HsvPicker.svelte`                     | The colour picker core: saturation square, hue and opacity bars (Colour picker core)  |
+| `@gladoffice/ui/svelte/HexField.svelte`                      | The pickers' hex field: #rgb, #rgba, #rrggbb, #rrggbbaa (Colour picker core)          |
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
-| `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
+| `@gladoffice/ui/svelte/ToastHost.svelte`                     | Every editor's one toast, loaded on the first; Copy error button as `copyError`       |
 | `@gladoffice/ui/svelte/lazy-part`                            | `lazyPart`: a component loaded on first use (Docs and the artboard editor dialogs)    |
-| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
+| `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
+| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info; action, duration), `setToastEmitter`; per frame    |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color`                                       | `parseHexColor` and the pickers' HSV conversions (loaded on use)                      |
+| `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
@@ -2269,3 +2352,44 @@ current colour with `aria-selected` and the automatic entry with `aria-pressed`,
 only by colour. Acceptance (`apps/sheets/tests/shared-controls-a11y.test.ts`):
 `arrow keys move through an open ribbon menu and Enter picks`,
 `the palette marks the current choice for assistive technology, not only by colour`.
+
+### Colour picker core
+
+One colour model and one picker core serve every editor (owner decision, 2026-11-20).
+`@gladoffice/ui/color` reads every CSS colour the editors meet: `#rgb`, `#rgba`, `#rrggbb`,
+`#rrggbbaa`, `rgb()`/`rgba()` and `hsl()`/`hsla()` (commas or spaces, an optional `/ alpha`,
+numbers or percentages; a channel percentage is of 255, an alpha percentage of 1) and the CSS
+colour names, in any case. Channels come out 0-255 and alpha 0-1, clamped, not rounded; null
+for anything else, `transparent` and `currentColor` included. `formatColor` writes `#rrggbb`,
+or `#rrggbbaa` when translucent. The artboard's colour utilities and the SVG editor's picker,
+SVG import, Lottie export and keyframe interpolation are adapters on it, each keeping its own
+output form (the import's `rgba()` string, Lottie's 0-1 channels).
+
+`HsvPicker` is the saturation and brightness square with hue and opacity bars. Each is a
+`role="slider"` with its name, range and value (the square's value text comes from the
+editor, the opacity's is a percentage) and the suite's focus ring. Arrows move one unit (1 %
+of saturation, brightness or opacity, 1° of hue), Shift with an arrow and Page Up/Down ten,
+Home and End go to the ends; a pointer drags. It keeps its own hue and saturation through
+black, white and grey, and takes a colour back from outside only when it is not the one it
+just produced. It emits channels rounded and the alpha it was given (in hundredths once the
+opacity bar moved); a focus, or a press on a focused control, calls `onStart`, so a drag or
+a keyboard session is one undo step. `HexField` is the hex field: valid input applies as it
+is typed, other characters are dropped, and a half-typed value shows the colour again on
+blur. Both carry no strings; sizes come from `--hsv-bar`, `--hsv-pointer` and
+`--hsv-radius`. The editors keep their own shells: the artboard its tabs, document, theme and
+default swatches, eyedropper, shades, gradients, patterns and textures; the SVG editor its
+paint types, gradient stops and fields, swatch row and alpha readout. The Word-style palette
+(`ColorPicker.svelte`) is the one palette of Sheets, Docs' shared controls and the 3D editor,
+the Sheets chart editor's React panel included (it mounts the Svelte palette).
+
+Acceptance (`packages/ui/tests/color.test.ts`, `packages/ui/tests/hsv-picker.test.ts`,
+`apps/svg/src/io/colour-adapters.test.ts`):
+`reads rgb() and rgba() with commas, spaces, a slash and percentages`,
+`reads hsl() and hsla(), the hue in degrees`,
+`refuses everything else, transparent and currentColor included`,
+`names each control as a slider with its range and value`,
+`the opacity bar steps in hundredths: arrows one, Shift and Page keys ten, Home and End the ends`,
+`keeps its hue through black and grey`,
+`a pointer press or a focus starts an edit; an unchanged colour emits nothing`,
+`applies #rgb, #rgba, #rrggbb and #rrggbbaa as typed and drops other characters`,
+`every CSS name, not only the basic ones`.

@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Mengapa Simpan sebagai JSON belum siap pada buku kerja besar?",
-      "a": "Buku kerja besar memuat barisnya di latar belakang. Penyimpanan sebagai JSON menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika Anda mencoba lebih awal."
+      "q": "Mengapa Simpan Sebagai JSON berhenti pada buku kerja yang besar?",
+      "a": "Opsi ini memerlukan setiap baris. Jika buku kerja berukuran besar belum selesai dimuat, proses berhenti dengan pesan “Ekspor JSON memerlukan buku kerja yang sudah dimuat sepenuhnya”. Simpan lagi setelah pemuatan selesai."
     },
     {
       "q": "Bisakah saya mengedit JSON sebagai tabel lalu menyimpannya kembali?",

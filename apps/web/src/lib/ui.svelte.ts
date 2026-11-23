@@ -1,11 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
+
+/** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
+export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice-home-${name}`
+/** whether that Home choice is off */
+export const hiddenHome = (name: 'heading' | 'descriptions') => readLocalPref(homeKey(name)) === 'hidden'
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{
   aiOpen: boolean
+  /** the Settings dialog (docs/spec/shell.md, Settings) and its Home choices, which it writes */
+  settingsOpen: boolean
+  homeHeading: boolean
+  homeDescriptions: boolean
+  /** bumped when Settings replaces the stored Home layout, so Home reads it again */
+  homeLayout: number
   paletteOpen: boolean
-  aboutOpen: boolean
   /** a template link to show on Home: a template's id, or none for the gallery */
   templateLink: { id?: string; params?: string } | undefined
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
@@ -18,8 +29,11 @@ export const ui = $state<{
   pageQuery: string
 }>({
   aiOpen: false,
+  settingsOpen: false,
+  homeHeading: !hiddenHome('heading'),
+  homeDescriptions: !hiddenHome('descriptions'),
+  homeLayout: 0,
   paletteOpen: false,
-  aboutOpen: false,
   templateLink: undefined,
   renaming: undefined,
   page: undefined,
@@ -40,10 +54,10 @@ export function openHomePage(id: HomePageId): void {
   if (location.hash !== route) history.pushState(null, '', route)
 }
 
-/** Static site controls enter Home and open the same dialogs as the live header. */
+/** The AI settings and Settings addresses open their dialogs over Home, as the header does. */
 export function followDialogRoute(route: string): boolean {
-  if (route !== 'ai-settings' && route !== 'about') return false
+  if (route !== 'ai-settings' && route !== 'settings') return false
   ui.aiOpen = route === 'ai-settings'
-  ui.aboutOpen = route === 'about'
+  ui.settingsOpen = route === 'settings'
   return true
 }

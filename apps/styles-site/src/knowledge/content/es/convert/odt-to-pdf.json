@@ -30,6 +30,9 @@
     },
     {
       "text": "Texto seleccionable y buscable, y enlaces web interactivos."
+    },
+    {
+      "text": "Los títulos del documento se convierten en marcadores anidados que puedes pulsar en un lector de PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Las fuentes ausentes del dispositivo se dibujan con una similar, identificada en un aviso después de exportar."
-    },
-    {
-      "text": "No se crean marcadores PDF a partir de los títulos."
     }
   ],
   "sections": [

@@ -15,8 +15,8 @@
       "text": "Jen samostatné: `.gltf` s `.bin` či obrázky v dalších souborech se otevře bez nich, nebo vůbec"
     },
     {
-      "label": "Nejsou zahrnuty",
-      "text": "Dekodéry Draco, KTX2 a meshopt; model, který je potřebuje, to oznámí"
+      "label": "Komprimované glTF",
+      "text": "Otevřete soubory s kompresí Draco či meshopt nebo s texturami KTX2. Příslušný dekodér se načítá, jen když ho soubor potřebuje."
     },
     {
       "label": "Vyžaduje",
@@ -83,7 +83,7 @@
       "h2": "Ukládání a export",
       "list": [
         {
-          "text": "**GLB**: sítě, materiály, textury, barvy vrcholů a strom uzlů. Animace se neukládají. Nejdřív vypněte **Drátěný model**: pokud je zapnutý, GLB se zapíše jako čáry."
+          "text": "**GLB**: sítě, materiály, textury, barvy vrcholů a strom uzlů. Animace ani komprese Draco nebo meshopt se neukládají. Drátový model, mřížka a osy patří jen do zobrazení a do souboru se nezapisují."
         },
         {
           "text": "**OBJ**: geometrie, souřadnice textur, normály, názvy objektů a barvy vrcholů, s pozicemi přesunutými na místo. Soubor `.mtl` se nezapisuje, takže materiály a textury se ztratí."

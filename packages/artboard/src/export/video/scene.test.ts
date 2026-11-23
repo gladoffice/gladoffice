@@ -8,6 +8,8 @@ import { buildTimeline } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
 import { frameTime, frameCount, planVideo } from './plan'
 import { splitLayers } from './split'
+import { planTints, tintFrame } from './tint'
+import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import {
   IDENTITY,
   clipTime,
@@ -392,5 +394,117 @@ describe('a wipe on a group (docs/spec/motion.md, 2.1)', () => {
     expect(at(300)!.clips).toHaveLength(1)
     close(apply(at(300)!.clips[0]!.matrix, 0, 0), [100, 100])
     expect(at(700)!.clips).toEqual([])
+  })
+})
+
+describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', () => {
+  it("a colour step's layer is drawn from the picture of its colour at that frame", () => {
+    const knob = {
+      ...createShape({ x: 100, y: 100, width: 80, height: 80, fill: '#3a3f4c' }),
+      id: 'knob',
+      animations: [
+        fx({
+          effect: 'keyframes',
+          duration: 200,
+          params: {
+            kf: JSON.stringify([
+              { offset: 0, fillColor: '#3a3f4c', x: 0 },
+              { offset: 1, fillColor: '#ffb04a', x: 40 },
+            ]),
+          },
+        }),
+      ],
+    }
+    const page: Page = { ...createPage(), elements: [knob] }
+    const t = buildTimeline(page, { width: 960, height: 540, seed: 's' })
+    const { meta } = splitLayers(page, 960, 540, t, [])
+    const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'knob')
+    // drawn from its pictures (not as the player shows it), moved by the compositor
+    expect(meta.layers[layer]!.sampled).toBeUndefined()
+    const frames = [0, 100, 200, 300].map((local) => ({
+      local,
+      ops: pageOps(
+        meta,
+        samplePage(page, local, { width: 960, height: 540, seed: 's' }),
+        new Map(),
+        local,
+      ),
+    }))
+    const at = (i: number) => frames[i]!.ops.find((op) => op.layer === layer)!
+    expect(at(0).tint).toBe('fc#3a3f4cff')
+    expect(at(1).tint).toBe('fc#987756ff')
+    expect(at(2).tint).toBe('fc#ffb04aff')
+    expect(at(1).matrix[4]).toBeCloseTo(20, 0)
+    planTints(meta.layers, frames)
+    // one picture a colour: the held end is the same colour
+    expect(meta.layers[layer]!.tints).toEqual(['fc#3a3f4cff', 'fc#987756ff', 'fc#ffb04aff'])
+    expect(tintFrame('fc#987756ff')).toEqual({ fc: [152, 119, 86, 1] })
+    // the frame draws the picture of its colour
+    const log: string[] = []
+    const pic = (name: string) => ({
+      image: { name } as unknown as CanvasImageSource,
+      rect: { x: 0, y: 0, w: 80, h: 80 },
+    })
+    const drawn: DrawnPage = {
+      meta,
+      layers: meta.layers.map((_, i) =>
+        i === layer
+          ? { picture: pic('own'), tints: new Map([['fc#987756ff', pic('mid')]]) }
+          : { picture: null },
+      ),
+      placement: { scale: 1, x: 0, y: 0 },
+    }
+    const ctx = {
+      canvas: { width: 960, height: 540 },
+      filter: 'none',
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+      fillStyle: '',
+      save() {},
+      restore() {},
+      setTransform() {},
+      beginPath() {},
+      rect() {},
+      clip() {},
+      clearRect() {},
+      fillRect() {},
+      drawImage(image: { name?: string }) {
+        log.push(image.name ?? '')
+      },
+    } as unknown as Ctx2D
+    drawFrame(
+      ctx,
+      [{ page: 0, ops: [at(1)] }],
+      () => drawn,
+      () => {
+        throw new Error('no scratch')
+      },
+    )
+    drawFrame(
+      ctx,
+      [{ page: 0, ops: [at(3)] }],
+      () => drawn,
+      () => {
+        throw new Error('no scratch')
+      },
+    )
+    // a colour without a picture of its own falls back to the layer's picture
+    expect(log).toEqual(['mid', 'own'])
+  })
+
+  it('past 64 colours the layer is drawn as the player shows it', () => {
+    const layers = [{ chain: ['a'] }] as {
+      chain: string[]
+      tints?: string[]
+      sampled?: { from: number; to: number }[]
+    }[]
+    const frames = Array.from({ length: 70 }, (_, i) => ({
+      local: i * 10,
+      ops: [{ layer: 0, tint: `fc#0000${(i + 16).toString(16)}ff` }],
+    }))
+    frames.push({ local: 700, ops: [{ layer: 0, tint: undefined as unknown as string }] })
+    planTints(layers, frames)
+    expect(layers[0]!.tints).toBeUndefined()
+    expect(layers[0]!.sampled).toEqual([{ from: 0, to: 700 }])
   })
 })

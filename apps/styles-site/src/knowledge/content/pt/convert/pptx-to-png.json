@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra sua apresentação e vá a um slide",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação. Clique no slide desejado na faixa de slides."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar a apresentação. Clique no slide desejado no painel de slides."
     },
     {
       "title": "Escolha PNG e o tamanho",
@@ -63,6 +63,10 @@
     {
       "q": "Minhas fontes ficarão corretas na imagem?",
       "a": "Sim, para fontes disponíveis no app: a exportação transfere para a imagem as partes de fontes necessárias ao slide. Fontes ausentes são renderizadas com uma semelhante, como no editor."
+    },
+    {
+      "q": "A conversão em lote salva todos os slides como PNG?",
+      "a": "Não. Para uma apresentação, ela grava um PNG do primeiro slide. Para obter todos, use a janela Exportar com **Páginas** em **Todas**. Os arquivos são reunidos em um ZIP."
     }
   ]
 }

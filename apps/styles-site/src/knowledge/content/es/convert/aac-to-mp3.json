@@ -1,6 +1,6 @@
 {
   "title": "Convierte AAC a MP3 gratis, sin subir archivos | GladOffice",
-  "description": "Convierte un flujo .aac a MP3 en tu dispositivo, estéreo a 192 kbit/s. Gratis, sin subidas ni cuenta. Qué cambia y respuestas a tus dudas.",
+  "description": "Convierte audio .aac sin contenedor a MP3 en tu dispositivo, de 96 a 320 kbit/s. Gratis, sin subir archivos ni crear cuenta. Cambios y respuestas.",
   "h1": "Convierte AAC a MP3",
   "lead": "Convierte un `.aac` sin contenedor de una grabadora, emisión o herramienta de vídeo en un MP3 que suene en cualquier dispositivo.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como y selecciona **Audio MP3 (.mp3)** en Tipo. En el diálogo **Guardar como MP3**, elige una **Tasa de bits** de 96 a 320 kbit/s (192 de inicio) y pulsa **Guardar**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "AAC se descodifica y vuelve a codificar como MP3 a 192 kbit/s: una segunda etapa con pérdidas."
+      "text": "El audio AAC se decodifica y vuelve a codificarse como MP3 a la tasa de bits que elijas: es una segunda compresión con pérdidas."
     },
     {
       "text": "MP3 queda a 32, 44.1 o 48 kHz; otras frecuencias se remuestrean a 48 kHz."

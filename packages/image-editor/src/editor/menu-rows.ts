@@ -5,12 +5,22 @@
  * module loads when the bar is first pointed at or focused, or a menu opens (Budgets).
  */
 import { IS_MAC } from '@gladoffice/i18n'
-import type { MenuBarAction, MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
+import type { MenuBarEntry, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
+import MenuBarSubmenu from '@gladoffice/ui/svelte/MenuBarSubmenu.svelte'
 import type { Key } from '../i18n'
+import { lateText } from '../late/strings.svelte'
+import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { contentAwareFill, copyFromMenu, fitCanvas, pasteFromMenu, removeBackground, turnImage } from './actions'
-import { redo, undo } from './commands'
+import {
+  contentAwareFill,
+  copyFromMenu,
+  fitCanvas,
+  pasteFromMenu,
+  removeBackground,
+  turnImage,
+} from './actions'
+import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
 import type { EditorState } from './state.svelte'
@@ -18,15 +28,51 @@ import type { EditorState } from './state.svelte'
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
 
+/** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
+async function recogniseText(ed: EditorState) {
+  settle(ed)
+  const { default: dialog } = await import('../ocr/OcrDialog.svelte')
+  ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
+}
+
 type BarMenu = 'edit' | 'select' | 'image' | 'filter'
 
-type Row = { id: string; label: string; keys?: string; run: () => void; disabled?: boolean; mark?: string }
+type Row = {
+  id: string
+  label: string
+  keys?: string
+  run?: () => void
+  disabled?: boolean
+  mark?: string
+  /** a submenu row's groups (Image › Adjustments, Image rotation) */
+  sub?: Section[]
+}
 type Section = Row[]
+
+/**
+ * Image › Adjustments in Photoshop's order and groups (owner decision, 2026-11-21): tone,
+ * colour, the mappings, then Desaturate. An adjustment no pack brings is left out.
+ */
+const ADJUSTMENTS: readonly (readonly string[])[] = [
+  ['brightnessContrast', 'levels', 'curves'],
+  [
+    'hueSaturation',
+    'hslRanges',
+    'temperatureTint',
+    'colorBalance',
+    'blackAndWhite',
+    'photoFilter',
+    'channelMixer',
+  ],
+  ['invertColors', 'threshold', 'gradientMap', 'selectiveColor'],
+  ['desaturate'],
+]
+const SIZES = ['imageSize', 'canvasSize']
 
 const commandRow = (ed: EditorState, command: CommandDef): Row => ({
   id: command.id,
   label: command.dialog ? `${ed.t(command.name)}…` : ed.t(command.name),
-  keys: command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC) : '',
+  keys: command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC, ed.code) : '',
   run: () => runCommand(ed, command),
   disabled: ed.commandsOff.has(command.id),
   mark: `data-pe-command-${command.id}`,
@@ -35,8 +81,43 @@ const commandRow = (ed: EditorState, command: CommandDef): Row => ({
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
 
+/**
+ * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
+ * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
+ * Remove background…, Recognize text… | what other packs add (Insert from picture library…)
+ */
+function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
+  const packs = packSections(ed, 'image')
+  const byId = new Map(packs.flat().map((row) => [row.id, row]))
+  const adjustments = ADJUSTMENTS.map((group) => group.flatMap((id) => byId.get(id) ?? [])).filter(
+    (group) => group.length,
+  )
+  const taken = new Set([...ADJUSTMENTS.flat(), ...SIZES])
+  const fit: Row = {
+    id: 'fit-canvas',
+    label: ed.t('fitCanvas'),
+    run: () => void fitCanvas(ed),
+    disabled: ed.busy,
+    mark: 'data-pe-fit-canvas',
+  }
+  const sub = (id: string, key: 'adjustments' | 'imageRotation', groups: Section[]): Section =>
+    groups.length ? [{ id, label: lateText(ed.code, key), sub: groups, mark: `data-pe-${id}` }] : []
+  return [
+    sub('adjustments', 'adjustments', adjustments),
+    [...SIZES.flatMap((id) => byId.get(id) ?? []), fit],
+    sub('image-rotation', 'imageRotation', rotation),
+    tools,
+    ...packs.map((section) => section.filter((row) => !taken.has(row.id))),
+  ]
+}
+
 function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boolean): Section[] {
-  const turn = (id: string, label: Key, way: Parameters<typeof turnImage>[1], mark: string): Row => ({
+  const turn = (
+    id: string,
+    label: Key,
+    way: Parameters<typeof turnImage>[1],
+    mark: string,
+  ): Row => ({
     id,
     label: ed.t(label),
     run: () => void turnImage(ed, way),
@@ -47,22 +128,77 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
     id === 'edit'
       ? [
           [
-            { id: 'undo', label: ed.t('undo'), keys: ed.keyHint('undo'), run: () => undo(ed), disabled: !canUndo, mark: 'data-pe-undo' },
-            { id: 'redo', label: ed.t('redo'), keys: ed.keyHint('redo'), run: () => redo(ed), disabled: !canRedo, mark: 'data-pe-redo' },
+            {
+              id: 'undo',
+              label: ed.t('undo'),
+              keys: ed.keyHint('undo'),
+              run: () => undo(ed),
+              disabled: !canUndo,
+              mark: 'data-pe-undo',
+            },
+            {
+              id: 'redo',
+              label: ed.t('redo'),
+              keys: ed.keyHint('redo'),
+              run: () => redo(ed),
+              disabled: !canRedo,
+              mark: 'data-pe-redo',
+            },
           ],
           [
-            { id: 'cut', label: ed.t('cut'), keys: ed.keyHint('cut'), run: () => copyFromMenu(ed, true), mark: 'data-pe-cut' },
-            { id: 'copy', label: ed.t('copy'), keys: ed.keyHint('copy'), run: () => copyFromMenu(ed, false), mark: 'data-pe-copy' },
-            { id: 'paste', label: ed.t('paste'), keys: ed.keyHint('paste'), run: () => void pasteFromMenu(ed), mark: 'data-pe-paste' },
+            {
+              id: 'cut',
+              label: ed.t('cut'),
+              keys: ed.keyHint('cut'),
+              run: () => copyFromMenu(ed, true),
+              mark: 'data-pe-cut',
+            },
+            {
+              id: 'copy',
+              label: ed.t('copy'),
+              keys: ed.keyHint('copy'),
+              run: () => copyFromMenu(ed, false),
+              mark: 'data-pe-copy',
+            },
+            {
+              id: 'paste',
+              label: ed.t('paste'),
+              keys: ed.keyHint('paste'),
+              run: () => void pasteFromMenu(ed),
+              mark: 'data-pe-paste',
+            },
           ],
         ]
       : id === 'select'
         ? [
             [
-              { id: 'select-all', label: ed.t('selectAll'), keys: ed.keyHint('selectAll'), run: () => selectAll(ed) },
-              { id: 'deselect', label: ed.t('deselect'), keys: ed.keyHint('deselect'), run: () => deselect(ed), disabled: !ed.hasSelection },
-              { id: 'reselect', label: ed.t('reselect'), keys: ed.keyHint('reselect'), run: () => reselect(ed), disabled: !ed.dropped },
-              { id: 'invert', label: ed.t('invert'), keys: ed.keyHint('invert'), run: () => invert(ed), mark: 'data-pe-invert' },
+              {
+                id: 'select-all',
+                label: ed.t('selectAll'),
+                keys: ed.keyHint('selectAll'),
+                run: () => selectAll(ed),
+              },
+              {
+                id: 'deselect',
+                label: ed.t('deselect'),
+                keys: ed.keyHint('deselect'),
+                run: () => deselect(ed),
+                disabled: !ed.hasSelection,
+              },
+              {
+                id: 'reselect',
+                label: ed.t('reselect'),
+                keys: ed.keyHint('reselect'),
+                run: () => reselect(ed),
+                disabled: !ed.dropped,
+              },
+              {
+                id: 'invert',
+                label: ed.t('invert'),
+                keys: ed.keyHint('invert'),
+                run: () => invert(ed),
+                mark: 'data-pe-invert',
+              },
             ],
             [
               {
@@ -76,15 +212,19 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
             ],
           ]
         : id === 'image'
-          ? [
-              ...packSections(ed, 'image'),
+          ? imageSections(
+              ed,
               [
-                turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
-                turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
-                turn('rotate-180', 'rotate180', 'half', 'data-pe-rotate-180'),
-                turn('flip-horizontal', 'flipH', 'flipH', 'data-pe-flip-image-h'),
-                turn('flip-vertical', 'flipV', 'flipV', 'data-pe-flip-image-v'),
-                { id: 'fit-canvas', label: ed.t('fitCanvas'), run: () => void fitCanvas(ed), disabled: ed.busy, mark: 'data-pe-fit-canvas' },
+                [
+                  turn('rotate-180', 'rotate180', 'half', 'data-pe-rotate-180'),
+                  turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
+                  turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
+                  rotateAngleRow(ed),
+                ],
+                [
+                  turn('flip-horizontal', 'flipH', 'flipH', 'data-pe-flip-image-h'),
+                  turn('flip-vertical', 'flipV', 'flipV', 'data-pe-flip-image-v'),
+                ],
               ],
               [
                 {
@@ -94,25 +234,43 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                   disabled: ed.busy,
                   mark: 'data-pe-remove-background',
                 },
+                {
+                  id: 'recognise-text',
+                  label: `${lateText(ed.code, 'ocrMenu')}…`,
+                  run: () => void recogniseText(ed),
+                  disabled: ed.busy,
+                  mark: 'data-pe-recognise-text',
+                },
               ],
-            ]
+            )
           : packSections(ed, id)
   return all.filter((section) => section.length)
 }
 
-/** a menu's rows as the shared menu bar's entries, its groups parted by separators */
-export function entries(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boolean): MenuBarEntry[] {
-  return sections(ed, id, canUndo, canRedo).flatMap((section, at) => [
+/** groups of rows as the shared menu bar's entries, parted by separators; a row with `sub` opens a submenu */
+function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
+  return groups.flatMap((section, at) => [
     ...(at ? (['separator'] as const) : []),
-    ...section.map(
-      (row): MenuBarAction => ({
+    ...section.map((row): MenuBarEntry => {
+      const common = {
         label: row.label,
-        shortcut: row.keys || undefined,
         disabled: row.disabled,
         command: `image.${id}.${row.id}`,
         attrs: row.mark ? { [row.mark]: '' } : undefined,
-        run: row.run,
-      }),
-    ),
+      }
+      return row.sub
+        ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
+        : { ...common, shortcut: row.keys || undefined, run: row.run! }
+    }),
   ])
+}
+
+/** a menu's rows as the shared menu bar's entries, its groups parted by separators */
+export function entries(
+  ed: EditorState,
+  id: BarMenu,
+  canUndo: boolean,
+  canRedo: boolean,
+): MenuBarEntry[] {
+  return toEntries(sections(ed, id, canUndo, canRedo), id)
 }

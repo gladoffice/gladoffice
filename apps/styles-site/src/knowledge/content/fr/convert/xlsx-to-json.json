@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Pourquoi Enregistrer en JSON n’est-il pas prêt sur un gros classeur ?",
-      "a": "Un gros classeur charge ses lignes en arrière-plan. L’enregistrement en JSON attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+      "q": "Pourquoi l’enregistrement en JSON s’arrête-t-il pour un gros classeur ?",
+      "a": "Il nécessite toutes les lignes. Tant qu’une partie du classeur est encore en cours de chargement, il s’arrête avec le message « L’exportation JSON nécessite le chargement complet du classeur ». Relancez l’enregistrement une fois le chargement terminé."
     },
     {
       "q": "Puis-je modifier le JSON comme tableau puis le réenregistrer ?",

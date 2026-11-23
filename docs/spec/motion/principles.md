@@ -111,7 +111,8 @@ Presets: `spring-gentle` (ζ 0.85, ω 8 rad/s, about 1.0 s), `spring-bouncy` (ζ
 The decay envelope is at 0.1 % at the settle time; the position is within 0.2 % and the
 last frame snaps to rest. A spring named as an element's `easing` is fitted to the
 element's duration (an effect whose default easing is a spring defaults to its settle
-time). CSS has no spring: the browser plays keyframes sampled at 60 fps. `on-twos` and
+time). CSS has no spring: the browser plays keyframes sampled at 60 fps, one keyframe a frame
+for a step of up to one minute (at most 3,600; a longer step is sampled more coarsely). `on-twos` and
 `on-threes` step the effect's own easing; the browser plays one keyframe per held frame
 with `steps(1, end)` between them. They are a step's easing only: inside a keyframes step's `params.kf` a keyframe's
 `ease` of `on-twos` or `on-threes` is refused by the agent ops, and use `steps(n)` there
@@ -127,9 +128,9 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
 
 - The player reads `prefers-reduced-motion` and the app's own setting (Settings, Motion:
   follow system / full / reduced / off; stored like the theme, in
-  `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). The
-  setting's control is not built yet (it needs translations); exported HTML follows the
-  system setting. Video and GIF export do not follow either: a video always carries the
+  `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). Its
+  control is in the Settings dialog (shell.md, Settings › Motion; 2026-11-20); exported
+  HTML follows the system setting. Video and GIF export do not follow either: a video always carries the
   full motion (docs/spec/editors.md, Video and animated GIF export).
 - **The document chooses for its viewers** (9.26): the motion policy
   (`doc.motion.policy`: never, hover only, follow the system, always) decides what every
@@ -172,6 +173,13 @@ the shop shows at once and its links still answer hover`.
   (2,837 effects; websites 265 of 2,413, decks 653 of 2,819) have loops, most of them Ken
   Burns (1,007), falling sprites (350), float (330), twinkle (242) and wiggle (221).
   PowerPoint export writes no loop effects (Exports, below); clips keep their own loop.
+- **Living Photo is the exception** (owner decision, 2026-11-19): a `living-photo` loop is
+  not bounded. In Present, the show and every other live player it loops for as long as its
+  page is shown; other loops on the same page keep the 5 s rule. Since it never ends, an
+  exported page that plays it live counts as endless motion and gets the "Pause motion"
+  toggle (WCAG 2.2.2); reduced motion still shows its still. Acceptance
+  (`animation/bounded.test.ts`): `a living photo loops as long as its page shows while
+other loops rest after five seconds`.
 - Exported HTML carries the same rule as CSS and runtime checks. A small "Pause motion"
   toggle (a 44 px tap target, keyboard reachable, remembered per site; WCAG 2.2.2) is written
   only where motion never ends (an endless animation, as a step with no bound: none in the

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { platformShortcuts, type Lang } from '@gladoffice/i18n'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { isRibbonToggleShortcut, readRibbonCollapsed, RIBBON_TOGGLE_SHORTCUT } from '@gladoffice/ui'
 
 /**
@@ -21,11 +23,7 @@ export class RibbonCollapse {
 
   toggle = (): void => {
     this.collapsed = !this.collapsed
-    try {
-      localStorage.setItem(this.storageKey, this.collapsed ? '1' : '0')
-    } catch {
-      /* private mode or quota: the toggle still works for this session */
-    }
+    writeLocalPref(this.storageKey, this.collapsed ? '1' : '0')
   }
 
   /** Call from every tab's click handler. */
@@ -47,9 +45,14 @@ export class RibbonCollapse {
     return isActive && !this.collapsed
   }
 
-  tabTip(isActive: boolean, labels: { collapse: string; expand: string }): string | undefined {
-    if (this.collapsed) return `${labels.expand} (${RIBBON_TOGGLE_SHORTCUT})`
-    return isActive ? `${labels.collapse} (${RIBBON_TOGGLE_SHORTCUT})` : undefined
+  tabTip(
+    isActive: boolean,
+    labels: { collapse: string; expand: string },
+    lang: Lang = 'en',
+  ): string | undefined {
+    const keys = platformShortcuts(RIBBON_TOGGLE_SHORTCUT, lang)
+    if (this.collapsed) return `${labels.expand} (${keys})`
+    return isActive ? `${labels.collapse} (${keys})` : undefined
   }
 
   /** Ctrl+F1 / ⌥⌘R; returns the listener's teardown. */

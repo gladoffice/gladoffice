@@ -55,7 +55,7 @@
     },
     {
       "q": "WebPとJPGやPNGを1つのPDFに混ぜられますか？",
-      "a": "はい。ファイル結合はPNG、JPEG、GIF、BMP、WebP画像と、PDFやOfficeファイルを一緒に受け付けます。"
+      "a": "はい。「ファイルを結合」にはWebPのほか、PNG、JPEG、GIF、BMP、AVIF、TIFF、HEIC、PSDの画像、PDF、Officeファイルを追加できます。"
     }
   ],
   "related": [

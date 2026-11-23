@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Kommentare',
+  settingsCommentName: 'Anzeigename in Kommentaren',
+  settingsMotion: 'Animationen',
+  settingsMotion_system: 'Systemeinstellung verwenden',
+  settingsMotion_full: 'Alle Animationen',
+  settingsMotion_reduced: 'Weniger Animationen',
+  settingsMotion_off: 'Ohne Animationen',
+  settingsLinks: 'Links',
+  settingsMiddleClick: 'Links per Mittelklick in einem neuen Browser-Tab öffnen',
+  settingsHome: 'Startseite',
+  settingsHomeHeading: 'Überschrift auf der Startseite anzeigen',
+  settingsHomeDescriptions: 'Beschreibungen auf den Karten der Startseite anzeigen',
+  settingsRestoreLayout: 'Standardlayout der Startseite wiederherstellen',
+  settingsLayoutRestored: 'Layout der Startseite wiederhergestellt.',
+  settingsUndo: 'Rückgängig',
+  settingsBackup: 'Sichern',
+  settingsExport: 'Einstellungen exportieren',
+  settingsExportDocuments: 'Auch die in diesem Browser gespeicherten Dokumente sichern',
+  settingsExportSize: 'ca. {size}',
+  settingsExportKeys: 'Schlüssel für KI-Anbieter werden nie exportiert.',
+  settingsImport: 'Einstellungen importieren…',
+  settingsImportInvalid: 'Dies ist keine Einstellungsdatei von GladOffice.',
+  settingsImportWarning: 'Die aktuellen Einstellungen der ausgewählten Kategorien werden ersetzt.',
+  settingsImportApply: 'Importieren',
+  settingsImportDocuments: 'In der Datei gespeicherte Dokumente: {n}',
+  settingsImported: 'Einstellungen importiert.',
+  settingsImportedDocuments:
+    'Einstellungen importiert. Die Dokumente finden Sie unter „Zuletzt verwendete Dateien“. Wiederherstellungskopien werden beim nächsten Öffnen von GladOffice angeboten.',
+  settingsCategory_settings: 'Einstellungen in diesem Dialog',
+  settingsCategory_home: 'Layout der Startseite',
+  settingsCategory_appearance: 'Design und Sprache',
+  settingsCategory_ocr: 'Sprache für die Texterkennung',
+  settingsCategory_editors: 'Editor-Einstellungen',
+  settingsCategory_ai: 'Einstellungen für den KI-Assistenten',
+  settingsCategory_offline: 'Offline-Nutzung und zuständiger Editor je Dateiformat',
+  settingsCategory_updates: 'Updates',
+} satisfies Record<keyof typeof en, string>

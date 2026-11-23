@@ -1,6 +1,6 @@
 {
   "title": "Convert MP4 to WebM free, in your browser, no upload | GladOffice",
-  "description": "Re-encode an MP4 as a royalty-free WebM for your web page, on your own device. VP9, AV1 or VP8 video with Opus sound. Free, no upload, no account.",
+  "description": "Re-encode an MP4 as a royalty-free WebM for your web page, on your own device. VP9 or VP8 video with Opus sound. Free, no upload, no account.",
   "h1": "Convert MP4 to WebM",
   "lead": "Make a WebM copy of an MP4 for a web page or a site that asks for WebM.",
   "app": "video",
@@ -33,25 +33,20 @@
     {
       "title": "Save as WebM",
       "text": "Choose File › Save As, pick **WebM Video (.webm)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_webm",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_webm", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
-      "text": "The image size of the video.",
+      "text": "The image size of the video, scaled down to fit 1920 × 1080 only where your browser's encoder cannot take it.",
       "src": [
-        "packages/viewer-video/src/encode.ts convert (no size option)",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+        "packages/viewer-video/src/plan.ts planVideo, fitWithin",
+        "packages/viewer-video/src/locales/en.ts scaledDown"
       ]
     },
     {
       "text": "The length of the video, or of the part you marked.",
-      "src": [
-        "packages/viewer-video/src/cut.ts rangeOf"
-      ]
+      "src": ["packages/viewer-video/src/cut.ts rangeOf"]
     },
     {
       "text": "The sound, re-encoded as Opus where your browser can encode it.",
@@ -63,11 +58,10 @@
   ],
   "changes": [
     {
-      "text": "WebM cannot hold H.264 or H.265, so such an image is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
+      "text": "WebM cannot hold H.264 or H.265, so such an image is always re-encoded: as VP9 where your browser encodes it, else as VP8. Some quality is lost.",
       "src": [
-        "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs",
-        "packages/viewer-video/src/formats.ts CONTAINERS webm codecs",
-        "packages/viewer-video/src/formats.ts notice lossy"
+        "packages/viewer-video/src/plan.ts TARGETS webm vp9, vp8",
+        "packages/viewer-video/src/formats.ts CONTAINERS webm codecs"
       ]
     },
     {
@@ -88,7 +82,7 @@
     {
       "h2": "Which browsers can write WebM",
       "paragraphs": [
-        "The Video app asks your browser, when the video opens, whether it can encode VP9, VP8 or AV1 at the video's size (at most 1080p for this check), first through WebCodecs and then through its recorder. WebM is listed in Save As only when one of them works. Animated GIF is always listed."
+        "The Video app asks your browser, when the video opens, whether it can encode VP9 or VP8 at the video's size (at most 1080p for this check), first through WebCodecs and then through its recorder. WebM is listed in Save As only when one of them works. Animated GIF is always listed."
       ],
       "src": [
         "packages/viewer-video/src/formats.ts browserEnv, videoFormats (probe capped at 1920 × 1080)",
@@ -100,16 +94,14 @@
     {
       "q": "Is a WebM smaller than an MP4?",
       "a": "It depends on the codec and the bit rate, not on the container. VP9 and AV1 often give a smaller file than H.264 at the same quality, but a re-encode also loses some quality.",
-      "src": [
-        "general: VP9 and AV1 compression compared with H.264, codec documentation"
-      ]
+      "src": ["general: VP9 and AV1 compression compared with H.264, codec documentation"]
     },
     {
       "q": "Can I pick the quality or the codec?",
-      "a": "No. The Video app has no quality or codec setting. It uses the first codec your browser encodes, in the order VP9, AV1, VP8.",
+      "a": "No. The Video app has no quality or codec setting. It uses the first codec your browser encodes, VP9 before VP8.",
       "src": [
-        "packages/viewer-video/src/encode.ts convert (no codec or quality option)",
-        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS order"
+        "packages/viewer-video/src/plan.ts TARGETS webm vp9, vp8",
+        "packages/viewer-video/src/formats.ts CONTAINERS webm codecs"
       ]
     }
   ],

@@ -116,7 +116,7 @@ export default {
   deleteBar: 'Odstranit takt',
   addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; L: text písně; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
+    'A–G: vložit notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; L: text písně; ⌥Nahoru/Dolů: přepnout stopu; Mezerník: spustit nebo pozastavit přehrávání.',
   editChord: 'Upravit akord',
   hintSelect:
     'Zvolte délku noty a klikněte do notové osnovy, kam chcete noty psát, nebo zadejte A–G. Přetažením noty změníte její výšku.',
@@ -583,11 +583,11 @@ export default {
   zoomOut: 'Oddálit',
   zoomIn: 'Přiblížit',
   zoomLevel: 'Úroveň přiblížení',
-  fitWidthHeight: 'Přizpůsobit šířce a výšce',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problémy',
   shortcutsHelp: 'Klávesové zkratky',
+  searchCommands: 'Hledat příkazy',
   pasteAsNewBars: 'Vložit jako nové takty',
   pasteNothing: 'Nejprve zkopírujte noty nebo takty, potom je vložte.',
   // owner decision #5, 2026-11-14

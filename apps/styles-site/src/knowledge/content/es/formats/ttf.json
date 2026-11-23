@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "¿Por qué no se abre mi TTF?",
-      "a": "Fuente rechaza las colecciones que contienen varias fuentes en un archivo, normalmente `.ttc`. Un archivo dañado muestra «La fuente está dañada y no se puede leer»."
+      "a": "O bien está dañada y la aplicación indica «La fuente está dañada y no se puede leer», o bien no es una fuente: «Este archivo no es una fuente que GladOffice pueda leer». Una colección de fuentes con extensión `.ttf` sí se abre y muestra la primera fuente que contiene."
     }
   ]
 }

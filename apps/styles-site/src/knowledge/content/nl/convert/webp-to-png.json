@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als PNG",
-      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je wilt opslaan."
+      "text": "Kies Bestand › Opslaan als… en selecteer **PNG-afbeelding (.png)** bij **Opslaan als type**. **PNG-opties** begint op **Volledige kleur**, waarmee alle pixels behouden blijven. Druk op **OK** en kies waar je opslaat."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Een geanimeerde WebP opent alleen als het eerste frame, dus de PNG is een stilstaand beeld."
+      "text": "Geanimeerde WebP opent als frames en wordt als geanimeerde PNG (APNG) met dezelfde vertragingen opgeslagen. Programma's zonder APNG-ondersteuning tonen het eerste frame."
     },
     {
       "text": "De PNG is meestal groter dan de WebP, voor foto's vaak meerdere keren."

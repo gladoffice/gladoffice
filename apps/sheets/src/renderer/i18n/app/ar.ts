@@ -1223,4 +1223,5 @@ export const ar = {
   appPicture: 'صورة',
   appClipboardAccess: 'يرجى السماح لتطبيق GladOffice بالوصول إلى الحافظة.',
   appAdvancedOptions: 'خيارات متقدمة',
+  appKeyboardShortcuts: 'اختصارات لوحة المفاتيح',
 } satisfies Record<keyof typeof zh, string>

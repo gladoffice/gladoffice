@@ -112,7 +112,7 @@ export default {
   deleteBar: 'Hapus birama',
   addEditChord: 'Tambah/edit akor',
   keyboardShortcuts:
-    'A–G: tulis not; 1–7: panjang not; Atas/Bawah: pindahkan not; Kiri/Kanan: pilih not; T: garis ikat; R: triol; K: simbol akor; L: lirik; Alt+Atas/Bawah: ganti trek; Spasi: putar atau hentikan.',
+    'A–G: tulis not; 1–7: durasi not; Atas/Bawah: pindahkan not; Kiri/Kanan: pilih not; T: garis ikat; R: triol; K: simbol akor; L: lirik; ⌥Atas/Bawah: ganti trek; Spasi: putar atau jeda.',
   editChord: 'Edit akor',
   hintSelect:
     'Pilih panjang not, lalu klik pada paranada untuk menulis not, atau ketik A–G. Seret not untuk mengubah tinggi nadanya.',
@@ -177,8 +177,8 @@ export default {
   style_rock: 'Rock',
   style_disco: 'Disko',
   style_bossa: 'Bossa nova',
-  style_waltz: 'Waltz',
-  editScore: 'Edit',
+  style_waltz: 'Wals',
+  editScore: 'Sunting',
   reverb: 'Reverb',
   reverbDecay: 'Peluruhan',
   reverbPreDelay: 'Pre-delay',
@@ -580,11 +580,11 @@ export default {
   zoomOut: 'Perkecil',
   zoomIn: 'Perbesar',
   zoomLevel: 'Tingkat zoom',
-  fitWidthHeight: 'Sesuaikan lebar dan tinggi',
   partTooLarge: 'salah satu bagiannya melebihi {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan keyboard',
+  searchCommands: 'Cari perintah',
   pasteAsNewBars: 'Tempel sebagai birama baru',
   pasteNothing: 'Salin not atau birama terlebih dahulu, lalu tempel.',
   // owner decision #5, 2026-11-14

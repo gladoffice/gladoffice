@@ -33,6 +33,15 @@ export default defineConfig({
         find: /^@gladoffice\/ui\/(svelte\/[\w-]+\.svelte)$/,
         replacement: local('../../packages/ui/src/$1'),
       },
+      // command search's entry and its button module (packages/ui/src/command-search)
+      {
+        find: /^@gladoffice\/ui\/command-search$/,
+        replacement: local('../../packages/ui/src/command-search/index.ts'),
+      },
+      {
+        find: /^@gladoffice\/ui\/command-search\/([\w-]+)$/,
+        replacement: local('../../packages/ui/src/command-search/$1.ts'),
+      },
       // plain module subpaths (`@gladoffice/ui/shape-library`) map to src/<name>.ts
       {
         find: /^@gladoffice\/ui\/([\w-]+)$/,

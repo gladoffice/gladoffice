@@ -15,8 +15,8 @@
       "text": "Solo autonomi: un `.gltf` con `.bin` o immagini in altri file si apre senza di essi o non si apre affatto"
     },
     {
-      "label": "Non inclusi",
-      "text": "Decodificatori Draco, KTX2 e meshopt; un modello che ne richiede uno lo segnala"
+      "label": "glTF compresso",
+      "text": "Apre i file che usano Draco, meshopt e KTX2; ogni decodificatore viene caricato solo quando il file lo richiede"
     },
     {
       "label": "Richiede",
@@ -83,7 +83,7 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
-          "text": "**GLB**: mesh, materiali, texture, colori dei vertici e albero dei nodi. Le animazioni non vengono salvate. Prima disattiva **Fil di ferro**: se è attivo, il GLB viene scritto come linee."
+          "text": "**GLB**: mesh, materiali, texture, colori dei vertici e albero dei nodi. Le animazioni e la compressione Draco o meshopt non vengono salvate. Il reticolo, la griglia e gli assi fanno parte della vista e non vengono mai scritti nel file."
         },
         {
           "text": "**OBJ**: geometria, coordinate delle texture, normali, nomi degli oggetti e colori dei vertici, con le posizioni trasformate nella collocazione finale. Non viene scritto un file `.mtl`, quindi materiali e texture si perdono."

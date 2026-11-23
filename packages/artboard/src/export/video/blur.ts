@@ -5,7 +5,15 @@
 // once and averaged over copies moved along the shutter (`DrawOp.trail`), about one every
 // 2 px, capped. Still and slow layers, opted-out ones, blended ones and layers the player
 // draws (`sampled`) are drawn once, as without blur. Pure: draw.ts paints the trails.
-import { IDENTITY, invert, mul, type DrawOp, type Mat, type PageDraw } from './scene'
+import {
+  IDENTITY,
+  applyMat as apply,
+  invert,
+  mul,
+  type DrawOp,
+  type Mat,
+  type PageDraw,
+} from './scene'
 
 /** under this many output px of travel a layer is not blurred */
 const MIN_TRAVEL = 2
@@ -38,11 +46,6 @@ export interface BlurLayers {
   /** the page's size, page px */
   size(page: number): [number, number]
 }
-
-const apply = (m: Mat, x: number, y: number): [number, number] => [
-  m[0] * x + m[2] * y + m[4],
-  m[1] * x + m[3] * y + m[5],
-]
 
 /** how many samples a layer travelling `px` output px takes (0: drawn once) */
 export function sampleCount(px: number, cap: number): number {

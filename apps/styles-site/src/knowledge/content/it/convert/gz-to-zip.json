@@ -49,7 +49,7 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "Un `.tar.gz` o `.tgz` che supera 2 GB dopo la decompressione viene rifiutato: \"Questo archivio è troppo grande da aprire.\""
+          "text": "Un archivio `.tar.gz` o `.tgz` che supera 500 MB dopo l’estrazione viene rifiutato: «Questo archivio è troppo grande per essere aperto»."
         },
         {
           "text": "Un singolo `.gz` che supera 500 MB dopo la decompressione viene elencato ma non può essere decompresso o convertito."

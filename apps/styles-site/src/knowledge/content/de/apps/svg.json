@@ -21,14 +21,18 @@
     },
     {
       "label": "Exportiert",
-      "text": "Statisches und animiertes SVG, PNG, Lottie, dotLottie, MP4- oder WebM-Video, animiertes GIF und eine Einzelbildsequenz"
+      "text": "Statisches und animiertes SVG, PNG, PDF, Lottie, dotLottie, MP4- oder WebM-Video, animiertes GIF und eine Einzelbildfolge"
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % bis 800 % über die Zoomsteuerung unten rechts an der Arbeitsfläche, Strg+Mausrad oder eine Zwei-Finger-Geste. Strg+0 passt die Zeichenfläche ein, Strg+Alt+0 ihre Breite. Strg+1 oder Strg+Alt+1 zeigt 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Formen, Pfade und Text",
-      "text": "Zeichnen Sie Rechtecke, Ellipsen, Linien, Polygone, Zeichenstiftpfade und Text und gruppieren Sie sie. Bearbeiten Sie Pfadpunkte mit dem Knotenwerkzeug als Eckpunkte, glatte oder symmetrische Punkte."
+      "text": "Zeichnen und gruppieren Sie Rechtecke, Ellipsen, Linien, Polygone, Stiftpfade und Text. Mit dem Knotenwerkzeug bearbeiten Sie Pfadpunkte als spitze, glatte oder symmetrische Knoten. Sie können Pfade auftrennen, zwei Endpunkte verbinden oder einen geschlossenen Pfad öffnen. Unter „Bearbeiten“ helfen „Pfad vereinfachen“ und „Pfadrichtung umkehren“ beim Bereinigen."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Einrasten und Hilfslinien",
       "text": "Beim Verschieben oder Skalieren rasten Kanten und Mittelpunkte mit Hilfslinien an anderen Formen und der Zeichenfläche ein. Halten Sie Strg (⌘ auf dem Mac) zum freien Platzieren. Ansicht › Einrasten schaltet es aus."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effekte, Markierungen und Schnittmasken",
+      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Strich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Asset-Bibliothek",
-      "text": "Datei › Neu aus Asset… öffnet eine Bibliothek mit rund 1.240 Zeichnungen in vier Stilen: Scherenschnitt, Monoline, Abgerundeter Cartoon und Schattierte Spielgrafik. Es gibt sieben Kategorien: Personen, Tiere, Objekte, Fahrzeuge, Gebäude, Natur und Symbole. Wie in der Vorlagengalerie stehen die Kategorien mit der jeweiligen Anzahl am Rand. Mit dem Filter Stil wählen Sie den gewünschten Zeichenstil. Der Schalter **Animiert oder mit Skelett** zeigt Assets an, die sich bewegen oder Knochen haben. Personen und Tiere haben bereits ein Skelett. Über das Menü **Bewegung** im Bereich Knochen lassen Sie sie ab der Position des Abspielkopfs gehen, rennen oder sitzen. Auf der Registerkarte **Farbfelder** ändern Sie eine Farbe überall dort, wo sie in der Zeichnung vorkommt."
+      "text": "Datei › Neu aus Grafik… öffnet eine Bibliothek mit über 2.000 Zeichnungen in fünf Stilen: flacher Scherenschnitt, einheitliche Strichstärke, abgerundeter Cartoon, schattierte Spielgrafik und Pixelkunst. Es gibt acht Kategorien: Menschen, Tiere, Gegenstände, Fahrzeuge, Gebäude, Natur, Symbole und Kacheln. Durchsuchen Sie die Bibliothek, filtern Sie nach Stil oder zeigen Sie nur **Animierte Grafiken oder Grafiken mit Skelett** an. **Grafiken** fügt eine Zeichnung als Gruppe bearbeitbarer Formen ein. Menschen und Tiere besitzen ein fertiges Skelett. Über **Bewegung** im Skelettbereich lassen Sie sie ab dem Abspielkopf gehen, laufen oder sich setzen. Unter **Farbfelder** ändern Sie eine Farbe überall, wo sie in der Zeichnung vorkommt."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Mit anderen Apps",
       "paragraphs": [
         "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Im SVG-Vektorgrafik-Editor bearbeiten**, um sie in einem eigenen Tab zu ändern.",
-        "In Design, Präsentation, Website & App und Video finden Sie die Bibliothek im Bereich Uploads unter **SVG-Assets**. Beim Einfügen besteht das Asset aus bearbeitbaren Formen. Die Formen jedes Teils bilden eine eigene Gruppe. Seine Farben können Sie über die Symbolleiste gemeinsam ändern."
+        "In Design, Präsentation, Website & App und Video fügt die **Bibliothek für SVG-Vektorgrafiken** im Bereich „Elemente“ dieselben Grafiken ein. Jede besteht aus bearbeitbaren Formen, für jeden Teil eine Gruppe. Ihre Farben lassen sich gemeinsam in der Symbolleiste ändern."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Verläufe werden über ein Winkelfeld eingestellt. Verlaufsgriffe auf der Leinwand sind geplant."
-        },
-        {
-          "text": "Füllungen sind keine Füllung, eine Volltonfarbe oder ein linearer Verlauf."
         }
       ]
     }

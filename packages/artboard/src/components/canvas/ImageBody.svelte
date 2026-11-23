@@ -11,13 +11,16 @@
   import { maskClipPath, maskOutline } from '../../utils/mask'
   import { effectParams } from '../../animation/parts'
   import { zoomCopies } from '../../animation/effects/infinite-zoom'
+  import { isLiving } from '../../animation/living'
+  import { livingStill, livingStillNow } from '../../animation/living-still'
   import { Clapperboard, ImagePlus, Monitor } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../../i18n'
   import { embedPlace } from '../../embed/preview.svelte'
-  import { mediaIsStill } from '../../media/playing.svelte'
+  import { mediaIsStill, slotHints } from '../../media/playing.svelte'
   import { isSlot } from '../../media/slot'
   import { canvasHost } from './host'
+  import GrainLayer from './GrainLayer.svelte'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -48,8 +51,10 @@
   )
 
   /** a slot for the user's material (docs/spec/video.md, 11, Slots): its icon and label on
-   * the editing canvas, a quiet neutral frame in every picture of the page and the show */
+   * the editing canvas, the preview stage and the template preview, a quiet neutral frame
+   * in every picture of the page and the show */
   const editing = embedPlace() === 'canvas' && !mediaIsStill()
+  const hinted = editing || slotHints()
   const slot = $derived(isSlot(el) ? el.slot : null)
   const slotSize = $derived(Math.min(el.width, el.height))
   const slotIcon = $derived(
@@ -65,6 +70,23 @@
         ? t('Drop your screenshot here')
         : t('Drop your picture here'),
   )
+
+  /** a living picture (docs/spec/living-photo.md, 3.2): its still over the photo, in a box
+   * the live canvas mounts in while it plays; until the still is ready, the photo shows */
+  const living = $derived(isLiving(el))
+  let stillDrawn = $state(0)
+  const still = $derived.by(() => {
+    void stillDrawn // read again once the still is drawn
+    return living ? livingStillNow(el) : null
+  })
+  $effect(() => {
+    if (!living || still !== undefined) return
+    let on = true
+    void livingStill(el).then(() => on && stillDrawn++)
+    return () => {
+      on = false
+    }
+  })
 
   const filter = $derived.by(() => {
     const css = imageFilterCss(el.filters)
@@ -157,7 +179,7 @@
     style:border={border && !outline ? `${border}px solid ${el.borderColor}` : undefined}
     style:background={el.src
       ? undefined
-      : slot && !editing
+      : slot && !hinted
         ? '#eef0f4'
         : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px'}
   >
@@ -171,6 +193,30 @@
            (docs/spec/motion.md, 2.4, Inside the frame) -->
       <div data-motion-part="picture" style:position="absolute" style:inset="0">
         {@render picture(true)}
+        {#if living}
+          <div
+            data-living
+            aria-hidden="true"
+            style:position="absolute"
+            style:inset="0"
+            style:pointer-events="none"
+            style:filter
+            style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
+          >
+            {#if still}
+              <img
+                src={still}
+                alt=""
+                draggable="false"
+                style:position="absolute"
+                style:inset="0"
+                style:width="100%"
+                style:height="100%"
+                style:max-width="none"
+              />
+            {/if}
+          </div>
+        {/if}
       </div>
       {#each copies as k (k)}
         <div
@@ -183,7 +229,8 @@
           {@render picture(false)}
         </div>
       {/each}
-    {:else if slot && editing}
+      {#if el.grain}<GrainLayer grain={el.grain} />{/if}
+    {:else if slot && hinted}
       <div
         data-slot={slot}
         style:position="absolute"

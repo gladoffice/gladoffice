@@ -8,7 +8,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { CanvasElement, GroupElement } from '../../types'
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { createDocument, createText } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import { convertPage } from '../../layout/convert'
 import { setAutoLayout } from './ops'
 import {
@@ -21,6 +20,7 @@ import {
 import PageLayoutButton from './PageLayoutButton.svelte'
 import FrameControls from './FrameControls.svelte'
 import PreviewHandle from './PreviewHandle.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // the real converter and auto layout, watched (and the converter's drift set by a test)
 vi.mock('../../layout/convert', async (importOriginal) => {
@@ -40,7 +40,7 @@ beforeAll(() => {
 
 afterEach(() => {
   preview.reset()
-  overlays.toast = null
+  clearToast()
   vi.mocked(convertPage).mockClear()
   vi.mocked(setAutoLayout).mockClear()
   document.body.replaceChildren()
@@ -66,7 +66,7 @@ describe('Make page responsive', () => {
     )
     expect(editor.page.autoLayout?.direction).toBe('column')
     expect(editor.past.length).toBe(depth + 1)
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
     // a website converts with website breakpoints
     expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'site' })
     editor.undo()
@@ -96,9 +96,7 @@ describe('Make page responsive', () => {
     )
     expect(editor.doc).toBe(before)
     expect(editor.past.length).toBe(depth)
-    expect(overlays.toast?.message).toBe(
-      'This page could not be converted without moving its design.',
-    )
+    expect(lastToast()?.text).toBe('This page could not be converted without moving its design.')
   })
 
   it('a drift of exactly 2 px still converts', async () => {
@@ -110,7 +108,7 @@ describe('Make page responsive', () => {
       document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
     )
     expect(editor.page.autoLayout).toBeDefined()
-    expect(overlays.toast).toBeNull()
+    expect(lastToast()).toBeNull()
   })
 })
 

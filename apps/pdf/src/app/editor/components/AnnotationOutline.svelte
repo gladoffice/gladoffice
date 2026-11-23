@@ -41,19 +41,10 @@
 
   const label = $derived(
     kind === 'widget'
-      ? t(
-          'pdfTextEditor.annotations.widget',
-          "Form field - not page text, so it can't be edited here",
-        )
+      ? t('pdfTextEditor.annotations.widget')
       : kind === 'freetext'
-        ? t(
-            'pdfTextEditor.annotations.freetext',
-            "Annotation text - not page text, so it can't be edited here",
-          )
-        : t(
-            'pdfTextEditor.annotations.stamp',
-            "Stamp annotation - not page text, so it can't be edited here",
-          ),
+        ? t('pdfTextEditor.annotations.freetext')
+        : t('pdfTextEditor.annotations.stamp'),
   );
 </script>
 

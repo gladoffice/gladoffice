@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: '批注',
+  settingsCommentName: '批注姓名',
+  settingsMotion: '动画效果',
+  settingsMotion_system: '跟随系统',
+  settingsMotion_full: '完整动画',
+  settingsMotion_reduced: '减少动画',
+  settingsMotion_off: '无动画',
+  settingsLinks: '链接',
+  settingsMiddleClick: '用鼠标中键在新标签页中打开链接',
+  settingsHome: '首页',
+  settingsHomeHeading: '显示首页标题',
+  settingsHomeDescriptions: '显示首页卡片的说明',
+  settingsRestoreLayout: '恢复默认首页布局',
+  settingsLayoutRestored: '已恢复首页布局。',
+  settingsUndo: '撤销',
+  settingsBackup: '备份',
+  settingsExport: '导出设置',
+  settingsExportDocuments: '同时备份存储在此浏览器中的文档',
+  settingsExportSize: '约{size}',
+  settingsExportKeys: '绝不会导出AI服务商的密钥。',
+  settingsImport: '导入设置…',
+  settingsImportInvalid: '这不是GladOffice设置文件。',
+  settingsImportWarning: '所选类别的当前设置将被替换。',
+  settingsImportApply: '导入',
+  settingsImportDocuments: '文件中存储的文档数：{n}',
+  settingsImported: '已导入设置。',
+  settingsImportedDocuments:
+    '已导入设置。文档可在“最近文件”中找到；下次打开GladOffice时，系统会提示你使用恢复副本。',
+  settingsCategory_settings: '此对话框中的设置',
+  settingsCategory_home: '首页布局',
+  settingsCategory_appearance: '主题和语言',
+  settingsCategory_ocr: '文字识别语言',
+  settingsCategory_editors: '编辑器偏好设置',
+  settingsCategory_ai: 'AI助手偏好设置',
+  settingsCategory_offline: '离线使用和各格式的默认编辑器',
+  settingsCategory_updates: '更新',
+} satisfies Record<keyof typeof en, string>

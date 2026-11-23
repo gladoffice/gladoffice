@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Coloration",
-      "text": "28 langages, de Markdown, HTML, JSON et Python à C, Go, Rust, SQL et LaTeX, plus `Dockerfile` et `Makefile` reconnus par leur nom"
+      "text": "28 langages, de Markdown, HTML, JSON et Python à C, Go, Rust, SQL et LaTeX ; `Dockerfile` et `Makefile` sont reconnus à leur nom"
     },
     {
       "label": "Autres fichiers ouverts",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Aperçu Markdown et HTML",
-      "text": "Les fichiers Markdown, HTML et SVG affichent un aperçu à côté de la source, actualisé pendant la saisie. Le bouton **Aperçu** le désactive."
+      "text": "Pour Markdown, HTML et SVG, un aperçu du rendu s’actualise à côté du code source pendant la saisie. Le bouton **Aperçu** permet de le masquer. Un SVG s’ouvre d’abord dans l’[application SVG](apps/svg). Fichier › Ouvrir avec › Code et texte permet de voir sa source ici."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Plan d’un fichier Markdown",
-      "text": "**Plan** liste les titres Markdown et accède à celui choisi. Un nouveau fichier commençant par un titre prend son nom et devient un Markdown."
+      "text": "Le menu **Plan** liste les titres d’un fichier Markdown et accède à celui que vous choisissez. Si la première ligne d’un nouveau fichier est un titre, le fichier prend ce nom et passe au format Markdown."
     },
     {
       "glyph": "printer",
       "title": "Imprimer et enregistrer en PDF",
-      "text": "Fichier › Imprimer… imprime le rendu de Markdown, HTML et SVG, ou le texte pour les autres fichiers. Dans la boîte d’impression du navigateur, vous pouvez enregistrer en PDF."
+      "text": "Fichier › Imprimer… imprime l’aperçu des fichiers Markdown, HTML et SVG, et le texte lui-même pour les autres formats. La boîte de dialogue d’impression du navigateur permet d’enregistrer en PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "L’IA lit et modifie le fichier",
-      "text": "Après l’ajout d’un fournisseur d’IA, l’assistant lit et modifie le fichier ouvert. Ses modifications sont ordinaires et annulables."
+      "text": "Après l’ajout de la clé de votre fournisseur d’IA, l’assistant peut lire et modifier le fichier ouvert. Un agent connecté via MCP ou la ligne de commande le peut également. Leurs modifications s’annulent comme les vôtres."
     }
   ],
   "sections": [

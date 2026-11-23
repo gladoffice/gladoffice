@@ -12,7 +12,7 @@ import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
-import { VIDEO_MOTION_GUIDE } from './video-motion-guide'
+import { VIDEO_MOTION_GUIDE, VIDEO_RECIPES_GUIDE } from './video-motion-guide'
 import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
@@ -66,6 +66,13 @@ import {
 } from './video-film'
 import { element, elementId, pageIndex, pageRef, type OpContext, type OpRecord } from './op-common'
 import {
+  LIGHTFIELD_NOTES,
+  LIGHTFIELD_SCHEMAS,
+  applyLightFieldOp,
+  isLightFieldOp,
+  type LightFieldOp,
+} from './video-lightfield'
+import {
   CLIP_NOTES,
   CLIP_SCHEMAS,
   applyClipOp,
@@ -73,6 +80,13 @@ import {
   isClipOp,
   type ClipOp,
 } from './video-clips'
+import {
+  CURSOR_NOTES,
+  CURSOR_SCHEMAS,
+  applyCursorOp,
+  isCursorOp,
+  type CursorOp,
+} from './video-cursor'
 
 const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -182,13 +196,17 @@ const SCHEMAS = {
   ...CLIP_SCHEMAS,
   // the film post (docs/spec/motion/film-post.md, 11.5)
   ...FILM_SCHEMAS,
+  // light fields (docs/spec/video.md, 14)
+  ...LIGHTFIELD_SCHEMAS,
   // speech on the Voice lane (docs/spec/tts.md, 9)
   ...SPEECH_SCHEMAS,
+  // a pointer moved like a hand (docs/spec/video.md, 6, Cursor path)
+  ...CURSOR_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp | SpeechOp
+  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -346,12 +364,14 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp,
+  op: VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp,
   context: OpContext,
 ): OpRecord {
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
+  if (isCursorOp(op)) return applyCursorOp(doc, op)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
+  if (isLightFieldOp(op)) return applyLightFieldOp(doc, op)
   if (isClipOp(op)) return applyClipOp(doc, op)
   switch (op.op) {
     case 'setSceneLength': {
@@ -562,6 +582,8 @@ const NOTES = [
   ...CAPTION_NOTES,
   ...CLIP_NOTES,
   ...FILM_NOTES,
+  ...LIGHTFIELD_NOTES,
+  ...CURSOR_NOTES,
 ]
 
 const PROMPT =
@@ -571,12 +593,16 @@ const PROMPT =
 const VIDEO_OPS: DesignOpGroup = {
   name: 'video',
   summary:
-    'a video: scene lengths, element times, retiming, audio clips, captions, media clips, the film look',
+    'a video: scene lengths, element times, retiming, audio clips, captions, media clips, the film look, light fields',
   schemas: SCHEMAS,
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
   apply: (doc, op, context) =>
-    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp, context),
+    applyVideoOp(
+      doc,
+      op as VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp,
+      context,
+    ),
   describe: describeVideo,
   notes: NOTES,
   topics: [
@@ -585,6 +611,12 @@ const VIDEO_OPS: DesignOpGroup = {
       summary:
         'motion craft for a video: shots, beats, easing, cuts, photos, footage, a software demo',
       text: () => VIDEO_MOTION_GUIDE,
+    },
+    {
+      name: 'video-recipes',
+      summary:
+        'video recipes with numbers: caused cuts, a software demo, a subject that acts, a score of its own, light fields',
+      text: () => VIDEO_RECIPES_GUIDE,
     },
     {
       name: 'video-explainer',

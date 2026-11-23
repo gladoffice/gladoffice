@@ -11,7 +11,7 @@ import { appTileUse, formatIconUse } from '../../lib/format-icon'
 import { collectionPage } from '../../lib/jsonld'
 import { pair, relatedCard } from '../../lib/parts'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
-import { escapeHtml } from '../../lib/text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { neutralTheme } from '../../lib/theme'
 import { fill, knowledgeStrings } from '../../i18n/strings'
 
@@ -25,7 +25,7 @@ const ways = [
   { id: 'apps', title: s.wayApps, line: fill(s.wayAppsText, { count: MODEL.appPages.length }), icon: appTileUse({ kind: 'doc', size: 44 }) },
   { id: 'formats', title: s.wayFormats, line: fill(s.wayFormatsText, { count: MODEL.formats.length }), icon: formatIconUse({ ext: 'pdf', size: 44 }) },
   { id: 'convert', title: s.wayConvert, line: fill(s.wayConvertText, { count: MODEL.conversions.length }), icon: pair('docx', 'pdf', 32) },
-].map((w) => `<li><a href="${pathOf(w.id, lang)}">${w.icon}<b>${escapeHtml(w.title)}</b><span>${escapeHtml(w.line)}</span></a></li>`)
+].map((w) => `<li><a href="${pathOf(w.id, lang)}">${w.icon}<b>${escapeMarkup(w.title)}</b><span>${escapeMarkup(w.line)}</span></a></li>`)
 /** the most common pages of each kind that exist (the hub's choice, by how often people search) */
 const COMMON = [
   'apps/doc', 'apps/sheet', 'apps/slides', 'apps/pdf', 'apps/image', 'apps/ebook',

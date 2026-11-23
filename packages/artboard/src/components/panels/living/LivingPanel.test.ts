@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Living Photo panel with its switch on (docs/spec/living-photo.md, 2, 4.1 and 4.2): its
+// rows, the undo steps of its edits and the three entry points.
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
+import { editor } from '../../../store/editorStore.svelte'
+import { createDocument, createImage } from '../../../utils/factory'
+import type { ImageElement } from '../../../types'
+import { ui } from '../../uiState.svelte'
+import { overlays } from '../../overlays.svelte'
+import { openCanvasMenu } from '../../canvas/contextMenu'
+import { closeEditor, openEditor, stubBrowser } from '../../test-editor'
+import { openLivingPanel } from '../living-open'
+import LivingPanel from './LivingPanel.svelte'
+import { session } from './session.svelte'
+import { clearToast, lastToast } from '../../../../dev/src/toasts'
+
+// the build's own constant too, which lazy-parts.ts tests before FEATURE_LIVING (architecture.md,
+// Feature switches: workers fold at the import)
+vi.hoisted(() => {
+  ;(globalThis as { __GLADOFFICE_FEATURE_LIVING__?: string }).__GLADOFFICE_FEATURE_LIVING__ = 'on'
+})
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: false,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+  FEATURE_LIVING: true,
+}))
+// the photo and the analysis as a browser would give them: a 4 × 4 photo whose lower half
+// the detector calls water
+vi.mock('./pixels', () => ({
+  photoPixels: async () => ({ w: 4, h: 4, data: new Uint8ClampedArray(64) }),
+  runDetect: async () => ({
+    horizon: 0.5,
+    sun: [0.5, 0.25],
+    masks: {
+      water: new Uint8ClampedArray(16).fill(255, 8),
+      sky: new Uint8ClampedArray(16).fill(255, 0, 8),
+    },
+    confidence: { horizon: 0.9, sun: 0.8, sky: 0.8, water: 0.8 },
+    notes: [],
+  }),
+}))
+// packing draws on a canvas: each packing gives a new data URL here
+let packed = 0
+// the subject the cut-out finds: none here unless a test sets one, or a failure
+const subject = vi.hoisted(() => ({ mask: null as Uint8ClampedArray | null, fail: false }))
+vi.mock('@gladoffice/cutout/subject', () => ({
+  findSubject: async () => {
+    if (subject.fail) throw new Error('model missing')
+    return subject.mask ?? new Uint8ClampedArray(16)
+  },
+}))
+vi.mock('@gladoffice/living-photo/brush', async (load) => ({
+  ...(await load<typeof import('@gladoffice/living-photo/brush')>()),
+  packMasks: async () => `data:image/png;base64,${btoa(`masks ${++packed}`)}`,
+  unpackMasks: async () => {
+    const data = new Uint8ClampedArray(64)
+    for (let i = 3; i < 64; i += 4) data[i] = 255
+    return { w: 4, h: 4, data }
+  },
+}))
+
+const PHOTO = 'data:image/png;base64,cGhvdG8='
+
+function openDoc(picture: Partial<ImageElement> = {}) {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = [createImage({ id: 'p', src: PHOTO, naturalAspect: 4 / 3, ...picture })]
+  editor.loadDoc(doc)
+  editor.select(['p'])
+}
+const picture = () => editor.page.elements.find((e) => e.id === 'p') as ImageElement
+const sea = (): LivingPhoto => ({ v: 1, seed: 7, layers: presetLayers('sea') })
+const living = () => picture().living
+const steps = () => picture().animation
+
+async function settled() {
+  for (let i = 0; i < 4; i++) {
+    flushSync()
+    await tick()
+    await new Promise((r) => setTimeout(r, 0))
+  }
+  flushSync()
+}
+
+async function openPanel() {
+  openLivingPanel('p')
+  const view = render(LivingPanel)
+  await settled()
+  return view
+}
+
+afterEach(() => {
+  document.body.replaceChildren()
+  editor.activePanel = null
+  ui.living = null
+  overlays.menu = null
+})
+
+describe('the Living Photo panel', () => {
+  it("the panel shows the spec's rows for the picture", async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const panel = document.querySelector('[data-living-panel]')!
+    expect(panel.querySelectorAll('[role="switch"]')).toHaveLength(2)
+    expect(panel.querySelector('[data-living-detect]')).not.toBeNull()
+    expect(panel.querySelector<HTMLSelectElement>('[data-living-preset]')!.value).toBe('sea')
+    expect(
+      [...panel.querySelectorAll('[data-living-layer]')].map((n) =>
+        n.getAttribute('data-living-layer'),
+      ),
+    ).toEqual(['water', 'clouds', 'glow', 'rays', 'sparkle', 'fog', 'push', 'grade'])
+    // no sun yet: glow and rays wait for one
+    expect(panel.querySelector('[data-living-layer="glow"] input')!.hasAttribute('disabled')).toBe(
+      true,
+    )
+    expect(
+      panel.querySelectorAll('[data-living-masks] [data-command="living.channel"]'),
+    ).toHaveLength(4)
+    expect(panel.querySelector('[data-living-fill]')).not.toBeNull()
+    expect(panel.querySelector('[data-living-freeze]')).not.toBeNull()
+    expect(
+      [...panel.querySelectorAll<HTMLOptionElement>('[data-living-period] option')].map(
+        (o) => o.value,
+      ),
+    ).toEqual(['8000', '10000', '15000', '20000', '30000'])
+    expect(panel.querySelector('[data-living-shuffle]')).not.toBeNull()
+    expect(panel.querySelector('[data-living-export]')).not.toBeNull()
+    expect(panel.querySelector('[data-living-remove]')).not.toBeNull()
+  })
+
+  it('a slider drag is one undo step', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    await fireEvent.click(document.querySelector('[data-living-disclose="water"]')!)
+    const slider = document.querySelector<HTMLInputElement>('[data-command="living.water.amount"]')!
+    const before = editor.past.length
+    await fireEvent.pointerDown(slider)
+    for (const v of ['0.7', '0.8', '0.9']) await fireEvent.input(slider, { target: { value: v } })
+    await fireEvent.pointerUp(slider)
+    await fireEvent.change(slider)
+    expect(living()!.layers.find((l) => l.kind === 'water')).toMatchObject({ amount: 0.9 })
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(living()!.layers.find((l) => l.kind === 'water')).toMatchObject({ amount: 0.6 })
+  })
+
+  it('a preset sets the layers and changing a layer makes it Custom', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const select = document.querySelector<HTMLSelectElement>('[data-living-preset]')!
+    select.value = 'lake'
+    await fireEvent.change(select)
+    expect(living()!.layers).toEqual(presetLayers('lake'))
+    await settled()
+    expect(select.value).toBe('lake')
+    await fireEvent.click(document.querySelector('[data-living-layer="clouds"] input')!)
+    await settled()
+    expect(living()!.layers.some((l) => l.kind === 'clouds')).toBe(false)
+    expect(select.value).toBe('custom')
+  })
+
+  it('Remove Living Photo removes living and the step in one undo step', async () => {
+    openDoc({
+      living: sea(),
+      animation: { effect: 'living-photo', trigger: 'loop', duration: 15000, delay: 0, order: 1 },
+    })
+    await openPanel()
+    const before = editor.past.length
+    await fireEvent.click(document.querySelector('[data-living-remove]')!)
+    expect(living()).toBeUndefined()
+    expect(steps()).toBeUndefined()
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(living()).toBeDefined()
+    expect(steps()?.effect).toBe('living-photo')
+  })
+
+  it('opening on a picture without living runs Detect and applies Sea in one undo step', async () => {
+    openDoc()
+    const before = editor.past.length
+    await openPanel()
+    await settled()
+    expect(living()).toMatchObject({
+      v: 1,
+      horizon: 0.5,
+      sun: [0.5, 0.25],
+      masks: expect.stringMatching(/^data:image\/png;base64,/),
+      layers: presetLayers('sea'),
+    })
+    // the clock step comes with it, so the picture plays
+    expect(steps()).toMatchObject({ effect: 'living-photo', trigger: 'loop', duration: 15000 })
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(living()).toBeUndefined()
+  })
+
+  it('a brush stroke and a fill click are one undo step each', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const before = editor.past.length
+    session.channel = 'freeze'
+    session.size = 256
+    session.stroke(1, 1)
+    session.stroke(3, 3, [1, 1])
+    // painting happens in memory; the document changes once, at the stroke's end
+    expect(editor.past.length).toBe(before)
+    await session.commit('p')
+    expect(living()!.masks).toMatch(/^data:image\/png;base64,/)
+    expect(editor.past.length).toBe(before + 1)
+    session.channel = 'water'
+    await session.fillAt(picture(), 1, 1, false)
+    expect(editor.past.length).toBe(before + 2)
+    expect(session.hasWater).toBe(true)
+  })
+
+  it('Freeze subject freezes the subject next to water or sky, and says when it finds none or fails', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const button = document.querySelector<HTMLButtonElement>('[data-living-freeze]')!
+    // nothing found: nothing changes, and a message says so
+    subject.mask = null
+    const before = editor.past.length
+    await fireEvent.click(button)
+    await vi.waitFor(() =>
+      expect(lastToast()?.text).toBe('No subject was found next to the water or the sky.'),
+    )
+    expect(editor.past.length).toBe(before)
+    // a failure is a message, never silence
+    clearToast()
+    subject.fail = true
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Freeze subject could not run.'))
+    subject.fail = false
+    // a subject in the lower half (the default water): frozen, one undo step
+    clearToast()
+    subject.mask = new Uint8ClampedArray(16).fill(255, 8)
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(editor.past.length).toBe(before + 1))
+    expect(lastToast()).toBeNull()
+    expect(session.masks!.data[(3 * 4 + 1) * 4 + 2]).toBe(255)
+  })
+
+  it('the loop length and the seed are the step and the seed', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const period = document.querySelector<HTMLSelectElement>('[data-living-period]')!
+    period.value = '8000'
+    await fireEvent.change(period)
+    expect(steps()).toMatchObject({ effect: 'living-photo', duration: 8000 })
+    const seed = living()!.seed
+    await fireEvent.click(document.querySelector('[data-living-shuffle]')!)
+    expect(living()!.seed).not.toBe(seed)
+  })
+})
+
+describe('the entry points', () => {
+  beforeAll(stubBrowser)
+  afterEach(() => closeEditor())
+
+  it('the three entry points open the panel on the picture', async () => {
+    const photo = () => createImage({ id: 'p', src: PHOTO, naturalAspect: 4 / 3 })
+    await openEditor([photo()])
+    editor.select(['p'])
+    await settled()
+    // the picture's toolbar: Living Photo beside Remove background
+    const button = document.querySelector<HTMLButtonElement>('[data-command="image.living"]')!
+    expect(button.previousElementSibling?.hasAttribute('data-remove-background-open')).toBe(true)
+    await fireEvent.click(button)
+    expect(editor.activePanel).toBe('living')
+    expect(ui.living).toBe('p')
+    await settled()
+    await vi.dynamicImportSettled()
+    await settled()
+    expect(document.querySelector('[data-living-panel]')).not.toBeNull()
+
+    // the picture's context menu: Living Photo… right below Edit image
+    editor.activePanel = null
+    ui.living = null
+    openCanvasMenu(10, 10, 'p')
+    const items = (overlays.menu?.items ?? []).flatMap((i) =>
+      typeof i === 'object' && 'onClick' in i ? [i] : [],
+    )
+    const labels = items.map((i) => i.label)
+    expect(labels.indexOf('Living Photo…')).toBe(labels.indexOf('Edit image') + 1)
+    items.find((i) => i.label === 'Living Photo…')!.onClick()
+    expect(editor.activePanel).toBe('living')
+    expect(ui.living).toBe('p')
+
+    // the Animate panel's Living Photo row adds the clock step and opens the panel
+    await openEditor([photo()])
+    editor.select(['p'])
+    editor.activePanel = 'animate'
+    await settled()
+    await vi.dynamicImportSettled()
+    await settled()
+    const loop = [...document.querySelectorAll<HTMLButtonElement>('[data-trigger] button')].find(
+      (b) => b.textContent?.trim() === 'Loop',
+    )!
+    await fireEvent.click(loop)
+    await settled()
+    await fireEvent.click(document.querySelector('[data-pick-effect="living-photo"]')!)
+    expect(steps()).toMatchObject({ effect: 'living-photo', trigger: 'loop' })
+    expect(editor.activePanel).toBe('living')
+    expect(ui.living).toBe('p')
+  })
+})

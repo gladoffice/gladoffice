@@ -51,6 +51,9 @@
     },
     {
       "text": "Der Header `WEBVTT` sowie die Blöcke `NOTE`, `STYLE` und `REGION` entfallen."
+    },
+    {
+      "text": "Zeilen enden mit LF. Benötigt ein älterer Player Windows-CRLF, öffnen Sie die neue Datei und wählen Sie in der Statusleiste für das Zeilenende CRLF aus."
     }
   ],
   "sections": [

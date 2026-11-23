@@ -6,13 +6,13 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Model3dElement } from '../types'
-import { overlays } from '../components/overlays.svelte'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
 import { createModel3d, fitCamera } from './camera'
 import { renderPoster } from './poster'
 import { replacedModel } from './insert'
 import Model3dControls from './Model3dControls.svelte'
+import { clearToast, lastToast } from '../../dev/src/toasts'
 
 vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true }))
 vi.mock('../components/config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
@@ -47,7 +47,7 @@ beforeEach(() => {
   editor.loadDoc(doc)
 })
 afterEach(() => {
-  overlays.toast = null
+  clearToast()
   vi.mocked(renderPoster).mockReset()
   vi.mocked(renderPoster).mockImplementation(noWebGl)
   document.body.replaceChildren()
@@ -121,7 +121,7 @@ describe('Replace model', () => {
       configurable: true,
     })
     await fireEvent.change(input)
-    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import bad.stl'))
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import bad.stl'))
     expect(editor.doc).toBe(before)
   })
 })

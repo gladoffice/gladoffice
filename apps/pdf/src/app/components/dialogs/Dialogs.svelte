@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { watch } from '@/web-svelte/reactive';
   import { uiStore } from '@/app/stores/uiStore';
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
@@ -25,7 +24,6 @@
   import CreateIdDialog from './CreateIdDialog.svelte';
   import ApplyRedactionsDialog from './ApplyRedactionsDialog.svelte';
   import ToImagesDialog from './ToImagesDialog.svelte';
-  import OcrDialog from './OcrDialog.svelte';
   import ExtractTextDialog from './ExtractTextDialog.svelte';
   import ExtractImagesDialog from './ExtractImagesDialog.svelte';
   import BatesDialog from './BatesDialog.svelte';
@@ -34,7 +32,7 @@
   import CompareDialog from './CompareDialog.svelte';
   import TrustDialog from './TrustDialog.svelte';
   import PrintDialog from './PrintDialog.svelte';
-  const ui = watch(uiStore);
+  const ui = uiStore;
   const dialog = $derived(ui.current.dialog);
   const close = () => uiStore.getState().closeDialog();
   const dialogs = {
@@ -62,7 +60,6 @@
     createId: CreateIdDialog,
     applyRedactions: ApplyRedactionsDialog,
     toImages: ToImagesDialog,
-    ocr: OcrDialog,
     extractText: ExtractTextDialog,
     extractImages: ExtractImagesDialog,
     print: PrintDialog,
@@ -76,6 +73,12 @@
     {#key dialog.kind}
       <PageToolsHost request={dialog} />
     {/key}
+  {:else if dialog.kind === 'ocr'}
+    <!-- loaded when first opened: its language list and the remembered language stay out of
+         the first open (shared with the image editor's Recognize text) -->
+    {#await import('./OcrDialog.svelte') then ocr}
+      <ocr.default onClose={close} />
+    {/await}
   {:else if dialog.kind === 'quickSign'}
     <QuickSignDialog
       onClose={close}

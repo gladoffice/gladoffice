@@ -3,6 +3,7 @@
 // the counts on Home's Presentation, Design, Website & App and Video cards; the SVG Vector
 // card counts its SVG assets instead (svg-editor.md, SVG assets).
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** the editors templates open in */
 type TemplateEditor = 'slides' | 'web' | 'movie' | 'design'
@@ -13,15 +14,13 @@ type TemplateEditor = 'slides' | 'web' | 'movie' | 'design'
 const GALLERY_EDITORS = ['slides', 'web', 'movie', 'design'] as const
 type TemplateCounts = Record<TemplateEditor, number>
 
-/** the categories that open as video documents (the artboard's utils/pages.ts; video.md, 2) */
-const VIDEO_CATEGORIES = new Set(['video', 'mobile-video', 'social-story'])
 
 /**
  * Whether this build leaves a template category out: with Video off, every category that
  * opens as a video document (docs/spec/video.md, Feature switch).
  */
 export const hiddenCategory = (category: string, withVideo = FEATURE_VIDEO) =>
-  !withVideo && VIDEO_CATEGORIES.has(category)
+  !withVideo && isVideoCategory(category)
 
 /** A template library as this build shows it: without its hidden categories. */
 export function shownLibrary<
@@ -46,7 +45,7 @@ export function shownLibrary<
 export function templateEditor(category: string): TemplateEditor {
   if (category === 'presentation') return 'slides'
   if (category === 'website' || category === 'mobile-app') return 'web'
-  if (VIDEO_CATEGORIES.has(category)) return 'movie'
+  if (isVideoCategory(category)) return 'movie'
   return 'design'
 }
 
@@ -65,6 +64,15 @@ export const EDITOR_ENTRY: Record<TemplateEditor, string> = {
   web: 'website-app',
   movie: 'videos',
   design: 'designs',
+}
+/**
+ * Home's category chips (`chips`, the strip's categories in their order): with Video on, the
+ * Video group right after Mobile App (docs/spec/shell.md, Home strip).
+ */
+export function homeChips(chips: string[], withVideo = FEATURE_VIDEO): string[] {
+  if (!withVideo) return chips
+  const at = chips.indexOf('mobile-app') + 1 || chips.length
+  return [...chips.slice(0, at), EDITOR_ENTRY.movie, ...chips.slice(at)]
 }
 /** children listed in this order inside their parent; the rest follow in the list's order */
 const CHILD_ORDER = ['website', 'mobile-app', 'video', 'mobile-video', 'social-story']

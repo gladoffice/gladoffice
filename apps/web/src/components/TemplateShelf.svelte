@@ -35,6 +35,7 @@
     SHELF_CANDIDATES,
     SHELF_CATEGORIES as shelfCategories,
     SHELF_POOL,
+    withShelfVideo,
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
@@ -46,7 +47,13 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab, findTab } from '../lib/workspace.svelte'
-  import { galleryEntries, hiddenCategory, shownLibrary, templateEditor } from '../template-counts'
+  import {
+    galleryEntries,
+    hiddenCategory,
+    homeChips,
+    shownLibrary,
+    templateEditor,
+  } from '../template-counts'
   import { splitOrigin, withOrigin, type LibraryOrigin } from '../libraries'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
@@ -71,20 +78,22 @@
 
   // One template from each of the featured categories, one scrolling row, taking turns
   // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
-  // categories are chips, ordered by catalogue counts. The date is the day Home loaded.
+  // categories are chips, ordered by catalogue counts, with Video after Mobile App; the fixed
+  // video example follows the mobile app card. The date is the day Home loaded.
   const today = new Date()
   const curated = Object.values(FEATURED).flat()
-  const chips = catalogCategories({ index: shownLibrary(templateLibrary).index, categories })
+  const chips = homeChips(catalogCategories({ index: shown.index, categories }))
+  const candidates = SHELF_CANDIDATES.filter(({ category }) => !hiddenCategory(category))
   const items = $derived(
-    pickOnePerCategory(
-      SHELF_CANDIDATES.filter(({ category }) => !hiddenCategory(category)),
-      {
+    withShelfVideo(
+      pickOnePerCategory(candidates, {
         categories,
         locale: currentLang(),
         curated,
         pool: SHELF_POOL,
         date: today,
-      },
+      }),
+      candidates,
     ),
   )
   // Browsing and full-page previews load when asked for; the strip starts with cards only.
@@ -98,8 +107,9 @@
   /** the gallery's filters, which its address shows (docs/spec/shell.md, Gallery addresses) */
   let galleryFilters = $state.raw<GalleryFilters>(GALLERY_DEFAULTS)
   /**
-   * the tab whose editor opened the gallery (`from`, docs/spec/libraries.md, 1), which its
-   * address keeps and a chosen template follows (libraries.md, 3)
+   * the tab whose editor opened the gallery (`from`, or `insert` from its Templates panel;
+   * docs/spec/libraries.md, 1), which its address keeps and a chosen template follows
+   * (libraries.md, 3 and 5)
    */
   let origin = $state.raw<LibraryOrigin>({})
   /** the gallery's address: its filters, then where it was opened */
@@ -239,11 +249,13 @@
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
-    const close = () => {
+    /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
+    const close = (insertedInto?: string) => {
       const named = !!templateRoute(readHashRoute(location.hash))?.id
       ownEntry = named && previewEntry
       if (named && !ownEntry)
         history.replaceState(null, '', galleryOpen ? galleryAddress() : '#/home')
+      else if (ownEntry && insertedInto) history.replaceState(null, '', `#/${insertedInto}`)
       dialog?.close()
       linked = undefined
       previewEntry = false
@@ -257,18 +269,21 @@
       }
       return tab
     }
-    if (!origin.from) {
+    if (!origin.from && !origin.insert) {
       close()
       make()
       return
     }
-    // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3)
+    // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3); from the
+    // Templates panel (insert), a template of its editor goes there, which asks how to use it
     const { chooseLibraryItem } = await import('../lib/library-choose')
     await chooseLibraryItem(
       {
         editor: templateEditor(meta.category),
         name: meta.i18n?.[currentLang()]?.name ?? meta.name,
         load: async () => make,
+        insert: async () => ({ library: 'templates', id: meta.id, lang }),
+        ownEditorOnly: true,
       },
       origin,
       close,
@@ -340,7 +355,7 @@
     <TemplateStrip
       title={t('templates')}
       {items}
-      library={templateLibrary}
+      library={galleryLibrary}
       onPreview={showPreview}
       total={CATALOGUE_COUNTS.templates}
       styles={CATALOGUE_COUNTS.styles}

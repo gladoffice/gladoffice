@@ -58,7 +58,7 @@
     {
       "h2": "Andere Wege von HTML zu PDF",
       "paragraphs": [
-        "Für auswählbaren Text öffnen Sie HTML in [Code & Text](apps/text) und wählen Sie Datei › Drucken. Der Druckdialog des Browsers kann als PDF speichern. Die Vorschau entfernt Skripte und lädt nichts von anderen Websites.",
+        "Für ein PDF mit auswählbarem Text öffnen Sie die HTML-Datei in der [App „Code & Text“](apps/text) und wählen Datei › Drucken…. Im Druckdialog des Browsers können Sie sie als PDF speichern. Die Vorschau zeigt die Seite ohne Skripte und lädt nichts von anderen Websites.",
         "Zum vorherigen Bearbeiten öffnen Sie die Datei über Datei › Öffnen mit › Dokument in der [Dokument-App](apps/doc). Sie macht daraus ein bearbeitbares Dokument ohne das ursprüngliche Weblayout. Datei › PDF exportieren schreibt ein PDF mit echtem Text."
       ]
     }

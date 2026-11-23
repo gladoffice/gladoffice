@@ -347,6 +347,134 @@ test('a file over its size limit fails', () => {
   assert.ok(rules(checkAsset(big, 'objects-door-flat-cut.svg')).includes('size'))
 })
 
+// The set styles (section 4, Set styles): the look of an outside CC0 set, re-cut for the rigs.
+const SET_STYLES = ['humaaans', 'open-peeps', 'kenney-toon', 'kenney-shape']
+/** `text` (an asset named `file`) as the same drawing in `style`: its id and file name follow. */
+function inStyle(text, file, style) {
+  const old = metaOf(text)
+  const id = old.id.replace(new RegExp(`-${old.style}$`), `-${style}`)
+  return {
+    file: `${id}.svg`,
+    text: withMeta((m) => Object.assign(m, { id, style }), text),
+  }
+}
+
+test('the four set styles are styles: a person in each passes', () => {
+  for (const style of SET_STYLES) {
+    const { text, file } = inStyle(PERSON, PERSON_FILE, style)
+    assert.deepEqual(checkAsset(text, file).errors, [], style)
+  }
+  const { text, file } = inStyle(PERSON, PERSON_FILE, 'blush-people')
+  assert.ok(rules(checkAsset(text, file)).includes('style'))
+})
+
+test("humaaans and open-peeps follow flat-cut's outline and gradient rules; the Kenney set styles allow linear gradients", () => {
+  const defs =
+    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#2F6B57" data-gladoffice-swatch="primary"/><stop offset="1" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/></linearGradient></defs>'
+  const shaded = `${defs}<rect x="20" y="20" width="960" height="960" fill="url(#g)"/><circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/><circle cx="500" cy="500" r="20" fill="#183E37" data-gladoffice-swatch="outline"/>`
+  const outlined =
+    '<rect x="20" y="20" width="960" height="960" fill="#ADB7D6" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="secondary"/><circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/><circle cx="500" cy="500" r="20" fill="#2F6B57" data-gladoffice-swatch="primary"/>'
+  const tile = (style, body) =>
+    checkAsset(
+      asset({
+        id: `symbols-tile-${style}`,
+        category: 'symbols',
+        style,
+        view: 'icon',
+        size: null,
+        body,
+      }),
+      `symbols-tile-${style}.svg`,
+    )
+  const styleErrors = (r) => r.errors.filter((e) => e.rule === 'style').map((e) => e.message)
+  for (const style of ['humaaans', 'open-peeps']) {
+    assert.ok(
+      styleErrors(tile(style, shaded)).some((m) => m.includes('gradients')),
+      style,
+    )
+    assert.ok(
+      styleErrors(tile(style, outlined)).some((m) => m.includes('no outlines')),
+      style,
+    )
+  }
+  for (const style of ['kenney-toon', 'kenney-shape']) {
+    assert.deepEqual(styleErrors(tile(style, shaded)), [], style)
+    assert.deepEqual(styleErrors(tile(style, outlined)), [], style)
+  }
+})
+
+test('the set styles skip the proportion rows and the hand and shoulder rules', () => {
+  // The long-armed presenter warns on its landmarks, hands and shoulders as mono-line.
+  const name = 'people-presenter-mono-line.svg'
+  const presenter = readFileSync(new URL(`./fixtures/long-armed/${name}`, import.meta.url), 'utf8')
+  const own = [
+    'landmarks',
+    'wrist-crotch',
+    'arm-frame',
+    'hand-size',
+    'hand-hang',
+    'shoulder-width',
+    'proportions',
+  ]
+  const found = (r) => r.warnings.map((w) => w.rule).filter((rule) => own.includes(rule))
+  assert.ok(found(checkAsset(presenter, name)).length, 'mono-line measures its own style')
+  for (const style of SET_STYLES) {
+    const { text, file } = inStyle(presenter, name, style)
+    assert.deepEqual(found(checkAsset(text, file)), [], style)
+  }
+})
+
+test("the set styles' size limits: 40 KB for humaaans, 80 KB for the other three", () => {
+  const pad = (text, bytes) =>
+    text.replace('</svg>', `<!--${'x'.repeat(bytes - Buffer.byteLength(text) - 7)}--></svg>`)
+  for (const [style, limit] of [
+    ['humaaans', 40960],
+    ['open-peeps', 81920],
+    ['kenney-toon', 81920],
+    ['kenney-shape', 81920],
+  ]) {
+    const { text, file } = inStyle(PERSON, PERSON_FILE, style)
+    assert.ok(!rules(checkAsset(pad(text, limit), file)).includes('size'), `${style} at the limit`)
+    assert.ok(rules(checkAsset(pad(text, limit + 1), file)).includes('size'), `${style} over it`)
+  }
+})
+
+test('the gradient set styles skip the skin rules', () => {
+  const name = 'people-backpacker-flat-cut.svg'
+  const backpacker = readFileSync(new URL(`./fixtures/skin/${name}`, import.meta.url), 'utf8')
+  const skinRules = (text, file) =>
+    checkAsset(text, file)
+      .warnings.filter((w) => w.rule.startsWith('skin-'))
+      .map((w) => w.rule)
+  for (const style of ['humaaans', 'open-peeps']) {
+    const { text, file } = inStyle(backpacker, name, style)
+    assert.ok(skinRules(text, file).includes('skin-blob'), style)
+  }
+  for (const style of ['kenney-toon', 'kenney-shape']) {
+    const { text, file } = inStyle(backpacker, name, style)
+    assert.deepEqual(skinRules(text, file), [], style)
+  }
+})
+
+test("the set styles skip far-tone and skin-consistency: the source's colours are authoritative", () => {
+  // the person with its far and near limbs swapped warns far-tone in flat-cut
+  const swapped = PERSON.replace(/-([lr])"/g, (_, s) => (s === 'l' ? '-r"' : '-l"'))
+  assert.ok(checkAsset(swapped, PERSON_FILE).warnings.some((w) => w.rule === 'far-tone'))
+  const name = 'people-backpacker-flat-cut.svg'
+  const backpacker = readFileSync(new URL(`./fixtures/skin/${name}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(backpacker, name).warnings.some((w) => w.rule === 'skin-consistency'))
+  for (const style of SET_STYLES) {
+    for (const [text, file] of [
+      [swapped, PERSON_FILE],
+      [backpacker, name],
+    ]) {
+      const set = inStyle(text, file, style)
+      const found = checkAsset(set.text, set.file).warnings.map((w) => w.rule)
+      assert.ok(!found.includes('far-tone') && !found.includes('skin-consistency'), style)
+    }
+  }
+})
+
 test('posing an asset rotates each bone group about its pivot down the chain', () => {
   const meta = metaOf(PERSON)
   const values = { 'thigh-r': -30, 'shin-r': 20 }

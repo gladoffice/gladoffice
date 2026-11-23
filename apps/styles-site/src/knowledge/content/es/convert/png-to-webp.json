@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como WebP",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen WebP (.webp)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen WebP (.webp)** en **Tipo**. En **Opciones de WebP**, el control de **Calidad** va de 1 a 100, empieza en 90 y muestra el tamaño resultante. Marca **Sin pérdidas** para conservar cada píxel. Pulsa **Aceptar** y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "El WebP se escribe con pérdidas, con la calidad elegida, no sin pérdidas. El texto fino y las líneas delgadas pueden suavizarse un poco."
+      "text": "El WebP se guarda con pérdidas a la calidad que elijas, salvo que marques **Sin pérdidas**. La compresión con pérdidas puede restar algo de nitidez al texto pequeño y a las líneas finas."
     },
     {
-      "text": "El codificador WebP del navegador escribe el archivo. Chrome, Edge y Firefox tienen uno. Safari no: allí el archivo contiene datos PNG con nombre `.webp`, así que usa otro navegador para esta conversión."
+      "text": "El WebP con pérdidas se guarda con el codificador del navegador y el WebP sin pérdidas con el de GladOffice. Safari no puede guardar WebP, por lo que allí no aparece en Guardar como. Usa Chrome, Edge o Firefox para esta conversión."
     },
     {
       "text": "Un PNG de 16 bits se guarda con 8 bits por canal, el máximo de WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Imagen escribe WebP con pérdidas",
+      "h2": "WebP con o sin pérdidas",
       "paragraphs": [
-        "WebP tiene un modo sin pérdidas, pero Imagen escribe WebP con pérdidas. Para capturas de texto y arte de píxeles que deban seguir exactos, conserva PNG."
+        "WebP con pérdidas produce archivos más pequeños para fotos y gráficos grandes. Para capturas de texto y arte de píxeles que deban conservarse intactos, marca **Sin pérdidas**: el WebP conserva cada píxel del PNG y el control de calidad queda desactivado."
       ]
     }
   ],

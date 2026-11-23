@@ -2,7 +2,7 @@
   "title": "Alte Word-DOC gratis in PDF, ohne Upload | GladOffice",
   "description": "Erstellen Sie im Browser PDFs aus Word-97-2003-Dateien (.doc). Auswählbarer Text, Seitengrößen und Kopfzeilen bleiben erhalten. Gratis, ohne Upload oder Konto.",
   "h1": "DOC in PDF umwandeln",
-  "lead": "Wandeln Sie ein altes Word-97-2003-Dokument in ein überall lesbares PDF um. DOC wird im Browser gelesen und PDF dort geschrieben.",
+  "lead": "Wandeln Sie ein älteres Word-Dokument (97–2003) in ein überall lesbares PDF um.",
   "app": "doc",
   "why": {
     "h2": "Warum DOC in PDF umwandeln",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Web- und E-Mail-Links bleiben anklickbar."
+    },
+    {
+      "text": "Überschriften als Lesezeichen, mit denen Sie lange ältere Berichte oder Handbücher abschnittsweise lesen können."
     }
   ],
   "changes": [

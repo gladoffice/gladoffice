@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Simplified Chinese aliases of the code command search (docs/spec/command-search.md, Search quality):
+// what people type when they do not know our name, keyed by command id.
+export default {
+  'toolbar.find': '查找替换，搜文字，查找并替换',
+  'toolbar.wrap': '自动折行，软换行，长行折行',
+  'toolbar.checkSpelling': '检查拼写，拼写纠错，查错字',
+  'toolbar.preview': '实时预览，渲染预览，分栏预览',
+  'toolbar.syntax.plain': '纯文本，无语法高亮，txt',
+  'toolbar.syntax.markdown': 'Markdown文档，md，README',
+  'toolbar.syntax.html': '网页代码，htm，HTML文件',
+  'toolbar.syntax.css': '样式表，CSS文件，网页样式',
+  'toolbar.syntax.javascript': 'JS代码，ECMAScript，Node.js',
+  'toolbar.syntax.typescript': 'TS代码，ts，tsx',
+  'toolbar.syntax.yaml': 'YAML配置，yml',
+  'toolbar.syntax.python': 'Python脚本，py',
+  'toolbar.syntax.batch': '批处理脚本，bat，cmd',
+  'toolbar.syntax.cpp': 'C++代码，cxx，hpp',
+  'toolbar.syntax.csharp': 'C#代码，cs，.NET',
+  'toolbar.syntax.go': 'Go代码，golang',
+  'toolbar.syntax.latex': 'LaTeX排版，tex',
+  'toolbar.syntax.powershell': 'PowerShell脚本，ps1，pwsh',
+  'toolbar.syntax.ruby': 'Ruby脚本，rb',
+  'toolbar.syntax.rust': 'Rust代码，rs',
+  'status.encoding': '文件编码，字符集，UTF-8，GBK，Shift JIS，BOM，更换编码',
+  'status.lineEnding': '行尾格式，换行符，CRLF，LF，EOL',
+  'shortcut.gotoLine': '跳到指定行，定位行号，goto',
+  'file.exportWord': '导出为Word，转成Word文档，docx',
+  'file.exportEpub': '导出电子书，转成EPUB，电子书格式',
+  'file.print': '送去打印，打印机，纸质输出',
+}

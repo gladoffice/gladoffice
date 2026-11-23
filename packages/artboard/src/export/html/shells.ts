@@ -51,10 +51,12 @@ interface HeadOptions {
   background?: string
   /** a script that runs in the head, before the first paint */
   script?: string
+  /** a website's description, share and favicon tags (site/settings.ts, `siteHeadTags`) */
+  meta?: string
 }
 
 function head(
-  { title, lang, dir, fonts: withFonts, css, script }: HeadOptions,
+  { title, lang, dir, fonts: withFonts, css, script, meta }: HeadOptions,
   /** the page transitions the document plays (CSS animation values) */
   transitions: (string | undefined)[] = [],
 ): string {
@@ -65,7 +67,7 @@ function head(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="generator" content="GladOffice">
-<title>${escapeMarkup(title)}</title>
+<title>${escapeMarkup(title)}</title>${meta ? `\n${meta}` : ''}
 ${fonts}
 <link rel="stylesheet" href="tokens.css">
 <style>

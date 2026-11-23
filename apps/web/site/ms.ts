@@ -18,15 +18,16 @@ export default {
   // About
   aboutTitle: 'Perihal {brand}',
   aboutDescription:
-    'GladOffice ialah suite pejabat percuma yang berjalan dalam pelayar anda tanpa akaun. Fail anda kekal pada peranti anda.',
-  aboutIntro: '{brand} ialah suite pejabat percuma yang berjalan dalam pelayar anda.',
+    'GladOffice ialah suite pejabat percuma dan sumber terbuka untuk pelayar dan desktop. Tiada akaun diperlukan dan tiada penjejakan. Fail anda kekal pada peranti anda.',
+  aboutIntro: '{brand} ialah suite pejabat percuma dan sumber terbuka untuk pelayar dan desktop.',
   aboutApps:
-    'Ia menyediakan dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, serta kod dan teks.',
-  aboutNoAccount: 'Akaun tidak diperlukan.',
+    'Suite ini menyediakan alat untuk dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, video, imej, lukisan vektor, muzik, audio, serta kod dan teks.',
+  aboutNoAccount: 'Tiada akaun diperlukan dan tiada penjejakan.',
   aboutOffline: 'Berfungsi di luar talian.',
   aboutLocal: 'Fail anda kekal pada peranti anda.',
   aboutFormats: 'Membuka dan menyimpan fail Word, Excel, PowerPoint dan PDF.',
-  aboutAi: 'AI pilihan dengan penyedia anda sendiri.',
+  aboutAi:
+    'Anda boleh menggunakan AI dengan penyedia sendiri jika mahu. Pengecaman teks, pengalihan keluar latar belakang dan objek, serta teks kepada pertuturan berjalan pada peranti anda.',
   versionHeading: 'Versi',
   version: 'Versi {version}',
   licensesPointer: 'Kod sumber, lesen dan kebenaran: {licenses}.',
@@ -61,6 +62,8 @@ export default {
   picturesHeading: 'Imej',
   picturesText:
     'Imej GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
+  illustrationsText:
+    'Sebahagian watak dalam pustaka aset SVG ialah lukisan daripada empat set ilustrasi yang diserahkan kepada domain awam di bawah CC0 1.0. Set tersebut ialah Humaaans dan Open Peeps oleh Pablo Stanley, serta Toon Characters 1 dan Shape Characters oleh Kenney. Terima kasih kepada para penciptanya. Untuk GladOffice, lukisan ini dipotong semula menjadi bahagian yang berasingan dan dilengkapi rig untuk animasi. Watak Open Peeps diwarnakan menggunakan palet warna rasmi set itu. Sumber setiap lukisan disenaraikan dalam {assets}.',
   iconsHeading: 'Ikon',
   iconLibrariesText:
     'Ikon berasal daripada pustaka ikon pihak ketiga: Phosphor Icons, Octicons dan Fluent UI System Icons di bawah lesen MIT, serta Lucide di bawah lesen ISC. Lesen penuh pustaka ini terdapat dalam {notices}.',
@@ -88,12 +91,14 @@ export default {
     'GenOffice oleh Mainfunc, Inc. (Genspark), Apache-2.0 (penyunting dokumen serta enjin yang membaca, menulis dan menukar fail .docx, .xlsx dan .pptx);',
   builtOnDocs: 'Tiptap dan ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc dan Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract dan QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract dan QuickJS (PDF; Tesseract juga mengecam teks dalam imej);',
   builtOnCode: 'CodeMirror, marked, KaTeX dan Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow dan tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz dan Mediabunny (susun atur, fon dan video).',
   builtOn3d: 'three.js (model dan babak 3D).',
-  builtOnPictures: 'ONNX Runtime dan U²-Net (pengalihan keluar latar belakang imej).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (mengalih keluar latar belakang imej) dan MI-GAN (mengalih keluar objek dan kecacatan; model ini dilatih menggunakan set data Places2, yang ditawarkan oleh pengarangnya untuk penyelidikan akademik dan pendidikan);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba dan pypinyin (teks ke pertuturan luar talian; data latihan suara Cina Kokoro dilesenkan daripada LongMaoData).',
   enginesText:
@@ -143,32 +148,32 @@ export default {
   noneTracking: 'Tiada pengiklanan, dan tiada penjejakan oleh pemalam media sosial.',
   noneAccounts: 'Tiada akaun.',
   noneCookies:
-    'Tiada kuki atau data seumpamanya dihantar ke pelayan. Perkara yang disimpan oleh GladOffice dalam pelayar anda (tetapan seperti bahasa dan tema, fail terkini, salinan pemulihan) hanya bertujuan membolehkan apl berfungsi: semuanya kekal dalam pelayar anda, tidak pernah disegerakkan antara peranti, dan dipadamkan apabila anda mengosongkan data pelayar bagi laman ini. Laman itu sendiri statik; apl berjalan secara setempat dalam pelayar anda.',
+    'Tiada kuki atau data seumpamanya dihantar ke pelayan. GladOffice hanya menyimpan perkara yang diperlukan untuk menjalankan apl dalam pelayar anda: tetapan seperti bahasa, tema dan nama yang anda berikan untuk komen, senarai fail terkini dan salinan pemulihan. Data ini kekal dalam pelayar, tidak pernah disegerakkan antara peranti dan dipadam apabila anda mengosongkan data pelayar bagi laman ini. Dalam Tetapan, anda boleh mengeksport tetapan ke fail, menyertakan dokumen yang disimpan dalam pelayar jika mahu, kemudian mengimport semula kandungan fail tersebut. Fail kekal di tempat anda menyimpannya, dan kunci penyedia AI tidak sekali-kali dieksport. Laman itu sendiri statik; apl berjalan secara setempat dalam pelayar anda.',
   noneFonts:
     'Tiada fon luaran. Semua fon dihoskan pada domain kami sendiri; kami tidak menggunakan Google Fonts atau mana-mana perkhidmatan fon lain.',
   noneResources:
     'Tiada sumber luaran. Templat dan fail lain dihoskan pada domain kami sendiri; kami tidak memaut terus atau membenamkan kandungan daripada laman lain.',
   documentsHeading: 'Dokumen anda',
   documentsText:
-    'Dokumen yang anda buka, cipta dan sunting tidak pernah meninggalkan peranti anda. Storan pelayar anda (IndexedDB) menyimpan senarai fail terkini dan salinan pemulihan yang melindungi kerja yang belum disimpan. Cache luar talian hanya menyimpan apl, templat dan fon, dan tidak pernah menyimpan dokumen anda.',
+    'Dokumen yang anda buka, cipta dan sunting tidak pernah meninggalkan peranti anda. Storan pelayar (IndexedDB) menyimpan senarai fail terkini dan salinan pemulihan yang melindungi kerja yang belum disimpan. Cache luar talian hanya menyimpan apl dan fail yang dimuat turun oleh apl daripada laman kami sendiri: templat, imej, muzik dan fon, serta penukar, data pengecaman teks, model AI dan suara selepas anda menggunakannya. Dokumen anda tidak pernah disimpan dalam cache ini.',
   aiHeading: 'AI',
   aiText:
-    'AI dimatikan secara lalai. Hanya selepas anda mengkonfigurasi penyedia AI anda sendiri dan menekan Hantar, kandungan dihantar terus dari pelayar anda kepada penyedia itu, tertakluk pada dasar privasinya. Tiada pelayan kami sebagai perantara, dan kunci anda kekal pada peranti anda.',
+    'AI dimatikan secara lalai. Kandungan hanya dihantar selepas anda mengkonfigurasi penyedia AI sendiri dan menekan Hantar. Kandungan dihantar terus daripada pelayar kepada penyedia itu, tertakluk pada dasar privasinya. Tiada pelayan kami sebagai perantara dan kunci anda kekal pada peranti anda. Pengecaman teks, pengalihan keluar latar belakang, pengalihan keluar objek dengan AI dan teks kepada pertuturan tidak memerlukan penyedia. Fungsi ini berjalan pada peranti anda dengan model dan data yang dimuat turun daripada laman kami sendiri pada penggunaan pertama. Apa yang diproses kekal pada peranti anda.',
   externalHeading: 'Kandungan luaran dalam dokumen',
   externalText:
-    'Imej yang dipautkan oleh dokumen daripada laman lain tidak dimuatkan: GladOffice memaparkan pemegang tempat atau pautan sebagai gantinya, jadi membuka dokumen tidak pernah menghubungi laman lain.',
+    'Imej pada laman lain yang dipautkan oleh dokumen tidak dimuatkan. GladOffice memaparkan pemegang tempat atau pautan sebagai ganti, jadi tiada sambungan ke laman lain apabila dokumen dibuka. Kandungan yang anda sendiri benamkan dalam Design, Website & App dan Slides, seperti video atau peta, hanya dimuatkan daripada laman sumber selepas anda menekan Pratonton. Laman yang dieksport memuatkannya seperti biasa. Apabila anda menandatangani dokumen dengan cap masa, hanya cap jari digital tandatangan dihantar ke pelayan cap masa yang anda tetapkan.',
   logsHeading: 'Log pelayan',
   logsText:
     'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',
   cloudflarePolicy: 'dasar privasinya sendiri',
   logsOtherSites:
-    'Laman kami yang lain di bawah gladoffice.com (laman templat, tmpl…; laman fon, font…; laman imej, img…) dan fail penukar dokumen dihoskan dengan cara yang sama.',
+    'Laman kami yang lain di bawah gladoffice.com (laman templat, tmpl…; laman fon, font…; laman imej, img…; imej laman gaya, thumb… dan preview…; repositori pakej apl desktop, apt…) dan fail penukar dokumen dihoskan dengan cara yang sama.',
   extensionHeading: 'Sambungan pelayar dan alat AI pada komputer anda',
   extensionText:
     'Sambungan pelayar GladOffice adalah pilihan. Ia hanya berjalan pada gladoffice.com, meminta satu kebenaran sahaja (untuk berkomunikasi dengan program pada komputer anda), tidak mengumpul apa-apa dan tidak menghantar apa-apa ke internet. Ia hanya menyampaikan mesej antara halaman GladOffice dengan alat baris perintah GladOffice pada komputer anda, yang membolehkan alat AI yang anda jalankan sendiri membaca dan menyunting dokumen yang terbuka dalam halaman itu. Tiada apa-apa yang bersambung sehingga anda membenarkannya pada halaman itu; semasa alat bersambung, halaman menyatakan perkara itu, dan anda boleh memutuskan sambungan pada bila-bila masa. Apl desktop menerima sambungan yang sama, hanya daripada komputer anda sendiri. Apa yang dihantar seterusnya oleh alat tersebut kepada penyedia AI alat itu bergantung pada alat itu dan penyedia tersebut.',
   desktopHeading: 'Apl desktop dan mudah alih, baris perintah',
   desktopText:
-    'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpul apa-apa. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl dan bukannya pelayar, dan kunci yang anda pilih untuk diingati disimpan dalam storan selamat sistem. Alat baris perintah tidak membuat sebarang permintaan rangkaian sendiri.',
+    'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpulkan sebarang data. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl, bukannya pelayar. Kunci yang anda pilih untuk disimpan disimpan dalam storan selamat sistem. Apl desktop menyemak keluaran baharu kira-kira sekali sehari di GitHub, tempat keluaran diterbitkan. Apl tidak menghantar sebarang pengecam selain nombor versinya. Dalam Kemas kini dan storan, anda boleh memilih untuk menerima pemberitahuan terlebih dahulu atau tidak menyemak langsung. Alat baris perintah tidak membuat sebarang permintaan rangkaian dengan sendirinya.',
   changesHeading: 'Perubahan',
   changesText: 'Apabila halaman ini berubah, kami mengemas kini tarikh di penghujungnya.',
   questionsHeading: 'Cadangan dan soalan',

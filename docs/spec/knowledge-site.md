@@ -10,7 +10,8 @@ visual reference; this spec is what the built site must do.
 ## Rules
 
 - **Name.** The section is "Knowledge". The top bar has a "Knowledge" link right after
-  "Styles", on the app's static pages (About, Privacy, Licences & credits), on the styles site
+  "Styles" (the site links' order: Styles, Knowledge, Licenses, Privacy, About, Open
+  GladOffice, owner decision 2026-11-20), on the app's static pages (About, Privacy, Licences & credits), on the styles site
   and on the Knowledge pages. On a Knowledge page the bar's section reads "/ Knowledge" and
   links to the hub. The site footer has a "Knowledge" link right after "Styles" too, wherever
   it is shown (shell.md, Site footer; owner decision, 2026-11-12).
@@ -35,8 +36,9 @@ visual reference; this spec is what the built site must do.
   `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
   names, is unchanged. The app's static pages and the style site pass no menu and are
   unchanged.
-- **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
-  dialog, footer, theme switch, language menu and daily palette as the styles site
+- **One Astro project.** The site is built inside `apps/styles-site`: the same top bar (with
+  Download & storage and no Information menu or About dialog, owner decision 2026-11-20;
+  shell.md, Header), footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
   (`astro.knowledge.config.mjs`: `srcDir` `src/knowledge`, `base` `/`, `outDir`
   `dist-knowledge/`, assets in `_knowledge/`), because its pages live at the site root while
@@ -643,7 +645,8 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   string>` against English, so a missing key is a type error; the zh-TW one is generated from
   zh like the other interface dictionaries (`OPTIONAL_UI_SOURCES` in `tools/zh-tw.mjs`,
   git-ignored), with the word for app kept as an app, as on the pages. Every language has one
-  (KT1, 2026-11-17). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
+  (KT1, 2026-11-17). It is one of the dictionary sets of `tools/i18n-untranslated.mjs`, so a
+  value left in English is listed and sent with the next interface translation package (2026-11-20). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
   language has the Knowledge interface strings, with English's placeholders and marks`.
 - **App names** in a language are the shell's names in that language (`label_<card>` of
   `apps/web/src/i18n/<lang>.ts`), on buttons, breadcrumbs, cards and maps, so the page names the
@@ -718,7 +721,7 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   Russian) is heavier for the same text, and the PDF format page in those languages is 100 to
   118 KB while its English page is 98 KB; the site total and the conversions index still count
   every language. The target for the whole site is 250 MB:
-  the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
+  the main site's chrome (top bar with the logo, then an About dialog, footer with the logo again,
   the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
   site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
   conversion page 62.6 KB, after the diagrams and the intro landed), so the Knowledge layout

@@ -58,7 +58,7 @@
     {
       "h2": "Altri modi per condividere Markdown",
       "paragraphs": [
-        "Per conservare l'aspetto dell'anteprima, stampala in PDF: nell'app Codice e testo scegli File › Stampa. Per un file Word, usa File › Esporta come Word ([Da Markdown a DOCX](convert/md-to-docx)). Per un e-book, usa File › Esporta come EPUB ([Da Markdown a EPUB](convert/md-to-epub))."
+        "Per conservare l’aspetto dell’anteprima, stampala in PDF: nell’app Codice e testo, scegli File › Stampa…. Per un file Word, usa File › Esporta come Word… ([Da Markdown a DOCX](convert/md-to-docx)). Per un libro elettronico, scegli File › Esporta come EPUB… ([Da Markdown a EPUB](convert/md-to-epub))."
       ]
     }
   ],

@@ -9,10 +9,10 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import IconsSection from './IconsSection.svelte'
 import TextPanel from './TextPanel.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 const stored = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('../config', () => ({
@@ -39,7 +39,7 @@ vi.mock('../../export/hyperframes/import', () => ({
 
 afterEach(() => {
   stored.clear()
-  overlays.toast = null
+  clearToast()
   document.body.replaceChildren()
 })
 
@@ -95,7 +95,7 @@ it('Import HyperFrames composition adds the composition as a new scene after the
   await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(3))
   expect((editor.doc.pages[2]!.elements[0] as TextElement).text).toBe('From HyperFrames')
   expect(editor.pageIndex).toBe(2)
-  expect(overlays.toast?.message).toBe(
+  expect(lastToast()?.text).toBe(
     'Imported as a new scene. Left out: Scripted motion (GSAP and other scripts)',
   )
   // one undo step takes the scene away

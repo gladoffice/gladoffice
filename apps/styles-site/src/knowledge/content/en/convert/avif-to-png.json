@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert AVIF to PNG",
     "text": "AVIF graphics and cut-outs from websites often have a transparent background. PNG keeps it, is lossless, and opens in image editors, office programs and design tools that do not read AVIF yet.",
-    "src": [
-      "general: AVIF and PNG transparency and program support"
-    ]
+    "src": ["general: AVIF and PNG transparency and program support"]
   },
   "steps": [
     {
@@ -24,20 +22,19 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
   "kept": [
     {
       "text": "Transparency, including soft edges.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (image/png, no white fill)"]
     },
     {
       "text": "Every pixel as your browser decodes it, with no further loss.",
@@ -64,15 +61,11 @@
     },
     {
       "text": "The PNG is many times larger than the AVIF, especially for photos.",
-      "src": [
-        "general: AVIF and PNG compression efficiency"
-      ]
+      "src": ["general: AVIF and PNG compression efficiency"]
     },
     {
       "text": "Metadata in the AVIF (EXIF, XMP) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [

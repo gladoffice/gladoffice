@@ -1,15 +1,21 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t } from '@/web-svelte/reactive';
+  import { showToast } from '@gladoffice/ui/toast-bus';
+  import { lang as uiLanguage, t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { OCR_LANGUAGES } from '@/engine/ocr/languages';
+  import {
+    OCR_LANGUAGES,
+    rememberedOcrLanguage,
+    rememberOcrLanguage,
+  } from '@gladoffice/i18n/ocr-languages';
   import { convertActions } from '@/app/convert/convertActions';
-  import { uiStore } from '@/app/stores/uiStore';
+  import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
-  let lang = $state('eng');
+  // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
+  let lang = $state(rememberedOcrLanguage(uiLanguage() || 'en'));
   let scope = $state(defaultScope('all'));
   let skip = $state(true);
   const pages = $derived(resolveScope(scope));
@@ -18,14 +24,11 @@
     onClose();
     const result = await convertActions.ocr({ langs: [lang], pages, skipPagesWithText: skip });
     if (result)
-      uiStore.getState().toast(
-        'success',
-        t('dialogs.ocr.done', {
+      showToast(t('dialogs.ocr.done', {
           pages: result.pagesProcessed,
           skipped: result.pagesSkipped,
           words: result.words,
-        }),
-      );
+        }), 'success');
   };
 </script>
 
@@ -38,14 +41,20 @@
   <div class="pdf-fields">
     <label class={field}>
       <span class="pdf-label">{t('dialogs.ocr.language')}</span>
-      <select class={input} data-testid="ocr-language" bind:value={lang}>
+      <select
+        class={input}
+        data-testid="ocr-language"
+        bind:value={lang}
+        onchange={() => rememberOcrLanguage(lang)}
+      >
         {#each OCR_LANGUAGES as option (option.code)}
           <option value={option.code}>
             {option.name}
           </option>
         {/each}
       </select>
-      {#if lang !== 'eng'}
+      <!-- every language downloads on first use in a browser; the desktop and mobile apps carry them -->
+      {#if !filesInApp()}
         <span class="pdf-hint">
           {t('dialogs.ocr.downloadHint')}
         </span>

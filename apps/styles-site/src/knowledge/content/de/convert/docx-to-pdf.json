@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Word-Dokument öffnen",
-      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie **Datei › Öffnen…** oder ziehen Sie die `.docx`-Datei auf die Seite. Sie öffnet sich mit dem Seitenlayout für den Druck. Nehmen Sie jetzt letzte Änderungen vor."
+      "text": "Klicken Sie auf dieser Seite auf **Dokument öffnen** und wählen Sie dann **Datei › Öffnen…** oder ziehen Sie die `.docx`-Datei auf die Seite. Das Dokument öffnet sich mit derselben Seitenaufteilung wie im Druck."
     },
     {
       "title": "Als PDF exportieren",
-      "text": "Wählen Sie **Datei › PDF exportieren**. GladOffice berechnet jede Seite und schreibt das PDF; ein Dokument mit 40 Seiten braucht auf einem neueren Computer wenige Sekunden."
-    },
-    {
-      "title": "PDF speichern",
-      "text": "Wählen Sie den Speicherort."
+      "text": "Wählen Sie **Datei › PDF exportieren**. GladOffice setzt jede Seite und schreibt das PDF. Bei einem 40-seitigen Dokument dauert dies auf einem aktuellen Computer wenige Sekunden. Wählen Sie anschließend den Speicherort."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Web- und E-Mail-Links** bleiben anklickbar."
+    },
+    {
+      "text": "**Lesezeichen** für Überschrift 1 bis Überschrift 6, nach Ebene verschachtelt und mit Sprungziel bei der jeweiligen Überschrift. Beim Öffnen des PDFs ist der Lesezeichenbereich sichtbar."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Seitenumbrüche** können von Word abweichen: Die Dokument-App berechnet das Layout selbst. Bei langen Dokumenten mit ungewöhnlichem Layout kann ein Zeilen- oder Seitenumbruch anders liegen."
+    },
+    {
+      "text": "Überschriften in Tabellen, Textfeldern, Kopf- oder Fußzeilen erhalten kein Lesezeichen. Dasselbe gilt für Absätze, die nur aufgrund einer nummerierten Listenvorlage als Überschrift erscheinen."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Nutzen Sie **Kombinieren** in der [PDF-App](apps/pdf): Fügen Sie Word-Dateien, PDFs, Bilder, Tabellen und Präsentationen hinzu, ordnen Sie sie an und erstellen Sie ein PDF."
       ]
+    },
+    {
+      "h2": "Optionen für die Stapelkonvertierung",
+      "paragraphs": [
+        "Die Stapelkonvertierung erstellt nach demselben Verfahren PDFs aus mehreren Word-Dateien. Unter Einstellungen › PDF ist **Lesezeichen aus Überschriften** voreingestellt. Deaktivieren Sie die Option für PDFs ohne Gliederung. Jedes PDF behält die Seitengrößen seines Dokuments; ein Papierformat müssen Sie daher nicht auswählen."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Warum ist das PDF größer als eines aus Word?",
-      "a": "GladOffice zeichnet jede Seite als hochauflösendes Bild (192 dpi) und legt echten Text darüber. So bleibt die Seite in jedem Browser genau wie auf dem Bildschirm. Viele Grafiken brauchen aber mehr Speicher als in einem reinen Vektor-PDF. Wenn die Größe zählt, öffnen Sie das PDF in der [PDF-App](apps/pdf) und nutzen Sie **Komprimieren**."
+      "a": "GladOffice zeichnet jede Seite als hochauflösendes Bild (192 dpi) und legt den eigentlichen Text darüber. So entspricht die Seite in jedem Browser genau dem Bildschirmlayout. Bei vielen Grafiken braucht sie allerdings mehr Platz als ein reines Vektor-PDF. Um Platz zu sparen, öffnen Sie das PDF in der [PDF-App](apps/pdf) und wählen Sie Start › **Komprimieren**."
     },
     {
       "q": "Sehen meine Schriften richtig aus?",

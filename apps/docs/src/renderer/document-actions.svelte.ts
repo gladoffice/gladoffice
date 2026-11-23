@@ -165,7 +165,13 @@ export function createDocumentActions(
           setStatus(t('appExportPdfFailed', { error: t('appExportNoPages') }))
           return
         }
-        void exportPdfImpl(fileCtxRef.current, pending.take, pending.onPage, pending.kind).then(
+        void exportPdfImpl(
+          fileCtxRef.current,
+          pending.take,
+          pending.onPage,
+          pending.kind,
+          pending.bookmarks,
+        ).then(
           pending.resolve,
           () => pending.resolve(false),
         )

@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Is er een maximale grootte?",
-      "a": "Ja. Eén bestand mag uitgepakt 500 MB groot zijn en alle bestanden samen 2 GB. Een bestand boven de limiet wordt vermeld maar kan niet worden uitgepakt en dan kan de ZIP niet worden geschreven."
+      "a": "Ja. Een uitgepakt bestand mag maximaal 500 MB zijn en alle bestanden samen 2 GB. Een te groot bestand staat wel in de lijst, maar wordt niet uitgepakt. De ZIP wordt zonder dat bestand opgeslagen en een melding noemt het bij naam."
     }
   ]
 }

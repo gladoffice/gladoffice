@@ -34,7 +34,7 @@
       "h2": "Cara GladOffice membuka templat",
       "paragraphs": [
         "Aplikasi Hamparan berfungsi seperti Excel. Membuka `budget.xltx` memberikan buku kerja baharu bernama `budget.xlsx`, dengan helaian, formula dan gaya yang sama. Simpan pertama bertanya tempat menyimpannya, jadi templat tidak pernah ditulis ganti.",
-        "Templat `.xltm` dibuka dengan cara sama sebagai buku kerja `.xlsm` baharu, dengan makronya dikekalkan. GladOffice tidak menyimpan fail sebagai templat."
+        "Templat `.xltm` dibuka dengan cara yang sama sebagai buku kerja `.xlsm` baharu, dengan makro dikekalkan."
       ]
     }
   ],

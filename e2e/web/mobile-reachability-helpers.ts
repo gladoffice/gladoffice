@@ -5,6 +5,7 @@ import { htmlDir, htmlLang, type Lang } from '../../packages/i18n/src/index'
 import { nativeLanguageNames } from '../../apps/web/src/language'
 import { FILE_MENU_LABELS } from '../../packages/ui/src/strings-file-menu'
 import { chooserOrDownload, fallbackFileApis } from './helpers'
+import { openLanguageList } from './bar-menu-helpers'
 
 // Geometry/keyboard/mouse profiles only. These are not mobile OS or true-touch contexts.
 export const mobileProfiles = (['en', 'de', 'ar'] as const).flatMap((lang) =>
@@ -32,8 +33,8 @@ export async function startMobile(
 }
 
 export async function switchMobileLanguage(page: Page, frame: FrameLocator, lang: Lang) {
-  await page.locator('#language-button').click()
-  await page.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
+  const list = await openLanguageList(page)
+  await list.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
   await expect(frame.locator('html')).toHaveAttribute('lang', htmlLang(lang))
   await expect(frame.locator('html')).toHaveAttribute('dir', htmlDir(lang))
   await frame

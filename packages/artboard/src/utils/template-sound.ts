@@ -2,15 +2,21 @@
 // A video template's sound and captions (docs/spec/video.md, 1, Templates with sound and
 // captions): copied with fresh ids into the video made from it, as New from template needs
 // them at once (every design's first open: light, nothing but these copies). Its library
-// music is rendered on use (video/template-music.ts, through components/video/template-music.ts).
+// music is rendered, and its sound file fetched, on use (video/template-music.ts, through
+// components/video/template-music.ts).
 import type { ArtboardDocument, AudioClip, Captions, Template } from '../types'
 import { uid } from './id'
 import { docKindFor } from './pages'
 
 type Sound = Pick<Template, 'category' | 'audio' | 'captions'>
 
-/** library music a template names by `piece`, with no bytes of its own */
-const libraryMusic = (c: AudioClip) => !!c.piece && !c.src
+/**
+ * what a template's clip takes on use: library music it names by `piece`, with no bytes of
+ * its own, or its sound file (template-semantics.md, Sound file): `asset:<file>` as authored,
+ * the file's URL once loaded (resolveAssetRefs)
+ */
+const libraryMusic = (c: AudioClip) =>
+  (!!c.piece && !c.src) || /^(asset|https?|file):/i.test(c.src)
 
 const isVideoTemplate = (t: Sound) => docKindFor(t.category) === 'video'
 
@@ -32,26 +38,31 @@ export function templateSound(t: Sound): { audio?: AudioClip[]; captions?: Capti
   return { ...(audio.length ? { audio } : {}), ...(captions ? { captions } : {}) }
 }
 
-/** the template's library music, fresh ids, still to be rendered (video/template-music.ts) */
+/**
+ * the template's library music and sound file, fresh ids, still to be rendered or fetched
+ * (video/template-music.ts)
+ */
 export function templateMusic(t: Sound): AudioClip[] {
   if (!isVideoTemplate(t)) return []
   return (t.audio ?? []).filter(libraryMusic).map((c) => ({ ...structuredClone(c), id: uid() }))
 }
 
 /**
- * A video taking a template whole (an immer draft or a copy) takes its sound and captions
- * when it has none of its own.
+ * A video taking a template whole (an immer draft or a copy): every audio track and the
+ * captions are cleared, then the template's come (owner request, 2026-11-21).
  */
 export function takeTemplateSound(d: ArtboardDocument, t: Sound): void {
-  if (d.kind !== 'video' || !isVideoTemplate(t)) return
+  if (d.kind !== 'video') return
   const { audio, captions } = templateSound(t)
-  if (audio && !d.audio?.length) d.audio = audio
-  if (captions && !d.captions?.cues.length) d.captions = captions
+  if (audio) d.audio = audio
+  else delete d.audio
+  if (captions) d.captions = captions
+  else delete d.captions
 }
 
-/** the library music a video takes with `t` (before taking it): none when it has audio */
+/** the library music a video takes with `t` (read before taking it) */
 export const templateMusicFor = (d: ArtboardDocument, t: Sound): AudioClip[] =>
-  d.kind === 'video' && !d.audio?.length ? templateMusic(t) : []
+  d.kind === 'video' ? templateMusic(t) : []
 
 /** how many times a template has been taken whole in this editor (its music's token) */
 let applies = 0

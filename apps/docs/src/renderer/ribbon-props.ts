@@ -154,6 +154,8 @@ export interface RibbonProps {
   onAiPreset: (presetId: string) => void
   /** external request (e.g. native menu Page Setup) to switch to a specific tab */
   tabRequest?: { tab: string; nonce: number } | null
+  /** a copy drawn off screen for command search (ribbon-drawer.ts): full height, no own keys */
+  drawOnly?: boolean
   header: HeaderFooter | null
   onHeader: (next: HeaderFooter) => void
   onPageNumFormat: () => void

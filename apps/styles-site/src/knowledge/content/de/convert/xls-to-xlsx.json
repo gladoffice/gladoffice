@@ -41,7 +41,7 @@
       "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte. Prüfen Sie nach der Umwandlung deshalb Diagramme und ungewöhnliche Formatierungen."
     },
     {
-      "text": "Wo der Konverter nicht ausgeführt werden kann, öffnet sich die Datei als neue `.xlsx` nur mit Werten, Formeln und Datumsformaten, ohne ihre Formatierung."
+      "text": "Kann der Konverter nicht ausgeführt werden, öffnet sich die Datei als neue `.xlsx` mit ihren Werten und Datumsangaben, aber ohne Formatvorlagen. Die meisten Formeln werden nur als zuletzt berechnete Ergebnisse übernommen."
     }
   ],
   "sections": [

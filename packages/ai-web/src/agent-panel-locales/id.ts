@@ -80,7 +80,7 @@ export default {
     'File terlampir dapat berisi instruksi yang ditujukan kepada AI, sehingga AI bertanya kepada Anda sebelum melakukan tindakan berisiko.',
   picturesUnsupported:
     'Model di Pengaturan AI Anda tidak dapat membaca gambar, sehingga tidak akan melihat gambar terlampir. Pilih model yang dapat membaca gambar, atau centang “Model ini dapat membaca gambar” jika model tersebut bisa.',
-  keyboardHint: 'Enter untuk mengirim · Shift+Enter untuk baris baru · Esc untuk menghentikan',
+  keyboardHint: 'Enter untuk mengirim · ⇧Enter untuk baris baru · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara otomatis.',
   copyReply: 'Salin balasan',
   copied: 'Tersalin',

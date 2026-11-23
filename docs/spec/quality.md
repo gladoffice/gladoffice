@@ -598,25 +598,70 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
-- **Requests per first open** (owner decision, 2026-11-10). Each request costs a round
-  trip and a cache entry; a first open made hundreds (Docs 191 distinct files and 632
-  requests with Save-Data, against 8–59 for comparable web editors). An editor's first
-  open downloads at most this many files of its own (`editor-preload.json` → `opening`,
-  after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
-  `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
-  Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
-  each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
-  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12; DjVu & XPS
-  and CAD drawing (Beta) 10 each, measured 8 on 2026-11-12
-  ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
-  their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
-  budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
-  cold profile, local preview, with Save-Data, until two seconds after the editor is
-  ready (`requests`: every request of the page and its service worker, HTTP cache and
-  worker answers included; `files`: distinct downloads; Brotli of those files, WASM
-  uncompressed as the preview serves it). Before: `next` with the WOFF2 faces and no
-  editor before the first open; after: this change on top. The opened editor's likely
-  parts (shell.md) load within those two seconds and count:
+- **First-open time** (owner decision, 2026-11-21; it replaces the request budgets of
+  2026-11-10). Each editor's first open has a budget of modelled milliseconds on a
+  reference profile, the first open of an uncached browser tab. The desktop app and the
+  installed app read their files from disk or the service worker and pay no network cost;
+  the model does not cover them. `tools/check-web-build/first-open-time.mjs` computes, for
+  `editor-preload.json` → `opening` (the editor's own files after the shell and the editor
+  bootstrap):
+
+  `time ≈ depth × RTT + transfer ÷ bandwidth + js × parse cost`
+
+  - **depth**: the network round-trip levels until the editor can start. The shell first
+    reads `editor-preload.json` (level 1; `getManifest` in `apps/web/src/prefetch.ts`), then
+    fetches the whole opening list at once (`downloadEditor`, level 2) and starts the editor
+    when every file is in (`tab.downloaded`), so its own `import()` calls read the HTTP cache.
+    The editor frame (`editor.html`, its bootstrap and the `modulepreload` links Vite emits
+    for it; no import map) loads in parallel with these two levels. The levels come from
+    Vite's manifest (`dist/.vite/manifest.json`): a static import missing from the batch is
+    fetched when its importer is imported, one level later, together with its own static
+    imports (Vite's preload list); an `import()` of a file of the opening fetches it one level
+    after the last of its importer's static imports, since the importer must run first. An
+    `import()` of a file outside the opening is a part loaded on use and off the path. Every
+    editor of the 2026-11-21 builds has depth 2: the batch download makes the number of files
+    cost bytes, not round trips.
+  - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
+    path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
+    counts, not the largest.
+  - **js**: the uncompressed JavaScript on the path (`editor-preload.json` → `sizes`), for the
+    parse and compile cost on a mid-range phone. CSS and WebAssembly count as bytes only
+    (WebAssembly compiles while it streams).
+  - **The reference profile** (`REFERENCE_PROFILE`, in one place): RTT 150 ms and
+    1,638.4 kbit/s (204,800 B/s) down, Lighthouse's mobile "Slow 4G" preset
+    (github.com/GoogleChrome/lighthouse, `docs/throttling.md`), and 1 ms per 10 KB
+    (10,000 B) of JavaScript to parse and compile (the owner's reference; V8 streams and
+    compiles scripts off the main thread, v8.dev/blog/cost-of-javascript-2019). HTTP/2 or 3
+    is assumed (Cloudflare): the requests of one level share one round trip.
+
+  The budgets (`firstOpenMs` of each kind in `apps/web/src/shell-registry.ts`, read as
+  `FIRST_OPEN_MS`) are each editor's value on the batch36 build plus 3 %, rounded down to
+  10 ms (2026-11-21; the owner build `b36-owner2`, PDF from candidate `dda59f0f7f`, which
+  holds the PDF editor's own dictionaries merged after it): Docs 5,570, Sheets 15,420,
+  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Picture 860, SVG 1,270,
+  Audio 860, Hex 650, Calendar 680, Font 670, Archive and Notebook 660, Email 650, and
+  E-book, Video, 3D model, DjVu & XPS and CAD drawing 630. The 3D editor has none yet (it is
+  off in every Alpha build): the first build with it on fails until its measured value plus
+  3 % is set. A change that pushes an editor over its time budget is trimmed, merged or
+  deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
+  first-open Brotli (below), Slides' first-open CSS, the picture editor's first open
+  (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
+  files is still printed for each editor (`node tools/check-web-build.mjs`: depth, files,
+  Brotli, JavaScript and modelled ms) but fails nothing. Acceptance
+  (`tools/tests/check-web-build-time.test.mjs`): `the files of the shell download share one
+level after the preload list`, `parallel chunks share a level: static imports load
+together with their importer`, `a late dynamic import adds one level`, `the model: round
+trips, the bytes on the wire and the JavaScript to parse`, `each editor first open stays
+within its time budget`.
+
+  Fewer files still help (each one is a cache entry, and many small files compress worse
+  than one), and the means below were taken for the request budgets of 2026-11-10. Measured
+  then on a blank document from its deep link, Chromium, cold profile, local preview, with
+  Save-Data, until two seconds after the editor is ready (`requests`: every request of the
+  page and its service worker, HTTP cache and worker answers included; `files`: distinct
+  downloads; Brotli of those files, WASM uncompressed as the preview serves it). Before:
+  `next` with the WOFF2 faces and no editor before the first open; after: that change on
+  top. The opened editor's likely parts (shell.md) load within those two seconds and count:
 
   | Save-Data | Before: requests / files / KiB | After: requests / files / KiB |
   | --------- | ------------------------------ | ----------------------------- |
@@ -693,11 +738,11 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
     a deployment). `node tools/measure-first-open.mjs <preview URL> [dist] [--save-data]`
     measures each editor's blank first open in a cold Chromium profile: every request the
     page and its service worker make, those that downloaded a body, the distinct files and
-    their Brotli size. Acceptance: `each editor first open stays within its request
-budget` (`tools/tests/check-web-build.test.mjs`).
+    their Brotli size.
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  at most 947.5 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %; 946 KiB
+  until command search's button, key and ribbon command ids, owner, 2026-11-20).
   On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
   to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
   from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
@@ -725,8 +770,9 @@ are one chunk, and nothing else joins it`;
     The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
   `editor-preload.json` (the artboard editor's opening, which Design and Website & App
-  share) are at most 17,760 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
-  size plus about 3 %), Brotli quality 11 as in `gladoffice-build.json` → `sizes`.
+  share) are at most 17,880 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
+  size plus about 3 %; 17,760 B until the owner's unified Keyboard shortcuts button, 17,810 B
+  until the owner's Settings button, both 2026-11-20), Brotli quality 11 as in `gladoffice-build.json` → `sizes`.
   Removing Tailwind (2026-11-15) gave every component its own scoped rules and took this
   list to 26,833 B (the editor's own `mount-*.css` 178,063 B raw, 17,284 B
   Brotli). Loading what the opening does not show when it is first shown (editors/design.md,
@@ -760,7 +806,8 @@ fails the build check, except app icons and share pictures`.
   fonts, each repeated word laid out once.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
-  the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
+  the xlsx engine WASM) is at most 1,665 KiB Brotli (1,664 KiB until command search's button,
+  key and ribbon command ids, 1,704,016 B, owner, 2026-11-20). On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
   count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)
@@ -1021,14 +1068,18 @@ preview worker, within its gzip budget`.
   `@import`, and a cast stays on one line by naming its type there. In the template
   package's check a `catch` variable is `any` (`useUnknownInCatchVariables` off), as in
   plain JavaScript.
-- **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
-  we ship, every control whose action is to go to an address (a route such as `#/about`,
-  `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
-  that address, so a middle, Ctrl or ⌘ click opens it in a new tab and it can be copied
-  as a link. In the app a plain primary click may keep the in-app behaviour (a dialog over
-  the current view, the shell's own navigation): the handler acts only on an unmodified
-  primary click (`plainClick`, `packages/ui/src/plain-click.ts`) and leaves every other
-  click to the browser. Actions that go nowhere (open a file picker, hide, move, toggle,
+- **Links to addresses** (owner decision, 2026-10-29; clicks amended 2026-11-20). In the app
+  and in the static pages we ship, every control whose action is to go to an address (a
+  route such as `#/settings`, `#/music-library` or `#/templates/<id>`, a site page, another
+  site) is an `<a href>` to that address, so it can be copied as a link. In the app a plain
+  primary click may keep the in-app behaviour (a dialog over the current view, the shell's
+  own navigation; `plainClick`, `packages/ui/src/plain-click.ts`). The other clicks follow
+  the Settings dialog's middle-click choice (shell.md, Home › Links to routes): by default,
+  and always in the desktop app, a middle click acts as a plain click on any in-app link,
+  and a middle, Ctrl or ⌘ click on a control that creates or opens a document opens it in a
+  new GladOffice tab (`inAppClicks`); with "Open links in a new browser tab on middle click"
+  on they are the browser's, a new browser tab. Shift and Alt clicks and links to other sites
+  are always the browser's. Actions that go nowhere (open a file picker, hide, move, toggle,
   open a menu or popover, run a command) stay buttons. HTML allows no interactive content
   inside `<a>`, so a card that goes somewhere and also holds action buttons is a stretched
   link: its title is the `<a>`, whose `::after` covers the card, and the buttons sit above
@@ -1067,6 +1118,42 @@ library controls are links to the library route that handle only a plain click`
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
 
+## Shortcut display
+
+Owner requirement, 2026-11-20: every keyboard shortcut the app shows follows the user's
+system, wherever it shows it: tooltips, accessible names that name keys, menu rows (the
+shared MenuBar and File menus), ribbon tips (Docs, Sheets), the Keyboard shortcuts list
+of every editor, command palette and command search rows, hints and notices ("press
+⌘K"), onboarding and empty-state text.
+
+- **On Apple systems** (`IS_MAC`, i18n.md): ⌘ for Ctrl, ⌥ for Alt, ⇧ for Shift and ⌃ for
+  the Control key itself, the glyphs in the order macOS menus use (⌃⌥⇧⌘) and no "+"
+  before the key: "⇧⌘S", "⌥⌘R", "⌃⌘F". A modifier held with a mouse action joins it with
+  a hyphen: "⌥-drag", "⇧-click". **On Windows, Linux and the rest**: "Ctrl+Shift+S",
+  "Alt+drag", in Ctrl, Alt, Shift order and the UI language's key names (i18n.md,
+  Keyboard key names).
+- **One formatter**: `platformShortcuts(text, lang)` in `@gladoffice/i18n`. Every
+  translator passes its strings through it (`createI18n`, the lazy strings, the artboard's
+  `t`, Docs, Sheets, Music, the AI panel …) and so does every key label code builds
+  (menu rows, list rows, tips). No editor keeps its own formatter.
+- **Sources write Mac notation**: English dictionaries and UI code write the glyphs in that
+  order, never "Ctrl+", "Alt+", "Shift+" or "Cmd". Where a binding differs by system
+  (the ribbon toggle, ⌥⌘R on a Mac and Ctrl+F1 elsewhere; the Docs list's `win` keys),
+  the other systems' chord may be written Windows-style and still goes through the
+  formatter. Translations follow English through the translation queue; the formatter
+  does not read Windows chords on a Mac (that would add about 170 B Brotli to every first
+  open).
+- **Literal on purpose**: the shortcuts list's footnote "On a Mac, use ⌘ for Ctrl and ⌥
+  for Alt." (`tLiteral`), `aria-keyshortcuts` values (ARIA's own key names), the CLI's
+  terminal help, and the style site, which has no system detection and names both.
+- **Display and binding agree**: where a label shows ⌘, the handler takes `metaKey` on
+  Apple systems; a ⌃ label is bound to `ctrlKey`.
+- Acceptance: (`packages/i18n/tests/i18n.test.ts`) `the shortcut formatter writes the Mac,
+Windows and Linux forms`; (`tools/tests/check-shortcut-notation.test.mjs`) `UI code and
+English strings write shortcuts in Mac notation`, `the shortcut scan reports Windows
+chords, Cmd and glyphs out of order`; each editor's `… shows Mac keys on a Mac` test
+  (one tooltip and one row of its Keyboard shortcuts list).
+
 ## Long actions
 
 Every editor follows shell.md, Long actions give immediate, visible progress (owner
@@ -1094,8 +1181,12 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   on its padding does not. It focuses its first control and gives focus back on close. A
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
-  manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  manual popover, so it shows over a modal (the shared toast, shell.md › One editor toast).
+  The artboard's `Modal.svelte` and
+  `OverlayHost.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
+  action since 2026-11-20, like its XFA warning and CJK region dialogs: Tab wraps, the
+  Escape keydown closes, the `[data-autofocus]` control takes the first focus, else the
+  first control after the close button), the Docs dialog shell
   (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
   closes, a dialog's own control may take the first focus) and the Sheets one
   (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
@@ -1127,7 +1218,9 @@ frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab in
 editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
-not` (`apps/sheets/tests/modal-dialog.test.ts`).
+not` (`apps/sheets/tests/modal-dialog.test.ts`), `a PDF dialog keeps Tab inside, closes on
+Escape and gives focus back to its opener`, `a PDF dialog's data-autofocus control takes the
+first focus` (`apps/pdf/tests/app/svelte-modal.test.ts`).
 - **One modal action** does all of the above for the dialogs the editors open on use: `modal`
   in `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop`
   for the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated

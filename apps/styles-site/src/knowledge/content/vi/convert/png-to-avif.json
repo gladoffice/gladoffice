@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng AVIF",
-      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh AVIF (.avif)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 60, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu. Bộ mã hóa tải lần lưu AVIF đầu; ảnh lớn mất vài giây."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh AVIF (.avif)** trong **Loại tệp**. Thẻ **Tùy chọn AVIF** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 60, cùng dung lượng tệp tương ứng. Bấm **OK** rồi chọn nơi lưu. Lần đầu lưu AVIF sẽ tải bộ mã hóa; ảnh lớn mất vài giây."
     }
   ],
   "kept": [

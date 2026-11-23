@@ -5,7 +5,7 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { unzipSync } from 'fflate';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -27,6 +27,11 @@ import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svel
 import ExtractTextDialog from '@/app/components/dialogs/ExtractTextDialog.svelte';
 import ToImagesDialog from '@/app/components/dialogs/ToImagesDialog.svelte';
 import ReplacePagesDialog from '@/app/components/dialogs/ReplacePagesDialog.svelte';
+import OcrDialog from '@/app/components/dialogs/OcrDialog.svelte';
+import { OCR_LANGUAGE_KEY } from '@gladoffice/i18n/ocr-languages';
+
+const app = vi.hoisted(() => ({ desktop: false }));
+vi.mock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => app.desktop }));
 
 const mounted: ReturnType<typeof mount>[] = [];
 const saveAs = vi.fn<Platform['saveAs']>();
@@ -36,7 +41,7 @@ beforeEach(async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ saveAs, openFiles: vi.fn(), openExternal: vi.fn() });
-  uiStore.setState({ errorDialog: null, toasts: [], busy: null });
+  uiStore.setState({ errorDialog: null, busy: null });
   await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
@@ -237,4 +242,38 @@ it('PDF image dialog exports the chosen page at the selected resolution', async 
   expect(name).toBe('source-1.png');
   const size = new DataView(png.buffer, png.byteOffset, png.byteLength);
   expect([size.getUint32(16), size.getUint32(20)]).toEqual([595, 842]);
+});
+
+it('PDF OCR dialog starts in the remembered language, else the UI language, and remembers a choice', async () => {
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
+  await changeLanguage('de');
+  setup(OcrDialog);
+  const language = () => screen.getByTestId('ocr-language') as HTMLSelectElement;
+  // first use: the UI language's tessdata
+  expect(language().value).toBe('deu');
+  select(language(), 'jpn');
+  expect(localStorage.getItem(OCR_LANGUAGE_KEY)).toBe('jpn');
+  for (const component of mounted.splice(0)) await unmount(component);
+  document.body.replaceChildren();
+  // a choice made in either OCR dialog is the next one's default
+  setup(OcrDialog);
+  expect(language().value).toBe('jpn');
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
+});
+
+it('PDF OCR dialog names the language download in a browser, never in the desktop app', async () => {
+  const hint = 'Language data is downloaded the first time it is used.';
+  // English downloads on first use like every other language
+  for (const code of ['eng', 'jpn']) {
+    localStorage.setItem(OCR_LANGUAGE_KEY, code);
+    setup(OcrDialog);
+    expect(document.body.textContent).toContain(hint);
+    for (const component of mounted.splice(0)) await unmount(component);
+    document.body.replaceChildren();
+  }
+  app.desktop = true;
+  setup(OcrDialog);
+  expect(document.body.textContent).not.toContain(hint);
+  app.desktop = false;
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
 });

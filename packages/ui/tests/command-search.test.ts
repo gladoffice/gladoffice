@@ -1,0 +1,478 @@
+// SPDX-License-Identifier: Apache-2.0
+/** @vitest-environment jsdom */
+import './setup-popover'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import { platformShortcuts } from '@gladoffice/i18n'
+import FileMenu from '../src/FileMenu.svelte'
+import QuickAccess from '../src/QuickAccess.svelte'
+import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
+import MenuBarSubmenu from '../src/svelte/MenuBarSubmenu.svelte'
+import { COMMAND_SEARCH_KEYS, isCommandSearchKey } from '../src/command-search/button'
+import { menuBarCommands, revealInToolbar, revealMenuBarRow } from '../src/command-search/reveal'
+import type { CommandSearchSource, SearchCommand } from '../src/command-search/types'
+
+// docs/spec/command-search.md
+const dispose: (() => void)[] = []
+// the search's code loads on first use, which takes a moment in a test
+const WAIT = { timeout: 5000 }
+const until = (check: () => void, _options?: unknown) => vi.waitFor(check, WAIT)
+beforeEach(() => localStorage.clear())
+afterEach(() => {
+  for (const cleanup of dispose.splice(0)) cleanup()
+  document.body.replaceChildren()
+  document.head.querySelectorAll('style').forEach((style) => style.remove())
+})
+
+function keyDown(target: EventTarget, init: KeyboardEventInit) {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+  target.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+/** An editor's row: File, quick access with search, a menu bar and a toolbar. */
+function editor(extra: SearchCommand[] = []) {
+  const ran = { rotate: vi.fn(), flip: vi.fn(), bold: vi.fn(), save: vi.fn() }
+  const menus: MenuBarMenu[] = [
+    {
+      id: 'image',
+      label: 'Image',
+      entries: () => [
+        { label: 'Crop', command: 'image.crop', shortcut: '⌘K', run: () => {} },
+        {
+          label: 'Image rotation',
+          command: 'image.rotation',
+          view: MenuBarSubmenu,
+          entries: [
+            { label: 'Rotate 90°', command: 'image.rotate', run: ran.rotate },
+            { label: 'Flip horizontal', command: 'image.flip', disabled: true, run: ran.flip },
+          ],
+        },
+      ],
+    },
+  ]
+  const row = document.body.appendChild(document.createElement('div'))
+  row.className = 'gladoffice-file-row'
+  const toolbar = document.createElement('div')
+  const bold = toolbar.appendChild(document.createElement('button'))
+  bold.dataset.command = 'text.bold'
+  bold.textContent = 'B'
+  bold.onclick = ran.bold
+  const source: CommandSearchSource = {
+    editor: 'test',
+    // Rotate 90°, Flip (disabled now) and Bold act when clicked; Crop stands for a value chosen
+    // in place, which Run cannot do
+    commands: () => [
+      ...menuBarCommands(menus).commands.map((command) =>
+        command.id === 'image.crop' ? { ...command, direct: false } : command,
+      ),
+      { id: 'text.bold', name: 'Bold', path: ['Toolbar'], place: 'toolbar', direct: true },
+      ...extra,
+    ],
+    reveal: (id) =>
+      id === 'text.bold' ? revealInToolbar(toolbar, id) : revealMenuBarRow(bar(), menus, id),
+  }
+  const file = mount(FileMenu, {
+    target: row,
+    props: { lang: 'en', onOpen: () => {}, onSave: ran.save, onSaveAs: () => {} },
+  })
+  const quick = mount(QuickAccess, {
+    target: row,
+    props: {
+      lang: 'en',
+      canSave: true,
+      onSave: ran.save,
+      onUndo: () => {},
+      onRedo: () => {},
+      search: () => source,
+    },
+  })
+  const menuBar = mount(MenuBar, { target: row, props: { label: 'Menu', menus } })
+  row.append(toolbar)
+  dispose.push(() => [file, quick, menuBar].forEach((part) => void unmount(part)))
+  flushSync()
+  const bar = () => row.querySelector('nav')
+  const button = row.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!
+  const popover = () => row.querySelector<HTMLElement>('.gladoffice-command-search')
+  const field = () => popover()?.querySelector<HTMLInputElement>('input') ?? null
+  const rows = () => [
+    ...(popover()?.querySelectorAll<HTMLElement>('.gladoffice-command-search-row') ?? []),
+  ]
+  async function open() {
+    button.click()
+    await until(() => expect(document.activeElement).toBe(field()), WAIT)
+    // the field takes the focus at once; the rows follow when the index is read
+    await until(() => expect(rows().length).toBeGreaterThan(0), WAIT)
+  }
+  function type(text: string) {
+    const input = field()!
+    input.value = text
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+  }
+  return { row, toolbar, bold, button, popover, field, rows, open, type, ran }
+}
+
+it(
+  'the popover lists results with name, path, shortcut and a dimmed disabled reason',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor([
+      {
+        id: 'image.sharpen',
+        name: 'Sharpen',
+        path: ['Filter'],
+        place: 'menu',
+        disabled: true,
+        reason: 'Select a layer first',
+      },
+    ])
+    await view.open()
+    expect(view.button.getAttribute('aria-expanded')).toBe('true')
+    const field = view.field()!
+    expect(field.placeholder).toBe('Search commands')
+    expect(field.getAttribute('role')).toBe('combobox')
+    expect(view.popover()!.querySelector('[role="listbox"]')?.id).toBe(
+      field.getAttribute('aria-controls'),
+    )
+    view.type('rotate')
+    const [first] = view.rows()
+    expect(first!.querySelector('.gladoffice-command-search-name')?.textContent).toBe('Rotate 90°')
+    expect(first!.querySelector('.gladoffice-command-search-path')?.textContent).toBe(
+      'Image › Image rotation',
+    )
+    view.type('crop')
+    expect(view.rows()[0]!.querySelector('kbd')?.textContent).toBe('⌘K')
+    view.type('sharpen')
+    const sharpen = view.rows()[0]!
+    expect(sharpen.classList.contains('is-disabled')).toBe(true)
+    expect(sharpen.getAttribute('aria-disabled')).toBe('true')
+    expect(sharpen.querySelector('.gladoffice-command-search-reason')?.textContent).toBe(
+      'Select a layer first',
+    )
+    view.type('zzzz')
+    expect(view.rows()).toEqual([])
+    expect(view.popover()!.textContent).toContain('No results')
+    // the File menu's rows and quick access are in the index too
+    view.type('save as')
+    expect(view.rows()[0]!.querySelector('.gladoffice-command-search-path')?.textContent).toBe(
+      'File',
+    )
+    view.type('undo')
+    expect(view.rows()[0]!.querySelector('.gladoffice-command-search-path')?.textContent).toBe(
+      'Quick access',
+    )
+  },
+)
+
+it(
+  'arrow keys move through results; Enter or a click anywhere on a row reveals it',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    await view.open()
+    view.type('rot')
+    const field = view.field()!
+    expect(view.rows()[0]!.getAttribute('aria-selected')).toBe('true')
+    keyDown(field, { key: 'ArrowDown' })
+    expect(view.rows()[1]!.getAttribute('aria-selected')).toBe('true')
+    expect(field.getAttribute('aria-activedescendant')).toBe(view.rows()[1]!.id)
+    keyDown(field, { key: 'ArrowUp' })
+    keyDown(field, { key: 'ArrowUp' })
+    // wraps to the last
+    expect(view.rows().at(-1)!.getAttribute('aria-selected')).toBe('true')
+
+    // Enter on Rotate: the menu and its submenu open, the row takes the focus and pulses
+    view.type('rotate 90')
+    keyDown(field, { key: 'Enter' })
+    expect(view.popover()).toBeNull()
+    await until(() =>
+      expect(document.activeElement?.getAttribute('data-command')).toBe('image.rotate'),
+    )
+    const target = document.activeElement!
+    expect(target.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(
+      view.row.querySelector('.gladoffice-menubar-button')?.getAttribute('aria-expanded'),
+    ).toBe('true')
+    expect(view.ran.rotate).not.toHaveBeenCalled()
+
+    // a click on the path of a row acts on it too: a toolbar button
+    await view.open()
+    view.type('bold')
+    view.rows()[0]!.querySelector<HTMLElement>('.gladoffice-command-search-path')!.click()
+    await until(() => expect(document.activeElement).toBe(view.bold))
+    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(view.ran.bold).not.toHaveBeenCalled()
+
+    // a File menu row: the File menu opens on it
+    await view.open()
+    view.type('save as')
+    keyDown(view.field()!, { key: 'Enter' })
+    await until(() =>
+      expect(document.activeElement?.getAttribute('data-command')).toBe('file-menu.saveAs'),
+    )
+    expect(
+      view.row.querySelector('.gladoffice-file-menu-trigger')?.getAttribute('aria-expanded'),
+    ).toBe('true')
+
+    // recently used results come first for an empty query
+    await view.open()
+    expect(view.rows()[0]!.dataset.searchId).toBe('file-menu.saveAs')
+  },
+)
+
+it('Escape and a press outside close the popover', { timeout: 30_000 }, async () => {
+  const view = editor()
+  await view.open()
+  keyDown(view.field()!, { key: 'Escape' })
+  expect(view.popover()).toBeNull()
+  expect(document.activeElement).toBe(view.button)
+  expect(view.button.getAttribute('aria-expanded')).toBe('false')
+
+  await view.open()
+  document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(view.popover()).toBeNull()
+
+  // a second click on the button closes it too
+  await view.open()
+  view.button.click()
+  await until(() => expect(view.popover()).toBeNull())
+})
+
+it(
+  'acting on a shortcut-only or context-menu command shows a note and runs nothing',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor([
+      { id: 'zoom.fit', name: 'Fit to window', path: [], shortcut: 'Ctrl+0', place: 'shortcut' },
+      { id: 'layer.copy', name: 'Copy layer style', path: [], place: 'context' },
+    ])
+    await view.open()
+    view.type('fit to')
+    expect(view.rows()[0]!.querySelector('.gladoffice-command-search-path')?.textContent).toBe(
+      'Shortcut: Ctrl+0',
+    )
+    // the shortcut is the row's place, not repeated at its end
+    expect(view.rows()[0]!.querySelector('kbd')).toBeNull()
+    keyDown(view.field()!, { key: 'Enter' })
+    const note = () => view.row.querySelector('.gladoffice-command-search-note')
+    await until(() => expect(note()?.textContent).toBe('Shortcut: Ctrl+0'))
+    expect(note()?.getAttribute('role')).toBe('status')
+    expect(document.activeElement).toBe(view.button)
+
+    await view.open()
+    view.type('copy layer')
+    expect(view.rows()[0]!.querySelector('.gladoffice-command-search-path')?.textContent).toBe(
+      'In the right-click menu',
+    )
+    keyDown(view.field()!, { key: 'Enter' })
+    await until(() => expect(note()?.textContent).toBe('In the right-click menu'))
+  },
+)
+
+it('menuBarCommands lists every row and submenu row with its path and names rows without a command', () => {
+  const menus: MenuBarMenu[] = [
+    {
+      id: 'edit',
+      label: 'Edit',
+      entries: () => [
+        { label: 'Cut', command: 'edit.cut', shortcut: '⌘X', run: () => {} },
+        'separator',
+        { label: 'Nameless', run: () => {} },
+        {
+          label: 'More',
+          command: 'edit.more',
+          view: MenuBarSubmenu,
+          entries: [{ label: 'Deep', command: 'edit.deep', disabled: true, run: () => {} }],
+        },
+      ],
+    },
+  ]
+  const english: MenuBarMenu[] = [
+    {
+      id: 'edit',
+      label: 'Edit',
+      entries: () => [
+        { label: 'Cut out', command: 'edit.cut', run: () => {} },
+        { label: 'Deep down', command: 'edit.deep', run: () => {} },
+      ],
+    },
+  ]
+  const { commands, missing } = menuBarCommands(menus, english)
+  expect(commands).toEqual([
+    {
+      id: 'edit.cut',
+      name: 'Cut',
+      nameEn: 'Cut out',
+      path: ['Edit'],
+      shortcut: '⌘X',
+      place: 'menu',
+      direct: true,
+    },
+    { id: 'edit.more', name: 'More', path: ['Edit'], place: 'menu' },
+    {
+      id: 'edit.deep',
+      name: 'Deep',
+      nameEn: 'Deep down',
+      path: ['Edit', 'More'],
+      disabled: true,
+      place: 'menu',
+      direct: true,
+    },
+  ])
+  expect(missing).toEqual(['Edit › Nameless'])
+})
+
+it('Search commands is the last quick-access button with its name and key', () => {
+  const view = editor()
+  const buttons = [...view.row.querySelectorAll('.gladoffice-quick-access-button')]
+  expect(buttons.at(-1)).toBe(view.button)
+  expect(view.button.getAttribute('aria-label')).toBe('Search commands')
+  expect(view.button.title).toBe(`Search commands (${platformShortcuts(COMMAND_SEARCH_KEYS)})`)
+  expect(view.button.getAttribute('aria-haspopup')).toBe('dialog')
+  expect(view.button.querySelector('svg')).not.toBeNull()
+  // Windows and Linux in jsdom
+  expect(view.button.title).toBe('Search commands (Alt+Q)')
+})
+
+it('Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not', async () => {
+  const key = (init: KeyboardEventInit) =>
+    isCommandSearchKey(new KeyboardEvent('keydown', init), false)
+  expect(key({ altKey: true, code: 'KeyQ', key: 'q' })).toBe(true)
+  // the physical key, whatever the layout types (AZERTY's A key is code KeyQ)
+  expect(key({ altKey: true, code: 'KeyQ', key: 'a' })).toBe(true)
+  expect(key({ altKey: true, code: 'KeyA', key: 'q' })).toBe(false)
+  // AltGr on Windows: Ctrl+Alt (AltGr+Q is @ on German keyboards)
+  expect(key({ altKey: true, ctrlKey: true, code: 'KeyQ', key: '@' })).toBe(false)
+  // AltGr on Linux: the AltGraph modifier
+  expect(key({ altKey: true, code: 'KeyQ', key: '@', modifierAltGraph: true } as never)).toBe(false)
+  expect(key({ altKey: true, shiftKey: true, code: 'KeyQ' })).toBe(false)
+  expect(key({ altKey: true, metaKey: true, code: 'KeyQ' })).toBe(false)
+  expect(key({ code: 'KeyQ', key: 'q' })).toBe(false)
+
+  // anywhere in the document, a text field included, before the editor's own handlers, but
+  // not from inside a modal dialog
+  const view = editor()
+  const modal = document.body.appendChild(document.createElement('div'))
+  modal.setAttribute('aria-modal', 'true')
+  const inModal = modal.appendChild(document.createElement('input'))
+  expect(keyDown(inModal, { altKey: true, code: 'KeyQ', key: 'q' }).defaultPrevented).toBe(false)
+  const input = document.body.appendChild(document.createElement('input'))
+  const editorHandler = vi.fn()
+  input.addEventListener('keydown', editorHandler)
+  input.focus()
+  const event = keyDown(input, { altKey: true, code: 'KeyQ', key: 'q' })
+  expect(event.defaultPrevented).toBe(true)
+  expect(editorHandler).not.toHaveBeenCalled()
+  await until(() => expect(document.activeElement).toBe(view.field()), WAIT)
+  // pressed again while open: the field keeps the focus, the popover stays
+  view.type('crop')
+  keyDown(view.field()!, { altKey: true, code: 'KeyQ', key: 'q' })
+  await until(() => expect(view.popover()).not.toBeNull())
+  expect(view.field()!.value).toBe('crop')
+})
+
+it('Control-Command-U opens the search on macOS; Option-Q does not', () => {
+  const key = (init: KeyboardEventInit) =>
+    isCommandSearchKey(new KeyboardEvent('keydown', init), true)
+  expect(key({ ctrlKey: true, metaKey: true, code: 'KeyU', key: 'u' })).toBe(true)
+  // ⌥Q types œ; ⌘Q quits; ⌃Q is Docs' Clear paragraph formatting; ⌃⌥Q is VoiceOver's
+  expect(key({ altKey: true, code: 'KeyQ', key: 'œ' })).toBe(false)
+  expect(key({ metaKey: true, code: 'KeyQ' })).toBe(false)
+  expect(key({ ctrlKey: true, code: 'KeyQ' })).toBe(false)
+  expect(key({ ctrlKey: true, altKey: true, code: 'KeyQ' })).toBe(false)
+  expect(key({ metaKey: true, code: 'KeyU' })).toBe(false)
+  expect(key({ ctrlKey: true, metaKey: true, shiftKey: true, code: 'KeyU' })).toBe(false)
+  expect(platformShortcuts('⌃⌘U', 'en', true)).toBe('⌃⌘U')
+})
+
+it(
+  'the reveal pulses with an accent outline and respects reduced motion',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    await view.open()
+    const style = [...document.head.querySelectorAll('style')]
+      .map((node) => node.textContent)
+      .join('\n')
+    expect(style).toMatch(
+      /\.gladoffice-command-search-pulse[^{]*\{[^}]*outline: 2px solid var\(--accent\)/,
+    )
+    expect(style).toMatch(
+      /prefers-reduced-motion: reduce\)\s*\{\s*\.gladoffice-command-search-pulse[^{]*\{\s*animation: none/,
+    )
+    view.type('bold')
+    keyDown(view.field()!, { key: 'Enter' })
+    await until(() =>
+      expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true),
+    )
+    // the outline goes after about 1.5 s
+    await new Promise((done) => setTimeout(done, 1600))
+    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+  },
+)
+
+it(
+  'Run activates the shown control of a direct command, and Shift+Enter does too',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    // the person was typing in the document
+    const text = view.row.appendChild(document.createElement('textarea'))
+    text.focus()
+    const focusAtRun: (Element | null)[] = []
+    view.bold.addEventListener('click', () => focusAtRun.push(document.activeElement))
+    await view.open()
+    view.type('bold')
+    const run = view.rows()[0]!.querySelector<HTMLButtonElement>('.gladoffice-command-search-run')!
+    expect(run.getAttribute('aria-label')).toBe('Run command (Shift+Enter)')
+    expect(run.title).toBe('Run command (Shift+Enter)')
+    run.click()
+    expect(view.popover()).toBeNull()
+    await until(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)
+    // the control ran with the focus back where the person was working
+    expect(focusAtRun).toEqual([text])
+    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+
+    // Shift+Enter on a menu row: the menu and its submenu open and the row's own click runs
+    text.focus()
+    await view.open()
+    view.type('rotate 90')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await until(() => expect(view.ran.rotate).toHaveBeenCalledOnce(), WAIT)
+    // the row ran and closed its menu, as a click on it does
+    expect(view.row.querySelector('.gladoffice-menu')).toBeNull()
+  },
+)
+
+it(
+  'Run is offered only where a click on the control acts and it is enabled; Shift+Enter shows the others',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    await view.open()
+    const runOf = (query: string) => {
+      view.type(query)
+      return view.rows()[0]!.querySelector('.gladoffice-command-search-run')
+    }
+    // not direct, a submenu parent, disabled now
+    expect(runOf('crop')).toBeNull()
+    expect(runOf('image rotation')).toBeNull()
+    expect(runOf('flip')).toBeNull()
+    expect(runOf('rotate 90')).not.toBeNull()
+    // the shared ones: Save and the File menu's rows act when clicked; Undo has nothing to undo
+    expect(runOf('save as')).not.toBeNull()
+    expect(runOf('save')).not.toBeNull()
+    expect(runOf('undo')).toBeNull()
+    // Shift+Enter on Crop shows it and runs nothing
+    view.type('crop')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await until(
+      () => expect(document.activeElement?.getAttribute('data-command')).toBe('image.crop'),
+      WAIT,
+    )
+    expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+  },
+)

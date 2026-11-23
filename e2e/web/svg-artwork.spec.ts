@@ -343,7 +343,7 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
   await download.saveAs(path)
   expect(await download.failure()).toBeNull()
   // an SVG editor picture plays in the video: no "shown still" notice
-  await expect(video.frame.locator('.artboard-toast', { hasText: 'shown still' })).toHaveCount(0)
+  await expect(video.frame.locator('.app-toast', { hasText: 'shown still' })).toHaveCount(0)
 
   // 720p: the 160 × 90 drawing at 8 times its size. Its clock starts with the page and
   // loops every second; each probe is in the middle of the frame drawn at that moment.
@@ -432,7 +432,7 @@ test('an svg file dropped or pasted on the canvas becomes a picture with its own
   // a file that cannot be read: the could-not-import toast, and no picture
   const broken = { name: 'broken.svg', type: 'image/svg+xml', bytes: Buffer.from('<svg><g></svg>') }
   await dropOnCanvas(inner, [broken])
-  await expect(frame.locator('.artboard-toast')).toContainText('Could not import broken.svg')
+  await expect(frame.locator('.app-toast')).toContainText('Could not import broken.svg')
   await expect(pictures(frame)).toHaveCount(2)
 })
 

@@ -116,7 +116,7 @@ export default {
   deleteBar: '小節を削除',
   addEditChord: 'コードを追加・編集',
   keyboardShortcuts:
-    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、L：歌詞、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
+    'A–G: 音符を入力; 1–7: 音価; 上下キー: 音符を移動; 左右キー: 音符を選択; T: タイ; R: 3連符; K: コードネーム; L: 歌詞; ⌥上下キー: トラックを切り替え; スペースキー: 再生・一時停止.',
   editChord: 'コードを編集',
   hintSelect:
     '音価を選んで五線をクリックして音符を書き込むか、A–Gを入力します。音符をドラッグすると音高を変更できます。',
@@ -580,11 +580,11 @@ export default {
   zoomOut: '縮小',
   zoomIn: '拡大',
   zoomLevel: 'ズームレベル',
-  fitWidthHeight: '幅と高さに合わせる',
   partTooLarge: '一部が{limit}MBを超えています',
   // owner decisions #26, 2026-11-14
   issuesList: '問題',
   shortcutsHelp: 'キーボードショートカット',
+  searchCommands: 'コマンドを検索',
   pasteAsNewBars: '新しい小節として貼り付け',
   pasteNothing: '先に音符または小節をコピーしてから、貼り付けてください。',
   // owner decision #5, 2026-11-14

@@ -3,11 +3,11 @@
 import type { PdfDocument } from '../pdfium/document';
 import { displayToPageMatrix } from '../pdfium/coords';
 import { createTextObjects, generateContent, insertObject, objectsBounds } from '../pdfium/objects';
-import type { OcrWord } from './worker';
+import type { OcrWord } from '@gladoffice/ocr';
 
 const TEXT_RENDER_MODE_INVISIBLE = 3;
 
-export type ImageRotation = 0 | 1 | 2 | 3;
+type ImageRotation = 0 | 1 | 2 | 3;
 
 /**
  * Matrix from "image space" (the recognised bitmap in points, origin
@@ -38,7 +38,7 @@ function imageToDisplayMatrix(
 export function addInvisibleText(
   doc: PdfDocument,
   pageIndex: number,
-  words: OcrWord[],
+  words: Omit<OcrWord, 'block' | 'line'>[],
   image: { width: number; height: number; rotation?: ImageRotation },
   minConfidence = 0,
 ): number {

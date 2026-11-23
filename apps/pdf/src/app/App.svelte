@@ -11,7 +11,7 @@
   import Dialogs from './components/dialogs/Dialogs.svelte';
   import FindBar from './components/FindBar.svelte';
   import ScannedBar from './components/ScannedBar.svelte';
-  import Toasts from './components/Toasts.svelte';
+  import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part';
   import Busy from './components/Busy.svelte';
   import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
   import { uiStore } from './stores/uiStore';
@@ -21,12 +21,13 @@
   import { viewStore } from './stores/viewStore';
   import { listenKeyboardShortcuts } from './hooks/keyboardShortcuts';
   import { listenEditorHotkeys } from './editor/editor-hotkeys';
-  import { watch } from '@/web-svelte/reactive';
+  // the shared toast, loaded with the first toast (shell.md, One editor toast)
+  const toastHost = lazyToastHost();
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
-  const form = watch(formStore);
+  const document = documentStore;
+  const view = viewStore;
+  const annotation = annotationStore;
+  const form = formStore;
   const hasDoc = $derived(document.current.doc !== null);
   const editing = $derived(
     hasDoc && (view.current.tool === 'edit' || view.current.tool === 'addText'),
@@ -74,7 +75,7 @@
   <Dialogs />
   <XfaWarningHost />
   <Busy />
-  <Toasts />
+  {#if toastHost.component}<toastHost.component />{/if}
 </div>
 
 <style>

@@ -35,6 +35,8 @@ later change to them). Never write or edit `colorScheme.map` by hand.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
   - Templates from the video production line name their authoring model like any other
     template (owner decision, 2026-11-18).
+  - The video templates of the owner-approved Fable video run (2026-11-19) carry the author
+    `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
     `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
     with ` O` (old, original: made without the design rules of TASTE.md):
@@ -1469,11 +1471,13 @@ Roboto Mono (100,200,300,400,500,600,700) | JetBrains Mono (100,200,300,400,500,
 
 ### Chinese Simplified
 
-Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400) | GladOffice WenKai GB (400,500) | GladOffice Joy Sans (400) | Zhuque Fangsong (400) | Resource Han Rounded CN (400,700)
+Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400) | GladOffice WenKai GB (400,500) | GladOffice Joy Sans (400) | Zhuque Fangsong (400) | Resource Han Rounded CN (400,700) | Fusion Pixel 12px (400)
 
 GladOffice WenKai GB is a kaishu hand, GladOffice Joy Sans a slanted display sans (one
 oblique face), Zhuque Fangsong a fangsong serif and Resource Han Rounded CN a rounded sans.
 All four draw mainland glyph forms: set Traditional Chinese in a family from the next list.
+Fusion Pixel 12px is the pixel face (12 px grid) for pixel-style Chinese text; it also draws
+Traditional characters, kana and Hangul.
 
 ### Chinese Traditional
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
@@ -28,17 +29,10 @@ import type { Command } from './commands'
 export type ToolName =
   'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text' | 'bone'
 export type EditorMode = 'design' | 'animate'
-type ToastTone = 'warning' | 'error' | 'info'
 
 /** One anchor of one path: the unit the Node tool selects. */
 export interface AnchorSelection extends AnchorRef {
   nodeId: NodeId
-}
-
-interface ToastMessage {
-  id: number
-  message: string | TranslationMessage
-  tone: ToastTone
 }
 
 /** What the editor asks of the page it is mounted in. */
@@ -362,6 +356,10 @@ class ViewState {
   setSnap(snap: boolean): void {
     this.snap = snap
   }
+
+  /** the Keyboard shortcuts list is open: `?` or the zoom bar's button (editors.md,
+   * Keyboard shortcuts button) */
+  shortcutsOpen = $state(false)
 }
 
 class ToolState {
@@ -374,7 +372,16 @@ class ToolState {
   }
 }
 
-type FitViewport = () => { zoom: number; panX: number; panY: number } | null
+/**
+ * A fit of the artboard (docs/spec/svg-editor.md, Zoom): with no mode the one an artboard
+ * comes up with (never above 100 %); `page` (Fit width & height, Ctrl/Cmd+0) and `width`
+ * (Fit width, Ctrl/Cmd+Alt+0) as in the design editor, up to 200 %.
+ */
+export type FitMode = 'page' | 'width'
+/** the zoom's range, 10 % to 800 % */
+export const ZOOM_MIN = 0.1
+export const ZOOM_MAX = 8
+type FitViewport = (mode?: FitMode) => { zoom: number; panX: number; panY: number } | null
 
 class ViewportState {
   zoom = $state(1)
@@ -391,35 +398,14 @@ class ViewportState {
 
   /** Zooms about the middle of the canvas, between 10 % and 800 %. */
   zoomTo(zoom: number): void {
-    const next = Math.min(8, Math.max(0.1, zoom))
+    const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom))
     const ratio = next / (this.zoom || 1)
     this.setViewport(next, this.panX * ratio, this.panY * ratio)
   }
 
-  zoomToFit(): void {
-    const fitted = this.fitHandler?.() ?? { zoom: 0.8, panX: 0, panY: 0 }
+  zoomToFit(mode: FitMode = 'page'): void {
+    const fitted = this.fitHandler?.(mode) ?? { zoom: 0.8, panX: 0, panY: 0 }
     this.setViewport(fitted.zoom, fitted.panX, fitted.panY)
-  }
-}
-
-/**
- * Transient notifications. Any layer can raise a toast without importing a
- * component; `components/Toasts` only renders them.
- */
-class ToastState {
-  messages = $state.raw<ToastMessage[]>([])
-  #sequence = 0
-
-  add(messages: Array<string | TranslationMessage>, tone: ToastTone): void {
-    const additions = messages
-      .filter((message) => typeof message !== 'string' || Boolean(message))
-      .map((message) => ({ id: ++this.#sequence, message, tone }))
-    if (additions.length === 0) return
-    this.messages = [...this.messages, ...additions]
-  }
-
-  dismiss(id: number): void {
-    this.messages = this.messages.filter((message) => message.id !== id)
   }
 }
 
@@ -476,7 +462,6 @@ export class Editor {
   readonly tool = new ToolState()
   readonly viewport = new ViewportState()
   readonly view = new ViewState()
-  readonly toasts = new ToastState()
   readonly nodeEdit = new NodeEditState()
   readonly host: EditorHost
   /** Where this tab's keyboard shortcuts listen: its own container, never the window. */
@@ -566,7 +551,7 @@ export class Editor {
     this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
     if (!this.timeline.poseNoticeShown) {
       this.timeline.poseNoticeShown = true
-      this.showToast(msg('bones.poseNotSaved'), 'warning')
+      this.showToast(msg('bones.poseNotSaved'))
     }
   }
 
@@ -588,12 +573,17 @@ export class Editor {
 
   translateMessage = (message: TranslationMessage): string => this.t(message.key, message.vars)
 
-  showToasts(messages: Array<string | TranslationMessage>, tone: ToastTone = 'warning'): void {
-    this.toasts.add(messages, tone)
+  /** One toast through the editors' shared toast; notices raised together are one per line
+   * (docs/spec/shell.md, One editor toast). Any layer can raise one without a component. */
+  showToasts(messages: Array<string | TranslationMessage>, kind: 'info' | 'error' = 'info'): void {
+    const lines = messages
+      .map((message) => (typeof message === 'string' ? message : this.translateMessage(message)))
+      .filter(Boolean)
+    if (lines.length > 0) showToast(lines.join('\n'), kind)
   }
 
-  showToast(message: string | TranslationMessage, tone: ToastTone = 'info'): void {
-    this.toasts.add([message], tone)
+  showToast(message: string | TranslationMessage, kind: 'info' | 'error' = 'info'): void {
+    this.showToasts([message], kind)
   }
 }
 

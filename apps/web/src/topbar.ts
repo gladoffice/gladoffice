@@ -13,8 +13,11 @@ const keys = [
   'switchToLight',
   'aiSettings',
   'aiSettingsTip',
-  'aboutGladOffice',
+  'info',
+  'downloadStorage',
+  'settings',
   'github',
+  'menu',
 ] as const satisfies readonly ShellKey[]
 export type TopBarLabels = Record<(typeof keys)[number], string>
 export const topBarLabels = (translate: (key: (typeof keys)[number]) => string): TopBarLabels =>
@@ -33,6 +36,12 @@ export interface SiteLink {
   current?: boolean
   /** `site-nav-open` on "Open GladOffice": its pill look (topbar.css) */
   className?: string
+}
+/** an item of the Information menu (docs/spec/shell.md, Header) */
+export interface InfoLink {
+  id: string
+  label: string
+  href: string
 }
 export interface TopBarProps {
   labels: TopBarLabels
@@ -55,15 +64,27 @@ export interface TopBarProps {
   homeHref: string
   homeFileHref?: string
   aiHref?: string
-  aboutHref: string
-  aboutFileHref?: string
+  /** the Install dialog's address for Download & storage; none hides the button */
+  installHref?: string
+  installFileHref?: string
+  /** the Settings dialog's address; none (outside the app) hides the button */
+  settingsHref?: string
+  /** the Information menu's links; none (outside the app) hides the menu */
+  info?: InfoLink[]
   homeActive?: boolean
   onHome?: (event: MouseEvent) => void
   onLanguage?: (lang: Lang) => Promise<unknown>
   onTheme?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void
   onAiSettings?: (event: MouseEvent) => void
-  onAbout?: (event: MouseEvent) => void
+  /** a plain click on Download & storage, in the app */
+  onInstall?: (event: MouseEvent) => void
+  /** a plain click on Settings */
+  onSettings?: (event: MouseEvent) => void
+  /** the app's Open button right after the tabs, while Home's heading is hidden */
+  afterTabs?: Snippet
   tabs?: Snippet
+  /** the app's own rows in the narrow bar's Menu (the AI assistant's toggle) */
+  menuItems?: Snippet
   status?: Snippet
   agent?: Snippet
   /** the bar's empty parts drag the desktop app's window (docs/spec/desktop.md, Window frame) */

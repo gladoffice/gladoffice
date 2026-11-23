@@ -81,4 +81,23 @@ describe('resolveAssetRefs', () => {
     expect(out.pages[1].backgroundImage).toBeUndefined()
     expect(t.pages[0].backgroundImage?.src).toBe('asset:paper.webp')
   })
+
+  it("a template's sound file points at its picture URL", () => {
+    const clip = (id: string, src: string) => ({ id, track: 'music', src, name: id, start: 0 })
+    const t = {
+      pages: [],
+      audio: [
+        clip('score', 'asset:video-x.mp3'),
+        clip('gone', 'asset:gone.mp3'),
+        { ...clip('whoosh', 'whoosh'), track: 'sfx' },
+      ],
+    } as unknown as { pages: Page[]; audio: { id: string; src: string }[] }
+    const out = resolveAssetRefs(t, (n) => (n === 'video-x.mp3' ? '/img/video-x.mp3' : undefined))
+    // one that cannot be named is left out; built-in sounds stay as they are
+    expect(out.audio.map((c) => [c.id, c.src])).toEqual([
+      ['score', '/img/video-x.mp3'],
+      ['whoosh', 'whoosh'],
+    ])
+    expect(t.audio[0]!.src).toBe('asset:video-x.mp3')
+  })
 })

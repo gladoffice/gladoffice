@@ -27,7 +27,9 @@ test('the clone stamp copies from the Alt-clicked source', async ({ page }) => {
       (node, [x, y]) => {
         const c = node as HTMLCanvasElement
         const k = c.width / c.getBoundingClientRect().width
-        const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+        const d = c
+          .getContext('2d')!
+          .getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
         return [d[0]!, d[1]!, d[2]!]
       },
       [ox + dx, oy + dy],
@@ -40,9 +42,12 @@ test('the clone stamp copies from the Alt-clicked source', async ({ page }) => {
   const dot = await colour()
   // the stamp without a source says how to set one
   await root.locator('[data-pe-group="stamp"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'stamp')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'stamp',
+  )
   await page.mouse.click(...(await at(150, 0)))
-  await expect(root.locator('.pe-notice')).toHaveText('Alt-click to set the source')
+  await expect(root.locator('.pe-notice')).toHaveText('Alt+click to set the source')
   await expect.poll(() => colour(150, 0)).toEqual(white)
   // Alt-click on the dot, then a click 150 px to the right copies it there
   await page.keyboard.down('Alt')

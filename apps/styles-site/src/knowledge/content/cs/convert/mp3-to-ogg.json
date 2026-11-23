@@ -1,6 +1,6 @@
 {
   "title": "MP3 do OGG (Opus) zdarma v prohlížeči | GladOffice",
-  "description": "Převeďte MP3 na Ogg se zvukem Opus při 160 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Proč Opus, ne Vorbis, a co se změní.",
+  "description": "Převod MP3 na soubor Ogg se zvukem Opus při 64 až 256 kbit/s na vašem zařízení. Zdarma, bez nahrávání a účtu. Proč Opus místo Vorbis a co se změní.",
   "h1": "Převod MP3 na OGG",
   "lead": "Vytvořte kopii MP3 ve formátu Ogg pro hru, webovou stránku nebo program vyžadující Ogg. Aplikace Zvuk zapisuje Ogg Opus pomocí kodéru prohlížeče.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako Ogg Opus",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk Ogg Opus (.ogg)** a uložte. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk Ogg Opus (.ogg)**. V dialogu **Uložit jako Ogg Opus** nastavte **Datový tok** od 64 do 256 kbit/s (výchozí je 160) a klikněte na **Uložit**. Pokud formát v seznamu není, prohlížeč neumí kódovat Opus."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "Zvuk uvnitř je Opus, ne Vorbis. Přehrávače, které znají jen Ogg Vorbis, ho nepřehrají."
     },
     {
-      "text": "MP3 se dekóduje a znovu zakóduje jako Opus při 160 kbit/s: druhý ztrátový krok."
+      "text": "MP3 se dekóduje a znovu zakóduje jako Opus se zvoleným datovým tokem, standardně 160 kbit/s. Jde o druhý ztrátový krok."
     },
     {
       "text": "Zvuk se převzorkuje na 48 kHz, frekvenci, kterou Opus používá vždy."

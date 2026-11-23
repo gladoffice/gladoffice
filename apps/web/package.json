@@ -50,6 +50,7 @@
     "@gladoffice/viewer-paged": "*",
     "@gladoffice/viewer-video": "*",
     "@gladoffice/zip-gate": "*",
+    "fflate": "^0.8.3",
     "html2canvas": "1.4.1",
     "svelte": "^5.57.2"
   },
@@ -60,7 +61,6 @@
     "ajv": "8.20.0",
     "buffer": "^6.0.3",
     "cjk-regex": "^3.4.0",
-    "fflate": "^0.8.3",
     "jsdom": "^28.1.0",
     "rollup": "^4.62.2",
     "svelte-check": "^4.7.6",

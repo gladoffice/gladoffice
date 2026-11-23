@@ -14,7 +14,9 @@ import {
   transitionToAll,
 } from '../animation/effects'
 import { AT_MAX, validParams } from '../animation/params'
-import { listedSteps, moveStep } from '../animation/timeline'
+import { stopsProblem } from '../animation/effects/chart-focus'
+import { buildTimeline, listedSteps, moveStep, pageContext } from '../animation/timeline'
+import { sequenceClashes } from '../animation/sequence'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
@@ -23,8 +25,10 @@ import { addSection, moveSection, removeSection, sectionRanges } from '../sectio
 import type {
   AnimationEffect,
   ArtboardDocument,
+  CanvasElement,
   DocTheme,
   ElementAnimation,
+  Page,
   ThemeColorSlot,
   TransitionEffect,
 } from '../types'
@@ -73,14 +77,19 @@ const TRANSITIONS = [
 ] as const satisfies readonly ('none' | TransitionEffect)[]
 
 /** the text effects with their own parameters (docs/spec/motion.md, 9.35) */
-const TEXT_EFFECTS = ['text-rise', 'text-blur', 'text-pop', 'word-swap'] as const
+const TEXT_EFFECTS = ['text-rise', 'text-blur', 'text-pop', 'word-swap', 'text-stream'] as const
+/** the effects that play on a chart's parts (docs/spec/motion/build-batches.md, 9.10, Chart focus) */
+const CHART_EFFECTS = ['chart-grow', 'chart-focus'] as const
 const effect = z
-  .enum([...ANIMATION_EFFECTS, ...TEXT_EFFECTS, 'keyframes', 'draw-on'] as AnimationEffect[] as [
-    AnimationEffect,
-    ...AnimationEffect[],
-  ])
+  .enum([
+    ...ANIMATION_EFFECTS,
+    ...TEXT_EFFECTS,
+    ...CHART_EFFECTS,
+    'keyframes',
+    'draw-on',
+  ] as AnimationEffect[] as [AnimationEffect, ...AnimationEffect[]])
   .describe(
-    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts from 0), draw-on (a stroke draws); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
+    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts from 0), draw-on (a stroke draws); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop; charts only: chart-grow (bars rise, lines draw by category), chart-focus (a pointer tour: guide animation)',
   )
 const motionPath = z
   .string()
@@ -131,9 +140,11 @@ export const ANIMATION_NOTES = [
   "params (addAnimation, setAnimation): an effect's own settings, as design read shows them; given, they replace the effect's others. At most 16 names, each a number, true or false, or text of up to 200 characters.",
   "text-rise, text-blur, text-pop: params.stagger (ms between segments, 0-500), params.distance (how far each segment travels, % of its height, 0-300), params.blur (px each segment starts blurred, 0-40); absent: the effect's own look.",
   'word-swap (text boxes): one text shows other words in turn in its place, then its own text. params.words: those words, separated by | (at most 12 words, 200 characters); a text "Stories" with words "Ideas|Brands" shows Ideas, Brands, Stories. params.swap: ms each change takes (100-1000, default 300); params.split: none or grapheme (each letter params.stagger ms after the one before). Default duration 2400 ms.',
+  'text-stream (text boxes): an AI answer streaming in: the letters arrive in seeded bursts of 1-4 every 40-85 ms, each blurring in over 140 ms, with a glowing dot riding after the last one shown (params.color, a CSS colour, default the text colour; params.size, px 0-40, default 8, 0 none); params.pause: ms 0-2000 (default 100) after a line break. The bursts keep their own pace (about 25 ms a letter) and the text then holds; a text too long for the duration is paced faster to end with it. Default duration 1600 ms.',
   "keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), brightness and saturate (0-4, rest 1: its own grade), a clip, ease}, up to 131072 characters (every field, easing and param with an example: guide keyframes). The clip is one shape for the whole list, as clipShape (guide elements): inset [top, right, bottom, left] (%) with round (corner px), circle [r, cx, cy], ellipse [rx, ry, cx, cy] or polygon [x, y, …] (every polygon of the list with as many points). It replaces the element's clipShape; on a group the children move under it, so moving circle cx, cy slides a window over a still scene and growing r opens an iris. circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last.",
   'keyframes extras: keyframes may also name rx, ry (a 3-D turn, degrees, -3600-3600) and sx, sy (width or height alone, 0-100); ease may also be spring(z,w) (damping 0.05-4, frequency 1-100), back(s) (0-10; 1.7 overshoots about 10 %) or elastic(n) (0.5-20 wobbles). params.origin "x y" (% of the box, -1000-1000) is the point turns and scales keep still ("0 100" the bottom-left corner, "50 -40" a hook above). params.noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7) and seed add a smooth seeded drift that eases in and out. params.add true adds the step to the element\'s other steps (x, y and rotate add, scale multiplies; it names nothing else): a handheld or floating hold is kf [{"offset":0}], add true, noise 6, noiseTurn 0.6 over the whole scene.',
   'draw-on (lines and shape strokes): params.direction forward (default), reverse (from the end) or center (from the middle out); params.from, params.to (0-1, default 0 and 1): the stretch of the stroke drawn, kept once drawn. A ray drawn from its far end: {"effect": "draw-on", "params": {"direction": "reverse"}}; the middle 60 % of a band: {"params": {"from": 0.2, "to": 0.8, "direction": "center"}}.',
+  'chart-focus (charts): a pointer tour on the chart\'s parts, an emphasis. params.stops: stops \'ms:target\' separated by spaces, ms from the run\'s start, ascending, at most 64, each the whole state from its time: - (nothing pointed), c (category c, 0-based: it stays full, the others dim to params.dim 0.3, one band behind it slides there over params.glide ms, default 450, ending at the stop\'s time), c/s (series s engaged: it stays full in every category, the others drop to params.seriesDim 0.17, 0.5 inside category c); ~k after either: the line (params.line, default -1: the first series drawn as a line) blends to series k\'s values over params.blend ms (default 300), both with a value at every category. A stop without /s releases the series, one without ~k brings the line back. Empty stops: each category in turn. Whatever is on lets go over the run\'s last 250 ms; params.band false: no band. Duration 4000 by default: set it to cover the tour. Example on a combo chart of quarters Q1-Q4 (series 0-3) and a line of the year\'s share (series 4) beside Q3\'s share (series 5): addAnimation {"id":"chart","effect":"chart-focus","at":7200,"duration":5800,"params":{"stops":"300:8 1300:8 2300:17 3200:17/2~5 4300:19/2~5 5200:-","line":4}}.',
   'path: params.orient true turns the element along its path; params.facing is the way the drawing points at rest, degrees (0 right, -90 up).',
   "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos): it counts from the scene's start, not from the element's time start. Later steps without one count their delays from it. null removes it. Before its step starts, a keyframes element shows its first keyframe (guide keyframes).",
 ]
@@ -178,7 +189,12 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('removeAnimation'),
       id: elementId,
-      index: z.number().int().min(0).optional().describe("0-based index of the element's effect (default: every one)"),
+      index: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe("0-based index of the element's effect (default: every one)"),
     })
     .describe("Remove an element's animation effect, or all of them"),
   reorderAnimation: z
@@ -211,7 +227,7 @@ export const SLIDE_OP_SCHEMAS = {
   setNotes: z
     .object({ op: z.literal('setNotes'), page: pageRef, text: z.string().max(20000) })
     .describe(
-      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
+      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, hero, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
     ),
   setBackground: z
     .object({
@@ -260,7 +276,9 @@ export const SLIDE_OP_SCHEMAS = {
   applyHeaderFooter: z
     .object({
       op: z.literal('applyHeaderFooter'),
-      page: pageRef.optional().describe('0-based index or id of the only slide (default: every slide)'),
+      page: pageRef
+        .optional()
+        .describe('0-based index or id of the only slide (default: every slide)'),
       footer: z.union([z.string().min(1), z.literal(false)]).optional(),
       slideNumber: z.boolean().optional(),
       date: z
@@ -347,7 +365,17 @@ function timed(
     throw new OpError(`${next.effect} is for text boxes`)
   if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')
     throw new OpError(`${next.effect} is for video and audio`)
+  if ((CHART_EFFECTS as readonly string[]).includes(next.effect) && type !== 'chart')
+    throw new OpError(`${next.effect} is for charts`)
   return next
+}
+
+/** a chart-focus tour's stops read against its chart (docs/spec/motion/build-batches.md, Chart focus) */
+function focusChecked(el: CanvasElement, a: ElementAnimation): ElementAnimation {
+  if (a.effect !== 'chart-focus' || el.type !== 'chart') return a
+  const problem = stopsProblem(a.params?.stops, el.chart.categories.length, el.chart.series.length)
+  if (problem) throw new OpError(problem)
+  return a
 }
 
 function sectionIndex(doc: ArtboardDocument, id: string): number {
@@ -367,6 +395,13 @@ export function applySlideOp(
   const lenient = { bestEffort: !!context.bestEffort, warnings: [] as string[] }
   const warned = (r: OpRecord): OpRecord =>
     lenient.warnings.length ? { ...r, warnings: lenient.warnings } : r
+  /** a keyframes step that would show its first frame over an earlier step (custom-motion-extras.md 12.12) */
+  const clashes = (page: Page, el: CanvasElement) => {
+    for (const c of sequenceClashes(buildTimeline(page, pageContext(doc, page)).auto, el.id))
+      lenient.warnings.push(
+        `"${el.id}" step ${c.index} moves ${c.shared.join(', ')} like an earlier step and also ${c.fresh.join(', ')}: until it starts it shows its first frame over the earlier step; give it only the earlier step's fields, or move ${c.fresh.join(', ')} in a step of its own or on a wrapper group`,
+      )
+  }
   switch (op.op) {
     case 'setTransition': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -388,11 +423,15 @@ export function applySlideOp(
         effects.length ? 'click' : 'auto',
       )
       const { op: _op, id: _id, effect: _effect, ...timing } = op
-      setEffects(el, [...effects, timed(fresh, timing, el.type, el.type === 'text', lenient)])
+      setEffects(el, [
+        ...effects,
+        focusChecked(el, timed(fresh, timing, el.type, el.type === 'text', lenient)),
+      ])
+      clashes(page, el)
       return warned({ op: op.op, id: el.id, index: effects.length })
     }
     case 'setAnimation': {
-      const { el } = element(doc, op.id)
+      const { el, page } = element(doc, op.id)
       const effects = effectsOf(el).map((a) => ({ ...a }))
       const was = effects[op.index]
       if (!was)
@@ -406,8 +445,12 @@ export function applySlideOp(
         kind && kind !== was.effect
           ? { ...freshEffect(kind, was.order, was.trigger), delay: was.delay }
           : was
-      effects[op.index] = timed(base, timing, el.type, el.type === 'text', lenient)
+      effects[op.index] = focusChecked(
+        el,
+        timed(base, timing, el.type, el.type === 'text', lenient),
+      )
       setEffects(el, effects)
+      clashes(page, el)
       return warned({ op: op.op, id: el.id })
     }
     case 'removeAnimation': {

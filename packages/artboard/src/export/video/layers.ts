@@ -25,8 +25,11 @@ import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './sc
 import { sampleTimeline } from '../../animation/sample'
 import { extentOf, planCapture, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
+import { planTints, tintElement } from './tint'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
+import { livingClip, livingReader, type LivingClip } from './living'
+import { lightFieldClip, needsSamples, type LightFieldClip } from '../../lightfield/clip'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
@@ -37,7 +40,10 @@ export interface CapturedPage {
   layers: LayerPictures[]
   /**
    * each playing clip's bytes, by element id; a 3D clip's GLB with its view (video.md, 12);
-   * an SVG editor picture's file with its clock's length, ms (its frames come from the page)
+   * an SVG editor picture's file with its clock's length, ms (its frames come from the page);
+   * a living picture's plan, size and look (its frames come from the Living Photo runtime,
+   * living-photo.md, 5; `blob` is empty); a light field's field and output size (video.md,
+   * 14; `blob` is empty)
    */
   clips: {
     id: string
@@ -45,7 +51,42 @@ export interface CapturedPage {
     loop: boolean
     model3d?: Model3dClip
     artwork?: { duration: number }
+    living?: LivingClip
+    lightfield?: LightFieldClip
   }[]
+}
+
+/**
+ * What a layer's capture clones (modern-screenshot's `filter`): every node but the elements
+ * that paint nothing in it, `shown` being the nodes it shows (its elements, paragraphs and
+ * parts). An element is absolutely placed, so leaving a hidden one out moves nothing; the
+ * groups holding a shown node stay. A capture then costs what its layer holds, not the page
+ * (the whole page took about 1 s a capture on a page of 147 elements).
+ */
+export function captureFilter(shown: Iterable<Element>): (n: Node) => boolean {
+  const kept = new Set<Node>()
+  for (const s of shown)
+    for (let n: Element | null = s; n && !kept.has(n); n = n.parentElement) kept.add(n)
+  return (n) => !(n instanceof Element && n.hasAttribute('data-el-id')) || kept.has(n)
+}
+
+/**
+ * The frame modern-screenshot reads default styles in (its context's `sandbox`), handed over
+ * once its page has loaded. Made on first use, Firefox swaps in its `srcdoc` page a moment
+ * later, and that page has no body until it is parsed, so a capture meeting a new tag then
+ * fails (design-animation.md, Style sandbox loaded first). Removed with its context.
+ */
+export function loadedSandbox(doc: Document): Promise<HTMLIFrameElement> {
+  const frame = doc.createElement('iframe')
+  frame.width = frame.height = '0'
+  frame.style.visibility = 'hidden'
+  frame.style.position = 'fixed'
+  const loaded = new Promise<HTMLIFrameElement>((done) =>
+    frame.addEventListener('load', () => done(frame), { once: true }),
+  )
+  frame.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>'
+  doc.body.appendChild(frame)
+  return loaded
 }
 
 /** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
@@ -53,7 +94,10 @@ export interface PageSession {
   page: CapturedPage
   /** layer `layer` as the player shows it `local` ms into the page */
   sample(layer: number, local: number): Promise<Picture | null>
-  /** SVG editor picture `id` at `ms` on its own clock, at its box's output size */
+  /**
+   * SVG editor picture `id` at `ms` on its own clock, at its box's output size; or a living
+   * picture's frame drawn on the page (where the worker has no WebGL)
+   */
   artwork(id: string, ms: number): Promise<Picture | null>
   close(): void
 }
@@ -226,6 +270,18 @@ async function clipBlob(el: MediaElement): Promise<Blob | null> {
   }
 }
 
+/**
+ * A data URL as a blob URL (revoked by `urls`' owner): a worker may fetch blob URLs where the
+ * page's content policy keeps it from fetching data URLs
+ */
+function blobUrl(src: string, urls: string[]): string {
+  const data = src.startsWith('data:') ? decodeDataUrl(src) : null
+  if (!data) return src
+  const url = URL.createObjectURL(new Blob([data.bytes.slice()], { type: data.mime }))
+  urls.push(url)
+  return url
+}
+
 /** an element anywhere in the page, with its parent's matrix */
 function findElement(
   els: CanvasElement[],
@@ -296,6 +352,9 @@ export async function openPage(
   const hiddenCss = document.createElement('style')
   hiddenCss.textContent = '.artboard-anim-hidden{opacity:0!important}'
   root.parentElement!.appendChild(hiddenCss)
+  /** the blob URLs of living pictures' photos and masks, and their readers on the page */
+  const urls: string[] = []
+  const livingReaders = new Map<string, ReturnType<typeof livingReader>>()
   let context: Awaited<ReturnType<typeof shot.createContext>> | null = null
   let fineContext: Awaited<ReturnType<typeof shot.createContext>> | null = null
   try {
@@ -404,7 +463,13 @@ export async function openPage(
       (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
     )
     const background = root.style.background
+    /** what the captures clone: the layer `show` last showed (captureFilter) */
+    let cloneOnly: (n: Node) => boolean = () => true
     const show = (layer: number) => {
+      const shown: Element[] = []
+      for (const [n, i] of layerOfEl) if (i === layer && !groups.has(n)) shown.push(n)
+      for (const [p, i] of layerOfSub) if (i === layer) shown.push(p)
+      cloneOnly = captureFilter(shown)
       for (const node of elNodes.values())
         // a group paints nothing of its own; its children say what shows
         node.style.visibility =
@@ -442,7 +507,9 @@ export async function openPage(
       local,
       ops: pageOps(meta, sampleTimeline(timeline, local, { clicks }), new Map(), local),
     }))
-    const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0))
+    // a colour step's layer: a picture a colour, or the player's past MAX_TINTS (tint.ts)
+    planTints(meta.layers, frameOps)
+    const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0) + (lm.tints?.length ?? 0))
     const plan = planCapture(meta, frameOps, boxes.map(extentOf), opts.scale, copies)
     plan.deep.forEach((windows, i) => {
       if (windows.length) meta.layers[i]!.sampled = [...(meta.layers[i]!.sampled ?? []), ...windows]
@@ -452,8 +519,10 @@ export async function openPage(
       scale: opts.scale,
       font: await (opts.fonts ?? pictureFonts())(root),
       autoDestruct: false,
+      filter: (n) => cloneOnly(n),
     }
     context = await shot.createContext(root, options)
+    context.sandbox = await loadedSandbox(root.ownerDocument)
     const pageRect: Rect = { x: 0, y: 0, w: width, h: height }
     /**
      * the shown nodes over `region` (page px) at `scale` output px per page px, cropped:
@@ -490,10 +559,10 @@ export async function openPage(
     // fraction of a pixel then looks as the player's text, drawn at that size and place;
     // over the part of the page its frames show (capture.ts), off the page too
     const fine = async (layer: number) => {
-      fineContext ??= await shot.createContext(root, {
-        ...options,
-        scale: opts.scale * 2,
-      })
+      if (!fineContext) {
+        fineContext = await shot.createContext(root, { ...options, scale: opts.scale * 2 })
+        fineContext.sandbox = await loadedSandbox(root.ownerDocument)
+      }
       return capture(false, plan.layers[layer]!.rect, opts.scale * 2, fineContext)
     }
 
@@ -518,15 +587,43 @@ export async function openPage(
         }
         node.style.filter = was
       }
+      // its element in each colour it shows, painted by the player (tint.ts)
+      if (lm.tints?.length && last) {
+        pictures.tints = new Map()
+        for (const k of lm.tints) {
+          const undo = tintElement(artboardPlayer, root, timeline, last, k)
+          const p = await capture(false, rect, scale)
+          undo()
+          if (p) pictures.tints.set(k, p)
+        }
+      }
       layers.push(pictures)
     }
     for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
 
     const artworks = await openArtwork(page, meta, opts.scale)
     const clipList: CapturedPage['clips'] = artworks.map((a) => a.clip)
+    const steps = allSteps(timeline)
     for (const layer of meta.layers) {
       if (!layer.media || layer.artwork) continue
       const el = findElement(page.elements, layer.media)?.el
+      // a living picture: the runtime's plan from its clock step, its photo and masks as blob
+      // URLs the worker can fetch (living-photo.md, 5)
+      const lp = layer.living ? steps.find((s) => s.id === layer.media && s.lp)?.lp : undefined
+      if (el?.type === 'image' && lp) {
+        const plan = {
+          ...lp,
+          src: blobUrl(lp.src, urls),
+          ...(lp.m ? { m: blobUrl(lp.m, urls) } : {}),
+        }
+        clipList.push({
+          id: el.id,
+          blob: new Blob(),
+          loop: true,
+          living: livingClip(el, plan, opts.scale),
+        })
+        continue
+      }
       if (el?.type === 'model3d') {
         const bytes = modelBytes(el)
         if (bytes)
@@ -536,6 +633,16 @@ export async function openPage(
             loop: false,
             model3d: model3dClip(el, opts.scale),
           })
+        continue
+      }
+      if (el?.type === 'lightfield') {
+        const lightfield = lightFieldClip(el, opts.scale)
+        // targets are sampled here, where the fonts are; the points cross to the worker
+        if (needsSamples(lightfield.field))
+          lightfield.samples = await (
+            await import('../../lightfield/sample')
+          ).sampleField(lightfield.field)
+        clipList.push({ id: el.id, blob: new Blob(), loop: false, lightfield })
         continue
       }
       if (el?.type !== 'media') continue
@@ -570,7 +677,6 @@ export async function openPage(
       for (const a of root.getAnimations()) a.cancel()
     }
     // text laid out from its glyphs (LayerMeta.glyphs), prepared when first drawn
-    const steps = allSteps(timeline)
     const layouts = new Map<string, Promise<GlyphLayout | null>>()
     const glyphs = async (layer: number, local: number) => {
       const w = meta.layers[layer]!.glyphs?.find((w) => local >= w.from && local < w.to)
@@ -617,10 +723,24 @@ export async function openPage(
         return capture()
       },
       async artwork(id, ms) {
+        const living = clipList.find((c) => c.id === id)?.living
+        if (living) {
+          // where the worker has no WebGL: the frame drawn here, a copy handed over
+          let reader = livingReaders.get(id)
+          if (!reader) livingReaders.set(id, (reader = livingReader(living)))
+          const frame = await (await reader)?.frame(ms / 1000)
+          if (!frame) return null
+          return {
+            image: await createImageBitmap(frame),
+            rect: { x: 0, y: 0, w: living.look.w, h: living.look.h },
+          }
+        }
         return (await artworks.find((a) => a.clip.id === id)?.draw(ms)) ?? null
       },
       close() {
         player?.cancel()
+        for (const r of livingReaders.values()) void r.then((x) => x?.close())
+        for (const url of urls) URL.revokeObjectURL(url)
         if (context) shot.destroyContext(context)
         if (fineContext) shot.destroyContext(fineContext)
         hiddenCss.remove()
@@ -628,6 +748,7 @@ export async function openPage(
       },
     }
   } catch (err) {
+    for (const url of urls) URL.revokeObjectURL(url)
     if (context) shot.destroyContext(context)
     if (fineContext) shot.destroyContext(fineContext)
     hiddenCss.remove()

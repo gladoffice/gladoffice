@@ -1,15 +1,13 @@
 {
   "title": "Convert MP3 to OGG (Opus) free, in your browser | GladOffice",
-  "description": "Convert MP3 to an Ogg file with Opus sound at 160 kbit/s on your own device. Free, no upload, no account. Why it is Opus, not Vorbis, and what changes.",
+  "description": "Convert MP3 to an Ogg file with Opus sound at 64 to 256 kbit/s on your own device. Free, no upload, no account. Why it is Opus, not Vorbis, and what changes.",
   "h1": "Convert MP3 to OGG",
   "lead": "Make an Ogg copy of an MP3 for a game, a web page or a program that asks for Ogg. The Audio app writes Ogg Opus with your browser's encoder.",
   "app": "audio",
   "why": {
     "h2": "Why convert MP3 to OGG",
     "text": "Some game engines, free software and web projects prefer Ogg because it is free of licence fees. Ogg Opus also holds good sound at lower bit rates than MP3.",
-    "src": [
-      "general: Ogg and Opus licensing, Xiph.Org and RFC 6716"
-    ]
+    "src": ["general: Ogg and Opus licensing, Xiph.Org and RFC 6716"]
   },
   "steps": [
     {
@@ -25,11 +23,14 @@
     },
     {
       "title": "Save as Ogg Opus",
-      "text": "Choose File › Save As, pick **Ogg Opus Audio (.ogg)** under Save as type, and save. If it is not in the list, your browser cannot encode Opus.",
+      "text": "Choose File › Save As, pick **Ogg Opus Audio (.ogg)** under Save as type. In the **Save as Ogg Opus** dialog, pick a **Bitrate** from 64 to 256 kbit/s (160 to start) and press **Save**. If it is not in the list, your browser cannot encode Opus.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_ogg",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
@@ -44,16 +45,11 @@
     },
     {
       "text": "Stereo sound.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
-      ]
+      "src": ["packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"]
     },
     {
       "text": "Your edits, mixed from all tracks.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save mix(doc)",
-        "packages/audio-core/src/mix.ts mix"
-      ]
+      "src": ["apps/audio/src/mount.svelte.ts save mix(doc)", "packages/audio-core/src/mix.ts mix"]
     }
   ],
   "changes": [
@@ -65,17 +61,18 @@
       ]
     },
     {
-      "text": "The MP3 is decoded and encoded again as Opus at 160 kbit/s: a second lossy step.",
+      "text": "The MP3 is decoded and encoded again as Opus at the bitrate you pick, 160 kbit/s unless you change it: a second lossy step.",
       "src": [
         "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
-        "general: generation loss in lossy codecs"
+        "general: generation loss in lossy codecs",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
       "text": "The sound is resampled to 48 kHz, the rate Opus always uses.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts resampleStereo 48000"
-      ]
+      "src": ["packages/audio-core/src/encoders/opus.ts resampleStereo 48000"]
     },
     {
       "text": "A mono MP3 becomes stereo Ogg Opus.",
@@ -87,9 +84,7 @@
     },
     {
       "text": "The ID3 tag is not copied; the Ogg tags name only the encoder, GladOffice.",
-      "src": [
-        "packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor GladOffice"
-      ]
+      "src": ["packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor GladOffice"]
     }
   ],
   "sections": [

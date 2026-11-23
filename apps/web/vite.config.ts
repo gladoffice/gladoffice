@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
-import { templateSiteBase } from './config/template-site'
+import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -31,6 +31,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
+  featureLiving,
   fontsUrls,
   imagesUrls,
   musicUrl,
@@ -48,7 +49,13 @@ import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
-import { cutoutFiles, heavyFilesDev, ortFiles, speechFiles } from './config/heavy-files'
+import {
+  aiFillShipped,
+  cutoutFiles,
+  heavyFilesDev,
+  ortFiles,
+  speechFiles,
+} from './config/heavy-files'
 
 const require = createRequire(import.meta.url)
 // a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
@@ -106,6 +113,10 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
     ),
+    // the video templates' posters and clips are there (the motion pack); empty: none asked for
+    'import.meta.env.GLADOFFICE_MOTION': JSON.stringify(
+      hasMotionPreviews(resolve(repoRoot, 'packages/templates')) ? 'on' : '',
+    ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
     // the music library's own origin; empty: it is with the template files
@@ -122,6 +133,7 @@ export default defineConfig(({ command }) => ({
     __GLADOFFICE_FEATURE_BETA_FORMATS__: JSON.stringify(
       process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
     ),
+    __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(featureLiving ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
@@ -130,6 +142,8 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFiles.folder()),
     'import.meta.env.GLADOFFICE_ORT': JSON.stringify(ortFiles.folder()),
     'import.meta.env.GLADOFFICE_TTS': JSON.stringify(speechFiles.folder()),
+    // 'off' when the build has no AI fill model (the inpaint pack): the AI option stays hidden
+    'import.meta.env.GLADOFFICE_AI_FILL': JSON.stringify(aiFillShipped ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
     // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),

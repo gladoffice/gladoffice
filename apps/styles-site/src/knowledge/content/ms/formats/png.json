@@ -59,7 +59,7 @@
       "h2": "Cara aplikasi Imej mengendalikan PNG",
       "paragraphs": [
         "Aplikasi Imej membuka PNG dengan penyahkod pelayar sendiri dan menyimpan PNG tanpa kehilangan data, termasuk ketelusan. Imej baharu disimpan sebagai PNG melainkan anda memilih format lain. Fail SVG, HEIC, JPEG XL dan RAW kamera, yang boleh dibuka tetapi tidak ditulis oleh aplikasi Imej, turut disimpan sebagai PNG.",
-        "Editor berfungsi pada 8 bit setiap saluran, jadi PNG 16 bit dibuka pada 8 bit. PNG beranimasi dibuka sebagai imej pertamanya. Cebisan teks dan profil warna tidak ditulis apabila anda menyimpan imej yang diubah."
+        "Editor berfungsi pada 8 bit bagi setiap saluran, jadi PNG 16 bit dibuka pada 8 bit. PNG animasi (APNG) dibuka sebagai bingkai dengan masa tundanya, dan animasi yang disimpan sebagai PNG ditulis sebagai APNG. Simpan Sebagai juga boleh mengecilkan PNG pegun kepada palet daripada 256 hingga 16 warna. Blok teks dan profil warna tidak ditulis apabila imej yang diubah disimpan."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menjadikan latar belakang PNG telus?",
-      "a": "Ya. Gunakan Imej › Alih keluar latar belakang, atau pilih latar belakang dan tekan Delete, kemudian simpan sebagai PNG."
+      "a": "Ya. Gunakan Imej › Alih keluar latar belakang…, atau pilih latar belakang dan tekan Delete. Kemudian simpan sebagai PNG."
     }
   ]
 }

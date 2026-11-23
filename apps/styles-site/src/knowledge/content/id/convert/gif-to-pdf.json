@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Bisakah setiap bingkai GIF menjadi halaman tersendiri?",
-      "a": "Tidak dalam satu langkah: hanya bingkai pertama yang masuk ke PDF. [Aplikasi Gambar](apps/image) membuka setiap bingkai GIF animasi sebagai lapisan, dan File › Ekspor lapisan sebagai gambar… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP, lalu tambahkan PNG itu ke PDF."
+      "a": "Tidak dalam satu langkah: hanya bingkai pertama yang masuk ke PDF. [Aplikasi Gambar](apps/image) membuka setiap bingkai GIF animasi sebagai lapisan. File › Ekspor lapisan sebagai gambar… menyimpannya sebagai berkas PNG dalam satu ZIP. Ekstrak ZIP lalu tambahkan berkas PNG ke PDF."
     },
     {
       "q": "Bisakah saya menambahkan GIF ke PDF yang sudah ada?",

@@ -5,7 +5,7 @@
  */
 import { liveView as coreLiveView, type LiveView } from '@gladoffice/scene3d-core/embed/live'
 import type { Model3dElement } from '../types'
-import { glbBytes } from './glb'
+import { glbBytes } from '@gladoffice/scene3d-core/embed'
 
 export type { LiveView }
 export { clampCamera } from './camera'

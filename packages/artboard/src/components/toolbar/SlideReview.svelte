@@ -50,6 +50,7 @@
         <button
           type="button"
           data-slide-review
+          data-command="toolbar.review.AI review"
           disabled={busy}
           title={t('Check spelling or translate this slide with your AI provider')}
           aria-label={t('Spelling and translation (AI)')}

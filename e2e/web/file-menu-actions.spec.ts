@@ -71,7 +71,6 @@ const artboardShared: Target['entries'] = {
   'Save As…': { download: true, name: /\.glad$/, magic: glad },
   'Rename…': { rename: true },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
-  Commands: { dialog: /Add text/ },
 }
 const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }> => ({
   PowerPoint: { name: `${stem}.pptx`, magic: zip, slow: true },
@@ -179,7 +178,6 @@ const targets: Record<string, Target> = {
       },
       'Export/EPUB (.epub)': { download: true, name: 'Untitled.epub', magic: zip, slow: true },
       Preferences: { dialog: /^Preferences/ },
-      'Keyboard Shortcuts': { dialog: /^Keyboard Shortcuts/ },
     },
   },
   sheets: {
@@ -224,7 +222,7 @@ const targets: Record<string, Target> = {
     },
   },
   slides: {
-    open: { link: /^New Slides$/ },
+    open: { link: /^New presentation$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled presentation') },
@@ -247,6 +245,8 @@ const targets: Record<string, Target> = {
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled website') },
+      // website documents only (docs/spec/editors/website-app.md, Website settings)
+      'Website settings…': { dialog: /^Website settings/ },
     },
   },
   pdf: {
@@ -355,7 +355,8 @@ const targets: Record<string, Target> = {
     open: { link: /^New (Image|Picture)$/ },
     entries: {
       New: { newTab: /^Untitled (picture|image)/ },
-      'New from image library…': { newTab: /^Untitled (picture|image)/ },
+      // it opens the shared image library at #/pictures, not a new tab (docs/spec/libraries.md, 2)
+      'New from image library…': { dialog: /^Image library/ },
       'Open…': { chooser: true },
       Save: { download: true, name: 'Untitled.png', magic: png },
       'Save As…': {

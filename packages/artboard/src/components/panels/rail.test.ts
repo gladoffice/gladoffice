@@ -9,7 +9,7 @@ import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { loadLazyParts } from '../lazy-parts'
-import { overlays } from '../overlays.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../../export/rasterize', async (load) => ({
   ...(await load<typeof import('../../export/rasterize')>()),
@@ -162,14 +162,14 @@ describe('the thumbnail menu', () => {
     })
   })
 
-  it('Change background image… stretches the picked picture over the clicked slide', async () => {
+  it('Change background image… fills the clicked slide with the picked picture', async () => {
     const { rail } = await open()
     editor.addPage()
     flushSync()
     pick(thumbs(rail)[0]!, 'Change background image…')
     expect(editor.doc.pages[0]!.backgroundImage).toMatchObject({
       src: 'data:image/png;base64,YmFja2dyb3VuZA==',
-      mode: 'stretch',
+      mode: 'fill',
     })
     expect(editor.doc.pages[1]!.backgroundImage).toBeUndefined()
   })
@@ -286,7 +286,7 @@ describe('the rail buttons and keys', () => {
     thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Delete slide"]')!.click()
     flushSync()
     expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[1]])
-    const toast = overlays.toast!
+    const toast = lastToast()!
     expect(toast.action?.label).toBe('Undo')
     toast.action!.onClick()
     expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)

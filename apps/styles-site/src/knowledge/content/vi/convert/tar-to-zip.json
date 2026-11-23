@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Có giới hạn dung lượng không?",
-      "a": "Có. Một tệp có thể giải nén tối đa 500 MB và tổng các tệp tối đa 2 GB. Tệp vượt giới hạn vẫn được liệt kê nhưng không giải nén được, khiến ZIP cũng không ghi được."
+      "a": "Có. Mỗi tệp giải nén được tối đa 500 MB và tất cả tệp cộng lại tối đa 2 GB. Tệp vượt giới hạn vẫn có tên trong danh sách nhưng không được giải nén. ZIP không chứa tệp đó và thông báo sẽ nêu tên."
     }
   ]
 }

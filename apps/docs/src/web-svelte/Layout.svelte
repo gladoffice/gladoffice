@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Lang } from '@gladoffice/i18n'
   import type { SectionSettings, TextboxDisplay } from '@gladoffice/docx-engine'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -295,6 +296,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="margins"
+      command="layout.margins"
       label={t('ribbonMargins')}
       icon="Margins"
       open={dropdown === 'margins' && !!section}
@@ -308,6 +310,7 @@
     >
       {#if validCustom}<button
           data-command="layout.margin-last-custom"
+          aria-label={t('ribbonMarginLastCustom')}
           aria-pressed={marginsActive(validCustom)}
           disabled={!menuEnabled}
           class:active={marginsActive(validCustom)}
@@ -318,6 +321,7 @@
       {#each MARGIN_PRESETS as margins}<button
           data-command="layout.margins"
           data-value={margins.key}
+          aria-label={t(margins.nameKey)}
           aria-pressed={marginsActive(margins)}
           disabled={!menuEnabled ||
             !section ||
@@ -329,12 +333,14 @@
         >{/each}
       <button
         data-opens="dialog.margins"
+        data-command="layout.margins-custom"
         disabled={!menuEnabled}
         onclick={() => showDialog('margins')}><b>{t('ribbonMarginCustom')}</b></button
       >
     </Menu>
     <Menu
       name="orient"
+      command="layout.orient"
       label={t('ribbonOrientation')}
       icon="Orientation"
       open={dropdown === 'orient' && !!section}
@@ -354,6 +360,7 @@
     </Menu>
     <Menu
       name="paper"
+      command="layout.paper"
       label={t('ribbonPaperSize')}
       icon="PageSize"
       open={dropdown === 'paper' && !!section}
@@ -366,6 +373,7 @@
       {#each PAPER_SIZES as paper}<button
           data-command="layout.paper"
           data-value={paper.key}
+          aria-label={paper.key === 'letter' ? t('ribbonPaperLetter') : paper.name}
           aria-pressed={activePaper === paper.key}
           disabled={!menuEnabled}
           class:active={activePaper === paper.key}
@@ -376,12 +384,14 @@
         >{/each}
       <button
         data-opens="dialog.paper-size"
+        data-command="layout.paper-more"
         disabled={!menuEnabled}
         onclick={() => showDialog('paper')}><b>{t('ribbonMorePaperSizes')}</b></button
       >
     </Menu>
     <Menu
       name="columns"
+      command="layout.columns"
       label={t('ribbonColumns')}
       icon="Columns"
       active={!!section && section.columns > 1}
@@ -411,6 +421,7 @@
     </Menu>
     <Menu
       name="sectbreak"
+      command="layout.sectbreak"
       label={t('ribbonBreaks')}
       tip={t('ribbonBreaksTip')}
       icon="PageBreak"
@@ -423,6 +434,7 @@
       {#each breaks as [label, description, action]}<button
           data-command="layout.sectbreak"
           data-value={label}
+          aria-label={t(label)}
           disabled={!objectEnabled}
           onclick={() => apply(action, true)}><b>{t(label)}</b><span>{t(description)}</span></button
         >{/each}
@@ -430,6 +442,7 @@
       {#each sectionBreaks as [kind, label, description]}<button
           data-command="layout.section-break"
           data-value={kind}
+          aria-label={t(label)}
           disabled={!objectEnabled}
           onclick={() => apply(() => onInsertSectionBreak(kind), true)}
           ><b>{t(label)}</b><span>{t(description)}</span></button
@@ -450,6 +463,7 @@
             max={section?.pageWidth ?? 12240}
             disabled={!paraEnabled}
             ariaLabel={t(label)}
+            command={`layout.${attr}`}
             {lang}
             onCommit={(value) => commitPara(attr, value)}
             onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
@@ -466,6 +480,7 @@
             value={Number(paraAttrs[attr]) || 0}
             disabled={!paraEnabled}
             label={t(label)}
+            command={`layout.${attr}`}
             onFocus={captureField}
             onBlur={releaseField}
             onCommit={(value) => commitPara(attr, value)}
@@ -481,6 +496,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="arrange-pos"
+      command="layout.arrange-pos"
       label={t('ribbonPosition')}
       icon="Position"
       open={dropdown === 'arrange-pos'}
@@ -509,6 +525,7 @@
     </Menu>
     <Menu
       name="arrange-wrap"
+      command="layout.arrange-wrap"
       label={t('ribbonWrapText')}
       icon="WrapText"
       open={dropdown === 'arrange-wrap'}
@@ -542,11 +559,7 @@
     returnFocus={marginButton}
     onApply={(margins, mirror) => {
       if (!applyMargins(margins, mirror, dialog)) return
-      try {
-        localStorage.setItem(LAST_CUSTOM_MARGINS_KEY, JSON.stringify(margins))
-      } catch {
-        /* Applying a margin must work when browser storage is unavailable. */
-      }
+      writeLocalPref(LAST_CUSTOM_MARGINS_KEY, JSON.stringify(margins))
       lastCustom = margins
     }}
     onClose={() => {

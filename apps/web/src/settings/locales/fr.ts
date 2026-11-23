@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Commentaires',
+  settingsCommentName: 'Nom affiché dans les commentaires',
+  settingsMotion: 'Animations',
+  settingsMotion_system: 'Suivre le réglage du système',
+  settingsMotion_full: 'Toutes les animations',
+  settingsMotion_reduced: 'Animations réduites',
+  settingsMotion_off: 'Aucune animation',
+  settingsLinks: 'Liens',
+  settingsMiddleClick: 'Ouvrir les liens dans un nouvel onglet avec le bouton du milieu',
+  settingsHome: 'Accueil',
+  settingsHomeHeading: 'Afficher le titre de l’accueil',
+  settingsHomeDescriptions: 'Afficher les descriptions sur les cartes de l’accueil',
+  settingsRestoreLayout: 'Rétablir la disposition par défaut de l’accueil',
+  settingsLayoutRestored: 'Disposition de l’accueil rétablie.',
+  settingsUndo: 'Annuler',
+  settingsBackup: 'Sauvegarder',
+  settingsExport: 'Exporter les paramètres',
+  settingsExportDocuments: 'Sauvegarder aussi les documents stockés dans ce navigateur',
+  settingsExportSize: 'environ {size}',
+  settingsExportKeys: 'Les clés des fournisseurs d’IA ne sont jamais exportées.',
+  settingsImport: 'Importer les paramètres…',
+  settingsImportInvalid: 'Ce fichier ne contient pas de paramètres GladOffice.',
+  settingsImportWarning: 'Les paramètres actuels des catégories cochées seront remplacés.',
+  settingsImportApply: 'Importer',
+  settingsImportDocuments: 'Documents stockés dans le fichier : {n}',
+  settingsImported: 'Paramètres importés.',
+  settingsImportedDocuments:
+    'Paramètres importés. Les documents figurent dans les fichiers récents. Les copies de récupération vous seront proposées à la prochaine ouverture de GladOffice.',
+  settingsCategory_settings: 'Paramètres de cette fenêtre',
+  settingsCategory_home: 'Disposition de l’accueil',
+  settingsCategory_appearance: 'Thème et langue',
+  settingsCategory_ocr: 'Langue de reconnaissance de texte',
+  settingsCategory_editors: 'Préférences des éditeurs',
+  settingsCategory_ai: 'Préférences de l’assistant IA',
+  settingsCategory_offline: 'Utilisation hors ligne et éditeur associé à chaque format',
+  settingsCategory_updates: 'Mises à jour',
+} satisfies Record<keyof typeof en, string>

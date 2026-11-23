@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako JPEG",
-      "text": "Wybierz **Plik › Zapisz jako…** i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** ma suwak od 1 do 100, początkowo 90, z wynikowym rozmiarem; naciśnij **OK**. Zwykłe **Zapisz** dla HEIC tworzy PNG, więc użyj Zapisz jako."
+      "text": "Wybierz **Plik › Zapisz jako…**, a w polu **Typ pliku** wybierz **Obraz JPEG (.jpg)**. Karta **Opcje JPEG** pokazuje suwak **Jakość** od 1 do 100 (domyślnie 90) oraz wynikowy rozmiar pliku. Kliknij **OK**. Samo **Zapisz** na zdjęciu HEIC zapisuje PNG, więc użyj polecenia Zapisz jako."
     },
     {
       "title": "Wybierz miejsce zapisu",

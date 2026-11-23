@@ -15,11 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng JPEG",
-      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Bấm **OK** rồi chọn nơi lưu."
-    },
-    {
-      "title": "Tiếp tục làm việc trên JPG",
-      "text": "Thẻ hiện tệp `.jpg` mới; lần Lưu tiếp theo sẽ ghi vào tệp đó."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Thẻ **Tùy chọn JPEG** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, cùng dung lượng tệp tương ứng. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [

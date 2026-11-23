@@ -2,7 +2,7 @@
   "title": "Ubah RTF ke PDF gratis, Rich Text ke PDF di browser | GladOffice",
   "description": "Buat PDF dari Rich Text Format milik WordPad, TextEdit, atau alat laporan. Berjalan di browser, mempertahankan font dan tabel, tanpa unggahan.",
   "h1": "Ubah RTF ke PDF",
-  "lead": "Jadikan Rich Text Format sebagai PDF dengan halaman tetap. RTF dibaca dan PDF ditulis di dalam browser Anda.",
+  "lead": "Ubah berkas Rich Text Format menjadi PDF dengan tata letak halaman tetap.",
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah RTF ke PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Tautan web dan surel."
+    },
+    {
+      "text": "Paragraf dengan gaya judul menjadi penanda di panel samping PDF."
     }
   ],
   "changes": [

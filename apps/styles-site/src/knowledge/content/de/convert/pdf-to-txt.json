@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Welche Sprachen kann Text erkennen lesen?",
-      "a": "Englisch ist enthalten. Die anderen Oberflächensprachen werden bei der ersten Verwendung von GladOffices eigener Website heruntergeladen."
+      "a": "Die Texterkennung unterstützt 21 Sprachen, jeweils eine pro Durchlauf. Die Datei für jede Sprache wird beim ersten Einsatz von der Website von GladOffice heruntergeladen, auch für Englisch, und für den Offline-Einsatz gespeichert. Der Dialog übernimmt die Sprache, die Sie zuletzt dort oder unter „Text erkennen (OCR)“ in der [Bild-App](apps/image) gewählt haben."
     }
   ]
 }

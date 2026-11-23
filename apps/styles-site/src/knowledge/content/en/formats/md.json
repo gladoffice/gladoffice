@@ -9,30 +9,24 @@
       "label": "Extensions",
       "value": "`.md`, `.markdown`",
       "src": [
-        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/shell-registry.ts kindRegistry code",
         "apps/web/src/file-kind.ts isMarkdown"
       ]
     },
     {
       "label": "Media type",
       "value": "`text/markdown`",
-      "src": [
-        "general: RFC 7763, The text/markdown Media Type"
-      ]
+      "src": ["general: RFC 7763, The text/markdown Media Type"]
     },
     {
       "label": "Made by",
       "value": "John Gruber, with Aaron Swartz, in 2004",
-      "src": [
-        "general: Markdown history, daringfireball.net/projects/markdown"
-      ]
+      "src": ["general: Markdown history, daringfireball.net/projects/markdown"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text with formatting marks",
-      "src": [
-        "general: Markdown syntax documentation, daringfireball.net"
-      ]
+      "src": ["general: Markdown syntax documentation, daringfireball.net"]
     },
     {
       "label": "Common dialects",
@@ -59,9 +53,9 @@
         {
           "text": "Highlights the Markdown syntax and shows the rendered page beside it, updated as you type. The **Preview** button turns the preview off.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Preview",
+            "docs/spec/editors/code-text.md › Preview",
             "apps/code/src/languages.ts markdown",
-            "docs/spec/editors.md › Code & Text › Acceptance markdown preview renders and can be turned off"
+            "docs/spec/editors/code-text.md › Acceptance markdown preview renders and can be turned off"
           ]
         },
         {
@@ -73,30 +67,28 @@
         },
         {
           "text": "Renders `$…$` and `$$…$$` formulas with KaTeX. A price such as `$5 and 10$` stays text.",
-          "src": [
-            "docs/spec/editors.md › Code & Text › Preview",
-            "apps/code/src/math.ts"
-          ]
+          "src": ["docs/spec/editors/code-text.md › Preview", "apps/code/src/math.ts"]
         },
         {
           "text": "Draws ` ```mermaid ` blocks as diagrams and ` ```wavedrom ` blocks as timing diagrams. A block that does not parse shows its error above its source.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Preview",
+            "docs/spec/editors/code-text.md › Preview",
             "apps/code/src/diagrams.ts",
             "apps/code/tests/diagrams.test.ts"
           ]
         },
         {
-          "text": "**Outline** lists the headings and jumps to one. A new file whose first line is a heading is named after it, as `<heading>.md`.",
+          "text": "The **Outline** menu lists the headings and jumps to one. A new file whose first line is a heading is named after it, as `<heading>.md`.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Toolbar and status bar, Naming a new document",
+            "docs/spec/editors/code-text.md › Toolbar and status bar, Naming a new document",
             "apps/code/src/auto-name.ts autoName"
           ]
         },
         {
-          "text": "Exports to Word (File › Export as Word…) and EPUB (File › Export as EPUB…), and prints the rendered page through File › Print.",
+          "text": "Exports to Word (File › Export as Word…) and EPUB (File › Export as EPUB…). File › Print… (Ctrl+P) prints the rendered page, not the source.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print",
+            "apps/code/src/export-formats.ts codeExportFormats",
+            "docs/spec/editors/code-text.md › Export as Word, Export as EPUB, Print",
             "apps/code/src/strings.ts exportWord, exportEpub, print"
           ]
         }
@@ -108,8 +100,8 @@
         "Display and inline formulas become Word equations you can edit. Mermaid and WaveDrom diagrams become images, with an SVG and a PNG fallback. Images stored inside the file as `data:` addresses are embedded; an image linked from another site becomes its alternative text, because nothing is downloaded. Formula code the converter cannot read stays as its LaTeX source."
       ],
       "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word",
-        "docs/spec/editors.md › Code & Text › Acceptance Markdown Word conversion uses image alt text without contacting remote hosts"
+        "docs/spec/editors/code-text.md › Export as Word",
+        "docs/spec/editors/code-text.md › Acceptance Markdown Word conversion uses image alt text without contacting remote hosts"
       ]
     },
     {
@@ -124,10 +116,7 @@
         },
         {
           "text": "Raw HTML inside Markdown is shown without scripts, forms or anything from another site.",
-          "src": [
-            "docs/spec/editors.md › Code & Text › Remote content",
-            "apps/code/src/inert-html.ts"
-          ]
+          "src": ["docs/spec/editors/code-text.md › Remote content", "apps/code/src/inert-html.ts"]
         }
       ]
     }
@@ -135,53 +124,36 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens it by default: the source with highlighting, a live preview with formulas and diagrams, and export to Word, EPUB and PDF.",
-      "src": [
-        "apps/web/src/file-kind.ts markdownEditors",
-        "docs/spec/editors.md › Code & Text"
-      ]
+      "text": "Opens it by default: the source with highlighting, a live preview with formulas and diagrams, and export to Word and EPUB.",
+      "src": ["apps/web/src/file-kind.ts markdownEditors", "docs/spec/editors/code-text.md"]
     },
     {
       "app": "doc",
-      "text": "Through File › Open with › Document: edits the file as a formatted document and saves it back as Markdown.",
+      "text": "Through File › Open with › Document, or **Edit as a document** in the strip above the source: edits the file as a formatted document and saves it back as Markdown. It can also export the formatted page as PDF.",
       "src": [
+        "apps/web/src/components/EditorChoiceStrip.svelte",
+        "apps/web/src/i18n/en.ts markdownEditDocument",
+        "docs/spec/conversions.md › 10.3 How a file is converted (Markdown → PDF goes through Docs)",
         "apps/web/src/file-kind.ts markdownEditors",
-        "docs/spec/editors.md › Code & Text › Editor choice",
+        "docs/spec/editors/code-text.md › Editor choice",
         "docs/spec/docs-format-entry.md"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "What it is",
-      "Edit with",
-      "Best for"
-    ],
+    "columns": ["Format", "What it is", "Edit with", "Best for"],
     "rows": [
       {
         "label": "Markdown",
-        "cells": [
-          "Text with light marks",
-          "Any text editor",
-          "Notes, README files, documentation"
-        ]
+        "cells": ["Text with light marks", "Any text editor", "Notes, README files, documentation"]
       },
       {
         "label": "Plain text",
-        "cells": [
-          "Text with no formatting",
-          "Any text editor",
-          "Short notes and data"
-        ]
+        "cells": ["Text with no formatting", "Any text editor", "Short notes and data"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Text with tags for web pages",
-          "Any text editor",
-          "Web pages with full layout"
-        ]
+        "cells": ["Text with tags for web pages", "Any text editor", "Web pages with full layout"]
       },
       {
         "label": "DOCX",
@@ -192,19 +164,14 @@
         ]
       }
     ],
-    "src": [
-      "general: Markdown, HTML and Office Open XML format descriptions"
-    ]
+    "src": ["general: Markdown, HTML and Office Open XML format descriptions"]
   },
   "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "Are .md and .markdown the same?",
       "a": "Yes. Both are Markdown and open the same way. `.md` is the more common extension.",
-      "src": [
-        "apps/web/src/file-kind.ts isMarkdown",
-        "general: RFC 7763 file extensions"
-      ]
+      "src": ["apps/web/src/file-kind.ts isMarkdown", "general: RFC 7763 file extensions"]
     }
   ]
 }

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez la présentation."
     },
     {
       "title": "Choisissez HTML",
-      "text": "Choisissez Fichier › Exporter le design, puis **HTML** (Présentation avec animations). **Fichier HTML unique** est sélectionné ; choisissez **Dossier du site web (.zip)** pour des fichiers séparés."
+      "text": "Choisissez Fichier › Exporter le design, puis **HTML** (présentation avec animations). Réglez **Exporter au format** sur **Diapositives**. Pour une présentation, **Fichier HTML unique** est sélectionné tant que vous ne choisissez pas **Dossier de site web (.zip)**. La boîte de dialogue mémorise votre choix."
     },
     {
       "title": "Exportez",
@@ -34,6 +34,9 @@
     },
     {
       "text": "La langue du texte, déclarée pour les lecteurs d’écran et moteurs de recherche."
+    },
+    {
+      "text": "Les champs numériques et les résultats calculés ajoutés à une diapositive restent fonctionnels : saisissez un nombre sur la page et les résultats s’actualisent."
     }
   ],
   "changes": [

@@ -58,6 +58,12 @@
         "**72 dpi** menghasilkan berkas kecil untuk pratinjau atau thumbnail. **150 dpi**, bawaan, tajam pada sebagian besar layar dan cocok untuk percakapan serta surel. **300 dpi** untuk cetak dan memperbesar teks kecil; berkas memiliki empat kali piksel 150 dpi.",
         "Untuk mendapatkan foto di dalam PDF pada kualitas aslinya, pakai Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar sesuai penyimpanannya, dengan foto JPEG tanpa perubahan."
       ]
+    },
+    {
+      "h2": "Banyak PDF sekaligus",
+      "paragraphs": [
+        "Konversi massal menyimpan setiap halaman PDF sebagai JPG, dengan satu ZIP untuk tiap PDF (`<name>-jpg.zip`), meskipun PDF hanya memiliki satu halaman. Di Pengaturan › Gambar halaman, atur **Kualitas** dari 1 hingga 100 (awalnya 92) dan **Skala**: 1× adalah 72 dpi, 2× (nilai awal) 144 dpi, dan 3× 216 dpi."
+      ]
     }
   ],
   "related": [

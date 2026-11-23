@@ -1,6 +1,6 @@
 {
   "title": "WAV do OGG (Opus) zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte WAV na Ogg Opus na svém zařízení: stereo, 48 kHz, 160 kbit/s. Zdarma, bez nahrávání. Pro hry a weby. Co zůstane a co se změní.",
+  "description": "Převeďte WAV na Ogg Opus na svém zařízení: stereo, 48 kHz, 64 až 256 kbit/s. Zdarma, bez nahrávání. Pro hry a weby. Co zůstane a co se změní.",
   "h1": "Převod WAV na OGG",
   "lead": "Zkomprimujte WAV do malého souboru Ogg Opus pro hru, webovou stránku nebo aplikaci.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte jako Ogg Opus",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk Ogg Opus (.ogg)** a uložte. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk Ogg Opus (.ogg)**. V dialogu **Uložit jako Ogg Opus** nastavte **Datový tok** od 64 do 256 kbit/s (výchozí je 160) a klikněte na **Uložit**. Pokud formát v seznamu není, prohlížeč neumí kódovat Opus."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Opus je ztrátový. WAV se kóduje při 160 kbit/s."
+      "text": "Opus je ztrátový. WAV se zakóduje vybraným datovým tokem, standardně 160 kbit/s."
     },
     {
       "text": "Zvuk se převzorkuje na 48 kHz."

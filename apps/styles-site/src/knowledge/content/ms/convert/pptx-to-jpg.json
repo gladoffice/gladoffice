@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan, lalu klik slaid yang dikehendaki dalam jalur slaid."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih persembahan. Kemudian klik slaid yang anda mahu pada jalur slaid."
     },
     {
       "title": "Pilih JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bolehkah saya memilih kualiti JPG?",
-      "a": "Belum. Kualiti ditetapkan pada 0.92. Tetapan Kualiti dalam dialog menetapkan saiz imej, 1x hingga 3x."
+      "a": "Tidak dalam dialog eksport: kualiti ditetapkan kepada 92 daripada 100, manakala tetapan Kualiti menetapkan saiznya, 1x hingga 3x. Dalam **Tetapan** › **Imej halaman** bagi Penukaran kelompok, kualiti ialah 1 hingga 100 (mula pada 92) dan skala 1×, 2× atau 3× (mula pada 2×). Penukaran kelompok sentiasa menyimpan ZIP, walaupun persembahan hanya mempunyai satu slaid."
     }
   ]
 }

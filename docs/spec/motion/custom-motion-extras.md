@@ -121,3 +121,116 @@ the element's other steps whatever their order`, `an additive step drops what it
 - `animation/player.test.ts`: `an additive step is made after the others of its group`.
 - `packages/templates/src/motion-validate.test.ts`: `the validator checks the Custom motion
 extras`.
+
+### 12.9 Colour keyframes (`fillColor`, `strokeColor`, `stopColors`)
+
+From the OpenMotion dissection (gap 8: a toggle going grey to amber, a foil's hue, a sheen
+over a card); before this they were faked with stacked copies cross-faded by opacity.
+
+- Three keyframe fields of Custom motion, beside the numbers: `fillColor` and `strokeColor`,
+  a colour each, and `stopColors`, a list of colours, one per stop of the element's own
+  gradient fill in the order the stops lie along it (by offset), as many as it has. A colour
+  is hex: `#rgb`, `#rrggbb` or `#rrggbbaa`; anything else is dropped by the parser and
+  reported by the template validator.
+- What they paint:
+  - a shape: `fillColor` its solid fill, `strokeColor` its solid outline, `stopColors` the
+    stops of its gradient fill (a list of another length than its stops is ignored);
+  - a text box: `fillColor` its text colour (a run with a colour of its own keeps it);
+  - a line or a connector: `strokeColor` its line and its end caps;
+  - anything else, a field the element has no paint for (a picture fill, a pattern, a
+    gradient outline, a gradient where `fillColor` is named) and a By Paragraph step: the
+    field is ignored, and the guide says so.
+- Interpolation: in OKLab, the alpha linearly. OKLab, not linear light, because a fade
+  between two colours should pass through colours of even perceived lightness and keep
+  its hue (grey to amber through a warm grey, not a muddy brown or a washed-out pink) and
+  because it is what CSS `color-mix(in oklab)` and the scheme maths (`utils/ramp.ts`) use;
+  linear light keeps physical brightness, which suits light, not paint. A colour between
+  two keyframes that falls outside sRGB loses chroma only (`ramp.ts oklchToHex`).
+- Like the clip shapes, a colour has no rest: before the first keyframe naming it and after
+  the last the nearest one holds. So name the element's own colour at offset 0 to start
+  from it.
+- The frame carries each colour as sRGB numbers (`MotionFrame` `fc`, `sc`: `[r, g, b, a]`,
+  0–255 and 0–1; `gc` four numbers a stop), computed by the effect in OKLab at every
+  sampled keyframe; the compiled step carries the element's own colours (`Step.paint`) so
+  every renderer finds the same nodes: those whose `fill` or `stroke` attribute is the
+  element's own colour (a line's caps by either), the text box whose style sets it, the
+  `stop`s of the gradient its outline fills with.
+- Renderers, all from the sampler's numbers:
+  - the player and the HTML export animate CSS `fill`, `stroke`, `color` and `stop-color`
+    on those nodes, on the step's clock;
+  - the MP4/WebM export draws the layer from a picture captured once per colour it shows
+    (8-bit, as the boil captures once per frame); more than 64 colours in a layer: the
+    layer is drawn as the player shows it while it has them;
+  - the HyperFrames writer carries `fill`, `stroke` and the text colour as CSS keyframes
+    on the same nodes; gradient stops are left out (the notice names the element);
+  - the Remotion writer leaves colour out and its notice names the element;
+  - static exports (PNG, PDF, PPTX, SVG, a still HTML) draw the element in its own colours,
+    as they draw every keyframe field at rest (motion.md 1.6).
+- The template validator accepts the three fields (a hex colour, a list of hex colours) and
+  refuses them in an additive step.
+
+### 12.10 Linked values (`params.link`)
+
+From the dissection (gap 6: gears meshing by their teeth, eyes that follow a card, a glint
+that follows a turn): one keyed value that several elements read.
+
+- A Custom motion step's `params.link` is JSON text of `{ "<field>": { "from": "<id>.<field>",
+"ratio": <number>, "offset": <number> } }`: during the step, its `<field>` is the source
+  element's sampled `<field>` times `ratio` (default 1, −1000–1000) plus `offset` (default 0,
+  ±100000), whatever its own keyframes say for that field. Fields, on both sides: `x`, `y`,
+  `scale`, `rotate`, `opacity`, `rx`, `ry`, `sx`, `sy`, `blur`, `saturate` and `bright` (the
+  frame's name for a keyframe's `brightness`).
+- It is resolved when the timeline is built: the source element's own steps are sampled
+  (the sampler, the source alone) at every keyframe of the linked step and written into it,
+  so the player, the sampler, the video export and the HyperFrames writer play the same
+  numbers. The source's value is its own steps' (not its group's or the camera's). A
+  linked step without keyframes of its own gets them at 60 a second; a pivot (`origin`) is
+  worked out from the step's own keyframes, so a linked turn is about the centre.
+- One level only: a step whose source is itself linked, a link to its own element, an
+  unknown element or field are ignored, and the template validator refuses them by name.
+  A linked step in a click group reads a source in the same group; elsewhere it reads the
+  source's automatic sequence, loops and camera steps.
+
+### 12.11 Acceptance (12.9, 12.10)
+
+- `animation/effects/keyframes-colour.test.ts`: `the parser keeps hex colours and drops the
+rest`, `colours mix in OKLab (#3a3f4c to #ffb04a at the midpoint)`, `a colour holds its
+nearest keyframe before the first and after the last`, `stopColors mix per stop`,
+  `colour keyframes are deterministic`, `the compiled step carries the element's own
+colours`, `fields the element cannot paint are dropped`, `the sampler gives the colour at
+a moment`, `the static state draws the element's own colours`.
+- `animation/player.test.ts`: `colour keyframes animate fill, stroke, text colour and stops
+on the element's own nodes`.
+- `export/video/scene.test.ts`: `a colour step's layer is drawn from the picture of its
+colour at that frame`, `past 64 colours the layer is drawn as the player shows it`.
+- `export/hyperframes/write.test.ts`: `colour keyframes become CSS fill and color tracks`,
+  `gradient stop colours are listed as left out`.
+- `export/remotion/write.test.ts`: `colour keyframes are listed as left out`.
+- `animation/link.test.ts`: `a linked rotate follows its source times the ratio (gears at
+−2)`, `a link with an offset`, `links are deterministic`, `a chained, self or unknown link
+is ignored`, `the player and the sampler play the linked numbers`.
+- `packages/templates/src/motion-validate.test.ts`: `the validator checks colour keyframes
+and links`.
+- `agent/video-guide-gaps.test.ts`: `the keyframes guide names every field the parser keeps`
+  (now with the colours), `the keyframes guide names params.link and its fields`.
+
+### 12.12 Steps in sequence on one element
+
+A step shows its first frame before it starts (fill-mode both), so a later keyframes step that
+named a field an earlier step of the same element moves used to override that step for its
+whole run (the 20 s fast-cut film, 2026-11-21: a note's drop against its sort, a mascot's drop
+against its hop). Now an emphasis step that moves only fields an earlier-starting step of its
+element already moves is **in sequence** (`Step.fwd`, `animation/sequence.ts`, set when the
+timeline is built): it waits at the earlier step's frames and takes over when it starts. The
+player fills it forwards only, the sampler (and so the video, HyperFrames and frame exports)
+leaves it out until it starts. Additive steps, steps with parts, segments or pieces, and
+entrances keep fill-mode both. A step that moves a shared field and also a field no earlier
+step moves keeps fill-mode both (it must show its new field's first frame); `addAnimation` and
+`setAnimation` then warn, naming the shared and the new fields and the remedy (only the earlier
+step's fields, or the new field in a step of its own or on a wrapper group). The keyframes
+guide says so.
+
+Acceptance (`animation/effects/keyframes-sequence.test.ts`): `a later step on the same field
+does not override an earlier one before it starts`, `a later step that also moves a new field
+still shows its first frame before it starts`, `the player fills a step in sequence forwards
+only`, `addAnimation warns when a step would show its first frame over an earlier step`.

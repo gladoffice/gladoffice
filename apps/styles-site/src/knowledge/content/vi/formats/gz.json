@@ -51,7 +51,7 @@
           "text": "`.gz` khác được liệt kê thành một tệp bên trong, theo tên trong phần đầu hoặc tên bỏ `.gz`. Mở từ đó, chẳng hạn nhật ký trong [Mã và văn bản](apps/text)."
         },
         {
-          "text": "`.tar.gz` hoặc `.tgz` giải nén vượt 2 GB bị từ chối vì quá lớn. Tệp đơn trên 500 MB được liệt kê nhưng không giải nén."
+          "text": "Tệp `.tar.gz` hoặc `.tgz` lớn hơn 500 MB sau khi giải nén sẽ bị từ chối. Mỗi tệp riêng lẻ lớn hơn 500 MB chỉ có tên trong danh sách, không được giải nén."
         }
       ]
     }

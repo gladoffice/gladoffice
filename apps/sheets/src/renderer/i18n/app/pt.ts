@@ -1302,4 +1302,5 @@ export const pt = {
   appPicture: 'Imagem',
   appClipboardAccess: 'Permita que o GladOffice acesse sua área de transferência.',
   appAdvancedOptions: 'Opções avançadas',
+  appKeyboardShortcuts: 'Atalhos de teclado',
 } satisfies Record<keyof typeof zh, string>

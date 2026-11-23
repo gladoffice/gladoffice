@@ -22,6 +22,7 @@ import { checkJointAudit } from './joint-audit.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { checkPixel, isPixel } from './pixel.mjs'
+import { SET_STYLES } from './styles.mjs'
 
 export { RIGS }
 
@@ -40,7 +41,7 @@ export const CATEGORIES = [
   'nature',
   'symbols',
 ]
-export const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
+export const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game', ...Object.keys(SET_STYLES)]
 const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
 const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
 /** Padding (1): a drawing without a standard rig spans this share of its box on one axis. */
@@ -141,7 +142,7 @@ function sniffMeta(root) {
 
 /** Size limit in bytes for an asset of this style and category. */
 function sizeLimit(style, category) {
-  const base = style === 'shaded-game' ? 81920 : 40960
+  const base = SET_STYLES[style]?.bytes ?? (style === 'shaded-game' ? 81920 : 40960)
   return category === 'buildings' ? Math.round(base * 1.5) : base
 }
 
@@ -506,18 +507,19 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
 
   // Style rules (4).
   if (style) {
-    if (gradientCount && style !== 'shaded-game')
+    if (gradientCount && style !== 'shaded-game' && !SET_STYLES[style]?.gradients)
       error('style', `gradients are for shaded-game only, not ${style}`)
-    if (style === 'flat-cut') {
+    // Set styles with base flat-cut follow flat-cut's outline rules (lib/styles.mjs).
+    if (style === 'flat-cut' || SET_STYLES[style]?.base === 'flat-cut') {
       if (filledAndStroked)
         error(
           'style',
-          `flat-cut has no outlines around filled shapes (${filledAndStroked} shapes have both)`,
+          `${style} has no outlines around filled shapes (${filledAndStroked} shapes have both)`,
         )
       if (strokeWidths.size > 3)
         error(
           'style',
-          `flat-cut uses at most three stroke widths (${[...strokeWidths].join(', ')})`,
+          `${style} uses at most three stroke widths (${[...strokeWidths].join(', ')})`,
         )
     }
     if (style === 'mono-line') {

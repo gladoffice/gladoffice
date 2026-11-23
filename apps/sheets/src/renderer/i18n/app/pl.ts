@@ -1289,4 +1289,5 @@ export const pl = {
   appPicture: 'Obraz',
   appClipboardAccess: 'Zezwól aplikacji GladOffice na dostęp do schowka.',
   appAdvancedOptions: 'Opcje zaawansowane',
+  appKeyboardShortcuts: 'Skróty klawiaturowe',
 } satisfies Record<keyof typeof zh, string>

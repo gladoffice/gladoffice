@@ -37,7 +37,8 @@
     {
       "h2": "Cara GladOffice membuka ODS",
       "paragraphs": [
-        "Aplikasi Hamparan membuka `.ods` melalui penukar dokumen, iaitu LibreOffice yang sama yang menghasilkan format ini, maka gaya, sel bercantum dan lebar lajurnya turut dibawa. Buku kerja kekal sebagai `.ods`: Simpan menulisnya semula sebagai `.ods`."
+        "Aplikasi Hamparan membuka `.ods` melalui penukar dokumen, iaitu LibreOffice yang sama yang menghasilkan format ini, maka gaya, sel bercantum dan lebar lajurnya turut dibawa. Buku kerja kekal sebagai `.ods`: Simpan menulisnya semula sebagai `.ods`.",
+        "Tanpa penukar, pembaca terbina dalam yang lebih ringkas mengambil alih dan membuat salinan `.xlsx` baharu. Formula OpenFormula ditukar kepada sintaks Excel dan masih berfungsi. Bagi formula tanpa padanan Excel, seperti fungsi khusus ODF atau julat merentasi helaian, hanya nilainya dikekalkan."
       ]
     }
   ],

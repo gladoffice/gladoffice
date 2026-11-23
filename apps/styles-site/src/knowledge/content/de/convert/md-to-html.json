@@ -58,7 +58,7 @@
     {
       "h2": "Andere Wege, Markdown zu teilen",
       "paragraphs": [
-        "Für das Aussehen der Vorschau drucken Sie in Code & Text über Datei › Drucken als PDF. Für Word nutzen Sie Datei › Als Word exportieren ([Markdown in DOCX](convert/md-to-docx)), für E-Books Datei › Als EPUB exportieren ([Markdown in EPUB](convert/md-to-epub))."
+        "Um das Aussehen der Vorschau beizubehalten, drucken Sie sie als PDF: Wählen Sie in der App „Code & Text“ Datei › Drucken…. Für eine Word-Datei wählen Sie Datei › Als Word exportieren… ([Markdown in DOCX](convert/md-to-docx)), für ein E-Book Datei › Als EPUB exportieren… ([Markdown in EPUB](convert/md-to-epub))."
       ]
     }
   ],

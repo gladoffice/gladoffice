@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { DeleteImageCommand } from '@/engine/text/commands/DeleteImageCommand';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
@@ -20,7 +21,7 @@ import type { Command } from '@/engine/text/commands/Command';
 import { ensureFamilyFont, isGladOfficeFamily } from '@/engine/fonts/fallback';
 import { withTextFonts } from '@/app/editor/editorSession';
 import { uiStore } from '@/app/stores/uiStore';
-import i18next from 'i18next';
+import { t } from '@/app/i18n.svelte';
 
 /** The fields the selection actions read off a run they are about to change. */
 interface SelectedRun {
@@ -127,19 +128,19 @@ export function selectionActions(store: EditorStore) {
     }
     if (store.document !== doc || store.selection.value !== selection) return;
     if (refusal === 'unavailable' && isGladOfficeFamily(family)) {
-      ui.showError(i18next.t('dialogs.error.title'), i18next.t('dialogs.error.fontDownload'));
+      ui.showError(t('dialogs.error.title'), t('dialogs.error.fontDownload'));
       return;
     }
     // Not embedded: the text takes the nearest standard face, and says so.
     if (refusal) {
-      ui.toast(
-        'info',
-        i18next.t(
+      showToast(
+        t(
           refusal === 'restricted-license'
             ? 'edit.font.restrictedLicense'
             : 'edit.font.notEmbedded',
           { family },
         ),
+        'info',
       );
     }
     withTextFonts(

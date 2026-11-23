@@ -11,6 +11,8 @@
  * start on the video's clock (the export's own sound plan). It is found by its waveform: the
  * event's sounds, laid on a silent track as the export mixes them, matched against the mix by
  * normalised cross-correlation. An event whose sound cannot be read falls back to an onset.
+ * The sound inside a clip (a shot from outside with its own sound track) is no event: it is
+ * listed as not checked, never passed.
  */
 import '../packages/templates/tools/lib/ts-imports.mjs'
 import { spawnSync } from 'node:child_process'
@@ -21,6 +23,7 @@ const { planVideo } = await import('@gladoffice/artboard/export/video/plan')
 const { planAudio } = await import('@gladoffice/artboard/export/video/audio-plan')
 const { isSfxId, renderSfx } = await import('@gladoffice/music-core/sfx')
 const { fft } = await import('@gladoffice/audio-core/fft')
+const { probeMedia } = await import('@gladoffice/artboard/media/probe')
 
 /** events closer than this, ms, are one */
 const MERGE_MS = 60
@@ -130,6 +133,33 @@ export function soundEvents(data) {
     else events.push(e)
   }
   return events
+}
+
+/**
+ * The sound inside the video's clips (a video or audio element's own file, as a clip from
+ * outside brings it): [{ time, name }] where each starts on the video's clock. Not sound
+ * events: the sync check does not look inside a clip, so it says these are not checked.
+ * A video clip whose file has no sound track is left out.
+ * @param {any} data
+ */
+export async function clipSounds(data) {
+  const doc = data.doc ?? data
+  if (!Array.isArray(doc.pages)) throw new Error('the document has no pages')
+  const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: 5000 })
+  const out = []
+  for (const s of planAudio(doc, plan)) {
+    if (s.role !== 'media') continue
+    if (s.quiet && !(await probeMedia(s.src))?.audio) continue
+    out.push({ time: Math.round(s.start), name: s.name })
+  }
+  return out
+}
+
+/** what the sync check leaves out, as text: the clips whose own sound it does not measure */
+export function notChecked(clips) {
+  return clips.length
+    ? `the sound inside ${clips.map((c) => `${c.name} (from ${(c.time / 1000).toFixed(3)} s)`).join(', ')}: not checked (only sound events are)`
+    : ''
 }
 
 /** a sound's samples at SYNC_RATE: a built-in sound, or a data URL decoded by ffmpeg (cached) */
@@ -312,15 +342,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('usage: node tools/av-sync.mjs <file.glad|template.json> [--json]')
     process.exit(2)
   }
-  const events = soundEvents(JSON.parse(readFileSync(file, 'utf8')))
+  const data = JSON.parse(readFileSync(file, 'utf8'))
+  const events = soundEvents(data)
+  const clips = await clipSounds(data)
   const short = (src) => (src.startsWith('data:') ? `${src.slice(0, src.indexOf(','))},…` : src)
   console.log(
     args.includes('--json')
       ? JSON.stringify(
-          events.map((e) => ({ ...e, sounds: e.sounds.map((s) => ({ ...s, src: short(s.src) })) })),
+          {
+            events: events.map((e) => ({ ...e, sounds: e.sounds.map((s) => ({ ...s, src: short(s.src) })) })),
+            notChecked: clips,
+          },
           null,
           2,
         )
-      : formatEvents(events) || 'no sound events',
+      : [formatEvents(events) || 'no sound events', notChecked(clips)].filter(Boolean).join('\n'),
   )
 }

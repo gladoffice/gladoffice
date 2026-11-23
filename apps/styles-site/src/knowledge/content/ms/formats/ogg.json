@@ -51,7 +51,7 @@
     {
       "h2": "Cara GladOffice mengendalikan OGG",
       "paragraphs": [
-        "Aplikasi Audio membuka Ogg Vorbis dan Ogg Opus selagi pelayar anda boleh menyahkodnya. Ia hanya menulis Ogg Opus: stereo, 48 kHz dan 160 kbit/s, dengan sampel permulaan pengekod ditandakan supaya pemain melangkaunya.",
+        "Apl Audio membuka Ogg Vorbis dan Ogg Opus jika pelayar boleh menyahkodkannya. Apl hanya menulis Ogg Opus, stereo pada 48 kHz, dengan kadar bit dipilih dalam Simpan Sebagai (64 hingga 256 kbit/s, nilai awal 160). Sampel awal pengekod ditandai supaya pemain melangkaunya. Memilih Simpan pada fail Ogg Vorbis membuka Simpan Sebagai dengan Ogg Opus dipilih supaya fail asal tidak ditulis ganti dengan kodek yang lain tanpa pilihan anda.",
         "Jadi apabila anda menyunting fail Ogg Vorbis dan menekan Simpan, ia ditulis semula sebagai Ogg Opus dengan nama `.ogg` yang sama. Ogg Opus ditulis menggunakan pengekod WebCodecs pelayar anda; jika pelayar tidak boleh mengekod Opus, Simpan menghasilkan WAV dengan nama yang sama."
       ]
     }

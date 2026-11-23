@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'הערות',
+  settingsCommentName: 'שם תצוגה בהערות',
+  settingsMotion: 'הנפשות',
+  settingsMotion_system: 'לפי הגדרות המערכת',
+  settingsMotion_full: 'הנפשות מלאות',
+  settingsMotion_reduced: 'הנפשות מופחתות',
+  settingsMotion_off: 'ללא הנפשות',
+  settingsLinks: 'קישורים',
+  settingsMiddleClick: 'פתיחת קישורים בכרטיסיית דפדפן חדשה בלחיצה על לחצן העכבר האמצעי',
+  settingsHome: 'בית',
+  settingsHomeHeading: 'הצגת הכותרת במסך הבית',
+  settingsHomeDescriptions: 'הצגת תיאורים בכרטיסי מסך הבית',
+  settingsRestoreLayout: 'שחזור פריסת ברירת המחדל של מסך הבית',
+  settingsLayoutRestored: 'פריסת מסך הבית שוחזרה.',
+  settingsUndo: 'ביטול פעולה',
+  settingsBackup: 'גיבוי',
+  settingsExport: 'ייצוא הגדרות',
+  settingsExportDocuments: 'גיבוי גם של מסמכים המאוחסנים בדפדפן זה',
+  settingsExportSize: 'כ-{size}',
+  settingsExportKeys: 'מפתחות לספקי AI אינם מיוצאים לעולם.',
+  settingsImport: 'ייבוא הגדרות…',
+  settingsImportInvalid: 'זה אינו קובץ הגדרות של GladOffice.',
+  settingsImportWarning: 'ההגדרות הנוכחיות בקטגוריות שסומנו יוחלפו.',
+  settingsImportApply: 'ייבוא',
+  settingsImportDocuments: 'מסמכים המאוחסנים בקובץ: {n}',
+  settingsImported: 'ההגדרות יובאו.',
+  settingsImportedDocuments:
+    'ההגדרות יובאו. המסמכים נמצאים בקבצים האחרונים. עותקי השחזור יוצעו בפעם הבאה ש-GladOffice תיפתח.',
+  settingsCategory_settings: 'הגדרות בחלון זה',
+  settingsCategory_home: 'פריסת מסך הבית',
+  settingsCategory_appearance: 'ערכת נושא ושפה',
+  settingsCategory_ocr: 'שפת זיהוי הטקסט',
+  settingsCategory_editors: 'העדפות העורכים',
+  settingsCategory_ai: 'העדפות עוזר ה-AI',
+  settingsCategory_offline: 'שימוש לא מקוון והעורך שבו נפתח כל פורמט קובץ',
+  settingsCategory_updates: 'עדכונים',
+} satisfies Record<keyof typeof en, string>

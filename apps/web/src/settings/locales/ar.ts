@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'التعليقات',
+  settingsCommentName: 'الاسم الظاهر في التعليقات',
+  settingsMotion: 'الحركة',
+  settingsMotion_system: 'اتباع إعداد النظام',
+  settingsMotion_full: 'حركة كاملة',
+  settingsMotion_reduced: 'حركة مخفضة',
+  settingsMotion_off: 'بلا حركة',
+  settingsLinks: 'الروابط',
+  settingsMiddleClick: 'فتح الروابط في علامة تبويب جديدة بالنقر بزر الفأرة الأوسط',
+  settingsHome: 'الرئيسية',
+  settingsHomeHeading: 'إظهار عنوان الرئيسية',
+  settingsHomeDescriptions: 'إظهار الأوصاف على بطاقات الرئيسية',
+  settingsRestoreLayout: 'استعادة التخطيط الافتراضي للرئيسية',
+  settingsLayoutRestored: 'تمت استعادة تخطيط الرئيسية.',
+  settingsUndo: 'تراجع',
+  settingsBackup: 'النسخ الاحتياطي',
+  settingsExport: 'تصدير الإعدادات',
+  settingsExportDocuments: 'نسخ المستندات المحفوظة في هذا المتصفح احتياطيا أيضا',
+  settingsExportSize: 'نحو {size}',
+  settingsExportKeys: 'لا تُصدَّر مفاتيح مزودي الذكاء الاصطناعي أبدا.',
+  settingsImport: 'استيراد الإعدادات…',
+  settingsImportInvalid: 'هذا ليس ملف إعدادات GladOffice.',
+  settingsImportWarning: 'سيؤدي هذا إلى استبدال إعداداتك الحالية للفئات المحددة.',
+  settingsImportApply: 'استيراد',
+  settingsImportDocuments: 'عدد المستندات المحفوظة في الملف: {n}',
+  settingsImported: 'تم استيراد الإعدادات.',
+  settingsImportedDocuments:
+    'تم استيراد الإعدادات. تجد المستندات في الملفات الأخيرة، وستظهر لك نسخ الاسترداد في المرة التالية التي تفتح فيها GladOffice.',
+  settingsCategory_settings: 'الإعدادات في مربع الحوار هذا',
+  settingsCategory_home: 'تخطيط الرئيسية',
+  settingsCategory_appearance: 'المظهر واللغة',
+  settingsCategory_ocr: 'لغة التعرف على النص',
+  settingsCategory_editors: 'تفضيلات المحررات',
+  settingsCategory_ai: 'تفضيلات مساعد الذكاء الاصطناعي',
+  settingsCategory_offline: 'الاستخدام دون اتصال والمحرر الذي يفتح كل تنسيق',
+  settingsCategory_updates: 'التحديثات',
+} satisfies Record<keyof typeof en, string>

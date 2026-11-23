@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 
 /** An error whose message is already written for the user, in the UI language. */
 export class UserFacingError extends Error {}

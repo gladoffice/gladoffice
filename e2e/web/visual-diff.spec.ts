@@ -303,9 +303,13 @@ async function railPanel(frame: FrameLocator, label: string) {
   await expect(tab).toHaveAttribute('aria-pressed', 'true')
 }
 
-/** the page's first element with text, selected with a click */
+/**
+ * The page's first element with text, selected: with a click where the click reaches it, or
+ * else (a video scene at 0 s, its text not in yet or under a shape) with a click on its row
+ * in the timeline; the stage stays at 0 s, so the picture is the same every run
+ */
 async function selectText(frame: FrameLocator) {
-  const id = await frame
+  const found = await frame
     .locator('.artboard-page-shell')
     .first()
     .evaluate((shell) => {
@@ -314,19 +318,27 @@ async function selectText(frame: FrameLocator) {
         const box = el.getBoundingClientRect()
         return el.innerText.trim() && box.width > 8 && box.height > 8 && box.top >= 0
       })
-      return shown?.dataset.elId ?? null
+      if (!shown) return null
+      const box = shown.getBoundingClientRect()
+      const hit = shell.ownerDocument.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      )
+      return { id: shown.dataset.elId!, reached: !!hit && shown.contains(hit) }
     })
-  expect(id, 'a text element on the first page').toBeTruthy()
-  const element = frame.locator(`.artboard-page-shell [data-el-id="${id}"]`).first()
-  await element.click()
+  expect(found, 'a text element on the first page').toBeTruthy()
+  const element = frame.locator(`.artboard-page-shell [data-el-id="${found!.id}"]`).first()
+  if (found!.reached) {
+    await element.click()
+    return element
+  }
+  // a phone folds the timeline: its sheet opens for the pick and folds again
+  const fold = frame.locator('[data-timeline-fold][aria-expanded="false"]')
+  const folded = await fold.isVisible()
+  if (folded) await fold.click()
+  await frame.locator(`[data-element-row="${found!.id}"] [data-row-name]`).click()
+  if (folded) await frame.locator('[data-timeline-fold][aria-expanded="true"]').click()
   return element
-}
-
-/** a command from the command palette (Commands in the top bar) */
-async function paletteCommand(frame: FrameLocator, label: string) {
-  await frame.getByTitle('Search all commands (Ctrl+K)').click()
-  await frame.getByRole('textbox', { name: 'Search commands' }).fill(label)
-  await frame.getByRole('dialog', { name: 'Commands' }).getByText(label, { exact: true }).click()
 }
 
 /** a File menu item (its name may end with its shortcut) */
@@ -356,30 +368,24 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
     },
   ],
   [
-    'dialog commands',
-    async (frame) => {
-      await frame.getByTitle('Search all commands (Ctrl+K)').click()
-      await expect(frame.getByRole('dialog', { name: 'Commands' })).toBeVisible()
-    },
-  ],
-  [
     'dialog shortcuts',
     async (frame) => {
-      await paletteCommand(frame, 'Keyboard shortcuts')
+      await frame.locator('[data-command="shortcuts.list"]').click()
       await expect(frame.getByRole('dialog', { name: /shortcuts/i })).toBeVisible()
     },
   ],
   [
     'dialog custom shows',
     async (frame) => {
-      await paletteCommand(frame, 'Custom slide show…')
+      await frame.locator('[data-command="toolbar.top.Slide show options"]').click()
+      await frame.locator('[data-command="toolbar.top.Custom slide show…"]').click()
       await expect(frame.getByRole('dialog', { name: 'Custom Shows' })).toBeVisible()
     },
   ],
   [
     'dialog bulk',
     async (frame) => {
-      await paletteCommand(frame, 'Bulk create from spreadsheet…')
+      await fileMenuItem(frame, 'Bulk create')
       await expect(frame.getByRole('dialog', { name: 'Bulk create' })).toBeVisible()
     },
   ],
@@ -456,7 +462,9 @@ for (const kind of kinds)
         async (page) => {
           const frame = await template(page, kind.category)
           const element = await selectText(frame)
-          await element.click({ button: 'right' })
+          // on a phone a small text's selection handles cover its centre; the press there
+          // reaches the selection, which opens the same menu
+          await element.click({ button: 'right', force: true })
           await expect(frame.getByRole('menu').last()).toBeVisible()
         },
       ],
@@ -481,6 +489,15 @@ for (const kind of kinds)
       ...(kind.name !== 'slides'
         ? []
         : ([
+            [
+              // the colour picker (@gladoffice/ui HsvPicker in the artboard's shell)
+              'background picker',
+              async (page) => {
+                const frame = await newDocument(page, kind.link)
+                await frame.getByRole('button', { name: 'Page background color' }).first().click()
+                await expect(frame.getByRole('slider', { name: 'Hue' })).toBeVisible()
+              },
+            ],
             [
               'hover button',
               async (page) => {
@@ -575,6 +592,16 @@ test.describe('svg', () => {
         await frame.getByRole('tab', { name: 'Layers', exact: true }).click()
         await frame.locator('.layer-row').first().click({ button: 'right' })
         await expect(frame.getByRole('menu')).toBeVisible()
+      },
+    ],
+    [
+      'fill picker',
+      async (page, at) => {
+        test.skip(at.phone, 'the properties panel is folded on a phone')
+        const frame = await svgDrawing(page)
+        await frame.getByRole('tab', { name: 'Properties', exact: true }).click()
+        await frame.getByRole('button', { name: 'Edit Fill', exact: true }).first().click()
+        await expect(frame.locator('.color-popover')).toBeVisible()
       },
     ],
     ['rtl new', async (page) => void (await svgDrawing(page, 'ar'))],

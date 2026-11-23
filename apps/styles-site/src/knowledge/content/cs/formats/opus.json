@@ -51,7 +51,7 @@
     {
       "h2": "Co dělá GladOffice s Opus",
       "paragraphs": [
-        "Aplikace Zvuk otevírá soubory `.opus` v rozsahu dekódování prohlížeče. Pokud má prohlížeč kodér Opus, Uložit zapíše upravený soubor zpět jako Ogg Opus pod jeho názvem `.opus`: stereo, 48 kHz, 160 kbit/s, rámce 20 ms a pre-skip podle kodéru. Pokud ho nemá, Uložit vytvoří WAV stejného názvu.",
+        "Aplikace Zvuk otevírá soubory `.opus`, pokud je prohlížeč dokáže dekódovat. Má-li prohlížeč kodér Opus, Uložit zapíše upravený soubor zpět pod názvem s příponou `.opus` jako Ogg Opus: stereo, 48 kHz, rámce po 20 ms a datový tok 160 kbit/s, pokud v Uložit jako nezvolíte jiný. Počet počátečních vzorků k přeskočení přebírá z kodéru. Bez kodéru vytvoří stejnojmenný WAV.",
         "Soubor › Uložit jako… uvádí formát jako **Zvuk Ogg Opus (.ogg)**. Nový soubor dostane příponu `.ogg`, kterou rozpoznává více přehrávačů."
       ]
     }

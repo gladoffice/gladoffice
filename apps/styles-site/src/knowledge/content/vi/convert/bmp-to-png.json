@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu tệp",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp**. Chỉ dùng Tệp › Lưu sẽ ghi lại BMP."
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp** và bấm **OK** trong thẻ **Tùy chọn PNG**, với **Đầy đủ màu** được đặt sẵn. Chỉ chọn Tệp › Lưu sẽ ghi lại tệp BMP."
     },
     {
       "title": "Chọn nơi đặt tệp",

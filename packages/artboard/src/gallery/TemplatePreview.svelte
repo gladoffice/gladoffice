@@ -157,6 +157,7 @@
               width={template.width}
               height={pageHeight(template, currentPage)}
               targetWidth={stageW}
+              hints
             />
           </div>
         {:else if template && fitW > 0}
@@ -166,6 +167,7 @@
               width={template.width}
               height={template.height}
               targetWidth={fitW}
+              hints
             />
           </div>
         {:else if !failed}
@@ -294,6 +296,7 @@
           disabled={busy || (!template && !failed && !meta.artwork)}
           onclick={onUse}
           class="use"
+          data-opens-document
         >
           {busy ? t('Opening…') : t('Use this template')}
         </button>
@@ -366,6 +369,8 @@
 
   .template-preview-stage {
     display: flex;
+    /* a flex item: without min-width 0 a long page strip (a video's scenes) widens it past the dialog */
+    min-width: 0;
     min-height: 0;
     flex: 1;
     flex-direction: column;

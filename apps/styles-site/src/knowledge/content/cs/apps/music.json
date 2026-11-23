@@ -21,19 +21,23 @@
     },
     {
       "label": "Hudební knihovna",
-      "text": "Více než 1300 hotových skladeb k otevření jako kopie, včetně klasických rozdělujte z volných zdrojů bez autorskoprávní ochrany."
+      "text": "1 502 hotových skladeb k otevření jako kopie: 1 270 původních skladeb a 232 klasických děl podle partitur ve veřejné doméně."
+    },
+    {
+      "label": "Přiblížení",
+      "text": "50 % až 200 %. Při otevření partitury je zapnuto **Přizpůsobit šířce (až 100 %)**. Ctrl s kolečkem, Ctrl+= a Ctrl+− mění přiblížení, Ctrl+0 znovu přizpůsobí šířku a Ctrl+Alt+1 zobrazí 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Pište noty do osnovy",
-      "text": "Klikněte do osnovy nebo napište A až G pro vložení noty a klávesami 1 až 7 vyberte délku. Podporovány jsou ligatury, trioly, tečky, akordy na jedné nožičce a až osm hlasů v osnově."
+      "text": "Klikněte do notové osnovy nebo zadejte A až G pro zápis noty; její délku zvolte klávesou 1 až 7. Podporovány jsou ligatury, trioly, tečky, akordy s jedním společným dříkem a druhý hlas. Importovaná partitura zobrazí až osm hlasů v osnově."
     },
     {
       "glyph": "layers",
       "title": "Akordy s doprovodnou kapelou",
-      "text": "Napište nad takty akordové značky jako Am7 nebo D/F#. Stopy Plocha, Arpeggio, Basová linka a Bicí hrají podle těchto akordů a kteroukoli můžete převést na noty k úpravám."
+      "text": "Nad takty zadejte akordové značky, například Am7 nebo D/F#. Stopy podkresu, arpeggia, basy a bicích z těchto akordů vytvoří doprovod ve zvoleném stylu (pop, balada, rock, disco, bossa nova nebo valčík). Kteroukoli stopu můžete převést na noty a upravit."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Opakování, zakončení a skoky",
-      "text": "Partitura zachovává repetice, první a druhé zakončení, D.C., D.S., segno a codu podle zápisu. Přehrávání je sleduje a **Smyčka** opakuje vybrané takty."
+      "text": "Partitura zachovává značky opakování, první a druhé zakončení, D.C., D.S., segno a codu tak, jak jsou zapsané. V nastavení skladby přidáte začátek či konec opakování nebo alternativní zakončení v libovolném taktu. Přehrávání se jimi řídí a **Smyčka** opakuje vybrané takty."
     },
     {
       "glyph": "music-4",
-      "title": "Dynamika, obloučky a ozdoby",
-      "text": "Karta **Značky** přidává frázovací obloučky, dynamiku, značky crescenda a decrescenda, trylky, obaly, mordenty, tremolo, oktávové čáry, pizz. a arco a výrazová slova. Text písně se zobrazuje pod osnovou."
+      "title": "Dynamika, obloučky, text písně a další značky",
+      "text": "Karta **Značky** přidává frázovací obloučky, dynamiku, vidlice pro zesílení a zeslabení, akcenty, trylky, obaly, mordenty, tremola, oktávové linky, pizz. a arco, výrazové pokyny a orientační značky. Stisknutím L nebo tlačítka **Text písně** můžete zadávat slova pod noty po slabikách."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronom a odpočítání",
-      "text": "Metronom při přehrávání odklepává každou dobu a před začátkem zazní odpočítání jednoho nebo dvou taktů."
+      "title": "Přehrávání, metronom a odpočet",
+      "text": "Mezerník spustí a pozastaví přehrávání. Vedle tlačítka Přehrát jsou tlačítka Zastavit a Smyčka. Metronom při přehrávání vyznačí každou dobu. Odpočet o jednom nebo dvou taktech zazní před spuštěním skladby."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Knihovna hotových skladeb",
-      "text": "Prohledávejte hudební knihovnu podle slov či štítků, poslechněte si skladbu a otevřete kopii k úpravám. Soubory partitur mají licenci CC0 a jsou volné pro jakékoli použití."
+      "text": "V nabídce Soubor › Hudební knihovna… nebo tlačítkem **Knihovna** otevřete sbírku. Hledejte podle názvu, nálady, využití, nástroje nebo země. V části **Hry** filtrujte podle herní scény. Skladbu si poslechněte a otevřete její kopii k úpravám. Soubory partitur jsou pod CC0 a lze je volně použít."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI čte a upravuje partituru",
-      "text": "S nastaveným poskytovatelem AI může asistent partituru číst, psát a kontrolovat. Každá změna AI je jeden krok, který lze vrátit zpět."
+      "text": "Asistent AI je volitelný a nezobrazí se, dokud nepřidáte vlastního poskytovatele AI nebo nepřipojíte agenta. Pak může partituru číst, psát i kontrolovat. Každou jeho změnu lze vrátit jedním krokem."
     }
   ],
   "sections": [
     {
       "h2": "Otevírání dalších notových souborů",
       "paragraphs": [
-        "Po otevření MusicXML, MIDI nebo ABC aplikace převede soubor do vlastní partitury a v přehledu **Zpráva o převodu** ukáže vše, co nemohla přesně přenést, podle partu a taktu. Noty se nikdy nevymýšlejí ani neopravují.",
+        "Při otevření souboru MusicXML, ať je komprimovaný (`.mxl`) nebo ne, souboru MIDI či ABC ho aplikace převede na vlastní partituru. **Zpráva o převodu** podle partu a taktu uvádí vše, co nebylo možné přenést přesně. Noty se nikdy nedomýšlejí ani neopravují.",
         "Běžný soubor `.xml` se z úvodní stránky otevře v aplikaci Kód a text. MusicXML uložený jako `.xml` otevřete přes Soubor › Importovat… v aplikaci Hudba a noty."
       ]
     },

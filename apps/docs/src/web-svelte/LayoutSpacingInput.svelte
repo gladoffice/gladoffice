@@ -8,6 +8,7 @@
     onCommit,
     onFocus,
     onBlur,
+    command,
   }: {
     value: number
     disabled: boolean
@@ -15,6 +16,8 @@
     onCommit: (twips: number) => void
     onFocus: () => void
     onBlur: (event: FocusEvent) => void
+    /** the field's command id (`data-command`), by which command search finds it */
+    command?: string
   } = $props()
   let input: HTMLInputElement
   let initial = 0
@@ -40,6 +43,7 @@
   step="1"
   {disabled}
   aria-label={label}
+  data-command={command}
   onfocus={() => {
     initial = value
     onFocus()

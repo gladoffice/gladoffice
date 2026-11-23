@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JSON to XML",
     "text": "Many business systems, office formats and older web services still take XML. Converting lets you prepare the data in JSON and hand it over in the form they expect.",
-    "src": [
-      "general: XML as an interchange format, W3C XML 1.0"
-    ]
+    "src": ["general: XML as an interchange format, W3C XML 1.0"]
   },
   "steps": [
     {
@@ -17,7 +15,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code json"
+        "apps/web/src/shell-registry.ts kindRegistry code json"
       ]
     },
     {
@@ -40,9 +38,7 @@
   "kept": [
     {
       "text": "Each key as an element of that name, with nested objects as nested elements.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml element"
-      ]
+      "src": ["apps/code/src/convert/xml.ts valueToXml element"]
     },
     {
       "text": "Keys that start with `@` as attributes, and a `#text` key as the element's text.",
@@ -53,15 +49,11 @@
     },
     {
       "text": "Arrays, as the element repeated once per item.",
-      "src": [
-        "apps/code/src/convert/xml.ts element Array.isArray"
-      ]
+      "src": ["apps/code/src/convert/xml.ts element Array.isArray"]
     },
     {
       "text": "Numbers and booleans, written as their text.",
-      "src": [
-        "apps/code/src/convert/xml.ts scalar"
-      ]
+      "src": ["apps/code/src/convert/xml.ts scalar"]
     },
     {
       "text": "Characters such as `&` and `<`, escaped as `&amp;` and `&lt;`.",
@@ -74,35 +66,23 @@
   "changes": [
     {
       "text": "An object with one key becomes the root element, unless that key holds a list. Anything else is wrapped in a `<root>` element.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml",
-        "docs/spec/conversions.md › 5 XML mapping"
-      ]
+      "src": ["apps/code/src/convert/xml.ts valueToXml", "docs/spec/conversions.md › 5 XML mapping"]
     },
     {
       "text": "An array at the top becomes `<item>` elements inside `<root>`. An array inside an array is wrapped in `<item>` too.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml element"
-      ]
+      "src": ["apps/code/src/convert/xml.ts valueToXml element"]
     },
     {
       "text": "`null` becomes an empty element, such as `<note/>`.",
-      "src": [
-        "apps/code/src/convert/xml.ts element null"
-      ]
+      "src": ["apps/code/src/convert/xml.ts element null"]
     },
     {
       "text": "Types are lost: XML stores `3`, `true` and `\"3\"` all as text.",
-      "src": [
-        "apps/code/src/convert/xml.ts scalar",
-        "general: XML 1.0 character data, W3C"
-      ]
+      "src": ["apps/code/src/convert/xml.ts scalar", "general: XML 1.0 character data, W3C"]
     },
     {
       "text": "The file starts with `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` and is indented by two spaces.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml"
-      ]
+      "src": ["apps/code/src/convert/xml.ts valueToXml"]
     }
   ],
   "sections": [
@@ -123,9 +103,7 @@
     {
       "q": "Does the XML follow my schema?",
       "a": "The converter knows nothing about schemas. It writes the elements in the order and with the names your JSON has, so shape the JSON the way the schema expects.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml"
-      ]
+      "src": ["apps/code/src/convert/xml.ts valueToXml"]
     }
   ],
   "related": [

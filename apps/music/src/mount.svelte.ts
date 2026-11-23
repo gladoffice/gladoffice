@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount } from 'svelte'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
@@ -248,20 +249,10 @@ export async function mountEditor(
 
   // showing the accompaniment is remembered per document in this browser (One score)
   const accompanimentKey = `gladoffice-music-accompaniment:${original?.id ?? untitledId}`
-  let storedAccompaniment = true
-  try {
-    if (localStorage.getItem(accompanimentKey) === 'off') storedAccompaniment = false
-  } catch {
-    // storage blocked: shown
-  }
+  const storedAccompaniment = readLocalPref(accompanimentKey) !== 'off'
   // so is showing the opening tempo mark, off by default (Tempo in the transport)
   const tempoKey = `gladoffice-music-tempo-mark:${original?.id ?? untitledId}`
-  let storedTempo = false
-  try {
-    storedTempo = localStorage.getItem(tempoKey) === 'on'
-  } catch {
-    // storage blocked: hidden
-  }
+  const storedTempo = readLocalPref(tempoKey) === 'on'
   const props = $state({
     /**
      * quick access's Save (docs/spec/shell.md, Quick access): an edit no save holds yet, or
@@ -277,19 +268,11 @@ export async function mountEditor(
     showTempo: storedTempo,
     onShowTempo(show: boolean) {
       props.showTempo = show
-      try {
-        localStorage.setItem(tempoKey, show ? 'on' : 'off')
-      } catch {
-        // storage blocked: the choice lasts while the tab is open
-      }
+      writeLocalPref(tempoKey, show ? 'on' : 'off')
     },
     onAccompaniment(show: boolean) {
       props.accompaniment = show
-      try {
-        localStorage.setItem(accompanimentKey, show ? 'on' : 'off')
-      } catch {
-        // storage blocked: the choice lasts while the tab is open
-      }
+      writeLocalPref(accompanimentKey, show ? 'on' : 'off')
     },
     controller,
     player,

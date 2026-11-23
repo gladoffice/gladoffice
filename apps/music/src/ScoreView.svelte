@@ -25,9 +25,9 @@
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import { fitOverlay } from './overlay'
   import { lyricFieldAt, type LyricField } from './lyrics'
-  import type { Params } from '@gladoffice/i18n'
+  import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
@@ -56,6 +56,7 @@
     lyricField = null,
     lyricInput,
     zoom = $bindable(1),
+    lang = 'en',
     fitted = $bindable(true),
   }: {
     controller: MusicController
@@ -98,8 +99,10 @@
     lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
     /** the score's zoom (docs/spec/music.md, Zoom and system spacing): view state only */
     zoom?: number
-    /** Fit width & height holds: the zoom follows the tallest system and the view */
+    /** Fit width (up to 100 %) holds: the zoom follows the score area's width */
     fitted?: boolean
+    /** the UI language, for the key names in the key summary */
+    lang?: Lang
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -182,25 +185,16 @@
   })
 
   /**
-   * Fit width & height holds while the view resizes and the score changes. Within one
-   * state of the score and the view the fit only shrinks, so a relayout at the new zoom
-   * cannot swing it back and forth.
+   * Fit width (up to 100 %) holds while the view resizes: the zoom follows the score area's
+   * width, which the scrollbar never changes; a resize's fit two points or less from the zoom
+   * leaves it, so nothing can swing it back and forth. Choosing the fit applies it exactly.
    */
-  const tallest = $derived(Math.max(0, ...systems.map((s) => s.spec.height ?? 0)))
-  let fitFor = ''
+  let fitApplied = false
   $effect(() => {
-    if (!fitted) {
-      fitFor = ''
-      return
-    }
-    const target = fitZoom(tallest, area.height)
-    const state = `${controller.revision}:${area.width}x${area.height}:${accompaniment}:${showTempo}`
-    untrack(() => {
-      if (state !== fitFor) {
-        fitFor = state
-        if (target !== zoom) setZoom(target, true)
-      } else if (target < zoom) setZoom(target, true)
-    })
+    const width = area.width
+    if (!fitted) return void (fitApplied = false)
+    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
+    fitApplied = width > 0
   })
 
   /** where a zoom by wheel or pinch is centred, in client coordinates */
@@ -266,8 +260,10 @@
     host.scrollTop += rect.top + place.share * rect.height - place.y
   }
 
-  // Ctrl/⌘+wheel zooms in steps, a trackpad pinch smoothly; two fingers pinch on touch
+  // Ctrl/⌘+wheel anywhere in the editor zooms the score (never the page): in steps, a
+  // trackpad pinch smoothly; two fingers pinch on touch
   $effect(() => {
+    const area = host.closest<HTMLElement>('.gladoffice-music') ?? host
     // the shared wheel classifier loads on the first Ctrl+wheel, not with the editor
     let wheel: { feed: (event: WheelEvent, now: number) => string | null } | undefined
     let loading = false
@@ -283,13 +279,10 @@
         )
       }
       // until it is there, a wheel event is one step
-      const intent = wheel
-        ? wheel.feed(event, event.timeStamp)
-        : event.deltaY < 0
-          ? 'zoom-in'
-          : 'zoom-out'
+      const step = event.deltaY < 0 ? 'zoom-in' : 'zoom-out'
+      const intent = wheel ? wheel.feed(event, event.timeStamp) : step
       if (!intent) return
-      const at = { x: event.clientX, y: event.clientY }
+      const at = host.contains(event.target as Node) ? { x: event.clientX, y: event.clientY } : null
       if (intent === 'pinch') {
         if (Math.abs(exact - zoom) >= 0.01) exact = zoom
         exact = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, exact * Math.exp(-event.deltaY * 0.01)))
@@ -329,14 +322,14 @@
     const hold = (event: TouchEvent) => {
       if (pinch) event.preventDefault()
     }
-    host.addEventListener('wheel', onWheel, { passive: false })
+    area.addEventListener('wheel', onWheel, { passive: false })
     host.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
     window.addEventListener('touchmove', hold, { passive: false })
     return () => {
-      host.removeEventListener('wheel', onWheel)
+      area.removeEventListener('wheel', onWheel)
       host.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -1108,7 +1101,7 @@
   }}
 >
   <!-- the key summary is the score's description, not a tooltip over the staff -->
-  <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
+  <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
   <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
     {#if renaming}
       <input

@@ -1222,4 +1222,5 @@ export const th = {
   appPicture: 'รูปภาพ',
   appClipboardAccess: 'โปรดอนุญาตให้ GladOffice เข้าถึงคลิปบอร์ดของคุณ',
   appAdvancedOptions: 'ตัวเลือกขั้นสูง',
+  appKeyboardShortcuts: 'แป้นพิมพ์ลัด',
 } satisfies Record<keyof typeof zh, string>

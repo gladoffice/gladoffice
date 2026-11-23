@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'ข้อคิดเห็น',
+  settingsCommentName: 'ชื่อที่แสดงในข้อคิดเห็น',
+  settingsMotion: 'การเคลื่อนไหว',
+  settingsMotion_system: 'ตามการตั้งค่าระบบ',
+  settingsMotion_full: 'เปิดทั้งหมด',
+  settingsMotion_reduced: 'ลดการเคลื่อนไหว',
+  settingsMotion_off: 'ปิดทั้งหมด',
+  settingsLinks: 'ลิงก์',
+  settingsMiddleClick: 'เปิดลิงก์ในแท็บใหม่เมื่อคลิกปุ่มกลาง',
+  settingsHome: 'หน้าแรก',
+  settingsHomeHeading: 'แสดงหัวเรื่องหน้าแรก',
+  settingsHomeDescriptions: 'แสดงคำอธิบายบนการ์ดหน้าแรก',
+  settingsRestoreLayout: 'คืนค่าเค้าโครงเริ่มต้นของหน้าแรก',
+  settingsLayoutRestored: 'คืนเค้าโครงหน้าแรกแล้ว',
+  settingsUndo: 'เลิกทำ',
+  settingsBackup: 'สำรองข้อมูล',
+  settingsExport: 'ส่งออกการตั้งค่า',
+  settingsExportDocuments: 'สำรองเอกสารที่เก็บในเบราว์เซอร์นี้ด้วย',
+  settingsExportSize: 'ประมาณ {size}',
+  settingsExportKeys: 'ระบบจะไม่ส่งออกคีย์ของผู้ให้บริการ AI',
+  settingsImport: 'นำเข้าการตั้งค่า…',
+  settingsImportInvalid: 'นี่ไม่ใช่ไฟล์การตั้งค่าของ GladOffice',
+  settingsImportWarning: 'การตั้งค่าปัจจุบันในหมวดที่เลือกจะถูกแทนที่',
+  settingsImportApply: 'นำเข้า',
+  settingsImportDocuments: 'เอกสารที่เก็บในไฟล์: {n}',
+  settingsImported: 'นำเข้าการตั้งค่าแล้ว',
+  settingsImportedDocuments:
+    'นำเข้าการตั้งค่าแล้ว เอกสารอยู่ในรายการไฟล์ล่าสุด เมื่อเปิด GladOffice ครั้งถัดไป ระบบจะเสนอสำเนากู้คืน',
+  settingsCategory_settings: 'การตั้งค่าในหน้าต่างนี้',
+  settingsCategory_home: 'เค้าโครงหน้าแรก',
+  settingsCategory_appearance: 'ธีมและภาษา',
+  settingsCategory_ocr: 'ภาษาสำหรับการรู้จำข้อความ',
+  settingsCategory_editors: 'การตั้งค่าเครื่องมือแก้ไข',
+  settingsCategory_ai: 'การตั้งค่าผู้ช่วย AI',
+  settingsCategory_offline: 'การใช้งานออฟไลน์และเครื่องมือที่ใช้เปิดไฟล์แต่ละรูปแบบ',
+  settingsCategory_updates: 'การอัปเดต',
+} satisfies Record<keyof typeof en, string>

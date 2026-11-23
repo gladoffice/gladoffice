@@ -51,6 +51,9 @@
     },
     {
       "text": "`WEBVTT` 헤더와 `NOTE`, `STYLE`, `REGION` 블록은 제외됩니다."
+    },
+    {
+      "text": "줄 끝은 LF입니다. 구형 플레이어에 Windows CRLF가 필요하면 새 파일을 열고 상태 표시줄의 줄 끝 선택기에서 CRLF를 고르세요."
     }
   ],
   "sections": [

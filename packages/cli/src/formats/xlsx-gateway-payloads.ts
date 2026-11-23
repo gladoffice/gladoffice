@@ -56,6 +56,8 @@ export const GATEWAY_DSL_OPS = [
   'add_sparkline',
   'protect_workbook',
   'set_tab_color',
+  'group_rows',
+  'group_cols',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
@@ -69,12 +71,8 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   delete_table: 'removes a table created in the same editor session',
   edit_shape: 'targets a shape created in the same editor session',
   delete_visual: 'targets a visual by its editor session id',
-  text_to_columns: "the split runs in the editor's grid",
   insert_cells: "shifting part of a row or column runs in the editor's grid",
   delete_cells: "shifting part of a row or column runs in the editor's grid",
-  group_rows: 'outline levels are tracked by the editor',
-  group_cols: 'outline levels are tracked by the editor',
-  subtotal: 'the total rows are built in the editor',
   set_allow_edit_ranges: "the sheet's allow-edit ranges are read by the editor",
   set_theme: 'the theme presets and the styles that follow them live in the editor',
   set_calculation_mode: "calculation mode is the editor's session state",
@@ -98,6 +96,9 @@ export interface SheetFileState {
   autoFilter: { range: RangeBounds; hasCriteria: boolean } | null
   /** 0-based rows the file hides */
   hiddenRows: number[]
+  /** 0-based row / column → the file's outline level (levels 1-7 only) */
+  rowOutline: Map<number, number>
+  colOutline: Map<number, number>
   notes: SheetNote[]
   pivots: { name: string; range: RangeBounds }[]
 }

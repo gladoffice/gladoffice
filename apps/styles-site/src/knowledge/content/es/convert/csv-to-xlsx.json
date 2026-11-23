@@ -67,6 +67,10 @@
     {
       "q": "¿Puedo añadir un CSV a un libro existente?",
       "a": "Sí. En el libro, selecciona una celda y elige Datos › Desde texto/CSV. Importa hasta 50,000 celdas en la selección."
+    },
+    {
+      "q": "¿Qué ocurre si dos juegos de caracteres encajan igual de bien con mi archivo?",
+      "a": "En ese caso decide el idioma de la interfaz: en japonés se prefiere Shift_JIS; en chino simplificado, GBK; en chino tradicional, Big5; y en coreano, EUC-KR. Esta preferencia nunca prevalece sobre una marca de orden de bytes, un UTF-8 válido o un juego de caracteres que encaje mejor."
     }
   ],
   "related": [

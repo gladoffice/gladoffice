@@ -34,7 +34,7 @@
       "h2": "M4V w GladOffice",
       "paragraphs": [
         "[Aplikacja Wideo](apps/video) przekazuje M4V przeglądarce jako MP4, więc działa wszędzie tam, gdzie przeglądarka odtwarza zawarty kodek. Chroniony M4V nie działa: aplikacja informuje „Nie można odtworzyć tego wideo w tej przeglądarce”.",
-        "Zapis całego wideo jako MP4 kopiuje obraz i dźwięk bez ponownego kodowania."
+        "Przy zapisie MP4 od początku obraz H.264 i dźwięk AAC są kopiowane bez zmian, a obraz H.265 jest ponownie kodowany w H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Czy mogę zmienić rozszerzenie M4V na MP4?",
-      "a": "Często tak, ponieważ struktura jest taka sama. Zapis jako MP4 w aplikacji Wideo tworzy nowy MP4; przy zapisie całego wideo obraz i dźwięk są kopiowane. Żaden sposób nie usuwa ochrony przed kopiowaniem."
+      "a": "Często tak, bo pliki mają tę samą strukturę. Zapis jako MP4 w aplikacji Wideo tworzy nowy plik MP4. Żadna z metod nie usuwa zabezpieczenia przed kopiowaniem."
     }
   ]
 }

@@ -109,7 +109,7 @@ export default {
   deleteBar: '删除小节',
   addEditChord: '添加/编辑和弦',
   keyboardShortcuts:
-    'A–G：写入音符；1–7：音符时值；上/下：移动音符；左/右：选择音符；T：连音线；R：三连音；K：和弦标记；L：歌词；Alt+上/下：切换音轨；空格：播放或停止。',
+    'A–G: 输入音符; 1–7: 设置音符时值; 上/下方向键: 移动音符; 左/右方向键: 选择音符; T: 延音线; R: 三连音; K: 和弦标记; L: 歌词; ⌥上/下方向键: 切换音轨; 空格键: 播放或暂停.',
   editChord: '编辑和弦',
   hintSelect: '选择一个音符时值，然后在五线谱上点击来写入音符，或输入A–G。拖动音符可改变其音高。',
   selectionInfo: '{section}，第{bar}小节，第{note}个音符：{pitch}，{duration}',
@@ -570,11 +570,11 @@ export default {
   zoomOut: '缩小',
   zoomIn: '放大',
   zoomLevel: '缩放级别',
-  fitWidthHeight: '适应宽高',
   partTooLarge: '其中一个部分超过{limit}MB',
   // owner decisions #26, 2026-11-14
   issuesList: '问题',
   shortcutsHelp: '键盘快捷键',
+  searchCommands: '搜索命令',
   pasteAsNewBars: '粘贴为新小节',
   pasteNothing: '请先复制音符或小节，再粘贴。',
   // owner decision #5, 2026-11-14

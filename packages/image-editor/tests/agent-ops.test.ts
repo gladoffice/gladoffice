@@ -20,7 +20,10 @@ import {
 } from '../src/animation/frames'
 import { FILTERS } from '../src/agent/catalog'
 import { createPictureAgentSurface } from '../src/agent/surface'
-import { PictureDoc } from '../src/doc'
+import { makeLayer, PictureDoc } from '../src/doc'
+import type { Key } from '../src/i18n'
+import { rotateByAngle, rotatedSize } from '../src/rotate/angle'
+import { turnImage } from '../src/size/turn'
 import type { TextSpec } from '../src/text/commit'
 import { blank } from '../src/pixels'
 import { at, solid } from './harness'
@@ -433,6 +436,80 @@ describe('layer and paint ops', () => {
     // turned anticlockwise: the bottom-left corner goes to the bottom-right
     expect(at(doc.layers[0]!.pixels, 1, 3)).toEqual([255, 0, 0, 255])
     expect(doc.history.steps.map((s) => s.label)).toEqual(['flipV', 'rotateLeft'])
+  })
+
+  it('rotate takes any angle as Image › Rotate by angle… does, and a multiple of 90° losslessly', async () => {
+    const make = () => {
+      const doc = new PictureDoc(20, 10, solid(20, 10, [255, 0, 0, 255]))
+      const top = makeLayer(solid(20, 10, [0, 0, 255, 255]), 'Layer 2')
+      top.mask = makeLayer(solid(20, 10, [0, 0, 0, 255]), '')
+      doc.layers.push(top)
+      return doc
+    }
+    const copies = (doc: PictureDoc) =>
+      doc.layers.flatMap((l) => [l.pixels, ...(l.mask ? [l.mask.pixels] : [])]).map((p) => [p.width, p.height, ...p.data])
+    // 30°: the same pixels as the dialog's code, the canvas grown to the turned bounds
+    for (const angle of [30, -45]) {
+      const doc = make()
+      const by = make()
+      const before = copies(doc)
+      doc.selection = new Uint8Array(200).fill(255)
+      by.selection = new Uint8Array(200).fill(255)
+      const result = await ok(doc, [{ op: 'rotate', angle }])
+      rotateByAngle(by, angle, 'x' as Key)
+      expect([doc.width, doc.height]).toEqual(rotatedSize(20, 10, angle))
+      expect(copies(doc)).toEqual(copies(by))
+      expect(doc.selection).toEqual(by.selection)
+      // transparent corners on the layers, white on the mask
+      expect(at(doc.layers[0]!.pixels, 0, 0)[3]).toBe(0)
+      expect(at(doc.layers[1]!.mask!.pixels, 0, 0)).toEqual([255, 255, 255, 255])
+      expect(JSON.stringify(result)).toContain(`${doc.width} × ${doc.height}`)
+      // one undo step that brings everything back
+      expect(doc.history.steps.length).toBe(1)
+      doc.undo()
+      expect([doc.width, doc.height]).toEqual([20, 10])
+      expect(copies(doc)).toEqual(before)
+    }
+    // 90°, −270° and 180°: the lossless turn, named as the Image menu's rows
+    for (const [angle, turn, label] of [
+      [90, 'right', 'rotateRight'],
+      [-270, 'right', 'rotateRight'],
+      [-90, 'left', 'rotateLeft'],
+      [180, 'half', 'rotate180'],
+    ] as const) {
+      const doc = make()
+      const by = make()
+      await ok(doc, [{ op: 'rotate', angle }])
+      turnImage(by, turn)
+      expect(copies(doc)).toEqual(copies(by))
+      expect(doc.history.steps.map((s) => s.label)).toEqual([label])
+    }
+    // any other angle is one step named as Rotate by angle…, in the user's language when the
+    // host gives its late strings (English without them, as on the command line)
+    const english = make()
+    await ok(english, [{ op: 'rotate', angle: 30 }])
+    expect(english.history.steps.map((s) => s.label)).toEqual(['Rotate by angle'])
+    const named = make()
+    await ok(named, [{ op: 'rotate', angle: 30 }], { late: (key) => `de:${key}` })
+    expect(named.history.steps.map((s) => s.label)).toEqual(['de:rotateAngle'])
+    // the old form still works
+    const old = make()
+    await ok(old, [{ op: 'rotate', direction: 'right' }])
+    expect([old.width, old.height]).toEqual([10, 20])
+  })
+
+  it('rotate is rejected without direction or angle, or with both', async () => {
+    for (const op of [
+      { op: 'rotate' },
+      { op: 'rotate', direction: 'left', angle: 30 },
+      { op: 'rotate', angle: 400 },
+    ]) {
+      const doc = new PictureDoc(4, 2)
+      const result = await applyImageOps(doc, [op])
+      expect('failure' in result).toBe(true)
+      expect([doc.width, doc.height]).toEqual([4, 2])
+      expect(doc.history.steps.length).toBe(0)
+    }
   })
 })
 

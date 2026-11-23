@@ -50,6 +50,7 @@ import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
+import { grainSvg } from '../textures/grain'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /**
@@ -159,6 +160,20 @@ function shadowFilter(defs: Defs, shadow?: Shadow): string {
   return ` filter="url(#${id})"`
 }
 
+/** a text's shadow, then its glow as two halos (design-styles.md, Text glow) */
+function textFilter(defs: Defs, el: TextElement): string {
+  if (!el.glow) return shadowFilter(defs, el.shadow)
+  const drop = (x: number, y: number, blur: number, color: string) =>
+    `<feDropShadow dx="${n(x)}" dy="${n(y)}" stdDeviation="${n(blur / 2)}" flood-color="${escapeMarkup(color)}"/>`
+  const s = el.shadow
+  const halo = drop(0, 0, el.glow.size / 2, el.glow.color)
+  const id = defs.id()
+  defs.add(
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%">${s ? drop(s.x, s.y, s.blur, s.color) : ''}${halo}${halo}</filter>`,
+  )
+  return ` filter="url(#${id})"`
+}
+
 /**
  * A shadow around a silhouette (`shape(attrs)`: the outline as one SVG shape element): a
  * plain outer shadow is a filter on the element; a scaled or skewed one a blurred
@@ -205,14 +220,18 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
   return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
 }
 
-/** a picture or texture fill as a pattern: stretched over the box, or tiled at its size */
+/** fill covers the box from its centre, cropping the overflow; stretch and tile fit it */
+const aspect = (image: BackgroundImage) => (image.mode === 'fill' ? 'xMidYMid slice' : 'none')
+
+/** a picture or texture fill as a pattern: covering the box (fill), stretched over it, or
+ * tiled at its size */
 function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): string {
   const id = defs.id()
   const tile = image.mode === 'tile' && image.tile ? image.tile : { width: w, height: h }
   const size = `width="${n(tile.width)}" height="${n(tile.height)}"`
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
   defs.add(
-    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${escapeMarkup(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${escapeMarkup(image.src)}" ${size} preserveAspectRatio="${aspect(image)}"${opacity}/></pattern>`,
   )
   return `url(#${id})`
 }
@@ -363,6 +382,8 @@ function imageSvg(el: ImageElement, defs: Defs): string {
     // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
     body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
+  if (el.src && el.grain)
+    body += grainSvg(el.grain, defs.id(), { x: 0, y: 0, w: el.width, h: el.height })
   let border = ''
   if (el.borderWidth && el.borderColor && outline) {
     // along the shape, inside it: a stroke twice the border's width, clipped
@@ -596,7 +617,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${textFilter(defs, el)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -605,7 +626,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+  return `<g${textFilter(defs, el)}>${glyphs
     .map(
       (g) =>
         `<text transform="matrix(${g.matrix.join(' ')})" font-family="${escapeMarkup(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${escapeMarkup(g.style.color)}"${stroke}>${escapeMarkup(g.char)}</text>`,
@@ -670,7 +691,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         ),
     )
     .join('')
-  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>${images}`
+  return `${bg}<text xml:space="preserve" ${attrs}${textFilter(defs, el)}>${spans}</text>${images}`
 }
 
 /** a table: cell fills, each cell's text as a text box, then the borders on the grid */
@@ -800,8 +821,8 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
   else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
   else if (el.type === 'embed') body = embedPlaceholderSvg(el, undefined, true)
-  // a 3D model is its poster (docs/spec/scene3d-embed.md)
-  else if (el.type === 'model3d' && el.poster)
+  // a 3D model is its poster (scene3d-embed.md), a light field its still moment's (video.md, 14)
+  else if ((el.type === 'model3d' || el.type === 'lightfield') && el.poster)
     body = `<image href="${escapeMarkup(el.poster)}" width="${n(el.width)}" height="${n(el.height)}" preserveAspectRatio="none"/>`
   else if (el.type === 'form') body = formSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
@@ -809,7 +830,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   return `<g transform="${transform}"${opacity} data-el-id="${escapeMarkup(el.id)}">${body}</g>`
 }
 
-/** the page's background picture: stretched, or a pattern of tiles */
+/** the page's background picture: covering the page (fill), stretched, or a pattern of tiles */
 function backgroundImageSvg(
   defs: Defs,
   image: BackgroundImage | undefined,
@@ -819,8 +840,8 @@ function backgroundImageSvg(
   if (!image) return ''
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
   const href = escapeMarkup(image.src)
-  if (image.mode === 'stretch' || !image.tile)
-    return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none"${opacity}/>`
+  if (image.mode !== 'tile' || !image.tile)
+    return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="${aspect(image)}"${opacity}/>`
   const id = defs.id()
   const { width: tw, height: th } = image.tile
   defs.add(
@@ -838,7 +859,8 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
     `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
     backgroundImageSvg(defs, page.backgroundImage, w, h)
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
-  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
+  const grain = page.grain ? `\n${grainSvg(page.grain, defs.id(), { x: 0, y: 0, w, h })}` : ''
+  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n') + grain
   const style = opts.fonts?.length
     ? `<style>\n${embeddedFontCss(opts.fonts, fontDataUrl)}\n</style>\n`
     : ''

@@ -239,7 +239,7 @@ export default {
   tlPlay: 'Wiedergabe',
   tlPause: 'Pause',
   tlSpace: 'Leertaste',
-  tlWheel: 'Strg + Mausrad',
+  tlWheel: '⌘-Mausrad',
   tlLoop: 'Wiederholen',
   tlTime: '{seconds} s · Frame {frame}',
   tlDuration: 'Länge (s)',

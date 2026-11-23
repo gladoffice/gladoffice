@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Form field mutations through the document pipeline, plus a per-revision read cache. */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import {
   allFields,
   createField,
@@ -34,10 +35,10 @@ import {
 } from '@/engine/forms/scripts';
 import { rangeAlert } from '@/engine/forms/sandbox';
 import { getFormScriptRunner } from '@/engine/forms/scriptRunner';
-import i18next from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
 import { viewStore } from '@/app/stores/viewStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
@@ -141,9 +142,10 @@ const XFDF_FILTER = { name: 'XFDF', extensions: ['xfdf', 'xml'] };
 function alertText(text: string): string {
   const range = rangeAlert(text);
   if (!range) return text;
-  if (range.min !== null && range.max !== null) return i18next.t('forms.scripts.rangeBoth', range);
-  if (range.min !== null) return i18next.t('forms.scripts.rangeMin', range);
-  return i18next.t('forms.scripts.rangeMax', range);
+  if (range.min !== null && range.max !== null)
+    return t('forms.scripts.rangeBoth', { min: range.min, max: range.max });
+  if (range.min !== null) return t('forms.scripts.rangeMin', { min: range.min });
+  return t('forms.scripts.rangeMax', { max: range.max ?? '' });
 }
 
 function report(outcome: ScriptOutcome | null): void {
@@ -152,22 +154,23 @@ function report(outcome: ScriptOutcome | null): void {
   if (!outcome.accepted) {
     const lines = (outcome.rejection ?? []).map(alertText).filter(Boolean);
     ui.showError(
-      i18next.t('forms.scripts.invalidTitle'),
-      lines.join('\n') || i18next.t('forms.scripts.invalidValue'),
+      t('forms.scripts.invalidTitle'),
+      lines.join('\n') || t('forms.scripts.invalidValue'),
     );
     return;
   }
-  for (const text of outcome.alerts.slice(0, 3)) ui.toast('info', alertText(text));
+  // the alerts and the first error say so together, one per line (shell.md, One editor toast)
+  const lines = outcome.alerts.slice(0, 3).map(alertText).filter(Boolean);
   const [first] = outcome.errors;
   if (first)
-    ui.toast(
-      'error',
-      i18next.t('forms.scripts.error', {
+    lines.push(
+      t('forms.scripts.error', {
         field: first.field,
         message: first.message,
         count: outcome.errors.length,
       }),
     );
+  if (lines.length) showToast(lines.join('\n'), first ? 'error' : 'info');
 }
 
 /** Once per document: point out scripts that are not running yet. */
@@ -176,8 +179,7 @@ function hintAvailableScripts(): void {
   if (st.formScriptsHinted || !st.doc) return;
   documentStore.setState({ formScriptsHinted: true });
   try {
-    if (hasFormScripts(st.doc))
-      uiStore.getState().toast('info', i18next.t('forms.scripts.available'));
+    if (hasFormScripts(st.doc)) showToast(t('forms.scripts.available'), 'info');
   } catch {
     /* a hint is optional */
   }
@@ -185,9 +187,7 @@ function hintAvailableScripts(): void {
 
 /** Recalculate after a bulk change when the user enabled this document's scripts. */
 async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
-  return documentStore.getState().formScripts
-    ? runCalculations(doc, getFormScriptRunner())
-    : null;
+  return documentStore.getState().formScripts ? runCalculations(doc, getFormScriptRunner()) : null;
 }
 
 /** A rejected or stale field commit never adds a history entry. */
@@ -309,7 +309,7 @@ export const formActions = {
       (doc) => {
         // A tooltip edit rewrites the file, which would invalidate its signatures.
         if (patch.alternateName !== undefined && isSigned(doc))
-          throw new UserFacingError(i18next.t('forms.tooltipSigned'));
+          throw new UserFacingError(t('forms.tooltipSigned'));
         updateField(doc, pageIndex, index, patch);
       },
       guard,
@@ -490,7 +490,7 @@ export const formActions = {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });
-    if (ok) uiStore.getState().toast('success', i18next.t('forms.imported', { count: applied }));
+    if (ok) showToast(t('forms.imported', { count: applied }), 'success');
     report(outcome);
     return ok;
   },
@@ -523,7 +523,6 @@ documentStore.subscribe((state, prev) => {
       state.pageRevisions[sel.pageIndex] ?? 0,
     ).find((f) => f.name === sel.name);
     if (!found) formStore.getState().select(null);
-    else if (found.index !== sel.index)
-      formStore.getState().select({ ...sel, index: found.index });
+    else if (found.index !== sel.index) formStore.getState().select({ ...sel, index: found.index });
   }
 });

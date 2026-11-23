@@ -336,10 +336,10 @@ test('home is an immediately useful suite without accounts or external requests'
   await page.goto('/')
   await expect(
     page.getByRole('heading', {
-      name: 'Free office suite in your browser, no account, no tracking',
+      name: 'One free office to rule them all. No account, no tracking',
     }),
   ).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])
+  for (const name of ['New Doc', 'New Sheet', 'New presentation', 'New PDF', 'New Text', 'New Score'])
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Open or drop a file', exact: false }),
@@ -643,6 +643,31 @@ test("the preview's Uses row links to the gallery filtered by that use", async (
   await expect(preview).toHaveCount(0)
   // the gallery shows the use as its chosen filter
   await expect(page.locator('[data-filter-chip="use"]')).toContainText('Product and service launch')
+})
+
+// docs/spec/shell.md, Home › Templates › Preview page strip fits
+test('a preview with many pages keeps its facts inside the dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  // a video template with eleven scenes: its page strip is wider than the stage
+  await page.goto('/#/templates/video-how-a-wing-lifts-a-plane-g35205')
+  const preview = page.locator('.template-preview')
+  await expect(preview.locator('.template-preview-pages .page-thumb')).toHaveCount(11, {
+    timeout: 15_000,
+  })
+  const sizes = await preview.evaluate((dialog) => {
+    const strip = dialog.querySelector('.template-preview-pages')!
+    const facts = dialog.querySelector('.facts')!.getBoundingClientRect()
+    return {
+      dialog: [dialog.scrollWidth, dialog.clientWidth],
+      strip: [strip.scrollWidth, strip.clientWidth],
+      factsRight: facts.right,
+      dialogRight: dialog.getBoundingClientRect().right,
+    }
+  })
+  expect(sizes.dialog[0]).toBeLessThanOrEqual(sizes.dialog[1])
+  expect(sizes.factsRight).toBeLessThanOrEqual(sizes.dialogRight + 0.5)
+  // the strip scrolls inside the stage instead
+  expect(sizes.strip[0]).toBeGreaterThan(sizes.strip[1])
 })
 
 // docs/spec/shell.md, Home › Templates › Preview language

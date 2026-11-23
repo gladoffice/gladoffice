@@ -32,6 +32,7 @@
           void choose(ed, def.id)
         }}
         data-pe-flyout-tool={def.id}
+        data-command="image.tool.{def.id}"
         ><span class="gladoffice-menu-label"
           ><span class="gladoffice-menu-check" aria-hidden="true"
             >{def.id === ed.tool ? '✓' : ''}</span
@@ -59,6 +60,7 @@
           void newAdjustmentLayer(ed, adjustment.id)
         }}
         {...{ [`data-pe-adjustment-${adjustment.id}`]: '' }}
+        data-command="image.adjustment.{adjustment.id}"
         ><span class="gladoffice-menu-label">{ed.t(adjustment.name)}</span></button
       >
     {/each}

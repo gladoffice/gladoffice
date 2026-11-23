@@ -9,6 +9,15 @@ export const STILL = Symbol('artboard-media-still')
 export const provideStillMedia = () => setContext(STILL, true)
 export const mediaIsStill = (): boolean => getContext(STILL) === true
 
+export const SLOT_HINTS = Symbol('artboard-slot-hints')
+/**
+ * pages the user watches in the editor (the preview stage, Play full screen, the template
+ * preview's page): an empty slot keeps its icon and label there, as on the editing canvas;
+ * exports and thumbnails never set it (docs/spec/video.md, 11, Slots)
+ */
+export const provideSlotHints = () => setContext(SLOT_HINTS, true)
+export const slotHints = (): boolean => getContext(SLOT_HINTS) === true
+
 const SHOW = Symbol('artboard-media-show')
 /**
  * pages a presenter view's windows play: their clips play as in the show, without sound

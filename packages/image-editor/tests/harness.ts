@@ -112,8 +112,30 @@ export async function clickMenu(
   await fireEvent.click(button)
   if (button.getAttribute('aria-expanded') !== 'true') return
   await vi.waitFor(() => {
-    if (!$(`[data-pe-menu="${id}"] [data-command]`)) throw new Error(`the ${id} menu has no rows yet`)
+    const panel = $(`[data-pe-menu="${id}"]`)
+    if (!panel?.querySelector('[data-command]')) throw new Error(`the ${id} menu has no rows yet`)
+    // a submenu row draws once the menu bar's submenu code is there
+    if (panel.firstElementChild?.getAttribute('role') === 'separator') throw new Error(`the ${id} menu's first rows are not drawn yet`)
   })
+}
+
+/**
+ * points at a submenu row of the open Image menu (`id`: adjustments or image-rotation) and
+ * waits for its rows, up to 10 s like the other lazy-load waits (image-editor.md, Menus beside File;
+ * the submenu's code loads on first use)
+ */
+export async function openSubmenu($: (selector: string) => Element | null, id: 'adjustments' | 'image-rotation') {
+  const row = await vi.waitFor(() => {
+    const found = $(`[data-pe-${id}]`)
+    if (!found) throw new Error(`the ${id} row is not drawn yet`)
+    return found
+  }, { timeout: 10_000 })
+  // as a pointer moving onto it: over (another open submenu closes), then enter
+  await fireEvent.pointerOver(row)
+  await fireEvent.pointerEnter(row)
+  await vi.waitFor(() => {
+    if (!$('[data-menubar-submenu] [data-command]')) throw new Error(`the ${id} submenu has no rows yet`)
+  }, { timeout: 10_000 })
 }
 
 /** the element once it is there: a part that loads on first use (image-editor.md, Budgets) */

@@ -52,7 +52,7 @@
       "h2": "Co GladOffice zapisuje jako FLAC",
       "paragraphs": [
         "Aplikace Zvuk má vlastní kodér FLAC s pevnými a LPC prediktory a Riceovým kódováním. Zachovává všechny kanály až do osmi i vzorkovací frekvenci souboru a zapisuje 16 nebo 24 bitů. Dekódováním souboru získáte každý vzorek zpět.",
-        "Zapisuje 24 bitů, pokud zvuk pocházel z 24bitového nebo 32bitového WAV či WAV s plovoucí desetinnou čárkou, jinak 16 bitů. Jediným blokem metadat je `STREAMINFO` s kontrolním součtem MD5; neobsahuje tagy ani obrázek obalu."
+        "Uložit zachová bitovou hloubku otevřeného souboru (16 nebo 24 bitů) podle jeho hlavičky. Uložit jako nabízí **Zvuk FLAC, 16 bitů** a **Zvuk FLAC, 24 bitů**, původní hloubku na prvním místě. Jediným blokem metadat je `STREAMINFO` s kontrolním součtem MD5. Tagy ani obrázek obalu alba se nezapisují."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Zůstane 24bitový FLAC v GladOffice 24bitový?",
-      "a": "Při použití Uložit ne. Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže aplikace Zvuk ukládá FLAC s 16 bity. Pro zachování 24 bitů zvolte Soubor › Uložit jako… a **Zvuk WAV, 24 bitů**."
+      "a": "Ano. Aplikace Zvuk čte bitovou hloubku z hlavičky FLAC, protože ji dekodér prohlížeče nesděluje. Uložit znovu zapíše 24 bitů. 16bitový FLAC zůstane 16bitový, pokud v nabídce Uložit jako nezvolíte **Zvuk FLAC, 24 bitů**."
     },
     {
       "q": "Zachovají se tagy a obrázek obalu?",

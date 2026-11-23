@@ -7,7 +7,7 @@
  */
 
 /** which group of options a batchable dialog export takes (`ConversionTarget.options`) */
-export type ExportOptionGroup = 'video' | 'gif' | 'images' | 'epub'
+export type ExportOptionGroup = 'video' | 'gif' | 'images' | 'epub' | 'pdf'
 
 /** a video's encoder quality, the media library's presets */
 export type VideoQuality = 'medium' | 'high' | 'very-high'
@@ -27,6 +27,8 @@ export interface ExportSettings {
   scale?: number
   /** EPUB: write a table of contents from the headings */
   toc?: boolean
+  /** a document's PDF: bookmarks (the PDF's outline) from the headings */
+  bookmarks?: boolean
 }
 
 /** the choices and start values of each group: the batch's defaults and the editors' */
@@ -46,6 +48,9 @@ export const EXPORT_OPTIONS = {
   },
   epub: {
     toc: { start: true },
+  },
+  pdf: {
+    bookmarks: { start: true },
   },
 } as const
 

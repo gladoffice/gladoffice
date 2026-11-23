@@ -6,7 +6,7 @@
  * (`music render`). Built-in sounds need nothing.
  */
 import { readFileSync, statSync } from 'node:fs'
-import { basename, extname, isAbsolute, resolve } from 'node:path'
+import { basename, extname, isAbsolute, join, resolve } from 'node:path'
 import { isWav, readWav } from '@gladoffice/audio-core/wav'
 import { audioRequests } from '@gladoffice/artboard/agent/video-ops'
 import type { ResolvedAudio } from '@gladoffice/artboard/agent/op-common'
@@ -99,19 +99,39 @@ export async function readAudioSources(
   return out
 }
 
+/** where a template's sound file is: its library's pictures folder (`LoadedTemplate`) */
+type SoundFiles = { assetDir: string; checkAsset?: (path: string) => void }
+
+/** a template's sound file, `asset:<file>.mp3` (template-semantics.md, Sound file), as a data URL */
+async function readSoundFile(src: string, { assetDir, checkAsset }: SoundFiles): Promise<string> {
+  const name = src.slice('asset:'.length)
+  if (!src.startsWith('asset:') || !/^[a-z0-9][a-z0-9-]*\.mp3$/.test(name))
+    throw new Error(`not a template sound file: ${src}`)
+  const path = join(assetDir, name)
+  checkAsset?.(path)
+  return `data:audio/mpeg;base64,${readFileSync(path).toString('base64')}`
+}
+
 /**
  * A video template's library music (docs/spec/video.md, 1, Templates with sound and
- * captions) rendered as `addAudioClip` renders a piece and added to `doc`'s audio; the
- * pieces that could not be rendered are named.
+ * captions) rendered as `addAudioClip` renders a piece, and its sound file read from
+ * `files`, added to `doc`'s audio; the pieces and files that could not be had are named.
  */
 export async function addTemplateMusic(
   doc: ArtboardDocument,
   music: readonly AudioClip[],
   env: NodeJS.ProcessEnv,
+  files: SoundFiles,
 ): Promise<string[]> {
   if (!music.length) return []
-  const { clips } = await renderTemplateMusic(music, (id) => readPiece(id, env))
+  const { clips } = await renderTemplateMusic(
+    music,
+    (id) => readPiece(id, env),
+    (src) => readSoundFile(src, files),
+  )
   if (clips.length) doc.audio = [...(doc.audio ?? []), ...clips]
   const rendered = new Set(clips.map((c) => c.id))
-  return music.filter((c) => !rendered.has(c.id)).map((c) => c.piece!)
+  return music
+    .filter((c) => !rendered.has(c.id))
+    .map((c) => c.piece || c.src.replace(/^asset:/, ''))
 }

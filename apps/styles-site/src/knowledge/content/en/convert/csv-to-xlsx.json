@@ -33,35 +33,25 @@
     {
       "title": "Save the workbook",
       "text": "Pick where to save. The tab reopens on the new `.xlsx`, and later saves go there.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "kept": [
     {
       "text": "Every row up to 1,048,576 and every column up to 16,384, as in Excel.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
       "text": "Codes with leading zeros (`007`), values with a `+` sign and integers longer than 15 digits, which stay text instead of becoming numbers.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
     },
     {
       "text": "Plain numbers, including decimals and exponents such as `1.5e3`, which become numbers you can calculate with.",
-      "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
-      ]
+      "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     },
     {
       "text": "Text in Chinese, Japanese, Korean and Western European legacy character sets, read into Unicode.",
-      "src": [
-        "packages/platform/src/text.ts LegacyEncodingName"
-      ]
+      "src": ["packages/platform/src/text.ts LegacyEncodingName"]
     },
     {
       "text": "Quoted fields with commas or line breaks inside them.",
@@ -81,15 +71,11 @@
     },
     {
       "text": "Rows past 1,048,576 and columns past 16,384 are not opened; the app says so when it opens the file.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
       "text": "Number formats in other locales, such as `1.234,5`, stay text.",
-      "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
-      ]
+      "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     }
   ],
   "sections": [
@@ -109,15 +95,22 @@
     {
       "q": "How large a CSV can I convert?",
       "a": "Up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome, and it saved and reopened.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
       "q": "Can I add a CSV to an existing workbook instead?",
       "a": "Yes. In the workbook, select a cell and choose Data › From Text/CSV. It imports up to 50,000 cells at the selection.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appFromTextCsv appFromTextCsvTitle appCsvTooLarge"
+      ]
+    },
+    {
+      "q": "What if two character sets fit my file equally well?",
+      "a": "Then your interface language decides: Japanese prefers Shift_JIS, Simplified Chinese GBK, Traditional Chinese Big5 and Korean EUC-KR. It never overrides a byte-order mark, valid UTF-8 or a character set that fits better.",
+      "src": [
+        "docs/spec/editors/spreadsheet.md › Formats and output › Large CSVs (charset ties follow the UI language)",
+        "packages/platform/src/text.ts LEGACY_ENCODING_BY_LANG",
+        "e2e/web/sheets-formats.spec.ts CSV charset ties follow the UI language when opening a file"
       ]
     }
   ],

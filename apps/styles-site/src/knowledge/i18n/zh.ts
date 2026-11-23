@@ -98,7 +98,7 @@ export default {
   notFoundApp: '打开GladOffice',
   cat_document: '文档',
   cat_spreadsheet: '电子表格',
-  cat_presentation: '幻灯片',
+  cat_presentation: '演示文稿',
   cat_pdf: 'PDF',
   cat_picture: '图片',
   cat_vector: '矢量与设计',

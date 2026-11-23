@@ -235,7 +235,7 @@ export default {
   tlPlay: 'Odtwórz',
   tlPause: 'Wstrzymaj',
   tlSpace: 'Spacja',
-  tlWheel: 'Ctrl + kółko myszy',
+  tlWheel: '⌘-kółko myszy',
   tlLoop: 'Zapętlenie',
   tlTime: '{seconds} s · klatka {frame}',
   tlDuration: 'Długość (s)',

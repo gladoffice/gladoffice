@@ -87,8 +87,18 @@
       "files": [
         "packages/image-editor/src/editor/StatusBar.svelte"
       ],
-      "pattern": "title=\\{`\\$\\{ed\\.t\\('(\\w+)'\\)",
+      "pattern": "(?:title=\\{`\\$\\{|<ShortcutsButton label=\\{)ed\\.t\\('(\\w+)'\\)",
       "prefix": "status."
+    },
+    {
+      "id": "zoom-group",
+      "files": [
+        "packages/image-editor/src/editor/ZoomBar.svelte"
+      ],
+      "pattern": "^    (\\w+): ed\\.t\\('\\w+'\\),$",
+      "flags": "m",
+      "prefix": "zoom.",
+      "min": 6
     },
     {
       "id": "tool-rail",
@@ -103,7 +113,7 @@
       "files": [
         "packages/image-editor/src/editor/ToolOptions.svelte"
       ],
-      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\} aria-label",
+      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\}\\s+aria-label",
       "prefix": "options.transform."
     },
     {
@@ -1218,7 +1228,18 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out",
+        "packages/image-editor/tests/view-tools.test.ts › the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.fitWidth",
+      "label": "fitWidth",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %"
       ],
       "status": "covered"
     },
@@ -1229,7 +1250,8 @@
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
         "e2e/web/image-editor.spec.ts › keys switch tools, colours and zoom",
-        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out",
+        "packages/image-editor/tests/view-tools.test.ts › the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %"
       ],
       "status": "covered"
     },
@@ -1239,7 +1261,8 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out",
+        "packages/image-editor/tests/view-tools.test.ts › the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %"
       ],
       "status": "covered"
     },
@@ -1249,7 +1272,8 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out",
+        "packages/image-editor/tests/view-tools.test.ts › the zoom keys work by key code, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %"
       ],
       "status": "covered"
     },
@@ -1520,7 +1544,8 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
-        "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step"
+        "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step",
+        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognize text…"
       ],
       "status": "covered"
     },
@@ -1925,42 +1950,68 @@
       "manual": true
     },
     {
-      "id": "status.zoomOut",
+      "id": "zoom.zoomOut",
       "label": "zoomOut",
       "surface": "status-bar",
-      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
     },
     {
-      "id": "status.actualSize",
-      "label": "actualSize",
+      "id": "zoom.zoom",
+      "label": "zoom",
       "surface": "status-bar",
-      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the percentage sets 100 %"
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height"
       ],
       "status": "covered"
     },
     {
-      "id": "status.zoomIn",
+      "id": "zoom.zoomIn",
       "label": "zoomIn",
       "surface": "status-bar",
-      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
     },
     {
-      "id": "status.fit",
-      "label": "fit",
+      "id": "zoom.zoomLevel",
+      "label": "zoomLevel",
       "surface": "status-bar",
-      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the percentage takes a typed zoom within 10–3200 %"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "zoom.fitWidth",
+      "label": "fitWidth",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window",
+        "packages/image-editor/tests/status-bar.test.ts › fit width fills the width and starts a tall picture at its top"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "zoom.fitPage",
+      "label": "fitPage",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
     },
@@ -1970,6 +2021,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/StatusBar.svelte",
       "tests": [
+        "packages/ui/tests/shortcuts.test.ts › the shortcuts button names the list and its key",
         "packages/image-editor/tests/keys.test.ts › the shortcuts list shows every key of the key table"
       ],
       "status": "covered"
@@ -3053,7 +3105,9 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
-        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture",
+        "packages/image-editor/tests/agent-ops.test.ts › rotate takes any angle as Image › Rotate by angle… does, and a multiple of 90° losslessly",
+        "packages/image-editor/tests/agent-ops.test.ts › rotate is rejected without direction or angle, or with both"
       ],
       "status": "covered"
     },

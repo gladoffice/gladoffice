@@ -38,7 +38,10 @@
 - `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
+- The guide topic `video-recipes` (`guide design video-recipes`, MCP `guide("design", "video-recipes")`, the resource `gladoffice://guide/design/video-recipes`): the video recipes with numbers and the light field section, split from `video-motion`, which keeps the core rules.
+- Design ops on a video: `addLightField`, `setLightField` and `keyLightField` (the light field element: glowing strands, dust and glows in 3D, keyframed); the `video-motion` guide's Light fields section.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
+- Image `rotate` takes `angle` (degrees, -359.9 to 359.9, clockwise; the canvas grows to the turned picture, new corners transparent) beside `direction`, which is no longer required: give one of the two.
 - The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.
 
 - `music search --tag` (MCP `music_library_search.tag`, also on the live tool): filter the music library by its tags (game-battle, wedding, christmas…); search words match tags too.
@@ -49,25 +52,27 @@
 - Image ops for the picture editor's new tools: retouch (`spotHeal`, `healingBrush`, `cloneStamp`, `tone` for dodge and burn, `focusBrush` for the blur and sharpen brushes), `layerStyle`, the adjustments `channelMixer`, `hslRanges`, `photoFilter`, `selectiveColor` and `temperatureTint`, and the filters `emboss`, `findEdges`, `highPass`, `median` and `motionBlur`.
 - The warning codes `csv_truncated` (a CSV larger than a sheet), `pictures_not_converted` (a design export) and `scaled_down` (a picture over 4096 px) are listed in the contract, as the commands already gave them; svg `breakPath`/`joinPath` anchors say they are 0-based.
 
+- `merge` mail merge: `data` (CLI `--data`) takes an array of records (one document of a section per record for .docx, or `--split` / MCP `split` for a file per record; a docx table row naming an array field repeats per entry).
+- Design ops `setGrain` (film grain or halftone on a picture or a page) and `setSiteSettings` (a website's title, description, share picture, favicon and language); `setEffects` `glow` takes an `opacity`.
+- Sheets ops without the app: `group_rows`, `group_cols`, `subtotal` and `text_to_columns` run headless with their fields (`sheet`, `range`, …); `add_conditional_format` rules take icon sets and colour-scale / data-bar thresholds; `edit_chart` takes `valueAxis`, `seriesAxis` and `trendlines`.
+- `design check` reports each video and audio clip (`media_clip`: its length, size, sound and bytes, and that its frames and sound are not checked; `media_size` over the 50 MB media budget), and `design apply` makes a video file added with `addElement` a video element with its length, as `updateElement` does.
+- `render --transitions` (MCP `render.transitions`): with `--time`, `--every` or `--around` on a video's clock, a frame inside a scene's transition draws it as the preview does (default: each scene at rest). `render` draws a video clip's own frame at that moment instead of its poster.
+
+- Film sound (sound tools, 2026-11-21): `audio_apply` `insertSynth` places a synthesized sound by seconds (recipes `tone`, `noise`, `pluck`, `bell`, `impact`, `tick`; seeded and deterministic), and `insertSound` and `insertSynth` share `align` (onset, peak, end), `gainDb`, `pan`, `vary`, `seed`, `reverbSend` and `mode` (insert, overlay); `guide audio sound` lists the recipes and every built-in sound's length, peak offset and band. New audio ops `gate` (digital silence over a range of the mix) and `setLength`; `loudnessMatch` takes `truePeakCeilingDb`; `audio apply --quiet` (MCP `quiet`) gives counts instead of records; a batch that lengthens the sound warns `lengthened`.
+- `music conform` (MCP `music_conform`): a bar plan from a film's anchors (eighth-note bars grouped 2+3, a ritardando and a rest bar before an off-grid stop) and the `music_apply` ops that write it; `music read --timeline` (MCP `timeline`) gives each played bar's start second; `set_section_mix` takes `cutTails`; `set_bar_notes` takes MIDI numbers; `music apply --quiet` (MCP `quiet`).
+
+- Design op `cursorPath` (video): a pointer picture moved like a hand through `stops` (`x`, `y`, `at`, `move`, `hold`, `click`, `appear`, `bend`), with `tip`, `camera`, `seed`, `bend`, `overshoot`, `settle`, `fade`, `press`, `hideAfter`, `counter` and `tremor`; it writes Custom motion steps and returns `clicks`.
+
+- The design animation effect `text-stream` (text boxes): an AI answer streaming in uneven bursts with a blur-in and a head dot (`params.color`, `size`, `pause`).
+- The design animation effect `chart-focus` (charts; `chart-grow` is now listed among `addAnimation` and `setAnimation` effects too): a pointer tour that keeps the pointed category full and dims the rest, with an optional series focus, one sliding band and a line re-targeted to another series (guide animation).
+- Keyframes (`keyframes` effect, `params.kf`): colour fields `fillColor`, `strokeColor` and `stopColors`, and `params.link` (a value read from another element's step with a ratio and an offset; guide design keyframes).
+- Design picture `mode` `fill` (`setBackground`, `setImageFill`, `setSiteSettings` pictures): scaled from the centre to cover the page or shape, the overflow cropped.
+
 ### Changed
 
+- Design `setBackground` and `setImageFill` without a picture `mode` now fill the page or shape (`fill`), as Format Background and the shape's Image or texture menu do for a new picture; they stretched before.
+- `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
 - The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.
-
-### Deprecated
-
-- CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
-
-### Fixed
-
-- A dry run's `retry.note` no longer says the other ops were written.
-- `create_pptx` no longer suggests a `mode` it does not have; executor prose ("Nothing was applied (atomic) …") no longer reaches messages.
-- `pdf_read` on a file that is not a PDF names the MCP read tools.
-- Public help, tool descriptions, guides and errors no longer name repository paths, internal packages or build steps (a missing library is "not in this installation"), and no longer call batches atomic (they are strict by default, or best-effort). The README's tool-count claim is corrected.
-- HTTP mode: `merge`, `svg_create`, `music_create` and `music_library_open` get a default `out` like the other creating tools; `music_render` and `audio_render` default to a file with the format's extension. URLs are fetched for every file parameter (`convert.files`, `spec_file`, `outline_file`, `template`, `brief`), not only `file`, `from`, `outline` and `ops`.
-- Named styles work in the npm package: it carries the English style prompts and briefs, so `style_prompt`, `design create --style` and `guide style` no longer need a checkout; a missing style says so without naming internal folders.
-- `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
-- MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.
-- `music harmonize --track <id>` (MCP `music_harmonize.track`) is read again: a flag is boolean only in the command that declares it, so docs' bare `--track` no longer swallows it.
-- The skill's error table lists every error code with its exit code, and it no longer says that PDF output of Word and Excel needs the app (it needs a local Chrome, Chromium or Edge).
-- The guide no longer reads the word "in" as inches in a field's description (`transpose.steps` printed `n(-28..28 in)`).
+- `merge`'s usage line gains `--split`, and MCP `merge.data` is an object or an array of records (was an object only); an object still works as before.
+- `group_rows`, `group_cols`, `subtotal` and `text_to_columns` list their fields now that they run without the app (they needed the app before, so no CLI call changes); the `add_conditional_format` rule and `setEffects` `glow` schemas only gained choices and an optional field.

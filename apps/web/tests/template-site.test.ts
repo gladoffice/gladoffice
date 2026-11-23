@@ -16,6 +16,7 @@ import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowSiteFetch,
   allowTemplateImages,
+  hasMotionPreviews,
   templateSiteBase,
   writeTemplateFiles,
   writeTemplateSite,
@@ -183,6 +184,16 @@ describe('template site build', () => {
     expect(() =>
       allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/'),
     ).toThrow()
+  })
+
+  it('lets the main site play media from the template origin only', () => {
+    const csp = "default-src 'self'; img-src 'self' data:; media-src 'self' data: blob:"
+    expect(allowTemplateImages(csp, 'https://tmpl0.gladoffice.com/', 'media-src')).toBe(
+      "default-src 'self'; img-src 'self' data:; media-src 'self' data: blob: https://tmpl0.gladoffice.com",
+    )
+    expect(() =>
+      allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/', 'media-src'),
+    ).toThrow(/media-src/)
   })
 
   // security review 2026-11-13: connect-src lists every site the app fetches from, so it
@@ -366,6 +377,34 @@ describe('template site build', () => {
     const site = join(root, 'dist-tmpl')
     expect(writeTemplateSite(pkg, site)).toBe(TEMPLATE_SHARDS + 3)
     expect(readdirSync(join(site, 'img', 'thumb'))).toEqual(['sea.webp'])
+  })
+
+  // architecture.md, Templates, Motion previews
+  it('copies the motion previews beside the template files when there are any', () => {
+    const root = tempDir('gladoffice-template-site-')
+    const pkg = join(root, 'templates')
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/motion'])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.webp'), 'p')
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.mp4'), 'c')
+    // with a picture site too: the previews stay with the template files
+    const site = join(root, 'dist-tmpl')
+    expect(writeTemplateSite(pkg, site, { pictures: false })).toBe(TEMPLATE_SHARDS + 3)
+    expect(readdirSync(join(site, 'motion')).sort()).toEqual(['video-a.mp4', 'video-a.webp'])
+    const own = join(root, 'dist', 'templates')
+    expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(TEMPLATE_SHARDS + 2)
+    expect(readFileSync(join(own, 'motion', 'video-a.mp4'), 'utf8')).toBe('c')
+    // a checkout without them (the pack not fetched or not published): no folder, no error
+    rmSync(join(pkg, 'assets', 'motion'), { recursive: true })
+    expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(TEMPLATE_SHARDS)
+    expect(readdirSync(own)).not.toContain('motion')
+    // the build asks for posters only when the checkout has them
+    expect(hasMotionPreviews(pkg)).toBe(false)
+    mkdirSync(join(pkg, 'assets', 'motion'))
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.mp4'), 'c')
+    expect(hasMotionPreviews(pkg)).toBe(false)
+    writeFileSync(join(pkg, 'assets', 'motion', 'video-a.webp'), 'p')
+    expect(hasMotionPreviews(pkg)).toBe(true)
   })
 
   it('writes the template files without pictures when a picture site serves them', () => {

@@ -296,8 +296,10 @@ describe.skipIf(!full)('the built style site', () => {
         const html = read(file)
         expect(html, file).toContain('<header class="shell-bar">')
         expect(html, file).toContain('id="theme-button"')
-        expect(html, file).toContain('id="about-button"')
-        expect(html, file).toContain('<dialog id="about-dialog"')
+        // Download & storage into the app; no Information menu or About dialog (shell.md, Header)
+        expect(html, file).toContain('id="download-button" href="/#/install"')
+        expect(html, file).not.toContain('id="info-button"')
+        expect(html, file).not.toContain('about-dialog')
         expect(html, file).toContain('id="site-external-link-hint"')
         const nav = /<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!
         const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*?(aria-current="page")?>/g)]
@@ -305,10 +307,11 @@ describe.skipIf(!full)('the built style site', () => {
           links.map((m) => m[1]),
           file,
         ).toEqual([
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
           `/styles/${lang === 'en' ? '' : `${lang}/`}`,
+          `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
           '/',
         ])
         expect(

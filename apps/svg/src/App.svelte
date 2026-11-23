@@ -5,7 +5,6 @@
   import PanelErrorBoundary from './components/PanelErrorBoundary/PanelErrorBoundary.svelte'
   import SidePanel from './components/SidePanel/SidePanel.svelte'
   import Timeline from './components/Timeline/Timeline.svelte'
-  import Toasts from './components/Toasts/Toasts.svelte'
   import Toolbar from './components/Toolbar/Toolbar.svelte'
   import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.svelte'
   import { usePlayback } from './hooks/usePlayback.svelte'
@@ -45,5 +44,4 @@
       <Timeline />
     </PanelErrorBoundary>
   {/if}
-  <Toasts />
 </div>

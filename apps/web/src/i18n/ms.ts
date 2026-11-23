@@ -14,11 +14,17 @@ export default {
   aiSettings: 'Tetapan AI',
   aiSettingsTip: 'AI dengan kunci API anda sendiri',
   github: 'GladOffice di GitHub',
+  info: 'Maklumat',
+  downloadStorage: 'Muat turun dan storan',
+  settings: 'Tetapan',
+  settingsLoadFailed: 'Tetapan tidak dapat dimuatkan: {error}',
+  menu: 'Menu',
   home: 'Laman utama',
-  pageTitle: 'GladOffice: Office percuma dalam pelayar anda, AI pilihan',
-  slogan: 'Office percuma dalam pelayar anda, tanpa akaun, tanpa penjejakan',
+  pageTitle: 'GladOffice: Set perisian pejabat percuma dalam talian dan luar talian + AI',
+  slogan:
+    'Satu set perisian pejabat percuma untuk menguasai semuanya. Tanpa akaun, tanpa penjejakan',
   sloganNote:
-    'Sumber terbuka, sepenuhnya statik dan setempat. AI pilihan dengan kunci API anda sendiri, atau melalui MCP dengan langganan Claude, Codex atau AI lain',
+    'Set perisian pejabat sumber terbuka untuk pelayar dan desktop, sepenuhnya statik dan berjalan secara setempat. AI tersedia sebagai pilihan: gunakan kunci API anda sendiri atau sambungkan langganan Claude, Codex atau perkhidmatan AI lain melalui MCP',
   openFile: 'Buka fail',
   openOrDropFile: 'Buka atau lepaskan fail',
   hiddenHomeItems: 'Item tersembunyi',
@@ -130,6 +136,8 @@ export default {
   convertQualityVeryHigh: 'Sangat tinggi',
   convertScale: 'Skala',
   convertToc: 'Isi kandungan',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Penanda buku daripada tajuk',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Format apa yang disokong?',
   convertMapMore: 'Lebih banyak kategori',
@@ -324,8 +332,8 @@ export default {
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; pasang aplikasi untuk mengekalkannya.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
-  updateReady: 'Kemas kini GladOffice sudah sedia.',
-  newVersionReload: 'Versi baharu tersedia. Muat semula untuk meneruskan.',
+  updateReady: 'Versi baharu GladOffice tersedia. Muat semula untuk menggunakannya.',
+  newVersionReload: 'Versi baharu GladOffice tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',
   reloadConfirm:
     'Sesetengah fail mempunyai perubahan yang belum disimpan. Simpan kerja anda sebelum memuat semula. Muat semula juga?',
@@ -453,29 +461,18 @@ export default {
   searchTemplates: 'Cari templat',
   templateNotFound:
     'Pautan ini tidak menuju ke mana-mana templat. Templat mungkin telah dialih keluar.',
-  aboutGladOffice: 'Perihal GladOffice',
   minimizeWindow: 'Minimumkan',
   maximizeWindow: 'Maksimumkan',
   restoreWindow: 'Pulihkan ke bawah',
   closeWindow: 'Tutup',
   versionLabel: 'Versi {version}',
-  aboutText:
-    'Suite pejabat percuma yang berjalan dalam pelayar anda. Fail anda kekal pada peranti anda.',
-  licenseLink: 'Lesen',
-  thirdPartyNotices: 'Notis pihak ketiga',
-  sourceCode: 'Kod sumber',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Maklumat lanjut tentang GladOffice',
   privacyLink: 'Privasi',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
   footerKnowledge: 'Panduan',
   opensInNewTab: 'dibuka dalam tab baharu',
-  offlineFiles:
-    'Fail luar talian untuk format lama, pengecaman teks dan pengalihan keluar latar belakang: {size}',
-  removeOfflineFiles: 'Alih keluar',
   installTitle: 'Pasang GladOffice',
   installIntro:
     'Pasang GladOffice untuk membukanya daripada Dock, menu Mula atau Skrin Utama dalam tetingkap tersendiri.',
@@ -513,6 +510,11 @@ export default {
   installSwitchLight: 'Tukar kepada versi ringan',
   installStorage: 'Storan',
   installStorageUsed: 'Digunakan kira-kira {size}',
+  installStorageApp: 'Aplikasi dan alat penyuntingan',
+  installStorageContent: 'Templat, imej dan fon',
+  installStorageTools:
+    'Fail alat (format lama, OCR, alih keluar latar belakang, isian AI, teks ke pertuturan)',
+  installStoragePart: '{name}: kira-kira {size}',
   installClearOffline: 'Kosongkan muat turun luar talian',
   installClearOfflineWithSize: 'Kosongkan muat turun luar talian (kira-kira {size})',
   installClearedOffline:
@@ -520,6 +522,10 @@ export default {
   installClearedOfflineLight:
     'Kira-kira {size} dibebaskan. Ditukar kepada Aplikasi web · ringan; pilih versi penuh sekali lagi untuk memastikan semua ciri tersedia di luar talian.',
   installClearAll: 'Kosongkan semua data…',
+  installClearOfflineNote:
+    'Semua muat turun untuk kegunaan luar talian dipadamkan dan akan dimuat turun semula apabila digunakan lagi. Dokumen, tetapan dan kunci API untuk AI dikekalkan.',
+  installClearAllNote:
+    'Tindakan ini turut memadamkan tetapan, senarai fail terkini, kunci API untuk AI dan salinan pemulihan dokumen yang belum disimpan. Fail yang disimpan pada komputer tidak terjejas.',
   installClearAllTitle: 'Kosongkan semua data GladOffice pada peranti ini?',
   installClearAllSettings: 'Tetapan: tema, bahasa, susun atur Laman Utama dan pilihan lain',
   installClearAllRecent: 'Senarai fail terkini',
@@ -546,7 +552,7 @@ export default {
   installHintAction: 'Cara memasang',
   installHintDismiss: 'Sembunyikan petua ini',
   installLoadFailed: 'Panduan pemasangan tidak dapat dimuatkan: {error}',
-  appUpdatesTitle: 'Kemas kini dan storan',
+  appUpdatesStorage: 'Kemas kini dan storan',
   appUpdatesCheck: 'Semak kemas kini',
   appUpdatesChecking: 'Menyemak kemas kini…',
   appUpdatesCurrent: 'GladOffice sudah dikemas kini.',
@@ -652,6 +658,10 @@ export default {
   svgAssetsStyleMonoLine: 'Garisan seragam',
   svgAssetsStyleRoundedCartoon: 'Kartun bulat',
   svgAssetsStyleShadedGame: 'Seni permainan berlorek',
+  svgAssetsStyleHumaaans: 'Humaaans',
+  svgAssetsStyleOpenPeeps: 'Open Peeps',
+  svgAssetsStyleKenneyToon: 'Kenney Toon',
+  svgAssetsStyleKenneyShape: 'Kenney Shape',
   svgAssetsStylePixel: 'Seni piksel',
   svgAssetsCategoryPeople: 'Orang',
   svgAssetsCategoryAnimals: 'Haiwan',

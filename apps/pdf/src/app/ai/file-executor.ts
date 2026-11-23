@@ -3,14 +3,14 @@
  * Whole-file operations: bookmarks, metadata removal, compression and text recognition
  * (docs/spec/pdf-agent.md).
  */
-import i18n from 'i18next';
+import { lang } from '@/app/i18n.svelte';
 import { convertActions } from '@/app/convert/convertActions';
 import { compressPdf } from '@/app/document/compress-action';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
-import { OCR_LANGUAGES } from '@/engine/ocr/languages';
+import { PDF_OCR_CODES } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 
@@ -171,7 +171,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
         languages: {
           type: 'array',
-          items: { type: 'string', enum: OCR_LANGUAGES.map((language) => language.code) },
+          items: { type: 'string', enum: [...PDF_OCR_CODES] },
           minItems: 1,
           maxItems: 3,
           uniqueItems: true,
@@ -193,7 +193,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       // the OCR language map loads on use, like the recognizer
       const langs =
         (input.languages as string[] | undefined) ??
-        (await import('@gladoffice/i18n/ocr-languages')).ocrLanguagesFor(i18n.language || 'en');
+        (await import('@gladoffice/i18n/ocr-languages')).ocrLanguagesFor(lang() || 'en');
       const result = await convertActions.ocr({
         langs,
         pages,

@@ -268,7 +268,7 @@ export function generateWebNotices({
   // dist/fonts/ folder written after the notices; docs/spec/architecture.md, Fonts site)
   fonts,
   // Remove Background's runtime and model, written into cutout/ after the notices
-  // (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use)
+  // (apps/web/config/heavy-files.ts; docs/spec/architecture.md, Heavy files on use)
   cutout = false,
   // speech's model, voices and G2P data, written into tts/ after the notices when the build
   // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6)
@@ -319,6 +319,13 @@ export function generateWebNotices({
       'https://github.com/xuebinqin/U-2-Net',
       textsAt(assets),
       'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
+    )
+    add(
+      'Model: MI-GAN 512 (Places2), fp16 (picture editor AI fill)',
+      'MIT (code and weights)',
+      'https://github.com/Picsart-AI-Research/MI-GAN',
+      textsAt(join(assets, 'inpaint')),
+      'MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.',
     )
   }
 

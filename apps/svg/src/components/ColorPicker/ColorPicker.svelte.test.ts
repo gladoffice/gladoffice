@@ -191,3 +191,16 @@ describe('the colour picker', () => {
     expect(changes).toHaveLength(count)
   })
 })
+
+describe('loading', () => {
+  it('the colour controls load on the first opening', async () => {
+    const { view, trigger } = setup()
+    // nothing of the square, bars or hex field before the popover opens
+    expect(view.queryByRole('slider')).toBeNull()
+    trigger.click()
+    flushSync()
+    // the first import compiles the chunk: give it time on a loaded machine
+    expect(await view.findByRole('slider', { name: 'Hue' }, { timeout: 15_000 })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Hex' })).toBeTruthy()
+  })
+})

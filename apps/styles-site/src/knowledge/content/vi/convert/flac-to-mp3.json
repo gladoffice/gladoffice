@@ -1,6 +1,6 @@
 {
   "title": "Đổi FLAC sang MP3 miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi FLAC không mất dữ liệu sang MP3 stereo 192 kbit/s trên thiết bị. Miễn phí, không tải lên. Xử lý tần số cao, thẻ thông tin và bìa.",
+  "description": "Chuyển FLAC không mất dữ liệu thành MP3 ở 96–320 kbit/s tại máy. Miễn phí, không tải lên. Xem ảnh hưởng đến tần số lấy mẫu cao, thẻ siêu dữ liệu và ảnh bìa.",
   "h1": "Đổi FLAC sang MP3",
   "lead": "Tạo bản sao nhỏ của FLAC không mất dữ liệu cho điện thoại, xe hoặc trình phát không nhận FLAC.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu dưới dạng MP3",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp. Trong hộp thoại **Lưu thành MP3**, chọn **Tốc độ bit** từ 96 đến 320 kbit/s (mặc định 192) rồi bấm **Lưu**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 mất dữ liệu ở tốc độ cố định 192 kbit/s. FLAC vẫn không mất dữ liệu."
+      "text": "MP3 được mã hóa có mất dữ liệu ở tốc độ bit cố định bạn chọn. Tệp FLAC gốc vẫn không mất dữ liệu."
     },
     {
       "text": "FLAC độ phân giải cao 88.2, 96 hoặc 192 kHz được lấy mẫu lại thành 48 kHz."

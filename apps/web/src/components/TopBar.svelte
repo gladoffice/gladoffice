@@ -5,9 +5,11 @@
   import { githubMark, icon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
+  import InfoMenu from './InfoMenu.svelte'
+  import BarMenu from './BarMenu.svelte'
   import BrandText from './BrandText.svelte'
   import { brandText } from '../wordmark'
-  // the brand, AI settings and About are links to their routes: the app handles only a
+  // the brand, AI settings and Download are links to their routes: the app handles only a
   // plain primary click, a Ctrl, ⌘ or middle click opens the route in a new tab
   import { plainClick } from '@gladoffice/ui/plain-click'
 
@@ -25,21 +27,33 @@
     homeHref,
     homeFileHref,
     aiHref,
-    aboutHref,
-    aboutFileHref,
+    installHref,
+    installFileHref,
+    settingsHref,
+    info,
     homeActive,
     onHome,
     onLanguage,
     onTheme,
     onAiSettings,
-    onAbout,
+    onInstall,
+    onSettings,
+    afterTabs,
     tabs,
+    menuItems,
     status,
     agent,
     dragRegion = false,
     windowControls,
     strip = $bindable(),
   }: TopBarProps = $props()
+
+  /** a link that opens a dialog in place is a button, which Space presses too */
+  const pressOnSpace = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
+    if (event.key !== ' ') return
+    event.preventDefault()
+    event.currentTarget.click()
+  }
 </script>
 
 <!-- the desktop app drags its window by the bar's empty parts (shell.md, Header, The bar is
@@ -63,12 +77,7 @@
     <a
       class="brand"
       role="button"
-      onkeydown={(event) => {
-        if (event.key === ' ') {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
+      onkeydown={pressOnSpace}
       href={homeHref}
       data-file-href={homeFileHref}
       aria-label={labels.brandHome}
@@ -84,6 +93,7 @@
   <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
     {@render tabs?.()}
   </div>
+  {@render afterTabs?.()}
   <div class="shell-tools">
     {@render status?.()}
     {#if siteLinks}
@@ -116,34 +126,11 @@
             data-label={brandText(link.label)}
             aria-current={link.current ? 'page' : undefined}
             ><!-- one grid item: the link is an inline grid with its hidden bold copy
-            --><span><BrandText text={link.label} /></span></a
+            --><span
+              ><BrandText text={link.label} /></span
+            ></a
           >
         {/each}
-        <!-- on a phone the bar's About, theme switch and GitHub link move into this menu
-             (shell.md, Top bar); the bar's own controls are hidden there by CSS -->
-        <a
-          class="site-nav-tool"
-          href={aboutHref}
-          data-file-href={aboutFileHref}
-          data-about
-          aria-haspopup="dialog"
-          >{@html trustedHtml(icon('info'))}<span>{labels.aboutGladOffice}</span></a
-        >
-        <button class="site-nav-tool" type="button" data-theme-item hidden={staticPage}
-          >{@html trustedHtml(icon('moon', 'theme-to-dark'))}{@html trustedHtml(
-            icon('sun', 'theme-to-light'),
-          )}<span class="theme-to-dark">{labels.switchToDark}</span><span class="theme-to-light"
-            >{labels.switchToLight}</span
-          ></button
-        >
-        <a
-          class="site-nav-tool"
-          href="https://github.com/gladoffice/gladoffice"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
-          data-github>{@html trustedHtml(githubMark())}<span>{labels.github}</span></a
-        >
       </nav>
     {/if}
     {@render tools?.()}
@@ -167,12 +154,7 @@
         class="icon-button"
         id="ai-button"
         role="button"
-        onkeydown={(event) => {
-          if (event.key === ' ') {
-            event.preventDefault()
-            event.currentTarget.click()
-          }
-        }}
+        onkeydown={pressOnSpace}
         href={aiHref}
         aria-label={labels.aiSettings}
         title={labels.aiSettingsTip}
@@ -180,24 +162,36 @@
         >{@html trustedHtml(icon('ai'))}</a
       >
     {/if}
-    <a
-      class="icon-button"
-      id="about-button"
-      role="button"
-      onkeydown={(event) => {
-        if (event.key === ' ') {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
-      href={aboutHref}
-      data-file-href={aboutFileHref}
-      aria-label={labels.aboutGladOffice}
-      title={labels.aboutGladOffice}
-      aria-haspopup="dialog"
-      onclick={(event) => plainClick(event) && onAbout?.(event)}
-      >{@html trustedHtml(icon('info'))}</a
-    >
+    {#if info}
+      <InfoMenu label={labels.info} links={info} />
+    {/if}
+    {#if installHref}
+      <a
+        class="icon-button"
+        id="download-button"
+        role={onInstall ? 'button' : undefined}
+        onkeydown={onInstall ? pressOnSpace : undefined}
+        href={installHref}
+        data-file-href={installFileHref}
+        aria-label={labels.downloadStorage}
+        title={labels.downloadStorage}
+        onclick={(event) => plainClick(event) && onInstall?.(event)}
+        >{@html trustedHtml(icon('install'))}</a
+      >
+    {/if}
+    {#if settingsHref}
+      <a
+        class="icon-button"
+        id="settings-button"
+        role="button"
+        onkeydown={pressOnSpace}
+        href={settingsHref}
+        aria-label={labels.settings}
+        title={labels.settings}
+        onclick={(event) => plainClick(event) && onSettings?.(event)}
+        >{@html trustedHtml(icon('settings'))}</a
+      >
+    {/if}
     <a
       class="icon-button"
       id="github-link"
@@ -208,6 +202,25 @@
       aria-label={labels.github}
       title={labels.github}>{@html trustedHtml(githubMark())}</a
     >
+    <!-- where the icons no longer fit, all of them are in this one menu (shell.md, Header) -->
+    <BarMenu
+      {labels}
+      {lang}
+      {languages}
+      {staticPage}
+      {siteLinks}
+      {info}
+      aiHref={staticPage ? undefined : aiHref}
+      {installHref}
+      {installFileHref}
+      {onLanguage}
+      {onTheme}
+      {onAiSettings}
+      {onInstall}
+      {settingsHref}
+      {onSettings}
+      items={menuItems}
+    />
   </div>
   {@render windowControls?.()}
 </header>

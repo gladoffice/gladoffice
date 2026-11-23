@@ -123,6 +123,28 @@ describe('TemplateStrip', () => {
     expect(onCategory).toHaveBeenCalledWith('resume')
   })
 
+  // docs/spec/shell.md, Home strip: Home's Video chip
+  it('a chip of a category group is named like the group', () => {
+    render(TemplateStrip, {
+      title: 'Templates',
+      items,
+      library: {
+        ...library,
+        categoryGroups: [
+          { id: 'videos', categories: ['video', 'mobile-video'], name: () => 'Video' },
+          { id: 'flyer', categories: ['flyer'] },
+        ],
+      },
+      onPreview: vi.fn(),
+      chips: ['flyer', 'videos'],
+      onCategory: vi.fn(),
+    })
+    expect(screen.getByRole('link', { name: 'Video' }).getAttribute('href')).toBe(
+      '#/templates?category=videos',
+    )
+    expect(screen.getByRole('link', { name: 'Flyer' })).toBeTruthy()
+  })
+
   it("See all and the category chips are links to the gallery's addresses", () => {
     const onSeeAll = vi.fn()
     const onCategory = vi.fn()

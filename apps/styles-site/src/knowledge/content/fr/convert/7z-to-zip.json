@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Chaque fichier, à l’octet près."
+      "text": "Tous les fichiers qui peuvent être extraits, à l’octet près."
     },
     {
       "text": "Les dossiers, même vides, et le chemin de chaque fichier."
@@ -44,21 +44,21 @@
       "text": "Les attributs des fichiers ne sont pas conservés. Les dossiers et les fichiers sans date reçoivent la date de conversion."
     },
     {
-      "text": "La conversion s’arrête si un fichier ne peut pas être décompressé : compression PPMd, BZip2 ou BCJ2, ou taille supérieure aux limites."
+      "text": "Un fichier impossible à extraire, par exemple s’il utilise PPMd, BZip2 ou BCJ2 ou dépasse les limites de taille, est exclu du ZIP. Un message indique son nom."
     }
   ],
   "sections": [
     {
       "h2": "Limites",
       "paragraphs": [
-        "Toute l’archive est décompressée dans votre navigateur. La taille décompressée ne peut pas dépasser 500 MB par fichier et 2 GB au total. Les archives 7z chiffrées ne s’ouvrent pas et ne peuvent donc pas être converties."
+        "L’archive est entièrement décompressée dans le navigateur. Après décompression, la limite est de 500 Mo par fichier et de 2 Go pour l’ensemble. Un bloc solide étant décompressé en entier, il ne peut pas non plus dépasser 500 Mo. Les archives 7z chiffrées ne s’ouvrent pas et ne peuvent donc pas être converties."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Pourquoi la conversion a-t-elle échoué ?",
-      "a": "Tous les fichiers doivent être décompressés pour créer le ZIP. Une méthode non prise en charge par GladOffice (PPMd, BZip2, BCJ2) ou un fichier marqué **Trop volumineux pour être décompressé** bloque la conversion. Vous pouvez encore extraire les autres fichiers."
+      "q": "Pourquoi manque-t-il des fichiers dans le ZIP ?",
+      "a": "Pour entrer dans le ZIP, un fichier doit pouvoir être extrait. Les fichiers utilisant une méthode non prise en charge (PPMd, BZip2, BCJ2) ou signalés comme **Trop volumineux pour être extraits** sont exclus. Après l’enregistrement, un message nomme les trois premiers. Les autres fichiers sont bien enregistrés."
     }
   ],
   "related": [

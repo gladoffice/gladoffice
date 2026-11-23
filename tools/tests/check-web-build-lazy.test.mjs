@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   feature3dOffErrors,
+  featureLivingOffErrors,
   featureSvgOffErrors,
   codeConvertErrors,
   unknownFileErrors,
@@ -18,11 +19,12 @@ import {
   imageEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
   IMAGE_EDITOR_BROTLI,
-  FIRST_OPEN_REQUESTS,
+  FIRST_OPEN_MS,
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
   model3dLazyErrors,
+  lightfieldLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
@@ -509,7 +511,8 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
   assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 200 KiB/)
-  // every new kind has a request budget of at most 12
+  // every new kind opens within a modelled second (quality.md, First-open time); the 3D
+  // editor, off in every Alpha build, gets its budget from its first build
   for (const kind of [
     'ebook',
     'archive',
@@ -524,7 +527,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'paged',
     'cad',
   ])
-    assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
+    assert.ok(kind === 'scene3d' ? FIRST_OPEN_MS[kind] === undefined : FIRST_OPEN_MS[kind] <= 1000, kind)
 })
 
 test('the hex viewer stays out of the shell and every other first open', () => {
@@ -535,7 +538,7 @@ test('the hex viewer stays out of the shell and every other first open', () => {
   const ok = viewerChecks(report)
   assert.deepEqual(ok.errors, [])
   assert.equal(ok.sizes.hex, 4 * 1024)
-  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  assert.ok(FIRST_OPEN_MS.hex <= 1000)
   for (const [kind, found] of [
     ['initial', /initial shell: .*viewer-hex/],
     ['docs', /docs's first open: .*viewer-hex/],
@@ -1160,4 +1163,84 @@ test('a build with SVG off holds no SVG editor module but may hold its shared ar
     }),
     [],
   )
+})
+
+test('a build with Living Photo off holds no living runtime, analysis, brush or panel but keeps its model', () => {
+  const modules = {
+    'assets/a.js': [
+      '/repo/packages/living-photo/src/runtime.ts',
+      '/repo/packages/living-photo/src/analyse/index.ts',
+    ],
+    'assets/b.js': [
+      '/repo/packages/living-photo/src/brush.ts',
+      '/repo/packages/artboard/src/components/panels/living/LivingPanel.svelte',
+    ],
+  }
+  assert.equal(featureLivingOffErrors({ featureLiving: false, modules }).length, 4)
+  assert.deepEqual(featureLivingOffErrors({ featureLiving: true, modules }), [])
+  assert.deepEqual(
+    featureLivingOffErrors({
+      featureLiving: false,
+      modules: {
+        'assets/c.js': [
+          '/repo/packages/living-photo/src/index.ts',
+          '/repo/packages/living-photo/src/clean.ts',
+          '/repo/packages/living-photo/src/plan.ts',
+          '/repo/packages/artboard/src/animation/living-still.ts',
+        ],
+      },
+    }),
+    [],
+  )
+})
+
+test("a light field's drawing stays out of every first open", () => {
+  // video.md, 14 (Budgets): the element's picture, the stage and the export load it with import()
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/lightfield/LightFieldBody.svelte',
+        '/r/packages/artboard/src/lightfield/poster.ts',
+        '/r/packages/artboard/src/lightfield/params.ts',
+      ],
+      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+      'assets/field-draw.js': [
+        '/r/packages/artboard/src/lightfield/draw.ts',
+        '/r/packages/artboard/src/lightfield/forms.ts',
+      ],
+      'worker:assets/video.worker.js': [
+        '/r/packages/artboard/src/video/stage-lightfield.ts',
+        '/r/packages/artboard/src/lightfield/draw.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'], docs: [] },
+  }
+  assert.deepEqual(lightfieldLazyErrors(report), [])
+  for (const kind of ['design', 'slides'])
+    assert.deepEqual(
+      lightfieldLazyErrors({
+        ...report,
+        firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/field-draw.js'] },
+      }),
+      [
+        `A part of the light field's drawing loaded on use entered ${kind}: /r/packages/artboard/src/lightfield/draw.ts`,
+        `A part of the light field's drawing loaded on use entered ${kind}: /r/packages/artboard/src/lightfield/forms.ts`,
+      ],
+    )
+  // a video's first open: the chunks holding the timeline and its stage
+  const video = lightfieldLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        '/r/packages/artboard/src/components/video/Timeline.svelte',
+        '/r/packages/artboard/src/lightfield/draw.ts',
+      ],
+    },
+  })
+  assert.deepEqual(video, [
+    "A part of the light field's drawing loaded on use entered video: /r/packages/artboard/src/lightfield/draw.ts",
+  ])
 })

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Komen',
+  settingsCommentName: 'Nama yang dipaparkan pada komen',
+  settingsMotion: 'Gerakan',
+  settingsMotion_system: 'Ikut tetapan sistem',
+  settingsMotion_full: 'Gerakan penuh',
+  settingsMotion_reduced: 'Kurangkan gerakan',
+  settingsMotion_off: 'Tiada gerakan',
+  settingsLinks: 'Pautan',
+  settingsMiddleClick: 'Buka pautan dalam tab baharu apabila butang tengah tetikus diklik',
+  settingsHome: 'Laman Utama',
+  settingsHomeHeading: 'Tunjukkan tajuk Laman Utama',
+  settingsHomeDescriptions: 'Tunjukkan perihalan pada kad Laman Utama',
+  settingsRestoreLayout: 'Pulihkan tataletak lalai Laman Utama',
+  settingsLayoutRestored: 'Tataletak Laman Utama telah dipulihkan.',
+  settingsUndo: 'Buat asal',
+  settingsBackup: 'Sandarkan',
+  settingsExport: 'Eksport tetapan',
+  settingsExportDocuments: 'Sandarkan juga dokumen yang disimpan dalam pelayar ini',
+  settingsExportSize: 'kira-kira {size}',
+  settingsExportKeys: 'Kunci penyedia AI tidak sekali-kali dieksport.',
+  settingsImport: 'Import tetapan…',
+  settingsImportInvalid: 'Ini bukan fail tetapan GladOffice.',
+  settingsImportWarning: 'Tetapan semasa anda bagi kategori yang ditandai akan digantikan.',
+  settingsImportApply: 'Import',
+  settingsImportDocuments: 'Dokumen yang disimpan dalam fail: {n}',
+  settingsImported: 'Tetapan telah diimport.',
+  settingsImportedDocuments:
+    'Tetapan telah diimport. Dokumen ada dalam Fail terkini. Salinan pemulihan akan ditawarkan apabila GladOffice dibuka semula.',
+  settingsCategory_settings: 'Tetapan dalam dialog ini',
+  settingsCategory_home: 'Tataletak Laman Utama',
+  settingsCategory_appearance: 'Tema dan bahasa',
+  settingsCategory_ocr: 'Bahasa pengecaman teks',
+  settingsCategory_editors: 'Keutamaan editor',
+  settingsCategory_ai: 'Keutamaan pembantu AI',
+  settingsCategory_offline: 'Penggunaan luar talian dan editor yang membuka setiap format',
+  settingsCategory_updates: 'Kemas kini',
+} satisfies Record<keyof typeof en, string>

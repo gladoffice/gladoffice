@@ -41,10 +41,10 @@
           "text": "De [app Video](apps/video) speelt WebM af met de eigen speler van je browser. Een WebM opgenomen in een browser heeft vaak geen duur in de header; de app bepaalt de duur vóór het afspelen."
         },
         {
-          "text": "De app slaat WebM op met VP9, AV1 of VP8, de eerste die je browser encodeert, en Opus- of Vorbis-geluid."
+          "text": "De app slaat WebM op met VP9-video of VP8 als je browser geen VP9 kan coderen, en Opus- of Vorbis-audio."
         },
         {
-          "text": "Een WebM die als MP4 wordt opgeslagen behoudt het VP9-, AV1- of VP8-beeld als je de volledige video opslaat, omdat MP4 deze codecs ook kan bevatten."
+          "text": "Bij opslaan als MP4 wordt VP9-, VP8- of AV1-beeld uit WebM opnieuw gecodeerd als H.264. Het Opus-geluid wordt AAC als je browser AAC kan coderen."
         },
         {
           "text": "Transparantie in een VP9- of VP8-WebM blijft niet behouden bij het opslaan."

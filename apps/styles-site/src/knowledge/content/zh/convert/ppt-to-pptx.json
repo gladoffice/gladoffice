@@ -2,20 +2,20 @@
   "title": "免费在浏览器中将PPT转为PPTX，无需上传 | GladOffice",
   "description": "在浏览器中将旧PowerPoint 97-2003 PPT转换为PPTX。无需PowerPoint、上传或账号。打开PPT，再另存为PPTX。了解步骤和常见问题。",
   "h1": "PPT转PPTX",
-  "lead": "将旧PowerPoint 97-2003幻灯片升级为当前格式。GladOffice用内置转换器打开PPT，并保存为PPTX。",
+  "lead": "将旧PowerPoint 97-2003演示文稿升级为当前格式。GladOffice用内置转换器打开PPT，并保存为PPTX。",
   "app": "slides",
   "why": {
     "h2": "为什么将PPT转为PPTX",
-    "text": "PPTX自2007年起成为PowerPoint格式，是大多数幻灯片应用都能良好读取的开放标准。新版PowerPoint只能以兼容模式打开PPT，无法使用新功能。"
+    "text": "PPTX自2007年起成为PowerPoint格式，是大多数演示文稿应用都能良好读取的开放标准。新版PowerPoint只能以兼容模式打开PPT，无法使用新功能。"
   },
   "steps": [
     {
       "title": "打开PPT",
-      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取文件。办公转换器将其转换为PowerPoint XML，首次使用需下载约35 MB。"
+      "text": "在本页按**打开演示文稿**，再选择“文件 › 打开…”并选取文件。办公文档转换器会将其转为PowerPoint XML；首次使用需下载转换器，约35 MB。"
     },
     {
       "title": "另存为PPTX",
-      "text": "选择文件 › 另存为，在保存类型列表中选择`.pptx`。"
+      "text": "选择“文件 › 另存为…”，在“保存类型”列表中选择`.pptx`。"
     },
     {
       "title": "选择保存位置",

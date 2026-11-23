@@ -63,16 +63,16 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "WebM lub MP4 zachowuje rozmiar obrazu wideo."
+          "text": "WebM lub MP4 zachowuje wymiary wideo, jeśli koder przeglądarki je obsługuje. Jeśli nie, film jest zmniejszany tak, by mieścił się w 1920 × 1080. Po zapisie pojawi się odpowiedni komunikat."
         },
         {
-          "text": "Z WebCodecs, przy zapisie całego wideo, jeśli nowy format mieści jego kodek, obraz i dźwięk są kopiowane bez ponownego kodowania."
+          "text": "W WebCodecs obraz lub dźwięk zakodowany już kodekiem zgodnym z nowym formatem jest kopiowany bez ponownego kodowania, jeśli zapisany fragment zaczyna się na początku wideo."
         },
         {
-          "text": "W przeciwnym razie MP4 jest kodowany jako H.264, a WebM jako VP9, AV1 lub VP8, pierwszy obsługiwany przez koder przeglądarki."
+          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli przeglądarka nie koduje AAC. WebM używa obrazu VP9 lub VP8, jeśli VP9 nie jest kodowany, oraz dźwięku Opus lub Vorbis."
         },
         {
-          "text": "Dźwięk jest zachowywany, jeśli nowy format go mieści lub przeglądarka potrafi go przekodować. Jeśli nie, plik jest zapisywany bez dźwięku."
+          "text": "Jeśli przeglądarka nie może kodować dźwięku żadnym kodekiem obsługiwanym przez nowy format, plik zostanie zapisany bez dźwięku i pojawi się komunikat."
         },
         {
           "text": "Przezroczystość WebM nie jest zachowywana."
@@ -85,7 +85,8 @@
     {
       "h2": "Obsługa w przeglądarkach",
       "paragraphs": [
-        "Aplikacja Wideo odtwarza plik odtwarzaczem przeglądarki. Obsługiwane kodeki zależą od przeglądarki i urządzenia. Plik nieobsługiwany wyświetla „Ten film nie może być odtworzony w tej przeglądarce”. MOV z telefonu lub aparatu może używać brakującego kodeka.",
+        "Aplikacja Wideo używa odtwarzacza przeglądarki, więc obsługa kodeków zależy od przeglądarki i urządzenia. Gdy przeglądarka nie może otworzyć pliku, aplikacja sama go sprawdza. Brak kodeka zgłasza komunikatem „Tego wideo nie można odtworzyć w tej przeglądarce”, a nieczytelny plik komunikatem „Plik wygląda na uszkodzony lub nie jest plikiem wideo”.",
+        "Czasem dźwięk się odtwarza, lecz obrazu nie da się zdekodować, np. przy H.265 (HEVC) lub ProRes w wielu przeglądarkach. Wideo otwiera się wtedy z komunikatem „Ta przeglądarka nie może wyświetlić obrazu wideo. Dźwięk nadal jest odtwarzany”, a oba przyciski nawigacji po klatkach są nieaktywne.",
         "WebM i MP4 są zapisywane jedną z dwóch metod. Z WebCodecs konwersja odbywa się tak szybko, jak pozwala urządzenie. W przeciwnym razie przeglądarka nagrywa fragment podczas odtwarzania ukrytej kopii, więc zapis trwa tyle co fragment. Format, którego nie można zapisać żadną metodą, nie pojawia się w Zapisz jako."
       ]
     }

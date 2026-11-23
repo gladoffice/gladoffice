@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Uitpakken naar een map",
-      "text": "Kies bestanden en druk op **Uitpakken**, of druk op **Alles uitpakken**. Als de browser naar een map kan schrijven, kies je een map en komen de bestanden met hun mappaden daarin terecht."
+      "text": "Kies de bestanden en druk op **Uitpakken**, of druk op **Alles uitpakken**. Als de browser naar een map kan schrijven, kies je die map en worden de bestanden daarin met hun oorspronkelijke mappaden opgeslagen. Bestanden die niet kunnen worden uitgepakt, worden overgeslagen. Hun namen staan in de statusregel."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Opslaan als ZIP",
-      "text": "Bestand › Opslaan als… › ZIP-archief (.zip) schrijft een 7z-, TAR- of GZ-archief als ZIP met dezelfde bestanden en mappen. Een ZIP wordt ongewijzigd opgeslagen."
+      "text": "Bestand › Opslaan als › ZIP-archief (.zip) slaat een 7z-, TAR- of GZ-archief op als ZIP met dezelfde bestanden en mappen. Een bestand dat niet kan worden uitgepakt, wordt weggelaten. Na het opslaan zie je in een melding om welk bestand het gaat. Een ZIP wordt ongewijzigd opgeslagen."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Sommige bestanden in archieven die wel openen: een 7z met PPMd, BZip2 of BCJ2 en een ZIP-bestand met iets anders dan Deflate of geen compressie. Ze worden vermeld, maar openen geeft \"Dit item is gecomprimeerd op een manier die GladOffice niet kan uitpakken.\""
         },
         {
-          "text": "Een `.tar.gz` of `.tgz` die uitpakt tot meer dan 2 GB wordt geweigerd met \"Dit archief is te groot om te openen.\""
+          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 500 MB, wordt geweigerd met de melding ‘Dit archief is te groot om te openen’. De volledige TAR moet namelijk in het geheugen blijven terwijl de inhoud wordt weergegeven."
         },
         {
-          "text": "In een solide 7z worden bestanden samen in blokken verpakt. Een blok dat uitpakt tot meer dan 2 GB verhindert dat alle bestanden daarin worden uitgepakt."
+          "text": "In een solide 7z-archief worden bestanden samen in blokken gecomprimeerd. Om één bestand te bereiken, wordt het hele blok uitgepakt. Als een blok uitgepakt groter is dan 500 MB, kan geen enkel bestand in dat blok worden uitgepakt."
         }
       ]
     }

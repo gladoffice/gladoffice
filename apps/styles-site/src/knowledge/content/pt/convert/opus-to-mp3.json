@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
+      "text": "Em Arquivo › Salvar como, escolha **Áudio MP3 (.mp3)** em Tipo de arquivo. Na janela **Salvar como MP3**, selecione uma **Taxa de bits** de 96 a 320 kbit/s (inicialmente 192) e clique em **Salvar**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "O som é decodificado e codificado novamente como MP3 a 192 kbit/s: uma segunda etapa com perdas."
+      "text": "O áudio é decodificado e recodificado como MP3 na taxa de bits escolhida: uma segunda etapa de compactação com perdas."
     },
     {
       "text": "Uma mensagem de voz mono vira MP3 estéreo com o mesmo som nos dois canais."
     },
     {
-      "text": "Mensagens de voz costumam ser codificadas com taxa baixa, então o MP3 a 192 kbit/s geralmente é várias vezes maior que o `.opus`."
+      "text": "Mensagens de voz costumam ter taxa de bits baixa. Por isso, o MP3 geralmente fica várias vezes maior que o `.opus`, mesmo a 96 kbit/s."
     },
     {
       "text": "Etiquetas no cabeçalho `OpusTags` não são copiadas."

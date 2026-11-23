@@ -1,36 +1,58 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The heavy files the service worker keeps once used, the converter's, the OCR
- * language data, Remove Background's model, the onnxruntime-web runtime and speech's model,
- * voices and data (docs/spec/architecture.md, Heavy files on use; docs/spec/shell.md,
- * Offline files): how much they hold, and removing them. The page reads the same caches
- * as its worker. Removing them costs a download on the next use, nothing else.
- * The Install dialog's Storage (docs/spec/shell.md, Install › Storage) clears every
- * offline download, or all of the origin's data.
+ * The Install dialog's Storage (docs/spec/shell.md, Install › Storage): what the offline
+ * caches hold, by part, and clearing every offline download or all of the origin's data.
+ * The page reads the same caches as its worker.
  */
-const OFFLINE_FILE_CACHES = [
-  'gladoffice-convert',
-  'gladoffice-ocr',
-  'gladoffice-cutout',
-  'gladoffice-ort',
-  'gladoffice-tts',
-]
 /** every cache of ours but the shell's, without which the app would not open offline */
 const isOfflineDownload = (name: string) =>
   name.startsWith('gladoffice-') && !name.startsWith('gladoffice-shell-')
 
-/** Bytes the caches hold (what the stored responses carry); 0 where caches are unavailable. */
-export function offlineFilesSize(store: CacheStorage | undefined = globalThis.caches) {
-  return cachedBytes(store, (name) => OFFLINE_FILE_CACHES.includes(name))
+/** The Storage breakdown's parts, each a test on a cache's name. */
+const GROUPS = {
+  /** the shell's and the editors' files of a release */
+  app: (name: string) => /^gladoffice-(?:shell|assets)-/.test(name),
+  /** templates (with their pictures) and fonts, kept across releases */
+  content: (name: string) => name === 'gladoffice-templates' || name === 'gladoffice-fonts',
+  /**
+   * the converter, OCR, Remove Background (with the AI fill model), the shared onnxruntime-web
+   * runtime and speech's model, voices and data, stored on first use
+   */
+  tools: (name: string) =>
+    [
+      'gladoffice-convert',
+      'gladoffice-ocr',
+      'gladoffice-cutout',
+      'gladoffice-ort',
+      'gladoffice-tts',
+    ].includes(name),
 }
+type StorageGroup = keyof typeof GROUPS
 
 /** Bytes every offline download holds: the editors' files, heavy files, templates, fonts. */
-export function offlineDownloadsSize(store: CacheStorage | undefined = globalThis.caches) {
-  return cachedBytes(store, isOfflineDownload)
+export async function offlineDownloadsSize(store: CacheStorage | undefined = globalThis.caches) {
+  return (await cachedBytes(store, isOfflineDownload)) ?? 0
 }
 
+/**
+ * Bytes each part of the breakdown holds, or undefined where the Cache API is not there
+ * (or cannot be read).
+ */
+export async function offlineDownloadGroups(
+  store: CacheStorage | undefined = globalThis.caches,
+): Promise<Record<StorageGroup, number> | undefined> {
+  const sizes = { app: 0, content: 0, tools: 0 }
+  for (const group of Object.keys(GROUPS) as StorageGroup[]) {
+    const bytes = await cachedBytes(store, GROUPS[group])
+    if (bytes === undefined) return undefined
+    sizes[group] = bytes
+  }
+  return sizes
+}
+
+/** what the stored responses carry; undefined where caches are unavailable */
 async function cachedBytes(store: CacheStorage | undefined, include: (name: string) => boolean) {
-  if (!store) return 0
+  if (!store) return undefined
   let total = 0
   try {
     for (const name of await store.keys()) {
@@ -43,15 +65,10 @@ async function cachedBytes(store: CacheStorage | undefined, include: (name: stri
       }
     }
   } catch {
-    // storage that cannot be read holds nothing we can free
+    // storage that cannot be read holds nothing we can measure
+    return undefined
   }
   return total
-}
-
-/** Deletes the caches; the next conversion, recognition, cut-out or speech downloads its files again. */
-export async function removeOfflineFiles(store: CacheStorage | undefined = globalThis.caches) {
-  if (!store) return
-  await Promise.all(OFFLINE_FILE_CACHES.map((name) => store.delete(name)))
 }
 
 /** Deletes every offline download (never IndexedDB or storage); returns the bytes freed. */

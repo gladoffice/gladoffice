@@ -1,6 +1,6 @@
 {
   "title": "Tukar MP4 ke MP3 percuma, tanpa muat naik | GladOffice",
-  "description": "Ambil bunyi video MP4 dan simpan sebagai MP3 pada peranti anda. Pangkas dahulu jika mahu. Stereo 192 kbit/s. Percuma, tanpa muat naik atau akaun.",
+  "description": "Keluarkan audio daripada MP4 dan simpan sebagai MP3 pada peranti anda. Pangkas dahulu jika mahu. 96 hingga 320 kbit/s. Percuma, tanpa muat naik atau akaun.",
   "h1": "Tukar MP4 ke MP3",
   "lead": "Simpan bunyi video, rakaman ceramah atau klip sebagai MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai MP3**, pilih **Kadar bit** antara 96 hingga 320 kbit/s (nilai awal 192), tekan **Simpan** dan pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Imej ditinggalkan: MP3 hanya menyimpan bunyi."
     },
     {
-      "text": "MP3 dikodkan pada kadar tetap 192 kbit/s. Bunyi dalam video sudah dimampatkan, jadi pemampatan kedua ini menyebabkan sedikit lagi kehilangan."
+      "text": "MP3 dikodkan pada kadar bit tetap yang anda pilih. Audio dalam video sudah dimampatkan, maka pemampatan kedua ini menghilangkan sedikit lagi perincian."
     },
     {
       "text": "Bunyi keliling hanya mengekalkan dua saluran pertama, hadapan kiri dan kanan. Pertuturan dalam saluran tengah filem 5.1 hilang."

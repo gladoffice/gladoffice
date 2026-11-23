@@ -10,13 +10,13 @@
  * Adding an effect: one row here, its English keys in i18n/en.ts and English placeholders
  * in i18n/locales/*.ts (catalogue.test.ts fails while a registered id has no row).
  */
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type { ElementAnimation, ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import type { MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
-  CAMERA_WAYS,
   DRAW_WAYS,
   LINE_STYLES,
   ORIGIN_POINTS,
@@ -34,6 +34,9 @@ import {
   stop,
   toggle,
 } from './catalogue-params'
+import { CAMERA_ROWS } from './catalogue-camera'
+
+export { CAMERA_ROWS }
 
 /** where the picker lists an entry */
 export type MotionGroup =
@@ -114,6 +117,8 @@ export interface CatalogueRow {
   triggers?: readonly Trigger[]
 }
 
+/** the chart effects' preview and target (motion.md 9.10) */
+const CHART = { preview: 'chart', only: ['chart'] } as const
 const row = (
   id: string,
   group: MotionGroup,
@@ -285,6 +290,20 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row(
+    'text-stream',
+    'text',
+    'Text stream',
+    'Streams in like an AI answer, a few letters at a time.',
+    {
+      preview: 'text',
+      params: [
+        color('color'),
+        range('size', 'Size', 0, 40, 1, 'px'),
+        range('pause', 'Pause', 0, 2000, 10, 'ms'),
+      ],
+    },
+  ),
   row('track-in', 'text', 'Tracking in', 'Letter spacing closes up while it fades in.', {
     preview: 'text',
     params: [range('from', 'Spacing', 0, 1, 0.05, 'em')],
@@ -338,11 +357,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'data',
     'Chart grow',
     'Bars rise, lines draw and pies sweep, category by category.',
-    {
-      preview: 'chart',
-      only: ['chart'],
-      params: [stagger],
-    },
+    { ...CHART, params: [stagger] },
   ),
   row('progress-fill', 'data', 'Progress fill', 'A bar fills along its length, a ring clockwise.', {
     preview: 'bar',
@@ -361,8 +376,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'Bar race',
     'Bars race through earlier values, then settle on the chart.',
     {
-      preview: 'chart',
-      only: ['chart'],
+      ...CHART,
       categories: ['video', 'presentation'],
       params: [
         { key: 'periods', label: 'Earlier values', control: 'text', placeholder: '1,2,3;2,3,4' },
@@ -370,6 +384,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  row('chart-focus', 'data', 'Chart focus', 'Points at each category as the rest dims.', CHART),
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
@@ -1047,6 +1062,14 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       toggle('glint', 'Glint'),
     ],
   }),
+  // Living Photo (docs/spec/living-photo.md, 4.1): listed only with its switch on
+  row(
+    'living-photo',
+    'loop',
+    'Living Photo',
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
+    { only: ['image'], params: [range('still', 'Still frame at', 0, 60000, 500, 'ms')] },
+  ),
 
   // the signature effects (docs/spec/motion.md, 9.17)
   row('stitch', 'material', 'Stitch', 'Stitched in row by row, as cross-stitch or embroidery.', {
@@ -1196,35 +1219,6 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),
   row('pause', 'media', 'Pause', 'Pauses the clip.', { only: ['media'] }),
   row('stop', 'media', 'Stop', 'Stops the clip.', { only: ['media'] }),
-]
-
-// ── the page camera (docs/spec/motion.md, 5.1)
-
-export const CAMERA_ROWS: readonly CatalogueRow[] = [
-  row('drift', 'camera', 'Drift', 'The camera slides slowly; near and far layers part.', {
-    params: [
-      percent('amount', 'Amount', 0.002, 0.03, 0.001),
-      choice('direction', 'Direction', CAMERA_WAYS),
-    ],
-  }),
-  row('push-in', 'camera', 'Push in', 'The camera moves slowly towards the page.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row('pull-out', 'camera', 'Pull out', 'The camera starts close and pulls back.', {
-    params: [percent('amount', 'Amount', 0.01, 0.06, 0.005)],
-  }),
-  row(
-    'depth-parallax',
-    'camera',
-    '2.5D parallax',
-    'Only the images move, cut-outs apart from their ground.',
-    {
-      params: [
-        percent('amount', 'Amount', 0.002, 0.03, 0.001),
-        choice('direction', 'Direction', CAMERA_WAYS),
-      ],
-    },
-  ),
 ]
 
 // ── page transitions
@@ -1434,6 +1428,7 @@ export function effectsFor(opts: {
   if (!CATEGORY_TRIGGERS[opts.category].includes(opts.trigger)) return []
   return EFFECT_ROWS.filter(
     (r) =>
+      (FEATURE_LIVING || r.id !== 'living-photo') &&
       categoriesOf(r).includes(opts.category) &&
       triggersOf(r).includes(opts.trigger) &&
       (!r.only || !opts.types?.length || opts.types.every((t) => r.only!.includes(t))),
@@ -1448,34 +1443,3 @@ export const camerasFor = (category: MotionCategory): CatalogueRow[] =>
 
 /** the kitsch transitions are the only ones a website offers (docs/spec/motion.md, 9.5) */
 export const WEBSITE_TRANSITIONS = KITSCH_TRANSITIONS
-
-// ── search
-
-const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase()
-
-/**
- * The rows matching a query: every word of it in the label or the description, in the UI
- * language (`translate`) or in English, or in the id; accents and case ignored.
- */
-export function searchRows(
-  rows: readonly CatalogueRow[],
-  query: string,
-  translate: (key: string) => string,
-): CatalogueRow[] {
-  const words = fold(query).split(/\s+/).filter(Boolean)
-  if (!words.length) return [...rows]
-  return rows.filter((r) => {
-    const hay = fold(
-      [
-        r.id,
-        r.label,
-        r.description,
-        translate(r.label),
-        translate(r.description),
-        GROUP_LABEL[r.group],
-        translate(GROUP_LABEL[r.group]),
-      ].join('\n'),
-    )
-    return words.every((w) => hay.includes(w))
-  })
-}

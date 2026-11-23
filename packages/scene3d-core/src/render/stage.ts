@@ -27,7 +27,7 @@ import {
   type Scene,
 } from 'three'
 import { RenderError, checkSize } from './options'
-import { RIG } from './rig'
+import { RIG } from '../view/rig'
 import {
   castsMeshShadow,
   castsShadow,

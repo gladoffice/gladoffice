@@ -60,6 +60,7 @@ units (owner request, 2026-11-14).
 - The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/image-editor/src/vendor/lucide/` with their license.
 - The SVG editor's tool, panel and menu icons: 45 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
+- The top bar's Settings button: Lucide `settings` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
@@ -316,6 +317,19 @@ Profile: `packages/fonts/tools/resource-han-rounded.json`. SHA-256:
 - `ResourceHanRoundedCN-Regular.ttf`: `1c5c623f008eabef10c45135a48b01b46311f9369c28857355872cfe05f48dc0`
 - `ResourceHanRoundedCN-Bold.ttf`: `f713907a21a10701cd68a7ce3e345ccdce46c789e1809d65ace54e095d7107c3`
 
+### Fusion Pixel 12px
+
+Owner decision, 2026-11-19: the pixel Chinese face for pixel-style templates, on the second font site (`packages/fonts/hosted/font1-fusionpixel12px/`). Source: [TakWolf/fusion-pixel-font 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), the latest release. Copyright (c) 2022 TakWolf. OFL-1.1; LICENSE-OFL declares no Reserved Font Name. Only the 12px proportional Simplified Chinese build (`zh_hans`) is hosted, displayed as **Fusion Pixel 12px**, 400; its internal names (`Fusion Pixel 12px Prop zh-Hans`) stay intact. The font is built from Ark Pixel (copyright 2021 TakWolf, OFL-1.1), Cubic 11 (OFL-1.1, carrying the notices of JF Dot M+H 12, copyright 2005 M+ FONTS PROJECT, and of M+ BITMAP FONTS, copyright 2002-2004 COZ) and Galmuri (copyright 2019-2025 Lee Minseo, OFL-1.1); none declares a Reserved Font Name. Their licences, from the release's `LICENSES/` folder, follow LICENSE-OFL verbatim in the shipped LICENSE-OFL, each after a line `=== <archive path> ===` (`bundledLicenses`, `docs/spec/fonts.md`, The pixel Chinese family). Modification: unicode-range WOFF2 slicing as for the families above; all source characters, layout features, hinting and name records are retained.
+
+Profile: `packages/fonts/tools/fusion-pixel.json`. SHA-256:
+
+- [LICENSE-OFL](https://raw.githubusercontent.com/TakWolf/fusion-pixel-font/2026.11.10/LICENSE-OFL): `bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63` (the same bytes as the release's `OFL.txt`)
+- Release archive `fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip`: `aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9` (GitHub's published digest agrees)
+- `fusion-pixel-12px-proportional-zh_hans.ttf`: `7e93fedda2c55bb37badb2262aaf43b08e3cb5976a0e3de2d90986ce59fe902e`
+- `LICENSES/ark-pixel/OFL.txt`: `3ab41567e68e3988ba1ef16dd2644eca95ca5648ea12e7d46e6287fc0bbe5aee`
+- `LICENSES/cubic-11/OFL.txt`: `2b6e5938e5cffa0b9e183bd05f8c363e174e7ebed1a0556e2855fd1707fa2188`
+- `LICENSES/galmuri/LICENSE.txt`: `86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1`
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in
@@ -361,6 +375,9 @@ the visual review (headphones with a glitched ear cushion, a surfboard with a fa
 pseudo-logo, a typewriter seen from behind that could not work, a spiral staircase with
 broken geometry). Two descriptions were corrected before the import: dish-051 shows four
 chicken thighs, not three; family-life-001 shows a grandfather and his granddaughter.
+The four left out came back redrawn in Dot's package R5 (2026-11-20; `pack: R5`, same ids,
+checked against the delivery's SHA-256 list, looked at full size and in Firefox and WebKit),
+so all 511 PX3 pictures are in the library.
 
 ### Slot pictures (template frames)
 
@@ -377,17 +394,71 @@ delivery's SHA-256 list and every picture against its sidecar's SHA-256 by the i
 visual review of each picture and of each template rendered before and after (one wrong
 object, two anatomy faults, six that render too small or too pale in their frames); their
 frames keep the stand-ins.
+Those 9 were redone in Dot's package R6B (2026-11-20, same tool, prompts only, CC0-1.0;
+zip and sidecar SHA-256 checked) and are copied unchanged into the same 9 frames, recorded with
+`pack: TP1` like the rest.
 
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
 template files; docs/spec/svg-asset-library.md) is original work drawn for GladOffice by Dot
 (GPT-6 Astra xhigh), with the redrawn masters of the cat, the construction worker and the
-casual man drawn by Fable 5.2. Nothing is traced or copied from a third party. The assets are
-imported unchanged, byte for byte, by `tools/svg-assets/import.mjs` into one JSON bundle per
-category and style (`bundles/<category>--<style>.json`); the import adds no change to a
-drawing. Licence CC0-1.0 (owner, 2026-11-17), declared in the library's `index.json` and its
-translation files.
+casual man drawn by Fable 5.2, except the assets of the four set styles below. Nothing else is
+traced or copied from a third party. The assets are imported unchanged, byte for byte, by
+`tools/svg-assets/import.mjs` into one JSON bundle per category and style
+(`bundles/<category>--<style>.json`); the import adds no change to a drawing. Licence CC0-1.0
+(owner, 2026-11-17), declared in the library's `index.json` and its translation files.
+
+The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
+drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
+Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,
+https://www.openpeeps.com/; Open Peeps also coloured with its official palette), and Toon
+Characters 1 and Shape Characters by Kenney (https://kenney.nl/, the files from OpenGameArt).
+Each asset's source files, licence and changes are in `apps/svg/library-provenance.json`; the
+import writes the list below from it, one line per asset. On import a set-style file's metadata may change in two places
+only (docs/spec/svg-asset-library.md, 14): a numbered id becomes one made from the asset's name
+(the line says what it was delivered as), and a Title Case name is put in sentence case.
+
+<!-- svg-set-styles:start -->
+
+- `people-adventurer-man-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Male adventurer/Vector/character_maleAdventurer.svg`; re-cut and rigged for GladOffice.
+- `people-airy-haired-sitter-on-ball-humaaans` (RG2-D01, delivered as `people-sitting-01-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-1.svg`; re-cut and rigged for GladOffice.
+- `people-bearded-man-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-19.svg`; re-cut and rigged for GladOffice.
+- `people-bearded-scientist-in-lab-coat-humaaans` (RG2-D01, delivered as `people-standing-11-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-11.svg`; re-cut and rigged for GladOffice.
+- `people-bearded-wheelchair-user-humaaans` (RG2-D01, delivered as `people-sitting-03-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-3.svg`, `Single Pieces/Bottom/Sitting/Wheelchair.svg`; re-cut and rigged for GladOffice.
+- `people-bun-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-16.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-casual-woman-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Female person/Vector/character_femalePerson.svg`; re-cut and rigged for GladOffice.
+- `people-curly-haired-person-in-gray-top-humaaans` (RG2-D01, delivered as `people-standing-16-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-16.svg`; re-cut and rigged for GladOffice.
+- `people-curly-haired-person-seated-on-cube-humaaans` (RG2-D01b, delivered as `people-sitting-04-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-4.svg`; re-cut and rigged for GladOffice.
+- `people-expectant-runner-in-turban-humaaans` (RG2-D01, delivered as `people-standing-07-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-7.svg`; re-cut and rigged for GladOffice.
+- `people-hijab-sitter-on-block-humaaans` (RG2-D01, delivered as `people-sitting-05-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-5.svg`; re-cut and rigged for GladOffice.
+- `people-hijab-woman-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-5.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-man-in-navy-turtleneck-humaaans` (RG2-D01, delivered as `people-standing-02-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-2.svg`; re-cut and rigged for GladOffice.
+- `people-older-man-open-peeps` (RG2-D00): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Standing/peep-standing-30.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-orange-hoodie-sitter-on-cube-humaaans` (RG2-D01, delivered as `people-sitting-08-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-8.svg`; re-cut and rigged for GladOffice.
+- `people-person-in-navy-pocket-jacket-humaaans` (RG2-D01, delivered as `people-standing-18-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-18.svg`; re-cut and rigged for GladOffice.
+- `people-person-in-orange-hoodie-humaaans` (RG2-D01, delivered as `people-standing-23-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-23.svg`; re-cut and rigged for GladOffice.
+- `people-person-in-red-turtleneck-humaaans` (RG2-D01, delivered as `people-standing-05-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-5.svg`; re-cut and rigged for GladOffice.
+- `people-pointing-sitter-on-block-humaaans` (RG2-D01, delivered as `people-sitting-02-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-2.svg`; re-cut and rigged for GladOffice.
+- `people-ponytail-in-blue-sweatshirt-humaaans` (RG2-D01, delivered as `people-standing-03-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-3.svg`; re-cut and rigged for GladOffice.
+- `people-ponytail-woman-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-1.svg`; re-cut and rigged for GladOffice.
+- `people-ponytailed-runner-in-teal-coat-humaaans` (RG2-D01b, delivered as `people-standing-22-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-22.svg`; re-cut and rigged for GladOffice.
+- `people-runner-in-orange-hoodie-humaaans` (RG2-D01, delivered as `people-standing-06-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-6.svg`; re-cut and rigged for GladOffice.
+- `people-runner-in-red-jacket-humaaans` (RG2-D01, delivered as `people-standing-09-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-9.svg`; re-cut and rigged for GladOffice.
+- `people-runner-in-teal-hijab-humaaans` (RG2-D01, delivered as `people-standing-20-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-20.svg`; re-cut and rigged for GladOffice.
+- `people-runner-in-teal-trench-coat-humaaans` (RG2-D01, delivered as `people-standing-04-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-4.svg`; re-cut and rigged for GladOffice.
+- `people-runner-with-high-bun-humaaans` (RG2-D01, delivered as `people-standing-10-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-10.svg`; re-cut and rigged for GladOffice.
+- `people-runner-with-lavender-hijab-humaaans` (RG2-D01b, delivered as `people-standing-21-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-21.svg`; re-cut and rigged for GladOffice.
+- `people-scientist-in-periwinkle-hijab-humaaans` (RG2-D01, delivered as `people-standing-14-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-14.svg`; re-cut and rigged for GladOffice.
+- `people-trench-coat-sitter-on-ball-humaaans` (RG2-D01, delivered as `people-sitting-06-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-6.svg`; re-cut and rigged for GladOffice.
+- `people-wheelchair-user-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/sitting-7.svg`, `Single Pieces/Bottom/Sitting/Wheelchair.svg`; re-cut and rigged for GladOffice.
+- `people-wheelchair-user-open-peeps` (RG2-D00b): Open Peeps by Pablo Stanley (https://www.openpeeps.com/, CC0-1.0), `Templates/Sitting/peep-sitting-14.svg`; re-cut and rigged for GladOffice, coloured with its official palette.
+- `people-woman-in-blue-skirt-and-long-sleeves-humaaans` (RG2-D01b, delivered as `people-standing-08-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-8.svg`; re-cut and rigged for GladOffice.
+- `people-woman-in-red-jacket-and-skirt-humaaans` (RG2-D01b, delivered as `people-standing-15-humaaans`): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-15.svg`; re-cut and rigged for GladOffice.
+- `people-young-person-humaaans` (RG2-D00): Humaaans by Pablo Stanley (https://www.humaaans.com/, CC0-1.0), `Humaaans/standing-12.svg`; re-cut and rigged for GladOffice.
+- `people-zombie-kenney-toon` (RG2-D00): Toon Characters 1 by Kenney (https://opengameart.org/content/toon-characters-1, CC0-1.0), `Zombie/Vector/character_zombie.svg`; re-cut and rigged for GladOffice.
+
+<!-- svg-set-styles:end -->
 
 ## PDF editor assets (apps/pdf/assets)
 
@@ -448,6 +519,31 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified. Built by `tools/tts/en/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 
+## Picture editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
+
+- `migan_pipeline_fp16.onnx` (14,225,979 bytes, sha256
+  `2d714b54d56a269e977a84238bc87b1a9318f000295f95dc08b87c469140b40e`): MI-GAN 512, the
+  Places2 model by Picsart AI Research (https://github.com/Picsart-AI-Research/MI-GAN; code
+  and weights MIT, `LICENSE-MI-GAN`, "Copyright (c) 2024 Picsart AI Research (PAIR)"), in its
+  ONNX pipeline export (`migan_pipeline_v2.onnx`, 28,079,181 bytes, sha256
+  `6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b`; uint8 image and mask
+  in, uint8 image out). Modified by GladOffice: the weights converted to float16 with
+  onnxconverter-common's `float16.convert_float_to_float16(model, keep_io_types=True,
+node_block_list=<every Cast node>)`, so inputs, outputs and the pipeline's own casts stay as
+  they were (a conversion that also converted the casts did not load in onnxruntime)
+  (2026-11-20). On three test pictures its fill differs from the float32 model's by at most
+  one level a channel, and onnxruntime-web 1.31.1's WebAssembly backend gives the same
+  answer as onnxruntime on the CPU. The float32 original is the fallback. Training data:
+  Places2, offered "for academic research and education purposes"; the owner accepted those
+  terms for GladOffice (2026-11-20). The FFHQ face model (CC BY-NC-SA data) is not used, and
+  none of the repository's NVIDIA StyleGAN2-ADA files are shipped.
+- `LICENSE-MI-GAN` from the MI-GAN repository's `LICENSE-WEIGHTS` (the same text as its
+  `LICENSE`), unmodified.
+- Kept out of git in the `inpaint` release pack (tools/packs; restored by `bun run assets:fetch`).
+- Served as it is from `cutout/<hash>/` with Remove Background's model; the runtime is the
+  shared onnxruntime-web of `ort/<hash>/` (@gladoffice/heavy-files). Downloaded only on the first fill with AI ticked
+  (docs/spec/image-editor.md, Content-aware fill, AI mode).
+
 ## Office test corpora
 
 `fixtures/docs` (32 .docx), `fixtures/sheets` (30 .xlsx) and `fixtures/slides` (12 .pptx)
@@ -462,6 +558,12 @@ README lists the files, what each one tests and how it was made.
 `e2e/web/fixtures/pdf/sample.pdf` and `form-scripts.pdf` are unchanged MIT test fixtures
 from the imported PDF editor tree at `cb677b18:apps/pdf/tests/e2e/fixtures/`. Restored
 for the shell browser parity tests; the font fixtures are reused at their existing paths.
+
+## Motion preview fixtures
+
+`e2e/web/fixtures/motion/poster.webp` (a 112 x 200 flat frame) and `clip.mp4` (3 s, H.264, a
+moving square) are our own, Apache-2.0, generated with ffmpeg's `color` and `drawbox` sources for
+`e2e/web/template-motion.spec.ts`, which serves them for the video cards' motion previews.
 
 ## DrawingML preset geometry
 

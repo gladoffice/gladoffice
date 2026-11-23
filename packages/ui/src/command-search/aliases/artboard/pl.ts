@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// Polish aliases of the artboard command search (docs/spec/command-search.md, Search quality):
+// what people type when they do not know our name, keyed by command id.
+export default {
+  'toolbar.top.Export':
+    'pobierz, zapisz w innym formacie, eksport, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
+  'toolbar.top.Present': 'pokaz slajdów, uruchom prezentację, tryb prezentacji, pełny ekran',
+  'toolbar.top.Play full screen': 'podgląd wideo, odtwórz film, obejrzyj film, pełny ekran',
+  'toolbar.top.Presenter view':
+    'widok prezentera, tryb prezentera, drugi ekran, notatki prezentera',
+  'toolbar.top.Resize video': 'zmień rozmiar filmu, wymiary wideo, proporcje obrazu, format wideo',
+  'toolbar.page.Format background': 'zmień tło, tło strony, obraz tła, tapeta',
+  'toolbar.page.Colors': 'paleta kolorów, kolory motywu, zestaw kolorów, zmień kolory',
+  'toolbar.page.Add page': 'nowa strona, wstaw stronę, dodaj stronę',
+  'toolbar.page.Duplicate page': 'kopiuj stronę, sklonuj stronę, powiel stronę',
+  'toolbar.page.Delete page': 'usuń stronę, skasuj stronę',
+  'picker.color.Page background color': 'kolor tła, tło strony, wypełnienie tła',
+  'toolbar.context.Format Painter':
+    'malarz formatów, kopiuj formatowanie, przenieś formatowanie, pędzel formatowania',
+  'toolbar.context.Lock': 'zablokuj, zabezpiecz, unieruchom',
+  'toolbar.context.Duplicate': 'powiel, sklonuj, zrób kopię, kopiuj obiekt',
+  'toolbar.context.Delete': 'usuń obiekt, skasuj, przenieś do kosza',
+  'toolbar.context.Group': 'zgrupuj obiekty, połącz w grupę, utwórz grupę',
+  'toolbar.flip.Flip horizontally': 'odbij w poziomie, odbicie lustrzane, zamień lewo z prawem',
+  'toolbar.flip.Flip vertically': 'odbij w pionie, odbicie pionowe, zamień górę z dołem',
+  'toolbar.effects.Effects': 'cień, obrys, poświata, cień na zewnątrz, podświetlenie',
+  'picker.font.Font family': 'czcionka, krój pisma, rodzina czcionek, font',
+  'picker.color.Text color': 'kolor czcionki, kolor liter, kolor tekstu',
+  'toolbar.text.Increase font size': 'powiększ tekst, większa czcionka, zwiększ rozmiar czcionki',
+  'toolbar.text.Decrease font size': 'zmniejsz tekst, mniejsza czcionka, zmniejsz rozmiar czcionki',
+  'toolbar.text.Bold': 'pogrub, pogrubienie, gruba czcionka, tłusty druk',
+  'toolbar.text.Italic': 'kursywa, pochylenie, pochyl tekst',
+  'toolbar.text.Strikethrough': 'przekreśl, przekreślenie, skreśl tekst',
+  'toolbar.text.Superscript': 'indeks górny, wykładnik, litera u góry',
+  'toolbar.text.Align':
+    'wyrównaj tekst, wyjustuj, wyśrodkuj tekst, wyrównaj do lewej, wyrównaj do prawej',
+  'toolbar.text.Bulleted list': 'punktory, lista punktowana, wypunktowanie, lista nienumerowana',
+  'toolbar.text.Numbered list': 'numerowanie, lista numerowana, lista uporządkowana',
+  'toolbar.text.Uppercase': 'wielkie litery, wersaliki, zamień na wielkie litery',
+  'toolbar.text.Transform': 'wygnij tekst, tekst po łuku, zniekształć tekst',
+  'toolbar.text.Text direction': 'kierunek pisania, od prawej do lewej, RTL',
+  'toolbar.text.Columns': 'tekst w kolumnach, podziel tekst na kolumny, układ kolumnowy',
+  'toolbar.text.Text highlight color': 'zakreślacz, kolor podświetlenia, wyróżnij tekst',
+  'toolbar.textbox.Text box options':
+    'dopasuj tekst, zmniejsz nadmiar tekstu, marginesy wewnętrzne, odstęp wewnętrzny',
+  'picker.color.Fill color': 'kolor wypełnienia, kolor kształtu, wypełnij figurę',
+  'toolbar.shape.Change shape': 'zamień kształt, podmień figurę, wybierz inny kształt',
+  'toolbar.shape.Shape styles': 'gotowe style kształtów, szybkie style, wygląd figury',
+  'toolbar.shape.Border': 'obramowanie, obrys, kontur, linia obwodu',
+  'toolbar.image.Crop': 'kadruj obraz, przytnij zdjęcie, obetnij brzegi, kadr',
+  'toolbar.image.Filters':
+    'korekcja obrazu, jasność, kontrast, nasycenie, rozmycie, sepia, skala szarości, czarno-biały',
+  'toolbar.image.Crop to shape': 'przytnij do kształtu, zdjęcie w kole, okrągły kadr, maska obrazu',
+  'toolbar.image.Remove background': 'usuń tło, wytnij tło, przezroczyste tło, wyodrębnij obiekt',
+  'toolbar.image.Radius': 'zaokrąglij rogi, zaokrąglone narożniki, promień narożnika',
+  'panel.status.Pages': 'miniatury stron, pasek stron, pokaż strony, ukryj strony',
+  'panel.status.Slide Master': 'wzorzec slajdów, slajd wzorcowy, układy slajdów',
+  'panel.status.Outline view': 'widok konspektu, plan prezentacji, struktura tekstu',
+  'panel.status.Reading View': 'tryb czytania, widok do czytania',
+  'panel.status.Slide Sorter':
+    'sortowanie slajdów, siatka slajdów, zmień kolejność slajdów, przegląd slajdów',
+  'shortcuts.list': 'skróty klawiszowe, kombinacje klawiszy, pomoc klawiatury',
+  'zoom.fit-page': 'dopasuj do okna, cała strona, pokaż całą stronę',
+  'zoom.level': 'stopień powiększenia, skala widoku, zoom 100%',
+  'zoom.in': 'powiększ widok, przybliż, zwiększ powiększenie',
+  'zoom.out': 'pomniejsz widok, oddal, zmniejsz powiększenie',
+  'pages.Add page': 'nowy slajd, wstaw slajd, dodaj slajd, nowa strona',
+  'pages.New slide with layout': 'układ slajdu, wybierz układ, galeria układów',
+  'notes.toggle': 'notatki prezentera, pokaż notatki, notatki slajdu',
+  'timeline.play': 'odtwórz, podgląd, wstrzymaj, odtwarzanie, spacja',
+  'timeline.back-to-start': 'wróć na początek, przewiń do początku, od początku',
+  'timeline.snap': 'przyciąganie, magnes, przyciągaj do siatki',
+  'timeline.zoom-in': 'powiększ oś czasu, rozciągnij skalę czasu',
+  'timeline.zoom-out': 'pomniejsz oś czasu, zwęź skalę czasu',
+  'timeline.fit': 'dopasuj oś czasu, pokaż cały film, cała oś czasu',
+  'timeline.fold': 'zwiń oś czasu, schowaj oś czasu, pokaż oś czasu',
+  'timeline.scene-length-field': 'czas sceny, długość sceny, czas trwania, sekundy',
+  'timeline.add-caption': 'dodaj napisy, utwórz napisy, napisy ekranowe, CC',
+  'timeline.captions-menu': 'importuj napisy, ustawienia napisów, SRT, VTT',
+  'scene.add': 'nowa scena, wstaw scenę, dodaj ujęcie',
+  'shortcut.Add text': 'wstaw tekst, dodaj pole tekstowe, wpisz tytuł',
+  'shortcut.Add rectangle': 'wstaw prostokąt, narysuj kwadrat, dodaj prostokąt',
+  'shortcut.Add circle': 'wstaw koło, narysuj okrąg, dodaj elipsę',
+  'shortcut.Add line': 'wstaw linię, narysuj kreskę, separator, strzałka',
+  'toolbar.context.Position':
+    'wyrównaj obiekty, wyrównaj do lewej, wyśrodkuj, wyrównaj do prawej, wyrównaj do góry, wyrównaj do dołu, rozmieść w poziomie, rozmieść w pionie, kolejność warstw, przesuń do przodu, przesuń do tyłu, na wierzch, na spód, obrót, kąt, współrzędne',
+  'toolbar.text.Line height & letter spacing':
+    'interlinia, odstęp między wierszami, odstępy między literami, tracking, kerning, odstępy akapitów, odstęp przed, odstęp po',
+  'toolbar.top.Slide show options':
+    'od pierwszego slajdu, od bieżącego slajdu, pokaz niestandardowy, rozpocznij pokaz, F5',
+  'panel.tab.templates': 'szablony, galeria szablonów, gotowe projekty, układy na start',
+  'panel.tab.elements':
+    'wstaw element, kształty, linie, strzałki, tabele, siatka, ikony, symbole, kod QR, wykresy, SmartArt, diagramy, równania, osadzanie, wideo, dźwięk, muzyka w tle, efekty dźwiękowe, nagranie ekranu, bank zdjęć, biblioteka SVG, ilustracje, powiększenie slajdu, powiększenie sekcji, powiększenie podsumowania, kontrolki formularza, wynik obliczeń',
+  'panel.tab.text':
+    'nagłówek, tytuł, podtytuł, tekst główny, akapit, typografia, numer slajdu, numer strony, nagłówek strony, stopka, WordArt, zestawy czcionek',
+  'panel.tab.uploads':
+    'prześlij plik, wczytaj obraz, importuj wideo, importuj dźwięk, moje pliki, multimedia',
+  'panel.tab.draw': 'rysuj odręcznie, pióro, zakreślacz, atrament, szkic, gumka',
+  'panel.tab.animate': 'animacja, animuj, ruch, przejście, wejście, zanikanie, wlot',
+  'panel.tab.layers':
+    'kolejność warstw, stos warstw, lista obiektów, okienko zaznaczenia, ukryj warstwę, zablokuj warstwę',
+  'panel.tab.comments': 'dodaj komentarz, nowy komentarz, recenzja, uwagi, dyskusja',
+}

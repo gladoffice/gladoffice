@@ -169,7 +169,13 @@ A file no editor or viewer claims is never just refused.
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
   own, so viewers that merge later are picked up without a change here). As built, the
   byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
-  decompression), so the hex viewer names the type without importing the shell;
+  decompression), so the hex viewer names the type without importing the shell, and the
+  picture editor's decoder reads TIFF, PSD, GIF and HEIC from it too (`sniff` in
+  `packages/image-editor/src/codec.ts`). An ISO file (`ftyp`) is AVIF when any of its brands
+  (the major one and the compatible ones inside the `ftyp` box) is `avif` or `avis`, else
+  HEIC when any is a HEIF brand (`heic`, `heix`, `hevc`, `hevx`, `heim`, `heis`, `mif1`,
+  `msf1`), else named by its major brand (test "an ISO file is HEIC or AVIF by any of its
+  brands, AVIF first");
   `routeFile(file)` applies the order below and is what Open, a drop, a recent file and
   the agent's `openBytes` and recent list call. As built (Budgets): `routeFile` is a few
   lines in `apps/web/src/route-file.ts`, async; it answers step 1 itself and loads
@@ -849,6 +855,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 | Kind | Export ids (ext) | Headless entry runs | Options |
 | --- | --- | --- | --- |
 | Docs | `epub` | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title | `epub` |
+| Docs | `pdf` | File › Export PDF (`exportPdf`): bookmarks from the headings (docs-pdf-export.md, Bookmarks)       | `pdf` |
 | Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents also `remotion` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
 | PDF | `jpeg` (zip) | Convert › To Images › JPEG: every page, one zip | `images` |
 | Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word and Export to EPUB | `epub` |
@@ -866,6 +873,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   - `images`: Quality 1–100 (start **92**), Scale 1×, **2×** or 3× (1× = the page's own size in
     CSS px, a PDF page at 72 dpi);
   - `epub`: Table of contents **on** or off.
+  - `pdf` (Docs): Bookmarks from headings **on** or off.
     A value that is not one of the choices (or outside 1–100) takes the start value.
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
@@ -918,7 +926,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   editor's job.
 - **Settings** on the Batch convert page: one expander, below Options, collapsed by default,
   shown only when a chosen target has an option group. Open, it shows one group per chosen
-  group (Video, Animated GIF, Page images, EPUB), each option prefilled with its start value,
+  group (Video, Animated GIF, Page images, EPUB, PDF), each option prefilled with its start value,
   built from `packages/ui` pieces (the segmented control or select, the number input, the
   switch), every string keyed, theme tokens only, `cursor: pointer` on every control. The
   chosen values go to every file of that group in the run. Nothing else is added.
@@ -1033,9 +1041,8 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Phone width** (600 px and narrower): no arrows; once a format is chosen a "Converts to"
   list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that act
   as their chips do: set the converter once files are listed, choose the format before.
-- **Taiwan Chinese.** The Presentations category takes the glossary's word for the document,
-  not the one for a single slide (i18n.md): `convertMapCat_presentation` is in
-  `tools/zh-tw.mjs` `PRESENTATION_KEYS`.
+- **Chinese.** The Presentations category takes the glossary's term for the file
+  (i18n.md). The Traditional Chinese label is generated from `convertMapCat_presentation`.
 - Light and dark, theme tokens only, right to left, `cursor: pointer` on every chip and
   summary. No UI beyond this list.
 
@@ -1176,7 +1183,11 @@ page (`files`, read by `localFile`, never outside their folder); any other addre
 refused. `packages/cli/src/formats/headless-export.ts` runs the export:
 `runPageExport(browser, call, opts)` calls the page's export function on a page already
 open, passes its progress on, fails an export with no progress for 120 s
-(`conversion_failed`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
+(`conversion_failed`; only that window decides: a page slow to answer the progress question,
+a frame holding it under a heavy blur on a loaded machine, is waited for within it; until
+2026-11-21 a progress answer later than 10 s failed the export as "the browser did not
+answer", `tests/headless-export.test.ts`: `a page answering after more than 10 s still
+completes`, `an export without progress for the stall window fails`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
 fn, args, opts)` opens the design page with the document and its fonts first and closes it
 after. Without a browser a route that needs one answers `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome,
 Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` and `lottie` need none.
@@ -1407,4 +1418,4 @@ legacy text reader (`packages/platform/src/text-legacy.ts`) and the unknown-file
 viewer's first open, except the magic table in the hex viewer's, which names a file's type
 with it. Code & Text loads the legacy reader only for a file that is not UTF-8 or UTF-16
 with a BOM, Docs only for such a file, Sheets only with its CSV import.
-`FIRST_OPEN_REQUESTS` gets `hex` at its measured count plus one or two.
+`FIRST_OPEN_MS` gets `hex` at its modelled first-open time plus 3 % (quality.md, Budgets, First-open time).

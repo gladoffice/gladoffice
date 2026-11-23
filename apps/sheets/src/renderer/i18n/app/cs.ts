@@ -1265,4 +1265,5 @@ export const cs = {
   appPicture: 'Obrázek',
   appClipboardAccess: 'Povolte prosím aplikaci GladOffice přístup ke schránce.',
   appAdvancedOptions: 'Rozšířené možnosti',
+  appKeyboardShortcuts: 'Klávesové zkratky',
 } satisfies Record<keyof typeof zh, string>

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'コメント',
+  settingsCommentName: 'コメントに表示する名前',
+  settingsMotion: 'アニメーション',
+  settingsMotion_system: 'システム設定に従う',
+  settingsMotion_full: 'すべての動きを表示',
+  settingsMotion_reduced: '動きを減らす',
+  settingsMotion_off: '動きを表示しない',
+  settingsLinks: 'リンク',
+  settingsMiddleClick: 'リンクをマウスの中央ボタンでクリックすると新しいタブで開く',
+  settingsHome: 'ホーム',
+  settingsHomeHeading: 'ホームの見出しを表示',
+  settingsHomeDescriptions: 'ホームのカードに説明を表示',
+  settingsRestoreLayout: 'ホームのレイアウトを既定に戻す',
+  settingsLayoutRestored: 'ホームのレイアウトを元に戻しました。',
+  settingsUndo: '元に戻す',
+  settingsBackup: 'バックアップ',
+  settingsExport: '設定を書き出す',
+  settingsExportDocuments: 'このブラウザーに保存した文書もバックアップする',
+  settingsExportSize: '約{size}',
+  settingsExportKeys: 'AIプロバイダーのキーは書き出されません。',
+  settingsImport: '設定を読み込む…',
+  settingsImportInvalid: 'これはGladOfficeの設定ファイルではありません。',
+  settingsImportWarning: 'チェックした項目の現在の設定が置き換わります。',
+  settingsImportApply: '読み込む',
+  settingsImportDocuments: 'ファイル内の文書数：{n}',
+  settingsImported: '設定を読み込みました。',
+  settingsImportedDocuments:
+    '設定を読み込みました。文書は「最近使ったファイル」にあります。次回GladOfficeを開くと復元用コピーが表示されます。',
+  settingsCategory_settings: 'このダイアログの設定',
+  settingsCategory_home: 'ホームのレイアウト',
+  settingsCategory_appearance: 'テーマと言語',
+  settingsCategory_ocr: 'テキスト認識の言語',
+  settingsCategory_editors: 'エディターの設定',
+  settingsCategory_ai: 'AIアシスタントの設定',
+  settingsCategory_offline: 'オフライン利用と形式ごとの既定のエディター',
+  settingsCategory_updates: '更新',
+} satisfies Record<keyof typeof en, string>

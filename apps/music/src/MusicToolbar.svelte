@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
@@ -57,7 +57,6 @@
     suggest,
     editable,
     transposeAt = $bindable(),
-    shortcutsAt = $bindable(),
   }: {
     controller: MusicController
     player: Player
@@ -99,59 +98,120 @@
     suggest: () => void
     editable: boolean
     transposeAt: { x: number; y: number } | null
-    shortcutsAt: { x: number; y: number } | null
   } = $props()
+
+  /**
+   * File's own rows (docs/spec/music.md, Editor wiring), each with its `data-command`; the
+   * command search lists the Export submenu's rows from here (docs/spec/command-search.md).
+   */
+  /** the File row, whose editor the command search reads */
+  let row = $state<HTMLElement>()
+
+  const fileItems: FileMenuItem[] = $derived([
+    {
+      label: t('importScore'),
+      command: 'music.importScore',
+      separatorBefore: true,
+      onSelect: () => void onImport(),
+    },
+    // File › Export ▸: the shared menu's one submenu level (docs/spec/music.md, Editor wiring)
+    {
+      label: t('exportGroup'),
+      command: 'music.exportGroup',
+      onSelect: () => {},
+      children: [
+        {
+          label: t('exportMusicXml'),
+          command: 'music.exportMusicXml',
+          onSelect: () => void onExport('musicxml'),
+        },
+        {
+          label: t('exportMidi'),
+          command: 'music.exportMidi',
+          onSelect: () => void onExport('mid'),
+        },
+        { label: t('exportAbc'), command: 'music.exportAbc', onSelect: () => void onExport('abc') },
+        {
+          label: t('exportWav16Item'),
+          command: 'music.exportWav16Item',
+          onSelect: () => void onExport('wav', 16),
+        },
+        {
+          label: t('exportWav24Item'),
+          command: 'music.exportWav24Item',
+          onSelect: () => void onExport('wav', 24),
+        },
+        // a compressed format this browser cannot encode is left out (owner, 2026-10-27)
+        ...(MP3_EXPORT_ENABLED && audioFormats.includes('mp3')
+          ? [
+              {
+                label: t('exportMp3'),
+                command: 'music.exportMp3',
+                onSelect: () => void onExport('mp3'),
+              },
+            ]
+          : []),
+        ...(audioFormats.includes('ogg')
+          ? [
+              {
+                label: t('exportOgg'),
+                command: 'music.exportOgg',
+                onSelect: () => void onExport('ogg'),
+              },
+            ]
+          : []),
+        ...(audioFormats.includes('m4a')
+          ? [
+              {
+                label: t('exportM4a'),
+                command: 'music.exportM4a',
+                onSelect: () => void onExport('m4a'),
+              },
+            ]
+          : []),
+        ...(audioFormats.includes('flac')
+          ? [
+              {
+                label: t('exportFlac'),
+                command: 'music.exportFlac',
+                onSelect: () => void onExport('flac'),
+              },
+            ]
+          : []),
+        { label: t('exportPdf'), command: 'music.exportPdf', onSelect: () => void onExport('pdf') },
+        { label: t('exportSvg'), command: 'music.exportSvg', onSelect: () => void onExport('svg') },
+        { label: t('exportPng'), command: 'music.exportPng', onSelect: () => void onExport('png') },
+        // the score PDF and images follow the score's own accompaniment toggle
+        {
+          label: t('exportAccompaniment'),
+          command: 'music.exportAccompaniment',
+          checked: accompaniment,
+          onSelect: () => onAccompaniment(!accompaniment),
+        },
+      ],
+    },
+    {
+      label: t('openExample'),
+      command: 'music.openExample',
+      separatorBefore: true,
+      onSelect: () => void onOpenExample(),
+    },
+    ...(musicLibrary
+      ? [
+          {
+            label: t('musicLibrary'),
+            command: 'music.musicLibrary',
+            href: musicLibrary.href,
+            onSelect: musicLibrary.open,
+          },
+        ]
+      : []),
+  ])
 </script>
 
-<div class="music-toolbar gladoffice-file-row" {@attach menuBarStyles}>
+<div class="music-toolbar gladoffice-file-row" bind:this={row} {@attach menuBarStyles}>
   <div>
-    <FileMenu
-      {lang}
-      {onOpen}
-      {onSave}
-      {onSaveAs}
-      extraItems={[
-        { label: t('importScore'), separatorBefore: true, onSelect: () => void onImport() },
-        // File › Export ▸: the shared menu's one submenu level (docs/spec/music.md, Editor wiring)
-        {
-          label: t('exportGroup'),
-          onSelect: () => {},
-          children: [
-            { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
-            { label: t('exportMidi'), onSelect: () => void onExport('mid') },
-            { label: t('exportAbc'), onSelect: () => void onExport('abc') },
-            { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
-            { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
-            // a compressed format this browser cannot encode is left out (owner, 2026-10-27)
-            ...(MP3_EXPORT_ENABLED && audioFormats.includes('mp3')
-              ? [{ label: t('exportMp3'), onSelect: () => void onExport('mp3') }]
-              : []),
-            ...(audioFormats.includes('ogg')
-              ? [{ label: t('exportOgg'), onSelect: () => void onExport('ogg') }]
-              : []),
-            ...(audioFormats.includes('m4a')
-              ? [{ label: t('exportM4a'), onSelect: () => void onExport('m4a') }]
-              : []),
-            ...(audioFormats.includes('flac')
-              ? [{ label: t('exportFlac'), onSelect: () => void onExport('flac') }]
-              : []),
-            { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
-            { label: t('exportSvg'), onSelect: () => void onExport('svg') },
-            { label: t('exportPng'), onSelect: () => void onExport('png') },
-            // the score PDF and images follow the score's own accompaniment toggle
-            {
-              label: t('exportAccompaniment'),
-              checked: accompaniment,
-              onSelect: () => onAccompaniment(!accompaniment),
-            },
-          ],
-        },
-        { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
-        ...(musicLibrary
-          ? [{ label: t('musicLibrary'), href: musicLibrary.href, onSelect: musicLibrary.open }]
-          : []),
-      ]}
-    />
+    <FileMenu {lang} {onOpen} {onSave} {onSaveAs} extraItems={fileItems} />
   </div>
   <QuickAccess
     {lang}
@@ -161,23 +221,36 @@
     {onSave}
     onUndo={() => controller.undo()}
     onRedo={() => controller.redo()}
+    search={() =>
+      import('./command-search').then((m) =>
+        m.source({
+          row: () => row,
+          t: (key, params) => t(key, params),
+          lang: () => lang,
+          fileItems: () => fileItems,
+        }),
+      )}
   />
   {#if musicLibrary}
-    <LibraryButton
-      label={t('libraryShort')}
-      tooltip={t('libraryTooltip')}
-      href={musicLibrary.href}
-      onclick={openMusicLibrary}
-      data="music-library"
-    >
-      {#snippet icon()}<g>{@html trustedHtml(LIBRARY_ICON)}</g>{/snippet}
-    </LibraryButton>
+    <span class="music-toolbar-item" role="group" aria-label={t('libraryShort')}>
+      <LibraryButton
+        label={t('libraryShort')}
+        tooltip={t('libraryTooltip')}
+        href={musicLibrary.href}
+        onclick={openMusicLibrary}
+        data="music-library"
+        command="music.libraryTooltip"
+      >
+        {#snippet icon()}<g>{@html trustedHtml(LIBRARY_ICON)}</g>{/snippet}
+      </LibraryButton>
+    </span>
   {/if}
   <div class="music-group" role="group" aria-label={t('scoreView')}>
     <span class="gladoffice-tool-separator" aria-hidden="true"></span>
     <button
       type="button"
       class="music-tool music-accompaniment"
+      data-command="music.showAccompaniment"
       aria-pressed={accompaniment}
       aria-label={t('showAccompaniment')}
       title={t('showAccompanimentTooltip')}
@@ -193,29 +266,37 @@
     </button>
   </div>
   {#if listening}
-    <button
-      type="button"
-      class="music-tool music-edit-score"
-      aria-label={t('editScore')}
-      title={t('editScore')}
-      onclick={() => (listening = false)}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true"
-        ><path d="M10.5 2.5l3 3-8 8H2.5v-3z" /><path d="M9 4l3 3" /></svg
+    <span class="music-toolbar-item" role="group" aria-label={t('scoreView')}>
+      <button
+        type="button"
+        class="music-tool music-edit-score"
+        data-command="music.editScore"
+        aria-label={t('editScore')}
+        title={t('editScore')}
+        onclick={() => (listening = false)}
       >
-      <span class="music-tool-label">{t('editScore')}</span>
-    </button>
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M10.5 2.5l3 3-8 8H2.5v-3z" /><path d="M9 4l3 3" /></svg
+        >
+        <span class="music-tool-label">{t('editScore')}</span>
+      </button>
+    </span>
   {/if}
   <div class="music-group music-transport" role="group" aria-label={t('transport')}>
     <span class="gladoffice-tool-separator" aria-hidden="true"></span>
+    <!-- Play/Pause, Stop and Loop are icons only, square at every width (owner, 2026-11-20):
+         the state is in the tooltip and the name -->
     <button
       type="button"
-      class="music-tool music-play"
+      class="music-tool gladoffice-tool-button music-play"
+      data-command="music.play"
       class:busy={player.waiting}
       aria-pressed={player.playing}
       aria-busy={player.waiting}
       aria-label={player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}
-      title={`${player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')} (${t('spaceKey')})`}
+      title={player.waiting
+        ? t('preparingSound')
+        : `${player.playing ? t('pause') : t('play')} (${t('spaceKey')})`}
       onclick={togglePlay}
     >
       {#if player.waiting}
@@ -229,24 +310,25 @@
       {:else}
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
       {/if}
-      <span>{player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}</span>
     </button>
     <button
       type="button"
-      class="music-tool"
+      class="music-tool gladoffice-tool-button"
       aria-label={t('stop')}
+      data-command="music.stop"
       title={t('stop')}
       onclick={() => player.stop()}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
         ><rect class="filled" x="4" y="4" width="8" height="8" /></svg
       >
-      <span class="music-tool-label">{t('stop')}</span>
     </button>
     <button
       type="button"
-      class="music-tool"
+      class="music-tool gladoffice-tool-button"
       aria-pressed={looping}
+      aria-label={t('loop')}
+      data-command="music.loop"
       title={t('loopTooltip')}
       onclick={toggleLoop}
     >
@@ -255,7 +337,6 @@
           d="M3 9V7a3 3 0 0 1 3-3h7m0 0-2-2m2 2-2 2M13 7v2a3 3 0 0 1-3 3H3m0 0 2 2m-2-2 2-2"
         /></svg
       >
-      <span class="music-tool-label">{t('loop')}</span>
     </button>
     <input
       class="music-scrubber"
@@ -265,6 +346,7 @@
       step="any"
       value={Math.min(now, player.duration)}
       aria-label={t('seekPosition')}
+      data-command="music.seekPosition"
       aria-valuetext={t('positionOf', { at: clock(now), total: clock(player.duration) })}
       disabled={!player.duration}
       oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
@@ -277,6 +359,7 @@
     <button
       type="button"
       class="music-tool music-metronome"
+      data-command="music.metronome"
       aria-pressed={metronome.on}
       aria-label={t('metronome')}
       title={t('metronomeTooltip')}
@@ -288,6 +371,7 @@
     <select
       class="music-count-in"
       aria-label={t('countIn')}
+      data-command="music.countIn"
       title={t('countIn')}
       value={String(metronome.countIn)}
       onchange={(event) =>
@@ -307,6 +391,7 @@
         min={BPM_RANGE.min}
         max={BPM_RANGE.max}
         aria-label={t('tempo')}
+        data-command="music.tempo"
         value={controller.doc.global.bpm}
         onchange={(event) => setTempo(event.currentTarget as HTMLInputElement)}
       />
@@ -320,6 +405,7 @@
       aria-pressed={panelTab === 'marks'}
       aria-label={t('marks')}
       title={t('marksTooltip')}
+      data-command="music.marks"
       onclick={() => {
         panelTab = panelTab === 'marks' ? 'tracks' : 'marks'
         panelSheet = panelTab === 'marks'
@@ -339,6 +425,7 @@
       title={`${t('addEditChord')} (K)`}
       disabled={!currentBar}
       aria-label={t('addEditChord')}
+      data-command="music.addEditChord"
       onclick={openSelectedChord}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -357,6 +444,7 @@
       title={t('addBarAfter')}
       disabled={!currentBar}
       aria-label={t('addBar')}
+      data-command="music.addBar"
       onclick={() => editBar('add_bar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -370,6 +458,7 @@
       title={t('duplicateBar')}
       disabled={!currentBar}
       aria-label={t('duplicate')}
+      data-command="music.duplicateBar"
       onclick={() => editBar('duplicate_bar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -385,6 +474,7 @@
       title={t('deleteBar')}
       disabled={!currentBar}
       aria-label={t('delete')}
+      data-command="music.deleteBar"
       onclick={() => editBar('delete_bar')}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -400,6 +490,7 @@
         class="music-tool music-suggest"
         aria-pressed={!!suggestion}
         aria-label={t('suggestChords')}
+        data-command="music.suggestChords"
         title={t('suggestChordsTooltip')}
         onclick={() => (suggestion ? (suggestion = null) : suggest())}
       >
@@ -416,6 +507,7 @@
       class="music-tool music-transpose-button"
       aria-expanded={!!transposeAt}
       aria-label={t('transpose')}
+      data-command="music.transpose"
       title={t('transposeTooltip')}
       disabled={!editable}
       onclick={(event) => {
@@ -430,37 +522,28 @@
     </button>
   </div>
   {#if aiAvailable}
-    <button
-      type="button"
-      class="music-tool"
-      title={t('aiOpenAssistant')}
-      aria-label={t('aiOpenAssistant')}
-      onclick={onAi}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="3" y="3.76" width="10.01" height="8.47" rx="0.62" />
-        <path d="M9.39 3.76v8.47" />
-        <path
-          d="m10.31 6.61.39 1 1 .39-1 .39-.38 1-.38-1-1-.38 1-.38Z"
-          class="filled"
-          stroke="none"
-        />
-      </svg>
-      <span class="music-tool-label">{t('ai')}</span>
-    </button>
+    <span class="music-toolbar-item" role="group" aria-label={t('ai')}>
+      <button
+        type="button"
+        class="music-tool"
+        title={t('aiOpenAssistant')}
+        aria-label={t('aiOpenAssistant')}
+        data-command="music.aiOpenAssistant"
+        onclick={onAi}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3.76" width="10.01" height="8.47" rx="0.62" />
+          <path d="M9.39 3.76v8.47" />
+          <path
+            d="m10.31 6.61.39 1 1 .39-1 .39-.38 1-.38-1-1-.38 1-.38Z"
+            class="filled"
+            stroke="none"
+          />
+        </svg>
+        <span class="music-tool-label">{t('ai')}</span>
+      </button>
+    </span>
   {/if}
-  <button
-    type="button"
-    class="gladoffice-tool-button music-shortcuts-button"
-    aria-haspopup="dialog"
-    aria-expanded={!!shortcutsAt}
-    aria-label={t('shortcutsHelp')}
-    title={t('shortcutsHelp')}
-    onclick={(event) => {
-      const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-      shortcutsAt = shortcutsAt ? null : { x: box.left, y: box.bottom }
-    }}>?</button
-  >
   <span
     class="music-render-state"
     aria-live="polite"
@@ -489,11 +572,5 @@
      field to 30 px and moved File's line down (docs/spec/shell.md, The File row) */
   .music-tempo {
     max-block-size: var(--control-height);
-  }
-  @media (pointer: coarse) {
-    .music-shortcuts-button {
-      min-width: 44px;
-      min-height: 44px;
-    }
   }
 </style>

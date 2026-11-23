@@ -55,15 +55,15 @@
     {
       "h2": "Wat de app Afbeelding met WebP doet",
       "paragraphs": [
-        "De app Afbeelding opent WebP met de eigen decoder van de browser en slaat WebP met transparantie op met de kwaliteit die je kiest in Opslaan als (standaard 90). Een geanimeerde WebP opent als het eerste frame. Als je een gewijzigde afbeelding opslaat, worden EXIF- en XMP-metagegevens en het kleurprofiel niet geschreven.",
-        "WebP wordt opgeslagen met de eigen encoder van de browser, die Chrome, Edge en Firefox hebben; het resultaat kan daartussen iets verschillen. Safari heeft geen WebP-encoder, dus een daar als WebP opgeslagen afbeelding krijgt PNG-gegevens onder de `.webp`-naam. Sla WebP op in een andere browser."
+        "De app Afbeelding opent WebP met de decoder van de browser en slaat het op met transparantie. Je kiest voor compressie met verlies op de ingestelde kwaliteit (90 als beginwaarde), of vinkt **Verliesvrij** aan om alle pixels te behouden. Geanimeerde WebP opent als frames met hun vertragingen en wordt weer als animatie opgeslagen. Bij een gewijzigde afbeelding worden EXIF- en XMP-metagegevens en het kleurprofiel niet weggeschreven.",
+        "WebP met verlies wordt geschreven door de eigen encoder van de browser. Chrome, Edge en Firefox hebben elk een encoder, dus het resultaat kan iets verschillen. Verliesvrije WebP gebruikt de encoder van GladOffice. Safari kan geen WebP schrijven. Daar staat WebP niet bij Opslaan als en wordt een bewerkte `.webp` als PNG naast het origineel opgeslagen."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opent en bewerkt WebP en slaat het met transparantie op met de gekozen kwaliteit. Slaat een WebP op als PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
+      "text": "Opent en bewerkt stilstaande en geanimeerde WebP en slaat op met transparantie, met of zonder verlies. Slaat WebP op als PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
     }
   ],
   "compare": {

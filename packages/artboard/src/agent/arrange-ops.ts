@@ -10,15 +10,26 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
+import { cleanGrain, GRAIN_KINDS } from '../textures/grain'
+import {
+  cleanForm,
+  cleanSite,
+  keepSite,
+  siteAddress,
+  SITE_DESCRIPTION_MAX,
+  SITE_TITLE_MAX,
+} from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
 import { presetShadow, SHADOW_PRESETS } from '../utils/shadow'
+import { formatColor, parseColor } from '../utils/color'
 import {
   color,
   element,
   elementId,
   elementIds,
+  locate,
   onePage,
   pageIndex,
   pageRef,
@@ -56,16 +67,25 @@ export const ARRANGE_OP_SCHEMAS = {
       ids: elementIds,
       dir: z.enum(['front', 'back', 'forward', 'backward']),
     })
-    .describe("Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)"),
+    .describe(
+      "Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)",
+    ),
   groupElements: z
-    .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
+    .object({
+      op: z.literal('groupElements'),
+      ids: z.array(elementId).min(2),
+      id: z
+        .string()
+        .optional()
+        .describe("the new group's own id (unique), so later ops of the batch can target it"),
+    })
     .describe('Group two or more top-level elements of one page. Returns the group id'),
   fixPositions: z
     .object({ op: z.literal('fixPositions'), id: elementId })
     .describe("Remove a group's auto layout, keeping every child where it is drawn"),
   ungroupElement: z
     .object({ op: z.literal('ungroupElement'), id: elementId })
-    .describe("Ungroup a group (any depth): its children take its place. Returns their ids"),
+    .describe('Ungroup a group (any depth): its children take its place. Returns their ids'),
   alignElements: z
     .object({
       op: z.literal('alignElements'),
@@ -115,11 +135,15 @@ export const ARRANGE_OP_SCHEMAS = {
       id: elementId,
       shadow: shadow.nullable().optional(),
       glow: z
-        .object({ color, size: z.number().positive().describe('px') })
+        .object({
+          color,
+          size: z.number().positive().describe('px'),
+          opacity: z.number().min(0).max(1).optional().describe("0–1: the colour's alpha"),
+        })
         .strict()
         .nullable()
         .optional()
-        .describe('a halo size px wide (not on text)'),
+        .describe('a halo size px wide (text, shapes, pictures, lines)'),
       softEdge: z
         .number()
         .positive()
@@ -137,7 +161,51 @@ export const ARRANGE_OP_SCHEMAS = {
         .optional()
         .describe('a mirrored copy below (shapes and pictures)'),
     })
-    .describe('Shadow (text, shapes, pictures), glow, soft edges and reflection; null removes one'),
+    .describe(
+      'Shadow and glow (text, shapes, pictures), soft edges and reflection; null removes one',
+    ),
+  setGrain: z
+    .object({
+      op: z.literal('setGrain'),
+      id: elementId.optional(),
+      page: pageRef.optional(),
+      grain: z
+        .object({
+          kind: z.enum(GRAIN_KINDS),
+          amount: z.number().min(0).max(1).describe('fraction 0–1: the strength'),
+          size: z
+            .number()
+            .positive()
+            .optional()
+            .describe('px: film 0.5–8, halftone dot pitch 2–48'),
+        })
+        .strict()
+        .nullable(),
+    })
+    .describe('Film grain or halftone dots over a picture (id) or a page; null removes it'),
+  setSiteSettings: z
+    .object({
+      op: z.literal('setSiteSettings'),
+      title: z.string().max(SITE_TITLE_MAX).nullable().optional(),
+      description: z.string().max(SITE_DESCRIPTION_MAX).nullable().optional(),
+      shareImage: picture.nullable().optional().describe('default: the first page'),
+      favicon: picture.nullable().optional(),
+      lang: z.string().nullable().optional().describe('BCP 47, e.g. en, pt-BR'),
+      url: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('where it is published, e.g. https://example.com: absolute head links'),
+      form: z
+        .object({ action: z.string(), method: z.enum(['post', 'get']).optional() })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('where its forms send: an https or mailto: address; absent: nothing is sent'),
+    })
+    .describe(
+      "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
+    ),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
     .describe(
@@ -184,15 +252,20 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     }
     case 'groupElements': {
       const page = topLevelPage(doc, op.ids)
-      const id = uid()
+      if (op.id !== undefined && locate(doc, op.id))
+        throw new OpError(`element id "${op.id}" is already used`)
+      const id = op.id ?? uid()
       if (!groupElements(page, op.ids, id)) throw new OpError('give two or more distinct elements')
       return { op: op.op, created: id }
     }
     case 'fixPositions': {
       const { el, page } = element(doc, op.id)
-      if (el.type !== 'group' || !el.autoLayout) throw new OpError(`element "${op.id}" is not a group with auto layout`)
+      if (el.type !== 'group' || !el.autoLayout)
+        throw new OpError(`element "${op.id}" is not a group with auto layout`)
       if (!fixPositions(doc, page, op.id))
-        throw new OpError(`group "${op.id}" is a menu or an accordion at a breakpoint: it keeps its auto layout`)
+        throw new OpError(
+          `group "${op.id}" is a menu or an accordion at a breakpoint: it keeps its auto layout`,
+        )
       return { op: op.op, page: page.id }
     }
     case 'ungroupElement': {
@@ -252,12 +325,9 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         return { op: op.op, id: el.id }
       }
       if (!effects && el.type !== 'text') throw new OpError(`a ${el.type} element takes no effects`)
-      if (
-        !effects &&
-        (op.glow !== undefined || op.softEdge !== undefined || op.reflection !== undefined)
-      )
+      if (!effects && (op.softEdge !== undefined || op.reflection !== undefined))
         throw new OpError(
-          'text takes a shadow only (glow, soft edges and reflection: shapes and pictures)',
+          'text takes a shadow and a glow only (soft edges and reflection: shapes and pictures)',
         )
       if (
         op.shadow === undefined &&
@@ -278,12 +348,50 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         }
         if (!fx.shadow.inner) delete fx.shadow.inner
       }
-      for (const key of ['glow', 'softEdge', 'reflection'] as const) {
+      if (op.glow) {
+        // the opacity is the colour's alpha, as the glow stores it
+        const { opacity, ...glow } = op.glow
+        const rgba = opacity === undefined ? null : parseColor(glow.color)
+        fx.glow = rgba ? { ...glow, color: formatColor({ ...rgba, a: opacity! }) } : glow
+      } else if (op.glow === null) delete fx.glow
+      for (const key of ['softEdge', 'reflection'] as const) {
         const value = op[key]
         if (value === null) delete fx[key]
         else if (value !== undefined) fx[key] = value
       }
       return { op: op.op, id: el.id }
+    }
+    case 'setGrain': {
+      if ((op.id === undefined) === (op.page === undefined))
+        throw new OpError('give id (a picture) or page')
+      const target =
+        op.page !== undefined ? doc.pages[pageIndex(doc, op.page)]! : element(doc, op.id!).el
+      if ('type' in target && target.type !== 'image')
+        throw new OpError(`a ${target.type} element takes no grain (pictures and pages only)`)
+      const grain = cleanGrain(op.grain)
+      if (grain) target.grain = grain
+      else delete target.grain
+      return { op: op.op, ...(op.page !== undefined ? { page: target.id } : { id: target.id }) }
+    }
+    case 'setSiteSettings': {
+      const { op: _op, ...given } = op
+      const next: Record<string, unknown> = { ...doc.site }
+      for (const [key, value] of Object.entries(given)) {
+        if (value === undefined) continue
+        if (value === null) delete next[key]
+        else if (key === 'url') {
+          next.url = siteAddress(value as string)
+          if (!next.url) throw new OpError('a site address is an https or http address')
+        } else if (key === 'form') {
+          next.form = cleanForm(value)
+          if (!next.form) throw new OpError('a form sends to an https, http or mailto: address')
+        } else next[key] = typeof value === 'object' ? pictureOf(doc, value as never).src : value
+      }
+      if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)
+        throw new OpError(`"${next.lang}" is not a language tag (en, pt-BR)`)
+      doc.site = next
+      keepSite(doc)
+      return { op: op.op }
     }
     case 'setImageFill': {
       const { el } = element(doc, op.id)

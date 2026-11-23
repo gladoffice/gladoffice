@@ -38,6 +38,7 @@ import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
+import { videoTemplateTaken } from '../components/template-taken'
 import {
   contentDeck,
   decidedRoles,
@@ -902,10 +903,11 @@ export function createArtboardAgentSurface(
           const { loadSvgAssets, searchSvgAssets } = await svgSamples()
           const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
             .slice(0, n)
-            .map(({ id, name, tags, animated, width, height }) => ({
+            .map(({ id, name, tags, style, animated, width, height }) => ({
               id,
               name,
               tags,
+              style,
               animated,
               aspect: Math.round((width / height) * 100) / 100,
             }))
@@ -1287,10 +1289,12 @@ export function createArtboardAgentSurface(
           if (store.masterView)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           const doc = store.doc
-          // an untouched sample document holds no content of the user's
+          // an untouched sample document holds no content of the user's; a video takes a
+          // template whole (docs/spec/video.md, 1)
           const sample =
             input.sampleContent === true ||
             doc === sampleDoc ||
+            resolveKind(doc) === 'video' ||
             !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
             // a video's library music from the template joins once rendered, as with New
@@ -1300,11 +1304,7 @@ export function createArtboardAgentSurface(
               takeTemplate(d as ArtboardDocument, template, store.untitledName),
             )
             edit(run.id, () => install(next))
-            const apply = { token: templateApplied(), base: store.doc }
-            if (music.length)
-              void import('../components/video/template-music').then((m) =>
-                m.addTemplateMusic(music, apply),
-              )
+            videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
             store.setPageIndex(0)
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)

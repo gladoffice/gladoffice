@@ -55,15 +55,15 @@
     {
       "h2": "Ứng dụng Hình ảnh làm gì với GIF",
       "paragraphs": [
-        "GIF tĩnh mở thành một ảnh. GIF động mở với mỗi khung một lớp, khung đầu dưới cùng; mỗi lớp là toàn bộ ảnh ở khung đó. Không giữ thời gian trễ và số lần lặp. Tệp › Xuất các lớp thành hình ảnh… lưu các lớp thành `frame-001.png`, `frame-002.png` và tiếp tục trong một ZIP.",
-        "Lưu dưới dạng GIF biến lớp thành khung. Một lớp hiển thị tạo ảnh tĩnh. Nhiều lớp tạo hoạt ảnh, mỗi lớp một khung từ dưới lên, mỗi khung vẽ lên khung trước, cách nhau 100 ms, lặp mãi. Mỗi khung có bảng tối đa 256 màu riêng; mỗi pixel chỉ trong suốt hoặc không."
+        "GIF tĩnh mở thành một ảnh. GIF động mở thành dải khung hình dưới vùng vẽ; mỗi khung hiển thị toàn bộ ảnh tại thời điểm đó và có thời lượng riêng. Số vòng lặp của tệp cũng được giữ. Bạn có thể phát, đổi thời lượng, sắp xếp, thêm hoặc xóa khung, hay bật Hiện mờ khung lân cận để xem các khung bên cạnh khung hiện hành. Tệp › Xuất các lớp thành ảnh… lưu các khung thành `frame-001.png`, `frame-002.png` và các tệp tiếp theo trong một ZIP.",
+        "Lưu dưới dạng GIF cho phép chọn từ 256 xuống 16 màu mỗi khung và bật hoặc tắt phối điểm màu. **Dùng thời lượng gốc** giữ thời lượng từng khung. Nếu tắt, hãy dùng **Thời lượng khung** để đặt chung cho mọi khung. GIF làm tròn thời lượng đến phần trăm giây. Ảnh có nhiều lớp đang hiện nhưng không có khung vẫn có thể lưu thành ảnh động: mỗi lớp một khung, từ dưới lên, khung sau vẽ đè lên các khung trước. Từng điểm ảnh chỉ có thể hoàn toàn trong suốt hoặc đục."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Mở GIF động với mỗi khung một lớp, xuất các khung thành PNG, lưu GIF bằng cách biến mỗi lớp hiển thị thành khung hoạt ảnh."
+      "text": "Mở GIF động thành các khung hình kèm thời lượng, cho phép phát và sửa, rồi lưu GIF mà vẫn giữ thời lượng và số vòng lặp."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Tôi có thể đổi tốc độ hoạt ảnh không?",
-      "a": "Không. Mỗi khung ứng dụng Hình ảnh ghi dài 100 ms, nên mười khung phát trong một giây, bất kể thời gian của GIF đã mở."
+      "a": "Có. Mỗi khung trên dải hiển thị thời lượng bên dưới theo ms. **Đặt thời lượng** đặt cùng một thời lượng cho các khung đã chọn. Mục **Tốc độ** của bản xem trước (0,5×, 1× hoặc 2×) chỉ đổi tốc độ phát khi chỉnh sửa; tệp vẫn giữ thời lượng bạn đã đặt."
     }
   ]
 }

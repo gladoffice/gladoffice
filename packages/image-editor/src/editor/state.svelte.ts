@@ -35,6 +35,7 @@ import {
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
+import type { SelectionRuns } from '../patch'
 
 /** what the editor reads from its props, as they are when read */
 interface Host {
@@ -129,15 +130,17 @@ export class EditorState {
   squareMarquee = false
   // Patch's preview: the selected area shows the pixels the outline is over, unblended
   readonly preview: HTMLCanvasElement
-  /** what `preview` was last built from (the drag, its offset, the selection and the layer) and its box */
-  previewOf: {
-    drag: object
-    dx: number
-    dy: number
-    selection: Uint8Array
-    pixels: object
-    box: readonly [number, number, number, number]
-  } | null = null
+  /** what `preview` was last built from (the drag, its offset, the selection and the layer), and the selection's box and runs */
+  previewOf:
+    | ({
+        drag: object
+        dx: number
+        dy: number
+        selection: Uint8Array
+        pixels: object
+        box: readonly [number, number, number, number]
+      } & SelectionRuns)
+    | null = null
 
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
@@ -219,6 +222,8 @@ export class EditorState {
   barMenu = $state<string | null>(null)
   popup = $state<HTMLDivElement>()
   shortcutsOpen = $state(false)
+  /** what a shared Ctrl/⌘ zoom key does (it returns the new view); set when the status bar's zoom group loads (ZoomBar.svelte) */
+  zoomKey?: (e: KeyboardEvent) => (() => unknown) | undefined
   /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */
   layersOpen = $state(false)
 
@@ -258,7 +263,12 @@ export class EditorState {
   activeLayer = $derived.by(() => {
     void this.version
     const layer = this.doc.layers[this.doc.active]
-    return { blend: layer?.blend, group: layer?.kind === 'group', adjustment: layer?.kind === 'adjustment', mask: Boolean(layer?.mask) }
+    return {
+      blend: layer?.blend,
+      group: layer?.kind === 'group',
+      adjustment: layer?.kind === 'adjustment',
+      mask: Boolean(layer?.mask),
+    }
   })
   activeOpacity = $derived.by(() => {
     void this.version
@@ -312,9 +322,9 @@ export class EditorState {
     this.starting = starting
   }
 
-  /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
-  fit = (width: number, height: number, vw: number, vh: number) =>
-    fitTo(width, height, vw, vh, 24, this.host.zoomUpTo)
+  /** the picture fitted in the viewport, a small one zoomed in; `byWidth`: Fit width (Zoom and pan) */
+  fit = (width: number, height: number, vw: number, vh: number, byWidth = false) =>
+    fitTo(width, height, vw, vh, 24, this.host.zoomUpTo, byWidth)
   /** a share as a percentage in the UI language's number format */
   percent = (share: number) =>
     new Intl.NumberFormat(this.code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
@@ -323,7 +333,7 @@ export class EditorState {
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
-    return row ? formatCombo(row.keys[0]!, IS_MAC) : ''
+    return row ? formatCombo(row.keys[0]!, IS_MAC, this.code) : ''
   }
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!

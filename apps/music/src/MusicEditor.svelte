@@ -48,9 +48,14 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
-  /** the shared zoom group, loaded after the editor's first open (quality.md, Budgets) */
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
+  /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
-  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomKey, zoomStep, zoomTo } from './zoom'
+  /** the group's late strings (Fit width), loaded with it, never in the first open */
+  const zoomLate = import('./late/strings.svelte').then((late) => late.lateText)
+  let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
+  void zoomGroup.then((group) => (zoomKeys = group))
+  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
@@ -719,24 +724,23 @@
     })
   }
 
-  /** the score's zoom and whether Fit width & height holds (docs/spec/music.md, Zoom) */
+  /** the score's zoom and whether Fit width (up to 100 %) holds (docs/spec/music.md, Zoom) */
   let zoom = $state(1)
   let fitted = $state(true)
   const zoomBy = (next: number) => {
     fitted = false
     zoom = next
   }
-  /** The zoom keys wherever focus is in the editor; never the browser's page zoom. */
+  /**
+   * The zoom keys wherever focus is in the editor; never the browser's page zoom. On the
+   * window's way down, so no control that keeps its keys on their way up swallows them.
+   */
   function zoomKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || !editor?.isConnected || editor.checkVisibility?.() === false)
-      return
-    const target = event.target
-    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
-    if (target instanceof HTMLElement && target.closest('[aria-modal="true"]')) return
-    const action = zoomKey(event)
+    const action = zoomKeys?.editorZoomKey(event, editor)
     if (!action) return
     event.preventDefault()
-    if (action === 'fit') fitted = true
+    // Ctrl/⌘+0 selects Fit width (up to 100 %); Ctrl/⌘+Alt+0, the others' Fit width, too
+    if (action === 'fit' || action === 'fitWidth') fitted = true
     else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
   }
 
@@ -1037,15 +1041,8 @@
   )
   /** the problems list, open above the count (docs/spec/music.md, Problems list) */
   let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
-  /** the keyboard shortcuts help, open below its toolbar button */
-  let shortcutsAt = $state<{ x: number; y: number } | null>(null)
-  /** the shortcut summary as rows: split at its semicolons (Latin, CJK, Arabic) */
-  const shortcutRows = $derived(
-    t('keyboardShortcuts')
-      .split(/\s*[;；؛]\s*/u)
-      .map((row) => row.replace(/[.。．]\s*$/u, ''))
-      .filter(Boolean),
-  )
+  /** the Keyboard shortcuts list, opened from the status bar (editors.md, Keyboard shortcuts button) */
+  let shortcutsOpen = $state(false)
   /** A problem's row: its note or bar is selected, a setting opens its panel tab. */
   function goToIssue(issue: Issue): void {
     issuesAt = null
@@ -1255,12 +1252,7 @@
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    historyKeydown(event)
-    zoomKeydown(event)
-  }}
-/>
+<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
@@ -1321,7 +1313,6 @@
     {suggest}
     {editable}
     bind:transposeAt
-    bind:shortcutsAt
   />
 
   <NotePalette
@@ -1380,6 +1371,7 @@
         {controller}
         {player}
         {strings}
+        lang={normalizeLang(lang)}
         onChord={(section, bar, beat, at) => {
           if (!listening) chord = { section, bar, beat, at }
         }}
@@ -1497,7 +1489,7 @@
       <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
       >
     {/if}
-    <span class="music-status-end">
+    <span class="music-status-end" role="group" aria-label={t('scoreView')}>
       {#if controller.issues.length}
         <!-- a button: keyboard and screen-reader users reach the list (Problems list) -->
         <button
@@ -1523,7 +1515,10 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
-      {#await zoomGroup then { default: ZoomGroup }}
+      <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
+      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, lateText]}
+        <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
         <ZoomGroup
           {zoom}
           min={ZOOM_MIN}
@@ -1533,17 +1528,16 @@
             zoomOut: t('zoomOut'),
             zoomIn: t('zoomIn'),
             zoomLevel: t('zoomLevel'),
-            fitPage: t('fitWidthHeight'),
+            fitWidth: lateText(lang, 'fitWidthUpTo100'),
           }}
-          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
+          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut('⌘0')})` : label })}
           onZoomTo={(next) => zoomBy(zoomTo(next))}
           onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
           onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
-          onFitPage={() => (fitted = true)}
-          fit={fitted ? 'page' : null}
+          onFitWidth={() => (fitted = !fitted)}
+          fit={fitted ? 'width' : null}
           class="music-zoom"
           buttonClass="music-zoom-button"
-          pressedClass="pressed"
           sliderClass="music-zoom-slider"
           percentClass="music-zoom-percent"
           fieldClass="music-zoom-percent music-zoom-field"
@@ -1605,23 +1599,18 @@
     </div>
   {/if}
 
-  {#if shortcutsAt}
-    <div
-      class="music-popover music-list-popover music-shortcuts"
-      popover="auto"
-      role="dialog"
-      aria-label={t('shortcutsHelp')}
-      tabindex="-1"
-      use:showPopover
-      use:fitOverlay={shortcutsAt}
-      ontoggle={(event) => event.newState === 'closed' && (shortcutsAt = null)}
-    >
-      <ul>
-        {#each shortcutRows as row, index (index)}
-          <li>{row}</li>
-        {/each}
-      </ul>
-    </div>
+  {#if shortcutsOpen}
+    <!-- the list loads when first opened, never in the first open (quality.md, Budgets) -->
+    {#await import('./ShortcutsList.svelte') then { default: ShortcutsList }}
+      <ShortcutsList
+        title={t('shortcutsHelp')}
+        closeLabel={t('close')}
+        summary={shortcut(t('keyboardShortcuts'))}
+        search={t('searchCommands')}
+        {lang}
+        onClose={() => (shortcutsOpen = false)}
+      />
+    {/await}
   {/if}
 
   {#if menu}

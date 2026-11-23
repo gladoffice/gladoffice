@@ -30,7 +30,7 @@ import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
-import { isStaleChunkError } from './stale-build'
+import { isStaleChunkError, isStalePreload } from './stale-build'
 import {
   copyText,
   errorDetails,
@@ -49,6 +49,9 @@ import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
+// middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule
+// loads after the first paint, so it is in no first open (config/shared-helpers.ts, middleClick)
+setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one
@@ -344,7 +347,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
-      onTitle: (title: string) => send({ type: 'title', title }),
+      onTitle: (title: string, named?: boolean) =>
+        send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
       onPlaying: (playing: boolean) => send({ type: 'playing', playing }),
       onBusy: (message: string | null) => send({ type: 'busy', message }),
@@ -412,8 +416,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
 })
 
 // A lazy chunk of this frame failed to load (Present, an export): the shell decides
-// whether to reload for a new release. The editor still handles its own failure.
-window.addEventListener('vite:preloadError', () => send({ type: 'stale-build' }))
+// whether to reload for a new release; a lazy module that threw is not one. The editor
+// still handles its own failure.
+window.addEventListener('vite:preloadError', (event) => {
+  if (isStalePreload(event)) send({ type: 'stale-build' })
+})
 
 // Capture before the upstream renderer shortcuts so a browser save always uses
 // the shell's file handle, and never a legacy desktop IPC action.

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai AVIF",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej AVIF (.avif)** dalam **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur 1 hingga 100, bermula pada 60, dengan saiz fail yang dihasilkannya. Tekan **OK**, kemudian pilih tempat untuk menyimpan. Pengekod dimuatkan pada penyimpanan AVIF pertama dan imej besar mengambil beberapa saat."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej AVIF (.avif)** di bawah **Simpan sebagai jenis**. Kad **Pilihan AVIF** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 60, serta saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan. Pengekod dimuatkan semasa penyimpanan AVIF pertama. Imej besar mengambil masa beberapa saat."
     }
   ],
   "kept": [

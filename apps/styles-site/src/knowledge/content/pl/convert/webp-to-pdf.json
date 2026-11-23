@@ -55,7 +55,7 @@
     },
     {
       "q": "Czy mogę połączyć WebP z JPG i PNG w jednym PDF?",
-      "a": "Tak. Okno Połącz pliki przyjmuje razem obrazy PNG, JPEG, GIF, BMP i WebP, a także pliki PDF i Office."
+      "a": "Tak. Okno Połącz pliki przyjmuje obrazy WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC i PSD oraz pliki PDF i Office."
     }
   ],
   "related": [

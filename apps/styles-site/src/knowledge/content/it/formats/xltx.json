@@ -34,7 +34,7 @@
       "h2": "Come GladOffice apre i modelli",
       "paragraphs": [
         "L'app Foglio di calcolo fa come Excel. Aprire `budget.xltx` crea una nuova cartella chiamata `budget.xlsx`, con stessi fogli, formule e stili. Il primo Salva chiede dove collocarla, così il modello non viene mai sovrascritto.",
-        "Un modello `.xltm` si apre allo stesso modo come nuova cartella `.xlsm`, conservando le macro. GladOffice non salva file come modelli."
+        "Un modello `.xltm` si apre allo stesso modo come nuova cartella di lavoro `.xlsm`, con le macro intatte."
       ]
     }
   ],

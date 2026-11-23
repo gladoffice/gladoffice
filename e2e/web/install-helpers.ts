@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Install dialog's test helpers (docs/spec/shell.md, Install): a small offline plan, its
-// files served by the page's routes, Chromium's install prompt, and the dialog opened from About.
+// files served by the page's routes, Chromium's install prompt, and the dialog opened from the Download button.
 import { expect, type Page, type Route } from '@playwright/test'
 
 export const MB = 1024 * 1024
@@ -46,14 +46,13 @@ export async function offerPrompt(page: Page) {
   })
 }
 
-/** About › Install (or Offline use): the Install dialog, open */
-export async function openFromAbout(page: Page, name: string) {
-  await page.locator('#about-button').click()
-  const about = page.getByRole('dialog', { name: 'About GladOffice' })
+/** The top bar's Download & storage button: the Install dialog, open */
+export async function openFromDownload(page: Page) {
+  const button = page.locator('#download-button')
   // a link to the dialog's address (docs/spec/shell.md, Install › Address)
-  await about.getByRole('link', { name }).click()
-  await expect(about).toBeHidden()
-  const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+  await expect(button).toHaveAttribute('href', '#/install')
+  await button.click()
+  const dialog = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(dialog).toBeVisible()
   return dialog
 }

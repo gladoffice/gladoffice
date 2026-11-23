@@ -50,9 +50,9 @@
     {
       "id": "motion-camera",
       "files": [
-        "packages/artboard/src/animation/catalogue.ts"
+        "packages/artboard/src/animation/catalogue-camera.ts"
       ],
-      "pattern": "\\brow\\(\\s*'([\\w-]+)',\\s*'camera'",
+      "pattern": "\\bcam\\(\\s*'([\\w-]+)'",
       "prefix": "camera.",
       "min": 4
     },
@@ -817,7 +817,7 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/rail.test.ts › Change background image… stretches the picked picture over the clicked slide"
+        "packages/artboard/src/components/panels/rail.test.ts › Change background image… fills the clicked slide with the picked picture"
       ],
       "status": "covered"
     },
@@ -1896,6 +1896,18 @@
       "status": "covered"
     },
     {
+      "id": "effect.chart-focus",
+      "label": "Chart focus",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus without stops points at each category in turn",
+        "packages/artboard/src/animation/chart-focus.test.ts › chart-focus dims the other categories to 30 % and lights the pointed one",
+        "packages/artboard/src/animation/chart-focus.test.ts › the player plays chart-focus on the chart's parts as the sampler says"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "effect.pulse",
       "label": "Pulse",
       "surface": "panel",
@@ -2146,6 +2158,18 @@
         "packages/artboard/src/animation/engine-fixes.test.ts › an entrance's clip wins over a loop's until it ends, then the loop's takes over"
       ],
       "status": "covered"
+    },
+    {
+      "id": "effect.living-photo",
+      "label": "Living Photo",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/living-on.test.ts › the Animate panel lists Living Photo for pictures only",
+        "e2e/web/living-photo.spec.ts › a living photo plays in present mode and frame at 0 equals frame at the period"
+      ],
+      "status": "covered",
+      "note": "behind FEATURE_LIVING (off in Alpha)"
     },
     {
       "id": "effect.fall-loop",
@@ -5423,6 +5447,18 @@
       "status": "covered",
       "manual": true,
       "label": "Pause timer / Resume timer"
+    },
+    {
+      "id": "effect.text-stream",
+      "label": "Text stream",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts hold 1-4 graphemes",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › bursts come 40-85 ms apart and a line break pauses",
+        "packages/artboard/src/animation/effects/text-stream.test.ts › a grapheme is half in focus 70 ms into its burst"
+      ],
+      "status": "covered"
     }
   ]
 }

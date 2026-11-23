@@ -9,6 +9,7 @@ import { FOOT, LIMB, RING_ERROR, groundShift, inside, lowest, visibleRing } from
 import { SWEEP, poseMatrices, poseValues } from './pose.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { descendants } from './xml.mjs'
+import { isSetStyle } from './styles.mjs'
 
 /** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
 const HAND_RANGE = [0.4, 0.95]
@@ -359,7 +360,7 @@ export function checkCraft({ m, shapes, error, warn, box }) {
 
   // Hands and shoulders (owner, 2026-11-17, the "looks long-armed" review): hand size against
   // the head, hands hanging close to the body and shoulder width in a front view.
-  if (m.rig === 'humanoid-v1' && !/^character-/.test(m.size?.class ?? '')) {
+  if (m.rig === 'humanoid-v1' && !/^character-/.test(m.size?.class ?? '') && !isSetStyle(m.style)) {
     const boneShapes = (re) => shapes.filter((x) => x.bone && re.test(x.bone) && x.points.length)
     const extent = (list) => {
       const ps = list.flatMap((x) => x.points)
@@ -489,8 +490,9 @@ export function checkCraft({ m, shapes, error, warn, box }) {
       )
   }
 
-  // far-tone (C11): in a side view the far limbs are darker than the near ones.
-  if (rig && sideView(m)) {
+  // far-tone (C11): in a side view the far limbs are darker than the near ones; a set style
+  // keeps its source's colours (lib/styles.mjs).
+  if (rig && sideView(m) && !isSetStyle(m.style)) {
     const stops = gradientLightness(shapes)
     const mean = (side) => {
       let sum = 0

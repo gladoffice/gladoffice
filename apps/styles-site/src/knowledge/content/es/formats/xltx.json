@@ -34,7 +34,7 @@
       "h2": "Cómo abre GladOffice las plantillas",
       "paragraphs": [
         "Hoja de cálculo hace lo mismo que Excel. Abrir `budget.xltx` crea `budget.xlsx` con las mismas hojas, fórmulas y estilos. El primer Guardar pregunta dónde colocarlo, así que nunca sobrescribe la plantilla.",
-        "Una plantilla `.xltm` se abre igual como libro `.xlsm` nuevo, conservando macros. GladOffice no guarda archivos como plantillas."
+        "Una plantilla `.xltm` también se abre como un libro `.xlsm` nuevo y conserva sus macros."
       ]
     }
   ],

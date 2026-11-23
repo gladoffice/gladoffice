@@ -6,6 +6,8 @@ import type { MotionFrame, MotionKeyframe } from './frame'
 import type { LensPlan } from './lens'
 import type { MaskPlan, OverlayPlan, SegmentPlan, StylePlan } from './pieces'
 import type { ShaderPlan } from './shader'
+import type { LivingPlan } from '@gladoffice/living-photo'
+import type { LivingContext } from './living'
 
 export type MotionKind =
   | 'entrance'
@@ -61,8 +63,17 @@ export interface EffectContext {
    */
   ease?: string
   // batch 2 (docs/spec/motion.md, 9.10)
-  /** a chart's type, number of categories and first series (its parts are `part`) */
-  chart?: { type: string; categories: number; values: (number | null)[] }
+  /**
+   * a chart's type, number of categories and first series (its parts are `part`); every
+   * series' values and the series drawn as lines (chart-focus)
+   */
+  chart?: {
+    type: string
+    categories: number
+    values: (number | null)[]
+    series?: (number | null)[][]
+    lines?: number[]
+  }
   // batch 4 (docs/spec/motion.md, 9.14)
   /** the element's id (a shader's noise offset: every renderer draws it without the document) */
   id?: string
@@ -79,6 +90,8 @@ export interface EffectContext {
    * above and below in it (page px)
    */
   band?: { height: number; up: number; down: number }
+  /** a picture's photo, crop and Living Photo (the `living-photo` effect; living-photo.md, 3.2) */
+  image?: LivingContext
 }
 
 /** a child of a group as an effect on the group sees it (docs/spec/motion.md, 9.13) */
@@ -129,6 +142,8 @@ export interface RuntimePlan {
   /** batch 4 (docs/spec/motion.md, 9.14): a shader background and an axis lens */
   gl?: ShaderPlan
   lens?: LensPlan
+  /** Living Photo (docs/spec/living-photo.md, 3): the plan the living runtime draws */
+  lp?: LivingPlan
 }
 
 /**

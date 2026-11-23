@@ -41,12 +41,13 @@ test('Docs File commands and browser shortcuts reach print, export and preferenc
   await page.keyboard.press('Control+/')
   const shortcuts = frame.getByRole('dialog', { name: 'Keyboard Shortcuts' })
   await shortcuts.getByPlaceholder('Search shortcuts').fill('Print')
-  await expect(shortcuts.locator('.sc-list')).toContainText('Print')
-  await expect(shortcuts.locator('.sc-list')).not.toContainText('Bold')
+  await expect(shortcuts.locator('.shortcuts-groups')).toContainText('Print')
+  await expect(shortcuts.locator('.shortcuts-groups')).not.toContainText('Bold')
   await page.keyboard.press('Escape')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()
-  await expect(frame.getByRole('menuitem', { name: /^Keyboard Shortcuts/ })).toBeEnabled()
+  // Keyboard Shortcuts is the status bar's button, in no menu (editors.md, Keyboard shortcuts button)
+  await expect(frame.getByRole('menuitem', { name: /^Keyboard Shortcuts/ })).toHaveCount(0)
   const next = page.waitForEvent('download')
   // File › Export holds the two HTML formats (docs/spec/shell.md, File menu)
   await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
@@ -219,7 +220,7 @@ test('Docs print shortcut reaches browser printing from the editor and the page 
   // over the lower-right dialog buttons. Close it through its visible control.
   const updateNotice = page
     .locator('#notices .notice')
-    .filter({ hasText: 'A GladOffice update is ready.' })
+    .filter({ hasText: 'A new version of GladOffice is available. Reload to use it.' })
   if (await updateNotice.isVisible()) {
     await updateNotice.getByRole('button', { name: 'Dismiss notification' }).click()
   }

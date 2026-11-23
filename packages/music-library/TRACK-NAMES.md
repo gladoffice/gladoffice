@@ -2,6 +2,8 @@
 
 # Music library track names after re-orchestration
 
+> M1 (2026-11-19): every piece listed here was replaced by a new piece by GPT 6.2 Astra max, written at its final instruments with fitting track names (docs/spec/music-library.md, Adding jobs). This record describes the pieces they replaced.
+
 Renamed 2026-11-02 (owner decision of the same day) with `bun scripts/track-names.ts --write`;
 rules in docs/spec/music-library.md → Track names after re-orchestration. A track whose name
 mentions an instrument or sound its preset is not gets a short name the editor translates.

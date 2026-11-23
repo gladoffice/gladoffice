@@ -58,6 +58,12 @@
         "**72 dpi** daje małe pliki do podglądu lub miniatur. **150 dpi**, wartość domyślna, zapewnia ostrość na większości ekranów i wystarcza do czatu i e-maili. **300 dpi** służy do druku i powiększania drobnego tekstu; pliki mają cztery razy więcej pikseli niż przy 150 dpi.",
         "Aby uzyskać zdjęcia z PDF w oryginalnej jakości, użyj zamiast tego Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w przechowywanej postaci, bez zmiany zdjęć JPEG."
       ]
+    },
+    {
+      "h2": "Wiele plików PDF naraz",
+      "paragraphs": [
+        "Konwersja wsadowa tworzy osobne archiwum ZIP dla każdego pliku PDF (`<name>-jpg.zip`). Trafiają do niego obrazy JPG wszystkich stron, także gdy dokument jest jednostronicowy. W sekcji Ustawienia › Obrazy stron wybierz **Jakość** od 1 do 100 (domyślnie 92) i **Skalę**: 1× oznacza 72 dpi, 2× (domyślnie) oznacza 144 dpi, a 3× oznacza 216 dpi."
+      ]
     }
   ],
   "related": [

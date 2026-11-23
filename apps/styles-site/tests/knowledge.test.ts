@@ -47,7 +47,13 @@ import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib
 import { makeModel } from '../src/knowledge/lib/model'
 import { appNameHtml, chips, iconLinks } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
-import { escapeHtml, linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import {
+  linkTargets,
+  renderText,
+  targetKind,
+  TextError,
+} from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
 import { SITE_LANGS } from '../src/lib/types'
 import { WEIGHT_BUDGET, pageWeights } from '../scripts/knowledge-weight.mjs'
@@ -186,7 +192,9 @@ describe('knowledge site', () => {
     expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'apps/image'])).toEqual([])
     expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'formats/pdf']).length).toBe(1)
     expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'convert/pdf-to-docx']).length).toBe(1)
-    expect(related('apps/pdf', ['apps/doc']).map((i) => i.reason)).toContain('needs at least 3 items')
+    expect(related('apps/pdf', ['apps/doc']).map((i) => i.reason)).toContain(
+      'needs at least 3 items',
+    )
     expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'formats/pdf'])).toEqual([])
     expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'apps/ebook']).length).toBe(1)
     expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'mobi']).length).toBe(1)
@@ -198,7 +206,8 @@ describe('knowledge site', () => {
   })
 
   it('a format matches its name, extensions and category', async () => {
-    const { formatMatches, formatSearchText } = await import('../src/knowledge/lib/format-filter.js')
+    const { formatMatches, formatSearchText } =
+      await import('../src/knowledge/lib/format-filter.js')
     const jpg = formatSearchText({
       ext: 'jpg',
       aliases: ['jpeg'],
@@ -211,7 +220,12 @@ describe('knowledge site', () => {
     // in the page's language: the category's name is the translated one
     expect(
       formatMatches(
-        formatSearchText({ ext: 'pdf', aliases: [], name: 'Portable Document Format', category: 'PDF' }),
+        formatSearchText({
+          ext: 'pdf',
+          aliases: [],
+          name: 'Portable Document Format',
+          category: 'PDF',
+        }),
         'portable',
       ),
     ).toBe(true)
@@ -235,25 +249,36 @@ describe('knowledge site', () => {
     for (const key of new Set(caps)) {
       const [from, to] = key.split('>') as [string, string]
       if (from === to || !hasPage(from) || !hasPage(to)) continue
-      expect(targets.filter((t) => t.from === from && t.to === to), key).toHaveLength(1)
+      expect(
+        targets.filter((t) => t.from === from && t.to === to),
+        key,
+      ).toHaveLength(1)
     }
     for (const t of targets.filter((t) => !t.page)) {
       expect(caps, `${t.from}>${t.to}`).toContain(`${t.from}>${t.to}`)
       expect(t.apps).toContain(t.app)
     }
     // a format's own map: what converts to it and what it converts to, nothing else
-    const own = MODEL.conversionMap({ format: 'heic' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    const own = MODEL.conversionMap({ format: 'heic' }).flatMap((g) =>
+      g.formats.flatMap((f) => f.targets),
+    )
     expect(own.length).toBeGreaterThan(0)
     for (const t of own) expect([t.from, t.to]).toContain('heic')
     // an app's own map: the conversions that app does
-    const image = MODEL.conversionMap({ app: 'image' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    const image = MODEL.conversionMap({ app: 'image' }).flatMap((g) =>
+      g.formats.flatMap((f) => f.targets),
+    )
     expect(image.length).toBeGreaterThan(0)
     for (const t of image) expect(t.app).toBe('image')
   })
 
   it("every conversion page's pair is a real capability", () => {
     // the capability table (@gladoffice/platform/conversions): the pair, done by the page's app
-    const caps = APPS.data.conversions.map((c) => ({ ...c, from: canonical(c.from), to: canonical(c.to) }))
+    const caps = APPS.data.conversions.map((c) => ({
+      ...c,
+      from: canonical(c.from),
+      to: canonical(c.to),
+    }))
     const missing = MODEL.conversions.filter((page) => {
       const { from, to } = MODEL.pair(page)
       return !caps.some((c) => c.from === from && c.to === to && appDoes(page.en.app as AppSlug, c))
@@ -355,8 +380,8 @@ describe('knowledge site', () => {
     // English stays the default, and the pages' data (.cache/knowledge.json) has the languages
     expect(APPS.nameOf('doc')).toBe(DATA.labels.docs)
     expect(APPS.nameOf('doc', 'de')).not.toBe(APPS.nameOf('doc'))
-    expect(appNameHtml('doc', 'de')).toBe(escapeHtml(APPS.nameOf('doc', 'de')))
-    expect(appNameHtml('doc')).toBe(escapeHtml(APPS.nameOf('doc')))
+    expect(appNameHtml('doc', 'de')).toBe(escapeMarkup(APPS.nameOf('doc', 'de')))
+    expect(appNameHtml('doc')).toBe(escapeMarkup(APPS.nameOf('doc')))
   })
 
   it('chips and linked format icons are left to right', () => {
@@ -518,7 +543,9 @@ describe('knowledge site', () => {
     // reference and no unused one; each icon reserves its size before the file arrives
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
-    const files = readdirSync(join(out, '_knowledge')).filter((f) => /^icons\.[0-9a-f]{10}\.svg$/.test(f))
+    const files = readdirSync(join(out, '_knowledge')).filter((f) =>
+      /^icons\.[0-9a-f]{10}\.svg$/.test(f),
+    )
     expect(files).toHaveLength(1)
     const file = `/_knowledge/${files[0]}`
     const iconFile = readFileSync(join(out, file), 'utf8')
@@ -542,7 +569,12 @@ describe('knowledge site', () => {
     expect(symbols).toEqual(refs)
     const defined = [...iconFile.matchAll(/<(?:symbol|path|g) id="(ki-[^"]+)"/g)].map((m) => m[1])
     expect(new Set(defined).size).toBe(defined.length)
-    for (const page of ['apps/pdf.html', 'formats/pdf.html', 'conversions/heic-to-jpg.html', 'conversions.html']) {
+    for (const page of [
+      'apps/pdf.html',
+      'formats/pdf.html',
+      'conversions/heic-to-jpg.html',
+      'conversions.html',
+    ]) {
       const html = readFileSync(join(out, page), 'utf8')
       for (const [svg] of html.matchAll(/<svg [^>]*><use href="\/_knowledge\/icons[^>]*><\/svg>/g))
         expect(svg, page).toMatch(/ width="\d+" height="\d+"/)
@@ -586,15 +618,16 @@ describe('knowledge site', () => {
     const html = readFileSync(join(out, 'conversions', 'heic-to-jpg.html'), 'utf8')
     expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
     expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
-    const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
+    const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(
+      html,
+    )?.[1]
     expect(src).toBeDefined()
     expect(existsSync(join(out, src!.slice(1)))).toBe(true)
   })
 
   it('the map script is the shared core followed by the Knowledge part', async () => {
-    const { MAP_CORE, MAP_SCRIPT, mapScript } = await import(
-      '../src/knowledge/lib/chrome-files.mjs'
-    )
+    const { MAP_CORE, MAP_SCRIPT, mapScript } =
+      await import('../src/knowledge/lib/chrome-files.mjs')
     const { createRequire } = await import('node:module')
     const core = readFileSync(createRequire(import.meta.url).resolve(MAP_CORE), 'utf8')
     const own = readFileSync(join(REPO, 'apps', 'styles-site', MAP_SCRIPT), 'utf8')
@@ -679,6 +712,7 @@ describe('knowledge site', () => {
   })
 
   it('the top bar and the site footer have a Knowledge link after Styles', () => {
+    const barsFile = join(mkdtempSync(join(tmpdir(), 'knowledge-bars-')), 'bars.json')
     // the bars as the build renders them: the shell's Svelte components on the server, under Bun
     // (as scripts/chrome.ts and scripts/knowledge-data.ts); vitest compiles Svelte for the browser
     const code = `
@@ -686,13 +720,10 @@ describe('knowledge site', () => {
       const labels = () => { throw new Error('every language has static pages') }
       const styles = await siteChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Styles' })
       const knowledge = await knowledgeChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Knowledge' })
-      console.log(JSON.stringify({ styles: styles.bars, knowledge: knowledge.bars }))`
-    const out = execFileSync('bun', ['-e', code], {
-      cwd: REPO,
-      encoding: 'utf8',
-      maxBuffer: 64 << 20,
-    })
-    const { styles, knowledge } = JSON.parse(out.trim().split('\n').at(-1)!) as Record<
+      await Bun.write(${JSON.stringify(barsFile)}, JSON.stringify({ styles: styles.bars, knowledge: knowledge.bars }))`
+    // a file, not stdout: Bun's -e cuts a large stdout pipe short (the bars passed 146 KB)
+    execFileSync('bun', ['-e', code], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 })
+    const { styles, knowledge } = JSON.parse(readFileSync(barsFile, 'utf8')) as Record<
       'styles' | 'knowledge',
       Record<string, { topbar: string; hub?: string; footer: string }>
     >

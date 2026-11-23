@@ -17,6 +17,8 @@ import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
 import { createMedia } from '../media/media'
 import { KF_MAX_LENGTH, keyframesParam } from '../animation/effects/keyframes'
+import { checkDesign } from '../agent/validate'
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type {
   ElementAnimation,
   ImageElement,
@@ -281,6 +283,24 @@ describe('parseGladOfficeFile drops unsafe or malformed new fields', () => {
     expect(page.link).toEqual({ page: doc.pages[0].id })
     expect(out.kind).toBeUndefined()
     expect(out.pages[0].height).toBeUndefined()
+  })
+
+  it('the file validator keeps a filled background', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].backgroundImage = { src: 'data:image/png;base64,AA==', mode: 'fill' }
+    raw.pages[0].elements = [
+      {
+        ...JSON.parse(JSON.stringify(createShape({ id: 's' }))),
+        fillImage: raw.pages[0].backgroundImage,
+      },
+    ]
+    const out = parseGladOfficeFile(JSON.stringify(raw))
+    expect(out.pages[0].backgroundImage).toEqual({
+      src: 'data:image/png;base64,AA==',
+      mode: 'fill',
+    })
+    expect(out.pages[0].elements[0]).toMatchObject({ fillImage: { mode: 'fill' } })
   })
 
   it('keeps an embedded background picture, drops a remote one', () => {
@@ -1271,5 +1291,78 @@ describe('element masks and blends in the file (docs/spec/motion/masks-blend.md,
     expect(by('odd')).not.toHaveProperty('slot')
     expect(by('cover').fit).toBe('cover')
     expect(by('fill')).not.toHaveProperty('fit')
+  })
+})
+
+describe('Living Photo in .glad (docs/spec/living-photo.md, 2)', () => {
+  const living = {
+    v: 1 as const,
+    seed: 7,
+    layers: [
+      {
+        kind: 'water' as const,
+        mode: 'ripples' as const,
+        amount: 0.4,
+        speed: 2,
+        scale: 1,
+        angle: 0,
+      },
+      { kind: 'clouds' as const, amount: 0.6, speed: 1, drift: 0 },
+    ],
+    horizon: 0.42,
+    sun: [0.7, 0.2] as [number, number],
+  }
+  const clock: ElementAnimation = {
+    effect: 'living-photo',
+    trigger: 'loop',
+    duration: 15000,
+    delay: 0,
+    order: 0,
+    params: { still: 0 },
+  }
+  const livingDoc = () => {
+    const doc = createDocument({ name: 'Sea', width: 800, height: 600 })
+    const img = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' }) as ImageElement
+    img.living = structuredClone(living)
+    img.animation = { ...clock }
+    doc.pages[0].elements.push(img)
+    return doc
+  }
+
+  it('living survives save and reopen', () => {
+    const img = parseGladOfficeFile(serializeDoc(livingDoc())).pages[0].elements[0] as ImageElement
+    expect(img.living).toEqual(living)
+    expect(img.animation?.effect).toBe('living-photo')
+  })
+
+  it('a document with living opens and saves unchanged with the switch off', () => {
+    // Vitest runs with FEATURE_LIVING off (its default)
+    expect(FEATURE_LIVING).toBe(false)
+    const text = serializeDoc(livingDoc())
+    expect(serializeDoc(parseGladOfficeFile(text))).toBe(text)
+  })
+
+  it('a malformed living is cleaned or dropped when the file opens', () => {
+    const doc = livingDoc()
+    const img = doc.pages[0].elements[0] as ImageElement
+    ;(img.living as unknown as Record<string, unknown>).layers = [
+      { kind: 'glow', amount: 9 },
+      { kind: 'lava', amount: 1 },
+    ]
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0] as ImageElement
+    expect(back.living?.layers).toEqual([{ kind: 'glow', amount: 1 }])
+    ;(img as unknown as Record<string, unknown>).living = { v: 2, layers: [] }
+    const gone = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0] as ImageElement
+    expect(gone.living).toBeUndefined()
+  })
+
+  it('the validator accepts living-photo on images only', () => {
+    const doc = livingDoc()
+    expect(checkDesign(doc).errors).toEqual([])
+    const shape = createShape({})
+    shape.animation = { ...clock }
+    doc.pages[0].elements.push(shape)
+    expect(checkDesign(doc).errors.join('\n')).toMatch(/living-photo|animation/)
+    expect(checkDesign(doc).errors).toHaveLength(1)
   })
 })

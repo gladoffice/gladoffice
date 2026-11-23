@@ -67,6 +67,10 @@
     {
       "q": "Puis-je plutôt ajouter un CSV à un classeur existant ?",
       "a": "Oui. Dans le classeur, sélectionnez une cellule et choisissez Données › À partir d’un fichier texte/CSV. Cette commande importe au plus 50,000 cellules à l’emplacement sélectionné."
+    },
+    {
+      "q": "Et si deux jeux de caractères conviennent aussi bien à mon fichier ?",
+      "a": "La langue de l’interface les départage : le japonais privilégie Shift_JIS, le chinois simplifié GBK, le chinois traditionnel Big5 et le coréen EUC-KR. Ce choix ne prime jamais sur une marque d’ordre des octets, un encodage UTF-8 valide ou un jeu de caractères plus approprié."
     }
   ],
   "related": [

@@ -8,7 +8,7 @@ import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 const mounted: ReturnType<typeof mount>[] = [];
 function setup() {
   mounted.push(mount(PagesTab, { target: document.body }));

@@ -20,9 +20,10 @@
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
     },
     "bridge-host": {
       "options": {},
@@ -248,13 +249,16 @@
         "data": "value",
         "force": "switch",
         "on-missing": "value",
-        "out": "value"
+        "out": "value",
+        "split": "switch"
       },
-      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--force] [--on-missing keep|error]"
+      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
     },
     "music": {
       "options": {
         "abc": "value",
+        "anchors": "value",
+        "apply": "switch",
         "bar": "value",
         "bits": "value",
         "bpm": "value",
@@ -276,19 +280,23 @@
         "ops": "value",
         "out": "value",
         "place": "value",
+        "pulse": "value",
+        "quiet": "switch",
         "section": "value",
         "sort": "value",
         "start": "value",
         "style": "value",
         "tag": "value",
+        "tail": "switch",
         "tempo": "value",
+        "timeline": "switch",
         "title": "value",
         "to-bar": "value",
         "track": "value",
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
     },
     "notebook": {
       "options": {
@@ -327,7 +335,8 @@
         "span": "value",
         "step": "value",
         "tile": "value",
-        "time": "value"
+        "time": "value",
+        "transitions": "switch"
       },
       "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
     },
@@ -666,8 +675,18 @@
     "live_status": null,
     "merge": {
       "data": {
-        "required": true,
-        "type": "object"
+        "anyOf": [
+          {
+            "type": "object"
+          },
+          {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        ],
+        "required": true
       },
       "file": {
         "required": true,
@@ -685,6 +704,9 @@
       },
       "out": {
         "type": "string"
+      },
+      "split": {
+        "type": "boolean"
       }
     },
     "music_create": {
@@ -769,6 +791,9 @@
       },
       "start": {
         "type": "number"
+      },
+      "tail": {
+        "type": "boolean"
       }
     },
     "render": {
@@ -828,6 +853,9 @@
       },
       "time": {
         "type": "number"
+      },
+      "transitions": {
+        "type": "boolean"
       }
     },
     "svg_create": {
@@ -900,6 +928,8 @@
     "heading_skip",
     "leading-silence",
     "loudness",
+    "media_clip",
+    "media_size",
     "missing_image",
     "missing_sheet_ref",
     "motion_camera_kinds",
@@ -1369,6 +1399,38 @@
         },
         "group": "level"
       },
+      "gate": {
+        "fields": {
+          "fadeMs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "from": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "riseMs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "to": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "level"
+      },
       "highPass": {
         "fields": {
           "frequency": {
@@ -1401,13 +1463,49 @@
       },
       "insertSound": {
         "fields": {
+          "align": {
+            "enum": [
+              "onset",
+              "peak",
+              "end"
+            ],
+            "type": "string"
+          },
           "at": {
             "minimum": 0,
             "type": "number",
             "unit": "seconds"
           },
+          "gainDb": {
+            "maximum": 12,
+            "minimum": -60,
+            "type": "number",
+            "unit": "dB"
+          },
+          "mode": {
+            "enum": [
+              "insert",
+              "overlay"
+            ],
+            "type": "string"
+          },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "reverbSend": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
           },
           "sound": {
             "enum": [
@@ -1518,9 +1616,244 @@
           },
           "track": {
             "type": "string"
+          },
+          "vary": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           }
         },
-        "group": "edit"
+        "group": "sound"
+      },
+      "insertSynth": {
+        "fields": {
+          "align": {
+            "enum": [
+              "onset",
+              "peak",
+              "end"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "gainDb": {
+            "maximum": 12,
+            "minimum": -60,
+            "type": "number",
+            "unit": "dBFS"
+          },
+          "mode": {
+            "enum": [
+              "insert",
+              "overlay"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "params": {
+            "properties": {
+              "amDepth": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "amHz": {
+                "maximum": 200,
+                "minimum": 0,
+                "type": "number"
+              },
+              "amps": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "attack": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "number"
+              },
+              "curve": {
+                "enum": [
+                  "linear",
+                  "exp",
+                  "smooth"
+                ],
+                "type": "string"
+              },
+              "decay": {
+                "maximum": 30,
+                "minimum": 0,
+                "type": "number"
+              },
+              "filter": {
+                "enum": [
+                  "band",
+                  "low",
+                  "high"
+                ],
+                "type": "string"
+              },
+              "freq": {
+                "anyOf": [
+                  {
+                    "maximum": 20000,
+                    "minimum": 20,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "glide": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "number"
+              },
+              "harmonics": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "length": {
+                "maximum": 20,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              "noiseDecay": {
+                "maximum": 30,
+                "minimum": 0,
+                "type": "number"
+              },
+              "noiseHigh": {
+                "anyOf": [
+                  {
+                    "maximum": 20000,
+                    "minimum": 20,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "noiseLevel": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "noiseLow": {
+                "anyOf": [
+                  {
+                    "maximum": 20000,
+                    "minimum": 20,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "partials": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "pitchDecay": {
+                "maximum": 30,
+                "minimum": 0.001,
+                "type": "number"
+              },
+              "q": {
+                "maximum": 30,
+                "minimum": 0.3,
+                "type": "number"
+              },
+              "ratios": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "release": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "toFreq": {
+                "anyOf": [
+                  {
+                    "maximum": 20000,
+                    "minimum": 20,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "vibratoCents": {
+                "maximum": 1200,
+                "minimum": 0,
+                "type": "number"
+              },
+              "vibratoHz": {
+                "maximum": 40,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "recipe": {
+            "enum": [
+              "tone",
+              "noise",
+              "pluck",
+              "bell",
+              "impact",
+              "tick"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "reverbSend": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "vary": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "sound"
       },
       "join": {
         "fields": {
@@ -1590,6 +1923,11 @@
           },
           "track": {
             "type": "string"
+          },
+          "truePeakCeilingDb": {
+            "maximum": 0,
+            "minimum": -9,
+            "type": "number"
           }
         },
         "group": "level"
@@ -1860,6 +2198,17 @@
         },
         "group": "labels"
       },
+      "setLength": {
+        "fields": {
+          "seconds": {
+            "minimum": 0.01,
+            "required": true,
+            "type": "number",
+            "unit": "seconds"
+          }
+        },
+        "group": "edit"
+      },
       "setTrack": {
         "fields": {
           "ducking": {
@@ -2120,11 +2469,15 @@
               "text-blur",
               "text-pop",
               "word-swap",
+              "text-stream",
+              "chart-grow",
+              "chart-focus",
               "keyframes",
               "draw-on"
             ],
             "required": true,
-            "type": "string"
+            "type": "string",
+            "unit": "bars"
           },
           "id": {
             "required": true,
@@ -2687,6 +3040,485 @@
         },
         "group": "elements"
       },
+      "addLightField": {
+        "fields": {
+          "field": {
+            "properties": {
+              "background": {
+                "type": "string"
+              },
+              "blend": {
+                "enum": [
+                  "light",
+                  "ink"
+                ],
+                "type": "string"
+              },
+              "bloom": {
+                "maximum": 4,
+                "minimum": 0,
+                "type": "number"
+              },
+              "camera": {
+                "properties": {
+                  "aperture": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "focus": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "number"
+                  },
+                  "fov": {
+                    "maximum": 150,
+                    "minimum": 5,
+                    "type": "number"
+                  },
+                  "roll": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number"
+                  },
+                  "tx": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  },
+                  "ty": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  },
+                  "tz": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  },
+                  "x": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  },
+                  "y": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  },
+                  "z": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "exposure": {
+                "maximum": 8,
+                "minimum": 0,
+                "type": "number"
+              },
+              "flash": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "keys": {
+                "type": "object"
+              },
+              "layers": {
+                "items": {
+                  "properties": {
+                    "alpha": {
+                      "maximum": 8,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "amp": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "blast": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "colors": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 8,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "converge": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "count": {
+                      "maximum": 30000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "curl": {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "curlScale": {
+                      "maximum": 5000,
+                      "minimum": 20,
+                      "type": "number"
+                    },
+                    "depth": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "flow": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "form": {
+                      "enum": [
+                        "ribbon",
+                        "tunnel",
+                        "vortex",
+                        "rings",
+                        "grid"
+                      ],
+                      "type": "string"
+                    },
+                    "freq": {
+                      "maximum": 50,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "from": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "front": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "gather": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "hidden": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "strands",
+                        "dust",
+                        "glow"
+                      ],
+                      "required": true,
+                      "type": "string"
+                    },
+                    "length": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "octaves": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "phase": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "phaseSpread": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "points": {
+                      "maximum": 600,
+                      "minimum": 2,
+                      "type": "integer"
+                    },
+                    "radius": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "reveal": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "rx": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "ry": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "rz": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "scatter": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "shape": {
+                      "enum": [
+                        "sphere",
+                        "shell",
+                        "disc",
+                        "burst"
+                      ],
+                      "type": "string"
+                    },
+                    "size": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "spin": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "spiral": {
+                      "maximum": 50,
+                      "minimum": -50,
+                      "type": "number"
+                    },
+                    "spread": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "stagger": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "swirl": {
+                      "maximum": 5000,
+                      "minimum": -5000,
+                      "type": "number"
+                    },
+                    "tilt": {
+                      "maximum": 180,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "to": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "trail": {
+                      "maximum": 0.5,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "turn": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "twinkle": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "twist": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "width": {
+                      "maximum": 40,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "wind": {
+                      "maximum": 8,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "wobble": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "x": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "y": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "z": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "required": true,
+                "type": "array"
+              },
+              "seed": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "still": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          },
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "video"
+      },
       "addNumberInput": {
         "fields": {
           "height": {
@@ -3141,6 +3973,122 @@
         },
         "group": "arrange"
       },
+      "cursorPath": {
+        "fields": {
+          "bend": {
+            "maximum": 0.5,
+            "minimum": 0,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "camera": {
+            "type": "string"
+          },
+          "counter": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "fade": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "hideAfter": {
+            "maximum": 60000,
+            "minimum": 300,
+            "type": "number",
+            "unit": "ms"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "overshoot": {
+            "maximum": 40,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "press": {
+            "maximum": 1,
+            "minimum": 0.3,
+            "type": "number"
+          },
+          "seed": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "settle": {
+            "maximum": 2000,
+            "minimum": 50,
+            "type": "number",
+            "unit": "ms"
+          },
+          "stops": {
+            "items": {
+              "properties": {
+                "appear": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "bend": {
+                  "maximum": 0.5,
+                  "minimum": -0.5,
+                  "type": "number"
+                },
+                "click": {
+                  "type": "boolean"
+                },
+                "hold": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "move": {
+                  "maximum": 5000,
+                  "minimum": 150,
+                  "type": "number"
+                },
+                "x": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "required": true,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          },
+          "tip": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "unit": "%"
+          },
+          "tremor": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "video"
+      },
       "distributeElements": {
         "fields": {
           "axis": {
@@ -3225,6 +4173,9 @@
       },
       "groupElements": {
         "fields": {
+          "id": {
+            "type": "string"
+          },
           "ids": {
             "items": {
               "type": "string"
@@ -3244,6 +4195,49 @@
           }
         },
         "group": "document"
+      },
+      "keyLightField": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "at": {
+                      "minimum": 0,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "ease": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "required": true,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "video"
       },
       "makeRamp": {
         "fields": {
@@ -3610,10 +4604,14 @@
               "text-blur",
               "text-pop",
               "word-swap",
+              "text-stream",
+              "chart-grow",
+              "chart-focus",
               "keyframes",
               "draw-on"
             ],
-            "type": "string"
+            "type": "string",
+            "unit": "bars"
           },
           "id": {
             "required": true,
@@ -3908,6 +4906,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],
@@ -4252,6 +5251,11 @@
                     "required": true,
                     "type": "string"
                   },
+                  "opacity": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
                   "size": {
                     "required": true,
                     "type": "number"
@@ -4451,6 +5455,56 @@
       },
       "setFilm": {
         "fields": {
+          "bloom": {
+            "anyOf": [
+              {
+                "properties": {
+                  "gain": {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "keys": {
+                    "items": {
+                      "properties": {
+                        "at": {
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        },
+                        "ease": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "maximum": 2,
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "radius": {
+                    "maximum": 48,
+                    "minimum": 2,
+                    "type": "number"
+                  },
+                  "threshold": {
+                    "maximum": 0.95,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "brightness": {
             "anyOf": [
               {
@@ -4579,6 +5633,57 @@
         },
         "group": "video"
       },
+      "setGrain": {
+        "fields": {
+          "grain": {
+            "anyOf": [
+              {
+                "properties": {
+                  "amount": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "kind": {
+                    "enum": [
+                      "film",
+                      "halftone"
+                    ],
+                    "required": true,
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "unit": "0-based"
+          }
+        },
+        "group": "format"
+      },
       "setHidden": {
         "fields": {
           "hidden": {
@@ -4617,6 +5722,7 @@
                   },
                   "mode": {
                     "enum": [
+                      "fill",
                       "stretch",
                       "tile"
                     ],
@@ -4702,6 +5808,582 @@
           }
         },
         "group": "elements"
+      },
+      "setLightField": {
+        "fields": {
+          "field": {
+            "properties": {
+              "background": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "blend": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "light",
+                      "ink"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bloom": {
+                "anyOf": [
+                  {
+                    "maximum": 4,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "camera": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "aperture": {
+                        "anyOf": [
+                          {
+                            "maximum": 200,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "focus": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "fov": {
+                        "anyOf": [
+                          {
+                            "maximum": 150,
+                            "minimum": 5,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "roll": {
+                        "anyOf": [
+                          {
+                            "maximum": 3600,
+                            "minimum": -3600,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tx": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ty": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tz": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "x": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "y": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "z": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "exposure": {
+                "anyOf": [
+                  {
+                    "maximum": 8,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "flash": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "keys": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "layers": {
+                "items": {
+                  "properties": {
+                    "alpha": {
+                      "maximum": 8,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "amp": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "blast": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "colors": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 8,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "converge": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "count": {
+                      "maximum": 30000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "curl": {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "curlScale": {
+                      "maximum": 5000,
+                      "minimum": 20,
+                      "type": "number"
+                    },
+                    "depth": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "flow": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "form": {
+                      "enum": [
+                        "ribbon",
+                        "tunnel",
+                        "vortex",
+                        "rings",
+                        "grid"
+                      ],
+                      "type": "string"
+                    },
+                    "freq": {
+                      "maximum": 50,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "from": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "front": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "gather": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "hidden": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "strands",
+                        "dust",
+                        "glow"
+                      ],
+                      "required": true,
+                      "type": "string"
+                    },
+                    "length": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "octaves": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "phase": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "phaseSpread": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "points": {
+                      "maximum": 600,
+                      "minimum": 2,
+                      "type": "integer"
+                    },
+                    "radius": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "reveal": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "rx": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "ry": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "rz": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "scatter": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "shape": {
+                      "enum": [
+                        "sphere",
+                        "shell",
+                        "disc",
+                        "burst"
+                      ],
+                      "type": "string"
+                    },
+                    "size": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "spin": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "spiral": {
+                      "maximum": 50,
+                      "minimum": -50,
+                      "type": "number"
+                    },
+                    "spread": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "stagger": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "swirl": {
+                      "maximum": 5000,
+                      "minimum": -5000,
+                      "type": "number"
+                    },
+                    "tilt": {
+                      "maximum": 180,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "to": {
+                      "properties": {
+                        "font": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "picture": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "maximum": 2000,
+                          "minimum": 4,
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "maximum": 1000,
+                          "minimum": -200,
+                          "type": "number"
+                        },
+                        "weight": {
+                          "maximum": 900,
+                          "minimum": 100,
+                          "type": "integer"
+                        },
+                        "width": {
+                          "minimum": 1,
+                          "type": "number"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "trail": {
+                      "maximum": 0.5,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "turn": {
+                      "maximum": 3600,
+                      "minimum": -3600,
+                      "type": "number"
+                    },
+                    "twinkle": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "twist": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "number"
+                    },
+                    "width": {
+                      "maximum": 40,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "wind": {
+                      "maximum": 8,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "wobble": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "x": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "y": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    },
+                    "z": {
+                      "maximum": 100000,
+                      "minimum": -100000,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              },
+              "seed": {
+                "anyOf": [
+                  {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "still": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": true,
+            "type": "object"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "video"
       },
       "setLink": {
         "fields": {
@@ -4973,6 +6655,129 @@
           }
         },
         "group": "video"
+      },
+      "setSiteSettings": {
+        "fields": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "favicon": {
+            "anyOf": [
+              {
+                "properties": {
+                  "image": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "fill",
+                      "stretch",
+                      "tile"
+                    ],
+                    "type": "string"
+                  },
+                  "src": {
+                    "type": "string"
+                  },
+                  "transparency": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form": {
+            "anyOf": [
+              {
+                "properties": {
+                  "action": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "post",
+                      "get"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "unit": "pt"
+          },
+          "shareImage": {
+            "anyOf": [
+              {
+                "properties": {
+                  "image": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "fill",
+                      "stretch",
+                      "tile"
+                    ],
+                    "type": "string"
+                  },
+                  "src": {
+                    "type": "string"
+                  },
+                  "transparency": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "group": "document"
       },
       "setSlideLayout": {
         "fields": {
@@ -7957,12 +9762,17 @@
       },
       "rotate": {
         "fields": {
+          "angle": {
+            "maximum": 359.9,
+            "minimum": -359.9,
+            "type": "number",
+            "unit": "degrees"
+          },
           "direction": {
             "enum": [
               "left",
               "right"
-            ],
-            "required": true
+            ]
           }
         },
         "group": "size"
@@ -12135,6 +13945,10 @@
       },
       "set_section_mix": {
         "fields": {
+          "cutTails": {
+            "type": "boolean",
+            "unit": "ms"
+          },
           "gainDb": {
             "maximum": 12,
             "minimum": -24,
@@ -12148,7 +13962,6 @@
             "type": "string"
           },
           "track": {
-            "required": true,
             "type": "string"
           }
         },
@@ -13046,12 +14859,93 @@
                     "required": true,
                     "type": "string"
                   },
+                  "max": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
                   "maxColor": {
                     "required": true,
                     "type": "string"
                   },
+                  "mid": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
                   "midColor": {
                     "type": "string"
+                  },
+                  "min": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
                   },
                   "minColor": {
                     "required": true,
@@ -13069,6 +14963,133 @@
                     "const": "dataBar",
                     "required": true,
                     "type": "string"
+                  },
+                  "max": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "min": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "icons": {
+                    "enum": [
+                      "3Arrows",
+                      "3ArrowsGray",
+                      "3Flags",
+                      "3TrafficLights1",
+                      "3TrafficLights2",
+                      "3Signs",
+                      "3Symbols",
+                      "3Symbols2",
+                      "4Arrows",
+                      "4ArrowsGray",
+                      "4RedToBlack",
+                      "4Rating",
+                      "4TrafficLights",
+                      "5Arrows",
+                      "5ArrowsGray",
+                      "5Quarters",
+                      "5Rating"
+                    ],
+                    "required": true,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "iconSet",
+                    "required": true,
+                    "type": "string"
+                  },
+                  "reverse": {
+                    "type": "boolean"
+                  },
+                  "showValue": {
+                    "type": "boolean"
+                  },
+                  "thresholds": {
+                    "items": {
+                      "properties": {
+                        "gte": {
+                          "type": "boolean"
+                        },
+                        "type": {
+                          "enum": [
+                            "min",
+                            "max",
+                            "num",
+                            "percent",
+                            "percentile",
+                            "formula"
+                          ],
+                          "required": true,
+                          "type": "string"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 4,
+                    "type": "array"
                   }
                 },
                 "type": "object"
@@ -13835,11 +15856,44 @@
             ],
             "type": "string"
           },
+          "seriesAxis": {
+            "type": "object"
+          },
           "seriesColors": {
             "type": "object"
           },
           "title": {
             "type": "string"
+          },
+          "trendlines": {
+            "type": "object"
+          },
+          "valueAxis": {
+            "properties": {
+              "majorUnit": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
           }
         },
         "group": "visuals"
@@ -14462,14 +16516,61 @@
         "needs": "app"
       },
       "group_cols": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "action": {
+            "enum": [
+              "group",
+              "ungroup",
+              "hide_detail",
+              "show_detail"
+            ],
+            "type": "string"
+          },
+          "column": {
+            "required": true,
+            "type": "string"
+          },
+          "count": {
+            "maximum": 16384,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "group_rows": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "action": {
+            "enum": [
+              "group",
+              "ungroup",
+              "hide_detail",
+              "show_detail"
+            ],
+            "type": "string"
+          },
+          "count": {
+            "maximum": 100000,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "insert_cells": {
         "fields": {},
@@ -15205,14 +17306,67 @@
         "group": "content"
       },
       "subtotal": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "function": {
+            "enum": [
+              "sum",
+              "count",
+              "average"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "groupBy": {
+            "required": true,
+            "type": "string"
+          },
+          "range": {
+            "required": true,
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "text_to_columns": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "custom": {
+            "type": "string"
+          },
+          "delimiter": {
+            "enum": [
+              "comma",
+              "semicolon",
+              "space",
+              "tab",
+              "custom"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "range": {
+            "required": true,
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "treatConsecutiveAsOne": {
+            "type": "boolean"
+          }
+        },
+        "group": "content"
       },
       "unmerge_cells": {
         "fields": {
@@ -20304,6 +22458,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/video-recipes"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/docs"
     },
     {
@@ -20422,6 +22580,9 @@
         },
         "out": {
           "type": "string"
+        },
+        "quiet": {
+          "type": "boolean"
         }
       }
     },
@@ -21564,8 +23725,18 @@
       },
       "params": {
         "data": {
-          "required": true,
-          "type": "object"
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "required": true
         },
         "file": {
           "required": true,
@@ -21584,6 +23755,9 @@
         "out": {
           "required": true,
           "type": "string"
+        },
+        "split": {
+          "type": "boolean"
         }
       }
     },
@@ -21627,6 +23801,9 @@
         },
         "out": {
           "type": "string"
+        },
+        "quiet": {
+          "type": "boolean"
         }
       }
     },
@@ -21639,6 +23816,44 @@
         "file": {
           "required": true,
           "type": "string"
+        }
+      }
+    },
+    "music_conform": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "anchors": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "required": true
+        },
+        "apply": {
+          "type": "boolean"
+        },
+        "file": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "type": "string"
+        },
+        "pulse": {
+          "type": "number"
+        },
+        "tempo": {
+          "type": "number"
         }
       }
     },
@@ -21806,6 +24021,9 @@
         },
         "section": {
           "type": "string"
+        },
+        "timeline": {
+          "type": "boolean"
         }
       }
     },
@@ -21850,6 +24068,9 @@
         },
         "start": {
           "type": "number"
+        },
+        "tail": {
+          "type": "boolean"
         }
       }
     },
@@ -22018,6 +24239,9 @@
         },
         "time": {
           "type": "number"
+        },
+        "transitions": {
+          "type": "boolean"
         }
       }
     },
@@ -22655,6 +24879,7 @@
     "formulas_not_cached",
     "html_folder",
     "images_missing",
+    "lengthened",
     "lottie_export",
     "music_deviations",
     "music_missing",

@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Settings dialog (docs/spec/shell.md, Settings).
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { fireEvent } from '@testing-library/dom'
+import { flushSync, mount, tick, unmount } from 'svelte'
+
+const app = vi.hoisted(() => ({ value: undefined as string | undefined }))
+vi.mock('@gladoffice/platform', async (original) => {
+  const real = await original<typeof import('@gladoffice/platform')>()
+  return {
+    ...real,
+    platform: new Proxy(real.platform, {
+      get: (target, key) => (key === 'app' ? app.value : Reflect.get(target, key)),
+    }),
+  }
+})
+window.matchMedia ??= ((query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }) as unknown as MediaQueryList) as typeof window.matchMedia
+
+const { default: SettingsDialog } = await import('../../src/components/SettingsDialog.svelte')
+const { ui } = await import('../../src/lib/ui.svelte')
+const { setSetting } = await import('../../src/settings/store')
+const { notices } = await import('../../src/lib/notices.svelte')
+const { readHomeLayout, writeHomeLayout } = await import('../../src/home-layout')
+
+let component: ReturnType<typeof mount> | undefined
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+})
+beforeEach(() => {
+  localStorage.clear()
+  app.value = undefined
+  notices.splice(0)
+})
+afterEach(async () => {
+  for (const name of ['middleClickInBrowser', 'homeHeading', 'homeDescriptions'] as const)
+    setSetting(name, name !== 'middleClickInBrowser')
+  if (component) await unmount(component)
+  component = undefined
+  ui.settingsOpen = false
+  document.body.replaceChildren()
+})
+async function open() {
+  ui.settingsOpen = true
+  component = mount(SettingsDialog, { target: document.body })
+  await tick()
+  flushSync()
+  return document.getElementById('settings-dialog') as HTMLDialogElement
+}
+const box = (id: string) => document.getElementById(id) as HTMLInputElement
+
+it('the Settings dialog lists Links and Home and applies each change at once', async () => {
+  const dialog = await open()
+  expect(dialog.open).toBe(true)
+  expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
+  expect(document.getElementById('settings-title')?.textContent).toBe('Settings')
+  expect([...dialog.querySelectorAll('h3, legend')].map((h) => h.textContent)).toEqual([
+    'Motion',
+    'Links',
+    'Home',
+    'Comments',
+    'Back up',
+  ])
+  // the defaults
+  expect(box('settings-middle-click').checked).toBe(false)
+  expect(box('settings-home-heading').checked).toBe(true)
+  expect(box('settings-home-descriptions').checked).toBe(true)
+  expect(box('settings-middle-click').closest('label')?.textContent).toBe(
+    'Open links in a new browser tab on middle click',
+  )
+  fireEvent.click(box('settings-middle-click'))
+  fireEvent.click(box('settings-home-heading'))
+  fireEvent.click(box('settings-home-descriptions'))
+  expect([ui.homeHeading, ui.homeDescriptions]).toEqual([false, false])
+  expect(localStorage.getItem('gladoffice-middle-click')).toBe('browser')
+  // the close button closes it
+  fireEvent.click(dialog.querySelector('.gladoffice-dialog-close')!)
+  flushSync()
+  expect(ui.settingsOpen).toBe(false)
+})
+
+it('the desktop app has no Links section', async () => {
+  app.value = 'desktop'
+  const dialog = await open()
+  expect(document.getElementById('settings-middle-click')).toBeNull()
+  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+    'Home',
+    'Comments',
+    'Back up',
+  ])
+})
+
+it('Name on comments and Motion are stored at once and Follow the system stores nothing', async () => {
+  // the comment author's old name moves over
+  localStorage.setItem('gladoffice-comment-author', 'Ada')
+  await open()
+  const name = box('settings-name')
+  expect(name.closest('label')?.textContent).toBe('Name on comments')
+  expect(name.value).toBe('Ada')
+  name.value = 'Grace'
+  fireEvent.input(name)
+  expect(localStorage.getItem('gladoffice-name')).toBe('Grace')
+  expect(localStorage.getItem('gladoffice-comment-author')).toBe('Ada')
+
+  const levels = [...document.querySelectorAll<HTMLInputElement>('#settings-motion input')]
+  expect(levels.map((input) => [input.value, input.checked])).toEqual([
+    ['system', true],
+    ['full', false],
+    ['reduced', false],
+    ['off', false],
+  ])
+  expect(levels.map((input) => input.closest('label')?.textContent)).toEqual([
+    'Follow the system',
+    'Full motion',
+    'Reduced motion',
+    'No motion',
+  ])
+  fireEvent.click(levels[2]!)
+  expect(localStorage.getItem('gladoffice-motion')).toBe('reduced')
+  fireEvent.click(levels[0]!)
+  expect(localStorage.getItem('gladoffice-motion')).toBeNull()
+})
+
+it('Restore default Home layout resets the layout and Undo brings it back', async () => {
+  const moved = { ...readHomeLayout(), hidden: ['docs' as const] }
+  writeHomeLayout(moved)
+  const stored = localStorage.getItem('gladoffice-home-layout')
+  const before = ui.homeLayout
+  await open()
+  fireEvent.click(document.getElementById('settings-restore-layout')!)
+  expect(localStorage.getItem('gladoffice-home-layout')).toBeNull()
+  expect(readHomeLayout().hidden).toEqual([])
+  expect(ui.homeLayout).toBe(before + 1)
+  const notice = notices.at(-1)!
+  expect(typeof notice.message === 'function' ? notice.message() : notice.message).toBe(
+    'Home layout restored.',
+  )
+  const undo = notice.actions[0]!
+  expect(typeof undo.label === 'function' ? undo.label() : undo.label).toBe('Undo')
+  ;(undo as { run(): void }).run()
+  expect(localStorage.getItem('gladoffice-home-layout')).toBe(stored)
+  expect(ui.homeLayout).toBe(before + 2)
+})

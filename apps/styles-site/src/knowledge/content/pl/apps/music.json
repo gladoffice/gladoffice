@@ -21,19 +21,23 @@
     },
     {
       "label": "Biblioteka muzyki",
-      "text": "Ponad 1,300 gotowych utworów do otwarcia jako kopia, w tym klasyka ze źródeł w domenie publicznej."
+      "text": "1 502 utwory gotowe do otwarcia jako kopie: 1 270 oryginalnych kompozycji i 232 utwory klasyczne z partytur należących do domeny publicznej."
+    },
+    {
+      "label": "Powiększenie",
+      "text": "Od 50% do 200%. Po otwarciu partytury włączone jest **Dopasuj do szerokości (do 100%)**. Ctrl z kółkiem myszy, Ctrl+= i Ctrl+− zmieniają powiększenie. Ctrl+0 ponownie dopasowuje widok, a Ctrl+Alt+1 ustawia 100%."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Pisanie nut na pięciolinii",
-      "text": "Kliknij pięciolinię lub wpisz A do G, aby wstawić nutę, a klawiszami 1 do 7 wybierz jej długość. Obsługiwane są łuki przedłużające, triole, kropki, akordy na jednej lasce i do ośmiu głosów na pięciolinii."
+      "text": "Kliknij pięciolinię lub wpisz literę od A do G, aby wstawić nutę. Klawisze od 1 do 7 określają jej wartość rytmiczną. Dostępne są łuki przedłużające, triole, kropki przedłużające, akordy na wspólnej lasce i drugi głos. Zaimportowana partytura może wyświetlać do ośmiu głosów na pięciolinii."
     },
     {
       "glyph": "layers",
       "title": "Akordy z zespołem akompaniującym",
-      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki Pad, Arpeggio, Linia basowa i Perkusja grają według tych akordów, a każdą z nich można zamienić na nuty do edycji."
+      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki podkładu, arpeggia, basu i perkusji grają według tych akordów w wybranym stylu (pop, ballada, rock, disco, bossa nova lub walc). Każdą ścieżkę możesz zamienić na nuty i edytować."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Repetycje, volty i skoki",
-      "text": "Partytura zachowuje znaki repetycji, pierwszą i drugą voltę, D.C., D.S., segno i codę zgodnie z zapisem. Odtwarzanie je uwzględnia, a **Pętla** powtarza zaznaczone takty."
+      "text": "Partytura zachowuje znaki powtórzeń, pierwszą i drugą woltę, D.C., D.S., segno i codę w oryginalnej postaci. W ustawieniach utworu dodasz początek i koniec powtórzenia oraz wolty przy dowolnym takcie. Odtwarzanie uwzględnia te znaki, a **Pętla** powtarza zaznaczone takty."
     },
     {
       "glyph": "music-4",
-      "title": "Dynamika, łuki i ozdobniki",
-      "text": "Karta **Oznaczenia** dodaje łuki, dynamikę, widełki, tryle, obiegniki, mordenty, tremolo, oznaczenia oktawowe, pizz. i arco oraz określenia ekspresji. Słowa utworu są pokazywane pod pięciolinią."
+      "title": "Dynamika, łuki, tekst piosenki i inne znaki",
+      "text": "Karta **Znaki** pozwala dodawać łuki frazowe, oznaczenia dynamiki, widełki dynamiczne, akcenty, tryle, obiegniki, mordenty, tremolo, linie oktawowe, pizz. i arco, wskazówki wykonawcze i oznaczenia orientacyjne. Naciśnij L lub wybierz **Tekst piosenki**, aby wpisywać słowa pod nutami po jednej sylabie."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronom i odliczanie",
-      "text": "Metronom wybija każdą miarę podczas odtwarzania, a przed rozpoczęciem gra jeden lub dwa takty odliczania."
+      "title": "Odtwarzanie, metronom i odliczanie",
+      "text": "Spacja odtwarza i wstrzymuje utwór, a obok Odtwórz są przyciski Zatrzymaj i Pętla. Metronom wybija każdą miarę podczas odtwarzania. Przed rozpoczęciem możesz włączyć odliczanie jednego lub dwóch taktów."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Biblioteka gotowych utworów",
-      "text": "Szukaj w bibliotece muzyki po słowach lub tagach, odsłuchaj utwór i otwórz kopię do zmiany. Pliki partytur są na CC0, bezpłatne do dowolnego użytku."
+      "text": "Bibliotekę otworzysz przez Plik › Biblioteka muzyczna… lub przycisk **Biblioteka**. Wyszukuj według nazwy, nastroju, zastosowania, instrumentu lub kraju. W sekcji **Gry** filtruj według rodzaju sceny. Odsłuchaj utwór i otwórz jego kopię, aby go zmienić. Pliki partytur udostępniono na warunkach CC0, do dowolnego użytku."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI odczytuje i edytuje partyturę",
-      "text": "Po skonfigurowaniu dostawcy AI asystent może czytać, pisać i sprawdzać partyturę. Każda zmiana AI to jeden krok, który można cofnąć."
+      "text": "Asystent AI jest opcjonalny i ukryty, dopóki nie dodasz własnego dostawcy AI lub nie podłączysz agenta. Potem może czytać, zapisywać i sprawdzać partyturę. Każdą zmianę AI można cofnąć w jednym kroku."
     }
   ],
   "sections": [
     {
       "h2": "Otwieranie innych plików nutowych",
       "paragraphs": [
-        "Po otwarciu MusicXML, MIDI lub ABC aplikacja konwertuje go do własnej partytury i pokazuje **Raport konwersji** ze wszystkim, czego nie przeniosła dokładnie, według partii i taktu. Nuty nigdy nie są wymyślane ani poprawiane.",
+        "Po otwarciu pliku MusicXML, w tym skompresowanego (`.mxl`), MIDI lub ABC aplikacja przekształca go w partyturę we własnym formacie. **Raport konwersji** pokazuje z podziałem na partie i takty, czego nie udało się przenieść dokładnie. Aplikacja nie dodaje ani nie poprawia nut na własną rękę.",
         "Zwykły `.xml` ze strony głównej otwiera się w aplikacji Kod i tekst. Aby otworzyć MusicXML zapisany jako `.xml`, użyj Plik › Importuj… w aplikacji Muzyka i nuty."
       ]
     },

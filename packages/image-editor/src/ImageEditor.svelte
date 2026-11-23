@@ -13,8 +13,8 @@
   import {
     editing as editingNow,
     finishPending as finishNow,
+    canStep,
     layersModel,
-    pendingOp,
     redo as redoNow,
     settle,
     startDrawing,
@@ -119,7 +119,8 @@
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
   // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
   let fitted: { zoom: number; x: number; y: number } | null = null
-  const untouched = () => !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
+  const untouched = () =>
+    !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
   $effect(() => {
     if (!ed.viewport) return
     const observer = new ResizeObserver(() => {
@@ -196,16 +197,12 @@
     return redoNow(ed)
   }
   /** what Undo and Redo can do now, for the Edit menu and the hosts' buttons */
-  const canUndo = $derived.by(() => {
+  const can = (at: 0 | 1) => {
     void [ed.version, ed.ticks, ed.busy, ed.moving, ed.mode, ed.handler]
-    return !ed.busy && (!!pendingOp(ed) || doc.history.canUndo)
-  })
-  const canRedo = $derived.by(() => {
-    void [ed.version, ed.ticks, ed.busy, ed.moving, ed.mode, ed.handler]
-    if (ed.busy) return false
-    const pending = pendingOp(ed)
-    return pending ? pending.canRedo : doc.history.canRedo
-  })
+    return canStep(ed)[at]
+  }
+  const canUndo = $derived(can(0))
+  const canRedo = $derived(can(1))
   $effect(() => {
     const can = { undo: canUndo, redo: canRedo }
     untrack(() => onHistory(can))
@@ -229,6 +226,10 @@
       window.removeEventListener('keyup', onKeyUp, true)
     }
   })
+
+  /** the command search's adapter (docs/spec/command-search.md), loaded on use */
+  export const search = () =>
+    import('./editor/command-search').then((m) => m.source(ed))
 
   /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
@@ -413,7 +414,9 @@
       <shortcuts.default
         rows={ed.keyRows}
         t={ed.t}
+        code={ed.code}
         mac={IS_MAC}
+        lang={ed.code}
         onClose={() => (ed.shortcutsOpen = false)}
       />
     {/await}

@@ -2,7 +2,7 @@
 // docs/spec/architecture.md, Templates: a build loads templates as files, from the
 // template site or from its own templates/ folder.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadTemplate, pictureUrl } from './index'
+import { loadTemplate, motionPreview, pictureUrl, templateLibrary } from './index'
 import { NEW_PICTURE_SITE, newPictureName, pictureSite } from '../scripts/picture-sites.mjs'
 import { templateShardFile } from '../scripts/shards.mjs'
 
@@ -21,6 +21,35 @@ afterEach(() => {
 })
 
 describe('template site', () => {
+  // architecture.md, Templates, Motion previews
+  it("a motion preview is a video template's poster and clip, beside the template files in every build mode", () => {
+    const film = { id: 'mobile-video-a b', category: 'mobile-video' }
+    // a build without the motion pack asks for nothing (no 404 a card)
+    expect(motionPreview(film)).toBeUndefined()
+    vi.stubEnv('GLADOFFICE_MOTION', 'on')
+    // a dev server or unit test: the package's own folder
+    const own = motionPreview(film)!
+    expect(own.poster).toMatch(/\/packages\/templates\/assets\/motion\/mobile-video-a%20b\.webp$/)
+    expect(own.clip).toMatch(/\/assets\/motion\/mobile-video-a%20b\.mp4$/)
+    // the template site
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    expect(motionPreview({ id: 'video-x', category: 'video' })).toEqual({
+      poster: `${site}motion/video-x.webp`,
+      clip: `${site}motion/video-x.mp4`,
+    })
+    // the build's own templates folder, picture sites or not
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'templates/')
+    vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/')
+    vi.stubGlobal('document', { baseURI: 'https://gladoffice.test/app/' })
+    expect(motionPreview({ id: 'social-story-x', category: 'social-story' })?.poster).toBe(
+      'https://gladoffice.test/app/templates/motion/social-story-x.webp',
+    )
+    // only the categories that open as a video, and the library hands it to the cards
+    expect(motionPreview({ id: 'poster-x', category: 'poster' })).toBeUndefined()
+    expect(motionPreview({ id: 'app-x', category: 'mobile-app' })).toBeUndefined()
+    expect(templateLibrary.motion).toBe(motionPreview)
+  })
+
   it('loads a template and its pictures from the template site', async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
     const fetch = vi.fn(async () => new Response(shard()))
@@ -77,7 +106,9 @@ describe('template site', () => {
     // every open fetches the shard again and gets its own copy, never another open's
     const second = await loadTemplate('poster-x')
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(String((fetch.mock.calls[1] as unknown[])[0])).toBe(`${site}${templateShardFile('poster-x')}`)
+    expect(String((fetch.mock.calls[1] as unknown[])[0])).toBe(
+      `${site}${templateShardFile('poster-x')}`,
+    )
     expect(second).not.toBe(first)
     expect(second.id).toBe('poster-x')
     // a shard without the id: the template is not on the site

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PDF to PowerPoint",
     "text": "Presentations are often shared as PDFs. When you need to present them again, update a figure or reuse a few pages in your own deck, you need them back as slides.",
-    "src": [
-      "general: PDF as a fixed-layout format for sharing presentations, ISO 32000"
-    ]
+    "src": ["general: PDF as a fixed-layout format for sharing presentations, ISO 32000"]
   },
   "steps": [
     {
@@ -31,9 +29,7 @@
     {
       "title": "Save the deck",
       "text": "Choose where to save `<name>.pptx`.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toOffice"
-      ]
+      "src": ["apps/pdf/src/app/convert/convertActions.ts toOffice"]
     }
   ],
   "kept": [
@@ -63,8 +59,13 @@
     },
     {
       "text": "Images on the page.",
+      "src": ["packages/pdf2docx/src/rebuild-pptx/rebuild.ts addImageAt"]
+    },
+    {
+      "text": "Running headers and footers, the lines that repeat on every page, stay on each slide as text.",
       "src": [
-        "packages/pdf2docx/src/rebuild-pptx/rebuild.ts addImageAt"
+        "docs/spec/conversions.md › 8 (Running headers in PDF → Office: PowerPoint keeps them on every slide)",
+        "packages/pdf2docx/tests/convert-pages.test.ts a PDF page’s running header stays on its slide in PowerPoint"
       ]
     }
   ],
@@ -84,24 +85,18 @@
     },
     {
       "text": "Fonts are matched to common Windows and macOS fonts, so text can run a little wider or narrower than in the PDF.",
-      "src": [
-        "docs/spec/editors.md › PDF Conversion in the browser"
-      ]
+      "src": ["docs/spec/editors.md › PDF Conversion in the browser"]
     },
     {
       "text": "Animations, transitions and speaker notes are not in a PDF, so the deck has none.",
-      "src": [
-        "general: PDF has no slide animations or speaker notes, ISO 32000"
-      ]
+      "src": ["general: PDF has no slide animations or speaker notes, ISO 32000"]
     }
   ],
   "faq": [
     {
       "q": "Does it work on a scanned PDF?",
       "a": "Yes. To PowerPoint runs OCR on a copy of the scanned pages and puts the text in editable text boxes. It reads English and the language of the interface; for another language, run Convert › Recognize text first.",
-      "src": [
-        "docs/spec/pdf-office-ocr.md"
-      ]
+      "src": ["docs/spec/pdf-office-ocr.md"]
     },
     {
       "q": "Can I convert only a few pages?",

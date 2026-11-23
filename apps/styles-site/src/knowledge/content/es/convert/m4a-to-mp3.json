@@ -1,6 +1,6 @@
 {
   "title": "Convertir M4A a MP3 gratis, sin subir archivos | GladOffice",
-  "description": "Convierte M4A de iPhone, iTunes o Notas de voz a MP3 en tu dispositivo, a 192 kbit/s. Gratis, sin subir archivos ni cuenta. Qué cambia y respuestas.",
+  "description": "Convierte M4A de iPhone, iTunes o Notas de voz a MP3 en tu dispositivo a 96–320 kbit/s. Gratis, sin subir archivos ni crear cuenta. Cambios y respuestas.",
   "h1": "Convertir M4A a MP3",
   "lead": "Convierte un M4A de iPhone, una grabadora o una biblioteca musical en un MP3 que se reproduzca en todas partes.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como y selecciona **Audio MP3 (.mp3)** en Tipo. En el diálogo **Guardar como MP3**, elige una **Tasa de bits** de 96 a 320 kbit/s (192 de inicio) y pulsa **Guardar**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Un M4A AAC se descodifica y vuelve a codificarse como MP3 a 192 kbit/s: un segundo paso con pérdidas, que elimina algo más de detalle."
+      "text": "El audio AAC del M4A se decodifica y vuelve a codificarse como MP3 a la tasa de bits que elijas. Esta segunda compresión con pérdidas elimina algo más de detalle."
     },
     {
       "text": "Una grabación mono, como una nota de voz, pasa a ser un MP3 estéreo con el mismo sonido en ambos canales."
@@ -63,7 +63,7 @@
     },
     {
       "q": "¿Qué tasa de bits tiene el MP3?",
-      "a": "192 kbit/s, constante y estéreo. Es mayor que la de muchas notas de voz, así que el MP3 puede ser mayor que el M4A."
+      "a": "La que elijas en **Guardar como MP3**: 96, 128, 160, 192, 256 o 320 kbit/s, constante y en estéreo. El valor inicial, 192, es más de lo necesario para la mayoría de las notas de voz. Elige 96 o 128 para obtener un archivo pequeño."
     }
   ],
   "related": [

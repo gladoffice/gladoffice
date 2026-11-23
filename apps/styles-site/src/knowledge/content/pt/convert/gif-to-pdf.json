@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Posso colocar cada quadro de um GIF em uma página própria?",
-      "a": "Não em uma etapa: só o primeiro quadro entra no PDF. O [app Imagem](apps/image) abre cada quadro de um GIF animado como uma camada, e Arquivo › Exportar quadros… os salva como arquivos PNG em um ZIP. Descompacte o ZIP e adicione esses arquivos PNG a um PDF."
+      "a": "Não em uma só etapa: apenas o primeiro quadro é incluído no PDF. O [aplicativo Imagem](apps/image) abre cada quadro do GIF animado como uma camada. Arquivo › Exportar camadas como imagens… salva todas como PNG em um ZIP. Extraia o ZIP e adicione os PNGs a um PDF."
     },
     {
       "q": "Posso adicionar um GIF a um PDF existente?",

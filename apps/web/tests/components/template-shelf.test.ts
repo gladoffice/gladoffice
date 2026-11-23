@@ -29,7 +29,10 @@ vi.mock('../../src/style-service', () => ({ stylePickerService: async () => unde
 const { default: TemplateShelf } = await import('../../src/components/TemplateShelf.svelte')
 const { setLanguage } = await import('../../src/i18n/runtime.svelte')
 const { setLang, textIn } = await import('../../../../packages/artboard/src/i18n')
-const { templateLibrary, SHELF_CATEGORIES } = await import('@gladoffice/templates')
+const { templateLibrary, SHELF_CATEGORIES, SHELF_VIDEO, withShelfVideo } = await import(
+  '@gladoffice/templates'
+)
+const { homeChips } = await import('../../src/template-counts')
 
 let component: ReturnType<typeof mount> | undefined
 afterEach(async () => {
@@ -105,14 +108,41 @@ it('Home category chips follow catalogue counts while recommendation cards keep 
   const counts = (category: string) =>
     templateLibrary.index.filter((m) => m.category === category).length
   const expected = [...SHELF_CATEGORIES].sort((a, b) => counts(b) - counts(a))
+  const label = (id: string) => (id === 'videos' ? 'Video' : templateLibrary.categoryLabel!(id))
   const chips = [...target.querySelectorAll('.artboard-scroll:not([data-strip-row]) > a')]
   expect(chips.map((chip) => chip.textContent?.trim())).toEqual(
-    expected.map((id) => templateLibrary.categoryLabel!(id)),
+    homeChips(expected).map(label),
   )
+  // the fixed video example follows the mobile app card (shell.md, Home strip)
   const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]
   expect(cards.map((card) => card.getAttribute('title')?.split(' — ').at(-1))).toEqual(
-    SHELF_CATEGORIES.map((id) => templateLibrary.categoryLabel!(id)),
+    withShelfVideo(
+      SHELF_CATEGORIES.map((category) => ({ id: category, category })),
+      [{ id: SHELF_VIDEO, category: 'mobile-video' }],
+    ).map(({ category }) => templateLibrary.categoryLabel!(category)),
   )
+  expect(cards.find((card) => card.getAttribute('href') === `#/templates/${SHELF_VIDEO}`)).toBeTruthy()
+})
+
+it("Home's Video chip follows Mobile App and opens the video group", async () => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(TemplateShelf, { target })
+  await vi.waitFor(() => expect(target.querySelector('[data-strip-row]')).toBeTruthy())
+  const chips = [
+    ...target.querySelectorAll<HTMLAnchorElement>('.artboard-scroll:not([data-strip-row]) > a'),
+  ]
+  const at = chips.findIndex((chip) => chip.textContent?.trim() === 'Mobile App')
+  expect(chips[at + 1]?.textContent?.trim()).toBe('Video')
+  expect(chips[at + 1]?.getAttribute('href')).toBe('#/templates?category=videos')
 })
 
 it("Home's strip names the catalogue build's template and style counts", async () => {
@@ -152,8 +182,8 @@ it("each Home category chip is a link to its category's address", async () => {
   const chips = [
     ...target.querySelectorAll<HTMLAnchorElement>('.artboard-scroll:not([data-strip-row]) > a'),
   ]
-  expect(chips).toHaveLength(SHELF_CATEGORIES.length)
-  for (const chip of chips) {
+  expect(chips).toHaveLength(SHELF_CATEGORIES.length + 1)
+  for (const chip of chips.filter((chip) => chip.textContent?.trim() !== 'Video')) {
     const id = SHELF_CATEGORIES.find(
       (c) => templateLibrary.categoryLabel!(c) === chip.textContent?.trim(),
     )

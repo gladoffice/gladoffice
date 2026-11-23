@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The motion policy of websites and apps (docs/spec/motion.md, 9.27).
-import { afterEach, describe, expect, it } from 'vitest'
-import { policyLevel, policyMotionLevel, policyTimeline, reduceTimeline } from './reduce'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  motionLevel,
+  policyLevel,
+  policyMotionLevel,
+  policyTimeline,
+  reduceTimeline,
+} from './reduce'
 import type { Step, Timeline } from './timeline'
 
 const step = (id: string, over: Partial<Step> = {}): Step => ({
@@ -106,6 +112,34 @@ describe('the show under the motion policy (docs/spec/motion.md, 9.27)', () => {
       expect(policyMotionLevel('always')).toBe('full')
       expect(policyMotionLevel('system')).toBe(reduce ? 'reduced' : 'full')
       expect(policyMotionLevel(undefined)).toBe(reduce ? 'reduced' : 'full')
+    }
+  })
+})
+
+describe('the Motion setting (docs/spec/shell.md, Settings › Motion)', () => {
+  it("the app's Motion setting overrides the system's and is read on each play", () => {
+    const store = new Map<string, string>()
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+    } as Storage
+    const reduce = { matches: true }
+    vi.stubGlobal('localStorage', storage)
+    vi.stubGlobal('matchMedia', () => reduce)
+    try {
+      // nothing chosen: the system's prefers-reduced-motion
+      expect(motionLevel()).toBe('reduced')
+      reduce.matches = false
+      expect(motionLevel()).toBe('full')
+      // a choice wins, at once
+      store.set('gladoffice-motion', 'off')
+      expect(motionLevel()).toBe('off')
+      store.set('gladoffice-motion', 'reduced')
+      expect(motionLevel()).toBe('reduced')
+      store.set('gladoffice-motion', 'full')
+      reduce.matches = true
+      expect(motionLevel()).toBe('full')
+    } finally {
+      vi.unstubAllGlobals()
     }
   })
 })

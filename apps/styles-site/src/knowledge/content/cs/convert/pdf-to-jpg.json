@@ -58,6 +58,12 @@
         "**72 dpi** vytvoří malé soubory pro náhled či miniaturu. Výchozích **150 dpi** je ostrých na většině obrazovek a stačí pro chat a e-mail. **300 dpi** je pro tisk a přiblížení drobného textu; soubory mají čtyřnásobek pixelů oproti 150 dpi.",
         "Chcete-li získat fotografie uvnitř PDF v původní kvalitě, použijte místo toho Převod › Extrahovat obrázky. Uloží každý obrázek tak, jak je uložený, a fotografie JPEG ponechá beze změny."
       ]
+    },
+    {
+      "h2": "Více PDF najednou",
+      "paragraphs": [
+        "Hromadný převod vytvoří pro každý soubor PDF vlastní ZIP (`<name>-jpg.zip`) s obrázky JPG všech jeho stránek, i když má dokument jedinou stránku. V Nastavení › Obrázky stránek zvolte **Kvalitu** od 1 do 100 (výchozí je 92) a **Měřítko**: 1× je 72 dpi, 2× (výchozí) 144 dpi a 3× 216 dpi."
+      ]
     }
   ],
   "related": [

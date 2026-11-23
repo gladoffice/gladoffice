@@ -21,9 +21,9 @@ export default {
   saveFrame: 'Frame opslaan als PNG',
   editFrame: 'Frame bewerken in Afbeelding',
   cannotPlay: 'Deze video kan niet in deze browser worden afgespeeld',
-  damaged: 'Dit bestand is mogelijk beschadigd of is geen video',
+  damaged: 'Dit bestand lijkt beschadigd of is geen videobestand',
   noPicture:
-    'Deze browser kan het beeld van deze video niet weergeven, maar het geluid is wel te horen',
+    'Deze browser kan het beeld van deze video niet weergeven. Het geluid speelt wel door.',
   noPictureSilent: 'Deze browser kan het beeld van deze video niet weergeven',
   saveFailed: 'Deze video kan niet in dit formaat worden opgeslagen',
   noSound:

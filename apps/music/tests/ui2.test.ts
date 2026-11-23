@@ -133,7 +133,9 @@ describe('music top row', () => {
     // the shared library button right after quick access, with Music's icon and label
     const library = row.querySelector<HTMLAnchorElement>('[data-music-library]')!
     expect(library.classList.contains('gladoffice-library-button')).toBe(true)
-    expect(library.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(true)
+    // (its labelled group, for the command search's path, draws no box: display: contents)
+    const item = library.closest('.music-toolbar-item') ?? library
+    expect(item.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(true)
     expect(library.querySelector('.gladoffice-library-button-label')?.textContent).toBe(
       en.libraryShort,
     )
@@ -144,9 +146,8 @@ describe('music top row', () => {
     for (const group of row.querySelectorAll(':scope > .music-group'))
       expect(group.firstElementChild?.classList.contains('gladoffice-tool-separator')).toBe(true)
     expect(row.querySelectorAll(':scope > .music-group')).toHaveLength(4)
-    // Keyboard shortcuts is a shared icon button
-    const help = row.querySelector<HTMLButtonElement>(`button[aria-label="${en.shortcutsHelp}"]`)!
-    expect(help.classList.contains('gladoffice-tool-button')).toBe(true)
+    // Keyboard shortcuts left the top row for the status bar (editors.md, Keyboard shortcuts button)
+    expect(row.querySelector(`button[aria-label="${en.shortcutsHelp}"]`)).toBeNull()
     handle.dispose()
   })
 })

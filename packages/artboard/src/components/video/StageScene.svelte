@@ -4,10 +4,11 @@
   import { artboardPlayer, type Player } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
   import type { Timeline } from '../../animation/timeline'
-  import { provideShowMedia } from '../../media/playing.svelte'
+  import { provideShowMedia, provideSlotHints } from '../../media/playing.svelte'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { syncStageMedia } from './stage-media'
+  import { stageLightFields } from '../../video/stage-lightfield'
   import { stageModels } from './stage-model3d'
   import { timeline as view } from './state.svelte'
 
@@ -39,6 +40,7 @@
     animation?: string
   } = $props()
 
+  provideSlotHints()
   provideShowMedia({
     get muted() {
       return view.muted
@@ -90,6 +92,14 @@
     untrack(() => node && models.sync(node, page, at, s))
   })
   $effect(() => () => models.close())
+  // the light fields (video.md, 14): drawn at their clock for the stage's time
+  const fields = stageLightFields()
+  $effect(() => {
+    const at = Math.max(0, local)
+    const s = scale
+    untrack(() => node && fields.sync(node, page, at, s))
+  })
+  $effect(() => () => fields.close())
 </script>
 
 <div

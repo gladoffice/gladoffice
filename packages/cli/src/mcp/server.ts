@@ -41,7 +41,7 @@ const WORKFLOW_SVG =
 const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D}${ABOUT_SVG} sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; guide(<domain>) lists the ops of the *_apply tools by group; read guide(<domain>, <group>) for the fields of a group before its first op (also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage, and every rejection of a batch comes in one answer; fix them and resend, or pass mode "best-effort" to apply the valid ops and get back only the rejected ones (ops_file reads the ops from a file).',
-  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is music_create (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
+  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is music_create (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way. A cue for a film: music_conform turns its anchor times into bars (hits on downbeats, a rest bar with cut tails before a lock-up), music_read with timeline gives the start second of every bar, and music_render without end stops at the end of the score.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
   'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
@@ -240,7 +240,14 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     name: 'Video motion guide',
     argv: ['guide', 'design', 'video-motion'],
     description:
-      'motion for a video: treatment, shot table, beat map, easing, cuts with a cause, photos, footage, a software demo',
+      'motion for a video: treatment, story, hero form, shot and anchor table, frame checks, sound, easing, cuts with a cause, photos, footage (recipes: video-recipes)',
+  },
+  {
+    uri: 'gladoffice://guide/design/video-recipes',
+    name: 'Video recipes',
+    argv: ['guide', 'design', 'video-recipes'],
+    description:
+      'video recipes with numbers: caused cuts, a software demo with cursorPath, a card flip, a chart hover tour, a score of its own, light fields',
   },
   {
     uri: 'gladoffice://guide/design/keyframes',

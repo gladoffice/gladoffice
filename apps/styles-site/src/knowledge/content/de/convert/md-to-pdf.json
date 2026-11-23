@@ -34,6 +34,9 @@
     },
     {
       "text": "Weblinks (`http`, `https` und `mailto`) bleiben anklickbar."
+    },
+    {
+      "text": "Jede Überschrift von `#` bis `######` als Lesezeichen, nach Ebene verschachtelt."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Jede Seite enthält ein 192-dpi-Bild aller Inhalte außer Text. Die Datei ist deshalb größer als ein reines Text-PDF."
     },
     {
-      "text": "Überschriften werden nicht zu PDF-Lesezeichen."
-    },
-    {
       "text": "Formeln sind Teil des Seitenbilds; ihre Zeichen sind nicht durchsuchbar."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Andere Wege von Markdown zu PDF",
       "paragraphs": [
-        "In [Code & Text](apps/text) druckt Datei › Drucken die Markdown-Vorschau mit Formeln und Diagrammen. Der Browserdruckdialog kann als PDF speichern.",
+        "In der [App „Code & Text“](apps/text) druckt Datei › Drucken… die gerenderte Markdown-Vorschau mit Formeln und Diagrammen. Im Druckdialog des Browsers lässt sie sich als PDF speichern.",
         "Die [PDF-App](apps/pdf) nimmt Markdown auch unter Start › Kombinieren an, praktisch zum Zusammenführen mit anderen Dateien. Sie zeichnet jede Seite als Bild; Text ist dort nicht auswählbar."
       ]
     }

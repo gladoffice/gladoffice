@@ -1,24 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Keyboard } from '../vendor/lucide/icons'
-  import Icon from '../Icon.svelte'
-  import { zoomAbout } from '../view'
-  import { zoomBy } from './commands'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import type { EditorState } from './state.svelte'
 
-  /** the picture's size, the selection's, the zoom and the Layers sheet's button (docs/spec/image-editor.md, Status bar) */
+  /** the picture's size, the selection's, the zoom group and the Layers sheet's button (docs/spec/image-editor.md, Status bar) */
   let { ed, layersId }: { ed: EditorState; layersId: string } = $props()
+
+  /** the zoom group (and the zoom keys) load after the editor's first open (Budgets) */
+  const zoomBar = import('./ZoomBar.svelte')
 </script>
 
-<div class="pe-status">
+<div class="pe-status" role="group" aria-label={ed.t('shortcutView')}>
   <span>{ed.t('pictureSize', ed.size)}</span>
-  {#if ed.selectionSize}<span data-pe-selection-size>{ed.t('selectionSize', ed.selectionSize)}</span>{/if}
+  {#if ed.selectionSize}<span data-pe-selection-size>{ed.t('selectionSize', ed.selectionSize)}</span
+    >{/if}
   <span class="pe-spacer"></span>
-  <button type="button" aria-label={ed.t('zoomOut')} title={`${ed.t('zoomOut')} (${ed.keyHint('zoomOut')})`} onclick={() => zoomBy(ed, -1)}>−</button>
-  <button type="button" class="pe-num pe-zoom" title={`${ed.t('actualSize')} (${ed.keyHint('actualSize')})`} onclick={() => (ed.view = zoomAbout(ed.view, 1, ed.vw / 2, ed.vh / 2))} data-pe-zoom>{ed.zoomPercent}%</button>
-  <button type="button" aria-label={ed.t('zoomIn')} title={`${ed.t('zoomIn')} (${ed.keyHint('zoomIn')})`} onclick={() => zoomBy(ed, 1)}>+</button>
-  <button type="button" class="pe-text-button" title={`${ed.t('fit')} (${ed.keyHint('fit')})`} onclick={() => (ed.view = ed.fit(ed.doc.width, ed.doc.height, ed.vw, ed.vh))}>{ed.t('fit')}</button>
-  <button type="button" aria-label={ed.t('shortcuts')} title={`${ed.t('shortcuts')} (?)`} onclick={() => (ed.shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>
+  <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+  <ShortcutsButton label={ed.t('shortcuts')} onclick={() => (ed.shortcutsOpen = true)} />
+  {#await zoomBar then bar}<bar.default {ed} />{/await}
   <button
     type="button"
     class="pe-text-button pe-layers-toggle"

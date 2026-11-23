@@ -55,7 +55,7 @@
     },
     {
       "q": "Bolehkah saya mencampurkan WebP, JPG dan PNG dalam satu PDF?",
-      "a": "Ya. Dialog Gabung fail menerima imej PNG, JPEG, GIF, BMP dan WebP bersama-sama, serta PDF dan fail Office."
+      "a": "Ya. Dialog Gabung fail menerima imej WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC dan PSD, bersama fail PDF dan Office."
     }
   ],
   "related": [

@@ -69,6 +69,14 @@ site), our own domains, and keeps what it loaded for offline use:
   `dist-font` folders the same build writes are not part of the app. Since 2026-11-10 the
   desktop app loads them from the same sites (owner decision; it has no service worker,
   [desktop.md](desktop.md#what-the-app-carries)).
+- **Heavy files in the app.** The embedded build also holds the heavy files the web app
+  downloads on first use (OCR data, the Remove Background and AI fill models, the shared
+  runtime, speech; architecture.md, Heavy files on use), and the sites-only service worker
+  does not keep them, so the page reads them from the app. As on the desktop
+  (desktop.md, Web-only features), `filesInApp()` (`@gladoffice/heavy-files/in-app`) is
+  true here: no dialog announces a first-use download or shows download progress.
+  Acceptance: `the heavy files are in the app in the desktop and mobile apps, not in a
+browser` (`packages/heavy-files/tests/in-app.test.ts`).
 - **CSP.** The mobile configurations inherit the desktop's CSP: the apps' base CSP with
   the sites added, `img-src` and `connect-src` for the template and picture sites,
   `font-src` and `connect-src` for the font site, and nothing else (`siteCsp` in

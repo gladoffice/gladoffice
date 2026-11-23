@@ -49,7 +49,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Um `.tar.gz` ou `.tgz` que descompacta para mais de 2 GB é recusado: \"Este arquivo compactado é grande demais para abrir.\""
+          "text": "Se um `.tar.gz` ou `.tgz` ultrapassar 500 MB depois de descompactado, ele é recusado com o aviso “Este arquivo é grande demais para abrir”."
         },
         {
           "text": "Um arquivo `.gz` único que descompacta para mais de 500 MB é listado, mas não pode ser descompactado nem convertido."

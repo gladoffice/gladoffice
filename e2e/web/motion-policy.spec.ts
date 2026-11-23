@@ -233,7 +233,9 @@ test('every kind that animates offers the motion policy', async ({ page }) => {
   await page.goto('/')
   for (const kind of ['Slides', 'Website', 'Design'] as const) {
     await page.getByRole('button', { name: 'GladOffice home' }).click()
-    await page.getByRole('link', { name: `New ${kind}`, exact: true }).click()
+    // Home's card for Slides says New presentation (the presentation wording)
+    const card = kind === 'Slides' ? 'New presentation' : `New ${kind}`
+    await page.getByRole('link', { name: card, exact: true }).click()
     const frame = await editor(page, kind === 'Slides' ? 'slides' : 'design')
     await page.keyboard.press('Escape')
     await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()

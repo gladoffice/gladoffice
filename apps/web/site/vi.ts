@@ -19,15 +19,17 @@ export default {
   // About
   aboutTitle: 'Giới thiệu về {brand}',
   aboutDescription:
-    'GladOffice là bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt của bạn, không cần tài khoản. Các tệp của bạn vẫn ở trên thiết bị của bạn.',
-  aboutIntro: '{brand} là bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt của bạn.',
+    'GladOffice là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính. Không cần tài khoản, không theo dõi. Tệp luôn nằm trên thiết bị của bạn.',
+  aboutIntro:
+    '{brand} là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính.',
   aboutApps:
-    'Bộ ứng dụng này có tài liệu, bảng tính, bản trình bày, PDF, thiết kế, bản mô phỏng trang web và ứng dụng, cùng mã và văn bản.',
-  aboutNoAccount: 'Không cần tài khoản.',
+    'Bộ ứng dụng hỗ trợ tài liệu, bảng tính, bản trình bày, PDF, thiết kế, bản phác thảo trang web và ứng dụng, video, hình ảnh, bản vẽ vectơ, nhạc, âm thanh, mã và văn bản.',
+  aboutNoAccount: 'Không cần tài khoản và không theo dõi.',
   aboutOffline: 'Hoạt động ngoại tuyến.',
   aboutLocal: 'Các tệp của bạn vẫn ở trên thiết bị của bạn.',
   aboutFormats: 'Mở và lưu các tệp Word, Excel, PowerPoint và PDF.',
-  aboutAi: 'AI tùy chọn với nhà cung cấp của riêng bạn.',
+  aboutAi:
+    'Bạn có thể dùng AI với nhà cung cấp do mình chọn. Tính năng nhận dạng văn bản, xóa nền, xóa vật thể và chuyển văn bản thành giọng nói chạy trên thiết bị của bạn.',
   versionHeading: 'Phiên bản',
   version: 'Phiên bản {version}',
   licensesPointer: 'Mã nguồn, giấy phép và quyền được cấp: {licenses}.',
@@ -63,6 +65,8 @@ export default {
   picturesHeading: 'Hình ảnh',
   picturesText:
     'Hình ảnh của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI và được đưa vào phạm vi công cộng theo CC0 1.0 Universal.',
+  illustrationsText:
+    'Một số nhân vật trong thư viện tài nguyên SVG là hình vẽ từ bốn bộ sưu tập được đưa vào phạm vi công cộng theo CC0 1.0. Đó là Humaaans và Open Peeps của Pablo Stanley, cùng với Toon Characters 1 và Shape Characters của Kenney. Xin cảm ơn các tác giả. Để sử dụng trong GladOffice, các hình vẽ được cắt lại thành từng bộ phận riêng và gắn khung xương để tạo hoạt ảnh. Các nhân vật Open Peeps được tô màu bằng bảng màu chính thức của bộ sưu tập này. Nguồn của từng hình vẽ được ghi trong {assets}.',
   iconsHeading: 'Biểu tượng',
   iconLibrariesText:
     'Các biểu tượng được lấy từ các thư viện biểu tượng của bên thứ ba: Phosphor Icons, Octicons và Fluent UI System Icons theo giấy phép MIT, và Lucide theo giấy phép ISC. Toàn văn giấy phép của các thư viện này có trong {notices}.',
@@ -90,12 +94,14 @@ export default {
     'GenOffice của Mainfunc, Inc. (Genspark), Apache-2.0 (trình soạn thảo tài liệu và các bộ máy xử lý đọc, ghi và chuyển đổi tệp .docx, .xlsx và .pptx);',
   builtOnDocs: 'Tiptap và ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc và Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract và QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract và QuickJS (cho PDF; Tesseract cũng nhận dạng văn bản trong ảnh);',
   builtOnCode: 'CodeMirror, marked, KaTeX và Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow và tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz và Mediabunny (bố cục, phông chữ và video).',
   builtOn3d: 'three.js (mô hình và cảnh 3D).',
-  builtOnPictures: 'ONNX Runtime và U²-Net (xóa nền ảnh).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (xóa nền ảnh) và MI-GAN (xóa vật thể và khuyết điểm; mô hình được huấn luyện trên bộ dữ liệu Places2 do các tác giả cung cấp cho nghiên cứu học thuật và giáo dục);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   enginesText:
@@ -146,32 +152,32 @@ export default {
     'Không có quảng cáo và không có hoạt động theo dõi do các trình cắm mạng xã hội thực hiện.',
   noneAccounts: 'Không có tài khoản.',
   noneCookies:
-    'Không có cookie hay dữ liệu tương tự nào được gửi đến máy chủ. Những gì GladOffice lưu trong trình duyệt của bạn (các cài đặt như ngôn ngữ và chủ đề giao diện, tệp gần đây, bản sao khôi phục) chỉ nhằm giúp ứng dụng hoạt động: dữ liệu này vẫn ở trong trình duyệt của bạn, không bao giờ được đồng bộ giữa các thiết bị và sẽ bị xóa khi bạn xóa dữ liệu của trang web này trong trình duyệt. Bản thân trang web là trang tĩnh; ứng dụng chạy cục bộ trong trình duyệt của bạn.',
+    'Không gửi cookie hay dữ liệu tương tự tới máy chủ. GladOffice chỉ giữ dữ liệu trong trình duyệt để ứng dụng hoạt động: các cài đặt như ngôn ngữ, giao diện và tên bạn dùng để nhận xét, danh sách tệp gần đây và bản sao khôi phục. Dữ liệu này luôn nằm trong trình duyệt, không được đồng bộ giữa các thiết bị và sẽ bị xóa khi bạn xóa dữ liệu duyệt web của trang này. Trong Cài đặt, bạn có thể xuất cài đặt ra tệp, tùy chọn kèm theo các tài liệu đã lưu trong trình duyệt, rồi nhập lại. Tệp vẫn ở nơi bạn lưu và khóa của nhà cung cấp AI không bao giờ được xuất. Trang web là trang tĩnh; ứng dụng chạy cục bộ trong trình duyệt của bạn.',
   noneFonts:
     'Không có phông chữ bên ngoài. Tất cả phông chữ được lưu trữ trên tên miền của chính chúng tôi; chúng tôi không sử dụng Google Fonts hay bất kỳ dịch vụ phông chữ nào khác.',
   noneResources:
     'Không có tài nguyên bên ngoài. Các mẫu và tệp khác được lưu trữ trên tên miền của chính chúng tôi; chúng tôi không dùng hotlink hay nhúng nội dung từ các trang web khác.',
   documentsHeading: 'Tài liệu của bạn',
   documentsText:
-    'Các tài liệu bạn mở, tạo và chỉnh sửa không bao giờ rời khỏi thiết bị của bạn. Danh sách tệp gần đây và các bản sao khôi phục bảo vệ nội dung chưa lưu được giữ trong bộ nhớ của trình duyệt (IndexedDB). Bộ nhớ đệm ngoại tuyến chỉ chứa ứng dụng, mẫu và phông chữ, không bao giờ chứa tài liệu của bạn.',
+    'Tài liệu bạn mở, tạo và chỉnh sửa không bao giờ rời khỏi thiết bị. Danh sách tệp gần đây và các bản sao khôi phục dùng để bảo vệ công việc chưa lưu nằm trong bộ nhớ của trình duyệt (IndexedDB). Bộ nhớ đệm ngoại tuyến chỉ chứa ứng dụng và các tệp ứng dụng tải xuống từ các trang của chúng tôi: mẫu, ảnh, nhạc, phông chữ, cùng bộ chuyển đổi, dữ liệu nhận dạng văn bản, mô hình AI và giọng nói sau khi bạn dùng đến chúng. Bộ nhớ đệm này không bao giờ chứa tài liệu của bạn.',
   aiHeading: 'AI',
   aiText:
-    'AI mặc định bị tắt. Chỉ sau khi bạn cấu hình nhà cung cấp AI của riêng mình và nhấn Gửi, nội dung mới được gửi trực tiếp từ trình duyệt của bạn đến nhà cung cấp đó, theo chính sách quyền riêng tư của họ. Không có máy chủ nào của chúng tôi ở giữa, và các khóa của bạn vẫn ở trên thiết bị của bạn.',
+    'AI mặc định tắt. Chỉ khi bạn đã cấu hình nhà cung cấp AI của mình và bấm Gửi, nội dung mới đi thẳng từ trình duyệt tới nhà cung cấp đó và chịu sự điều chỉnh của chính sách quyền riêng tư của họ. Dữ liệu không qua máy chủ của chúng tôi, còn khóa luôn nằm trên thiết bị của bạn. Tính năng nhận dạng văn bản, xóa nền, xóa vật thể bằng AI và chuyển văn bản thành giọng nói không cần nhà cung cấp. Chúng chạy trên thiết bị của bạn; mô hình và dữ liệu cần thiết được tải từ trang của chúng tôi trong lần dùng đầu tiên. Nội dung được xử lý không rời khỏi thiết bị.',
   externalHeading: 'Nội dung bên ngoài trong tài liệu',
   externalText:
-    'Các hình ảnh ở trang web khác mà tài liệu liên kết đến không được tải: thay vào đó, GladOffice hiển thị vùng giữ chỗ hoặc liên kết, nên việc mở tài liệu không bao giờ liên hệ với trang web khác.',
+    'GladOffice không tải ảnh mà tài liệu liên kết từ các trang khác. Ứng dụng hiển thị một khung giữ chỗ hoặc liên kết, nên khi mở tài liệu, ứng dụng không kết nối tới trang nào khác. Nội dung bạn tự nhúng trong Design, Website & App và Slides, ví dụ video hoặc bản đồ, chỉ được tải từ trang nguồn khi bạn bấm Xem trước. Trang web đã xuất sẽ tải nội dung này như thường lệ. Khi bạn ký tài liệu có dấu thời gian, chỉ dấu vân tay của chữ ký được gửi đến máy chủ cấp dấu thời gian do bạn chỉ định.',
   logsHeading: 'Nhật ký máy chủ',
   logsText:
     'Trang web gồm các trang tĩnh được lưu trữ trên Cloudflare; chúng tôi không vận hành máy chủ riêng nào và không lưu nhật ký truy cập. Để cung cấp các trang và ngăn chặn tấn công, Cloudflare xử lý thông tin kỹ thuật của mỗi lượt truy cập (như địa chỉ IP và thông tin trình duyệt, cùng cookie bảo mật khi cần) theo {cloudflarePolicy}, không nằm dưới sự kiểm soát của chúng tôi. Chúng tôi đã tắt mọi tính năng thống kê tùy chọn của Cloudflare (như Web Analytics và thông tin chuyên sâu về hiệu suất trình duyệt), và các trang của chúng tôi không chứa bất kỳ tập lệnh phân tích nào; bảng điều khiển chỉ hiển thị các số liệu tổng cộng tích hợp sẵn của nền tảng, không bao giờ hiển thị từng khách truy cập.',
   cloudflarePolicy: 'chính sách quyền riêng tư của chính họ',
   logsOtherSites:
-    'Các trang web khác của chúng tôi dưới tên miền gladoffice.com (các trang mẫu, tmpl…; các trang phông chữ, font…; các trang hình ảnh, img…) và các tệp của trình chuyển đổi tài liệu đều được lưu trữ theo cùng cách đó.',
+    'Các trang khác của chúng tôi dưới tên miền gladoffice.com (trang mẫu, tmpl…; trang phông chữ, font…; trang hình ảnh, img…; ảnh trên trang phong cách, thumb… và preview…; kho gói của ứng dụng máy tính, apt…) và các tệp của bộ chuyển đổi tài liệu đều được lưu trữ theo cùng cách.',
   extensionHeading: 'Tiện ích mở rộng trình duyệt và công cụ AI trên máy tính của bạn',
   extensionText:
     'Tiện ích mở rộng trình duyệt của GladOffice là tùy chọn. Tiện ích chỉ chạy trên gladoffice.com, yêu cầu một quyền duy nhất (giao tiếp với một chương trình trên máy tính của bạn), không thu thập gì và không gửi gì lên internet. Tiện ích chỉ chuyển tiếp thông điệp giữa trang GladOffice và công cụ dòng lệnh GladOffice trên máy tính của bạn, qua đó một công cụ AI do chính bạn chạy có thể đọc và chỉnh sửa các tài liệu đang mở trong trang. Không có kết nối nào được thiết lập cho đến khi bạn cho phép trên trang; trong thời gian một công cụ được kết nối, trang sẽ thông báo điều đó, và bạn có thể ngắt kết nối bất cứ lúc nào. Ứng dụng dành cho máy tính chấp nhận cùng các kết nối đó, chỉ từ máy tính của chính bạn. Việc một công cụ như vậy gửi gì tiếp đến nhà cung cấp AI của nó phụ thuộc vào công cụ đó và nhà cung cấp đó.',
   desktopHeading: 'Ứng dụng máy tính, di động và dòng lệnh',
   desktopText:
-    'Các ứng dụng dành cho máy tính và di động cùng công cụ dòng lệnh không thu thập gì. Trong các ứng dụng, AI hoạt động như mô tả ở trên, ngoại trừ việc yêu cầu được gửi từ ứng dụng thay vì từ trình duyệt, và các khóa bạn chọn ghi nhớ được lưu trong vùng lưu trữ an toàn của hệ thống. Bản thân công cụ dòng lệnh không thực hiện yêu cầu mạng nào.',
+    'Ứng dụng máy tính, ứng dụng di động và công cụ dòng lệnh không thu thập dữ liệu. Trong các ứng dụng, AI hoạt động như mô tả ở trên, nhưng yêu cầu được gửi từ ứng dụng thay vì trình duyệt; các khóa bạn chọn ghi nhớ được giữ trong kho lưu trữ bảo mật của hệ thống. Khoảng một lần mỗi ngày, ứng dụng máy tính kiểm tra bản mới trên GitHub, nơi các bản phát hành được đăng, và không gửi thông tin nhận dạng nào ngoài số phiên bản. Trong Cập nhật và lưu trữ, bạn có thể chọn nhận thông báo trước hoặc không kiểm tra bản cập nhật. Bản thân công cụ dòng lệnh không gửi yêu cầu mạng.',
   changesHeading: 'Thay đổi',
   changesText: 'Khi trang này thay đổi, chúng tôi cập nhật ngày ở cuối trang.',
   questionsHeading: 'Đề xuất và câu hỏi',

@@ -52,7 +52,7 @@
       "h2": "Qué escribe GladOffice como FLAC",
       "paragraphs": [
         "Audio tiene un codificador FLAC propio, con predictores fijos y LPC y codificación Rice. Conserva todos los canales, hasta ocho, y la frecuencia de muestreo; escribe 16 o 24 bits. Al descodificar recuperas todas las muestras.",
-        "Escribe 24 bits si el sonido procede de un WAV de 24 bits, 32 bits o coma flotante; en otros casos, 16 bits. El único bloque de metadatos es `STREAMINFO` con la suma MD5; no hay etiquetas ni portada."
+        "Guardar conserva la profundidad de bits del archivo abierto, 16 o 24 bits, que se lee en su cabecera. Guardar como ofrece **Audio FLAC, 16 bits** y **Audio FLAC, 24 bits**, con la profundidad original en primer lugar. El único bloque de metadatos es `STREAMINFO`, que contiene la suma MD5. No se guardan etiquetas ni carátula."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "¿Un FLAC de 24 bits conserva 24 bits en GladOffice?",
-      "a": "No con Guardar. El navegador descodifica FLAC sin indicar su profundidad de bits, así que Audio guarda FLAC a 16 bits. Para conservar 24 bits, elige Archivo › Guardar como… y **Audio WAV, 24 bits**."
+      "a": "Sí. La aplicación Audio lee la profundidad de bits en la cabecera del FLAC porque el decodificador del navegador no la indica. Guardar vuelve a escribir 24 bits. Un FLAC de 16 bits sigue siendo de 16 bits a menos que selecciones **Audio FLAC, 24 bits** en Guardar como."
     },
     {
       "q": "¿Se conservan etiquetas y portada?",

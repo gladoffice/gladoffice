@@ -8,6 +8,9 @@ import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { STILL } from '../media/playing.svelte'
 import { fontedPage, stillPage } from '../media/artwork'
 import { hasChart, loadChartRenderer } from '../chart/render'
+import { forEachElement } from '../utils/pages'
+import { livingStills } from '../animation/living-still'
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
 
 export { pictureFonts }
@@ -15,6 +18,12 @@ export { pictureFonts }
 // modern-screenshot is only needed when the user actually exports —
 // loading it lazily keeps it out of the editor's initial bundle
 const screenshot = () => import('modern-screenshot')
+
+const hasLightField = (page: Page) => {
+  let any = false
+  forEachElement(page, (el) => void (any ||= el.type === 'lightfield'))
+  return any
+}
 
 /**
  * Offscreen page rasterizer. Renders a page with the exact same
@@ -81,6 +90,20 @@ export async function mountRenderedPage(
 ): Promise<{ node: HTMLElement; dispose(): void }> {
   // a chart draws once its renderer is there: load it before the page renders
   if (hasChart(page.elements)) await loadChartRenderer()
+  // a living picture's still is drawn first, so the page shows it at once (living-photo.md)
+  if (FEATURE_LIVING) await livingStills(page)
+  // a light field without a fresh poster draws its still moment as it mounts: its drawing first
+  if (hasLightField(page)) {
+    await import('../lightfield/draw')
+    // its targets sampled now, so the picture draws them as it mounts
+    const { sampleField } = await import('../lightfield/sample')
+    const jobs: Promise<unknown>[] = []
+    forEachElement(
+      page,
+      (el) => void (el.type === 'lightfield' && jobs.push(sampleField(el.field))),
+    )
+    await Promise.all(jobs)
+  }
   // an animated SVG picture shows its un-animated drawing, in every browser alike; an SVG
   // picture's text carries its fonts, which an image cannot see on the page
   const drawn = await fontedPage(stillPage(page))

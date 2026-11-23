@@ -373,6 +373,131 @@ button's popover, and its AI, CLI and MCP do so with the `insertSound` op (docs/
 Editor › Sound effects, and AI). The sound is rendered with `renderSfx` at the audio
 document's rate; once inserted it is plain samples, with no link back to its id.
 
+## Placed and synthesized sounds
+
+Owner-approved Alpha work (2026-11-21, from the film-sound trials): an agent scores a film's
+events with the audio ops alone, placing each sound by seconds exactly where the picture
+needs it, without writing a synthesizer of its own. Two ops do it
+(`packages/audio-core/src/ops-sound.ts`, group `sound`): `insertSound` places a built-in
+sound (Sounds, above) and `insertSynth` a sound made from a small recipe. Both are
+ordinary clips once placed: plain samples, one undo step with the rest of the batch.
+
+### Placement fields (both ops)
+
+| field        | values                 | default                                     | what it does                                                                                                                                                         |
+| ------------ | ---------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`         | seconds ≥ 0            | the cursor on the track, else 0             | the point the sound is placed by                                                                                                                                     |
+| `align`      | `onset`, `peak`, `end` | `onset`                                     | what lands on `at`: the clip's start, its peak (below) or its end                                                                                                    |
+| `gainDb`     | −60 to +12             | insertSound 0, insertSynth −6               | insertSound: relative to the built-in's own level (made at −16 LUFS, peak ≤ −1 dBFS); insertSynth: the dry sound's peak in dBFS                                      |
+| `pan`        | −1 (left) to 1 (right) | 0                                           | a stereo document only (below)                                                                                                                                       |
+| `vary`       | 0 to 1                 | 0                                           | a small seeded variation of level, pitch and pan (below)                                                                                                             |
+| `seed`       | whole number ≥ 0       | from the op (below)                         | the variation's and the recipe's randomness                                                                                                                          |
+| `reverbSend` | 0 to 1                 | 0                                           | the clip carries its own reverb tail (below)                                                                                                                         |
+| `mode`       | `insert`, `overlay`    | insertSound `insert`, insertSynth `overlay` | `insert`: what follows on the track moves later by the clip's length (owner decision, 2026-11-17); `overlay`: nothing moves, the clip sounds on top of what is there |
+| `track`      | a track id             | the selected track, else the first          | in a document without tracks a new track is made, named `name` (default: the sound's English name, or the recipe's)                                                  |
+
+- **Alignment.** A sound's **peak** is the energy centre of its loudest 10 ms (the 10 ms
+  window with the largest sum of squares, the first if several tie, then the
+  squared-sample-weighted mean position inside it), measured after the
+  variation on the clip as it is heard: the dry sound, or with `reverbSend` the mono sum of
+  the sound and its reverb (a tail can move a swell's peak later: 56 ms on stage2-07's
+  falling breath at cut 4, test `with a reverb send the peak as heard, the sound with its
+tail, lands on at`); its **end** is the dry clip's end (a reverb tail runs on after it). A start before 0 drops the part before 0, and the record says how much.
+- **Pan law.** In a stereo document the near side keeps the level and the far side is
+  multiplied by √2·cos((|p| + 1)·π/4), so the centre (p = 0) is the mono clip on both
+  channels unchanged and p = ±1 is one side only. A mono (or more than two channel)
+  document ignores `pan`, and the record says so.
+- **Variation.** `vary` v draws three numbers u₁, u₂, u₃ uniform in [−1, 1) from
+  `mulberry32(hash32("vary", seed))` (music-core `synth/prng.ts`): the level changes by
+  2·v·u₁ dB, the pitch by 40·v·u₂ cents (a built-in is resampled by that ratio, so it also
+  gets shorter or longer; a recipe's frequencies are all scaled by it), and the pan by
+  0.15·v·u₃ (kept within −1 to 1). The record gives the amounts and the seed.
+- **Seed.** Without `seed`, the seed is `hash32` of the op's canonical JSON (sorted keys)
+  without `seed`: the same op gives the same sound every time, and the same recipe at
+  another `at` gives another variation and noise. Give `seed` to repeat one exactly
+  elsewhere.
+- **Reverb send.** `reverbSend` s > 0 adds the reverb of the dry clip (audio-core's
+  Freeverb in `space.ts`, a fixed room: size 0.6, damping 0.4; 100 % wet) times s to the
+  dry clip, which first gets 1.5 s longer (the room's decay to about −60 dB) with a 0.1 s
+  fade at its end. The reverb hears the mono sum, so the tail is centred whatever the pan.
+- **Levels.** Overlapping clips sum; nothing limits the mix, so many loud sounds at once
+  can pass 0 dBFS: `audio_check` reports clipping, and `limiter` or `loudnessMatch` fixes it.
+- **No cap.** A track holds any number of clips; a batch of 250 sound ops (mixed recipes,
+  overlay on 3 tracks, 13 s, 48 kHz stereo) applies in a few seconds (Performance, below).
+- **Record.** One line per op: `inserted` or `overlaid`, the sound (built-in id or recipe),
+  its length, its start and the track, then what applied: the alignment, the part dropped
+  before 0, pan ignored, the variation and seed, the reverb tail.
+
+### Recipes (`insertSynth`)
+
+`insertSynth {recipe, params?, …placement}`. Each recipe is a few parameters with defaults
+that sound right alone; `params` holds the ones to change. Times are seconds; a frequency
+is Hz, or a note name as a string (`"A4"`, `"C#5"`, `"Bb3"`) or a MIDI number as a string
+(`"69"`). A parameter the recipe does not take is refused with the recipe's list (and a
+did-you-mean); a value out of range names the range. The envelope every recipe shares:
+a smoothstep rise over `attack`, then e^(−t/`decay`), cut at `length` with a raised-cosine
+`release` at its end; the sound is then scaled so its peak is exactly `gainDb` dBFS.
+A curve (`curve`) moves a frequency from `freq` to `toFreq` over `glide` seconds and then
+holds it: `linear` in Hz, `exp` at a constant rate in octaves, `smooth` a smoothstep in
+octaves.
+
+| recipe   | what                                                                        | parameters (default)                                                                                                                                                                                                                                                                          |
+| -------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tone`   | a sine (or harmonic stack) with a glide: whines, sweeps, pings, risers      | `freq` 880, `toFreq` (= freq), `glide` (= length), `curve` exp, `harmonics` [1] (amplitudes of harmonics 1, 2, …, at most 16), `attack` 0.005, `decay` 0.25 (0 holds), `length` (attack + 5·decay; 1 when decay is 0), `release` 0.01, `vibratoHz` 0, `vibratoCents` 0, `amHz` 0, `amDepth` 0 |
+| `noise`  | filtered white noise with a moving filter: whooshes, breaths, scrapes, whir | `filter` band (band, low, high), `freq` 1000 (centre or cutoff), `toFreq` (= freq), `glide` (= length), `curve` exp, `q` 1.5, `attack` 0.005, `decay` 0.15 (0 holds), `length` (attack + 5·decay; 1 when decay is 0), `release` 0.01, `amHz` 0, `amDepth` 0 (a flutter)                       |
+| `pluck`  | a mallet: decaying sine partials                                            | `freq` 523.25 (C5), `partials` [[1, 1, 0.28], [3.93, 0.35, 0.05], [9.2, 0.12, 0.02]] ([ratio, amplitude, τ s] each; a marimba), `attack` 0.002, `length` (attack + 5·longest τ), `release` 0.01                                                                                               |
+| `bell`   | inharmonic partials, the higher ones dying sooner                           | `freq` 880, `ratios` [1, 2.76, 5.4, 8.93], `amps` [1, 0.6, 0.35, 0.2], `decay` 0.9 (partial k, from 0, has τ = decay / (1 + 0.35·k)), `attack` 0.002, `length` (attack + 5·decay), `release` 0.02                                                                                             |
+| `impact` | a sub-bass drop and a noise crack: hits, thumps, landings                   | `freq` 90, `toFreq` 38 (the pitch falls as e^(−t/`pitchDecay`)), `pitchDecay` 0.09, `decay` 0.26, `noiseLow` 1200, `noiseHigh` 12000, `noiseDecay` 0.07, `noiseLevel` 0.5 (0 none, up to 2), `attack` 0.001, `length` (attack + 5·max(decay, noiseDecay)), `release` 0.02                     |
+| `tick`   | a short sine and band-noise transient: clicks, keys, ratchets               | `freq` 3000, `decay` 0.004, `noiseLow` 2500, `noiseHigh` 10000, `noiseDecay` (= decay), `noiseLevel` 0.5, `attack` 0.0005, `length` (attack + 8·max(decay, noiseDecay), at least 0.02), `release` 0.003                                                                                       |
+
+Ranges: frequencies 20 Hz to 20 kHz (a partial above 0.475 × the rate is left out, a
+filter is held under 0.45 × the rate); `attack`, `glide` 0 to 10; `decay`, `noiseDecay`,
+`pitchDecay` 0 to 30 (`pitchDecay` above 0); `length` 0.005 to 20; `release` 0 to 2;
+`q` 0.3 to 30; `vibratoHz` 0 to 40, `vibratoCents` 0 to 1200, `amHz` 0 to 200, `amDepth`
+0 to 1; `noiseLevel` 0 to 2; at most 16 harmonics, partials or ratios, each ratio 0.1 to 40,
+amplitude 0 to 1, τ 0.001 to 30.
+
+**Determinism.** A recipe's noise comes from `mulberry32(seed)`; the same recipe, params,
+seed and rate give the same samples every time (`renderSynth`, in
+`@gladoffice/music-core/sfx-synth`). Every recipe renders at any rate.
+
+### What the agent sees
+
+- `guide audio sound` lists the recipes with their parameters and defaults, and every
+  built-in sound with its length, peak offset and band (`id length/peak s, low–high Hz`),
+  so an agent can choose and align sounds without rendering them. The CLI and the agent
+  surface pass these to `audioOpCatalogBody` with the ids; the op module itself imports
+  neither.
+- The built-ins' metadata is a generated table, `@gladoffice/music-core/sfx-meta`
+  (`packages/music-core/src/sfx/meta.ts`, regenerated by `bun
+packages/music-core/scripts/sfx-meta.ts`): for each sound its length (s), peak offset
+  (s, as Alignment measures it), band (the frequencies below which 10 % and 90 % of its
+  energy lie, from a Hann-windowed spectrum of a 44.1 kHz render) and spectral centroid
+  (Hz).
+
+### Loading and performance
+
+- Nothing of this is in the Audio editor's first open: the op module holds the schemas
+  only. `./sound-place` loads with a batch that has a sound op (with the small peak
+  measure, `@gladoffice/music-core/sfx-measure`), the built-in synthesizer with a batch
+  that has `insertSound`, the recipes (`@gladoffice/music-core/sfx-synth`) with one that
+  has `insertSynth`, and the reverb (`./space`) with one whose sound op has `reverbSend`.
+- A batch of 250 sound ops as above applies in a few seconds (measured in
+  `packages/audio-core/tests/sound.test.ts`, reported there).
+
+Acceptance (test names): `each recipe renders the same samples for the same params and seed`
+(music-core), `each recipe takes only its own params and names the range`, `a note name or
+MIDI string is a frequency`, `a recipe peaks at exactly 1 before gain`, `the built-ins'
+metadata matches fresh renders (a sample of ids)`; `insertSynth overlays a recipe by
+default and nothing moves`, `insertSound still inserts and what follows moves later`,
+`align puts the onset, the peak or the end on at`, `a start before 0 drops the head and says
+so`, `pan keeps the near side and the centre`, `a mono document ignores pan and says so`,
+`vary stays within its bounds and repeats with its seed`, `the default seed differs with
+at and repeats for the same op`, `reverbSend adds a 1.5 s tail`, `250 sound ops on 3 tracks
+apply in a few seconds` (audio-core `sound.test.ts`); `audio_apply places a synthesized
+sound`, `guide audio sound lists the recipes and the built-ins' metadata` (cli
+`audio-sound.test.ts`).
+
 ## Playing in Present
 
 - The show plays a page's transition sound when the page appears going forward (a click, a

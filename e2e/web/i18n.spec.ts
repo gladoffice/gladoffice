@@ -128,7 +128,7 @@ test('switching language updates shortcut labels live', async ({ page }) => {
   await page.keyboard.press('Escape')
   await frame.locator('.tiptap').first().click()
   await page.keyboard.press('Control+/')
-  const shortcuts = frame.locator('.modal-shortcuts')
+  const shortcuts = frame.locator('[data-shortcuts-dialog]')
   await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Entrée$/ })).toBeVisible()
   await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Maj\+S$/ })).toBeVisible()
 
@@ -189,13 +189,13 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
   await expect(docs.locator('.modal')).toBeVisible()
   await expect(palette).toBeHidden()
   await page.keyboard.press('Escape')
-  // Design: Ctrl+K opens the design editor's own commands.
+  // Design: Ctrl+K opens the artboard editors' command search (docs/spec/command-search.md).
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.getByRole('link', { name: 'New Design', exact: true }).click()
   const design = await editor(page, 'design')
   await design.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+k')
-  await expect(design.getByRole('dialog', { name: 'Commands' })).toBeVisible()
+  await expect(design.locator('.gladoffice-command-search')).toBeVisible()
   await expect(palette).toBeHidden()
 })
 

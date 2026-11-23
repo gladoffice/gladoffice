@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert SVG to JPG",
     "text": "Some upload forms, marketplaces and print services accept only JPG. A JPG has no transparency, so the drawing gets a solid background, which is often what such services expect.",
-    "src": [
-      "general: JPEG acceptance in upload services; JPEG has no alpha channel, ITU-T T.81"
-    ]
+    "src": ["general: JPEG acceptance in upload services; JPEG has no alpha channel, ITU-T T.81"]
   },
   "steps": [
     {
@@ -31,7 +29,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write a PNG.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write a PNG.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -40,16 +38,15 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
   "kept": [
     {
       "text": "The look of the drawing as your browser renders it.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (image element)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (image element)"]
     },
     {
       "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
@@ -69,9 +66,7 @@
   "changes": [
     {
       "text": "Transparent areas become white.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (JPEG on white)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (JPEG on white)"]
     },
     {
       "text": "The JPG is lossy at any quality. Sharp edges of shapes and text may show faint marks; PNG keeps them clean.",
@@ -82,15 +77,11 @@
     },
     {
       "text": "The image is made of pixels and blurs when enlarged.",
-      "src": [
-        "general: raster versus vector graphics"
-      ]
+      "src": ["general: raster versus vector graphics"]
     },
     {
       "text": "Fonts and images linked from outside the SVG are not loaded.",
-      "src": [
-        "general: SVG used as an image does not load external resources, W3C SVG Integration"
-      ]
+      "src": ["general: SVG used as an image does not load external resources, W3C SVG Integration"]
     }
   ],
   "sections": [
@@ -99,9 +90,7 @@
       "paragraphs": [
         "JPEG is made for photos. Flat colours and crisp edges, as in most SVG logos and icons, compress better and stay cleaner as PNG. Use JPG only when the place you send it to asks for JPG; otherwise see [SVG to PNG](convert/svg-to-png)."
       ],
-      "src": [
-        "general: JPEG and PNG suited to different image content"
-      ]
+      "src": ["general: JPEG and PNG suited to different image content"]
     }
   ],
   "faq": [

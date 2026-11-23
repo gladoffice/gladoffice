@@ -4,12 +4,10 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { Page, Template, TemplateMeta } from '../../types'
   import { locale, localized, t } from '../../i18n'
-  import { inlineTemplateImages } from '../../utils/inlineImages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { getEditorConfig } from '../config'
   import { nearView } from '@gladoffice/ui/in-view'
-  import { errorToast, missingPictures } from '../overlays.svelte'
-  import { chooseAndApply, previewPage } from './templates'
+  import { previewPage, useLibraryTemplate } from './templates'
   import { cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
   import { tileFontsReady } from './tileFonts'
@@ -31,7 +29,8 @@
   }: { meta: TemplateMeta; template?: Template; withContent?: boolean } = $props()
 
   /** one of the user's own templates comes whole; the library's load on demand */
-  const libraryLoad = getEditorConfig().templates?.load
+  const { templates, onCreateDocument } = getEditorConfig()
+  const libraryLoad = templates?.load
   const loadTemplate = $derived(own ? async () => own : libraryLoad)
   /** the language the tile shows the template's text in (its own: '') */
   const lang = $derived(templateLang(meta, locale.current))
@@ -114,27 +113,10 @@
     })
   })
 
-  const use = async () => {
-    if (!loadTemplate || editor.masterView) return
-    let full: Template
-    try {
-      full = template ?? (await fetchTemplate(meta.id, lang, loadTemplate))
-    } catch (error) {
-      errorToast(t('Could not load template'), error)
-      return
-    }
-    const load = loadTemplate
-    await chooseAndApply(await inlineTemplateImages(full, fetch, missingPictures), {
-      meta,
-      loaded: lang,
-      // another of the template's languages, chosen in the dialog
-      load: async (code) =>
-        inlineTemplateImages(
-          await fetchTemplate(meta.id, templateLang(meta, code), load),
-          fetch,
-          missingPictures,
-        ),
-    })
+  // the one path the template library opened from the panel takes too (useLibraryTemplate)
+  const use = () => {
+    if (loadTemplate)
+      void useLibraryTemplate(meta, loadTemplate, onCreateDocument, undefined, template)
   }
 </script>
 
@@ -149,7 +131,7 @@
   type="button"
   title={loc.description ?? loc.name}
   disabled={!!editor.masterView}
-  onclick={() => void use()}
+  onclick={use}
   class="template-tile"
   data-command="panel.templates.apply"
 >

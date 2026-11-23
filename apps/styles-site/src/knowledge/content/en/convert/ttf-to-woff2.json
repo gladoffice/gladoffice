@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert TTF to WOFF2",
     "text": "A TTF file is not compressed. WOFF2 packs the same font with Brotli, so pages that use it load faster, and every current browser reads it. Font services serve WOFF2 for this reason.",
-    "src": [
-      "general: W3C WOFF File Format 2.0; browser support of WOFF2"
-    ]
+    "src": ["general: W3C WOFF File Format 2.0; browser support of WOFF2"]
   },
   "steps": [
     {
@@ -56,29 +54,21 @@
     },
     {
       "text": "The file is standard WOFF2, which browsers read.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
-      ]
+      "src": ["packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"]
     }
   ],
   "changes": [
     {
       "text": "The file is smaller, but less so than with Google's encoder: GladOffice's own Brotli compressor uses no context modelling and no built-in dictionary.",
-      "src": [
-        "packages/viewer-font/src/brotli.ts"
-      ]
+      "src": ["packages/viewer-font/src/brotli.ts"]
     },
     {
       "text": "The `glyf` and `loca` tables are stored without the WOFF2 glyph transform, which other encoders use to save more space.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts null transform"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts null transform"]
     },
     {
       "text": "No subsetting: every glyph stays in the file, so a large font stays large.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts"]
     }
   ],
   "sections": [
@@ -87,9 +77,7 @@
       "paragraphs": [
         "Put the `.woff2` file next to your stylesheet and point an `@font-face` rule at it with `format(\"woff2\")`. You no longer need a TTF fallback for current browsers."
       ],
-      "src": [
-        "general: CSS Fonts Module Level 4, @font-face src format()"
-      ]
+      "src": ["general: CSS Fonts Module Level 4, @font-face src format()"]
     }
   ],
   "related": [
@@ -102,9 +90,11 @@
   "faq": [
     {
       "q": "Can I convert a TTC font collection?",
-      "a": "No. The Font app opens single fonts only and says \"Font collections are not supported.\"",
+      "a": "Only its first font. A `.ttc` opens as the first font in the file, and Save As writes that one font as a WOFF2. The other fonts in the collection are not converted.",
       "src": [
-        "packages/viewer-font/src/locales/en.ts collection"
+        "docs/spec/viewers.md › Font (a collection opens as its first face)",
+        "packages/viewer-font/src/load.ts fontFile collection",
+        "packages/viewer-font/tests/viewer.test.ts a font collection opens as its first face and saves that face"
       ]
     }
   ]

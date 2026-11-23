@@ -50,7 +50,7 @@
           "text": "File › Esporta come Word… converte il layout in `.docx`: titoli, paragrafi, elenchi e tabelle diventano contenuti Word e ciò che Word non può rappresentare, come le sfumature, diventa immagine."
         },
         {
-          "text": "File › Stampa stampa la pagina renderizzata e la finestra di stampa del browser può salvarla in PDF."
+          "text": "File › Stampa… stampa la pagina come viene visualizzata. Dalla finestra di stampa del browser puoi salvarla come PDF."
         }
       ]
     },

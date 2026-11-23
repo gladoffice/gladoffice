@@ -21,10 +21,10 @@ export default {
   saveFrame: 'Guardar fotograma como PNG',
   editFrame: 'Editar fotograma en Imagen',
   cannotPlay: 'Este vídeo no se puede reproducir en este navegador',
-  damaged: 'El archivo parece estar dañado o no es un video',
+  damaged: 'Este archivo parece dañado o no es un vídeo',
   noPicture:
-    'Este navegador no puede mostrar la imagen del video, pero el sonido se sigue reproduciendo',
-  noPictureSilent: 'Este navegador no puede mostrar la imagen del video',
+    'Este navegador no puede mostrar la imagen del vídeo, pero el sonido sigue reproduciéndose',
+  noPictureSilent: 'Este navegador no puede mostrar la imagen del vídeo',
   saveFailed: 'No se pudo guardar este vídeo en este formato',
   noSound:
     'Este navegador no puede codificar el sonido para {format}: el vídeo guardado no tiene sonido',

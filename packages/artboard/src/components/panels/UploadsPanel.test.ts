@@ -6,8 +6,8 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({}) }))
 // error toasts offer "Copy error details" here, as in a browser with a clipboard
@@ -25,30 +25,30 @@ afterEach(() => document.body.replaceChildren())
 
 it('an unsupported file says it could not be imported', async () => {
   editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
-  overlays.toast = null
+  clearToast()
   const panel = render(UploadsPanel)
   flushSync()
   const input = panel.container.querySelector<HTMLInputElement>('[data-uploads-input]')!
   const file = new File(['RIFF'], 'clip.avi', { type: 'video/x-msvideo' })
   Object.defineProperty(input, 'files', { value: [file], configurable: true })
   await fireEvent.change(input)
-  await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import clip.avi'))
-  expect(overlays.toast!.action).toBeUndefined()
+  await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import clip.avi'))
+  expect(lastToast()!.action).toBeUndefined()
   panel.unmount()
 })
 
 it('a video the browser cannot read is refused with a plain toast', async () => {
   editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
-  overlays.toast = null
+  clearToast()
   const panel = render(UploadsPanel)
   flushSync()
   const input = panel.container.querySelector<HTMLInputElement>('[data-uploads-input]')!
   const file = new File(['not a video'], 'fake.mp4', { type: 'video/mp4' })
   Object.defineProperty(input, 'files', { value: [file], configurable: true })
   await fireEvent.change(input)
-  await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import fake.mp4'))
+  await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import fake.mp4'))
   // a refusal, not an error: no "Copy error details"
-  expect(overlays.toast!.action).toBeUndefined()
+  expect(lastToast()!.action).toBeUndefined()
   panel.unmount()
 })
 

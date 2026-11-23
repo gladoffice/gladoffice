@@ -30,8 +30,9 @@ export type PreviewRequest =
   /** drop any render older than `id` */
   | { type: 'stop'; id: number }
   /** render a piece whole, at once, for background music (docs/spec/editors.md); `id` is
-   * the render's own, apart from the plays' */
-  | { type: 'render'; id: number; doc: MusicDoc }
+   * the render's own, apart from the plays'; `seconds`: only its first seconds (a template's
+   * music clip needs no more than it plays, docs/spec/video.md 1) */
+  | { type: 'render'; id: number; doc: MusicDoc; seconds?: number }
 
 export type PreviewReply =
   /** a render starts: `length` samples at `sampleRate`; chunks follow */
@@ -93,19 +94,28 @@ export function previewService(
       return
     }
     if (request.type === 'render') {
-      const { id, doc } = request
+      const { id, doc, seconds } = request
       try {
         await loadData(doc)
         const renderer = new MusicRenderer()
         // in time order, so it can say how far it is; from the start it equals `update`
         const pass = renderer.progressive(doc, 0)
-        const left = new Float32Array(pass.length)
-        const right = new Float32Array(pass.length)
-        const size = LONGEST_CHUNK_SECONDS * renderer.sampleRate
-        for (let chunk = pass.next(size); chunk; chunk = pass.next(size)) {
-          left.set(chunk.left, chunk.from)
-          right.set(chunk.right, chunk.from)
-          post({ id, kind: 'render-progress', done: pass.position / pass.length })
+        const length =
+          seconds === undefined
+            ? pass.length
+            : Math.min(pass.length, Math.max(0, Math.round(seconds * renderer.sampleRate)))
+        const left = new Float32Array(length)
+        const right = new Float32Array(length)
+        let at = 0
+        while (at < length) {
+          const chunk = pass.next(
+            Math.min(LONGEST_CHUNK_SECONDS * renderer.sampleRate, length - at),
+          )
+          if (!chunk) break
+          left.set(chunk.left.subarray(0, length - chunk.from), chunk.from)
+          right.set(chunk.right.subarray(0, length - chunk.from), chunk.from)
+          at = chunk.from + chunk.left.length
+          post({ id, kind: 'render-progress', done: Math.min(1, at / length) })
         }
         post({ id, kind: 'rendered', sampleRate: renderer.sampleRate, left, right }, [
           left.buffer,

@@ -57,7 +57,7 @@
     {
       "h2": "Eksportuj CSV czy Zapisz jako",
       "paragraphs": [
-        "Plik › Eksportuj CSV… zapisuje kopię i pozostawia otwarty `.xlsx`, więc możesz kontynuować edycję skoroszytu. Nie pyta wcześniej o utratę formuł, ponieważ pozycja menu już wskazuje CSV.",
+        "Plik › Eksportuj CSV… tworzy kopię i pozostawia otwarty plik `.xlsx`, więc możesz dalej edytować skoroszyt. Nie pyta o utratę formuł, bo w nazwie polecenia jest już CSV. Plik › Zapisz jako… z CSV jako **Typ pliku** tworzy ten sam plik, ale najpierw pyta o potwierdzenie. Karta nadal pozostaje przy skoroszycie.",
         "Plik otwarty jako `.csv` działa inaczej: jego Zapisz ponownie zapisuje CSV, a aplikacja ostrzega, gdy skoroszyt zawiera już coś więcej niż wartości. Zobacz [CSV na XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Powinny wyglądać jak na ekranie, ponieważ eksport zapisuje wyświetlany tekst. Wartość widoczna jako `1,234.50` jest zapisywana jako `\"1,234.50\"`. Najpierw ustaw zwykły format liczbowy, jeśli drugi program potrzebuje surowych liczb."
     },
     {
-      "q": "Dlaczego Eksportuj CSV nie jest jeszcze gotowe dla dużego skoroszytu?",
-      "a": "Duży skoroszyt ładuje wiersze w tle. Eksport czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+      "q": "Dlaczego eksport CSV dla dużego skoroszytu nie zaczyna się od razu?",
+      "a": "Eksport wymaga wszystkich wierszy. Jeśli wybierzesz go przed zakończeniem wczytywania skoroszytu, na pasku stanu pojawi się informacja. Eksport uruchomi się automatycznie po wczytaniu."
+    },
+    {
+      "q": "Który arkusz zapisuje konwersja wsadowa?",
+      "a": "Po jednym na skoroszyt: arkusz aktywny po otwarciu pliku. Konwersja wsadowa zapisuje go jako CSV bez pytania o utratę formuł."
     }
   ],
   "related": [

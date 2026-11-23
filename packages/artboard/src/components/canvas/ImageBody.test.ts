@@ -5,7 +5,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { embedLiveContext } from '../../embed/preview.svelte'
-import { STILL } from '../../media/playing.svelte'
+import { SLOT_HINTS, STILL } from '../../media/playing.svelte'
 import type { ImageElement } from '../../types'
 import { createDocument, createImage } from '../../utils/factory'
 import { editor } from '../../store/editorStore.svelte'
@@ -53,6 +53,27 @@ describe('slots', () => {
     const small = draw({ ...slot, width: 60, height: 60 }, embedLiveContext('canvas'))
     expect(small.textContent).not.toContain('Drop your')
     expect(small.querySelector('svg')).not.toBeNull()
+  })
+
+  it('an empty slot keeps its icon and label on the preview stage and the template preview', () => {
+    const slot = createImage({ src: '', slot: 'video', width: 720, height: 840 })
+    // the preview stage (the show's media) and the template preview's page (a still one)
+    for (const hints of [
+      new Map<unknown, unknown>([[SLOT_HINTS, true]]),
+      new Map<unknown, unknown>([
+        [SLOT_HINTS, true],
+        [STILL, true],
+      ]),
+    ]) {
+      const out = draw(slot, hints)
+      expect(out.querySelector('[data-slot="video"]')!.textContent).toContain(
+        'Drop your video here',
+      )
+      expect(out.querySelector('[data-image-clip]')!.getAttribute('style')).toContain('conic')
+    }
+    // a sample slot's badge stays on the editing canvas
+    const sample = draw({ ...slot, src: 'data:image/png;base64,AA' }, new Map([[SLOT_HINTS, true]]))
+    expect(sample.querySelector('[data-slot-badge]')).toBeNull()
   })
 
   it('a sample slot draws its picture and shows its badge in the editor', () => {

@@ -5,12 +5,14 @@
  * instead of a tiny chunk of their own (docs/spec/quality.md, Budgets): the gentle scroll,
  * the yield to the main thread, the Trusted Types policy (`svelte-html`), the worker task
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
- * every right-click menu uses (about 3 KB, the shell's tab menu included). Each has no
+ * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
+ * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
+ * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
  * imports, so it takes nothing else into that chunk. No editor code, and nothing the shell
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
@@ -18,17 +20,33 @@ export const sharedHelpers =
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
- * it reports to (`@gladoffice/ui/toast-bus`, which Docs and Sheets open with). Each was a tiny chunk of its own (one
+ * it reports to (`@gladoffice/ui/toast-bus`, which every editor opens with). Each was a tiny chunk of its own (one
  * request more in many first opens); in the `svelte` chunk they cost the shell's first load
  * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
  * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
- * speech dialog's frame share joined them too, so it is no request of its own.
+ * speech dialog's frame share joined them too, so it is no request of its own. The one author name (`@gladoffice/ui/user-name`, about
+ * 0.3 KB; shell.md, Settings › Comments), which the PDF editor and the artboard's Comments read,
+ * joins it too rather than becoming a request of its own, and so does the lazy dictionary whose
+ * labels follow their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which
+ * the shell's Settings and the editors' late strings and shortcut lists share.
  */
 export const editorHelpers =
-  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+
+/**
+ * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
+ * `@gladoffice/ui/in-app-clicks` and the web app's `middle-click.ts` (with the platform it
+ * asks whether it runs in the desktop app), about 0.6 KB Brotli. One lazy chunk,
+ * `middle-click`, which the shell and every editor frame load after their first paint, so it is
+ * in no first open. An exception to "a new lazy module joins an existing chunk" (AGENTS.md, pitfall 9):
+ * middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
+ * the editors (coordinator, owner-delegated, 2026-11-20).
+ */
+export const middleClick =
+  /\/(?:packages\/ui\/src\/in-app-clicks|apps\/web\/src\/middle-click)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -68,3 +86,32 @@ export const shellEditorShared =
  * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
  */
 export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+
+/**
+ * Command search (docs/spec/command-search.md), loaded on its first use as ONE chunk for every
+ * editor (owner, 2026-11-20): the popover, the matcher, the index, the generic adapter, Run
+ * and its English strings. Only the button and its key (`command-search/button.ts`, in the
+ * `FileMenu` chunk) are in a first open; the other languages' strings and the aliases stay
+ * chunks of their own, fetched for the one language and editor that need them.
+ */
+export const commandSearch =
+  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+
+/**
+ * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)
+ * kept with its reverb (`synth/reverb.ts`) in one chunk, as Rollup grouped them before the
+ * sound tools: the placed and synthesized sounds (`sound-place`, `sfx-synth`, loaded on use)
+ * import the PRNG too, which otherwise cut it into a chunk of its own, one request more in
+ * Music's first open (docs/spec/sound-effects.md, Loading and performance). Neither imports
+ * anything at run time.
+ */
+export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.ts$/
+
+/**
+ * The editors' modal contract (`@gladoffice/ui/modal`), the Tab wrap it uses (`dialog-tab`)
+ * and the in-view attachments (`in-view`), each well under 1 KB Brotli, as one chunk: PDF,
+ * Slides and Design open with all three (the PDF dialogs take the shared modal since
+ * 2026-11-20; quality.md, Web platform), which were three requests in PDF's first open and two
+ * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
+ */
+export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/

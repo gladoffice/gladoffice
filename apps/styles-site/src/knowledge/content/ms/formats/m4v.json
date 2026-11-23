@@ -34,7 +34,7 @@
       "h2": "M4V dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) menyerahkan M4V kepada pelayar anda sebagai MP4, jadi ia dimainkan apabila pelayar anda boleh memainkan kodek di dalamnya. M4V yang dilindungi tidak boleh dimainkan: aplikasi menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\".",
-        "Menyimpan seluruh video sebagai MP4 menyalin imej dan bunyi tanpa pengekodan semula."
+        "Apabila disimpan sebagai MP4 dari permulaan, video H.264 dan audio AAC disalin seadanya, manakala video H.265 dikodkan semula sebagai H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menamakan semula fail M4V kepada MP4?",
-      "a": "Selalunya ya, kerana strukturnya sama. Menyimpan sebagai MP4 dalam aplikasi Video menulis fail MP4 baharu; apabila anda menyimpan seluruh video, imej dan bunyi disalin. Kedua-dua cara tidak membuang perlindungan salinan."
+      "a": "Selalunya ya, kerana strukturnya sama. Menyimpannya sebagai MP4 dalam apl Video menghasilkan fail MP4 baharu. Kedua-dua cara tidak mengalih keluar perlindungan daripada penyalinan."
     }
   ]
 }

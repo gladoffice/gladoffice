@@ -3,7 +3,12 @@
 // (docs/spec/architecture.md, Build and hosting › A release removes the previous
 // release's lazy chunks).
 import { describe, expect, it, vi } from 'vitest'
-import { claimReload, isStaleChunkError, staleChunkHandler } from '../src/stale-build'
+import {
+  claimReload,
+  isStaleChunkError,
+  isStalePreload,
+  staleChunkHandler,
+} from '../src/stale-build'
 
 function memoryStorage() {
   const items = new Map<string, string>()
@@ -122,5 +127,28 @@ describe('stale chunks', () => {
       expect(isStaleChunkError(new TypeError(message))).toBe(true)
     expect(isStaleChunkError(new Error('The file is damaged'))).toBe(false)
     expect(isStaleChunkError(undefined)).toBe(false)
+  })
+
+  it('an error a lazy module throws is not a new release', () => {
+    // Vite reports every failed import() as vite:preloadError, also a lazy chunk that loaded
+    // but threw while it ran: a reload brings back the same error, so the shell must not
+    // offer one (it would offer it after every reload, for good)
+    const preloadError = (payload: unknown) =>
+      Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload })
+    expect(
+      isStalePreload(
+        preloadError(
+          new TypeError('Failed to fetch dynamically imported module: https://x/assets/a-1.js'),
+        ),
+      ),
+    ).toBe(true)
+    expect(isStalePreload(preloadError(new Error('Unable to preload CSS for /assets/a.css')))).toBe(
+      true,
+    )
+    expect(
+      isStalePreload(preloadError(new ReferenceError("Cannot access 'x' before initialization"))),
+    ).toBe(false)
+    expect(isStalePreload(preloadError(new TypeError('x is not a function')))).toBe(false)
+    expect(isStalePreload(new Event('vite:preloadError'))).toBe(false)
   })
 })

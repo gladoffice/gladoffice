@@ -136,9 +136,13 @@
       count: result?.counts[id],
     })),
   )
+  // only the styles some asset has (a set style before its first batch has none)
   const styleOptions = $derived([
     { value: '', label: labels.allStyles },
-    ...SVG_ASSET_STYLES.map((id) => ({ value: id, label: labels.styles[id] })),
+    ...SVG_ASSET_STYLES.filter((id) => assets?.some((asset) => asset.style === id)).map((id) => ({
+      value: id,
+      label: labels.styles[id],
+    })),
   ])
 
   /** the library tiles' pictures by id, as their bundles load */

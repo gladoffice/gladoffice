@@ -279,13 +279,19 @@ test('music: the library button sits right after quick access', async ({ page })
   await expect(library).toBeVisible()
   // the next element after quick access, a link with its icon, short label and tooltip
   expect(
-    await library.evaluate((el) => ({
-      after: el.previousElementSibling?.classList.contains('gladoffice-quick-access'),
-      shared: el.classList.contains('gladoffice-library-button'),
-      gap:
-        el.getBoundingClientRect().left - el.previousElementSibling!.getBoundingClientRect().right,
-      icon: el.querySelector('svg')?.getBoundingClientRect().width,
-    })),
+    await library.evaluate((el) => {
+      // the button's group label for command search draws no box (display: contents)
+      const item = el.parentElement!.classList.contains('music-toolbar-item')
+        ? el.parentElement!
+        : el
+      const before = item.previousElementSibling
+      return {
+        after: before?.classList.contains('gladoffice-quick-access'),
+        shared: el.classList.contains('gladoffice-library-button'),
+        gap: el.getBoundingClientRect().left - before!.getBoundingClientRect().right,
+        icon: el.querySelector('svg')?.getBoundingClientRect().width,
+      }
+    }),
   ).toEqual({ after: true, shared: true, gap: 8, icon: 16 })
   await expect(library).toHaveAttribute('href', '#/music-library')
   await expect(library).toHaveAttribute('title', 'Open a piece from the music library')

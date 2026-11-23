@@ -1,16 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script lang="ts">
-  import { getEditor } from '../../store/editor.svelte'
-  import { on } from 'svelte/events'
-  import { platformKeys } from '../../utils/platform-keys'
-  const editor = getEditor()
-  const { t } = editor
-
-
-  let { onClose }: { onClose(): void } = $props()
-
-  // grouped as the menus and the tool rail are (docs/spec/svg-editor.md, Shortcut labels)
-  const GROUPS = [
+<script lang="ts" module>
+  // grouped as the menus and the tool rail are (docs/spec/svg-editor.md, Shortcut labels);
+  // the command search reads them too (src/command-search.ts)
+  export const GROUPS = [
     {
       labelKey: 'shortcuts.group.tools',
       rows: [
@@ -95,60 +87,40 @@
       ],
     },
   ] as const
-  const uid = $props.id()
-
-  $effect(() =>
-    on(window, 'keydown', (event) => {
-      if (event.key === 'Escape') onClose()
-    }),
-  )
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-  class="shortcuts-modal-backdrop"
-  onmousedown={(event) => {
-    if (event.target === event.currentTarget) onClose()
-  }}
->
-  <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
-  <section
-    class="shortcuts-modal gladoffice-dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="shortcuts-modal-title"
-  >
-    <header class="gladoffice-dialog-header">
-      <div class="shortcuts-modal-heading">
-        <h2 id="shortcuts-modal-title" class="gladoffice-dialog-title">{t('shortcuts.title')}</h2>
-        <p>{t('shortcuts.description')}</p>
-      </div>
-      <button data-close
-        type="button"
-        class="gladoffice-dialog-close"
-        aria-label={t('shortcuts.close')}
-        title={t('shortcuts.close')}
-        onclick={onClose}
-        {@attach (button) => button.focus()}
-      ></button>
-    </header>
-    <div class="shortcuts-table-wrap">
-      {#each GROUPS as group, index (group.labelKey)}
-        <h3 id="{uid}-group-{index}">{t(group.labelKey)}</h3>
-        <table aria-labelledby="{uid}-group-{index}">
-          <thead>
-            <tr><th>{t('shortcuts.shortcut')}</th><th>{t('shortcuts.action')}</th></tr>
-          </thead>
-          <tbody>
-            {#each group.rows as [shortcut, action] (shortcut)}
-              <tr>
-                <td><kbd>{platformKeys(t(shortcut))}</kbd></td>
-                <td>{t(action)}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      {/each}
-    </div>
-  </section>
-</div>
+<script lang="ts">
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
+  import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
+  import { getEditor } from '../../store/editor.svelte'
+  import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
+  const editor = getEditor()
+  const { t } = editor
+
+  let { onClose }: { onClose(): void } = $props()
+</script>
+
+<!-- the shared list (docs/spec/editors.md, Keyboard shortcuts button) -->
+<ShortcutsDialog
+  title={t('shortcuts.title')}
+  closeLabel={t('shortcuts.close')}
+  groups={GROUPS.map((group) => ({
+    title: t(group.labelKey),
+    rows: [
+      ...group.rows.map(([shortcut, action]) => ({
+        label: t(action),
+        keys: [platformShortcuts(t(shortcut), normalizeLang(editor.locale))],
+      })),
+      // the command search's key (docs/spec/command-search.md, Keys)
+      ...(group.labelKey === 'shortcuts.group.view'
+        ? [
+            {
+              label: t('shortcuts.searchCommands'),
+              keys: [platformShortcuts(COMMAND_SEARCH_KEYS, normalizeLang(editor.locale))],
+            },
+          ]
+        : []),
+    ],
+  }))}
+  {onClose}
+/>

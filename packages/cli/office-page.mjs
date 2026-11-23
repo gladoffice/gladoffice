@@ -40,10 +40,16 @@ const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
  * (formats/render.ts), so the page never asks for it.
  */
 const PDFJS = /^pdfjs-dist\//
+/**
+ * Text recognition (the picture editor's Recognise text): tesseract.js's 4 MB core and worker.
+ * The CLI recognises text in PDF conversions with the system OCR (formats/ocr-system.ts), and no
+ * command opens the picture editor on this page, so it never asks for it.
+ */
+const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
- * and the app define them: 3D and the Beta formats off unless set to on, SVG and Video on
+ * and the app define them: 3D, the Beta formats and Living Photo off unless set to on, SVG and Video on
  * unless set to off.
  */
 export const FEATURE_DEFINES = {
@@ -58,6 +64,9 @@ export const FEATURE_DEFINES = {
   ),
   __GLADOFFICE_FEATURE_BETA_FORMATS__: JSON.stringify(
     process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
+  ),
+  __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(
+    process.env.GLADOFFICE_FEATURE_LIVING === 'on' ? 'on' : 'off',
   ),
 }
 
@@ -219,11 +228,16 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js: a module that refuses, and no worker file */
+  /** pdf.js and text recognition: modules that refuse, and no worker or core files */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
+      b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
+      b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
+        contents: 'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
+        loader: 'js',
+      }))
       b.onLoad({ filter: /.*/, namespace: 'no-pdfjs' }, (args) => ({
         contents: args.path.endsWith('?url')
           ? 'export default ""'

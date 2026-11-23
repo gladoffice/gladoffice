@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio WAV, 24-bit (.wav)** di bawah Simpan sebagai jenis, kemudian simpan. Pilih **Audio WAV, 16-bit (.wav)** untuk FLAC 16 bit, seperti fail yang disalin daripada CD."
+      "text": "Pilih Fail › Simpan Sebagai. Kekalkan **Audio WAV, 24-bit (.wav)** atau **Audio WAV, 16-bit (.wav)**, mengikut kedalaman bit FLAC asal. Pilihan yang sepadan disenaraikan dahulu. Kemudian simpan fail."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Tag dan imej kulit tidak disalin ke WAV."
     },
     {
-      "text": "Anda memilih kedalaman bit: aplikasi Audio tidak mengetahui sama ada FLAC ialah 16 atau 24 bit."
+      "text": "Simpan Sebagai membaca kedalaman bit FLAC daripada pengepalanya dan memaparkan kedalaman bit tersebut dahulu. Untuk FLAC 24 bit, **Audio WAV, 24-bit** terus ditawarkan."
     }
   ],
   "sections": [
@@ -49,12 +49,6 @@
       "paragraphs": [
         "FLAC daripada CD ialah 16 bit; muat turun studio dan resolusi tinggi biasanya 24 bit. Jika tidak pasti, pilih **Audio WAV, 24-bit**: ia juga menyimpan FLAC 16 bit tanpa kehilangan data, pada satu setengah kali saiznya."
       ]
-    }
-  ],
-  "faq": [
-    {
-      "q": "Mengapa FLAC 24 bit saya disimpan sebagai FLAC 16 bit?",
-      "a": "Pelayar anda menyahkod FLAC tanpa menyatakan kedalaman bitnya, jadi Simpan menulis 16 bit. Gunakan Fail › Simpan Sebagai… dan **Audio WAV, 24-bit** untuk mengekalkan semua 24 bit."
     }
   ],
   "related": [

@@ -16,7 +16,14 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
-  import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
+  import {
+    getRenderBridge,
+    glowLayers,
+    hasRenderBridge,
+    LIST_INDENT,
+    textCss,
+    type TextToggle,
+  } from './bridge'
   import { listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
@@ -61,6 +68,16 @@
   const part = $derived(sheen ? 'sheen-text' : mark ? 'mark' : undefined)
   /** the box's own style; the sheen's copy draws no glyphs, shadows, strokes or fills */
   const boxCss = $derived(textCss(view) + (sheen ? `;${SHEEN_COPY}` : ''))
+  /** a warped or glyph-placed text's shadow and glow (design-styles.md, Text glow) */
+  const svgFilter = $derived(
+    [
+      view.shadow &&
+        `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`,
+      ...glowLayers(view, (blur, color) => `drop-shadow(0 0 ${blur}px ${color})`),
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined,
+  )
   /** a run's links and data, a block's paragraph data: none on the sheen's copy */
   function own<T>(v: T): T | undefined {
     return sheen ? undefined : v
@@ -429,9 +446,7 @@
     style:height="100%"
     style:display="block"
     style:overflow="visible"
-    style:filter={view.shadow
-      ? `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`
-      : undefined}
+    style:filter={svgFilter}
   >
     <defs><path id={warpId} d={warp} /></defs>
     <text
@@ -469,9 +484,7 @@
     style:height="100%"
     style:display="block"
     style:overflow="visible"
-    style:filter={view.shadow
-      ? `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`
-      : undefined}
+    style:filter={svgFilter}
   >
     {#each glyphs as g, i (i)}
       <text

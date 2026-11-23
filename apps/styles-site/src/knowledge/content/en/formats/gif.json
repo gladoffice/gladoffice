@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.gif`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/gif`",
-      "src": [
-        "general: IANA media types, image/gif"
-      ]
+      "src": ["general: IANA media types, image/gif"]
     },
     {
       "label": "Made by",
       "value": "CompuServe",
-      "src": [
-        "general: GIF87a and GIF89a specifications, CompuServe"
-      ]
+      "src": ["general: GIF87a and GIF89a specifications, CompuServe"]
     },
     {
       "label": "First released",
       "value": "1987; the current version, GIF89a, in 1989",
-      "src": [
-        "general: GIF87a (1987) and GIF89a (1989) specifications"
-      ]
+      "src": ["general: GIF87a (1987) and GIF89a (1989) specifications"]
     },
     {
       "label": "Kind of file",
       "value": "Lossless palette image with LZW compression, one or more frames",
-      "src": [
-        "general: GIF89a specification"
-      ]
+      "src": ["general: GIF89a specification"]
     },
     {
       "label": "Standard",
       "value": "GIF89a",
-      "src": [
-        "general: GIF89a specification, CompuServe"
-      ]
+      "src": ["general: GIF89a specification, CompuServe"]
     }
   ],
   "sections": [
@@ -64,100 +52,72 @@
       "list": [
         {
           "text": "At most 256 colours in each frame.",
-          "src": [
-            "general: GIF89a specification"
-          ]
+          "src": ["general: GIF89a specification"]
         },
         {
           "text": "Transparency is on or off for each pixel: no soft edges, so a cut-out on a dark page can show a light fringe.",
-          "src": [
-            "general: GIF89a transparent colour index"
-          ]
+          "src": ["general: GIF89a transparent colour index"]
         },
         {
           "text": "Frame delays are counted in hundredths of a second.",
-          "src": [
-            "general: GIF89a graphic control extension"
-          ]
+          "src": ["general: GIF89a graphic control extension"]
         }
       ]
     },
     {
       "h2": "What the Image app does with GIF",
       "paragraphs": [
-        "A still GIF opens as one image. An animated GIF opens with one layer for each frame, first frame at the bottom; each layer is the whole image as it looks at that frame. The frame delays and the loop count are not kept. File › Export frames… saves the layers as `frame-001.png`, `frame-002.png` and so on, in one ZIP.",
-        "Saving as GIF turns layers into frames. One visible layer makes a still image. Several visible layers make an animation, one frame a layer from the bottom up, each drawn over the frames before it, 100 ms apart, looping forever. Each frame gets its own palette of up to 256 colours, and transparency is on or off for each pixel."
+        "A still GIF opens as one image. An animated GIF opens as frames in a strip under the canvas, each the whole image at that moment, with its own delay and the file's loop count. Play it, change a delay, reorder, add or delete frames, or turn on onion skin to see the frames next to the current one. File › Export layers as images… saves the frames as `frame-001.png`, `frame-002.png` and so on, in one ZIP.",
+        "Save As GIF asks for the colours, 256 down to 16 a frame, and dithering. An animation keeps each frame's delay with **Use original timing**, or turn it off to give every frame one **Frame delay**; GIF rounds delays to hundredths of a second. A picture with several visible layers and no frames also saves as an animation, one frame a layer from the bottom up, each drawn over the frames before it. Transparency is on or off for each pixel."
       ],
       "src": [
         "packages/image-editor/src/codec.ts decode sniff (gif)",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "docs/spec/image-editor.md › Animation (Formats in, Formats out: GIF)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options: GIF; Export frames…)",
+        "packages/image-editor/src/locales/en.ts exportLayers saveColors dithering originalTiming frameDelay onionSkin",
         "packages/image-editor/src/formats/frames.ts framesZip",
-        "packages/image-editor/src/locales/en.ts exportFrames",
-        "packages/image-editor/src/formats/gif.ts encodeGif FRAME_MS",
-        "packages/image-editor/tests/formats.test.ts animated GIF has one frame per visible layer"
+        "packages/image-editor/src/formats/gif.ts encodeGif",
+        "packages/image-editor/tests/animation-formats.test.ts GIF delays and loop survive open, save and open"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens an animated GIF with one layer per frame, exports the frames as PNG files, and saves GIF, turning each visible layer into a frame of an animation.",
+      "text": "Opens an animated GIF as frames with their delays, plays and edits them, and saves GIF with the timing and the loop count kept.",
       "src": [
-        "packages/image-editor/src/codec.ts decode sniff (gif)",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "docs/spec/image-editor.md › Animation",
         "packages/image-editor/src/formats/gif.ts encodeGif",
         "apps/web/src/i18n/en.ts saveFormat_gif"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Colours",
-      "Transparency",
-      "Animation"
-    ],
+    "columns": ["Format", "Colours", "Transparency", "Animation"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Up to 256 a frame",
-          "On or off",
-          "Yes"
-        ]
+        "cells": ["Up to 256 a frame", "On or off", "Yes"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Millions",
-          "Smooth",
-          "Only as APNG"
-        ]
+        "cells": ["Millions", "Smooth", "Only as APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Millions",
-          "Smooth",
-          "Yes"
-        ]
+        "cells": ["Millions", "Smooth", "Yes"]
       }
     ],
-    "src": [
-      "general: GIF, PNG and WebP feature comparison, format specifications"
-    ]
+    "src": ["general: GIF, PNG and WebP feature comparison, format specifications"]
   },
   "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Can I change the speed of the animation?",
-      "a": "No. Every frame the Image app writes lasts 100 ms, so ten frames play in one second, whatever the timing of the GIF you opened.",
+      "a": "Yes. Each frame in the strip has its delay in ms under it, and **Set delay** gives the selected frames one delay at once. The preview's **Speed** (0.5×, 1× or 2×) only changes how fast it plays while you edit; the file keeps the delays you set.",
       "src": [
-        "packages/image-editor/src/formats/gif.ts FRAME_MS",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
+        "docs/spec/image-editor.md › Animation (The frame strip: Frames, The transport, Actions)",
+        "packages/image-editor/src/locales/en.ts setDelay delayMs previewSpeed"
       ]
     }
   ]

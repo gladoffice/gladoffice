@@ -12,11 +12,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_TEMPLATES = join(REPO_ROOT, 'packages/templates/templates')
 
-/** How many elements of `elements` (groups' children included) carry `assetId` `id`. */
+/**
+ * How many elements of `elements` (groups' children included) carry `id` as `assetId`, or in
+ * `assetIds` (a composed pixel map, section 15).
+ */
 function countAsset(elements, id) {
   let n = 0
   for (const el of elements ?? []) {
-    if (el?.assetId === id) n++
+    if (el?.assetId === id || (Array.isArray(el?.assetIds) && el.assetIds.includes(id))) n++
     if (Array.isArray(el?.children)) n += countAsset(el.children, id)
   }
   return n

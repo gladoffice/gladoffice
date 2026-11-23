@@ -161,31 +161,51 @@ function kWeighting(rate: number): Biquad[] {
 export function loudnessMeter(rate: number, channels: number) {
   const filters = kWeighting(rate)
   // each channel's filter memory per stage: x1, x2, y1, y2
-  const state = Array.from({ length: channels }, () => filters.map(() => [0, 0, 0, 0]))
+  const state = Array.from({ length: channels }, () => filters.map(() => new Float64Array(4)))
   const step = Math.round(0.1 * rate)
   /** the weighted energy (summed over channels) of each finished 100 ms step */
   const steps: number[] = []
   let sum = 0
   let filled = 0
+  let energy = new Float64Array(0)
   return {
     add(frames: readonly Float32Array[]) {
       const n = frames[0]?.length ?? 0
-      for (let i = 0; i < n; i++) {
-        for (let ch = 0; ch < channels; ch++) {
-          let x = frames[ch]?.[i] ?? 0
-          const memory = state[ch]!
-          for (let k = 0; k < filters.length; k++) {
-            const [b0, b1, b2, a1, a2] = filters[k]!
-            const m = memory[k]!
-            const y = b0 * x + b1 * m[0]! + b2 * m[1]! - a1 * m[2]! - a2 * m[3]!
-            m[1] = m[0]!
-            m[0] = x
-            m[3] = m[2]!
-            m[2] = y
-            x = y
-          }
-          sum += x * x
+      if (energy.length < n) energy = new Float64Array(n)
+      energy.fill(0, 0, n)
+      // channel by channel, each stage's memory in locals: the same sums, far fewer lookups
+      for (let ch = 0; ch < channels; ch++) {
+        const input = frames[ch]
+        const [first, second] = state[ch]!
+        const [b0, b1, b2, a1, a2] = filters[0]!
+        const [c0, c1, c2, d1, d2] = filters[1]!
+        let x1 = first![0]!,
+          x2 = first![1]!,
+          y1 = first![2]!,
+          y2 = first![3]!
+        let u1 = second![0]!,
+          u2 = second![1]!,
+          w1 = second![2]!,
+          w2 = second![3]!
+        for (let i = 0; i < n; i++) {
+          const x = input?.[i] ?? 0
+          const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+          x2 = x1
+          x1 = x
+          y2 = y1
+          y1 = y
+          const w = c0 * y + c1 * u1 + c2 * u2 - d1 * w1 - d2 * w2
+          u2 = u1
+          u1 = y
+          w2 = w1
+          w1 = w
+          energy[i]! += w * w
         }
+        first!.set([x1, x2, y1, y2])
+        second!.set([u1, u2, w1, w2])
+      }
+      for (let i = 0; i < n; i++) {
+        sum += energy[i]!
         if (++filled === step) {
           steps.push(sum)
           sum = 0

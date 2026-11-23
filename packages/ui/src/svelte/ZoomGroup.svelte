@@ -6,6 +6,13 @@
      tooltip attributes, the classes and the actions come in as props, so the component knows
      neither app's stores, strings nor styling. Docs and Sheets use it too; a group without
      fit actions (Sheets) shows no fit buttons. -->
+<script module lang="ts">
+  // the shared zoom keys come with the group (docs/spec/editors.md, Zoom keys): an editor
+  // that loads the group after its first open (Music, the picture editor, SVG) gets its
+  // keys from this chunk, so no first open grows
+  export { editorZoomKey, zoomKey } from '../zoom-keys'
+</script>
+
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
@@ -181,6 +188,7 @@
     role="slider"
     tabindex="0"
     aria-label={labels.zoom}
+    data-command="zoom.slider"
     {...tip(labels.zoom)}
     aria-valuemin={Math.round(min * 100)}
     aria-valuemax={Math.round(max * 100)}
@@ -224,6 +232,8 @@
     <button
       type="button"
       data-zoom-percent
+      data-command="zoom.level"
+      data-picker
       aria-label={labels.zoomLevel}
       {...tip(labels.zoomLevel)}
       class={percentClass}
@@ -258,6 +268,7 @@
     <button
       type="button"
       aria-label={labels.fitWidth}
+      data-command="zoom.fit-width"
       {...tip(labels.fitWidth ?? '', ZOOM_KEYS.fitWidth)}
       aria-pressed={pressed(fit === 'width')}
       class="{buttonClass} {optionalClass} {fit === 'width' ? pressedClass : ''}"
@@ -268,6 +279,7 @@
     <button
       type="button"
       aria-label={labels.fitPage}
+      data-command="zoom.fit-page"
       {...tip(labels.fitPage ?? '', ZOOM_KEYS.fitPage)}
       aria-pressed={pressed(fit === 'page')}
       class="{buttonClass} {fit === 'page' ? pressedClass : ''}"

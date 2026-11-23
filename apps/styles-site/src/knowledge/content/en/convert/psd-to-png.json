@@ -34,11 +34,12 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -68,9 +69,7 @@
   "changes": [
     {
       "text": "Layer effects (layer styles such as drop shadows, strokes and glows) are not kept, so the PNG may look different from Photoshop's.",
-      "src": [
-        "packages/image-editor/src/formats/psd.ts (effects are not kept)"
-      ]
+      "src": ["packages/image-editor/src/formats/psd.ts (effects are not kept)"]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",
@@ -80,15 +79,11 @@
     },
     {
       "text": "Large documents are scaled down to 4096 pixels on the longer side, every layer with them.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (PSD layers fitted)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (PSD layers fitted)"]
     },
     {
       "text": "The layers themselves are flattened into one image; PNG has no layers.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened for PNG)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened for PNG)"]
     }
   ],
   "sections": [

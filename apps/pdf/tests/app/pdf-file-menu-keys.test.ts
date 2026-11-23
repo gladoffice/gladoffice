@@ -5,7 +5,7 @@ import { afterEach, expect, it } from 'vitest';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import type {} from '@gladoffice/ui/file-menu-host';
 import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
-import { changeLanguage, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 
 afterEach(async () => {
   await cleanupSvelte();

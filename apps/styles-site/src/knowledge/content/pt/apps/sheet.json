@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Gráficos e minigráficos",
-      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca e combinação, ou Gráficos Recomendados a partir da seleção. Minigráficos desenham um pequeno gráfico de linha, coluna ou ganhos/perdas em uma célula."
+      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca ou combinação, ou use Gráficos recomendados para a seleção. A guia Design do Gráfico altera o tipo, o layout e as cores. O **Painel de Formatação** ajusta legenda, rótulos de dados, linhas de grade e limites mínimo e máximo do eixo de valores. Minigráficos mostram linhas, colunas ou ganhos e perdas em uma célula."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formatação como no Excel",
-      "text": "Formatos numéricos, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional. Formatar Células tem as mesmas abas do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
+      "text": "Use formatos de número, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional com barras de dados, escalas de cor ou conjuntos de ícones. Formatar Células tem as mesmas guias do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
     },
     {
       "glyph": "funnel",
       "title": "Classifique, filtre e limpe dados",
-      "text": "A aba Dados tem Classificar, Classificação Personalizada…, Filtro, Remover Duplicatas, Texto para Colunas, Preenchimento Relâmpago, Validação de Dados, Consolidar, Subtotal e Atingir meta."
+      "text": "Na guia Dados, você pode classificar, personalizar a classificação, filtrar, remover duplicatas, separar texto em colunas, usar preenchimento relâmpago, validar e consolidar dados, calcular subtotais, agrupar e usar Atingir Meta. **De Texto/CSV** importa um arquivo de texto e **Mesclar pastas de trabalho** adiciona a esta pasta as planilhas de outros arquivos do Excel."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON e HTML",
-      "text": "Uma lista `.json` de registros abre como planilha por Arquivo › Abrir com, e Salvar a grava novamente como JSON. Salvar Como oferece JSON para a planilha ativa, e Exportar HTML… grava uma página da web com uma tabela por planilha. Veja [XLSX para JSON](convert/xlsx-to-json) e [XLSX para HTML](convert/xlsx-to-html)."
+      "text": "Abra uma lista de registros `.json` como planilha em Arquivo › Abrir com. Salvar grava o arquivo novamente como JSON. Salvar como grava a planilha ativa como JSON, CSV ou TSV. Exportar HTML… cria uma página da web com uma tabela por planilha. Consulte [De XLSX para JSON](convert/xlsx-to-json) e [De XLSX para HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Proteger Planilha, Proteger Pasta de Trabalho e Permitir Edição de Intervalos ficam na aba Revisão, junto com notas e comentários."
     },
     {
-      "glyph": "file-cog",
-      "title": "As macros são mantidas",
-      "text": "Uma pasta de trabalho `.xlsm` abre e salva como `.xlsm`, com suas macros mantidas como estão. O GladOffice nunca as executa."
+      "glyph": "image-minus",
+      "title": "Imagens e remoção de fundo",
+      "text": "Insira imagens, ícones, caixas de seleção, caixas de texto, links, equações e símbolos. Clique com o botão direito em uma imagem e escolha **Remover fundo**. **Remover com um clique** identifica o assunto com o U²-Net, um modelo de IA executado no dispositivo; **Por cor** apaga a cor escolhida. O modelo, de cerca de 5 MB, é baixado uma vez do próprio site do GladOffice e fica disponível offline. **Editar imagem** abre a imagem no [aplicativo Imagem](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Verificar com IA, Analisar com IA e Traduzir",
-      "text": "Depois que você adiciona um provedor de IA, Verificar com IA e Analisar com IA aparecem na aba Página Inicial, e Traduzir, na aba Revisão."
+      "title": "Assistente de IA",
+      "text": "Após adicionar a chave do seu provedor de IA, a guia Página Inicial mostra Verificar com IA e Analisar com IA, e a guia Revisão mostra Traduzir. O assistente, ou um agente conectado por MCP ou linha de comando, também pode definir o intervalo do eixo de um gráfico, mover uma série para o eixo secundário ou adicionar uma linha de tendência linear."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Salvar e exportar",
       "paragraphs": [
         "Ao salvar um `.xlsx`, suas edições são gravadas no arquivo original. Partes que o app não altera, como gráficos que não consegue editar, permanecem como estavam. O salvamento termina com uma verificação de compatibilidade que corrige o que o Excel recusaria ou repararia.",
-        "Um arquivo `.xls` ou `.ods` mantém o formato: Salvar o grava novamente como `.xls` ou `.ods`. Um `.csv` ou `.tsv` também salva no próprio formato. Se a pasta de trabalho tiver mais que valores, o app pergunta antes se deve manter o formato de texto ou salvar como `.xlsx`."
+        "Um arquivo `.xls` ou `.ods` mantém o formato: Salvar o grava novamente como `.xls` ou `.ods`. Um `.csv` ou `.tsv` também salva no próprio formato. Se a pasta de trabalho tiver mais que valores, o app pergunta antes se deve manter o formato de texto ou salvar como `.xlsx`.",
+        "Uma pasta de trabalho `.xlsm` é salva como `.xlsm` com as macros originais, que o GladOffice nunca executa."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Um arquivo `.xlsb` abre como uma nova cópia `.xlsx` apenas com valores, fórmulas e formatos de data. As demais formatações não são transferidas."
         },
         {
-          "text": "Quando o conversor de documentos não pode ser executado, um `.xls` ou `.ods` abre como uma nova cópia `.xlsx` apenas com valores, fórmulas e formatos de data."
+          "text": "Se o conversor de documentos não puder rodar, um arquivo `.xls` ou `.ods` abre como uma nova cópia `.xlsx` com seus valores e formatos de data. O `.ods` mantém as fórmulas; a maioria das fórmulas de um `.xls` é importada como valores."
         },
         {
           "text": "Imprimir e Exportar PDF processam até 50,000 células por vez; defina uma Área de Impressão para planilhas maiores."
-        },
-        {
-          "text": "O suporte a arquivos Apple Numbers está previsto para a versão Beta.",
-          "coming": true
         }
       ]
     }

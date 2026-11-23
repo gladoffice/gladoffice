@@ -66,7 +66,7 @@
       "h2": "PDF testuali e PDF scansionati",
       "paragraphs": [
         "Un PDF creato da un documento contiene testo reale: puoi cercarlo, copiarlo e convertirlo. Un PDF scansionato contiene solo immagini delle pagine, quindi niente testo da trovare o copiare. Se nessuna delle prime pagine (fino a cinque) ha testo e almeno una ha un'immagine, l'app mostra una barra che indica che il PDF sembra scansionato e propone **Riconosci testo**.",
-        "Converti › Riconosci testo legge le immagini delle pagine e aggiunge un livello di testo invisibile e ricercabile. L'inglese è incluso; le altre lingue dell'interfaccia si scaricano dal sito GladOffice al primo utilizzo. Converti › In Word e In PowerPoint riconoscono le scansioni da soli; In Excel no, quindi esegui prima Riconosci testo."
+        "Converti › Riconosci testo legge le immagini delle pagine e vi aggiunge un livello invisibile di testo ricercabile in una delle 21 lingue dell’interfaccia. Il file di ogni lingua viene scaricato dal sito di GladOffice al primo utilizzo e rimane per l’uso offline. La finestra propone la lingua scelta l’ultima volta, qui o nell’app Immagine. Converti › In Word e In PowerPoint riconoscono automaticamente le pagine acquisite nella lingua dell’interfaccia e in inglese; In Excel non lo fa, quindi usa prima Riconosci testo."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Legge, modifica, commenta, compila e firma PDF, riconosce testo scansionato e converte PDF in Word, Excel, PowerPoint, immagini e testo semplice."
+      "text": "Legge, modifica, commenta, compila, firma e oscura il contenuto dei PDF. Riconosce il testo acquisito e converte i PDF in Word, Excel, PowerPoint, immagini e testo semplice. Home › Combina file crea un nuovo PDF partendo da altri PDF, immagini, file Word, Excel e PowerPoint, pagine web e Markdown."
     }
   ],
   "compare": {

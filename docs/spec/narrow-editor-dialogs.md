@@ -24,7 +24,9 @@ Code & Text uses CodeMirror's Find/Replace and Go to Line panels. These fit the
 source pane, including when a preview is open, and scroll vertically if needed.
 Print opens the browser print UI; Word export uses the shell destination flow.
 Neither has a separate editor-owned settings dialog. Native OS dialogs are outside
-browser layout acceptance.
+browser layout acceptance. On a phone (480 px wide or less) the Code toolbar (Find, Wrap
+lines, Check spelling, Preview) takes a line of its own under File, Quick access, Outline
+and the syntax menu, since that row has no room left for it beside Search commands.
 
 Acceptance in the `narrow-*-dialogs.spec.ts` suites covers actual editing or
 cancellation after checking dialog bounds, every enabled field/action and all tabs:
@@ -68,7 +70,7 @@ layout acceptance; their launch, selected files and in-app prompts are covered.
 
 Shell acceptance (`e2e/web/narrow-shell-dialogs.spec.ts`):
 
-- `Shell phone palette and About keep settings and dismissal reachable`
+- `Shell phone palette and Install keep settings and dismissal reachable`
 - `Shell phone AI settings apply and forget a custom provider`
 - `Shell phone template gallery and preview keep filters pages and actions reachable`
 - `Shell phone file picker notices and close confirmation handle long names`
@@ -106,9 +108,8 @@ template controls and layout pickers keep every option, including New slide with
 layout in the horizontal phone filmstrip. Slide and Section Zoom stack previews on
 phones so thumbnails stay within their own selectable cards. A native media picker is
 checked by inserting a real clip. My Templates offers a visible delete action on
-touch screens. Resize and Commands remain available through the File menu when
-their toolbar buttons are hidden. The command palette has a touch-accessible Close
-button. Applying a template and cancelling its replacement choices work on phones.
+touch screens. Resize remains available through the File menu when its toolbar button
+is hidden; command search, in quick access, stays on the File row. Applying a template and cancelling its replacement choices work on phones.
 
 Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
 `e2e/web/narrow-design-dialogs.spec.ts`):

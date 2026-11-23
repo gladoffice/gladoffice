@@ -6,15 +6,156 @@
     "lead": "What each GladOffice app does, which files it opens and saves, what a file format is, and how to convert one format into another.",
     "sections": [
       {
+        "h2": "Working across the apps",
+        "list": [
+          {
+            "text": "Open a file with Ctrl+O (⌘O on a Mac) or by dropping it anywhere on the window; it goes to the app for its extension, in a tab of its own. When you hide the Home heading, a **+** button after the tabs does the same.",
+            "src": [
+              "docs/spec/shell.md › Header (Open), Files (Opening)",
+              "apps/web/src/i18n/en.ts openOrDropFile",
+              "apps/web/src/file-kind.ts kindForFile",
+              "apps/web/tests/components/header-open.test.ts hiding the Home heading shows the top bar's Open button, which opens the file picker"
+            ]
+          },
+          {
+            "text": "Ctrl+K (⌘K) opens **Commands**: a new document of each kind, Batch convert, open, save, switch tab, theme and language. In the Document and Spreadsheet apps Ctrl+K inserts a link, and in Design it opens Design's own commands.",
+            "src": [
+              "docs/spec/shell.md › Command palette",
+              "apps/web/src/i18n/en.ts commandPalette",
+              "apps/web/tests/components/command-palette.test.ts the command palette builds commands when opened and runs the chosen command"
+            ]
+          },
+          {
+            "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector and Music & Scores) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
+            "src": [
+              "docs/spec/editors.md › Keyboard shortcuts button",
+              "packages/ui/src/svelte/ShortcutsButton.svelte",
+              "packages/ui/tests/shortcuts.test.ts the shortcuts button names the list and its key"
+            ]
+          },
+          {
+            "text": "Zoom keys are the same in the PDF app and the canvas editors (Presentation, Design, Website & App, Video, Image, SVG Vector, Music & Scores): Ctrl+= zooms in, Ctrl+− zooms out, Ctrl+0 fits the whole page or canvas, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %. Ctrl+wheel, or a pinch on a trackpad, zooms too. On a Mac, use ⌘ for Ctrl.",
+            "src": [
+              "docs/spec/editors.md › Zoom keys",
+              "packages/ui/src/zoom-keys.ts zoomKey",
+              "apps/pdf/src/app/hooks/keyboardShortcuts.ts (fit-page, fit-width, 100 %)",
+              "packages/ui/tests/zoom-keys.test.ts zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code"
+            ]
+          },
+          {
+            "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type.",
+            "src": [
+              "docs/spec/shell.md › Batch convert page",
+              "docs/spec/conversions.md › 10",
+              "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType"
+            ]
+          },
+          {
+            "text": "**Other viewers** on Home lists the ten viewers and **Hex**, which shows any file as bytes, whatever its type (**Open a file as hex**).",
+            "src": [
+              "docs/spec/viewers.md › Shell (Other viewers page)",
+              "apps/web/src/i18n/en.ts label_viewers, label_hex, viewersOpenAsHex",
+              "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type"
+            ]
+          },
+          {
+            "text": "Each card and section of Home can be hidden or moved. Hidden ones wait in the **Hidden** menu, and Settings › **Restore default Home layout** brings back the layout of a first visit.",
+            "src": [
+              "docs/spec/shell.md › Home (Home choices), Settings",
+              "apps/web/src/i18n/en.ts hiddenHomeItemsCount, hideHomeItem",
+              "apps/web/src/settings/locales/en.ts settingsRestoreLayout",
+              "apps/web/tests/components/settings-dialog.test.ts Restore default Home layout resets the layout and Undo brings it back"
+            ]
+          },
+          {
+            "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Your name**, the one name put on your PDF annotations and your Design and Presentation comments; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
+            "src": [
+              "docs/spec/shell.md › Settings",
+              "apps/web/src/settings/locales/en.ts",
+              "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once",
+              "docs/spec/shell.md › Settings (You, Motion)",
+              "apps/web/src/settings/locales/en.ts settingsName settingsMotion"
+            ]
+          },
+          {
+            "text": "Settings › **Back up** has **Export settings**, which saves your choices, Home layout, theme, language and each editor's preferences to a file, and **Import settings…**, which brings them back here or on another device. AI provider keys are never exported. In a browser, the export can also hold the documents stored in that browser.",
+            "src": [
+              "docs/spec/shell.md › Settings (Back up)",
+              "apps/web/src/settings/locales/en.ts settingsBackup settingsExport settingsImport settingsExportKeys settingsExportDocuments",
+              "apps/web/tests/settings-transfer.test.ts settings export and import round trip by category"
+            ]
+          },
+          {
+            "text": "**Information** in the top bar links to the Styles, Knowledge, Licenses, Privacy and About pages, each in a new tab, so your open files stay.",
+            "src": ["docs/spec/shell.md › Header (Information)", "apps/web/src/i18n/en.ts info"]
+          },
+          {
+            "text": "**Download & storage** compares the desktop app with the web app's full and light installs, and shows how much space GladOffice's offline files take, with **Clear offline downloads**. In the desktop app the button opens **Updates & storage**.",
+            "src": [
+              "docs/spec/shell.md › Install (The comparison table, Storage)",
+              "apps/web/src/i18n/en.ts downloadStorage, installClearOffline, appUpdatesStorage"
+            ]
+          },
+          {
+            "text": "On a screen 650 px wide or narrower, the top bar's buttons fold into one **Menu** button.",
+            "src": [
+              "docs/spec/shell.md › Header (Narrow bar)",
+              "apps/web/src/i18n/en.ts menu",
+              "apps/web/tests/components/bar-menu.test.ts at 650 px and narrower every icon of the bar gives way to the one Menu"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "Built-in AI models",
+        "paragraphs": [
+          "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that; the desktop app has them built in. They need no AI provider and are separate from the AI assistant."
+        ],
+        "list": [
+          {
+            "text": "**Remove background** cuts the subject out of a picture in the [Image app](apps/image), and on a picture in the Document, Spreadsheet, Presentation, Design and PDF apps.",
+            "src": [
+              "docs/spec/editors/design-slide-tools.md › Remove Background (one dialog for every editor)",
+              "docs/spec/architecture.md › Heavy files on use (cutout, U²-Net small)",
+              "packages/image-editor/src/locales/en.ts removeBackground"
+            ]
+          },
+          {
+            "text": "The **AI** option of Content-aware fill and the Spot healing brush in the [Image app](apps/image) removes an object or a blemish.",
+            "src": [
+              "docs/spec/image-editor.md › Content-aware fill, AI mode (MI-GAN 512)",
+              "packages/image-editor/src/late/locales/en.ts aiFill"
+            ]
+          },
+          {
+            "text": "Text recognition (OCR) finds the text in a scan: **Recognize text** in the [PDF app](apps/pdf) and **Recognize text (OCR)** in the [Image app](apps/image).",
+            "src": [
+              "docs/spec/architecture.md › packages/ocr (shared by the PDF and image editors)",
+              "apps/pdf/src/locales/en.json ocr",
+              "packages/image-editor/src/late/locales/en.ts ocrMenu"
+            ]
+          },
+          {
+            "text": "Text to speech in Chinese and English makes a voice from your text: **Insert speech…** in the [Audio app](apps/audio) and **Generate narration from text…** on the Voice lane of [Video](apps/movie).",
+            "src": [
+              "docs/spec/tts.md › 1. Decisions, 7. Video editor: Voice lane",
+              "apps/audio/src/locales/en.ts insertSpeech",
+              "packages/artboard/src/i18n/en.ts Generate narration from text…"
+            ]
+          }
+        ],
+        "src": [
+          "docs/spec/architecture.md › Heavy files on use (the worker stores each file the first time a page uses it; cutout, ort, tts, pdf/tessdata)",
+          "docs/spec/shell.md › Agent dock (Gate: hidden until a provider is configured)"
+        ]
+      },
+      {
         "h2": "How these pages are written",
         "paragraphs": [
           "Each page says what GladOffice does today. Planned features are marked **coming**. Which app opens which file comes from the app itself, so these pages and the app agree.",
           "You can read how GladOffice handles your files on the [privacy page](/privacy)."
         ],
-        "src": [
-          "docs/spec/knowledge-site.md › Rules",
-          "apps/web/site/en.ts privacy page"
-        ]
+        "src": ["docs/spec/knowledge-site.md › Rules", "apps/web/site/en.ts privacy page"]
       }
     ]
   },

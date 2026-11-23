@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Apre TSV come foglio e lo risalva in TSV. Salva in `.xlsx` o JSON, esporta CSV, PDF o pagina web e File › Apri con › Codice e testo mostra il testo grezzo."
+      "text": "Apre un TSV come foglio e lo riscrive in TSV. File › Salva con nome… scrive anche `.xlsx`, CSV, JSON oppure `.xls` e `.ods` tramite il convertitore di documenti. Puoi esportare un PDF o una pagina web. File › Apri con › Codice e testo mostra il testo grezzo."
     },
     {
       "app": "text",

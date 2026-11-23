@@ -345,7 +345,8 @@ const COMMON_KEYS: SettableKey[] = [
 ]
 const TEXT_STYLE_KEYS = Object.keys(textStyle) as SettableKey[]
 /** what each element type takes besides the common fields */
-const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
+/** each element type's own keys; a type with none has no entry */
+const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
   text: [
     'text',
     ...TEXT_STYLE_KEYS,
@@ -386,13 +387,8 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   ],
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
   media: ['loop', 'volume'],
-  embed: [],
-  model3d: [],
-  form: [],
-  chart: [],
-  group: [],
 }
-for (const t of ['shape', 'line'] as const) TYPE_KEYS[t].push(...strokes.STROKE_KEYS[t])
+for (const t of ['shape', 'line'] as const) TYPE_KEYS[t]!.push(...strokes.STROKE_KEYS[t])
 /** the op that writes a field updateElement does not */
 const OWN_OP: Record<string, string> = {
   id: 'nothing (ids stay)',
@@ -422,7 +418,7 @@ const settable = z
 
 /** The fields of `set` an element of `type` does not take, as an error; none: null. */
 function foreignFields(type: CanvasElement['type'], set: object): string | null {
-  const own = new Set<string>([...COMMON_KEYS, ...TYPE_KEYS[type]])
+  const own = new Set<string>([...COMMON_KEYS, ...(TYPE_KEYS[type] ?? [])])
   if (type === 'group') own.delete('blend') // a group's parts would blend with each other
   const bad = Object.keys(set).filter((k) => !own.has(k))
   if (!bad.length) return null
@@ -505,6 +501,7 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   if (typeof el === 'string') return el
   if (runs && el.type === 'text') setParagraphs(el, runs)
   if (id !== undefined) el.id = id
+  if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
   return el
 }
 
@@ -535,10 +532,8 @@ const fieldLabel = (key: string) => {
   return note ? `${key} (${note})` : key
 }
 
-/**
- * a schema issue as a message; a field updateElement does not write names the op that
- * does, a refused value its field's unit and range
- */
+/** a schema issue as a message; a field updateElement does not write names the op that
+ * does, a refused value its field's unit and range */
 function issueMessage(issue: z.core.$ZodIssue): string {
   if (issue.code === 'unrecognized_keys')
     return `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
@@ -740,7 +735,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   {
     name: 'format',
     summary: 'effects, picture fill, links and shades',
-    ops: ['setEffects', 'setImageFill', 'setLink', 'makeRamp'],
+    ops: ['setEffects', 'setGrain', 'setImageFill', 'setLink', 'makeRamp'],
   },
   {
     name: 'tables',
@@ -779,6 +774,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     summary: 'name, theme, find and replace, header and footer, sections',
     ops: [
       'renameDocument',
+      'setSiteSettings',
       'applyTheme',
       'importDesignMd',
       'findReplace',
@@ -923,7 +919,7 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   'Element fields by type (updateElement.set / addElement.element):',
   `  any: ${COMMON_KEYS.map(fieldLabel).join(', ')}`,
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
-    (type) => `  ${type}: ${TYPE_KEYS[type].map(fieldLabel).join(', ')}`,
+    (type) => `  ${type}: ${TYPE_KEYS[type]!.map(fieldLabel).join(', ')}`,
   ),
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',

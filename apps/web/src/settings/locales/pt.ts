@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Comentários',
+  settingsCommentName: 'Nome exibido nos comentários',
+  settingsMotion: 'Animações',
+  settingsMotion_system: 'Seguir o sistema',
+  settingsMotion_full: 'Todas as animações',
+  settingsMotion_reduced: 'Animações reduzidas',
+  settingsMotion_off: 'Sem animações',
+  settingsLinks: 'Links',
+  settingsMiddleClick: 'Abrir links em uma nova guia do navegador com o botão do meio do mouse',
+  settingsHome: 'Início',
+  settingsHomeHeading: 'Mostrar o título do Início',
+  settingsHomeDescriptions: 'Mostrar descrições nos cartões do Início',
+  settingsRestoreLayout: 'Restaurar layout padrão do Início',
+  settingsLayoutRestored: 'Layout do Início restaurado.',
+  settingsUndo: 'Desfazer',
+  settingsBackup: 'Fazer backup',
+  settingsExport: 'Exportar configurações',
+  settingsExportDocuments: 'Incluir no backup os documentos salvos neste navegador',
+  settingsExportSize: 'cerca de {size}',
+  settingsExportKeys: 'As chaves dos provedores de IA nunca são exportadas.',
+  settingsImport: 'Importar configurações…',
+  settingsImportInvalid: 'Este não é um arquivo de configurações do GladOffice.',
+  settingsImportWarning: 'As configurações atuais das categorias marcadas serão substituídas.',
+  settingsImportApply: 'Importar',
+  settingsImportDocuments: 'Documentos armazenados no arquivo: {n}',
+  settingsImported: 'Configurações importadas.',
+  settingsImportedDocuments:
+    'Configurações importadas. Os documentos estão em Arquivos recentes; as cópias de recuperação serão oferecidas na próxima vez que o GladOffice abrir.',
+  settingsCategory_settings: 'Configurações nesta janela',
+  settingsCategory_home: 'Layout do Início',
+  settingsCategory_appearance: 'Tema e idioma',
+  settingsCategory_ocr: 'Idioma do reconhecimento de texto',
+  settingsCategory_editors: 'Preferências dos editores',
+  settingsCategory_ai: 'Preferências do assistente de IA',
+  settingsCategory_offline: 'Uso offline e editor usado para abrir cada formato',
+  settingsCategory_updates: 'Atualizações',
+} satisfies Record<keyof typeof en, string>

@@ -58,11 +58,14 @@ export function holdsContent(els: CanvasElement[]): boolean {
 /**
  * Applying a template of this category keeps the document's content
  * (docs/spec/template-semantics.md, Keeping content): the document holds content and the
- * template is of its kind (a presentation on a deck, a website on a website, …).
+ * template is of its kind (a presentation on a deck, a website on a website, …). A video
+ * never keeps it: it takes a template whole (owner decision, 2026-11-21; video.md, 1).
  */
 export function keepsContent(doc: ArtboardDocument, category: string): boolean {
+  const kind = resolveKind(doc)
   return (
-    kindFamily(resolveKind(doc)) === kindFamily(docKindFor(category)) &&
+    kind !== 'video' &&
+    kindFamily(kind) === kindFamily(docKindFor(category)) &&
     doc.pages.some((p) => holdsContent(p.elements))
   )
 }

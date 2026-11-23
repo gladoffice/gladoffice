@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: MIT
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { pickShelf } from '../../artboard/src/gallery/shelves'
-import { SHELF_LANGS, SHELF_POOL, shelfPool } from '../scripts/shelf-core.mjs'
+import { readNames, shelfCard } from '../scripts/catalog-files.mjs'
+import {
+  SHELF_LANGS,
+  SHELF_POOL,
+  SHELF_VIDEO,
+  shelfPool,
+  withShelfVideo,
+} from '../scripts/shelf-core.mjs'
 
 // docs/spec/shell.md, Home › Templates › Home strip
 const langs = ['en', 'zh', 'fr', 'ja', 'und', undefined]
@@ -42,4 +51,38 @@ it('the catalogue build and the shell pick the same pools', () => {
           curated,
         }).map((meta) => meta.id),
       )
+})
+
+it('the Home strip shows the fixed video example right after the mobile app card', () => {
+  const card = (id: string, category: string) => ({ id, category })
+  const video = card(SHELF_VIDEO, 'mobile-video')
+  const items = [card('d', 'presentation'), card('w', 'website'), card('a', 'mobile-app')]
+  const candidates = [...items, video, card('f', 'flyer')]
+  const withFlyer = [...items, card('f', 'flyer')]
+  expect(withShelfVideo(withFlyer, candidates).map((meta) => meta.id)).toEqual([
+    'd',
+    'w',
+    'a',
+    SHELF_VIDEO,
+    'f',
+  ])
+  // without a mobile app card it comes last; without its entry the strip is unchanged
+  expect(withShelfVideo(items.slice(0, 2), candidates).at(-1)).toBe(video)
+  expect(withShelfVideo(withFlyer, withFlyer)).toBe(withFlyer)
+  // a 9:16 video template, one constant
+  expect(SHELF_VIDEO).toMatch(/^mobile-video-/)
+})
+
+it('the video example is a Home shelf candidate in every language', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const json = (file: string) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+  const shelf = json('./shelf.json') as { id: string }[]
+  const meta = (json('./catalog/mobile-video.json') as { id: string }[]).find(
+    (entry) => entry.id === SHELF_VIDEO,
+  )
+  expect(meta).toBeTruthy()
+  // what the catalogue build writes for it: a card with every language's name
+  expect(shelf.find((entry) => entry.id === SHELF_VIDEO)).toEqual(
+    shelfCard(meta, new Set(SHELF_LANGS), readNames(root)),
+  )
 })

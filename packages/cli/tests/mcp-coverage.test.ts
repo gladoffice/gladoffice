@@ -74,6 +74,7 @@ const COVERED: Record<string, string> = {
   music_create: 'mcp-workflows-music.test.ts',
   music_render: 'mcp-workflows-music.test.ts',
   music_harmonize: 'mcp-workflows-music.test.ts',
+  music_conform: 'mcp-workflows-music.test.ts',
   music_library_search: 'mcp-workflows-music.test.ts',
   music_library_open: 'mcp-workflows-music.test.ts',
   model3d_read: 'mcp-workflows-model3d.test.ts',

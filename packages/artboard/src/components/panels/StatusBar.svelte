@@ -1,14 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import {
-    BookOpen,
-    GalleryHorizontal,
-    Keyboard,
-    LayoutGrid,
-    ListTree,
-    PanelsTopLeft,
-    Play,
-  } from 'lucide'
+  import { BookOpen, GalleryHorizontal, LayoutGrid, ListTree, PanelsTopLeft, Play } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
@@ -21,24 +13,12 @@
   import { isVideo } from '../../video/model'
   import { fitCanvas } from '../actions'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
-  /** a phone-width window (the editor's own breakpoint); read from the width so test
-   * environments without matchMedia work */
-  let width = $state(typeof window === 'undefined' ? 1280 : window.innerWidth)
-  $effect(() => {
-    const read = () => (width = window.innerWidth)
-    window.addEventListener('resize', read)
-    return () => window.removeEventListener('resize', read)
-  })
-  const narrow = {
-    get current() {
-      return width < 640
-    },
-  }
-  /** a deck on a wide window folds its slide rail; elsewhere the page strip */
-  const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
-  const folded = $derived(railed ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
+  /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
+  const folded = $derived(deck ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
   const tip = (label: string, keys?: string) => ({
@@ -48,11 +28,12 @@
   const scenes = $derived(isVideo(editor.doc))
 </script>
 
-<div class="status-bar">
+<div class="status-bar" role="group" aria-label={t('Status bar')}>
   <button
     type="button"
-    onclick={() => ui.toggleStrip(railed, scenes)}
+    onclick={() => ui.toggleStrip(deck, scenes)}
     aria-pressed={!folded}
+    data-command="panel.status.Pages"
     title={scenes
       ? folded
         ? t('Show scenes')
@@ -77,6 +58,9 @@
     {#if resolveKind(editor.doc) === 'deck'}
       <IconBtn
         label={editor.masterView ? t('Close Master View') : t('Slide Master')}
+        data-command={editor.masterView
+          ? 'panel.status.Close Master View'
+          : 'panel.status.Slide Master'}
         active={!!editor.masterView}
         onclick={() => {
           ui.sorter = false
@@ -101,6 +85,7 @@
       </IconBtn>
       <IconBtn
         label={t('Reading View')}
+        data-command="panel.status.Reading View"
         onclick={() => {
           ui.reading = true
           ui.presenting = true
@@ -120,9 +105,6 @@
         <Icon icon={LayoutGrid} size={14} />
       </IconBtn>
     {/if}
-    <IconBtn label={t('Keyboard shortcuts (?)')} onclick={() => (ui.dialog = 'shortcuts')}>
-      <Icon icon={Keyboard} size={14} />
-    </IconBtn>
   </div>
 
   <ZoomGroup
@@ -152,15 +134,22 @@
     {#snippet before()}
       <IconBtn
         label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
-        title={isVideo(editor.doc)
-          ? t('Play full screen (Ctrl+Alt+P)')
-          : t('Present full screen (Ctrl+Alt+P)')}
+        title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
         onclick={() => (ui.presenting = true)}
         class="present"
         data-status-present
+        data-command={isVideo(editor.doc)
+          ? 'panel.status.Play full screen'
+          : 'panel.status.Present'}
       >
         <Icon icon={Play} size={14} />
       </IconBtn>
+      <!-- the last control before Zoom out (editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton
+        label={t('Keyboard shortcuts')}
+        class="shortcuts"
+        onclick={() => (ui.dialog = 'shortcuts')}
+      />
     {/snippet}
   </ZoomGroup>
 </div>
@@ -240,7 +229,8 @@
 
   /* Present (an IconBtn) and the zoom group (@gladoffice/ui ZoomGroup) take these classes
      as props */
-  .status-bar :global(.present) {
+  .status-bar :global(.present),
+  .status-bar :global(.shortcuts) {
     display: none;
   }
 
@@ -256,7 +246,8 @@
   }
 
   @media (width >= 40rem) {
-    .status-bar :global(.present) {
+    .status-bar :global(.present),
+    .status-bar :global(.shortcuts) {
       display: flex;
     }
 

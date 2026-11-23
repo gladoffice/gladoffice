@@ -118,7 +118,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 6. Splitting a Svelte component: a child's CSS loads before the parent's, so a specificity tie flips to the parent; compare compiled selectors before and after, and run the visual-diff harness (e2e/web/visual-diff.spec.ts).
 7. Splitting a module: a module-level `let` stays one binding in one module, and no top-level statement may read a sibling inside an import cycle; keep the old path as the re-export entry so imports and `vi.mock` paths keep working.
 8. Builds and E2E runs go through the shared locks (`flock ../tmp/build.lock`, `../tmp/e2e.lock`); workers never build; every Playwright run uses `--workers=1`.
-9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open request budget in kindBuild must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
+9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open time budget in kindBuild (`firstOpenMs`) must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
 10. Test helpers and fixtures are never package exports; upstream engine packages keep upstream's `exports`; publishable packages are packed by `bun run pack:packages`, never by editing package.json for publishing.
 11. E2E selectors use component classes or data attributes, never styling utility classes (the Tailwind removal broke 14 tests that selected `group`).
 
@@ -133,9 +133,13 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
   English is in the initial bundle; other languages load on demand. Every UI
   string has a key; dictionaries are checked with `satisfies` against the source
   language so a missing key is a type error.
-- **Links to routes:** a control that goes to an app route is an `<a href>` to that route;
-  handle only an unmodified primary click in-app (`plainClick`, `@gladoffice/ui/plain-click`)
-  and leave modified clicks to the browser (owner decision, 2026-10-29).
+- **Links to routes:** a control that goes to an app route is an `<a href>` to that route,
+  so its address can be copied; handle an unmodified primary click in-app (`plainClick`,
+  `@gladoffice/ui/plain-click`). By default (and always in the desktop app) a middle click on
+  an in-app link acts as a plain click, and a middle, Ctrl or ⌘ click on a control marked
+  `data-opens-document` opens it in a GladOffice tab (`@gladoffice/ui/in-app-clicks`); the
+  Settings option "Open links in a new browser tab on middle click" gives those clicks back to
+  the browser (owner decisions, 2026-10-29 and 2026-11-20).
 - **External links:** every link to another site (app UI, site pages, exported help text)
   opens in a new tab with `target="_blank" rel="noopener noreferrer"` (owner decision, 2026-10-26).
 - **AI:** every AI control is hidden until the user configures a provider. AI
@@ -152,6 +156,6 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
 static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
 `packages/cli` is the Node CLI and MCP server for outside agents. `apps/styles-site` is the style site at gladoffice.com/styles, deployed with the main site (Astro, static, a page per
-style in ten languages; docs/spec/styles-site.md).
+style in 21 languages; docs/spec/styles-site.md).
 
 Where to change common things (a new editor kind, UI string, style, template, effect, export format, AI op, viewer, feature switch, theme colour): `docs/spec/map.md`. Every package and app has a README.md with its API, tests, rules and specs.

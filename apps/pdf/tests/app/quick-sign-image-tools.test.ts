@@ -5,7 +5,7 @@ import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { initI18n, changeLanguage, i18next } from '@/app/i18n';
+import { initI18n, changeLanguage, t } from '@/app/i18n.svelte';
 import QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import { documentStore } from '@/app/stores/documentStore';
@@ -126,7 +126,7 @@ async function openField() {
 }
 async function chooseImage() {
   click(screen.getByTestId('quicksign-tab-image'));
-  click(screen.getByRole('button', { name: i18next.t('common.browse') }));
+  click(screen.getByRole('button', { name: t('common.browse') }));
   await waitFor(() => expect(screen.getByTestId('quicksign-place')).toBeEnabled());
 }
 
@@ -182,7 +182,7 @@ describe('QuickSign image and field integration', () => {
     await act(() => changeLanguage('ar'));
     expect(screen.getByRole('checkbox')).toBe(checkbox);
     expect(checkbox).toBeChecked();
-    expect(screen.getByText(i18next.t('quickSign.visualHint'))).toBeInTheDocument();
+    expect(screen.getByText(t('quickSign.visualHint'))).toBeInTheDocument();
     click(screen.getByTestId('quicksign-place'));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
@@ -211,18 +211,14 @@ describe('QuickSign image and field integration', () => {
       if (reason === 'dispose') await view.unmount();
       if (reason === 'replace')
         await act(() =>
-          documentStore
-            .getState()
-            .openBytes({ name: 'other.pdf', bytes: target.document.save() }),
+          documentStore.getState().openBytes({ name: 'other.pdf', bytes: target.document.save() }),
         );
       await act(async () => {
         resolve();
         await Promise.resolve();
       });
       expect(
-        readAnnotations(documentStore.getState().doc!, 0).filter(
-          (a) => a.subtype === ANNOT.STAMP,
-        ),
+        readAnnotations(documentStore.getState().doc!, 0).filter((a) => a.subtype === ANNOT.STAMP),
       ).toHaveLength(0);
       expect(historyStore.getState().past).toHaveLength(0);
       expect(localStorage.getItem('otp.signatures')).toBeNull();
@@ -314,11 +310,11 @@ describe('QuickSign image and field integration', () => {
     expect(historyStore.getState().past).toHaveLength(0);
     await view.unmount();
     const reused = setup({ onClose });
-    click(screen.getByTitle(i18next.t('quickSign.use')));
+    click(screen.getByTitle(t('quickSign.use')));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
     await reused.unmount();
     setup({ onClose });
-    click(screen.getByRole('button', { name: i18next.t('common.remove') }));
+    click(screen.getByRole('button', { name: t('common.remove') }));
     expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(0);
   });
 });

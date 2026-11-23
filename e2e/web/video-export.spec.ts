@@ -693,6 +693,54 @@ test('texts in disjoint time windows export to MP4 one at a time', async ({ page
   ])
 })
 
+test('a film with bloom exports with its bright pixels spread and its gain keys followed', async ({
+  page,
+}, testInfo) => {
+  // docs/spec/motion/film-post.md, 11.8: a white square on a dark ground glows past its edges
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Bloom', width: 1920, height: 1080 })
+  doc.kind = 'video'
+  const scene = createPage('#101010')
+  scene.advanceAfter = 2000
+  scene.elements = [
+    createShape({ id: 'light', x: 810, y: 390, width: 300, height: 300, fill: WHITE }),
+  ]
+  doc.pages = [scene]
+  // the gain held at 0.3 to 1 s, then raised to 0.9 (a flash)
+  doc.film = {
+    motionBlur: false,
+    bloom: {
+      threshold: 0.5,
+      radius: 24,
+      keys: [
+        { at: 1000, value: 0.3 },
+        { at: 1033, value: 0.9 },
+      ],
+    },
+  }
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps'])
+  const bytes = await exportFile(page, dialog, testInfo)
+  const s = 720 / 1080
+  // a band 40 px wide just right of the square, one far off in a corner, the square itself
+  const band: [number, number, number, number] = [1115 * s, 450 * s, 40 * s, 180 * s]
+  const far: [number, number, number, number] = [40 * s, 40 * s, 200 * s, 200 * s]
+  const inside: [number, number, number, number] = [900 * s, 480 * s, 120 * s, 120 * s]
+  const got = await readBack(page, bytes, [
+    { t: 500, at: [], areas: [band, far, inside] },
+    { t: 1500, at: [], areas: [band, far, inside] },
+  ])
+  const [[glow, ground, white], [flash, groundLater]] = got.areas as [number[], number[]]
+  // the dark ground is #101010 (16) where no light reaches; the square stays white
+  expect(ground).toBeLessThan(22)
+  expect(groundLater!).toBeLessThan(24)
+  expect(white).toBeGreaterThan(245)
+  // the light spreads past the square's edge, and three times the gain spreads more of it
+  expect(glow).toBeGreaterThan(ground! + 10)
+  expect(flash!).toBeGreaterThan(glow! + 15)
+})
+
 test('Cancel stops a video export and saves nothing', async ({ page }) => {
   test.setTimeout(120_000)
   const doc = animatedDeck()

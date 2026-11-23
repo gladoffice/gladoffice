@@ -1,6 +1,6 @@
 {
   "title": "Convertir MP4 en WebM gratuitement, sans envoi | GladOffice",
-  "description": "Réencodez un MP4 en WebM sans redevances pour votre site, sur votre appareil. Vidéo VP9, AV1 ou VP8 et son Opus. Gratuit, sans envoi de fichier ni compte.",
+  "description": "Réencodez votre MP4 en WebM sans redevance pour le web, sur votre appareil : vidéo VP9 ou VP8 et son Opus. Gratuit, sans envoi ni compte.",
   "h1": "Convertir MP4 en WebM",
   "lead": "Créez une copie WebM d’un MP4 pour une page ou un site qui exige WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Les dimensions d’image de la vidéo."
+      "text": "Les dimensions de la vidéo, réduites pour tenir dans 1920 × 1080 uniquement si l’encodeur du navigateur ne les accepte pas."
     },
     {
       "text": "La durée de la vidéo ou de l’extrait marqué."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM n’accepte pas H.264 ni H.265 : ces images sont donc toujours réencodées, en VP9 si possible, sinon AV1, puis VP8. Une partie de la qualité est perdue."
+      "text": "WebM ne peut contenir ni H.264 ni H.265 : ces images sont toujours réencodées en VP9 si le navigateur le permet, sinon en VP8. La qualité diminue un peu."
     },
     {
       "text": "L’AAC ne peut pas non plus entrer dans WebM. Sans encodeur Opus ou Vorbis dans le navigateur, le WebM est écrit sans son."
@@ -48,7 +48,7 @@
     {
       "h2": "Quels navigateurs écrivent WebM",
       "paragraphs": [
-        "À l’ouverture, Vidéo demande au navigateur s’il peut encoder VP9, VP8 ou AV1 aux dimensions de la vidéo, plafonnées à 1080p pour ce contrôle, d’abord via WebCodecs puis via l’enregistreur. WebM n’apparaît dans Enregistrer sous que si une méthode fonctionne. GIF animé reste toujours proposé."
+        "À l’ouverture de la vidéo, l’application Vidéo vérifie si le navigateur sait encoder en VP9 ou VP8 aux dimensions de la vidéo (jusqu’à 1080p pour ce test), d’abord via WebCodecs, puis via son enregistreur. WebM ne figure dans Enregistrer sous que si une méthode fonctionne. GIF animé est toujours proposé."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Puis-je choisir la qualité ou le codec ?",
-      "a": "Non. Vidéo ne propose pas ce réglage. Il utilise le premier codec encodable dans l’ordre VP9, AV1, VP8."
+      "a": "Non. L’application Vidéo n’a pas de réglage de qualité ni de codec. Elle utilise le premier codec que le navigateur peut encoder, en privilégiant VP9 sur VP8."
     }
   ],
   "related": [

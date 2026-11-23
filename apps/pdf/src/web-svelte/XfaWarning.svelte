@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { modal } from '@gladoffice/ui/modal';
   import type { XfaWarningLabels, XfaWarningState } from '@/app/forms/xfa-warning';
 
   let {
@@ -12,32 +13,18 @@
     labels: XfaWarningLabels;
     onRespond(state: XfaWarningState, accepted: boolean): void;
   } = $props();
-  let dialog: HTMLDialogElement;
   const id = $props.id();
 
-  onMount(() => {
-    const owner = dialog.ownerDocument;
-    const launcher = owner.activeElement as HTMLElement | null;
-    dialog.showModal();
-    dialog.querySelector<HTMLElement>('button:not([data-close])')?.focus({ preventScroll: true });
-    return () => {
-      const restore = dialog.contains(owner.activeElement) || owner.activeElement === owner.body;
-      dialog.close();
-      onRespond(state, false);
-      if (restore && launcher?.isConnected) launcher.focus({ preventScroll: true });
-    };
-  });
+  // Unmounted without an answer (the document closed): the save or open goes on unanswered.
+  onMount(() => () => onRespond(state, false));
 </script>
 
+<!-- the editors' shared modal contract (quality.md, Web platform) -->
 <dialog
-  bind:this={dialog}
+  use:modal={() => onRespond(state, false)}
   class="gladoffice-dialog"
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-message`}
-  oncancel={(event) => {
-    event.preventDefault();
-    onRespond(state, false);
-  }}
 >
   <div class="gladoffice-dialog-header">
     <h2 id={`${id}-title`} class="gladoffice-dialog-title">

@@ -41,6 +41,7 @@
       class={`rb-big ${viewMode === 'print' && !readMode ? 'active' : ''}`}
       aria-pressed={viewMode === 'print' && !readMode}
       disabled={!hasDoc}
+      aria-label={t('ribbonPrintLayout')}
       data-tip={t('ribbonPrintLayoutTip')}
       data-command="view.ribbonPrintLayout"
       onclick={() => {
@@ -57,6 +58,7 @@
       class={`rb-big ${viewMode === 'web' ? 'active' : ''}`}
       aria-pressed={viewMode === 'web'}
       disabled={!hasDoc}
+      aria-label={t('ribbonWebLayout')}
       data-tip={t('ribbonWebLayoutTip')}
       data-command="view.ribbonWebLayout"
       onclick={() => onViewMode(viewMode === 'web' ? 'print' : 'web')}
@@ -70,6 +72,7 @@
       class={`rb-big ${viewMode === 'outline' ? 'active' : ''}`}
       aria-pressed={viewMode === 'outline'}
       disabled={!hasDoc}
+      aria-label={t('ribbonOutlineView')}
       data-tip={t('ribbonOutlineViewTip')}
       data-command="view.ribbonOutlineView"
       onclick={() => onViewMode(viewMode === 'outline' ? 'print' : 'outline')}
@@ -83,6 +86,7 @@
       class={`rb-big ${readMode ? 'active' : ''}`}
       aria-pressed={readMode}
       disabled={!hasDoc}
+      aria-label={t('ribbonReadMode')}
       data-tip={t('ribbonReadModeTip')}
       data-command="view.ribbonReadMode"
       onclick={() => onReadMode(!readMode)}
@@ -95,6 +99,7 @@
     <button
       class="rb-big"
       disabled={!hasDoc || viewMode !== 'print' || readMode}
+      aria-label={t('ribbonPagePreview')}
       data-tip={t('ribbonPagePreviewTip')}
       data-command="view.ribbonPagePreview"
       onclick={onPagePreview}
@@ -114,6 +119,7 @@
     <button
       class="rb-big"
       disabled={!hasDoc}
+      aria-label={t('ribbonZoomDialog')}
       data-tip={t('ribbonZoomDialogTip')}
       data-command="view.ribbonZoomDialog"
       onclick={onZoomDialog}
@@ -164,6 +170,7 @@
     <button
       class="rb-big"
       disabled={!hasDoc}
+      aria-label={t('ribbonPageWidth')}
       data-tip={t('ribbonPageWidthTip')}
       data-command="view.ribbonPageWidth"
       onclick={() => onZoomFit('width')}
@@ -176,6 +183,7 @@
     <button
       class="rb-big"
       disabled={!hasDoc}
+      aria-label={t('ribbonWholePage')}
       data-tip={t('ribbonWholePageTip')}
       data-command="view.ribbonWholePage"
       onclick={() => onZoomFit('page')}
@@ -196,6 +204,7 @@
     {#if aiAvailable}
       <button
         class="rb-big gladoffice-ai"
+        aria-label={t('ribbonAiPanel')}
         data-tip={t('ribbonAiPanelTip')}
         data-command="view.ribbonAiPanel"
         onclick={() => {
@@ -211,6 +220,7 @@
     <button
       class={`rb-big ${darkPage ? 'active' : ''}`}
       aria-pressed={darkPage}
+      aria-label={t('ribbonDarkMode')}
       data-tip={t('ribbonDarkModeTip')}
       data-command="view.ribbonDarkMode"
       onclick={() => onDarkPage(!darkPage)}
@@ -232,6 +242,7 @@
       class={`rb-big ${showRuler ? 'active' : ''}`}
       aria-pressed={showRuler}
       disabled={!hasDoc}
+      aria-label={t('ribbonRuler')}
       data-tip={t('ribbonRulerTip')}
       data-command="view.ribbonRuler"
       onclick={() => onShowRuler(!showRuler)}
@@ -245,6 +256,7 @@
       class={`rb-big ${showGrid ? 'active' : ''}`}
       aria-pressed={showGrid}
       disabled={!hasDoc}
+      aria-label={t('ribbonGridlines')}
       data-tip={t('ribbonGridlinesTip')}
       data-command="view.ribbonGridlines"
       onclick={() => onShowGrid(!showGrid)}
@@ -258,6 +270,7 @@
       class={`rb-big ${showNav ? 'active' : ''}`}
       aria-pressed={showNav}
       disabled={!hasDoc}
+      aria-label={t('ribbonNavPane')}
       data-tip={t('ribbonNavPaneTip')}
       data-command="view.ribbonNavPane"
       onclick={() => onShowNav(!showNav)}
@@ -277,6 +290,7 @@
   <div class="ribbon-group-items">
     <button
       class="rb-big"
+      aria-label={t('ribbonNewTab')}
       data-tip={t('ribbonNewTabTip')}
       data-command="view.ribbonNewTab"
       onclick={() => void windowCommands.openNew()}
@@ -290,6 +304,7 @@
       class={`rb-big ${splitView ? 'active' : ''}`}
       aria-pressed={splitView}
       disabled={!hasDoc}
+      aria-label={t('ribbonSplit')}
       data-tip={t('ribbonSplitTip')}
       data-command="view.ribbonSplit"
       onclick={() => onSplitView(!splitView)}

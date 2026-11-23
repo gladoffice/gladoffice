@@ -1,7 +1,7 @@
 ---
 id: lit-new-wave-sf
 dimension: style
-name: "Ciencia ficción de la Nueva Ola"
+name: "Ciencia ficción de la nueva ola"
 summary: "El espacio interior en lugar del exterior: horizontes que se derriten, paisajes con lógica onírica y campos de color psicodélicos."
 swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
 winsBack: []
@@ -20,7 +20,7 @@ Toma solo un horizonte curvado sobre un campo plano de color psicodélico.
 Cohetes cromados y pistolas de rayos, ciudades ciberpunk de neón, papel tapiz de caleidoscopio y sangre.
 
 ## Plantilla de prompt de imagen
-`Pintura de portada de ciencia ficción de la Nueva Ola que muestra {subject}: paisaje surrealista de espacio interior, horizonte que se funde y se curva, objetos flotando a una escala imposible, campos de color psicodélicos experimentales en naranja quemado, violeta y verde azulado, suaves degradados de aerógrafo. Sin texto, sin logotipos, sin rostros.`
+`Pintura de portada de ciencia ficción de la nueva ola que muestra {subject}: paisaje surrealista de espacio interior, horizonte que se funde y se curva, objetos flotando a una escala imposible, campos de color psicodélicos experimentales en naranja quemado, violeta y verde azulado, suaves degradados de aerógrafo. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa prosa fragmentada y experimental: cambios de tiempo verbal, segunda persona o narradores inestables, collages de informes y sueños; da prioridad a las ideas sobre los aparatos. Evita las heroicidades pulp y los finales bien resueltos. Ejemplo: Despiertas otra vez en la playa, y la marea se retira hacia el cielo.

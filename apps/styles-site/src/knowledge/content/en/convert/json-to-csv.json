@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JSON to CSV",
     "text": "APIs and apps export data as JSON, but spreadsheets, databases and many import forms expect CSV. CSV is one flat table, so it fits JSON that is a list of similar records.",
-    "src": [
-      "general: RFC 4180 (CSV) and RFC 8259 (JSON)"
-    ]
+    "src": ["general: RFC 4180 (CSV) and RFC 8259 (JSON)"]
   },
   "steps": [
     {
@@ -18,7 +16,7 @@
       "src": [
         "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
-        "apps/web/src/file-kind.ts editorChoices json"
+        "apps/web/src/shell-registry.ts openWithChoices json"
       ]
     },
     {
@@ -49,9 +47,7 @@
     },
     {
       "text": "Text with commas, quotes or line breaks, written in quotes as CSV requires.",
-      "src": [
-        "apps/code/src/convert/csv.ts csvCell"
-      ]
+      "src": ["apps/code/src/convert/csv.ts csvCell"]
     },
     {
       "text": "Nested objects and lists, written into their cell as JSON text such as `[\"x\"]`.",
@@ -62,24 +58,17 @@
     },
     {
       "text": "An array of arrays, written row by row as it is, with no header added.",
-      "src": [
-        "apps/code/src/convert/csv.ts valueToCsv"
-      ]
+      "src": ["apps/code/src/convert/csv.ts valueToCsv"]
     }
   ],
   "changes": [
     {
       "text": "A key missing from a record, and a `null` value, become an empty cell.",
-      "src": [
-        "apps/code/src/convert/csv.ts valueToCsv csvCell"
-      ]
+      "src": ["apps/code/src/convert/csv.ts valueToCsv csvCell"]
     },
     {
       "text": "Numbers, `true` and `false` become plain text, as CSV has no types.",
-      "src": [
-        "apps/code/src/convert/csv.ts csvCell",
-        "general: RFC 4180"
-      ]
+      "src": ["apps/code/src/convert/csv.ts csvCell", "general: RFC 4180"]
     },
     {
       "text": "Whole numbers longer than 15 or 16 digits lose their last digits, because the JSON is read as JavaScript numbers.",
@@ -90,9 +79,7 @@
     },
     {
       "text": "The file is UTF-8 without a byte-order mark, with commas and LF line endings.",
-      "src": [
-        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
-      ]
+      "src": ["docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"]
     }
   ],
   "sections": [
@@ -114,12 +101,12 @@
         "To see the records as a table first, choose File › Open with › Spreadsheet. The list opens as a sheet, and File › Export CSV… writes it as CSV with a byte-order mark, which Excel needs to show accents and other scripts correctly. The Spreadsheet app also accepts an object with a `rows` list when the object holds other lists too."
       ],
       "src": [
-        "apps/web/src/file-kind.ts editorChoices json",
+        "apps/web/src/shell-registry.ts openWithChoices json",
         "packages/ui/src/strings-file-menu.ts openWith",
         "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
         "apps/sheets/src/shared/json-table.ts tableList",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+        "docs/spec/editors/spreadsheet.md › File › Export CSV"
       ]
     }
   ],

@@ -51,6 +51,9 @@
     },
     {
       "text": "De `WEBVTT`-header en blokken `NOTE`, `STYLE` en `REGION` worden weggelaten."
+    },
+    {
+      "text": "Regels eindigen op LF. Als een oudere speler Windows-CRLF vereist, open je het nieuwe bestand en selecteer je CRLF bij de regeleinden in de statusbalk."
     }
   ],
   "sections": [

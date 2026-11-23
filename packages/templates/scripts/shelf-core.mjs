@@ -19,6 +19,25 @@ export const SHELF_CATEGORIES = [
   'social-post',
 ]
 
+/**
+ * The strip's fixed vertical video example, right after the mobile app card, the same every
+ * day and in every language (shell.md, Home strip; owner decision, 2026-11-20).
+ */
+export const SHELF_VIDEO = 'mobile-video-were-engaged-g35310'
+
+/**
+ * The strip's cards `items` with the video example (`SHELF_VIDEO`, from `candidates`) right
+ * after the mobile app card, or last without one; unchanged when no candidate is that
+ * template.
+ */
+export function withShelfVideo(items, candidates) {
+  const video = candidates.find((meta) => meta.id === SHELF_VIDEO)
+  if (!video) return items
+  const at = items.findIndex((meta) => meta.category === 'mobile-app')
+  const before = at < 0 ? items.length : at + 1
+  return [...items.slice(0, before), video, ...items.slice(before)]
+}
+
 /** How many templates take turns on each category's card, one a day. */
 export const SHELF_POOL = 15
 

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XLS to CSV",
     "text": "Older business software, banks and government systems often still export `.xls`. Databases, scripts and many web services do not read it, but they all read CSV.",
-    "src": [
-      "general: Excel file formats, Microsoft documentation; RFC 4180"
-    ]
+    "src": ["general: Excel file formats, Microsoft documentation; RFC 4180"]
   },
   "steps": [
     {
@@ -24,9 +22,7 @@
     {
       "title": "Pick the sheet",
       "text": "Click the tab of the sheet you want to export. A CSV holds one sheet.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"]
     },
     {
       "title": "Export CSV",
@@ -40,15 +36,11 @@
   "kept": [
     {
       "text": "Every value of the sheet as it shows, with number and date formats applied.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"]
     },
     {
       "text": "Formula results, recalculated by the Spreadsheet app.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts withoutFormulaView"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts withoutFormulaView"]
     },
     {
       "text": "Text in any language: whatever code page the old file used, the CSV is UTF-8 with a byte-order mark.",
@@ -68,15 +60,13 @@
     },
     {
       "text": "Formatting, merged cells, charts and macros are not part of a CSV.",
-      "src": [
-        "general: RFC 4180",
-        "apps/sheets/src/renderer/csv-export.ts"
-      ]
+      "src": ["general: RFC 4180", "apps/sheets/src/renderer/csv-export.ts"]
     },
     {
-      "text": "Where the converter cannot run, the file still opens through a simpler reader; values and formulas come along, and dates show in a standard format.",
+      "text": "Where the converter cannot run, the file still opens through a simpler reader. The values and dates come along, but most formulas arrive as their last results, so they no longer recalculate before the export.",
       "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/editors/spreadsheet.md › Formats and output › Through the office converter (calamine)",
+        "docs/spec/editors/spreadsheet.md › Formats and output › Formulas and dates the converter carries over (2026-11-19; Left for Beta: xls formulas, values only)",
         "apps/sheets/native/xlsx-engine/src/convert.rs STYLES_XML"
       ]
     }
@@ -92,9 +82,7 @@
     {
       "q": "Why are my dates written differently in the CSV?",
       "a": "The CSV holds what the cell shows. Change the date format of the column first, for example to `yyyy-mm-dd`, and the CSV follows it.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"]
     }
   ]
 }

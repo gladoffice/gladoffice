@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Komentar',
+  settingsCommentName: 'Nama yang tampil di komentar',
+  settingsMotion: 'Gerakan',
+  settingsMotion_system: 'Ikuti sistem',
+  settingsMotion_full: 'Gerakan penuh',
+  settingsMotion_reduced: 'Gerakan dikurangi',
+  settingsMotion_off: 'Tanpa gerakan',
+  settingsLinks: 'Tautan',
+  settingsMiddleClick: 'Buka tautan di tab browser baru dengan klik tengah',
+  settingsHome: 'Beranda',
+  settingsHomeHeading: 'Tampilkan judul Beranda',
+  settingsHomeDescriptions: 'Tampilkan deskripsi pada kartu Beranda',
+  settingsRestoreLayout: 'Pulihkan tata letak awal Beranda',
+  settingsLayoutRestored: 'Tata letak Beranda telah dipulihkan.',
+  settingsUndo: 'Urungkan',
+  settingsBackup: 'Cadangkan',
+  settingsExport: 'Ekspor pengaturan',
+  settingsExportDocuments: 'Cadangkan juga dokumen yang tersimpan di browser ini',
+  settingsExportSize: 'sekitar {size}',
+  settingsExportKeys: 'Kunci penyedia AI tidak pernah diekspor.',
+  settingsImport: 'Impor pengaturan…',
+  settingsImportInvalid: 'Ini bukan file pengaturan GladOffice.',
+  settingsImportWarning: 'Pengaturan saat ini untuk kategori yang dicentang akan diganti.',
+  settingsImportApply: 'Impor',
+  settingsImportDocuments: 'Dokumen yang tersimpan dalam file: {n}',
+  settingsImported: 'Pengaturan berhasil diimpor.',
+  settingsImportedDocuments:
+    'Pengaturan berhasil diimpor. Dokumen ada di File terbaru; salinan pemulihan ditawarkan saat GladOffice dibuka lagi.',
+  settingsCategory_settings: 'Pengaturan dalam dialog ini',
+  settingsCategory_home: 'Tata letak Beranda',
+  settingsCategory_appearance: 'Tema dan bahasa',
+  settingsCategory_ocr: 'Bahasa pengenalan teks',
+  settingsCategory_editors: 'Preferensi editor',
+  settingsCategory_ai: 'Preferensi asisten AI',
+  settingsCategory_offline: 'Penggunaan luring dan editor untuk tiap format',
+  settingsCategory_updates: 'Pembaruan',
+} satisfies Record<keyof typeof en, string>

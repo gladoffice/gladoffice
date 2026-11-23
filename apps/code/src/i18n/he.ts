@@ -20,6 +20,8 @@ export default {
   editorLabel: 'הטקסט של {name}',
   notText: '“{name}” אינו קובץ טקסט, ולכן לא ניתן לערוך אותו כאן.',
   copyErrorDetails: 'דיווח ב-GitHub',
+  toolbar: 'סרגל כלים',
+  statusBar: 'שורת מצב',
   previewTooLarge: 'הקובץ גדול מדי לתצוגה מקדימה (המגבלה: {limit} MB).',
   previewTooComplex: 'הקובץ מורכב מדי לתצוגה מקדימה: קינון עמוק מדי או קריאה ממושכת מדי.',
   searchFind: 'חיפוש',

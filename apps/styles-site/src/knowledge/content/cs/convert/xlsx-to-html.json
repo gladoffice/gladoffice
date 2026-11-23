@@ -60,8 +60,8 @@
       "a": "Export přebírá všechny viditelné listy. Skryté listy se vynechají, takže list skrytý před exportem nebude na stránce."
     },
     {
-      "q": "Proč Exportovat HTML není připravené u velkého sešitu?",
-      "a": "Velký sešit načítá řádky na pozadí. Export čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+      "q": "Proč se export do HTML u velkého sešitu nespustí hned?",
+      "a": "Na stránku se zapíšou všechny viditelné listy, takže export potřebuje celý sešit. Když ho zvolíte při načítání, zobrazí se zpráva ve stavovém řádku a export začne po načtení."
     },
     {
       "q": "Funguje stránka na telefonu?",

@@ -22,10 +22,11 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
-| [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
-| [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op |
+| [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                               |
+| [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op  |
+| [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                 |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
-| [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
+| [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                      |
 | [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                       |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                        |
 | [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker           |
@@ -48,6 +49,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                               |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                             |
 | [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                        |
+| [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                            |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                   |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                   |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                    |

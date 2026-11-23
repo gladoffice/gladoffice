@@ -54,6 +54,18 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.cursorPath",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-cursor.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-cursor.test.ts › lands the tip on each stop, not the picture corner",
+        "packages/artboard/src/agent/video-cursor.test.ts › bends each arc off the chord at mid-move",
+        "packages/artboard/src/agent/video-cursor.test.ts › dips the scale to 0.85 at 90 ms into a click and comes back"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.tts",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-speech.ts",
@@ -547,6 +559,36 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.addLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › addLightField adds a light field filling the scene"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.keyLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › keyLightField refuses an unknown path and clamps values"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setLightField",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-lightfield.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-lightfield.test.ts › setLightField replaces the fields given, merges the camera and drops keys of a gone layer"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.setHidden",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",
@@ -696,6 +738,27 @@
       ],
       "status": "covered",
       "note": "the CASES row setTransition of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setGrain",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setGrain of surface-ops.test.ts"
+    },
+    {
+      "id": "op.setSiteSettings",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/site/settings.test.ts › setSiteSettings writes the settings and refuses a malformed language"
+      ],
+      "status": "covered",
+      "note": "the CASES row setSiteSettings of surface-ops.test.ts"
     },
     {
       "id": "op.splitElement",

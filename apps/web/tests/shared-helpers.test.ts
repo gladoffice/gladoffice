@@ -2,7 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { editorHelpers, opCatalog, sharedHelpers, uiShapes } from '../config/shared-helpers'
+import {
+  dialogShared,
+  editorHelpers,
+  opCatalog,
+  sharedHelpers,
+  uiShapes,
+} from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
 
 const repo = resolve(__dirname, '../../..')
@@ -19,6 +25,8 @@ describe('shared helpers in the svelte chunk', () => {
       // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
       // Design and Music one request over their budgets (and cost the shell a request)
       'packages/ui/src/menu-position.ts',
+      // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
+      'packages/platform/src/local-pref.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -42,25 +50,57 @@ describe("the editors' shared helpers", () => {
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
-      // the toast bus Docs and Sheets open with, and the loader of first-use parts (Docs, the
+      // the toast bus every editor opens with, and the loader of first-use parts (Docs, the
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
       // the one-time stylesheet helper of the menu bar and the dialog frame styles
       'packages/ui/src/styles-once.ts',
+      // the one author name the PDF editor and the artboard's Comments read
+      'packages/ui/src/user-name.ts',
+      // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
+      'packages/ui/src/svelte/reactive-strings.svelte.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
-      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      // nothing outside @gladoffice/i18n, which is in the svelte chunk, and this chunk
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
       expect(
-        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+        imports.every((name) =>
+          [
+            './index',
+            '@gladoffice/ui/toast-bus',
+            '@gladoffice/i18n/lazy-strings',
+            // in the svelte chunk, which every opening loads
+            '@gladoffice/platform/local-pref',
+          ].includes(name),
+        ),
+      ).toBe(true)
+    }
+    // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
+    // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
+    // owner-delegated, 2026-11-20); it imports only the platform and its own rule
+    for (const file of ['packages/ui/src/in-app-clicks.ts', 'apps/web/src/middle-click.ts']) {
+      expect(editorHelpers.test(`/repo/${file}`)).toBe(false)
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('middle-click')
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1])
+      expect(
+        imports.every(
+          (name) =>
+            name === '@gladoffice/platform' ||
+            name === '@gladoffice/platform/local-pref' ||
+            name === '@gladoffice/ui/in-app-clicks',
+        ),
       ).toBe(true)
     }
     // the package part path loads on use only (PowerPoint and 3D import)
@@ -107,5 +147,54 @@ describe('the op catalogue chunk', () => {
     )
     expect(opCatalog.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
     expect(opCatalog.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
+  })
+})
+
+describe('the Keyboard shortcuts button', () => {
+  it('the shortcuts button joins the FileMenu chunk and its list loads on use', () => {
+    const button = '/repo/packages/ui/src/svelte/ShortcutsButton.svelte'
+    expect(sharedLibraryChunk(button)).toBe('FileMenu')
+    expect(sharedLibraryChunk(`${button}?svelte&type=style&lang.css`)).toBe('FileMenu')
+    expect(
+      sharedLibraryChunk('/repo/packages/ui/src/svelte/ShortcutsDialog.svelte'),
+    ).toBeUndefined()
+  })
+})
+
+describe('command search', () => {
+  it('is one chunk on first use, and only its button and key are in the FileMenu chunk', () => {
+    const ui = '/repo/packages/ui/src/command-search/'
+    for (const file of [
+      'open.ts',
+      'build.ts',
+      'match.ts',
+      'dom.ts',
+      'reveal.ts',
+      'file-menu.ts',
+      'recent.ts',
+      'aliases.ts',
+      'strings.ts',
+      'index.ts',
+      'locales/en.ts',
+      'CommandSearch.svelte',
+      'CommandSearch.svelte?svelte&type=style&lang.css',
+      'command-search.css?inline',
+    ])
+      expect(sharedLibraryChunk(ui + file), file).toBe('command-search')
+    expect(sharedLibraryChunk(`${ui}button.ts`)).toBe('FileMenu')
+    // another language's strings and the aliases load for the language and editor that need them
+    expect(sharedLibraryChunk(`${ui}locales/fr.ts`)).toBeUndefined()
+    expect(sharedLibraryChunk(`${ui}aliases/image/en.ts`)).toBeUndefined()
+  })
+})
+
+describe('the dialog chunk', () => {
+  it('the modal contract, its Tab wrap and the in-view attachments are one chunk', () => {
+    for (const name of ['modal', 'dialog-tab', 'in-view']) {
+      expect(dialogShared.test(`/repo/packages/ui/src/${name}.ts`)).toBe(true)
+      expect(sharedLibraryChunk(`/repo/packages/ui/src/${name}.ts`)).toBe('dialog-tab')
+    }
+    expect(dialogShared.test('/repo/packages/ui/tests/modal.test.ts')).toBe(false)
+    expect(dialogShared.test('/repo/packages/ui/src/svelte/ToastHost.svelte')).toBe(false)
   })
 })

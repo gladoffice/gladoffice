@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Комментарии',
+  settingsCommentName: 'Имя в комментариях',
+  settingsMotion: 'Анимация',
+  settingsMotion_system: 'Как в системе',
+  settingsMotion_full: 'Полная',
+  settingsMotion_reduced: 'Меньше анимации',
+  settingsMotion_off: 'Отключена',
+  settingsLinks: 'Ссылки',
+  settingsMiddleClick: 'Открывать ссылки в новой вкладке средней кнопкой мыши',
+  settingsHome: 'Главная',
+  settingsHomeHeading: 'Показывать заголовок главной страницы',
+  settingsHomeDescriptions: 'Показывать описания на карточках главной страницы',
+  settingsRestoreLayout: 'Вернуть исходный макет главной страницы',
+  settingsLayoutRestored: 'Макет главной страницы восстановлен.',
+  settingsUndo: 'Отменить',
+  settingsBackup: 'Резервное копирование',
+  settingsExport: 'Экспортировать настройки',
+  settingsExportDocuments: 'Включить в копию документы из этого браузера',
+  settingsExportSize: 'около {size}',
+  settingsExportKeys: 'Ключи провайдеров ИИ не экспортируются.',
+  settingsImport: 'Импортировать настройки…',
+  settingsImportInvalid: 'Это не файл настроек GladOffice.',
+  settingsImportWarning: 'Текущие настройки отмеченных категорий будут заменены.',
+  settingsImportApply: 'Импортировать',
+  settingsImportDocuments: 'Документов в файле: {n}',
+  settingsImported: 'Настройки импортированы.',
+  settingsImportedDocuments:
+    'Настройки импортированы. Документы находятся в списке недавних файлов. При следующем запуске GladOffice предложит копии для восстановления.',
+  settingsCategory_settings: 'Настройки в этом окне',
+  settingsCategory_home: 'Макет главной страницы',
+  settingsCategory_appearance: 'Тема и язык',
+  settingsCategory_ocr: 'Язык распознавания текста',
+  settingsCategory_editors: 'Настройки редакторов',
+  settingsCategory_ai: 'Настройки ИИ-помощника',
+  settingsCategory_offline: 'Автономная работа и выбор редактора для каждого формата',
+  settingsCategory_updates: 'Обновления',
+} satisfies Record<keyof typeof en, string>

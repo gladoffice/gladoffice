@@ -57,7 +57,7 @@ import {
 } from '@gladoffice/platform'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
-import { sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
+import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 
@@ -103,6 +103,8 @@ applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
+// the app's rule for middle, Ctrl and ⌘ clicks, after the first paint (shell.md, Links to routes)
+setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 500)
 // An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
 // browser, from the app's own endpoint on the desktop. The bridge loads on the first one.
 // The mobile app has no bridge (docs/spec/mobile.md).
@@ -117,12 +119,17 @@ else if (!platform.app)
 
 registerServiceWorker(
   (apply) =>
-    notify(() => t('updateReady'), false, {
-      label: () => t('reload'),
-      run: () => {
-        if (confirmReload()) void prepareReload().then(apply)
+    notify(
+      () => t('updateReady'),
+      false,
+      {
+        label: () => t('reload'),
+        run: () => {
+          if (confirmReload()) void prepareReload().then(apply)
+        },
       },
-    }),
+      { key: 'new-release' },
+    ),
   (error) =>
     notify(
       () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
@@ -186,14 +193,21 @@ const onStaleChunk = staleChunkHandler({
     ),
   reload: reloadForNewRelease,
   offer: () =>
-    notify(() => t('newVersionReload'), false, {
-      label: () => t('reload'),
-      run: () => {
-        if (confirmReload()) reloadForNewRelease()
+    notify(
+      () => t('newVersionReload'),
+      false,
+      {
+        label: () => t('reload'),
+        run: () => {
+          if (confirmReload()) reloadForNewRelease()
+        },
       },
-    }),
+      { key: 'new-release' },
+    ),
 })
-window.addEventListener('vite:preloadError', onStaleChunk)
+window.addEventListener('vite:preloadError', (event) => {
+  if (isStalePreload(event)) void onStaleChunk()
+})
 window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.

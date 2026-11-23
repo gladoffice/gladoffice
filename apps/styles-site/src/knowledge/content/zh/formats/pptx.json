@@ -1,9 +1,9 @@
 {
   "title": "PPTX文件：格式介绍、打开与转换方法 | GladOffice",
-  "description": "PPTX是PowerPoint幻灯片格式。了解内部结构，在浏览器中免费打开和编辑，并转换为PDF、视频、图像或HTML。",
+  "description": "PPTX是PowerPoint演示文稿格式。了解内部结构，在浏览器中免费打开和编辑，并转换为PDF、视频、图像或HTML。",
   "h1": "PPTX",
-  "name": "PowerPoint Open XML幻灯片",
-  "lead": "PPTX是PowerPoint从2007起使用的幻灯片格式，你收到的大多数幻灯片都是PPTX。",
+  "name": "PowerPoint Open XML演示文稿",
+  "lead": "PPTX是PowerPoint从2007起使用的演示文稿格式，你收到的大多数演示文稿都是PPTX。",
   "facts": [
     {
       "label": "扩展名",
@@ -34,14 +34,14 @@
     {
       "h2": "什么是PPTX文件",
       "paragraphs": [
-        "PPTX是Office Open XML格式的幻灯片，在PowerPoint 2007中取代二进制[PPT](formats/ppt)。PowerPoint、Keynote、LibreOffice Impress和大多数在线幻灯片工具都可打开，因此常用于分享供他人编辑的幻灯片。"
+        "PPTX是Office Open XML格式的演示文稿，在PowerPoint 2007中取代二进制[PPT](formats/ppt)。PowerPoint、Keynote、LibreOffice Impress和大多数在线演示文稿工具都可打开，因此常用于分享供他人编辑的演示文稿。"
       ]
     },
     {
       "h2": "文件内部有什么",
       "list": [
         {
-          "text": "`[Content_Types].xml`说明各部件类型。普通幻灯片、放映和模板之间仅此文件不同。"
+          "text": "`[Content_Types].xml`说明各部件类型。普通演示文稿、放映和模板之间仅此文件不同。"
         },
         {
           "text": "`ppt/presentation.xml`包含幻灯片尺寸和排列顺序。"
@@ -50,7 +50,7 @@
           "text": "`ppt/slides/slide1.xml`等，每张幻灯片对应一个XML部件。"
         },
         {
-          "text": "幻灯片母版、版式，以及包含整套幻灯片颜色和字体的主题。"
+          "text": "幻灯片母版、版式，以及包含整份演示文稿颜色和字体的主题。"
         },
         {
           "text": "`ppt/media/`存放图像、视频和声音，演讲者备注作为独立部件。"
@@ -60,8 +60,9 @@
     {
       "h2": "GladOffice如何处理PPTX",
       "paragraphs": [
-        "[幻灯片应用](apps/slides)打开PPTX供编辑，并将修改保存回同一个包。未更改的幻灯片和对象保留原XML，因此母版、版式、图表、SmartArt、媒体和嵌入对象得以保留。暂时不能编辑的对象显示为其保存的图像，并原样保留。",
-        "新幻灯片尺寸为1920 × 1080 px，对应PowerPoint的16:9页面，每像素6350 EMU。字体不嵌入文件。"
+        "[演示文稿应用](apps/slides)打开PPTX供编辑，并将修改保存回同一个包。未更改的幻灯片和对象保留原XML，因此母版、版式、图表、SmartArt、媒体和嵌入对象得以保留。暂时不能编辑的对象显示为其保存的图像，并原样保留。",
+        "新演示文稿尺寸为1920 × 1080 px，对应PowerPoint的16:9页面，每像素6350 EMU。字体不嵌入文件。",
+        "PPTX、PPTM、PPSX、PPT和ODP文件也可加入PDF：在PDF应用中，“开始 › 合并文件”和“页面 › 插入”会将每份文件交给演示文稿应用。该应用会调用自身的PDF导出功能，每张幻灯片生成一页PDF。"
       ]
     }
   ],
@@ -82,16 +83,16 @@
       {
         "label": "PPTX",
         "cells": [
-          "编辑和分享幻灯片",
-          "幻灯片",
+          "编辑和分享演示文稿",
+          "演示文稿",
           "XML组成的ZIP"
         ]
       },
       {
         "label": "PPTM",
         "cells": [
-          "含宏的幻灯片",
-          "含宏的幻灯片",
+          "含宏的演示文稿",
+          "含宏的演示文稿",
           "XML和VBA项目组成的ZIP"
         ]
       },
@@ -106,8 +107,8 @@
       {
         "label": "POTX",
         "cells": [
-          "创建新幻灯片",
-          "新的未命名幻灯片",
+          "创建新演示文稿",
+          "新的未命名演示文稿",
           "XML组成的ZIP"
         ]
       },
@@ -115,7 +116,7 @@
         "label": "PPT",
         "cells": [
           "PowerPoint 97至2003",
-          "兼容模式下的幻灯片",
+          "兼容模式下的演示文稿",
           "二进制复合文件"
         ]
       }

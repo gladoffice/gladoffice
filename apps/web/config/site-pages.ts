@@ -41,7 +41,8 @@ import shellHe from '../src/i18n/he'
 import { decorateExternalLinks, fileHref, headTags, link, linkCredits } from './site-page-html'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
 import { knowledgeSitePath, sitePagePath, type SitePage } from '../src/site-links'
-import { GITHUB_REPO, siteFooterLinks, type FooterTarget } from '../src/site-footer'
+import { GITHUB_REPO, INFO_ORDER, siteFooterLinks, type FooterTarget } from '../src/site-footer'
+import { INSTALL_ROUTE } from '../src/install'
 
 const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
   en: shellEn,
@@ -95,7 +96,7 @@ export const CONNECTOR_COMMANDS = {
   remove: 'npx gladoffice setup --remove',
 } as const
 /** the day the privacy text last changed; update it with the text, never per build */
-export const PRIVACY_UPDATED = '2026-10-26'
+export const PRIVACY_UPDATED = '2026-11-20'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = GITHUB_REPO
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
@@ -115,8 +116,6 @@ const style = () =>
   [
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
-    readFileSync(resolve(appRoot, '../../packages/ui/src/dialog-frame.css'), 'utf8'),
-    readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/site-footer.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),
     wordmarkStyle(),
@@ -134,16 +133,19 @@ const wordmarkStyle = () =>
       `url(data:font/woff2;base64,${readFileSync(resolve(appRoot, '../../packages/ui/src', file)).toString('base64')})`,
   )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
-/** The language menu and the About dialog, which opens on the app's own `plainClick`. */
+/**
+ * The narrow bar's Menu (src/lib/hover-menu.ts and src/lib/bar-menu.ts, the app's own code
+ * without its module syntax), the language menu, and the extra scripts a site adds.
+ */
 async function pageScript(...extras: string[]): Promise<string> {
-  const plainClick = readFileSync(
-    resolve(appRoot, '../../packages/ui/src/plain-click.ts'),
-    'utf8',
-  ).replace(/^export /gm, '')
-  const about = readFileSync(resolve(appRoot, 'site/about-dialog.js'), 'utf8')
+  const module = (file: string) =>
+    readFileSync(resolve(appRoot, file), 'utf8')
+      .replace(/^import .*$/gm, '')
+      .replace(/^export /gm, '')
+  const menu = readFileSync(resolve(appRoot, 'site/bar-menu.js'), 'utf8')
   const { code } = await transformWithEsbuild(
-    `(() => {\n${plainClick}\n${about}\n})()`,
-    'site-about.ts',
+    `(() => {\n${module('src/lib/hover-menu.ts')}\n${module('src/lib/bar-menu.ts')}\n${menu}\n})()`,
+    'site-menu.ts',
     { loader: 'ts', target: 'es2022' },
   )
   const parts = ['language-menu.js', ...extras].map((file) =>
@@ -184,38 +186,6 @@ export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
 }
 export { decorateExternalLinks, headTags, hreflang, OG_IMAGE } from './site-page-html'
 
-/** The app's About dialog, rendered closed, with links resolved from this page. */
-function aboutDialog(
-  component: ShellComponents['AboutDialog'],
-  page: BarPage,
-  lang: Lang,
-  langs: Lang[],
-  version: string,
-): string {
-  const root = lang === 'en' ? '' : '../'
-  const base = page === '404' || page === 'styles' || page === 'knowledge' ? '/' : root
-  const file = (path: string) => ({ href: `${base}${path}`, fileHref: `${root}${path}` })
-  const sitePage = (target: SitePage) => {
-    const path = sitePagePath(target, lang, langs)
-    return { href: `${base}${path}`, fileHref: `${root}${path}.html` }
-  }
-  return render(component, {
-    props: {
-      site: {
-        strings: shellStrings(lang),
-        version,
-        links: {
-          about: sitePage('about'),
-          privacy: sitePage('privacy'),
-          licenses: sitePage('licenses'),
-          license: file('licenses/LICENSE'),
-          notices: file('licenses/THIRD-PARTY-NOTICES.txt'),
-        },
-      },
-    },
-  }).body
-}
-
 /** the page a top bar sits on: a static page, the not-found page, the style site or the
  * Knowledge site */
 type BarPage = SitePage | '404' | 'styles' | 'knowledge'
@@ -236,8 +206,8 @@ interface BarOptions {
 }
 
 /**
- * The shell's top bar for a page outside the app: the static pages' links (About, Privacy,
- * Licences, Styles, Open GladOffice) relative to the page, or from the site root where the
+ * The shell's top bar for a page outside the app: the static pages' links (Styles, Knowledge,
+ * Licenses, Privacy, About, Open GladOffice) relative to the page, or from the site root where the
  * page may be served at any depth (404) or lives in another folder (the style site).
  */
 function topbar(component: Component<TopBarProps>, options: BarOptions): string {
@@ -254,10 +224,27 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
       staticPage: true,
       homeHref: home,
       homeFileHref: `${root}index.html`,
-      aboutHref: `${home}#/about`,
-      aboutFileHref: `${root}index.html#/about`,
+      // Download & storage opens the Install dialog over the app's Home (shell.md, Header)
+      installHref: `${home}${INSTALL_ROUTE}`,
+      installFileHref: `${root}index.html${INSTALL_ROUTE}`,
+      // the Information menu's order (docs/spec/shell.md, Header; owner decision 2026-11-20)
       siteLinks: [
-        ...NAV_PAGES.map((target) => {
+        ...INFO_ORDER.map((target) => {
+          if (target === 'styles')
+            return {
+              label: links.navStyles,
+              href: `${base}${stylesPath(lang)}`,
+              fileHref: `${root}${stylesPath(lang)}index.html`,
+              current: page === 'styles',
+            }
+          // the Knowledge site, right after Styles (docs/spec/knowledge-site.md, Name)
+          if (target === 'knowledge')
+            return {
+              label: links.navKnowledge,
+              href: `${base}${knowledgeSitePath(lang)}`,
+              fileHref: `${root}${knowledgeSitePath(lang)}.html`,
+              current: page === 'knowledge',
+            }
           const path = sitePagePath(target, lang, langs)
           return {
             label:
@@ -273,19 +260,6 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
             current: target === page,
           }
         }),
-        {
-          label: links.navStyles,
-          href: `${base}${stylesPath(lang)}`,
-          fileHref: `${root}${stylesPath(lang)}index.html`,
-          current: page === 'styles',
-        },
-        // the Knowledge site, right after Styles (docs/spec/knowledge-site.md, Name)
-        {
-          label: links.navKnowledge,
-          href: `${base}${knowledgeSitePath(lang)}`,
-          fileHref: `${root}${knowledgeSitePath(lang)}.html`,
-          current: page === 'knowledge',
-        },
         {
           label: links.openApp,
           href: home,
@@ -503,6 +477,7 @@ function renderPage(
               p(text('templatesText')),
               h2('picturesHeading'),
               p(text('picturesText')),
+              p(text('illustrationsText', { assets })),
               h2('iconsHeading'),
               p(text('iconLibrariesText', { notices })),
               h2('fontsHeading'),
@@ -588,7 +563,6 @@ ${topbar(components.TopBar, { page, lang, langs, version: options.version, links
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
 ${footer(components.SiteFooter, { page, lang, langs, links: strings })}
-${aboutDialog(components.AboutDialog, page, lang, langs, options.version)}
 ${script}
 </body>
 </html>
@@ -634,7 +608,6 @@ ${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings,
 <p>${home}</p>
 </main>
 ${footer(components.SiteFooter, { page: '404', lang, langs, links: strings })}
-${aboutDialog(components.AboutDialog, '404', lang, langs, version)}
 ${script}
 </body>
 </html>
@@ -689,23 +662,20 @@ export async function sitePageFiles(options: SiteOptions): Promise<Record<string
   return files
 }
 
-/** The static pages' top bar, About dialog and scripts, for the style site's pages. */
+/** The static pages' top bar and scripts, for the style site's pages. */
 interface SiteChrome {
   /** the theme script, first in the head (the choice in `localStorage['gladoffice-theme']`) */
   theme: string
-  /** the language menu and About dialog script, last in the body */
+  /** the language menu script, last in the body */
   script: string
   /**
    * per page language: the top bar of a style page, with the search slot
    * (`searchSlot`) for the page to fill, and of the style site's home (its section
    * current, no search), whose language links are `#gladoffice-lang-<code>` for the page
-   * to fill in; the About dialog rendered closed; and the new-tab hint the bar's GitHub
+   * to fill in; and the new-tab hint the bar's GitHub
    * link names; and the site footer, its Styles link current
    */
-  bars: Record<
-    string,
-    { topbar: string; home: string; about: string; hint: string; footer: string }
-  >
+  bars: Record<string, { topbar: string; home: string; hint: string; footer: string }>
   /** the markup in a style page's top bar that the page replaces with its search box */
   searchSlot: string
   /**
@@ -763,7 +733,6 @@ export async function siteChrome(options: {
     bars[lang] = {
       topbar: bar(false),
       home: bar(true),
-      about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
@@ -777,17 +746,16 @@ export async function siteChrome(options: {
   }
 }
 
-/** The static pages' top bar, About dialog and scripts, for the Knowledge site's pages. */
+/** The static pages' top bar and scripts, for the Knowledge site's pages. */
 interface KnowledgeChrome {
   theme: string
   script: string
   /**
    * per page language: the top bar of a Knowledge page ("/ Knowledge" linking to the hub,
    * the Knowledge link current, no search), `hub` the same with the section current, both
-   * with `#gladoffice-lang-<code>` language links for the page to fill in; the About dialog
-   * rendered closed; the new-tab hint; and the site footer
+   * with `#gladoffice-lang-<code>` language links for the page to fill in; the new-tab hint; and the site footer
    */
-  bars: Record<string, { topbar: string; hub: string; about: string; hint: string; footer: string }>
+  bars: Record<string, { topbar: string; hub: string; hint: string; footer: string }>
 }
 
 /** a page of the Knowledge link's dropdown */
@@ -863,7 +831,6 @@ export async function knowledgeChrome(options: {
     bars[lang] = {
       topbar: withMenu(bar(false)),
       hub: withMenu(bar(true)),
-      about: aboutDialog(components.AboutDialog, 'knowledge', lang, pageLangs, options.version),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }

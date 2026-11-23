@@ -60,6 +60,11 @@ const FOLDERS = {
   'svg-library': 'apps/svg/library/',
   // offline speech: the model, voices and G2P data (docs/spec/tts.md, 6. Files on use)
   tts: 'packages/tts/files/',
+  // the picture editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode)
+  inpaint: 'packages/cutout/inpaint/',
+  // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
+  // Motion previews)
+  motion: 'packages/templates/assets/motion/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

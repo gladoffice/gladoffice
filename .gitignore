@@ -80,16 +80,31 @@ packages/templates/.render/
 /apps/svg/library/
 # offline speech: the model, voices and G2P data, packed the same way (docs/spec/tts.md)
 /packages/tts/files/
+# the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
+/packages/cutout/inpaint/
+# the video templates' posters and hover clips, packed the same way (architecture.md, Motion previews)
+/packages/templates/assets/motion/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
+/apps/web/src/settings/locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
+/packages/ui/src/command-search/locales/zh-TW.ts
+/packages/ui/src/command-search/aliases/artboard/zh-TW.ts
+/packages/ui/src/command-search/aliases/audio/zh-TW.ts
+/packages/ui/src/command-search/aliases/code/zh-TW.ts
+/packages/ui/src/command-search/aliases/docs/zh-TW.ts
+/packages/ui/src/command-search/aliases/image/zh-TW.ts
+/packages/ui/src/command-search/aliases/music/zh-TW.ts
+/packages/ui/src/command-search/aliases/pdf/zh-TW.ts
+/packages/ui/src/command-search/aliases/sheets/zh-TW.ts
+/packages/ui/src/command-search/aliases/svg/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
 /packages/viewer-model/src/locales/zh-TW.ts
-/apps/pdf/src/locales/zh-TW.json
+/apps/pdf/src/locales/zh-TW.ts
 /apps/sheets/src/chrome/i18n/zh-TW.ts
 /apps/sheets/src/renderer/i18n/ai/zh-TW.ts
 /apps/sheets/src/renderer/i18n/app/zh-TW.ts
@@ -106,6 +121,8 @@ packages/templates/.render/
 /packages/ai-web/src/locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
+/apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts
+/apps/pdf/src/app/shortcuts/locales/zh-TW.ts
 /packages/tts-ui/src/locales/zh-TW.ts
 /packages/image-editor/src/locales/zh-TW.ts
 /packages/image-editor/src/library/locales/zh-TW.ts
@@ -128,6 +145,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts
+/packages/image-editor/src/late/locales/zh-TW.ts
 /apps/styles-site/src/guides/zh-TW.json
 /apps/styles-site/src/guides/motion/zh-TW.json
 /packages/model-library/translations/zh-TW.json

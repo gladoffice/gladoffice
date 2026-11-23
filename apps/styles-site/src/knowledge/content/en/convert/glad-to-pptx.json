@@ -15,7 +15,7 @@
   "steps": [
     {
       "title": "Open your deck",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.glad` file.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.glad` file.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts kindForFile (a .glad deck opens in the Presentation app)",
@@ -42,21 +42,15 @@
   "kept": [
     {
       "text": "Slide size and order, backgrounds, and text boxes with every run's font, size, colour and style.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "Images with crop, flips and rotation; an SVG goes in as an image with the SVG itself beside it.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "Library shapes, lines with arrowheads, groups and links.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "Entrance animations, transitions, Morph and speaker notes.",
@@ -67,9 +61,7 @@
     },
     {
       "text": "The deck's theme colours and fonts, so PowerPoint's Design tab shows the same theme.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Decisions (Theme colours and fonts)"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Decisions (Theme colours and fonts)"]
     }
   ],
   "changes": [
@@ -81,21 +73,15 @@
     },
     {
       "text": "Font weights other than regular and bold become one of the two, and fonts are not embedded.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Lossy on export"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Lossy on export"]
     },
     {
       "text": "The typewriter animation becomes a wipe, count up becomes a fade, and hover and scroll effects are left out.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Lossy on export (Animation effects)"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Lossy on export (Animation effects)"]
     },
     {
       "text": "Library shapes outside PowerPoint's presets become freeform shapes, and image filters other than brightness and contrast are baked into the image.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Lossy on export (Editable shape presets, Images)"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Lossy on export (Editable shape presets, Images)"]
     },
     {
       "text": "Anything the export cannot write is counted in a notice, never dropped silently.",
@@ -138,9 +124,7 @@
     {
       "q": "Can I start a new deck as PPTX instead?",
       "a": "Yes. The address `gladoffice.com/new/pptx` starts a new deck whose first save is a `.pptx`.",
-      "src": [
-        "docs/spec/shell.md › New links (Format aliases choose the first save)"
-      ]
+      "src": ["docs/spec/shell.md › New links (Format aliases choose the first save)"]
     }
   ],
   "related": [

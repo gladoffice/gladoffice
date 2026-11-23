@@ -5,7 +5,7 @@ import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import ScannedBar from '@/app/components/ScannedBar.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';

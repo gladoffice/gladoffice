@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert DOCX to Markdown",
     "text": "Markdown is plain text that stays readable in any editor and works well in version control. Wikis, documentation sites, static site generators and many AI tools take Markdown, but not Word files.",
-    "src": [
-      "general: Markdown (CommonMark, GitHub Flavored Markdown) use in documentation"
-    ]
+    "src": ["general: Markdown (CommonMark, GitHub Flavored Markdown) use in documentation"]
   },
   "steps": [
     {
@@ -23,9 +21,7 @@
     {
       "title": "Save as Markdown",
       "text": "Choose File › Save As…. Under **Save as type**, pick Markdown (.md). The dialog warns that the format keeps the text and basic structure only.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_md, saveFormatNoticeLossy"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_md, saveFormatNoticeLossy"]
     },
     {
       "title": "Read the notes",
@@ -53,9 +49,7 @@
     },
     {
       "text": "Tables, as Markdown tables with a header row.",
-      "src": [
-        "apps/docs/src/renderer/markdown-files.ts exportBlock docTable"
-      ]
+      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock docTable"]
     },
     {
       "text": "Paragraphs in Word's Quote style as block quotes, and consecutive code paragraphs as one fenced code block.",
@@ -65,9 +59,7 @@
     },
     {
       "text": "Display equations as LaTeX between `$$` marks.",
-      "src": [
-        "apps/docs/src/renderer/markdown-files.ts exportBlock formulaDisplay"
-      ]
+      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock formulaDisplay"]
     }
   ],
   "changes": [
@@ -87,8 +79,13 @@
     },
     {
       "text": "An image the Markdown cannot embed becomes its alt text, and the notes say so.",
+      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"]
+    },
+    {
+      "text": "Tracked changes still pending are written as accepted: inserted text stays and deleted text is gone.",
       "src": [
-        "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"
+        "docs/spec/conversions.md › Tracked changes in Word → Markdown and HTML",
+        "apps/docs/src/renderer/markdown-files.ts (del-marked text skipped)"
       ]
     }
   ],
@@ -118,9 +115,7 @@
     {
       "q": "What happens to my images?",
       "a": "An image the app can write into the file is embedded as data. One it cannot becomes its alt text, and the notice after saving lists it.",
-      "src": [
-        "apps/docs/src/renderer/markdown-files.ts exportBlock"
-      ]
+      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock"]
     }
   ],
   "related": [

@@ -25,8 +25,31 @@ Part of [editors.md](../editors.md).
   the existing same-origin OCR. Recovered text replaces that page's images and artwork;
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
   Excel keeps its existing scan behavior.
-- **OCR:** tesseract with English bundled. Other languages are fetched on demand from
-  our origin (tessdata `fast`, the 21 UI languages).
+- **OCR:** tesseract. Every language's data, English included, is fetched from our origin
+  the first time it is used (tessdata `fast`, the 21 UI languages; architecture.md, Heavy
+  files on use); the desktop app carries all of them (desktop.md, What the app carries).
+  The OCR dialog's hint under the language, "Language data is downloaded the first time
+  it is used.", shows for every language, English included (owner, 2026-11-20, after the
+  2026-10-23 Heavy files on use decision), and never in the desktop or mobile app
+  (`filesInApp`, `@gladoffice/heavy-files/in-app`). Acceptance: `PDF OCR dialog names the
+language download in a browser, never in the desktop app`
+  (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
+  orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
+  editor's Recognize text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
+  (rendering a page, the invisible text layer).
+- **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
+  in either OCR dialog, the PDF editor's or the image editor's (localStorage
+  `gladoffice-ocr-language`, `rememberedOcrLanguage` / `rememberOcrLanguage` in
+  `@gladoffice/i18n/ocr-languages`, every read and write guarded); on first use, or with
+  storage blocked, the UI language's tessdata, English when it has none. Choosing a
+  language remembers it for both. The PDF dialog still recognises with the one chosen
+  language. The OCR dialog loads when first opened (`Dialogs.svelte`), so the shared
+  language module stays out of the PDF first open; the AI op's `pdf_ocr` enum keeps its own
+  code list (`src/engine/ocr/languages.ts`, in the first open with the op catalog), checked
+  equal to the shared one. Acceptance: `PDF OCR dialog starts in the remembered language,
+else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts`),
+  `the PDF agent's OCR codes are the shared OCR language codes`
+  (`tests/engine/ocr-languages.test.ts`).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
   language wins: a slower locale load that a later switch superseded (including a
   switch back to the current language) is discarded.
@@ -51,9 +74,10 @@ Part of [editors.md](../editors.md).
   completion or failure.
   A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
   address; any other scheme in the file is ignored.
-  The PDF chrome maps its palette's white to the theme surface, so text on red and green
-  status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
-  to stay light in the dark theme.
+  The PDF chrome maps its palette's white to the theme surface, so text on the red danger
+  button uses `--pdf-on-accent` to stay light in the dark theme. Toasts are the editors'
+  shared toast (shell.md › One editor toast; owner, 2026-11-20), and the dialogs use the
+  shared `modal` action (quality.md › Web platform).
   Search hits, the active hit outline, text and redaction selections, measurement
   guides, page shadows and the no-colour checker use semantic tokens from
   `packages/ui/src/tokens.css` in light, explicit dark and system dark themes.
@@ -107,7 +131,7 @@ Part of [editors.md](../editors.md).
   - `pdf recent files reopen after reload without native file handles`
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
-  - `PDF error and success toasts and the danger button keep light text in both themes`
+  - `PDF danger button keeps light text in both themes`
   - `PDF find highlights follow semantic colours, the current hit and page zoom`
   - `PDF text and redaction selections use semantic colours while markup keeps its colour`
   - `PDF no-colour checker follows the theme and choosing a colour updates the swatch`
@@ -293,9 +317,11 @@ Home › Zoom menu keeps its steps).
   mode custom and releases both.
 - Tooltips are the PDF editor's ScreenTips (`data-tip`), with the shortcut in
   `data-tip-kbd` for the fits. Below `sm` the slider is hidden, as in the
-  artboard editors; below 420 px Fit width is hidden too, so the bar
-  still fits a 320 px window with page navigation, facing pages and night display (their
-  shortcuts keep working).
+  artboard editors; below 420 px Fit width is hidden too, the bar's gaps and side
+  padding halve and the page counter is the compact "N / M" in every language (no "of"
+  word; coordinator decision for the owner, 2026-11-21), so the bar still fits a 320 px window with page navigation, facing pages,
+  night display and the Keyboard shortcuts button (editors.md, Keyboard shortcuts button;
+  the hidden controls' shortcuts keep working).
 - **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
   & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
   `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is
@@ -312,10 +338,21 @@ Home › Zoom menu keeps its steps).
   - `PDF fit buttons set the zoom mode and show pressed while it holds`
   - `PDF fit tooltips show their shortcuts`
   - `PDF facing pages is disabled for a one-page PDF with a tooltip`
+  - `below 420 px the page counter reads N / M in every language`
   - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
 Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
+
+### Keys in fields (2026-11-20)
+
+PDF's single-key shortcuts and page keys stay inert where the user types: the shared
+`isEditableTarget` (`@gladoffice/ui/editable-target`: an input, a text area, a select or
+editable content, a text node counting as its parent, a `contenteditable="false"` island not)
+and, PDF's own addition, the ARIA text and value widgets (`role` `textbox`, `combobox`,
+`slider`, `spinbutton`, such as the zoom slider). PDF keeps no copy of the shared check.
+Acceptance (`apps/pdf/tests/app/pdf-navigation.test.ts`): `PDF keys stay inert in fields
+and ARIA text and value widgets`.
 
 ### Docs and Sheets status bar icons and zoom group (owner request, 2026-11-09)
 

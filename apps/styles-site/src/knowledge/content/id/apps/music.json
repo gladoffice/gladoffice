@@ -21,19 +21,23 @@
     },
     {
       "label": "Pustaka musik",
-      "text": "Lebih dari 1,300 karya siap pakai untuk dibuka sebagai salinan, termasuk karya klasik dari sumber domain publik."
+      "text": "1.502 karya siap dibuka sebagai salinan: 1.270 karya orisinal dan 232 karya klasik dari partitur domain publik."
+    },
+    {
+      "label": "Perbesaran",
+      "text": "50 % hingga 200 %. **Sesuaikan lebar (hingga 100 %)** aktif saat partitur dibuka. Ctrl+roda mouse, Ctrl+=, dan Ctrl+− mengubah perbesaran, Ctrl+0 menyesuaikan lebar kembali, dan Ctrl+Alt+1 menampilkan 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Tulis not pada paranada",
-      "text": "Klik paranada atau ketik A hingga G untuk menulis not, lalu pilih durasinya dengan tombol 1 hingga 7. Mendukung tanda ikat, triol, titik, akor pada satu tangkai, dan hingga delapan suara pada satu paranada."
+      "text": "Klik paranada atau ketik A hingga G untuk menulis not, lalu pilih durasinya dengan tombol 1 hingga 7. Aplikasi mendukung garis ikat, triol, titik, akor dengan satu tangkai, dan suara kedua. Partitur yang diimpor dapat menampilkan hingga delapan suara pada satu paranada."
     },
     {
       "glyph": "layers",
       "title": "Akor dengan grup pengiring",
-      "text": "Ketik simbol akor seperti Am7 atau D/F# di atas birama. Trek Pad, Arpegio, Lini bas, dan Drum mengikuti akor itu; Anda dapat mengubahnya menjadi not untuk diedit."
+      "text": "Ketik simbol akor seperti Am7 atau D/F# di atas birama. Trek pad, arpeggio, jalur bas, dan drum memainkan akor tersebut dalam gaya pilihan Anda (Pop, Balada, Rock, Disko, Bossa nova, atau Waltz). Semua trek itu dapat diubah menjadi not untuk diedit."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Pengulangan, akhiran, dan lompatan",
-      "text": "Partitur mempertahankan tanda ulang, akhiran pertama dan kedua, D.C., D.S., segno, serta coda sesuai tulisan. Pemutaran mengikutinya, dan **Putar berulang** mengulang birama pilihan."
+      "text": "Partitur mempertahankan tanda ulang, akhiran pertama dan kedua, D.C., D.S., segno, dan coda sesuai aslinya. Pengaturan lagu dapat menambahkan tanda awal ulang, akhir ulang, dan akhiran pada birama mana pun. Pemutaran mengikuti tanda ini, dan **Putar berulang** mengulangi birama yang dipilih."
     },
     {
       "glyph": "music-4",
-      "title": "Dinamika, slur, dan ornamen",
-      "text": "Tab **Tanda** menambahkan slur, dinamika, hairpin, trill, turn, mordent, tremolo, garis oktaf, pizz. dan arco, serta kata ekspresi. Lirik ditampilkan di bawah paranada."
+      "title": "Dinamika, tanda garis lengkung frasa, lirik, dan tanda lain",
+      "text": "Tab **Tanda** menambahkan garis lengkung frasa, dinamika, tanda crescendo dan decrescendo, aksen, trill, turn, mordent, tremolo, garis oktaf, pizz. dan arco, petunjuk ekspresi, serta tanda latihan. Tekan L atau pilih **Lirik** untuk mengetik di bawah not, satu suku kata setiap kali."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronom dan hitungan awal",
-      "text": "Metronom berbunyi pada setiap ketukan selama lagu diputar, dan hitungan awal satu atau dua birama berbunyi sebelum lagu dimulai."
+      "title": "Pemutaran, metronom, dan hitungan awal",
+      "text": "Spasi memulai dan menjeda pemutaran. Tombol Hentikan dan Putar berulang ada di samping Putar. Metronom berbunyi pada setiap ketukan saat lagu diputar, dan hitungan awal satu atau dua birama dibunyikan sebelum lagu dimulai."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Pustaka karya siap pakai",
-      "text": "Cari pustaka musik dengan kata atau tag, dengarkan karya, dan buka salinan untuk mengubahnya. Berkas partitur berlisensi CC0, bebas untuk penggunaan apa pun."
+      "text": "File › Pustaka musik… atau tombol **Pustaka** membuka pustaka musik. Cari menurut nama, suasana, penggunaan, instrumen, atau negara, atau filter menurut adegan gim di **Gim**. Dengarkan karya dan buka salinannya untuk mengeditnya. Berkas partitur berlisensi CC0, bebas untuk segala penggunaan."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit partitur",
-      "text": "Dengan penyedia AI yang dikonfigurasi, asisten dapat membaca, menulis, dan memeriksa partitur. Setiap perubahan AI menjadi satu langkah yang dapat Anda urungkan."
+      "text": "Asisten AI bersifat opsional dan tidak ditampilkan sampai Anda menambahkan penyedia AI sendiri atau menghubungkan agen. Setelah itu, asisten dapat membaca, menulis, dan memeriksa partitur. Setiap editan AI dapat diurungkan dalam satu langkah."
     }
   ],
   "sections": [
     {
       "h2": "Membuka berkas notasi lain",
       "paragraphs": [
-        "Saat Anda membuka MusicXML, MIDI, atau ABC, aplikasi mengonversinya ke partitur internal dan menampilkan **Laporan konversi** tentang hal yang tidak dapat dipindahkan secara tepat, menurut bagian dan birama. Not tidak pernah dibuat-buat atau dikoreksi.",
+        "Saat Anda membuka berkas MusicXML, baik tanpa kompresi maupun terkompresi (`.mxl`), MIDI, atau ABC, aplikasi mengonversinya menjadi partitur dalam formatnya sendiri. **Laporan konversi** mencatat hal-hal yang tidak dapat dipertahankan persis, menurut bagian dan birama. Tidak ada not yang ditambahkan atau dikoreksi.",
         "Berkas `.xml` biasa dibuka di aplikasi Kode & Teks dari Beranda. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan File › Impor… di aplikasi Musik & partitur."
       ]
     },

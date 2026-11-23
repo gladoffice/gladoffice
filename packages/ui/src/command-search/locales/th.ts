@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  search: 'ค้นหาคำสั่ง',
+  placeholder: 'ค้นหาคำสั่ง',
+  results: 'คำสั่ง',
+  noResults: 'ไม่พบผลลัพธ์',
+  shortcut: 'ปุ่มลัด: {key}',
+  contextMenu: 'ในเมนูคลิกขวา',
+  unavailable: 'ยังใช้ในส่วนนี้ไม่ได้',
+  runCommand: 'เรียกใช้คำสั่ง',
+  quickAccess: 'เข้าถึงด่วน',
+} satisfies Record<keyof typeof en, string>

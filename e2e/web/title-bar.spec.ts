@@ -81,7 +81,14 @@ test("with the window controls overlay on the tab row stays clear of the browser
     expect(Math.round(github.x + github.width), theme).toBe(width - 200 - 16)
     // the empty parts drag the window, the controls do not
     expect(await appRegion(page, '.shell-bar'), theme).toBe('drag')
-    for (const control of ['.brand', '#language-button', '#theme-button', '#about-button'])
+    for (const control of [
+      '.brand',
+      '#language-button',
+      '#theme-button',
+      '#info-button',
+      '#download-button',
+      '#settings-button',
+    ])
       expect(await appRegion(page, control), `${theme} ${control}`).toBe('no-drag')
     // the browser's buttons sit on the bar's own background
     const chrome = await page.evaluate(() =>

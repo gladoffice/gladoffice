@@ -6,7 +6,19 @@ import type { CanvasElement, ElementAnimation } from '../types'
 import { easing } from './easing'
 
 /** the effects that play on a chart's parts */
-const PART_EFFECTS: ReadonlySet<string> = new Set(['chart-grow', 'bar-race'])
+const PART_EFFECTS: ReadonlySet<string> = new Set(['chart-grow', 'bar-race', 'chart-focus'])
+
+/**
+ * The marks of a chart's part that chart-focus moves (docs/spec/motion/build-batches.md,
+ * Chart focus): a series' (`series-k`) or the band, as a CSS selector inside the part's
+ * group; null for any other part.
+ */
+export function chartPartSelector(part: string): string | null {
+  return /^(series-\d+|band)$/.test(part) ? `[data-motion-part="${part}"]` : null
+}
+
+/** a chart-focus part's opacity as drawn: the band is hidden until the effect shows it */
+export const chartPartRest = (part: string): number => (part === 'band' ? 0 : 1)
 
 /** the earlier periods of a bar race: one list of values per period, in category order */
 export function racePeriods(spec: unknown): number[][] {
@@ -40,6 +52,15 @@ export function partTimes(el: CanvasElement, a: ElementAnimation): PartTime[] | 
     ]
   }
   const rest = { index: n, delay: a.delay, duration: a.duration }
+  // a focus tour: every part for the whole run (its categories' groups only where marks are
+  // grouped by category)
+  if (a.effect === 'chart-focus')
+    return type === 'pie' || type === 'doughnut' || type === 'radar' || n === 0
+      ? [rest]
+      : [
+          rest,
+          ...Array.from({ length: n }, (_, i) => ({ index: i, delay: 0, duration: a.duration })),
+        ]
   // pies and doughnuts sweep as one; their wedges are the rest
   if (type === 'pie' || type === 'doughnut' || n === 0) return [rest]
   const stagger = Number(a.params?.stagger ?? 60) || 0

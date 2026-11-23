@@ -58,6 +58,12 @@
         "**72 dpi** tạo tệp nhỏ cho xem trước hoặc hình thu nhỏ. **150 dpi**, mặc định, sắc nét trên phần lớn màn hình, phù hợp trò chuyện và email. **300 dpi** để in và phóng chữ nhỏ; số pixel gấp bốn lần 150 dpi.",
         "Muốn lấy ảnh trong PDF ở chất lượng gốc, dùng Chuyển đổi › Trích xuất hình ảnh. Tính năng lưu từng ảnh đúng dạng lưu, giữ nguyên ảnh JPEG."
       ]
+    },
+    {
+      "h2": "Chuyển nhiều PDF cùng lúc",
+      "paragraphs": [
+        "Chuyển đổi hàng loạt ghi từng trang của mỗi PDF thành JPG, gói trong một ZIP cho mỗi PDF (`<name>-jpg.zip`), kể cả PDF một trang. Vào Cài đặt › Ảnh trang để đặt **Chất lượng** từ 1 đến 100 (mặc định 92) và **Tỷ lệ**: 1× là 72 dpi, 2× (mặc định) là 144 dpi và 3× là 216 dpi."
+      ]
     }
   ],
   "related": [

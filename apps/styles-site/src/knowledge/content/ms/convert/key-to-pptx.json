@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail Keynote",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.key`. Penukar pejabat membacanya dan membuka salinan PowerPoint yang dinamakan mengikut fail, berakhir dengan `.pptx`."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih fail `.key`. Penukar dokumen membacanya dan membuka salinan PowerPoint dengan nama yang sama dan sambungan `.pptx`."
     },
     {
       "title": "Semak slaid",
@@ -49,15 +49,6 @@
       "h2": "Jika anda mempunyai Mac",
       "paragraphs": [
         "Keynote sendiri mengeksport PowerPoint melalui Fail › Eksport Ke › PowerPoint. Itulah penukaran paling setia, kerana Keynote memahami formatnya sendiri. GladOffice untuk apabila anda tiada peranti Apple di sisi."
-      ]
-    },
-    {
-      "h2": "Pages dan Numbers",
-      "list": [
-        {
-          "text": "Fail Apple Pages dan Numbers belum boleh dibuka; sokongan akan datang dalam keluaran Beta.",
-          "coming": true
-        }
       ]
     }
   ],

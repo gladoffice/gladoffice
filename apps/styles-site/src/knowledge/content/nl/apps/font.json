@@ -16,8 +16,8 @@
       "text": "Nee. De app Lettertype is een viewer."
     },
     {
-      "label": "Opent niet",
-      "text": "Lettertypeverzamelingen (`.ttc`, `.otc`)"
+      "label": "Lettertypeverzamelingen (`.ttc`, `.otc`)",
+      "text": "Het eerste lettertype in het bestand wordt geopend en met Opslaan als opgeslagen. De andere lettertypen kun je niet selecteren."
     }
   ],
   "features": [

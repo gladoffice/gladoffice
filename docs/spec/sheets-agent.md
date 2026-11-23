@@ -152,14 +152,15 @@ answer "not available headless … use the GladOffice app".
   `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
-  the range shifts are structural (own batch). Headless they are refused.
+  the range shifts are structural (own batch). Headless, text_to_columns runs (see Headless
+  editor ops below); the range shifts are refused.
 - **group_rows** / **group_cols** `{sheetId, row|column, count, action?}` run the ribbon's
   Data › Outline core (`applyOutline`): group/ungroup shift outline levels (0-7), hide/show
   detail hide the span and mark the summary row/column collapsed. The outline is recorded as
   journal outline ops with one undo step. **subtotal**
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
-  gates. Headless all three are refused.
+  gates. Headless all three run (see Headless editor ops below).
 - **protect_workbook** `{protected}` and **set_allow_edit_ranges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
@@ -197,6 +198,136 @@ answer "not available headless … use the GladOffice app".
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
   and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
   https URL.
+
+### Headless editor ops
+
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op set.
+`gladoffice sheet apply` runs these editor ops, which it used to refuse, with the editor's
+own rules. The grid-free parts live in `@gladoffice/sheets-core/outline-subtotal`, which the
+editor's Data tools (`data-tools-actions.ts`) use too.
+
+- **text_to_columns** expands into one `set_range` per cell of the column that holds the
+  delimiter, read from the workbook as the batch has left it: the fields overwrite the cells to
+  the right, numeric fields are numbers, empty fields clear their cell, and a cell without the
+  delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
+- **subtotal** expands into `insert_rows` for every total row (top to bottom, at their final
+  places), then each total row's label (`<value> Total`, `Grand Total`), its
+  `=SUBTOTAL(9|3|1,$C$a:$C$b)` formulas and bold, as `insertSubtotals` writes them; the batch's
+  later ops address the shifted grid. At most 200 groups, as in the editor.
+- **group_rows** / **group_cols** become the gateway's outline ops (`set-rows-outline`,
+  `set-cols-outline`): levels start from the file's `outlineLevel` attributes and follow the
+  batch's earlier group ops; group/ungroup move each run by one (0-7, `outlineLevelRuns`),
+  hide/show detail hides or shows the span and marks the next row or column collapsed or not.
+  A group at level 7 or an ungroup with nothing grouped is rejected.
+- Still refused headless: **insert_cells** / **delete_cells** (shifting part of a row or
+  column needs the reference updates Univer makes) and the table row/column ops (they target a
+  table created in the same editor session; a file's tables are not addressable yet). Left for
+  a later round.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/outline-subtotal.test.ts › group and ungroup move each run of
+equal levels by one within 0-7`, `subtotal rows land below each group and a Grand Total
+closes the range`, `text to columns splits as the editor does`.
+- `packages/cli/tests/xlsx-headless-ops.test.ts › sheet apply runs subtotal as the editor
+does`, `sheet apply splits text to columns`, `sheet apply groups, ungroups and collapses rows
+and columns`.
+- `apps/sheets/tests/shared-agent-ops.test.ts` (the editor's outline and subtotal ops, now on
+  the shared rules).
+
+### Chart axes
+
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op.
+
+- **edit_chart** takes `valueAxis {min?, max?}` (CLI, MCP and the dock): the bounds of the
+  chart's first value axis, a number or null to reset that bound to automatic; min must be
+  below max when both are numbers. It is the same chart edit the editor's Format Chart pane
+  writes (Axis min/max, `xlsx-chart.ts` `setValueAxisBounds`, `<c:scaling><c:max/><c:min/>`),
+  so it renders, saves and reopens as the pane's own; the gateway needed no change.
+- The CLI now runs edit_chart's expansion checks headless (at least one property, the bounds).
+- **valueAxis.majorUnit** (a positive number, null = automatic) writes `<c:majorUnit>` on the
+  first value axis after `crossBetween`.
+- **seriesAxis** `{"<index>": "secondary" | "primary"}` moves a series onto a secondary value
+  axis: it leaves its plot group for a new group of the same type with its own axis pair (a
+  hidden category axis and a value axis on the right, `crosses="max"`), as Excel stores a
+  combo chart; "primary" moves it back into the first group of its type and drops the
+  secondary group and axes once empty. Bar, column, line, area, scatter and radar series; the
+  primary axis keeps at least one series.
+- **trendlines** `{"<index>": "linear" | "none"}` writes `<c:trendline>` (linear, no equation,
+  no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
+- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
+  writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
+  `setChartPartPatch` (marked Modified by GladOffice): `applyChartEdit` runs the installed patch
+  after its own edits when an edit carries one of the three fields, and fails closed without
+  one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
+  `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
+  the editor's journal merges them per series.
+- **Editor side, not in this round.** The editor saves these edits (from the dock) and keeps
+  them on later saves, but its chart model and renderer (`domain/chart-visual.ts`, engine) and
+  the file reader (the Rust sidecar's chart parser) do not read them yet, so the grid shows the
+  chart without a secondary axis, trendline or the unit, and the Format Chart pane has no
+  fields for them. Reading them back (sidecar parser, then a WASM build) and drawing them is the
+  next step; the model extension belongs in `sheets-core` with a minimal hook in
+  `chart-visual.ts`, as here.
+
+Acceptance (test names):
+
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › edit_chart sets and resets the value-axis
+bounds`, `edit_chart sets the major unit, a secondary-axis series and a linear trendline`.
+- `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
+null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
+trendline goes before the series data and none removes it`.
+
+### Icon sets and thresholds
+
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it extends an existing op.
+`add_conditional_format` (CLI, MCP and the dock) gains icon sets and thresholds for color
+scales and data bars. The editor already shows and edits both through its conditional
+formatting panel (Home › Conditional Formatting, Univer's panel: icon style, per-icon
+operator, type and value; min/mid/max type and value), reads them from files and saves them
+(`xlsx-cf.ts`); this adds the agent surface and pins the round trip.
+
+- **Thresholds** `{type, value?}`: `min` and `max` (the data's lowest and highest value, no
+  value; only in the min and max slot), `num` (a number), `percent` and `percentile`
+  (0-100), `formula` (`"=…"`). The editor's model keeps a formula threshold `=`-prefixed;
+  the file stores it as Excel does, without the `=` (`<cfvo type="formula" val="$A$1"/>`,
+  ECMA-376 Part 1 §18.3.1.11; owner decision 2026-11-19). Reading accepts both forms, so a
+  file an older GladOffice wrote with `val="=…"` still opens and is saved in Excel's form.
+  No Excel-made workbook with a formula threshold is in the repository's fixtures; the test
+  input follows the standard's form (`cf-threshold-finite.test.ts › writes a formula
+threshold as Excel does, without the leading =`).
+- **colorScale** `{minColor, midColor?, maxColor, min?, mid?, max?}`: defaults min → `min`,
+  mid → 50th percentile, max → `max`; `mid` needs `midColor`.
+- **dataBar** `{color?, min?, max?}`: defaults `min` and `max`.
+- **iconSet** `{icons, thresholds?, reverse?, showValue?}`: `icons` is one of the 17 sets the
+  base file format stores (3Arrows … 5Rating; the x14-only sets such as 3Stars are refused);
+  `thresholds` has one entry per icon above the lowest, ascending, each `{type, value, gte?}`
+  (`gte: false` = strictly greater), default an even percent split (33/67, 25/50/75,
+  20/40/60/80, Excel's dialog default); `reverse` flips the icon order; `showValue: false`
+  shows icons only.
+- One builder, `packages/sheets-core/src/cf-scale-rules.ts` (`@gladoffice/sheets-core`), turns the op into the
+  rule model for the CLI (`cfWireRule`) and the dock (`applyAiConditionalFormat`), and turns
+  a file's icon set into the same model when the editor reads it, so the three cannot drift.
+- Checks the schema cannot express (slot types, 0-100, icon counts, `mid` without
+  `midColor`) run headless too: the CLI now expands `add_conditional_format` before it
+  applies a batch, which also enforces `value2` for between rules.
+- File: `<iconSet iconSet reverse? showValue?>` with `<cfvo type val gte?>`, the first cfvo
+  the catch-all `percent 0`; `<colorScale>` and `<dataBar>` cfvos carry type and value.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/cf-scale-rules.test.ts › an icon set saves with Excel default
+thresholds`, `an icon set saves its thresholds, gte, reverse and showValue`, `the file
+reader and the op build the same icon chain`, `color scale and data bar thresholds save
+type and value`, `thresholds are checked per slot`, `add_conditional_format refuses
+thresholds that do not fit`.
+- `apps/sheets/tests/editor-ops-data.test.ts › add_conditional_format installs a iconSet rule
+for grid and save and undo removes it` (and the dataBar-with-thresholds case).
+- `packages/cli/tests/xlsx-cf-icons.test.ts › sheet apply writes icon sets and scale
+thresholds that survive a later batch`, `sheet apply refuses an icon set with the wrong
+number of thresholds`.
+- E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
+and survives Save As`.
 
 ## CSV output
 

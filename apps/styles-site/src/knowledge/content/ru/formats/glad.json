@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Открывает дизайны и экспортирует PNG, JPG, PDF, SVG, HTML, видео и анимированный GIF."
+      "text": "Открывает макеты и экспортирует PNG, JPG, PDF, SVG, HTML, видео и анимированные GIF, APNG или WebP."
     },
     {
       "app": "slides",

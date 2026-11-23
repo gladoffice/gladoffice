@@ -35,14 +35,12 @@
   import { clickedBox, drawnBox } from './drawShape'
   import { viewportCursor } from './cursor'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
-  import CropOverlay from './CropOverlay.svelte'
-  import PointsOverlay from './PointsOverlay.svelte'
+  import CanvasOverlays from './CanvasOverlays.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import { batcher, nextFrame } from './frameBatch'
-  import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
   import { preview } from '../responsive/preview.svelte'
@@ -1023,7 +1021,7 @@
         style:height="{currentHeight}px"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <div aria-hidden="true">
+          <div aria-hidden="true" class:artboard-empty-video={video}>
             <p class="artboard-empty-title">
               {video ? t('Your scene is empty') : t('Your page is empty')}
             </p>
@@ -1041,7 +1039,7 @@
             {/if}
             <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
             <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
-              {t('Right-click or press Ctrl+K for every command')}
+              {t('Right-click or press ⌘K for every command')}
             </p>
           </div>
           {#if offersNewSizes(editor.doc)}
@@ -1132,9 +1130,7 @@
       <PreviewHandle height={shownHeight} />
     {/await}
   {/if}
-  <CropOverlay />
-  <PointsOverlay />
-  <PlaceholderUpload />
+  <CanvasOverlays />
   <AnnotateLayer {toPagePoint} />
 
   {#if inking}

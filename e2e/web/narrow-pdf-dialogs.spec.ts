@@ -6,7 +6,7 @@ import { clickReachable, expectChromeRegion, startMobile } from './mobile-reacha
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { writeImagePdf } from './pdf-acceptance-helpers'
-import en from '../../apps/pdf/src/locales/en.json'
+import { en } from '../../apps/pdf/src/locales/en'
 import { xfaFixture } from '../../apps/pdf/tests/engine/helpers/xfa'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 5_000 })
@@ -62,7 +62,7 @@ test('PDF phone dialogs keep page tools and export settings reachable', async ({
   ] as const) {
     await test.step(name, async () => {
       await tab(frame, 'pages')
-      await command(frame, en.ribbon.layout[name])
+      await command(frame, en[`ribbon.layout.${name}`])
       const dialog = frame.getByRole('dialog')
       await inspectPhoneDialog(dialog)
       await dismissPhoneDialog(dialog)
@@ -82,12 +82,12 @@ test('PDF phone dialogs keep page tools and export settings reachable', async ({
       await clickReachable(dialog.getByRole('button', { name: 'Close', exact: true }).last())
     } else await dismissPhoneDialog(dialog)
   }
-  for (const name of [en.file.print, en.file.properties, en.file.cjkRegion]) {
+  for (const name of [en['file.print'], en['file.properties'], en['file.cjkRegion']]) {
     await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
     await clickReachable(frame.getByRole('menuitem', { name, exact: false }))
     const dialog = frame.getByRole('dialog')
     await inspectPhoneDialog(dialog)
-    if (name === en.file.cjkRegion) await dismissPhoneDialog(dialog, 'Close')
+    if (name === en['file.cjkRegion']) await dismissPhoneDialog(dialog, 'Close')
     else await dismissPhoneDialog(dialog)
   }
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
@@ -97,11 +97,11 @@ test('PDF phone decoration dialogs apply and undo changes', async ({ page }, inf
   const { frame } = await openPdf(page)
   await tab(frame, 'pages')
   for (const name of ['pageNumbers', 'watermark', 'background'] as const) {
-    await command(frame, en.ribbon.layout[name])
+    await command(frame, en[`ribbon.layout.${name}`])
     const dialog = frame.getByRole('dialog')
     await inspectPhoneDialog(dialog)
     if (name === 'watermark') {
-      await dialog.getByRole('radio', { name: en.dialogs.watermark.image, exact: true }).check()
+      await dialog.getByRole('radio', { name: en['dialogs.watermark.image'], exact: true }).check()
       await inspectPhoneDialog(dialog)
     }
     await dismissPhoneDialog(dialog)
@@ -112,11 +112,11 @@ test('PDF phone decoration dialogs apply and undo changes', async ({ page }, inf
   await expect(dialog.getByTestId('bates-preview')).toContainText('PHONE-000001')
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
-  await command(frame, en.ribbon.layout.headerFooter)
+  await command(frame, en['ribbon.layout.headerFooter'])
   dialog = frame.getByRole('dialog')
   await inspectPhoneDialog(dialog)
   await dialog
-    .getByRole('textbox', { name: en.dialogs.headerFooter.headerLeft, exact: true })
+    .getByRole('textbox', { name: en['dialogs.headerFooter.headerLeft'], exact: true })
     .fill('PHONE HEADER')
   await clickReachable(dialog.getByRole('button', { name: 'Apply', exact: true }))
   await expect(dialog).toBeHidden()
@@ -234,7 +234,7 @@ test('PDF phone creation comparison and measurement dialogs cancel cleanly', asy
   await page.mouse.click(box.x + 100, box.y + 80)
   await expect(dialog.getByTestId('measure-result')).toHaveText(/\d.*mm/)
   await expect(
-    dialog.getByRole('button', { name: en.measure.undoPoint, exact: true }),
+    dialog.getByRole('button', { name: en['measure.undoPoint'], exact: true }),
   ).toBeEnabled()
   await clickReachable(dialog.getByRole('button', { name: 'Close', exact: true }).last())
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
@@ -279,7 +279,7 @@ test('PDF phone password prompts unlock and remove protection', async ({ page },
 test('PDF phone link and redaction dialogs cancel without changing pages', async ({ page }) => {
   const { frame } = await openPdf(page)
   await tab(frame, 'pages')
-  await command(frame, en.ribbon.layout.links)
+  await command(frame, en['ribbon.layout.links'])
   const canvas = frame.locator('canvas[data-page="0"]')
   await canvas.scrollIntoViewIfNeeded()
   const box = (await canvas.boundingBox())!
@@ -289,7 +289,7 @@ test('PDF phone link and redaction dialogs cancel without changing pages', async
   await page.mouse.up()
   const link = frame.getByTestId('link-dialog')
   await inspectPhoneDialog(link)
-  await link.getByRole('radio', { name: en.dialogs.link.page, exact: true }).check()
+  await link.getByRole('radio', { name: en['dialogs.link.page'], exact: true }).check()
   await inspectPhoneDialog(link)
   await dismissPhoneDialog(link)
   await tab(frame, 'protect')

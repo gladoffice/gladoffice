@@ -19,6 +19,7 @@ import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
 import { loadLazyParts } from './components/lazy-parts'
+import { clearToast, lastToast } from '../dev/src/toasts'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -188,7 +189,6 @@ describe('mountEditor', () => {
       'Print…',
       'Resize design',
       'Bulk create',
-      'Commands',
     ])
     const pick = (label: string) => {
       host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
@@ -212,7 +212,6 @@ describe('mountEditor', () => {
       ['Print…', 'print'],
       ['Resize design', 'resize'],
       ['Bulk create', 'bulk'],
-      ['Commands', 'commands'],
     ] as const) {
       ui.dialog = null
       pick(label)
@@ -236,6 +235,44 @@ describe('mountEditor', () => {
     expect(again.id).toBe('file-1')
     expect(again.name).toBe('poster.glad')
     handle.dispose()
+  })
+
+  it('an untitled design that takes a template in place reports its name as a real one', async () => {
+    const template: Template = {
+      id: 'sewn-moments',
+      name: 'Six Moments Sewn',
+      category: 'poster',
+      tags: [],
+      width: 300,
+      height: 400,
+      palette: ['#000'],
+      lang: 'en',
+      pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'Sewn' })] }],
+    }
+    const templates = {
+      index: [template],
+      loadCategory: async () => [template],
+      load: async () => template,
+    }
+    // through the template library the Templates panel opened
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const handle = await mountEditor(container(), ctx)
+    // a blank's own name is no real name: the shell keeps its "Untitled …"
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled design')
+    await handle.insertLibraryItem!({ library: 'templates', id: template.id, lang: 'en' })
+    flushSync()
+    expect(editor.doc.name).toBe('Six Moments Sewn')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    handle.dispose()
+
+    // through a Templates panel tile (the same path)
+    const tile = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const again = await mountEditor(container(), tile)
+    const { useLibraryTemplate } = await import('./components/panels/templates')
+    await useLibraryTemplate(template, templates.load)
+    flushSync()
+    expect(tile.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    again.dispose()
   })
 
   it('creates a design from a template id', async () => {
@@ -698,8 +735,8 @@ describe('saving and the unsaved state', () => {
       }),
     })
     const handle = await mountEditor(container(), ctx)
-    const shown = () => overlays.toast?.message ?? null
-    overlays.toast = null
+    const shown = () => lastToast()?.text ?? null
+    clearToast()
     await handle.save({ background: true })
     expect(shown()).toBeNull()
     await handle.save()

@@ -3,6 +3,8 @@
 // layer and the animated properties (tracks, easing, skew, opacity and the layer transform).
 import { EASING_PRESETS } from '../engine/easing'
 import { hasBackground } from '../model/background'
+import { parseColor as parseCssColor } from '@gladoffice/ui/color'
+import { clamp } from '../model/geometry'
 import { sampleTrack } from '../engine/sample'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
@@ -59,58 +61,10 @@ export function cleanNumber(value: number): number {
   return Math.abs(value) < 1e-12 ? 0 : value
 }
 
-export function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value))
-}
-
+/** A CSS colour with 0-1 channels (Lottie's), or null. */
 export function parseColor(value: string): Rgba | null {
-  const text = value.trim()
-  const hex = text.match(/^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i)
-  if (hex) {
-    let digits = hex[1]
-    if (digits.length === 3 || digits.length === 4) {
-      digits = digits
-        .split('')
-        .map((digit) => digit + digit)
-        .join('')
-    }
-    return {
-      r: Number.parseInt(digits.slice(0, 2), 16) / 255,
-      g: Number.parseInt(digits.slice(2, 4), 16) / 255,
-      b: Number.parseInt(digits.slice(4, 6), 16) / 255,
-      a: digits.length === 8 ? Number.parseInt(digits.slice(6, 8), 16) / 255 : 1,
-    }
-  }
-
-  const functional = text.match(/^rgba?\((.*)\)$/i)
-  if (!functional) return null
-  const body = functional[1].trim()
-  const slash = body.split('/').map((part) => part.trim())
-  const components = slash[0].includes(',')
-    ? slash[0].split(',').map((part) => part.trim())
-    : slash[0].split(/\s+/)
-  if (slash.length === 1 && components.length === 4) slash.push(components.pop()!)
-  if (components.length !== 3 || slash.length > 2) return null
-  const component = (part: string): number | null => {
-    const parsed = Number.parseFloat(part)
-    if (!Number.isFinite(parsed)) return null
-    return clamp(parsed / (part.endsWith('%') ? 100 : 255))
-  }
-  const red = component(components[0])
-  const green = component(components[1])
-  const blue = component(components[2])
-  const alphaText = slash[1]
-  const alpha =
-    alphaText === undefined
-      ? 1
-      : clamp(Number.parseFloat(alphaText) / (alphaText.endsWith('%') ? 100 : 1))
-  if (red === null || green === null || blue === null || !Number.isFinite(alpha)) return null
-  return {
-    r: red,
-    g: green,
-    b: blue,
-    a: alpha,
-  }
+  const color = parseCssColor(value)
+  return color && { r: color.r / 255, g: color.g / 255, b: color.b / 255, a: color.a }
 }
 
 export function lottieColor(color: Rgba): number[] {

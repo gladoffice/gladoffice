@@ -275,6 +275,16 @@ describe('service worker across a release', () => {
     )
   })
 
+  it('leaves motion clips to the network and keeps posters in the template cache', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const next = worker('v2', [], stores, 'https://tmpl0.gladoffice.test/')
+    await next.activate()
+    expect(await next.respond('https://tmpl0.gladoffice.test/motion/video-a.mp4')).toBeUndefined()
+    const poster = 'https://tmpl0.gladoffice.test/motion/video-a.webp'
+    expect(await next.get(poster)).toBe(`network ${poster}`)
+    expect(stores.get('gladoffice-templates')?.entries.has(poster)).toBe(true)
+  })
+
   it('keeps picture-site pictures in the template cache and serves them offline', async () => {
     const stores = new Map<string, MemoryCache>()
     const sites = ['https://img0.gladoffice.test/', 'https://img1.gladoffice.test/']

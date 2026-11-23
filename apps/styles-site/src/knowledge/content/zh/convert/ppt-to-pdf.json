@@ -2,7 +2,7 @@
   "title": "免费在浏览器中将PPT转为PDF，无需上传 | GladOffice",
   "description": "在浏览器中将旧PowerPoint 97-2003 PPT转换为PDF。无需上传、账号或PowerPoint。每张幻灯片一页，文本可选择。",
   "h1": "PPT转PDF",
-  "lead": "将旧PowerPoint 97-2003幻灯片制作成PDF。GladOffice使用内置转换器读取PPT。",
+  "lead": "将旧PowerPoint 97-2003演示文稿制作成PDF。GladOffice使用内置转换器读取PPT。",
   "app": "slides",
   "why": {
     "h2": "为什么将PPT转为PDF",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "打开PPT",
-      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取`.ppt`。首次使用需下载约35 MB的办公转换器，会显示进度和取消按钮。"
+      "text": "在本页按**打开演示文稿**，再选择“文件 › 打开…”并选取`.ppt`文件。首次使用时需下载办公文档转换器（约35 MB），进度旁有“取消”按钮。"
     },
     {
       "title": "检查幻灯片",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "能将多个PPT转换为一个PDF吗？",
-      "a": "能。在[PDF应用](apps/pdf)中选择开始 › 创建 › 合并文件，并添加幻灯片，PPT是支持的类型之一。"
+      "a": "能。在[PDF应用](apps/pdf)中选择开始 › 创建 › 合并文件，并添加演示文稿，PPT是支持的类型之一。"
     }
   ]
 }

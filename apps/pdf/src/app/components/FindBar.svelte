@@ -6,10 +6,10 @@
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
 
-  const annotation = watch(annotationStore);
-  const document = watch(documentStore);
+  const annotation = annotationStore;
+  const document = documentStore;
   const open = $derived(annotation.current.findOpen);
   const query = $derived(annotation.current.findQuery);
   const matchCase = $derived(annotation.current.findMatchCase);

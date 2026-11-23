@@ -36,10 +36,11 @@ export interface Picture {
   rect: { x: number; y: number; w: number; h: number }
 }
 
-/** a layer's pictures: its own and a boil's frames */
+/** a layer's pictures: its own, a boil's frames and its element's colours (LayerMeta.tints) */
 export interface LayerPictures {
   picture: Picture | null
   boil?: Map<number, Picture>
+  tints?: Map<string, Picture>
 }
 
 /** where a page's px go in the frame: output = page px × scale + (x, y) */
@@ -182,6 +183,7 @@ function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const box = vector && page.meta.targets[vector.id]?.box
   if (vector && box && layer?.picture) return vectorPicture(vector, box, layer.picture, op.vector!)
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
+  if (op.tint !== undefined && layer?.tints?.has(op.tint)) return layer.tints.get(op.tint)
   return layer?.picture
 }
 

@@ -4,6 +4,7 @@
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
@@ -12,7 +13,7 @@ import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import App from '@/app/App.svelte';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/fileActions';
 import { addFilesActions } from '@/app/add-files/actions';
 import { documentStore } from '@/app/stores/documentStore';
@@ -24,7 +25,6 @@ import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/edito
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
-import { uiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -98,7 +98,7 @@ export async function mountEditor(
     const sources = context.sources;
     made = sources?.length ? await addFilesActions.fromFiles(sources) : null;
     if (made) context.onTitle(made.name);
-    await openFile(made ?? { name: i18next.t('app.untitled'), bytes: await createBlankDocument() });
+    await openFile(made ?? { name: t('app.untitled'), bytes: await createBlankDocument() });
   }
 
   const onNewShortcut = (event: KeyboardEvent) => {
@@ -251,7 +251,7 @@ export async function mountEditor(
         const now = documentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
-        if (dropsEditorHistory) uiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
+        if (dropsEditorHistory) showToast(t('app.signedSaveUndo'), 'info');
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.
@@ -344,9 +344,9 @@ export async function mountEditor(
             continue;
           }
           if (background) throw cancelled();
-          throw new Error(i18next.t('app.saveFailed'));
+          throw new Error(t('app.saveFailed'));
         }
-        if (!bytes) throw new Error(i18next.t('app.saveFailed'));
+        if (!bytes) throw new Error(t('app.saveFailed'));
         if (!background)
           lastSaved = {
             bytes: bytes.slice(),

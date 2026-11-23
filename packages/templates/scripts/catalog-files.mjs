@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
-import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
+import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, SHELF_VIDEO, shelfPool } from './shelf-core.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { readStyleWords } from './style-names.mjs'
 
@@ -156,6 +156,8 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
         shelf.get(meta.id).add(lang)
       }
   }
+  // the strip's fixed video example, in every language (shell.md, Home strip)
+  if (metas.some((m) => m.id === SHELF_VIDEO)) shelf.set(SHELF_VIDEO, new Set(SHELF_LANGS))
   // The lexicon, numbered hash buckets per language for every category,
   // keeps only concepts whose English words all occur in the catalogue: a concept no
   // template can match (a style nobody uses yet) only costs bytes.
@@ -197,7 +199,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
  * Home strip): no tags, styles, looks or descriptions, two palette colours, and names only in
  * the interface languages whose pool holds it.
  */
-function shelfCard(meta, langs, names) {
+export function shelfCard(meta, langs, names) {
   const card = {
     id: meta.id,
     name: meta.name,

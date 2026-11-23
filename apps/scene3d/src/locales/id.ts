@@ -235,7 +235,7 @@ export default {
   tlPlay: 'Putar',
   tlPause: 'Jeda',
   tlSpace: 'Spasi',
-  tlWheel: 'Ctrl + roda',
+  tlWheel: '⌘-roda mouse',
   tlLoop: 'Ulang',
   tlTime: '{seconds} dtk · frame {frame}',
   tlDuration: 'Durasi (dtk)',

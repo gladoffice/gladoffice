@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert PPT to PDF",
     "text": "PPT is the binary format of PowerPoint 97 to 2003. Many newer apps, phones and online viewers no longer open it well, while a PDF opens everywhere and keeps the slides as they look.",
-    "src": [
-      "general: PowerPoint 97-2003 format support, Microsoft documentation"
-    ]
+    "src": ["general: PowerPoint 97-2003 format support, Microsoft documentation"]
   },
   "steps": [
     {
       "title": "Open the PPT",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -25,9 +23,7 @@
     {
       "title": "Check the slides",
       "text": "If something looks different after the import, a strip above the slides says so, and **Details** lists what changed.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"]
     },
     {
       "title": "Export as PDF",
@@ -41,15 +37,11 @@
   "kept": [
     {
       "text": "Everything the converter reads from the PPT. It is LibreOffice's own PowerPoint import, built for the browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › The converter"]
     },
     {
       "text": "One PDF page per slide, at the deck's slide size.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT"]
     },
     {
       "text": "Selectable text in fonts the PDF can embed, and clickable links.",
@@ -62,22 +54,15 @@
   "changes": [
     {
       "text": "The converter does not yet report what it could not carry over from the PPT, so check the slides before you export.",
-      "src": [
-        "docs/spec/architecture.md › The converter (its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
     },
     {
       "text": "Fonts the app has no face for are drawn in a similar font; the import details name them.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"]
     },
     {
       "text": "Animations, transitions and speaker notes are not part of the PDF.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts",
-        "packages/artboard/src/export/rasterize.ts"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts", "packages/artboard/src/export/rasterize.ts"]
     }
   ],
   "sections": [
@@ -92,19 +77,12 @@
       ]
     }
   ],
-  "related": [
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pptx",
-    "convert/odp-to-pdf",
-    "formats/ppt"
-  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
   "faq": [
     {
       "q": "Can I convert several PPT files into one PDF?",
       "a": "Yes. In the [PDF app](apps/pdf), choose Home › Create › Combine files and add the decks; PPT is one of the accepted kinds.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"]
     }
   ]
 }

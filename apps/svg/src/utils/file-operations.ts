@@ -20,7 +20,7 @@ export function openSvgText(editor: Editor, text: string, fileName: string): voi
   const opened = readSvgFile(text, fileName)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
-  editor.showToasts(opened.warnings, 'warning')
+  editor.showToasts(opened.warnings)
 }
 
 /** A whole new project as one undoable edit, so the tab stays dirty until it is saved. */
@@ -61,12 +61,12 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
         bytes: new TextEncoder().encode(serializeSvgFile(project)),
         mimeType: 'image/svg+xml',
       })
-      editor.showToasts(result.warningMessages, 'warning')
+      editor.showToasts(result.warningMessages)
       return
     }
     editor.document.execute(ReplaceProjectCommand(project))
     resetView(editor, 'animate')
-    editor.showToasts(result.warningMessages, 'warning')
+    editor.showToasts(result.warningMessages)
   } catch {
     editor.showToast(msg('toast.importLottieFailed'), 'error')
   }

@@ -67,6 +67,10 @@
     {
       "q": "Posso adicionar CSV a uma pasta de trabalho existente?",
       "a": "Sim. Na pasta, selecione uma célula e escolha Dados › De Texto/CSV. Importa até 50,000 células na seleção."
+    },
+    {
+      "q": "E se duas codificações de caracteres forem igualmente adequadas ao arquivo?",
+      "a": "Nesse caso, o idioma da interface decide: japonês dá preferência a Shift_JIS, chinês simplificado a GBK, chinês tradicional a Big5 e coreano a EUC-KR. Essa escolha nunca se sobrepõe a uma marca de ordem de bytes, a UTF-8 válido ou a uma codificação mais adequada."
     }
   ],
   "related": [

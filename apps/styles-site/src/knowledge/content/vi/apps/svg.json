@@ -21,14 +21,18 @@
     },
     {
       "label": "Xuất",
-      "text": "SVG tĩnh và động, PNG, Lottie, dotLottie, video MP4 hoặc WebM, GIF động và chuỗi khung hình"
+      "text": "SVG tĩnh và động, PNG, PDF, Lottie, dotLottie, video MP4 hoặc WebM, GIF động và chuỗi khung hình"
+    },
+    {
+      "label": "Thu phóng",
+      "text": "Từ 10% đến 800%, bằng cụm nút ở góc dưới bên phải vùng vẽ, Ctrl và con lăn hoặc thao tác chụm hai ngón. Ctrl+0 làm vừa bảng vẽ, Ctrl+Alt+0 làm vừa chiều rộng, Ctrl+1 hoặc Ctrl+Alt+1 hiển thị ở 100%."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Hình dạng, đường dẫn và văn bản",
-      "text": "Vẽ hình chữ nhật, elip, đường thẳng, đa giác, đường bút và văn bản, rồi nhóm chúng. Sửa điểm trên đường bằng công cụ Nút, dưới dạng điểm góc, mượt hoặc đối xứng."
+      "text": "Vẽ hình chữ nhật, hình elip, đường thẳng, đa giác, đường dẫn bằng bút và văn bản; có thể nhóm chúng. Công cụ Nút đặt các điểm của đường dẫn thành nút góc, nút trơn hoặc nút đối xứng. Bạn có thể ngắt đường dẫn, nối hai đầu mút hoặc mở đường dẫn kín. Chỉnh sửa › Đơn giản hóa đường dẫn và Đảo hướng đường dẫn giúp chỉnh lại đường dẫn."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Căn khớp và đường dẫn hướng",
       "text": "Khi di chuyển hoặc đổi kích thước, cạnh và tâm căn khớp vào hình khác và bảng vẽ, kèm đường dẫn hướng. Giữ Ctrl (⌘ trên Mac) để đặt tự do. Xem › Căn khớp tắt tính năng này."
+    },
+    {
+      "glyph": "layers",
+      "title": "Hiệu ứng, dấu đầu mút và cắt xén",
+      "text": "Trong **Hiệu ứng**, có thể đặt chế độ hòa trộn, làm mờ hoặc thêm bóng đổ cho hình. Đường thẳng hoặc đường dẫn có thể dùng mũi tên, tam giác, hình tròn, hình vuông hoặc vạch ở **Dấu đầu** và **Dấu cuối**. Màu tô hỗ trợ dải chuyển màu thẳng hoặc tỏa tròn. Chỉnh sửa › Tạo mặt nạ cắt chỉ hiển thị phần hình nằm bên trong hình khác."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Thư viện tài nguyên",
-      "text": "Tệp › Mới từ tài nguyên… mở thư viện gồm khoảng 1.240 hình vẽ thuộc bốn phong cách (Cắt giấy phẳng, Nét đều, Hoạt hình bo tròn và Trò chơi có đổ bóng) và bảy danh mục: Người, Động vật, Đồ vật, Phương tiện, Tòa nhà, Thiên nhiên và Ký hiệu. Giống thư viện mẫu, thư viện này liệt kê các danh mục cùng số lượng hình ở thanh bên, có bộ lọc Phong cách và công tắc **Có hoạt ảnh hoặc khung xương** để tìm các hình chuyển động hoặc có xương. Hình người và động vật có sẵn khung xương; dùng trình đơn **Chuyển động** trong bảng Xương để nhân vật đi, chạy hoặc ngồi từ vị trí đầu phát. Trong thẻ **Bảng màu mẫu**, khi bạn đổi một màu, mọi chỗ dùng màu đó trong hình vẽ đều thay đổi."
+      "text": "Tệp › Tạo mới từ tài nguyên… mở thư viện hơn 2.000 bản vẽ thuộc năm phong cách: giấy cắt phẳng, nét đơn, hoạt hình bo tròn, đồ họa trò chơi đổ bóng và tranh điểm ảnh. Có tám danh mục: người, động vật, đồ vật, phương tiện, công trình, thiên nhiên, ký hiệu và ô ghép. Tìm, lọc theo phong cách hoặc chỉ hiện tài nguyên **Có hoạt ảnh hoặc đã gắn xương**. Nút **Tài nguyên** chèn bản vẽ vào tài liệu đang mở dưới dạng nhóm hình chỉnh sửa được. Người và động vật có sẵn bộ xương; dùng menu **Chuyển động** trong bảng Xương để làm chúng đi, chạy hoặc ngồi kể từ vị trí đầu phát. Thẻ **Mẫu màu** đổi một màu ở mọi nơi dùng màu đó trong bản vẽ."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Kết hợp ứng dụng khác",
       "paragraphs": [
         "Có thể đặt bản vẽ SVG vào tài liệu [Thiết kế](apps/design) hoặc [Video](apps/movie) dưới dạng ảnh, hoạt ảnh vẫn phát ở đó. Nhấp phải và chọn **Chỉnh sửa trong trình chỉnh sửa vector SVG** để sửa trong tab riêng.",
-        "Bạn cũng có thể mở thư viện tài nguyên từ mục **Tài nguyên SVG** trong bảng Tải lên của bốn ứng dụng: Thiết kế, Bản trình bày, Trang web và ứng dụng, Video. Tài nguyên được chèn dưới dạng các hình có thể chỉnh sửa, mỗi bộ phận là một nhóm; bạn có thể đổi màu đồng loạt từ thanh công cụ."
+        "Trong Thiết kế, Bản trình bày, Trang web và ứng dụng, và Video, **Thư viện tài nguyên đồ họa vectơ SVG** trong bảng Thành phần chèn cùng các tài nguyên. Mỗi tài nguyên được chèn dưới dạng nhiều hình chỉnh sửa được, một nhóm cho mỗi bộ phận. Có thể đổi màu của chúng cùng lúc trên thanh công cụ."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Chuyển sắc đặt bằng ô góc; tay nắm chuyển sắc trên khung vẽ đang được lên kế hoạch."
-        },
-        {
-          "text": "Kiểu tô gồm không tô, màu đơn hoặc chuyển sắc tuyến tính."
         }
       ]
     }

@@ -114,7 +114,7 @@ Completed batches, leaves first. The temporary component adapter was removed in 
    `PDF Find searches real text again after query, option and document changes`,
    `PDF busy progress stays above dialogs and cancels the operation`,
    `PDF welcome actions ask the host to create and open documents`,
-   `PDF error and success toasts and the danger button keep light text in both themes`,
+   `PDF danger button keeps light text in both themes`,
    `mounted XFA host accepts the current save request and removes its modal`.
 2. B2: dialogs (modal chrome, form controls, the dialog host, every dialog,
    password and error dialogs). B2a converts the first 23 dialogs and their shared
@@ -178,6 +178,11 @@ Completed batches, leaves first. The temporary component adapter was removed in 
 7. B6b: `App.svelte` mounts directly from `web/index.ts`. Plain shortcut listeners
    return cleanup functions, installed while the root or editing session is active.
    Stores use `zustand/vanilla`; the adapter and all PDF React dependencies are removed.
+   (2026-11-20: the stores keep their `getState`/`setState`/`subscribe` shape but hold
+   their state in a `$state.raw` rune, `apps/pdf/src/app/stores/store.svelte.ts`;
+   components read `store.current` reactively, and zustand is gone.
+   Acceptance: `PDF store merges, replaces and notifies like before`,
+   `PDF store current is reactive and getState is not tracked`.)
    Capture-phase keydown and beforeinput still block editing during text-font loads.
    Acceptance: `PDF root blocks keys and beforeinput while text fonts load and resumes afterward`,
    `PDF root installs editing shortcuts only while editing and removes them on disposal`.

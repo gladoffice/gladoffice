@@ -25,19 +25,18 @@
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. A plain File › Save would write the BMP again.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type** and press **OK** in the **PNG options** card, which starts at **Full color**. A plain File › Save would write the BMP again.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "packages/image-editor/src/shell.svelte.ts SAVES typeFor"
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     },
     {
       "title": "Choose where it goes",
       "text": "Pick a place and name where your browser lets GladOffice write files; otherwise the PNG is downloaded.",
-      "src": [
-        "docs/spec/shell.md › Files, Saving"
-      ]
+      "src": ["docs/spec/shell.md › Files, Saving"]
     }
   ],
   "kept": [
@@ -59,15 +58,11 @@
   "changes": [
     {
       "text": "The file usually becomes much smaller.",
-      "src": [
-        "general: PNG compression versus uncompressed BMP"
-      ]
+      "src": ["general: PNG compression versus uncompressed BMP"]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
-      "src": [
-        "docs/spec/image-editor.md › Document"
-      ]
+      "src": ["docs/spec/image-editor.md › Document"]
     }
   ],
   "sections": [

@@ -61,7 +61,8 @@
       "h2": "Como o GladOffice trata PPTX",
       "paragraphs": [
         "O [app Apresentação](apps/slides) abre PPTX para edição e salva as alterações no mesmo pacote. Cada slide e objeto não alterado mantém seu XML exato, preservando mestres, layouts, gráficos, SmartArt, mídia e objetos incorporados. Objetos que o editor ainda não edita aparecem como imagem armazenada e são mantidos como estão.",
-        "Uma nova apresentação tem 1920 × 1080 px, o slide 16:9 do PowerPoint a 6350 EMU por pixel. As fontes não são incorporadas."
+        "Uma nova apresentação tem 1920 × 1080 px, o slide 16:9 do PowerPoint a 6350 EMU por pixel. As fontes não são incorporadas.",
+        "PPTX, PPTM, PPSX, PPT e ODP também podem integrar um PDF. No aplicativo PDF, Página Inicial › Combinar arquivos e Páginas › Inserir enviam cada apresentação ao aplicativo Apresentação, que devolve uma página de PDF por slide usando a própria exportação PDF."
       ]
     }
   ],

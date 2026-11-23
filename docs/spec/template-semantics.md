@@ -793,7 +793,49 @@ top level, after `pages`:
   (ms, ≥ 0), `volume` (0 to 1), `fadeIn` and `fadeOut` (ms, ≥ 0) and `loop`. Its source is
   either a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`) or a music
   library piece: `piece` its id (`packages/music-library/library/catalog.json`) and `src`
-  `""`. No bytes: a data URL, an `asset:` or any other address in `src` is an error.
+  `""`; or the template's own **sound file** (below). No bytes: a data URL, an address
+  or any other `asset:` in `src` is an error.
+- **Sound file** (owner decision, 2026-11-21): a template may carry its own pre-mixed sound
+  (a composed score with its sound effects, mastered to about -16.8 LUFS) as one file
+  beside its pictures, never as bytes in the JSON: one `music` clip whose `src` is
+  `asset:<file>.mp3` (no `piece`), its other fields as any clip's. The file lives in the
+  pictures' folder, `assets/img/` (name a lowercase slug, by convention the template's id:
+  `<id>.mp3`), so it travels as a picture does: in the `img` pack (`bun run assets:pack`),
+  copied with the pictures into the template site's `img/` or onto the picture site its
+  name gives, and resolved by `pictureUrl` (`resolveAssetRefs` points the clip at it, and
+  drops the clip when the file cannot be named). It is not a picture: it has no record in
+  `assets/manifest.json` or the picture library. It is GladOffice's own work (composed and
+  synthesized with our tools); a sound from elsewhere follows assets-sources.md.
+  - **Format: MP3**, LAME VBR V2, 44.1 kHz stereo (`ffmpeg -i mix.wav -c:a libmp3lame
+    -q:a 2 -ar 44100 <id>.mp3`): on the Ferro Light mix (2026-11-21) it kept the master's
+    -16.8 LUFS within 0.1 LU at 610 KB for 24 s, where CBR 160 and 192 kbps cut the bright
+    top and lost 0.6 and 0.4 LU. A mix V2 cannot keep (loudness more than 0.1 LU off the
+    master, or a true peak above -2 dBTP) is encoded at V0 instead (`-q:a 0`), when that
+    passes and stays under the cap (coordinator decision, 2026-11-21: SR2's brightest mix
+    lost 0.2 LU at V2 and none at V0, 586 KB for 18 s). Every browser's `decodeAudioData` and `<audio>` decode
+    MP3 (Opus in WebM or Ogg is not decoded by every Safari the app supports), the app's own
+    music already reaches documents as MP3 (library pieces, `music render`), and the MP4
+    export decodes every clip and encodes AAC (or Opus) from the samples, so the stored codec
+    never reaches an export. About 25 KB a second: a 30-second film is about 750 KB.
+  - **Applying** a template takes the file as it takes library music (video.md, 1): fetched
+    on use, only when the template has one (nothing in any first open), and put into the
+    document as an ordinary clip whose `src` is the file's bytes as a `data:audio/mpeg` URL,
+    so a saved video stays self-contained; the CLI reads it from the template library's
+    `assets/img/`. A file that cannot be fetched leaves the clip out, as a piece that cannot
+    be rendered ("The music could not be added."; the CLI warns `music_missing`).
+  - **Import** of a delivery of re-scored templates (a `master.wav` and the `.glad` per
+    template): `packages/templates/tools/import-sound.mjs`, one command a batch
+    (`tools/README-sound-import.md`; tool tests `replaces every old clip with the one sound
+file, changing nothing else in the file`, `a film made from the template is untouched whatever
+its ids; a moved element is not`, `an encoding passes within 0.1 LU, -2 dBTP and the size cap;
+V2 is tried before V0`, `tools/import-sound.test.mjs`). It holds a template whose film
+differs from the template outside the audio, whose MP3 drifts more than 0.1 LU from the master
+or peaks above -2 dBTP, or that fails the sound checks or makes its translations staler.
+  - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the
+    name a slug ending `.mp3`; the file in `assets/img/` (when the catalogue holds the
+    pictures), an MP3 (an ID3 tag or an MPEG audio frame first) of at most
+    `ASSET_LIMITS.soundBytes` (1,500,000 bytes, about 60 s). It does not count towards the
+    template's picture total (`templateBytes`). A template without one works as before.
 - **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
   200 ms after `start`, cues in order and not overlapping) and `text` (at most 500
   characters, `\n` breaks a line); `style` optional, as video.md, 10 has it (`font` a
@@ -806,7 +848,12 @@ top level, after `pages`:
 
 Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator accepts sound
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
-`the validator rejects malformed clips and cues`.
+`the validator rejects malformed clips and cues`, `the validator accepts one sound file on the music lane`, `the validator rejects
+a missing, misnamed, second or oversized sound file`; (`packages/templates/src/assets-runtime.test.ts`)
+`a template's sound file points at its picture URL`; (`packages/artboard/src/utils/template-sound.test.ts`)
+`a template's sound file is taken with its bytes, as library music is`;
+(`packages/cli/tests/design-video.test.ts`) `apply-template puts a template's sound file
+into the video with its bytes`.
 
 ### Design templates from video templates (owner decisions, 2026-11-15 and 2026-11-16)
 
@@ -1024,6 +1071,7 @@ Website & App share it.
     way (owner decision, 2026-11-10): its label and border take the danger colour, not a
     filled red button, in both themes; "Apply to every slide" keeps its look
     (`a destructive choice that is not the default shows the danger colour without a fill`).
+  - "New file" (owner request, 2026-11-21), right below it: see below.
 - **The choice in Design and Website & App:** a design, website or app with content asks
   the same about a template of its kind:
   - "Apply to every page", hint "Keeps your content" (the default; only when the
@@ -1035,20 +1083,42 @@ Website & App share it.
     label and border take the danger colour, not a filled red button, in both themes
     (`a destructive choice that is not the default shows the danger colour without a fill`).
 
+  - "New file" (owner request, 2026-11-21), right below "Replace the whole design":
+    see below.
+
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).
 
+- **New file** (owner request, 2026-11-21): in all four editors (Design, Slides, Website &
+  App, Video) the dialog's last choice, directly below the one that replaces the whole
+  document, opens the template as a new document in a new tab, as New from template makes
+  it (`docFromTemplate`, through the host's `openNew`), in the language chosen in the
+  dialog; the open document is left as it is. A video template's library music is
+  rendered into the new file first. Without a host that opens new documents the choice
+  is not offered. Tests: `New file opens the template as a new document and leaves this
+one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
+- **From the template library** (owner decision, 2026-11-21): a template chosen in the
+  library that the Templates panel's Open template library opens (libraries.md, 5) is used
+  exactly as the panel's tile is: the same dialog with the same choices for the same
+  editor and document, and the same code (`useLibraryTemplate`), its Language list
+  starting at the language the library's preview chose. The shell's own Overwrite current /
+  New question is not asked for it. Tests: `a template from the library offers the
+Templates panel's choices: a deck with content and a video`
+  (`packages/artboard/src/components/panels/libraries.test.ts`).
+- **A video** (owner decision, 2026-11-21) never keeps content: another video template's
+  scenes, timing and music do not fit the user's. Its dialog has only "Replace the whole
+  design" (the default) and "New file" (video.md, 1).
 - **The template's language** (owner request, 2026-11-02): the choices that bring the
   template's own text in ("Replace the current page", "Add as new pages", "Replace the
-  whole design", and in a deck "Add as new pages" and "Use the template's sample
+  whole design", "New file", and in a deck "Add as new pages" and "Use the template's sample
   content") come with a Language list right above them, grouped with them under a
   divider. It is the preview's list (shell.md, Preview language; `templateLanguages`):
   the template's own language marked "(original)" (both Chinese scripts for a Chinese
   template), then its translations; it starts where the preview does
   (`defaultTemplateLanguage`: the interface language when the template has it, else
-  its own). The chosen language decides the text those choices bring in: the template
-  is loaded in it (`fetchTemplate`, cached like the tiles') before it is applied. The
-  choices that keep the user's content ("Apply to every page/slide", "Apply to this
+  its own; from the template library, the language its preview chose). The chosen
+  language decides the text those choices bring in: the template is loaded in it
+  (`fetchTemplate`, cached like the tiles') before it is applied. The choices that keep the user's content ("Apply to every page/slide", "Apply to this
   page/slide") take only the design, so no language control sits with them, and none
   is drawn above them: nobody should think it changes their own text. A template in one
   language shows that language as plain text in the same place; a template whose
@@ -1601,12 +1671,14 @@ and keeps a language subject`.
   Han Sans, condensed ones Do Hyeon (ko); rounded faces Zen Maru Gothic (ja), Gowun
   Dodum or, for playful ones, Jua (ko); light or geometric display faces the sans;
   display faces with serifs the serif; Chinese brush faces Yuji Syuku (ja) or Nanum
-  Brush Script (ko); pixel faces DotGothic16 (ja); and a family's own sibling for
+  Brush Script (ko); pixel faces DotGothic16 (ja) or Fusion Pixel 12px (zh, which zh-TW
+  keeps, as it draws Traditional characters; Latin translations take Pixelify Sans for it;
+  fonts.md, The pixel Chinese family); and a family's own sibling for
   another CJK language (Noto Sans SC → Noto Sans JP, IBM Plex Sans JP → IBM Plex Sans
   KR, LXGW WenKai TC → Klee One, its source design). A Japanese or Korean family keeps a
   translation it draws. Acceptance: `a Japanese or Korean translation takes a face of
 its kind with kana or hangul`, `a Spanish translation keeps a Latin family that draws
-its letters`.
+its letters`, `a Chinese translation draws pixel faces in Fusion Pixel 12px`.
 
   For English, French and Spanish, a family made for Chinese, Japanese or Korean text is
   replaced too even though it has Latin glyphs, so a translated CJK template takes a
@@ -1778,6 +1850,27 @@ exports`, `absolute-layout translations keep the original height limit`.
     (a layout or wording fix). Auto-layout pages are not checked this way: their sections grow
     with their content. Acceptance (`src/translation-fit.test.ts`): `the fit check
 flags a translated text that runs into a picture or another text`.
+    **Films** (2026-11-20): the paused page a film's check renders stacks every element
+    of the scene at its resting place, also those the film shows one after the other, so
+    it reported collisions no viewer sees. On a film page (a `video`, `mobile-video` or
+    `social-story` template, a page whose motion runs without clicks) `check` also plays
+    the source with the show's own player and notes the elements on screen every 500 ms of
+    the automatic run and at its end. A paused-page collision counts only between elements
+    on screen together at one of those moments; the others are dropped, and the check's
+    line counts the texts this clears (`n paused-frame overlap(s) dropped`). A page with
+    click steps keeps the paused page's rule. Acceptance (`src/translation-fit.test.ts`):
+    `a film counts an overlap only between elements on screen together`, `the fit check of
+a film ignores texts the film never shows together`.
+    **Accepted overlaps** (2026-11-21): an overlap accepted as the design (a title
+    on a backdrop band, a legend over soft glows, an overlay meant to cover a text) is
+    listed in `packages/templates/tools/accepted-overlaps.json`, one entry per template
+    id, text element id and the elements it may cover (`with`), the languages it holds
+    for and one line of reason. `check` drops those elements from that text's collisions
+    in those languages; a collision with any other element, or in another language, is
+    still reported. Templates are never changed only to satisfy the check, and the check
+    gets no heuristic for these cases. Acceptance (`src/translation-fit.test.ts`): `an
+accepted overlap is skipped and an unlisted one still fails`, `accepted overlaps name
+existing templates and elements`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
     Every auto-layout page is checked, including pages whose text stays unchanged

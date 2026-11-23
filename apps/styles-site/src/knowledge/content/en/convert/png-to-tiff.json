@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PNG to TIFF",
     "text": "Print shops, publishers, fax and document archives often ask for TIFF, a lossless format that their tools have read for decades. Converting from PNG keeps every pixel, so nothing is lost on the way.",
-    "src": [
-      "general: TIFF use in print, publishing and archiving, TIFF 6.0 specification"
-    ]
+    "src": ["general: TIFF use in print, publishing and archiving, TIFF 6.0 specification"]
   },
   "steps": [
     {
@@ -23,42 +21,43 @@
     },
     {
       "title": "Save as TIFF",
-      "text": "Choose File › Save As…, pick **TIFF Image (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time.",
+      "text": "Choose File › Save As…, pick **TIFF Image (.tif)** under **Save as type**, then choose **None**, **LZW** or **Deflate** under **Compression** in the **TIFF options** card. Press **OK** and choose where to save it. The TIFF module loads the first time.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_tiff",
-        "docs/spec/image-editor.md › Formats (loaded on use)"
+        "docs/spec/image-editor.md › Formats (loaded on use)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "packages/image-editor/src/locales/en.ts compression compressionNone"
       ]
     }
   ],
   "kept": [
     {
-      "text": "Every pixel exactly: the TIFF is uncompressed and lossless.",
+      "text": "Every pixel exactly: the TIFF is lossless with or without compression.",
       "src": [
         "docs/spec/image-editor.md › Formats (TIFF uncompressed RGBA)",
         "packages/image-editor/src/formats/tiff.ts encodeTiff",
-        "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels"
+        "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression"
       ]
     },
     {
       "text": "Transparency, stored as an alpha channel.",
-      "src": [
-        "packages/image-editor/src/formats/tiff.ts encodeTiff (RGBA)"
-      ]
+      "src": ["packages/image-editor/src/formats/tiff.ts encodeTiff (RGBA)"]
     }
   ],
   "changes": [
     {
-      "text": "The TIFF is uncompressed, at 4 bytes a pixel, so it is much larger than the PNG. A 3000 × 2000 image becomes about 24 MB.",
+      "text": "With **Compression** left at None, the TIFF takes 4 bytes a pixel, so a 3000 × 2000 image becomes about 24 MB. LZW and Deflate make it smaller and lose nothing.",
       "src": [
-        "packages/image-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)"
+        "packages/image-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "packages/image-editor/tests/save-options.test.ts a compressed TIFF reads back identical and is smaller"
       ]
     },
     {
       "text": "The file is written with 8 bits per channel; a 16-bit PNG is reduced to 8.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (getImageData)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (getImageData)"]
     },
     {
       "text": "Layers are flattened into one image. Use PSD to keep them.",

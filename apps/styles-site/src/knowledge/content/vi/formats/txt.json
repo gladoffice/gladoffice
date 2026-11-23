@@ -43,7 +43,7 @@
           "text": "Tệp đọc bằng bảng mã cũ hoặc UTF-16 không có dấu thứ tự byte sẽ được lưu thành UTF-8, trừ khi bạn chọn bảng mã gốc trong Lưu với bảng mã. Tệp UTF-8 và UTF-16 có dấu thứ tự byte giữ nguyên bảng mã; tệp chưa sửa được lưu lại nguyên từng byte."
         },
         {
-          "text": "Cung cấp Tìm và thay thế, Ngắt dòng, Kiểm tra chính tả và Tệp › In."
+          "text": "Có Tìm và thay thế, Tự ngắt dòng, Kiểm tra chính tả (mặc định tắt) và Tệp › In… để in văn bản."
         },
         {
           "text": "Tài liệu văn bản mới có tên `Untitled.txt`. Khi dòng đầu là tiêu đề Markdown, tệp được đặt tên theo tiêu đề và trở thành tệp `.md`."

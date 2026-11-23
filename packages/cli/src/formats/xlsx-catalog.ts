@@ -28,6 +28,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'sort_range',
     'convert_to_values',
     'remove_duplicates',
+    'text_to_columns',
   ],
   format: [
     'format_range',
@@ -43,6 +44,8 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'set_col_width',
     'set_rows_hidden',
     'set_cols_hidden',
+    'group_rows',
+    'group_cols',
     'set_freeze',
     'set_filter',
     'set_filter_criteria',
@@ -59,6 +62,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'delete_defined_name',
     'add_table',
     'add_pivot',
+    'subtotal',
   ],
   visuals: ['add_chart', 'edit_chart', 'add_image', 'add_shape', 'add_sparkline'],
   structure: [
@@ -93,7 +97,7 @@ const NOTES: Record<string, string> = {
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
   apply_cell_style: 'a Cell Styles gallery style, as format_range patches',
   add_conditional_format:
-    'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}',
+    'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
   clear_conditional_formats:
     'removes every rule of the sheet; later add_conditional_format ops in the batch rebuild from scratch',
   set_data_validation:
@@ -119,12 +123,18 @@ const NOTES: Record<string, string> = {
   add_chart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   edit_chart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
   sort_range:
     'hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
   remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
+  text_to_columns:
+    'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
+  subtotal:
+    'range starts with its header row; inserts a "<value> Total" row after each group and a Grand Total row, so later ops address the shifted grid',
+  group_rows:
+    'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
   copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }

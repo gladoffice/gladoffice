@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Komentarze',
+  settingsCommentName: 'Nazwa wyświetlana przy komentarzach',
+  settingsMotion: 'Animacje',
+  settingsMotion_system: 'Zgodnie z ustawieniami systemu',
+  settingsMotion_full: 'Pełne animacje',
+  settingsMotion_reduced: 'Ograniczone animacje',
+  settingsMotion_off: 'Bez animacji',
+  settingsLinks: 'Linki',
+  settingsMiddleClick: 'Otwieraj linki w nowej karcie po kliknięciu środkowym przyciskiem myszy',
+  settingsHome: 'Strona główna',
+  settingsHomeHeading: 'Pokaż nagłówek strony głównej',
+  settingsHomeDescriptions: 'Pokaż opisy na kafelkach strony głównej',
+  settingsRestoreLayout: 'Przywróć domyślny układ strony głównej',
+  settingsLayoutRestored: 'Przywrócono układ strony głównej.',
+  settingsUndo: 'Cofnij',
+  settingsBackup: 'Utwórz kopię zapasową',
+  settingsExport: 'Eksportuj ustawienia',
+  settingsExportDocuments: 'Uwzględnij też dokumenty zapisane w tej przeglądarce',
+  settingsExportSize: 'około {size}',
+  settingsExportKeys: 'Klucze dostawców AI nigdy nie są eksportowane.',
+  settingsImport: 'Importuj ustawienia…',
+  settingsImportInvalid: 'To nie jest plik ustawień GladOffice.',
+  settingsImportWarning: 'Bieżące ustawienia w zaznaczonych kategoriach zostaną zastąpione.',
+  settingsImportApply: 'Importuj',
+  settingsImportDocuments: 'Dokumenty zapisane w pliku: {n}',
+  settingsImported: 'Zaimportowano ustawienia.',
+  settingsImportedDocuments:
+    'Zaimportowano ustawienia. Dokumenty znajdziesz na liście ostatnich plików. Przy następnym uruchomieniu GladOffice pojawi się opcja skorzystania z kopii odzyskiwania.',
+  settingsCategory_settings: 'Ustawienia w tym oknie',
+  settingsCategory_home: 'Układ strony głównej',
+  settingsCategory_appearance: 'Motyw i język',
+  settingsCategory_ocr: 'Język rozpoznawania tekstu',
+  settingsCategory_editors: 'Ustawienia edytorów',
+  settingsCategory_ai: 'Ustawienia asystenta AI',
+  settingsCategory_offline: 'Praca offline i domyślny edytor dla każdego formatu',
+  settingsCategory_updates: 'Aktualizacje',
+} satisfies Record<keyof typeof en, string>

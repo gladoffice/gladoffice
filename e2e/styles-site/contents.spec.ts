@@ -70,11 +70,14 @@ test('on a phone the contents button sits between the menu and the language butt
   const bar = page.locator('header.shell-bar')
   const button = bar.getByRole('button', { name: 'On this page' })
   await expect(button).toBeVisible()
-  const menu = (await bar.locator('.site-navigation-button').boundingBox())!
+  // on a phone the site links' menu and the language menu are in the bar's one Menu, at
+  // the bar's end after the contents button (shell.md, Header › Narrow bar)
+  await expect(bar.locator('.site-navigation-button, #language-button')).toHaveCount(2)
+  for (const hidden of await bar.locator('.site-navigation-button, #language-button').all())
+    await expect(hidden).toBeHidden()
   const own = (await button.boundingBox())!
-  const language = (await bar.locator('#language-button').boundingBox())!
-  expect(menu.x + menu.width).toBeLessThanOrEqual(own.x)
-  expect(own.x + own.width).toBeLessThanOrEqual(language.x)
+  const menu = (await bar.locator('#bar-menu-button').boundingBox())!
+  expect(own.x + own.width).toBeLessThanOrEqual(menu.x)
   expect(await button.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
   const toc = page.locator('#toc')
   await expect(toc).toBeHidden()
@@ -107,30 +110,39 @@ test('on a phone the contents button sits between the menu and the language butt
   await expect(page.locator('.toc-button, #toc')).toHaveCount(0)
 })
 
-test("About and the theme switch are in the site links' menu on a phone and in the bar on a wide screen", async ({
+test("the bar's icons are in the Menu on a phone and in the bar on a wide screen", async ({
   page,
 }) => {
   await quiet(page)
   const bar = page.locator('header.shell-bar')
+  const icons = ['#language-button', '#theme-button', '#download-button', '#github-link']
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/styles/gouache-flat')
-  await expect(bar.locator('#about-button')).toBeVisible()
-  await expect(bar.locator('#theme-button')).toBeVisible()
-  // About, the theme switch and, below 640 px, GitHub (docs/spec/shell.md, Header)
-  await expect(bar.locator('.site-nav-tool')).toHaveCount(3)
-  for (const tool of await bar.locator('.site-nav-tool').all()) await expect(tool).toBeHidden()
+  for (const icon of icons) await expect(bar.locator(icon), icon).toBeVisible()
+  await expect(bar.locator('#bar-menu-button')).toBeHidden()
+  await expect(bar.locator('#about-button, #info-button, .site-nav-tool')).toHaveCount(0)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/styles/zh/gouache-flat')
-  await expect(bar.locator('#about-button')).toBeHidden()
-  await expect(bar.locator('#theme-button')).toBeHidden()
-  await bar.locator('.site-navigation-button').click()
-  const about = bar.locator('.site-nav').getByRole('link', { name: '关于GladOffice' })
-  const theme = bar.locator('.site-nav [data-theme-item]')
-  await expect(about).toBeVisible()
-  await expect(about.locator('[data-icon="info"]')).toBeVisible()
-  await expect(theme).toBeVisible()
-  for (const item of [about, theme]) {
+  for (const icon of [...icons, '.site-navigation-button'])
+    await expect(bar.locator(icon), icon).toBeHidden()
+  // the style page's own tools stay in the bar
+  await expect(bar.locator('.toc-button')).toBeVisible()
+  await bar.locator('#bar-menu-button').click()
+  const list = bar.locator('#bar-menu-list')
+  await expect(list).toBeVisible()
+  // the site links first, Styles current, then the bar's icons
+  await expect(list.locator('a.bar-menu-page')).toHaveCount(6)
+  await expect(list.locator('a.bar-menu-page[aria-current="page"]')).toHaveAttribute(
+    'href',
+    '/styles/zh/',
+  )
+  const theme = list.locator('[data-theme-item]')
+  const github = list.locator('[data-github]')
+  await expect(list.locator('[data-bar-item]:visible')).toHaveCount(10)
+  await expect(list.locator('[data-bar-item]:visible').last()).toHaveAttribute('data-github', '')
+  await expect(list.locator('a[data-bar-item][href="/#/install"]')).toBeVisible()
+  for (const item of [theme, github]) {
     const box = (await item.boundingBox())!
     expect(box.height).toBeGreaterThanOrEqual(44)
     expect(await item.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
@@ -139,20 +151,20 @@ test("About and the theme switch are in the site links' menu on a phone and in t
   const before = await html.getAttribute('data-theme')
   const after = before === 'dark' ? 'light' : 'dark'
   await expect(theme).toHaveAccessibleName(before === 'dark' ? '切换到浅色主题' : '切换到深色主题')
-  await theme.click()
-  await expect(html).toHaveAttribute('data-theme', after)
-  await expect(theme).toHaveAccessibleName(after === 'dark' ? '切换到浅色主题' : '切换到深色主题')
-  await expect(theme.locator(`[data-icon="${after === 'dark' ? 'sun' : 'moon'}"]`)).toBeVisible()
-  // About opens the About dialog in place
-  await about.click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#about-dialog')).toBeHidden()
-  // the menu's arrow keys reach them; GitHub is the last item below 640 px
-  // (docs/spec/shell.md, Header)
-  await bar.locator('.site-navigation-button').focus()
+  // the Menu's arrow keys reach every row; GitHub is the last (docs/spec/shell.md, Header)
+  await bar.locator('#bar-menu-button').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(list.locator('a.bar-menu-page').first()).toBeFocused()
   await page.keyboard.press('End')
-  await expect(bar.locator('.site-nav [data-github]')).toBeFocused()
+  await expect(github).toBeFocused()
+  await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
   await expect(theme).toBeFocused()
+  // the theme row switches the theme and closes the Menu
+  await theme.click()
+  await expect(html).toHaveAttribute('data-theme', after)
+  await expect(list).toBeHidden()
+  await bar.locator('#bar-menu-button').click()
+  await expect(theme).toHaveAccessibleName(after === 'dark' ? '切换到浅色主题' : '切换到深色主题')
+  await expect(theme.locator(`[data-icon="${after === 'dark' ? 'sun' : 'moon'}"]`)).toBeVisible()
 })

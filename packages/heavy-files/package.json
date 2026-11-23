@@ -7,13 +7,15 @@
   "description": "Heavy files on use: a content-named folder of pieces (gzip when the host would not compress them) with its files.json, the worker-side download with progress and Cancel, and the one onnxruntime-web runtime shared by Remove Background and speech",
   "exports": {
     ".": "./src/download.ts",
-    "./ort": "./src/ort.ts"
+    "./ort": "./src/ort.ts",
+    "./in-app": "./src/in-app.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/platform": "*",
     "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {

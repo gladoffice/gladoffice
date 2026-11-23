@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.xml`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Media type",
       "value": "`application/xml`",
-      "src": [
-        "general: RFC 7303, XML Media Types"
-      ]
+      "src": ["general: RFC 7303, XML Media Types"]
     },
     {
       "label": "Made by",
       "value": "W3C, XML 1.0 published in 1998",
-      "src": [
-        "general: Extensible Markup Language (XML) 1.0, W3C Recommendation"
-      ]
+      "src": ["general: Extensible Markup Language (XML) 1.0, W3C Recommendation"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text with tags",
-      "src": [
-        "general: XML 1.0, W3C"
-      ]
+      "src": ["general: XML 1.0, W3C"]
     },
     {
       "label": "Standard",
       "value": "XML 1.0 (W3C)",
-      "src": [
-        "general: XML 1.0 Fifth Edition, W3C"
-      ]
+      "src": ["general: XML 1.0 Fifth Edition, W3C"]
     }
   ],
   "sections": [
@@ -57,10 +47,7 @@
       "list": [
         {
           "text": "Highlights tags, attributes and comments, and closes brackets as you type.",
-          "src": [
-            "apps/code/src/languages.ts xml",
-            "apps/code/src/CodeEditor.svelte closeBrackets"
-          ]
+          "src": ["apps/code/src/languages.ts xml", "apps/code/src/CodeEditor.svelte closeBrackets"]
         },
         {
           "text": "File › Save As… converts the file to JSON or YAML. Each element becomes an object, attributes become `@name` keys, text becomes `#text`, and repeated elements become a list. An element with only text becomes a string.",
@@ -91,64 +78,40 @@
     {
       "app": "text",
       "text": "Opens and saves it with highlighting.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "docs/spec/conversions.md §5"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §5"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Attributes",
-      "Comments",
-      "Common use"
-    ],
+    "columns": ["Format", "Attributes", "Comments", "Common use"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Yes",
-          "Yes",
-          "Documents, feeds, enterprise data"
-        ]
+        "cells": ["Yes", "Yes", "Documents, feeds, enterprise data"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "No",
-          "No",
-          "Web APIs and app data"
-        ]
+        "cells": ["No", "No", "Web APIs and app data"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "No",
-          "Yes",
-          "Configuration files"
-        ]
+        "cells": ["No", "Yes", "Configuration files"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Yes",
-          "Yes",
-          "Web pages, with a fixed set of tags"
-        ]
+        "cells": ["Yes", "Yes", "Web pages, with a fixed set of tags"]
       }
     ],
-    "src": [
-      "general: XML 1.0 (W3C); RFC 8259; YAML 1.2 specification; WHATWG HTML Living Standard"
-    ]
+    "src": ["general: XML 1.0 (W3C); RFC 8259; YAML 1.2 specification; WHATWG HTML Living Standard"]
   },
   "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Can I open an SVG or MusicXML file here?",
-      "a": "SVG opens in Code & Text with an image preview. A `.musicxml` score opens in the [Music & Scores app](apps/music) instead.",
+      "a": "An `.svg` drawing opens in the [SVG Vector app](apps/svg); File › Open with › Code & Text shows its XML source beside a picture preview. A `.musicxml` score opens in the [Music & Scores app](apps/music).",
       "src": [
-        "apps/web/src/file-kind.ts editors code, music",
+        "apps/web/src/shell-registry.ts openWithChoices svg",
+        "packages/platform/src/features.ts FEATURE_SVG",
+        "apps/web/src/shell-registry.ts kindRegistry music",
         "apps/code/src/preview.ts previewKindFor svg"
       ]
     }

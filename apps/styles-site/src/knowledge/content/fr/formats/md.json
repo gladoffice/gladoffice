@@ -50,10 +50,10 @@
           "text": "Dessine les blocs ` ```mermaid ` comme diagrammes et ` ```wavedrom ` comme chronogrammes. Un bloc impossible à analyser affiche son erreur au-dessus de sa source."
         },
         {
-          "text": "**Plan** liste les titres et permet de les atteindre. Un nouveau fichier dont la première ligne est un titre reçoit ce nom, sous la forme `<heading>.md`."
+          "text": "Le menu **Plan** liste les titres et permet d’accéder à celui que vous choisissez. Un nouveau fichier dont la première ligne est un titre prend ce titre comme nom, sous la forme `<heading>.md`."
         },
         {
-          "text": "Exporte en Word (Fichier › Exporter au format Word…) et EPUB (Fichier › Exporter au format EPUB…), et imprime la page rendue via Fichier › Imprimer…."
+          "text": "Exporte en Word (Fichier › Exporter en Word…) et en EPUB (Fichier › Exporter en EPUB…). Fichier › Imprimer… (Ctrl+P) imprime le rendu de la page et non son code source."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "L’ouvre par défaut : source colorée, aperçu en direct avec formules et diagrammes, et export en Word, EPUB et PDF."
+      "text": "L’ouvre par défaut avec coloration du code source, aperçu en direct des formules et des diagrammes, et exportation en Word et EPUB."
     },
     {
       "app": "doc",
-      "text": "Via Fichier › Ouvrir avec › Document : modifie le fichier comme document mis en forme et le réenregistre en Markdown."
+      "text": "Avec Fichier › Ouvrir avec › Document ou **Modifier comme document** dans la barre au-dessus du code source, modifiez le fichier comme un document mis en forme et réenregistrez-le en Markdown. Vous pouvez aussi exporter la page mise en forme en PDF."
     }
   ],
   "compare": {

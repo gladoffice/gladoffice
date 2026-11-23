@@ -192,28 +192,29 @@ and sharing data of Search engines, below.
   the app's own `TopBar.svelte` with the props the static About and Privacy pages give it
   (shell.md, Top bar; site-pages.md): the GladOffice logo (here merged with the style site's
   section, below), the site links, the
-  language menu, the theme switch, the About icon and the GitHub icon, identical in look and
+  language menu, the theme switch, the Download & storage icon and the GitHub icon (no
+  Information menu: shell.md, Header), identical in look and
   behaviour to `/zh/about`. It is rendered at build time by the static pages' own renderer
   (`siteChrome`, `apps/web/config/site-pages.ts`, run by `scripts/data.ts` into
-  `.cache/chrome.json`), with the app's `AboutDialog.svelte` rendered closed in the page
-  language, and the static pages' own inline scripts: the theme script (the reveal from the
+  `.cache/chrome.json`), and the static pages' own inline scripts: the theme script (the reveal from the
   toggle, the choice in `localStorage['gladoffice-theme']`, shared with the app and its
-  static pages on this origin), the language menu and the About dialog, which the About icon
-  opens in place on a plain click. Its CSS is the app's `tokens.css`, `topbar.css`,
+  static pages on this origin) and the language menu. The Download & storage icon is a link
+  to the app's `/#/install` (shell.md, Install › Address). Its CSS is the app's `tokens.css`, `topbar.css`,
   `dialog.css` and the static pages' `site/chrome.css` and `packages/ui/src/wordmark.css` (the brand
   wordmark in Open GladOffice, shell.md, Brand wordmark: its two font files are hashed
   assets under `_astro/` with a preload in the head, from the site's own origin).
-  - _Site links:_ About, Privacy, Licenses (the short label, owner decision 2026-10-31; the
-    page itself keeps its title Licences & credits), **Styles** (`aria-current="page"` on
-    every style page), **Knowledge** (the Knowledge site's hub in the page's language,
-    knowledge-site.md) and Open GladOffice (a pill, class `site-nav-open`; shell.md, Top bar),
+  - _Site links:_ **Styles** (`aria-current="page"` on every style page), **Knowledge** (the
+    Knowledge site's hub in the page's language, knowledge-site.md), Licenses (the short
+    label, owner decision 2026-10-31; the page itself keeps its title Licences & credits),
+    Privacy, About (in the order of the app's Information menu, owner decision 2026-11-20)
+    and Open GladOffice (a pill, class `site-nav-open`; shell.md, Top bar),
     as on the static pages, which gain the same Styles and Knowledge links (to `/styles/` and
     `/knowledge` in their language). Paths are absolute (`/about`,
-    `/zh/privacy`; a language without static pages links the English ones, as the About
-    dialog does).
+    `/zh/privacy`; a language without static pages links the English ones, as the app
+    does).
   - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
-  - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
+  - _Labels_ are the app's own strings: the shell's top-bar strings
     (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
     (`apps/web/site`, `navStyles` and `navKnowledge` new); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
@@ -227,7 +228,7 @@ and sharing data of Search engines, below.
     site's `siteName` ("GladOffice Styles", in each language), with no `title` (no version
     tooltip, owner decision, 2026-11-02); `aria-current="page"` on Home and its list pages; one hover background and one
     focus ring around the whole unit. The way back to the main site is Open GladOffice among
-    the site links (and the About dialog). Only the style site passes `section`: the static
+    the site links. Only the style site passes `section`: the static
     pages' logo still links the main site's home. On every style page
     the search box (Search, below) follows it in the bar, from the `search` snippet prop,
     which the renderer leaves as an empty slot (`data-bar-search`) that the page fills with
@@ -240,11 +241,11 @@ and sharing data of Search engines, below.
     again when focus leaves it (Esc leaves it too). This is CSS (`:focus-within`), so it
     works before the island runs and without JavaScript. With the search in the bar the
     site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
-    pages). The language menu and GitHub stay in the bar at every width (shell.md, Top
-    bar; owner decision 2026-11-01); About and the theme switch move into the site links'
-    menu at 650 px and narrower, as icon and text items (shell.md, Top bar; owner decision
-    2026-11-03); on a style page the contents button sits between the site links' menu and
-    the language menu below 1280 px (Style page, Contents); at 470 px and narrower the
+    pages). At 650 px and narrower the site links' menu, the language menu, the theme
+    switch, Download & storage and GitHub are all in the bar's one Menu (shell.md, Header ›
+    Narrow bar; owner decision 2026-11-20), while the search and the contents button stay in
+    the bar; on a style page the contents button sits between the site links' menu and the
+    language menu below 1280 px, and before the Menu on a phone (Style page, Contents); at 470 px and narrower the
     logo shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
     sideways from 320 px (280 px best effort).
   - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
@@ -568,7 +569,7 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       _Video motion guide_ (owner decision, 2026-11-18: every video uses the latest motion
       guide): with Made for Video, the prompt ends with the design guide (or the short rules)
       and then the video motion guide in its tool-neutral form (`VIDEO_MOTION_NEUTRAL`, no
-      GladOffice op names; owner decision 2026-11-18;
+      GladOffice op names, opening with How to make it and holding the recipes too, video.md 6; owner decision 2026-11-18;
       `packages/artboard/src/agent/video-motion-guide.ts`; stylepick.md 8.1, Video) under
       "Video motion guide"; the closing review request moves to the end of the motion guide,
       so it stays the prompt's last sentence. The motion guide is translated like the guide:
@@ -1401,14 +1402,14 @@ contents' in `contents.spec.ts`, Chromium, against the built site served on port
 `/styles/`):
 
 - `the home page opens with the browser, without a hero`
-- `the top bar is the main site's: language menu, theme switch, About in place`
+- `the top bar is the main site's: language menu, theme switch, Download & storage into the app`
 - `the top bar names the style site and holds its search, folding to an icon on a phone`
 - `the brand link goes to the style site's home in the page language`
 - `a style page's top bar wears the style's colours in both schemes`
 - `the template, prompt and similar-styles sections come in order with headings of one size`
 - `the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current`
 - `on a phone the contents button sits between the menu and the language button and opens the list`
-- `About and the theme switch are in the site links' menu on a phone and in the bar on a wide screen`
+- `the bar's icons are in the Menu on a phone and in the bar on a wide screen`
 - `a template card links to its preview and its Use link opens the template`
 - `the prompt can be edited, restored, and shown in another language or for a kind`
 - `the preview bar shows icons with their words as tooltips`

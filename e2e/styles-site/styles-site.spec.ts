@@ -1212,7 +1212,7 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
   await expect(page.locator('section.home-top-page')).toBeVisible()
 })
 
-test("the top bar is the main site's: language menu, theme switch, About in place", async ({
+test("the top bar is the main site's: language menu, theme switch, Download & storage into the app", async ({
   page,
 }) => {
   await guard(page)
@@ -1222,13 +1222,13 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
   const bar = page.locator('header.shell-bar')
   // the site links, Styles current
   const nav = bar.locator('nav.site-nav')
-  // the site links (on a phone About and the theme switch follow them)
+  // the site links in the Information menu's order (on a phone the theme switch follows)
   await expect(nav.locator('a:not(.site-nav-tool)')).toHaveText([
-    zhSite.navAbout,
-    zhSite.navPrivacy,
-    zhSite.navLicenses,
     zhSite.navStyles,
     zhSite.navKnowledge,
+    zhSite.navLicenses,
+    zhSite.navPrivacy,
+    zhSite.navAbout,
     brandText(zhSite.openApp),
   ])
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
@@ -1237,7 +1237,7 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
     'href',
     '/zh/knowledge',
   )
-  await expect(nav.locator('a').first()).toHaveAttribute('href', '/zh/about')
+  await expect(nav.locator('a').nth(4)).toHaveAttribute('href', '/zh/about')
   // the language menu lists the style site's 21 languages, each the same page
   // (docs/spec/styles-site.md, `the site supports all 21 interface languages in menu order`)
   await bar.locator('#language-button').hover()
@@ -1248,12 +1248,10 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
     '/styles/it/woodcut',
   )
   await page.mouse.move(0, 400)
-  // About opens in place
-  await bar.locator('#about-button').click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
-  await expect(page).toHaveURL(/\/styles\/zh\/woodcut$/)
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#about-dialog')).toBeHidden()
+  // Download & storage links the app's Install dialog; no About, no Information (shell.md)
+  await expect(bar.locator('#download-button + #github-link')).toBeVisible()
+  await expect(bar.locator('#download-button')).toHaveAttribute('href', '/#/install')
+  await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
   // the theme switch, stored for the whole origin
   await bar.locator('#theme-button').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -1333,11 +1331,10 @@ test('the top bar names the style site and holds its search, folding to an icon 
     const field = bar.getByRole('combobox', { name: 'Search styles' })
     const folded = (await field.boundingBox())!
     expect(folded.width, `${width}`).toBeLessThanOrEqual(40)
-    for (const control of ['#language-button', '.site-navigation-button', '.toc-button'])
+    // the Menu holds the bar's icons on a phone; the page's own tools stay (shell.md, Header)
+    for (const control of ['#bar-menu-button', '.toc-button'])
       await expect(bar.locator(control), control).toBeVisible()
-    // About, the theme switch and GitHub are in the site links' menu on a phone
-    // (docs/spec/shell.md, Header: GitHub leaves the bar below 640 px)
-    for (const control of ['#theme-button', '#about-button', '#github-link'])
+    for (const control of ['#language-button', '.site-navigation-button', '#theme-button'])
       await expect(bar.locator(control), control).toBeHidden()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1388,10 +1385,10 @@ test("the brand link goes to the style site's home in the page language", async 
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, `${width} ${path}`).toBeLessThanOrEqual(0)
-    // the GitHub link is in the bar from 640 px, in the site links' menu below
-    // (docs/spec/shell.md, Header)
-    if (width >= 640) await expect(page.locator('#github-link'), `${width}`).toBeVisible()
-    else await expect(page.locator('#github-link'), `${width}`).toBeHidden()
+    // the GitHub link is in the bar above 650 px, in the Menu at 650 and narrower
+    // (docs/spec/shell.md, Header › Narrow bar)
+    if (width > 650) await expect(page.locator('#github-link'), `${width}`).toBeVisible()
+    else await expect(page.locator('#bar-menu-button'), `${width}`).toBeVisible()
   }
   expect(foreign).toEqual([])
 })
@@ -1423,7 +1420,7 @@ test("a style page's top bar wears the style's colours in both schemes", async (
       expect(await colour('header.shell-bar .shell-section', 'color'), `${id} ${scheme}`).toBe(
         await variable('--s-text'),
       )
-      expect(await colour('header.shell-bar #about-button', 'color'), `${id} ${scheme}`).toBe(
+      expect(await colour('header.shell-bar #download-button', 'color'), `${id} ${scheme}`).toBe(
         await variable('--s-muted'),
       )
     }

@@ -35,6 +35,9 @@
     },
     {
       "text": "Urutan baris dalam dialog, satu halaman per foto."
+    },
+    {
+      "text": "Orientasi saat foto diambil. Foto yang ditandai memiliki rotasi dalam data EXIF diputar atau dicerminkan agar tampil tegak pada halaman."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya membuat PDF terpisah untuk setiap foto?",
+      "a": "Ya. Konversi massal, yang ditautkan di bawah langkah-langkah, membuat satu PDF per gambar. **Ukuran halaman** awalnya diatur ke **Sesuaikan dengan gambar**, dan **Margin (mm)** berlaku untuk A4 dan Letter."
+    }
   ]
 }

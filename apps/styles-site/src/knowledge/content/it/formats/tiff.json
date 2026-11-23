@@ -56,14 +56,14 @@
       "h2": "Cosa fa l'app Immagine con TIFF",
       "paragraphs": [
         "L'app legge TIFF con il proprio lettore, caricato dal sito GladOffice alla prima apertura, quindi TIFF si apre in ogni browser, compresso o meno. Un multipagina si apre sulla pagina più grande; le altre non vengono aperte. L'editor lavora a 8 bit per canale.",
-        "Salvare in TIFF scrive un'immagine RGBA non compressa con trasparenza. Conserva ogni pixel ma crea file grandi: un'immagine 4000 × 3000 px pesa circa 48 MB. Salva in PNG per un file senza perdita molto più piccolo."
+        "Salvando come TIFF si scrive un’immagine RGBA con trasparenza, senza compressione a meno che tu scelga LZW o Deflate in **Compressione** in Salva con nome. Senza compressione si conserva ogni pixel, ma i file sono grandi: un’immagine di 4000 × 3000 px occupa circa 48 MB. Anche LZW e Deflate sono senza perdita e occupano molto meno spazio."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Apre la pagina più grande di un TIFF in ogni browser e salva TIFF non compresso. Salva TIFF in PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
+      "text": "Apre la pagina più grande di un TIFF in ogni browser e salva TIFF non compresso o con LZW o Deflate. Salva TIFF come PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
     }
   ],
   "compare": {

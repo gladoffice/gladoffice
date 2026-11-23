@@ -3,20 +3,16 @@
   "description": "Open, edit and present PPTX, PPT, ODP and Keynote files in your browser. Speaker notes, presenter view, animations, PDF and video export. No upload.",
   "h1": "Make, edit and present slides in your browser",
   "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, images, video or a web page.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Exports",
-      "text": "PowerPoint (`.pptx`), handouts as a Word file, PDF, PNG, JPG, video (MP4 or WebM), animated GIF, HTML, SVG and `.glad`, from File › Export design",
+      "text": "PowerPoint (`.pptx`), handouts as a Word file, PDF, PNG, JPG, video (MP4 or WebM), animated GIF, APNG or WebP, HTML, a HyperFrames composition, SVG and `.glad`, from File › Export design",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS formats handouts",
-        "packages/artboard/src/components/toolbar/TopBar.svelte extraItems 'Export design'",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats handouts",
+        "packages/artboard/src/components/dialogs/export-formats.ts FORMATS",
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte imageFormat",
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Export design'",
         "docs/spec/conversions.md › 7. Slides and Design"
       ]
     },
@@ -25,14 +21,14 @@
       "text": "A PowerPoint file keeps its own type (`.pptx`, `.pptm` or `.ppsx`); `.ppt` and `.odp` are offered through the office converter",
       "src": [
         "packages/artboard/src/mount.ts saveFormats",
-        "docs/spec/editors.md › Presentation › Save as type"
+        "docs/spec/editors/presentation.md › Save as type"
       ]
     },
     {
       "label": "Older formats",
       "text": "`.ppt`, `.odp` and `.key` open through the office converter, about 35 MB, downloaded the first time you need it",
       "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/editors/presentation.md › .ppt and .odp",
         "docs/spec/architecture.md › Heavy files on use"
       ]
     },
@@ -52,7 +48,7 @@
       "title": "Saves back onto the original file",
       "text": "When you save a `.pptx`, slides and objects you did not change keep their exact bytes. Masters, layouts, theme, charts, SmartArt, media and embedded objects survive the round trip.",
       "src": [
-        "docs/spec/editors.md › Presentation › Saving",
+        "docs/spec/editors/presentation.md › Saving",
         "docs/spec/pptx-mapping.md › Saving onto the original"
       ]
     },
@@ -61,8 +57,8 @@
       "title": "Slide rail and speaker notes",
       "text": "Numbered thumbnails sit on the left; drag them to reorder, duplicate or delete slides. A notes pane under the slide holds your speaker notes, and they are saved with the deck.",
       "src": [
-        "docs/spec/editors.md › Presentation › Slides layout",
-        "docs/spec/editors.md › Presentation › Dragging pages to reorder"
+        "docs/spec/editors/presentation.md › Slides layout",
+        "docs/spec/editors/presentation.md › Dragging pages to reorder"
       ]
     },
     {
@@ -70,7 +66,7 @@
       "title": "Presenter view",
       "text": "Present shows the current and next slide, your notes, the slide number and the elapsed time, while the audience sees the slides in a second window.",
       "src": [
-        "docs/spec/editors.md › Presentation › Slides layout",
+        "docs/spec/editors/presentation.md › Slides layout",
         "packages/artboard/src/i18n/en.ts 'Presenter view'"
       ]
     },
@@ -106,19 +102,21 @@
     {
       "glyph": "layout-template",
       "title": "Slide Master and layouts",
-      "text": "View › Slide Master edits the master and its layouts, and the slides follow. Save as template keeps the deck's look in My templates.",
+      "text": "The **Slide Master** button in the status bar opens the master and its layouts in place of the slides; when you close it, the slides follow. Save as template keeps the deck's look in My templates.",
       "src": [
-        "docs/spec/editors.md › Slide Master view",
+        "docs/spec/editors/design-editing.md › Slide Master view (Slides P2)",
         "docs/spec/editors.md › My templates"
       ]
     },
     {
       "glyph": "film",
       "title": "Video and animated GIF",
-      "text": "Export the deck as an MP4 or WebM video, or an animated GIF, that plays the animations and transitions as the show does.",
+      "text": "Export the deck as an MP4 or WebM video that plays the animations and transitions as the show does, with the deck's sounds, background music and clips on its sound track. An animated GIF, APNG or WebP has the motion without sound.",
       "src": [
-        "docs/spec/editors.md › Video and animated GIF export",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS video gif"
+        "docs/spec/editors/design-animation.md › Video and animated GIF export",
+        "docs/spec/video.md › 4. Sound in the preview and in the export",
+        "packages/artboard/src/components/dialogs/export-formats.ts video gif",
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
       ]
     },
     {
@@ -135,18 +133,20 @@
       "glyph": "printer",
       "title": "Print handouts and notes pages",
       "text": "Print full slides, notes pages, the outline, or handouts with 1, 2, 3, 4, 6 or 9 slides a sheet.",
-      "src": [
-        "docs/spec/editors.md › Print"
-      ]
+      "src": ["docs/spec/editors.md › Print"]
     },
     {
       "glyph": "message-square-text",
-      "title": "Comments and Find and Replace",
-      "text": "Leave comments on slides and find or replace text across the deck.",
+      "title": "Pictures, comments and Find and Replace",
+      "text": "Leave comments on slides and find or replace text across the deck. A picture's toolbar has **Remove background**, whose One-click remove picks out the subject with U²-Net, an AI model running on your device (about 5 MB, fetched once from GladOffice's own site), and **Edit image**, which opens the [Image app](apps/image) over the slide.",
       "src": [
         "docs/spec/editors.md › Comments",
         "docs/spec/editors.md › Find and Replace",
-        "packages/artboard/src/i18n/en.ts Find Replace"
+        "packages/artboard/src/i18n/en.ts Find Replace",
+        "packages/artboard/src/components/toolbar/ImageControls.svelte 'Remove background'",
+        "docs/spec/editors/design-slide-tools.md › Remove Background",
+        "docs/spec/image-editor.md › intro (Edit image)",
+        "docs/spec/architecture.md › Heavy files on use (cutout, ort)"
       ]
     },
     {
@@ -154,7 +154,7 @@
       "title": "Linked pictures stay unloaded",
       "text": "Opening a deck loads nothing from another site, not even pictures or videos it only links to.",
       "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files (an opened presentation requests nothing from another origin)"
+        "docs/spec/editors/presentation.md › Opening PowerPoint files (an opened presentation requests nothing from another origin)"
       ]
     }
   ],
@@ -166,7 +166,7 @@
         "Objects the editor cannot edit yet, such as some charts, SmartArt without a stored drawing and embedded objects, show as their stored image and are kept byte for byte when you save."
       ],
       "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files",
+        "docs/spec/editors/presentation.md › Opening PowerPoint files",
         "docs/spec/pptx-mapping.md › Not yet editable"
       ]
     },
@@ -174,12 +174,14 @@
       "h2": "Saving and exporting",
       "paragraphs": [
         "A new presentation saves as `.glad`, the GladOffice format that keeps everything the editor can do. A presentation you opened from PowerPoint saves as PowerPoint. You can always export the other one: PowerPoint from File › Export design, or **Project file** for `.glad`.",
-        "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write."
+        "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write.",
+        "An MP4 export gets AAC sound where your browser can encode it, and Opus where it cannot."
       ],
       "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files",
+        "docs/spec/editors/presentation.md › Opening PowerPoint files",
         "docs/spec/pptx-mapping.md › Lossy on export",
-        "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"
+        "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'",
+        "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC)"
       ]
     }
   ],
@@ -187,17 +189,7 @@
     {
       "q": "Does the presenter view need two screens?",
       "a": "No, but it is made for them. The audience view opens in its own window, which you drag to the projector and press F there for full screen.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Slides layout (presenter view)"
-      ]
-    },
-    {
-      "q": "Does a video export have sound?",
-      "a": "Not yet. Video export writes the image only, and the notice says so when the deck has clips.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export",
-        "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"
-      ]
+      "src": ["docs/spec/editors/presentation.md › Slides layout (presenter view)"]
     },
     {
       "q": "Can the audience type numbers into a slide?",

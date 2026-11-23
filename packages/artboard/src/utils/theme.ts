@@ -7,6 +7,7 @@ import type {
   TextElement,
   ThemeColorSlot,
 } from '../types'
+import { resolveKind } from '../export/html/kind'
 import { colorKey } from './color'
 import { mapPageColors, mappingFn } from './recolor'
 
@@ -45,8 +46,32 @@ export const THEME_SLOTS: readonly ThemeColorSlot[] = [
   'folHlink',
 ]
 
+export const ACCENT_SLOTS: readonly ThemeColorSlot[] = THEME_SLOTS.filter((s) =>
+  s.startsWith('accent'),
+)
+
 /** the deck's theme, or Office's */
 export const themeOf = (doc: Pick<ArtboardDocument, 'theme'>): DocTheme => doc.theme ?? OFFICE_THEME
+
+/**
+ * The deck theme follows a recolour of the slides (docs/spec/editors.md, Themes): each of
+ * `slots` takes what `fn` makes of its colour, stored opaque, so new slides and the PPTX
+ * theme agree with the slides. A deck without a theme starts from Office's once one of its
+ * colours moves; other kinds without a theme keep none. Fonts stay.
+ */
+export function mapThemeColors(
+  doc: ArtboardDocument,
+  fn: (color: string) => string,
+  slots: readonly ThemeColorSlot[] = THEME_SLOTS,
+): void {
+  if (!doc.theme && resolveKind(doc) !== 'deck') return
+  for (const slot of slots) {
+    const now = themeOf(doc).colors[slot]
+    const next = colorKey(fn(now))
+    if (next && next !== colorKey(now))
+      (doc.theme ??= structuredClone(OFFICE_THEME)).colors[slot] = next
+  }
+}
 
 const colors = (
   dk2: string,
@@ -67,7 +92,7 @@ const colors = (
   folHlink: '#954f72',
 })
 
-/** Design › Themes: a colour scheme and a heading and body font each (self-hosted families) */
+/** the agent's `applyTheme` themes: a colour scheme and a heading and body font each */
 export const THEMES: readonly DocTheme[] = [
   OFFICE_THEME,
   {
@@ -175,9 +200,10 @@ function mapFonts(elements: CanvasElement[], fn: FontFn): void {
 }
 
 /**
- * Apply a theme to the whole deck (docs/spec/editors.md, Themes): colours equal to one of
- * the old theme's slots become the new theme's, text in the old heading or body font (and
- * placeholders by their role) takes the new one, and the deck keeps the new theme.
+ * Apply a theme to the whole deck (the agent's `applyTheme`; docs/spec/editors.md, Themes):
+ * colours equal to one of the old theme's slots become the new theme's, text in the old
+ * heading or body font (and placeholders by their role) takes the new one, and the deck
+ * keeps the new theme.
  */
 export function applyTheme(doc: ArtboardDocument, next: DocTheme): void {
   const old = themeOf(doc)

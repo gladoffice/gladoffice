@@ -106,7 +106,7 @@
   const DISTRIBUTE = 'distribute'
 </script>
 
-<div class="artboard-scroll context-toolbar">
+<div class="artboard-scroll context-toolbar" role="group" aria-label={t('Toolbar')}>
   {#if !first}
     <PageControls />
   {:else if els.some((e) => e.locked)}
@@ -115,6 +115,7 @@
     <div class="unlock">
       <IconBtn
         label={t('Unlock')}
+        data-command="toolbar.context.Unlock"
         active
         onclick={() => editor.updateElements(ids, { locked: false })}
       >
@@ -167,6 +168,7 @@
       <button
         type="button"
         data-ungroup
+        data-command="toolbar.context.Ungroup"
         title={kept
           ? t('A menu or an accordion keeps its group and auto layout')
           : first.autoLayout
@@ -184,6 +186,7 @@
       <button
         type="button"
         title={t('Group elements')}
+        data-command="toolbar.context.Group"
         class={GHOST_BTN}
         onclick={() => editor.groupSelection()}
       >
@@ -205,7 +208,8 @@
         role="presentation"
       >
         <IconBtn
-          label={t('Format Painter (Ctrl+Shift+C)')}
+          label={t('Format Painter (⇧⌘C)')}
+          data-command="toolbar.context.Format Painter"
           active={!!ui.painter}
           onclick={() => {
             if (ui.painter) return void (ui.painter = null)
@@ -218,7 +222,7 @@
       </span>
       {#if editor.copiedStyle}
         <IconBtn
-          label={t('Paste style (Ctrl+Alt+V)')}
+          label={t('Paste style (⌥⌘V)')}
           data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
           onclick={pasteStyleAction}
         >
@@ -254,6 +258,7 @@
             <button
               type="button"
               data-toolbar-layout
+              data-command="toolbar.context.Layout"
               title={t('Auto layout, sizing and breakpoints')}
               class="{GHOST_BTN} {open ? 'open' : ''}"
             >
@@ -285,7 +290,11 @@
             <div class={SECTION}>{single ? t('Align to page') : t('Align')}</div>
             <div class="align-grid">
               {#each ALIGN_BUTTONS as b (b.op)}
-                <IconBtn label={t(b.label)} onclick={() => editor.alignSelection(b.op)}>
+                <IconBtn
+                  label={t(b.label)}
+                  data-command="toolbar.context.{b.label}"
+                  onclick={() => editor.alignSelection(b.op)}
+                >
                   <Icon icon={b.icon} size={15} />
                 </IconBtn>
               {/each}
@@ -319,7 +328,11 @@
             <div class="{SECTION} spaced">{t('Layer order')}</div>
             <div class="order">
               {#each ORDER_BUTTONS as b (b.op)}
-                <IconBtn label={t(b.label)} onclick={() => editor.reorderElements(ids, b.op)}>
+                <IconBtn
+                  label={t(b.label)}
+                  data-command="toolbar.context.{b.label}"
+                  onclick={() => editor.reorderElements(ids, b.op)}
+                >
                   <Icon icon={b.icon} size={15} />
                 </IconBtn>
               {/each}
@@ -374,13 +387,25 @@
 
       <ToolbarDivider />
 
-      <IconBtn label={t('Lock')} onclick={() => editor.updateElements(ids, { locked: true })}>
+      <IconBtn
+        label={t('Lock')}
+        data-command="toolbar.context.Lock"
+        onclick={() => editor.updateElements(ids, { locked: true })}
+      >
         <Icon icon={LockOpen} size={15} />
       </IconBtn>
-      <IconBtn label={t('Duplicate (Ctrl+D)')} onclick={() => editor.duplicateSelection()}>
+      <IconBtn
+        label={t('Duplicate (⌘D)')}
+        data-command="toolbar.context.Duplicate"
+        onclick={() => editor.duplicateSelection()}
+      >
         <Icon icon={Copy} size={15} />
       </IconBtn>
-      <IconBtn label={t('Delete')} onclick={() => deleteWithUndo(ids)}>
+      <IconBtn
+        label={t('Delete')}
+        data-command="toolbar.context.Delete"
+        onclick={() => deleteWithUndo(ids)}
+      >
         <Icon icon={Trash2} size={15} />
       </IconBtn>
     </div>

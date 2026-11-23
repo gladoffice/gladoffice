@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { writeLocalPref } from '@gladoffice/platform/local-pref';
   import { t, lang } from '@/web-svelte/reactive';
   import { normalizeLang } from '@gladoffice/i18n';
   import ImageToolsSignature from '@/web-svelte/ImageToolsSignature.svelte';
@@ -39,13 +40,8 @@
     return `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
   }
 
-  function persist(list: SavedSignature[]): void {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(list.slice(0, 8)));
-    } catch {
-      /* ignore */
-    }
-  }
+  const persist = (list: SavedSignature[]): void =>
+    writeLocalPref(KEY, JSON.stringify(list.slice(0, 8)));
 
   async function dataUrlToImage(dataUrl: string): Promise<ImagePixels> {
     const img = new Image();
@@ -319,13 +315,12 @@
       <div class="typed">
         <label class={field}>
           <span class="pdf-label">{t('quickSign.typeLabel')} </span>
-          <!-- svelte-ignore a11y_autofocus -->
           <input
             class={input}
             bind:value={typed}
             data-testid="quicksign-typed"
             {@attach (element) => element.focus()}
-            autofocus
+            data-autofocus
           />
         </label>
         <div

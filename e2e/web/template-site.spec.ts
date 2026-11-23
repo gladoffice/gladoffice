@@ -125,10 +125,11 @@ test('the template site serves templates and pictures to the main site', async (
     expect(response.headers()['cross-origin-resource-policy']).toBe('cross-origin')
   }
   const csp = (await request.get('/')).headers()['content-security-policy']
-  // with a picture site the template site holds no picture, and shows none
+  // with a picture site the template site holds no template picture; it stays an image source
+  // for the model library's and the SVG samples' thumbnails (config/asset-sites.ts)
   if (pictureSite) {
     expect((await request.get(new URL(`img/${firstPicture}`, site).href)).status()).toBe(404)
-    expect(csp).not.toContain(new URL(site!).origin)
+    expect(csp).toContain(`img-src 'self' data: blob: ${new URL(site!).origin}`)
   } else expect(csp).toContain(`img-src 'self' data: blob: ${new URL(site!).origin}`)
 })
 

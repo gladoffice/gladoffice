@@ -11,13 +11,20 @@ import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
-export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
+export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
+import type { Grainy } from './textures/grain'
+export type { Grain } from './textures/grain'
+import type { SiteDoc } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
-import type { AudioClip, Captions } from './types-video'
+import type { AudioClip, Captions, MusicTrim } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
-export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
+export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
+import type { LightFieldElement } from './types-lightfield'
+export type * from './types-lightfield'
+import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
+export * from './types-image'
 
 export type Fill = string | GradientFill
 
@@ -44,7 +51,10 @@ export interface PatternFill {
 /** a page's background picture (Format Background) */
 export interface BackgroundImage {
   src: string
-  mode: 'stretch' | 'tile'
+  /** fill: scaled proportionally from the centre to cover the box, the overflow cropped
+   * (the default for a new background picture); stretch: to the box, not proportionally;
+   * tile: repeated (docs/spec/editors/design-slides-more.md, Format Background) */
+  mode: 'fill' | 'stretch' | 'tile'
   /** tile: one tile's size in page px (default: the picture's own size) */
   tile?: { width: number; height: number }
   /** 0 (opaque) to 1 */
@@ -94,7 +104,7 @@ export interface ColorRamp {
   colors: string[]
 }
 
-/** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3) */
+/** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3); text takes the glow */
 export interface Effects {
   /** a coloured halo `size` px wide around the element */
   glow?: { color: string; size: number }
@@ -232,6 +242,8 @@ export type AnimationEffect =
   | 'text-pop'
   /** one text showing several words in turn (docs/spec/motion.md, 9.35) */
   | 'word-swap'
+  /** an AI answer streaming in: uneven bursts, a blur-in each, a head dot (motion.md, 9.37) */
+  | 'text-stream'
   | 'track-in'
   | 'odometer'
   | 'flip-board'
@@ -257,6 +269,8 @@ export type AnimationEffect =
   | 'chart-grow'
   | 'progress-fill'
   | 'bar-race'
+  /** a pointer tour on a chart's parts (docs/spec/motion/build-batches.md, Chart focus) */
+  | 'chart-focus'
   | 'card-flip'
   | 'confetti'
   | 'fall-loop'
@@ -308,6 +322,8 @@ export type AnimationEffect =
   | 'turntable-3d'
   | 'axis-morph'
   | 'axis-lens'
+  /** Living Photo's clock on a picture (docs/spec/living-photo.md, 2) */
+  | 'living-photo'
   /** the signature effects (docs/spec/motion.md, 9.17) */
   | 'stitch'
   | 'weave'
@@ -362,10 +378,8 @@ export interface ElementAnimation {
   params?: Record<string, number | string | boolean>
   /** a named easing (EASING_IDS), steps(n) or cubic-bezier(…), not the effect's own */
   easing?: EasingId
-  /**
-   * the id of an element on the same page whose effect this one follows in time: it
-   * starts with it, or when a route-draw's head reaches this element (docs/spec/motion.md, 9.7)
-   */
+  /** the id of an element on the same page whose effect this one follows in time: it starts
+   * with it, or when a route-draw's head reaches this element (docs/spec/motion.md, 9.7) */
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
@@ -831,7 +845,7 @@ export interface TextParagraph extends ParagraphProps {
   runs: TextRun[]
 }
 
-export interface TextElement extends ElementBase {
+export interface TextElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'text'
   /** a calculated result: its text is the formula's value, never typed */
   calc?: TextCalc
@@ -998,34 +1012,7 @@ export interface MasterPage {
   page: Page
 }
 
-export interface ImageFilters {
-  brightness: number // 100 = neutral
-  contrast: number // 100
-  saturate: number // 100
-  blur: number // px, 0
-  grayscale: number // 0..100
-  sepia: number // 0..100
-  hueRotate: number // deg, 0
-}
-
-export const NEUTRAL_FILTERS: ImageFilters = {
-  brightness: 100,
-  contrast: 100,
-  saturate: 100,
-  blur: 0,
-  grayscale: 0,
-  sepia: 0,
-  hueRotate: 0,
-}
-
-/** PowerPoint picture colour effects; colours are resolved #RRGGBB or #RRGGBBAA. */
-export type ImageRecolor =
-  | { kind: 'grayscale' }
-  | { kind: 'duotone'; colors: [string, string] }
-  | { kind: 'biLevel'; threshold: number }
-  | { kind: 'clrChange'; from: string; to: string; useA: boolean }
-
-export interface ImageElement extends ElementBase, Effects, AssetProvenance {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance, LivingImage, Grainy {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -1153,14 +1140,6 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
   /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
   swatch?: SwatchRefs
-}
-
-/** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
-export interface ImageZoom {
-  kind: 'slide' | 'section'
-  section?: string
-  /** Return to Zoom: back to the zoom's slide after the target */
-  return?: boolean
 }
 
 /** a custom slide show: its slides as page ids, in play order */
@@ -1465,15 +1444,6 @@ export interface MediaClip {
   fadeOut?: number
 }
 
-/** background music's trim and fades over the piece's whole `length`, in seconds */
-export interface MusicTrim {
-  start: number
-  end: number
-  fadeIn: number
-  fadeOut: number
-  length: number
-}
-
 /**
  * content from another site, from the embed code the site gives (docs/spec/editors.md,
  * Embeds): an iframe, or a script snippet run in a frame of its own. The editor never
@@ -1533,6 +1503,7 @@ export interface Model3dElement extends ElementBase {
 
 export type CanvasElement =
   | MediaElement
+  | LightFieldElement
   | EmbedElement
   | FormControlElement
   | TextElement
@@ -1546,7 +1517,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page {
+export interface Page extends Grainy {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1623,7 +1594,7 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument {
+export interface ArtboardDocument extends SiteDoc {
   /** schema version of the .glad file */
   schema: 3
   id: string
@@ -1669,10 +1640,8 @@ export interface ArtboardDocument {
   film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
-  /**
-   * both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent: worked
-   * out from the document's own colours when needed
-   */
+  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
+   * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
   createdAt: number
   updatedAt: number

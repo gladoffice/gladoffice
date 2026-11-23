@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import type { ArtboardDocument } from '../types'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -9,7 +11,6 @@ type EditorDialog =
   | 'export'
   | 'print'
   | 'resize'
-  | 'commands'
   | 'shortcuts'
   | 'bulk'
   | 'footer'
@@ -20,6 +21,7 @@ type EditorDialog =
   | 'remove-background'
   | 'background-music'
   | 'edit-picture'
+  | 'site-settings'
   | null
 
 /** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */
@@ -29,22 +31,13 @@ export interface ExportPreset {
   resolution?: '360' | '480' | '720' | '1080' | 'page'
   fps?: 10 | 15 | 30 | 60
   sound?: boolean
+  /** the GIF's settings when the user picks GIF (one living picture: living-photo.md, 5) */
+  gif?: { resolution: '360' | '480' | '720'; fps: 10 | 15 }
 }
 
 const PAGES_KEY = 'artboard:pages-collapsed'
 /** a video's pages bar, folded unless shown (docs/spec/video.md, 2) */
 const SCENES_KEY = 'artboard:scenes-collapsed'
-/** a deck's slide rail, folded on its own: open by default whatever the window's height */
-const RAIL_KEY = 'artboard:rail-collapsed'
-
-function readRailCollapsed(): boolean {
-  try {
-    return localStorage.getItem(RAIL_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 function readPagesCollapsed(): boolean {
   try {
     const v = localStorage.getItem(PAGES_KEY)
@@ -56,13 +49,7 @@ function readPagesCollapsed(): boolean {
   }
 }
 
-function readScenesCollapsed(): boolean {
-  try {
-    return localStorage.getItem(SCENES_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
+const readScenesCollapsed = (): boolean => readLocalPref(SCENES_KEY) !== '0'
 
 class UiState {
   dialog = $state<EditorDialog>(null)
@@ -98,8 +85,15 @@ class UiState {
   pen = $state<Pen | 'eraser' | null>(null)
   /** the Export dialog's settings the AI asked for, taken when the dialog opens */
   exportPreset = $state.raw<ExportPreset | null>(null)
+  /**
+   * a document of its own the Export dialog exports while it is open, in place of the open
+   * one (one living picture: docs/spec/living-photo.md, 5); cleared when the dialog closes
+   */
+  exportDoc = $state.raw<ArtboardDocument | null>(null)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
+  /** the picture the Living Photo panel edits (docs/spec/living-photo.md, 4.2) */
+  living = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
   /** a video's pages bar: the scene strip is its scene list, so it starts folded */
@@ -108,7 +102,11 @@ class UiState {
   pagesFolded(video: boolean): boolean {
     return video ? this.scenesCollapsed : this.pagesCollapsed
   }
-  railCollapsed = $state(readRailCollapsed())
+  /**
+   * a deck's slides folded away (its rail, or its strip on a phone): for the open deck only,
+   * shown again whenever a deck opens (docs/spec/editors/presentation.md, Slides layout)
+   */
+  railCollapsed = $state(false)
   /** the resizable panes' sizes (each Splitter reads and keeps its own per document kind) */
   railWidth = $state(RAIL.default)
   panelWidth = $state(SIDE_PANEL.default)
@@ -160,7 +158,9 @@ class UiState {
     this.drawShape = null
     this.pen = null
     this.chartData = null
+    this.living = null
     this.exportPreset = null
+    this.exportDoc = null
   }
 
   /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */
@@ -173,27 +173,15 @@ class UiState {
     const folded = !this.pagesFolded(video)
     if (video) this.scenesCollapsed = folded
     else this.pagesCollapsed = folded
-    try {
-      localStorage.setItem(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
-    } catch {
-      /* private mode */
-    }
+    writeLocalPref(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
   }
   /**
-   * The status bar's pages button and the palette's "Show or hide the page strip": a deck on
-   * a wide window folds its slide rail (`railed`), anything else its pages bar
+   * The status bar's pages button and the palette's "Show or hide the page strip": a deck
+   * folds its slides (rail or phone strip), anything else its remembered pages bar
    */
-  toggleStrip(railed: boolean, video: boolean) {
-    if (railed) this.toggleRail()
+  toggleStrip(deck: boolean, video: boolean) {
+    if (deck) this.railCollapsed = !this.railCollapsed
     else this.togglePages(video)
-  }
-  toggleRail() {
-    this.railCollapsed = !this.railCollapsed
-    try {
-      localStorage.setItem(RAIL_KEY, this.railCollapsed ? '1' : '0')
-    } catch {
-      /* private mode */
-    }
   }
 }
 

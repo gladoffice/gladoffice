@@ -236,7 +236,7 @@ export default {
   tlPlay: 'Воспроизвести',
   tlPause: 'Пауза',
   tlSpace: 'Пробел',
-  tlWheel: 'Ctrl + колесо',
+  tlWheel: '⌘-колесо',
   tlLoop: 'Повтор',
   tlTime: '{seconds} с · кадр {frame}',
   tlDuration: 'Длительность (с)',

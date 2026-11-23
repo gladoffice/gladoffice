@@ -32,11 +32,12 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -59,22 +60,15 @@
   "changes": [
     {
       "text": "The PNG is usually several times larger than the JPG. Converting does not bring back detail the JPG compression removed.",
-      "src": [
-        "general: lossless PNG of a JPEG photo is larger and cannot restore lost data"
-      ]
+      "src": ["general: lossless PNG of a JPEG photo is larger and cannot restore lost data"]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
-      "src": [
-        "docs/spec/image-editor.md › Document",
-        "packages/image-editor/src/codec.ts decode"
-      ]
+      "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied into the PNG.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [

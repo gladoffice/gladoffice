@@ -1,16 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // The build's heavy files on use (docs/spec/architecture.md, Heavy files on use;
-// @gladoffice/heavy-files): Remove Background's model (cutout/<hash>/), the one onnxruntime-web
+// @gladoffice/heavy-files): Remove Background's and the AI fill's models (cutout/<hash>/), the one onnxruntime-web
 // runtime (ort/<hash>/) and speech's model, voices and G2P data (tts/<hash>/, gzipped; absent
 // when packages/tts/files/ is empty, and then speech reports "not available").
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
-import { MODEL_FILE } from '../../../packages/cutout/src/protocol'
+import { INPAINT_MODEL_FILE, MODEL_FILE } from '../../../packages/cutout/src/protocol'
 import { repoRoot } from './build-env'
+
+/**
+ * the picture editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode),
+ * from the `inpaint` pack (tools/packs, optional until published): a build without it warns
+ * and the AI option stays hidden
+ */
+const inpaintModel = resolve(repoRoot, 'packages/cutout/inpaint', INPAINT_MODEL_FILE)
+export const aiFillShipped = existsSync(inpaintModel)
+if (!aiFillShipped)
+  console.warn(
+    `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the picture editor's AI fill.`,
+  )
 
 export const cutoutFiles = heavyFolder('cutout', () => ({
   [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
+  ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
 }))
 
 export const ortFiles = ortFolder

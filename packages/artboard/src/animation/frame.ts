@@ -88,6 +88,14 @@ export interface MotionFrame {
   // the signature effects (docs/spec/motion.md, 9.17)
   /** a hard black offset shadow, px down and right (stomp) */
   hard?: number
+  // colour keyframes (docs/spec/motion/custom-motion-extras.md, 12.9): sRGB [r, g, b, a],
+  // 0–255 and 0–1, painted on the element's own nodes (Step.paint); no rest (they hold)
+  /** the fill or text colour */
+  fc?: number[]
+  /** the outline or line colour */
+  sc?: number[]
+  /** the gradient fill's stops, four numbers a stop */
+  gc?: number[]
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -101,7 +109,18 @@ type FrameProp = keyof MotionFrame
 const REST: Required<
   Omit<
     MotionFrame,
-    'inset' | 'circle' | 'ellipse' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'
+    | 'inset'
+    | 'circle'
+    | 'ellipse'
+    | 'polygon'
+    | 'shake'
+    | 'plates'
+    | 'spot'
+    | 'pts'
+    | 'skew'
+    | 'fc'
+    | 'sc'
+    | 'gc'
   >
 > & {
   inset: [number, number, number, number]
@@ -212,6 +231,10 @@ const PROPS: FrameProp[] = [
   'ax',
   // the signature effects
   'hard',
+  // colour keyframes
+  'fc',
+  'sc',
+  'gc',
 ]
 
 /** the properties a list of keyframes animates */
@@ -226,11 +249,18 @@ function propsOf(frames: readonly MotionFrame[]): FrameProp[] {
 export function withEnds(frames: readonly MotionKeyframe[]): MotionKeyframe[] {
   const props = propsOf(frames)
   const sorted = [...frames].sort((a, b) => a.o - b.o)
+  const ordered = [...sorted]
   const first = sorted[0]?.o === 0 ? { ...sorted.shift()! } : { o: 0 }
   const last = sorted.at(-1)?.o === 1 ? { ...sorted.pop()! } : { o: 1 }
   for (const p of props) {
-    if (first[p] === undefined) (first as Record<string, unknown>)[p] = REST[p]
-    if (last[p] === undefined) (last as Record<string, unknown>)[p] = REST[p]
+    // a colour has no rest: the nearest keyframe naming it holds (custom-motion-extras.md 12.9)
+    const own = (k: MotionKeyframe | undefined) => k?.[p]
+    const at = (end: 'first' | 'last') =>
+      p in REST
+        ? REST[p as keyof typeof REST]
+        : own((end === 'first' ? ordered : [...ordered].reverse()).find((f) => f[p] !== undefined))
+    if (first[p] === undefined) (first as Record<string, unknown>)[p] = at('first')
+    if (last[p] === undefined) (last as Record<string, unknown>)[p] = at('last')
   }
   return [first, ...sorted, last]
 }
@@ -378,7 +408,9 @@ export function isRest(frame: MotionFrame, tolerance = 1e-6): boolean {
         Math.max(...ys) >= 100 - tolerance
       )
     }
-    const r = REST[p]
+    // a colour is never the element at rest (it has no rest of its own)
+    if (!(p in REST)) return false
+    const r = REST[p as keyof typeof REST]
     return Array.isArray(v)
       ? v.every((n, i) => Math.abs(n - (r as number[])[i]!) <= tolerance)
       : Math.abs((v as number) - (r as number)) <= tolerance

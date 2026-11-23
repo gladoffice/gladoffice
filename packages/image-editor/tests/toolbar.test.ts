@@ -125,7 +125,7 @@ describe('tool rail', () => {
     }
     expect($('[data-pe-swap]')!.title).toBe('Swap colors (X)')
     expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
-    expect($('[data-pe-shortcuts]')!.title).toBe('Keyboard shortcuts (?)')
+    expect($('[data-shortcuts-button]')!.title).toBe('Keyboard shortcuts (?)')
     // the menus show the keys at the end of their rows
     await clickMenu($, 'select')
     expect(root.querySelector('[data-pe-menu="select"]')!.textContent).toContain('Ctrl+Shift+D')
@@ -378,8 +378,14 @@ describe('fit the window', () => {
 
 describe('shortcuts list', () => {
   it('a long row keeps its keys beside the first line of its name', async () => {
-    const { default: dialog } = await import('../src/ShortcutsDialog.svelte?raw')
-    const row = /\.pe-sc-row \{([^}]*)\}/.exec(dialog)![1]!
+    // the shared list (docs/spec/editors.md, Keyboard shortcuts button)
+    const { readFileSync } = await import('node:fs')
+    const { createRequire } = await import('node:module')
+    const dialog = readFileSync(
+      createRequire(import.meta.url).resolve('@gladoffice/ui/svelte/ShortcutsDialog.svelte'),
+      'utf8',
+    )
+    const row = /\.shortcuts-row \{([^}]*)\}/.exec(dialog)![1]!
     expect(row).toMatch(/flex-wrap: nowrap/)
     expect(row).toMatch(/align-items: (flex-start|baseline)/)
   })

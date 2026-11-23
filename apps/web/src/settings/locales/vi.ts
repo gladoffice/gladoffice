@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Nhận xét',
+  settingsCommentName: 'Tên hiển thị trong nhận xét',
+  settingsMotion: 'Hiệu ứng chuyển động',
+  settingsMotion_system: 'Theo hệ thống',
+  settingsMotion_full: 'Đầy đủ hiệu ứng',
+  settingsMotion_reduced: 'Giảm hiệu ứng',
+  settingsMotion_off: 'Không có hiệu ứng',
+  settingsLinks: 'Liên kết',
+  settingsMiddleClick: 'Mở liên kết trong thẻ mới khi bấm nút giữa chuột',
+  settingsHome: 'Trang chủ',
+  settingsHomeHeading: 'Hiện tiêu đề Trang chủ',
+  settingsHomeDescriptions: 'Hiện mô tả trên các thẻ ở Trang chủ',
+  settingsRestoreLayout: 'Khôi phục bố cục mặc định của Trang chủ',
+  settingsLayoutRestored: 'Đã khôi phục bố cục Trang chủ.',
+  settingsUndo: 'Hoàn tác',
+  settingsBackup: 'Sao lưu',
+  settingsExport: 'Xuất cài đặt',
+  settingsExportDocuments: 'Sao lưu cả tài liệu được lưu trong trình duyệt này',
+  settingsExportSize: 'khoảng {size}',
+  settingsExportKeys: 'Khóa của nhà cung cấp AI không bao giờ được xuất.',
+  settingsImport: 'Nhập cài đặt…',
+  settingsImportInvalid: 'Đây không phải là tệp cài đặt GladOffice.',
+  settingsImportWarning: 'Thao tác này thay thế cài đặt hiện tại của các mục đã chọn.',
+  settingsImportApply: 'Nhập',
+  settingsImportDocuments: 'Số tài liệu được lưu trong tệp: {n}',
+  settingsImported: 'Đã nhập cài đặt.',
+  settingsImportedDocuments:
+    'Đã nhập cài đặt. Tài liệu nằm trong mục Tệp gần đây. GladOffice sẽ đề xuất các bản sao khôi phục khi mở lần tới.',
+  settingsCategory_settings: 'Cài đặt trong hộp thoại này',
+  settingsCategory_home: 'Bố cục Trang chủ',
+  settingsCategory_appearance: 'Giao diện và ngôn ngữ',
+  settingsCategory_ocr: 'Ngôn ngữ nhận dạng văn bản',
+  settingsCategory_editors: 'Tùy chọn trình chỉnh sửa',
+  settingsCategory_ai: 'Tùy chọn trợ lý AI',
+  settingsCategory_offline: 'Dùng ngoại tuyến và chọn trình chỉnh sửa cho từng định dạng',
+  settingsCategory_updates: 'Cập nhật',
+} satisfies Record<keyof typeof en, string>

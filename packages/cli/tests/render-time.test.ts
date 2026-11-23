@@ -89,4 +89,48 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
     expect(centre).toBeLessThan(145)
     expect(at(1, 1)).toBeLessThan(centre - 40)
   }, 180_000)
+
+  it('render --time draws a light field at its clock, as the export does', async () => {
+    // a ribbon growing from a point (docs/spec/video.md, 14): its light at 0.1 s and at 1.5 s
+    const file = video('', step('fade'))
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as ArtboardDocument
+    const scene = doc.pages[0]!
+    scene.background = '#000000'
+    scene.elements = [
+      {
+        id: 'lf',
+        type: 'lightfield',
+        x: 0,
+        y: 0,
+        width: 600,
+        height: 300,
+        rotation: 0,
+        opacity: 1,
+        field: {
+          layers: [{ kind: 'strands', count: 40, points: 80 }],
+          keys: {
+            'layers.0.reveal': [
+              { at: 0, value: 0 },
+              { at: 1500, value: 1 },
+            ],
+          },
+        },
+      } as ArtboardDocument['pages'][number]['elements'][number],
+    ]
+    writeFileSync(file, JSON.stringify(doc))
+    const lit = async (time: number) => {
+      const r = await run(['render', file, '--out', tempDir(), '--time', String(time), '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+      let n = 0
+      for (let i = 0; i < png.data.length; i += 4)
+        if (png.data[i]! + png.data[i + 1]! + png.data[i + 2]! > 120) n++
+      return n
+    }
+    const early = await lit(100)
+    const late = await lit(1500)
+    // the still moment (0) is a point; at its clock the ribbon has grown
+    expect(late).toBeGreaterThan(early * 3)
+    expect(late).toBeGreaterThan(500)
+  }, 180_000)
 })

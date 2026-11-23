@@ -3,15 +3,16 @@
   import { ChevronDown, ChevronUp, Columns2, Lock, Moon, ShieldCheck } from 'lucide';
   import { platformShortcuts, type Lang } from '@gladoffice/i18n';
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte';
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte';
   import { isSigned } from '@/app/document/saveDocument';
   import { isEncrypted } from '@/engine/pdfium/security';
   import { documentStore } from '@/app/stores/documentStore';
   import { MAX_ZOOM, MIN_ZOOM, viewStore } from '@/app/stores/viewStore';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const zoom = $derived(view.current.zoom);
@@ -38,6 +39,8 @@
     ...(keys ? { 'data-tip-kbd': platformShortcuts(keys, lang() as Lang) } : {}),
   });
   let pageInput = $derived(String(currentPage + 1));
+  /** the Keyboard shortcuts list, loaded when first opened (docs/spec/editors.md) */
+  let shortcutsOpen = $state(false);
 
   function commitPage(explicit = false) {
     const n = parseInt(pageInput, 10);
@@ -48,7 +51,7 @@
   }
 </script>
 
-<div data-testid="status-bar" class="status-bar">
+<div data-testid="status-bar" class="status-bar" role="group" aria-label={t('status.bar')}>
   {#if pageCount > 0}
     <span class="page-nav">
       <button
@@ -73,7 +76,10 @@
         onblur={() => commitPage()}
         onkeydown={(e) => e.key === 'Enter' && commitPage(true)}
       />
-      <span data-testid="page-count" class="page-count">{t('status.of')} {pageCount}</span>
+      <span data-testid="page-count" class="page-count"
+        ><span class="page-of">{t('status.of')}</span><span class="page-slash">/</span>
+        {pageCount}</span
+      >
       <button
         type="button"
         aria-label={t('status.nextPage')}
@@ -130,6 +136,14 @@
         onclick={() => viewStore.getState().setNight(!night)}><Icon icon={Moon} size={14} /></button
       >
     </span>
+    <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button), in
+         the bar's own button size; no key opens the list, so its tooltip is the name alone -->
+    <ShortcutsButton
+      label={t('status.shortcuts')}
+      keys=""
+      class={iconButton}
+      onclick={() => (shortcutsOpen = true)}
+    />
     <ZoomGroup
       {zoom}
       min={MIN_ZOOM}
@@ -159,6 +173,11 @@
     />
   {/if}
 </div>
+{#if shortcutsOpen}
+  {#await import('@/app/shortcuts/ShortcutsList.svelte') then { default: ShortcutsList }}
+    <ShortcutsList onClose={() => (shortcutsOpen = false)} />
+  {/await}
+{/if}
 
 <style>
   .status-bar {
@@ -192,7 +211,8 @@
     gap: 0.25rem;
   }
 
-  .page-label {
+  .page-label,
+  .page-slash {
     display: none;
   }
 
@@ -332,5 +352,30 @@
     padding-inline: 0.25rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Below 420 px the bar packs tighter, so a 320 px window keeps every control in view,
+     the Keyboard shortcuts button included (docs/spec/editors/pdf.md, PDF status bar zoom
+     group). Last in the file, so it overrides the gaps above. */
+  @media (width < 420px) {
+    .status-bar {
+      gap: 0.25rem;
+      padding-inline: 0.25rem;
+    }
+
+    .page-nav,
+    .view-toggles,
+    .status-bar :global(.zoom-group) {
+      gap: 0.125rem;
+    }
+
+    /* the compact counter, "N / M", in every language */
+    .page-of {
+      display: none;
+    }
+
+    .page-slash {
+      display: inline;
+    }
   }
 </style>

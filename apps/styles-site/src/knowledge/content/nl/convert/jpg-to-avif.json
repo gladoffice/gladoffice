@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als AVIF",
-      "text": "Kies Bestand › Opslaan als… en selecteer **AVIF-afbeelding (.avif)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 60, en de resulterende bestandsgrootte. Druk op **OK** en kies waar je het opslaat. De eerste AVIF-opslag laadt de encoder. Een grote foto duurt enkele seconden."
+      "text": "Kies Bestand › Opslaan als… en selecteer **AVIF-afbeelding (.avif)** bij **Opslaan als type**. In **AVIF-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 60 als beginwaarde en de resulterende bestandsgrootte. Druk op **OK** en kies waar je opslaat. De eerste keer wordt de encoder geladen. Een grote foto kost enkele seconden."
     }
   ],
   "kept": [

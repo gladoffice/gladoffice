@@ -5,7 +5,8 @@
     {
       "id": "audio-ops",
       "files": [
-        "packages/audio-core/src/op-specs.ts"
+        "packages/audio-core/src/op-specs.ts",
+        "packages/audio-core/src/ops-sound.ts"
       ],
       "pattern": "^  (?!properties)([a-zA-Z]+): \\{",
       "flags": "m",
@@ -1140,9 +1141,41 @@
       "id": "op.insertSound",
       "label": "insertSound",
       "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-sound.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › insertSound puts a built-in sound in at the cursor as one undo step, or on a new track",
+        "packages/audio-core/tests/sound.test.ts › insertSound still inserts and what follows moves later"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.insertSynth",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-sound.ts",
+      "tests": [
+        "packages/audio-core/tests/sound.test.ts › insertSynth overlays a recipe by default and nothing moves",
+        "packages/audio-core/tests/sound.test.ts › align puts the onset, the peak or the end on at",
+        "packages/cli/tests/audio-sound.test.ts › audio_apply places a synthesized sound"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLength",
+      "surface": "ai-op",
       "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
-        "packages/audio-core/tests/ops.test.ts › insertSound puts a built-in sound in at the cursor as one undo step, or on a new track"
+        "packages/audio-core/tests/length.test.ts › setLength cuts every track and pads a shorter document with silence",
+        "packages/audio-core/tests/length.test.ts › a batch that lengthens the document says so, and setLength keeps it quiet"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.gate",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/op-specs.ts",
+      "tests": [
+        "packages/audio-core/tests/gate.test.ts › gate silences every track between from and to with a fall before and full level at to",
+        "packages/audio-core/tests/gate.test.ts › gate on one track leaves the others and keeps the length"
       ],
       "status": "covered"
     },

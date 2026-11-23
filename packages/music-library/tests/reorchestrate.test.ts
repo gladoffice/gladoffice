@@ -491,7 +491,8 @@ describe('re-orchestration', () => {
     const piece = catalog.pieces.find((p) => p.style === 'chinese-jiangnan')!
     const doc = parseMusicFile(readFileSync(join(root, `pieces/${piece.id}.gladmusic`)))
     const mapped = reorchestrate(doc, piece.id, piece.style)
-    mapped.doc.tracks.forEach((track) => (track.mix.gainDb += 6))
+    // far above the library level (the master's compressor keeps a piece 6 dB up inside the gate)
+    mapped.doc.tracks.forEach((track) => (track.mix.gainDb += 12))
     const balanced = await renderAndBalance(mapped.doc)
     expect(balanced.gains.length).toBeGreaterThan(0)
     expect(balanced.metrics.finite).toBe(true)

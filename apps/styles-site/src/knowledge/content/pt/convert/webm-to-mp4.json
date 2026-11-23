@@ -1,6 +1,6 @@
 {
   "title": "Converta WebM em MP4 grátis no navegador, sem envio | GladOffice",
-  "description": "Salve gravações WebM de tela e navegador como MP4 no dispositivo. Corte um trecho antes se quiser. Grátis, sem envio nem conta. O que fica e pode não tocar.",
+  "description": "Salve gravações de tela e do navegador em WebM como MP4 com vídeo H.264 no dispositivo. Recorte um trecho antes, se quiser. Grátis, sem upload nem conta.",
   "h1": "Converta WebM em MP4",
   "lead": "Transforme gravação WebM em arquivo MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "O tamanho da imagem da gravação."
+      "text": "As dimensões da gravação, desde que o codificador H.264 do navegador as aceite."
     },
     {
-      "text": "Ao salvar o vídeo inteiro: a imagem VP9, VP8 ou AV1, copiada sem recodificar."
+      "text": "Toda a duração ou apenas o trecho entre Definir início e Definir fim."
     },
     {
-      "text": "O som Opus ou Vorbis, copiado para o MP4."
+      "text": "O áudio, como AAC se o navegador o codificar ou, caso contrário, como Opus."
     }
   ],
   "changes": [
     {
-      "text": "Como MP4 comporta VP9, VP8 e AV1, o vídeo inteiro mantém esse codec em vez de virar H.264. Reprodutores que esperam H.264, como alguns celulares antigos, TVs e editores, podem não reproduzir. Hoje não é possível escolher H.264."
+      "text": "O vídeo VP9, VP8 ou AV1 sempre é recodificado como H.264, o codec esperado por players de MP4, celulares e editores. Há alguma perda de qualidade."
     },
     {
-      "text": "Uma parte que não começa exatamente em um quadro-chave é recodificada como H.264."
+      "text": "Se o codificador não aceitar as dimensões da gravação, o MP4 é reduzido para caber em 1920 × 1080 e um aviso informa isso."
     },
     {
       "text": "A transparência de WebM VP9 ou VP8 é descartada."
     },
     {
       "text": "Em um navegador sem WebCodecs, o vídeo é gravado enquanto reproduz: salvar leva o mesmo tempo do vídeo, e a imagem é recodificada."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Se o MP4 não reproduzir em algum lugar",
-      "paragraphs": [
-        "O app Vídeo copia a imagem do WebM para o MP4 e hoje não tem ajuste para recodificar o vídeo inteiro como H.264. Se um programa precisar de H.264, o MP4 pode não abrir nele. A maioria dos navegadores e muitos reprodutores de mídia reproduzem o próprio WebM."
-      ]
     }
   ],
   "related": [

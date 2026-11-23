@@ -59,7 +59,7 @@
       "h2": "Cosa fa l'app Immagine con PNG",
       "paragraphs": [
         "L'app Immagine apre PNG con il decodificatore del browser e lo salva senza perdita, trasparenza inclusa. Una nuova immagine si salva in PNG se non scegli altro e anche SVG, HEIC, JPEG XL e RAW delle fotocamere, che l'app apre ma non scrive, vengono salvati in PNG.",
-        "L'editor lavora a 8 bit per canale, quindi un PNG a 16 bit si apre a 8 bit. Un PNG animato si apre sulla prima immagine. Blocchi di testo e profili colore non vengono scritti quando salvi un'immagine modificata."
+        "L’editor funziona a 8 bit per canale, quindi apre un PNG a 16 bit come immagine a 8 bit. I PNG animati (APNG) si aprono come fotogrammi con le relative durate. Un’animazione salvata come PNG viene scritta come APNG. Salva con nome può anche ridurre un PNG statico a una tavolozza da 256 a 16 colori per occupare meno spazio. Quando salvi un’immagine modificata, non vengono scritti i blocchi di testo né i profili colore."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Posso rendere trasparente lo sfondo PNG?",
-      "a": "Sì. Usa Immagine › Rimuovi sfondo oppure seleziona lo sfondo e premi Delete, poi salva in PNG."
+      "a": "Sì. Usa Immagine › Rimuovi sfondo… oppure seleziona lo sfondo e premi Canc, poi salva come PNG."
     }
   ]
 }

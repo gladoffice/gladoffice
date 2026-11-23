@@ -139,6 +139,7 @@ const creditDestinations = [
   ['Mediabunny', 'https://github.com/Vanilagy/mediabunny'],
   ['ONNX Runtime', 'https://onnxruntime.ai/'],
   ['U²-Net', 'https://github.com/xuebinqin/U-2-Net'],
+  ['MI-GAN', 'https://github.com/Picsart-AI-Research/MI-GAN'],
   ['Kokoro', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
   ['LongMaoData', 'https://www.longmaosoft.com/'],
   ['CMUdict', 'https://github.com/cmusphinx/cmudict'],
@@ -152,6 +153,9 @@ const creditDestinations = [
   ['Lucide', 'https://lucide.dev/'],
   ['ISC', 'https://opensource.org/license/isc-license-txt'],
   ['three.js', 'https://threejs.org/'],
+  ['Humaaans', 'https://www.humaaans.com/'],
+  ['Open Peeps', 'https://www.openpeeps.com/'],
+  ['Kenney', 'https://kenney.nl/'],
   ['OpenScore', 'https://github.com/OpenScore'],
   ['PDMX', 'https://github.com/pnlong/PDMX'],
   ['Mutopia', 'https://www.mutopiaproject.org/'],
@@ -202,8 +206,8 @@ describe('site pages', () => {
           version: options.version,
           homeHref: page === '404' ? '/' : './',
           homeFileHref: 'index.html',
-          aboutHref: `${page === '404' ? '/' : './'}#/about`,
-          aboutFileHref: 'index.html#/about',
+          installHref: `${page === '404' ? '/' : './'}#/install`,
+          installFileHref: 'index.html#/install',
           lang: 'en',
           languages: siteLangs().map((code) => ({
             code,
@@ -212,19 +216,6 @@ describe('site pages', () => {
           })),
           staticPage: true,
           siteLinks: [
-            ...NAV_PAGES.map((target) => ({
-              label:
-                en[
-                  target === 'about'
-                    ? 'navAbout'
-                    : target === 'privacy'
-                      ? 'navPrivacy'
-                      : 'navLicenses'
-                ],
-              href: `${page === '404' ? '/' : ''}${target}`,
-              fileHref: `${target}.html`,
-              current: target === page,
-            })),
             {
               label: en.navStyles,
               href: `${page === '404' ? '/' : ''}styles/`,
@@ -237,6 +228,19 @@ describe('site pages', () => {
               fileHref: 'knowledge.html',
               current: false,
             },
+            ...(['licenses', 'privacy', 'about'] as const).map((target) => ({
+              label:
+                en[
+                  target === 'about'
+                    ? 'navAbout'
+                    : target === 'privacy'
+                      ? 'navPrivacy'
+                      : 'navLicenses'
+                ],
+              href: `${page === '404' ? '/' : ''}${target}`,
+              fileHref: `${target}.html`,
+              current: target === page,
+            })),
             {
               label: en.openApp,
               href: page === '404' ? '/' : './',
@@ -260,37 +264,42 @@ describe('site pages', () => {
       const bar = doc.querySelector('header')!
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
-      // the site links; the bar's About, theme switch and GitHub link follow them, for
-      // phones (shell.md)
-      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.site-nav-tool)')]
+      // the site links only; on a phone they and the bar's icons are in the Menu (shell.md)
+      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
+      const menu = bar.querySelector('.bar-menu')!
       expect(
-        [...nav.querySelectorAll('.site-nav-tool')].map((item) => item.textContent),
+        [...menu.querySelectorAll('[data-bar-item]')].map((item) => item.textContent?.trim()),
         file,
       ).toEqual([
-        shellStrings[fileLang(file)].aboutGladOffice,
+        ...links.map((a) => a.dataset.label),
+        shellStrings[fileLang(file)].language,
         `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
+        shellStrings[fileLang(file)].downloadStorage,
         shellStrings[fileLang(file)].github,
       ])
-      const githubItem = nav.querySelector<HTMLAnchorElement>('.site-nav-tool[data-github]')!
+      const githubItem = menu.querySelector<HTMLAnchorElement>('[data-github]')!
       expect(githubItem.href, file).toBe('https://github.com/gladoffice/gladoffice')
       expect(githubItem.target, file).toBe('_blank')
       expect(githubItem.rel, file).toBe('noopener noreferrer')
       const lang = fileLang(file)
       const strings = SITE_DICTIONARIES[lang]!
+      // the Information menu's order (shell.md, Header; owner decision 2026-11-20)
       expect(links.map((a) => a.textContent)).toEqual([
-        strings.navAbout,
-        strings.navPrivacy,
-        strings.navLicenses,
         strings.navStyles,
         strings.navKnowledge,
+        strings.navLicenses,
+        strings.navPrivacy,
+        strings.navAbout,
         brandText(strings.openApp),
       ])
       // Styles and Knowledge: the style site and the Knowledge hub in the page language
       // (docs/spec/styles-site.md, docs/spec/knowledge-site.md)
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
         `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+        ...(['licenses', 'privacy', 'about'] as const).map(
+          (page) => `/${sitePagePath(page, lang, siteLangs())}`,
+        ),
         '/',
       ])
       // "Open GladOffice" is the bar's pill (shell.md, Top bar)
@@ -330,22 +339,24 @@ describe('site pages', () => {
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navStyles,
         strings.navKnowledge,
-        strings.navAbout,
-        strings.navPrivacy,
         strings.navLicenses,
+        strings.navPrivacy,
+        strings.navAbout,
         'GitHub',
       ])
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
         `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
-        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        ...(['licenses', 'privacy', 'about'] as const).map(
+          (page) => `/${sitePagePath(page, lang, siteLangs())}`,
+        ),
         '/gladoffice/gladoffice',
       ])
       const depth = file.split('/').length - 1
       expect(links.slice(0, -1).map((a) => a.dataset.fileHref)).toEqual([
         `${'../'.repeat(depth)}styles/${lang === 'en' ? '' : `${lang}/`}index.html`,
         `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}knowledge.html`,
-        ...NAV_PAGES.map(
+        ...(['licenses', 'privacy', 'about'] as const).map(
           (page) => `${'../'.repeat(depth)}${sitePagePath(page, lang, siteLangs())}.html`,
         ),
       ])
@@ -430,76 +441,27 @@ describe('site pages', () => {
     }
   })
 
-  it("static pages carry the app's About dialog in the page language and open it in place on a plain click", () => {
+  it("static pages link Download & storage to the app's Install address and carry no About dialog", () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const url = `https://gladoffice.com/${file.replace(/\.html$/, '')}`
       const dom = new JSDOM(html, { url })
       const doc = dom.window.document
-      const lang = fileLang(file)
-      const strings = shellStrings[lang]
-      const dialog = doc.querySelector<HTMLDialogElement>('dialog#about-dialog')!
-      expect(dialog, file).not.toBeNull()
-      expect(dialog.hasAttribute('open'), file).toBe(false)
-      expect(dialog.closest('main, header'), file).toBeNull()
-      expect(dialog.classList.contains('shell-dialog')).toBe(true)
-      expect(dialog.querySelector('h2')!.textContent).toBe(strings.aboutGladOffice)
-      expect(dialog.querySelector('.gladoffice-dialog-close')!.getAttribute('aria-label')).toBe(
-        strings.close,
-      )
-      expect(dialog.querySelector('#about-version')!.textContent).toContain(options.version)
-      const langs = siteLangs()
-      for (const page of NAV_PAGES) {
-        const link = dialog.querySelector<HTMLAnchorElement>(`#${page}-page-link`)!
-        expect(new URL(link.href).pathname, file).toBe(`/${sitePagePath(page, lang, langs)}`)
-        const depth = file.split('/').length - 1
-        expect(link.dataset.fileHref, file).toBe(
-          `${'../'.repeat(depth)}${sitePagePath(page, lang, langs)}.html`,
-        )
-      }
-      const license = dialog.querySelector<HTMLAnchorElement>('a[href$="licenses/LICENSE"]')!
-      expect(new URL(license.href).pathname, file).toBe('/licenses/LICENSE')
-      const source = dialog.querySelector<HTMLAnchorElement>(`a[href="${GITHUB}"]`)!
-      expect(source.getAttribute('aria-describedby')).toBe('site-external-link-hint')
-      expect(dialog.querySelector('#about-install, #about-offline'), file).toBeNull()
+      const strings = shellStrings[fileLang(file)]
+      expect(doc.querySelector('#about-dialog, #about-button, [data-about]'), file).toBeNull()
+      expect(doc.querySelector('#info-button'), file).toBeNull()
+      const download = doc.querySelector<HTMLAnchorElement>('header #download-button')!
+      expect(download, file).not.toBeNull()
+      expect(download.getAttribute('aria-label')).toBe(strings.downloadStorage)
+      expect(download.title).toBe(strings.downloadStorage)
+      // the app's Home with the Install dialog over it (shell.md, Install › Address)
+      expect(new URL(download.href).pathname, file).toBe('/')
+      expect(new URL(download.href).hash, file).toBe('#/install')
+      const depth = file.split('/').length - 1
+      expect(download.dataset.fileHref, file).toBe(`${'../'.repeat(depth)}index.html#/install`)
+      // just before the GitHub link
+      expect(download.nextElementSibling?.id, file).toBe('github-link')
       dom.window.close()
     }
-    const dom = new JSDOM(files['zh/about.html']!, {
-      url: 'https://gladoffice.com/zh/about',
-      runScripts: 'dangerously',
-      beforeParse(window) {
-        mockScheme(window)
-        window.HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-          this.setAttribute('open', '')
-        }
-        window.HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-          this.removeAttribute('open')
-        }
-      },
-    })
-    const doc = dom.window.document
-    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'))
-    const about = doc.querySelector<HTMLAnchorElement>('#about-button')!
-    const dialog = doc.querySelector<HTMLDialogElement>('#about-dialog')!
-    const click = (init: MouseEventInit = {}) => {
-      const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, ...init })
-      about.dispatchEvent(event)
-      return event
-    }
-    for (const modifier of [
-      { ctrlKey: true },
-      { metaKey: true },
-      { shiftKey: true },
-      { button: 1 },
-    ]) {
-      expect(click(modifier).defaultPrevented, JSON.stringify(modifier)).toBe(false)
-      expect(dialog.hasAttribute('open')).toBe(false)
-    }
-    expect(click().defaultPrevented).toBe(true)
-    expect(dialog.hasAttribute('open')).toBe(true)
-    dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!.click()
-    expect(dialog.hasAttribute('open')).toBe(false)
-    expect(about.getAttribute('href')).toBe('../#/about')
-    dom.window.close()
   })
 
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
@@ -555,7 +517,7 @@ describe('site pages', () => {
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
         strings.github,
       )
-      expect(bar.querySelector('#about-button'), file).not.toBeNull()
+      expect(bar.querySelector('#download-button'), file).not.toBeNull()
       expect(bar.querySelector('#ai-button'), file).toBeNull()
       dom.window.close()
     }
@@ -1028,6 +990,46 @@ describe('site pages', () => {
     dom.window.close()
   })
 
+  it("a static page's Menu takes the language menu's links and opens its submenus like the app", async () => {
+    const dom = new JSDOM(files['zh/about.html']!, {
+      url: 'https://gladoffice.com/zh/about',
+      runScripts: 'dangerously',
+      beforeParse: mockScheme,
+    })
+    const { document, Event, KeyboardEvent } = dom.window
+    const menu = document.querySelector<HTMLDetailsElement>('.bar-menu')!
+    const button = menu.querySelector<HTMLElement>('#bar-menu-button')!
+    const languages = document.getElementById('bar-menu-language')!
+    // the copies: every page language, the page's own checked, file links kept
+    const copies = [...languages.querySelectorAll<HTMLAnchorElement>('a[data-sub-item]')]
+    expect(copies.map((a) => a.getAttribute('href'))).toEqual(
+      [...document.querySelectorAll('.language-list a')].map((a) => a.getAttribute('href')),
+    )
+    expect(
+      copies.filter((a) => a.getAttribute('aria-checked') === 'true').map((a) => a.lang),
+    ).toEqual(['zh-CN'])
+    expect(copies.every((a) => a.getAttribute('role') === 'menuitemradio')).toBe(true)
+    menu.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }))
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    const row = languages.parentElement!.querySelector<HTMLElement>('[data-bar-item]')!
+    row.parentElement!.dispatchEvent(
+      Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }),
+    )
+    expect(row.getAttribute('aria-expanded')).toBe('true')
+    expect(languages.hidden).toBe(false)
+    row.focus()
+    row.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    )
+    expect(languages.hidden).toBe(true)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    document.body.dispatchEvent(
+      Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'mouse' }),
+    )
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    dom.window.close()
+  })
+
   it('the 404 language dropdown resolves local files without changing deployed root links', () => {
     const pages = notFound
     for (const [file, html] of Object.entries(pages)) {
@@ -1096,6 +1098,10 @@ describe('site pages', () => {
         'Lucide',
         'ISC',
         'three.js',
+        'Humaaans',
+        'Open Peeps',
+        'Pablo Stanley',
+        'Kenney',
         'OpenScore',
         'PDMX',
         'Mutopia',
@@ -1129,6 +1135,9 @@ describe('site pages', () => {
     expect(html).toContain('not as recordings')
     expect(html).toContain('synthesis parameters defined in code')
     expect(html).toContain('SIL Open Font License')
+    // the people sets of the SVG asset library (svg-asset-library.md, 14 Credits)
+    expect(html).toContain('re-cut and rigged for GladOffice')
+    expect(html).toContain('coloured with its official palette')
   })
 
   it('About points to Licences instead of repeating licence details', () => {
@@ -1222,7 +1231,8 @@ describe('site pages', () => {
     expect(SITE_PAGES).toContain('connector')
     expect(NAV_PAGES).not.toContain('connector')
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
-      const header = new JSDOM(html).window.document.querySelector('header')!
+      // the header alone: parsing every whole page is slow under load
+      const header = JSDOM.fragment(html.slice(html.indexOf('<header'), html.indexOf('</header>')))
       const links = [...header.querySelectorAll('a:not(.language-list a)')]
       expect(
         links.map((a) => a.getAttribute('href')),
@@ -1240,20 +1250,17 @@ describe('site pages', () => {
     }
   })
 
-  it('the About page and dialog isolate the version as left-to-right text in every page language', () => {
+  it('the About page isolates the version as left-to-right text in every page language', () => {
     for (const lang of LANGS) {
       const file = `${sitePagePath('about', lang, LANGS)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
       const doc = dom.window.document
-      // the page's version line and the About dialog's: an isolate holding exactly the version
-      const isolates = [...doc.querySelectorAll('main bdi, #about-version bdi')]
+      // the page's version line: an isolate holding exactly the version
+      const isolates = [...doc.querySelectorAll('main bdi')]
       expect(
         isolates.map((b) => [b.getAttribute('dir'), b.textContent]),
         file,
-      ).toEqual([
-        ['ltr', options.version],
-        ['ltr', options.version],
-      ])
+      ).toEqual([['ltr', options.version]])
       dom.window.close()
     }
   })
@@ -1265,9 +1272,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">October 26, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">November 20, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年10月26日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年11月20日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',

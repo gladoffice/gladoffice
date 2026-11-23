@@ -58,7 +58,7 @@
     {
       "h2": "Cách khác để chia sẻ Markdown",
       "paragraphs": [
-        "Muốn giữ hình thức xem trước, in PDF: trong Mã và văn bản chọn Tệp › In. Muốn Word, dùng Tệp › Xuất sang Word ([Markdown sang DOCX](convert/md-to-docx)). Muốn sách, dùng Tệp › Xuất sang EPUB ([Markdown sang EPUB](convert/md-to-epub))."
+        "Để giữ giao diện của bản xem trước, in thành PDF: trong ứng dụng Mã và văn bản, chọn Tệp › In…. Muốn tạo tệp Word, dùng Tệp › Xuất dưới dạng Word… ([Markdown sang DOCX](convert/md-to-docx)). Muốn tạo sách điện tử, dùng Tệp › Xuất dưới dạng EPUB… ([Markdown sang EPUB](convert/md-to-epub))."
       ]
     }
   ],

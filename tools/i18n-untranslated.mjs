@@ -89,8 +89,16 @@ export const SETS = [
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
-  { en: 'apps/pdf/src/locales/en.json', dir: 'apps/pdf/src/locales' },
+  { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
+  {
+    en: 'apps/pdf/src/app/shortcuts/locales/en.ts',
+    dir: 'apps/pdf/src/app/shortcuts/locales',
+  },
   { en: 'apps/sheets/src/chrome/strings.ts', dir: 'apps/sheets/src/chrome/i18n' },
+  {
+    en: 'apps/sheets/src/chrome/shortcuts/locales/en.ts',
+    dir: 'apps/sheets/src/chrome/shortcuts/locales',
+  },
   { en: 'apps/sheets/src/renderer/i18n/ai/en.ts', dir: 'apps/sheets/src/renderer/i18n/ai' },
   { en: 'apps/sheets/src/renderer/i18n/app/en.ts', dir: 'apps/sheets/src/renderer/i18n/app' },
   {
@@ -99,9 +107,14 @@ export const SETS = [
   },
   { en: 'packages/image-editor/src/locales/en.ts', dir: 'packages/image-editor/src/locales' },
   {
+    en: 'packages/ui/src/command-search/locales/en.ts',
+    dir: 'packages/ui/src/command-search/locales',
+  },
+  {
     en: 'packages/image-editor/src/library/locales/en.ts',
     dir: 'packages/image-editor/src/library/locales',
   },
+  { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   {
     en: 'packages/ai-web/src/agent-attachments-strings.ts',
@@ -135,6 +148,13 @@ export const SETS = [
   { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
   { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
   { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
+  {
+    en: 'packages/image-editor/src/late/locales/en.ts',
+    dir: 'packages/image-editor/src/late/locales',
+  },
+  { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
+  // the Knowledge site's own words (docs/spec/knowledge-site.md, Languages)
+  { en: 'apps/styles-site/src/knowledge/i18n/en.ts', dir: 'apps/styles-site/src/knowledge/i18n' },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({
     en: `packages/${name}/src/locales/en.ts`,

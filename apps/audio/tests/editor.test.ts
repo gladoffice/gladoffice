@@ -235,6 +235,7 @@ describe('audio editor', () => {
       'Save',
       'Undo',
       'Redo',
+      'Search commands',
     ])
     expect(ctx.onTitle).toHaveBeenCalledWith('Untitled.wav')
     button('Save').click()

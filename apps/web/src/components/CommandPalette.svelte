@@ -63,7 +63,6 @@
         run: () => toggleTheme(),
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
-      { id: 'about', label: t('aboutGladOffice'), run: () => (ui.aboutOpen = true) },
       ...(installEntry()
         ? [
             {
@@ -73,7 +72,7 @@
             },
           ]
         : appUpdatesEntry()
-          ? [{ id: 'app-updates', label: t('appUpdatesTitle'), run: openInstall }]
+          ? [{ id: 'app-updates', label: t('appUpdatesStorage'), run: openInstall }]
           : []),
       ...(tab && (ai.available || agentDock.open)
         ? [
@@ -152,7 +151,8 @@
         bind:value={query}
         onkeydown={keydown}
       />
-      <button data-close
+      <button
+        data-close
         type="button"
         class="gladoffice-dialog-close"
         aria-label={t('close')}

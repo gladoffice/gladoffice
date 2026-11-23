@@ -24,11 +24,12 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -51,15 +52,11 @@
   "changes": [
     {
       "text": "Only the largest page of a multi-page TIFF is converted.",
-      "src": [
-        "packages/image-editor/src/formats/tiff.ts decodeTiff"
-      ]
+      "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff"]
     },
     {
       "text": "A 16-bit TIFF becomes an 8-bit PNG, so the extra tonal depth for photo editing is lost.",
-      "src": [
-        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
-      ]
+      "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
@@ -70,9 +67,7 @@
     },
     {
       "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [
@@ -81,10 +76,7 @@
       "paragraphs": [
         "PNG is the right target for line art, text scans, screenshots and anything transparent, because it keeps every pixel. For colour photos and photo scans a JPG is many times smaller: see [TIFF to JPG](convert/tiff-to-jpg)."
       ],
-      "src": [
-        "packages/image-editor/src/codec.ts encode",
-        "general: choosing between PNG and JPEG"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode", "general: choosing between PNG and JPEG"]
     }
   ],
   "related": [
@@ -98,9 +90,7 @@
     {
       "q": "Will the PNG be smaller than the TIFF?",
       "a": "Usually, if the TIFF was uncompressed, because PNG compresses without loss. A TIFF that was already compressed may end up a similar size.",
-      "src": [
-        "general: PNG deflate compression versus uncompressed and LZW TIFF"
-      ]
+      "src": ["general: PNG deflate compression versus uncompressed and LZW TIFF"]
     }
   ]
 }

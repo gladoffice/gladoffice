@@ -59,7 +59,7 @@ export default {
   instructionsFailed: '无法保存指令。',
   editor_docs: '文档',
   editor_sheets: '表格',
-  editor_slides: '幻灯片',
+  editor_slides: '演示文稿',
   editor_pdf: 'PDF',
   editor_design: '设计、网站和应用',
   editor_code: '代码与文本',
@@ -105,7 +105,7 @@ export default {
   thinkingOn: '始终开启',
   thinkingOff: '始终关闭',
   thinkingModeNote:
-    '思考更慢，但出错更少。选择“自动”时，模型会在文档、表格、PDF和代码中思考，因为这些场景更看重准确性；在设计、网站、应用、幻灯片和音乐中则回答得更快。',
+    '思考更慢，但出错更少。选择“自动”时，模型会在文档、表格、PDF和代码中思考，因为这些场景更看重准确性；在设计、网站、应用、演示文稿和音乐中则回答得更快。',
   pictures: '此模型能读取图片',
   picturesNote:
     '如果模型支持图片（渲染后的页面、附加的图片、标注），请勾选。服务商声明支持时，“测试连接”会自动勾选。',

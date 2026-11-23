@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One- and two-bone IK (docs/spec/svg-bones.md, Model). Angles are degrees, clockwise as SVG.
-import { applyMatrix } from '../model/geometry'
+import { applyMatrix, clamp } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { Vec2 } from '../model/types'
 import type { BoneLocal } from './types'
@@ -18,10 +18,6 @@ function nearest(angle: number, near: number): number {
 
 function matrixAngle(matrix: Matrix): number {
   return degrees(Math.atan2(matrix.b, matrix.a))
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 /**

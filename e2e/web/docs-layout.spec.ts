@@ -6,6 +6,7 @@ import { nativeLanguageNames } from '../../apps/web/src/language'
 import { loadDocsStrings, translate } from '../../packages/docs-core/src/i18n/locale'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { openLanguageList } from './bar-menu-helpers'
 
 // These cases target the final Svelte ribbon's semantic contract. The parent runs
 // them against its central preview after integrating that root; source checks do
@@ -250,8 +251,9 @@ async function observedDocument(content: Locator) {
 }
 
 async function chooseLanguage(page: Page, frame: FrameLocator, lang: Lang) {
-  await page.locator('#language-button').click()
-  await page.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
+  // the bar's language menu, or on a narrow bar the Menu's Language submenu
+  const list = await openLanguageList(page)
+  await list.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
   await check(page.locator('html')).toHaveAttribute('lang', htmlLang(lang))
   await check(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
   await check(frame.locator('html')).toHaveAttribute('lang', htmlLang(lang))
@@ -298,7 +300,11 @@ for (const viewport of viewports) {
 
       test(`Docs live language preserves content selection and bounded popup controls in ${lang}`, async ({
         page,
+        browserName,
       }) => {
+        // WebKit (WPE on Linux) opens the document in 15-25 s and walks the rest in 25-35 s:
+        // every step passes, the whole ran 60 s against the 55 s cap alone (2026-11-22)
+        test.slow(browserName === 'webkit', 'WebKit opens and relabels Docs slowly')
         const initial = lang === 'en' ? 'fr' : 'en'
         const { frame, content, ribbon } = await openDocs(page, initial)
         await content.click()

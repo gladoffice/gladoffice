@@ -208,7 +208,7 @@ test.describe('on a phone', () => {
     )
     const disconnect = status.getByRole('button', { name: 'Disconnect' })
     await expect(disconnect).toBeInViewport({ ratio: 1 })
-    await expect(page.locator('#about-button')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#bar-menu-button')).toBeInViewport({ ratio: 1 })
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1)

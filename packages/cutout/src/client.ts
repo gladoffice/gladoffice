@@ -6,15 +6,10 @@
  * runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which the service worker keeps
  * once used (docs/spec/architecture.md, Heavy files on use).
  */
+import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import type { Pixels } from './colour'
+import { modelFolder as folder, ortFolder } from './folder'
 import { MODEL_FILE, type CutReply, type CutRequest } from './protocol'
-
-/** the folder's absolute URL, ending in `/` */
-function folder(): string {
-  return new URL(import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/', document.baseURI).href
-}
-/** the runtime's folder's absolute URL, ending in `/` */
-const ortFolder = () => new URL(import.meta.env.GLADOFFICE_ORT || 'ort/dev/', document.baseURI).href
 
 let worker: Worker | null = null
 let next = 0
@@ -91,8 +86,12 @@ export function findSubject(
   })
 }
 
-/** whether the model was already stored for offline use (the first use downloads it) */
+/**
+ * whether the model is on this device: stored for offline use (the first use downloads it), or
+ * carried by the desktop app, which downloads nothing
+ */
 export async function isStored(): Promise<boolean> {
+  if (filesInApp()) return true
   try {
     return Boolean(await globalThis.caches?.match(folder() + MODEL_FILE))
   } catch {

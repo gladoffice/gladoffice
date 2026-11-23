@@ -119,6 +119,11 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
     expect(ui.templateLink).toEqual({ params: `category=website-app&from=${site.id}` }),
   )
   expect(workspace.workspace.active).toBe('home')
+  // the Templates panel's Open template library: the same gallery, to use a template here (5)
+  context.openLibrary!('templates', { insert: true })
+  await vi.waitFor(() =>
+    expect(ui.templateLink).toEqual({ params: `category=website-app&insert=${site.id}` }),
+  )
 
   // a CSV in Code & Text: Open with lists both editors and reopens it in Sheets
   const text = workspace.createTab('code', csv)

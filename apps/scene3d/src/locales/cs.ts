@@ -234,7 +234,7 @@ export default {
   tlPlay: 'Přehrát',
   tlPause: 'Pozastavit',
   tlSpace: 'Mezerník',
-  tlWheel: 'Ctrl + kolečko',
+  tlWheel: '⌘-kolečko',
   tlLoop: 'Opakovat',
   tlTime: '{seconds} s · snímek {frame}',
   tlDuration: 'Délka (s)',

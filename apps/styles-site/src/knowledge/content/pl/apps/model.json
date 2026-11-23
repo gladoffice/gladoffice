@@ -15,8 +15,8 @@
       "text": "Tylko samowystarczalne: `.gltf` z `.bin` lub obrazami w osobnych plikach otwiera się bez nich albo wcale"
     },
     {
-      "label": "Nie zawiera",
-      "text": "Dekoderów Draco, KTX2 i meshopt; model, który ich wymaga, informuje o tym"
+      "label": "Skompresowany glTF",
+      "text": "Obsługuje Draco, meshopt i KTX2. Każdy dekoder ładuje się tylko dla plików, które go potrzebują"
     },
     {
       "label": "Wymaga",
@@ -83,7 +83,7 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "**GLB**: siatki, materiały, tekstury, kolory wierzchołków i drzewo węzłów. Animacje nie są zapisywane. Najpierw wyłącz opcję **Siatka**: gdy jest włączona, GLB zapisuje się jako linie."
+          "text": "**GLB**: siatki, materiały, tekstury, kolory wierzchołków i drzewo węzłów. Animacje i kompresja Draco lub meshopt nie są zapisywane. Widok szkieletowy, siatka pomocnicza i osie służą do wyświetlania i nie trafiają do pliku."
         },
         {
           "text": "**OBJ**: geometria, współrzędne tekstur, normalne, nazwy obiektów i kolory wierzchołków, z położeniami przeniesionymi na właściwe miejsca. Plik `.mtl` nie jest zapisywany, więc materiały i tekstury są tracone."

@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Jakie języki odczytuje Rozpoznaj tekst?",
-      "a": "Angielski jest dołączony, a pozostałe języki interfejsu są pobierane z własnej witryny GladOffice przy pierwszym użyciu."
+      "a": "Narzędzie rozpoznaje 21 języków, za każdym razem jeden. Plik każdego języka, również angielskiego, pobiera się z witryny GladOffice przy pierwszym użyciu i pozostaje dostępny offline. Okno dialogowe otwiera się z ostatnio wybranym językiem, niezależnie od tego, czy wybierzesz go tutaj, czy w narzędziu Rozpoznaj tekst (OCR) w [aplikacji Obraz](apps/image)."
     }
   ]
 }

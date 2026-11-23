@@ -9,7 +9,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import findBarSource from '@/app/components/FindBar.svelte?raw';
 
 let component: ReturnType<typeof mount>;

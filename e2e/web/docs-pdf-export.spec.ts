@@ -282,7 +282,15 @@ test.describe('with downloads', () => {
     expect(text).not.toContain('Edit')
 
     // where each fraction bar and radical overbar belongs on the first sheet, as a share
-    // of the sheet: between numerator and denominator, above the radicand
+    // of the sheet: between numerator and denominator, above the radicand. The export
+    // closed the preview it opened (docs/spec/docs-pdf-export.md, Progress: "close it
+    // again when the export ends", 2026-11-19), so open it to measure
+    await expect(frame.locator('.pagination-preview')).toHaveCount(0)
+    await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+    await frame
+      .locator('.ribbon-body')
+      .getByRole('button', { name: 'Page Preview', exact: true })
+      .click()
     const sheet = frame.locator('.pagination-preview .pv-page').first()
     await expect(sheet).toBeVisible()
     const rules = await sheet.evaluate((element) => {

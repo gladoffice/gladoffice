@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Öffnet, bearbeitet und speichert die Arbeitsmappe als `.xlsx`. Exportiert das aktive Blatt als PDF, CSV oder TSV und die Arbeitsmappe als Webseite. Speichert das aktive Blatt als JSON oder die Arbeitsmappe über den Dokumentkonverter als `.xls` oder `.ods`."
+      "text": "Öffnet, bearbeitet und speichert die Arbeitsmappe als `.xlsx`. Datei › Speichern unter… schreibt das aktive Blatt als CSV, TSV oder JSON oder die gesamte Mappe über den Dokumentkonverter als `.xls` oder `.ods`. Datei › PDF exportieren… erstellt ein PDF des aktiven Blatts, „HTML exportieren…“ eine Webseite mit allen Blättern. Beim Zusammenführen in der PDF-App entstehen aus dem aktiven Blatt einer XLSX-, XLSM-, XLS-, ODS- oder CSV-Datei dieselben Seiten wie beim PDF-Export in der Tabellen-App."
     }
   ],
   "compare": {

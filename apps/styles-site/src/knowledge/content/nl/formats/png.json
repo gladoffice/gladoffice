@@ -59,7 +59,7 @@
       "h2": "Wat de app Afbeelding met PNG doet",
       "paragraphs": [
         "De app Afbeelding opent PNG met de eigen decoder van de browser en slaat PNG verliesloos op, inclusief transparantie. Een nieuwe afbeelding wordt opgeslagen als PNG tenzij je een ander formaat kiest. Ook SVG, HEIC, JPEG XL en RAW-camerabestanden, die de app Afbeelding opent maar niet schrijft, worden als PNG opgeslagen.",
-        "De editor werkt met 8 bits per kanaal, dus een 16-bits PNG opent als 8-bits. Een geanimeerde PNG opent als de eerste afbeelding. Tekstblokken en kleurprofielen worden niet geschreven als je een gewijzigde afbeelding opslaat."
+        "De editor werkt met 8 bits per kanaal, dus een 16-bits PNG opent met 8 bits. Een geanimeerde PNG (APNG) opent als frames met hun vertragingen. Een animatie die je als PNG opslaat, wordt als APNG weggeschreven. Met Opslaan als kun je een stilstaande PNG verkleinen met een palet van 256 tot 16 kleuren. Bij het opslaan van een gewijzigde afbeelding worden tekstblokken en kleurprofielen niet weggeschreven."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Kan ik een PNG-achtergrond transparant maken?",
-      "a": "Ja. Gebruik Afbeelding › Achtergrond verwijderen of selecteer de achtergrond en druk op Delete. Sla daarna op als PNG."
+      "a": "Ja. Gebruik Afbeelding › Achtergrond verwijderen… of selecteer de achtergrond en druk op Delete. Sla daarna op als PNG."
     }
   ]
 }

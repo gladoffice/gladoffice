@@ -9,8 +9,8 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { previewSound } from '../../sound/player'
-import { overlays } from '../overlays.svelte'
 import AnimatePanel from './AnimatePanel.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // sounds never really play here: the preview button's calls are recorded
 vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
@@ -452,10 +452,10 @@ function videoWithText(advanceAfter?: number) {
   doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [], advanceAfter: 4000 })
   editor.loadDoc(doc)
   editor.select([])
-  overlays.toast = null
+  clearToast()
 }
 /** the toast now (a function, so a reset to null does not narrow it for the compiler) */
-const toastNow = () => overlays.toast
+const toastNow = () => lastToast()
 const button = (name: string) =>
   [...document.querySelectorAll<HTMLButtonElement>('button')].find(
     (b) => b.textContent?.trim() === name,
@@ -468,15 +468,15 @@ it("auto-animate in a video says the scene's new length", async () => {
   await fireEvent.click(button('Auto-animate this scene'))
   const length = editor.page.advanceAfter!
   expect(length).not.toBe(5000)
-  expect(toastNow()?.message).toBe(
+  expect(toastNow()?.text).toBe(
     `Scene length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(length / 1000)} s`,
   )
   // all scenes: the video's new length
   editor.undo()
-  overlays.toast = null
+  clearToast()
   await fireEvent.click(button('Auto-animate all scenes'))
   const total = (editor.doc.pages[0]!.advanceAfter! + 4000) / 1000
-  expect(toastNow()?.message).toBe(
+  expect(toastNow()?.text).toBe(
     `Video length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(total)} s`,
   )
   pane.unmount()

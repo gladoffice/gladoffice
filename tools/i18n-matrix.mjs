@@ -207,13 +207,13 @@ function screens() {
       },
       scope: 'dialog[open]',
     },
-    about: {
+    info: {
       open: async (page) => {
         await home(page)
-        await page.locator('#about-button').click()
-        await page.locator('#about-dialog').waitFor()
+        await page.locator('#info-button').click()
+        await page.locator('#info-list').waitFor()
       },
-      scope: '#about-dialog',
+      scope: '#info-list',
     },
     'ai-settings': {
       open: async (page) => {
@@ -226,8 +226,8 @@ function screens() {
     'about-page': {
       open: async (page) => {
         await home(page)
-        await page.locator('#about-button').click()
-        const href = await page.locator('#about-page-link').getAttribute('href')
+        await page.locator('#info-button').click()
+        const href = await page.locator('#info-about-link').getAttribute('href')
         await page.goto(new URL(href, `${BASE}/`).href)
         await page.locator('h1').first().waitFor()
       },

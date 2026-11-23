@@ -16,29 +16,40 @@
   // Templates comes with the editor (Design opens on it); the others load when they first
   // open (lazy-parts.ts)
   const lazy = $derived(id === 'templates' ? undefined : lazyParts[id])
+  // Living Photo's panel sits in the Animate panel's place, with no tab of its own
+  const title = $derived(
+    id === 'living' ? 'Living Photo' : (TABS.find((tab) => tab.id === id)?.label ?? id),
+  )
 </script>
 
-<div class="header">
-  <h2 class="title">
-    {t(TABS.find((tab) => tab.id === id)?.label ?? id)}
-  </h2>
-  {#if id === 'templates'}<OpenTemplateLibrary />{/if}
-  <button
-    type="button"
-    title={t('Close panel')}
-    aria-label={t('Close panel')}
-    data-command="panel.content.Close panel"
-    onclick={() => (editor.activePanel = null)}
-    class="close"
-  >
-    <Icon icon={X} size={14} />
-  </button>
-</div>
-<div class="artboard-scroll body">
-  {#if lazy}<LazyPart part={lazy} />{:else}<TemplatesPanel />{/if}
+<!-- the panel, named for command search's paths (command-search.md) -->
+<div role="region" aria-label={t(title)} class="panel-region">
+  <div class="header">
+    <h2 class="title">
+      {t(title)}
+    </h2>
+    {#if id === 'templates'}<OpenTemplateLibrary />{/if}
+    <button
+      type="button"
+      title={t('Close panel')}
+      aria-label={t('Close panel')}
+      data-command="panel.content.Close panel"
+      onclick={() => (editor.activePanel = null)}
+      class="close"
+    >
+      <Icon icon={X} size={14} />
+    </button>
+  </div>
+  <div class="artboard-scroll body">
+    {#if lazy}<LazyPart part={lazy} />{:else if id === 'templates'}<TemplatesPanel />{/if}
+  </div>
 </div>
 
 <style>
+  .panel-region {
+    display: contents;
+  }
+
   .header {
     display: flex;
     align-items: center;

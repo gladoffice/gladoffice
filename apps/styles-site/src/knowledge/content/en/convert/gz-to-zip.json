@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert TAR.GZ to ZIP",
     "text": "`.tar.gz` is the usual way to share source code and Linux software. Many Windows users and upload forms expect ZIP instead.",
-    "src": [
-      "general: tar and gzip usage; ZIP support"
-    ]
+    "src": ["general: tar and gzip usage; ZIP support"]
   },
   "steps": [
     {
@@ -55,9 +53,7 @@
     },
     {
       "text": "For a single `.gz`: the one file inside, under the name stored in the gzip header, or the file name without `.gz`.",
-      "src": [
-        "packages/viewer-archive/src/gzip.ts storedName, readGzip"
-      ]
+      "src": ["packages/viewer-archive/src/gzip.ts storedName, readGzip"]
     }
   ],
   "changes": [
@@ -88,10 +84,11 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused: \"This archive is too large to open.\"",
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 500 MB is refused: \"This archive is too large to open.\"",
           "src": [
-            "packages/viewer-archive/src/gzip.ts readGzip",
-            "packages/viewer-archive/src/locales/en.ts tooLargeArchive"
+            "packages/viewer-archive/src/gzip.ts readGzip ENTRY_LIMIT",
+            "packages/viewer-archive/src/locales/en.ts tooLargeArchive",
+            "packages/viewer-archive/tests/archive.test.ts a .tar.gz that unpacks past 500 MB is refused as too large, from a small file"
           ]
         },
         {
@@ -103,9 +100,7 @@
         },
         {
           "text": "`.tar.bz2` and `.tar.xz` do not open.",
-          "src": [
-            "apps/web/src/file-kind.ts binaryExtensions"
-          ]
+          "src": ["apps/web/src/file-kind.ts binaryExtensions"]
         }
       ]
     }
@@ -114,10 +109,7 @@
     {
       "q": "My .gz holds one file. Do I need a ZIP?",
       "a": "Often not. Open the `.gz` and press **Extract** to get the file itself, or double-click it to open it in its app.",
-      "src": [
-        "packages/viewer-archive/src/locales/en.ts extract",
-        "docs/spec/viewers.md › Archive"
-      ]
+      "src": ["packages/viewer-archive/src/locales/en.ts extract", "docs/spec/viewers.md › Archive"]
     },
     {
       "q": "Does GladOffice recognise a TAR inside a .gz with another name?",

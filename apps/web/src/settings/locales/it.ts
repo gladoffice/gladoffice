@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Commenti',
+  settingsCommentName: 'Nome visualizzato nei commenti',
+  settingsMotion: 'Animazioni',
+  settingsMotion_system: 'Usa impostazioni di sistema',
+  settingsMotion_full: 'Tutte le animazioni',
+  settingsMotion_reduced: 'Animazioni ridotte',
+  settingsMotion_off: 'Nessuna animazione',
+  settingsLinks: 'Collegamenti',
+  settingsMiddleClick: 'Apri i collegamenti in una nuova scheda con il tasto centrale',
+  settingsHome: 'Home',
+  settingsHomeHeading: 'Mostra il titolo della Home',
+  settingsHomeDescriptions: 'Mostra le descrizioni nelle schede della Home',
+  settingsRestoreLayout: 'Ripristina la disposizione predefinita della Home',
+  settingsLayoutRestored: 'Disposizione della Home ripristinata.',
+  settingsUndo: 'Annulla',
+  settingsBackup: 'Backup',
+  settingsExport: 'Esporta impostazioni',
+  settingsExportDocuments: 'Includi nel backup i documenti salvati in questo browser',
+  settingsExportSize: 'circa {size}',
+  settingsExportKeys: 'Le chiavi dei fornitori di AI non vengono mai esportate.',
+  settingsImport: 'Importa impostazioni…',
+  settingsImportInvalid: 'Questo non è un file di impostazioni di GladOffice.',
+  settingsImportWarning: 'Le impostazioni attuali delle categorie selezionate verranno sostituite.',
+  settingsImportApply: 'Importa',
+  settingsImportDocuments: 'Documenti contenuti nel file: {n}',
+  settingsImported: 'Impostazioni importate.',
+  settingsImportedDocuments:
+    'Impostazioni importate. I documenti sono in File recenti. Alla prossima apertura di GladOffice ti verranno proposte le copie di ripristino.',
+  settingsCategory_settings: 'Impostazioni di questa finestra',
+  settingsCategory_home: 'Disposizione della Home',
+  settingsCategory_appearance: 'Tema e lingua',
+  settingsCategory_ocr: 'Lingua di riconoscimento del testo',
+  settingsCategory_editors: 'Preferenze degli editor',
+  settingsCategory_ai: 'Preferenze dell’assistente AI',
+  settingsCategory_offline: 'Uso offline ed editor per ciascun formato',
+  settingsCategory_updates: 'Aggiornamenti',
+} satisfies Record<keyof typeof en, string>

@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Které jazyky umí Rozpoznat text číst?",
-      "a": "Angličtina je zahrnutá a ostatní jazyky rozhraní se při prvním použití stáhnou z vlastního webu GladOffice."
+      "a": "Nástroj rozpoznává 21 jazyků, vždy jeden najednou. Soubor každého jazyka, včetně angličtiny, se při prvním použití stáhne z webu GladOffice a zůstane k dispozici offline. Dialog použije jazyk naposledy zvolený buď tady, nebo ve funkci Rozpoznat text (OCR) v [aplikaci Obrázek](apps/image)."
     }
   ]
 }

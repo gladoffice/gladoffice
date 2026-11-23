@@ -29,7 +29,8 @@ test('new sheet names keep their creation language while tab labels switch live'
   await expect(frame.getByRole('tab', { name: 'Feuil1', exact: true })).toBeVisible()
   await expect(frame.getByRole('tablist', { name: 'Onglets de feuille' })).toBeVisible()
   await page.locator('#language-button').click()
-  await page.locator('[role="menuitemradio"][lang="de-DE"]').click()
+  // the bar's list; the narrow Menu holds the same list (docs/spec/shell.md, Narrow bar)
+  await page.locator('.language-menu [role="menuitemradio"][lang="de-DE"]').click()
   await expect(frame.getByRole('tablist', { name: 'Blattregister' })).toBeVisible()
   await expect(frame.getByRole('tab', { name: 'Feuil1', exact: true })).toBeVisible()
   await expect(frame.getByRole('tab', { name: 'Tabelle1', exact: true })).toHaveCount(0)
@@ -60,7 +61,7 @@ test('a narrow window folds ribbon groups instead of scrolling them away', async
 
 for (const [kind, action] of [
   ['sheets', 'New Sheet'],
-  ['slides', 'New Slides'],
+  ['slides', 'New presentation'],
 ] as const) {
   test(`a new ${kind} document is not marked unsaved before any edit`, async ({ page }) => {
     await page.goto('/')

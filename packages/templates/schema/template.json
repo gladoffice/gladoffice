@@ -125,7 +125,31 @@
         "saturation": { "type": "number", "minimum": 0, "maximum": 2 },
         "temperature": { "type": "number", "minimum": -1, "maximum": 1 },
         "grain": { "type": "number", "minimum": 0, "maximum": 1 },
-        "vignette": { "type": "number", "minimum": 0, "maximum": 1 }
+        "vignette": { "type": "number", "minimum": 0, "maximum": 1 },
+        "loudness": { "type": "number", "minimum": -24, "maximum": -10 },
+        "bloom": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "threshold": { "type": "number", "minimum": 0, "maximum": 0.95 },
+            "radius": { "type": "number", "minimum": 2, "maximum": 48 },
+            "gain": { "type": "number", "minimum": 0, "maximum": 2 },
+            "keys": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "required": ["at", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "at": { "type": "number" },
+                  "value": { "type": "number" },
+                  "ease": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "captions": {
@@ -302,7 +326,11 @@
         "hidden": { "type": "boolean" },
         "layout": { "type": "string" },
         "autoLayout": { "description": "docs/spec/auto-layout.md", "type": "object" },
-        "responsive": { "type": "object" }
+        "responsive": { "type": "object" },
+        "grain": {
+          "description": "film grain or halftone over the page (editors/design-styles.md, Grain and halftone)",
+          "type": "object"
+        }
       }
     },
     "element": {
@@ -322,7 +350,8 @@
             "media",
             "embed",
             "form",
-            "model3d"
+            "model3d",
+            "lightfield"
           ]
         },
         "id": { "type": "string", "minLength": 1 },

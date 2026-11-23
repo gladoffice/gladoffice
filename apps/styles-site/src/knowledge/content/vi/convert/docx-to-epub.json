@@ -64,6 +64,12 @@
         "Tệp là EPUB 3 có `toc.ncx` của EPUB 2 nên trình đọc cũ cũng tìm được mục lục. Tệp có mục `mimetype` đầu tiên, bìa, trang mục lục và mỗi chương một tệp.",
         "Với Kindle, mở EPUB trong ứng dụng [Sách điện tử](apps/ebook) rồi lưu AZW3; Kindle không đọc EPUB chép qua cáp."
       ]
+    },
+    {
+      "h2": "EPUB khi chuyển đổi hàng loạt",
+      "paragraphs": [
+        "Khi chuyển đổi hàng loạt, mỗi tệp Word tạo thành một cuốn sách theo cùng cách, nhưng tiêu đề đầu tiên trong tệp được dùng làm tên sách. Chỉ khi không có tiêu đề mới dùng tên tệp. Trong Cài đặt › EPUB, bỏ chọn **Mục lục** nếu chỉ muốn liệt kê các chương."
+      ]
     }
   ],
   "faq": [

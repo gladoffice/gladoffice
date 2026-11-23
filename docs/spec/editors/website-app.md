@@ -9,7 +9,8 @@ Part of [editors.md](../editors.md).
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
   and components. Home's Website & App card opens it on a blank 1440 × 1024 website
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
-  Mobile App templates or Resize.
+  Mobile App templates. Resize is not offered on a website or app (`canResize`,
+  presentation.md, Resize by kind).
 - **Form controls** (Alpha, owner decision, 2026-11-02): Elements has a Form controls
   section on websites and apps: text input, email input, number input with the browser's
   stepper, textarea, checkbox, radio, select and button. Each is one ordinary canvas
@@ -19,8 +20,9 @@ Part of [editors.md](../editors.md).
   its label, field name, initial value, placeholder (text, email, number, textarea),
   checked state (checkbox, radio), step (number, positive, default 1) and options (select,
   one value per line). Radios with the same field name form one native group. A button's
-  label is its caption and it exports as `type="button"`. No submission setup, validation
-  settings, event handlers or form JavaScript are added.
+  label is its caption and it exports as `type="button"`. No validation settings, event
+  handlers or form JavaScript are added; where a website's forms send is its Website
+  settings' form address (Form submission, below).
   Controls start with a 16 px font on website and app canvases; textarea's initial value
   is edited as multiline text.
   - The existing font picker, font size and colour pickers style the control's text.
@@ -227,7 +229,7 @@ ground colour exports one link that carries both, with no SVG`.
     A picture's zoom moves the picture inside its frame, and a section's fading ground
     picture fades to the colour designed behind it (motion/effects.md, 2.4).
 - **Present** (owner request, 2026-10-21; motion/camera-and-web.md §6.9). Present (the top bar,
-  Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
+  Ctrl/⌘+Alt+P, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,
   plays scroll reveals and hovers (and whatever later runtime the export gains), and
   follows links between the site's pages. Decks and designs keep the page-by-page show.
@@ -533,3 +535,82 @@ none or two cover the frame`, `corner radius is written as rect or rounded-rect`
 shows the insertion line and reorders`, `a layout frame's background is edited through the
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.
+
+### Website settings
+
+Audit J5 and TODO (owner, 2026-11-10): an exported website names itself to browsers,
+search engines and link previews. Alpha (owner decision, 2026-11-19);
+no feature switch: the entry is one File menu item of website
+documents, and its dialog and the share picture's renderer load only when used.
+
+- **Model:** `ArtboardDocument.site` (`site/settings.ts`, `SiteSettings`): `title` (at most
+  120 characters; absent: the document's name), `description` (at most 300), `shareImage`
+  (a data URL; absent: the first page), `favicon` (a data URL: PNG, SVG, ICO, WebP, JPEG
+  or GIF), `lang` (a BCP 47 tag; absent: detected from the text) and `url`, the site
+  address (owner, 2026-11-19): an `https:` or `http:` address with no user name,
+  password, query or fragment, kept as its origin and path ending in one slash
+  (`https://example.com` → `https://example.com/`; a folder such as
+  `https://example.com/bakery/` is allowed). Spaces are collapsed; a malformed field is
+  dropped when the file opens; no keywords or analytics.
+- **File › Website settings…** (website documents only) opens a dialog with Site title (the
+  document's name as its placeholder), Site address (refused with a note under the field
+  when it is not one), Description, Share picture (First page, or a picture
+  chosen from a file or the selected picture element, with Remove), Favicon (a file, with
+  Remove) and Language (Automatic, then the interface languages by name). Save is one undo
+  step; Cancel and Esc leave the document as it was.
+- **Export:** every page of a website's HTML export writes `<title>` as "<page> – <site
+  title>" (the site title alone where the page has no name or the same one), `<html
+  lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
+  `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
+  picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
+  (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
+  there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
+  absolute (the address plus the file), and every page adds `og:url` and `<link
+  rel="canonical">` with its own absolute address (the home page: the site address
+  itself; another page: the address plus its file name). The default share
+  picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
+  exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
+  designs, apps and videos export none of these tags.
+- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?}`
+  (the document group; pictures as `setImageFill` takes them: a data URL or an image
+  element's picture; null clears a field; a language that is not a tag, or an address that
+  is not one, is refused). It is taken on any
+  document; only a website's export writes it.
+- **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`, `a site
+  address is an http(s) address that ends in a slash`, `with a site address the head links
+  are absolute, with og:url and a canonical link`,
+  `setSiteSettings writes the settings and refuses a malformed language`, `site settings
+survive a .glad round trip`, `the exported site carries its title, description, share
+picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
+settings are saved with the website and written into its export`: the site address
+refused, then set, and the exported zip's home page with an absolute `og:image`).
+
+### Form submission
+
+Owner decision (2026-11-18): forms in exported websites send to an address the user sets;
+there is no default service and no built-in endpoint of anyone else. Part of Website settings
+(same model, dialog and op; branch `beta/design-site-forms` on `beta/design-site-seo`).
+
+- **Model:** `site.form` (`SiteForm`): `action`, an absolute `https:` or `http:` address
+  (no user name or password in it) or a `mailto:` address with an `@`, and `method` `post`
+  (default) or `get`; a `mailto:` address always posts, as `text/plain`. Anything else is
+  dropped when the file opens and refused by the op.
+- **Dialog:** Website settings has **Send forms to** (the address) and a POST/GET choice
+  (off for `mailto:` and while the address is empty), with the note "Without an address the
+  forms send nothing"; Save refuses an address that is not one and says so under the field.
+- **Export (websites):** with an address, every page with form controls gets one
+  `<form id="gladoffice-form" action method>` (and `enctype="text/plain"` for `mailto:`),
+  every control joins it through its `form` attribute, and a button control becomes
+  `type="submit"`. Without an address nothing changes: the button stays `type="button"`, so
+  pressing it sends nothing. Every page's head carries a CSP `<meta>` for `form-action`
+  (owner decision, 2026-11-19): with an address, `'self' https:` (the post and the
+  redirects form services make after it, to any https page), plus the address's own origin
+  when it is http and `mailto:` for a mail address; without one, `'none'`, as before.
+- **In the app nothing is sent:** the canvas draws controls inert, Present shows the export
+  in a frame sandboxed without `allow-forms`, and the app's own CSP has `form-action 'none'`
+  (AGENTS.md, no third-party requests).
+- **Agent:** `setSiteSettings {form: {action, method?} | null}`.
+- **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
+  http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
+  settings`, `without an address the exported forms send nothing`; E2E
+  `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).

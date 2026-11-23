@@ -204,21 +204,17 @@ test('Ctrl+Shift+Arrow moves the focused tab and the order survives a reload', a
   expect(await tabTitles(page)).toEqual(['second.txt', 'third.txt', 'first.txt'])
 })
 
-test('About GladOffice shows the version', async ({ page }) => {
+test('the Install dialog shows the version', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'GladOffice home' })).toHaveAttribute(
     'title',
     /^GladOffice \d+\.\d+\.\d+/,
   )
-  await page.keyboard.press('Control+k')
-  await page.keyboard.type('About')
-  await page.keyboard.press('Enter')
-  const about = page.getByRole('dialog', { name: 'About GladOffice' })
-  await expect(about).toBeVisible()
-  await expect(about.locator('#about-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
-  await expect(about.getByRole('link', { name: 'Third-party notices' })).toHaveAttribute(
-    'href',
-    'licenses/THIRD-PARTY-NOTICES.txt',
-  )
+  await page.locator('#download-button').click()
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
+  await expect(install).toBeVisible()
+  // the version follows the name in the title; the accessible name stays the name
+  await expect(install.locator('#install-title')).toHaveText('Download & storage')
+  await expect(install.locator('#install-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
 })
 
 test('the template strip arrives without moving the recent files', async ({ page }) => {

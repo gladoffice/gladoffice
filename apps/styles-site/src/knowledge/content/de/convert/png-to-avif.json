@@ -15,7 +15,7 @@
     },
     {
       "title": "Als AVIF speichern",
-      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 60 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort. Der Encoder wird beim ersten Speichern als AVIF geladen; ein großes Bild benötigt einige Sekunden."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **AVIF-Bild (.avif)**. Die **AVIF-Optionen** zeigen einen Regler für die **Qualität** von 1 bis 100 (Vorgabe: 60) und die resultierende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort. Beim ersten Speichern als AVIF wird der Encoder geladen. Ein großes Bild dauert einige Sekunden."
     }
   ],
   "kept": [

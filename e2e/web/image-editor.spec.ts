@@ -182,6 +182,8 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
   await expect(canvas).toBeVisible()
+  // the device's own scale (Desktop Safari's is 2); a page zoom would change it
+  const dpr = await page.evaluate(() => window.devicePixelRatio)
   const active = root.locator('[data-pe-group][aria-pressed="true"]')
   const bar = root.locator('[data-pe-options]')
   const height = (await bar.boundingBox())!.height
@@ -212,16 +214,34 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
   await page.keyboard.press('Alt+Backspace')
   await expect.poll(() => pixel(canvas)).toEqual([0, 0, 0])
-  // Ctrl+Alt+0 shows the picture at 100 %
-  await expect(root.locator('[data-pe-zoom]')).not.toHaveText('100%')
-  await page.keyboard.press('Control+Alt+0')
-  await expect(root.locator('[data-pe-zoom]')).toHaveText('100%')
+  // Ctrl+Alt+1 shows the picture at 100 % (Ctrl+Alt+0 is Fit width, as in the design editor)
+  const percent = root.locator('.pe-status [data-zoom-percent]')
+  await expect(percent).not.toHaveText('100%')
+  await page.keyboard.press('Control+Alt+Digit1')
+  await expect(percent).toHaveText('100%')
+  // by key code: the Minus key zooms out on any layout; the page itself never zooms
+  await page.keyboard.press('Control+Minus')
+  await expect(percent).not.toHaveText('100%')
+  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(dpr)
+  // the status bar: Keyboard shortcuts right before the zoom group, and the two fits
+  const status = root.locator('.pe-status')
+  const names = await status
+    .locator('button, [role="slider"]')
+    .evaluateAll((all) => all.filter((c) => (c as HTMLElement).offsetParent).map((c) => c.getAttribute('aria-label')))
+  expect(names).toEqual(['Keyboard shortcuts', 'Zoom out', 'Zoom', 'Zoom in', 'Zoom level', 'Fit width', 'Fit width & height'])
+  await status.getByRole('button', { name: 'Fit width & height' }).click()
+  const fitted = await percent.textContent()
+  await page.keyboard.press('Control+Alt+Digit1')
+  await expect(percent).toHaveText('100%')
+  await page.keyboard.press('Control+Digit0')
+  await expect(percent).toHaveText(fitted!)
   // ? opens the shortcuts list, Escape closes it
   await page.keyboard.press('?')
-  await expect(root.locator('[data-pe-shortcuts-list]')).toBeVisible()
-  await expect(root.locator('[data-pe-shortcuts-list]')).toContainText('Ctrl+Alt+0')
+  await expect(root.locator('[data-shortcuts-dialog]')).toBeVisible()
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+0')
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+1')
   await page.keyboard.press('Escape')
-  await expect(root.locator('[data-pe-shortcuts-list]')).toHaveCount(0)
+  await expect(root.locator('[data-shortcuts-dialog]')).toHaveCount(0)
 })
 
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {

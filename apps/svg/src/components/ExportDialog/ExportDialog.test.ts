@@ -429,6 +429,7 @@ describe('ExportDialog', () => {
       // a video written in the other container says so in a toast after saving
       fakes.notice = 'export.video.fallbackWebm'
       fakes.settle = null
+      const toasts = vi.spyOn(dialog.editor, 'showToasts')
       await fireEvent.click(dialog.tab('Video (MP4)'))
       await fireEvent.click(dialog.button('Download')!)
       await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
@@ -438,9 +439,7 @@ describe('ExportDialog', () => {
       expect(dialog.exportFile.mock.calls[1]).toEqual([
         expect.objectContaining({ name: 'Logo.mp4', mimeType: 'video/mp4' }),
       ])
-      expect(dialog.editor.toasts.messages.map((toast) => toast.message)).toEqual([
-        { key: 'export.video.fallbackWebm' },
-      ])
+      expect(toasts.mock.calls).toEqual([[[{ key: 'export.video.fallbackWebm' }], 'info']])
     },
     SLOW,
   )

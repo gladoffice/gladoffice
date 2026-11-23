@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.webp`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/webp`",
-      "src": [
-        "general: RFC 9649, WebP Image Format"
-      ]
+      "src": ["general: RFC 9649, WebP Image Format"]
     },
     {
       "label": "Made by",
       "value": "Google",
-      "src": [
-        "general: WebP history, Google developers documentation"
-      ]
+      "src": ["general: WebP history, Google developers documentation"]
     },
     {
       "label": "First released",
       "value": "2010",
-      "src": [
-        "general: WebP announcement by Google, 2010"
-      ]
+      "src": ["general: WebP announcement by Google, 2010"]
     },
     {
       "label": "Kind of file",
       "value": "Lossy or lossless raster image in a RIFF container",
-      "src": [
-        "general: RFC 9649, WebP Image Format"
-      ]
+      "src": ["general: RFC 9649, WebP Image Format"]
     },
     {
       "label": "Standard",
       "value": "RFC 9649",
-      "src": [
-        "general: RFC 9649, WebP Image Format, IETF"
-      ]
+      "src": ["general: RFC 9649, WebP Image Format, IETF"]
     }
   ],
   "sections": [
@@ -55,106 +43,77 @@
         "WebP has two modes. Lossy WebP is based on the VP8 video codec and replaces JPG for photos. Lossless WebP replaces PNG for graphics. Both can carry an alpha channel, and a WebP can hold an animation like a GIF.",
         "Many websites serve images as WebP to load faster. When you save such an image, you get a `.webp` file that some older programs and upload forms do not accept."
       ],
-      "src": [
-        "general: RFC 9649, WebP lossy (VP8) and lossless bitstreams, alpha and animation"
-      ]
+      "src": ["general: RFC 9649, WebP lossy (VP8) and lossless bitstreams, alpha and animation"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "A RIFF header with the four letters `WEBP`.",
-          "src": [
-            "general: RFC 9649, RIFF container"
-          ]
+          "src": ["general: RFC 9649, RIFF container"]
         },
         {
           "text": "A `VP8 ` chunk for lossy data or a `VP8L` chunk for lossless data, at 8 bits a channel.",
-          "src": [
-            "general: RFC 9649, chunk types"
-          ]
+          "src": ["general: RFC 9649, chunk types"]
         },
         {
           "text": "In the extended form (`VP8X`): alpha, animation frames, a colour profile, and EXIF or XMP metadata.",
-          "src": [
-            "general: RFC 9649, extended file format"
-          ]
+          "src": ["general: RFC 9649, extended file format"]
         }
       ]
     },
     {
       "h2": "What the Image app does with WebP",
       "paragraphs": [
-        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, at the quality you choose in Save As (90 to start). An animated WebP opens as its first frame. When you save a changed image, EXIF and XMP metadata and the colour profile are not written.",
-        "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so an image saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser."
+        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, lossy at the quality you choose (90 to start) or, with **Lossless** ticked, keeping every pixel. An animated WebP opens as frames with their delays and is saved back as an animation. When you save a changed image, EXIF and XMP metadata and the colour profile are not written.",
+        "Lossy WebP is written by the browser's own encoder, which Chrome, Edge and Firefox have, so the result can differ a little between them; lossless WebP comes from GladOffice's own encoder. Safari cannot write WebP: there Save As leaves WebP out, and an edited `.webp` is saved as a PNG beside it."
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode decode",
-        "docs/spec/image-editor.md › Formats",
-        "docs/spec/image-editor.md › Full picture editor › Formats Quality",
-        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "docs/spec/image-editor.md › Animation (Formats in; Formats out: Animated WebP)",
+        "docs/spec/image-editor.md › Formats (Never a wrong label: WebP only where the browser encodes it)",
+        "packages/image-editor/src/shell.svelte.ts formats (WebP only where canvasWrites)",
         "packages/image-editor/src/codec.ts QUALITY_START",
-        "packages/image-editor/src/formats/Quality.svelte"
+        "general: WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens and edits WebP and saves it with transparency at the quality you choose. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
+      "text": "Opens and edits WebP, still or animated, and saves it lossy or lossless with transparency. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/image-editor/src/shell.svelte.ts FORMATS",
         "packages/image-editor/src/codec.ts encode",
-        "packages/image-editor/src/codec.ts QUALITY_START"
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+        "docs/spec/image-editor.md › Animation"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparency",
-      "Animation"
-    ],
+    "columns": ["Format", "Compression", "Transparency", "Animation"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Lossy or lossless",
-          "Yes",
-          "Yes"
-        ]
+        "cells": ["Lossy or lossless", "Yes", "Yes"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Lossy",
-          "No",
-          "No"
-        ]
+        "cells": ["Lossy", "No", "No"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Lossless",
-          "Yes",
-          "Only as APNG"
-        ]
+        "cells": ["Lossless", "Yes", "Only as APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Lossy or lossless",
-          "Yes",
-          "Yes"
-        ]
+        "cells": ["Lossy or lossless", "Yes", "Yes"]
       }
     ],
-    "src": [
-      "general: WebP, JPEG, PNG and AVIF feature comparison, format specifications"
-    ]
+    "src": ["general: WebP, JPEG, PNG and AVIF feature comparison, format specifications"]
   },
   "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

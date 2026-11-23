@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Explicit, local certificate trust. Certificates in a document never enter this store. */
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '@/app/stores/store.svelte';
 import forge from 'node-forge';
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import { UserFacingError } from '@/app/error-message';
 import { sha256Hex } from '@/engine/text/util/sha256';
+import { writeLocalPref } from '@gladoffice/platform/local-pref';
 
 export interface TrustedCertificate {
   fingerprint: string;
@@ -48,13 +49,9 @@ function read(): TrustedCertificate[] {
     return [];
   }
 }
-function save(certificates: TrustedCertificate[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(certificates));
-  } catch {
-    /* Trust is still usable for this session. */
-  }
-}
+/** with blocked storage, trust is still usable for this session */
+const save = (certificates: TrustedCertificate[]) =>
+  writeLocalPref(KEY, JSON.stringify(certificates));
 export const trustStore = createStore<{
   certificates: TrustedCertificate[];
   add(certificates: TrustedCertificate[]): void;

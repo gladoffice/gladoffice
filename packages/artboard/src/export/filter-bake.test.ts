@@ -53,3 +53,23 @@ describe('picture filters for PowerPoint', () => {
     expect(out).toBe(doc)
   })
 })
+
+describe('grain for PowerPoint', () => {
+  it('a picture with grain goes with its grain drawn in', async () => {
+    const doc = createDocument({ name: 'G', width: 800, height: 600 })
+    const grainy = Object.assign(picture('grainy'), {
+      width: 400,
+      grain: { kind: 'film', amount: 0.3, size: 2 },
+    }) as ImageElement
+    doc.pages[0]!.elements = [grainy]
+    const bake = vi.fn(async (src: string) => `baked:${src}`)
+    const out = await withBakedFilters(doc, bake)
+    expect(bake).toHaveBeenCalledWith('data:image/png;base64,grainy', '', {
+      grain: { kind: 'film', amount: 0.3, size: 2 },
+      shownWidth: 400,
+    })
+    const baked = out.pages[0]!.elements[0] as ImageElement
+    expect(baked.src).toBe('baked:data:image/png;base64,grainy')
+    expect(baked.grain).toBeUndefined()
+  })
+})

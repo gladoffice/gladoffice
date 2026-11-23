@@ -78,7 +78,7 @@ for (const size of [
     await page.setViewportSize({ width: 1400, height: 900 })
     await fallbackFileApis(page)
     await page.goto('/')
-    await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+    await page.getByRole('link', { name: 'New presentation', exact: true }).click()
     const frame = await editor(page, 'slides')
     await expect.poll(() => offFit(frame)).toBeLessThanOrEqual(2)
     const name = (await page.locator('.tab[aria-selected="true"]').innerText()).trim()
@@ -90,6 +90,14 @@ for (const size of [
     const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : undefined
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 6 })
     await page.reload()
+    // at a sixth of the speed the shell and the editor take longer than an expect's 30 s to
+    // come back (on a busy machine about 26 s until the panel's frame exists); what is
+    // tested is where the deck lands, not how fast, so they get the time a slow CPU needs
+    const active = page.locator('.editor-panel:not([hidden])')
+    await expect(active.locator('iframe[data-editor-kind="slides"]')).toBeVisible({
+      timeout: 120_000,
+    })
+    await expect(active.locator('.editor-loading')).toHaveCount(0, { timeout: 120_000 })
     let restored = await editor(page, 'slides')
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)
@@ -99,7 +107,7 @@ for (const size of [
     await page.goto('/#/home')
     await expect.poll(() => savedActive(page)).toBe('home')
     await page.reload()
-    await expect(page.getByRole('link', { name: 'New Slides', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'New presentation', exact: true })).toBeVisible()
     await page.locator('.tab', { hasText: name }).click()
     restored = await editor(page, 'slides')
     await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)
@@ -113,7 +121,7 @@ test('Slides: another slide keeps the deck zoom, and a fit stays a fit', async (
   await page.setViewportSize({ width: 1400, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   const pages = frame.getByRole('button', { name: /^Page 1 \// })
   if ((await pages.getAttribute('aria-pressed')) === 'false') await pages.click()

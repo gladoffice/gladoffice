@@ -140,6 +140,7 @@
 />
 <IconBtn
   label={t(VALIGN_LABEL[valign])}
+  data-command="toolbar.table.Vertical alignment"
   onclick={() =>
     changeCell((c) => {
       c.verticalAlign = VALIGN_ORDER[(VALIGN_ORDER.indexOf(valign) + 1) % VALIGN_ORDER.length]

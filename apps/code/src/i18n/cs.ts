@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Text souboru {name}',
   notText: '„{name}“ není textový soubor, a proto jej zde nelze upravit.',
   copyErrorDetails: 'Nahlásit na GitHubu',
+  toolbar: 'Panel nástrojů',
+  statusBar: 'Stavový řádek',
   previewTooLarge: 'Soubor je příliš velký pro náhled (limit: {limit} MB).',
   previewTooComplex:
     'Soubor je pro náhled příliš složitý: příliš hluboké vnoření nebo příliš dlouhé čtení.',

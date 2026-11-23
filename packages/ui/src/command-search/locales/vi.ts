@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  search: 'Tìm lệnh',
+  placeholder: 'Tìm lệnh',
+  results: 'Lệnh',
+  noResults: 'Không có kết quả',
+  shortcut: 'Phím tắt: {key}',
+  contextMenu: 'Trong menu khi nhấp chuột phải',
+  unavailable: 'Hiện không dùng được ở đây',
+  runCommand: 'Chạy lệnh',
+  quickAccess: 'Truy cập nhanh',
+} satisfies Record<keyof typeof en, string>

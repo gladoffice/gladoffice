@@ -700,7 +700,7 @@ stays a fit, else centred or from the top left`; (`e2e/web/slides-view.spec.ts`,
 `Slides: a reloaded deck is fitted and centred at 1400×900`, `Slides: a reloaded deck is
 fitted and centred at 1000×700` (a slowed CPU, the deck restored as the open tab and behind
 Home), `Slides: another slide keeps the deck zoom, and a fit stays a fit`;
-(`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
+(`e2e/web/slides-text.spec.ts`) `WordArt`;
 (`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
 ### Status bar zoom group (Design, Website & App, Slides)
@@ -716,6 +716,10 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
 
 - **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
   with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
+- **Keyboard shortcuts** (owner request, 2026-11-20) follows Present, the last control before
+  Zoom out: the shared button and list (editors.md, Keyboard shortcuts button); like Present it
+  is hidden on a phone, where its key `?` opens the list. Test
+  (`StatusBar.test.ts`): `the shortcuts button is the last control before Zoom out`.
 - **Zoom out / Zoom in** step the zoom by 1.2 about the canvas centre, as before.
 - **The slider** is a short track (96 px) with a draggable thumb and a centre tick that
   stands for 100 %. Like PowerPoint, the left half maps the minimum zoom (10 %) linearly up
@@ -737,7 +741,7 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
   scrolls to the top of the page.
 - **Fit page** (a square with four small arrows pointing out, drawn from lucide's move
   parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
-  as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) puts the page's width and
+  as Ctrl/⌘+0 in the Shortcuts dialog) puts the page's width and
   height inside the visible canvas, a long web page too (zoom no lower than 5 %). The axis
   that limits the fit (the height in a canvas wider than the page's shape, the width in a
   taller one) keeps a third of the fit margin (19 px instead of 56, owner decision
@@ -754,8 +758,8 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
 - **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
   Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
   (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
-  typing in a field or editing text. All three are in the Shortcuts dialog's View group
-  and the command palette, and the buttons' tooltips end with them in this system's key
+  typing in a field or editing text. All three are in the Shortcuts dialog's View group,
+  and the buttons' tooltips end with them in this system's key
   names: "Fit width (Ctrl+Alt+0)", "Fit width & height (⌘0)". A still-fitted canvas keeps
   its kind of fit (width or page) when it resizes.
 - Every control is a button (or the slider) with a pointer cursor, a focus ring, a name and

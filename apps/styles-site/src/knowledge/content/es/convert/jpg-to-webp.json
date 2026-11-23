@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como WebP",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen WebP (.webp)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen WebP (.webp)** en **Tipo**. En **Opciones de WebP**, el control de **Calidad** va de 1 a 100, empieza en 90 y muestra el tamaño resultante. Marca **Sin pérdidas** para conservar cada píxel. Pulsa **Aceptar** y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "El WebP tiene pérdidas: la foto vuelve a comprimirse, por lo que pierde algo más de detalle."
     },
     {
-      "text": "El codificador WebP del navegador escribe el archivo. Chrome, Edge y Firefox tienen uno. Safari no: allí el archivo contiene datos PNG con nombre `.webp`, así que usa otro navegador para esta conversión."
+      "text": "Safari no puede guardar WebP, por lo que Guardar como solo lo ofrece en Chrome, Edge, Firefox y otros navegadores que puedan codificarlo. En ellos, el archivo con pérdidas se crea con el codificador del navegador."
     },
     {
       "text": "No se copian los datos EXIF de la foto (fecha, cámara, ubicación), lo que también evita publicarlos en tu web."

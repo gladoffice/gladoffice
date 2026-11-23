@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete ODP",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.odp`. Kancelářský převodník ho změní na prezentaci, kterou editor zobrazí; poprvé se stáhne přibližně 35 MB."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte `.odp`. Kancelářský převodník vytvoří prezentaci, kterou editor zobrazí. Poprvé se stáhne přibližně 35 MB."
     },
     {
       "title": "Exportujte jako PDF",

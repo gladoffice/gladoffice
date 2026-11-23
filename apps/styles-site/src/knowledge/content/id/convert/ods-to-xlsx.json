@@ -41,7 +41,7 @@
       "text": "Konverter belum mencantumkan hal yang tidak bisa dibawa, jadi periksa grafik dan pemformatan khusus setelah menyimpan."
     },
     {
-      "text": "Jika konverter tidak bisa berjalan, berkas terbuka sebagai `.xlsx` baru dengan nilai, rumus, dan format tanggal saja."
+      "text": "Jika konverter tidak dapat berjalan, berkas dibuka sebagai `.xlsx` baru tanpa gaya aslinya. Rumus diubah ke sintaks Excel dan tanggal tetap berupa tanggal. Jika rumus tidak memiliki padanan di Excel, misalnya karena fungsinya hanya tersedia di LibreOffice, hanya nilainya yang dipertahankan."
     }
   ],
   "sections": [

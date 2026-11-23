@@ -14,6 +14,8 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
   `checkScore`, `ACCOMPANIMENT_STYLES`, `renderScore`, `MusicRenderer`, `encodeWav`, and
   `importMusicXml`, `importMidi`, `importAbc` with their `export*` pairs.
 - `./engine`: the synthesizer engine. `./data`: loading its data files on demand.
+- `./conform`: film timing, `conformPlan(anchors, options)` (a bar plan and its ops from a film's
+  anchors) and `scoreTimeline(doc)` (each played bar's start second, tempo and meter).
 - `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids` also has each sound's category and tags, `SFX_CATEGORIES`). `./sfx-search`: `searchSfx(query, names, lang)`, the sound effects library's search. `./flac`: the FLAC encoder.
 
 ## Layout

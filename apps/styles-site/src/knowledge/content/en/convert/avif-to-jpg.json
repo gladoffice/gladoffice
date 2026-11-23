@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert AVIF to JPG",
     "text": "AVIF makes very small files, so websites and some phones use it. Many photo programs, print services, office programs and upload forms still accept only JPG or PNG.",
-    "src": [
-      "general: AVIF adoption and program support, AOMedia AV1 Image File Format"
-    ]
+    "src": ["general: AVIF adoption and program support, AOMedia AV1 Image File Format"]
   },
   "steps": [
     {
@@ -25,7 +23,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -34,7 +32,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -51,9 +50,7 @@
     },
     {
       "text": "Any edits you make before saving, flattened into one image.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers"]
     }
   ],
   "changes": [
@@ -67,9 +64,7 @@
     },
     {
       "text": "Transparent areas become white, because JPEG has no transparency.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (JPEG on white)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (JPEG on white)"]
     },
     {
       "text": "An animated AVIF opens as its first frame only.",
@@ -80,15 +75,11 @@
     },
     {
       "text": "The JPG is usually much larger than the AVIF, because AVIF compresses far better.",
-      "src": [
-        "general: AVIF and JPEG compression efficiency"
-      ]
+      "src": ["general: AVIF and JPEG compression efficiency"]
     },
     {
       "text": "Metadata in the AVIF (EXIF, XMP) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Opmerkingen',
+  settingsCommentName: 'Weergavenaam bij opmerkingen',
+  settingsMotion: 'Animaties',
+  settingsMotion_system: 'Systeeminstelling volgen',
+  settingsMotion_full: 'Alle animaties',
+  settingsMotion_reduced: 'Minder animaties',
+  settingsMotion_off: 'Geen animaties',
+  settingsLinks: 'Links',
+  settingsMiddleClick: 'Links met de middelste muisknop openen in een nieuw browsertabblad',
+  settingsHome: 'Start',
+  settingsHomeHeading: 'De titel van Start tonen',
+  settingsHomeDescriptions: 'Beschrijvingen op de startkaarten tonen',
+  settingsRestoreLayout: 'Standaardindeling van Start herstellen',
+  settingsLayoutRestored: 'Indeling van Start hersteld.',
+  settingsUndo: 'Ongedaan maken',
+  settingsBackup: 'Back-up maken',
+  settingsExport: 'Instellingen exporteren',
+  settingsExportDocuments: 'Ook een back-up maken van documenten in deze browser',
+  settingsExportSize: 'circa {size}',
+  settingsExportKeys: 'Sleutels van AI-aanbieders worden nooit geëxporteerd.',
+  settingsImport: 'Instellingen importeren…',
+  settingsImportInvalid: 'Dit is geen GladOffice-instellingenbestand.',
+  settingsImportWarning: 'Dit vervangt je huidige instellingen voor de aangevinkte categorieën.',
+  settingsImportApply: 'Importeren',
+  settingsImportDocuments: 'Documenten opgeslagen in het bestand: {n}',
+  settingsImported: 'Instellingen geïmporteerd.',
+  settingsImportedDocuments:
+    'Instellingen geïmporteerd. Je vindt de documenten bij Recente bestanden. De volgende keer dat je GladOffice opent, krijg je de herstelkopieën aangeboden.',
+  settingsCategory_settings: 'Instellingen in dit dialoogvenster',
+  settingsCategory_home: 'Indeling van Start',
+  settingsCategory_appearance: 'Thema en taal',
+  settingsCategory_ocr: 'Taal voor tekstherkenning',
+  settingsCategory_editors: 'Voorkeuren voor editors',
+  settingsCategory_ai: 'Voorkeuren voor de AI-assistent',
+  settingsCategory_offline: 'Offlinegebruik en de editor waarin elk formaat wordt geopend',
+  settingsCategory_updates: 'Updates',
+} satisfies Record<keyof typeof en, string>

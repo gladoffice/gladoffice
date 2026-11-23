@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporteert",
-      "text": "PowerPoint (`.pptx`), hand-outs als Word-bestand, PDF, PNG, JPG, video (MP4 of WebM), geanimeerde GIF, HTML, SVG en `.glad`, via Bestand › Ontwerp exporteren"
+      "text": "PowerPoint (`.pptx`), hand-outs als Word-bestand, PDF, PNG, JPG, video (MP4 of WebM), geanimeerde GIF, APNG of WebP, HTML, een HyperFrames-compositie, SVG en `.glad`, via Bestand › Ontwerp exporteren"
     },
     {
       "label": "Opslaan als",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Diamodel en indelingen",
-      "text": "Beeld › Diamodel bewerkt het model en de indelingen; de dia's volgen mee. Opslaan als sjabloon bewaart de vormgeving in Mijn sjablonen."
+      "text": "Met de knop **Diamodel** in de statusbalk open je het model en zijn indelingen in plaats van de dia's. Als je het sluit, volgen de dia's de indeling van het model. Opslaan als sjabloon bewaart de vormgeving van de presentatie in Mijn sjablonen."
     },
     {
       "glyph": "film",
       "title": "Video en geanimeerde GIF",
-      "text": "Exporteer de presentatie als MP4- of WebM-video of geanimeerde GIF die animaties en overgangen afspeelt zoals de voorstelling."
+      "text": "Exporteer de presentatie als MP4- of WebM-video die de animaties en overgangen afspeelt zoals bij de presentatie. De geluiden, achtergrondmuziek en clips komen in het geluidsspoor. Geanimeerde GIF, APNG of WebP behoudt de beweging maar niet het geluid."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Opmerkingen en Zoeken en vervangen",
-      "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie."
+      "title": "Afbeeldingen, opmerkingen en Zoeken en vervangen",
+      "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie. In de werkbalk van een afbeelding staat **Achtergrond verwijderen**. De optie In één klik verwijderen vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait (ongeveer 5 MB, eenmalig gedownload van de eigen site van GladOffice). **Afbeelding bewerken** opent de [app Afbeelding](apps/image) over de dia."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Opslaan en exporteren",
       "paragraphs": [
         "Een nieuwe presentatie wordt opgeslagen als `.glad`, het GladOffice-formaat dat alles bewaart wat de editor kan. Een vanuit PowerPoint geopende presentatie bewaart als PowerPoint. Je kunt altijd het andere formaat exporteren: PowerPoint via Bestand › Ontwerp exporteren of **Projectbestand** voor `.glad`.",
-        "Sommige functies bestaan alleen in `.glad`: bijvoorbeeld andere letterdiktes dan normaal en vet en de schrijfmachine-animatie, die in PowerPoint een veeganimatie wordt. De export meldt hoeveel elementen niet konden worden geschreven."
+        "Sommige functies bestaan alleen in `.glad`: bijvoorbeeld andere letterdiktes dan normaal en vet en de schrijfmachine-animatie, die in PowerPoint een veeganimatie wordt. De export meldt hoeveel elementen niet konden worden geschreven.",
+        "Een MP4-export gebruikt AAC-audio als je browser dat kan coderen en anders Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Heeft de presentatorweergave twee schermen nodig?",
       "a": "Nee, maar ze is ervoor gemaakt. De publieksweergave opent in een eigen venster dat je naar de projector sleept; druk daar op F voor volledig scherm."
-    },
-    {
-      "q": "Heeft een video-export geluid?",
-      "a": "Nog niet. Video-export schrijft alleen beeld; de melding geeft dit aan als de presentatie clips bevat."
     },
     {
       "q": "Kan het publiek getallen invoeren op een dia?",

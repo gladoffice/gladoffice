@@ -123,6 +123,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="theme"
+      command="design.theme"
       label={t('ribbonThemes')}
       tip={t('ribbonThemesTip')}
       icon="Theme"
@@ -161,6 +162,7 @@
     />
     <Menu
       name="themefonts"
+      command="design.themefonts"
       label={t('ribbonFonts')}
       tip={t('ribbonThemeFontsTip')}
       icon="ThemeFonts"
@@ -182,6 +184,7 @@
     </Menu>
     <Menu
       name="themecolors"
+      command="design.themecolors"
       label={t('ribbonColors')}
       tip={t('ribbonThemeColorsTip')}
       icon="ThemeColors"
@@ -212,6 +215,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="pagecolor"
+      command="design.pagecolor"
       label={t('ribbonPageColor')}
       tip={t('ribbonPageColorTip')}
       icon="PageColor"
@@ -232,6 +236,7 @@
     </Menu>
     <Menu
       name="watermark"
+      command="design.watermark"
       label={t('ribbonWatermark')}
       tip={t('ribbonWatermarkTip')}
       icon="Watermark"
@@ -250,8 +255,11 @@
           class:active={watermark === text}
           onclick={() => apply(() => onWatermark(text))}>{text}</button
         >{/each}
-      <button data-opens="dialog.watermark-custom" disabled={!menuEnabled} onclick={customWatermark}
-        >{t('ribbonWatermarkCustom')}</button
+      <button
+        data-opens="dialog.watermark-custom"
+        data-command="design.watermark-custom"
+        disabled={!menuEnabled}
+        onclick={customWatermark}>{t('ribbonWatermarkCustom')}</button
       >
       <button
         data-command="design.watermark"
@@ -264,6 +272,7 @@
     </Menu>
     <Menu
       name="pgborders"
+      command="design.pgborders"
       label={t('ribbonPageBorders')}
       tip={t('ribbonPageBordersTip')}
       icon="PageBorders"

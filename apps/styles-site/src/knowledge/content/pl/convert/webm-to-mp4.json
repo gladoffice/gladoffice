@@ -1,6 +1,6 @@
 {
   "title": "WebM na MP4 za darmo, bez wysyłania | GladOffice",
-  "description": "Zapisuj nagrania ekranu i przeglądarki WebM jako MP4 lokalnie. Możesz wyciąć fragment. Za darmo, bez wysyłania i konta. Co zostaje, co może nie działać.",
+  "description": "Zapisuj nagrania ekranu i przeglądarki z WebM do MP4 z H.264 na swoim urządzeniu. Możesz je wcześniej przyciąć. Bezpłatnie, bez wysyłania i konta.",
   "h1": "Konwersja WebM na MP4",
   "lead": "Zamień nagranie WebM w plik MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Rozmiar obrazu nagrania."
+      "text": "Wymiary nagrania, jeśli obsługuje je koder H.264 przeglądarki."
     },
     {
-      "text": "Przy zapisie całego wideo: obraz VP9, VP8 lub AV1, kopiowany bez ponownego kodowania."
+      "text": "Cała długość nagrania lub tylko zakres między Ustaw początek i Ustaw koniec."
     },
     {
-      "text": "Dźwięk Opus lub Vorbis, kopiowany do MP4."
+      "text": "Dźwięk w AAC, jeśli przeglądarka go koduje, lub w Opus w przeciwnym razie."
     }
   ],
   "changes": [
     {
-      "text": "Ponieważ MP4 może zawierać VP9, VP8 i AV1, całe wideo zachowuje ten kodek zamiast stawać się H.264. Odtwarzacze oczekujące H.264, np. niektóre starsze telefony, telewizory i edytory, mogą go nie odtworzyć. Obecnie nie można wybrać H.264."
+      "text": "Obraz VP9, VP8 lub AV1 jest zawsze ponownie kodowany w H.264, którego oczekują odtwarzacze MP4, telefony i edytory. Część jakości przepada."
     },
     {
-      "text": "Fragment, który nie zaczyna się dokładnie od klatki kluczowej, jest ponownie kodowany jako H.264."
+      "text": "Jeśli koder nie obsługuje wymiarów nagrania, MP4 jest zmniejszany tak, by mieścił się w 1920 × 1080. Komunikat informuje o zmianie."
     },
     {
       "text": "Przezroczystość WebM z VP9 lub VP8 jest usuwana."
     },
     {
       "text": "Bez WebCodecs wideo jest nagrywane podczas odtwarzania: zapis trwa tyle co wideo, a obraz jest ponownie kodowany."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Jeśli MP4 gdzieś się nie odtwarza",
-      "paragraphs": [
-        "Aplikacja Wideo kopiuje obraz WebM do MP4 i obecnie nie ma ustawienia ponownego kodowania całego wideo jako H.264. Jeśli program wymaga H.264, MP4 może się w nim nie otworzyć. Większość przeglądarek i wiele odtwarzaczy multimediów odtwarza sam WebM."
-      ]
     }
   ],
   "related": [

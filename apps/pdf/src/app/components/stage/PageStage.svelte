@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { watch } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore, RECT_TOOLS } from '@/app/stores/viewStore';
   import PageView from './PageView.svelte';
@@ -36,8 +35,8 @@
     pageMargins?: readonly (PageMarginGeometry | undefined)[];
     pageComments?: readonly (CommentMarginProps | undefined)[];
   } = $props();
-  const documentState = watch(documentStore);
-  const view = watch(viewStore);
+  const documentState = documentStore;
+  const view = viewStore;
   const pages = $derived(documentState.current.pages);
   const pageRevisions = $derived(documentState.current.pageRevisions);
   const zoom = $derived(view.current.zoom);

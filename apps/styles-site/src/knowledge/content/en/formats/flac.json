@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.flac`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.audio"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.audio"]
     },
     {
       "label": "Media type",
       "value": "`audio/flac`",
-      "src": [
-        "general: RFC 9639",
-        "apps/web/src/file-kind.ts mimeKinds audio/flac"
-      ]
+      "src": ["general: RFC 9639", "apps/web/src/file-kind.ts mimeKinds audio/flac"]
     },
     {
       "label": "Made by",
       "value": "Josh Coalson, now maintained by the Xiph.Org Foundation",
-      "src": [
-        "general: FLAC project history, Xiph.Org"
-      ]
+      "src": ["general: FLAC project history, Xiph.Org"]
     },
     {
       "label": "Standard",
       "value": "RFC 9639 (IETF)",
-      "src": [
-        "general: RFC 9639, Free Lossless Audio Codec"
-      ]
+      "src": ["general: RFC 9639, Free Lossless Audio Codec"]
     },
     {
       "label": "Kind of file",
       "value": "Lossless compressed audio, up to 8 channels",
-      "src": [
-        "general: RFC 9639"
-      ]
+      "src": ["general: RFC 9639"]
     }
   ],
   "sections": [
@@ -49,30 +38,22 @@
         "FLAC predicts each sample from the ones before it and stores only the small difference. Music usually shrinks to about half the size of a WAV; the exact amount depends on the sound.",
         "Because nothing is lost, FLAC is used to keep music collections, CD copies and studio masters. It is free of patents and plays in most music players and current browsers."
       ],
-      "src": [
-        "general: FLAC format description, RFC 9639 and Xiph.Org"
-      ]
+      "src": ["general: FLAC format description, RFC 9639 and Xiph.Org"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "The four bytes `fLaC`, then metadata blocks. `STREAMINFO` comes first and gives the sample rate, channels, bit depth, length and an MD5 sum of the sound.",
-          "src": [
-            "general: RFC 9639 metadata blocks"
-          ]
+          "src": ["general: RFC 9639 metadata blocks"]
         },
         {
           "text": "Often a `VORBIS_COMMENT` block with the title, artist and album, and a `PICTURE` block with the cover.",
-          "src": [
-            "general: RFC 9639 metadata blocks"
-          ]
+          "src": ["general: RFC 9639 metadata blocks"]
         },
         {
           "text": "Audio frames, each with its own checksum, so damage is found.",
-          "src": [
-            "general: RFC 9639 frame structure"
-          ]
+          "src": ["general: RFC 9639 frame structure"]
         }
       ]
     },
@@ -80,14 +61,17 @@
       "h2": "What GladOffice writes as FLAC",
       "paragraphs": [
         "The Audio app has its own FLAC encoder, with fixed and LPC predictors and Rice coding. It keeps every channel, up to eight, and the file's sample rate, and writes 16 or 24 bits. Decoding the file gives back every sample.",
-        "It writes 24 bits when the sound came from a 24-bit, 32-bit or floating-point WAV, and 16 bits otherwise. The only metadata block is `STREAMINFO` with the MD5 sum; there are no tags and no cover image."
+        "Save keeps the bit depth of the file you opened, 16 or 24 bits, read from its own header. Save As lists **FLAC Audio, 16-bit** and **FLAC Audio, 24-bit**, the file's own depth first. The only metadata block is `STREAMINFO` with the MD5 sum; there are no tags and no cover image."
       ],
       "src": [
         "docs/spec/audio.md › Formats",
         "packages/music-core/src/flac.ts encodeFlac",
         "packages/audio-core/src/flac.ts encodeFlacFile",
         "apps/audio/src/decode.ts bits",
-        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples"
+        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples",
+        "docs/spec/audio.md › Formats (Save keeps the file's bit depth; Save As FLAC 16-bit or 24-bit)",
+        "apps/audio/src/decode.ts sniffBits",
+        "apps/web/src/i18n/en.ts saveFormat_flac saveFormat_flac24"
       ]
     }
   ],
@@ -95,19 +79,11 @@
     {
       "app": "audio",
       "text": "Opens FLAC as far as your browser decodes it, and saves FLAC with its own lossless encoder, or WAV, MP3, M4A or Ogg Opus.",
-      "src": [
-        "docs/spec/audio.md › Formats",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/src/decode.ts decodeAudio"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Tags",
-      "Best for"
-    ],
+    "columns": ["Format", "Compression", "Tags", "Best for"],
     "rows": [
       {
         "label": "FLAC",
@@ -119,41 +95,27 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "None",
-          "Little support",
-          "Recording and editing"
-        ]
+        "cells": ["None", "Little support", "Recording and editing"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Lossy",
-          "ID3",
-          "Playing everywhere"
-        ]
+        "cells": ["Lossy", "ID3", "Playing everywhere"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Lossless",
-          "MP4 tags",
-          "Lossless music on Apple devices"
-        ]
+        "cells": ["Lossless", "MP4 tags", "Lossless music on Apple devices"]
       }
     ],
-    "src": [
-      "general: RFC 9639; RIFF WAVE; ID3; Apple Lossless Audio Codec"
-    ]
+    "src": ["general: RFC 9639; RIFF WAVE; ID3; Apple Lossless Audio Codec"]
   },
   "faq": [
     {
       "q": "Does a 24-bit FLAC stay 24-bit in GladOffice?",
-      "a": "Not with Save. The browser decodes a FLAC without saying its bit depth, so the Audio app saves FLAC at 16 bits. To keep 24 bits, choose File › Save As and **WAV Audio, 24-bit**.",
+      "a": "Yes. The Audio app reads the depth from the FLAC's own header, because the browser's decoder does not report it, and Save writes 24 bits again. A 16-bit FLAC stays 16-bit unless you pick **FLAC Audio, 24-bit** in Save As.",
       "src": [
-        "apps/audio/src/decode.ts decodeAudio bits: 16",
-        "apps/audio/src/mount.svelte.ts save",
-        "apps/web/src/i18n/en.ts saveFormat_wav24"
+        "docs/spec/audio.md › Formats (Save keeps the file's bit depth)",
+        "apps/audio/src/decode.ts sniffBits",
+        "apps/audio/src/mount.svelte.ts bits"
       ]
     },
     {

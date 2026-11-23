@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import './form.css';
-  import { t, watch, lang } from '@/web-svelte/reactive';
+  import { t, lang } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { UserFacingError, errorMessage } from '@/app/error-message';
@@ -12,7 +12,7 @@
     type TrustedCertificate,
   } from '@/app/protect/trustStore';
   let { onClose }: { onClose: () => void } = $props();
-  const trust = watch(trustStore);
+  const trust = trustStore;
   const certificates = $derived(trust.current.certificates);
   let pending: TrustedCertificate[] = $state.raw([]);
   let error = $state('');

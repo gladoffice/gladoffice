@@ -49,7 +49,7 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "Ein `.tar.gz` oder `.tgz`, das entpackt mehr als 2 GB ergibt, wird abgewiesen: „Dieses Archiv ist zu groß zum Öffnen.“"
+          "text": "Ergibt eine `.tar.gz`- oder `.tgz`-Datei entpackt mehr als 500 MB, wird sie abgelehnt: „Dieses Archiv ist zu groß zum Öffnen.“"
         },
         {
           "text": "Eine einzelne `.gz` mit mehr als 500 MB nach dem Entpacken wird aufgelistet, lässt sich aber nicht entpacken oder umwandeln."

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen…, selecteer de presentatie en klik op de gewenste dia in de diazijbalk."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie. Klik daarna op de gewenste dia in de zijbalk met dia's."
     },
     {
       "title": "JPG kiezen",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Kan ik de JPG-kwaliteit kiezen?",
-      "a": "Nog niet. De kwaliteit staat vast op 0.92. De instelling Kwaliteit in het dialoogvenster bepaalt de afbeeldingsgrootte, van 1x tot 3x."
+      "a": "Niet in het exportdialoogvenster. Dat gebruikt kwaliteit 92 van 100. De instelling Kwaliteit bepaalt daar de grootte, van 1x tot 3x. Bij **Instellingen** › **Pagina-afbeeldingen** in Batchconversie kun je de kwaliteit instellen op 1 tot 100 (92 als beginwaarde) en de schaal op 1×, 2× of 3× (2× als beginwaarde). Batchconversie maakt altijd een ZIP, ook bij een presentatie van één dia."
     }
   ]
 }

@@ -127,7 +127,8 @@ const FILE_ITEMS = [
   'export-html-folder',
   'export-epub',
   'preferences',
-  'shortcuts',
+  // Keyboard Shortcuts is the status bar's button and Ctrl/⌘+/ (editors.md, Keyboard
+  // shortcuts button), in no menu
 ]
 /** File menu items that act on the open document (the rest work without one). */
 const DOCUMENT_ITEMS = new Set([
@@ -145,6 +146,8 @@ export function documentFileItems(commands: DocsCommandRegistry) {
     const state = commands.state(id)
     return {
       label: state.label,
+      // the row's command id, by which tests and command search find it
+      command: `file.${id}`,
       disabled: !state.enabled,
       shortcut: SHORTCUTS.find((shortcut) => shortcut.id === id)?.keys,
       separatorBefore: id === 'print' || id === 'preferences',
@@ -161,6 +164,7 @@ export function documentFileItems(commands: DocsCommandRegistry) {
     id === 'export-html'
       ? {
           label: t('appExport'),
+          command: 'file.export',
           disabled: children.every((child) => child.disabled),
           document: true,
           children,

@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "¿Puedo convertir una colección de fuentes TTC?",
-      "a": "No. Fuente solo abre fuentes individuales e indica «Las colecciones de fuentes no son compatibles»."
+      "a": "Solo se convierte la primera fuente. Al abrir un `.ttc`, se carga la primera fuente del archivo y Guardar como la guarda en WOFF2. Las demás fuentes de la colección no se convierten."
     }
   ]
 }

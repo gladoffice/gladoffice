@@ -153,7 +153,7 @@ export const ms = {
   dlgSlicerRemove: 'Alih keluar penghiris (pulihkan semua ahli)',
   dlgTimelineInsertTitle: 'Sisipkan Garis Masa',
   dlgTimelinePickNote:
-    'Pilih medan tarikh; klik bulan (Shift+klik untuk meluaskan julat) untuk menapis Jadual Pangsi mengikut julat tarikh.',
+    'Pilih medan tarikh; klik bulan (⇧-klik untuk meluaskan julat) bagi menapis Jadual Pangsi mengikut julat tarikh.',
   dlgTimelineAria: 'Garis masa {name}',
   dlgTimelineClear: 'Kosongkan penapis (tunjukkan semua)',
   dlgTimelineRemove: 'Alih keluar garis masa (pulihkan semua ahli)',

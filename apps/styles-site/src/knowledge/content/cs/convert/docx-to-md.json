@@ -48,6 +48,9 @@
     },
     {
       "text": "Obrázek, který Markdown nemůže vložit, se změní na alternativní text a upozornění to oznámí."
+    },
+    {
+      "text": "Dosud nepotvrzené sledované změny se zapíšou jako přijaté: vložený text zůstane a smazaný zmizí."
     }
   ],
   "sections": [

@@ -7,8 +7,6 @@ import '../styles/bar.css'
 import { htmlDir } from '@gladoffice/i18n'
 // the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
 import '@gladoffice/web/src/topbar.css'
-import '@gladoffice/ui/dialog-frame.css'
-import '@gladoffice/web/src/dialog.css'
 import '@gladoffice/web/site/chrome.css'
 import '@gladoffice/ui/wordmark.css'
 import '@gladoffice/web/src/site-footer.css'
@@ -187,7 +185,6 @@ const canonical = absolute(pathIn(lang))
       <slot />
     </main>
     <Fragment set:html={chrome.footer} />
-    <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
     <script is:inline set:html={CHROME.script} />
     <script>

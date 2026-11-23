@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o PPT",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.ppt`. Na primeira vez, o conversor de escritório é baixado (cerca de 35 MB); o progresso aparece com um botão Cancelar."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar o `.ppt`. No primeiro uso, o conversor é baixado (cerca de 35 MB); aparecem o progresso e um botão Cancelar."
     },
     {
       "title": "Confira os slides",

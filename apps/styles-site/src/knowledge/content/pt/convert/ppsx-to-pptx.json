@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o PPSX",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o arquivo. Ele abre no editor, não como exibição de slides."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar o arquivo. Ele abre no editor, não no modo de apresentação."
     },
     {
       "title": "Exporte PowerPoint",

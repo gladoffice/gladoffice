@@ -48,6 +48,9 @@
     },
     {
       "text": "Een afbeelding die Markdown niet kan inbedden, wordt haar alternatieve tekst. De meldingen geven dat aan."
+    },
+    {
+      "text": "Bijgehouden wijzigingen die nog openstaan, worden verwerkt alsof je ze hebt geaccepteerd. Ingevoegde tekst blijft staan en verwijderde tekst verdwijnt."
     }
   ],
   "sections": [

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { showToast } from '@gladoffice/ui/toast-bus';
+  import { t } from '@/web-svelte/reactive';
   import {
     BadgeCheck,
     Eraser,
@@ -20,8 +21,8 @@
   import { protectActions } from '@/app/protect/protectActions';
   import { isEncrypted } from '@/engine/pdfium/security';
 
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const tool = $derived(view.current.tool);
@@ -37,7 +38,7 @@
   });
   const removeMetadata = async () => {
     if (await protectActions.removeMetadata())
-      uiStore.getState().toast('success', t('protect.metadataRemoved'));
+      showToast(t('protect.metadataRemoved'), 'success');
   };
 </script>
 

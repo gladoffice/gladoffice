@@ -55,15 +55,15 @@
     {
       "h2": "Was die App Bild mit GIF macht",
       "paragraphs": [
-        "Ein statisches GIF öffnet sich als ein Bild. Ein animiertes GIF öffnet sich mit einer Ebene pro Einzelbild, das erste ganz unten. Jede Ebene ist das gesamte Bild zu diesem Zeitpunkt. Bildverzögerungen und Wiederholungszahl bleiben nicht erhalten. Datei › Ebenen als Bilder exportieren… speichert die Ebenen als `frame-001.png`, `frame-002.png` und so weiter in einer ZIP.",
-        "Beim Speichern als GIF werden Ebenen zu Einzelbildern. Eine sichtbare Ebene ergibt ein Standbild. Mehrere sichtbare Ebenen ergeben eine Animation, je eine Ebene pro Bild von unten nach oben, jeweils über die vorherigen Bilder gezeichnet, mit 100 ms Abstand und Endlosschleife. Jedes Einzelbild erhält eine eigene Palette mit bis zu 256 Farben; Transparenz ist pro Pixel ein- oder ausgeschaltet."
+        "Ein statisches GIF öffnet sich als einzelnes Bild. Ein animiertes GIF erscheint als Bildfolge unter der Arbeitsfläche. Jedes Einzelbild zeigt den vollständigen Zustand zum jeweiligen Zeitpunkt mit eigener Dauer; die Wiederholungszahl stammt aus der Datei. Spielen Sie die Animation ab, ändern Sie Bilddauern, ordnen Sie Bilder um, fügen Sie welche hinzu oder löschen Sie sie. Die Zwiebelschalenansicht zeigt die Nachbarbilder. Datei › Ebenen als Bilder exportieren… speichert sie als `frame-001.png`, `frame-002.png` usw. in einem ZIP.",
+        "Beim Speichern als GIF wählen Sie 256 bis 16 Farben pro Bild und optional Dithering. **Ursprüngliche Zeitsteuerung verwenden** behält die Dauer jedes Einzelbilds bei. Deaktivieren Sie die Option für eine einheitliche **Bilddauer**. GIF rundet auf Hundertstelsekunden. Auch ein Bild mit mehreren sichtbaren Ebenen ohne Einzelbildfolge wird zur Animation: von unten nach oben ein Bild je Ebene, jeweils über die vorherigen gezeichnet. Jedes Pixel ist entweder transparent oder deckend."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Öffnet animiertes GIF mit einer Ebene pro Einzelbild, exportiert Einzelbilder als PNG-Dateien und speichert GIF, wobei jede sichtbare Ebene zu einem Animationsbild wird."
+      "text": "Öffnet animierte GIFs als Bildfolge samt Bilddauern, spielt sie ab und erlaubt ihre Bearbeitung. Beim Speichern als GIF bleiben Zeitsteuerung und Wiederholungszahl erhalten."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Kann ich die Animationsgeschwindigkeit ändern?",
-      "a": "Nein. Jedes von der App Bild geschriebene Einzelbild dauert 100 ms. Zehn Bilder spielen daher in einer Sekunde, unabhängig vom Zeitablauf des geöffneten GIFs."
+      "a": "Ja. Unter jedem Einzelbild steht seine Dauer in ms. **Bilddauer festlegen** weist allen ausgewählten Bildern in einem Schritt dieselbe Dauer zu. Die **Geschwindigkeit** der Vorschau (0,5×, 1× oder 2×) ändert nur die Wiedergabe beim Bearbeiten. Die Datei behält die eingestellten Bilddauern."
     }
   ]
 }

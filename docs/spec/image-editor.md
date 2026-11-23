@@ -126,19 +126,46 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
-  zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
-  drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  (which arrives as Ctrl+wheel) zooms about the pointer over the canvas (10 %–3200 %), the
+  wheel scrolls, Space-drag or a middle-button drag pans. Past 200 % pixels draw sharp.
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
-  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit and
-  Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so a 16 × 16
-  icon fills a good part of the window instead of being a speck; a picture that fits at
-  100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as before.
-  Whole factors keep every pixel the same size on screen. **Status bar** (#17, I-N7): the
-  percentage is a button that sets 100 % (as Ctrl/⌘+1), and while a selection exists the
-  size of its bounds shows beside the picture's size ("Selection 120 × 80 px").
+  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
+  & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
+  a 16 × 16 icon fills a good part of the window instead of being a speck; a picture that
+  fits at 100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as
+  before. Whole factors keep every pixel the same size on screen.
+  **Zoom keys** (owner request, 2026-11-20): the shared `zoomKey` (`@gladoffice/ui/zoom-keys`,
+  editors.md, Zoom keys), wherever focus is in the editor except in a text field:
+  Ctrl/⌘+= (or +) and Ctrl/⌘+− step the zoom in and out, Ctrl/⌘+0 is Fit width & height,
+  Ctrl/⌘+Alt+0 Fit width (as in the design and PDF editors; it was 100 % before) and
+  Ctrl/⌘+Alt+1 100 % (Ctrl/⌘+1 too where the page gets it: a browser tab keeps Ctrl+1, so
+  Ctrl/⌘+Alt+1 is the 100 % key that always works), by key or key code (`Equal`, `Minus`,
+  `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`, `Digit1`), so any layout works; the
+  browser never zooms the page with them. Plain + and − still step the zoom.
+  **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
+  selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
+  **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),
+  then the shared zoom group
+  (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
+  button sits right before Zoom out, where Present sits there): Zoom out, the slider
+  (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
+  centre it snaps to 100 %), Zoom in, the editable percentage (a click turns it into a
+  field: Enter applies the typed percent, clamped to 10–3200 %, Escape restores), **Fit
+  width** and **Fit width & height**, their tooltips ending with their keys. Below 640 px
+  the slider is hidden, as in the other editors. The group loads after the editor's first
+  open (Budgets): its chunk is the shared `ZoomGroup` one that Music and SVG load too.
+  **The fits** mean what they mean in the design editor: Fit width & height is the fit a
+  picture opens with (the whole picture inside the canvas, a small one zoomed in as
+  above); Fit width fills the canvas's width with the picture's width (by the same whole
+  factors up to 800 % for a small picture), and a picture then taller than the canvas
+  starts at its top, the fit margin above it.
   Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
-800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
-percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
+800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
+the width and starts a tall picture at its top`, `the status bar's zoom group reads
+keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height`, `the
+percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
+while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
+fits the width and Ctrl+Alt+1 shows 100 %`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.
@@ -204,8 +231,19 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
-  vertically, Rotate 90° left and right (the Move tool's options), or Ctrl/⌘+T, start a
-  pending free transform: a frame with four corner and four edge handles. Dragging a
+  vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
+  button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
+  Ctrl/⌘+T (Ctrl/⌘+Alt+Shift+T in a browser tab; Keyboard), start a
+  pending free transform: a frame with four corner and four edge handles. The options'
+  **Rotate by angle…** icon button (right after Rotate 90° right; owner decision,
+  2026-11-20; its icon an angle, ∠ with its arc, rising at 45°: our own drawing in
+  `src/rotate/angle-icon.ts`, owner 2026-11-21) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
+  the click); its OK turns the frame's corners by the angle about their centre, one
+  adjustment of the pending free transform (started if need be) on the selection or the
+  layer, never the whole image, applied with Enter or Apply as Rotate 90° is. Acceptance
+  (`tests/rotate-angle.test.ts`): `the Move tool's Rotate by angle… turns the free
+transform's frame, applied with Apply`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
+  `the Move tool's Rotate by angle… turns the layer in a pending frame`. Dragging a
   corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
   opposite corner, an edge handle scales one side, dragging inside moves; each drag, flip,
   rotation or run of nudges is one adjustment of the pending transform (Pending
@@ -216,7 +254,17 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   bilinearly), so flip, rotate, scale and warp share one function. The pending transform
   keeps the original pixels and the accumulated corners: each adjustment redraws from the
   original, so the pixels are resampled once, from the original, however many adjustments
-  there were.
+  there were. The hint ("Drag a corner to warp, Shift+drag to scale, drag inside to move")
+  shows after Cancel and Apply only while the frame is pending, as Warp shows its own; the
+  Move tool shows no hint otherwise (owner decision, 2026-11-20). The Transform button's
+  label is a late string (Budgets, the late dictionary `src/late/`). The button, the pending
+  Cancel and Apply and the hint come after the Warp button in the DOM as on screen, so Tab
+  follows the visual order: the options bar draws the lazily loaded options a second time
+  after the modes (`after`), which costs the bar a few bytes only. Acceptance
+  (`tests/rotate-angle.test.ts`): `the Move tool's Transform button starts the free
+transform after Warp and the hint shows only while it is pending`, `the free transform's
+keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
+  `the Move tool's Transform button starts the frame and shows the hint until Apply`.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
   The notice says "Removing the background…" (painted first) while the layer is prepared
@@ -230,7 +278,14 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   to where the replacement should come from: while dragging, the outline follows the
   pointer and the area under it shows in place as a preview (built again only when the
   offset moves, not at every redraw of the marching ants; `the Patch preview is built once
-per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
+per offset, not at every redraw`, `tests/long-actions.test.ts`; and cheaply, so a
+whole-picture selection keeps up with the pointer on a slow device: the selection's box and
+its runs of fully selected pixels are found once per selection, not per offset, and the part
+of a run whose source is inside the picture is copied as one block (its code loads with the
+Patch blend's, `src/patch.ts`, at the first drag, not at the editor's first open); `the Patch preview is the
+layer under the moved outline, clamped at the edges and faded by the selection`, `the Patch
+preview finds the selection's box and runs once per selection, not at every offset`,
+`tests/patch-preview.test.ts`); on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -269,6 +324,62 @@ per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the 
   copies the pixel of each pixel's own match instead of an average, so grass, gravel,
   fabric and grain keep their detail. The same input always gives the same fill (a fixed
   random seed).
+- **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): an **AI** checkbox in the
+  options of Content-aware fill and of the Spot healing brush (`data-pe-ai-fill`, one choice
+  for both while the page is open, off by default; its tooltip says "Remove an object or
+  blemish with an AI model. The first use downloads it (about 14 MB)."; in the desktop app,
+  which carries the model (desktop.md, What the app carries), only "Remove an object or
+  blemish with an AI model." (`aiFillHintInApp`, chosen by `filesInApp` of
+  `@gladoffice/heavy-files/in-app`; acceptance `its tooltip names the first-use download in a
+  browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
+  the strings are in the late dictionary (`src/late/`, Budgets), loaded with the options, so the
+  editor's first open does not carry them). PatchMatch stays the
+  default: it keeps full resolution and is better on large textured areas and small blemishes;
+  the model is better where an object crosses lines and edges. The wording is always removing
+  an object or blemish, never anything else. This reverses the 2026-11-11 "no AI model, no
+  WASM" note for this mode only.
+  - The model is **MI-GAN 512** (Picsart AI Research, Places2 weights; code and weights MIT),
+    its ONNX pipeline (uint8 image and mask in, mask 0 = hole, uint8 image out) converted to
+    fp16 weights by GladOffice (14.2 MB; the float32 original, 28 MB, is the fallback should
+    fp16 ever fail). The FFHQ face model is not used. Its training data, Places2, is offered
+    "for academic research and education purposes"; the owner accepted those terms for
+    GladOffice (2026-11-20), as for the upscaler's DIV2K.
+  - The fill crops the selection's box grown by max(128 px, half its longer side), made
+    square where the picture allows, scales it to 512 × 512 (bilinear; the hole at that size
+    is every model pixel over a selected pixel, grown by one pixel), runs the model in a worker
+    of its own (`src/ai-fill.worker.ts`), scales the answer back and writes only the selected
+    pixels, mixed in by the selection's value; alpha is kept. A big hole in a big photo comes
+    back softer than PatchMatch's fill.
+  - The model sits beside Remove Background's in the models' versioned folder
+    (`cutout/<hash>/`) and runs on the build's one onnxruntime-web 1.31.1 (`ort/<hash>/`,
+    `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy
+    files on use), so a runtime either tool downloaded serves the other. The model file is not
+    in git: it is the `inpaint` release pack (`packages/cutout/inpaint/`, `tools/packs`, fetched
+    by `bun run assets:fetch`; optional until the pack is published, as speech's `tts` pack). A
+    build without it warns, serves no model and hides the AI option (`GLADOFFICE_AI_FILL` is
+    `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
+    Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
+    cannot open or run the model. Nothing of it is in the editor's first open: `src/ai-fill.ts`
+    and the worker load on the first fill with the box ticked, and the model and runtime
+    download then (once; the offline cache keeps them).
+  - The notice is the fill's, "Filling… 40%" (here the share of the download; the model's
+    own run reports nothing), with Cancel and Escape: the worker is terminated, no step is
+    recorded and the layer is as it was. One undo step. The agent's spot healing
+    (`src/agent/retouch.ts`) follows the option too.
+  - Acceptance (`packages/image-editor/tests/ai-fill.test.ts`): `reads a square round the
+hole with at least the margin, inside the picture`, `grows the margin with a large hole`,
+`scales a picture to the model size and back without shifting it`, `gives the model
+planar RGB and a mask with 0 in the hole, grown by a pixel`, `scales the answer back with the
+picture's own alpha`, `changes only the selected pixels, mixed in by the selection value`,
+`is false with nothing selected and never runs the model`, `leaves the picture as it was when
+cancelled, even if the model answers`; (`tests/ai-fill-mode.test.ts`) `is off by default, and
+the checkbox turns it on and off`, `is absent from a build without the model (the inpaint
+pack)`, `off: the fill stays PatchMatch and the model never loads`,
+`on: a fill without its own stand-in goes to the model, with progress and signal`, `on: an
+explicit fill (the agent, tests) is kept`; (`tests/ai-fill-worker.test.ts`) `runs on WebAssembly
+without a real GPU adapter`, `prefers WebGPU on a real adapter`, `falls back to WebAssembly when
+the GPU cannot open or run the model`, `passes on WebAssembly's failure`; (E2E, `e2e/web/image-editor-ai-fill.spec.ts`, Chromium) `AI fill
+removes the selected object in one undo step, from our own origin`.
 
 ## Tool rail (owner, 2026-11-11)
 
@@ -324,7 +435,7 @@ Shift+letter steps through the group's tools.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
-  Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  Remove background, Recognize text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
@@ -335,9 +446,33 @@ Shift+letter steps through the group's tools.
   button opens that one; Escape closes it and gives its button the focus back).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
-  Select (the selection rows | the fills and Select subject | Feather), Image (the adjustments | the
-  library | the sizes | the turn rows and Fit canvas | Remove background), Filter (each
-  pack's filters). The rail's flyouts and the New adjustment layer menu use the same
+  Select (the selection rows | the fills and Select subject | Feather), Image (see below),
+  Filter (each pack's filters).
+  **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
+  **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
+  packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
+  in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
+  HSL…, Temperature/Tint…, Color balance…, Black & white…, Photo filter…, Channel mixer… |
+  Invert colours, Threshold…, Gradient map…, Selective color… | Desaturate. Image rotation
+  holds Rotate 180°, Rotate 90° right, Rotate 90° left, Rotate by angle… | Flip
+  horizontally, Flip vertically (the rows keep their names; the owner's "90° clockwise" is
+  the existing Rotate 90° right). A submenu row is the shared menu bar's
+  (`MenuBarSubmenu`, shell.md, Editor families › Submenus): a `menuitem` with
+  `aria-haspopup="menu"` and a `›`, its menu a `role="menu"` beside it, toward the window's
+  middle (the shared `submenuOf` placement: the reading side, the other side when there is
+  no room); it opens on hover, a click, Enter, Space or → (← right to left), and ← or Escape
+  closes it only, the focus back on its row; pointing at or focusing another row closes it.
+  Every row keeps its `data-command` (`image.image.levels`, `image.image.rotate-right`), its
+  `data-pe-*` hook and its shortcut, shown in the submenu row; the shortcuts work as before
+  and the AI ops are unchanged. The two submenu rows are `data-pe-adjustments` and
+  `data-pe-image-rotation`; their labels are late strings (`src/late/`), loaded with the
+  menu rows, and the submenu's code (`MenuBarSubmenu.svelte`) is imported by the menu
+  rows' own chunk, so the editor's first open grows only by the shared bar's few bytes
+  that draw a submenu row (shell.md, Editor families › Submenus). Acceptance (`tests/image-size.test.ts`): `the Image
+menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
+Recognize text…`; (`packages/ui/tests/menu-bar.test.ts`): `a submenu row opens its menu
+beside it on hover, click or the arrow key, and Escape closes only the submenu`. The rail's flyouts and the New adjustment layer menu use the same
   surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
   its accent: File, the current tool, the menus' checks and the focus ring are in it.
   The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
@@ -432,12 +567,12 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   Hardness, Aligned, Sample. One undo step.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
-  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Option:
-  Size. One undo step.
+  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
+  Size, AI (Content-aware fill, AI mode). One undo step.
 
 ## Adjustments (owner, 2026-11-11)
 
-The **Image** menu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
+The **Image** menu's **Adjustments** submenu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
 (Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
@@ -453,6 +588,75 @@ Desaturate act at once; the others open a small dialog beside the canvas:
   where it can be, so a 4096 px picture follows the slider; updates are at most one a
   frame). OK is one undo step; Cancel or Escape leaves the layer as it was.
 - The dialogs and their maths load when the Image menu's first adjustment is used.
+
+## Recognize text (owner, 2026-11-20)
+
+The **Image** menu's last group holds **Remove background…** and, after it, **Recognize
+text (OCR)…** (`data-command="image.image.recognise-text"`). It opens a small dialog beside
+the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
+
+- **Engine.** The PDF editor's Tesseract, shared, never a second engine: the recognition
+  core (tesseract.js with `tesseract-core-simd-lstm`), English and the other 20 UI
+  languages' `tessdata_fast` files on demand, all from our own origin (`pdf/tessdata/`;
+  architecture.md, Heavy files on use). The driver lives in `@gladoffice/ocr`, which the PDF
+  editor uses too. Nothing of it loads before the dialog's **Recognize** is pressed; the
+  dialog itself (`src/ocr/`) loads when the menu row is chosen, and the row's label is in
+  the late dictionary (`src/late/`, Budgets), which loads with the menu rows, so
+  the first open does not grow at all.
+- **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
+  OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,
+  `rememberedOcrLanguage` and `rememberOcrLanguage` in `@gladoffice/i18n/ocr-languages`);
+  on first use, or when storage is blocked (every read and write is guarded and never
+  fails), the UI language's tessdata, English when it has none. No choice is needed before
+  **Recognize**. The **Language** list (the 21 languages by their own names) changes it and
+  remembers the choice for both editors. This dialog always recognizes with English beside
+  the chosen language (`ocrLanguagesWith`, as `ocrLanguagesFor` does for the UI language);
+  English alone when English is chosen.
+- **Area.** The selection's bounding box when there is a selection, else the whole
+  picture; the line under Language says which (**Selection** or **Whole image**). The
+  dialog reads the **visible composite** (what the canvas shows, every visible layer, as
+  `doc.flattenBox`), not the active layer: text is read as the user sees it, wherever it
+  was painted. The composite is laid on white; inside the box, pixels outside the
+  selection's mask (a lasso, an ellipse) become white, so only the selection is read.
+- **Orientation.** As the PDF OCR does: the area is read as it stands; when that reads
+  poorly, it is read again turned a quarter, three quarters and a half, and the most
+  confident reading is kept (`recognizeBestOrientation`, `@gladoffice/ocr`). The boxes of
+  a turned reading are mapped back to the picture.
+- **Recognize** starts it. The editor is busy; the notice says "Recognizing text…" with the
+  percentage of the current pass, and its **Cancel** (and Escape) stop it: the
+  recognition worker is terminated and nothing changes. A failure (the core or a language
+  file did not load, e.g. offline the first time) says so in the dialog.
+- **Result.** The recognized text, lines in reading order and a blank line between blocks,
+  in a read-only text area with **Copy**, which copies all of it in one click (the
+  Clipboard API; where it is refused the text area's text is selected for Ctrl/⌘+C). No
+  text found says "No text was found."
+- **Add as text layers.** One **text layer** per recognized line (Tools → Text, Text stays
+  editable), so each line stays editable with the Text tool: its text, the Text tool's
+  font and bold, the foreground colour, placed at the line's top-left corner in picture
+  pixels (the area's offset plus the line's box) at a size of the line box's height ÷ 1.2
+  (Tesseract's line box spans ascender to descender, the text tool's line is 1.25 em),
+  at least 6 px. All the lines are **one undo step** (named Text, as the Text tool's), the
+  layers above the active one in reading order. Lines of a turned reading are placed
+  level at their mapped box. The dialog closes after adding.
+- **Close** (or Escape) closes the dialog; it changes nothing by itself.
+- The AI's image ops have no OCR op yet (TODO.md).
+
+Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
+`the Image menu has Recognize text after Remove background`,
+`recognize text starts in the remembered language, else the UI language, with English`,
+`a language chosen in the dialog is remembered for both OCR dialogs`,
+`recognize text reads the selection's box with the outside whitened, else the whole picture`,
+`recognize text shows the text and Copy copies all of it`,
+`recognize text says when nothing was found`,
+`Cancel stops recognition and changes nothing`,
+`text lines map back from a turned reading`,
+`text layers sit at the lines' boxes with a size from their height`,
+`Add as text layers adds one text layer per line in one undo step`.
+`@gladoffice/i18n` (`tests/ocr-languages.test.ts`): `the OCR language is remembered across
+dialogs, the UI language on first use`, `the OCR language falls back when storage throws`.
+`@gladoffice/ocr`: `the best orientation keeps the most confident pass`,
+`words carry their block and line`. E2E (`e2e/web/image-ocr.spec.ts`):
+`image editor recognizes the text of a generated PNG`.
 
 ## History panel (owner, 2026-11-11)
 
@@ -505,13 +709,14 @@ form of the platform.
 | Delete, Backspace                            | clear the selection's pixels                                                                                                              |
 | Alt+Backspace, Ctrl+Backspace                | fill the selection (or the layer) with the foreground, background                                                                         |
 | Arrows; Shift+arrows                         | move the selection's outline (Move tool: the layer's or selection's pixels) by 1 px; 10 px                                                |
-| Ctrl+T, Ctrl+Alt+T                           | free transform (the Move tool with its frame)                                                                                             |
+| Ctrl+T, Ctrl+Alt+Shift+T                     | free transform (the Move tool with its frame)                                                                                             |
 | Ctrl+J                                       | layer via copy (the selection's pixels, or the layer, as a new layer)                                                                     |
 | Ctrl+E                                       | merge down                                                                                                                                |
 | Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
 | Ctrl+M, Ctrl+L; Ctrl+U; Ctrl+I; Ctrl+Shift+U | curves; hue/saturation; invert colours; desaturate                                                                                        |
 | Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo (inside a pending operation: its last adjustment, then the operation); redo (step forward); step backward                            |
-| Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
+| Ctrl+0; Ctrl+Alt+0; Ctrl+1, Ctrl+Alt+1       | fit width & height; fit width; 100 %                                                                                                      |
+| Ctrl+=, Ctrl+−                               | zoom in, out (`+` and `−` alone too; by key code: Zoom keys)                                                                              |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                               |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
@@ -532,13 +737,18 @@ step: the second counts from the end of the last`.
   outline), as the hint says, and presses the button only when nothing is.
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
-  above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
-  have them); the first works where the page gets it (the installed app's window, the
-  desktop app, Safari). Ctrl+G does nothing until layer groups exist
+  above always works (Ctrl+Alt+Shift+T, Ctrl+Alt+Shift+N, Ctrl+Alt+1, as Photoshop and
+  Photopea have the last two); the first works where the page gets it (the installed app's
+  window, the desktop app, Safari). Free transform's second key is Ctrl/⌘+Alt+Shift+T
+  (owner decision, 2026-11-20), not Photoshop's Ctrl+Alt+T: GNOME, Ubuntu and KDE open a
+  terminal with Ctrl+Alt+T before the page sees it. No major browser (Chrome, Edge, Firefox,
+  Safari) and no default desktop (Windows, macOS, GNOME, KDE) takes Ctrl/⌘+Alt+Shift+T
+  (Chrome's Ctrl+Shift+T and Shift+Alt+T need those modifiers exactly), and the editor's
+  only other T key is Shift+T, the text group's next tool. Ctrl+G does nothing until layer groups exist
   (Full picture editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
-  Selection, Layers, Image, View, History, File), in the pattern of the design editor's
-  shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
+  Selection, Layers, Image, View, History, File), in the shared list
+  (`@gladoffice/ui/svelte/ShortcutsDialog.svelte`, editors.md, Keyboard shortcuts button); it opens with `?` and from a keyboard button in the status bar, and
   loads when first opened. It is built from the same table the key handler reads
   (`src/keys.ts`), so the list and the keys cannot differ. The next tool of a group shows
   as "Shift + the tool's letter", not the eighteen letters; a long name wraps beside its
@@ -1041,7 +1251,8 @@ decodes to the same pixels and a Deflate TIFF opens again`.
   still covers the same pixels; undo brings back the selection the step started with. A
   pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
   The turn is lossless (whole pixels moved, no resampling) and loads on use
-  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code. **No keyboard
+  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code (`rotate`'s
+  `angle` through Rotate by angle…'s, below). **No keyboard
   shortcut:** Photoshop and Photopea have none for these, and the obvious ones are taken
   (Ctrl+R by the browser's reload, Ctrl+L by Levels and the browser's address bar, R by
   the Blur group).
@@ -1049,7 +1260,39 @@ decodes to the same pixels and a Deflate TIFF opens again`.
 canvas sides in one undo step`, `flipping the image mirrors every layer and the
 selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
 the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
-  `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
+  `Image › Image rotation › Rotate 90° right makes a landscape image portrait and undo
+  brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the Image ›
+  Image rotation submenu (Menus beside File).
+- **Rotate by angle…** (Image › Image rotation, after Rotate 90° left and before the flips; owner
+  decision, 2026-11-20; Photoshop's Image Rotation › Arbitrary): a small dialog beside the
+  canvas with one signed **Angle** in degrees, a number field and a slider over the same
+  range, −359.9° to 359.9° in steps of 0.1°: a positive angle turns clockwise, a negative
+  one counter-clockwise (the dialog says so under the field). OK (or Enter) turns the whole
+  image about the canvas centre: every pixel layer and every layer mask, as Rotate does. The
+  canvas grows to the turned image's bounding box (whole pixels, rounded up), so nothing is
+  cut; the new corners are transparent on the layers and white on the masks, as Canvas size
+  fills them. The pixels are resampled once by the free transform's homography and
+  bilinear sampling (`transformPixels`, `src/transform.ts`), the image's own box mapped onto
+  its turned corners; the image's outer edges stay crisp. An angle that is a multiple of 90°
+  takes the lossless turn of the rows above (0° and 360° change nothing and record no
+  step). The selection turns with the image, resampled the same way (dropped when nothing
+  of it is left); undo brings back the selection the step started with. One undo step named
+  as the row, through `doc.resize`; undo and redo bring the pixels, the size and the
+  selection back exactly. A pending edit is applied when the row is chosen, as for Rotate.
+  Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
+  Budgets: the row's label and the dialog's strings are in the late dictionary
+  (`src/late/`: the strings of parts that load on use, loaded with them), and the dialog and its maths load when
+  the row is chosen, so the picture editor's first open does not grow. The history step
+  keeps the row's name in the language it was made in (the label is not a key of the main
+  dictionary, whose lookup shows it as given). The AI's `rotate` op takes the same angle
+  (`angle`, AI › Apply) and runs this code.
+  Acceptance (`tests/rotate-angle.test.ts`): `the rotated canvas is the turned image's
+bounding box`, `rotating by an angle grows the canvas with transparent corners on the
+layers and white corners on the masks`, `rotating by an angle is one undo step that undo
+and redo restore exactly`, `multiples of 90° take the lossless turn`, `the selection
+turns with the image`, `Image › Rotate by angle… applies a pending transform and rotates
+on OK`; E2E (`e2e/web/image-editor-rotate.spec.ts`): `Image › Image rotation › Rotate by angle… 30° grows
+the canvas and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
   (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
@@ -1062,7 +1305,11 @@ the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate
   no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
 edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
-picture as it is`.
+picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canvas size…,
+in the group of Image size… and Canvas size…; the rotate and flip rows are the Image
+rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
+menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
+Recognize text…`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -1257,9 +1504,18 @@ with a permissive licence); load everything on use.
   opened animated file) or the Animation button is first pressed; the first open keeps
   only that button and the strip's place under the canvas. Its budget is the first open's
   93 KiB cap, never raised for it.
+- **The status bar's zoom group loads after the first open** (2026-11-20): the shared
+  `ZoomGroup` chunk (about 2 KiB Brotli, the one Music and SVG load after their first
+  open) is imported when the status bar first shows, so it is not in the first open; the
+  status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
+  which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
+  chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
-  2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
+  stays within 94.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
+  owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
+  the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,
+  key and command ids, 2026-11-21); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.
@@ -1327,7 +1583,13 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   - **size:** crop (a box, with an optional angle), image size (width, height or percent),
     canvas size (width and height about an anchor, the new area transparent or, with
     `fill`, that colour on the bottom layer: Canvas size of the Image menu), flip, rotate
-    by 90°;
+    (`direction` left or right, 90°, or `angle` in degrees, −359.9 to 359.9, clockwise
+    positive: Image › Rotate by angle…, the same code, so the canvas grows to the turned
+    bounds with transparent corners and white masks, the selection turns with it and a
+    multiple of 90° is the lossless turn; give one of the two; owner request, 2026-11-21;
+    the step of any other angle is named as the dialog's, `rotateAngle` of the late
+    dictionary in the interface language, which the surface loads before it applies;
+    English on the command line);
   - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
@@ -1474,6 +1736,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `image_apply runs a batch as one undo step and rejects a bad op without changing the picture`
 - `every adjustment and filter of the registry is an op with a guide entry`
 - `crop, image size, flip and rotate change the picture through the agent`
+- `rotate takes any angle as Image › Rotate by angle… does, and a multiple of 90° losslessly` (`tests/agent-ops.test.ts`; owner request, 2026-11-21)
+- `rotate is rejected without direction or angle, or with both` (`tests/agent-ops.test.ts`)
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
@@ -1714,6 +1978,10 @@ decoders and encoders (`src/codec.ts`: a new image draws without them; an opened
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
 check stay with the tab (`src/save-formats.ts`).
+Recognize text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
+own dictionary (the row's label included) with the menu rows, and `@gladoffice/ocr` with
+tesseract.js and the encoder (`src/codec.ts`) only when Recognize is pressed; the first open
+does not grow (2026-11-20).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
@@ -1835,7 +2103,7 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`
 - `the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom`
-  (several shortcuts in one test: letters, Shift+letter, X, D, `[`, Ctrl+Alt+0, Alt+Backspace, `?`)
+  (several shortcuts in one test: letters, Shift+letter, X, D, `[`, Ctrl+Alt+1, Alt+Backspace, `?`)
 - `image-editor-select.spec.ts`: `crop with an aspect preset changes the picture's size and undo restores it`
 - `image-editor-paint.spec.ts`: `a gradient and a shape are drawn and each undoes in one step`
 - `image-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`

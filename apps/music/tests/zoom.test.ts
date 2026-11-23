@@ -11,12 +11,12 @@ import {
   PAGE_MAX,
   ZOOM_MAX,
   ZOOM_MIN,
-  fitZoom,
+  fitWidthZoom,
   layoutWidth,
-  zoomKey,
   zoomStep,
   zoomTo,
 } from '../src/zoom'
+import { zoomKey } from '@gladoffice/ui/zoom-keys'
 
 const press = (key: string, code: string, options: Partial<KeyboardEventInit> = {}) =>
   new KeyboardEvent('keydown', { key, code, ...options })
@@ -57,37 +57,20 @@ describe('music zoom', () => {
     expect(at(1).length).toBeGreaterThan(at(0.5).length)
   })
 
-  it('music fit width & height fits the tallest system, at most 100 %', () => {
-    expect(fitZoom(300, 600)).toBe(1)
-    expect(fitZoom(800, 600)).toBe(0.75)
-    expect(fitZoom(900, 600)).toBe(0.66)
-    expect(fitZoom(5000, 600)).toBe(0.5)
-    // no score or no measured view yet: 100 %
-    expect(fitZoom(0, 600)).toBe(1)
-    expect(fitZoom(800, 0)).toBe(1)
-    // the fitted system really fits
-    expect(800 * fitZoom(800, 613)).toBeLessThanOrEqual(613)
+  it('music Fit width fits a full page to the width, at most 100 % and at least 50 %', () => {
+    expect(fitWidthZoom(PAGE_MAX)).toBe(1)
+    expect(fitWidthZoom(1600)).toBe(1)
+    expect(fitWidthZoom(960)).toBe(0.87)
+    expect(fitWidthZoom(945)).toBe(0.85)
+    expect(fitWidthZoom(300)).toBe(0.5)
+    // nothing measured yet: 100 %
+    expect(fitWidthZoom(0)).toBe(1)
+    // the full page's systems at that zoom fit the width
+    expect(layoutWidth(960, fitWidthZoom(960)) * fitWidthZoom(960)).toBeLessThanOrEqual(960)
   })
 
-  it('music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text field, plain +/− still sharpen and flatten', () => {
-    const ctrl = { ctrlKey: true }
-    expect(zoomKey(press('=', 'Equal', ctrl))).toBe('in')
-    expect(zoomKey(press('+', 'Equal', { ctrlKey: true, shiftKey: true }))).toBe('in')
-    expect(zoomKey(press('+', 'NumpadAdd', ctrl))).toBe('in')
-    expect(zoomKey(press('=', 'Equal', { metaKey: true }))).toBe('in')
-    expect(zoomKey(press('-', 'Minus', ctrl))).toBe('out')
-    expect(zoomKey(press('-', 'NumpadSubtract', ctrl))).toBe('out')
-    expect(zoomKey(press('0', 'Digit0', ctrl))).toBe('fit')
-    expect(zoomKey(press('0', 'Numpad0', ctrl))).toBe('fit')
-    expect(zoomKey(press('1', 'Digit1', { ctrlKey: true, altKey: true }))).toBe('actual')
-    // by key code: another layout's characters on the same keys (AZERTY: à is 0, & is 1, ) is −)
-    expect(zoomKey(press('à', 'Digit0', ctrl))).toBe('fit')
-    expect(zoomKey(press('&', 'Digit1', { ctrlKey: true, altKey: true }))).toBe('actual')
-    expect(zoomKey(press(')', 'Minus', ctrl))).toBe('out')
-    // Ctrl+1 alone and Ctrl+Alt+0 are not zoom keys
-    expect(zoomKey(press('1', 'Digit1', ctrl))).toBeUndefined()
-    expect(zoomKey(press('0', 'Digit0', { ctrlKey: true, altKey: true }))).toBeUndefined()
-    // plain +, = and − stay the sharpen and flatten keys
+  it('music plain +, = and − stay the sharpen and flatten keys, never zoom keys', () => {
+    // the zoom keys themselves: @gladoffice/ui's tests/zoom-keys.test.ts
     for (const [key, code] of [
       ['+', 'Equal'],
       ['=', 'Equal'],
@@ -99,33 +82,5 @@ describe('music zoom', () => {
         semitones: key === '-' ? -1 : 1,
       })
     }
-    // a text field keeps the keys for its own text
-    for (const field of [
-      Object.assign(document.createElement('input'), { type: 'text' }),
-      document.createElement('textarea'),
-    ]) {
-      document.body.append(field)
-      const event = new KeyboardEvent('keydown', {
-        key: '=',
-        code: 'Equal',
-        ctrlKey: true,
-        bubbles: true,
-      })
-      let seen: string | undefined = 'none'
-      field.addEventListener('keydown', (e) => (seen = zoomKey(e as KeyboardEvent)))
-      field.dispatchEvent(event)
-      expect(seen).toBeUndefined()
-      field.remove()
-    }
-    // a range input or a button is not a text field
-    const slider = Object.assign(document.createElement('input'), { type: 'range' })
-    document.body.append(slider)
-    let seen: string | undefined
-    slider.addEventListener('keydown', (e) => (seen = zoomKey(e as KeyboardEvent)))
-    slider.dispatchEvent(
-      new KeyboardEvent('keydown', { key: '-', code: 'Minus', ctrlKey: true, bubbles: true }),
-    )
-    expect(seen).toBe('out')
-    slider.remove()
   })
 })

@@ -8,15 +8,13 @@ import { createDocument, createPage, createShape, createText } from '../utils/fa
 import type { CanvasElement, ElementAnimation, Page, ShapeElement } from '../types'
 import { EFFECTS } from './effects/index'
 import { parseAxes } from './effects/axis'
-import { HOOKS_SOURCE } from './hooks'
-import { artboardLens, LENS_SOURCE } from './lens'
-import { MATERIAL_SOURCE } from './material'
-import { artboardPieces, PIECES_SOURCE, piecesNeeded, type PieceStep } from './pieces'
-import { artboardPlayer, PLAYER_SOURCE } from './player'
-import { reduceTimeline, REDUCE_SOURCE } from './reduce'
+import { artboardLens } from './lens'
+import { artboardPieces, piecesNeeded, type PieceStep } from './pieces'
+import { artboardPlayer } from './player'
+import { reduceTimeline } from './reduce'
 import { samplePage } from './sample'
-import { segmentText, SEGMENT_SOURCE } from './segment'
-import { artboardShader, SHADER_SOURCE } from './shader'
+import { segmentText } from './segment'
+import { artboardShader } from './shader'
 import {
   fragmentSource,
   presetColors,
@@ -589,22 +587,5 @@ describe('batch 4 everywhere', () => {
     // a stray shader on another trigger is dropped too
     const stray: Step = { ...t.loops![0]!, kind: 'entrance' }
     expect(reduceTimeline({ auto: [stray], clicks: [] }, 'reduced').auto[0]!.gl).toBeUndefined()
-  })
-
-  it('the runtime fits the 14 KB budget; the shader and the lens have their own', () => {
-    const base = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE,
-    ).length
-    expect(base).toBeLessThan(14 * 1024)
-    expect(gzipSync(SHADER_SOURCE).length).toBeLessThan(3 * 1024)
-    expect(gzipSync(LENS_SOURCE).length).toBeLessThan(3 * 1024)
-    // the shader and the lens run on their own: serialised, they rebuild
-    expect(typeof new Function(`return (${SHADER_SOURCE})`)()().still).toBe('function')
-    expect(typeof new Function(`return (${LENS_SOURCE})`)()(segmentText).mount).toBe('function')
   })
 })

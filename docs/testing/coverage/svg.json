@@ -5,11 +5,20 @@
     {
       "id": "menus",
       "files": [
+        "apps/svg/src/components/MenuBar/menus.ts"
+      ],
+      "pattern": "row\\('([\\w.]+)'",
+      "prefix": "menu.",
+      "min": 20
+    },
+    {
+      "id": "file-menu-rows",
+      "files": [
         "apps/svg/src/components/MenuBar/MenuBar.svelte"
       ],
       "pattern": "label: t\\('(?:menu\\.)?([\\w.]+)'\\)",
       "prefix": "menu.",
-      "min": 20
+      "min": 3
     },
     {
       "id": "boolean-modes",
@@ -122,7 +131,7 @@
       "surface": "file",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
+        "apps/svg/src/hooks/edit-commands.test.ts › the shortcuts button, File › Export and the mode switch open what they name",
         "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › saves an export through the shell"
       ],
       "status": "covered"
@@ -416,7 +425,7 @@
       "status": "covered"
     },
     {
-      "id": "menu.bones.showBones",
+      "id": "menu.view.showBones",
       "label": "Show bones",
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
@@ -436,23 +445,12 @@
       "status": "covered"
     },
     {
-      "id": "menu.help.shortcuts",
-      "label": "Keyboard shortcuts",
-      "surface": "menu",
-      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
-      "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
-        "apps/svg/src/components/ShortcutsModal/ShortcutsModal.test.ts › the shortcuts dialog is grouped"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "topbar.modeSwitch",
       "label": "Design / Animate switch",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte (.mode-switch)",
       "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
+        "apps/svg/src/hooks/edit-commands.test.ts › the shortcuts button, File › Export and the mode switch open what they name",
         "apps/svg/src/store/mode.test.ts › enterMode(\"design\") pauses, rewinds to zero and switches auto-key off"
       ],
       "status": "covered",
@@ -981,7 +979,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },
@@ -1001,7 +999,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },
@@ -1011,7 +1009,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },

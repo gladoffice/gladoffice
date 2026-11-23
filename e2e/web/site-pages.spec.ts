@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The static site pages (docs/spec/site-pages.md) on the production build.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
 import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
+import { openBarMenu, openBarSubmenu } from './bar-menu-helpers'
 
 // Former and internal project names, built from parts so this file never spells them.
 const INTERNAL_NAMES = new RegExp(
@@ -68,7 +69,7 @@ test('built site pages keep every external link safe and describe the new tab', 
         if (a.inMain) expect(a.icon, a.href!).toEqual(['true', 'currentColor'])
         else {
           expect(a.icon, a.href!).toBeNull()
-          // the top bar's GitHub mark; the About dialog's and the footer's links are text
+          // the top bar's GitHub mark; the footer's links are text
           expect(a.svgs, a.href!).toBe(a.text ? 0 : 1)
         }
       }
@@ -94,16 +95,26 @@ test('following a static external link opens a new tab and keeps the page in pla
   await popup.close()
 })
 
-test('rendered app links stay safe across Home, About, AI settings and the install guide', async ({
+test('rendered app links stay safe across Home, the Information menu, AI settings and the install guide', async ({
   page,
 }) => {
   await page.goto('/')
   await expect(page.locator('#panels')).toBeVisible()
   await checkExternalAnchors(page)
-  await page.locator('#about-button').click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
+  await page.locator('#info-button').click()
+  const info = page.locator('#info-list')
+  await expect(info).toBeVisible()
   await checkExternalAnchors(page)
-  await page.locator('#about-install').click()
+  // its links are the site's own pages, each in a new tab so open documents stay
+  const items = info.getByRole('menuitem')
+  await expect(items).toHaveCount(5)
+  for (const item of await items.all()) {
+    await expect(item).toHaveAttribute('target', '_blank')
+    await expect(item).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+  await page.keyboard.press('Escape')
+  await expect(info).toBeHidden()
+  await page.locator('#download-button').click()
   await expect(page.locator('#install-dialog')).toBeVisible()
   // the desktop downloads, then the install steps (no install prompt here)
   await checkExternalAnchors(page)
@@ -186,40 +197,132 @@ test('About, Privacy and Licences open in every page language with no third-part
   ).toEqual([])
 })
 
-test('the About dialog links all three pages in the interface language', async ({
+/** the Information menu's links' ids and hrefs, in their order */
+const infoLinks = (page: Page) =>
+  page
+    .locator('#info-list a')
+    .evaluateAll((links) => links.map((a) => [a.id, a.getAttribute('href')]))
+
+test('the Information menu opens on hover, by keyboard and by tap and links the pages in the interface language', async ({
   page,
   context,
+  browser,
 }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
   })
   await page.goto('/')
-  await page.locator('#about-button').click()
-  const about = page.locator('#about-dialog')
-  await expect(about).toBeVisible()
-  await expect(about.locator('#about-page-link')).toHaveAttribute('href', 'zh/about')
-  await expect(about.locator('#privacy-page-link')).toHaveAttribute('href', 'zh/privacy')
-  await expect(about.locator('#licenses-page-link')).toHaveAttribute('href', 'zh/licenses')
+  await expect(page.locator('#panels')).toBeVisible()
+  const button = page.locator('#info-button')
+  const list = page.locator('#info-list')
+  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  await expect(button).toHaveAttribute('aria-controls', 'info-list')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(list).toBeHidden()
+
+  // the mouse: hover opens it, and it stays open while the pointer crosses to the menu
+  await button.hover()
+  await expect(list).toBeVisible()
+  await expect(list).toHaveAttribute('role', 'menu')
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await list.getByRole('menuitem').first().hover()
+  await page.waitForTimeout(400)
+  await expect(list).toBeVisible()
+  // leaving both closes it after a short delay
+  await page.mouse.move(5, 400)
+  await expect(list).toBeHidden()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+  // the pages in the interface language, the order of the static site links; the hrefs are
+  // Home's footer's (shell.md, Header)
+  expect(await infoLinks(page)).toEqual([
+    ['info-styles-link', 'styles/zh/'],
+    ['info-knowledge-link', 'zh/knowledge'],
+    ['info-licenses-link', 'zh/licenses'],
+    ['info-privacy-link', 'zh/privacy'],
+    ['info-about-link', 'zh/about'],
+  ])
+  const footer = page.locator('#home-panel')
+  for (const id of ['styles', 'knowledge', 'licenses', 'privacy', 'about'])
+    expect(await page.locator(`#info-${id}-link`).getAttribute('href'), id).toBe(
+      await footer.locator(`#footer-${id}-link`).getAttribute('href'),
+    )
+
+  // the keyboard: focus opens it, the arrows, Home and End move, Escape closes and returns
+  await page.keyboard.press('Shift')
+  await button.focus()
+  await expect(list).toBeVisible()
+  const items = list.getByRole('menuitem')
+  await page.keyboard.press('ArrowDown')
+  await expect(items.nth(0)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(items.nth(1)).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(page.locator('#info-about-link')).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(page.locator('#info-styles-link')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.locator('#info-about-link')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(list).toBeHidden()
+  await expect(button).toBeFocused()
+
+  // a link opens its page in a new tab, in the interface language
+  await button.click()
+  await expect(list).toBeVisible()
   const opened = context.waitForEvent('page')
-  await about.locator('#licenses-page-link').click()
+  await page.locator('#info-licenses-link').click()
   const credits = await opened
   await credits.waitForLoadState()
   expect(new URL(credits.url()).pathname).toBe('/zh/licenses')
   await expect(credits.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await credits.close()
+  // a press outside closes it
+  await page.mouse.move(5, 400)
+  await button.click()
+  await expect(list).toBeVisible()
+  await page.locator('#home-panel').click({ position: { x: 5, y: 5 } })
+  await expect(list).toBeHidden()
+
+  // every interface language has pages of its own (site-pages.md: all 21 languages)
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'fr'))
   await page.reload()
-  await page.locator('#about-button').click()
-  await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'fr/about')
-  await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'fr/privacy')
-  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'fr/licenses')
-  // every interface language has pages of its own (site-pages.md: all 21 languages)
-  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
+  expect(await infoLinks(page)).toEqual([
+    ['info-styles-link', 'styles/fr/'],
+    ['info-knowledge-link', 'fr/knowledge'],
+    ['info-licenses-link', 'fr/licenses'],
+    ['info-privacy-link', 'fr/privacy'],
+    ['info-about-link', 'fr/about'],
+  ])
+  // English, with its labels
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'en'))
   await page.reload()
-  await page.locator('#about-button').click()
-  await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'pt/about')
-  await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'pt/privacy')
-  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'pt/licenses')
+  expect(await infoLinks(page)).toEqual([
+    ['info-styles-link', 'styles/'],
+    ['info-knowledge-link', 'knowledge'],
+    ['info-licenses-link', 'licenses'],
+    ['info-privacy-link', 'privacy'],
+    ['info-about-link', 'about'],
+  ])
+  await expect(page.locator('#info-list a')).toHaveText([
+    'Styles',
+    'Knowledge',
+    'Licenses',
+    'Privacy',
+    'About',
+  ])
+
+  // a tap opens and closes it
+  const touch = await browser.newContext({ hasTouch: true })
+  const phone = await touch.newPage()
+  await phone.goto(page.url())
+  await expect(phone.locator('#panels')).toBeVisible()
+  await phone.locator('#info-button').tap()
+  await expect(phone.locator('#info-list')).toBeVisible()
+  await expect(phone.locator('#info-button')).toHaveAttribute('aria-expanded', 'true')
+  await phone.locator('#info-button').tap()
+  await expect(phone.locator('#info-list')).toBeHidden()
+  await touch.close()
 })
 
 test("the Home panel's footer links all four pages in the interface language", async ({ page }) => {
@@ -255,18 +358,46 @@ test("the Home panel's footer links all four pages in the interface language", a
   await credits.close()
 })
 
-test("the header's About button opens the About dialog", async ({ page, context }) => {
+test("the header's Download button opens the Install dialog in the app", async ({
+  page,
+  context,
+}) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'About GladOffice' }).click()
-  const about = page.getByRole('dialog', { name: 'About GladOffice' })
-  await expect(about).toBeVisible()
+  await expect(page.locator('#panels')).toBeVisible()
+  const download = page.getByRole('button', { name: 'Download & storage' })
+  await expect(download).toHaveAttribute('id', 'download-button')
+  await expect(download).toHaveAttribute('href', '#/install')
+  await expect(download).toHaveAttribute('title', 'Download & storage')
+  // then Settings, then the GitHub link
+  expect(
+    await page
+      .locator('#download-button')
+      .evaluate((button) => [
+        button.nextElementSibling?.id ?? null,
+        button.nextElementSibling?.nextElementSibling?.id ?? null,
+      ]),
+  ).toEqual(['settings-button', 'github-link'])
+  await download.click()
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
+  await expect(install).toBeVisible()
+  await expect(page).toHaveURL(/#\/install$/)
+  await expect(install.locator('#install-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
+  await page.keyboard.press('Escape')
+  await expect(install).toBeHidden()
+  // a Ctrl or ⌘ click on a link that opens no document is the browser's: the address in a
+  // new tab, the dialog there (shell.md, Home › Links to routes)
   const opened = context.waitForEvent('page')
-  await about.getByRole('link', { name: 'More about GladOffice' }).click()
-  const page2 = await opened
-  await page2.waitForLoadState()
-  expect(new URL(page2.url()).pathname).toBe('/about')
-  await expect(page2.getByRole('heading', { level: 1 })).toHaveText('About GladOffice')
-  await expect(page2.locator('main').getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible()
+  await page.locator('#download-button').click({ modifiers: ['ControlOrMeta'] })
+  const tab = await opened
+  await expect(tab.getByRole('dialog', { name: 'Download & storage' })).toBeVisible()
+  await expect(install).toBeHidden()
+  await tab.close()
+  // the About page, which the dialog used to link, still shows the version
+  const about = await context.newPage()
+  await about.goto('/about')
+  await expect(about.getByRole('heading', { level: 1 })).toHaveText('About GladOffice')
+  await expect(about.locator('main').getByText(/^Version \d+\.\d+\.\d+/)).toBeVisible()
+  await about.close()
 })
 
 test('Licences opens from About and its licence files remain accessible beside the clean URL', async ({
@@ -321,9 +452,11 @@ test('Licences stays readable on narrow screens in both themes', async ({ page }
 test('the site language dropdown navigates the same page with and without JavaScript', async ({
   browser,
   baseURL,
+  browserName,
 }) => {
-  // four pages in every site language, with and without scripts: a slow budget
-  test.setTimeout(300_000)
+  // four pages in every site language, with and without scripts: a slow budget; WebKit
+  // (WPE) takes about 2 s a page and reached the last checks after 300 s alone (2026-11-22)
+  test.setTimeout(browserName === 'webkit' ? 600_000 : 300_000)
   for (const javaScriptEnabled of [true, false]) {
     const context = await browser.newContext({ javaScriptEnabled })
     const page = await context.newPage()
@@ -388,12 +521,14 @@ test('the site language dropdown fits phone screens in both themes and text dire
         document.documentElement.lang = lang
         document.documentElement.dir = lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'
       }, lang)
-      await page.locator('.site-navigation summary').click()
-      // the site links (on a phone the bar's About and theme items follow them)
-      for (const link of await page.locator('.site-nav a:not(.site-nav-tool)').all()) {
+      // on a phone the site links and the bar's icons are rows of the one Menu (shell.md,
+      // Header › Narrow bar): each fits one line
+      await expect(page.locator('.language-button')).toBeHidden()
+      const menu = await openBarMenu(page)
+      for (const link of await menu.locator('[data-bar-item]:visible').all()) {
         expect(
-          // lines of the link's text; its label sits in a span (one grid item beside the
-          // hidden bold copy) and may hold the wordmark's spans, so count the text's lines
+          // lines of the row's text; a label may hold the wordmark's spans, so count the
+          // text's lines
           await link.evaluate((element) => {
             const rects: DOMRect[] = []
             const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
@@ -415,31 +550,43 @@ test('the site language dropdown fits phone screens in both themes and text dire
           `${lang}: ${await link.textContent()}`,
         ).toBe(1)
       }
-      await page.locator('.site-navigation summary').click()
-      await page.locator('.language-button').press('Enter')
-      const list = page.locator('.language-list')
-      await expect(list).toBeVisible()
+      // the Language submenu: every language, inside the window
+      const list = await openBarSubmenu(page, 'language')
+      await expect(list.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
+      // measured once its pop has settled (the pop overshoots its size on the way)
+      await list.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
       const box = (await list.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(320)
       expect(box.y + box.height).toBeLessThanOrEqual(740)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-      expect(
-        await page.locator('.language-button').evaluate((el) => getComputedStyle(el).cursor),
-      ).toBe('pointer')
+      const button = page.locator('#bar-menu-button')
+      expect(await button.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
       expect(
         await list
           .locator('a')
           .first()
           .evaluate((el) => getComputedStyle(el).cursor),
       ).toBe('pointer')
-      await page.locator('.language-button').press('ArrowDown')
-      await expect(list.locator('a').first()).toBeFocused()
+      // the arrow towards the text's end enters it, End moves, Escape closes this level only
+      const row = menu.locator('[aria-controls="bar-menu-language"]')
+      await row.press('Escape')
+      await expect(list).toBeHidden()
+      const rtl = lang === 'ar' || lang === 'he'
+      await row.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+      await expect(list).toBeVisible()
+      await expect(list.locator('[aria-checked="true"]')).toBeFocused()
       await page.keyboard.press('End')
       await expect(list.locator('a').last()).toBeFocused()
       await page.keyboard.press('Escape')
       await expect(list).toBeHidden()
-      await expect(page.locator('.language-button')).toBeFocused()
+      await expect(row).toBeFocused()
+      await expect(menu).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect(button).toBeFocused()
     }
   }
 })
@@ -516,8 +663,8 @@ test('static page themes paint correctly before content and work from local file
 test('the shared top bar fits desktop and phone widths in both themes and text directions', async ({
   page,
 }) => {
-  // every control stays in the bar down to 320 px, About and the theme switch in the site
-  // links' menu from 650 px, GitHub below 640 px (shell.md, Top bar)
+  // every control stays in the window down to 320 px; at 650 px and narrower the bar's icons
+  // and the site links are in the one Menu (shell.md, Header › Narrow bar)
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -532,15 +679,22 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
             dir === 'ltr' ? logo.x + logo.width <= tools.x : tools.x + tools.width <= logo.x,
           ).toBe(true)
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-          // on a phone About and the theme switch move into the site links' menu
           const phone = width <= 650
-          for (const control of ['#theme-button', '#about-button', '#github-link'])
+          for (const control of [
+            '.site-navigation',
+            '.language-button',
+            '#theme-button',
+            '#download-button',
+            '#github-link',
+          ])
             if (phone) await expect(page.locator(control), control).toBeHidden()
+          if (!phone) await expect(page.locator('#bar-menu-button')).toBeHidden()
+          await expect(page.locator('#about-button')).toHaveCount(0)
           for (const control of await page
             .locator(
               phone
-                ? '.brand, .language-button'
-                : '.brand, .language-button, #theme-button, #about-button, #github-link',
+                ? '.brand, #bar-menu-button'
+                : '.brand, .language-button, #theme-button, #download-button, #github-link',
             )
             .all()) {
             await expect(control).toBeVisible()
@@ -561,15 +715,16 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
   }
 })
 
-test('static top bars share Home controls without AI and open About in place', async ({
+test('static top bars share Home controls without AI or Information, and Download opens Install in the app', async ({
   page,
   context,
 }) => {
   await page.goto('/')
+  await expect(page.locator('#panels')).toBeVisible()
   const controls = () =>
     page
       .locator(
-        'header .brand, header .language-button, header #theme-button, header #about-button, header #github-link',
+        'header .brand, header .language-button, header #theme-button, header #download-button, header #github-link',
       )
       .evaluateAll((items) =>
         items.map((item) => ({
@@ -581,78 +736,55 @@ test('static top bars share Home controls without AI and open About in place', a
       )
   const home = await controls()
   expect(home).toHaveLength(5)
-  await page.locator('#about-button').click()
-  // the app's Install entry (a link to #/install) is the app's alone: a static page has no
-  // install offer of its own (shell.md, Install › Address)
-  const appDialog = await page
-    .locator('#about-dialog')
-    .evaluate((dialog) =>
-      [...dialog.querySelectorAll('h2, .about-version, a:not(.about-install)')].map((node) =>
-        node.textContent?.trim(),
-      ),
-    )
-  for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
+  // the app's own controls: Information and the Download button that opens Install in place
+  await expect(page.locator('#info-button')).toHaveCount(1)
+  await expect(page.locator('#download-button')).toHaveAttribute('role', 'button')
+  for (const [path, href] of [
+    ['/about', './#/install'],
+    ['/privacy', './#/install'],
+    ['/licenses', './#/install'],
+    ['/404.html', '/#/install'],
+    ['/zh/about', '../#/install'],
+  ] as const) {
     await page.goto(path)
-    expect(await controls(), path).toEqual(home)
-    await expect(page.locator('#ai-button')).toHaveCount(0)
-    const about = page.locator('#about-button')
-    if (path === '/privacy') await about.press('Space')
-    else await about.click()
-    const dialog = page.getByRole('dialog', { name: 'About GladOffice' })
-    await expect(dialog).toBeVisible()
-    await expect(page).toHaveURL(new RegExp(`${path.replace('.', '\\.')}$`))
-    expect(
-      await dialog.evaluate((node) =>
-        [...node.querySelectorAll('h2, .about-version, a')].map((item) => item.textContent?.trim()),
-      ),
-      path,
-    ).toEqual(appDialog)
-    await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
-    await expect(about).toBeFocused()
-    await about.click()
-    await dialog.getByRole('button', { name: 'Close' }).click()
-    await expect(dialog).toBeHidden()
+    if (!path.startsWith('/zh/')) expect(await controls(), path).toEqual(home)
+    await expect(page.locator('#ai-button'), path).toHaveCount(0)
+    await expect(page.locator('#info-button, .info-menu'), path).toHaveCount(0)
+    await expect(page.locator('#about-button, #about-dialog'), path).toHaveCount(0)
+    // a plain link into the app, where the Install dialog opens over Home
+    const download = page.locator('#download-button')
+    await expect(download, path).toHaveAttribute('href', href)
+    await expect(download, path).not.toHaveAttribute('role', /./)
+    await expect(download, path).toHaveAttribute(
+      'title',
+      path.startsWith('/zh/') ? /.+/ : 'Download & storage',
+    )
   }
-  // the page's links resolve from the page, not the app root
+  // a plain click goes into the app with the dialog over Home
+  await page.goto('/privacy')
+  await page.locator('#download-button').click()
+  await expect(page).toHaveURL(/\/#\/install$/)
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
+  await expect(install).toBeVisible()
+  await expect(page.locator('#home-panel')).toBeVisible()
+  // a modified click opens the same address in a new tab
   await page.goto('/zh/about')
-  await page.locator('#about-button').click()
-  const zh = page.locator('#about-dialog')
-  await expect(zh.locator('h2')).toHaveText('关于GladOffice')
-  await expect(zh.locator('#privacy-page-link')).toHaveAttribute('href', '../zh/privacy')
-  await zh.locator('#privacy-page-link').evaluate((link) => link.removeAttribute('target'))
-  await zh.locator('#privacy-page-link').click()
-  await expect(page).toHaveURL(/\/zh\/privacy$/)
-  // a modified click still follows the link into the app
   const opened = context.waitForEvent('page')
-  await page.locator('#about-button').click({ modifiers: ['ControlOrMeta'] })
+  await page.locator('#download-button').click({ modifiers: ['ControlOrMeta'] })
   const tab = await opened
-  await expect(tab.locator('#about-dialog')).toBeVisible()
-  await expect(tab).toHaveURL(/#\/about$/)
+  await expect(tab).toHaveURL(/\/#\/install$/)
+  await expect(tab.locator('#install-dialog')).toBeVisible()
   await tab.close()
-  await expect(page.locator('#about-dialog')).toBeHidden()
+  await expect(page).toHaveURL(/\/zh\/about$/)
+  // the old About address opens nothing any more
   await page.goto('/#/home')
+  await expect(page.locator('#panels')).toBeVisible()
   await page.evaluate(() => {
     location.hash = '/about'
   })
-  await expect(page.locator('#about-dialog')).toBeVisible()
-})
-
-test('a click outside the About dialog closes it, in the app and on a static page', async ({
-  page,
-}) => {
-  for (const path of ['/#/home', '/privacy']) {
-    await page.goto(path)
-    await page.locator('#about-button').click()
-    const about = page.locator('#about-dialog')
-    await expect(about).toBeVisible()
-    // a click inside keeps it open
-    await page.locator('#about-title').click()
-    await expect(about).toBeVisible()
-    // the backdrop: the top-left corner of the window, outside the centred dialog
-    await page.mouse.click(5, 5)
-    await expect(about).toBeHidden()
-  }
+  await page.waitForTimeout(300)
+  await expect(page.locator('#about-dialog')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover', async ({
@@ -718,32 +850,45 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
   page,
   browser,
 }) => {
-  for (const width of [1280, 390, 320]) {
+  // wide: the links in the bar; to 1050 px a disclosure; at 650 px and narrower rows of the
+  // one Menu (shell.md, Header › Narrow bar)
+  for (const width of [1280, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
+    const phone = width <= 650
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })
       for (const dir of ['ltr', 'rtl']) {
         await page.goto('/privacy')
         await page.locator('html').evaluate((el, dir) => el.setAttribute('dir', dir), dir)
-        const nav = page.locator('header .site-nav')
-        const menu = page.locator('.site-navigation')
-        const button = menu.locator('summary')
+        const nav = page.locator(phone ? '#bar-menu-list' : 'header .site-nav')
+        const button = page.locator(phone ? '#bar-menu-button' : '.site-navigation summary')
+        const link = (name: string) =>
+          nav.getByRole(phone ? 'menuitem' : 'link', { name, exact: true })
         if (width < 1051) {
           await expect(nav).toBeHidden()
           await button.press('Enter')
         } else await expect(button).toBeHidden()
         await expect(nav).toBeVisible()
-        await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute(
-          'aria-current',
-          'page',
-        )
+        await expect(link('Privacy')).toHaveAttribute('aria-current', 'page')
         const bounds = (await nav.boundingBox())!
         expect(bounds.x).toBeGreaterThanOrEqual(0)
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-        if (width < 1051) {
+        if (phone) {
+          // Enter focused the first row; the arrows move
+          await expect(link('Styles')).toBeFocused()
+          await page.keyboard.press('ArrowDown')
+          await expect(link('Knowledge')).toBeFocused()
+          await page.keyboard.press('Escape')
+          await expect(nav).toBeHidden()
+          await expect(button).toBeFocused()
+          await button.click()
+          await page.mouse.click(4, 400)
+          await expect(nav).toBeHidden()
+          await button.click()
+        } else if (width < 1051) {
           await button.press('ArrowDown')
-          await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toBeFocused()
+          await expect(link('Privacy')).toBeFocused()
           await page.keyboard.press('Escape')
           await expect(nav).toBeHidden()
           await expect(button).toBeFocused()
@@ -752,7 +897,7 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
           await expect(nav).toBeHidden()
           await button.click()
         }
-        await nav.getByRole('link', { name: 'Licenses', exact: true }).click()
+        await link('Licenses').click()
         await expect(page).toHaveURL(/\/licenses$/)
         await expect(page.locator('h1')).toHaveText('Licences & credits')
       }
@@ -761,55 +906,135 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
   const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const phone = await touch.newPage()
   await phone.goto(new URL('/privacy', page.url()).href)
-  await phone.locator('.site-navigation summary').tap()
-  await phone.locator('header .site-nav').getByRole('link', { name: 'About', exact: true }).tap()
+  await phone.locator('#bar-menu-button').tap()
+  await phone.locator('#bar-menu-list').getByRole('menuitem', { name: 'About', exact: true }).tap()
   await expect(phone.locator('h1')).toHaveText('About GladOffice')
   await touch.close()
 })
 
-test("on a phone About and the theme switch are in the site links' menu", async ({ page }) => {
-  for (const [path, about, toDark] of [
-    ['/about', 'About GladOffice', 'Switch to dark theme'],
-    ['/ar/privacy', null, null],
+test('the narrow bar collapses every icon into the Menu, with submenus, in both text directions', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ hasTouch: true, colorScheme: 'light' })
+  const page = await context.newPage()
+  const coarse = () => page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+  const box = async (locator: Locator) => (await locator.boundingBox())!
+  const icons = ['.language-menu', '#theme-button', '#download-button', '#github-link']
+  for (const [path, rtl] of [
+    ['/about', false],
+    ['/he/privacy', true],
   ] as const) {
+    // wide: the icons in the bar, no Menu
     await page.setViewportSize({ width: 1280, height: 844 })
-    await page.goto(path)
-    const bar = page.locator('header.shell-bar')
-    const tools = bar.locator('.site-nav .site-nav-tool')
-    await expect(bar.locator('#about-button')).toBeVisible()
-    await expect(bar.locator('#theme-button')).toBeVisible()
-    for (const tool of await tools.all()) await expect(tool).toBeHidden()
+    await page.goto(`${baseURL}${path}`)
+    const button = page.locator('header #bar-menu-button')
+    await expect(button, path).toBeHidden()
+    for (const icon of icons) await expect(page.locator(`header ${icon}`), icon).toBeVisible()
+    // 650 px and narrower: one Menu at the bar's end, every icon and the site links in it
+    for (const width of [650, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      for (const icon of [...icons, '.site-navigation'])
+        await expect(page.locator(`header ${icon}`), `${width} ${icon}`).toBeHidden()
+      await expect(button, `${width}`).toBeVisible()
+      const at = await box(button)
+      expect(at.x >= 0 && at.x + at.width <= width, `${width}`).toBe(true)
+      if (await coarse()) expect(Math.round(at.height), `${width}`).toBeGreaterThanOrEqual(44)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(bar.locator('#about-button')).toBeHidden()
-    await expect(bar.locator('#theme-button')).toBeHidden()
-    await bar.locator('.site-navigation summary').click()
-    const item = tools.first()
-    const theme = bar.locator('.site-nav [data-theme-item]')
-    await expect(item).toBeVisible()
-    await expect(theme).toBeVisible()
-    if (about) await expect(item).toHaveAccessibleName(about)
-    if (toDark) await expect(theme).toHaveAccessibleName(toDark)
-    // the menu stays inside the window, mirrored in a right-to-left language
-    const menu = (await bar.locator('.site-nav').boundingBox())!
-    expect(menu.x).toBeGreaterThanOrEqual(0)
-    expect(menu.x + menu.width).toBeLessThanOrEqual(390)
-    if (path.startsWith('/ar')) expect(menu.x).toBeLessThan(390 / 2)
-    for (const tool of [item, theme])
-      expect((await tool.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    // named in the page's language (shell.md, Header › Narrow bar: `menu`)
+    await expect(button).toHaveAccessibleName(rtl ? 'תפריט' : 'Menu')
+    const list = await openBarMenu(page)
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    // the rows: the site links (the current page marked), Language, the theme switch,
+    // Download & storage and GitHub
+    const rows = list.locator('[data-bar-item]:visible')
+    await expect(rows).toHaveCount(10)
+    const pages = list.locator('a.bar-menu-page')
+    await expect(pages).toHaveCount(6)
+    if (!rtl)
+      await expect(pages).toHaveText([
+        'Styles',
+        'Knowledge',
+        'Licenses',
+        'Privacy',
+        'About',
+        /^Open\s*Glad\s*Office$/,
+      ])
+    await expect(pages.nth(rtl ? 3 : 4)).toHaveAttribute('aria-current', 'page')
+    await expect(rows.nth(6)).toHaveAttribute('aria-controls', 'bar-menu-language')
+    await expect(rows.nth(7)).toHaveAttribute('data-theme-item', '')
+    await expect(rows.nth(8)).toHaveAttribute('href', rtl ? '../#/install' : './#/install')
+    await expect(rows.nth(9)).toHaveAttribute('data-github', '')
+    await expect(rows.nth(9)).toHaveAttribute('target', '_blank')
+    await expect(rows.nth(9)).toHaveAttribute('rel', 'noopener noreferrer')
+    for (const row of await rows.all())
+      expect(Math.round((await box(row)).height)).toBeGreaterThanOrEqual(44)
+    // the list stays inside the window
+    const menu = await box(list)
+    expect(menu.x >= 0 && menu.x + menu.width <= 390).toBe(true)
+    // the theme row switches the theme and closes the Menu
+    if (!rtl) await expect(rows.nth(7)).toHaveAccessibleName('Switch to dark theme')
     const html = page.locator('html')
     const before = await html.getAttribute('data-theme')
-    await theme.click()
+    await rows.nth(7).click()
     await expect(html).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark')
-    await item.click()
-    await expect(page.locator('#about-dialog')).toBeVisible()
-    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(list).toBeHidden()
+    // the Language submenu: the page's languages, opening towards the middle of the window
+    const languages = await openBarSubmenu(page, 'language')
+    await expect(languages.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
+    await expect(languages.locator('[aria-checked="true"]')).toHaveText(rtl ? 'עברית' : 'English')
+    const [outer, inner] = [await box(list), await box(languages)]
+    if (rtl) expect(inner.x + inner.width).toBeGreaterThan(outer.x + outer.width)
+    else expect(inner.x).toBeLessThan(outer.x)
+    expect(inner.x >= 0 && inner.x + inner.width <= 390).toBe(true)
+    // the keyboard: the arrow towards the text's end enters, the one back leaves, Escape
+    // closes one level at a time
+    const row = list.locator('[aria-controls="bar-menu-language"]')
+    await row.press('Escape')
+    await expect(languages).toBeHidden()
+    await row.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+    await expect(languages.locator('[aria-checked="true"]')).toBeFocused()
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft')
+    await expect(languages).toBeHidden()
+    await expect(row).toBeFocused()
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+    await expect(languages).toBeVisible()
     await page.keyboard.press('Escape')
+    await expect(languages).toBeHidden()
+    await expect(list).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+    await expect(button).toBeFocused()
   }
-  // the app's Home has no site links' menu: its bar keeps About and the theme switch
-  await page.goto('/')
-  await expect(page.locator('header #about-button')).toBeVisible()
-  await expect(page.locator('header #theme-button')).toBeVisible()
-  await expect(page.locator('header .site-nav-tool')).toHaveCount(0)
+  // the app: Information is a submenu of the five pages, opening in a new tab
+  await page.goto(`${baseURL}/`)
+  for (const icon of [...icons, '.info-menu', '#ai-button'])
+    await expect(page.locator(`header ${icon}`), icon).toBeHidden()
+  const list = await openBarMenu(page)
+  await expect(list.locator('[data-bar-item]:visible').first()).toHaveAttribute(
+    'aria-controls',
+    'bar-menu-info',
+  )
+  await expect(list.locator('a[href="#/ai-settings"]')).toBeVisible()
+  const info = await openBarSubmenu(page, 'info')
+  const links = info.locator('a[data-sub-item]')
+  await expect(links).toHaveText(['Styles', 'Knowledge', 'Licenses', 'Privacy', 'About'])
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual([
+    'styles/',
+    'knowledge',
+    'licenses',
+    'privacy',
+    'about',
+  ])
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+  expect((await box(info)).x).toBeLessThan((await box(list)).x)
+  await context.close()
 })
 
 test('static navigation works without JavaScript on desktop and phones', async ({
@@ -821,47 +1046,20 @@ test('static navigation works without JavaScript on desktop and phones', async (
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto(`${baseURL}/privacy`)
-    if (width === 390) await page.locator('.site-navigation summary').click()
-    await page.locator('header .site-nav').getByRole('link', { name: 'About', exact: true }).click()
+    // on a phone the site links are rows of the bar's Menu (shell.md, Header › Narrow bar)
+    if (width === 390) {
+      await page.locator('#bar-menu-button').click()
+      await page
+        .locator('#bar-menu-list')
+        .getByRole('menuitem', { name: 'About', exact: true })
+        .click()
+    } else
+      await page
+        .locator('header .site-nav')
+        .getByRole('link', { name: 'About', exact: true })
+        .click()
     await expect(page.locator('h1')).toHaveText('About GladOffice')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-  }
-  await context.close()
-})
-
-test("the GitHub link is in the top bar from 640 px and in the site links' menu below, with touch-size targets on phones", async ({
-  browser,
-  baseURL,
-}) => {
-  const context = await browser.newContext({ hasTouch: true })
-  const page = await context.newPage()
-  for (const width of [640, 639, 390, 320, 280]) {
-    await page.setViewportSize({ width, height: 844 })
-    for (const path of ['/', '/about', '/zh/privacy']) {
-      await page.goto(`${baseURL}${path}`)
-      const inMenu = width < 640 && path !== '/'
-      let github = page.locator('header #github-link')
-      if (inMenu) {
-        // the bar's link is hidden; the site links' menu ends with it (shell.md, Top bar)
-        await expect(github, `${width} ${path}`).toBeHidden()
-        await page.locator('.site-navigation summary').click()
-        github = page.locator('header .site-nav .site-nav-tool').last()
-        await expect(github).toHaveAttribute('href', 'https://github.com/gladoffice/gladoffice')
-        await expect(github).toHaveAttribute('target', '_blank')
-        await expect(github).toHaveAttribute('rel', 'noopener noreferrer')
-        await expect(github.locator('svg')).toBeVisible()
-      }
-      await expect(github, `${width} ${path}`).toBeVisible()
-      const box = (await github.boundingBox())!
-      expect(box.x + box.width, `${width} ${path}`).toBeLessThanOrEqual(width)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      // a coarse pointer: 44 px tall, and from 320 px no narrower than a mouse screen's 32 px
-      if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
-        expect(Math.round(box.height), `${width} ${path}`).toBeGreaterThanOrEqual(44)
-        if (width >= 320)
-          expect(Math.round(box.width), `${width} ${path}`).toBeGreaterThanOrEqual(32)
-      }
-    }
   }
   await context.close()
 })
@@ -888,7 +1086,7 @@ test('the style site wears the static top bar and shares the theme choice', asyn
           '.brand .gladoffice-logo',
           '#language-button',
           '#theme-button',
-          '#about-button',
+          '#download-button',
           '#github-link',
         ].map(box),
         bar: [style.height, style.backgroundColor, style.borderBottomColor, style.fontFamily],
@@ -910,11 +1108,12 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   const shape = (bar: string[]) => [bar[0], bar[3]!.replaceAll('"', '')]
   expect(shape(styles.bar)).toEqual(shape(about.bar))
   // the same links, only the current one differs: About there, Styles here
+  // (Styles, Knowledge, Licenses, Privacy, About, Open GladOffice)
   expect(styles.links.map((l) => l[0])).toEqual(about.links.map((l) => l[0]))
   // a plain link has the same weight and underline on both, and so does the current one
   // (About there, Styles here); their colours are the style's
-  expect(styles.links[0]!.slice(2)).toEqual(about.links[1]!.slice(2))
-  expect(styles.links[3]!.slice(2)).toEqual(about.links[0]!.slice(2))
+  expect(styles.links[4]!.slice(2)).toEqual(about.links[0]!.slice(2))
+  expect(styles.links[0]!.slice(2)).toEqual(about.links[4]!.slice(2))
   // the theme choice is one for the origin
   await page.goto('/zh/about')
   await page.locator('#theme-button').click()
@@ -926,11 +1125,13 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.goto('/zh/about')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  // About opens in place on the style page too
+  // the style page's Download button goes into the app, where Install opens over Home
   await page.goto('/styles/zh/woodcut')
-  await page.locator('#about-button').click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
-  await expect(page.locator('#about-dialog h2')).toHaveText('关于GladOffice')
+  await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
+  await expect(page.locator('#download-button')).toHaveAttribute('href', '/#/install')
+  await page.locator('#download-button').click()
+  await expect(page).toHaveURL(/\/#\/install$/)
+  await expect(page.locator('#install-dialog')).toBeVisible()
 })
 
 // docs/spec/shell.md, Site footer: one footer on Home, the static pages and the style site
@@ -970,9 +1171,9 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
     ['/', null, about.links[0]![2]],
     ['/styles/zh/', SITE_DICTIONARIES.zh!.navStyles, null],
     ['/zh/knowledge', SITE_DICTIONARIES.zh!.navKnowledge, null],
-    ['/zh/about', SITE_DICTIONARIES.zh!.navAbout, null],
-    ['/zh/privacy', SITE_DICTIONARIES.zh!.navPrivacy, null],
     ['/zh/licenses', SITE_DICTIONARIES.zh!.navLicenses, null],
+    ['/zh/privacy', SITE_DICTIONARIES.zh!.navPrivacy, null],
+    ['/zh/about', SITE_DICTIONARIES.zh!.navAbout, null],
     ['https://github.com/gladoffice/gladoffice', 'GitHub', null],
   ]
   for (const footer of [home, about]) {

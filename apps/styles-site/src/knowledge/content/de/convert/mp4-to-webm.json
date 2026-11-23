@@ -1,6 +1,6 @@
 {
   "title": "MP4 kostenlos in WebM umwandeln, ohne Upload | GladOffice",
-  "description": "Codieren Sie MP4 lokal als lizenzgebührenfreies WebM für Ihre Webseite neu. VP9, AV1 oder VP8 mit Opus-Ton. Gratis, ohne Upload oder Konto.",
+  "description": "MP4 auf Ihrem Gerät als lizenzgebührenfreies WebM für Ihre Webseite neu codieren. VP9- oder VP8-Video mit Opus-Ton. Kostenlos, ohne Upload und Konto.",
   "h1": "MP4 in WebM umwandeln",
   "lead": "Erstellen Sie eine WebM-Kopie von MP4 für Webseiten oder Dienste, die WebM verlangen.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Die Bildgröße des Videos."
+      "text": "Die Bildgröße des Videos bleibt erhalten. Nur wenn der Browser-Encoder sie nicht unterstützt, wird auf höchstens 1920 × 1080 verkleinert."
     },
     {
       "text": "Die Dauer des Videos oder markierten Teils."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM unterstützt weder H.264 noch H.265. Solche Bilder werden stets neu codiert: als VP9, falls verfügbar, sonst AV1, sonst VP8. Dabei geht etwas Qualität verloren."
+      "text": "WebM unterstützt weder H.264 noch H.265. Solches Bildmaterial wird daher immer neu codiert: als VP9, wenn Ihr Browser dies codieren kann, andernfalls als VP8. Dabei geht etwas Qualität verloren."
     },
     {
       "text": "Auch AAC-Ton passt nicht in WebM. Kann Ihr Browser weder Opus noch Vorbis codieren, wird WebM ohne Ton geschrieben."
@@ -48,7 +48,7 @@
     {
       "h2": "Welche Browser WebM schreiben",
       "paragraphs": [
-        "Beim Öffnen prüft die Video-App, ob Ihr Browser VP9, VP8 oder AV1 in der Videogröße codiert, für die Prüfung höchstens 1080p. Zuerst über WebCodecs, dann über den Recorder. WebM steht nur bei Erfolg unter Speichern unter…; Animiertes GIF immer."
+        "Beim Öffnen prüft die Video-App, ob Ihr Browser VP9 oder VP8 in der Videogröße codieren kann (für den Test höchstens 1080p), zuerst über WebCodecs, dann über die Aufnahmefunktion des Browsers. WebM erscheint nur unter „Speichern unter“, wenn eines der Verfahren funktioniert. Animiertes GIF steht immer zur Verfügung."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Kann ich Qualität oder Codec wählen?",
-      "a": "Nein. Die Video-App hat dafür keine Einstellung. Sie verwendet den ersten verfügbaren Codec in der Reihenfolge VP9, AV1, VP8."
+      "a": "Nein. Die Video-App bietet keine Qualitäts- oder Codec-Einstellung. Sie verwendet VP9, wenn der Browser es codieren kann, sonst VP8."
     }
   ],
   "related": [

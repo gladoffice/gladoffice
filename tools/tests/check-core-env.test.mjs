@@ -194,3 +194,19 @@ test('a model entry is checked with every file its value imports reach in the pa
     'packages/m/src/b.ts:2 global document',
   ])
 })
+
+test("an allowed package root is checked with the package's own files it imports", () => {
+  const root = repo({
+    'core/src/index.ts': "import { plan } from '@gladoffice/pure'\nexport const p = plan",
+    'pure/package.json': JSON.stringify({ exports: { '.': './src/index.ts' } }),
+    'pure/src/index.ts': "export { plan } from './plan'",
+    'pure/src/plan.ts': 'export const plan = () => window.innerWidth',
+  })
+  const { problems } = checkCore({
+    root,
+    core: ['core'],
+    allowed: {},
+    subpaths: new Set(['@gladoffice/pure']),
+  })
+  assert.deepEqual(problems, ['packages/pure/src/plan.ts:1 global window'])
+})

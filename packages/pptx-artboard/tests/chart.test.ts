@@ -433,7 +433,8 @@ describe('combo and 3-D charts', () => {
     expect(model.series.at(-1)).toMatchObject({ plotKind: 'line', secondaryAxis: true })
     expect(model.valAxis2).toBeDefined()
     expect(chartModel(column3D.chart)).toMatchObject({ pseudo3D: true, barDir: 'col' })
-    expect(chartToSvg(combo.chart, 900, 500)).toContain('<polyline')
+    // its line, in its data space (Chart focus)
+    expect(chartToSvg(combo.chart, 900, 500)).toMatch(/<path [^>]*data-motion-part="series-2"/)
 
     const { bytes } = await exportPptx(doc)
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
@@ -537,7 +538,7 @@ describe('chart style fields', () => {
     const styled = chartToSvg(line, 960, 540)
     expect(plain).toContain('<circle')
     expect(styled).not.toContain('<circle')
-    expect(styled.match(/<polyline [^>]*stroke-width="7"/g)).toHaveLength(3)
+    expect(styled.match(/<path [^>]*stroke-width="7"/g)).toHaveLength(3)
     // 3 series × 4 points, drawn as squares or diamonds, and each series' legend marker
     const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1
     expect(count(styled, 'rect') - count(plain, 'rect')).toBe(15)
@@ -628,11 +629,103 @@ describe('chart animations (docs/spec/motion.md, 9.10)', () => {
     }
     // a line's lines are the rest, its points belong to their categories
     const line = chartToSvg(sampleChart('line'), 960, 540)
-    expect(line).toMatch(/<g data-para-index="4"><polyline/)
+    expect(line).toMatch(/<g data-para-index="4"><g transform="matrix\([^)]*\)"><path /)
     expect(line).toMatch(/<g data-para-index="0" style="[^"]*50% 50%"><circle/)
     // a pie's wedges are the rest
     expect(chartToSvg(sampleChart('pie'), 600, 600)).toMatch(/<g data-para-index="4"><path/)
     // horizontal bars grow from the left
     expect(chartToSvg(sampleChart('bar'), 960, 540)).toContain('transform-origin:0% 50%')
+  })
+
+  // docs/spec/motion/build-batches.md, Chart focus
+  it('the chart SVG tags each mark with its series', () => {
+    const data = sampleChart('column')
+    // the same colour for two series and a point colour do not confuse it
+    data.series[1]!.color = data.series[0]!.color = '#336699'
+    data.series[2]!.pointColors = ['#ff0000', null, null, null]
+    const svg = chartToSvg(data, 960, 540)
+    for (const k of [0, 1, 2])
+      expect(svg.match(new RegExp(`<rect [^>]*data-motion-part="series-${k}"`, 'g'))).toHaveLength(
+        4,
+      )
+    // stacked bars, a combo's columns and line, a line's points and lines
+    const stacked = chartToSvg({ ...sampleChart('column'), grouping: 'stacked' }, 960, 540)
+    expect(stacked.match(/data-motion-part="series-2"/g)).toHaveLength(4)
+    const combo = chartToSvg(sampleChart('combo'), 960, 540)
+    expect(combo).toMatch(/<path [^>]*data-motion-part="series-2"/)
+    expect(combo.match(/<rect [^>]*data-motion-part="series-0"/g)).toHaveLength(4)
+    const line = chartToSvg(sampleChart('line'), 960, 540)
+    expect(line.match(/<circle [^>]*data-motion-part="series-1"/g)).toHaveLength(4)
+    expect(line.match(/<path [^>]*data-motion-part="series-1"/g)).toHaveLength(1)
+    // one series and pies are not tagged
+    const one = sampleChart('column')
+    one.series = one.series.slice(0, 1)
+    expect(chartToSvg(one, 960, 540)).not.toContain('series-')
+    expect(chartToSvg(sampleChart('pie'), 600, 600)).not.toContain('series-')
+  })
+
+  it('the chart SVG draws one hidden band for the focus', () => {
+    const band = (svg: string) => [
+      ...svg.matchAll(
+        /<rect data-motion-part="band" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*)\/>/g,
+      ),
+    ]
+    const column = chartToSvg(sampleChart('column'), 960, 540)
+    const [b] = band(column)
+    expect(band(column)).toHaveLength(1)
+    // hidden, faint, before the bars, in the rest's group
+    expect(b![5]).toContain('opacity="0"')
+    expect(b![5]).toContain('fill-opacity="0.075"')
+    expect(b![5]).toContain('transform-box:fill-box')
+    expect(column.indexOf('data-motion-part="band"')).toBeLessThan(
+      column.indexOf('data-para-index="0"'),
+    )
+    expect(column).toMatch(/<g data-para-index="4"><rect data-motion-part="band"/)
+    // one slot of four: a quarter of the bars' extent, starting at the first bar
+    const bars = [...column.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"[^>]*series-/g)]
+    const lo = Math.min(...bars.map((m) => +m[1]!))
+    const hi = Math.max(...bars.map((m) => +m[1]! + +m[2]!))
+    expect(+b![1]!).toBeCloseTo(lo, 1)
+    expect(+b![3]!).toBeCloseTo((hi - lo) / 4, 1)
+    // over the plot's height, not the legend's
+    expect(+b![2]!).toBeGreaterThan(0)
+    expect(+b![2]! + +b![4]!).toBeLessThan(540 - 40)
+    // a line's slot is centred on its first point; bars have a row at the bottom
+    const line = chartToSvg(sampleChart('line'), 960, 540)
+    const cx = Math.min(...[...line.matchAll(/<circle cx="([\d.]+)"/g)].map((m) => +m[1]!))
+    const [l] = band(line)
+    expect(+l![1]! + +l![3]! / 2).toBeCloseTo(cx, 0)
+    const [row] = band(chartToSvg(sampleChart('bar'), 960, 540))
+    expect(+row![4]!).toBeLessThan(540 / 4)
+    expect(band(chartToSvg(sampleChart('pie'), 600, 600))).toHaveLength(0)
+  })
+
+  it('the chart SVG draws a full line series in its data space', () => {
+    const data = sampleChart('line')
+    const svg = chartToSvg(data, 960, 540)
+    const m =
+      /<g transform="matrix\(([-\d.e]+) 0 0 ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)\)"><path d="([^"]*)"[^>]*data-motion-part="series-0"/.exec(
+        svg,
+      )!
+    expect(m).not.toBeNull()
+    const [bx, by, ax, ay] = [m[1], m[2], m[3], m[4]].map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ]
+    const v = data.series[0]!.values as number[]
+    // there and back in data space, closed
+    expect(m[5]).toBe('M' + [0, 1, 2, 3, 2, 1, 0].map((i) => `${i} ${v[i]}`).join('L') + 'Z')
+    // the map puts each value on its point
+    const circles = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"[^>]*series-0"/g)]
+    circles.forEach((c, i) => {
+      expect(ax + bx * i).toBeCloseTo(+c[1]!, 0)
+      expect(ay + by * v[i]!).toBeCloseTo(+c[2]!, 0)
+    })
+    expect(svg).toContain('vector-effect="non-scaling-stroke"')
+    // a gap in the values: a polyline as before
+    data.series[1]!.values[2] = null
+    expect(chartToSvg(data, 960, 540)).toMatch(/<polyline [^>]*data-motion-part="series-1"/)
   })
 })

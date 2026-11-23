@@ -55,7 +55,7 @@
     },
     {
       "q": "Puis-je mélanger WebP, JPG et PNG dans un seul PDF ?",
-      "a": "Oui. La boîte de dialogue Combiner des fichiers en un PDF accepte ensemble les images PNG, JPEG, GIF, BMP et WebP, ainsi que les PDF et fichiers Office."
+      "a": "Oui. La boîte de dialogue Combiner des fichiers accepte les images WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC et PSD, ainsi que les PDF et les fichiers Office."
     }
   ],
   "related": [

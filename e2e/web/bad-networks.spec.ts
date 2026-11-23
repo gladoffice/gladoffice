@@ -91,7 +91,7 @@ const failurePanel = (page: Page) => page.locator('.editor-panel:not([hidden]) .
 /** the shell's warning that the offline cache is full or unavailable */
 const cacheWarning = (page: Page) => page.locator('#notices').getByText(/Offline caching/)
 const releaseNotice = (page: Page) =>
-  page.locator('#notices').getByText('A new version is available. Reload to continue.')
+  page.locator('#notices').getByText('A new version of GladOffice is available. Reload to continue.')
 
 /**
  * Every response the service worker keeps is whole: its body is as long as the file the

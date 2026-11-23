@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: '메모',
+  settingsCommentName: '메모에 표시할 이름',
+  settingsMotion: '애니메이션',
+  settingsMotion_system: '시스템 설정 따르기',
+  settingsMotion_full: '모든 애니메이션',
+  settingsMotion_reduced: '애니메이션 줄이기',
+  settingsMotion_off: '애니메이션 없음',
+  settingsLinks: '링크',
+  settingsMiddleClick: '마우스 가운데 버튼으로 클릭하면 새 브라우저 탭에서 링크 열기',
+  settingsHome: '홈',
+  settingsHomeHeading: '홈 제목 표시',
+  settingsHomeDescriptions: '홈 카드에 설명 표시',
+  settingsRestoreLayout: '기본 홈 레이아웃 복원',
+  settingsLayoutRestored: '홈 레이아웃을 복원했습니다.',
+  settingsUndo: '실행 취소',
+  settingsBackup: '백업',
+  settingsExport: '설정 내보내기',
+  settingsExportDocuments: '이 브라우저에 저장된 문서도 백업',
+  settingsExportSize: '약 {size}',
+  settingsExportKeys: 'AI 제공업체 키는 내보내지 않습니다.',
+  settingsImport: '설정 가져오기…',
+  settingsImportInvalid: 'GladOffice 설정 파일이 아닙니다.',
+  settingsImportWarning: '선택한 항목의 현재 설정을 덮어씁니다.',
+  settingsImportApply: '가져오기',
+  settingsImportDocuments: '파일에 저장된 문서: {n}개',
+  settingsImported: '설정을 가져왔습니다.',
+  settingsImportedDocuments:
+    '설정을 가져왔습니다. 문서는 최근 파일에서 찾을 수 있습니다. 다음에 GladOffice를 열면 복구용 사본을 사용할 수 있다는 안내가 표시됩니다.',
+  settingsCategory_settings: '이 대화 상자의 설정',
+  settingsCategory_home: '홈 레이아웃',
+  settingsCategory_appearance: '테마 및 언어',
+  settingsCategory_ocr: '텍스트 인식 언어',
+  settingsCategory_editors: '편집기 설정',
+  settingsCategory_ai: 'AI 도우미 설정',
+  settingsCategory_offline: '오프라인 사용 및 형식별 기본 편집기',
+  settingsCategory_updates: '업데이트',
+} satisfies Record<keyof typeof en, string>

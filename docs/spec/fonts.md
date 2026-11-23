@@ -450,6 +450,55 @@ Acceptance:
 - `test_archive_members_must_match_pinned_hashes`
 - `test_simplified_chinese_slices_preserve_pinned_cmaps`
 
+#### The pixel Chinese family (2026-11-19)
+
+Owner decision, 2026-11-19: pixel-style templates draw Chinese in **Fusion Pixel 12px**,
+from [TakWolf/fusion-pixel-font 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)
+(the latest release), OFL-1.1; it replaces the open question "DotGothic16 or another pixel
+CJK face" for Chinese. One family only (KISS, file budget): the 12px proportional
+Simplified Chinese build, `fusion-pixel-12px-proportional-zh_hans.ttf` from the release's
+`fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip`. The 12px size is the one with the
+most Han characters, and proportional Latin reads better in titles than monospaced. The TTF
+build (outlines of the pixel grid) is the format the slicer takes; the OTB, BDF and PCF
+bitmap builds are not web fonts. It is the first family on the second font site, as
+`font1-fusionpixel12px` (architecture.md, Fonts site); the profile is
+`packages/fonts/tools/fusion-pixel.json`.
+
+LICENSE-OFL declares no Reserved Font Name, so the displayed name is the upstream family
+name with its size, **Fusion Pixel 12px** (display category, `decorative` CJK style), and
+the internal names (`Fusion Pixel 12px Prop zh-Hans`) stay intact. The font is built from
+Ark Pixel, Cubic 11 and Galmuri, whose licences the release ships in `LICENSES/`; none
+declares a Reserved Font Name. A profile's `bundledLicenses` (archive members, pinned by
+SHA-256) follow the pinned license in the one shipped license file, each after a line
+`=== <archive path> ===`, so every notice, the /licenses page and an export that
+embeds the font carry all four texts unchanged.
+
+The zh_hans build covers all 11,172 Hangul syllables, kana, Latin, Latin Extended,
+Vietnamese, Greek and Cyrillic, 6,727 of the 6,763 GB2312 Han characters, and 7,885 of
+the 8,668 Big5 Han characters absent from GB2312 (91 %), above the 90 % rule above, so it
+carries `chinese-traditional`, `japanese` and `korean` too: 38,213 code points in all.
+Slicing gives 492 slices, 1,885,416 bytes, so font1 holds 494 files with `faces.json`
+and the license (limit 20,000).
+
+Translations (template-semantics.md, Translations): a zh translation draws text in the
+Latin pixel faces (Jersey 25, Pixelify Sans, Press Start 2P, VT323) and in DotGothic16 in
+Fusion Pixel 12px; zh-TW keeps it, as it draws Traditional characters; ja keeps
+DotGothic16; an English, French or Spanish translation of a template in Fusion Pixel 12px
+takes Pixelify Sans.
+
+Acceptance:
+
+- `the pixel Chinese family is on font1 with its component licences`
+- `Simplified Chinese families have pinned sources and complete Noto SC slices` (with the
+  Fusion Pixel profile)
+- `Simplified Chinese sample text loads only matching slices and exports glyph-complete subsets`
+- `the picker filters and selects the new Simplified Chinese families`
+- `Simplified Chinese font notices include every pinned source and modification`
+- `a Chinese translation draws pixel faces in Fusion Pixel 12px`
+- `test_bundled_licenses_follow_the_pinned_license_verbatim`
+- `test_bundled_licenses_must_match_pinned_hashes`
+- `test_simplified_chinese_slices_preserve_pinned_cmaps`
+
 ### Bundled metric-compatible faces: WOFF2 to draw, TrueType to embed (2026-11-10)
 
 The metric-compatible Office faces ship with the app, not from the font site: Carlito GO,

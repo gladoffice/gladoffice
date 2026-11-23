@@ -18,6 +18,7 @@ import { fnv1a } from './random'
 import { strokeOf, strokeRoute } from './parts'
 import { pathPoints } from './effects/path'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
+import { sequenceSteps } from './sequence'
 import { pressGroups, pressOrigin } from './press'
 import { isEffectSound, soundKey } from '../sound/sounds'
 import { DEFAULT_CONTEXT, type Step, type Timeline, type TimelineContext } from './timeline-types'
@@ -33,6 +34,9 @@ import {
   textOf,
 } from './timeline-compile'
 import { autoInTurn, fromAt, startAt } from './timeline-starts'
+import { unpainted } from './effects/keyframes-colour'
+import { resolveLinks } from './link'
+import { parseLinks } from './effects/keyframes-link'
 
 /** the page band a scroll step scrubs over: the section holding the element, else its own box */
 function scrollRange(page: Page, el: CanvasElement): { top: number; height: number } {
@@ -230,6 +234,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
         },
       ),
     )
+    // colour keyframes paint the whole element, never one paragraph (custom-motion-extras.md 12.9)
+    if (step.paragraph !== undefined && step.paint) unpainted(step)
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
@@ -248,6 +254,10 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       timeline[group] = own[group]
     }
   presses?.()
+  // linked values read their source's own steps (custom-motion-extras.md 12.10)
+  resolveLinks(timeline, (s) =>
+    s.effect === 'keyframes' ? parseLinks(source.get(s)?.a.params?.link) : [],
+  )
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)
   if (plan.scrub.length) timeline.scrub = plan.scrub
   if (plan.pins.length) timeline.pins = plan.pins
@@ -260,6 +270,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   // an effect sounds once: never again on its later paragraphs, members or chart parts
   for (const s of [...timeline.auto, ...timeline.clicks.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
+  // keyframes in sequence on one element wait at the earlier step's frames (12.12)
+  sequenceSteps(timeline.auto)
   const camera = [
     ...cameraSteps(page, ctx, autoEnd, clipped),
     ...transitionSteps(page, ctx),

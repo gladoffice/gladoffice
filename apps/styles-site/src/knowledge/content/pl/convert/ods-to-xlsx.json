@@ -41,7 +41,7 @@
       "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść, więc po zapisaniu sprawdź wykresy i nietypowe formatowanie."
     },
     {
-      "text": "Jeśli konwerter nie może działać, plik otwiera się jako nowy `.xlsx`, zawierający tylko wartości, formuły i formaty dat."
+      "text": "Jeśli konwerter nie może działać, plik otworzy się jako nowy `.xlsx` bez stylów. Formuły zostaną przepisane na składnię Excela, a daty pozostaną datami. W przypadku formuły bez odpowiednika w Excelu, np. używającej funkcji dostępnej tylko w LibreOffice, zostanie zachowana jedynie wartość."
     }
   ],
   "sections": [

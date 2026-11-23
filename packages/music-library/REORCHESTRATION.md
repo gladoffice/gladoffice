@@ -2,6 +2,8 @@
 
 # Music library re-orchestration
 
+> M1 (2026-11-19): the 1,100 pieces this pass re-orchestrated were replaced by new pieces by GPT 6.2 Astra max, written at their final instruments (docs/spec/music-library.md, Adding jobs). This record describes the pieces it replaced.
+
 Re-orchestrated 2026-10-24 under the owner-approved plan of 2026-10-23. Implementation: `scripts/reorchestration.ts`;
 batch runner: `scripts/reorchestrate.ts`; audio gate: `scripts/reorchestrate-render.ts`.
 

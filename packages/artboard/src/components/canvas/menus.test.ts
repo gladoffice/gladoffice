@@ -10,10 +10,10 @@ import { builtinLayouts } from '../../layouts/layouts'
 import { overlays, type MenuItem } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { preview } from '../responsive/preview.svelte'
-import { lazyParts } from '../lazy-parts'
 import { openCanvasMenu, openTextMenu } from './contextMenu'
 import { closeEditor, cmd, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
 import type { CanvasElement, GroupElement, Page, ShapeElement, TextElement } from '../../types'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // jsdom draws no pictures: the page a picture is drawn from, and its size
 const drawn = vi.hoisted(() => ({ calls: [] as { page: Page; width: number; height: number }[] }))
@@ -42,7 +42,7 @@ afterEach(() => {
   ui.presenting = false
   ui.dialog = null
   overlays.menu = null
-  overlays.toast = null
+  clearToast()
   closeEditor()
 })
 
@@ -126,8 +126,8 @@ describe('the element menu', () => {
     await openEditor([box('a'), box('b', 300)])
     await choose('a', 'context.Delete')
     expect(elements().map((e) => e.id)).toEqual(['b'])
-    expect(overlays.toast?.message).toBe('Element deleted')
-    overlays.toast!.action!.onClick()
+    expect(lastToast()?.text).toBe('Element deleted')
+    lastToast()!.action!.onClick()
     expect(elements().map((e) => e.id)).toEqual(['a', 'b'])
   })
 
@@ -252,7 +252,7 @@ describe('the page menu', () => {
     editor.mapDocument((d) => d.pages.forEach((p) => (p.advanceAfter = 600_000)))
     await choose(null, 'context.Add scene')
     expect(editor.doc.pages).toHaveLength(3)
-    expect(overlays.toast?.message).toBe('A video is at most 30 minutes long.')
+    expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
   })
 
   it('Add page adds a page to a design; New slide adds the next layout to a deck', async () => {
@@ -293,15 +293,6 @@ describe('the page menu', () => {
     expect(ui.presenting).toBe(false)
     await choose(null, 'context.Present')
     expect(ui.presenting).toBe(true)
-  })
-
-  it('All commands… opens the command palette, ready to search', async () => {
-    await lazyParts.commands.load()
-    await openEditor([box('a')])
-    expect(document.querySelector('[role="dialog"] input')).toBeNull()
-    await choose(null, 'context.All commands…')
-    expect(ui.dialog).toBe('commands')
-    await vi.waitFor(() => expect(document.querySelector('[role="dialog"] input')).not.toBeNull())
   })
 
   it('Format background… opens the background panel with nothing selected', async () => {
@@ -361,6 +352,6 @@ describe('the text menu', () => {
     await vi.waitFor(() => expect(exec).toHaveBeenCalledWith('insertText', false, 'pasted'))
     readText.mockRejectedValueOnce(new Error('denied'))
     await chooseText('w', 'text-context.Paste')
-    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Press Ctrl+V to paste'))
+    await vi.waitFor(() => expect(lastToast()?.text).toBe('Press Ctrl+V to paste'))
   })
 })

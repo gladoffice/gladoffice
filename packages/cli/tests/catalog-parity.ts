@@ -38,7 +38,13 @@ const MCP_ONLY = {
   design: ['design_create'],
   text: [] as string[],
   // the library tools are the workspace control's in the app (apps/web/src/control.ts)
-  music: ['music_create', 'music_render', 'music_library_search', 'music_library_open'],
+  music: [
+    'music_create',
+    'music_render',
+    'music_conform',
+    'music_library_search',
+    'music_library_open',
+  ],
   model3d: ['model3d_create'],
   svg: ['svg_create'],
   audio: ['audio_render'],

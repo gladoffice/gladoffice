@@ -114,7 +114,7 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   }
   await expect(
     page.getByRole('heading', {
-      name: 'Free office suite in your browser, no account, no tracking',
+      name: 'One free office to rule them all. No account, no tracking',
     }),
   ).toBeVisible()
   await page
@@ -185,7 +185,7 @@ test('an editor prefetched by the installed app can be opened for the first time
 for (const item of [
   { kind: 'docs' as const, action: 'New Doc', ready: '.tiptap' },
   { kind: 'sheets' as const, action: 'New Sheet', ready: '#univer-container canvas' },
-  { kind: 'slides' as const, action: 'New Slides', ready: '[data-slide-rail]' },
+  { kind: 'slides' as const, action: 'New presentation', ready: '[data-slide-rail]' },
   { kind: 'code' as const, action: 'New Text', ready: '.cm-content' },
   // docs/spec/quality.md, Data safety: every editor opens offline after the first visit
   { kind: 'design' as const, action: 'New Design', ready: '[data-artboard-page]' },

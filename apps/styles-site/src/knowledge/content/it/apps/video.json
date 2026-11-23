@@ -63,16 +63,16 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
-          "text": "Un WebM o MP4 mantiene le dimensioni dell'immagine del video."
+          "text": "Un WebM o MP4 mantiene le dimensioni originali delle immagini se il codificatore del browser le supporta. Altrimenti il video viene ridotto per rientrare in 1920 × 1080 e un avviso lo indica dopo il salvataggio."
         },
         {
-          "text": "Con WebCodecs, se salvi l'intero video e il nuovo formato può contenere il suo codec, immagini e audio vengono copiati senza ricodifica."
+          "text": "Con WebCodecs, se la parte salvata inizia dall’inizio del video, le immagini o il suono che usano già un codec del nuovo formato vengono copiati senza ricodifica."
         },
         {
-          "text": "Altrimenti MP4 viene codificato in H.264 e WebM in VP9, AV1 o VP8, il primo che il browser sa codificare."
+          "text": "Negli altri casi, MP4 usa video H.264 e audio AAC, oppure audio Opus se il browser non codifica AAC. WebM usa video VP9, o VP8 se il browser non codifica VP9, e audio Opus o Vorbis."
         },
         {
-          "text": "L'audio viene mantenuto se il nuovo formato può contenerlo o se il browser può ricodificarlo. Altrimenti il file viene scritto senza audio."
+          "text": "Se il browser non codifica l’audio con nessuno dei codec audio del nuovo formato, il file viene scritto senza suono e compare un avviso."
         },
         {
           "text": "La trasparenza di un WebM non viene mantenuta."
@@ -85,7 +85,8 @@
     {
       "h2": "Supporto del browser",
       "paragraphs": [
-        "L'app Video riproduce i file con il lettore video del browser. I codec riproducibili dipendono da browser e dispositivo. Un file non decodificabile mostra \"Questo video non può essere riprodotto in questo browser\". Un MOV da telefono o fotocamera può usare un codec assente nel browser.",
+        "L’app Video usa il lettore integrato nel browser, quindi i codec riproducibili dipendono dal browser e dal dispositivo. Se il browser non apre un file, l’app lo esamina per indicare il motivo: «Non è possibile riprodurre questo video nel browser» se manca un codec, oppure «Il file sembra danneggiato o non è un video» se non è leggibile.",
+        "A volte l’audio si sente ma il browser non può decodificare le immagini, ad esempio con H.265 (HEVC) o ProRes. Il video si apre con il messaggio «Il browser non può mostrare le immagini del video, ma riproduce l’audio» e i due comandi per scorrere i fotogrammi sono disattivati.",
         "WebM e MP4 vengono scritti in due modi. Se il browser ha WebCodecs, il video viene convertito alla velocità consentita dal dispositivo. Altrimenti il browser registra la parte mentre una copia nascosta la riproduce, quindi il salvataggio dura quanto la parte. Un formato che il browser non può scrivere in nessuno dei due modi viene escluso da Salva con nome."
       ]
     }

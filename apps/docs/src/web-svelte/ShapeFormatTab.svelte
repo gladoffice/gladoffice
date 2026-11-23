@@ -141,6 +141,7 @@
               aria-label={t(label as StringKey)}
               data-tip={t(tip as StringKey)}
               data-shape-palette={kind}
+              data-command={`shape.${kind}`}
               aria-haspopup="true"
               aria-expanded={menu?.kind === kind}
               onclick={(event) => toggle(kind as PaletteKind, event.currentTarget)}
@@ -178,6 +179,7 @@
                 {disabled}
                 aria-label={t(label)}
                 data-tip={t(label)}
+                data-command={`shape.${name}`}
                 onclick={() => actions.toggleMark(name)}
               >
                 {#if name === 'bold'}<b>B</b>{:else if name === 'italic'}<i>I</i>{:else}<u>U</u
@@ -213,6 +215,7 @@
                 {disabled}
                 aria-label={t(label)}
                 data-tip={t(label)}
+                data-command={`shape.align-${align}`}
                 onclick={() => actions.align(align)}><Icon kind={icon} /></button
               >{/each}
           </div>
@@ -228,6 +231,7 @@
           <Dropdown
             value={fs.imageWrap ?? ''}
             ariaLabel={t('ribbonWrapText')}
+            command="shape.ribbonWrapText"
             {disabled}
             options={WRAP_OPTIONS.map((option) => ({
               value: option.value ?? '',
@@ -247,6 +251,7 @@
           {disabled}
           aria-label={t(label)}
           data-tip={t(label)}
+          data-command={`shape.${label}`}
           onclick={() => actions.order(index)}><Icon kind={icon} size={17} /></button
         >{/each}
     </div>

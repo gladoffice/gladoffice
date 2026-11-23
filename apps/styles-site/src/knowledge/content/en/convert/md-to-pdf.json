@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert Markdown to PDF",
     "text": "Markdown is plain text with simple marks for headings, lists and links. It is easy to write, but people who receive it see the raw marks. A PDF shows the formatted result with pages, and it prints the same everywhere.",
-    "src": [
-      "general: Markdown as a plain-text formatting syntax, CommonMark specification"
-    ]
+    "src": ["general: Markdown as a plain-text formatting syntax, CommonMark specification"]
   },
   "steps": [
     {
@@ -56,15 +54,15 @@
     },
     {
       "text": "Real text in the PDF: you can select, search and copy it.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages (real PDF text with @gladoffice/pdf-text)"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages (real PDF text with @gladoffice/pdf-text)"]
     },
     {
       "text": "Web links (`http`, `https` and `mailto`) stay clickable.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages (Hyperlinks become PDF link annotations)"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages (Hyperlinks become PDF link annotations)"]
+    },
+    {
+      "text": "Each `#` to `######` heading as a bookmark, nested by its level.",
+      "src": ["docs/spec/docs-pdf-export.md › Bookmarks", "apps/docs/src/web/pdf-export/outline.ts"]
     }
   ],
   "changes": [
@@ -82,30 +80,22 @@
       ]
     },
     {
-      "text": "Headings do not become PDF bookmarks.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages (no outline step)",
-        "apps/docs/src/web/pdf-export/render.ts (no outline written)"
-      ]
-    },
-    {
       "text": "Formulas are part of the page image, so their characters are not searchable.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages (Equations ... are not read as PDF text)"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md › Pages (Equations ... are not read as PDF text)"]
     }
   ],
   "sections": [
     {
       "h2": "Other ways to make a PDF from Markdown",
       "paragraphs": [
-        "In the [Code & Text app](apps/text), File › Print prints the rendered Markdown preview, with formulas and diagrams. Your browser's print dialog can save it as a PDF.",
+        "In the [Code & Text app](apps/text), File › Print… prints the rendered Markdown preview, with formulas and diagrams. Your browser's print dialog can save it as a PDF.",
         "The [PDF app](apps/pdf) also takes Markdown in Home › Combine files, which is handy for putting it into one PDF with other files. It draws each page as an image, so the text is not selectable there."
       ],
       "src": [
         "docs/spec/editors.md › Code & Text (Print, Preview)",
         "docs/spec/editors.md › PDF ribbon (Add files dialog: Markdown is made HTML and then converted)",
-        "apps/pdf/src/engine/convert/html/index.ts htmlToPdf"
+        "apps/pdf/src/engine/convert/html/index.ts htmlToPdf",
+        "apps/code/src/strings.ts print"
       ]
     }
   ],
@@ -113,9 +103,7 @@
     {
       "q": "Can I make the Document app open Markdown files every time?",
       "a": "Yes. Your choice under File › Open with is remembered for Markdown files on this device.",
-      "src": [
-        "docs/spec/shell.md › New and Open with (remembers the choice for the format)"
-      ]
+      "src": ["docs/spec/shell.md › New and Open with (remembers the choice for the format)"]
     }
   ],
   "related": [

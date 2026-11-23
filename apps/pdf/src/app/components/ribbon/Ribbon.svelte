@@ -18,34 +18,17 @@
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import PdfRibbonAiHost from '../ai/PdfRibbonAiHost.svelte';
-  import HomeTab from './tabs/HomeTab.svelte';
-  import ConvertTab from './tabs/ConvertTab.svelte';
-  import ReviewTab from './tabs/ReviewTab.svelte';
-  import FormsTab from './tabs/FormsTab.svelte';
-  import ProtectTab from './tabs/ProtectTab.svelte';
-  import PagesTab from './tabs/PagesTab.svelte';
-  import EditTab from './tabs/EditTab.svelte';
+  import { CONTENT, TABS } from './ribbon-tabs';
   import { collapseGroups, fitTabs } from './ribbon-layout';
   import { provideCollapsedGroups } from './ribbon-collapse';
 
-  /** docs/spec/editors.md, PDF ribbon and adding pages */
-  const TABS: RibbonTab[] = ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect'];
-  const CONTENT = {
-    home: HomeTab,
-    pages: PagesTab,
-    convert: ConvertTab,
-    edit: EditTab,
-    review: ReviewTab,
-    forms: FormsTab,
-    protect: ProtectTab,
-  };
   /** A collapsed group: its 64 px menu button, padding and border. */
   const COLLAPSED_GROUP = 77;
   const MORE_BUTTON = 36;
-  const view = watch(viewStore);
-  const documentState = watch(documentStore);
+  const view = viewStore;
+  const documentState = documentStore;
   // quick access follows the one history and the unsaved state (docs/spec/shell.md, Quick access)
-  const history = watch(historyStore);
+  const history = historyStore;
   const editorState = watch(editorStore);
   const hasDoc = $derived(documentState.current.doc !== null);
   // the attached text editor's own steps count too (its history lives beside the store's state)
@@ -65,7 +48,7 @@
   const tab = $derived(view.current.tab);
   const collapsed = $derived(view.current.ribbonCollapsed);
   const tool = $derived(view.current.tool);
-  const Content = $derived(CONTENT[tab] ?? HomeTab);
+  const Content = $derived(CONTENT[tab] ?? CONTENT.home);
   const actions = fileActions();
   const preferences = getCjkPreferences();
   const preference = watch({ getState: preferences.getSnapshot, subscribe: preferences.subscribe });
@@ -73,6 +56,9 @@
   const openDialog = uiStore.getState().openDialog;
   const folded = provideCollapsedGroups();
 
+  let root = $state<HTMLDivElement>();
+  /** the tabs' ids: the panel is labelled by its tab (the command search's path) */
+  const uid = $props.id();
   let strip = $state<HTMLDivElement>();
   let panel = $state<HTMLDivElement>();
   let moreMenu = $state<ActionMenu>();
@@ -163,7 +149,7 @@
 </script>
 
 <!-- one background for the File row and the panel, as in Docs (docs/spec/shell.md, Ribbon tabs) -->
-<div class="ribbon" onfocusin={revealFocused}>
+<div class="ribbon" onfocusin={revealFocused} bind:this={root}>
   <!-- the File row (docs/spec/shell.md) -->
   <div class="gladoffice-file-row">
     <div class="file-menu-slot">
@@ -190,6 +176,7 @@
       onSave={actions.save}
       onUndo={() => void undoEditorOp()}
       onRedo={() => void redoEditorOp()}
+      search={() => import('./command-search').then((m) => m.source({ root: () => root }))}
     />
     <div bind:this={strip} class="tablist" role="tablist">
       {#each tabWidths ? visibleTabs : TABS as id (id)}
@@ -199,6 +186,7 @@
           role="tab"
           type="button"
           aria-selected={tab === id}
+          id={`${uid}-tab-${id}`}
           data-testid={`tab-${id}`}
           data-command={`ribbon.tab-switch.${id}`}
           onclick={() => choose(id)}
@@ -240,7 +228,7 @@
     </div>
     <div class="end-slot"><PdfRibbonAiHost /></div>
     <div class="end-slot">
-      <RibbonToggle lang={language} {collapsed} onToggle={() => setCollapsed(!collapsed)} />
+      <RibbonToggle {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>
   <div
@@ -250,6 +238,7 @@
     style:display={collapsed ? 'none' : undefined}
     class="ribbon-panel"
     role="tabpanel"
+    aria-labelledby={`${uid}-tab-${tab}`}
     data-testid="ribbon-panel"
   >
     <Content />

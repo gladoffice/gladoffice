@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez le PPT",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Le convertisseur produit du XML PowerPoint ; il télécharge environ 35 MB la première fois."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Le convertisseur bureautique le transforme en PowerPoint XML. Il se télécharge à la première utilisation (environ 35 Mo)."
     },
     {
       "title": "Enregistrez au format PPTX",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste Type de fichier, sélectionnez `.pptx`."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis `.pptx` dans la liste des types de fichier."
     },
     {
       "title": "Choisissez l’emplacement",

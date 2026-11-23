@@ -7,9 +7,9 @@ import { afterEach, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage } from '../../utils/factory'
 import { sceneBlocks } from '../../video/rows'
-import { overlays } from '../overlays.svelte'
 import SceneStrip from './SceneStrip.svelte'
 import { timeline } from './state.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -22,8 +22,8 @@ it('Delete on a focused scene block deletes the scene, with Undo', async () => {
   flushSync()
   await fireEvent.keyDown(strip.container.querySelector('[data-scene="1"]')!, { key: 'Delete' })
   expect(editor.doc.pages.map((p) => p.id)).not.toContain(second)
-  expect(overlays.toast?.message).toBe('Scene deleted')
-  overlays.toast!.action!.onClick()
+  expect(lastToast()?.text).toBe('Scene deleted')
+  lastToast()!.action!.onClick()
   expect(editor.doc.pages[1]!.id).toBe(second)
   // the last scene stays
   editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })

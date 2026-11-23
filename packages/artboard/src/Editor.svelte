@@ -43,6 +43,8 @@
 
   setEditorConfig(untrack(() => config))
   editor.loadDoc(untrack(() => doc))
+  // every deck opens with its slides shown, however the last one was left (presentation.md)
+  ui.railCollapsed = false
   // request every font the document references as soon as it opens
   ensureDocumentFonts(editor.doc)
 
@@ -168,7 +170,7 @@
             />{/await}
         {/if}
         {#if deck}
-          {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
+          {#if narrow.current && !ui.railCollapsed}<PagesBar />{/if}
           {#if !editor.masterView}<NotesPane {kind} />{/if}
         {:else if !ui.pagesFolded(kind === 'video')}<PagesBar />{/if}
         <StatusBar />
@@ -198,9 +200,13 @@
         <dialog.default />
       {/await}
     {/if}
+    {#if ui.dialog === 'site-settings'}
+      {#await import('./components/dialogs/SiteSettingsDialog.svelte') then dialog}
+        <dialog.default />
+      {/await}
+    {/if}
     <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
     <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
-    {#if ui.dialog === 'commands'}<LazyPart part={lazyParts.commands} />{/if}
     <LazyPart part={lazyParts.shortcuts} when={ui.dialog === 'shortcuts'} />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
     <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->

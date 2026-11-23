@@ -55,15 +55,15 @@
     {
       "h2": "Ce que l’application Image fait avec WebP",
       "paragraphs": [
-        "L’application Image ouvre WebP avec le décodeur du navigateur et l’enregistre avec transparence, à la qualité choisie dans Enregistrer sous (90 au départ). Un WebP animé s’ouvre sur sa première image. À l’enregistrement d’une image modifiée, les métadonnées EXIF et XMP et le profil colorimétrique ne sont pas écrits.",
-        "WebP est enregistré avec l’encodeur du navigateur, présent dans Chrome, Edge et Firefox ; le résultat peut légèrement varier entre eux. Safari n’a pas d’encodeur WebP : une image enregistrée ainsi y reçoit des données PNG sous un nom `.webp`. Enregistrez en WebP dans un autre navigateur."
+        "L’application Image ouvre les WebP avec le décodeur du navigateur et les enregistre avec transparence, avec perte à la qualité choisie (90 par défaut) ou, si **Sans perte** est coché, en préservant chaque pixel. Un WebP animé s’ouvre avec ses images et leurs durées et se réenregistre comme animation. Après modification, l’enregistrement ne conserve ni les métadonnées EXIF et XMP ni le profil colorimétrique.",
+        "Le WebP avec perte utilise l’encodeur du navigateur, disponible dans Chrome, Edge et Firefox. Le résultat peut donc varier légèrement. Le WebP sans perte utilise l’encodeur de GladOffice. Safari ne peut pas écrire de WebP : Enregistrer sous n’y propose pas ce format et enregistre un `.webp` modifié en PNG à côté de l’original."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Ouvre et modifie WebP, l’enregistre avec transparence à la qualité choisie. Enregistre un WebP en PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
+      "text": "Ouvre et modifie les WebP fixes ou animés et les enregistre avec ou sans perte, en conservant la transparence. Permet aussi de les enregistrer en PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
     }
   ],
   "compare": {

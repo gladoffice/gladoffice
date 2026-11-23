@@ -19,15 +19,17 @@ export default {
   // About
   aboutTitle: 'Tentang {brand}',
   aboutDescription:
-    'GladOffice adalah paket aplikasi perkantoran gratis yang berjalan di browser Anda, tanpa akun. File Anda tetap di perangkat Anda.',
-  aboutIntro: '{brand} adalah paket aplikasi perkantoran gratis yang berjalan di browser Anda.',
+    'GladOffice adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop, tanpa akun dan tanpa pelacakan. File Anda tetap di perangkat Anda.',
+  aboutIntro:
+    '{brand} adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop.',
   aboutApps:
-    'Mencakup dokumen, spreadsheet, presentasi, PDF, desain, maket situs web dan aplikasi, serta kode dan teks.',
-  aboutNoAccount: 'Tidak perlu akun.',
+    'Tersedia alat untuk dokumen, spreadsheet, presentasi, PDF, desain, maket situs web dan aplikasi, video, gambar, gambar vektor, musik, audio, serta kode dan teks.',
+  aboutNoAccount: 'Tanpa akun dan tanpa pelacakan.',
   aboutOffline: 'Berfungsi secara offline.',
   aboutLocal: 'File Anda tetap di perangkat Anda.',
   aboutFormats: 'Membuka dan menyimpan file Word, Excel, PowerPoint, dan PDF.',
-  aboutAi: 'AI opsional dengan penyedia Anda sendiri.',
+  aboutAi:
+    'AI opsional dengan penyedia Anda sendiri. Pengenalan teks, penghapusan latar belakang, penghapusan objek, dan konversi teks ke suara berjalan di perangkat Anda.',
   versionHeading: 'Versi',
   version: 'Versi {version}',
   licensesPointer: 'Kode sumber, lisensi, dan izin: {licenses}.',
@@ -62,6 +64,8 @@ export default {
   picturesHeading: 'Gambar',
   picturesText:
     'Gambar GladOffice dibuat oleh para kontributornya dengan bantuan AI dan didedikasikan ke domain publik berdasarkan CC0 1.0 Universal.',
+  illustrationsText:
+    'Sebagian karakter dalam pustaka aset SVG adalah gambar dari empat set ilustrasi yang didedikasikan ke domain publik berdasarkan CC0 1.0. Keempat set itu adalah Humaaans dan Open Peeps karya Pablo Stanley, serta Toon Characters 1 dan Shape Characters karya Kenney. Terima kasih kepada para pembuatnya. Untuk GladOffice, gambar-gambar tersebut dipotong ulang menjadi bagian-bagian terpisah dan dipasangi rig untuk animasi. Karakter Open Peeps diwarnai dengan palet resmi set tersebut. Sumber setiap gambar tercantum di {assets}.',
   iconsHeading: 'Ikon',
   iconLibrariesText:
     'Ikon berasal dari pustaka ikon pihak ketiga: Phosphor Icons, Octicons, dan Fluent UI System Icons dengan lisensi MIT, serta Lucide dengan lisensi ISC. Lisensi lengkapnya ada di {notices}.',
@@ -89,12 +93,14 @@ export default {
     'GenOffice oleh Mainfunc, Inc. (Genspark), Apache-2.0 (editor dokumen, serta mesin yang membaca, menulis, dan mengonversi file .docx, .xlsx, dan .pptx);',
   builtOnDocs: 'Tiptap dan ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc, dan Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract, dan QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract, dan QuickJS (PDF; Tesseract juga mengenali teks dalam gambar);',
   builtOnCode: 'CodeMirror, marked, KaTeX, dan Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow dan tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz, dan Mediabunny (tata letak, font, dan video).',
   builtOn3d: 'three.js (model dan adegan 3D).',
-  builtOnPictures: 'ONNX Runtime dan U²-Net (penghapusan latar belakang gambar).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (untuk menghapus latar belakang gambar), dan MI-GAN (untuk menghapus objek dan noda; MI-GAN dilatih dengan set data Places2 yang disediakan oleh pembuatnya untuk penelitian akademis dan pendidikan);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:
@@ -144,32 +150,32 @@ export default {
   noneTracking: 'Tidak ada iklan maupun pelacakan oleh plugin media sosial.',
   noneAccounts: 'Tidak ada akun.',
   noneCookies:
-    'Tidak ada cookie atau data sejenis yang dikirim ke server. Hal yang disimpan GladOffice di browser Anda (pengaturan seperti bahasa dan tema, file terbaru, salinan pemulihan) hanya ada agar aplikasi dapat berfungsi: semuanya tetap di browser Anda, tidak pernah disinkronkan antarperangkat, dan dihapus saat Anda menghapus data browser untuk situs ini. Situs ini sendiri bersifat statis; aplikasi berjalan secara lokal di browser Anda.',
+    'Tidak ada cookie atau data sejenis yang dikirim ke server. GladOffice menyimpan data di browser Anda hanya agar aplikasi dapat berfungsi. Data ini mencakup pengaturan, seperti bahasa, tema, dan nama yang Anda masukkan untuk komentar, serta daftar file terbaru dan salinan pemulihan. Semuanya tetap di browser Anda, tidak pernah disinkronkan antarperangkat, dan dihapus saat Anda menghapus data browser untuk situs ini. Di Pengaturan, Anda dapat mengekspor pengaturan ke file, dengan atau tanpa dokumen yang tersimpan di browser, lalu mengimpornya kembali. File tetap di lokasi tempat Anda menyimpannya, dan kunci penyedia AI tidak pernah diekspor. Situs ini bersifat statis; aplikasi berjalan secara lokal di browser Anda.',
   noneFonts:
     'Tidak ada font eksternal. Semua font dihosting di domain kami sendiri; kami tidak menggunakan Google Fonts atau layanan font lainnya.',
   noneResources:
     'Tidak ada sumber daya eksternal. Template dan file lain dihosting di domain kami sendiri; kami tidak melakukan hotlink atau menyematkan konten dari situs lain.',
   documentsHeading: 'Dokumen Anda',
   documentsText:
-    'Dokumen yang Anda buka, buat, dan edit tidak pernah meninggalkan perangkat Anda. Penyimpanan browser Anda (IndexedDB) menyimpan daftar file terbaru dan salinan pemulihan yang melindungi pekerjaan yang belum disimpan. Cache offline hanya menyimpan aplikasi, template, dan font, tidak pernah menyimpan dokumen Anda.',
+    'Dokumen yang Anda buka, buat, dan edit tidak pernah meninggalkan perangkat Anda. Penyimpanan browser Anda (IndexedDB) menyimpan daftar file terbaru dan salinan pemulihan untuk melindungi pekerjaan yang belum Anda simpan. Cache luring hanya berisi aplikasi dan file yang diunduh aplikasi dari situs kami sendiri (templat, gambar, musik, dan font, serta konverter, data pengenalan teks, model AI, dan suara setelah Anda menggunakannya), bukan dokumen Anda.',
   aiHeading: 'AI',
   aiText:
-    'AI nonaktif secara default. Hanya setelah Anda mengonfigurasi penyedia AI Anda sendiri dan menekan Kirim, konten dikirim langsung dari browser Anda ke penyedia tersebut, berdasarkan kebijakan privasinya. Tidak ada server kami sebagai perantara, dan kunci Anda tetap di perangkat Anda.',
+    'AI nonaktif secara bawaan. Konten baru dikirim setelah Anda mengonfigurasi penyedia AI sendiri dan menekan Kirim. Konten dikirim langsung dari browser Anda ke penyedia tersebut dan tunduk pada kebijakan privasinya. Tidak ada server kami sebagai perantara, dan kunci Anda tetap di perangkat Anda. Pengenalan teks, penghapusan latar belakang, penghapusan objek dengan AI, dan konversi teks ke suara tidak memerlukan penyedia. Semuanya berjalan di perangkat Anda dengan model dan data yang diunduh dari situs kami sendiri saat pertama kali digunakan, dan data yang diproses tetap di perangkat Anda.',
   externalHeading: 'Konten eksternal dalam dokumen',
   externalText:
-    'Gambar yang ditautkan dokumen dari situs lain tidak dimuat: GladOffice menampilkan placeholder atau tautan sebagai gantinya, sehingga membuka dokumen tidak pernah menghubungi situs lain.',
+    'Aplikasi tidak memuat gambar dari situs lain yang ditautkan di dalam dokumen. GladOffice menampilkan penanda tempat atau tautan sebagai gantinya. Jadi, membuka dokumen tidak mengirim permintaan ke situs lain. Konten sematan yang Anda tambahkan sendiri di Design, Website & App, dan Slides, seperti video atau peta, hanya dimuat dari situs asalnya setelah Anda menekan Pratinjau. Situs yang Anda ekspor memuatnya seperti biasa. Saat Anda menandatangani dokumen dengan stempel waktu, hanya sidik jari tanda tangan yang dikirim ke server stempel waktu yang Anda tentukan.',
   logsHeading: 'Log server',
   logsText:
     'Situs ini berupa halaman statis yang dihosting di Cloudflare; kami tidak menjalankan server sendiri dan tidak menyimpan log akses. Untuk mengirimkan halaman dan memblokir serangan, Cloudflare memproses detail teknis setiap kunjungan (seperti alamat IP dan detail browser, serta cookie keamanan jika diperlukan) berdasarkan {cloudflarePolicy}, bukan di bawah kendali kami. Kami telah menonaktifkan setiap fitur statistik opsional Cloudflare (seperti Web Analytics dan informasi performa browser), dan halaman kami tidak memuat skrip analitik dalam bentuk apa pun; dasbor hanya menampilkan jumlah total bawaan platform, tidak pernah menampilkan pengunjung individual.',
   cloudflarePolicy: 'kebijakan privasinya sendiri',
   logsOtherSites:
-    'Situs kami lainnya di bawah gladoffice.com (situs template, tmpl…; situs font, font…; situs gambar, img…) dan file konverter dokumen dihosting dengan cara yang sama.',
+    'Situs kami yang lain di bawah gladoffice.com (situs templat, tmpl…; situs font, font…; situs gambar, img…; gambar situs gaya, thumb… dan preview…; repositori paket aplikasi desktop, apt…) dan file konverter dokumen dihosting dengan cara yang sama.',
   extensionHeading: 'Ekstensi browser dan alat AI di komputer Anda',
   extensionText:
     'Ekstensi browser GladOffice bersifat opsional. Ekstensi ini hanya berjalan di gladoffice.com, meminta satu izin (untuk berkomunikasi dengan program di komputer Anda), tidak mengumpulkan apa pun, dan tidak mengirim apa pun ke internet. Ekstensi ini hanya meneruskan pesan antara halaman GladOffice dan alat baris perintah GladOffice di komputer Anda, yang memungkinkan alat AI yang Anda jalankan sendiri membaca dan mengedit dokumen yang terbuka di halaman. Tidak ada koneksi yang dibuat sampai Anda mengizinkannya di halaman; selama alat terhubung, halaman menunjukkan hal itu, dan Anda dapat memutus koneksi kapan saja. Aplikasi desktop menerima koneksi yang sama, hanya dari komputer Anda sendiri. Apa yang diteruskan alat tersebut ke penyedia AI yang digunakannya bergantung pada alat dan penyedia tersebut.',
   desktopHeading: 'Aplikasi desktop dan seluler, baris perintah',
   desktopText:
-    'Aplikasi desktop dan seluler serta alat baris perintah tidak mengumpulkan apa pun. Di dalam aplikasi, AI bekerja seperti yang dijelaskan di atas, kecuali bahwa permintaan dikirim dari aplikasi, bukan dari browser, dan kunci yang Anda pilih untuk diingat disimpan di penyimpanan aman sistem. Alat baris perintah tidak membuat permintaan jaringan sendiri.',
+    'Aplikasi desktop dan seluler serta alat baris perintah tidak mengumpulkan data apa pun. AI di aplikasi bekerja seperti yang dijelaskan di atas, tetapi permintaan dikirim dari aplikasi, bukan dari browser. Jika Anda memilih untuk menyimpan kunci, kunci itu disimpan di penyimpanan aman sistem. Sekitar sekali sehari, aplikasi desktop memeriksa versi baru di GitHub, tempat rilisnya dipublikasikan. Aplikasi hanya mengirim nomor versinya, tanpa pengenal lain. Di Pembaruan & penyimpanan, Anda dapat memilih untuk diberi tahu terlebih dahulu atau menonaktifkan pemeriksaan. Alat baris perintah tidak membuat permintaan jaringan sendiri.',
   changesHeading: 'Perubahan',
   changesText: 'Saat halaman ini berubah, kami memperbarui tanggal di bagian akhirnya.',
   questionsHeading: 'Saran dan pertanyaan',

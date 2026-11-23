@@ -4,7 +4,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { pageActions, targetPages } from '@/app/document/pageActions';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { Plus } from 'lucide';
@@ -13,8 +13,8 @@
   import PageThumb from './PageThumb.svelte';
 
   const DRAG_MIME = 'application/x-gladoffice-pdf-pages';
-  const document = watch(documentStore);
-  const view = watch(viewStore);
+  const document = documentStore;
+  const view = viewStore;
   const pages = $derived(document.current.pages);
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);

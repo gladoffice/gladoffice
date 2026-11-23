@@ -37,8 +37,8 @@
     {
       "h2": "MOV trong GladOffice",
       "paragraphs": [
-        "[Ứng dụng Video](apps/video) mở MOV và phát bằng trình phát của trình duyệt. Phát được hay không tùy codec: MOV không giải mã được hiện \"Trình duyệt này không thể phát video này\".",
-        "Nếu phát được, bạn lưu MP4, WebM hoặc GIF động. Lưu toàn video thành MP4 sao chép hình và âm thanh không mã hóa lại nếu MP4 chứa được codec, như H.264, H.265 và AAC."
+        "[Ứng dụng Video](apps/video) mở MOV bằng trình phát của trình duyệt. Khả năng phát tùy loại mã hóa. Nếu trình duyệt không giải mã được MOV, ứng dụng báo “Không thể phát video này trong trình duyệt này”. Nếu chỉ có vấn đề với hình ảnh như ProRes, âm thanh vẫn phát và ứng dụng báo không thể hiển thị hình ảnh.",
+        "Nếu phát được, bạn có thể lưu thành MP4, WebM hoặc GIF động. Khi lưu từ đầu thành MP4, hình ảnh H.264 và âm thanh AAC được sao chép mà không mã hóa lại; hình ảnh H.265 hoặc ProRes được mã hóa lại thành H.264."
       ]
     }
   ],

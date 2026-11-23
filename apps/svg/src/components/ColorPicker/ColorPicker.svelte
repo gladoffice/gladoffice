@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import { tick } from 'svelte'
   import { on } from 'svelte/events'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
+  import { clamp } from '../../model/geometry'
   import {
-    clamp,
     defaultGradient,
     defaultRadialGradient,
     gradientAngle,
@@ -13,10 +14,12 @@
     parseColor,
     rgbaString,
   } from './color'
-  import ColorControls from './ColorControls.svelte'
+  import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
 
   let colorEditSequence = 0
+  /** loaded on the first opening of any colour picker, then shared by all */
+  let ColorControls = $state.raw<typeof ColorControlsComponent>()
 
   const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient', 'radial-gradient']
   /** The label of each paint type's button: Gradient stays the linear one. */
@@ -97,6 +100,17 @@
       return
     }
     placement = popoverPlacement(trigger, popover)
+  })
+
+  // The square, bars and hex field load on the first opening, not with the editor
+  // (docs/spec/svg-editor.md, Colour picker); the popover is placed again once they are in.
+  $effect(() => {
+    if (!open || ColorControls) return
+    void import('./ColorControls.svelte').then(async (module) => {
+      ColorControls = module.default
+      await tick()
+      if (open && popover && trigger) placement = popoverPlacement(trigger, popover)
+    })
   })
 
   // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.
@@ -336,7 +350,7 @@
         </div>
       {/if}
 
-      {#if paint.kind !== 'none'}
+      {#if paint.kind !== 'none' && ColorControls}
         <ColorControls
           color={colorString}
           alpha={activeColor.a}

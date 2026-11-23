@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng WebP",
-      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Thẻ **Tùy chọn WebP** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, cùng dung lượng tệp tương ứng. Bật **Không mất dữ liệu** để giữ từng điểm ảnh. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "WebP ghi kiểu mất dữ liệu theo chất lượng chọn, không phải không mất dữ liệu. Chữ nhỏ và nét mảnh có thể mềm đôi chút."
+      "text": "WebP được lưu có mất dữ liệu ở mức chất lượng bạn chọn, trừ khi bật **Không mất dữ liệu**. Nén có mất dữ liệu có thể làm mờ nhẹ chữ nhỏ và nét mảnh."
     },
     {
-      "text": "Bộ mã hóa WebP trình duyệt ghi tệp. Chrome, Edge và Firefox có; Safari không có nên tệp chứa dữ liệu PNG dưới tên `.webp`. Hãy dùng trình duyệt khác để chuyển."
+      "text": "WebP mất dữ liệu do bộ mã hóa của trình duyệt ghi; WebP không mất dữ liệu do GladOffice ghi. Safari không ghi được WebP nên Lưu dưới dạng không có tùy chọn đó; dùng Chrome, Edge hoặc Firefox để chuyển đổi."
     },
     {
       "text": "PNG 16-bit lưu 8 bit mỗi kênh, mức WebP chứa được."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Ứng dụng Hình ảnh ghi WebP mất dữ liệu",
+      "h2": "WebP mất hoặc không mất dữ liệu",
       "paragraphs": [
-        "WebP có chế độ không mất dữ liệu nhưng ứng dụng ghi kiểu mất dữ liệu. Với ảnh màn hình chữ, tranh pixel phải chính xác, giữ PNG."
+        "WebP mất dữ liệu cho tệp nhỏ nhất với ảnh chụp và đồ họa lớn. Với ảnh chụp màn hình có chữ hoặc tranh điểm ảnh cần giữ chính xác, bật **Không mất dữ liệu**. WebP sẽ giữ từng điểm ảnh của PNG và thanh trượt chất lượng sẽ bị tắt."
       ]
     }
   ],

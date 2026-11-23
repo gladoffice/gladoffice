@@ -37,7 +37,8 @@
     {
       "h2": "Cómo abre GladOffice un ODS",
       "paragraphs": [
-        "Hoja de cálculo abre `.ods` mediante el conversor de documentos, el mismo LibreOffice que crea el formato, para conservar estilos, celdas combinadas y anchos de columnas. El libro sigue como `.ods`: Guardar lo escribe de nuevo como `.ods`."
+        "Hoja de cálculo abre `.ods` mediante el conversor de documentos, el mismo LibreOffice que crea el formato, para conservar estilos, celdas combinadas y anchos de columnas. El libro sigue como `.ods`: Guardar lo escribe de nuevo como `.ods`.",
+        "Sin el conversor, un lector más sencillo integrado en la aplicación crea una copia nueva en `.xlsx`. Las fórmulas escritas en OpenFormula se adaptan a la sintaxis de Excel y siguen funcionando. Cuando no hay equivalente en Excel, como en una función exclusiva de ODF o un intervalo entre hojas, solo se conserva el valor."
       ]
     }
   ],

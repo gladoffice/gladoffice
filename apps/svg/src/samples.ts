@@ -117,12 +117,19 @@ async function loadSampleTranslations(lang: string): Promise<SampleTranslations 
 const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
+/**
+ * The styles of the four CC0 people sets (svg-asset-library.md, 4. Set styles), which a search
+ * lists first (The AI and the people sets; owner decision, 2026-11-21)
+ */
+const SET_STYLES = ['humaaans', 'open-peeps', 'kenney-toon', 'kenney-shape'] as const
+
 /** The library's styles, in the picker's order (svg-asset-library.md, Styles) */
 export const SVG_ASSET_STYLES = [
   'flat-cut',
   'mono-line',
   'rounded-cartoon',
   'shaded-game',
+  ...SET_STYLES,
   'pixel',
 ] as const
 export type SvgAssetStyle = (typeof SVG_ASSET_STYLES)[number]
@@ -332,11 +339,15 @@ export async function loadSvgAssets(
 
 /**
  * The assets a query finds: every word of it in the names or tags (the reader's language or
- * English); all of them for an empty query, in their own order.
+ * English), the set styles' assets first, each group in its own order; all of them for an
+ * empty query, in their own order.
  */
 export function searchSvgAssets(assets: readonly SvgAsset[], query: string): SvgAsset[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return assets.filter((asset) => words.every((word) => asset.words.includes(word)))
+  if (!words.length) return [...assets]
+  const found = assets.filter((asset) => words.every((word) => asset.words.includes(word)))
+  const first = (asset: SvgAsset) => (SET_STYLES as readonly string[]).includes(asset.style ?? '')
+  return [...found.filter(first), ...found.filter((asset) => !first(asset))]
 }
 
 /** Whether an asset moves or stands on a rig: the picker's Animated or rigged toggle */

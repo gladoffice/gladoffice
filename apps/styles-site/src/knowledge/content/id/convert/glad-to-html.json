@@ -36,7 +36,7 @@
       "text": "Efek tampil saat gulir, efek saat ditunjuk, dan animasi, serta warna terang dan gelap."
     },
     {
-      "text": "Kontrol formulir sebagai input HTML nyata berlabel yang berfungsi tanpa JavaScript."
+      "text": "Kontrol formulir menjadi bidang HTML berlabel yang berfungsi tanpa JavaScript dan mengirim data ke alamat yang ditetapkan di File › Pengaturan situs web… jika ada."
     }
   ],
   "changes": [

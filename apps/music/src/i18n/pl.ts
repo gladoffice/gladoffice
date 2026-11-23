@@ -117,7 +117,7 @@ export default {
   deleteBar: 'Usuń takt',
   addEditChord: 'Dodaj/edytuj akord',
   keyboardShortcuts:
-    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; L: tekst piosenki; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
+    'A–G: wpisz nutę; 1–7: ustaw wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk przedłużający; R: triola; K: symbol akordu; L: tekst piosenki; ⌥Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub wstrzymaj.',
   editChord: 'Edytuj akord',
   hintSelect:
     'Wybierz wartość nuty, a następnie kliknij pięciolinię, aby wpisać nuty, lub wpisz A–G. Przeciągnij nutę, aby zmienić jej wysokość.',
@@ -586,11 +586,11 @@ export default {
   zoomOut: 'Pomniejsz',
   zoomIn: 'Powiększ',
   zoomLevel: 'Poziom powiększenia',
-  fitWidthHeight: 'Dopasuj do szerokości i wysokości',
   partTooLarge: 'jedna z jego części przekracza {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemy',
   shortcutsHelp: 'Skróty klawiszowe',
+  searchCommands: 'Szukaj poleceń',
   pasteAsNewBars: 'Wklej jako nowe takty',
   pasteNothing: 'Najpierw skopiuj nuty lub takty, a potem je wklej.',
   // owner decision #5, 2026-11-14

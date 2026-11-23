@@ -19,24 +19,21 @@
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds",
-        "packages/viewer-model/src/load.ts OBJLoader, mtllib"
+        "packages/scene3d-core/src/io/load.ts OBJLoader, mtllib"
       ]
     },
     {
       "title": "Check size and triangles",
       "text": "The line under the model shows the width, height and depth, which the slicer reads as millimetres, and the triangle count.",
       "src": [
-        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/scene3d-core/src/io/stats.ts modelStats",
         "packages/viewer-model/src/locales/en.ts size, triangles"
       ]
     },
     {
       "title": "Save as STL",
       "text": "Choose File › Save As, pick **STL 3D Model (.stl)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_stl",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_stl", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -44,21 +41,21 @@
       "text": "Every face, split into triangles where it had more than three corners.",
       "src": [
         "node_modules/three/examples/jsm/loaders/OBJLoader.js addFace triangulation",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+        "packages/scene3d-core/tests/io.test.ts Save As STL reads back with the same triangles"
       ]
     },
     {
       "text": "The coordinates as they are, with every object in its place.",
       "src": [
         "node_modules/three/examples/jsm/exporters/STLExporter.js matrixWorld",
-        "packages/viewer-model/src/save.ts saveModel (no scaling)"
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)"
       ]
     },
     {
       "text": "All objects, merged into one binary STL.",
       "src": [
         "node_modules/three/examples/jsm/exporters/STLExporter.js merged into a single mesh",
-        "packages/viewer-model/src/save.ts binary: true"
+        "packages/scene3d-core/src/io/save.ts binary: true"
       ]
     }
   ],
@@ -72,15 +69,11 @@
     },
     {
       "text": "Smooth-shading normals are replaced by one flat normal per triangle. The shape stays the same.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/STLExporter.js cb.subVectors, normal"
-      ]
+      "src": ["node_modules/three/examples/jsm/exporters/STLExporter.js cb.subVectors, normal"]
     },
     {
       "text": "Lines and points in the OBJ are left out.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/STLExporter.js isMesh only"
-      ]
+      "src": ["node_modules/three/examples/jsm/exporters/STLExporter.js isMesh only"]
     }
   ],
   "sections": [
@@ -90,7 +83,7 @@
         "Neither OBJ nor STL stores a unit. The numbers go across unchanged, and slicers read them as millimetres. A model made in metres or centimetres arrives too small; scale it in the slicer by 1,000 or 10."
       ],
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: OBJ and STL have no units; slicers assume millimetres"
       ]
     }
@@ -106,9 +99,7 @@
     {
       "q": "Does the app repair holes in the mesh?",
       "a": "No. It converts the mesh as it is. Your slicer reports open edges and can usually repair them.",
-      "src": [
-        "packages/viewer-model/src/save.ts saveModel (no repair)"
-      ]
+      "src": ["packages/scene3d-core/src/io/save.ts saveModel (no repair)"]
     }
   ]
 }

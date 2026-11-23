@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Kan ik een TTC-lettertypeverzameling omzetten?",
-      "a": "Nee. De Lettertype-app opent alleen afzonderlijke lettertypen en meldt \"Lettertypecollecties worden niet ondersteund.\""
+      "a": "Alleen het eerste lettertype. Een `.ttc` opent als het eerste lettertype in het bestand. Opslaan als schrijft dat ene lettertype als WOFF2. Andere lettertypen in de verzameling worden niet geconverteerd."
     }
   ]
 }

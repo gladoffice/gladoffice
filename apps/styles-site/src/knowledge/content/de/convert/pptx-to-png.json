@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ihre Präsentation öffnen und zu einer Folie gehen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie in der Folienleiste auf die gewünschte Folie."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus. Klicken Sie in der Folienleiste auf die gewünschte Folie."
     },
     {
       "title": "PNG und Größe wählen",
@@ -63,6 +63,10 @@
     {
       "q": "Werden meine Schriften im Bild richtig aussehen?",
       "a": "Ja, bei Schriften, die die App hat: Der Export übernimmt die von der Folie benötigten Schriftteile ins Bild. Fehlende Schriften werden wie im Editor durch eine ähnliche Schrift ersetzt."
+    },
+    {
+      "q": "Speichert die Stapelkonvertierung jede Folie als PNG?",
+      "a": "Nein. Je Präsentation erzeugt sie ein PNG der ersten Folie. Für sämtliche Folien wählen Sie im Exportdialog unter **Seiten** die Option **Alle**. Die Bilder werden in einem ZIP gespeichert."
     }
   ]
 }

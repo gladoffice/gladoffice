@@ -9,6 +9,8 @@ import { materialMask } from './material'
 import { anyMask } from './material-sig'
 import { segmentText } from './segment'
 import { artboardShader, type ShaderPlan, type ShaderRuntime } from './shader'
+import type { LivingPlan, LivingRuntime } from '@gladoffice/living-photo'
+import { liveLivingRuntime } from './living-runtime'
 
 /** one segment's own keyframes over the whole effect, and a character strip over it */
 export interface SegmentCell {
@@ -41,6 +43,12 @@ export interface SegmentPlan {
   per?: SegmentCell[]
   /** a caret follows the typed segments (typewriter) */
   caret?: true
+  /**
+   * a glowing dot rides just after the last segment shown (text stream, 9.37): its colour,
+   * size in px, the share of the effect each segment shows from, and the shares it fades
+   * out between
+   */
+  dot?: { c: string; s: number; t: number[]; end: number; out: number }
   /** parts laid in courses: bands by their bottom edges, lowest first (build-up, 9.12) */
   co?: true
   /**
@@ -96,6 +104,8 @@ export interface PieceStep {
   // batch 4 (docs/spec/motion.md, 9.14)
   gl?: ShaderPlan
   lens?: LensPlan
+  /** Living Photo (docs/spec/living-photo.md, 3) */
+  lp?: LivingPlan
   kind?: string
   reps?: number
 }
@@ -119,7 +129,7 @@ export interface PiecesHost {
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body (the mask engine, the segmenter and
- * batch 4's shader and lens runtimes come in as arguments).
+ * batch 4's shader and lens runtimes and the Living Photo runtime come in as arguments).
  */
 export function artboardPieces(
   host: PiecesHost,
@@ -127,6 +137,7 @@ export function artboardPieces(
   segment: typeof segmentText,
   gl?: ShaderRuntime | null,
   lens?: LensRuntime | null,
+  lp?: LivingRuntime | null,
 ): Pieces {
   const undo = new Map<HTMLElement, (() => void)[]>()
   const sprites = new Map<string, string | null>()
@@ -393,6 +404,15 @@ export function artboardPieces(
     for (const m of [
       s.gl && gl ? gl.mount(el, s.gl, local, host.paused()) : null,
       s.lens && lens ? lens.mount(el, s.lens, local, host.paused()) : null,
+      // a living picture's live canvas, in its crop box (docs/spec/living-photo.md, 3.2)
+      s.lp && lp
+        ? lp.mount(
+            (el.querySelector('[data-living]') as HTMLElement | null) || el,
+            s.lp,
+            local,
+            host.paused(),
+          )
+        : null,
     ])
       if (m) {
         out.push(...m.a)
@@ -498,6 +518,69 @@ export function artboardPieces(
           if (k) for (const node of u) play(node, frames(k), D, 0)
         })
       }
+      /** where a rider (the caret, the dot) sits at a segment's start or end, in the box */
+      const place = () => {
+        const box = el.getBoundingClientRect()
+        const k = box.width ? el.offsetWidth / box.width : 1
+        const rtl = getComputedStyle(el).direction === 'rtl'
+        return {
+          k,
+          rtl,
+          at: (r: DOMRect, end: boolean, dx: number, dy: number) =>
+            'translate(' +
+            (((end !== rtl ? r.right : r.left) - box.left) * k + (rtl ? -dx : dx)) +
+            'px,' +
+            ((r.top - box.top) * k + dy) +
+            'px)',
+        }
+      }
+      const rect = (u: Element[]) => (u[0] as HTMLElement).getBoundingClientRect()
+      if (seg.dot && n) {
+        // the stream's dot: hidden until the first segment shows, then just after the last
+        // one shown, fading once the text is in
+        const d = seg.dot
+        const p = place()
+        const dot = document.createElement('span')
+        dot.setAttribute('aria-hidden', 'true')
+        const line = rect(units[0]!).height * p.k
+        const look: [string, string][] = [
+          ['position', 'absolute'],
+          ['left', '0'],
+          ['top', '0'],
+          ['pointer-events', 'none'],
+          ['border-radius', '50%'],
+          ['width', d.s + 'px'],
+          ['height', d.s + 'px'],
+          ['background', d.c],
+          ['box-shadow', '0 0 ' + d.s * 1.5 + 'px ' + d.c],
+        ]
+        for (const [k, v] of look) dot.style.setProperty(k, v)
+        el.appendChild(dot)
+        undos.push(() => dot.remove())
+        const moves: Keyframe[] = units.map((u, i) => ({
+          offset: Math.min(1, d.t[i] ?? 0),
+          transform: p.at(rect(u), true, d.s * 0.5, (line - d.s) / 2),
+          easing: 'steps(1,end)',
+        }))
+        const first = Math.min(1, d.t[0] ?? 0)
+        const last = Math.min(1, d.t[n - 1] ?? 0)
+        if (first > 0) moves.unshift({ ...moves[0]!, offset: 0 })
+        if (last < 1) moves.push({ ...moves[moves.length - 1]!, offset: 1 })
+        play(dot, moves, D, 0)
+        const t0 = first
+        play(
+          dot,
+          [
+            { offset: 0, opacity: 0, easing: 'steps(1,end)' },
+            ...(t0 > 0 ? [{ offset: t0, opacity: 1 }] : []),
+            { offset: Math.max(t0, Math.min(1, d.end)), opacity: 1 },
+            { offset: Math.max(t0, Math.min(1, d.out)), opacity: 0 },
+            ...(d.out < 1 ? [{ offset: 1, opacity: 0 }] : []),
+          ],
+          D,
+          0,
+        )
+      }
       if (seg.per)
         units.forEach((u, i) => {
           const cell = seg.per![i]
@@ -540,31 +623,23 @@ export function artboardPieces(
         })
         if (seg.caret) {
           // a 2 px caret after the last typed grapheme, blinking at 1 Hz
-          const box = el.getBoundingClientRect()
-          const k = box.width ? el.offsetWidth / box.width : 1
-          const rtl = getComputedStyle(el).direction === 'rtl'
+          const p = place()
           const caret = document.createElement('span')
           caret.setAttribute('aria-hidden', 'true')
-          const first = (units[0]![0] as HTMLElement).getBoundingClientRect()
+          const first = rect(units[0]!)
           caret.style.cssText =
             'position:absolute;left:0;top:0;width:2px;background:currentColor;height:' +
-            first.height * k +
+            first.height * p.k +
             'px'
           el.appendChild(caret)
           undos.push(() => caret.remove())
-          const at = (r: DOMRect, end: boolean) =>
-            'translate(' +
-            ((end !== rtl ? r.right : r.left) - box.left) * k +
-            'px,' +
-            (r.top - box.top) * k +
-            'px)'
           const moves: Keyframe[] = [
-            { offset: 0, transform: at(first, false), easing: 'steps(1,end)' },
+            { offset: 0, transform: p.at(first, false, 0, 0), easing: 'steps(1,end)' },
           ]
           units.forEach((u, i) =>
             moves.push({
               offset: Math.min(1, (i * st + d) / D),
-              transform: at((u[0] as HTMLElement).getBoundingClientRect(), true),
+              transform: p.at(rect(u), true, 0, 0),
               easing: 'steps(1,end)',
             }),
           )
@@ -601,7 +676,7 @@ export const PIECES_SOURCE = artboardPieces.toString()
 
 /** the pieces the app's players use (present mode, the Animate panel's preview) */
 export const livePieces = (host: PiecesHost): Pieces =>
-  artboardPieces(host, anyMask, segmentText, liveShader(), liveLens())
+  artboardPieces(host, anyMask, segmentText, liveShader(), liveLens(), liveLivingRuntime())
 
 let shader: ShaderRuntime | null = null
 let lens: LensRuntime | null = null
@@ -620,12 +695,15 @@ export function piecesNeeded(steps: readonly PieceStep[]): {
   masks: string[]
   gl: boolean
   lens: boolean
+  /** a living picture (the HTML export carries no live runtime in phase 1: its still shows) */
+  lp: boolean
 } {
   return {
     pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
     mask: steps.some((s) => s.mask),
     masks: [...new Set(steps.flatMap((s) => (s.mask ? [s.mask.p] : [])))],
     gl: steps.some((s) => s.gl),
+    lp: steps.some((s) => s.lp),
     // the axis morph's keyframes come from the lens module too
     lens: steps.some((s) => s.lens || s.sty?.p === 'axes'),
   }

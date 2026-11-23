@@ -117,14 +117,15 @@ Part of [music.md](../music.md).
   are the SVG family's (shell.md, Editor families): no border box at rest, the kind colour
   for a pressed one, menus with the File menu's surface and rows. Music's toolbar buttons
   keep their text labels beside their icons (narrow screens below), so they take the
-  shared look rather than the 28 px square: no border at rest, `--hover` on hover, the
+  shared look rather than the 28 px square, except the transport's Play/Pause, Stop and
+  Loop (Transport below): no border at rest, `--hover` on hover, the
   kind colour on its 14 % fill when pressed (Accompaniment, Play while playing, Loop,
   Metronome, Marks, Suggest chords); a pressed button's label and icon take the kind's hover
   shade (`--kind-music-accent-hover`), which reaches 4.5:1 on that fill in both themes where
   the plain accent does not in dark (3.9:1). Test: `a pressed toolbar button's label reaches
   4.5:1 on its kind fill in both themes` (`apps/music/tests/theme.test.ts`). The groups (view, transport, marks, bars) are parted
-  by the shared 16 px divider (`.gladoffice-tool-separator`) and Keyboard shortcuts (?) is
-  a shared icon button (`.gladoffice-tool-button`). Library, right after quick access, is
+  by the shared 16 px divider (`.gladoffice-tool-separator`); Keyboard shortcuts left the
+  row for the status bar (owner request, 2026-11-20). Library, right after quick access, is
   the shared library button (shell.md, Editor families › Library button), whose look was
   lifted from Music's. The row keeps its wrapping on desktop.
   Test: `the top row takes the SVG family's buttons and dividers`
@@ -154,13 +155,22 @@ Part of [music.md](../music.md).
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
-  Play and Space toggle playback and pause. The toggle's icon, tooltip and accessible
-  name change between Play and Pause. Pause silences every current and scheduled source
+  Play/Pause, Stop and Loop show no visible text, at any width (owner, 2026-11-20):
+  everyone knows these three icons. Each is the toolbar's square icon button
+  (`.gladoffice-tool-button`, 28 px; 44 px on a touch screen) with its state in its
+  tooltip and accessible name: Play/Pause is “Play (Space)” or “Pause (Space)” as tooltip
+  and “Play” or “Pause” as name, pressed while playing; Stop is “Stop”; Loop is named
+  “Loop”, with `aria-pressed` and the loop tooltip. The width never changes, so the
+  toolbar never reflows when playback starts. Play and Space toggle playback and pause;
+  the shortcuts summary says so too (`keyboardShortcuts`: "Space: play or pause").
+  Pause silences every current and scheduled source
   and metronome click, keeps the exact position, and leaves the cursor visible and
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the
   active loop's start, and leaves the cursor visible and draggable there too.
   Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
-  Tests (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
+  Tests (`apps/music/tests/editor.test.ts`): `Play/Pause, Stop and Loop are icon-only
+square buttons named by their state`, `the Play button shows a spinner while sound is
+preparing`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
 position and resumes without overlapping sources`, `music player pause cancels pending
 playback and count-in`; (`apps/music/tests/player.test.ts`): `music player cancels Play
 waiting for audio activation (pause)`. Browser tests (`e2e/web/music.spec.ts`): `music Play and Space
@@ -271,9 +281,9 @@ whole piece before the first sample played. Now:
   old audio plays on.
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
-  the Play button shows a busy state: a spinner, `aria-busy`, and the label and name
-  “Preparing sound…”. Sound starts by itself when it is ready; pressing the button
-  again pauses at the pending position. Play is never silent without this indication.
+  the Play button shows a busy state: a spinner in place of its icon, in the same square
+  button, `aria-busy`, and the name and tooltip “Preparing sound…”. Sound starts by itself
+  when it is ready; pressing the button again pauses at the pending position. Play is never silent without this indication.
 - **Targets.** From Play to sound under 300 ms with the data files cached, and under
   about 1 s on first use (Performance).
 
@@ -412,7 +422,7 @@ one left).
   | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
   | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
-  | Ctrl/⌘+=, Ctrl/⌘+−, Ctrl/⌘+0     | zoom in, zoom out, fit width & height; Ctrl/⌘+Alt+1 100 % (Zoom and system spacing)                                                                                                      |
+  | Ctrl/⌘+=, Ctrl/⌘+−, Ctrl/⌘+0     | zoom in, zoom out, Fit width (up to 100 %); Ctrl/⌘+Alt+1 100 % (Zoom and system spacing)                                                                                                 |
   | Space                            | play / stop                                                                                                                                                                              |
   | Escape                           | clear the note and bar selection                                                                                                                                                         |
   | Ctrl/⌘+A                         | select every bar (never the page's text)                                                                                                                                                 |
@@ -432,13 +442,16 @@ one left).
   A text field (a track name, the chord symbol) keeps them for its own text. Test for
   Ctrl/⌘+A (`apps/music/tests/editor.test.ts`): `Ctrl or Command A selects every bar`.
   N (insert a copy) is retired: auto-advance and A–G cover it.
-  **Keyboard shortcuts help** (owner decision #26, M-N9, 2026-11-14): a "?" button at
-  the end of the toolbar ("Keyboard shortcuts") opens a popover that lists the keys, one
-  row per entry of the `keyboardShortcuts` summary (the text the score gives assistive
-  technology, split at its semicolons, Latin, CJK or Arabic), so the keys are reachable
-  by keyboard and touch; Escape and a press outside close it. Test
-  (`apps/music/tests/editor.test.ts`): `the toolbar's ? button lists the keyboard
-  shortcuts`.
+  **Keyboard shortcuts help** (owner decision #26, M-N9, 2026-11-14; moved by the owner's
+  request, 2026-11-20): the shared Keyboard shortcuts button in the status bar, the last
+  control before the zoom group's Zoom out (editors.md, Keyboard shortcuts button), opens
+  the shared list: the `keyboardShortcuts` summary (the text the score gives assistive
+  technology) split at its separators (semicolons in Latin, CJK and Arabic, Japanese 、,
+  Korean commas) and each part at its first colon into keys and name, in two columns
+  (`src/shortcut-rows.ts`, loaded with the list on first use). Escape and its close button
+  close it. Tests: (`apps/music/tests/editor.test.ts`) `the shortcuts button is the last
+  control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.test.ts`)
+  `the shortcut summary splits into keys and names in every language`.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
   (rubber band, mouse and pen) to select the notes of one voice it touches. The
@@ -911,7 +924,7 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   where it is: "Lyrics, verse 1, bar 3, note 2" (`lyricField`), so a screen reader
   announces each move; the status line shows the same place. Selecting a note with the
   mouse or a tap while the field is open moves the field there. When the systems break
-  again while it is open (a resize, a zoom, Fit width & height), the field follows its
+  again while it is open (a resize, a zoom, Ctrl/⌘+0), the field follows its
   note to its new system and keeps what was typed and the caret.
 - **Keys in the field**:
 
@@ -1014,28 +1027,50 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   page's width divided by the zoom, so at any zoom the systems fill the width and never
   run past it: zooming in puts fewer bars on a line, zooming out more. The zoom is view
   state: not saved in the file and not an undo step.
-- **Controls**: the status bar ends with the shared zoom group
+- **Controls**: the status bar ends with the key and time labels and the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in Docs, Sheets, PDF and the artboard
   editors): Zoom out, the slider (50 % at the left end, 100 % at the centre tick, 200 %
-  at the right), Zoom in, the editable percentage (clamped to 50–200 %) and **Fit width &
-  height**, the one fit: since the systems always fill the width, there is no Fit width
-  button. Zoom out and Zoom in step ten points. Below 640 px the slider is hidden, as in
-  the other editors.
-- **Fit width & height** zooms so the score's tallest system fits the visible height of
-  the score area (never above 100 % and never below 50 %). It shows pressed while it
-  holds, and it holds while the window resizes and the score changes (an added track
-  shrinks the zoom); any other zoom releases it. A score opens fitted, so a melody opens
-  at 100 % as before and a twelve-track score opens small enough to show a whole system
-  where it can.
-- **Keys** (wherever focus is in the editor, except in a text field, which keeps them):
-  Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 fits width & height, and
-  Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), as in the artboard and PDF editors.
+  at the right), Zoom in, the editable percentage (clamped to 50–200 %) and **Fit width
+  (up to 100 %)**, a toggle (owner decision, 2026-11-20, in place of the earlier Fit width
+  & height button and the plain fit a score opened with). Zoom out and Zoom in step ten
+  points. Below 640 px the slider is hidden, as in the other editors. The key and time
+  labels sit on the bar's middle, level with the zoom group (owner request, 2026-11-20).
+- **Fit width (up to 100 %)** is the group's fit button as a real toggle (`aria-pressed`,
+  pressed in the selection colour, tooltip "Fit width (up to 100 %) (Ctrl+0)"). While it is
+  selected the zoom is the smaller of 100 % and the zoom at which a full page (1,100 px at
+  100 %, the paper's widest) fits the score area's width, in whole percents and never below
+  50 % (`fitWidthZoom`, `apps/music/src/zoom.ts`): a wide window shows the score at 100 %,
+  a narrower one shows the same full-page systems smaller. It is recomputed on open (with
+  or without a score) and whenever the score area resizes. Every score and every new song
+  opens with it selected; it is not remembered between sessions. Any manual zoom (Zoom in
+  or out, the slider, a typed percentage, Ctrl/⌘+wheel, a pinch, Ctrl/⌘+= or −, Ctrl/⌘+Alt+1)
+  deselects it and the zoom then stays through resizes; clicking it selects it again (or,
+  pressed, deselects it), and so does Ctrl/⌘+0. Its label is in the editor's late
+  dictionary (`apps/music/src/late/`), loaded with the zoom group, never in the first open.
+- **It never swings** (bug fixed 2026-11-20, the batch36 dry run: Canon in D's fit jumped
+  between 93 % and 95 % for ever on a resize, as each fit of the tallest system moved the
+  scrollbar and so the width the next fit measured): the fit reads the width alone, the
+  score keeps its scrollbar gutter (`scrollbar-gutter: stable`), so a scrollbar never
+  changes that width, and a resize whose fit is two points or less from the zoom leaves the
+  zoom as it is (choosing the fit applies it exactly).
+- **Keys** (wherever focus is in the editor or on nothing, except in a field, which keeps
+  them, and a modal dialog): Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out,
+  Ctrl/⌘+0 selects Fit width (up to 100 %) (above; Ctrl/⌘+Alt+0, the others' Fit width,
+  too), and Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), as in the artboard and PDF
+  editors.
   They match the key codes too (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`,
   `Digit0`, `Numpad0`), so they work on any layout, and they keep the browser from
-  zooming the whole page. Plain +, = and − stay the sharpen and flatten keys.
-- **Wheel and pinch**: Ctrl/⌘+wheel over the score zooms in steps (a mouse notch is one
-  step) and a trackpad pinch (Chromium's ctrl+wheel with small fractional deltas) zooms
-  smoothly, with the shared `createZoomWheelClassifier`. On touch, two fingers pinching on
+  zooming the whole page. They are the shared `editorZoomKey` (`@gladoffice/ui/zoom-keys`,
+  docs/spec/editors.md, Zoom keys), loaded with the zoom group and read on the window's way
+  down (capture), so a control that keeps its keys on their way up never swallows them.
+  Plain +, = and − stay the sharpen and flatten keys.
+- **Wheel and pinch**: Ctrl/⌘+wheel anywhere in the editor zooms the score in steps (a
+  mouse notch is one step) and a trackpad pinch (Chromium's ctrl+wheel with small
+  fractional deltas) zooms smoothly, with the shared `createZoomWheelClassifier`; over the
+  score the point under the pointer stays. The browser never zooms the page from inside
+  the editor (bug fixed 2026-11-20: only the score listened, so Ctrl+wheel over the
+  banner above a new song's score, the toolbar or the status bar zoomed the whole page).
+  On touch, two fingers pinching on
   the score zoom it (the browser's own page zoom is not used: `touch-action: pan-x pan-y`
   on the score), around the point between the fingers. A one-finger drag still scrolls,
   writes or drags notes as before. A pinch never edits: the first finger's press is
@@ -1049,14 +1084,19 @@ next as its notes, lyrics and marks need`, `music spacing: high notes, verses an
 push the next staff down so nothing overlaps`, `music spacing: a twelve-staff system of
 plain notes is at least a third shorter than with fixed spacing`; (`apps/music/tests/zoom.test.ts`)
 `music zoom steps ten points within 50–200 %`, `music zoom lays systems out for the width
-divided by the zoom`, `music fit width & height fits the tallest system, at most 100 %`,
-`music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text
-field, plain +/− still sharpen and flatten`; (`apps/music/tests/editor.test.ts`) `music
-status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`,
-`music pinch: a second finger writes, adds or drags no note`;
+divided by the zoom`, `music Fit width fits a full page to the width, at most 100 % and at
+least 50 %`, `music plain +, = and − stay the sharpen and flatten keys, never zoom
+keys`; (`apps/music/tests/editor.test.ts`) `music status bar zoom group reads zoom out,
+slider, zoom in, percentage and Fit width (up to 100 %), selected`, `music Fit width
+settles after a resize: a scrollbar that comes and goes never swings the zoom`, `music Ctrl+wheel anywhere in the
+editor zooms the score and never the page`, `music pinch: a second finger writes, adds or
+drags no note`; (`apps/music/tests/editor-keys.test.ts`) `music zoom keys work wherever focus
+is in the editor, even where a control keeps its keys`; the keys themselves: `@gladoffice/ui`'s `tests/zoom-keys.test.ts`;
 browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
-Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
-twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
+Ctrl+wheel zoom the score, clicks still write at the right pitch` (Ctrl+wheel over the
+banner and the status bar too), `music zoom: Fit width (up to 100 %) is selected on open,
+stays at most 100 % and still through resizes, a manual zoom deselects it and Ctrl+0
+selects it again`, `music zoom: two-finger
 pinch zooms the score on touch`.
 
 ### Phone listen layout
@@ -1070,7 +1110,7 @@ and a stray tap on a rest wrote a note into a piece the user only wanted to hear
   later does not switch layouts.
 - **What shows**: the toolbar's File menu and Library button, the transport (Play/Pause,
   Stop, Loop, the scrubber, the clock and the metronome) and an **Edit** button
-  (`editScore`), and the score, fitted as every score opens (Zoom, Fit width & height), with
+  (`editScore`), and the score at Fit width (up to 100 %), as every score opens (Zoom), with
   the status bar. Hidden: the score-view toggle, the tempo field, the marks, bar and chord
   commands, the note palette, the panel and the piano keyboard (the root element has the
   class `listening`; CSS hides them, so nothing is mounted twice).

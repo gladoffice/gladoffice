@@ -139,7 +139,7 @@ export const en = {
   editChord: 'Edit the chord',
   addEditChord: 'Add/Edit chord',
   keyboardShortcuts:
-    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; L: lyrics; Alt+Up/Down: switch tracks; Space: play or stop.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; L: lyrics; ⌥Up/Down: switch tracks; Space: play or pause.',
   hintSelect:
     'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
@@ -590,10 +590,10 @@ export const en = {
   zoomOut: 'Zoom out',
   zoomIn: 'Zoom in',
   zoomLevel: 'Zoom level',
-  fitWidthHeight: 'Fit width & height',
   // owner decisions #26, 2026-11-14 (docs/spec/music.md, Check; Clipboard; Keyboard)
   issuesList: 'Issues',
   shortcutsHelp: 'Keyboard shortcuts',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Paste as new bars',
   pasteNothing: 'Copy notes or bars first, then paste them.',
   // owner decision #5, 2026-11-14 (docs/spec/music.md, Song settings; Tracks › Clef)

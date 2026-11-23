@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  search: 'Szukaj poleceń',
+  placeholder: 'Szukaj poleceń',
+  results: 'Polecenia',
+  noResults: 'Brak wyników',
+  shortcut: 'Skrót: {key}',
+  contextMenu: 'W menu kontekstowym (prawy przycisk myszy)',
+  unavailable: 'Teraz niedostępne w tym miejscu',
+  runCommand: 'Wykonaj polecenie',
+  quickAccess: 'Szybki dostęp',
+} satisfies Record<keyof typeof en, string>

@@ -53,9 +53,15 @@ function toDegrees(radians: number): number {
   return (radians * 180) / Math.PI
 }
 
-function cleanNumber(value: number): number {
+/** a number with float noise taken off: 0 below 1e-10, else 8 decimals at most */
+export function cleanNumber(value: number): number {
   if (Math.abs(value) < 1e-10) return 0
   return Number(value.toFixed(8))
+}
+
+/** `value` kept within [min, max], by default [0, 1] */
+export function clamp(value: number, min = 0, max = 1): number {
+  return Math.min(max, Math.max(min, value))
 }
 
 function around(matrix: Matrix, x: number, y: number): Matrix {

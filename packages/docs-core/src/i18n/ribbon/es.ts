@@ -98,7 +98,7 @@ export const es = {
   ribbonCaseSentence: 'Tipo oración',
   ribbonCaseLower: 'minúsculas',
   ribbonCaseUpper: 'MAYÚSCULAS',
-  ribbonCaseTitle: 'Poner En Mayúsculas Cada Palabra',
+  ribbonCaseTitle: 'Poner en mayúsculas cada palabra',
   ribbonCaseToggle: 'aLTERNAR mAY/mIN',
   ribbonCaseHalfWidth: 'Ancho medio',
   ribbonCaseFullWidth: 'Ancho completo',
@@ -815,7 +815,7 @@ export const es = {
   ribbonWebLayoutTip: 'Diseño web: ocupar todo el ancho de la ventana, sin saltos de página',
   ribbonOutlineView: 'Esquema',
   ribbonOutlineViewTip:
-    'Vista Esquema: mostrar solo la jerarquía de títulos; los títulos siguen siendo editables',
+    'Vista esquema: mostrar solo la jerarquía de títulos; los títulos siguen siendo editables',
   ribbonReadMode: 'Modo de lectura',
   ribbonReadModeTip:
     'Modo de lectura: ocultar la cinta para leer sin distracciones; pulsa Esc para salir',
@@ -948,6 +948,10 @@ export const es = {
   ribbonSvgAssetsStyleMonoLine: 'Trazo uniforme',
   ribbonSvgAssetsStyleRoundedCartoon: 'Cartoon redondeado',
   ribbonSvgAssetsStyleShadedGame: 'Arte de juego sombreado',
+  ribbonSvgAssetsStyleHumaaans: 'Humaaans',
+  ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
+  ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',
+  ribbonSvgAssetsStyleKenneyShape: 'Kenney Shape',
   ribbonSvgAssetsStylePixel: 'Pixel art',
   ribbonSvgAssetsCategoryPeople: 'Personas',
   ribbonSvgAssetsCategoryAnimals: 'Animales',

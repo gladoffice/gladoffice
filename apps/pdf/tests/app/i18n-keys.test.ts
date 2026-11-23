@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import en from '@/locales/en.json';
+import { en } from '@/locales/en';
 import ts from 'typescript';
 import { parse } from 'svelte/compiler';
 
@@ -15,13 +15,8 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function has(obj: unknown, path: string): boolean {
-  let cur: unknown = obj;
-  for (const part of path.split('.')) {
-    if (typeof cur !== 'object' || cur === null || !(part in cur)) return false;
-    cur = (cur as Record<string, unknown>)[part];
-  }
-  return typeof cur === 'string';
+function has(dictionary: unknown, key: string): boolean {
+  return typeof (dictionary as Record<string, unknown>)[key] === 'string';
 }
 
 function unwrapped(expression: ts.Expression): ts.Expression {
@@ -64,7 +59,7 @@ function hasExplicitCount(options: ts.Expression | undefined): boolean {
     if (ts.isPropertyAssignment(property)) {
       const value = unwrapped(property.initializer);
       // Dynamic numeric expressions are checked by the app's TypeScript gate;
-      // obvious non-numeric literals cannot select i18next's plural variants.
+      // obvious non-numeric literals cannot select a plural variant.
       count = !(
         ts.isStringLiteralLike(value) ||
         ts.isObjectLiteralExpression(value) ||
@@ -104,7 +99,7 @@ function missingLiteralKeys(
         (ts.isElementAccessExpression(target) && literalText(target.argumentExpression) === 't');
       const key = literalText(node.arguments[0]);
       if (translated && key !== undefined && !has(dictionary, key)) {
-        // i18next supports t(key, options) and t(key, defaultValue, options).
+        // also reads the older t(key, defaultValue, options) form
         const options =
           literalText(node.arguments[1]) !== undefined ? node.arguments[2] : node.arguments[1];
         if (
@@ -135,7 +130,7 @@ function missingSvelteKeys(source: string, dictionary: unknown): string[] {
 }
 
 describe('i18n keys', () => {
-  it('every literal t("...") key used in src exists in en.json', () => {
+  it('every literal t("...") key used in src exists in en.ts', () => {
     const missing = new Set<string>();
     for (const file of walk(join(process.cwd(), 'src'))) {
       const src = readFileSync(file, 'utf8');
@@ -150,8 +145,9 @@ describe('i18n keys', () => {
 
 describe('literal key validator', () => {
   const dictionary = {
-    forms: { fill: { missing_one: 'One required field', missing_other: 'Required fields' } },
-    common: { close: 'Close' },
+    'forms.fill.missing_one': 'One required field',
+    'forms.fill.missing_other': 'Required fields',
+    'common.close': 'Close',
   };
   it('checks Svelte script and markup translation calls', () => {
     expect(
@@ -164,12 +160,12 @@ describe('literal key validator', () => {
   });
   it.each([
     "t('forms.fill.missing', { count: missing.length })",
-    "i18next.t('forms.fill.missing', { count })",
+    "strings.t('forms.fill.missing', { count })",
     "t('forms.fill.missing', { 'count': 0 })",
     "t('forms.fill.missing', { ['count']: 2 })",
     "t('forms.fill.missing', 'Default text', { count: 1 })",
     't(`forms.fill.missing`, { ...options, count: 1 })',
-    "i18next['t']('forms.fill.missing', ({ count: 2 } as const))",
+    "strings['t']('forms.fill.missing', ({ count: 2 } as const))",
   ])('accepts complete plural variants for an explicit count: %s', (source) => {
     expect(missingLiteralKeys(source, dictionary)).toEqual([]);
   });
@@ -190,14 +186,14 @@ describe('literal key validator', () => {
     expect(missingLiteralKeys(source, dictionary)).toEqual(['forms.fill.missing']);
   });
   it.each([
-    { missing_one: 'One' },
-    { missing_other: 'Other' },
-    { missing_one: 'One', missing_other: {} },
-    { missing_one: null, missing_other: 'Other' },
+    { 'forms.fill.missing_one': 'One' },
+    { 'forms.fill.missing_other': 'Other' },
+    { 'forms.fill.missing_one': 'One', 'forms.fill.missing_other': {} },
+    { 'forms.fill.missing_one': null, 'forms.fill.missing_other': 'Other' },
   ])('rejects missing or non-string plural variants', (variants) => {
-    expect(
-      missingLiteralKeys("t('forms.fill.missing', { count: 2 })", { forms: { fill: variants } }),
-    ).toEqual(['forms.fill.missing']);
+    expect(missingLiteralKeys("t('forms.fill.missing', { count: 2 })", variants)).toEqual([
+      'forms.fill.missing',
+    ]);
   });
   it('keeps ordinary literal calls strict with or without options', () => {
     expect(

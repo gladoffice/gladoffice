@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Membuka reka bentuk dan mengeksport PNG, JPG, PDF, SVG, HTML, video dan GIF animasi."
+      "text": "Membuka reka bentuk dan mengeksport PNG, JPG, PDF, SVG, HTML, video serta GIF, APNG atau WebP beranimasi."
     },
     {
       "app": "slides",

@@ -89,26 +89,28 @@ for (const kind of ['Design', 'Web'] as const) {
     await inspectPhoneDialog(choice)
     await dismissPhoneDialog(choice)
     await clickReachable(sheet.getByRole('button', { name: 'Close panel' }))
+    // the Keyboard shortcuts list by its key (a phone's status bar has no room for its button);
     // a website has no Bulk create (bulk-create-alignment.spec.ts)
-    for (const name of kind === 'Design'
-      ? ['Keyboard shortcuts', 'Bulk create']
-      : ['Keyboard shortcuts']) {
+    await frame.locator('body').press('?')
+    const shortcuts = frame.getByRole('dialog')
+    await inspectPhoneDialog(shortcuts)
+    await dismissPhoneDialog(shortcuts, 'Close')
+    if (kind === 'Design') {
       await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-      await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
-      const commands = frame.getByRole('dialog', { name: /^Commands/ })
-      await commands.getByLabel('Search commands').fill(name)
-      await inspectPhoneDialog(commands)
-      await clickReachable(commands.getByRole('button', { name, exact: false }))
-      const dialog = frame.getByRole('dialog')
-      await inspectPhoneDialog(dialog)
-      await dismissPhoneDialog(dialog, 'Close')
+      await clickReachable(frame.getByRole('menuitem', { name: /^Bulk create/ }))
+      const bulk = frame.getByRole('dialog')
+      await inspectPhoneDialog(bulk)
+      await dismissPhoneDialog(bulk, 'Close')
     }
-    await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-    await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
-    const commands = frame.getByRole('dialog', { name: 'Commands', exact: true })
-    await commands.getByLabel('Search commands').fill('PhoneUnmatchedCommand')
+    // the command search (docs/spec/command-search.md), which Ctrl/⌘K opens too
+    await clickReachable(frame.locator('[data-command="quick.search"]'))
+    const commands = frame.locator('.gladoffice-command-search')
+    await frame
+      .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+      .fill('PhoneUnmatchedCommand')
     await inspectPhoneDialog(commands)
-    await dismissPhoneDialog(commands, 'Close')
+    await page.keyboard.press('Escape')
+    await expect(commands).toHaveCount(0)
     await expectMobileShell(page, frame)
   })
 }
@@ -140,10 +142,7 @@ test('Design phone image cutout and bulk creation edit real content', async ({ p
   await frame.locator('[contenteditable="true"]').fill('{{Name}}')
   await page.keyboard.press('Escape')
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-  await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
-  const commands = frame.getByRole('dialog', { name: 'Commands', exact: true })
-  await commands.getByLabel('Search commands').fill('Bulk create')
-  await clickReachable(commands.getByRole('button', { name: /Bulk create from spreadsheet/ }))
+  await clickReachable(frame.getByRole('menuitem', { name: /^Bulk create/ }))
   const bulk = frame.getByRole('dialog', { name: 'Bulk create', exact: true })
   await inspectPhoneDialog(bulk)
   const chooser = page.waitForEvent('filechooser')

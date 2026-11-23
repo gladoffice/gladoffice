@@ -87,8 +87,8 @@ Alpha ships it on, with no Preview label. With it off:
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
   prefetch of the main editors; it is prefetched like Image (when used before, or on
-  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
-  2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  intent). First-open time budget `FIRST_OPEN_MS.svg`: 1,270 ms (quality.md, Budgets,
+  First-open time; 13 files measured on 2026-11-12). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
   list load on first use.
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
@@ -115,7 +115,7 @@ Alpha ships it on, with no Preview label. With it off:
   `width` and `height` in CSS px, with physical units converted as a browser does (96 px
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
   look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
-  CSS px when there is no viewBox` (test depth, 2026-11-19).
+CSS px when there is no viewBox` (test depth, 2026-11-19).
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
@@ -160,8 +160,8 @@ Alpha ships it on, with no Preview label. With it off:
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
-- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
-  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
+  Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
   unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
   anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
@@ -233,9 +233,30 @@ Alpha ships it on, with no Preview label. With it off:
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
   to the artboard. Distribute horizontally and vertically show beside Align with two or
   more layers and act from three; with two they are disabled.
-- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
-  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
-  Ctrl/Cmd+1 shows it at 100 %.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel (and
+  a trackpad pinch, which arrives as Ctrl + wheel) zooms at the pointer, as in the design
+  editor.
+- <a id="zoom"></a>**Zoom** (owner request, 2026-11-20): the zoom runs from 10 % to 800 %.
+  - **Keys**, the shared `editorZoomKey` (`@gladoffice/ui/zoom-keys`, editors.md, Zoom
+    keys, loaded with the zoom group), wherever focus is in the editor or on nothing,
+    except in a field and a modal dialog, and read on the window's way down so no control
+    keeps them: Ctrl/Cmd+=
+    (or +) and Ctrl/Cmd+− zoom in and out by 125 %, Ctrl/Cmd+0 is Fit width & height,
+    Ctrl/Cmd+Alt+0 Fit width and Ctrl/Cmd+Alt+1 100 % (Ctrl/Cmd+1 too, as before). They
+    match the key codes too (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`, `Digit0`,
+    `Numpad0`, `Digit1`), so any layout works, and keep the browser from zooming the page.
+  - **The zoom group** at the canvas's bottom right, in place of the old −/percent/+/Fit
+    widget (no status bar): the shared `@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the
+    design editor: Zoom out, the slider (10 % at the left end, 100 % at the centre tick,
+    800 % at the right), Zoom in, the editable percentage (clamped to 10–800 %), **Fit
+    width** and **Fit width & height**, with the fits' keys in their tooltips. Below 640 px
+    the slider is hidden. The group (and with it the keys) loads after the editor's first
+    open, so the first open does not grow (quality.md, Budgets).
+  - **The fits** mean what they mean in the design editor: Fit width & height puts the
+    whole artboard inside the canvas (the fit margins as when it comes up), Fit width
+    fills the canvas's width with the artboard's width (a taller artboard then starts at
+    the top, where a fitted one would), both at most 200 %. The fit an artboard comes up
+    with, and after a mode change, stays as it was: the whole artboard, never above 100 %.
 - **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
   neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
 - **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
@@ -256,8 +277,12 @@ Alpha ships it on, with no Preview label. With it off:
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
-  picker only (the selection stays) and returns focus to its swatch.
-- **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
+  picker only (the selection stays) and returns focus to its swatch. Its square, hue and alpha
+  bars and hex field are the suite's picker core (@gladoffice/ui `HsvPicker` and `HexField`,
+  architecture.md, Colour picker core), loaded on the first opening, not with the editor;
+  the popover is placed again once they are in (`the colour controls load on the first
+opening`).
+- **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input
@@ -302,12 +327,19 @@ Alpha ships it on, with no Preview label. With it off:
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
-- **Shortcut labels:** menus and Help › Keyboard Shortcuts show the platform's modifier,
-  as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
-  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
-  Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
-  Ctrl/Cmd + drag moves without snapping).
+- **Shortcut labels:** menus and the Keyboard Shortcuts list show the system's keys through
+  the shared formatter (quality.md, Shortcut display): Ctrl+Shift+Z on Windows and Linux,
+  ⇧⌘Z on macOS, never "Ctrl/Cmd"; the dictionaries write them in Mac notation (`⇧⌘Z`,
+  `⌥-drag`). The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
+  Edit includes the move modifiers (Shift+drag constrains a move, Alt+drag duplicates,
+  Ctrl+drag, ⌘-drag on a Mac, moves without snapping). Ctrl+wheel (⌘-wheel) zooms the
+  canvas and the timeline.
   View shows Shift+A once, on the mode it would switch to.
+- **Keyboard Shortcuts list** (owner request, 2026-11-20): the shared button and list
+  (editors.md, Keyboard shortcuts button). The button is the zoom bar's first control, the
+  last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
+  is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
+the mode switch open what they name`.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
   last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
@@ -356,7 +388,8 @@ Alpha ships it on, with no Preview label. With it off:
   the file name only (no scale or background: the page is the artboard and its ground);
   its preview is the static SVG at the playhead. Its File size is the real PDF's: the tab
   writes the PDF once when it opens (Preparing… until then) and Download saves those bytes.
-  The notices are toasts above the open dialog, so they can be read and dismissed there.
+  The notices are one toast above the open dialog (the shared toast, one notice per line;
+  shell.md › One editor toast), so they can be read there.
   - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
@@ -813,7 +846,7 @@ format: [svg-asset-library.md](svg-asset-library.md).
   gallery frame, with the categories as its rail ([gallery-frame.md](gallery-frame.md), The
   SVG assets picker). Its module, the manifest and
   every thumbnail load only when a host opens the source, never in a first open (each
-  editor's first-open request budget, `tools/check-web-build.mjs`, is unchanged).
+  editor's first-open time budget, `tools/check-web-build.mjs`, is unchanged).
 - **Design, Slides, Website & App and Video** (`packages/artboard`): the Uploads panel
   (the panel every picture is inserted from) has an **SVG assets** button under the
   upload button; it opens the picker in the panel (the button again closes it).
@@ -826,8 +859,9 @@ format: [svg-asset-library.md](svg-asset-library.md).
   (`artworkStill`) in every still export, as Artwork in Design and Video says; nothing
   new is built for it. Edit in the SVG Vector editor works on it as on any SVG picture.
 - **The AI** (the artboard's agent surface, Design, Slides, Website & App and Video):
-  `svg_asset_search` (`query`; up to 20 hits: `id`, `name`, `tags`, `animated`,
-  `aspect`) and `svg_asset_insert` (`asset`; `id`, an image element whose picture it
+  `svg_asset_search` (`query`; up to 20 hits: `id`, `name`, `tags`, `style` (a library
+  asset's), `animated`, `aspect`; the set styles' assets first; its description gives the
+  owner's rule for people, svg-asset-library.md 4, The AI and the people sets) and `svg_asset_insert` (`asset`; `id`, an image element whose picture it
   becomes, cropped as `picture_replace` does; else a new picture element on the current
   page, centred, `width` px wide, default 40 % of the page) as one undo step. They are
   offered in every build, like the source.
@@ -861,10 +895,12 @@ pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset
   loads its template counts (idle, not in the first paint). With `FEATURE_SVG` off there is no SVG card.
 - **Acceptance:** (`apps/svg/src/samples.test.ts`) `assets load with names and tags in the
 reader's language`, `search finds every word in the names or tags, in the reader's
-language or English`, `every asset says whether it moves, as its file does`, `an asset file
+language or English`, `a search with words lists the set styles' assets first, each group in
+its own order`, `every asset says whether it moves, as its file does`, `an asset file
 is fetched with a name in the reader's language`; (`packages/artboard`)
   `an SVG asset is placed as a new svg picture with its own bytes`, `an SVG asset fills the
-selected placeholder`, `svg_asset_search finds assets by name and tag`,
+selected placeholder`, `svg_asset_search finds assets by name and tag`, `svg_asset_search puts the set styles' people
+first, names each hit's style and gives the rule for people`,
   `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
 an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
   `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`, `the svg
@@ -1030,7 +1066,7 @@ dotLottie as the app's headless export`.
   - **`convert` routes** (`packages/cli/src/exports/svg-routes.ts`, the CLI's
     headless export routes): `.svg` → `pdf`, `png`, `gif`, `mp4`, `webm`, `lottie` (dotLottie)
     and `zip` (the frame sequence as the dialog's ZIP); WebP and Lottie JSON stay `svg
-    export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
+export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
     code as `svg export` with its defaults (`--time` for a frame, `--fps`, and
     `--resolution` for the output height in px of a video or GIF, `page` the artboard's).
   - **MCP** (decision, agent Alpha pack 2026-11-18): no `svg_export` tool; the `convert`
@@ -1153,7 +1189,7 @@ edge`, `Ctrl suspends snapping and View › Snap turns it off`, `the guides go w
 ends`
 - Move modifiers (`hooks/CanvasInteraction.snap.svelte.test.ts`): `Shift constrains a move to its
 axis`, `Shift-dragging a shape that is already selected moves it along its axis`,
-`Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
+  `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
 drag copies nothing`
 - Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
 - Boolean operations (`store/boolean-actions.test.ts`): `union of two overlapping shapes is
@@ -1169,7 +1205,8 @@ Exclude for two shapes`
 - `the context menu stays inside the window`
 - `one layer aligns to the artboard`
 - `the wheel pans and Ctrl+wheel zooms`
-- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor`
+- `the zoom group reads −, slider, +, percentage, Fit width and Fit width & height`
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen or polygon point`
 - `the active drawing tool shows its hint`

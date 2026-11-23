@@ -157,7 +157,7 @@ test('the dock edits a Slides placeholder and undoes it', async ({ page }) => {
     text('Title set.'),
   ])
   await configureProvider(page)
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await openDock(page)
   await send(page, 'Title this deck "Quarterly review".')

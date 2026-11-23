@@ -28,7 +28,6 @@
   } from '@gladoffice/docs-core/editor/image-drop'
   import EditorSurface from './EditorSurface.svelte'
   import Pagination from './Pagination.svelte'
-  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
   import PasteOptions from './PasteOptions.svelte'
@@ -41,7 +40,10 @@
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import DocsDialogs from './DocsDialogs.svelte'
   import { docsPanels } from './docs-panels'
-  import type { LazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+  import { lazyToastHost, type LazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  // the shared toast, loaded with the first toast (shell.md, One editor toast)
+  const toastHost = lazyToastHost()
   let {
     host,
     lang,
@@ -152,6 +154,14 @@
     onSave={() => void vm.save(false)}
     onUndo={() => vm.editor?.chain().focus().undo().run()}
     onRedo={() => vm.editor?.chain().focus().redo().run()}
+    search={() =>
+      import('./command-search').then((m) =>
+        m.source({
+          root: () => root,
+          lang: () => lang,
+          documentCommands: () => vm.documentCommands,
+        }),
+      )}
   />{/snippet}
 <div
   bind:this={root}
@@ -160,9 +170,13 @@
   class={`app ${vm.readMode ? 'read-mode' : ''}${vm.revisionDisplay !== 'all' ? ` rev-display-${vm.revisionDisplay}` : ''}${vm.revisionDisplay === 'all' && vm.viewMode === 'print' ? ' rev-balloon' : ''}`}
 >
   <Pagination context={vm.paginationContext} />
-  <ToastHost copyErrorLabel={t('appCopyErrorDetails')} />{#if vm.docCss}<svelte:element
-      this={"style"}
-      data-doc-css="">{vm.docCss}</svelte:element
+  {#if toastHost.component}<toastHost.component
+      copyError={{
+        label: t('appCopyErrorDetails'),
+        can: canCopyEditorError,
+        copy: copyEditorError,
+      }}
+    />{/if}{#if vm.docCss}<svelte:element this={"style"} data-doc-css="">{vm.docCss}</svelte:element
     >{/if}{#if vm.liveLineFactor != null}<svelte:element this={"style"} data-doc-css=""
       >{`.doc-page { --doc-line-factor:${vm.liveLineFactor} }`}</svelte:element
     >{/if}{#if vm.doc && (vm.gridPitchPt ?? vm.mixedGridPitchPt) != null}<svelte:element
@@ -576,6 +590,7 @@
         onReadMode={setUiReadMode}
         onZoom={vm.setZoom}
         onZoomFit={vm.zoomFit}
+        onShortcuts={() => vm.setShowShortcuts(true)}
         {lang}
       />
     </div>

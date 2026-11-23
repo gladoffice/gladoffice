@@ -64,6 +64,12 @@
         "Il file è EPUB 3 con un `toc.ncx` EPUB 2, così anche i lettori meno recenti trovano l'indice. Contiene la voce `mimetype` per prima, la copertina, una pagina d'indice e un file per capitolo.",
         "Per Kindle, apri l'EPUB nell'app [E-book](apps/ebook) e salvalo come AZW3; i dispositivi Kindle non leggono un EPUB copiato via cavo."
       ]
+    },
+    {
+      "h2": "EPUB nella conversione in batch",
+      "paragraphs": [
+        "La conversione in batch crea lo stesso tipo di libro da più file Word, con una differenza: per il titolo del libro usa il testo del primo titolo nel documento e, se non ce ne sono, il nome del file. In Impostazioni › EPUB, deseleziona **Sommario** per limitare l’indice ai soli capitoli."
+      ]
     }
   ],
   "faq": [

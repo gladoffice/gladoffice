@@ -37,8 +37,8 @@
     {
       "h2": "MOV in GladOffice",
       "paragraphs": [
-        "Die [App Video](apps/video) öffnet MOV und spielt es mit dem eigenen Player Ihres Browsers. Ob es spielt, hängt vom Codec ab: Eine nicht dekodierbare MOV zeigt „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
-        "Wenn es spielt, können Sie es als MP4, WebM oder animiertes GIF speichern. Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne Neukodierung kopiert, wenn MP4 ihre Codecs aufnehmen kann, wie bei H.264, H.265 und AAC."
+        "Die [Video-App](apps/video) öffnet MOV mit dem Player Ihres Browsers. Die Wiedergabe hängt vom Codec ab. Kann der Browser das MOV nicht decodieren, erscheint „Dieses Video kann in diesem Browser nicht abgespielt werden“. Betrifft das Problem nur das Bild, etwa bei ProRes, wird der Ton abgespielt und die App weist auf das fehlende Bild hin.",
+        "Lässt es sich abspielen, können Sie es als MP4, WebM oder animiertes GIF speichern. Beim Speichern als MP4 ab Videoanfang werden H.264-Bild und AAC-Ton ohne Neucodierung kopiert. H.265- und ProRes-Bilder werden als H.264 neu codiert."
       ]
     }
   ],

@@ -15,33 +15,125 @@ From the start of the line to the end:
   system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
   picture (`og-image.png`) and the desktop icons come from the same kit;
 - the open tabs;
+- **Open** (a "+" icon button right after the tabs, owner decision 2026-11-20), only while
+  Home's heading is hidden (Settings › Home): title and accessible name "Open or drop a file
+  (Ctrl+O)" (`openOrDropFile` and the platform's shortcut, ⌘O on a Mac), it does what the
+  heading's Open button does: a click opens the file picker, a file dropped on it opens (the
+  window's drop overlay takes drops everywhere), and Ctrl+O (⌘O) opens the picker as before;
 - the connection state, shown only when offline;
 - the language menu;
 - the theme toggle;
 - the AI assistant toggle, shown only while a provider is configured and an editor tab
   is active (see Agent dock);
 - AI settings;
-- About GladOffice (an info icon), which opens the About dialog;
-- the GitHub link (https://github.com/gladoffice/gladoffice), in the bar from 640 px
-  wide (owner decision, 2026-11-01, amended 2026-11-05). Below 640 px it leaves the bar
-  for the menu that bar already has, never for a new control: on a bar with the site
-  links' menu (the static pages and the style site) it is that menu's last item, after
-  About and the theme switch, with the GitHub mark and its own label ("GladOffice on
-  GitHub", `github`); in the app it leaves the bar while a document tab is open and stays
-  one tap away in the About dialog, which links the source on GitHub (About below). The
-  app's Home with no document open keeps it in the bar. On touch screens
+- **Information** (an info icon; owner decision, 2026-11-20, replacing the About button
+  and its About dialog): shown everywhere in the app, on Home and inside the editors alike,
+  the same button in the same bar, and not on the static pages, the style site or the
+  Knowledge site. A menu button (title and accessible name
+  "Information", `info`) whose dropdown lists **Styles**, **Knowledge**, **Licenses**,
+  **Privacy** and **About**, in that order, each a link to that page in the interface
+  language, or in English where the page has none (the Home footer's labels and paths,
+  `apps/web/src/site-footer.ts`, `infoLinks`), opening in a new tab so open documents
+  stay. It opens on mouse hover, on a tap or click, and on keyboard focus or activation,
+  as the language menu does (`InfoMenu.svelte`, the shared `src/lib/hover-menu.ts`): `aria-haspopup="menu"` and
+  `aria-expanded` on the button, `role="menu"` with `menuitem` links, ArrowDown and
+  ArrowUp (Home and End) move between the items, Escape closes it and gives the focus
+  back to the button, a press outside closes it. Hover never flickers: the menu closes
+  250 ms after the pointer leaves the button and the menu, and a bridge over the gap
+  keeps it open while the pointer moves from the button to the menu. The static pages,
+  the style site and the Knowledge site have no Information button: their site links name
+  the same pages.
+- **Download & storage** (owner decision, 2026-11-20; named "Download & settings" until the
+  same day's Settings decision): an icon button with the shell's `install` icon (title and
+  accessible name "Download & storage", `downloadStorage`, also the title of the dialog it
+  opens), after Information and before Settings in the app and before the GitHub link
+  outside it, on every bar: Home, the static pages, the style site and
+  the Knowledge site. It is an `<a href>` to the Install dialog's address (Install ›
+  Address): in the app `#/install`, where an unmodified primary click opens the dialog in
+  place (`plainClick`, `openInstall`) and a modified click is the browser's; outside the
+  app the app's home with `#/install` (`/#/install` from the site root, `./#/install` or
+  `../#/install` beside a static page, `index.html#/install` as its `data-file-href`), so
+  it opens the app with the dialog over Home. In the desktop app it opens Updates &
+  storage, the dialog in Install's place (desktop.md); the mobile app, which has neither,
+  has no Download button.
+- **Settings** (owner decision, 2026-11-20): an icon button with a gear (Lucide `settings`),
+  title and accessible name "Settings" (`settings`), right after Download & storage, in the
+  app only (Home and the editors alike; the static pages, the style site and the Knowledge
+  site have none). It is an `<a href>` to `#/settings`, the Settings dialog's address, which
+  an unmodified click opens in place as AI settings does (Settings, below).
+- the GitHub link (https://github.com/gladoffice/gladoffice), with the GitHub mark and the
+  label "GladOffice on GitHub" (`github`).
+- **Narrow bar** (owner decision, 2026-11-20, replacing the GitHub link leaving the bar on
+  a phone of 2026-11-05 and the site links' menu taking the theme switch of 2026-11-03): at
+  650 px and narrower, where the bar itself narrows, every icon of the bar collapses into
+  one **Menu** button (the three-line icon; title and accessible name "Menu", `menu`) at
+  the bar's end: the language menu, the theme toggle, the AI assistant's toggle and AI
+  settings where the app shows them, Information, Download & storage, Settings (the app),
+  GitHub, and on the
+  static pages, the style site and the Knowledge site the site links' menu too. Wider, the
+  Menu is hidden and the bar is as above. The style site's search and a style page's
+  contents button are the page's own tools, not the bar's icons, and stay in the bar. It is
+  one component on every bar (`BarMenu.svelte`, rendered by `TopBar.svelte`, so the static
+  pages, the style site and the Knowledge site get it through the shared chrome) and one
+  script (`src/lib/bar-menu.ts`, on `src/lib/hover-menu.ts`), which the app runs and the
+  static pages' inline script carries.
+  - Its list is a row per control, each with the control's icon and label: on the pages
+    outside the app first the site links (Styles, Knowledge, Licenses, Privacy, About, Open
+    GladOffice; the current page marked) and a rule; then **Information** (the app),
+    **Language**, the theme switch ("Switch to dark theme" or "Switch to light theme", the
+    moon or the sun), **AI settings** and the AI assistant's toggle (the app, where its
+    buttons show), **Download & storage**, **Settings** (the app) and **GladOffice on
+    GitHub**.
+  - Information and Language open a **submenu**: Information its five pages (as the
+    Information menu), Language the language list (the page's own languages; on a static
+    page the script copies the language menu's links in, so the page's HTML does not repeat
+    them), the current language checked (`menuitemradio`). The theme switch, AI settings,
+    the assistant's toggle, Download & storage, Settings and GitHub act directly and close
+    the Menu.
+  - It opens like the Information menu: on mouse hover, on a tap or click, on keyboard focus
+    or activation; it closes 250 ms after the pointer leaves, on a press outside and on
+    Escape, the focus back on the Menu button. A submenu opens on hovering its row, on a tap
+    on it, on keyboard focus on it, or with Enter, Space or the arrow towards the text's end
+    (ArrowRight, ArrowLeft in right-to-left text), which also moves the focus to its first
+    item (the checked language); one submenu is open at a time. In a submenu ArrowDown,
+    ArrowUp, Home and End move, the arrow back (ArrowLeft, ArrowRight in right-to-left
+    text) and Escape close that submenu only and return the focus to its row.
+    `aria-haspopup="menu"` and `aria-expanded` on the Menu button and on each submenu's row,
+    `role="menu"` lists with `menuitem` rows.
+  - The list hangs from the bar's end, under the button; a submenu opens beside its row
+    towards the middle of the window, so it stays on the screen: to the left in
+    left-to-right text and to the right in right-to-left text, its arrow pointing there.
+    A hover bridge spans each gap. With a mouse (`pointer: fine`) a row is the app's menu row, the File menu's: its padding,
+    13 px type and the 4 px panel padding (`--menu-row-padding`, `--menu-row-font-size`,
+    `--menu-panel-padding` in `packages/ui/src/tokens.css`, which `file-menu.css` takes too);
+    on a touch screen it is a 44 px target with no padding beyond it (owner decision,
+    2026-11-20), in the submenus alike; a long submenu scrolls
+    inside the window.
+    Acceptance (`apps/web/tests/components/bar-menu.test.ts`): `at 650 px and narrower every
+icon of the bar gives way to the one Menu`, `the Menu lists every icon of the bar as a row
+with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
+    `arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
+Menu's rows are the File menu's rows; on a touch screen 44 px and no more`, `in right-to-left
+text ArrowLeft enters a submenu and ArrowRight leaves it`, `a long submenu scrolls inside the
+window, whatever row it hangs from`, `the keyboard enters the Language submenu on the checked
+language, not the first`, `a tap opens the Menu and a
+submenu, and a press outside closes them`, `a static page's Menu lists the site's pages
+first and no app rows`; (`apps/web/tests/site-pages.test.ts`) `a static page's Menu takes
+the language menu's links and opens its submenus like the app`; (`e2e/web/site-pages.spec.ts`)
+    `the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
+- **Touch and small widths.** On touch screens
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
   320 px up; no page scrolls sideways from 320 px (280 px best effort).
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
-  least one document tab is open, the logo shows its mark only (no wordmark) and the
-  GitHub link is out of the bar (above), so that at 320 and 390 px the tab strip has room
+  least one document tab is open, the logo shows its mark only (no wordmark), and the
+  bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
   for at least the active tab: its title truncated and its close button wholly in view
   and not covered. On touch screens the tab's close button is a 44 px target. CSS does
   this from the open tabs (`:has`); nothing measures the bar.
   Acceptance (`e2e/web/shell-phone-topbar.spec.ts`): `on a phone with a document open
 the active tab and its close button fit beside the bar's controls`, `the app's Home
-keeps the GitHub link and the wordmark on a phone until a document opens`.
+keeps the wordmark on a phone until a document opens, its icons in the Menu`.
 
 In right-to-left languages the order mirrors.
 
@@ -88,8 +180,9 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their six site links (About, Privacy, Licences,
-Styles, Knowledge, Open GladOffice) before the language
+Static pages omit AI settings and the Information menu and place their six site links
+(Styles, Knowledge, Licenses, Privacy, About, Open GladOffice: the Information menu's order,
+owner decision 2026-11-20) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -103,31 +196,13 @@ current link is in the text colour, and "Open GladOffice" (class `site-nav-open`
 in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
 plain link, so the plain links' weight rule (400, the current page 700) leaves it out; the name
 in it is the brand wordmark (Brand wordmark, below) in the pill's text colour (owner, 2026-11-12;
-`apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
-About dialog in place, without leaving the page (owner decision 2026-10-31): the build
-renders `AboutDialog.svelte` into each static page in the page language, with the
-build's version and links resolved from that page, and the page's own small script
-opens it on an unmodified primary click (`plainClick`). The dialog closes on Escape,
-its close button and a click outside it, as in the app (owner decision, 2026-11-09;
-`a click outside the About dialog closes it, in the app and on a static page`); the app's install and offline-files entries
-belong to the app and are left out. The icon stays an `<a href>` to `#/about`, so a
-modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
-app, where Home activates and opens the dialog on initial load or hash navigation.
+`apps/web/src/topbar.css`; knowledge-site.md, Header look). Their Download & storage
+button is a plain link into the app (Header above); there is no About dialog any more (owner
+decision, 2026-11-20): the About page is one of the site links.
 Ordinary app actions stay unchanged.
-On a phone (650 px and narrower, where the bar itself narrows) a bar with the site links'
-menu (the static pages and the style site) hides its About icon and theme toggle and shows
-them at the end of that menu instead, after a rule, as icon and text items (owner
-decision, 2026-11-03): **About GladOffice** with its info icon, which opens the same About
-dialog (an `<a href>` to `#/about`, as the icon), and the theme item, a button with the moon
-and "Switch to dark theme" in the light theme or the sun and "Switch to light theme" in the
-dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS shows the one
-that fits, so it never flashes), which switches the theme as the toggle does. The menu stays
-open behind the dialog and after a switch; its arrow keys reach these items too. Below
-640 px the GitHub link follows them as the menu's last item, the GitHub mark and "GladOffice
-on GitHub", opening in a new tab like the bar's link (Header above). Items are
-at least 44 px tall. Wider, the items are hidden and the bar keeps its controls. The app's
-own Home passes no site links, so its bar has no such menu and keeps every control at
-every width.
+At 650 px and narrower the site links' menu, like every icon of the bar, is in the Menu
+(Header, Narrow bar). The app's own Home passes no site links, so its bar has no site links'
+menu.
 Two optional props serve the style site (styles-site.md, Top bar; owner decision
 2026-10-31): `section`, which turns the logo into one link to the style site's home drawn
 as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner decision
@@ -135,13 +210,22 @@ as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner deci
 third, `tools`, places a page's own buttons between the site links' menu and the language
 menu (a style page's contents button, styles-site.md, Style page, Contents; owner decision
 2026-11-03). Home and the static pages pass none and render as before.
-Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
+Acceptance (`apps/web/tests/components/info-menu.test.ts`): `the Information menu lists
+Styles, Knowledge, Licenses, Privacy and About in the interface language`, `the Information
+menu opens on hover and stays open while the pointer crosses to it`, `the Information menu
+is a menu button: arrow keys move, Escape closes and returns the focus`, `a tap opens and
+closes the Information menu`; (`apps/web/tests/components/top-bar.test.ts`) `the Download
+button links the Install address and opens it in place on a plain click`, `the static top bar
+has the Download link and no Information menu`; (`apps/web/tests/site-pages.test.ts`)
+`static pages put current-page navigation before the language button without an AI control`
+(the order). Acceptance
+(`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI or
+Information, and Download opens Install in the app`, `the Information menu opens on hover,
+by keyboard and by tap and links the pages in the interface language`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
 `static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`,
 `the shared top bar fits desktop and phone widths in both themes and text directions`,
-`on a phone About and the theme switch are in the site links' menu`,
-`the GitHub link is in the top bar from 640 px and in the site links' menu below, with
-touch-size targets on phones`.
+`the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
 
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`
@@ -149,7 +233,7 @@ and `rel="noopener noreferrer"`. Same-origin links, `mailto:` links and links
 in user documents, templates and exports keep their own navigation.
 Acceptance: `app UI sources and translated HTML strings keep external anchors safe`
 (`apps/web/tests/external-links.test.ts`), `rendered app links stay safe across
-Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
+Home, the Information menu, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
 
 - **Brand colours** (the logo kit, tokens in `packages/ui/src/tokens.css` and the
   shell's `styles.css`). One brand blue, `#3276CD`, is the shell's accent (selected
@@ -182,7 +266,7 @@ class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/w
   Knowledge site; the About page's title and lead line (site-pages.md, Content); the
   Knowledge site's intro line (knowledge-site.md, The GladOffice intro). Not used where the
   logo lockup already shows the wordmark (header, footer, share pictures), in the app's own
-  interface (Home, the About dialog: the app's bundle stays as it is), or where the name is
+  interface (Home, the Install dialog: the app's bundle stays as it is), or where the name is
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
 in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
 static pages and the sites use the brand wordmark in the listed places`
@@ -453,7 +537,16 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     the `rename` message, with the name's stem: Design, Website & App and Slides name the
     document with it, which a website's exported `<title>` uses), and the next save uses
     it with the format's extension (`fileNameFor`). An editor's own title reports
-    (`onTitle`) no longer rename a tab the user named. The name is kept with the session.
+    (`onTitle`) no longer rename a tab the user named. A new document keeps its
+    "Untitled …" against its editor's reports until the editor reports a real name
+    (`onTitle(title, true)`, the `title` message's `named`): an untitled design, deck,
+    website or video that takes a template in place, from a Templates panel tile or from
+    the template library the panel opens, takes the template's name, as a template opened
+    from Home does. Tests: `an untitled tab takes a real name its editor reports and keeps
+its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `an untitled design that
+takes a template in place reports its name as a real one` (`packages/artboard/src/mount.test.ts`),
+    `a template chosen for an empty design applies in place` (E2E, `e2e/web/libraries.spec.ts`).
+    The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file the browser holds a handle to is renamed in place with
       `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
@@ -577,8 +670,9 @@ the style site through `siteChrome`, like its top bar).
   site's home (`/`; the main site's home has no per-language address), named by the shell's
   `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
   language, `/styles/<lang>/`), **Knowledge** (the Knowledge site's hub in the page language,
-  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **About**, **Privacy**, **Licenses** (the short label of the
-  top bar, the page itself keeps its title Licences & credits) and last **GitHub**
+  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **Licenses** (the short label of the
+  top bar, the page itself keeps its title Licences & credits), **Privacy**, **About** (the top
+  bar's and the Information menu's order, owner decision 2026-11-20) and last **GitHub**
   (`https://github.com/gladoffice/gladoffice`, never translated).
 - **Labels** are the top bar's: the static pages' `navStyles`, `navKnowledge`, `navAbout`,
   `navPrivacy` and `navLicenses` in the page language; in the app the shell's `footerStyles`,
@@ -602,7 +696,7 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- Acceptance: `the site footer lists the logo, Styles, Knowledge, About, Privacy, Licenses
+- Acceptance: `the site footer lists the logo, Styles, Knowledge, Licenses, Privacy, About
 and GitHub in that order` (`apps/web/tests/site-footer.test.ts`),
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
@@ -676,12 +770,14 @@ desktop windows`, `the stylesheet tightens Home's section spacing a little on sh
 windows` (`apps/web/tests/home-compact-cards.test.ts`), `Templates show
 without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
-  - The slogan as the page heading: "Free office suite in your browser, no account,
-    no tracking" (owner decision, 2026-11-09)
-  - Note: "Open-source, purely static & local. Optional AI with your own API key, or
+  - The slogan as the page heading: "One free office to rule them all. No account, no
+    tracking" (owner decision, 2026-11-20; was "Free office suite in your browser, no
+    account, no tracking", 2026-11-09). Translations adapt the allusion rather than
+    translating it word for word
+  - Note: "Open-source office suite, browser & desktop, purely static & local. Optional AI with your own API key, or
     Claude / Codex / other AI subscription through MCP"
   - Neither the heading nor the note ends with a full stop, in any language (owner,
-    2026-10-26)
+    2026-10-26); nor do the page title and the meta description (owner, 2026-11-20)
   - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
     Hover or keyboard focus folds the front flap fully shut in 120 ms, then opens it
     slowly over 520 ms with ease-out back to its resting, tilted-open shape (owner,
@@ -690,27 +786,43 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
     background colour transitions over 180 ms. Reduced motion keeps the colour
     transition without icon movement. Acceptance (`e2e/web/home-layout.spec.ts`):
     `Home Open quickly closes its folder then slowly opens once on hover and focus without motion when reduced`.
-- **Links to routes** (owner decision, 2026-10-29). A control that goes to a route is an
-  `<a href>` to that route, so a middle-click, Ctrl-click or ⌘-click opens it in a new tab
-  and the address can be copied. A plain primary click keeps the in-app behaviour (the
-  preview over the gallery, the gallery dialog, a new document): only an unmodified
-  primary click is intercepted (`plainClick`, `packages/ui/src/plain-click.ts`). Actions
-  that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
-  the controls they replace, with a hover state and `cursor: pointer`. On Home and the
-  templates side these are links: each create card (to its New link, `#/new/<type>`), the
-  template count on Presentation, Design, Website & App and Video (to the gallery on its
-  category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
-  dialog; svg-editor.md, SVG assets), the Image card's image count (to `#/new/image?library`,
-  the Image editor with the image library browser open; image-editor.md, Image library), the category chips and See all (to the gallery's addresses), every template
-  card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
-  author and tags (Links, below). Acceptance: `a plain primary click is the only click an
-app link handles` (`packages/ui/tests/plain-click.test.ts`), `each Home card has a new
+- **Links to routes** (owner decision, 2026-10-29; clicks amended 2026-11-20). A control that
+  goes to a route is an `<a href>` to that route, so the address can be copied and a modified
+  click can still reach the browser. A plain primary click keeps the in-app behaviour (the
+  preview over the gallery, the gallery dialog, a new document) (`plainClick`,
+  `packages/ui/src/plain-click.ts`). The other clicks follow the **middle click** setting
+  (Settings › Links; owner decision, 2026-11-20):
+  - **By default** (and always in the desktop app) a middle click, and a Ctrl or ⌘ click, on
+    a control that creates or opens a document (each Home create card, `#/new/<type>`; a
+    template's Use this template; a recent file; marked `data-opens-document`) opens it in a
+    new GladOffice tab, as a plain click does; a middle click on any other in-app link acts
+    as a plain primary click. Shift and Alt clicks, and a Ctrl or ⌘ click on other links,
+    stay the browser's. Links to other sites (`target="_blank"`) and links that open a page
+    of ours in a new tab are not in-app links and keep the browser's behaviour. One listener
+    on the document (`inAppClicks`, in the shell and in each editor's frame, loaded after
+    the first paint in a lazy chunk of its own, so it is in no first open) turns such a
+    click into a plain one on the same control, so every control keeps one handler.
+  - **With "Open links in a new browser tab on middle click" on** (web only), a middle,
+    Ctrl or ⌘ click is the browser's again: a new browser tab (the rule of 2026-10-29).
+    Actions that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
+    the controls they replace, with a hover state and `cursor: pointer`. On Home and the
+    templates side these are links: each create card (to its New link, `#/new/<type>`), the
+    template count on Presentation, Design, Website & App and Video (to the gallery on its
+    category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
+    dialog; svg-editor.md, SVG assets), the Image card's image count (to `#/new/image?library`,
+    the Image editor with the image library browser open; image-editor.md, Image library), the category chips and See all (to the gallery's addresses), every template
+    card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
+    author and tags (Links, below). Acceptance: `a plain primary click is the only click an
+app link handles`, `by default a middle click on an in-app link acts as a plain click and
+a middle, Ctrl or ⌘ click on a document control opens it in the app`, `with the browser
+setting every modified click is the browser's`, `links to other sites and new-tab links
+keep the browser's behaviour` (`packages/ui/tests/plain-click.test.ts`), `each Home card has a new
 link` (`apps/web/tests/new-links.test.ts`), `Home create cards and template counts are
 links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home category
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
+  Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
   Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
@@ -888,7 +1000,10 @@ editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
     length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
     a few KiB without any signal code), read when Home loads its counts (idle, not in the
-    first paint; until then the card has no count link, as the SVG Vector card). Acceptance:
+    first paint). The SVG Vector and Audio count links, like the others, are there from the
+    first paint and show the library's name ("SVG assets", `svgAssets`; "Sound effects
+    library", `librarySounds`) until the count loads, so the card does not jump (owner,
+    2026-11-21; the tests below and `the svg card counts assets`). Acceptance:
     `the audio card counts the sound effects and links to them`
     (`apps/web/tests/components/home.test.ts`), `Home's sound effects count opens the Audio
 editor with the sound effects list` (`e2e/web/audio.spec.ts`).
@@ -995,6 +1110,35 @@ only`, `reduced motion keeps mobile app cards on page 1`
 the gallery`, `website cards stay 16:10 and scroll through the page on hover`,
     `reduced motion keeps website cards still`, `mobile app cards cycle through their
 screens on hover`, `reduced motion keeps mobile app cards on page 1`.
+  - **Video cards** (owner decision, 2026-11-20). A card of a template that opens as a video
+    (Landscape Video, Mobile Video and Story) shows the film's **poster**, a real frame at its
+    signature moment, instead of a live render of scene 1, on Home and in the gallery. The
+    poster and a 3-second muted looping **clip** that starts at exactly that frame are data
+    files beside the template files (architecture.md, Templates, Motion previews), reached
+    through the host's template library (`TemplateLibrary.motion`, which answers only for the
+    video categories). The poster is a lazy `<img loading="lazy" decoding="async">`, drawn once
+    the card is near the screen like a live render; it fills the box like the render does
+    (cover, top), so the card keeps its shape. A poster that fails to load (not produced yet)
+    gives way to the live render exactly as before. Mouse hover (pointer type `mouse`) or
+    keyboard focus (not a press) plays the clip: only then the card creates a
+    `<video muted loop playsinline autoplay preload="auto">` over the poster (nothing is
+    requested before), which fades in once it is actually playing, so the film starts from
+    the poster's frame. Pointer leave or blur pauses it and fades it out, then drops it (it
+    stops downloading), and the poster shows again. A clip that fails to load keeps the
+    poster, without a message. Touch: no hover play and no autoplay; a tap previews as
+    before. Reduced motion (`prefers-reduced-motion: reduce`, or the Motion setting at
+    Reduced or No motion, motion.md 1.5) never plays a clip. Nothing joins Home's or the
+    gallery's first open but the card's few lines. Acceptance: `a video card shows its poster
+instead of a live render`, `a poster that fails to load falls back to the live render`,
+    `hover plays the clip over the poster, and nothing is requested before`, `leaving
+stops the clip and shows the poster again`, `keyboard focus plays the clip and a press
+does not`, `a clip that fails to load keeps the poster`, `reduced motion never plays a clip,
+from the system or the Motion setting`, `a touch never plays a clip`, `other cards ask for
+no motion preview` (`packages/artboard/src/gallery/TemplateCard.test.ts`); end to end
+    (Chromium, `e2e/web/template-motion.spec.ts`, the poster and clip served by the test):
+    `hovering a video card plays its clip over the poster`, `leaving a video card stops the
+clip and shows the poster`, `reduced motion keeps video cards on their poster`, `Home's
+Video chip opens the video templates`.
   - Home and shell navigation links use inline SVG arrows with the other icons' round
     strokes, hidden from screen readers and mirrored in RTL; no text arrow is appended
     to their labels (owner, 2026-10-26). Acceptance: `Home See all uses a decorative SVG
@@ -1147,7 +1291,20 @@ sizes, Any style and Clear bring every template back`.
     app, Flyer, Resume, Invitation, Infographic, Poster, Business card, Social story,
     Certificate, Social post), in that order: presentation, website and mobile app first (owner
     decision, 2026-10-22); poster after infographic and social post last (owner decision,
-    2026-10-31). The card changes once a day: each
+    2026-10-31). Right after the Mobile app card comes one fixed vertical video example (owner
+    decision, 2026-11-20), the same every day and in every language: the template
+    `SHELF_VIDEO` in `packages/templates/scripts/shelf-core.mjs` (one constant), a 9:16
+    Mobile Video whose catalogue entry is in `src/shelf.json`; it is a video card (Video cards,
+    above). The chips gain one entry after Mobile App: **Video**, the gallery's Video group
+    (Landscape Video, Mobile Video, Story; Category groups, below), named like its Home card
+    and linking to `#/templates?category=videos`. The video card and the Video chip show only
+    with Video on (Feature switches). Acceptance: `the Home strip shows the fixed video example
+right after the mobile app card`, `the video example is a Home shelf candidate in every
+language` (`packages/templates/src/shelf-core.test.ts`), `Home's Video chip follows Mobile
+App and opens the video group` (`apps/web/tests/components/template-shelf.test.ts`), `the Video chip comes right after
+Mobile App, and only with Video on` (`apps/web/tests/template-counts.test.ts`), `a chip
+of a category group is named like the group` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
+    The other cards change once a day: each
     category and interface language has a rotation of up to 15 templates, its pool,
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
@@ -1355,6 +1512,11 @@ and shows names, never ids, while the use names load`, `a template without uses,
 that fail to load, shows no Uses row`, `the preview has no Photos to add fact`; browser
       (`e2e/web/shell.spec.ts`): `the preview's Uses row links to the gallery filtered by
 that use`.
+    - **Preview page strip fits** (owner report, 2026-11-21). A template with many pages
+      (a video's scenes) shows every page in the strip under the stage; the strip scrolls
+      inside the stage, and the stage never widens the dialog or pushes the facts past
+      it. The page count is not capped. Browser (`e2e/web/shell.spec.ts`): `a preview with
+many pages keeps its facts inside the dialog`.
     - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
       size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
       to the gallery filtered by that value: the exact size, the model, the tag (the tag
@@ -1605,8 +1767,8 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
-  the site footer (Site footer, above): the logo, Styles, Knowledge, About, Privacy,
-  Licenses and GitHub. Each page opens in the interface language, or in English when the site has none
+  the site footer (Site footer, above): the logo, Styles, Knowledge, Licenses, Privacy,
+  About and GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`). Home scrolls once, in its panel: the
@@ -2384,8 +2546,12 @@ an error). Plain status messages leave after 7 s; errors, notices with actions (
 or more buttons) and notices that name what an import left out stay until dismissed: the
 user must not miss them, and a slow opening could outlast the timer. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
-is shown as written. Tests: `a notice that stays follows a language switch; an editor
-note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`.
+is shown as written. Two offers of the same thing are one notice: a notice raised with a key is
+not shown while one with that key is (the service worker's "Update ready · Reload" and the
+stale-chunk "Reload to continue" both offer the new release, key `new-release`; whichever
+comes first stays). Tests: `a notice that stays follows a language switch; an editor
+note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`,
+`a notice with a key is not shown again while one with that key is`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
@@ -2402,10 +2568,34 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
-- **Editor toasts wrap.** The editors' shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`,
-  Docs and Sheets) wraps a long message onto more lines instead of cutting it off, and
-  stays inside the window with 16 px to spare on each side (a 390 px phone included).
-  Test: `a long toast wraps and stays inside the window`
+- **One editor toast** (owner, 2026-11-20). Every editor shows its toasts through the one
+  shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`, sent with `showToast` from
+  `@gladoffice/ui/toast-bus`): Docs, Sheets, PDF, SVG Vector and the artboard editors
+  (Design, Slides, Website and App, Video). No editor keeps a toast of its own. An editor
+  frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
+  outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
+  (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
+  toast waits for it and shows, also one sent before the editor mounted (a template's pictures
+  that did not download are reported while it opens). It is a
+  pill at the top centre of the editor's frame; one toast shows at a time and a new one
+  replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
+  error toast is announced at once (role `alert`), the others politely (role `status`).
+  It is a manual popover, so it shows over an open modal dialog. Notices raised together
+  (the warnings of one import, the alerts of one form script) are one toast, one notice
+  per line. A toast may carry one action button (the artboard's Undo): the toast then
+  takes the pointer, the button runs the action and closes the toast. A success toast
+  shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
+  and one with an action for 5 s; a caller may ask for longer (the artboard's missing
+  pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
+the others are a status`, `a toast shows in the top layer`, `a toast's action button runs
+its action and closes the toast`, `notices raised together are one toast, one per line`
+  (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`
+  (`apps/pdf/tests/app/shared-toast.test.ts`), `SVG toasts go through the shared toast`
+  (`apps/svg/src/components/shared-toast.test.ts`), `artboard toasts go through the
+shared toast` (`packages/artboard/src/components/overlays.test.ts`).
+- **Editor toasts wrap.** The shared toast wraps a long message onto more lines instead
+  of cutting it off, and stays inside the window with 16 px to spare on each side (a
+  390 px phone included). Test: `a long toast wraps and stays inside the window`
   (`packages/ui/tests/toast-host.test.ts`).
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
@@ -2415,29 +2605,142 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
 
-## About
+## Settings
+
+The app's own preferences in one dialog (owner decision, 2026-11-20). The top bar's Settings
+button (Header) and its row in the narrow bar's Menu open it; its address is `#/settings`,
+which opens it over what is in front, as `#/ai-settings` does AI settings
+(`followDialogRoute`). It is a shell dialog with the Install dialog's frame and look
+(`shell-dialog gladoffice-dialog`, the title bar with its close button, the content in
+`.shell-dialog-body`), titled **Settings**; its code and its strings load only when first
+opened (`SettingsDialog.svelte`; the strings in `apps/web/src/settings/locales/`, English
+with it, other languages fetched when needed). Each choice is stored as soon as it changes,
+one localStorage key each, as `gladoffice-theme` is, holding only a choice that differs from
+the default (`apps/web/src/settings/store.ts`, loaded with the dialog; Home and the top bar
+read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without storage the defaults apply and
+a change lasts for the visit. A change applies at once, without a reload. Theme and language
+keep their own controls in the top bar.
+
+- **Motion** (owner decision, 2026-11-20): **Follow the system** (the default, nothing
+  stored), **Full motion**, **Reduced motion** or **No motion**: radio buttons for the
+  player's levels (`gladoffice-motion` = `full`, `reduced` or `off`; motion/principles.md,
+  1.5 Reduced motion). By default the system's `prefers-reduced-motion` decides; a choice
+  overrides it. The player reads it each time it plays (`motionLevel()`), so it applies at
+  once.
+- **Links** (web only; the desktop app has no such section): **Open links in a new browser
+  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
+  when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
+  routes); on, they are the browser's.
+- **Home**:
+  - **Show the Home heading**, a checkbox, on by default (`gladoffice-home-heading` =
+    `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
+    button, `.home-heading`), and the top bar shows the **Open** "+" button after the tabs
+    (Header) in its place.
+  - **Show descriptions on Home cards**, a checkbox, on by default
+    (`gladoffice-home-descriptions` = `hidden` when off). Off hides each create card's
+    description (`.card-description`) at every height.
+  - **Restore default Home layout**, a button: every hidden card, section and the install
+    hint come back and the cards and sections return to their default order (the layout of
+    a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
+    with **Undo**, which brings back the layout it replaced.
+- **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
+  on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
+  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
+  you author: the PDF editor's annotations and the Design and Slides comments, which each
+  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
+  read the name moves over: the comment author's name if it is set (the stores keep no
+  time, so the comment author wins when both differ), else the PDF annotation author's; it
+  is then written under the new key, and the old keys are no longer written. The Comments
+  panel's name box edits the same name, and an open editor follows a change made elsewhere
+  (the `storage` event). Names already in documents and exported files stay as they were.
+
+- **Back up** (owner decision, 2026-11-20): **Export settings** and **Import settings…**,
+  everything in the code loaded with the dialog (`apps/web/src/settings/transfer.ts`, the
+  key list in `transfer-keys.ts`).
+  - **The file.** `gladoffice-settings-<YYYY-MM-DD>.json`, saved like an exported document
+    (`platform.files.export`): `{ "gladoffice-settings": 1, "exported": <ISO time>,
+"version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
+"stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
+    **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
+    name, Motion), **home** (the Home layout: card and section order and what is hidden, and
+    the recent files' sort), **appearance** (theme and interface language), **ocr** (the
+    text recognition language), **editors** (every editor's own preferences: Docs, Sheets,
+    PDF, Design and Slides, Video, SVG, Music, Ebook; the 3D timeline's height lasts a tab
+    only and is not kept), **ai** (the assistant's instructions and review choice and its
+    panel preferences), **offline** (full or light, and which editor opens a format two
+    editors open), **updates** (the desktop app's update setting, in the desktop app). The
+    exported and the never-exported keys are one list (`transfer-keys.ts`); a key the app
+    stores and neither list names fails a test.
+  - **Never exported**, whatever a file says: AI provider keys and endpoints
+    (`gladoffice.ai.configuration.v1`, the keychain entry), the grants the app was given
+    (connected hosts, the page bridge), signatures and trusted certificates, reading
+    positions, recent-use lists, caches, the session and thumbnails. A line under the button
+    says "AI provider keys are never exported."
+  - **Also back up documents stored in this browser**, a checkbox, off by default (the web
+    app only): the export becomes a zip, `gladoffice-backup-<YYYY-MM-DD>.zip`, with
+    `settings.json` and the documents of the browser's storage, each as its bytes and a
+    small JSON of its metadata: the recent files' copies (`documents/files/`) and the
+    recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
+    Its estimated size shows beside the checkbox. The zip is written with fflate, which the
+    repository already uses.
+  - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
+    with `settings.json`, another version, a wrong shape) is refused with "This is not a
+    GladOffice settings file." and nothing changes. Otherwise the dialog lists what the file
+    holds, by category, each with a checkbox, all checked, the documents counted, and warns
+    "This replaces your current settings for the checked categories."; **Import** applies
+    them: in each checked category the current keys go and the file's come in, only keys
+    of that category's list (anything else in the file is dropped, a key never exported
+    included). Theme, language, Home, your name and Motion apply at once; an editor's
+    preferences when it next opens. Documents are added to the recent files and to the
+    recovery copies (offered when GladOffice next opens); a document whose id is already
+    stored is kept beside it, the new one under a new id with " (restored)" after its name.
+    Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
+exported or excluded`, `settings export and import round trip by category`, `keys never
+exported are neither written nor read back`, `invalid files are refused with nothing
+changed`, `a backup zip carries settings and documents and restores them beside existing
+ones`; (`apps/web/tests/components/settings-backup.test.ts`) `exporting shows the size and
+importing lists the categories with the warning`; (`e2e/web/settings.spec.ts`) `settings
+export and import round trip in the browser`.
+
+Acceptance (`apps/web/tests/components/settings.test.ts`): `each setting defaults to the owner's
+choice and stores only a change`, `settings survive blocked storage for the visit`;
+(`packages/ui/tests/user-name.test.ts`) `the name moves over from the comment author, else
+the PDF author, and the old keys are no longer written`, `a name changed in another
+document reaches this one`; (`packages/artboard/src/components/panels/CommentsPanel-name.test.ts`)
+`the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
+`the app's Motion setting overrides the system's and is read on each play`;
+(`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
+Home and applies each change at once`, `the desktop app has no Links section`, `Your name and Motion are stored at
+once and Follow the system stores nothing`, `Restore
+default Home layout resets the layout and Undo brings it back`;
+(`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card
+descriptions applies at once`, `hiding card descriptions hides them on every card`, `a
+restored layout reaches Home at once`; (`apps/web/tests/components/header-open.test.ts`)
+`hiding the Home heading shows the top bar's Open button, which opens the file picker`; (`apps/web/tests/components/top-bar.test.ts`) `the Settings button links its
+address after Download & storage and opens in place on a plain click`;
+(`apps/web/tests/components/dialog-routes.test.ts`) `#/settings opens Settings`;
+(`e2e/web/settings.spec.ts`) `Settings opens from the top bar and the Menu and its choices
+apply at once and survive a reload`, `a middle click on a Home card opens a new document
+in the app unless the browser setting is on`.
+
+## Version
 
 The build carries its version: the root `package.json` version and, when the build
 ran in a git checkout, the short commit (`import.meta.env.GLADOFFICE_VERSION`, set in
-`apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the **About
-GladOffice** dialog, opened from the command palette or the header's info button, which
-also links to the About and Privacy pages in the interface language ([site-pages.md](site-pages.md)),
-the licences shipped with the site (`licenses/`) and the source on GitHub. It names
-GladOffice only; attribution stays in NOTICE. A prerelease version also shows its release
-name, "Alpha" or "Beta", as a small badge after the version, never translated
-([architecture.md](architecture.md) → Releases and version numbers). Acceptance:
-`the About dialog names the release from the prerelease tag`
-(`apps/web/tests/release-name.test.ts`), `About GladOffice shows the version`
-(`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
-language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
-
-**Offline files.** When the converter, OCR or Remove Background caches hold anything
-(architecture.md, Heavy files on use), the About dialog shows "Offline files for older
-formats, text recognition and background removal: {size}" and a **Remove** button that
-deletes the three caches
-(`apps/web/src/lib/offline-files.ts`); the size is what the cached responses hold.
-GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter, OCR and cutout caches`
-(`apps/web/tests/offline-files.test.ts`).
+`apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the title of
+the **Download & storage** dialog (Install), after its name: "Version 1.0.0-alpha.1 (8c36c41c7c)"
+(`versionLabel`, the version a left-to-right isolate), in the muted text colour (owner
+decision, 2026-11-20). A prerelease version also shows its release name, "Alpha" or
+"Beta", as a small badge after the version, never translated
+([architecture.md](architecture.md) → Releases and version numbers). The dialog's
+accessible name is its name alone, "Download & storage" (owner decision 2026-11-20; it was
+"Install GladOffice"). The About dialog that showed it before is
+gone (Header, Information): its pages are the Information menu's, the licence files and
+the source are linked from the Licences & credits page, and its offline-files line is part
+of Install › Storage. Acceptance: `the Install dialog title names the release from the
+prerelease tag` (`apps/web/tests/release-name.test.ts`), `the Install dialog's title shows
+the version after its name` (`apps/web/tests/components/install-title.test.ts`), `the
+Install dialog shows the version` (`e2e/web/shell-basics.spec.ts`).
 
 ## Install
 
@@ -2446,29 +2749,31 @@ manifest, docs/spec/architecture.md) in two sizes. The shell shows the choice in
 dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces the
 "Install app" guide of 2026-10-25).
 
-- **Entries.** **Install** in the About dialog, **Install GladOffice** in the command
-  palette, and a one-time hint on Home (a quiet line above the footer, never a modal).
-  All three open the **Install GladOffice** dialog, a shell dialog whose code loads only
+- **Entries.** The top bar's **Download & storage** button (Header), **Install
+  GladOffice** in the command palette, and a one-time hint on Home (a quiet line above the
+  footer, never a modal). All three open the Install dialog, titled **Download & storage**
+  (`downloadStorage`, the button's name), a shell dialog whose code loads only
   when first opened. Inside the desktop or mobile app (`platform.app`) none of them
-  exists; the desktop app's About and palette offer **Updates and storage** there
+  exists; the desktop app's Download button and palette offer
+  **Updates & storage** there
   ([desktop.md](desktop.md#updates-and-storage)). Where GladOffice already runs installed (`display-mode: standalone`,
   `window-controls-overlay`, `minimal-ui` or `fullscreen`, or `navigator.standalone` on
-  iOS), the hint is gone and the About and palette entries read **Offline use** and open
+  iOS), the hint is gone and the palette entry reads **Offline use**; it and the Download
+  button open
   the same dialog in its installed state. Installing (`appinstalled`) switches them at
   once.
 - **Address** (owner decision, 2026-11-16). The dialog has a fixed, linkable hash route,
   `#/install` (`INSTALL_ROUTE`, `apps/web/src/install.ts`), so other pages can link to it
   (the Knowledge site's "Works offline" card links to `/#/install`). Opening that address
   (a cold load, an edited address, Back or Forward) shows the dialog over Home; closing it
-  leaves Home's address. Every entry that opens the dialog sets the address too: About's
-  **Install** (or **Offline use**, or the desktop app's **Updates and storage**) and the
-  hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
+  leaves Home's address. Every entry that opens the dialog sets the address too: the
+  Download button and the hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
   primary click in place (`plainClick`, Links to routes), over whatever is in front, with a
   history entry of their own, so Back or closing returns to the address it was opened over;
   a modified click opens the address in a new tab. The palette's entry and the hidden-items
   dropdown's Open do the same through `openInstall`. Any other address closes the dialog.
   The music library's address works the same way (`apps/web/src/lib/hash-overlay.ts`).
-  In the desktop app the address opens Updates and storage, the dialog in its place.
+  In the desktop app the address opens Updates & storage, the dialog in its place.
 - **The hint** has a close button; closing it puts it in Home's hidden-items dropdown
   and stores the choice with the Home layout. Restore returns the hint; Open shows the
   dialog. It never shows where the browser cannot install (desktop Firefox outside
@@ -2532,7 +2837,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   exactly as a first use would store them. A file fetched while no worker controlled the
   page is fetched again once one does (Offline after the first visit). The download shows
   a progress bar (the share of the plan's bytes held) and **Cancel**; Cancel stops it and
-  turns the choice back to light (files already kept stay, About's Remove deletes them).
+  turns the choice back to light (files already kept stay, Storage's Clear offline
+  downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
   closed window, a lost connection or a new release continues where it stopped.
 - **The choice** is stored in `localStorage['gladoffice-offline-mode']` (`full` or
@@ -2554,21 +2860,35 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   dialog then asks the same question. Not now keeps the choice: the download waits for a
   start on an unmetered connection or a later Download. A confirmed download goes on
   when the connection turns metered; an unconfirmed one stops (`needsMeteredConfirm`).
-- **Storage** (owner decision, 2026-11-10). Under the table, installed or not, a
-  **Storage** section (`apps/web/src/lib/offline-files.ts`):
+- **Storage** (owner decision, 2026-11-10; amended 2026-11-20). Under the table, installed or
+  not, a **Storage** section (`apps/web/src/lib/offline-files.ts`):
   - "Used about {size}": `navigator.storage.estimate().usage`, rounded like the install
-    sizes; left out where the browser gives no estimate.
+    sizes; left out where the browser gives no estimate. Under it, where the Cache API is
+    there, a breakdown of the `gladoffice-*` caches, each part "about {size}"
+    (`offlineDownloadGroups`): **App & editors** (the shell's and the editors' files,
+    `gladoffice-shell-<version>` and `gladoffice-assets-<version>`), **Templates, pictures &
+    fonts** (`gladoffice-templates`, `gladoffice-fonts`) and **Tool files (older formats,
+    OCR, background removal, AI fill, speech)** (`gladoffice-convert`, `gladoffice-ocr`,
+    `gladoffice-cutout`, which also holds the AI fill model, and speech's `gladoffice-tts`
+    with the shared runtime's `gladoffice-ort`). A part of 0 is left out, and
+    the whole breakdown where the Cache API is not available.
   - **Clear offline downloads (about {size})** deletes every `gladoffice-*` cache except
     the shell's (`gladoffice-shell-<version>`, without which the app would not open
     offline): the editors' files (`gladoffice-assets-<version>`), the converter, OCR and
     Remove Background caches, and the cached templates, pictures and fonts. It never
     touches IndexedDB (recent files, recovery copies, settings), localStorage or the AI
-    keys. It says how much it freed; each part downloads again on its next use. An
+    keys. A line under it says so: "Everything downloaded for offline use goes, and
+    downloads again when next used. Your documents, settings and AI keys stay."
+    (`installClearOfflineNote`). Pressed, it says how much it freed. An
     install in the full mode switches to light at the same time, so the idle download
     does not bring everything back at once; the message says so, and choosing full again
-    downloads it all.
+    downloads it all. This replaces the About dialog's "Offline files for older formats,
+    text recognition and background removal" line and its **Remove**, which cleared a
+    part of the same caches (owner decision, 2026-11-20).
   - **Clear all data…** (danger style: the danger colour on its label and border, no
-    fill) opens a confirmation in the dialog listing what goes: settings, the
+    fill), with a line under it: "Also clears settings, recent files, AI keys and recovery
+    copies of unsaved documents. Files saved on your computer are not affected."
+    (`installClearAllNote`). It opens a confirmation in the dialog listing what goes: settings, the
     recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
     danger colour: they cannot be brought back), and the offline downloads and the app's
     offline files; files saved on the computer are not affected. With a tab that has
@@ -2626,16 +2946,20 @@ visitor's own system first`, `the desktop downloads come from the latest GitHub 
 under fixed names`, `the table hides the phone column until a phone app ships`, `rounds
 the install sizes`, `computes the light and full sizes from the offline plan`, `the full
 download skips files already held and counts them as done`, `a metered connection needs
-a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `clearing offline
+a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `measures the offline
+caches in three groups: app and editors, templates pictures and fonts, and tool files`, `clearing offline
 downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
+  (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
+breakdown without empty parts and an explanation under each button`, `without the Cache API
+Storage shows no breakdown`;
   (`apps/web/tests/components/install-route.test.ts`) `opening Install adds #/install, and
 closing it returns to the address it was opened over`, `the #/install address opens Install
 over Home, and closing it leaves Home`. Acceptance
-  (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
+  (`e2e/web/install-guide.spec.ts`, Chromium): `the Download button opens the
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
 reader's steps (Safari emulated)`, `the Install dialog keeps its title and close button
@@ -2643,8 +2967,8 @@ visible while its content scrolls`, `clearing offline downloads keeps a recovery
 removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
 install hint opens the dialog and stays dismissed after a reload`, `the #/install address
-opens the Install dialog over Home from a cold load and closing it leaves Home`, `About's
-Install is a link to #/install and Back closes the dialog`.
+opens the Install dialog over Home from a cold load and closing it leaves Home`, `the
+Download button is a link to #/install and Back closes the dialog`.
 
 ## Focus
 
@@ -2783,7 +3107,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
-  confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
+  confirm, the bridge question, Save as type, AI settings, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
   library take its box and close button and keep their own size and edge-to-edge body;
   Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
@@ -2909,11 +3233,13 @@ Acceptance: `never lists keys a browser keeps` (Docs registry),
 ## Command palette
 
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
-Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
+Sheets insert a link; Design, Slides, Website & App and Video open their command search,
+command-search.md, which replaced the design editor's own Commands palette on 2026-11-20):
+the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
-Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
+Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each
@@ -2945,8 +3271,9 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
   its model and launcher. Home has no dock.
-- **Editors without an agent surface** (Code, Design, Slides today) show a short note
-  in the open dock instead of a composer.
+- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
+  Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
+  show a short note in the open dock instead of a composer.
 - **Opening.** The header toggle, the palette entry and an editor's own AI action open
   the dock and focus the composer. Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from
@@ -3169,7 +3496,7 @@ line in the border token`, `packages/ui/tests/file-menu.test.ts`);
 - a labelled field in the row is never taller than the 28 px controls either: with its
   Arabic label in Firefox on Linux, Music's tempo field grew to 30 px, which moved File 1 px
   down (full E2E pass, 2026-11-18; `the tempo field is never taller than the toolbar's
-  controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
+controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
   button, which keeps 28 px.
 
 A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later
@@ -3224,7 +3551,10 @@ quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
-- in right-to-left languages the group follows File on the right and keeps its order.
+- in right-to-left languages the group follows File on the right and keeps its order;
+- a fourth button, **Search commands** (Alt+Q; ⌃⌘U on macOS), comes last, after Redo, in every
+  editor that has a command search: it finds a command and shows it in its menu, toolbar or
+  ribbon without running it ([command-search.md](command-search.md), owner, 2026-11-20).
 
 The Undo and Redo buttons the editors had elsewhere in their toolbars are gone (PDF's
 Edit tab, the design editors' top bar, Music's Edit group); Docs' and Sheets' own
@@ -3282,6 +3612,23 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   (label, shortcut, disabled, checked, danger, separator) with this behaviour; an editor
   with a row the list cannot express (Image's Feather field) uses the same classes in its
   own markup.
+- **Submenus** (owner decision, 2026-11-21, for Image's Adjustments and Image rotation): an
+  entry with `entries` instead of `run` (`MenuBarSubmenu`) is a row that opens a submenu:
+  `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, a `›` at its end; the submenu
+  is a `role="menu"` panel with the menu's surface and rows (shortcuts and separators as in
+  any menu), placed beside the row on the reading side and on the other side when the window
+  has no room (`submenuOf`, `packages/ui/src/menu-position.ts`, as the right-click menus'
+  submenus), so it opens toward the window's middle. It opens on hover, a click, Enter,
+  Space or → (← right to left, the focus on its first row); ↑ ↓ Home End move in it; ← (→
+  right to left) or Escape closes it only and gives its row the focus back (the menu bar's
+  own Escape leaves a key from inside a submenu to it); pointing at or focusing another row
+  of the menu closes it; a row runs and closes the whole menu. Its code
+  (`packages/ui/src/svelte/MenuBarSubmenu.svelte`) is the entry's `view`, imported by the
+  editor with its own lazily loaded rows, so the bar in every first open carries only the
+  few bytes that draw it (about 80 B Brotli with the Escape rule) and an editor whose menus
+  have none never loads it. Acceptance: `a submenu row opens its menu beside
+it on hover, click or the arrow key, and Escape closes only the submenu`
+  (`packages/ui/tests/menu-bar.test.ts`).
 - **Library button** (owner decision, 2026-11-17): right after Quick access, Music, Image,
   SVG and Audio show one button that opens their library to insert from it, drawn by the
   shared `packages/ui/src/svelte/LibraryButton.svelte`: a 16 px stroked icon of one family

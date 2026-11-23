@@ -36,7 +36,7 @@
       "text": "Efekty pojawiania przy przewijaniu, najechaniu i animacje oraz jasne i ciemne kolory."
     },
     {
-      "text": "Kontrolki formularzy jako prawdziwe pola HTML z etykietami, działające bez JavaScript."
+      "text": "Pola formularza stają się standardowymi polami HTML z etykietami i działają bez JavaScript. Po przesłaniu formularza dane trafiają na adres podany w Plik › Ustawienia witryny…, jeśli go określono."
     }
   ],
   "changes": [

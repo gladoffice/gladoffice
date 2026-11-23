@@ -41,7 +41,7 @@
       "text": "Konverter belum mencantumkan hal yang tidak dapat dibawa, jadi periksa bagan dan pemformatan tidak biasa setelah konversi."
     },
     {
-      "text": "Jika konverter tidak dapat berjalan, berkas dibuka sebagai `.xlsx` baru hanya dengan nilai, rumus, dan format tanggal, tanpa gayanya."
+      "text": "Jika konverter tidak dapat berjalan, berkas dibuka sebagai `.xlsx` baru dengan nilai dan tanggalnya, tetapi tanpa gaya. Kebanyakan rumus hanya mempertahankan hasil terakhirnya."
     }
   ],
   "sections": [

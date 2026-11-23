@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Kan ik het sjabloon zelf bewerken?",
-      "a": "Niet als `.potx`: GladOffice opent sjablonen maar schrijft ze niet. Je kunt de diamodellen van de nieuwe presentatie wijzigen via Beeld › Diamodel en deze opslaan als PPTX."
+      "a": "Niet als `.potx`: GladOffice opent sjablonen maar schrijft ze niet weg. Je kunt de diamodellen van de nieuwe presentatie wijzigen met de knop Diamodel in de statusbalk en opslaan als PPTX."
     },
     {
       "q": "Blijven de diamodellen en indelingen behouden?",

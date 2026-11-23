@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Umí GladOffice převést soubor .tex na PDF?",
-      "a": "Ne. K tomu je potřeba program TeX jako pdfLaTeX. Soubor › Tisk v aplikaci Kód a text tiskne zdrojový text, ne vysázený dokument."
+      "a": "Ne. K tomu potřebujete nástroj TeX, například pdfLaTeX. Soubor › Tisk… v aplikaci Kód a text tiskne zdrojový text, nikoli vysázený dokument."
     },
     {
       "q": "Umí Kontrola pravopisu přeskakovat příkazy LaTeX?",

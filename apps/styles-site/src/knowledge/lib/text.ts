@@ -4,8 +4,7 @@
 // (resolved by the caller), a path of the main site (`/privacy`, `/#/install`) or an `https://` address,
 // which opens in a new tab.
 
-export const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 interface TextOptions {
   /** a page id's address, or undefined to show the label as plain text (a missing page) */
@@ -40,7 +39,7 @@ export function renderText(text: string, options: TextOptions): string {
       if (ch === '`') {
         const end = text.indexOf('`', i + 1)
         if (end < 0) throw new TextError(`an unclosed \` in "${text}"`)
-        out += `<code>${escapeHtml(text.slice(i + 1, end))}</code>`
+        out += `<code>${escapeMarkup(text.slice(i + 1, end))}</code>`
         i = end + 1
       } else if (text.startsWith('**', i)) {
         i += 2
@@ -49,7 +48,7 @@ export function renderText(text: string, options: TextOptions): string {
         const close = text.indexOf('](', i)
         const end = close < 0 ? -1 : text.indexOf(')', close)
         if (close < 0 || end < 0) {
-          out += escapeHtml(ch)
+          out += escapeMarkup(ch)
           i++
           continue
         }
@@ -60,14 +59,14 @@ export function renderText(text: string, options: TextOptions): string {
         const kind = targetKind(target)
         if (!kind) throw new TextError(`"${target}" is not a page id, a site path or an https address`)
         if (kind === 'external')
-          out += `<a href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer">${label}</a>`
-        else if (kind === 'site') out += `<a href="${escapeHtml(target)}">${label}</a>`
+          out += `<a href="${escapeMarkup(target)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        else if (kind === 'site') out += `<a href="${escapeMarkup(target)}">${label}</a>`
         else {
           const href = options.page(target)
-          out += href === undefined ? label : `<a href="${escapeHtml(href)}">${label}</a>`
+          out += href === undefined ? label : `<a href="${escapeMarkup(href)}">${label}</a>`
         }
       } else {
-        out += escapeHtml(ch)
+        out += escapeMarkup(ch)
         i++
       }
     }

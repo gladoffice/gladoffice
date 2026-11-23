@@ -17,7 +17,7 @@ Da forma a todo con largas curvas horizontales: frentes redondeados, formas de g
 Toma solo las tres líneas paralelas de velocidad o una banda cromada sobre crema.
 
 ## Evita
-Zigzags angulosos de Art Déco, maquinaria amontonada, cromo arcoíris, clichés de naves espaciales, todas las superficies reflectantes.
+Zigzags angulosos de art déco, maquinaria amontonada, cromo arcoíris, clichés de naves espaciales, todas las superficies reflectantes.
 
 ## Plantilla de prompt de imagen
 `Ilustración de estilo aerodinámico Streamline Moderne que muestra {subject}: curvas horizontales aerodinámicas, formas de gota, triples líneas de velocidad, bandas de cromo pulido con crema y azul marino, un acento rojo óxido, composición baja y ancha. Sin texto, sin logotipos, sin rostros.`

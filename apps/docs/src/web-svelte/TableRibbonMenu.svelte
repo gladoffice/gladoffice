@@ -86,6 +86,7 @@
     bind:this={button}
     {disabled}
     data-table-menu={name}
+    data-command={`table.${name}`}
     data-tip={tip}
     aria-label={label}
     aria-haspopup="true"

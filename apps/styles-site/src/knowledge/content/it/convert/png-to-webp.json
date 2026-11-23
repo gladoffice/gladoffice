@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WebP",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La scheda **Opzioni WebP** mostra un cursore della **Qualità** da 1 a 100, inizialmente a 90, e la dimensione del file risultante. Seleziona **Senza perdita** per mantenere ogni pixel. Premi **OK**, poi scegli dove salvarlo."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Il WebP viene scritto con perdita, alla qualità scelta, non senza perdita. Testo fine e linee sottili possono ammorbidirsi leggermente."
+      "text": "Il WebP viene salvato con perdita alla qualità scelta, a meno che tu selezioni **Senza perdita**. La compressione con perdita può rendere leggermente meno nitidi il testo piccolo e le linee sottili."
     },
     {
-      "text": "Il file viene scritto dall'encoder WebP del browser. Chrome, Edge e Firefox ne hanno uno. Safari no: lì il file contiene dati PNG con nome `.webp`, quindi usa un altro browser per questa conversione."
+      "text": "Per WebP con perdita si usa il codificatore del browser; per WebP senza perdita, quello di GladOffice. Safari non può scrivere WebP, quindi non lo offre in Salva con nome. Per la conversione usa Chrome, Edge o Firefox."
     },
     {
       "text": "Un PNG a 16 bit viene salvato a 8 bit per canale, il massimo supportato da WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "L'app Immagine scrive WebP con perdita",
+      "h2": "WebP con o senza perdita",
       "paragraphs": [
-        "WebP ha una modalità senza perdita, ma l'app Immagine scrive WebP con perdita. Per screenshot di testo e pixel art che devono restare esatti, conserva PNG."
+        "WebP con perdita produce i file più piccoli per foto e immagini grandi. Per conservare con precisione schermate di testo e pixel art, seleziona **Senza perdita**: WebP manterrà ogni pixel del PNG e il cursore della qualità verrà disattivato."
       ]
     }
   ],

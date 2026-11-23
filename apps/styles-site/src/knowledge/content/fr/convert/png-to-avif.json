@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format AVIF",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image AVIF (.avif)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 60, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement. L’encodeur se charge au premier enregistrement AVIF ; une grande image prend quelques secondes."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image AVIF (.avif)** sous **Type de fichier**. Le volet **Options AVIF** affiche un curseur de **Qualité** de 1 à 100, réglé sur 60, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement du fichier. Le premier enregistrement en AVIF charge l’encodeur ; comptez quelques secondes pour une grande image."
     }
   ],
   "kept": [

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { keepColorScheme } from './helpers'
+import { themeControl } from './bar-menu-helpers'
 
 test.describe('with a dark system theme', () => {
   test.use({ colorScheme: 'dark' })
@@ -132,12 +133,15 @@ test('static page themes spread from the toggle with Home timing', async ({ page
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
         await page.goto(path)
-        // on a phone a site page's theme switch is in its site links' menu (shell.md, Top bar)
-        let button = page.locator('#theme-button')
-        if (!(await button.isVisible())) {
-          await page.locator('.site-navigation summary').click()
-          button = page.locator('.site-nav [data-theme-item]')
-        }
+        // on a phone the theme switch is a row of the bar's Menu (shell.md, Header › Narrow bar)
+        const button = await themeControl(page)
+        // the Menu pops open (scale 0.8 to 1, topbar.css .menu-pop): measure its row where it
+        // settles, as the click does, not mid-pop
+        await button.evaluate((element) =>
+          Promise.all(
+            (element.closest('.menu-pop') ?? element).getAnimations().map((a) => a.finished),
+          ),
+        )
         const box = (await button.boundingBox())!
         await button.click()
         const next = colorScheme === 'light' ? 'dark' : 'light'

@@ -2,7 +2,7 @@
 // The Swatches tab (docs/spec/svg-asset-library.md, 12).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeProject } from '../../bones/testing'
 import { readSvgFile } from '../../io/svg-file'
 import { PERSON } from '../../library/testing'
@@ -47,7 +47,15 @@ describe('Swatches tab', () => {
     flushSync()
     // solid only: no paint type tabs
     expect(view.queryByRole('group', { name: 'skin paint type' })).toBeNull()
-    const hex = view.container.querySelector<HTMLInputElement>('.color-hex-row input')!
+    // the controls load on the first opening
+    const hex = await vi.waitFor(
+      () => {
+        const found = view.container.querySelector<HTMLInputElement>('.color-hex-row input')
+        if (!found) throw new Error('the colour controls have not loaded yet')
+        return found
+      },
+      { timeout: 15_000 },
+    )
     await fireEvent.focus(hex)
     for (const value of ['#7f', '#7fa0e9']) await fireEvent.input(hex, { target: { value } })
     const skinAfter = editor.document.project.swatches!.find((swatch) => swatch.id === 'skin')!

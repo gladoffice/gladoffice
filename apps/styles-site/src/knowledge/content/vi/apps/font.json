@@ -16,8 +16,8 @@
       "text": "Không. Ứng dụng Phông chữ là trình xem."
     },
     {
-      "label": "Không mở",
-      "text": "Bộ sưu tập phông (`.ttc`, `.otc`)"
+      "label": "Bộ sưu tập phông (`.ttc`, `.otc`)",
+      "text": "Chỉ mở phông chữ đầu tiên trong tệp. Lưu dưới dạng cũng chỉ ghi phông đó; không thể chọn các phông còn lại."
     }
   ],
   "features": [

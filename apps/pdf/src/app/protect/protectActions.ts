@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
-import { t } from 'i18next';
-import { createStore } from 'zustand/vanilla';
+import { t } from '@/app/i18n.svelte';
+import { createStore } from '@/app/stores/store.svelte';
 import type { Rect } from '@/engine/pdfium/links';
 import { clearMetadata } from '@/engine/pdfium/metadata';
 import {

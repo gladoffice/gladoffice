@@ -67,6 +67,97 @@ fallback and read back`, `the signature transitions export as their nearest Powe
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
 
+#### Chart focus: the hover state and data keyframes of a chart (2026-11-21)
+
+The pointer tour of a data film (a cursor points at columns, then into one series, and the
+line turns into that series' own curve) as one emphasis on the chart, `chart-focus`
+(`effects/chart-focus.ts`), so nothing is faked with overlay shapes or a second chart. It
+plays on the chart parts above (`partTimes`: the rest and every category for the whole run,
+delay 0) and on parts of them that the chart SVG tags:
+
+- **Series.** Every mark is tagged with its series, `data-motion-part="series-k"` (bars,
+  points, lines, areas). The SVG does not know the series of a mark, so `chartToSvg` lays
+  the chart out a second time with each series in a colour of its own and reads each mark's
+  series from its colour (only for two or more series; pies and doughnuts are not tagged).
+- **Band.** One rect, `data-motion-part="band"`, the slot of category 0 over the plot's
+  height, drawn before the bars with opacity 0 (at rest it is not seen, in no export) and
+  `fill-opacity` 0.075 in the chart's text colour, `transform-box: fill-box`. Columns,
+  lines and areas: a column slot (the bars' extent split by the categories, or the step
+  between points); bars: a row, category 0 at the bottom. Pies, doughnuts, radar and
+  scatter charts have none.
+- **Line in data space.** A line series (line charts and a combo's lines) with a value at
+  every category is drawn as a path in its data space (x the category index, y the value)
+  inside a group whose `transform` maps it onto the plot, with a non-scaling stroke, and
+  as a closed there-and-back outline (`M` the points, back to the first, `Z`), so the
+  player's `pts` (`d: path(…Z)`) can move its points. The map is fitted from the line's own
+  points; when they do not fit a line in both axes it stays a polyline (no data moves).
+
+**Stops.** `params.stops` is the tour: up to 64 stops `ms:target`, separated by spaces or
+commas, times from the run's start, ascending. A target is `-` (nothing pointed), a
+category index `c` (0-based), or `c/s` (category `c` with series `s` engaged); `~k` after
+either makes the line show series `k`'s values from then on. Each stop is the whole state
+from its time: a stop without `/s` releases the series, one without `~k` brings the line
+back to its own values. Without stops (the Animate panel) the focus points at each
+category in turn, each for a share `run / (n + 1)` of the run, then lets go. Stops after
+the run are dropped; whatever is still on lets go over the run's last 250 ms (or
+`blend`, whichever is longer), so the chart ends at rest.
+
+**What moves** (a pure function of the stops and the time; keyframes sampled at 120 a
+second and thinned where a straight segment stays within 0.002 of every sample, 0.2 % of
+a slot for the band's move, with a keyframe at least every second):
+
+- The **focus** is a fractional category: it holds on a stop's category and glides to the
+  next over `glide` ms (450; shorter when the stops are closer), ending at the stop's time,
+  eased in and out (cubic). After `-` the next category is pointed at once.
+- **Presence** fades in over 150 ms from the first category stop and out over 200 ms from a
+  `-` stop.
+- **Categories:** a category's lit share is `max(0, 1 − |i − focus|)`; its group's opacity
+  is `1 − presence·(1 − series)·(1 − dim)·(1 − lit)` with `dim` 0.3: the pointed category
+  full, the others at 30 %, the two either side of a gliding focus in between. `series` is
+  how far a series is engaged (below): an engaged series lights its whole series instead.
+- **Series:** engaging, releasing and switching a series take 150 ms (eased in and out).
+  The marks of a series that is not engaged go to `seriesDim` (0.17) of their own, inside
+  the pointed category to 0.5 (`max(0.5, seriesDim)`), scaled by how lit that category is;
+  the engaged series stays full. The lines of the rest are dimmed as outside any category.
+- **Band:** its opacity is the presence, its move the focus: `xp = 100·focus` (bars:
+  `yp = −100·focus`), one shape sliding between the slots, never one per column.
+- **Line:** `params.line` names the line that moves (−1: the first series drawn as a line);
+  from a `~k` stop its points blend from what they show to series `k`'s values over `blend`
+  ms (300, eased in and out), as `pts` on its `series-L` part (the there-and-back outline in
+  data space, so series `k`'s values on the moving line's own axis). Its points fade out
+  while it shows other values and back with its own. The moving line is never dimmed. Only
+  when the line and series `k` have a value at every category; else the stop's `~k` is
+  dropped.
+
+**Renderers.** The sampler and the player read the same compiled steps: category opacity on
+`id#i`, the series on `id#i@series-k` and `id#n@series-k`, the band on `id#n@band`.
+The video export draws the categories' opacity itself; the band, the series and the line
+are parts it shows as the player does, frame by frame (`sampledStep`). HyperFrames writes
+the categories, the band and the series' opacity as CSS keyframes on
+`[data-para-index] [data-motion-part]` (`chartPartSelector`, `chart-parts.ts`); the line's
+points (`pts`) are not carried: that chart is listed in the notice and its line stays as
+drawn. WebKit does not animate `d`: there the line stays as drawn too. Under reduced motion
+it does not play; PowerPoint export leaves it out (the chart as drawn).
+
+**Agent.** `addAnimation` and `setAnimation` take `chart-grow` and `chart-focus` on charts
+(others are refused); `params.stops` is checked (a stop that does not parse is an error,
+naming the first one); `guide animation` describes it with an example.
+
+Acceptance (`animation/chart-focus.test.ts`, pptx-artboard `chart.test.ts`,
+`export/video/chart-focus.test.ts`, `export/hyperframes/chart-focus.test.ts`,
+`agent/chart-ops.test.ts`): `chart-focus dims the other categories to 30 % and lights
+the pointed one`, `chart-focus glides the focus between stops and the band slides with
+it`, `chart-focus engages a series: the others drop to 17 %, 50 % inside the pointed
+category`, `chart-focus blends the line to another series' values`, `chart-focus lets go
+by the end of its run`, `chart-focus without stops points at each category in turn`,
+`chart-focus is the same for the same chart and stops`, `the player plays chart-focus on
+the chart's parts as the sampler says`, `the chart SVG tags each mark with its series`,
+`the chart SVG draws one hidden band for the focus`, `the chart SVG draws a full line
+series in its data space`, `the video export draws chart-focus's dimming itself and its
+band, series and line as the player shows them`, `HyperFrames carries chart-focus's
+dimming, band and series as CSS keyframes`, `the animation ops take chart effects on
+charts and check chart-focus stops`.
+
 ### 9.11 Batch 3, the scroll half: website scroll motion as built (2026-10-22)
 
 The scroll-driven effects of website templates: pinned stages whose parts move in their

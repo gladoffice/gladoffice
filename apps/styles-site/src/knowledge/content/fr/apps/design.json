@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportations",
-      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, PowerPoint (`.pptx`) et Word (`.docx`), via Fichier › Exporter le design ou le bouton **Exporter**"
+      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, APNG ou WebP animé, PowerPoint (`.pptx`), Word (`.docx`) et fichier de projet `.glad`, via Fichier › Exporter le design ou le bouton **Exporter**"
     },
     {
       "label": "Taille des images",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Supprimez le fond d’une image",
-      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils de l’image ou son menu contextuel, détoure le sujet d’une photo sur votre appareil."
+      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils ou le menu contextuel d’une image, propose deux méthodes. **Supprimer en un clic** repère le sujet avec un petit modèle intégré (U²-Net) et rend le reste transparent. **Par couleur** efface la couleur sur laquelle vous cliquez, avec une tolérance réglable. La première suppression en un clic télécharge environ 5 Mo depuis le site de GladOffice : le modèle et son moteur d’exécution. Elle fonctionne ensuite hors ligne."
     },
     {
       "glyph": "images",
       "title": "Bibliothèque d’images, icônes et codes QR",
-      "text": "Remplacez une image par une autre de la bibliothèque intégrée, ajoutez des icônes et des ressources SVG, ou insérez un code QR contenant un lien ou du texte."
+      "text": "Dans le panneau Éléments, sous Bibliothèques, la **Bibliothèque d’images** et la **Bibliothèque de ressources vectorielles SVG** permettent d’insérer des images et des dessins modifiables. Vous pouvez aussi rechercher des icônes et créer un code QR pour un lien ou un texte. La commande **Remplacer** d’une image propose des images de la bibliothèque."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Insérez des graphiques et tableaux, et modifiez les valeurs d’un graphique avec **Modifier les données**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animation et vidéo",
-      "text": "Animez les éléments, puis exportez la création en vidéo MP4 ou WebM ou en GIF animé, en 720p, 1080p ou à la taille de la page."
+      "text": "Animez les éléments, puis exportez la création en vidéo MP4 ou WebM en 720p, en 1080p ou à la taille de la page. Vous pouvez aussi l’exporter en GIF animé, APNG ou WebP animé jusqu’en 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Dessinez et modifiez des formes",
-      "text": "Dessinez au stylo ou au surligneur, puis modifiez les remplissages, contours, ombres, dégradés et textures."
+      "text": "Dessinez au stylo ou au surligneur, puis modifiez les remplissages, contours, dégradés et textures."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effets, filtres et grain",
+      "text": "Ajoutez aux formes et aux images une ombre, une lueur, des contours adoucis, un reflet ou un contour. Le texte accepte aussi une lueur. Les **Filtres** règlent la luminosité, le contraste, la saturation, le flou et les couleurs de l’image. **Texture** ajoute du **Grain de film** ou une **Trame** à l’image ou à l’arrière-plan de la page."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, afin qu’une création au format A4 ou Lettre US donne une page aux dimensions réelles du format A4 ou Lettre US. Le texte reste sélectionnable dans sa police si celle-ci peut être incorporée ; sinon, il fait partie de l’image de la page et un avis nomme la police. Les liens restent cliquables.",
         "Les exportations HTML et SVG incorporent les fichiers de police nécessaires."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Faites un clic droit sur une image et choisissez **Modifier l’image**. L’éditeur [Image](apps/image) s’ouvre par-dessus la création, avec ses calques, ses retouches, son remplissage par IA et sa reconnaissance de texte. **Appliquer** réintègre le résultat. **Modifier l’image dans un nouvel onglet** ouvre un onglet Image où Enregistrer met à jour la création. Pour un dessin SVG, **Modifier dans l’éditeur SVG vectoriel** ouvre [SVG vectoriel](apps/svg). Pour un son, **Modifier dans l’éditeur Audio** ouvre [Audio](apps/audio)."
       ]
     }
   ],

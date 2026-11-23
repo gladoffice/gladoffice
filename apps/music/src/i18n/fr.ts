@@ -119,7 +119,7 @@ export default {
   deleteBar: 'Supprimer la mesure',
   addEditChord: 'Ajouter/modifier un accord',
   keyboardShortcuts:
-    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; L : paroles ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
+    'A–G : écrire une note ; 1–7 : durée des notes ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison de prolongation ; R : triolet ; K : symbole d’accord ; L : paroles ; ⌥Haut/Bas : changer de piste ; Espace : lecture ou pause.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Choisissez une durée de note, puis cliquez sur la portée pour écrire des notes, ou tapez A–G. Faites glisser une note pour changer sa hauteur.',
@@ -589,11 +589,11 @@ export default {
   zoomOut: 'Zoom arrière',
   zoomIn: 'Zoom avant',
   zoomLevel: 'Niveau de zoom',
-  fitWidthHeight: 'Ajuster à la largeur et à la hauteur',
   partTooLarge: 'une de ses parties dépasse {limit} Mo',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problèmes',
   shortcutsHelp: 'Raccourcis clavier',
+  searchCommands: 'Rechercher des commandes',
   pasteAsNewBars: 'Coller comme nouvelles mesures',
   pasteNothing: 'Copiez d’abord des notes ou des mesures, puis collez-les.',
   // owner decision #5, 2026-11-14

@@ -7,7 +7,7 @@ import { locale, t } from '../../i18n'
 import { inlineTemplateImages } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
 import { choiceDialog, errorToast, missingPictures, toast } from '../overlays.svelte'
-import { templateLang } from '../../gallery/templateCache'
+import { fetchTemplate, templateLang } from '../../gallery/templateCache'
 import {
   defaultTemplateLanguage,
   templateLanguageName,
@@ -17,13 +17,41 @@ import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
 import { docKindFor, kindFamily } from '../../utils/pages'
+import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
+import { videoTemplateTaken } from '../template-taken'
 
 // ───────────────────────────── apply template
 
 type ApplyMode = 'page' | 'add' | 'design'
 /** a document with content: the template's design on every page or this one, keeping content */
 type KeepMode = 'keep' | 'keep-page'
+/** opens a document in a new tab (the host's openNew, `EditorConfig.onCreateDocument`) */
+type OpenNew = (doc: ArtboardDocument) => void | Promise<void>
+
+/**
+ * "New file": the template as a new document in a new tab, as New from template makes it
+ * (`docFromTemplate`); this document is left as it is. A video's library music is
+ * rendered into it first, as the CLI does (docs/spec/video.md, 1).
+ */
+async function openAsNew(template: Template, openNew: OpenNew) {
+  const doc = docFromTemplate(template)
+  const music = templateMusicFor(doc, template)
+  if (music.length) {
+    const [{ editorTemplateMusic }, { templatePieceAudio }] = await Promise.all([
+      import('../video/template-music'),
+      import('../../agent/video-audio'),
+    ])
+    const { clips, failed } = await editorTemplateMusic(music, templatePieceAudio(music))
+    doc.audio = [...(doc.audio ?? []), ...clips]
+    if (failed) toast(t('The music could not be added.'))
+  }
+  await openNew(doc)
+}
+
+/** the "New file" choice, below the one that replaces the whole document; none without a host */
+const newFileChoice = (openNew?: OpenNew) =>
+  openNew ? [{ id: 'new' as const, label: t('New file') }] : []
 
 function applyTemplate(template: Template, mode: ApplyMode) {
   if (mode === 'design') {
@@ -31,9 +59,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     const music = templateMusicFor(editor.doc, template)
     // undoable, unlike loading a new document
     editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
-    const apply = { token: templateApplied(), base: editor.doc }
-    if (music.length)
-      void import('../video/template-music').then((m) => m.addTemplateMusic(music, apply))
+    videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
     editor.setPageIndex(0)
     editor.fit()
   } else {
@@ -128,8 +154,11 @@ function appliedMessage(moved: number, placed: number, added: number): string {
  */
 export interface TemplateLanguages {
   meta: Pick<TemplateMeta, 'lang' | 'tr'>
-  /** the language the given template was loaded in (`templateLang`: its own is '') */
-  loaded: string
+  /**
+   * the language of `templateLanguages(meta)` the given template was loaded in, where the
+   * list starts; by default `defaultTemplateLanguage`, as a tile shows it
+   */
+  lang?: string
   /** the template in a language of `templateLanguages(meta)`, its pictures inlined */
   load: (code: string) => Promise<Template>
 }
@@ -145,7 +174,10 @@ function languagePicker(
   before: string,
 ) {
   const offered = languages ? templateLanguages(languages.meta) : []
-  let chosen = languages ? defaultTemplateLanguage(languages.meta, locale.current) : ''
+  const start = languages
+    ? (languages.lang ?? defaultTemplateLanguage(languages.meta, locale.current))
+    : ''
+  let chosen = start
   const options = offered
     .filter((l) => l.code !== 'und' || offered.length > 1)
     .map(({ code, original }) => {
@@ -167,7 +199,8 @@ function languagePicker(
     : undefined
   /** the template the choice brings in; null when it could not be loaded */
   const inChosen = async (): Promise<Template | null> => {
-    if (!languages || templateLang(languages.meta, chosen) === languages.loaded) return template
+    if (!languages || templateLang(languages.meta, chosen) === templateLang(languages.meta, start))
+      return template
     try {
       return await languages.load(chosen)
     } catch (error) {
@@ -179,11 +212,11 @@ function languagePicker(
 }
 
 /** A deck with content: keep it in the template's design, or take the template's pages. */
-async function chooseForDeck(template: Template, languages?: TemplateLanguages) {
+async function chooseForDeck(template: Template, languages?: TemplateLanguages, openNew?: OpenNew) {
   const { doc } = editor
   const differs = template.width !== doc.width || template.height !== doc.height
   const { picker, inChosen } = languagePicker(template, languages, 'add')
-  const mode = await choiceDialog<KeepMode | 'add' | 'design'>({
+  const mode = await choiceDialog<KeepMode | 'add' | 'design' | 'new'>({
     title: t('Use this template'),
     picker,
     choices: [
@@ -210,22 +243,29 @@ async function chooseForDeck(template: Template, languages?: TemplateLanguages) 
             })
           : t('Replaces every slide'),
       },
+      ...newFileChoice(openNew),
     ],
   })
-  await applyMode(template, mode, inChosen)
+  await applyMode(template, mode, inChosen, openNew)
 }
 
 /** Apply in the chosen way: keeping the content, or with the template's sample content. */
 async function applyMode(
   template: Template,
-  mode: KeepMode | ApplyMode | null,
+  mode: KeepMode | ApplyMode | 'new' | null,
   inChosen: () => Promise<Template | null>,
+  openNew?: OpenNew,
 ) {
   if (!mode || editor.masterView) return
   if (mode !== 'keep' && mode !== 'keep-page') {
     // the template's text comes in: in the language chosen
     const chosen = await inChosen()
-    if (!chosen || editor.masterView) return
+    if (!chosen) return
+    if (mode === 'new') {
+      if (openNew) await openAsNew(chosen, openNew)
+      return
+    }
+    if (editor.masterView) return
     applyTemplate(chosen, mode)
     toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
     return
@@ -241,7 +281,8 @@ async function applyMode(
 /**
  * A template of one of these categories would keep something of this page, so its tile
  * could draw the page's own content (docs/spec/template-semantics.md, Preview): the page
- * holds content and the template is of the document's kind.
+ * holds content and the template is of the document's kind; never in a video, which takes
+ * a template whole.
  */
 export function previewsContent(
   doc: ArtboardDocument,
@@ -251,6 +292,7 @@ export function previewsContent(
   const page = doc.pages[index]
   if (!page || !holdsContent(page.elements)) return false
   const kind = resolveKind(doc)
+  if (kind === 'video') return false
   return categories.some((category) => kindFamily(docKindFor(category)) === kindFamily(kind))
 }
 
@@ -272,10 +314,51 @@ export async function previewPage(
 }
 
 /**
- * Ask how to use the template when the design already has content. `languages` adds the
- * template's Language list to the choices that bring its text in.
+ * Use a template of the host's library here. The Templates panel's tiles and the template
+ * library the panel opens (docs/spec/libraries.md, 5) both come this way, so both ask the
+ * same (owner decision, 2026-11-21): the template in `lang` (a code of its Language list:
+ * the library preview's choice, else where the list starts), its pictures inlined, then
+ * `chooseAndApply` with its languages. `loaded` is the template in `lang` when the caller
+ * has it (a tile's own template).
  */
-export async function chooseAndApply(template: Template, languages?: TemplateLanguages) {
+export async function useLibraryTemplate(
+  meta: TemplateMeta,
+  load: (id: string, lang?: string) => Promise<Template>,
+  openNew?: OpenNew,
+  lang = defaultTemplateLanguage(meta, locale.current),
+  loaded?: Template | null,
+) {
+  if (editor.masterView) return
+  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
+  let template: Template
+  try {
+    template = loaded ?? (await inLanguage(lang))
+  } catch (error) {
+    errorToast(t('Could not load template'), error)
+    return
+  }
+  await chooseAndApply(
+    await inlineTemplateImages(template, fetch, missingPictures),
+    {
+      meta,
+      lang,
+      // another of the template's languages, chosen in the dialog
+      load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
+    },
+    openNew,
+  )
+}
+
+/**
+ * Ask how to use the template when the design already has content. `languages` adds the
+ * template's Language list to the choices that bring its text in; `openNew` adds "New
+ * file", which opens the template in a new tab.
+ */
+export async function chooseAndApply(
+  template: Template,
+  languages?: TemplateLanguages,
+  openNew?: OpenNew,
+) {
   if (editor.masterView) return
   const { doc } = editor
   if (!doc.pages.some((p) => p.elements.length > 0)) {
@@ -285,7 +368,7 @@ export async function chooseAndApply(template: Template, languages?: TemplateLan
   const keep = keepsContent(doc, template.category)
   if (resolveKind(doc) === 'deck' && template.category === 'presentation') {
     // a deck of empty placeholders has nothing to keep: it takes the template whole
-    if (keep) await chooseForDeck(template, languages)
+    if (keep) await chooseForDeck(template, languages, openNew)
     else applyTemplate(template, 'design')
     return
   }
@@ -293,6 +376,8 @@ export async function chooseAndApply(template: Template, languages?: TemplateLan
   const differs = template.width !== doc.width || template.height !== doc.height
   const fitted = differs ? t('Laid out to fit your current size') : undefined
   const pages = doc.pages.length > 1
+  // a video takes a template whole or opens it as a new file (docs/spec/video.md, 1)
+  const video = resolveKind(doc) === 'video'
   // a design, website or app with a template of its kind keeps its content
   const keeping = keep
     ? [
@@ -314,19 +399,25 @@ export async function chooseAndApply(template: Template, languages?: TemplateLan
         },
       ]
     : []
-  const { picker, inChosen } = languagePicker(template, languages, 'page')
-  const mode = await choiceDialog<KeepMode | ApplyMode>({
+  const partial = video
+    ? []
+    : [
+        { id: 'page' as const, label: t('Replace the current page'), primary: !keep, hint: fitted },
+        { id: 'add' as const, label: t('Add as new pages'), hint: fitted },
+      ]
+  const { picker, inChosen } = languagePicker(template, languages, video ? 'design' : 'page')
+  const mode = await choiceDialog<KeepMode | ApplyMode | 'new'>({
     title: t('Use this template'),
     message: n > 1 ? t('This template has {count} pages.', { count: n }) : undefined,
     picker,
     choices: [
       ...keeping,
-      { id: 'page', label: t('Replace the current page'), primary: !keep, hint: fitted },
-      { id: 'add', label: t('Add as new pages'), hint: fitted },
+      ...partial,
       {
         id: 'design',
         label: t('Replace the whole design'),
-        danger: true,
+        primary: video,
+        danger: !video,
         hint: differs
           ? t('Changes the size to {width} × {height} px', {
               width: template.width,
@@ -334,7 +425,8 @@ export async function chooseAndApply(template: Template, languages?: TemplateLan
             })
           : undefined,
       },
+      ...newFileChoice(openNew),
     ],
   })
-  await applyMode(template, mode, inChosen)
+  await applyMode(template, mode, inChosen, openNew)
 }

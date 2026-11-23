@@ -5,6 +5,7 @@
 // grid's toggle are kept in this browser.
 import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 /** the panel's height, transport bar included (Splitter keeps it per document kind); by
  *  default it shows a scene's one element row, the Captions row and the three audio lanes */
@@ -27,20 +28,6 @@ const ZOOM_KEY = 'artboard:timeline-zoom'
 const BEATS_KEY = 'artboard:timeline-beats'
 const SNAP_KEY = 'artboard:timeline-snap'
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-function write(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    /* private mode or blocked storage: it lasts for this visit */
-  }
-}
 
 const clampZoom = (z: number) =>
   Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT
@@ -82,16 +69,16 @@ class TimelineState {
   /** Play full screen shows the preview stage over the whole window (docs/spec/video.md, 2) */
   fullscreen = $state(false)
   /** px a second */
-  zoom = $state(clampZoom(Number(read(ZOOM_KEY) ?? ZOOM_DEFAULT)))
+  zoom = $state(clampZoom(Number(readLocalPref(ZOOM_KEY) ?? ZOOM_DEFAULT)))
   /** snapping: on by default */
-  snap = $state(read(SNAP_KEY) !== '0')
+  snap = $state(readLocalPref(SNAP_KEY) !== '0')
   /** the Beat grid toggle (docs/spec/video.md, 3, Beat grid): on by default */
-  beats = $state(read(BEATS_KEY) !== '0')
+  beats = $state(readLocalPref(BEATS_KEY) !== '0')
   /** the video's beat grid, with the tempos looked up for it (the panel keeps it current) */
   grid = $state.raw<ReturnType<typeof beatGrid>>(null)
   /** ms on the video's clock the tracks reach (the panel keeps it current) */
   reach = $state(0)
-  collapsed = $state(read(FOLD_KEY) === '1')
+  collapsed = $state(readLocalPref(FOLD_KEY) === '1')
   height = $state(TIMELINE.default)
   /** the audio clip selected (its popover, Delete) */
   clip = $state<string | null>(null)
@@ -105,15 +92,15 @@ class TimelineState {
 
   setZoom(z: number) {
     this.zoom = clampZoom(z)
-    write(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
+    writeLocalPref(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
   }
   toggleSnap() {
     this.snap = !this.snap
-    write(SNAP_KEY, this.snap ? '1' : '0')
+    writeLocalPref(SNAP_KEY, this.snap ? '1' : '0')
   }
   toggleBeats() {
     this.beats = !this.beats
-    write(BEATS_KEY, this.beats ? '1' : '0')
+    writeLocalPref(BEATS_KEY, this.beats ? '1' : '0')
   }
   /**
    * The beats every timeline drag snaps to beside its other targets, ms on the clock of a
@@ -126,7 +113,7 @@ class TimelineState {
   }
   toggleCollapsed() {
     this.collapsed = !this.collapsed
-    write(FOLD_KEY, this.collapsed ? '1' : '0')
+    writeLocalPref(FOLD_KEY, this.collapsed ? '1' : '0')
   }
   /** move the playhead and show that frame */
   seek(ms: number) {
@@ -163,6 +150,11 @@ class TimelineState {
   stopPreview() {
     this.pause()
     this.previewing = false
+  }
+  /** a new video in the editor (a template replaced it): the playhead back at its start */
+  rewind() {
+    this.stopPreview()
+    this.playhead = 0
   }
 }
 

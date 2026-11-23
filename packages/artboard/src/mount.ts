@@ -26,6 +26,8 @@ import { exportSettingsFor } from '@gladoffice/platform/export-settings'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
+import { startTemplateMusic } from './components/template-taken'
+import { templateMusicReady } from './components/template-music-wait.svelte'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
@@ -489,7 +491,11 @@ export async function mountEditor(
     onTitle: (title) => {
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
-      if (title !== lastTitle) context.onTitle((lastTitle = title))
+      if (title === lastTitle) return
+      // an untitled document that took a name (a template taken in place) has a real one now
+      if (lastTitle === editor.untitledName) context.onTitle(title, true)
+      else context.onTitle(title)
+      lastTitle = title
     },
     onKind: (kind) => context.onDocKind?.(kind),
     // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)
@@ -527,7 +533,7 @@ export async function mountEditor(
   // a template's library music joins the document as the template made it (video.md, 1)
   if (music?.length) {
     const apply = { token: templateApplied(), base: editor.doc }
-    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music, apply))
+    startTemplateMusic(music, apply)
   }
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
@@ -644,6 +650,8 @@ export async function mountEditor(
     // the Export dialog's formats, written nowhere (export/formats.ts)
     exportFormats: () => exportFormats(resolveKind(editor.documentNow), !!toPptx, !!source),
     async exportAs(format, options) {
+      // a template's music still on its way joins first: an export is never silent for it
+      await templateMusicReady()
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
       let blob: Blob
@@ -795,7 +803,7 @@ export async function mountEditor(
     dispose,
     // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
     insertLibraryItem: (item) =>
-      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item)),
+      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item, config)),
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },

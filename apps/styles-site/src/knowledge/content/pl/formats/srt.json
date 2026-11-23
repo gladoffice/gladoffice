@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Napisy w edytorze Wideo",
+      "paragraphs": [
+        "W edytorze [Wideo](apps/movie) polecenie Importuj napisy… w menu wiersza Napisy wczytuje plik `.srt` jako napisy wideo. Tak samo działa upuszczenie pliku na wideo. Czasy, tekst i podziały wierszy są zachowywane, ale tagi i kody położenia nie. Eksportuj napisy (.srt) z tego samego menu zapisuje napisy z powrotem."
+      ]
+    },
+    {
       "h2": "Ograniczenia",
       "list": [
         {
           "text": "Nie ma osi czasu ani podglądu wideo: czasy edytujesz jako tekst."
         },
         {
-          "text": "[Aplikacja Wideo](apps/video) nie wyświetla plików napisów na wideo."
+          "text": "Odtwarzacz [aplikacji Wideo](apps/video) nie wczytuje plików napisów znajdujących się obok wideo."
         }
       ]
     }

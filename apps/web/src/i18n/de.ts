@@ -14,11 +14,16 @@ export default {
   aiSettings: 'KI-Einstellungen',
   aiSettingsTip: 'KI mit Ihrem eigenen API-Schlüssel',
   github: 'GladOffice auf GitHub',
+  info: 'Informationen',
+  downloadStorage: 'Download und Speicher',
+  settings: 'Einstellungen',
+  settingsLoadFailed: 'Einstellungen konnten nicht geladen werden: {error}',
+  menu: 'Menü',
   home: 'Startseite',
-  pageTitle: 'GladOffice: Kostenloses Office im Browser, optionale KI',
-  slogan: 'Kostenloses Office im Browser, ohne Konto, ohne Tracking',
+  pageTitle: 'GladOffice: Kostenloses Büropaket mit KI, online und offline',
+  slogan: 'Ein kostenloses Büropaket, sie alle zu knechten. Kein Konto, kein Tracking',
   sloganNote:
-    'Open Source, rein statisch und lokal. Optionale KI mit Ihrem eigenen API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
+    'Quelloffenes Büropaket für Browser und Desktop, rein statisch und lokal. Optionale KI mit eigenem API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
   openFile: 'Datei öffnen',
   openOrDropFile: 'Datei öffnen oder ablegen',
   hiddenHomeItems: 'Ausgeblendete Elemente',
@@ -131,6 +136,8 @@ export default {
   convertQualityVeryHigh: 'Sehr hoch',
   convertScale: 'Skalierung',
   convertToc: 'Inhaltsverzeichnis',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Lesezeichen aus Überschriften',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Welche Formate werden unterstützt?',
   convertMapMore: 'Weitere Kategorien',
@@ -329,8 +336,10 @@ export default {
   safariKeepsCopies:
     'Safari behält ungespeicherte Kopien 7 Tage. Installieren Sie die App, um sie dauerhaft zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',
-  updateReady: 'Ein GladOffice-Update ist bereit.',
-  newVersionReload: 'Eine neue Version ist verfügbar. Laden Sie neu, um fortzufahren.',
+  updateReady:
+    'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
+  newVersionReload:
+    'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um fortzufahren.',
   reload: 'Neu laden',
   reloadConfirm:
     'Einige Dateien haben ungespeicherte Änderungen. Speichern Sie Ihre Arbeit vor dem Neuladen. Trotzdem neu laden?',
@@ -458,29 +467,18 @@ export default {
   searchTemplates: 'Vorlagen suchen',
   templateNotFound:
     'Dieser Vorlagenlink führt ins Leere. Die Vorlage wurde möglicherweise entfernt.',
-  aboutGladOffice: 'Über GladOffice',
   minimizeWindow: 'Minimieren',
   maximizeWindow: 'Maximieren',
   restoreWindow: 'Verkleinern',
   closeWindow: 'Schließen',
   versionLabel: 'Version {version}',
-  aboutText:
-    'Eine kostenlose Office-Suite, die in Ihrem Browser läuft. Ihre Dateien bleiben auf Ihrem Gerät.',
-  licenseLink: 'Lizenz',
-  thirdPartyNotices: 'Hinweise zu Drittanbietern',
-  sourceCode: 'Quellcode',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Mehr über GladOffice',
   privacyLink: 'Datenschutz',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Über',
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
   footerKnowledge: 'Wissen',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
-  offlineFiles:
-    'Offline-Dateien für ältere Formate, Texterkennung und Hintergrundentfernung: {size}',
-  removeOfflineFiles: 'Entfernen',
   installTitle: 'GladOffice installieren',
   installIntro:
     'Installiere GladOffice, um es über das Dock, das Startmenü oder den Home-Bildschirm in einem eigenen Fenster zu öffnen.',
@@ -521,6 +519,11 @@ export default {
   installSwitchLight: 'Zur schlanken Version wechseln',
   installStorage: 'Speicher',
   installStorageUsed: 'Belegt: ca. {size}',
+  installStorageApp: 'App und Editoren',
+  installStorageContent: 'Vorlagen, Bilder und Schriftarten',
+  installStorageTools:
+    'Dateien für Zusatzfunktionen (ältere Formate, OCR, Hintergrundentfernung, KI-Füllung, Sprachausgabe)',
+  installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline-Downloads löschen',
   installClearOfflineWithSize: 'Offline-Downloads löschen (ca. {size})',
   installClearedOffline:
@@ -528,6 +531,10 @@ export default {
   installClearedOfflineLight:
     'Ca. {size} freigegeben. Auf Web-App · schlank umgestellt; wähle erneut „vollständig“, um alle Funktionen offline zu behalten.',
   installClearAll: 'Alle Daten löschen…',
+  installClearOfflineNote:
+    'Alle Offline-Downloads werden gelöscht und bei der nächsten Nutzung erneut heruntergeladen. Dokumente, Einstellungen und API-Schlüssel für KI bleiben erhalten.',
+  installClearAllNote:
+    'Löscht auch Einstellungen, die Liste zuletzt verwendeter Dateien, API-Schlüssel für KI und Wiederherstellungskopien ungespeicherter Dokumente. Lokal gespeicherte Dateien bleiben erhalten.',
   installClearAllTitle: 'Alle GladOffice-Daten auf diesem Gerät löschen?',
   installClearAllSettings:
     'Einstellungen: Design, Sprache, Layout der Startseite und die übrigen Auswahlen',
@@ -556,7 +563,7 @@ export default {
   installHintAction: 'Installationsanleitung',
   installHintDismiss: 'Diesen Tipp ausblenden',
   installLoadFailed: 'Die Installationsanleitung konnte nicht geladen werden: {error}',
-  appUpdatesTitle: 'Updates und Speicher',
+  appUpdatesStorage: 'Updates und Speicher',
   appUpdatesCheck: 'Nach Updates suchen',
   appUpdatesChecking: 'Suche nach Updates…',
   appUpdatesCurrent: 'GladOffice ist auf dem neuesten Stand.',
@@ -665,6 +672,10 @@ export default {
   svgAssetsStyleMonoLine: 'Monoline',
   svgAssetsStyleRoundedCartoon: 'Abgerundeter Cartoon',
   svgAssetsStyleShadedGame: 'Schattierte Spielgrafik',
+  svgAssetsStyleHumaaans: 'Humaaans',
+  svgAssetsStyleOpenPeeps: 'Open Peeps',
+  svgAssetsStyleKenneyToon: 'Kenney Toon',
+  svgAssetsStyleKenneyShape: 'Kenney Shape',
   svgAssetsStylePixel: 'Pixelart',
   svgAssetsCategoryPeople: 'Personen',
   svgAssetsCategoryAnimals: 'Tiere',

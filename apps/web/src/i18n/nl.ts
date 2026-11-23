@@ -14,11 +14,16 @@ export default {
   aiSettings: 'AI-instellingen',
   aiSettingsTip: 'AI met je eigen API-sleutel',
   github: 'GladOffice op GitHub',
+  info: 'Informatie',
+  downloadStorage: 'Downloads en opslag',
+  settings: 'Instellingen',
+  settingsLoadFailed: 'Instellingen konden niet worden geladen: {error}',
+  menu: 'Menu',
   home: 'Start',
-  pageTitle: 'GladOffice: Gratis Office in je browser, optionele AI',
-  slogan: 'Gratis Office in je browser, zonder account, zonder tracking',
+  pageTitle: 'GladOffice: gratis kantoorpakket voor online en offline gebruik + AI',
+  slogan: 'Eén gratis kantoorpakket om allen te regeren. Zonder account, zonder tracking',
   sloganNote:
-    'Open source, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI',
+    'Kantoorpakket met open broncode voor browser en desktop, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI-dienst',
   openFile: 'Bestand openen',
   openOrDropFile: 'Bestand openen of neerzetten',
   hiddenHomeItems: 'Verborgen items',
@@ -131,6 +136,8 @@ export default {
   convertQualityVeryHigh: 'Zeer hoog',
   convertScale: 'Schaal',
   convertToc: 'Inhoudsopgave',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bladwijzers maken van koppen',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Welke indelingen worden ondersteund?',
   convertMapMore: 'Meer categorieën',
@@ -327,8 +334,10 @@ export default {
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
-  updateReady: 'Er is een GladOffice-update klaar.',
-  newVersionReload: 'Er is een nieuwe versie beschikbaar. Laad opnieuw om door te gaan.',
+  updateReady:
+    'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
+  newVersionReload:
+    'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om verder te gaan.',
   reload: 'Opnieuw laden',
   reloadConfirm:
     'Sommige bestanden hebben niet-opgeslagen wijzigingen. Sla je werk op voordat je opnieuw laadt. Toch opnieuw laden?',
@@ -456,29 +465,18 @@ export default {
   duplicateFailed: '{name} kan niet worden gedupliceerd: {error}',
   searchTemplates: 'Sjablonen zoeken',
   templateNotFound: 'Deze link leidt niet naar een sjabloon. Het sjabloon is mogelijk verwijderd.',
-  aboutGladOffice: 'Over GladOffice',
   minimizeWindow: 'Minimaliseren',
   maximizeWindow: 'Maximaliseren',
   restoreWindow: 'Omlaag herstellen',
   closeWindow: 'Sluiten',
   versionLabel: 'Versie {version}',
-  aboutText:
-    'Een gratis kantoorpakket dat in je browser werkt. Je bestanden blijven op je apparaat.',
-  licenseLink: 'Licentie',
-  thirdPartyNotices: 'Kennisgevingen van derden',
-  sourceCode: 'Broncode',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Meer over GladOffice',
   privacyLink: 'Privacy',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
   footerKnowledge: 'Kennisbank',
   opensInNewTab: 'opent in een nieuw tabblad',
-  offlineFiles:
-    'Offlinebestanden voor oudere indelingen, tekstherkenning en het verwijderen van achtergronden: {size}',
-  removeOfflineFiles: 'Verwijderen',
   installTitle: 'GladOffice installeren',
   installIntro:
     'Installeer GladOffice om de app vanuit het Dock, het menu Start of het beginscherm in een eigen venster te openen.',
@@ -518,6 +516,11 @@ export default {
   installSwitchLight: 'Overschakelen naar de lichte versie',
   installStorage: 'Opslag',
   installStorageUsed: 'Gebruikt: ongeveer {size}',
+  installStorageApp: 'App en editors',
+  installStorageContent: 'Sjablonen, afbeeldingen en lettertypen',
+  installStorageTools:
+    'Bestanden voor hulpfuncties (oudere bestandsindelingen, OCR, achtergrond verwijderen, vullen met AI, spraaksynthese)',
+  installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline downloads wissen',
   installClearOfflineWithSize: 'Offline downloads wissen (ongeveer {size})',
   installClearedOffline:
@@ -525,6 +528,10 @@ export default {
   installClearedOfflineLight:
     'Ongeveer {size} vrijgemaakt. Overgeschakeld naar Web-app · licht; kies opnieuw volledig om alle functies offline te houden.',
   installClearAll: 'Alle gegevens wissen…',
+  installClearOfflineNote:
+    'Alle offline downloads worden verwijderd. Bij het volgende gebruik worden ze opnieuw gedownload. Je documenten, instellingen en API-sleutels voor AI blijven behouden.',
+  installClearAllNote:
+    'Verwijdert ook de instellingen, de lijst met recente bestanden, API-sleutels voor AI en herstelkopieën van niet-opgeslagen documenten. Bestanden die op je computer zijn opgeslagen, blijven behouden.',
   installClearAllTitle: 'Alle GladOffice-gegevens op dit apparaat wissen?',
   installClearAllSettings:
     'Instellingen: thema, taal, indeling van de startpagina en de andere keuzes',
@@ -553,7 +560,7 @@ export default {
   installHintAction: 'Zo installeer je de app',
   installHintDismiss: 'Deze tip verbergen',
   installLoadFailed: 'De installatiegids kon niet worden geladen: {error}',
-  appUpdatesTitle: 'Updates en opslag',
+  appUpdatesStorage: 'Updates en opslag',
   appUpdatesCheck: 'Controleren op updates',
   appUpdatesChecking: 'Controleren op updates…',
   appUpdatesCurrent: 'GladOffice is up-to-date.',
@@ -648,7 +655,7 @@ export default {
   linkedCloseHost: '{name} heeft wijzigingen die niet in {document} zijn opgeslagen.',
   linkedCloseAnyway: 'Toch sluiten',
   linkedUndo: 'Ongedaan maken',
-  assetCount: '{n} assets',
+  assetCount: '{n} grafische elementen',
   openSvgAssets: 'SVG-assets openen',
   svgAssets: 'SVG-assets',
   svgAssetsSearch: 'SVG-assets zoeken',
@@ -661,6 +668,10 @@ export default {
   svgAssetsStyleMonoLine: 'Eén lijndikte',
   svgAssetsStyleRoundedCartoon: 'Ronde cartoonstijl',
   svgAssetsStyleShadedGame: 'Gamekunst met schaduw',
+  svgAssetsStyleHumaaans: 'Humaaans',
+  svgAssetsStyleOpenPeeps: 'Open Peeps',
+  svgAssetsStyleKenneyToon: 'Kenney Toon',
+  svgAssetsStyleKenneyShape: 'Kenney Shape',
   svgAssetsStylePixel: 'Pixelkunst',
   svgAssetsCategoryPeople: 'Mensen',
   svgAssetsCategoryAnimals: 'Dieren',

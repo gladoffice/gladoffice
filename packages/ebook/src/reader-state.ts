@@ -5,6 +5,7 @@
  * bytes, at most 200 books with the oldest dropped first; and the appearance, for every
  * book. All in `localStorage['gladoffice-ebook']`; without storage nothing is kept.
  */
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 
 const STORAGE_KEY = 'gladoffice-ebook'
 export const MAX_BOOKS = 200
@@ -66,13 +67,8 @@ function read(): Stored {
   return { books: {} }
 }
 
-function write(stored: Stored) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
-  } catch {
-    // no storage or full: the reader works without it
-  }
-}
+/** with no storage, or full, the reader works without it */
+const write = (stored: Stored) => writeLocalPref(STORAGE_KEY, JSON.stringify(stored))
 
 /** the key a book's state is kept under: its identifier, else the SHA-256 of its bytes */
 export async function bookKey(identifier: string | undefined, bytes: Uint8Array): Promise<string> {

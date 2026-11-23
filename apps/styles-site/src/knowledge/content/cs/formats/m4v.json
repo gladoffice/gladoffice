@@ -34,7 +34,7 @@
       "h2": "M4V v GladOffice",
       "paragraphs": [
         "Aplikace [Video](apps/video) předává M4V prohlížeči jako MP4, takže se přehrává všude, kde prohlížeč přehraje kodek uvnitř. Chráněný M4V se nepřehraje: aplikace oznámí „Toto video nelze v tomto prohlížeči přehrát“.",
-        "Uložení celého videa jako MP4 zkopíruje obraz a zvuk bez nového kódování."
+        "Při uložení jako MP4 od začátku se video H.264 a zvuk AAC zkopírují beze změny. Video H.265 se znovu zakóduje jako H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Mohu soubor M4V přejmenovat na MP4?",
-      "a": "Často ano, protože struktura je stejná. Uložení jako MP4 v aplikaci Video zapíše nový soubor MP4; při uložení celého videa se obraz a zvuk zkopírují. Ani jeden postup neodstraní ochranu proti kopírování."
+      "a": "Často ano, protože struktura je stejná. Uložením jako MP4 v aplikaci Video vznikne nový soubor MP4. Ani jeden postup neodstraní ochranu proti kopírování."
     }
   ]
 }

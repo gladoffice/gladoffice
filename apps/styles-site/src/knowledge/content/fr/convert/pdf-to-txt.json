@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Quelles langues Reconnaître le texte peut-il lire ?",
-      "a": "L’anglais est inclus ; les autres langues d’interface se téléchargent depuis le site de GladOffice à la première utilisation."
+      "a": "L’outil reconnaît 21 langues, à raison d’une langue par analyse. Le fichier de chaque langue, y compris l’anglais, se télécharge depuis le site de GladOffice à la première utilisation et reste disponible hors ligne. La boîte de dialogue présélectionne la dernière langue utilisée, ici ou dans Reconnaître le texte (OCR) de l’[application Image](apps/image)."
     }
   ]
 }

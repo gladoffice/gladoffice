@@ -61,8 +61,8 @@
       "a": "Nein. STL hat keine Farben; die App schreibt einfaches binäres STL. Formate wie 3MF speichern Farben, werden von der 3D-Modell-App aber nicht geschrieben."
     },
     {
-      "q": "Mein GLB verlangt einen Decoder. Was kann ich tun?",
-      "a": "Es ist mit Draco, meshopt oder KTX2 komprimiert, was die 3D-Modell-App nicht lesen kann. Exportieren Sie es im Ursprungsprogramm erneut ohne Kompression."
+      "q": "Beim Öffnen meines GLB konnte ein Decoder nicht geladen werden. Was tun?",
+      "a": "Das Modell ist mit Draco, meshopt oder KTX2 komprimiert. Der jeweilige Decoder wird geladen, sobald ihn erstmals eine Datei benötigt. Sind Sie offline und wurde er noch nie geladen, erscheint beispielsweise „Der Draco-Decoder konnte nicht geladen werden.“ Öffnen Sie die Datei erneut, sobald Sie online sind."
     },
     {
       "q": "Wird ein animiertes Modell in einer Pose gedruckt?",

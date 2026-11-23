@@ -38,7 +38,7 @@ const TEMPLATE_CACHE = 'gladoffice-templates';
 const FONT_CACHE = 'gladoffice-fonts';
 // Not versioned: the converter, the OCR language data and the heavy files (Remove
 // Background's model, the onnxruntime-web runtime, speech's files), stored on first use
-// (docs/spec/architecture.md, Heavy files on use); the About dialog measures and removes them.
+// (docs/spec/architecture.md, Heavy files on use); Install › Storage measures and clears them.
 const CONVERT_CACHE = 'gladoffice-convert';
 const OCR_CACHE = 'gladoffice-ocr';
 const SCOPE = new URL(self.registration.scope);
@@ -199,7 +199,9 @@ self.addEventListener('fetch', event => {
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
   if (url.origin + url.pathname === STYLE_SITE.slice(0, -1) || url.href.startsWith(STYLE_SITE)) return;
-  if (request.method === 'GET' && !url.search && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
+  // a video card's clip goes to the network: browsers fetch video in ranges, which a cache
+  // cannot hold (docs/spec/architecture.md, Templates, Motion previews)
+  if (request.method === 'GET' && !url.search && !url.pathname.endsWith('.mp4') && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
     fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
     return;
   }

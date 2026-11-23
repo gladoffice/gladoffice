@@ -17,6 +17,8 @@ import type {
   CaptionStyle,
   ColorScheme,
   DocMotion,
+  FilmBloom,
+  FilmSettings,
   Page,
   Template,
 } from '../../artboard/src/types'
@@ -84,6 +86,7 @@ const PAGE_KEYS = [
   'layout',
   'autoLayout',
   'responsive',
+  'grain',
 ] as const
 const ELEMENT_KEYS = [
   'type',
@@ -146,6 +149,20 @@ const CAPTION_STYLE_KEYS = [
   'readColor',
   'unreadColor',
 ] as const
+const FILM_KEYS = [
+  'motionBlur',
+  'shutter',
+  'samples',
+  'brightness',
+  'contrast',
+  'saturation',
+  'temperature',
+  'grain',
+  'vignette',
+  'loudness',
+  'bloom',
+] as const
+const BLOOM_KEYS = ['threshold', 'radius', 'gain', 'keys'] as const
 
 // each list is exactly its type's keys (plus the fields the types lack, named above)
 const typesMatch: [
@@ -158,7 +175,9 @@ const typesMatch: [
   Same<(typeof AUDIO_KEYS)[number], keyof AudioClip>,
   Same<(typeof CUE_KEYS)[number], keyof CaptionCue>,
   Same<(typeof CAPTION_STYLE_KEYS)[number], keyof CaptionStyle>,
-] = [true, true, true, true, true, true, true, true, true]
+  Same<(typeof FILM_KEYS)[number], keyof FilmSettings>,
+  Same<(typeof BLOOM_KEYS)[number], keyof FilmBloom>,
+] = [true, true, true, true, true, true, true, true, true, true, true]
 
 const sorted = (keys: readonly string[]) => [...keys].sort()
 
@@ -176,6 +195,9 @@ describe('template JSON Schema', () => {
     expect(sorted(Object.keys(defs.audioClip.properties))).toEqual(sorted(AUDIO_KEYS))
     expect(sorted(Object.keys(defs.captionCue.properties))).toEqual(sorted(CUE_KEYS))
     expect(sorted(Object.keys(defs.captionStyle.properties))).toEqual(sorted(CAPTION_STYLE_KEYS))
+    const film = schema.properties.film.properties
+    expect(sorted(Object.keys(film))).toEqual(sorted(FILM_KEYS))
+    expect(sorted(Object.keys(film.bloom.properties))).toEqual(sorted(BLOOM_KEYS))
   })
 
   it('every template in the catalogue passes the schema', () => {

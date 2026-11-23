@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengeksport",
-      "text": "PowerPoint (`.pptx`), edaran sebagai fail Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF beranimasi, HTML, SVG dan `.glad`, melalui Fail › Eksport reka bentuk"
+      "text": "PowerPoint (`.pptx`), edaran sebagai fail Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF, APNG atau WebP beranimasi, HTML, komposisi HyperFrames, SVG dan `.glad`, daripada Fail › Eksport reka bentuk"
     },
     {
       "label": "Simpan Sebagai",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Induk Slaid dan tataletak",
-      "text": "Paparan › Induk Slaid mengedit induk dan tataletaknya, dan slaid mengikutinya. Simpan sebagai templat mengekalkan rupa persembahan dalam Templat saya."
+      "text": "Butang **Induk Slaid** pada bar status membuka induk dan tataletaknya menggantikan slaid. Apabila anda menutup induk, slaid mengikut tataletak tersebut. Simpan sebagai templat mengekalkan rupa persembahan dalam Templat saya."
     },
     {
       "glyph": "film",
       "title": "Video dan GIF beranimasi",
-      "text": "Eksport persembahan sebagai video MP4 atau WebM, atau GIF beranimasi yang memainkan animasi dan peralihan seperti tayangan."
+      "text": "Eksport persembahan sebagai video MP4 atau WebM yang memainkan animasi dan peralihan seperti dalam tayangan. Bunyi persembahan, muzik latar dan audio klip disertakan pada trek audio. GIF, APNG atau WebP beranimasi mengekalkan gerakan tanpa bunyi."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Komen dan Cari dan Ganti",
-      "text": "Tinggalkan komen pada slaid dan cari atau ganti teks di seluruh persembahan."
+      "title": "Imej, komen serta Cari dan Ganti",
+      "text": "Tambah komen pada slaid dan cari atau ganti teks di seluruh persembahan. Bar alat imej mempunyai **Alih keluar latar belakang**, dengan pilihan Alih keluar dengan sekali klik yang mengesan subjek menggunakan U²-Net, model AI pada peranti anda (kira-kira 5 MB, dimuat turun sekali daripada laman GladOffice). **Sunting imej** membuka [apl Imej](apps/image) di hadapan slaid."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
         "Persembahan baharu disimpan sebagai `.glad`, format GladOffice yang mengekalkan semua keupayaan editor. Persembahan yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda sentiasa boleh mengeksport format yang satu lagi: PowerPoint melalui Fail › Eksport reka bentuk, atau **Fail projek** untuk `.glad`.",
-        "Sesetengah perkara hanya wujud dalam `.glad`: misalnya ketebalan fon selain biasa dan tebal, serta animasi mesin taip yang menjadi kesan sapuan dalam PowerPoint. Eksport memberitahu anda bilangan unsur yang tidak dapat ditulis."
+        "Sesetengah perkara hanya wujud dalam `.glad`: misalnya ketebalan fon selain biasa dan tebal, serta animasi mesin taip yang menjadi kesan sapuan dalam PowerPoint. Eksport memberitahu anda bilangan unsur yang tidak dapat ditulis.",
+        "Eksport MP4 menggunakan audio AAC jika pelayar anda boleh mengekodkannya, atau Opus jika tidak."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Adakah paparan pembentang memerlukan dua skrin?",
       "a": "Tidak, tetapi ia direka untuk dua skrin. Paparan penonton dibuka dalam tetingkap sendiri, yang anda seret ke projektor dan tekan F di situ untuk skrin penuh."
-    },
-    {
-      "q": "Adakah eksport video mempunyai bunyi?",
-      "a": "Belum. Eksport video menulis imej sahaja, dan notis menyatakannya apabila persembahan mempunyai klip."
     },
     {
       "q": "Bolehkah penonton memasukkan nombor pada slaid?",

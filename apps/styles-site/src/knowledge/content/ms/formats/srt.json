@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Sari kata dalam editor Video",
+      "paragraphs": [
+        "Dalam editor [Video](apps/movie), Import sari kata… pada menu baris Sari kata membaca fail `.srt` sebagai sari kata video. Melepaskan fail pada video memberikan hasil yang sama. Masa, teks dan pemisah baris dibawa masuk tetapi tag dan kod kedudukan tidak. Eksport sari kata (.srt) pada menu yang sama menulis sari kata semula."
+      ]
+    },
+    {
       "h2": "Had",
       "list": [
         {
           "text": "Tiada garis masa atau pratonton video: anda menyunting masa sebagai teks."
         },
         {
-          "text": "[Aplikasi Video](apps/video) tidak memaparkan fail sari kata di atas video."
+          "text": "Pemain [apl Video](apps/video) tidak memuatkan fail sari kata yang berada di sebelah video."
         }
       ]
     }

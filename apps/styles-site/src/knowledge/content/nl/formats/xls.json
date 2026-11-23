@@ -41,7 +41,8 @@
     {
       "h2": "Hoe GladOffice XLS opent",
       "paragraphs": [
-        "De app Spreadsheet opent `.xls` via de documentconverter, een versie van LibreOffice die in je browser draait; een vak boven het werkblad toont de download en conversie met een knop Annuleren. Stijlen, samengevoegde cellen en kolombreedtes gaan mee; Opslaan schrijft de werkmap terug als `.xls`."
+        "De app Spreadsheet opent `.xls` via de documentconverter, een versie van LibreOffice die in je browser draait; een vak boven het werkblad toont de download en conversie met een knop Annuleren. Stijlen, samengevoegde cellen en kolombreedtes gaan mee; Opslaan schrijft de werkmap terug als `.xls`.",
+        "Als de converter niet op de pagina kan draaien, opent het bestand alsnog via een kleinere ingebouwde lezer. Je krijgt een nieuwe `.xlsx`-kopie met de waarden en datumnotaties. `.xls` wordt niet aangeboden bij opslaan. De lezer herkent de meeste XLS-formules niet, dus die cellen behouden alleen hun resultaten."
       ]
     },
     {

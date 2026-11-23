@@ -13,16 +13,20 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import { lightFieldErrors, model3dErrors } from './embedded-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
   keyframesProblem,
   keyframesSlide,
+  linkProblems,
   pathExtrasProblem,
   stepEasing,
+  textStreamProblem,
 } from './motion-rules.mjs'
 export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
+import { ANIMATION_EFFECTS } from './animation-effects.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -44,194 +48,6 @@ export const NAV_STYLES = new Set([
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
-// every animation effect the editor plays (AnimationEffect in packages/artboard/src/types.ts)
-const ANIMATION_EFFECTS = new Set([
-  'fade',
-  'fly-left',
-  'fly-right',
-  'fly-up',
-  'fly-down',
-  'zoom',
-  'wipe',
-  'typewriter',
-  'count-up',
-  'play',
-  'pause',
-  'stop',
-  'pulse',
-  'spin',
-  'grow',
-  'teeter',
-  'disappear',
-  'fade-out',
-  'fly-out-down',
-  'fly-out-up',
-  'fly-out-left',
-  'fly-out-right',
-  'wipe-out',
-  'zoom-out',
-  'shrink-turn',
-  'path',
-  'scroll-parallax',
-  // batch 1, part 1 (docs/spec/motion.md, 9.7)
-  'rise',
-  'scale-in',
-  'drop',
-  'squash-pop',
-  'stop-motion',
-  'stamp',
-  'tape',
-  'cutout-drop',
-  'draw-on',
-  'line-boil',
-  'underline-draw',
-  'highlighter',
-  'route-draw',
-  'float',
-  'rotate-loop',
-  'heartbeat',
-  'sheen',
-  'hover-lift',
-  'hover-zoom',
-  'hover-fill',
-  'hover-underline',
-  // the humour families (docs/spec/motion.md, 9.8)
-  'window-drag',
-  'popup-slam',
-  'wordart-bounce',
-  'caption-slam',
-  'crash-zoom',
-  'annotate',
-  'tier-drop',
-  'chat-pop',
-  'danmaku',
-  'deep-fry',
-  'blink',
-  'rainbow-cycle',
-  'glitter',
-  'stuck-progress',
-  'hourglass',
-  'fireworks',
-  'cursor-trail',
-  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
-  'iris',
-  'diagonal-wipe',
-  'blinds',
-  'torn-reveal',
-  'focus-in',
-  'colour-in',
-  'ken-burns',
-  'polaroid',
-  'film-develop',
-  'spotlight',
-  'light-sweep',
-  'text-rise',
-  'text-blur',
-  'text-pop',
-  // one text showing several words in turn (docs/spec/motion.md, 9.35)
-  'word-swap',
-  'track-in',
-  'odometer',
-  'flip-board',
-  'decode',
-  'chalk-write',
-  'neon-on',
-  'ink-roll',
-  'brush-reveal',
-  'hatch-in',
-  'scribble-in',
-  'ink-bleed',
-  'plate-register',
-  'layer-stack',
-  'fold-up',
-  'grid-slide',
-  'grid-push',
-  'parts-reveal',
-  'fan-reveal',
-  'blueprint-build',
-  'glass-focus',
-  'block-slam',
-  // batch 2 (docs/spec/motion.md, 9.10)
-  'chart-grow',
-  'progress-fill',
-  'bar-race',
-  'card-flip',
-  'confetti',
-  'fall-loop',
-  'twinkle',
-  'breeze',
-  'shape-morph',
-  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
-  'tap-press',
-  'infinite-zoom',
-  'carve',
-  'drip',
-  'build-up',
-  'mesh-drift',
-  'film-burn',
-  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
-  'scroll-scrub',
-  'pin-scrub',
-  'sticky-stack',
-  'h-scroll',
-  'fixed-backdrop',
-  'scroll-theme',
-  'scroll-fade',
-  'scroll-value',
-  'marquee',
-  'hover-tilt',
-  // the gallery effects (docs/spec/motion.md, 9.13)
-  'radial-stagger',
-  'ripple-ring',
-  'quake',
-  'needle-sweep',
-  'neon-strike',
-  'skew-settle',
-  'deal',
-  'explode',
-  'callout-draw',
-  'inscribe',
-  'pendulum',
-  'fire-flicker',
-  'lamp-flicker',
-  'letters-converge',
-  'slider-reveal',
-  'row-build',
-  // batch 4 (docs/spec/motion.md, 9.14)
-  'shader-bg',
-  'turntable-3d',
-  'axis-morph',
-  'axis-lens',
-  // the signature effects (docs/spec/motion.md, 9.17)
-  'stitch',
-  'weave',
-  'pull-print',
-  'cut-unfold',
-  'fold-unfold',
-  'tile-flip',
-  'lead-light',
-  'pattern-grow',
-  'backlight',
-  'halftone-develop',
-  'dab-in',
-  'spray-in',
-  'pixel-resolve',
-  'paint-fill',
-  'key-block',
-  'iso-build',
-  'glitch-in',
-  'crt-on',
-  'smear-in',
-  'stomp',
-  'scroll-unroll',
-  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
-  'blur-in',
-  'wiggle',
-  'shake',
-  'glow-up',
-  // custom motion (docs/spec/video.md, 5, Keyframes effect)
-  'keyframes',
-])
 // the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
 const SHADER_PRESETS = new Set([
   'aurora',
@@ -278,6 +94,7 @@ const LOOP_EFFECTS = new Set([
   'lamp-flicker',
   // batch 4 (docs/spec/motion.md, 9.14)
   'shader-bg',
+  'living-photo',
   'turntable-3d',
 ])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
@@ -294,13 +111,13 @@ const validParams = (v) =>
       ([k, x]) =>
         Number.isFinite(x) ||
         typeof x === 'boolean' ||
-        (typeof x === 'string' && (k === 'kf' || x.length <= 200)),
+        (typeof x === 'string' && (k === 'kf' || x.length <= (k === 'link' ? 2000 : 200))),
     ))
 
 /** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
 const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
 
-/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
+/** what is wrong with a text effect's parameters, a word swap or a text stream, or null (9.35, 9.37) */
 function textMotionProblem(a, type) {
   const p = a.params ?? {}
   const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
@@ -309,7 +126,7 @@ function textMotionProblem(a, type) {
       if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
     return null
   }
-  if (a.effect !== 'word-swap') return null
+  if (a.effect !== 'word-swap') return textStreamProblem(a, type)
   if (type !== 'text') return 'word-swap is for text boxes'
   if (p.words !== undefined) {
     if (typeof p.words !== 'string') return 'word-swap params.words must be text'
@@ -789,10 +606,10 @@ function checkPictureFill(errors, picture, where, cat) {
     !picture ||
     typeof picture.src !== 'string' ||
     !(asset || /^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(picture.src)) ||
-    !['stretch', 'tile'].includes(picture.mode)
+    !['fill', 'stretch', 'tile'].includes(picture.mode)
   ) {
     errors.push(
-      `${where}: picture fill needs an embedded or shipped image and stretch or tile mode`,
+      `${where}: picture fill needs an embedded or shipped image and fill, stretch or tile mode`,
     )
     return
   }
@@ -939,10 +756,13 @@ function checkElement(errors, el, W, H, path, cat) {
   checkRole(errors, el, where)
   checkStyleFields(errors, el, where, cat)
   for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity'])
-    if (typeof el[k] !== 'number' || Number.isNaN(el[k])) errors.push(`${where}: ${k} must be a number`)
+    if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
+      errors.push(`${where}: ${k} must be a number`)
   if (el.opacity < 0 || el.opacity > 1) errors.push(`${where}: opacity out of [0,1]`)
-  const side = el.type === 'line' && el.connector ? el.width + el.height : Math.min(el.width, el.height)
-  if (side <= 0 || el.width < 0 || el.height < 0) errors.push(`${where}: non-positive size (a connector: one side may be 0)`)
+  const side =
+    el.type === 'line' && el.connector ? el.width + el.height : Math.min(el.width, el.height)
+  if (side <= 0 || el.width < 0 || el.height < 0)
+    errors.push(`${where}: non-positive size (a connector: one side may be 0)`)
   // layout sanity: allow bleed of 60% page size for decorative shapes
   if (el.x + el.width < -0.6 * W || el.x > 1.6 * W || el.y + el.height < -0.6 * H || el.y > 1.6 * H)
     cat.warnings.push({
@@ -1003,6 +823,7 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'shader-bg' &&
         ((el.type !== 'shape' && el.type !== 'image') ||
           !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
+      (a.effect === 'living-photo' && el.type !== 'image') ||
       ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
@@ -1309,19 +1130,12 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'form': // a form control (website-app.md; a deck's number input): checked above
       break
-    // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
-    case 'model3d': {
-      if (typeof el.src !== 'string' || !/^data:model\/gltf-binary;base64,/.test(el.src))
-        errors.push(`${where}: model3d src must be a GLB data URL`)
-      if (!el.camera || typeof el.camera !== 'object')
-        errors.push(`${where}: model3d needs a camera`)
-      if (
-        el.poster !== undefined &&
-        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
-      )
-        errors.push(`${where}: model3d poster must be an embedded picture`)
+    case 'model3d': // its GLB and its picture (embedded-rules.mjs)
+      model3dErrors(errors, el, where)
       break
-    }
+    case 'lightfield': // its field and its picture
+      lightFieldErrors(errors, el, where)
+      break
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)
         errors.push(`${where}: group needs children`)
@@ -1669,6 +1483,7 @@ function checkMotionLimits(errors, elements, i, size) {
     for (const a of effects(el))
       if (typeof a?.sync === 'string' && !ids.has(a.sync))
         errors.push(`page ${i}: ${el.id} syncs with "${a.sync}", which is not on the page`)
+  for (const problem of linkProblems(all, effects)) errors.push(`page ${i}: ${problem}`)
   const sections = elements.filter((el) => el.role === 'section')
   const layers = new Map()
   for (const el of all) {

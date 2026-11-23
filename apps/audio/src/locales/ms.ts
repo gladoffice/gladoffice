@@ -3,7 +3,7 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Alat audio',
-  edit: 'Edit',
+  edit: 'Sunting',
   more: 'Lagi',
   cut: 'Potong',
   copy: 'Salin',

@@ -61,7 +61,8 @@
       "h2": "Jak GladOffice pracuje s PPTX",
       "paragraphs": [
         "Aplikace [Prezentace](apps/slides) otevře PPTX k úpravám a ukládá změny zpět do stejného balíčku. Každý nezměněný snímek a objekt zachová přesné XML, takže předlohy, rozložení, grafy, SmartArt, média a vložené objekty zůstanou. Objekty, které editor zatím neumí upravovat, se zobrazí jako uložený obrázek a zachovají se beze změny.",
-        "Nová prezentace má 1920 × 1080 px, což odpovídá snímku PowerPoint 16:9 při 6350 EMU na pixel. Písma se do souboru nevkládají."
+        "Nová prezentace má 1920 × 1080 px, což odpovídá snímku PowerPoint 16:9 při 6350 EMU na pixel. Písma se do souboru nevkládají.",
+        "Soubory PPTX, PPTM, PPSX, PPT a ODP lze také vložit do PDF. Domů › Sloučit soubory a Stránky › Vložit v aplikaci PDF předají prezentaci editoru Prezentace, který vlastním exportem vrátí jednu stránku PDF pro každý snímek."
       ]
     }
   ],

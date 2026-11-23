@@ -79,6 +79,30 @@
         )
       : null,
   )
+  /**
+   * the film's bloom over the scenes, before the grade (docs/spec/motion/film-post.md, 11.8):
+   * the export's numbers as an SVG filter on the scenes, its gain at the playhead; the code
+   * loads only for a film with bloom
+   */
+  let bloomCode = $state.raw<typeof import('../../video/bloom') | null>(null)
+  $effect(() => {
+    if (film.bloom && !bloomCode) void import('../../video/bloom').then((m) => (bloomCode = m))
+  })
+  const uid = $props.id()
+  const bloomId = `film-bloom-${uid}`
+  const bloomSvg = $derived(
+    shown && film.bloom && bloomCode
+      ? bloomCode.bloomFilter(
+          bloomId,
+          film.bloom,
+          bloomCode.bloomGain(film.bloom, timeline.playhead),
+          shown.height * scale,
+        )
+      : '',
+  )
+  const sceneFilter = $derived(
+    [bloomSvg ? `url(#${bloomId})` : '', look?.filter ?? ''].filter(Boolean).join(' ') || null,
+  )
   /** the plan's scene on show (a number: it changes only when the scene does) */
   const currentScene = $derived(moment?.current)
 
@@ -96,6 +120,13 @@
       return
     }
     untrack(() => void audio.start(editor.doc.audio ?? [], timeline.playhead))
+  })
+  // a clip that joins the document while it plays (a template's music arriving) joins the
+  // sound at the playhead (docs/spec/video.md, 1, Templates with sound and captions)
+  $effect(() => {
+    const clips = editor.doc.audio ?? []
+    if (!untrack(() => timeline.playing && !timeline.muted)) return
+    untrack(() => void audio.join(clips, timeline.playhead))
   })
   // the scene under the playhead and the next are readied in idle time
   // (docs/spec/sound-effects.md, Ready before they play)
@@ -145,7 +176,8 @@
   {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
   {#if shown && scale > 0}
     <div class="screen" style:width="{doc.width * scale}px" style:height="{shown.height * scale}px">
-      <div class="graded" style:filter={look?.filter || null}>
+      {#if bloomSvg}{@html trustedHtml(bloomSvg)}{/if}
+      <div class="graded" style:filter={sceneFilter}>
         {#if under}
           {#key under.page.id}
             <StageScene

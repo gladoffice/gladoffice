@@ -50,10 +50,10 @@
           "text": "Kreslí bloky ` ```mermaid ` jako diagramy a bloky ` ```wavedrom ` jako časové diagramy. Blok, který nelze zpracovat, zobrazí chybu nad zdrojem."
         },
         {
-          "text": "**Osnova** vypíše nadpisy a přejde na vybraný. Nový soubor, jehož první řádek je nadpis, dostane podle něj název `<heading>.md`."
+          "text": "Nabídka **Osnova** vypíše nadpisy a přejde na vybraný. Nový soubor, jehož první řádek je nadpis, dostane název podle něj ve tvaru `<heading>.md`."
         },
         {
-          "text": "Exportuje do Wordu (Soubor › Exportovat jako Word…) a EPUB (Soubor › Exportovat jako EPUB…) a tiskne vykreslenou stránku přes Soubor › Tisk."
+          "text": "Exportuje do Wordu (Soubor › Exportovat jako Word…) a EPUB (Soubor › Exportovat jako EPUB…). Soubor › Tisk… (Ctrl+P) tiskne vykreslenou stránku, ne zdroj."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Otevírá ho ve výchozím nastavení: zdroj se zvýrazněním, živý náhled se vzorci a diagramy a export do Wordu, EPUB a PDF."
+      "text": "Ve výchozím nastavení otevírá soubor se zvýrazněnou syntaxí a živým náhledem vzorců a diagramů. Nabízí export do Wordu i EPUB."
     },
     {
       "app": "doc",
-      "text": "Přes Soubor › Otevřít v editoru editoru › Dokument: upravuje soubor jako formátovaný dokument a ukládá ho zpět jako Markdown."
+      "text": "Přes Soubor › Otevřít v aplikaci › Dokument nebo **Upravit jako dokument** v pruhu nad zdrojem lze soubor upravit jako formátovaný dokument a uložit zpět jako Markdown. Formátovanou stránku lze i exportovat do PDF."
     }
   ],
   "compare": {

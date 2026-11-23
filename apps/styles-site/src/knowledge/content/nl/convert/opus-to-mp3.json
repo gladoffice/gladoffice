@@ -19,7 +19,7 @@
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla op."
+      "text": "Kies Bestand › Opslaan als en selecteer **MP3-audio (.mp3)** bij Opslaan als type. Kies in **Opslaan als MP3** een **Bitsnelheid** van 96 tot 320 kbit/s (192 als beginwaarde) en druk op **Opslaan**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Het geluid wordt gedecodeerd en opnieuw als MP3 op 192 kbit/s gecodeerd: een tweede stap met kwaliteitsverlies."
+      "text": "Het geluid wordt gedecodeerd en opnieuw gecodeerd als MP3 op de gekozen bitsnelheid. Dat is een tweede stap met kwaliteitsverlies."
     },
     {
       "text": "Een monospraakbericht wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
     },
     {
-      "text": "Spraakberichten worden vaak op een lage bitsnelheid gecodeerd, dus de MP3 op 192 kbit/s is meestal meerdere keren groter dan het `.opus`-bestand."
+      "text": "Spraakberichten hebben vaak een lage bitsnelheid. Daarom is de MP3 meestal meerdere keren groter dan het `.opus`-bestand, zelfs met 96 kbit/s."
     },
     {
       "text": "Tags in de `OpusTags`-header worden niet gekopieerd."

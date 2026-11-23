@@ -18,15 +18,17 @@ export default {
   // About
   aboutTitle: 'À propos de {brand}',
   aboutDescription:
-    'GladOffice est une suite bureautique gratuite qui fonctionne dans votre navigateur, sans compte. Vos fichiers restent sur votre appareil.',
-  aboutIntro: '{brand} est une suite bureautique gratuite qui fonctionne dans votre navigateur.',
+    'GladOffice est une suite bureautique libre et gratuite pour votre navigateur et votre ordinateur, sans compte ni suivi. Vos fichiers restent sur votre appareil.',
+  aboutIntro:
+    '{brand} est une suite bureautique libre et gratuite pour votre navigateur et votre ordinateur.',
   aboutApps:
-    'Elle propose des documents, des feuilles de calcul, des présentations, des PDF, du design, des maquettes de sites et d’applications, ainsi que du code et du texte.',
-  aboutNoAccount: 'Aucun compte nécessaire.',
+    'Elle permet de créer des documents, des feuilles de calcul, des présentations, des PDF, des créations graphiques et des maquettes de sites et d’applications, mais aussi de travailler sur des vidéos, des images, des dessins vectoriels, de la musique, du son, du code et du texte.',
+  aboutNoAccount: 'Aucun compte requis, aucun suivi.',
   aboutOffline: 'Fonctionne hors ligne.',
   aboutLocal: 'Vos fichiers restent sur votre appareil.',
   aboutFormats: 'Ouvre et enregistre les fichiers Word, Excel, PowerPoint et PDF.',
-  aboutAi: 'IA facultative avec le fournisseur de votre choix.',
+  aboutAi:
+    'L’IA est facultative et utilise le fournisseur de votre choix. La reconnaissance de texte, la suppression d’arrière-plans et d’objets ainsi que la synthèse vocale s’effectuent sur votre appareil.',
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Code source, licences et autorisations : {licenses}.',
@@ -62,6 +64,8 @@ export default {
   picturesHeading: 'Images',
   picturesText:
     'Les images de GladOffice sont réalisées par ses contributeurs avec l’aide de l’IA et dédiées au domaine public sous CC0 1.0 Universal.',
+  illustrationsText:
+    'Certains personnages de la bibliothèque de ressources SVG sont des dessins issus de quatre collections dédiées au domaine public sous CC0 1.0. Il s’agit de Humaaans et d’Open Peeps, créées par Pablo Stanley, et de Toon Characters 1 et de Shape Characters, créées par Kenney. Merci à leurs auteurs. Les dessins ont été redécoupés en éléments distincts et dotés d’un squelette d’animation pour GladOffice. Les personnages d’Open Peeps ont été colorés avec la palette officielle de cette collection. La source de chaque dessin figure dans {assets}.',
   iconsHeading: 'Icônes',
   iconLibrariesText:
     'Les icônes proviennent de bibliothèques d’icônes tierces : Phosphor Icons, Octicons et Fluent UI System Icons sous licence MIT, et Lucide sous licence ISC. Le texte intégral de leurs licences figure dans {notices}.',
@@ -89,12 +93,14 @@ export default {
     'GenOffice de Mainfunc, Inc. (Genspark), Apache-2.0 (l’éditeur de documents et les moteurs de lecture, d’écriture et de conversion des fichiers .docx, .xlsx et .pptx) ;',
   builtOnDocs: 'Tiptap et ProseMirror (Docs) ;',
   builtOnSheets: 'Univer, React, IronCalc et Calamine (Sheets) ;',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract et QuickJS (PDF) ;',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract et QuickJS (PDF ; Tesseract reconnaît aussi le texte dans les images) ;',
   builtOnCode: 'CodeMirror, marked, KaTeX et Mermaid (Code & Text) ;',
   builtOnMusic: 'VexFlow et tonal (Music) ;',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz et Mediabunny (mise en page, polices et vidéo) ;',
   builtOn3d: 'three.js (modèles et scènes 3D) ;',
-  builtOnPictures: 'ONNX Runtime et U²-Net (suppression de l’arrière-plan des images) ;',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (suppression de l’arrière-plan des images) et MI-GAN (suppression d’objets et d’imperfections ; entraîné sur le jeu de données Places2, que ses auteurs mettent à disposition pour la recherche universitaire et l’enseignement) ;',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
   enginesText:
@@ -144,32 +150,32 @@ export default {
   noneTracking: 'Aucune publicité ni aucun suivi par des modules de réseaux sociaux.',
   noneAccounts: 'Aucun compte.',
   noneCookies:
-    'Nous n’envoyons aucun cookie ni aucune donnée similaire à un serveur. Ce que GladOffice conserve dans votre navigateur (paramètres comme la langue et le thème, fichiers récents, copies de récupération) sert uniquement au fonctionnement de l’application : ces données restent dans votre navigateur, ne sont jamais synchronisées entre appareils et sont supprimées lorsque vous effacez les données de navigation de ce site. Le site lui-même est statique ; l’application fonctionne localement dans votre navigateur.',
+    'Aucun cookie ni donnée similaire n’est envoyé à un serveur. GladOffice conserve dans votre navigateur uniquement ce qui est nécessaire à son fonctionnement : vos paramètres (langue, thème, nom utilisé pour les commentaires…), la liste de vos fichiers récents et vos copies de récupération. Ces données restent dans le navigateur, sans synchronisation entre appareils. Elles sont supprimées lorsque vous effacez les données du site dans votre navigateur. Depuis les Paramètres, vous pouvez exporter vos paramètres dans un fichier, y inclure si vous le souhaitez les documents stockés dans votre navigateur, puis les réimporter. Ce fichier reste là où vous l’enregistrez. Les clés des fournisseurs d’IA ne sont jamais exportées. Le site est statique et l’application s’exécute localement dans votre navigateur.',
   noneFonts:
     'Aucune police externe. Toutes les polices sont hébergées sur notre propre domaine ; nous n’utilisons ni Google Fonts ni aucun autre service de polices.',
   noneResources:
     'Aucune ressource externe. Les modèles et autres fichiers sont hébergés sur notre propre domaine ; nous ne chargeons ni n’intégrons de contenu provenant d’autres sites.',
   documentsHeading: 'Vos documents',
   documentsText:
-    'Les documents que vous ouvrez, créez et modifiez ne quittent jamais votre appareil. La liste des fichiers récents et les copies de récupération qui protègent le travail non enregistré sont conservées dans le stockage de votre navigateur (IndexedDB). Le cache hors ligne contient uniquement l’application, les modèles et les polices, jamais vos documents.',
+    'Les documents que vous ouvrez, créez ou modifiez ne quittent jamais votre appareil. La liste des fichiers récents et les copies de récupération de votre travail non enregistré sont conservées dans le stockage du navigateur (IndexedDB). Le cache hors ligne contient uniquement l’application et les fichiers qu’elle télécharge depuis nos sites : modèles de documents, images, musique, polices et, après leur première utilisation, convertisseur, données de reconnaissance de texte, modèles d’IA et voix. Il ne contient jamais vos documents.',
   aiHeading: 'IA',
   aiText:
-    'L’IA est désactivée par défaut. Le contenu n’est envoyé, directement de votre navigateur à votre fournisseur d’IA et selon sa politique de confidentialité, qu’après avoir configuré ce fournisseur et cliqué sur Envoyer. Aucun de nos serveurs ne sert d’intermédiaire et vos clés restent sur votre appareil.',
+    'L’IA est désactivée par défaut. Ce n’est qu’après avoir configuré votre fournisseur d’IA et appuyé sur Envoyer que du contenu lui est transmis, directement depuis votre navigateur, selon sa politique de confidentialité. Aucun de nos serveurs ne sert d’intermédiaire et vos clés restent sur votre appareil. La reconnaissance de texte, la suppression d’arrière-plans, la suppression d’objets par IA et la synthèse vocale ne nécessitent aucun fournisseur. Les modèles et les données sont téléchargés depuis notre site à la première utilisation. Ces outils s’exécutent sur votre appareil, et le contenu qu’ils traitent y reste.',
   externalHeading: 'Contenu externe dans les documents',
   externalText:
-    'Les images auxquelles un document renvoie sur d’autres sites ne sont pas chargées : GladOffice affiche un emplacement réservé ou un lien à la place. L’ouverture d’un document ne contacte donc jamais un autre site.',
+    'Les images qu’un document référence sur d’autres sites ne sont pas chargées : GladOffice affiche à la place un emplacement réservé ou un lien. L’ouverture d’un document ne déclenche donc aucune requête vers un autre site. Si vous intégrez vous-même une vidéo, une carte ou un autre contenu dans Design, Website & App ou Slides, ce contenu n’est chargé depuis son site qu’après un clic sur Aperçu. Un site que vous exportez le charge normalement. Si vous signez un document avec horodatage, seule une empreinte de la signature est envoyée au serveur d’horodatage que vous indiquez.',
   logsHeading: 'Journaux du serveur',
   logsText:
     'Le site se compose de pages statiques hébergées sur Cloudflare ; nous n’exploitons aucun serveur et ne conservons aucun journal d’accès. Pour fournir les pages et bloquer les attaques, Cloudflare traite les données techniques de chaque visite (comme l’adresse IP, les informations du navigateur et, si nécessaire, un cookie de sécurité) conformément à {cloudflarePolicy}, sans que nous contrôlions ce traitement. Nous avons désactivé toutes les fonctions statistiques facultatives de Cloudflare (comme Web Analytics et les mesures de performances du navigateur) et nos pages ne contiennent aucun script d’analyse ; le tableau de bord affiche uniquement les totaux intégrés à la plateforme, jamais les visiteurs individuels.',
   cloudflarePolicy: 'sa propre politique de confidentialité',
   logsOtherSites:
-    'Nos autres sites sous gladoffice.com (les sites de modèles, tmpl… ; de polices, font… ; d’images, img…) et les fichiers du convertisseur de documents sont hébergés de la même manière.',
+    'Nos autres sites sur gladoffice.com (modèles : tmpl… ; polices : font… ; images : img… ; illustrations du site de styles : thumb… et preview… ; dépôt de paquets de l’application de bureau : apt…) et les fichiers du convertisseur de documents sont hébergés de la même manière.',
   extensionHeading: 'Extension du navigateur et outils d’IA sur votre ordinateur',
   extensionText:
     'L’extension de navigateur GladOffice est facultative. Elle fonctionne uniquement sur gladoffice.com, ne demande qu’une autorisation (communiquer avec un programme sur votre ordinateur), ne collecte rien et n’envoie rien sur Internet. Elle transmet uniquement des messages entre la page GladOffice et l’outil en ligne de commande GladOffice sur votre ordinateur, par lequel un outil d’IA que vous exécutez vous-même peut lire et modifier les documents ouverts dans la page. Aucune connexion n’est établie sans votre autorisation sur la page ; celle-ci signale toute connexion d’un outil et vous pouvez vous déconnecter à tout moment. L’application de bureau accepte les mêmes connexions, uniquement depuis votre propre ordinateur. Ce qu’un tel outil transmet à son fournisseur d’IA dépend de cet outil et de ce fournisseur.',
   desktopHeading: 'Applications de bureau et mobiles, ligne de commande',
   desktopText:
-    'Les applications de bureau et mobiles et l’outil en ligne de commande ne collectent rien. Dans les applications, l’IA fonctionne comme décrit ci-dessus, à ceci près que les requêtes partent de l’application plutôt que du navigateur et que les clés que vous choisissez de mémoriser sont conservées dans le stockage sécurisé du système. L’outil en ligne de commande n’effectue aucune requête réseau par lui-même.',
+    'Les applications de bureau et mobiles ainsi que l’outil en ligne de commande ne collectent rien. Dans les applications, l’IA fonctionne comme indiqué ci-dessus, mais les requêtes partent de l’application plutôt que du navigateur. Si vous choisissez de mémoriser vos clés, elles sont conservées dans le stockage sécurisé du système. Environ une fois par jour, l’application de bureau recherche une nouvelle version sur GitHub, où sont publiées ses versions. Elle n’envoie aucun identifiant hormis son numéro de version. Dans Mises à jour et stockage, vous pouvez demander à être prévenu avant la vérification ou la désactiver. L’outil en ligne de commande n’envoie de lui-même aucune requête réseau.',
   changesHeading: 'Modifications',
   changesText: 'Quand cette page change, nous mettons à jour la date qui figure à la fin.',
   questionsHeading: 'Suggestions et questions',

@@ -62,14 +62,15 @@
       "h2": "Jak GladOffice zachází s DOCX",
       "paragraphs": [
         "Aplikace Dokument čte a zapisuje DOCX v prohlížeči. Při uložení se nezměněné části zapíšou zpět tak, jak byly, a každé uložení končí opravou, která udrží soubor platný pro Office.",
-        "DOCX s heslem pro otevření se po zadání hesla dešifruje v prohlížeči a při uložení si heslo ponechá."
+        "DOCX s heslem pro otevření se po zadání hesla dešifruje v prohlížeči a při uložení si heslo zachová. Uložení jako DOC, ODT, RTF, Markdown, prostý text či webová stránka zapíše kopii bez hesla a aplikace vás na to upozorní.",
+        "Domů › Sloučit soubory a Stránky › Vložit v aplikaci PDF přijímají i soubory DOCX, DOCM, DOC, ODT a RTF. Aplikace Dokument na pozadí připraví rozložení každého souboru a vrátí stejné stránky jako při exportu do PDF."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Otevírá a upravuje DOCX s komentáři, sledováním změn a rozvržením stránek, ukládá ho zpět a exportuje PDF, stránky PNG, HTML a EPUB."
+      "text": "Otevírá, upravuje a znovu ukládá DOCX s komentáři, sledovanými změnami a rozložením stránky. Soubor › Exportovat do PDF zapíše PDF se záložkami podle nadpisů. Exportovat stránky jako obrázky a Soubor › Exportovat (HTML, EPUB) vytvářejí další kopie. Uložit jako zapisuje DOC, ODT, RTF, šablonu nebo Markdown."
     }
   ],
   "compare": {

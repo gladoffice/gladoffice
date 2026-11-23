@@ -38,9 +38,12 @@ export class SheetsChrome {
   })
   /** Set by the controller on every render, so each call reaches its latest closures. */
   actions: ChromeActions = IDLE_ACTIONS
+  /** a GladOffice app hosts Sheets, not a browser tab (its keys differ: keyboard.ts) */
+  readonly inApp: boolean
 
-  constructor(lang: Lang) {
+  constructor(lang: Lang, inApp = false) {
     this.lang = lang
+    this.inApp = inApp
   }
 
   publish(snapshot: ChromeSnapshot): void {

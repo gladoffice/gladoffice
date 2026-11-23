@@ -47,7 +47,7 @@
    */
   const shader = $derived(shaderLook(el))
   const gradient = $derived(shader ? shader.fill : isGradient(el.fill) ? el.fill : null)
-  /** a picture or texture fill: stretched over the box, or tiles at their size */
+  /** a picture or texture fill: covering the box (fill), stretched over it, or tiles at their size */
   const picture = $derived(shader ? null : (el.fillImage ?? null))
   /** a pattern fill: PowerPoint's 8 × 8 cell in its two colours */
   const pattern = $derived(picture || shader ? null : (el.fillPattern ?? null))
@@ -173,6 +173,18 @@
             width={(picture.tile.width * 100) / Math.max(1, el.width)}
             height={(picture.tile.height * 100) / Math.max(1, el.height)}
             preserveAspectRatio="none"
+            opacity={1 - (picture.transparency ?? 0)}
+          />
+        </pattern>
+      {:else if picture.mode === 'fill'}
+        <!-- cover in the shape's px, then the 0–100 box's stretch -->
+        <pattern id="{gradientId}-picture" patternUnits="userSpaceOnUse" width="100" height="100">
+          <image
+            href={picture.src}
+            width={Math.max(1, el.width)}
+            height={Math.max(1, el.height)}
+            transform="scale({100 / Math.max(1, el.width)} {100 / Math.max(1, el.height)})"
+            preserveAspectRatio="xMidYMid slice"
             opacity={1 - (picture.transparency ?? 0)}
           />
         </pattern>

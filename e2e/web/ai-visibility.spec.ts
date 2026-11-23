@@ -9,7 +9,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-// Any visible control whose label mentions AI, in English UI text.
+// Any visible control whose label mentions AI, in English UI text: its own label and its
+// rendered text (innerText), so a labelled group or tab panel (command search's places)
+// does not count the hidden AI controls inside it.
 async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
   return frame.locator('html').evaluate(() => {
     const ai = /(^|[^A-Za-z])AI([^A-Za-z]|$)|Copilot/
@@ -22,7 +24,7 @@ async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
       const label = [
         element.getAttribute('aria-label'),
         element.getAttribute('data-tip'),
-        element.textContent,
+        (element as HTMLElement).innerText,
       ]
         .filter(Boolean)
         .join(' ')
@@ -48,7 +50,7 @@ const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?
   { kind: 'sheets', open: (page) => newDocument(page, 'New Sheet') },
   // Slides' AI: the shell's agent dock (agent-editors.spec.ts) and, in its frame, Check
   // spelling and Translate slide on the page toolbar
-  { kind: 'slides', open: (page) => newDocument(page, 'New Slides'), dock: true },
+  { kind: 'slides', open: (page) => newDocument(page, 'New presentation'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
   page.getByRole('link', { name: action, exact: true }).click()

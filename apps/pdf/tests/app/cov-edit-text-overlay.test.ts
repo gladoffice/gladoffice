@@ -20,7 +20,7 @@ import { openForEditing, readPage } from '@/engine/text/session';
 import { setFallbackFontSource } from '@/engine/text/config';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 import { ReflowWrapCommand } from '@/engine/text/commands/ReflowWrapCommand';
 import { measureMaxLineWidth } from '@/engine/text/util/textMetrics';
 

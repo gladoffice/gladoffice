@@ -119,7 +119,7 @@ export default {
   deleteBar: 'Eliminar el compás',
   addEditChord: 'Añadir/editar acorde',
   keyboardShortcuts:
-    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; L: letra; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
+    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; L: letra de la canción; ⌥Arriba/Abajo: cambiar de pista; Espacio: reproducir o pausar.',
   editChord: 'Editar el acorde',
   hintSelect:
     'Elige una duración de nota y haz clic en el pentagrama para escribir notas, o escribe A–G. Arrastra una nota para cambiar su altura.',
@@ -589,11 +589,11 @@ export default {
   zoomOut: 'Alejar',
   zoomIn: 'Acercar',
   zoomLevel: 'Nivel de zoom',
-  fitWidthHeight: 'Ajustar al ancho y al alto',
   partTooLarge: 'una de sus partes supera los {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemas',
   shortcutsHelp: 'Atajos de teclado',
+  searchCommands: 'Buscar comandos',
   pasteAsNewBars: 'Pegar como compases nuevos',
   pasteNothing: 'Copia primero notas o compases y luego pégalos.',
   // owner decision #5, 2026-11-14

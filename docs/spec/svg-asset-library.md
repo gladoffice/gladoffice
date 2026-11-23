@@ -133,7 +133,9 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
   `symbols` (section 5), and `tiles` for pixel assets only. `style`: `flat-cut`,
-  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), or `pixel` (section 15).
+  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), one of the four set styles
+  `humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape` (section 4, Set styles), or
+  `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
   perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
@@ -200,7 +202,7 @@ draws correctly anywhere without any tooling.
 
 ## 4. Styles
 
-Four styles, and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
+Four styles, the four set styles below and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
@@ -261,6 +263,39 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   radial gradients, more than three tones per material, shading that crosses a joint.
   Trial in the pilot (5–10 assets, characters and creatures); the owner decides after the
   pilot whether it becomes a family of 100–200.
+
+### Set styles (owner, 2026-11-21)
+
+Four styles keep the look of an outside CC0 illustration set: the set's own drawings,
+re-cut for the rigs by Dot (the RG1 pilot and the RG2 batches; owner decision after the
+RG1 report). They are not our own styles, so the rules that measure our own style do not
+apply to them: no proportion rows (head and leg shares, landmarks, `wrist-crotch`,
+`arm-frame`), no hand size, `hand-hang` or `shoulder-width` (craft), no `far-tone` and no
+`skin-consistency` (coordinator decision, 2026-11-21, under the owner's rule that the colours
+match the source: the set's own colours are authoritative), and no `skin-blob` for the styles
+that shade with gradients. Every rule of
+the format, the rig, the joints and the size applies. The list is one table in the checker
+(`tools/svg-assets/lib/styles.mjs`, `SET_STYLES`), with the set's name, author and home
+page for the credits (section 14, Credits).
+
+| Style          | Set (author)                                                   | Rule family                                                              | Gradients             | Size limit |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | ---------- |
+| `humaaans`     | Humaaans (Pablo Stanley)                                       | flat-cut's: no outline round a filled shape, at most three stroke widths | no                    | 40 KB      |
+| `open-peeps`   | Open Peeps (Pablo Stanley), coloured with its official palette | flat-cut's                                                               | no                    | 80 KB      |
+| `kenney-toon`  | Toon Characters 1 (Kenney)                                     | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
+| `kenney-shape` | Shape Characters (Kenney)                                      | none: the set's linear-gradient shading                                  | linear, one bone each | 80 KB      |
+
+Kenney Shape's mascots are `rig: none` (parts and assembly, no bones; owner, RG2). Each
+asset of a set style records its source (section 14, Provenance of the set styles).
+
+**The AI and the people sets** (owner decision, 2026-11-21; the Chinese original is in
+`docs/spec/owner-words.json`, "2026-11-21 people sets"). In English, as the AI is told (the `svg_asset_search` description, svg-editor.md, SVG
+assets): "For people, use the four new sets first (humaaans, open-peeps, kenney-toon,
+kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting
+character, profession or style AND the old one matches both. Users still see and can use the
+old people in the library." No old people asset is deleted or hidden, and an old set may be deleted only when every character in it has a
+one-to-one replacement. A search with words lists the assets of the set styles first, each
+group in its own order (`searchSvgAssets`), and each hit names its `style`.
 
 ## 5. Categories and the scale chart
 
@@ -613,12 +648,13 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   and `light` is lighter, in CIE L* (`tone-ramp`, warning).
 - **Far limbs are darker** (C11): in side and three-quarter views the far limbs (`-l`) use
   the `shade` tone, a mean fill lightness at least 8 CIE L* below the near limbs' (`-r`;
-  area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning).
+  area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning; not for the set
+  styles, section 4).
 - **One skin** (owner, 2026-11-18, the 6.2 A/B redraws; not shaded-game, which models form
   through value): skin uses at most two tones, the `skin` base and its `shade`; every fill in
   the `skin` swatch stays within 12 CIE L* and 10° of hue of the base, so the far side is one
   modest step darker (8–12 L*, with `far-tone`) and never a second person's skin
-  (`skin-consistency`, warning). No small patch of another skin tone on a hand or an arm:
+  (`skin-consistency`, warning; not for the set styles, section 4). No small patch of another skin tone on a hand or an arm:
   thumbs and knuckles show by the silhouette or one inner line, never a coloured oval; a fill
   under 2 % of the head's box in another skin tone there warns (`skin-blob`). At a 120 px
   thumbnail hands and skin read clean (review; also no isolated highlight or shadow blobs on
@@ -802,7 +838,8 @@ within tolerance, pivots on the drawing (inside the parts of the bone or its par
 parts on the required bones, extra bones' ids and parents, poses known, sizes, more than
 one decimal, the ground line, the scale class and range, a humanoid's drawn height against
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
-filled shapes beyond three widths, no gradients outside shaded-game), padding (section 5),
+filled shapes beyond three widths, no gradients outside shaded-game and the two Kenney set
+styles; the `humaaans` and `open-peeps` set styles follow flat-cut's), padding (section 5),
 exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
@@ -812,13 +849,14 @@ that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent 
 (`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
-Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
+Warnings: proportions by style (head ÷ height, legs ÷ height; none for the set styles,
+section 4), limb pair lengths, a
 file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
 contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent the other
 way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
 its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
-(`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
+(`tone-ramp`), far limbs not darker (`far-tone`; not for the set styles, section 4), a ring or open joint in the `sweep`
 pose (`rom-sweep`); from the joint audit: a held prop hung from a body bone
 (`held-prop-on-body`), a ring at a bent joint (`wide-joint-disc`, `hem-on-joint`).
 
@@ -1095,8 +1133,9 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   git; optional, as the model library's, until its first pack is published):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
-  2026-11-17), so the folder holds at most 7 × 4 bundles, the pixel style's 8 (section 15),
-  the index and the 21 translation files (58 files), however many assets it has; the template site's file cap
+  2026-11-17), so the folder holds at most 7 × 8 bundles (the four styles and the four set
+  styles, section 4), the pixel style's 8 (section 15), the index and the 21 translation
+  files (86 files), however many assets it has; the template site's file cap
   (`tools/check-web-build.mjs`) never grows with the library.
 - **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
 "<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
@@ -1127,6 +1166,53 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   nothing. Exit code 1 when an approved id was refused, else 0. A dry run (`--dry-run`)
   prints what it would do and writes nothing. Delivered files are data: the tool parses
   them and never runs anything from their folders.
+- **Provenance of the set styles** (owner, 2026-11-21). An asset of a set style (section 4)
+  is re-cut from another artist's CC0 drawing, so the import records where it came from.
+  `--provenance <file>` (may be given several times; the last record of an id wins) reads a
+  delivery's `provenance.json`: `{ "<id>": { "set", "source_files", "licence", "author",
+"source_url", "changes" } }`. An approved asset of a set style is refused (`[provenance]`)
+  when its record is missing, names another set than its style's (`SET_STYLES[style].source`),
+  has a licence other than `CC0-1.0`, no source file, or a `source_url` that is not `https:`.
+  A dry run writes neither file below; a real one writes them only when a record is new or
+  changed. Every import of a set-style batch is one command, documented in
+  `tools/svg-assets/README.md` (the gate run before it, the import, the pack). It writes:
+  - `apps/svg/library-provenance.json` (in git, beside `apps/svg/pixel-sources/`; the
+    library folder is a pack): `{ "version": 1, "assets": { "<id>": { "style", "set",
+"author", "licence", "url", "files", "batch", "changes" } } }`, ids in code-point order;
+    `set` and `author` are the style's (`SET_STYLES`), the rest the record's, `batch` the
+    batch the asset was first imported with;
+  - the list between `<!-- svg-set-styles:start -->` and `<!-- svg-set-styles:end -->` in
+    `ASSET-MODIFICATIONS.md` (SVG asset library), one line per asset of that file:
+    `` `<id>` (<batch>): <set> by <author> (<url>, CC0-1.0), `<files>`; re-cut and rigged for
+GladOffice. ``, with `, coloured with its official palette` before the full stop for a
+    style whose set is coloured from its palette (Open Peeps).
+- **Ids of the set styles** (coordinator rule, 2026-11-21, from RG2-D01 on, every later
+  batch). A delivered id whose subject has a word that is only digits (a source number:
+  `people-standing-02-humaaans`, `people-peep-sitting-07-open-peeps`) is renamed on import to
+  `<category>-<slug>-<style>`, the slug made from the asset's own `name`: lower case, runs of
+  anything but `a`–`z` and `0`–`9` as one `-`, the words `a`, `an` and `the` left out ("Man in a
+  navy turtleneck" → `people-man-in-navy-turtleneck-humaaans`). A delivered id without a
+  number word stays as it is. The import changes only the id in the file's metadata (its one
+  `"id":"<delivered>"`), so the rest of the text stays byte for byte, and checks the renamed
+  file. The approval file and the delivery's provenance record name the delivered id; the
+  provenance entry keeps it as `delivered`, and the asset's line in ASSET-MODIFICATIONS.md
+  says `delivered as` it. The import refuses the asset (`[id]`) when the new id is over 64
+  characters, when two approved assets get the same id, or when the id is a library asset's
+  that came under another delivered id; a redraw delivered under the same numbered id
+  replaces its renamed asset.
+- **Names of the set styles** (coordinator rule, 2026-11-21, every batch, the assets already
+  imported included): a delivered name is put in the sentence case of section 2 on import.
+  The first word keeps its capital; every later word is lower-cased unless it is a proper
+  noun or an abbreviation: a word with a capital after its first letter (`DJ`, `iPhone`), a
+  single capital before a hyphen (`T-shirt`, `X-ray`), or a word of the import's list
+  (`PROPER_NOUNS`: the sets' names and the names of peoples, faiths and holidays, `Sikh`,
+  `Viking`, `Christmas`…; add to it when a batch needs one). "Person in a Red Turtleneck"
+  becomes "Person in a red turtleneck". Only the metadata's `"name"` changes, so a renamed
+  set-style file differs from the delivery in its `id` and `name` alone.
+- **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
+  (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
+  `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,
+  for Open Peeps, "coloured with its official palette"). CC0 does not require it.
 - **Translations**: names and tags in the 19 translated interface languages, exactly as the
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
@@ -1160,11 +1246,15 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   bundle is fetched at most once a session (a failed request is tried again on the next
   use). Names and tags come from
   `translations/<lang>.json` (English for `en`, a language without a file, a failed load
-  and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
-  the names or tags, the reader's language or English).
+  and any id or tag the file lacks). `searchSvgAssets` finds every query word in the names
+  or tags (the reader's language or English) and, for a query with words, lists the assets
+  of the set styles first, each group in its own order (section 4, The AI and the people
+  sets).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Pixel
-  art, section 15) and **Category** (All categories and the eight categories, Tiles
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, the four
+  set styles Humaaans, Open Peeps, Kenney Toon and Kenney Shape (section 4; their names are
+  the sets' and may stay untranslated), Pixel art, section 15; a style no asset has is not
+  offered) and **Category** (All categories and the eight categories, Tiles
   included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
@@ -1172,7 +1262,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the thirteen option names (five styles, eight categories),
+  inflect "all" by the noun) and the seventeen option names (nine styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
@@ -1193,17 +1283,21 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
-bundles`, `the library adds at most 58 files, whatever its size`, `import refuses an asset with checker
+bundles`, `the library adds at most 86 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
-nothing` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
+nothing`, `import records the provenance of a set-style asset and lists it in
+ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
+numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
+in sentence case and keeps proper nouns`
+  (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
 only its own bundle, once`, `fetchSvgAsset reads a library asset from its bundle`, `the
 picker loads the bundles of the tiles it shows only`, `a missing library index gives the samples alone`, `library
 names and tags come from the language's translations, English where missing`, `the picker
-filters by style and category together with the search`, `the style and category selects
+filters by style and category together with the search`, `the style select offers only the styles the assets have`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
 opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E, skipped
   when the build has no library: the pack is not in git);
@@ -1257,12 +1351,43 @@ ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pi
   four-shade palette. Templates and pictures place a composed map rather than many single
   tiles, so no hairline seams appear at fractional zoom. Acceptance
   (`tools/svg-assets/pixel/tests/pixel.test.mjs`): `compose draws a map as one crisp SVG and a
-  whole-scale PNG, optionally in moss-4`.
+whole-scale PNG, optionally in moss-4`.
 - **Pictures** (`tools/svg-assets/pixel/check-picture.mjs`): a pixel-art picture (a composed
   map, or an image post-processed to the grid) passes only when every scale × scale block is
   one colour, every colour belongs to the declared palettes, its size divides by the scale and
   it is at most 400 KB. Acceptance: `check-picture passes a composed whole-scale picture and
-  fails blur and foreign colours`.
+fails blur and foreign colours`.
+- **Insert for templates** (`tools/svg-assets/pixel/insert.mjs`, Node 22.18 or later: it
+  loads the app's own converter, `svg-asset-native.ts`, through Node's type stripping and a
+  small resolve hook, no dependency): prints the native elements a template places (one
+  element, JSON, to stdout or `--out file.json`) exactly as the host's insert makes them
+  (section 13 and Hosts below). Ids are deterministic: `--prefix p` (default the asset id
+  or the map's file name) gives the outer group `p` and the elements inside `p-1`, `p-2`, …
+  in document order. `--scale k` (a whole number, default 4; anything else is refused) sets
+  page px per art pixel; `--x`/`--y` place the top left of the grid and are **snapped** to
+  the nearest multiple of k (a note on stderr says so), so pieces placed on one grid line
+  up.
+  - **An asset** by id, read from the library's bundles (`apps/svg/library`), else from its
+    `.px` (`apps/svg/pixel-sources`, or the folders given; the SVG is the same build). It
+    records `assetId`, and `assetPack` when it was read from a bundle that `packs.json` pins
+    (as the picker does). `--clip <name>` plays that clip instead of the first (it becomes
+    the first of `assetFrames.clips`); `--flip` mirrors the asset (a character faces right;
+    every box, path, pivot and rig point is mirrored in place, since a group has no flip);
+    `--palette moss-4` recolours every fill and the asset's swatches by lightness, as
+    `compose.mjs` does.
+  - **A `.pxmap`**, composed as `compose.mjs` does (`--frame`, `--palette`), becomes ONE
+    plain group named after the map, one shape per colour (no seams between tiles). A map
+    is not one asset, so it records no `assetId` and no swatches; it records `assetIds`,
+    the sorted ids it draws, which `usage.mjs` counts as a use of each (no host reads the
+    field; it is kept like any other).
+  - The template checker does not warn on a non-whole scale yet: it would need the grid on
+    the element (later).
+  - Acceptance (`tools/svg-assets/pixel/tests/insert.test.mjs`): `insert places a library
+pixel asset at a whole scale with assetId, assetPack and snapped position`, `insert
+refuses a scale that is not a whole number`, `insert plays the chosen clip and mirrors
+with --flip`, `insert recolours to moss-4 as compose does`, `insert places a composed map
+as one group with the ids it uses`, `insert ids are deterministic with a prefix`;
+    (`tools/svg-assets/tests/usage.test.mjs`) `usage counts a composed map's assetIds`.
 - **Frames** (the swappable parts of section 8, used now): an animated asset has one
   `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
 data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one
@@ -1288,8 +1413,8 @@ data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every o
   frame in no clip), `size` (over 24 KB; 40 KB fails), `pixel-moss`, `tile-seam` on a lone
   `fill` or `wrap-x` tile.
 - **Library** (section 14): pixel assets go into `<category>--pixel.json` bundles like any
-  style; `tiles` exists only in pixel, so the library holds at most 7 × 5 + 1 bundles, the
-  index and the translations: 58 files. The import tool also requires `<id>.px` beside
+  style; `tiles` exists only in pixel, so the library holds at most 7 × 9 + 1 bundles, the
+  index and the translations: 86 files (section 14). The import tool also requires `<id>.px` beside
   `<id>.svg`, refuses an SVG that is not the build of that `.px`, and copies the `.px` to
   `apps/svg/pixel-sources/`.
 - **Hosts.** No new control anywhere (owner, 2026-11-19); a pixel asset is placed at whole
@@ -1330,7 +1455,7 @@ built by the converter passes the checker`, `a pixel SVG that is not the convert
 build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
 set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
 differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
-and the tiles category raise the library to 58 files`, `import requires the .px beside a
+and the tiles category raise the library to 86 files`, `import requires the .px beside a
 pixel SVG, refuses a mismatch and copies the .px to the sources`;
   (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
   round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
@@ -1359,6 +1484,12 @@ pixel tile at a whole scale`.
 - `mono-line with two stroke widths fails`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
+- `the four set styles are styles: a person in each passes`
+- `humaaans and open-peeps follow flat-cut's outline and gradient rules; the Kenney set styles allow linear gradients`
+- `the set styles skip the proportion rows and the hand and shoulder rules`
+- `the set styles' size limits: 40 KB for humaaans, 80 KB for the other three`
+- `the gradient set styles skip the skin rules`
+- `the set styles skip far-tone and skin-consistency: the source's colours are authoritative`
 - `an outline that rings a limb joint fails as an exposed joint cap`
 - `in a shipped pose nothing but a foot goes below the ground`
 - `a posed preview stands on its lowest foot`

@@ -8,10 +8,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
 import { createDocument, createShape } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import { myTemplates } from '../panels/myTemplates.svelte'
 import { ui } from '../uiState.svelte'
 import TopBar from './TopBar.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 const stored = vi.hoisted(() => new Map<string, unknown>())
 // the host: file commands and a settings store for My templates
@@ -102,9 +102,9 @@ describe('File menu', () => {
     editor.addElements([createShape({ fill: '#123456' })])
     await fileMenu()
     await press(fileItem('Save as template'))
-    await vi.waitFor(() => expect(overlays.toast?.message).toMatch(/^Saved as a template: /))
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^Saved as a template: /))
     const saved = myTemplates.list[0]!
-    expect(overlays.toast?.message).toBe(`Saved as a template: ${saved.name}`)
+    expect(lastToast()?.text).toBe(`Saved as a template: ${saved.name}`)
     expect(JSON.stringify(saved)).toContain('#123456')
     expect(stored.size).toBe(1)
   })

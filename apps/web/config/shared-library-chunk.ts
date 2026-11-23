@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   artboardShared,
+  commandSearch,
+  dialogShared,
   editorHelpers,
+  middleClick,
   opCatalog,
   sharedHelpers,
   shellEditorShared,
+  synthPrng,
   uiShapes,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -33,10 +37,20 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
+  if (middleClick.test(path)) return 'middle-click'
+  // command search, one chunk on first use (config/shared-helpers.ts)
+  if (commandSearch.test(path)) return 'command-search'
+  // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
+  if (synthPrng.test(path)) return 'reverb'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
-  // the File menu, the quick-access group beside it with its icons and the icon component
-  // they draw with: every editor's opening loads them all, so one request instead of several;
+  // the modal contract with its Tab wrap and the in-view attachments (config/shared-helpers.ts)
+  if (dialogShared.test(path)) return 'dialog-tab'
+  // the File menu, the quick-access group beside it with its icons (Search commands' own and
+  // its key test, command-search/button.ts, which the editors' shortcut lists read too) and the icon component
+  // they draw with, the Keyboard shortcuts button of the bottom bars (editors.md, Keyboard
+  // shortcuts button): every editor's opening loads them all, so one request instead of several;
   // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers) and the
   // SVG family's menu bar and library button with their stylesheet as text, which only a
   // family piece puts into its document (about 3 KB Brotli; Image, Audio, Music, Code & Text,
@@ -61,4 +75,4 @@ const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/(?:Icon|MenuBar|LibraryButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

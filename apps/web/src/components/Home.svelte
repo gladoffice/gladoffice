@@ -13,7 +13,7 @@
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import { cardStart, roomColumns } from '../home-rows'
   import SiteFooter from './SiteFooter.svelte'
-  import { siteFooterLinks } from '../site-footer'
+  import { appSiteLabels, siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
   import { cardMove, expectCardMove } from '../home-card-move'
@@ -45,7 +45,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { knowledgeSitePath, sitePagePath, stylesSitePath } from '../site-links'
+  import { appSitePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -168,6 +168,10 @@
   })
 
   let layout = $state(readHomeLayout())
+  // Settings › Home: Restore default Home layout, and its Undo, replace the stored layout
+  $effect(() => {
+    if (ui.homeLayout) layout = readHomeLayout()
+  })
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
   /** each card with its editor's category, or its page (shell.md, Batch convert page) */
   const cards = $derived(
@@ -294,21 +298,8 @@
   // in a new tab so open documents stay
   const footerLinks = () =>
     siteFooterLinks({
-      labels: {
-        styles: t('footerStyles'),
-        knowledge: t('footerKnowledge'),
-        about: t('footerAbout'),
-        privacy: t('privacyLink'),
-        licenses: t('footerLicenses'),
-      },
-      link: (target) => ({
-        href:
-          target === 'styles'
-            ? stylesSitePath(currentLang())
-            : target === 'knowledge'
-              ? knowledgeSitePath(currentLang())
-              : sitePagePath(target, currentLang()),
-      }),
+      labels: appSiteLabels(t),
+      link: (target) => ({ href: appSitePath(target, currentLang()) }),
       newTab: true,
     })
   /** the footer's logo is Home's own: a plain click goes back to the top */
@@ -408,32 +399,34 @@
   id="home-panel"
   aria-label={t('home')}
   class="home-panel"
+  class:no-card-descriptions={!ui.homeDescriptions}
   hidden={workspace.active !== 'home' || !!ui.page}
 >
-  <div class="home-heading">
-    <div>
-      <h1>{t('slogan')}</h1>
-      <p class="subtitle">{t('sloganNote')}</p>
-    </div>
-    <button class="primary-button home-open" onclick={() => openFiles()}
-      ><svg
-        class="icon"
-        data-icon="open"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h4a2 2 0 0 1 2 2v2" /><path
-          class="folder-front"
-          d="M3 19V8h15v11H3Z"
-        /></svg
-      >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
-      ></button
-    >
-  </div>
+  <!-- Settings › Home can hide it; the top bar then shows its Open button (shell.md) -->
+  {#if ui.homeHeading}<div class="home-heading">
+      <div>
+        <h1>{t('slogan')}</h1>
+        <p class="subtitle">{t('sloganNote')}</p>
+      </div>
+      <button class="primary-button home-open" data-opens-document onclick={() => openFiles()}
+        ><svg
+          class="icon"
+          data-icon="open"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h4a2 2 0 0 1 2 2v2" /><path
+            class="folder-front"
+            d="M3 19V8h15v11H3Z"
+          /></svg
+        >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
+        ></button
+      >
+    </div>{/if}
   <section class="create-section" aria-label={t('startNew')}>
     {#if hiddenItems.length}
       <div class="home-layout-bar">
@@ -454,6 +447,7 @@
               class:drop-target={id === 'pdf' && dropDepth > 0}
               href={category ? newCardRoute(category.id) : page?.route}
               data-kind={id}
+              data-opens-document={category ? '' : undefined}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}
               aria-label={category ? t(`action_${category.id}`) : undefined}
@@ -490,14 +484,16 @@
                   ? t('templateCount', { n: number.format(counts[id]) })
                   : t('templateGallery')}</a
               >
-            {:else if id === 'svg' && counts.svg}
+            {:else if id === 'svg'}
               <!-- the libraries' counts link to their addresses (docs/spec/libraries.md, 2) -->
               <a
                 class="card-templates svg"
                 href={overlayRoute('svg-assets')}
                 title={t('openSvgAssets')}
                 onclick={(event) => follow(event, () => openLibrary('svg-assets'))}
-                >{t('assetCount', { n: number.format(counts.svg) })}</a
+                >{counts.svg
+                  ? t('assetCount', { n: number.format(counts.svg) })
+                  : t('svgAssets')}</a
               >
             {:else if id === 'image'}
               <a
@@ -507,13 +503,15 @@
                 onclick={(event) => follow(event, () => openLibrary('pictures'))}
                 >{t('imageCount', { n: number.format(catalogueCounts.pictures) })}</a
               >
-            {:else if id === 'audio' && counts.audio}
+            {:else if id === 'audio'}
               <a
                 class="card-templates audio"
                 href={overlayRoute('sounds')}
                 title={t('openSoundEffects')}
                 onclick={(event) => follow(event, () => openLibrary('sounds'))}
-                >{t('soundEffectCount', { n: number.format(counts.audio) })}</a
+                >{counts.audio
+                  ? t('soundEffectCount', { n: number.format(counts.audio) })
+                  : t('librarySounds')}</a
               >
             {:else if id === 'music'}
               <button
@@ -675,6 +673,7 @@
                 <li class:is-starred={starred}>
                   <button
                     class="recent-file {kindOf(file)}"
+                    data-opens-document
                     onclick={() => openFile(file)}
                     oncontextmenu={(event) => {
                       if (!editorChoiceFor(file.name)) return

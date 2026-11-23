@@ -108,7 +108,7 @@
   onclose={installClosed}
 >
   <div class="gladoffice-dialog-header">
-    <h2 id="app-updates-title" class="gladoffice-dialog-title">{t('appUpdatesTitle')}</h2>
+    <h2 id="app-updates-title" class="gladoffice-dialog-title">{t('appUpdatesStorage')}</h2>
     <button data-close
       type="button"
       class="gladoffice-dialog-close"

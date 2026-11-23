@@ -11,7 +11,7 @@ import {
 import type { ProtectionActionsContext } from './protection-actions'
 import type { SectionInfo, HeaderFooter, ParsedDocFull } from '@gladoffice/docx-engine'
 import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
-import { readLocalPref } from './local-pref'
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import type { FileActionContext } from './file-actions'
 import { createDocumentCoreState, type DocumentCoreState } from './document-core-state.svelte'

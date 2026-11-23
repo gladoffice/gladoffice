@@ -13,7 +13,10 @@ import { forbiddenConstructs } from '../src/mcp/op-schemas'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
-import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import {
+  VIDEO_MOTION_GUIDE,
+  VIDEO_RECIPES_GUIDE,
+} from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
@@ -463,7 +466,7 @@ describe('mcp server', () => {
       tools.find((t) => t.name === name)!.inputSchema.properties as Record<string, Schema>
     expect(props('sheet_apply').cells!.items!.required).toEqual(['cell'])
     expect(props('create_xlsx').data!.anyOf).toHaveLength(2)
-    expect(props('merge').data!.type).toBe('object')
+    expect(props('merge').data!.anyOf).toHaveLength(2)
     expect(props('create_pptx').ops!.items).toEqual((await opsParam('slides_apply')).items)
   })
 
@@ -887,6 +890,11 @@ describe('mcp server', () => {
     expect((motion.contents[0] as { text: string }).text).toBe(VIDEO_MOTION_GUIDE)
     const topic = await call('guide', { domain: 'design', topic: 'video-motion' })
     expect(topic.text).toBe(VIDEO_MOTION_GUIDE)
+    const recipes = await client.readResource({ uri: 'gladoffice://guide/design/video-recipes' })
+    expect((recipes.contents[0] as { text: string }).text).toBe(VIDEO_RECIPES_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'video-recipes' })).text).toBe(
+      VIDEO_RECIPES_GUIDE,
+    )
     const keyframes = await client.readResource({ uri: 'gladoffice://guide/design/keyframes' })
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
     expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(

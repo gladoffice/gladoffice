@@ -8,7 +8,7 @@ import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import CompressDialog from '@/app/components/dialogs/CompressDialog.svelte';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { compressPdf } from '@/app/document/compress-action';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
@@ -21,6 +21,9 @@ import { createAnnotation, readAnnotations, ANNOT } from '@/engine/pdfium/annots
 import { extractPageText, FPDF_PAGEOBJ_IMAGE } from '@/engine/pdfium/text';
 import { readI32, withAlloc } from '@/engine/pdfium/memory';
 import { addDisplayedText, numberedPages } from '../engine/helpers/page-tools';
+import { recordToasts } from './toasts';
+
+let toasts = recordToasts();
 
 /** Two text pages; page 1 also holds a 1200 px image drawn 2 in wide (600 dpi), a title and a note. */
 async function heavyPdf(): Promise<Uint8Array> {
@@ -87,7 +90,8 @@ let original: Uint8Array;
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  uiStore.setState({ busy: null, dialog: null, toasts: [] });
+  uiStore.setState({ busy: null, dialog: null });
+  toasts = recordToasts();
   original = await heavyPdf();
   await documentStore.getState().openBytes({ name: 'heavy.pdf', bytes: original });
   historyStore.setState({ past: [], future: [] });
@@ -162,8 +166,8 @@ it('PDF Compress dialog applies the chosen preset and option and reports both si
   expect(result.title).toBe('');
   expect(result.annots).toBe(1);
   expect(result.image).toBe(192);
-  expect(uiStore.getState().toasts.at(-1)).toMatchObject({
+  expect(toasts.at(-1)).toMatchObject({
     kind: 'success',
-    message: expect.stringMatching(/^Compressed: \d+ KB → \d+ KB$/),
+    text: expect.stringMatching(/^Compressed: \d+ KB → \d+ KB$/),
   });
 });

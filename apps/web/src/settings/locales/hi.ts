@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'टिप्पणियाँ',
+  settingsCommentName: 'टिप्पणियों में दिखने वाला नाम',
+  settingsMotion: 'ऐनिमेशन',
+  settingsMotion_system: 'सिस्टम के अनुसार',
+  settingsMotion_full: 'सभी ऐनिमेशन',
+  settingsMotion_reduced: 'कम ऐनिमेशन',
+  settingsMotion_off: 'बिना ऐनिमेशन',
+  settingsLinks: 'लिंक',
+  settingsMiddleClick: 'बीच के माउस बटन से लिंक नए ब्राउज़र टैब में खोलें',
+  settingsHome: 'होम',
+  settingsHomeHeading: 'होम का शीर्षक दिखाएँ',
+  settingsHomeDescriptions: 'होम कार्ड पर विवरण दिखाएँ',
+  settingsRestoreLayout: 'होम का डिफ़ॉल्ट लेआउट रीस्टोर करें',
+  settingsLayoutRestored: 'होम का लेआउट रीस्टोर हो गया।',
+  settingsUndo: 'पूर्ववत करें',
+  settingsBackup: 'बैकअप लें',
+  settingsExport: 'सेटिंग एक्सपोर्ट करें',
+  settingsExportDocuments: 'इस ब्राउज़र में सहेजे गए दस्तावेज़ों का भी बैकअप लें',
+  settingsExportSize: 'लगभग {size}',
+  settingsExportKeys: 'AI प्रोवाइडर की कुंजियाँ कभी एक्सपोर्ट नहीं होतीं।',
+  settingsImport: 'सेटिंग इंपोर्ट करें…',
+  settingsImportInvalid: 'यह GladOffice की सेटिंग फ़ाइल नहीं है।',
+  settingsImportWarning: 'चुनी गई श्रेणियों की मौजूदा सेटिंग बदल जाएँगी।',
+  settingsImportApply: 'इंपोर्ट करें',
+  settingsImportDocuments: 'फ़ाइल में सहेजे गए दस्तावेज़: {n}',
+  settingsImported: 'सेटिंग इंपोर्ट हो गईं।',
+  settingsImportedDocuments:
+    'सेटिंग इंपोर्ट हो गईं। दस्तावेज़ “हाल की फ़ाइलें” में हैं। GladOffice अगली बार खुलने पर रिकवरी कॉपी का विकल्प देगा।',
+  settingsCategory_settings: 'इस डायलॉग की सेटिंग',
+  settingsCategory_home: 'होम का लेआउट',
+  settingsCategory_appearance: 'थीम और भाषा',
+  settingsCategory_ocr: 'टेक्स्ट पहचान की भाषा',
+  settingsCategory_editors: 'एडिटर की सेटिंग',
+  settingsCategory_ai: 'AI सहायक की सेटिंग',
+  settingsCategory_offline: 'ऑफ़लाइन उपयोग और हर फ़ॉर्मैट के लिए एडिटर',
+  settingsCategory_updates: 'अपडेट',
+} satisfies Record<keyof typeof en, string>

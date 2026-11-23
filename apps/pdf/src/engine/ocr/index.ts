@@ -4,11 +4,10 @@ import type { PdfDocument } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
-import { createOcrWorker, recognizeImage, type OcrAssets, type OcrProgress } from './worker';
-import { addInvisibleText, type ImageRotation } from './textLayer';
-import type { Worker } from 'tesseract.js';
+import { createOcrWorker, recognizeBestOrientation, type OcrAssets, type OcrProgress } from '@gladoffice/ocr';
+import { addInvisibleText } from './textLayer';
 
-export { type OcrAssets } from './worker';
+export { type OcrAssets } from '@gladoffice/ocr';
 
 export interface OcrOptions {
   langs?: string[];
@@ -47,49 +46,6 @@ export function pageHasText(doc: PdfDocument, pageIndex: number, threshold = 10)
   }
 }
 
-interface Pass {
-  rotation: ImageRotation;
-  width: number;
-  height: number;
-  words: Awaited<ReturnType<typeof recognizeImage>>;
-  score: number;
-}
-
-async function recognizeAt(
-  worker: Worker,
-  renderer: OcrRenderer,
-  pageIndex: number,
-  dpi: number,
-  rotation: ImageRotation,
-): Promise<Pass> {
-  const { png, width, height } = await renderer.render(pageIndex, dpi, rotation);
-  const words = await recognizeImage(worker, png);
-  const good = words.filter((w) => w.confidence >= 30 && /[\p{L}\p{N}]{2,}/u.test(w.text));
-  const mean = good.length ? good.reduce((s, w) => s + w.confidence, 0) / good.length : 0;
-  return { rotation, width, height, words, score: mean * Math.min(1, good.length / 5) };
-}
-
-/**
- * Recognise the page as displayed; when that reads poorly (sideways scans),
- * try the other orientations and keep the most confident one.
- */
-async function recognizeBestOrientation(
-  worker: Worker,
-  renderer: OcrRenderer,
-  pageIndex: number,
-  dpi: number,
-  detect: boolean,
-): Promise<Pass> {
-  let best = await recognizeAt(worker, renderer, pageIndex, dpi, 0);
-  if (!detect || best.score >= 60) return best;
-  for (const r of [1, 3, 2] as ImageRotation[]) {
-    const pass = await recognizeAt(worker, renderer, pageIndex, dpi, r);
-    if (pass.score > best.score) best = pass;
-    if (best.score >= 75) break;
-  }
-  return best;
-}
-
 /** Run OCR over `pages` and add invisible text. The document is modified in place (not saved). */
 export async function ocrPages(
   doc: PdfDocument,
@@ -126,9 +82,7 @@ export async function ocrPages(
       current = i;
       const best = await recognizeBestOrientation(
         worker,
-        renderer,
-        i,
-        dpi,
+        (rotation) => renderer!.render(i, dpi, rotation),
         opts.detectOrientation ?? true,
       );
       await ensureFallbackFontBytes(

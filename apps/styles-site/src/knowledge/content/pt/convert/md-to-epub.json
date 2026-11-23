@@ -15,11 +15,11 @@
     },
     {
       "title": "Confira os títulos",
-      "text": "Use o botão Estrutura de tópicos para ver os títulos. Cada título `#` inicia um novo capítulo."
+      "text": "Abra o menu **Estrutura** para ver os títulos. Cada título `#` inicia um novo capítulo."
     },
     {
       "title": "Exporte como EPUB",
-      "text": "Escolha Arquivo › Exportar como EPUB."
+      "text": "Escolha Arquivo › Exportar como EPUB…. O livro é gerado a partir do texto do editor, inclusive alterações ainda não salvas."
     },
     {
       "title": "Escolha onde salvar",
@@ -48,7 +48,7 @@
       "text": "Só imagens armazenadas no Markdown como endereços `data:` entram no livro. Uma imagem vinculada por caminho de arquivo ou endereço web vira seu texto alternativo."
     },
     {
-      "text": "O título é o nome do arquivo. Nenhum autor é definido."
+      "text": "Pelo menu Arquivo, o título do livro é o nome do arquivo. A conversão em lote usa o primeiro título ou, na falta dele, o nome do arquivo. Nenhum autor é definido."
     },
     {
       "text": "O idioma do livro é definido como o idioma da sua interface do GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Por que Exportar como EPUB não aparece no menu Arquivo?",
       "a": "Ele só aparece para arquivos Markdown (`.md` ou `.markdown`). Para um `.txt` escrito em Markdown, use primeiro Arquivo › Salvar Como… com um nome `.md`."
+    },
+    {
+      "q": "Posso omitir o sumário?",
+      "a": "Não pelo menu Arquivo, que sempre lista os títulos de nível 1 e 2. Na conversão em lote, desative **Sumário** em Configurações › EPUB. Assim, a navegação do livro lista apenas os capítulos."
     }
   ],
   "related": [

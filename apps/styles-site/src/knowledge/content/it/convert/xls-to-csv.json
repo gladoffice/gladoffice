@@ -41,7 +41,7 @@
       "text": "Formattazione, celle unite, grafici e macro non fanno parte di un CSV."
     },
     {
-      "text": "Dove il convertitore non può funzionare, il file si apre comunque tramite un lettore più semplice: conserva valori e formule e mostra le date in un formato standard."
+      "text": "Se il convertitore non può funzionare, il file si apre con un lettore più semplice. Valori e date vengono mantenuti, ma per la maggior parte delle formule viene importato solo l’ultimo risultato: non vengono ricalcolate prima dell’esportazione."
     }
   ],
   "related": [

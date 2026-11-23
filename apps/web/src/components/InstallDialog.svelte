@@ -20,7 +20,13 @@
     type OfflineMode,
   } from '../install-offer'
   import { install, installClosed, promptInstall } from '../lib/install.svelte'
-  import { clearAllData, clearOfflineDownloads, offlineDownloadsSize } from '../lib/offline-files'
+  import {
+    clearAllData,
+    clearOfflineDownloads,
+    offlineDownloadGroups,
+    offlineDownloadsSize,
+  } from '../lib/offline-files'
+  import { releaseName, version } from '../brand'
   import StorageSection, { type StorageStore } from './StorageSection.svelte'
   import {
     cancelFullDownload,
@@ -62,13 +68,19 @@
   const storage: StorageStore = {
     async measure() {
       const downloads = await offlineDownloadsSize()
+      const groups = await offlineDownloadGroups()
       let used: number | undefined
       try {
         used = (await navigator.storage?.estimate())?.usage
       } catch {
         used = undefined
       }
-      return { used, downloads }
+      const parts = groups && [
+        { label: t('installStorageApp'), bytes: groups.app },
+        { label: t('installStorageContent'), bytes: groups.content },
+        { label: t('installStorageTools'), bytes: groups.tools },
+      ]
+      return { used, downloads, parts }
     },
     async clearDownloads() {
       const freed = await clearOfflineDownloads()
@@ -83,7 +95,15 @@
     },
     downloadsLabel: (size) =>
       size ? t('installClearOfflineWithSize', { size }) : t('installClearOffline'),
+    get downloadsNote() {
+      return t('installClearOfflineNote')
+    },
+    get clearAllNote() {
+      return t('installClearAllNote')
+    },
   }
+  /** the label around the version, which is isolated left to right (Arabic and Hebrew) */
+  const versionLabel = $derived(t('versionLabel', { version: '\u0000' }).split('\u0000'))
 
   const sizes = $derived(offline.plan ? planSizes(offline.plan) : undefined)
   const megabytes = (bytes: number) =>
@@ -131,8 +151,19 @@
   onclose={installClosed}
 >
   <div class="gladoffice-dialog-header">
-    <h2 id="install-title" class="gladoffice-dialog-title">{t('installTitle')}</h2>
-    <button data-close
+    <!-- the version follows the name; the dialog is named by the name alone (shell.md, Version) -->
+    <h2 class="gladoffice-dialog-title">
+      <span id="install-title">{t('downloadStorage')}</span>
+      <span class="install-version" id="install-version"
+        >{versionLabel[0]}<bdi dir="ltr">{version}</bdi
+        >{versionLabel[1]}{#if releaseName(version)}<span
+            class="install-release"
+            id="install-release">{releaseName(version)}</span
+          >{/if}</span
+      >
+    </h2>
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}
@@ -342,7 +373,32 @@
 </dialog>
 
 <style>
+  /* the version after the name, quieter (docs/spec/shell.md, Version) */
+  .gladoffice-dialog-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .install-version {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .install-release {
+    margin-inline-start: 6px;
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+  }
   .install-table-wrap {
+    /* the containing block of the cells' visually hidden column names, which would otherwise
+       escape the scroller and widen the dialog on a phone */
+    position: relative;
     margin-top: 16px;
     overflow-x: auto;
     border: 1px solid var(--border);

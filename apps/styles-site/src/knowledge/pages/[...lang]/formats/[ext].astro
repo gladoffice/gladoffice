@@ -14,7 +14,8 @@ import { ALIASES, appTileUse, formatIconUse } from '../../../lib/format-icon'
 import { faqPage, techArticle } from '../../../lib/jsonld'
 import { appLink, conversionRow, faqItems, relatedCard, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
-import { escapeHtml, plainText } from '../../../lib/text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { plainText } from '../../../lib/text'
 import { formatTheme } from '../../../lib/theme'
 import { fill, knowledgeStrings } from '../../../i18n/strings'
 
@@ -74,8 +75,8 @@ const ghost = formatIconUse({ ext, size: 160, label: false, className: 'ghost' }
 const rowLabel = (label: string) => {
   const id = `formats/${label.toLowerCase()}`
   return label.toLowerCase() !== ext && CONTENT.byId.has(id)
-    ? `<a href="${pathOf(id, lang)}">${escapeHtml(label)}</a>`
-    : escapeHtml(label)
+    ? `<a href="${pathOf(id, lang)}">${escapeMarkup(label)}</a>`
+    : escapeMarkup(label)
 }
 ---
 

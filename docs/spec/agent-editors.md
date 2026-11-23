@@ -752,7 +752,9 @@ later ops of the batch use it`).
   shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
   and slide targets). Each runs the editor's own edit, the code the UI command runs:
   - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
-    `groupElements {ids}`, `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
+    `groupElements {ids, id?}` (`id`: the new group's own, unique, as `addElement` takes one, so a
+    camera group is named and animated in the same batch; `arrange-ops.test.ts`: `groupElements
+takes an optional id that later ops of the batch target`), `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
     is refused: its group moves it), except `reorderElement`, which takes elements at any
     depth of one page: each changes its paint order among its siblings (its group's
@@ -781,16 +783,23 @@ keeps the flow order`).
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
     (`renameDocument renames the document and its first save`).
+  - `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?, form?}`: a
+    website's settings, which its HTML export writes into every page's head, and where its
+    forms send (editors/website-app.md › Website settings, Form submission).
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
-    shadow only, a line a glow only: a light ray, drawn as a shape's glow on a box of its own
-    in the editor, render, PNG, PDF, HTML and the video compositor, its native line stroke
-    included; the SVG and PowerPoint exports leave it out; video gaps, 2026-11-18, test `a
-diagonal line's glow shows beside it in render and in the MP4`), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
-    normalized as the Link box does; `{page}` links a page by index or id).
+    shadow and a glow, not soft edges or reflection; `glow.opacity` 0 to 1 sets the
+    glow colour's alpha; editors/design-styles.md › Text glow; a line a glow only: a light
+    ray, drawn as a shape's glow on a box of its own in the editor, render, PNG, PDF, HTML and
+    the video compositor, its native line stroke included; the SVG and PowerPoint exports leave
+    it out; video gaps, 2026-11-18, test `a diagonal line's glow shows beside it in render and in the MP4`),
+    `setGrain {id | page, grain}` (film grain or halftone dots over a picture or a page;
+    editors/design-styles.md › Grain and halftone), `setImageFill {id, picture}` and
+    `setLink {id, link}` (a URL is normalized as the Link box does; `{page}` links a page
+    by index or id).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
@@ -824,8 +833,8 @@ diagonal line's glow shows beside it in render and in the MP4`), `setImageFill {
     empty text removes them; video-gaps item 17, 2026-11-18: an outside agent had no way
     to write them),
     `setBackground` (Format Background: reset, fill, picture, hide background
-    graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
-    colour or font overrides), `findReplace` (Replace All, optionally one page; case
+    graphics, Apply to All), `applyTheme` (a built-in theme and colour or font
+    overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
     `addSection`, `renameSection`, `removeSection`, `moveSection`.
@@ -895,7 +904,9 @@ larger run`).
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
 - **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
   build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
-  (`id`, `name`, `tags`, `animated`, `aspect`), and `svg_asset_insert {asset, id?, width?}`
+  (`id`, `name`, `tags`, `style`, `animated`, `aspect`; the four people set styles first, and
+  its description says to pick people from them first, owner decision 2026-11-21,
+  svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
   one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the

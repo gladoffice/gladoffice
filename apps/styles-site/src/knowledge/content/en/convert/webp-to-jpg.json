@@ -25,7 +25,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -34,7 +34,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -48,9 +49,7 @@
     },
     {
       "text": "Opaque colours, apart from the small changes JPEG compression makes.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/jpeg)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (image/jpeg)"]
     }
   ],
   "changes": [
@@ -62,10 +61,10 @@
       ]
     },
     {
-      "text": "An animated WebP opens as its first frame only, so the JPG is a still image.",
+      "text": "A JPG holds one still image. An animated WebP opens as frames, and they are flattened with the top frame over the others; hide the frames you do not want, with their eye in the frame strip, to keep another one.",
       "src": [
-        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
-        "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
+        "docs/spec/image-editor.md › Animation (Skipped frames; Formats out: every other format)",
+        "packages/image-editor/src/codec.ts encodeLayers flatLayers"
       ]
     },
     {
@@ -80,27 +79,20 @@
     },
     {
       "text": "The JPG is often larger than the WebP, because WebP compresses better at the same quality.",
-      "src": [
-        "general: WebP and JPEG compression efficiency, Google WebP documentation"
-      ]
+      "src": ["general: WebP and JPEG compression efficiency, Google WebP documentation"]
     },
     {
       "text": "Metadata in the WebP (EXIF, XMP) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [
     {
       "h2": "Keeping transparency or animation",
       "paragraphs": [
-        "If the WebP has a transparent background, save it as PNG instead: see [WebP to PNG](convert/webp-to-png). Animated WebP files cannot keep their motion in the Image app today, because only the first frame opens."
+        "If the WebP has a transparent background, save it as PNG instead: see [WebP to PNG](convert/webp-to-png). To keep the motion of an animated WebP, save it as GIF or PNG, which the Image app writes as animations with the same delays."
       ],
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/png keeps alpha)",
-        "packages/image-editor/src/codec.ts decode"
-      ]
+      "src": ["docs/spec/image-editor.md › Animation (Formats out)"]
     }
   ],
   "related": [

@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.ogg`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.audio"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.audio"]
     },
     {
       "label": "Media type",
       "value": "`audio/ogg`",
-      "src": [
-        "general: Ogg media types, RFC 5334",
-        "apps/web/src/file-kind.ts mimeKinds audio/ogg"
-      ]
+      "src": ["general: Ogg media types, RFC 5334", "apps/web/src/file-kind.ts mimeKinds audio/ogg"]
     },
     {
       "label": "Made by",
       "value": "The Xiph.Org Foundation",
-      "src": [
-        "general: Ogg container history, Xiph.Org"
-      ]
+      "src": ["general: Ogg container history, Xiph.Org"]
     },
     {
       "label": "Standard",
       "value": "RFC 3533 (the container)",
-      "src": [
-        "general: RFC 3533, The Ogg Encapsulation Format"
-      ]
+      "src": ["general: RFC 3533, The Ogg Encapsulation Format"]
     },
     {
       "label": "Sound inside",
       "value": "Vorbis or Opus, both lossy; sometimes FLAC",
-      "src": [
-        "general: Ogg codecs, Xiph.Org; RFC 7845"
-      ]
+      "src": ["general: Ogg codecs, Xiph.Org; RFC 7845"]
     }
   ],
   "sections": [
@@ -49,37 +38,29 @@
         "Ogg wraps compressed sound in pages, each with a checksum, so a player can start anywhere and find damaged parts. The container says nothing about how the sound is compressed: that is up to the codec inside.",
         "For years, `.ogg` files held Vorbis, an open alternative to MP3 used by games and free software. Newer files often hold Opus, which sounds better at low bit rates. Both are free of licence fees."
       ],
-      "src": [
-        "general: RFC 3533; Vorbis I specification, Xiph.Org; RFC 6716"
-      ]
+      "src": ["general: RFC 3533; Vorbis I specification, Xiph.Org; RFC 6716"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "Ogg pages that start with `OggS`, each with a sequence number, a position and a checksum.",
-          "src": [
-            "general: RFC 3533 page header"
-          ]
+          "src": ["general: RFC 3533 page header"]
         },
         {
           "text": "Header packets first: for Vorbis an identification, a comment and a setup header; for Opus `OpusHead` and `OpusTags`.",
-          "src": [
-            "general: Vorbis I specification; RFC 7845"
-          ]
+          "src": ["general: Vorbis I specification; RFC 7845"]
         },
         {
           "text": "Tags as Vorbis comments, such as `TITLE` and `ARTIST`, in the comment header.",
-          "src": [
-            "general: Vorbis comment specification, Xiph.Org"
-          ]
+          "src": ["general: Vorbis comment specification, Xiph.Org"]
         }
       ]
     },
     {
       "h2": "What GladOffice does with OGG",
       "paragraphs": [
-        "The Audio app opens Ogg Vorbis and Ogg Opus as far as your browser decodes them. It writes only Ogg Opus: stereo, 48 kHz and 160 kbit/s, with the encoder's start-up samples marked so players skip them.",
+        "The Audio app opens Ogg Vorbis and Ogg Opus as far as your browser decodes them. It writes only Ogg Opus, stereo at 48 kHz, at a bitrate Save As asks for (64 to 256 kbit/s, 160 to start), with the encoder's start-up samples marked so players skip them. Save on an Ogg Vorbis file opens Save As on Ogg Opus, so the original is not overwritten in another codec without your choice.",
         "So when you edit an Ogg Vorbis file and press Save, it is written back as Ogg Opus under the same `.ogg` name. Ogg Opus is written with your browser's WebCodecs encoder; where the browser cannot encode Opus, Save makes a WAV of the same name instead."
       ],
       "src": [
@@ -88,7 +69,9 @@
         "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
         "packages/audio-core/src/encoders/ogg-mux.ts muxOpus pre-skip",
         "apps/audio/src/formats.ts formatOf, FORMATS ogg",
-        "apps/audio/src/mount.svelte.ts converted"
+        "apps/audio/src/mount.svelte.ts converted",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "docs/spec/audio.md › Formats (a codec the editor cannot write inside a container)"
       ]
     }
   ],
@@ -96,56 +79,30 @@
     {
       "app": "audio",
       "text": "Opens Ogg Vorbis and Ogg Opus, and saves Ogg Opus where your browser encodes it, or MP3, WAV, FLAC or M4A.",
-      "src": [
-        "docs/spec/audio.md › Formats",
-        "apps/audio/src/formats.ts availableFormats"
-      ]
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts availableFormats"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Strong at",
-      "Plays on"
-    ],
+    "columns": ["Format", "Codec", "Strong at", "Plays on"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
-        "cells": [
-          "Vorbis",
-          "Music at medium bit rates",
-          "Most browsers, many games, Android"
-        ]
+        "cells": ["Vorbis", "Music at medium bit rates", "Most browsers, many games, Android"]
       },
       {
         "label": "OGG or OPUS (Opus)",
-        "cells": [
-          "Opus",
-          "Speech and music at low bit rates",
-          "Most current browsers and Android"
-        ]
+        "cells": ["Opus", "Speech and music at low bit rates", "Most current browsers and Android"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Compatibility",
-          "Almost everything"
-        ]
+        "cells": ["MP3", "Compatibility", "Almost everything"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Music at medium bit rates",
-          "Apple devices and most browsers"
-        ]
+        "cells": ["AAC", "Music at medium bit rates", "Apple devices and most browsers"]
       }
     ],
-    "src": [
-      "general: codec comparison; Vorbis I specification; RFC 6716; ISO/IEC 14496-3"
-    ]
+    "src": ["general: codec comparison; Vorbis I specification; RFC 6716; ISO/IEC 14496-3"]
   },
   "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [

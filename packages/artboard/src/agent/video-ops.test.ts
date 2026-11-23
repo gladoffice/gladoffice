@@ -504,6 +504,34 @@ describe('video ops', () => {
     ).toBe(true)
   })
 
+  it('setFilm sets, merges and removes the bloom and rejects out-of-range values', () => {
+    const set = (doc: ArtboardDocument, ops: Record<string, unknown>[]) => {
+      const r = applyDesignOps(doc, ops)
+      if ('failure' in r) throw new Error(r.failure.error)
+      return r.doc
+    }
+    const keys = [
+      { at: 2000, value: 0.2 },
+      { at: 2033, value: 0.28, ease: 'ease-out' },
+      { at: 2233, value: 0.2 },
+    ]
+    const doc = set(video(), [{ op: 'setFilm', bloom: { threshold: 0.55, gain: 0.2 } }])
+    expect(doc.film).toEqual({ bloom: { threshold: 0.55, gain: 0.2 } })
+    // the fields given merge into the bloom; keys replace its keys
+    const keyed = set(doc, [{ op: 'setFilm', bloom: { radius: 16, keys } }])
+    expect(keyed.film).toEqual({ bloom: { threshold: 0.55, gain: 0.2, radius: 16, keys } })
+    expect((describeDesign(keyed) as { video: { film: unknown } }).video.film).toEqual(keyed.film)
+    expect(set(keyed, [{ op: 'setFilm', bloom: null }]).film).toBeUndefined()
+    const refused = (op: Record<string, unknown>) => {
+      const r = applyDesignOps(video(), [op])
+      return 'failure' in r ? r.failure.error : null
+    }
+    expect(refused({ op: 'setFilm', bloom: { gain: 3 } })).toMatch(/gain/)
+    expect(refused({ op: 'setFilm', bloom: { threshold: 1 } })).toMatch(/threshold/)
+    expect(refused({ op: 'setFilm', bloom: { glow: 1 } })).toMatch(/glow/)
+    expect(refused({ op: 'setFilm', bloom: { keys: [{ at: 0, value: 5 }] } })).toMatch(/value/)
+  })
+
   it('the media clip ops change the document through undoable operations', async () => {
     const doc = video()
     doc.pages[0]!.elements.push({

@@ -1,6 +1,6 @@
 {
   "title": "MP4 gratis naar MP3 omzetten, zonder upload | GladOffice",
-  "description": "Haal audio uit MP4 en sla die op je apparaat op als MP3. Trim eerst als je wilt. Stereo op 192 kbit/s. Gratis, zonder upload of account.",
+  "description": "Haal audio uit MP4 en sla die op je apparaat op als MP3 op 96 tot 320 kbit/s. Snijd die eerst bij als je wilt. Gratis, geen upload of account.",
   "h1": "MP4 naar MP3 omzetten",
   "lead": "Sla het geluid van een video, opgenomen lezing of clip op als MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en kies waar je het opslaat."
+      "text": "Kies Bestand › Opslaan als en selecteer **MP3-audio (.mp3)** bij Opslaan als type. Kies in **Opslaan als MP3** een **Bitsnelheid** van 96 tot 320 kbit/s (192 als beginwaarde), druk op **Opslaan** en kies de locatie."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Het beeld wordt weggelaten: MP3 bevat alleen geluid."
     },
     {
-      "text": "De MP3 wordt gecodeerd met een constante 192 kbit/s. Video-audio is al gecomprimeerd, dus deze tweede compressie veroorzaakt wat extra verlies."
+      "text": "De MP3 wordt gecodeerd op de gekozen constante bitsnelheid. Het geluid in de video is al gecomprimeerd, dus deze tweede compressie kost wat extra detail."
     },
     {
       "text": "Surround behoudt alleen de eerste twee kanalen, links- en rechtsvoor. Spraak in het middenkanaal van een 5.1-film gaat verloren."

@@ -60,8 +60,8 @@
       "a": "Der Export verwendet jedes sichtbare Blatt. Ausgeblendete Blätter entfallen; ein vor dem Export ausgeblendetes Blatt erscheint deshalb nicht auf der Seite."
     },
     {
-      "q": "Warum ist HTML exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
+      "q": "Warum wartet der HTML-Export bei einer großen Arbeitsmappe?",
+      "a": "Jedes sichtbare Blatt kommt auf die Seite, daher wird die ganze Arbeitsmappe benötigt. Wählen Sie den Export noch während des Ladens, erscheint eine Meldung in der Statusleiste. Der Export beginnt, sobald der Ladevorgang abgeschlossen ist."
     },
     {
       "q": "Funktioniert die Seite auf einem Telefon?",

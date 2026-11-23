@@ -10,6 +10,7 @@ import type { Step, Timeline } from '../../animation/timeline'
 import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
+import { layerTint } from './tint'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
 export type Mat = [number, number, number, number, number, number]
@@ -97,6 +98,8 @@ export interface LayerMeta {
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
   artwork?: true
+  /** a living picture: its frames come from the Living Photo runtime (living-photo.md, 5) */
+  living?: true
   /**
    * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
    * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed
@@ -112,6 +115,8 @@ export interface LayerMeta {
   glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
+  /** the colours its element shows (tint.ts keys), each captured once (custom-motion-extras.md 12.9) */
+  tints?: string[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
   /**
@@ -236,6 +241,8 @@ export interface DrawOp {
   glyphs?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
+  /** its element's colour of the moment (LayerMeta.tints) */
+  tint?: string
   /** its picture: its shape stroked as far as it is drawn (LayerMeta.vector) */
   vector?: VectorState
   /** pieces drawn right after the layer */
@@ -268,11 +275,25 @@ export function motionMatrix(f: MotionFrame, g: TargetGeom): Mat {
   const sx = (k / q) * (f.sx ?? 1) * turnY
   const sy = k * q * (f.sy ?? 1) * turnX
   const r = f.rotate ?? 0
-  if (!tx && !ty && sx === 1 && sy === 1 && !r) return IDENTITY
+  const [kx, ky] = f.skew ?? [0, 0]
+  if (!tx && !ty && sx === 1 && sy === 1 && !r && !kx && !ky) return IDENTITY
   let local = mul(translate(g.cx + tx, g.cy + ty), rotation(r))
   local = mul(mul(local, [sx, 0, 0, sy, 0, 0]), translate(-g.cx, -g.cy))
-  return mul(mul(g.parent, local), invert(g.parent))
+  const move = mul(mul(g.parent, local), invert(g.parent))
+  if (!kx && !ky) return move
+  // the shear comes after the element's own rotation (player.ts writes it after the own
+  // transform): in the box's own axes, about the origin, which its own rotation keeps
+  const [ox, oy] = applyMat(mul(invert(g.box), g.parent), g.cx, g.cy)
+  const tan = (d: number) => Math.tan((d * Math.PI) / 180)
+  const shear = mul(mul(translate(ox, oy), [1, tan(ky), tan(kx), 1, 0, 0]), translate(-ox, -oy))
+  return mul(move, mul(mul(g.box, shear), invert(g.box)))
 }
+
+/** where `m` takes the point (x, y) */
+export const applyMat = (m: Mat, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+]
 
 /** the canvas 2D filter functions of a frame (the player's CSS filter, keyframes.ts frameCss) */
 export function filtersOf(f: MotionFrame, color = '#ffffff'): FilterFn[] {
@@ -531,6 +552,8 @@ export function pageOps(
     const mode = blendOf(meta, layer.chain)
     if (mode) op.blend = mode
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
+    const tint = layerTint(layer, states)
+    if (tint) op.tint = tint
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
     const vector = layer.vector && vectorState(layer.vector, states)
     if (vector) op.vector = vector

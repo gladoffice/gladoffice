@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve",
-      "text": "Escolha Arquivo › Salvar Como… e **Imagem PNG (.png)** em **Salvar como tipo**. Arquivo › Salvar gravaria BMP novamente."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem PNG (.png)** em **Tipo de arquivo** e clique em **OK** no cartão **Opções de PNG**, que começa em **Cores completas**. Arquivo › Salvar gravaria novamente o BMP."
     },
     {
       "title": "Escolha o destino",

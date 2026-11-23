@@ -24,7 +24,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     name: 'GladOffice',
     url: siteUrl,
     description:
-      'Free office suite in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key, or your own AI subscription through MCP.',
+      'Free, open-source office suite in your browser and as a desktop app: documents, spreadsheets, presentations, PDF, designs, websites and apps, video, images, SVG vector graphics, music scores and audio. No account, no tracking; works offline. Optional AI with your own key, or your own AI subscription through MCP.',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and a current web browser.',
@@ -39,8 +39,14 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
       'Presentations: pptx, ppt, odp',
       'PDF viewing, editing and conversion to Word, PowerPoint and Excel',
       'Designs, websites and mobile app mockups (.glad)',
+      'Video: animated and motion-graphics videos, MP4 export',
+      'Image editing: layers, selections, healing, background removal, text recognition (OCR)',
+      'SVG vector drawing',
+      'Music scores: compose and arrange, MusicXML and MIDI',
+      'Audio: record, cut and clean up, MP3 and WAV',
       'Code and Markdown',
-      'Over 7,600 templates',
+      'File viewers (e-books, archives, fonts, email and more) and batch conversion',
+      'Over 11,000 templates, plus built-in pictures, vector assets, music and sound effects',
       'Interface in 21 languages',
       'No account and no tracking; files stay on your device',
       'Works offline once installed',
@@ -51,7 +57,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
 
 /** the app page's description for search results and link previews */
 const APP_DESCRIPTION =
-  'Free office suite in your browser, no account, no tracking. Open-source, local, optional AI with your own key or AI subscription.'
+  'Open-source office suite for web browser and desktop: documents, spreadsheets, slides, PDF, design, video, images and more. No account, no tracking'
 
 /**
  * The app page's head tags: one address for every language (hash routes), so no

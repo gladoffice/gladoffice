@@ -78,7 +78,7 @@
   ] as const
 </script>
 
-<div class="music-panel-body music-marks" role="tabpanel">
+<div class="music-panel-body music-marks" role="tabpanel" aria-label={t('marks')}>
   <p class="music-marks-hint">
     {target ? t('marksHelp') : t('marksHint')}
   </p>
@@ -90,6 +90,7 @@
       type="button"
       class="music-tool"
       title={`${t('addSlur')} (S)`}
+      data-command="music.addSlur"
       disabled={off}
       onclick={() => target && run(addSlur(target), 'slurNeedsTwo')}>{t('addSlur')}</button
     >
@@ -97,12 +98,19 @@
       type="button"
       class="music-tool"
       disabled={off || !current?.slurred}
+      data-command="music.removeSlur"
       onclick={() => target && run(removeSlurs(target), 'editRefused')}>{t('removeSlur')}</button
     >
   </div>
   <label class="music-field">
     <span>{t('dynamic')}</span>
-    <select disabled={off} value={current?.dyn ?? 'none'} onchange={choose(setDynamic)}>
+    <select
+      disabled={off}
+      value={current?.dyn ?? 'none'}
+      onchange={choose(setDynamic)}
+      data-command="music.dynamic"
+      aria-label={t('dynamic')}
+    >
       <option value="none">{t('markNone')}</option>
       <optgroup label={t('dynamicLevels')}>
         {#each LEVEL_DYNAMICS as d (d)}<option value={d}>{d}</option>{/each}
@@ -118,6 +126,8 @@
       disabled={off}
       value={current?.hairpin ?? 'none'}
       title={t('hairpinKeys')}
+      data-command="music.hairpin"
+      aria-label={t('hairpin')}
       onchange={choose(setHairpin)}
     >
       <option value="none">{t('markNone')}</option>
@@ -126,21 +136,39 @@
   </label>
   <label class="music-field">
     <span>{t('ornament')}</span>
-    <select disabled={off} value={current?.orn ?? 'none'} onchange={choose(setOrnament)}>
+    <select
+      disabled={off}
+      value={current?.orn ?? 'none'}
+      onchange={choose(setOrnament)}
+      data-command="music.ornament"
+      aria-label={t('ornament')}
+    >
       <option value="none">{t('markNone')}</option>
       {#each ORNAMENTS as [id, key] (id)}<option value={id}>{t(key)}</option>{/each}
     </select>
   </label>
   <label class="music-field">
     <span>{t('tremolo')}</span>
-    <select disabled={off} value={current?.trem ?? 'none'} onchange={choose(setTremolo)}>
+    <select
+      disabled={off}
+      value={current?.trem ?? 'none'}
+      onchange={choose(setTremolo)}
+      data-command="music.tremolo"
+      aria-label={t('tremolo')}
+    >
       <option value="none">{t('markNone')}</option>
       {#each TREMOLOS as [id, key] (id)}<option value={id}>{t(key)}</option>{/each}
     </select>
   </label>
   <label class="music-field">
     <span>{t('technique')}</span>
-    <select disabled={off} value={current?.tech ?? 'none'} onchange={choose(setTechnique)}>
+    <select
+      disabled={off}
+      value={current?.tech ?? 'none'}
+      onchange={choose(setTechnique)}
+      data-command="music.technique"
+      aria-label={t('technique')}
+    >
       <option value="none">{t('markNone')}</option>
       <option value="pizz">pizz.</option>
       <option value="arco">arco</option>
@@ -148,7 +176,13 @@
   </label>
   <label class="music-field">
     <span>{t('ottava')}</span>
-    <select disabled={off} value={current?.ottava ?? 'none'} onchange={choose(setOttava)}>
+    <select
+      disabled={off}
+      value={current?.ottava ?? 'none'}
+      onchange={choose(setOttava)}
+      data-command="music.ottava"
+      aria-label={t('ottava')}
+    >
       <option value="none">{t('markNone')}</option>
       <option value="8va">{t('ottava8va')}</option>
       <option value="8vb">{t('ottava8vb')}</option>
@@ -157,8 +191,12 @@
 
   <h2>{t('marksAtPosition')}</h2>
   <div class="music-marks-row">
-    <button type="button" class="music-tool" title={`${t('lyrics')} (L)`} onclick={onLyrics}
-      >{t('lyrics')}</button
+    <button
+      type="button"
+      class="music-tool"
+      title={`${t('lyrics')} (L)`}
+      onclick={onLyrics}
+      data-command="music.lyrics">{t('lyrics')}</button
     >
   </div>
   <form
@@ -172,7 +210,14 @@
   >
     <label class="music-field wide">
       <span>{t('expressionText')}</span>
-      <input type="text" disabled={off} maxlength="120" bind:value={word} />
+      <input
+        type="text"
+        disabled={off}
+        maxlength="120"
+        bind:value={word}
+        data-command="music.expressionText"
+        aria-label={t('expressionText')}
+      />
     </label>
     <button type="submit" class="music-tool" disabled={off || !word.trim()}>{t('add')}</button>
   </form>
@@ -218,6 +263,8 @@
         type="text"
         disabled={off}
         maxlength="16"
+        data-command="music.rehearsalMark"
+        aria-label={t('rehearsalMark')}
         placeholder={current?.rehearsal || nextMark}
         bind:value={rehearsal}
       />

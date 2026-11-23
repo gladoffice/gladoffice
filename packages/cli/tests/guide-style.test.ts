@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice guide style <style-id>` (docs/spec/agent-editors.md, Design items and the AI):
 // a visual style's brief, for prompts.
+// The prompts name each style's fonts from packages/fonts/hosted/<family>/faces.json, which git
+// does not hold: in a fresh worktree run `bun run assets:fetch` first (AGENTS.md, Commands), or
+// every test here fails with ENOENT on a faces.json.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'

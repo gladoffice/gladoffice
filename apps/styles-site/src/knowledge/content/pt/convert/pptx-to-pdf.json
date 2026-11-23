@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.pptx`. Ele abre no editor, onde você ainda pode alterar."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar o `.pptx`. Ele abre no editor e ainda pode ser alterado."
     },
     {
       "title": "Escolha PDF",

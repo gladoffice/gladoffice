@@ -63,7 +63,16 @@ import {
   placed,
   round,
 } from './import-context'
-import { effects, fill, fxOf, pictureFill, shadow, strokeLook, strokeStyle } from './import-fill'
+import {
+  effects,
+  fill,
+  filledPicture,
+  fxOf,
+  pictureFill,
+  shadow,
+  strokeLook,
+  strokeStyle,
+} from './import-fill'
 import { runStyle, textElement } from './import-text'
 
 function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
@@ -87,12 +96,15 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
-    effects(node, ctx)
+    // the box's glow falls on its glyphs too (design-styles.md, Text glow)
+    effects({ ...node, glow: undefined }, ctx)
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
     const text = textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder)
     if (!text) return null
     const sh = shadow(node.shadow)
     if (sh) text.shadow = sh
+    const glow = fxOf(node).glow
+    if (glow && !text.glow) text.glow = glow
     if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
     return placed(text, node)
   }
@@ -110,7 +122,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (!exact && node.fill.kind !== 'none' && (node.fillPathData || node.strokePathData))
     note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
-  const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
+  const filled = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
+  const picture = filled && filledPicture(filled, src?.anchor.originalXml ?? '', w, h)
   // a pattern fill: PowerPoint's preset in its two colours
   const pattern =
     node.fill.kind === 'pattern'

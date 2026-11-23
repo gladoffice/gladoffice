@@ -67,6 +67,10 @@
     {
       "q": "Kann ich CSV stattdessen zu einer vorhandenen Arbeitsmappe hinzufügen?",
       "a": "Ja. Wählen Sie in der Arbeitsmappe eine Zelle und Daten › Aus Text/CSV. Bis zu 50,000 Zellen werden an der Auswahl importiert."
+    },
+    {
+      "q": "Was geschieht, wenn zwei Zeichensätze gleich gut zu meiner Datei passen?",
+      "a": "Dann entscheidet Ihre Oberflächensprache: Japanisch bevorzugt Shift_JIS, vereinfachtes Chinesisch GBK, traditionelles Chinesisch Big5 und Koreanisch EUC-KR. Eine Byte-Reihenfolge-Markierung, gültiges UTF-8 oder ein besser passender Zeichensatz haben immer Vorrang."
     }
   ],
   "related": [

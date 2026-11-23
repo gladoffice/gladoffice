@@ -5,7 +5,7 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { unzipSync } from 'fflate';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
-import { changeLanguage, initI18n, i18next } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -38,7 +38,6 @@ beforeEach(async () => {
     dialog: null,
     passwordPrompt: null,
     errorDialog: null,
-    toasts: [],
     busy: null,
   });
   signStore.getState().setId(null);
@@ -96,9 +95,7 @@ it('PDF Add files dialog inserts blank pages and chosen file pages with undo', a
   await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
   expect(screen.getByTestId('add-files-skipped')).toHaveTextContent('notes.zip');
   input(screen.getByTestId('add-files-range'), '5');
-  expect(screen.getByRole('alert')).toHaveTextContent(
-    i18next.t('addFiles.rangeOutside', { count: 2 }),
-  );
+  expect(screen.getByRole('alert')).toHaveTextContent(t('addFiles.rangeOutside', { count: 2 }));
   expect(screen.getByTestId('add-files-submit')).toBeDisabled();
   input(screen.getByTestId('add-files-range'), '2');
   click(screen.getByTestId('add-files-start'));
@@ -114,19 +111,17 @@ it('PDF compare dialog reports real page differences and switches previews', asy
   await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   openFiles.mockResolvedValue([{ name: 'blank.pdf', bytes: await makeFixture('blank') }]);
   const close = setup(CompareDialog);
-  click(screen.getByRole('button', { name: i18next.t('compare.choose') }));
+  click(screen.getByRole('button', { name: t('compare.choose') }));
   await waitFor(() => expect(screen.getByTestId('compare-run')).toBeEnabled());
   click(screen.getByTestId('compare-run'));
   await waitFor(() =>
-    expect(
-      screen.getByText(i18next.t('compare.summary', { changed: 1, total: 1 })),
-    ).toBeInTheDocument(),
+    expect(screen.getByText(t('compare.summary', { changed: 1, total: 1 }))).toBeInTheDocument(),
   );
-  select(screen.getByLabelText(i18next.t('compare.view')), 'text');
+  select(screen.getByLabelText(t('compare.view')), 'text');
   expect(screen.getByText(/One True Doc/)).toBeInTheDocument();
-  select(screen.getByLabelText(i18next.t('compare.view')), 'sideBySide');
-  expect(screen.getByLabelText(i18next.t('compare.before')).tagName).toBe('CANVAS');
-  expect(screen.getByLabelText(i18next.t('compare.after')).tagName).toBe('CANVAS');
+  select(screen.getByLabelText(t('compare.view')), 'sideBySide');
+  expect(screen.getByLabelText(t('compare.before')).tagName).toBe('CANVAS');
+  expect(screen.getByLabelText(t('compare.after')).tagName).toBe('CANVAS');
   click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
   expect(close).toHaveBeenCalledOnce();
 });
@@ -143,7 +138,7 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   } as DOMRect);
   const point = (x: number) =>
     flushSync(() => fireEvent.pointerDown(canvas, { clientX: x, clientY: 100 }));
-  click(screen.getByRole('button', { name: i18next.t('measure.calibrate') }));
+  click(screen.getByRole('button', { name: t('measure.calibrate') }));
   point(100);
   point(200);
   expect(canvas.querySelector('polyline')).toHaveAttribute(
@@ -157,7 +152,7 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   point(100);
   point(200);
   expect(screen.getByTestId('measure-result')).toHaveTextContent('50 mm');
-  click(screen.getByRole('button', { name: i18next.t('measure.undoPoint') }));
+  click(screen.getByRole('button', { name: t('measure.undoPoint') }));
   expect(screen.getByTestId('measure-save')).toBeDisabled();
   point(200);
   click(screen.getByTestId('measure-save'));
@@ -179,12 +174,12 @@ it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   setup(BatchDialog);
   click(screen.getByTestId('batch-choose'));
   await waitFor(() => expect(screen.getByText('1. first.pdf')).toBeInTheDocument());
-  click(screen.getByRole('button', { name: `${i18next.t('batch.moveUp')} 2` }));
+  click(screen.getByRole('button', { name: `${t('batch.moveUp')} 2` }));
   expect(screen.getByText('1. second.pdf')).toBeInTheDocument();
   select(screen.getByRole('combobox'), '2');
   click(screen.getByTestId('batch-run'));
   await waitFor(() =>
-    expect(screen.getByText(i18next.t('batch.result', { count: 2, total: 2 }))).toBeInTheDocument(),
+    expect(screen.getByText(t('batch.result', { count: 2, total: 2 }))).toBeInTheDocument(),
   );
   click(screen.getByTestId('batch-download'));
   await waitFor(() => expect(saveAs).toHaveBeenCalledOnce());
@@ -236,9 +231,7 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   const first = screen.getByTestId('password-input');
   input(first, 'wrong');
   click(screen.getByTestId('password-submit'));
-  await waitFor(() =>
-    expect(screen.getByText(i18next.t('dialogs.password.wrong'))).toBeInTheDocument(),
-  );
+  await waitFor(() => expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument());
   const retry = screen.getByTestId('password-input');
   expect(retry).not.toBe(first);
   expect(retry).toHaveValue('');
@@ -251,7 +244,7 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   mounted.push(mount(ErrorDialog, { target: document.body }));
   flushSync();
   expect(screen.getByTestId('error-dialog')).toHaveTextContent(
-    i18next.t('dialogs.error.invalidFile', { name: 'invalid.pdf' }),
+    t('dialogs.error.invalidFile', { name: 'invalid.pdf' }),
   );
   click(screen.getByRole('button', { name: 'OK' }));
   expect(screen.queryByTestId('error-dialog')).not.toBeInTheDocument();

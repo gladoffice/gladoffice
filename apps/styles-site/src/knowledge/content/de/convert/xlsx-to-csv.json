@@ -57,7 +57,7 @@
     {
       "h2": "CSV exportieren oder Speichern unter…",
       "paragraphs": [
-        "Datei › CSV exportieren… schreibt eine Kopie und lässt Ihre `.xlsx` geöffnet, damit Sie an der Arbeitsmappe weiterarbeiten können. Es fragt nicht zuerst wegen verlorener Formeln nach, da der Menüpunkt bereits CSV nennt.",
+        "Datei › CSV exportieren… schreibt eine Kopie. Ihre `.xlsx` bleibt geöffnet und kann weiterbearbeitet werden. Eine Rückfrage zum Verlust von Formeln entfällt, weil der Menüpunkt CSV bereits ausdrücklich nennt. Datei › Speichern unter… mit CSV als **Dateityp** schreibt dieselbe Datei, fragt aber zuvor nach. Auch dabei bleibt die Arbeitsmappe im Tab geöffnet.",
         "Eine als `.csv` geöffnete Datei verhält sich anders: Speichern schreibt wieder CSV, und die App warnt, wenn die Arbeitsmappe inzwischen mehr als Werte enthält. Siehe [CSV in XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Sie sollten wie auf dem Bildschirm aussehen, da der Export den angezeigten Text schreibt. Ein als `1,234.50` angezeigter Wert wird als `\"1,234.50\"` geschrieben. Stellen Sie zuerst ein einfaches Zahlenformat ein, wenn das andere Programm rohe Zahlen benötigt."
     },
     {
-      "q": "Warum ist CSV exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
+      "q": "Warum wartet der CSV-Export bei einer großen Arbeitsmappe?",
+      "a": "Der Export benötigt jede Zeile. Wählen Sie ihn, während der Rest der Arbeitsmappe noch lädt, erscheint ein Hinweis in der Statusleiste. Der Export startet automatisch, sobald die Arbeitsmappe vollständig geladen ist."
+    },
+    {
+      "q": "Welches Blatt schreibt die Stapelkonvertierung?",
+      "a": "Ein Blatt je Arbeitsmappe: das beim Öffnen der Datei aktive Blatt. Die Stapelkonvertierung speichert es als CSV, ohne nach dem Verlust von Formeln zu fragen."
     }
   ],
   "related": [

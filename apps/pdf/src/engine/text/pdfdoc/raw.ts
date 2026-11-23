@@ -88,11 +88,11 @@ export class RawPdf {
     // freezes on a large book".
     const objects = new Map<number, ObjectSource>();
     let maxObjNum = 0;
-    const objRe = /(\d+)[\t\r\n\f ]+(\d+)[\t\r\n\f ]+obj\b/g;
+    // "12 0 obj" must not match inside "912 0 obj". The lookbehind also keeps the scan linear:
+    // without it the regex retries the number at every digit of a long run (a signature's
+    // /Contents placeholder is tens of thousands of zeros), which is quadratic.
+    const objRe = /(?<!\d)(\d+)[\t\r\n\f ]+(\d+)[\t\r\n\f ]+obj\b/g;
     for (let m = objRe.exec(src); m !== null; m = objRe.exec(src)) {
-      const before = m.index > 0 ? src[m.index - 1] : '\n';
-      // "12 0 obj" must not match inside "912 0 obj".
-      if (before >= '0' && before <= '9') continue;
       const num = parseInt(m[1], 10);
       if (!Number.isFinite(num)) continue;
       // Later revisions shadow earlier ones, so the last definition wins.

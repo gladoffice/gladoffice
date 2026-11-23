@@ -13,7 +13,7 @@ import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { rotatePages } from '@/engine/pdfium/pages';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
-import { changeLanguage, i18next, initI18n } from '@/app/i18n';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 
 // Keep the real stage, page DOM, PDFium dimensions and coordinate conversion.
 // Canvas worker scheduling is independent of layout and needs a browser worker.
@@ -75,7 +75,7 @@ it('PDF facing controls keep second-page rectangle tools and navigation on their
   renderSvelte(StatusBar, {});
   renderSvelte(PageStage, {});
   const view = within(document.body);
-  fireEvent.click(view.getByRole('button', { name: i18next.t('view.facingPages') }));
+  fireEvent.click(view.getByRole('button', { name: t('view.facingPages') }));
   flushSync();
   await waitFor(() => expect(viewStore.getState().facing).toBe(true));
   const first = view.getByTestId('page-0').parentElement!;

@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng PNG",
-      "text": "Với một ảnh, chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp** rồi chọn nơi lưu. Muốn mọi khung hoạt ảnh, chọn Tệp › Xuất các lớp thành hình ảnh…."
+      "text": "Để lưu một PNG, chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp**, bấm **OK** trong thẻ **Tùy chọn PNG** rồi chọn nơi lưu. Để lưu mỗi khung thành tệp riêng, dùng Tệp › Xuất các lớp thành ảnh…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG chứa một ảnh. Lưu dưới dạng gộp các lớp hiện, nên với hoạt ảnh, khung trên đè các khung dưới và lộ chúng qua vùng trong suốt. Ẩn lớp khác trước khi lưu một khung."
+      "text": "GIF động lưu thành PNG sẽ trở thành PNG động (APNG), giữ nguyên thời lượng khung và chế độ lặp. Chương trình không đọc được APNG chỉ hiện khung đầu. Nếu muốn ảnh tĩnh, chọn **Chuyển khung hình thành lớp** trên dải khung rồi ẩn các lớp không cần."
     },
     {
-      "text": "Xuất các lớp thành hình ảnh… ghi mỗi lớp thành `frame-001.png`, `frame-002.png` v.v. trong một ZIP. Không giữ thời gian khung GIF."
+      "text": "Xuất các lớp thành ảnh… ghi từng khung thành `frame-001.png`, `frame-002.png` và các tệp tiếp theo trong cùng một ZIP, không giữ thời lượng khung."
     },
     {
       "text": "PNG có thể lớn hoặc nhỏ hơn GIF đôi chút tùy ảnh."
@@ -41,8 +41,7 @@
     {
       "h2": "GIF động",
       "paragraphs": [
-        "PNG chứa một ảnh nên hoạt ảnh không thể thành một PNG duy nhất. Ứng dụng Hình ảnh mở GIF động với mỗi khung một lớp: mỗi lớp là toàn bộ ảnh đúng như khung đó. **Tệp › Xuất các lớp thành hình ảnh…** lưu mọi lớp thành các PNG đánh số trong một ZIP.",
-        "Ứng dụng Hình ảnh cũng tạo GIF động được: mỗi lớp hiện thành một khung, cách nhau 100 ms và lặp lại."
+        "Ứng dụng Ảnh mở GIF động thành dải khung hình dưới vùng vẽ. Mỗi khung là ảnh đầy đủ tại thời điểm đó, kèm thời lượng. Khi lưu thành PNG, chúng vẫn là ảnh động. **Tệp › Xuất các lớp thành ảnh…** lưu thành các PNG đánh số trong một ZIP."
       ]
     }
   ],

@@ -15,6 +15,7 @@
   import FlipButtons from './FlipButtons.svelte'
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
+  import GrainControls from './GrainControls.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { MASKS, maskChoice, roundedRadius } from '../../utils/mask'
   import { GHOST_BTN } from './shared'
@@ -22,6 +23,8 @@
   import { getEditorConfig, type PictureChoice } from '../config'
   import SuggestedPictures from './SuggestedPictures.svelte'
   import { errorToast } from '../overlays.svelte'
+  import { FEATURE_LIVING } from '@gladoffice/platform/features'
+  import { openLivingPanel } from '../panels/living-open'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -96,6 +99,7 @@
     <button
       type="button"
       title={t('Crop image')}
+      data-command="toolbar.image.Crop"
       class={GHOST_BTN}
       onclick={() => editor.startCrop(img.id)}
     >
@@ -130,6 +134,15 @@
             onChange={(v) => update((el) => (el.filters = { ...el.filters, [f.key]: v }), true)}
           />
         {/each}
+        <GrainControls
+          grain={img.grain}
+          command="toolbar.image.Texture"
+          onChange={(grain, transient) =>
+            update((el) => {
+              if (grain) el.grain = grain
+              else delete el.grain
+            }, transient)}
+        />
         <button
           type="button"
           title={t('Reset all filters')}
@@ -158,7 +171,12 @@
   />
   <Popover width={232}>
     {#snippet trigger(open)}
-      <IconBtn data-crop-to-shape label={t('Crop to shape')} active={open || !!maskChoice(img)}>
+      <IconBtn
+        data-crop-to-shape
+        data-command="toolbar.image.Crop to shape"
+        label={t('Crop to shape')}
+        active={open || !!maskChoice(img)}
+      >
         <Icon icon={Squircle} size={15} />
       </IconBtn>
     {/snippet}
@@ -257,14 +275,25 @@
   <button
     type="button"
     data-remove-background-open
+    data-command="toolbar.image.Remove background"
     class={GHOST_BTN}
     onclick={() => (ui.dialog = 'remove-background')}>{t('Remove background')}</button
   >
+  {#if FEATURE_LIVING}
+    <!-- docs/spec/living-photo.md, 4.1 -->
+    <button
+      type="button"
+      data-command="image.living"
+      class={GHOST_BTN}
+      onclick={() => openLivingPanel(img.id)}>{t('Living Photo')}</button
+    >
+  {/if}
 {/if}
 {#if single && img.equation !== undefined}
   <button
     type="button"
     data-edit-equation
+    data-command="toolbar.image.Edit equation"
     class={GHOST_BTN}
     onclick={() => (ui.dialog = 'equation')}>{t('Edit equation')}</button
   >
@@ -274,6 +303,7 @@
   <button
     type="button"
     data-zoom-return-toggle
+    data-command="toolbar.image.Return to zoom"
     aria-pressed={!!img.zoom.return}
     class={GHOST_BTN}
     onclick={() =>

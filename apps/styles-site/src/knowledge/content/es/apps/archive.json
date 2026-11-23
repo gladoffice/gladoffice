@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Extrae a una carpeta",
-      "text": "Elige archivos y pulsa **Extraer**, o pulsa **Extraer todo**. Si el navegador puede escribir en una carpeta, elige una y los archivos se guardarán allí con sus rutas de carpetas."
+      "text": "Selecciona los archivos y pulsa **Extraer**, o pulsa **Extraer todo**. Si el navegador puede escribir en una carpeta, elige una: los archivos se guardarán allí con su estructura de carpetas. Si no se puede extraer un archivo, se omite y su nombre aparece en la línea de estado."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Guarda como ZIP",
-      "text": "Archivo › Guardar como… › Archivo comprimido ZIP (.zip) guarda un paquete 7z, TAR o GZ como ZIP con los mismos archivos y carpetas. Un ZIP se guarda sin cambios."
+      "text": "Archivo › Guardar como › Archivo comprimido ZIP (.zip) guarda un archivo 7z, TAR o GZ como ZIP con los mismos archivos y carpetas. Si no se puede extraer un archivo, se omite y un aviso indica su nombre tras guardar. Los ZIP se guardan sin cambios."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Algunos archivos dentro de paquetes que sí se abren: un 7z comprimido con PPMd, BZip2 o BCJ2, y un archivo ZIP comprimido con un método distinto de Deflate o sin compresión. Esos archivos se muestran en la lista y, al abrir uno, aparece «Este elemento está comprimido de una forma que GladOffice no puede descomprimir.»"
         },
         {
-          "text": "Un `.tar.gz` o `.tgz` que supera los 2 GB al descomprimirse se rechaza con «Este archivo comprimido es demasiado grande para abrirlo.»"
+          "text": "Si un archivo `.tar.gz` o `.tgz` supera los 500 MB una vez descomprimido, se muestra el mensaje «Este archivo comprimido es demasiado grande para abrirlo», ya que todo el TAR debe mantenerse en memoria mientras se lista su contenido."
         },
         {
-          "text": "En un 7z sólido, los archivos se comprimen juntos en bloques. Si un bloque supera los 2 GB al descomprimirse, ninguno de sus archivos se puede descomprimir."
+          "text": "En un 7z sólido, los archivos se comprimen juntos en bloques. Para acceder a un archivo se descomprime todo su bloque. Si un bloque supera los 500 MB al descomprimirse, no se puede extraer ninguno de sus archivos."
         }
       ]
     }

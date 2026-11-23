@@ -63,16 +63,16 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
-          "text": "WebM atau MP4 mengekalkan saiz imej video."
+          "text": "WebM atau MP4 mengekalkan dimensi video jika pengekod pelayar menyokongnya. Jika tidak, video dikecilkan supaya muat dalam 1920 × 1080 dan notis dipaparkan selepas penyimpanan."
         },
         {
-          "text": "Dengan WebCodecs, apabila anda menyimpan seluruh video dan format baharu dapat memuatkan kodeknya, imej dan bunyi disalin tanpa pengekodan semula."
+          "text": "Dengan WebCodecs, imej atau bunyi yang sudah menggunakan kodek yang disokong oleh format baharu disalin tanpa pengekodan semula jika bahagian yang disimpan bermula dari awal video."
         },
         {
-          "text": "Jika tidak, MP4 dikodkan sebagai H.264 dan WebM sebagai VP9, AV1 atau VP8, yang pertama dapat dikodkan oleh pelayar anda."
+          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau Opus jika pelayar anda tidak mengekod AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak boleh dikodkan, serta audio Opus atau Vorbis."
         },
         {
-          "text": "Bunyi dikekalkan apabila format baharu dapat memuatkannya atau pelayar dapat mengekodnya semula. Jika tidak, fail ditulis tanpa bunyi."
+          "text": "Jika pelayar tidak dapat mengekod audio dalam mana-mana kodek yang disokong oleh format baharu, fail ditulis tanpa bunyi dan notis dipaparkan."
         },
         {
           "text": "Ketelusan dalam WebM tidak dikekalkan."
@@ -85,7 +85,8 @@
     {
       "h2": "Sokongan pelayar",
       "paragraphs": [
-        "Aplikasi Video memainkan fail dengan pemain video pelayar sendiri. Kodek yang boleh dimainkan bergantung pada pelayar dan peranti. Fail yang tidak dapat dinyahkod pelayar menunjukkan \"Video ini tidak dapat dimainkan dalam pelayar ini\". MOV daripada telefon atau kamera mungkin menggunakan kodek yang tiada dalam pelayar anda.",
+        "Apl Video menggunakan pemain video pelayar anda, jadi kodek yang boleh dimainkan bergantung pada pelayar dan peranti. Jika pelayar tidak boleh membuka fail, apl memeriksa fail itu untuk menerangkan sebabnya: «Video ini tidak boleh dimainkan dalam pelayar ini» jika kodek tiada, atau «Fail ini nampaknya rosak atau bukan video» jika fail tidak boleh dibaca.",
+        "Kadangkala bunyi dimainkan tetapi imej tidak boleh dinyahkod, seperti H.265 (HEVC) atau ProRes dalam banyak pelayar. Video dibuka dengan notis «Pelayar ini tidak boleh memaparkan imej video ini; bunyi masih dimainkan». Kedua-dua butang bingkai dinyahdayakan.",
         "WebM dan MP4 ditulis melalui salah satu daripada dua cara. Jika pelayar mempunyai WebCodecs, video ditukar sepantas kemampuan peranti. Di tempat lain, pelayar merakam bahagian itu semasa salinan tersembunyi memainkannya, jadi masa menyimpan sama dengan tempoh bahagian. Format yang tidak dapat ditulis melalui kedua-dua cara tidak ditawarkan dalam Simpan Sebagai."
       ]
     }

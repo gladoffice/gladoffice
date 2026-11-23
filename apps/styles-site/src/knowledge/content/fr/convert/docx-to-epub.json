@@ -64,6 +64,12 @@
         "Le fichier est un EPUB 3 avec un `toc.ncx` EPUB 2, afin que les anciens lecteurs trouvent aussi la table des matières. Il contient d’abord l’entrée `mimetype`, puis la couverture, une table des matières et un fichier par chapitre.",
         "Pour un Kindle, ouvrez l’EPUB dans l’application [Livre numérique](apps/ebook) et enregistrez-le en AZW3 ; les Kindle ne lisent pas un EPUB copié par câble."
       ]
+    },
+    {
+      "h2": "EPUB en conversion par lots",
+      "paragraphs": [
+        "La conversion par lots produit le même type de livre à partir de plusieurs fichiers Word, à une différence près : le titre reprend le premier titre du document ou, à défaut, le nom du fichier. Sous Paramètres › EPUB, décochez **Table des matières** pour que le sommaire ne liste que les chapitres."
+      ]
     }
   ],
   "faq": [

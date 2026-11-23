@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở TSV thành trang tính và lưu lại TSV. Lưu dưới dạng `.xlsx` hoặc JSON, xuất CSV, PDF hoặc trang web; Tệp › Mở bằng › Mã và văn bản hiển thị văn bản gốc."
+      "text": "Mở TSV dưới dạng trang tính rồi lưu lại thành TSV. Tệp › Lưu dưới dạng… cũng ghi `.xlsx`, CSV, JSON hoặc ghi `.xls` hay `.ods` qua bộ chuyển đổi tài liệu. Có thể xuất PDF hoặc trang web; Tệp › Mở bằng › Mã và văn bản hiển thị văn bản gốc."
     },
     {
       "app": "text",

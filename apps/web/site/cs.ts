@@ -18,15 +18,17 @@ export default {
   // About
   aboutTitle: 'O aplikaci {brand}',
   aboutDescription:
-    'GladOffice je bezplatný kancelářský balík, který běží ve vašem prohlížeči bez účtu. Vaše soubory zůstávají ve vašem zařízení.',
-  aboutIntro: '{brand} je bezplatný kancelářský balík, který běží ve vašem prohlížeči.',
+    'GladOffice je bezplatný kancelářský balík s otevřeným zdrojovým kódem, který funguje v prohlížeči i na počítači. Nevyžaduje účet a nesleduje vás. Vaše soubory zůstávají ve vašem zařízení.',
+  aboutIntro:
+    '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro prohlížeč i počítač.',
   aboutApps:
-    'Nabízí dokumenty, tabulky, prezentace, PDF, design, makety webů a aplikací a kód a text.',
-  aboutNoAccount: 'Bez nutnosti účtu.',
+    'Umožňuje pracovat s dokumenty, tabulkami, prezentacemi, PDF, grafikou, návrhy webů a aplikací, videem, obrázky, vektorovými kresbami, hudbou, zvukem, kódem a textem.',
+  aboutNoAccount: 'Bez účtu a bez sledování.',
   aboutOffline: 'Funguje offline.',
   aboutLocal: 'Vaše soubory zůstávají ve vašem zařízení.',
   aboutFormats: 'Otevírá a ukládá soubory ve formátech Word, Excel, PowerPoint a PDF.',
-  aboutAi: 'Volitelná AI s vaším vlastním poskytovatelem.',
+  aboutAi:
+    'Funkce AI s vlastním poskytovatelem jsou volitelné. Rozpoznávání textu, odstraňování pozadí a objektů i převod textu na řeč probíhají na vašem zařízení.',
   versionHeading: 'Verze',
   version: 'Verze {version}',
   licensesPointer: 'Zdrojový kód, licence a oprávnění: {licenses}.',
@@ -61,6 +63,8 @@ export default {
   picturesHeading: 'Obrázky',
   picturesText:
     'Obrázky GladOffice vytvářejí jeho přispěvatelé s pomocí AI a uvolňují je jako volná díla podle CC0 1.0 Universal.',
+  illustrationsText:
+    'Některé postavy v knihovně SVG grafik jsou kresby ze čtyř sad uvolněných jako volná díla podle CC0 1.0. Sady Humaaans a Open Peeps vytvořil Pablo Stanley, sady Toon Characters 1 a Shape Characters vytvořil Kenney. Děkujeme jejich autorům. Pro GladOffice byly kresby znovu rozděleny na samostatné části a opatřeny kostrou pro animaci. Postavy ze sady Open Peeps byly vybarveny její oficiální paletou barev. Zdroj každé kresby je uveden v dokumentu {assets}.',
   iconsHeading: 'Ikony',
   iconLibrariesText:
     'Ikony pocházejí z knihoven ikon třetích stran: Phosphor Icons, Octicons a Fluent UI System Icons pod licencí MIT a Lucide pod licencí ISC. Úplné znění jejich licencí je v dokumentu {notices}.',
@@ -88,12 +92,14 @@ export default {
     'GenOffice od společnosti Mainfunc, Inc. (Genspark), Apache-2.0 (editor dokumentů a jádra, která čtou, zapisují a převádějí soubory .docx, .xlsx a .pptx);',
   builtOnDocs: 'Tiptap a ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc a Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract a QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract a QuickJS (PDF; Tesseract rozpoznává i text v obrázcích);',
   builtOnCode: 'CodeMirror, marked, KaTeX a Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow a tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz a Mediabunny (rozvržení, písma a video).',
   builtOn3d: 'three.js (3D modely a scény).',
-  builtOnPictures: 'ONNX Runtime a U²-Net (odstraňování pozadí obrázků).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (odstraňování pozadí obrázků) a MI-GAN (odstraňování objektů a vad; model byl trénován na datové sadě Places2, kterou autoři poskytují pro akademický výzkum a vzdělávání);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
   enginesText:
@@ -143,32 +149,32 @@ export default {
   noneTracking: 'Žádná reklama ani sledování pomocí zásuvných modulů sociálních sítí.',
   noneAccounts: 'Žádné účty.',
   noneCookies:
-    'Žádné soubory cookie ani podobné údaje odesílané na server. To, co GladOffice uchovává ve vašem prohlížeči (nastavení, jako je jazyk a motiv, nedávné soubory, kopie pro obnovu), slouží pouze k fungování aplikace: zůstává ve vašem prohlížeči, nikdy se nesynchronizuje mezi zařízeními a smaže se, když vymažete data prohlížeče pro tento web. Samotný web je statický; aplikace běží místně ve vašem prohlížeči.',
+    'Na server se neodesílají žádné soubory cookie ani podobné údaje. GladOffice uchovává v prohlížeči údaje pouze kvůli fungování aplikace: nastavení, například jazyk, motiv a jméno zadané pro komentáře, seznam posledních souborů a kopie pro obnovení. Údaje zůstávají v prohlížeči, mezi zařízeními se nikdy nesynchronizují a odstraní se, když smažete data tohoto webu v prohlížeči. V Nastavení můžete nastavení exportovat do souboru, případně i s dokumenty uloženými v prohlížeči, a znovu je importovat. Soubor zůstane tam, kam ho uložíte. Klíče poskytovatelů AI se nikdy neexportují. Samotný web je statický. Aplikace běží lokálně v prohlížeči.',
   noneFonts:
     'Žádná externí písma. Všechna písma jsou hostována na naší vlastní doméně; nepoužíváme Google Fonts ani žádnou jinou službu poskytující písma.',
   noneResources:
     'Žádné externí zdroje. Šablony a další soubory jsou hostovány na naší vlastní doméně; nepoužíváme přímé načítání obsahu z jiných webů ani jejich obsah nevkládáme.',
   documentsHeading: 'Vaše dokumenty',
   documentsText:
-    'Dokumenty, které otevíráte, vytváříte a upravujete, nikdy neopustí vaše zařízení. Seznam nedávných souborů a kopie pro obnovu, které chrání neuloženou práci, se uchovávají v úložišti vašeho prohlížeče (IndexedDB). Mezipaměť pro práci offline obsahuje pouze aplikaci, šablony a písma, nikdy vaše dokumenty.',
+    'Dokumenty, které otevíráte, vytváříte a upravujete, nikdy neopustí vaše zařízení. Seznam posledních souborů a kopie pro obnovení neuložené práce zůstávají v úložišti prohlížeče (IndexedDB). Mezipaměť pro práci offline obsahuje pouze aplikaci a soubory stažené z našich webů: šablony, obrázky, hudbu a písma a po prvním použití příslušných funkcí také převodník, data pro rozpoznávání textu, modely AI a hlasy. Vaše dokumenty v ní nikdy nejsou.',
   aiHeading: 'AI',
   aiText:
-    'AI je ve výchozím nastavení vypnutá. Teprve když nastavíte svého vlastního poskytovatele AI a stisknete Odeslat, odešle se obsah přímo z vašeho prohlížeče tomuto poskytovateli podle jeho zásad ochrany soukromí. Mezi nimi není žádný náš server a vaše klíče zůstávají ve vašem zařízení.',
+    'AI je ve výchozím nastavení vypnutá. Obsah se odešle až po nastavení vlastního poskytovatele AI a stisknutí tlačítka Odeslat. Putuje přímo z prohlížeče poskytovateli a nakládá se s ním podle jeho zásad ochrany soukromí. Naše servery přenos nezprostředkovávají a klíče zůstávají na vašem zařízení. Rozpoznávání textu, odstraňování pozadí, odstraňování objektů pomocí AI a převod textu na řeč poskytovatele nepotřebují. Probíhají na vašem zařízení a modely a data se stáhnou z našeho webu při prvním použití. Zpracovaný obsah zůstává na vašem zařízení.',
   externalHeading: 'Externí obsah v dokumentech',
   externalText:
-    'Obrázky z jiných webů, na které dokument odkazuje, se nenačítají: GladOffice místo nich zobrazí zástupný symbol nebo odkaz, takže při otevření dokumentu nikdy nedojde ke kontaktování jiného webu.',
+    'Obrázky z jiných webů, na které dokument odkazuje, se nenačítají. GladOffice místo nich zobrazí zástupný prvek nebo odkaz, takže otevření dokumentu nikdy nevyvolá požadavek na jiný web. Vložený obsah, který sami přidáte v aplikacích Design, Website & App a Slides, například video nebo mapu, se načte ze zdrojového webu až po stisknutí tlačítka Náhled. Exportovaný web jej načítá obvyklým způsobem. Když podepíšete dokument s časovým razítkem, na vámi zadaný server časových razítek se odešle pouze otisk podpisu.',
   logsHeading: 'Protokoly serveru',
   logsText:
     'Web tvoří statické stránky hostované u Cloudflare; neprovozujeme vlastní server a neuchováváme protokoly přístupu. Za účelem doručování stránek a blokování útoků zpracovává Cloudflare technické údaje o každé návštěvě (například IP adresu a údaje o prohlížeči a v případě potřeby také bezpečnostní soubor cookie) podle {cloudflarePolicy}, nikoli pod naší kontrolou. Vypnuli jsme všechny volitelné statistické funkce Cloudflare (například Web Analytics a přehledy výkonu prohlížeče) a naše stránky neobsahují žádný analytický skript jakéhokoli druhu; ovládací panel zobrazuje pouze souhrnné počty, které platforma standardně poskytuje, nikdy jednotlivé návštěvníky.',
   cloudflarePolicy: 'vlastních zásad ochrany soukromí',
   logsOtherSites:
-    'Naše další weby pod gladoffice.com (weby se šablonami, tmpl…; weby s písmy, font…; weby s obrázky, img…) a soubory převodníku dokumentů jsou hostovány stejným způsobem.',
+    'Stejným způsobem jsou hostovány naše další weby pod gladoffice.com (šablony: tmpl…; písma: font…; obrázky: img…; obrázky webu se styly: thumb… a preview…; repozitář balíčků pro počítačovou aplikaci: apt…) i soubory převodníku dokumentů.',
   extensionHeading: 'Rozšíření prohlížeče a nástroje AI ve vašem počítači',
   extensionText:
     'Rozšíření GladOffice pro prohlížeč je volitelné. Funguje pouze na gladoffice.com, žádá o jediné oprávnění (komunikovat s programem ve vašem počítači), nic neshromažďuje a nic neposílá na internet. Pouze předává zprávy mezi stránkou GladOffice a nástrojem příkazového řádku GladOffice ve vašem počítači, jehož prostřednictvím může nástroj AI, který sami spouštíte, číst a upravovat dokumenty otevřené na stránce. Nic se nepřipojí, dokud to na stránce nepovolíte; dokud je nástroj připojený, stránka o tom informuje a kdykoli se můžete odpojit. Aplikace pro počítače přijímá stejná připojení, pouze z vašeho vlastního počítače. To, co takový nástroj dále odesílá svému poskytovateli AI, závisí na daném nástroji a poskytovateli.',
   desktopHeading: 'Aplikace pro počítače a mobilní zařízení, příkazový řádek',
   desktopText:
-    'Aplikace pro počítače a mobilní zařízení ani nástroj příkazového řádku nic neshromažďují. V aplikacích funguje AI tak, jak je popsáno výše, s tím rozdílem, že požadavky se odesílají z aplikace namísto prohlížeče a klíče, které se rozhodnete uložit, se uchovávají v zabezpečeném úložišti systému. Nástroj příkazového řádku sám nevytváří žádné síťové požadavky.',
+    'Počítačové a mobilní aplikace ani nástroj příkazového řádku neshromažďují žádné údaje. V aplikacích funguje AI podle popisu výše, jen požadavky odcházejí z aplikace místo z prohlížeče a klíče, které se rozhodnete uložit, se ukládají v zabezpečeném úložišti systému. Počítačová aplikace přibližně jednou za den zjišťuje na GitHubu, kde vycházejí její nové verze, zda je k dispozici aktualizace. Kromě čísla verze neodesílá žádný identifikátor. V části Aktualizace a úložiště můžete zapnout upozornění před kontrolou nebo kontrolu úplně vypnout. Nástroj příkazového řádku sám žádné síťové požadavky neodesílá.',
   changesHeading: 'Změny',
   changesText: 'Když se tato stránka změní, aktualizujeme datum na jejím konci.',
   questionsHeading: 'Návrhy a dotazy',

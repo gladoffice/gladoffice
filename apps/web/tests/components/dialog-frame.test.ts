@@ -112,9 +112,8 @@ it('shell: the save dialog names the file, Save file runs the save and closing i
   expect(dialogs.saveReady).toBeUndefined()
 })
 
-it('shell: About, AI settings, Install, App updates and the palette use the shared dialog frame', () => {
+it('shell: AI settings, Install, App updates and the palette use the shared dialog frame', () => {
   for (const file of [
-    'components/AboutDialog.svelte',
     'components/AiDialog.svelte',
     'components/InstallDialog.svelte',
     'components/AppUpdatesDialog.svelte',
@@ -151,13 +150,4 @@ it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   expect(panels).not.toContain('.ai-dialog-heading')
   expect(panels).not.toMatch(/\.install-dialog h2 \{/)
   expect(rules(panels, '.ai-dialog')).not.toMatch(/padding:/)
-})
-
-it('shell: the static pages carry the frame for their About dialog', () => {
-  expect(
-    readFileSync(
-      resolve(dirname(fileURLToPath(import.meta.url)), '../../config/site-pages.ts'),
-      'utf8',
-    ),
-  ).toContain('packages/ui/src/dialog-frame.css')
 })

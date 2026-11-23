@@ -43,7 +43,7 @@
           "text": "Salva arquivos lidos em codificação antiga, ou UTF-16 sem marca de ordem de bytes, como UTF-8, salvo se escolher a original em Salvar com codificação. UTF-8 e UTF-16 com marca mantêm a codificação, e arquivos não editados são salvos byte por byte."
         },
         {
-          "text": "Oferece Localizar e substituir, Quebrar linhas, Verificar ortografia e Arquivo › Imprimir…."
+          "text": "Oferece Localizar e substituir, Quebra automática de linha, Verificar ortografia (desativado até você ativar) e Arquivo › Imprimir… para imprimir o texto."
         },
         {
           "text": "Um novo documento se chama `Untitled.txt`. Quando a primeira linha é um título Markdown, recebe esse nome e vira `.md`."

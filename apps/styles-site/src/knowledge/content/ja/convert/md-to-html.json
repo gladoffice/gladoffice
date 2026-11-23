@@ -58,7 +58,7 @@
     {
       "h2": "Markdownを共有する他の方法",
       "paragraphs": [
-        "プレビューの見た目を保つにはPDFに印刷します。コードとテキストアプリでファイル › 印刷…を選びます。Wordファイルにはファイル › Wordとしてエクスポート（[MarkdownからDOCX](convert/md-to-docx)）、電子書籍にはファイル › EPUBとしてエクスポート（[MarkdownからEPUB](convert/md-to-epub)）を使います。"
+        "プレビューの見た目を保つには、コードとテキストアプリのファイル › 印刷…でPDFに印刷します。Word文書にするにはファイル › Wordとして書き出す…（[MarkdownからDOCXへの変換](convert/md-to-docx)）、電子書籍にするにはファイル › EPUBとして書き出す…（[MarkdownからEPUBへの変換](convert/md-to-epub)）を使います。"
       ]
     }
   ],

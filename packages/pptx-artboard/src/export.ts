@@ -281,6 +281,11 @@ export async function writeElements(
         const done = await writeModel3dElement(opened, index, el, load)
         if (!done.written) notice.push({ page: index, kind: 'model3d', element: name })
         else if (!done.poster) notice.push({ page: index, kind: 'image-source', element: name })
+      } else if (el.type === 'lightfield' && el.poster) {
+        // a light field is its still moment's poster, a picture (docs/spec/video.md, 14)
+        const still = { ...el, type: 'image', src: el.poster } as unknown as ImageElement
+        if (!(await picture(opened, slide, still, load, zoomed)))
+          notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'chart') {
         const before = new Set(opened.archive.entries.keys())
         addChart(

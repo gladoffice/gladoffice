@@ -44,7 +44,7 @@
           "text": "Empareja y cierra corchetes, sangra con Tab y ofrece Buscar y reemplazar con expresiones regulares e Ir a la línea."
         },
         {
-          "text": "Desactiva la revisión ortográfica para código; puedes activarla para comentarios y cadenas."
+          "text": "Revisar ortografía está desactivado de forma predeterminada para evitar subrayar el código. Actívalo si quieres que el navegador marque los errores ortográficos."
         }
       ]
     }

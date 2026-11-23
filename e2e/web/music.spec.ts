@@ -133,7 +133,7 @@ test('music Stop leaves a draggable cursor at the song or loop start', async ({ 
   await stop.click()
   expect(await cursorPoint(music)).toEqual(start)
   await music.getByRole('button', { name: 'Bar 2', exact: true }).click()
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   await slider.fill('3.5')
   const loopDestination = await cursorPoint(music)
   await music.getByRole('button', { name: 'Play', exact: true }).click()
@@ -181,7 +181,7 @@ test('music cursor drag shows the destination bar and beat near the pointer', as
   await expect.poll(async () => Number(await slider.inputValue())).toBeCloseTo(3.5, 1)
   // A destination outside the loop reports the clamped position that release will use.
   await music.getByRole('button', { name: 'Bar 2', exact: true }).click()
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   const loopCursor = await cursorPoint(music)
   await page.mouse.move(loopCursor.x, loopCursor.y)
   await page.mouse.down()
@@ -333,7 +333,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await numbers.nth(2).click()
   await numbers.nth(4).click({ modifiers: ['Shift'] })
   await expect(music.locator('.music-bar-selected')).toHaveCount(3)
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   await expect(music.locator('.music-loop-band')).toHaveCount(3)
   await expect(music.locator('.music-bar-number.looped')).toHaveCount(3)
   // bars 3-5 play from 0:05 to 0:12.5 at 96 BPM; past the end the clock wraps back
@@ -345,7 +345,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await expect.poll(clockSeconds, { timeout: 30_000 }).toBeGreaterThanOrEqual(11)
   await expect.poll(clockSeconds, { timeout: 30_000 }).toBeLessThanOrEqual(7)
   await music.getByRole('button', { name: 'Stop' }).click()
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   await expect(music.locator('.music-loop-band')).toHaveCount(0)
   await page.keyboard.press('Escape')
 

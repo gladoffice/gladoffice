@@ -13,7 +13,7 @@
  * the two platforms genuinely use different keys (macOS eats ⌘H / ⌘M / ⌘Q for
  * Hide / Minimize / Quit, and Word itself differs on a few chords).
  */
-import { IS_MAC, macShortcutsToWin, type Lang } from '@gladoffice/i18n'
+import { IS_MAC, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 
 export type ShortcutGroupId = 'file' | 'edit' | 'text' | 'para' | 'insert' | 'review' | 'view'
@@ -73,6 +73,15 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   // Word for Mac's Go To; Windows Word uses Ctrl+G
   { id: 'goto', group: 'edit', labelKey: 'appGoToTitle', keys: '⌥⌘G', win: 'Ctrl+G' },
   { id: 'shortcuts', group: 'edit', labelKey: 'appScTitle', keys: '⌘/' },
+  // quick access's Search commands (docs/spec/command-search.md, Keys): ⌃⌘U on macOS, where
+  // ⌥Q types a character and ⌃Q is Clear Paragraph Formatting; Alt+Q elsewhere
+  {
+    id: 'command-search',
+    group: 'edit',
+    labelKey: 'appScCommandSearch',
+    keys: '⌃⌘U',
+    win: 'Alt+Q',
+  },
 
   // ---- Text formatting ----
   { id: 'bold', group: 'text', labelKey: 'appFontBold', keys: '⌘B' },
@@ -187,8 +196,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   },
 ]
 
-/** the chord as this platform's user sees it */
+/** the chord as this system's user sees it (quality.md, Shortcut display) */
 export function shortcutKeys(def: ShortcutDef, isMac = IS_MAC, lang: Lang = 'en'): string {
-  if (isMac) return def.keys
-  return macShortcutsToWin(def.win ?? def.keys, lang)
+  return platformShortcuts(isMac ? def.keys : (def.win ?? def.keys), lang, isMac)
 }

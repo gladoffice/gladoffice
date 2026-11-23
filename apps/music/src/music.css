@@ -45,6 +45,10 @@
   padding-inline-start: var(--space-3);
   border-inline-start: 1px solid var(--border-subtle);
 }
+/* a File row control outside a group, labelled for the command search's path; no box of its own */
+.music-toolbar-item {
+  display: contents;
+}
 .music-tool,
 .music-primary {
   display: inline-flex;
@@ -81,7 +85,8 @@
   background: var(--hover);
   color: var(--text);
 }
-.music-tool[aria-pressed='true'] {
+.music-tool[aria-pressed='true'],
+.music-zoom-button[aria-pressed='true'] {
   border-color: var(--music-selection);
   background: var(--music-selection);
   color: var(--accent-dark);
@@ -241,6 +246,7 @@
   flex: 1;
   min-width: 0;
   overflow: auto;
+  scrollbar-gutter: stable; /* Fit width's width never moves with the scrollbar (Zoom) */
   padding: var(--space-5);
   background: var(--canvas);
   outline: none;
@@ -868,6 +874,8 @@
 }
 .music-status-end {
   display: inline-flex;
+  /* the key and time labels sit on the zoom group's middle, not at its top */
+  align-items: center;
   gap: var(--space-4);
   margin-inline-start: auto;
 }
@@ -882,20 +890,14 @@
 .music-issues:hover {
   text-decoration: underline;
 }
-/* the problems list and the keyboard shortcuts help (Check; Keyboard) */
-.music-issue-list,
-.music-shortcuts {
+/* the problems list (Check) */
+.music-issue-list {
   width: 360px;
 }
-.music-issue-list ul,
-.music-shortcuts ul {
+.music-issue-list ul {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.music-shortcuts li {
-  padding: var(--space-1) 0;
-  font-size: var(--text-sm);
 }
 .music-issue-list button {
   width: 100%;
@@ -913,7 +915,8 @@
   background: var(--hover);
 }
 /* The status bar's zoom group (docs/spec/music.md, Zoom and system spacing). */
-.music-zoom {
+.music-zoom,
+.music-zoom-slider {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -935,13 +938,6 @@
 .music-zoom-percent:hover {
   background: var(--hover);
   color: var(--text);
-}
-.music-zoom-button.pressed {
-  background: var(--music-selection);
-  color: var(--accent-dark);
-}
-.music-zoom-slider {
-  display: flex;
 }
 .music-zoom-percent {
   width: 48px;

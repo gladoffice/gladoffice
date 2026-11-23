@@ -8,6 +8,7 @@
   import type { Pixels } from './pixels'
   import ImageEditor from './ImageEditor.svelte'
   import type { ToolContext } from './tools/context'
+  import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 
   /** The Picture tab (docs/spec/image-editor.md): the File row above the editor. */
   let {
@@ -52,6 +53,8 @@
       editing(): boolean
       command(id: string): void
       openDialog: ToolContext['dialog']
+      /** the command search's adapter (docs/spec/command-search.md) */
+      search?(): Promise<CommandSearchSource>
     } | undefined
   } = $props()
 </script>
@@ -67,6 +70,7 @@
       {onSave}
       onUndo={() => editor?.undo()}
       onRedo={() => editor?.redo()}
+      search={() => editor!.search!()}
       separator={false}
     />
     <!-- the library button after Quick access (docs/spec/shell.md, Editor families › Library button) -->

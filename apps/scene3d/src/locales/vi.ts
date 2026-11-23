@@ -234,7 +234,7 @@ export default {
   tlPlay: 'Phát',
   tlPause: 'Tạm dừng',
   tlSpace: 'Dấu cách',
-  tlWheel: 'Ctrl + con lăn',
+  tlWheel: '⌘-con lăn',
   tlLoop: 'Lặp lại',
   tlTime: '{seconds} s · khung hình {frame}',
   tlDuration: 'Độ dài (s)',

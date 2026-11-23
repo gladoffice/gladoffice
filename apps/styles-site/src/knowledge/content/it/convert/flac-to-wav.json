@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WAV",
-      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 24 bit (.wav)** in Tipo di file e salva. Scegli invece **Audio WAV, 16 bit (.wav)** per un FLAC a 16 bit, ad esempio estratto da un CD."
+      "text": "Scegli File › Salva con nome e lascia selezionata la prima voce dell’elenco, che corrisponde alla profondità in bit del FLAC: **Audio WAV, 24 bit (.wav)** o **Audio WAV, 16 bit (.wav)**. Poi salva il file."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Tag e immagine di copertina non vengono copiati nel WAV."
     },
     {
-      "text": "Scegli tu la profondità in bit: l'app Audio non rileva se il FLAC è a 16 o 24 bit."
+      "text": "Salva con nome legge la profondità in bit dall’intestazione del FLAC e la propone per prima. Per un FLAC a 24 bit, la prima opzione è **Audio WAV, 24 bit**."
     }
   ],
   "sections": [
@@ -49,12 +49,6 @@
       "paragraphs": [
         "Un FLAC da CD è a 16 bit; download da studio e ad alta risoluzione sono solitamente a 24 bit. Se hai dubbi, scegli **Audio WAV, 24 bit**: contiene anche un FLAC a 16 bit senza perdita, occupando una volta e mezza lo spazio."
       ]
-    }
-  ],
-  "faq": [
-    {
-      "q": "Perché il mio FLAC a 24 bit è stato salvato come FLAC a 16 bit?",
-      "a": "Il browser decodifica FLAC senza comunicarne la profondità in bit, quindi Salva scrive 16 bit. Usa File › Salva con nome e **Audio WAV, 24 bit** per conservare tutti i 24 bit."
     }
   ],
   "related": [

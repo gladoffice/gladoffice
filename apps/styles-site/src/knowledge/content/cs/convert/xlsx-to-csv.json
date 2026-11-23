@@ -57,7 +57,7 @@
     {
       "h2": "Exportovat CSV, nebo Uložit jako",
       "paragraphs": [
-        "Soubor › Exportovat CSV… zapíše kopii a ponechá `.xlsx` otevřené, takže můžete v sešitu dál pracovat. Předem se neptá na ztracené vzorce, protože položka nabídky už uvádí CSV.",
+        "Soubor › Exportovat CSV… vytvoří kopii a nechá `.xlsx` otevřený k dalším úpravám. Na ztrátu vzorců se předem neptá, protože je v názvu příkazu už uvedeno CSV. Soubor › Uložit jako… s CSV jako **Typem souboru** zapíše stejný výstup, ale nejdříve se zeptá. Na kartě také zůstane otevřený sešit.",
         "Soubor otevřený jako `.csv` je jiný: jeho Uložit znovu zapisuje CSV a aplikace upozorní, když sešit obsahuje víc než hodnoty. Viz [CSV do XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Měla by vypadat jako na obrazovce, protože export zapisuje zobrazený text. Hodnota zobrazená jako `1,234.50` se zapíše jako `\"1,234.50\"`. Pokud druhý program potřebuje prostá čísla, nejprve nastavte jednoduchý číselný formát."
     },
     {
-      "q": "Proč Exportovat CSV ještě není připravené u velkého sešitu?",
-      "a": "Velký sešit načítá řádky na pozadí. Export čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+      "q": "Proč se export CSV u velkého sešitu nespustí hned?",
+      "a": "Export potřebuje všechny řádky. Pokud ho zvolíte, když se zbytek sešitu ještě načítá, stavový řádek to oznámí a export se spustí sám po načtení."
+    },
+    {
+      "q": "Který list uloží hromadný převod?",
+      "a": "Jeden list na sešit: ten, který je aktivní při otevření souboru. Hromadný převod ho uloží jako CSV bez dialogu o ztrátě vzorců."
     }
   ],
   "related": [

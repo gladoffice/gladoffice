@@ -117,7 +117,7 @@ export default {
   deleteBar: 'Elimina la battuta',
   addEditChord: 'Aggiungi/modifica accordo',
   keyboardShortcuts:
-    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura; R: terzina; K: sigla dell’accordo; L: testo del brano; Alt+Su/Giù: cambia traccia; Spazio: riproduci o ferma.',
+    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura di valore; R: terzina; K: sigla dell’accordo; L: testo del brano; ⌥Su/Giù: cambia traccia; Spazio: riproduci o metti in pausa.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Scegli una durata e fai clic sul pentagramma per scrivere le note, oppure digita A–G. Trascina una nota per cambiarne l’altezza.',
@@ -588,11 +588,11 @@ export default {
   zoomOut: 'Riduci',
   zoomIn: 'Ingrandisci',
   zoomLevel: 'Livello di zoom',
-  fitWidthHeight: 'Adatta a larghezza e altezza',
   partTooLarge: 'una delle sue parti supera {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemi',
   shortcutsHelp: 'Scorciatoie da tastiera',
+  searchCommands: 'Cerca comandi',
   pasteAsNewBars: 'Incolla come nuove battute',
   pasteNothing: 'Copia prima note o battute, poi incollale.',
   // owner decision #5, 2026-11-14

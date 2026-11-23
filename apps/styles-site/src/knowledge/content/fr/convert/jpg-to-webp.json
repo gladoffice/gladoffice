@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format WebP",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image WebP (.webp)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, avec la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image WebP (.webp)** sous **Type de fichier**. Le volet **Options WebP** affiche un curseur de **Qualité** de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Cochez **Sans perte** pour conserver chaque pixel. Appuyez sur **OK**, puis choisissez l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Le WebP est avec perte : la photo est recompressée et perd donc encore un peu de détails."
     },
     {
-      "text": "Le fichier est écrit par l’encodeur WebP du navigateur. Chrome, Edge et Firefox en possèdent un. Safari n’en a pas : il produit des données PNG sous un nom `.webp`. Utilisez donc un autre navigateur pour cette conversion."
+      "text": "Safari ne peut pas écrire de WebP. Enregistrer sous le propose uniquement dans Chrome, Edge, Firefox et les autres navigateurs capables de l’encoder. Pour un fichier avec perte, c’est l’encodeur du navigateur qui est utilisé."
     },
     {
       "text": "Les données EXIF (date, appareil, localisation) ne sont pas copiées, ce qui évite aussi de les publier sur votre site."

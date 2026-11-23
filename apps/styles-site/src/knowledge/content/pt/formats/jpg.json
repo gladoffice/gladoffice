@@ -130,7 +130,7 @@
     },
     {
       "q": "Como reduzo um JPG?",
-      "a": "Salve novamente como JPEG com qualidade menor: a caixa Qualidade mostra o tamanho do arquivo enquanto você move o controle. Imagem › Tamanho da imagem… reduz as dimensões em pixels."
+      "a": "Salve novamente como JPEG com qualidade menor. O cartão **Opções de JPEG** informa o tamanho do arquivo conforme você move o controle. Imagem › Tamanho da imagem… reduz as dimensões em pixels."
     }
   ],
   "related": [

@@ -6,10 +6,10 @@
   import { trustStore } from '@/app/protect/trustStore';
   import type { SignatureReport } from '@/engine/sign';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import { lang, t, watch } from '@/web-svelte/reactive';
+  import { lang, t } from '@/web-svelte/reactive';
 
-  const document = watch(documentStore);
-  const trust = watch(trustStore);
+  const document = documentStore;
+  const trust = trustStore;
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const trusted = $derived(trust.current.certificates);

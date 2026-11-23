@@ -36,6 +36,9 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   setSceneLength: ['{"op":"setSceneLength","page":0,"length":6000}'],
   addCaption: ['{"op":"addCaption","start":0,"end":2000,"text":"Hello"}'],
   setFilm: ['{"op":"setFilm","contrast":1.1,"vignette":0.3}'],
+  cursorPath: [
+    '{"op":"cursorPath","id":"box","stops":[{"x":1100,"y":650,"at":500},{"x":640,"y":360,"click":true},{"x":300,"y":200,"hold":800}]}',
+  ],
 }
 
 /**

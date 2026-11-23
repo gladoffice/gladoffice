@@ -234,7 +234,7 @@ export default {
   tlPlay: 'เล่น',
   tlPause: 'หยุดชั่วคราว',
   tlSpace: 'Space',
-  tlWheel: 'Ctrl + ล้อเมาส์',
+  tlWheel: '⌘-ล้อเมาส์',
   tlLoop: 'วนซ้ำ',
   tlTime: '{seconds} s · เฟรม {frame}',
   tlDuration: 'ความยาว (s)',

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan. Untuk GIF pendek, pergi ke satu slaid atau sembunyikan slaid yang tidak diperlukan."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih persembahan. Untuk GIF pendek, pergi ke satu slaid atau sembunyikan slaid yang tidak diperlukan."
     },
     {
       "title": "Pilih GIF animasi",
-      "text": "Pilih Fail › Eksport reka bentuk dan pilih **GIF animasi**. Pilih resolusi 360, 480 atau 720, 10 atau 15 fps, saat setiap slaid dan Halaman."
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **GIF animasi**. Biarkan **Eksport sebagai** pada GIF, tetapkan **Resolusi** kepada 360p, 480p atau 720p dan **Kadar bingkai** kepada 10 atau 15 fps. Kemudian pilih **Saat setiap halaman** dan **Halaman**."
     },
     {
       "title": "Eksport",
@@ -56,7 +56,19 @@
   "faq": [
     {
       "q": "Bagaimana mengekalkan saiz GIF kecil?",
-      "a": "Gunakan 360 atau 480 dan 10 fps, eksport hanya slaid yang diperlukan dan pendekkan saat setiap slaid."
+      "a": "Gunakan 360p atau 480p dan 10 fps, eksport hanya slaid yang diperlukan dan tetapkan tempoh yang pendek bagi setiap halaman."
+    },
+    {
+      "q": "Adakah Penukaran kelompok menggunakan tetapan dalam dialog?",
+      "a": "Pilihan **Tetapan** › **GIF animasi** bermula pada saiz yang lebih besar: 720 px lebar pada 15 fps, berbanding 480p dan 10 fps dalam dialog. Dalam penukaran kelompok, saiz itu ialah lebar GIF, bukan sisi pendek slaid. Slaid tanpa masa tersendiri dipaparkan selama 5 saat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG dan WebP beranimasi",
+      "paragraphs": [
+        "Dialog yang sama menghasilkan dua format imej animasi lain di bawah **Eksport sebagai**. **APNG** mengekalkan warna penuh dan kelutsinaran tetapi lebih besar dan disimpan dengan sambungan `.png`. **WebP** mengekalkan warna penuh dengan saiz yang lebih kecil. Ia hanya ditawarkan dalam pelayar yang boleh menulis WebP, jadi tiada dalam Safari. Kedua-duanya bergelung dan tiada bunyi, seperti GIF."
+      ]
     }
   ]
 }

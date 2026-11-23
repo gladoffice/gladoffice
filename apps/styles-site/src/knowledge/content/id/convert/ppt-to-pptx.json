@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka PPT",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas. Konverter perkantoran mengubahnya menjadi XML PowerPoint; pada kali pertama diunduh, sekitar 35 MB."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas tersebut. Konverter dokumen mengubahnya menjadi PowerPoint XML. Pada penggunaan pertama, konverter berukuran sekitar 35 MB diunduh."
     },
     {
       "title": "Simpan Sebagai PPTX",
-      "text": "Pilih File › Simpan Sebagai…. Dalam daftar Simpan sebagai jenis, pilih `.pptx`."
+      "text": "Pilih File › Simpan Sebagai…. Pilih `.pptx` di daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",

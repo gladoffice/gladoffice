@@ -7,6 +7,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { STATUS_BAR_FUNCS, type StatusBarFunc } from '../renderer/status-bar-stats'
   import { clampZoomPercent, SHEET_ZOOM_MAX, SHEET_ZOOM_MIN } from '../renderer/zoom-range'
   import { normalView, pageBreakView } from './commands'
@@ -33,6 +34,8 @@
   }
   /** the zoom group's tooltips are ScreenTips */
   const tip = (label: string) => ({ 'data-tip': label })
+  /** the Keyboard shortcuts list, loaded when first opened (docs/spec/editors.md) */
+  let shortcutsOpen = $state(false)
   let menu: HTMLDivElement | undefined = $state()
   /** where focus was when the checklist opened, given back on Escape */
   let opener: HTMLElement | null = null
@@ -115,8 +118,7 @@
         data-tip={t('appNormalViewTip')}
         aria-label={t('appNormalViewTip')}
         aria-checked={s.pageLayout.pageBreakPreview !== true}
-        onclick={() => chrome.run(normalView(chrome.context))}
-        ><Icon icon={Grid3x3} /></button
+        onclick={() => chrome.run(normalView(chrome.context))}><Icon icon={Grid3x3} /></button
       >
       <button
         class="view-btn status-icon-btn"
@@ -128,6 +130,14 @@
         ><Icon icon={PanelTopBottomDashed} /></button
       >
     </div>
+    <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button);
+         no key opens the list, so its tooltip is the name alone -->
+    <ShortcutsButton
+      label={t('appKeyboardShortcuts')}
+      keys=""
+      class="status-shortcuts"
+      onclick={() => (shortcutsOpen = true)}
+    />
     <!-- Sheets has no fit buttons (owner decision, 2026-11-09) -->
     <ZoomGroup
       zoom={clampZoomPercent(s.zoomPercent) / 100}
@@ -151,6 +161,16 @@
     />
   </div>
 </footer>
+{#if shortcutsOpen}
+  {#await import('./shortcuts/ShortcutsList.svelte') then { default: ShortcutsList }}
+    <ShortcutsList
+      lang={chrome.lang}
+      {t}
+      inApp={chrome.inApp}
+      onClose={() => (shortcutsOpen = false)}
+    />
+  {/await}
+{/if}
 {#if statsMenuAt}
   <!-- Flips up from the cursor: the status bar sits at the bottom (menuAt). -->
   <div

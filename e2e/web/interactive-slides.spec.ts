@@ -87,7 +87,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('inserts a number input and a calculated result in a deck', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-insert-interactive="number"]').click()
@@ -213,7 +213,7 @@ test('the HTML export updates the result as you type', async ({ page, context },
 })
 
 test('undo and redo insert and edit interactive elements', async ({ page }) => {
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  await page.getByRole('link', { name: 'New presentation', exact: true }).click()
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-insert-interactive="number"]').click()

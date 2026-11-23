@@ -1242,4 +1242,6 @@ export const en = {
   appPicture: 'Image',
   appClipboardAccess: 'Please allow GladOffice to access your clipboard.',
   appAdvancedOptions: 'Advanced options',
+  // the status bar's Keyboard shortcuts button (docs/spec/editors.md, Keyboard shortcuts button)
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string> & Record<string, string>

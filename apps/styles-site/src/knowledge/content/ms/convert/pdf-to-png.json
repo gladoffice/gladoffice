@@ -53,7 +53,8 @@
       "h2": "Imej halaman atau imej di dalamnya",
       "paragraphs": [
         "Ke imej melukis seluruh halaman. Jika anda hanya mahukan foto dan grafik yang diletakkan dalam PDF, pilih Tukar › Ekstrak imej. Ia menyimpan setiap imej dalam formatnya sendiri (foto JPEG tidak berubah, imej lain sebagai PNG), boleh melangkau ikon kecil dan mengekalkan satu salinan imej yang berulang. Anda juga boleh memilih **Tukar semua kepada PNG** di situ.",
-        "Untuk menyalin satu imej, pilih alat Pilih, klik imej dan pilih **Salin imej** atau **Simpan imej sebagai…** daripada menunya."
+        "Untuk menyalin satu imej, pilih alat Pilih, klik imej dan pilih **Salin imej** atau **Simpan imej sebagai…** daripada menunya.",
+        "Penukaran kelompok kepada PNG hanya mengambil halaman pertama setiap PDF pada 150 dpi. Untuk setiap halaman PDF, gunakan Tukar › Ke imej di sini."
       ]
     }
   ],

@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como PNG",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem PNG (.png)** em **Tipo de arquivo**. O cartão **Opções de PNG** começa em **Cores completas**, que preserva cada pixel. Clique em **OK** e escolha onde salvar."
     }
   ],
   "kept": [

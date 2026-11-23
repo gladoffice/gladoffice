@@ -56,14 +56,14 @@
       "h2": "Ứng dụng Hình ảnh xử lý TIFF như thế nào",
       "paragraphs": [
         "Ứng dụng Hình ảnh đọc TIFF bằng bộ đọc riêng, được tải từ trang GladOffice lần đầu mở tệp, nên TIFF mở được trong mọi trình duyệt dù có nén hay không. Tệp nhiều trang mở ở trang lớn nhất; các trang khác không được mở. Trình chỉnh sửa làm việc ở 8 bit mỗi kênh.",
-        "Lưu dưới dạng TIFF ghi một ảnh RGBA không nén có độ trong suốt. Cách này giữ mọi pixel nhưng tạo tệp lớn: ảnh 4000 × 3000 px khoảng 48 MB. Lưu dưới dạng PNG để có tệp không mất dữ liệu nhỏ hơn nhiều."
+        "Lưu thành TIFF ghi ảnh RGBA có độ trong suốt, không nén trừ khi chọn LZW hoặc Deflate ở **Nén** trong Lưu dưới dạng. Không nén giữ từng điểm ảnh nhưng tệp lớn: ảnh 4000 × 3000 px khoảng 48 MB. LZW và Deflate cũng không mất dữ liệu và cho tệp nhỏ hơn nhiều."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Mở trang lớn nhất của TIFF trong mọi trình duyệt và lưu TIFF không nén. Lưu TIFF thành PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP hoặc ICO."
+      "text": "Mở trang lớn nhất của TIFF trong mọi trình duyệt và lưu TIFF không nén hoặc nén bằng LZW hay Deflate. Cũng có thể lưu TIFF thành PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP hoặc ICO."
     }
   ],
   "compare": {

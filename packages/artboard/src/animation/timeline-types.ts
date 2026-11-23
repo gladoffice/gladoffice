@@ -40,8 +40,20 @@ export interface Step {
   base?: number
   /** its end state stays once played (motion paths, the camera, scroll parallax) */
   hold?: true
+  /**
+   * it only moves fields an earlier step of its element moves: it waits at that step's frames,
+   * not at its own first frame (sequence.ts; custom-motion-extras.md 12.12)
+   */
+  fwd?: true
   /** its move adds to the other effects' (the camera, scroll parallax) */
   add?: true
+  /**
+   * colour keyframes (`fc`, `sc`, `gc`): the element's own colours, by which the renderers
+   * find the nodes they paint (motion/custom-motion-extras.md, 12.9): `fill` the nodes whose
+   * fill attribute it is (a text box: whose style's colour it is), `stroke` whose stroke
+   * attribute it is (a line's caps: either), `stops` the stops of its gradient fill
+   */
+  paint?: { fill?: string; stroke?: string; stops?: number; text?: true; line?: true }
   /**
    * it plays under the element's other effects: the player makes it first, so an entrance
    * or emphasis replaces what they share while it runs (loops, the camera's clip; 9.26)
@@ -71,6 +83,8 @@ export interface Step {
   /** batch 4 (docs/spec/motion.md, 9.14): a shader background, an axis lens */
   gl?: RuntimePlan['gl']
   lens?: RuntimePlan['lens']
+  /** Living Photo (docs/spec/living-photo.md, 3): the plan the living runtime draws */
+  lp?: RuntimePlan['lp']
   /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
   chartPart?: true
   // the scroll half of batch 3 (docs/spec/motion.md, 9.11; scroll.ts reads these)

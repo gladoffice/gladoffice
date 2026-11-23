@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.tex`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Made by",
       "value": "TeX by Donald Knuth; LaTeX by Leslie Lamport on top of it",
-      "src": [
-        "general: TeX and LaTeX history, tug.org and latex-project.org"
-      ]
+      "src": ["general: TeX and LaTeX history, tug.org and latex-project.org"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text with commands",
-      "src": [
-        "general: LaTeX documentation, latex-project.org"
-      ]
+      "src": ["general: LaTeX documentation, latex-project.org"]
     },
     {
       "label": "Built into PDF by",
       "value": "pdfLaTeX, XeLaTeX, LuaLaTeX",
-      "src": [
-        "general: TeX Live documentation, tug.org"
-      ]
+      "src": ["general: TeX Live documentation, tug.org"]
     }
   ],
   "sections": [
@@ -41,9 +33,7 @@
         "A LaTeX document starts with `\\documentclass`, loads packages with `\\usepackage`, and holds its text between `\\begin{document}` and `\\end{document}`. Formulas go between `$` signs or in environments such as `equation`. A project often has several `.tex` files, a `.bib` bibliography and images.",
         "Mathematicians, physicists, computer scientists and many journals write in LaTeX, and university thesis templates often come as `.tex` files."
       ],
-      "src": [
-        "general: LaTeX documentation, latex-project.org; arXiv submission guidelines"
-      ]
+      "src": ["general: LaTeX documentation, latex-project.org; arXiv submission guidelines"]
     },
     {
       "h2": "What Code & Text does with LaTeX",
@@ -58,15 +48,11 @@
         },
         {
           "text": "Offers Find and Replace with regular expressions, Wrap lines for long paragraphs, and Check spelling for the prose.",
-          "src": [
-            "apps/code/src/strings.ts searchRegexp, wrap, checkSpelling"
-          ]
+          "src": ["apps/code/src/strings.ts searchRegexp, wrap, checkSpelling"]
         },
         {
           "text": "Does not compile the document: there is no PDF preview of a `.tex` file.",
-          "src": [
-            "apps/code/src/preview.ts previewKindFor"
-          ]
+          "src": ["apps/code/src/preview.ts previewKindFor"]
         }
       ]
     },
@@ -75,10 +61,7 @@
       "paragraphs": [
         "If you need formulas rather than a whole LaTeX document, write them in a [Markdown](formats/md) file between `$…$` or `$$…$$`. Code & Text renders them with KaTeX in the preview, and File › Export as Word… turns them into Word equations you can edit."
       ],
-      "src": [
-        "docs/spec/editors.md › Code & Text › Preview, Export as Word",
-        "apps/code/src/math.ts"
-      ]
+      "src": ["docs/spec/editors/code-text.md › Preview, Export as Word", "apps/code/src/math.ts"]
     }
   ],
   "apps": [
@@ -86,7 +69,7 @@
       "app": "text",
       "text": "Opens and saves it with LaTeX highlighting, search and spelling check. It does not compile it.",
       "src": [
-        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/shell-registry.ts kindRegistry code",
         "apps/code/src/legacy-languages.ts stex"
       ]
     }
@@ -94,10 +77,8 @@
   "faq": [
     {
       "q": "Can GladOffice turn a .tex file into a PDF?",
-      "a": "No. That needs a TeX program such as pdfLaTeX. File › Print in Code & Text prints the source text, not the typeset document.",
-      "src": [
-        "apps/code/src/preview.ts printDocument, textPrintDocument"
-      ]
+      "a": "No. That needs a TeX program such as pdfLaTeX. File › Print… in Code & Text prints the source text, not the typeset document.",
+      "src": ["apps/code/src/preview.ts printDocument, textPrintDocument"]
     },
     {
       "q": "Can Check spelling skip LaTeX commands?",

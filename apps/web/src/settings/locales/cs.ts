@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// English until translated (TR10d).
+import type { en } from './en'
+
+export default {
+  settingsComments: 'Komentáře',
+  settingsCommentName: 'Jméno u komentářů',
+  settingsMotion: 'Animace',
+  settingsMotion_system: 'Podle nastavení systému',
+  settingsMotion_full: 'Všechny animace',
+  settingsMotion_reduced: 'Omezené animace',
+  settingsMotion_off: 'Bez animací',
+  settingsLinks: 'Odkazy',
+  settingsMiddleClick: 'Prostředním tlačítkem otevírat odkazy na nové kartě prohlížeče',
+  settingsHome: 'Domů',
+  settingsHomeHeading: 'Zobrazit nadpis úvodní stránky',
+  settingsHomeDescriptions: 'Zobrazit popisy na kartách úvodní stránky',
+  settingsRestoreLayout: 'Obnovit výchozí rozložení úvodní stránky',
+  settingsLayoutRestored: 'Rozložení úvodní stránky bylo obnoveno.',
+  settingsUndo: 'Zpět',
+  settingsBackup: 'Zálohovat',
+  settingsExport: 'Exportovat nastavení',
+  settingsExportDocuments: 'Zálohovat i dokumenty uložené v tomto prohlížeči',
+  settingsExportSize: 'přibližně {size}',
+  settingsExportKeys: 'Klíče poskytovatelů AI se nikdy neexportují.',
+  settingsImport: 'Importovat nastavení…',
+  settingsImportInvalid: 'Tento soubor neobsahuje nastavení GladOffice.',
+  settingsImportWarning: 'Aktuální nastavení zaškrtnutých kategorií se nahradí.',
+  settingsImportApply: 'Importovat',
+  settingsImportDocuments: 'Dokumenty uložené v souboru: {n}',
+  settingsImported: 'Nastavení bylo importováno.',
+  settingsImportedDocuments:
+    'Nastavení bylo importováno. Dokumenty najdete v části Poslední soubory. Při příštím otevření GladOffice vám aplikace nabídne kopie pro obnovení.',
+  settingsCategory_settings: 'Nastavení v tomto okně',
+  settingsCategory_home: 'Rozložení úvodní stránky',
+  settingsCategory_appearance: 'Motiv a jazyk',
+  settingsCategory_ocr: 'Jazyk rozpoznávání textu',
+  settingsCategory_editors: 'Nastavení editorů',
+  settingsCategory_ai: 'Nastavení asistenta AI',
+  settingsCategory_offline: 'Práce offline a výchozí editor pro jednotlivé formáty',
+  settingsCategory_updates: 'Aktualizace',
+} satisfies Record<keyof typeof en, string>

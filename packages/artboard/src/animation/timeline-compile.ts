@@ -4,6 +4,7 @@
 // One effect compiled for one target, with its members, chart parts and paragraphs (split from timeline.ts).
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
 import { splitSubpaths } from '../utils/pathCommands'
+import { comboLayout } from '../chart/data'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import {
   cssEasing,
@@ -19,12 +20,16 @@ import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { seedOf } from './random'
 import { outlineClip, strokeRoute } from './parts'
+import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
+import { paintedFrames, paintOf } from './effects/keyframes-colour'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
 const SAMPLE_FPS = 60
+/** at most this many sampled keyframes a step: one minute at 60 fps (motion/principles.md 1.4) */
+const MAX_SAMPLES = 3600
 
 type CompileInput = Parameters<typeof compileEffect>
 
@@ -59,6 +64,8 @@ function effectContext(
     ...(extra.band ? { band: extra.band } : {}),
     // the compiled element is whole (the narrower type is what the rest reads)
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
+    // Living Photo's picture: its photo, crop and data (living-photo.md, 3.2)
+    ...(a.effect === 'living-photo' ? livingContext(el) : {}),
     id: el.id,
   }
 }
@@ -241,6 +248,7 @@ export function compileEffect(
   | 'pieces'
   | 'parts'
   | 'drag'
+  | 'paint'
   | keyof RuntimePlan
 > & {
   /** a loop whose period follows from the element (MotionEffect.period) */
@@ -307,10 +315,10 @@ export function compileEffect(
   const segment = effect.curve ? easing('linear') : ease
   const whole = effect.curve ? ease : undefined
   const rate = fps || SAMPLE_FPS
-  const n = Math.max(2, Math.min(240, Math.ceil((a.duration / 1000) * rate)))
+  const n = Math.max(2, Math.min(MAX_SAMPLES, Math.ceil((a.duration / 1000) * rate)))
   // stepped: one keyframe at the start of each held frame (and the end), so a frame
   // shows for its whole 1/12 or 1/8 s whatever the duration
-  const frame = fps && n < 240 && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
+  const frame = fps && n < MAX_SAMPLES && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
@@ -369,6 +377,10 @@ export function compileEffect(
       delete out.ease
     }
   } else if (frames.length) Object.assign(out, play(frames))
+  // colour keyframes paint what the element has paint for, nothing else (12.9)
+  const paint = out.kf && paintOf(el as CanvasElement, out.kf)
+  if (out.kf) out.kf = paintedFrames(out.kf, paint)
+  if (paint) out.paint = paint
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
@@ -441,10 +453,14 @@ export function chartOf(
   paragraph: number | undefined,
 ): { chart?: EffectContext['chart']; part?: { index: number; count: number } } {
   if (el.type !== 'chart') return {}
+  const data = el.chart
+  const combo = data.type === 'combo' ? comboLayout(data) : []
   const chart = {
-    type: el.chart.type,
-    categories: el.chart.categories.length,
-    values: el.chart.series[0]?.values ?? [],
+    type: data.type,
+    categories: data.categories.length,
+    values: data.series[0]?.values ?? [],
+    series: data.series.map((s) => s.values),
+    lines: data.series.flatMap((_, k) => (data.type === 'line' || combo[k]?.line ? [k] : [])),
   }
   if (paragraph === undefined) return { chart }
   return { chart, part: { index: paragraph, count: chart.categories } }
