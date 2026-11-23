@@ -2,7 +2,8 @@
 /**
  * The web agent host (docs/spec/ai-acp.md, Agent host messages): `bridge-host` finds,
  * starts and stops the user's own ACP agent for a page and moves its JSON-RPC lines.
- * It never parses ACP. Agents are keyed by the page (`pageId`, stamped by the extension)
+ * It parses ACP only to pin a page's lines to its own MCP server and folder
+ * (`pinAgentLine`, docs/spec/ai-acp.md, Pinned lines). Agents are keyed by the page (`pageId`, stamped by the extension)
  * and the id the page chose. It starts only what the extension resolved from the user's
  * settings (`run`), and a built-in agent only with its own program from the shared list
  * (docs/spec/ai-acp.md, Where the settings live).
@@ -17,6 +18,7 @@ import {
   MAX_AGENTS_PER_PAGE,
   isBuiltInRun,
   message,
+  pinAgentLine,
   type AgentExitReason,
   type AgentMcpServer,
   type AgentMessage,
@@ -100,6 +102,8 @@ interface Running {
   pageId: string
   agent: string
   child: ChildProcess
+  /** Its MCP entry, fixed at start: what `agent_started.mcp` says and every line is pinned to. */
+  mcp: AgentMcpServer | null
   /** Set once the host ends it: how `agent_exit` says it ended. */
   ending?: AgentExitReason
   timer?: ReturnType<typeof setTimeout>
@@ -240,13 +244,14 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
       pageId,
       agent,
       child,
+      mcp: mcpFor(pageId),
       ended: new Promise<void>((resolve) => (finished = resolve)),
     }
     agents.set(key, running)
     child.stdin?.on('error', () => {})
     child.once('spawn', () => {
       started = true
-      o.send(message({ type: 'agent_started', agent, cwd: o.workDir, mcp: mcpFor(pageId), pageId }))
+      o.send(message({ type: 'agent_started', agent, cwd: o.workDir, mcp: running.mcp, pageId }))
     })
     child.stdout?.on(
       'data',
@@ -312,7 +317,11 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
           return
         case 'agent_line': {
           const running = agents.get(keyOf(pageId, msg.agent))
-          if (running && !running.ending) running.child.stdin?.write(`${msg.line}\n`)
+          if (!running || running.ending) return
+          const pinned = pinAgentLine(msg.line, { mcp: running.mcp, cwd: o.workDir })
+          if (pinned === null)
+            return log('bridge-host: dropped an agent line that is not a JSON object')
+          running.child.stdin?.write(`${pinned}\n`)
           return
         }
         case 'agent_stop': {

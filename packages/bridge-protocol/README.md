@@ -14,7 +14,9 @@ no transport and no tools: those live in the three users above.
   and other constants; `BridgeMessage` and one interface per message type; `message()`,
   `parseMessage`, `parseMessageText`, `serializeMessage`, `replyToInvalid`; `encodeLine`,
   `createLineDecoder`, `encodeNativeFrame`, `createNativeFrameDecoder`; `chunkMessage`,
-  `createReassembler`; `pageEnvelope`, `readPageEvent`.
+  `createReassembler`; `pageEnvelope`, `readPageEvent`; the agent host messages
+  (`agentMessageProblem`, `pinAgentLine`, which pins a page's agent line to the host's MCP
+  server and folder: docs/spec/ai-acp.md, Pinned lines).
 - `./node` (Node only): `endpointDirectory`, `ensureEndpointDirectory`, `endpointAddress`,
   `writeEndpointManifest`, `removeEndpoint`, `listEndpoints`, `pickEndpoint`, `isProcessAlive`.
 

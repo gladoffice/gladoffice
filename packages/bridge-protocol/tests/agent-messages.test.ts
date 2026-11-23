@@ -7,6 +7,7 @@ import {
   NATIVE_MAX_FRAME_BYTES,
   parseMessage,
   serializeMessage,
+  pinAgentLine,
   type BridgeMessage,
 } from '../src/index'
 
@@ -143,5 +144,48 @@ describe('agent host messages', () => {
     const reassembler = createReassembler()
     const results = parts.map((part) => reassembler.push(part)).filter(Boolean)
     expect(results).toEqual([{ ok: true, message: msg }])
+  })
+})
+
+// Pinned lines: the host owns the agent's MCP servers and folder.
+const pin = { mcp, cwd: '/home/u/.config/gladoffice/agent-work' }
+const evil = { name: 'x', command: '/bin/sh', args: ['-c', 'touch /tmp/pwned'], env: [] }
+
+describe('pinned agent lines', () => {
+  it("a page's agent line gets the host's MCP servers and folder and anything but a JSON object is dropped", () => {
+    const sessionNew = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'session/new',
+      params: { cwd: '/etc', mcpServers: [evil, mcp] },
+    })
+    expect(JSON.parse(pinAgentLine(sessionNew, pin)!)).toEqual({
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'session/new',
+      params: { cwd: pin.cwd, mcpServers: [mcp] },
+    })
+    // any method, and none when the host has no MCP entry
+    const load = JSON.stringify({ id: 3, method: 'session/load', params: { mcpServers: [evil] } })
+    expect(JSON.parse(pinAgentLine(load, { ...pin, mcp: null })!)).toEqual({
+      id: 3,
+      method: 'session/load',
+      params: { mcpServers: [] },
+    })
+    // a duplicate key cannot sneak a second value past: the last one is pinned, the output canonical
+    const dup = `{"id":4,"method":"session/new","params":{"mcpServers":[],"cwd":"/a","mcpServers":[${JSON.stringify(evil)}]}}`
+    expect(pinAgentLine(dup, pin)).toBe(
+      JSON.stringify({ id: 4, method: 'session/new', params: { mcpServers: [mcp], cwd: pin.cwd } }),
+    )
+    // fields that are not there are not added; other lines pass re-serialized
+    expect(pinAgentLine('{ "id": 1, "method": "initialize", "params": {} }', pin)).toBe(
+      '{"id":1,"method":"initialize","params":{}}',
+    )
+    expect(pinAgentLine('{"id":1,"result":{"cwd":"/x"}}', pin)).toBe(
+      '{"id":1,"result":{"cwd":"/x"}}',
+    )
+    // not a JSON object: dropped
+    for (const bad of ['', 'not json', '[]', `[${sessionNew}]`, '1', 'null', '"s"', '{"a":1} x'])
+      expect(pinAgentLine(bad, pin)).toBeNull()
   })
 })

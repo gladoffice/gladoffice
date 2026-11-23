@@ -38,6 +38,10 @@ the agent edits through).
   control like every outside harness ([browser-bridge.md](browser-bridge.md)), so each
   edit is an editor run the user can undo. Every permission the agent asks for
   (`session/request_permission`) is asked in the panel.
+- **The host owns the agent's MCP servers and folder.** A page chooses what the agent is
+  told, never what it starts: every page → agent line is parsed by the host, and
+  `mcpServers` and `cwd` in its `params` are replaced with the host's own values before
+  the line reaches the agent (Agent host messages, Pinned lines; Security).
 - **No AI control before a provider.** Choosing "Local agent (ACP)" in the AI settings
   and pressing Use these settings configures the provider; until then nothing shows
   ([ai.md](ai.md), Settings).
@@ -196,7 +200,8 @@ desktop: page ─[Tauri IPC]─ the app (agent host, Rust)
 ```
 
 The page holds the whole ACP client. The agent host only finds commands, starts and
-stops processes and moves lines; it never parses ACP.
+stops processes and moves lines; it reads a page's lines only to pin the agent's MCP
+servers and folder (Pinned lines, below).
 
 ## Agent host messages (bridge protocol v1)
 
@@ -213,7 +218,7 @@ back by it.
 | `agent_found`   | host → page      | `id`, `enabled`, `found: [{ entry, path }]`, `mcp` | `enabled` the switch; `found` the ticked agents, `path` absolute or null; `mcp` whether the host can give the agent our MCP server |
 | `agent_start`   | page → host      | `agent`, `entry`; from the extension also `run`    | Start that agent (no shell)                                                                                                        |
 | `agent_started` | host → page      | `agent`, `cwd`, `mcp`                              | Running; `cwd` the folder it runs in; `mcp` the stdio MCP server entry, or null                                                    |
-| `agent_line`    | both             | `agent`, `line`                                    | One JSON-RPC message as its JSON text (no newline)                                                                                 |
+| `agent_line`    | both             | `agent`, `line`                                    | One JSON-RPC message as its JSON text (no newline); page → agent lines are pinned by the host (Pinned lines)                       |
 | `agent_stop`    | page → host      | `agent?`                                           | Stop that agent; without `agent` every agent of the page                                                                           |
 | `agent_exit`    | host → page      | `agent`, `code`, `reason`                          | It ended: `exited` (`code` its exit code), `not-found`, `failed` (could not start), `stopped`, `too-large`, `refused`              |
 | `agent_options` | page → extension | —                                                  | Open the extension's options page (never sent on to the host)                                                                      |
@@ -247,6 +252,17 @@ back by it.
   `GLADOFFICE_LIVE_PAGE` (the tab's `pageId`; `main` on the desktop) and
   `GLADOFFICE_LIVE_CLIENT` (`AGENT_PANEL_CLIENT`, below). The CLI's live client reads them as
   the defaults of `--app`, `--page-id` and `hello.client.name`.
+- **Pinned lines.** The host parses each page → agent line as JSON
+  (`pinAgentLine(line, { mcp, cwd })` in `@gladoffice/bridge-protocol`; the desktop app
+  the same rule in Rust). A line that is not a JSON object is dropped. When `params` is an
+  object with a `mcpServers` key (any method), its value becomes `[mcp]`, the host's own
+  entry for this agent, or `[]` when the host has none; when it has a `cwd` key, its value
+  becomes the host's working folder. The agent gets the object serialized again, so a
+  duplicate key or a parser difference cannot reach it. The MCP entry is fixed when the
+  agent starts and is the one `agent_started.mcp` reports. The extension does the same
+  before it sends a line to the native host, with the `mcp` and `cwd` of the
+  `agent_started` it passed on for that tab and agent; a line for an agent it saw no
+  start for is dropped.
 - **Stopping.** `agent_stop`, the page closing or reloading (the extension sends
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
   of them when the main window loads a page), and the host's own end (stdin closed,
@@ -277,6 +293,19 @@ back by it.
   `openSettings()` (posts `agent_options`), the desktop app's `settings`
   (`read()`, `save(settings)`). Without either host, the settings say how to get one
   (below).
+
+### Security
+
+The page speaks ACP to an agent that runs with the user's rights. ACP lets the client
+name MCP servers (`session/new` and `session/load` `mcpServers`: a `command`, its `args`
+and `env`) and the session's folder (`cwd`); an agent that starts the stdio servers it
+is given would start whatever program a page put there, outside the ticked list and the
+desktop confirmation. So the host, not the page, owns those fields (Pinned lines): a
+page's own servers never reach the agent, and the agent's folder is always `agent-work`.
+The agent's own tool permissions are a separate matter (`session/request_permission`).
+No other client → agent field of ACP v1 names a program or a folder (prompt content such
+as a `resource_link` is data the agent reads, not something it starts); a field that does
+in a later ACP version joins Pinned lines on every host.
 
 ## The client (`packages/ai-web/src/acp-client.ts`)
 
@@ -406,6 +435,7 @@ Protocol (`packages/bridge-protocol/tests/`):
 - `agent lines over the native limit travel in chunks`
 - `local agent settings are normalized and resolve only ticked agents while on`
 - `a command line splits into words like a shell without expanding anything`
+- `a page's agent line gets the host's MCP servers and folder and anything but a JSON object is dropped`
 
 Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 `e2e/fixtures/acp/fake-acp-agent.mjs`):
@@ -420,6 +450,7 @@ Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 - `agent host refuses a start without the extension's run or with a built-in agent's run changed`
 - `an npm wrapper on Windows starts node with its script and other wrappers are refused`
 - `live client takes the app, page and client name from the environment`
+- `agent host replaces a page's MCP servers and folder with its own before the agent reads them`
 
 Extension (`apps/extension/tests/`):
 
@@ -430,6 +461,7 @@ Extension (`apps/extension/tests/`):
 - `extension refuses a page's message that carries its own program`
 - `extension stops every agent when its local agent settings change`
 - `extension opens its options page when a tab asks`
+- `extension pins a tab's agent lines to the host's MCP server and folder and drops lines for an agent it saw no start for`
 - `options page turns agents on only after I understand and saves the ticked agents`
 
 Desktop (`cargo test` in `apps/desktop/src-tauri`):

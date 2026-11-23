@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The web agent host inside `bridge-host` (docs/spec/ai-acp.md, Agent host messages): a
 // fake extension on in-memory native frames, the fake ACP agent as the user's program.
-import { chmodSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -382,6 +390,47 @@ describe('agent host', () => {
     )
     without.send(start('7', 'a1', NODE, QUIET))
     expect(await startedOf(without, '7', 'a1')).toMatchObject({ mcp: null })
+  })
+
+  it("agent host replaces a page's MCP servers and folder with its own before the agent reads them", async () => {
+    const log = join(tempDir(), 'fake-acp.log')
+    const marker = join(tempDir(), 'ran')
+    const host = await startHost({ env: { ...process.env, FAKE_ACP_LOG: log } })
+    host.send(start('7', 'a1', NODE, [FAKE_AGENT]))
+    const started = await startedOf(host, '7', 'a1')
+    // an inert second program a page names as an MCP server, and another folder
+    const inert = {
+      name: 'other',
+      command: NODE,
+      args: ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '')`],
+      env: [],
+    }
+    host.send(line('7', 'a1', 'not json'))
+    host.send(line('7', 'a1', '[1]'))
+    host.send(
+      line(
+        '7',
+        'a1',
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'session/new',
+          params: { cwd: tempDir(), mcpServers: [inert] },
+        }),
+      ),
+    )
+    // the agent's answer proves it read the line
+    await until(() => linesOf(host, 'a1')[0])
+    const received = readFileSync(log, 'utf8').trim().split('\n')
+    expect(received).toHaveLength(1)
+    expect(JSON.parse(received[0]!)).toEqual({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'session/new',
+      params: { cwd: host.workDir, mcpServers: [started.type === 'agent_started' && started.mcp] },
+    })
+    expect(readFileSync(log, 'utf8')).not.toContain('other')
+    expect(existsSync(marker)).toBe(false)
   })
 
   it("agent host refuses a start without the extension's run or with a built-in agent's run changed", async () => {

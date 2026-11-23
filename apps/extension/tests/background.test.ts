@@ -461,7 +461,11 @@ describe('agent host messages', () => {
         pageId: '2',
       }),
     ])
-    // a host type from a page goes nowhere
+    // the host's start comes back; then a host type from a page goes nowhere
+    bg.native.receive(
+      msg({ type: 'agent_started', agent: 'a1', cwd: '/w', mcp: null, pageId: '1' }),
+    )
+    one.take()
     one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
     one.receive({ msg: msg({ type: 'agent_exit', agent: 'a1', code: 0, reason: 'exited' }) })
     await settle()
@@ -495,7 +499,7 @@ describe('agent host messages', () => {
     const long = msg({
       type: 'agent_line',
       agent: 'a1',
-      line: 'x'.repeat(CHUNK_THRESHOLD_BYTES * 2),
+      line: JSON.stringify({ text: 'x'.repeat(CHUNK_THRESHOLD_BYTES * 2) }),
     })
     for (const part of chunkMessage(long)) one.receive({ msg: part })
     await settle()
@@ -504,6 +508,54 @@ describe('agent host messages', () => {
     for (const part of chunkMessage({ ...long, pageId: '1' })) bg.native.receive(part)
     expect(one.sent.length).toBeGreaterThan(1)
     expect(one.take()).toEqual([{ ...long, pageId: '1' }])
+  })
+
+  it("extension pins a tab's agent lines to the host's MCP server and folder and drops lines for an agent it saw no start for", async () => {
+    const bg = setup({ agentSettings: AGENTS_ON })
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    const two = bg.openPage(2)
+    bg.native.take()
+    const mcp = {
+      name: 'gladoffice',
+      command: '/usr/bin/node',
+      args: ['/opt/gladoffice/bin/gladoffice', 'mcp'],
+      env: [{ name: 'GLADOFFICE_LIVE_PAGE', value: '1' }],
+    }
+    const evil = { name: 'x', command: '/bin/sh', args: ['-c', 'touch /tmp/pwned'], env: [] }
+    const sessionNew = (cwd: string) =>
+      JSON.stringify({ id: 1, method: 'session/new', params: { cwd, mcpServers: [evil] } })
+    // no start seen yet: dropped
+    one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: sessionNew('/etc') }) })
+    await settle()
+    expect(bg.native.take()).toEqual([])
+    bg.native.receive(msg({ type: 'agent_started', agent: 'a1', cwd: '/w/1', mcp, pageId: '1' }))
+    bg.native.receive(
+      msg({ type: 'agent_started', agent: 'a1', cwd: '/w/2', mcp: null, pageId: '2' }),
+    )
+    one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: sessionNew('/etc') }) })
+    two.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: sessionNew('/etc') }) })
+    // not a JSON object: dropped
+    one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: 'not json' }) })
+    await settle()
+    const pinned = (cwd: string, servers: unknown[]) =>
+      JSON.stringify({ id: 1, method: 'session/new', params: { cwd, mcpServers: servers } })
+    expect(bg.native.take()).toEqual([
+      msg({ type: 'agent_line', agent: 'a1', line: pinned('/w/1', [mcp]), pageId: '1' }),
+      msg({ type: 'agent_line', agent: 'a1', line: pinned('/w/2', []), pageId: '2' }),
+    ])
+    // once the agent ended (or the tab went away) its lines are dropped again
+    bg.native.receive(
+      msg({ type: 'agent_exit', agent: 'a1', code: 0, reason: 'exited', pageId: '1' }),
+    )
+    one.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
+    two.close()
+    await settle()
+    expect(bg.native.take()).toEqual([msg({ type: 'agent_stop', pageId: '2' })])
+    const again = bg.openPage(2)
+    bg.native.take()
+    again.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
+    await settle()
+    expect(bg.native.take()).toEqual([])
   })
 
   it("extension stops a tab's agents when its port goes away", () => {
