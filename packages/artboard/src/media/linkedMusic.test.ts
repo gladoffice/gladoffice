@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 
 const music = vi.hoisted(() => ({
-  piece: vi.fn(async (id: string) => scoreText(`piece ${id}`)),
+  piece: vi.fn(async (id: string) => writeMusicText(newScore(`piece ${id}`))),
   render: vi.fn(async () => ({
     left: new Float32Array([0.5]),
     right: new Float32Array([0.25]),
@@ -27,7 +27,7 @@ vi.mock('@gladoffice/music-library/view', () => ({
 }))
 vi.mock('@gladoffice/music/audio-encode', () => ({ encodeAudio: music.encode }))
 
-import { readMusicText } from '@gladoffice/music-core/file-text'
+import { newScore, writeMusicText } from '@gladoffice/music-core'
 import { playsWithSlide } from '../animation/effects'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
@@ -36,17 +36,6 @@ import { extractAssets } from '../export/html/assets'
 import type { MediaElement } from '../types'
 import { backgroundMusicElement, type MusicTrim } from './backgroundMusic'
 import { openLinkedMusic } from './linkedMusic'
-
-/** the smallest .gladmusic text, a score named `title` */
-function scoreText(title: string): string {
-  return JSON.stringify({
-    format: 'gladmusic',
-    schema: 1,
-    meta: { title },
-    sections: [],
-    tracks: [],
-  })
-}
 
 beforeEach(() => {
   editor.loadDoc(createDocument({ width: 1000, height: 800 }))
@@ -70,15 +59,15 @@ it("Edit in the Music editor replaces the page's clip and keeps its music record
     name: 'Canon in D.gladmusic',
     mimeType: 'application/vnd.gladoffice.music+json',
   })
-  expect(new TextDecoder().decode(file.bytes)).toBe(scoreText('piece canon'))
+  expect(new TextDecoder().decode(file.bytes)).toBe(writeMusicText(newScore('piece canon')))
   expect(link.label).toBe('Canon in D')
 
   // Save renders the edited piece and replaces the clip in one undo step
-  const edited = { ...file, bytes: new TextEncoder().encode(scoreText('edited')) }
+  const edited = { ...file, bytes: new TextEncoder().encode(writeMusicText(newScore('edited'))) }
   editor.addPage()
   const steps = editor.past.length
   expect(await link.save(edited)).toBe('saved')
-  expect(music.render).toHaveBeenLastCalledWith(readMusicText(scoreText('edited')))
+  expect(music.render).toHaveBeenLastCalledWith(newScore('edited'))
   expect(music.encode).toHaveBeenLastCalledWith(
     { left: new Float32Array([0.5]), right: new Float32Array([0.25]), sampleRate: 44_100 },
     'mp3',
@@ -130,12 +119,14 @@ it('saving back the score is one undoable change', async () => {
   const { opened, clipNow } = await linkedCanon()
   const { file, link } = opened[0]!
   const steps = editor.past.length
-  expect(await link.save({ ...file, bytes: encode(scoreText('edited')) })).toBe('saved')
+  expect(await link.save({ ...file, bytes: encode(writeMusicText(newScore('edited'))) })).toBe(
+    'saved',
+  )
   expect(editor.past.length).toBe(steps + 1)
   expect(clipNow()!.music).toMatchObject({
     piece: 'canon',
     name: 'Canon in D',
-    score: `${SCORE}${btoa(scoreText('edited'))}`,
+    score: `${SCORE}${btoa(writeMusicText(newScore('edited')))}`,
   })
   expect(clipNow()!.music?.trim).toBeDefined()
   editor.undo()
@@ -143,31 +134,31 @@ it('saving back the score is one undoable change', async () => {
   expect(clipNow()!.music).toEqual({ piece: 'canon', name: 'Canon in D' })
   editor.redo()
   expect(clipNow()).toMatchObject({ src: 'data:audio/mpeg;base64,AQID' })
-  expect(clipNow()!.music?.score).toBe(`${SCORE}${btoa(scoreText('edited'))}`)
+  expect(clipNow()!.music?.score).toBe(`${SCORE}${btoa(writeMusicText(newScore('edited')))}`)
 })
 
 it('an edited background-music score is stored in the document and used after reopening', async () => {
   const { clip, opened, open } = await linkedCanon()
   const { file, link } = opened[0]!
-  await link.save({ ...file, bytes: encode(scoreText('edited')) })
+  await link.save({ ...file, bytes: encode(writeMusicText(newScore('edited'))) })
   // saved as .glad and opened again
   editor.loadDoc(parseGladOfficeFile(serializeDoc(editor.doc)))
   music.piece.mockClear()
   await openLinkedMusic(open, clip.id)
   const again = opened[1]!
   expect(music.piece).not.toHaveBeenCalled()
-  expect(decode(again.file.bytes)).toBe(scoreText('edited'))
+  expect(decode(again.file.bytes)).toBe(writeMusicText(newScore('edited')))
   expect(again.file.name).toBe('Canon in D.gladmusic')
   // a second edit replaces the stored score
-  await again.link.save({ ...again.file, bytes: encode(scoreText('twice')) })
+  await again.link.save({ ...again.file, bytes: encode(writeMusicText(newScore('twice'))) })
   const now = findElement(editor.doc.pages[0]!, clip.id) as MediaElement
-  expect(now.music?.score).toBe(`${SCORE}${btoa(scoreText('twice'))}`)
+  expect(now.music?.score).toBe(`${SCORE}${btoa(writeMusicText(newScore('twice')))}`)
 })
 
 it('choosing another piece removes the stored score', async () => {
   const { opened } = await linkedCanon()
   const { file, link } = opened[0]!
-  await link.save({ ...file, bytes: encode(scoreText('edited')) })
+  await link.save({ ...file, bytes: encode(writeMusicText(newScore('edited'))) })
   editor.setBackgroundMusic(
     backgroundMusicElement({
       src: 'data:audio/mpeg;base64,BB==',
@@ -186,8 +177,8 @@ it('choosing another piece removes the stored score', async () => {
 it('export uses the stored score', async () => {
   const { opened } = await linkedCanon()
   const { file, link } = opened[0]!
-  await link.save({ ...file, bytes: encode(scoreText('edited')) })
-  expect(music.render).toHaveBeenLastCalledWith(readMusicText(scoreText('edited')))
+  await link.save({ ...file, bytes: encode(writeMusicText(newScore('edited'))) })
+  expect(music.render).toHaveBeenLastCalledWith(newScore('edited'))
   // the website's files: the clip rendered from the stored score, and not the score itself
   const { files } = extractAssets(editor.doc)
   expect([...files.values()]).toEqual([new Uint8Array([1, 2, 3])])
@@ -214,7 +205,9 @@ async function saveBack(trim: MusicTrim | undefined, seconds: number) {
   const { file, link } = opened[0]!
   music.render.mockResolvedValueOnce(rendered(seconds))
   const steps = editor.past.length
-  expect(await link.save({ ...file, bytes: encode(scoreText('edited')) })).toBe('saved')
+  expect(await link.save({ ...file, bytes: encode(writeMusicText(newScore('edited'))) })).toBe(
+    'saved',
+  )
   expect(editor.past.length).toBe(steps + 1)
   const [{ left }] = music.encode.mock.lastCall as unknown as [{ left: Float32Array }]
   return { left: [...left], now: findElement(editor.doc.pages[0]!, clip.id) as MediaElement }

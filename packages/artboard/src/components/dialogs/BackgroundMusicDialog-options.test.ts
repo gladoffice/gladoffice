@@ -15,7 +15,7 @@ const library = vi.hoisted(() => ({
 }))
 vi.mock('@gladoffice/music-library', () => ({
   LibraryFiles: class {
-    piece = async (id: string) => scoreText(id)
+    piece = async (id: string) => writeMusicText(newScore(id))
   },
   queryLibrary: async (_files: unknown, _lang: string, q: { query?: string }) => {
     library.queries.push(q.query)
@@ -45,22 +45,12 @@ vi.mock('@gladoffice/music/audio-encode', () => ({
   encodeAudio: async () => new Uint8Array([1, 2, 3]),
 }))
 
+import { newScore, writeMusicText } from '@gladoffice/music-core'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument } from '../../utils/factory'
 import { isBackgroundMusic } from '../../media/backgroundMusic'
 import { ui } from '../uiState.svelte'
 import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
-
-/** the smallest .gladmusic text, a score named `title` */
-function scoreText(title: string): string {
-  return JSON.stringify({
-    format: 'gladmusic',
-    schema: 1,
-    meta: { title },
-    sections: [],
-    tracks: [],
-  })
-}
 
 afterEach(() => {
   ui.dialog = null

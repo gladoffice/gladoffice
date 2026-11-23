@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 vi.mock('@gladoffice/music-library', () => ({
   LibraryFiles: class {
-    piece = async (id: string) => scoreText(id)
+    piece = async (id: string) => writeMusicText(newScore(id))
   },
   queryLibrary: async () => ({
     pieces: [{ id: 'rain', name: 'Rain', styleName: 'Lo-fi', seconds: 30 }],
@@ -35,7 +35,7 @@ vi.mock('@gladoffice/music/audio-encode', () => ({
   encodeAudio: async () => new Uint8Array([1, 2, 3]),
 }))
 
-import { readMusicText } from '@gladoffice/music-core/file-text'
+import { newScore, writeMusicText } from '@gladoffice/music-core'
 import { editor } from '../../store/editorStore.svelte'
 import type { MediaElement } from '../../types'
 import { createDocument } from '../../utils/factory'
@@ -46,20 +46,9 @@ import {
 } from '../../media/backgroundMusic'
 import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
 
-/** the smallest .gladmusic text, a score named `title` */
-function scoreText(title: string): string {
-  return JSON.stringify({
-    format: 'gladmusic',
-    schema: 1,
-    meta: { title },
-    sections: [],
-    tracks: [],
-  })
-}
-
 afterEach(() => document.body.replaceChildren())
 
-const SCORE = `data:application/vnd.gladoffice.music+json;base64,${btoa(scoreText('edited'))}`
+const SCORE = `data:application/vnd.gladoffice.music+json;base64,${btoa(writeMusicText(newScore('edited')))}`
 const TRIM = { start: 2, end: 20, fadeIn: 1, fadeOut: 3, length: 60 }
 
 /** a page whose background music is `source`, and the dialog opened on it */
@@ -110,7 +99,7 @@ it("applying the page's own music again renders its edited score and keeps it", 
   dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
   await fireEvent.click(document.querySelector('[data-music-apply]')!)
   await vi.waitFor(() =>
-    expect(render).toHaveBeenCalledWith(readMusicText(scoreText('edited')), expect.any(Function)),
+    expect(render).toHaveBeenCalledWith(newScore('edited'), expect.any(Function)),
   )
   await vi.waitFor(() =>
     expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).src).toBe(
