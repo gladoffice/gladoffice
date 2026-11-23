@@ -79,7 +79,7 @@
         ],
         "list": [
           {
-            "text": "Les agents locaux restent désactivés tant que vous ne les activez pas dans les paramètres, qu’une page web ne peut pas modifier. Sur le web, ouvrez les paramètres de l’extension de navigateur GladOffice (le bouton **Ouvrir les paramètres de l’extension** se trouve dans Paramètres de l’IA) et activez **Autoriser GladOffice à utiliser des agents d’IA locaux**. Dans l’application de bureau, ce réglage se trouve dans Paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut lancer."
+            "text": "Les agents locaux restent désactivés tant que vous ne les activez pas dans les paramètres, qu’une page web ne peut pas modifier. Sur le web, ouvrez les paramètres de l’extension de navigateur GladOffice (le bouton **Ouvrir les paramètres de l’extension** se trouve dans Paramètres de l’IA) et activez **Autoriser GladOffice à utiliser les agents d’IA locaux**. Dans l’application de bureau, ce réglage se trouve dans Paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut lancer."
           },
           {
             "text": "À l’activation, un avertissement s’affiche. Confirmez avec **J’ai compris**. Vous devez faire confiance à gladoffice.com : le code de ce site peut lancer les agents que vous cochez et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent autoriser l’utilisation de votre abonnement par une application tierce. Certains l’interdisent, et les abonnements Claude ne sont pas utilisables ici."
