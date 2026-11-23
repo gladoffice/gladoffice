@@ -528,6 +528,113 @@ fill`.
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
   frame) sits in the transport bar, not on the canvas.
 
+## Lottie import
+
+File › Import Lottie… (a `.json` or the first animation of a `.lottie`), a Lottie dropped
+in Design and Video (Artwork in Design and Video) and `lottieToSvg` share one importer,
+`io/lottie-import.ts` (the entry, the layers, masks and mattes), `lottie-import-shapes.ts`
+(a shape list), `lottie-import-style.ts` (fills, strokes, gradients),
+`lottie-import-read.ts` (JSON access, keyframes, the layer transform) and
+`lottie-import-sample.ts` (baking). It is our own code (no Lottie library) and loads on
+demand. It reads the bodymovin 5.x format that After Effects, LottieFiles and other tools
+write (owner, 2026-11-24: common real-world files import without losing content). What
+the editor's model has is mapped to it; what it lacks is baked into what it has (keys at
+the source's own key times when the result moves in a straight line with one animated
+source, else one linear key per frame between the first and last key); what can still not
+be kept leaves a warning (one per message), shown as toasts and returned by `lottieToSvg`.
+Expressions are never evaluated: the static value (or the keys) under them is used, with a
+warning. Nothing is fetched: an image whose data is not inside the file is left out.
+
+- **Time.** Key times are the document's: a layer's keys are moved by its start time `st`,
+  a precomposition's layers by the precomposition layer's `st` and stretch `sr`, nested.
+  A layer is drawn only from its `ip` to its `op` (in its composition's time): outside, an
+  opacity track with hold keys hides it (on its outermost node, or a group around it when
+  that node already animates its opacity). A layer that never shows in the document's
+  time range is left out.
+- **Layers** (`ty`):
+
+  | Lottie | Imported as |
+  | --- | --- |
+  | shape (4) | its shapes (below), in a group per layer when it has more than one |
+  | solid (1) | a rectangle `sw` × `sh` filled with `sc` (the editor's own background layer stays the background) |
+  | image (2) | an image node `w` × `h`, its `href` the asset's `data:image/png`, `jpeg`, `gif` or `webp` URL; a `.lottie`'s `images/` or `i/` file is read into such a URL; any other source is left out with a warning |
+  | null (3) | nothing drawn; its transform reaches the layers parented to it |
+  | precomposition (0) | a group with the layer's transform holding the asset's layers (with their own times, masks, mattes and parents); time remapping `tm` keeps the plain time with a warning; a precomposition that contains itself, or nests deeper than 16, is left out with a warning |
+  | text (5) | one text node per line (`\r` or `\n`), in a group when there are several: the first text document's text, font (the `fonts` list's family and weight), size, fill `fc`, stroke `sc`/`sw`, justification (left, right, centre: start, end, middle) and line height `lh`; later text documents, text animators, a paragraph box `sz` and glyph shapes (`chars`) are left out with a warning |
+  | audio, camera and other types | left out with a warning |
+
+  Parenting, hidden layers (`hd`), 3D layers (as 2D, with a warning) and blend modes are
+  as before.
+- **Transform:** position (also split into `x`, `y`), anchor, scale, rotation, opacity
+  and skew. An animated anchor is baked into the position tracks (the editor's anchor is
+  fixed: `x(t) = p(t) − a₀ + L(t) · (a₀ − a(t))`, `L` the rotation, scale and skew at
+  `t`). Skew along axis 0 is the editor's `skewX`; an animated skew whose
+  `tan(sk) · sy / sx` changes, and a skew along another axis, keep their first value with
+  a warning.
+- **Masks** (`masksProperties`): the layer goes into a clipping group with the layer's
+  masks as its clipping path, which takes the layer's transform and tracks (mask paths are
+  in the layer's space). Add masks are joined into one path (its subpaths); an animated
+  mask path becomes the clipping path's path track. Masks of mode none are skipped;
+  subtract, intersect, lighten, darken and difference masks, inverted masks, mask opacity
+  under 100 and mask expansion are left out with a warning (the content stays clipped by
+  the add masks, or unclipped when there is none).
+- **Track mattes:** a matte source layer (`td`) is not drawn; the layer after it with an
+  alpha matte (`tt` 1) goes into a clipping group with the matte layer as its clipping
+  shape. A matte layer that imports as one shape is that shape; one of several static
+  shapes is joined into one path; otherwise, and for an inverted alpha matte (`tt` 2) and
+  a luma matte (`tt` 3, 4), the layer stays unclipped with a warning, except that a luma
+  matte (`tt` 3) of a matte layer that imports as a shape clips like an alpha matte, with
+  a warning that it was approximated.
+- **Shapes:** groups, rectangles, ellipses and paths as before. An animated rectangle or
+  ellipse (position, size, roundness) becomes a path with a path track. A polystar (`sr`:
+  star or polygon, points, radii, roundness, rotation) becomes a path, animated through a
+  path track. Rounded corners (`rd`) round the sharp corners of the shapes before them as
+  players do (a rectangle without its own roundness takes it as its radius). Trim paths
+  (`tm`) on stroked shapes without a fill become a dash (start and end as dash lengths and
+  a dash offset track; a draw-on animates the offset only); otherwise, or when both ends
+  or the offset change at once, the trimmed path is baked into a path track. Trimming
+  shapes individually (`m` 2) is approximated by trimming each shape. A repeater (`rp`)
+  becomes its copies (each a group with the repeater's transform composed `i` times and
+  its opacity from start to end), on top or below as `m` says; an animated copy count
+  keeps its first value with a warning. Merge paths (`mm`) join the shapes before them into
+  one path (merge mode) or combine them with the editor's boolean ops when the shapes do
+  not move (add, subtract, intersect, exclude; only where the boolean module is loaded:
+  File › Import Lottie… loads it when a file has merge paths); otherwise the shapes stay
+  separate with a warning, as lottie-web draws them. Offset path, pucker and bloat, twist
+  and zig zag are left out with a warning.
+- **Style:** fills and strokes as before; an animated fill or stroke opacity is baked into
+  the colour track's alpha. Gradient fills and strokes (`gf`, `gs`) become linear or
+  radial gradients in the shape's own coordinates (radial: centre `s`, radius `|e − s|`,
+  the highlight `h`, `a` as the focal point), the opacity stops folded into the colour
+  stops; an animated gradient keeps its first value with a warning.
+- **Round trip:** the Lottie export writes gradients as `gf` and `gs`, so an import, an
+  export and another import give the same drawing for everything the export writes;
+  clipping groups are still written unclipped (`io.lottie.clipIgnored`).
+- **Corpus:** `apps/svg/src/io/__fixtures__/lottie/` holds small Lottie files written for
+  these tests, one per feature (JSON, in git); `lottie-import-corpus.test.ts` imports each,
+  checks the drawing at chosen times through the editor's own sampler against the numbers a
+  player draws, its warnings, and that import → export → import keeps it.
+- Acceptance (`io/lottie-import*.test.ts`, `dotlottie.test.ts`):
+  `a layer's keys follow its start time and it shows only between its in and out points`,
+  `a solid layer imports as a filled rectangle`,
+  `an image layer imports its embedded picture and leaves out a linked one`,
+  `a dotLottie's image files are read into the animation`,
+  `a precomposition imports as a group of its layers in its own time`,
+  `a text layer imports as text in its font, size and colour`,
+  `an animated anchor is baked into the position`,
+  `add masks clip the layer and other mask modes warn`,
+  `an alpha matte clips the next layer with the matte layer's shape`,
+  `an animated rectangle and ellipse become paths with a path track`,
+  `a polystar imports as a star or polygon path`,
+  `rounded corners round the sharp corners before them`,
+  `trim paths become a dash or a trimmed path`,
+  `a repeater imports as its copies`,
+  `merge paths join or combine the shapes before them`,
+  `an animated fill and stroke opacity become the colour's alpha`,
+  `gradient fills and strokes import as linear and radial gradients`,
+  `a gradient exports as a Lottie gradient and imports back`,
+  `every corpus file imports, draws as a player draws it and round-trips`.
+
 ## AI
 
 Owner-delegated decision, 2026-11-12: every editor integrates with AI. The SVG editor
