@@ -5,7 +5,6 @@
   import BrushSize from '../tools/BrushSize.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'
-  import { optionsChanged, optionsFocusOut } from './text.svelte'
   import type { EditorState } from './state.svelte'
 
   /** the active tool's options in one row (docs/spec/image-editor.md, Options bar) */
@@ -29,8 +28,8 @@
   tabindex="-1"
   aria-label={ed.t(ed.activeDef.name)}
   data-pe-options
-  onfocusout={(e) => optionsFocusOut(ed, e)}
-  onchange={() => optionsChanged(ed)}
+  onfocusout={(e) => ed.text && void import('./text-box').then((box) => box.optionsFocusOut(ed, e))}
+  onchange={() => ed.text && void import('./text-box').then((box) => box.optionsChanged(ed))}
 >
   {#if ed.handler?.options}
     {@const Options = ed.handler.options}

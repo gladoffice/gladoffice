@@ -35,7 +35,7 @@
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
-  import { commitText, dropText, textBlur } from './editor/text.svelte'
+  import { commitText, dropText } from './editor/text.svelte'
   import ToolRail from './editor/ToolRail.svelte'
 
   /**
@@ -383,7 +383,7 @@
                 dropText(ed)
               }
             }}
-            onblur={(e) => textBlur(ed, e)}></textarea>
+            onblur={(e) => void import('./editor/text-box').then((box) => box.textBlur(ed, e))}></textarea>
         {/if}
         {#if ed.dialog}
           {@const Dialog = ed.dialog.component}

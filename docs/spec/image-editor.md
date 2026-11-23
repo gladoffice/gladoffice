@@ -2207,8 +2207,10 @@ it arrives), and where a pasted picture lands and the view that shows it load on
 paste (`src/paste.ts`); the Copy's place stays with the tab (`src/clipboard.ts`). The
 rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
 (`src/editor/brush-cursor.ts`; the plain cursor until it arrives) and the light list's
-thumbnails (`src/thumb.ts`) are fetched right after the first open; a press on the rail
-before the long press arrives is a plain click.
+thumbnails (`src/thumb.ts`) are fetched right after the first open, and so is the History
+panel's list (`src/HistoryPanelLazy.svelte`); a press on the rail before the long press
+arrives is a plain click. What the open text box asks of the options bar
+(`src/editor/text-box.ts`) is fetched when a text box first opens.
 
 ## Acceptance (test names)
 

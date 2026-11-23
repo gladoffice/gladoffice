@@ -29,7 +29,8 @@ describe('history panel', () => {
   it('the history panel lists every step and a click jumps back and forward', async () => {
     const { doc, paint, rows, state, $ } = setup()
     expect($('[data-pe-panel="history"] h3')!.textContent).toBe('History')
-    expect(state()).toEqual(['Open*'])
+    // the panel's list loads right after the first paint (Budgets)
+    await waitFor(() => expect(state()).toEqual(['Open*']))
     paint('brush', 10)
     paint('stepFill', 20)
     paint('curves', 30)
