@@ -870,7 +870,8 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   (major feasts first: Easter, Eid al-Fitr, Eid al-Adha, Chinese New Year, Diwali, …), then
   the vocabulary's order. Where an occasion falls on two dates in a year for two traditions,
   the site (Home and the calendar) uses only the first, the most international
-  (`FIRST_DATE_ONLY`: Western Easter, the United States' Thanksgiving, and Vesak, whose
+  (`FIRST_DATE_ONLY`: Western Easter, the United States' Thanksgiving, Mother's Day on the
+  second Sunday of May (not the United Kingdom's Mothering Sunday), and Vesak, whose
   data has one date a year, the United Nations'); occasions that truly come twice in a Gregorian year (Ramadan, the
   Eids) keep both. A year without movable dates has only the fixed-date occasions. An
   occasion without a primary website, or with a theme that cannot be made, leaves the day in
@@ -1010,7 +1011,7 @@ in view moves.
   it changes. Where the month is narrower than 520 px, This month takes a line of its own
   under the others, at its end.
   Each day lists every occasion on it that has a template: the fixed-date occasions every year
-  and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving),
+  and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter, one Thanksgiving and one Mother's Day),
   each a button (title `calendarShow`). Pressing one makes it the site-wide choice with that
   day's date (The visitor's choice) and applies its theme to the page in place; the month
   shown is kept in the address as `?month=YYYY-MM`. The weekday heads are centred over their

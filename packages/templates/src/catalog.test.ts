@@ -65,9 +65,25 @@ describe('category catalogue', () => {
     for (const m of summary)
       expect(
         Object.keys(m)
-          .filter((key) => key !== 'tr')
+          .filter((key) => !['tr', 'occasions', 'importance'].includes(key))
           .sort(),
       ).toEqual(['category', 'id'])
+  })
+
+  // docs/spec/template-semantics.md, Importance and the library's order
+  it('the catalogue carries importance and occasions into the summary', () => {
+    type Entry = { id: string; category: string; occasions?: string[]; importance?: number }
+    const summary = json('./index.json') as Entry[]
+    const metas = new Map<string, Entry>()
+    for (const category of new Set(summary.map((m) => m.category)))
+      for (const m of json(`./catalog/${category}.json`) as Entry[]) metas.set(m.id, m)
+    for (const m of summary) {
+      const meta = metas.get(m.id)!
+      expect(m.occasions, m.id).toEqual(meta.occasions)
+      expect(m.importance, m.id).toEqual(meta.importance)
+    }
+    // the templates that list occasions are in the summary with them
+    expect(summary.filter((m) => m.occasions?.length).length).toBeGreaterThan(400)
   })
 
   // docs/spec/template-semantics.md, Creation time

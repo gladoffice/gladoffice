@@ -1688,12 +1688,11 @@ export interface TemplateMeta {
   looks?: string[]
   /** ids of the days of the year it is made for (template-semantics.md, Occasions) */
   occasions?: string[]
+  /** 0-100, 50 when absent: orders the library, never shown (template-semantics.md, Importance) */
+  importance?: number
   /** ids of the use cases it is made for, most fitting first (template-semantics.md, Uses) */
   uses?: string[]
-  /**
-   * a gallery entry another editor opens (an SVG editor sample, svg-editor.md, Samples):
-   * its card shows this picture instead of a live render
-   */
+  /** another editor's gallery entry (svg-editor.md, Samples): its card shows this picture */
   thumb?: string
   /** that entry's file: the preview shows it, Use opens it */
   artwork?: string

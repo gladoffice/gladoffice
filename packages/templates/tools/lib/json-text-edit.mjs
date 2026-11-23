@@ -50,8 +50,11 @@ function format(value, multiline, indent, unit = 2) {
 
 const slice = (text, a, b) => text.slice(a, b)
 
-/** the text with the value at `path` set: replaced where it is, else a new last key */
-export function setAt(text, path, value) {
+/**
+ * the text with the value at `path` set: replaced where it is, else a new key after the first
+ * of the keys `after` names that the object has, else a new last key
+ */
+export function setAt(text, path, value, after = []) {
   const { parent, node } = locate(text, path)
   if (node) {
     const multiline = slice(text, parent.start, parent.end).includes('\n')
@@ -65,6 +68,15 @@ export function setAt(text, path, value) {
   const n = obj.entries.length
   if (!n)
     return `${text.slice(0, obj.start)}{${key}: ${format(value, false)}}${text.slice(obj.end)}`
+  const at = after.map((k) => obj.entries.findIndex((e) => e.key === k)).find((i) => i >= 0)
+  if (at !== undefined && at < n - 1) {
+    // between two keys: the separator after the key it follows, which holds the comma
+    const prev = obj.entries[at]
+    const sep = slice(text, prev.node.end, obj.entries[at + 1].kStart)
+    const indent = lineIndent(text, prev.kStart)
+    const body = `${sep}${key}: ${format(value, sep.includes('\n'), indent, unitOf(text, obj))}`
+    return text.slice(0, prev.node.end) + body + text.slice(prev.node.end)
+  }
   const last = obj.entries[n - 1]
   // the separator the object already uses between two keys
   const sep =

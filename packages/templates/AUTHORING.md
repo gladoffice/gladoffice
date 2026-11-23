@@ -19,9 +19,10 @@ later change to them). Never write or edit `colorScheme.map` by hand.
 - Set `"created"` right after `"id"`: the moment the file was first written, ISO 8601 UTC to the
   second (`"2026-10-29T14:03:22Z"`; template-semantics.md, Creation time). It never changes
   afterwards: a rewrite, a fix, a relayout or a rebuild keeps it. The Template library lists
-  templates newest first by it; it is never shown to anyone. A file written without it gets
-  one from `bun run --filter @gladoffice/templates created` (the first commit that added the
-  file, or the current time if it is not committed yet).
+  templates by importance and coming occasions, newest first between equals; it is never
+  shown to anyone. A file written without it gets one from
+  `bun run --filter @gladoffice/templates created` (the first commit that added the file, or
+  the current time if it is not committed yet).
 - Set `"author"` to the model authoring the file and its reasoning effort, placed right after
   `"category"`. Every template ships with an author string; the validator and catalog tests
   require it, and the gallery's model filter lists the strings as they are, so keep one format:
@@ -50,6 +51,7 @@ after the effort`, `requires the old mark exactly on templates made before the m
 {
   "id": "poster-example-slug",          // = filename
   "created": "2026-10-29T14:03:22Z",     // first written, UTC to the second; never changed
+  "importance": 50,                      // optional, 0-100, evergreen; set by the scoring import, never by hand
   "name": "Premium English Name",        // >= 3 chars, distinctive, title-case
   "category": "poster",                  // one of the canonical ids in src/categories.ts
   "tags": ["poster", "…7-10 english tags…"],   // >= 3 required; include style, colors, mood, use
@@ -58,7 +60,7 @@ after the effort`, `requires the old mark exactly on templates made before the m
   "description": "One vivid sentence selling the design.",
   "styles": ["naive-doodle"],            // 1-3 picker styles from styles/styles.json (see Styles and looks)
   "looks": ["shaped-pictures"],          // 0-2 looks from looks/looks.json (see Styles and looks)
-  "occasions": ["christmas"],            // 0-2 days from occasions/occasions.json (see Occasions)
+  "occasions": ["christmas"],            // 0-5 days from occasions/occasions.json (see Occasions)
   "uses": ["holiday-party"],             // REQUIRED: 0-3 use cases from uses/uses.json, [] if none (see Uses)
   "i18n": {
     "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
@@ -111,7 +113,7 @@ Colours, subjects and document types are tags, not styles or looks.
 
 ### Occasions
 
-`occasions` (after `looks`) lists 0-2 ids of [`occasions/occasions.json`](occasions/occasions.json):
+`occasions` (after `looks`) lists 0-5 ids of [`occasions/occasions.json`](occasions/occasions.json):
 the days of the year a template is made for (Christmas, World Book and Copyright Day, Diwali…;
 docs/spec/template-semantics.md, Occasions). Search finds the template by the occasion's name
 in every language and by its date (`12-25`, `Dec 25`, and the local forms of each language). Only for a template made for

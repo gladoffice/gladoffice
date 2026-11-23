@@ -35,14 +35,18 @@ function expand(s: OccasionSeries): (number | null)[] {
   return out
 }
 
-/** The dates ('MM-DD') of an occasion in a Gregorian year, in series order, without duplicates; [] if none. */
-export function occasionDates(data: OccasionData, id: string, year: number): string[] {
+/** The day of the year (1 = 1 January) of each series of an occasion in a Gregorian year, null where a series has none. */
+export function occasionSeries(data: OccasionData, id: string, year: number): (number | null)[] {
   const series = data.occasions[id]
   if (!series || year < data.from || year > data.to) return []
+  return series.map((s) => expand(s)[year - data.from] ?? null)
+}
+
+/** The dates ('MM-DD') of an occasion in a Gregorian year, in series order, without duplicates; [] if none. */
+export function occasionDates(data: OccasionData, id: string, year: number): string[] {
   const out: string[] = []
-  for (const s of series) {
-    const doy = expand(s)[year - data.from]
-    if (doy === null || doy === undefined) continue
+  for (const doy of occasionSeries(data, id, year)) {
+    if (doy === null) continue
     const md = new Date(Date.UTC(year, 0, doy)).toISOString().slice(5, 10)
     if (!out.includes(md)) out.push(md)
   }

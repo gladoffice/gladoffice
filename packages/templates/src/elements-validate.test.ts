@@ -359,10 +359,51 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(check(['christmas', 'diwali'])).toBe('')
     expect(check(undefined)).toBe('')
     expect(check(['xmas'])).toMatch(/unknown occasion "xmas"/)
-    expect(check(['christmas', 'diwali', 'pi-day'])).toMatch(/0-2 occasion ids/)
-    expect(check('christmas')).toMatch(/array of 0-2 occasion ids/)
+    expect(check('christmas')).toMatch(/array of 0-5 occasion ids/)
+    // a template lists at most 5 occasions (owner decision, 2026-11-23)
+    const five = new Set(['christmas', 'diwali', 'pi-day', 'easter', 'halloween', 'holi'])
+    const checkFive = (occasions: unknown) =>
+      validateTemplate({ ...template, occasions }, 'poster-occasions.json', {
+        ...cat,
+        OCCASIONS: five,
+      }).join('\n')
+    expect(checkFive(['christmas', 'diwali', 'pi-day', 'easter', 'halloween'])).toBe('')
+    expect(checkFive([...five])).toMatch(/0-5 occasion ids/)
+    expect(checkFive(['christmas', 'christmas'])).toMatch(/occasion "christmas" twice/)
     // the real vocabulary knows Christmas
     expect(cat.OCCASIONS.has('christmas')).toBe(true)
+  })
+
+  it('the validator accepts an integer importance 0-100 only', () => {
+    const template = {
+      id: 'poster-importance',
+      created: '2026-10-08T14:03:22Z',
+      uses: [],
+      name: 'Importance',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1080,
+      height: 1350,
+      palette: ['#000000', '#ffffff', '#111111'],
+      i18n: {
+        zh: { name: '重要', tags: ['一', '二', '三'] },
+        fr: { name: 'Importance', tags: ['a', 'b', 'c'] },
+      },
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [text('Inter'), { ...text('Inter'), id: 'txt2', y: 400 }],
+        },
+      ],
+    }
+    const check = (importance: unknown) =>
+      validateTemplate({ ...template, importance }, 'poster-importance.json', cat)
+        .filter((e: string) => e.includes('importance'))
+        .join('\n')
+    for (const ok of [undefined, 0, 50, 100]) expect(check(ok), String(ok)).toBe('')
+    for (const bad of [-1, 101, 50.5, '50', null])
+      expect(check(bad), String(bad)).toMatch(/importance must be an integer 0-100/)
   })
 
   it('template uses come from the use vocabulary, 0-3 and required', () => {

@@ -7,6 +7,7 @@ import type {
   Template,
   TemplateLibrary,
   TemplateMeta,
+  TemplateSummary,
   UseNames,
 } from '@gladoffice/artboard/model'
 import { catalogCategories } from '@gladoffice/artboard/template-search'
@@ -16,6 +17,7 @@ import shelf from './shelf.json'
 import lexiconShards from './lexicon-shards.json'
 import counts from './counts.json'
 import { resolveAssetRefs } from './assets'
+import { rankTemplates, userRegion } from './importance'
 import { filesBase, motionPreview, pictureUrl } from './pictures'
 import { templateShardFile } from '../scripts/shards.mjs'
 import {
@@ -337,7 +339,9 @@ const pictures: PictureLibrary = {
  * `TemplateGallery`, `TemplateStrip` and `TemplateCard`.
  */
 export const templateLibrary: TemplateLibrary = {
-  index: TEMPLATE_INDEX,
+  // by importance and coming occasions, ranked once for today (template-semantics.md,
+  // Importance and the library's order)
+  index: rankTemplates(TEMPLATE_INDEX as TemplateSummary[], new Date(), userRegion()),
   loadCategory,
   load: loadTemplate,
   categories: catalogCategories({

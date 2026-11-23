@@ -5,7 +5,7 @@
  * language (`occasions/i18n/<lang>.json`, as for looks), and the date of a fixed-date occasion
  * as each language writes it, from the runtime's locale data (never translated).
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { namesOf } from './style-names.mjs'
@@ -17,6 +17,21 @@ const occasionsDir = join(here, '..', 'occasions')
 export function readOccasions(dir = occasionsDir) {
   const file = join(dir, 'occasions.json')
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+}
+
+/**
+ * `src/occasion-calendar.json`: what the library's order needs of each occasion, its tier,
+ * fixed date, length and regions (template-semantics.md, Importance and the library's order)
+ * @param {string} root the package folder
+ */
+export function writeOccasionCalendar(root, rows = readOccasions()) {
+  const calendar = Object.fromEntries(
+    rows.map(({ id, tier, date, days, regions, regionDates }) => [
+      id,
+      { tier, date, days, regions, regionDates },
+    ]),
+  )
+  writeFileSync(join(root, 'src', 'occasion-calendar.json'), `${JSON.stringify(calendar)}\n`)
 }
 
 /** language → occasion id → [name, …search terms]; en and zh names come from the vocabulary */

@@ -13,6 +13,10 @@ interface Occasion {
   en: string
   zh: string
   humorous?: true
+  tier: string
+  days?: number
+  regions?: string[]
+  regionDates?: Record<string, number>
 }
 const KINDS = [
   'un',
@@ -61,6 +65,75 @@ describe('occasions (template-semantics.md, Occasions)', () => {
         for (const d of list) expect(valid(d), `${r.id} ${d}`).toBe(true)
       }
     }
+  })
+
+  it("every occasion has a tier, and the major ones are the owner's list", () => {
+    const minorKinds = ['un', 'international', 'awareness', 'fun', 'science']
+    for (const r of rows) {
+      if (r.tier === 'major') continue
+      expect(r.tier, r.id).toBe(minorKinds.includes(r.kind) ? 'minor' : 'normal')
+    }
+    expect(
+      rows
+        .filter((r) => r.tier === 'major')
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(
+      [
+        'christmas',
+        'chinese-new-year',
+        'black-friday',
+        'cyber-monday',
+        'thanksgiving',
+        'eid-al-fitr',
+        'diwali',
+        'easter',
+        'halloween',
+        'valentines-day',
+        'mothers-day',
+        'fathers-day',
+        'new-years-day',
+        'new-years-eve',
+      ].sort(),
+    )
+  })
+
+  it('multi-day occasions name their length', () => {
+    const days = Object.fromEntries(rows.filter((r) => 'days' in r).map((r) => [r.id, r.days]))
+    for (const [id, n] of Object.entries(days))
+      expect(Number.isInteger(n) && n! >= 2, id).toBe(true)
+    expect(days).toMatchObject({
+      'chinese-new-year': 15,
+      ramadan: 30,
+      hanukkah: 8,
+      diwali: 3,
+      'eid-al-fitr': 3,
+    })
+  })
+
+  it('regions and region dates name countries and date series', () => {
+    const series = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', 'occasions', 'calendars', 'occasion-dates-1901-2100.json'),
+        'utf8',
+      ),
+    ).occasions as Record<string, unknown[]>
+    const country = /^[A-Z]{2}$/
+    for (const r of rows) {
+      for (const code of r.regions ?? []) expect(code, r.id).toMatch(country)
+      if (!r.regionDates) continue
+      // a movable occasion with a series of its own for each named region
+      expect(r.dates, r.id).toBeDefined()
+      for (const [code, k] of Object.entries(r.regionDates)) {
+        expect(code, r.id).toMatch(country)
+        expect(k > 0 && k < series[r.id]!.length, `${r.id} ${code}`).toBe(true)
+      }
+    }
+    expect(rows.find((r) => r.id === 'thanksgiving')).toMatchObject({
+      regions: ['US', 'CA'],
+      regionDates: { CA: 1 },
+    })
+    expect(rows.find((r) => r.id === 'mothers-day')?.regionDates).toEqual({ GB: 1, IE: 1 })
   })
 
   it('marks the humorous occasions, which may take a novelty style as their primary website', () => {

@@ -11,6 +11,9 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 
 - `.`: `TEMPLATE_INDEX`, `templateLibrary`, `loadTemplate`, `loadCategory`, `loadSearchResources`,
   `TEMPLATE_CATEGORIES`, `FEATURED`, `loadNames`, `loadLookNames`, `loadUseNames`, `pictureUrl`.
+  `templateLibrary.index` is ranked by importance and coming occasions for today
+  (`src/importance.ts`; template-semantics.md, Importance and the library's order);
+  `TEMPLATE_INDEX` keeps the catalogue order.
 - `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the picture library (on use); `./detect-lang`.
 - `./shards`: the one resolver of a template's file on the template site, `templateShardFile(id)`
   (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
@@ -39,8 +42,10 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 ## Rules
 
 - Generated, never edited by hand: `src/index.json`, `src/catalog/`, `src/search/`, `src/counts.json`,
-  `src/lexicon-shards.json` (`scripts/build-index.mjs`, run once at the end by the orchestrator),
+  `src/lexicon-shards.json`, `src/occasion-calendar.json` (`scripts/build-index.mjs`, run once at the end by the orchestrator),
   `assets/library.json` (`scripts/build-library.mjs`), `generated/` (`scripts/build-translations.mjs`).
+- `importance` comes only from the scoring import (`tools/import-importance.mjs <file.tsv>`),
+  never by hand.
 - Template text is translated by the delegated translators, never by coding agents. Only CC0 or
   self-generated pictures go into the store (`IMAGES.md`).
 

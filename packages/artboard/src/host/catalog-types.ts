@@ -12,7 +12,10 @@ import type { SearchResources } from '../search/templateSearch'
  * (`templateLibrary`); the editor and the gallery components only see this interface,
  * so this package never imports the (large) template library itself.
  */
-export type TemplateSummary = Pick<TemplateMeta, 'id' | 'category' | 'tr'>
+export type TemplateSummary = Pick<
+  TemplateMeta,
+  'id' | 'category' | 'tr' | 'occasions' | 'importance'
+>
 
 export interface TemplateLibrary {
   /** Small global summary; full metadata is loaded by category. */

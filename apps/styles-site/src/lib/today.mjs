@@ -29,6 +29,7 @@ const MOVABLE_ORDER = [
   'mothers-day',
   'fathers-day',
   'black-friday',
+  'cyber-monday',
   'rio-carnival',
   'oktoberfest',
   'chuseok',
@@ -49,10 +50,10 @@ const MOVABLE_ORDER = [
 
 /**
  * Occasions kept on two dates a year by two traditions: the site uses only the first, the
- * most international (the data lists Western Easter and US Thanksgiving first; Vesak has one
- * date a year, the United Nations').
+ * most international (the data lists Western Easter, US Thanksgiving and the second Sunday of
+ * May for Mother's Day first; Vesak has one date a year, the United Nations').
  */
-export const FIRST_DATE_ONLY = ['easter', 'thanksgiving', 'vesak']
+export const FIRST_DATE_ONLY = ['easter', 'thanksgiving', 'mothers-day', 'vesak']
 
 /**
  * The movable dates, `{ id: { year: ["MM-DD", …] } }`: a per-year dataset's (the 1901-2100

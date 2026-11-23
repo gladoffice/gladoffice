@@ -21,7 +21,7 @@ import { buildLexicon } from './build-lexicon.mjs'
 import { writeCatalog } from './catalog-files.mjs'
 import { readFamilies, translationLangs } from './build-translations.mjs'
 import { readLooks, readStyles, writeLookLabels } from './style-names.mjs'
-import { readOccasions } from './occasion-names.mjs'
+import { readOccasions, writeOccasionCalendar } from './occasion-names.mjs'
 import { readUses, writeUseLabels } from './use-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
@@ -216,6 +216,8 @@ for (const { t } of sources) {
   if (t.looks?.length) meta.looks = t.looks
   // the days it is made for (template-semantics.md, Occasions)
   if (t.occasions?.length) meta.occasions = t.occasions
+  // the library's order (template-semantics.md, Importance and the library's order)
+  if (t.importance !== undefined) meta.importance = t.importance
   // what it is made for, for the gallery's Use filter (template-semantics.md, Uses)
   if (t.uses?.length) meta.uses = t.uses
   // the languages it has a text translation in (template-semantics.md, Translations)
@@ -265,6 +267,7 @@ console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
 writeLookLabels(join(here, '..'))
 writeUseLabels(join(here, '..'))
+writeOccasionCalendar(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
 // the counts Home names (docs/spec/shell.md, Home › Templates and Library count buttons):
 // every style of the vocabulary the style picker offers and every picture of the image library
