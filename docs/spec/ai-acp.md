@@ -120,6 +120,13 @@ switch and the list of programs live outside the page.
   permission). Web pages cannot read or write extension storage, and the content script
   never touches it: only the background reads it. The page can ask the extension to open
   its options page (`agent_options`), nothing more.
+  - Several options tabs: each shows the stored settings and follows them as they change
+    (`chrome.storage.onChanged`). A control saves only its own field over the settings
+    stored at that moment (a tick adds or removes that one agent; the command line; the
+    switch off), so a stale tab never writes back old values. Only ticking "I understand"
+    with the switch on turns agents on, and only when the stored settings are still the
+    ones this tab last showed; otherwise the tab shows the stored settings again and
+    saves nothing.
   - What it protects: a page script cannot turn agents on, add a program or change the
     custom command; it can start only what the user ticked, while the switch is on.
   - What it does not: while the switch is on, code on gladoffice.com can start a ticked
@@ -478,6 +485,7 @@ Extension (`apps/extension/tests/`):
 - `extension opens its options page when a tab asks`
 - `extension pins a tab's agent lines to the host's MCP server and folder and drops lines for an agent it saw no start for`
 - `options page turns agents on only after I understand and saves the ticked agents`
+- `options page saves one field over the stored settings and a stale tab never turns agents on`
 
 Desktop (`cargo test` in `apps/desktop/src-tauri`):
 
