@@ -16,9 +16,10 @@ import {
   getNodeWorldMatrix,
   invertMatrix,
   matrixForTransform,
+  transformPaint,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { NodeId, Paint, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
 export { BOOLEAN_MODES, type BooleanMode }
@@ -144,21 +145,6 @@ export function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
 
 const samePair = (a: Pair, b: Pair) => a[0] === b[0] && a[1] === b[1]
 
-/** A gradient's points (and a radial one's radius) moved from the shape's own space into its parent's. */
-function paintInParent(paint: Paint, matrix: Matrix): Paint {
-  if (paint.kind === 'linear-gradient')
-    return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
-  if (paint.kind !== 'radial-gradient') return paint
-  // the radius scales with the matrix's area (a non-uniform scale keeps a circle)
-  const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
-  return {
-    ...paint,
-    center: applyMatrix(matrix, paint.center),
-    radius: paint.radius * scale,
-    ...(paint.focal ? { focal: applyMatrix(matrix, paint.focal) } : {}),
-  }
-}
-
 /**
  * The shapes `ids` combined into one path `id` (the first shape's place, style and bone).
  * Throws with a reason when a node cannot take part or the result is empty.
@@ -199,8 +185,10 @@ export function booleanShapes(
       name: result.name ?? lead.name,
       d,
       opacity: lead.opacity,
-      fill: paintInParent(lead.fill, own),
-      stroke: lead.stroke ? { ...lead.stroke, paint: paintInParent(lead.stroke.paint, own) } : null,
+      fill: transformPaint(lead.fill, own),
+      stroke: lead.stroke
+        ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
+        : null,
       transform: { anchorX: box.x, anchorY: box.y },
       ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
     }),
