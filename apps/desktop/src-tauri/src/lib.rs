@@ -64,11 +64,13 @@ pub struct Keychain(Arc<dyn keychain::Backend>);
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);
 
-/// The only paths `read_file` and `write_file` may touch, saved across restarts.
+/// The only paths `read_file` and `write_file` may touch, saved across restarts. Never the
+/// app's own folders: the local agent settings and the granted paths live there.
 #[derive(Default)]
 pub struct Grants {
     paths: Mutex<GrantedPaths>,
     file: Mutex<Option<PathBuf>>,
+    private: Mutex<Vec<PathBuf>>,
 }
 
 impl Grants {
@@ -85,10 +87,19 @@ impl Grants {
         *self.file.lock().unwrap() = file;
     }
 
+    /// The app's own folders, refused whatever is granted.
+    fn protect(&self, dirs: Vec<PathBuf>) {
+        *self.private.lock().unwrap() = dirs;
+    }
+
+    fn private(&self, path: &str) -> bool {
+        granted_paths::inside(path, &self.private.lock().unwrap())
+    }
+
     fn grant(&self, paths: &[String]) {
         let mut granted = self.paths.lock().unwrap();
         let mut changed = false;
-        for path in paths {
+        for path in paths.iter().filter(|path| !self.private(path)) {
             changed |= granted.grant(path);
         }
         if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
@@ -109,7 +120,7 @@ impl Grants {
     }
 
     fn check(&self, path: &str) -> Result<(), String> {
-        if self.paths.lock().unwrap().allows(path) {
+        if !self.private(path) && self.paths.lock().unwrap().allows(path) {
             Ok(())
         } else {
             Err("GladOffice can only use files you opened or saved with it. Open the file again.".into())
@@ -629,6 +640,9 @@ pub fn run() {
             agents::agent_settings_set
         ])
         .setup(|app| {
+            // the app's own settings (local agents, granted paths) are never a document
+            let own = [app.path().app_config_dir(), app.path().app_data_dir()];
+            app.state::<Grants>().protect(own.into_iter().flatten().collect());
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
             app.state::<Grants>().load(file);
             let cwd = std::env::current_dir().unwrap_or_default();
@@ -720,6 +734,42 @@ mod tests {
         after.load(Some(list));
         assert!(after.check(&document).is_ok());
         assert!(after.check(&dir.join("other.docx").to_string_lossy()).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_local_agent_settings_file_is_never_granted_as_a_document() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-grants-private-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let config = dir.join("config");
+        std::fs::create_dir_all(&config).unwrap();
+        let settings = config.join("local-agents.json");
+        std::fs::write(&settings, b"{}").unwrap();
+        let settings = settings.to_string_lossy().into_owned();
+        let document = dir.join("report.docx");
+        std::fs::write(&document, b"x").unwrap();
+        let document = document.to_string_lossy().into_owned();
+        let list = dir.join("data").join("granted-paths.json");
+        // a list saved by an earlier run that holds it
+        std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+        std::fs::write(&list, serde_json::to_vec(&[&settings]).unwrap()).unwrap();
+        let grants = Grants::default();
+        grants.protect(vec![config.clone(), list.parent().unwrap().to_path_buf()]);
+        grants.load(Some(list.clone()));
+        assert!(grants.check(&settings).is_err(), "granted by an earlier run");
+        // a dialog, a launch argument or an OS open event
+        grants.grant(&[settings.clone(), document.clone(), list.to_string_lossy().into_owned()]);
+        assert!(grants.check(&settings).is_err());
+        assert!(grants.check(&list.to_string_lossy()).is_err(), "the granted paths themselves");
+        assert!(grants.check(&document).is_ok());
+        #[cfg(unix)]
+        {
+            let alias = dir.join("agents.json");
+            std::os::unix::fs::symlink(&settings, &alias).unwrap();
+            let alias = alias.to_string_lossy().into_owned();
+            grants.grant(std::slice::from_ref(&alias));
+            assert!(grants.check(&alias).is_err(), "through a link");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
