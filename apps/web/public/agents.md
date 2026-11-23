@@ -16,7 +16,7 @@ This guide is for an AI that makes a file for a user to open in GladOffice
 A `.glad` file is a ZIP archive (any zip library writes one):
 
 1. `mimetype`, the first entry, stored without compression: the text
-   `application/vnd.gladoffice+json`, nothing else.
+   `application/vnd.gladoffice.design+zip`, nothing else.
 2. `kind` (optional), stored: the document's `kind` word, as in `document.json`.
 3. `document.json`: the document, one JSON object (below).
 4. `media/…` (optional): pictures, audio and video the document uses, named

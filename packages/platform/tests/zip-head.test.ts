@@ -5,7 +5,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { sniffMagic } from '../src/magic'
 import { gladPackageKind, isGladPackage } from '../src/zip-head'
 
-const MIME = 'application/vnd.gladoffice+json'
+const MIME = 'application/vnd.gladoffice.design+zip'
 const stored = (text: string): [Uint8Array, { level: 0 }] => [strToU8(text), { level: 0 }]
 
 describe('.glad sniffing', () => {

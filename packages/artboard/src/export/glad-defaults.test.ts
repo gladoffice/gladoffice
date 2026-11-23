@@ -36,7 +36,7 @@ function everyType(): CanvasElement[] {
     createImage({ src: 'data:image/png;base64,AAAA', cropX: 0.2 }),
     createShape({ fill: '#ff0000', opacity: 0.5 }),
     createLine({ strokeStyle: 'dashed' }),
-    createTable(2, 2),
+    createTable({ rows: 2, cols: 2 }),
     chart,
     createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
     { ...createShape(), type: 'embed', kind: 'iframe', code: '', host: '' } as never,

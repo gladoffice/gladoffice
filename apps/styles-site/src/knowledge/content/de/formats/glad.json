@@ -11,7 +11,7 @@
     },
     {
       "label": "Medientyp",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Entwickelt von",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Dateiart",
-      "value": "JSON-Text, eine Momentaufnahme des Dokuments"
+      "value": "Ein ZIP-Archiv mit dem Dokument im JSON-Format sowie den zugehörigen Bildern, Audio- und Videodateien"
     },
     {
       "label": "Version",
-      "value": "Schema 3"
+      "value": "Schema 4"
     },
     {
       "label": "Spezifikation",
@@ -42,13 +42,13 @@
       "h2": "Was enthalten ist",
       "list": [
         {
-          "text": "`schema` (immer 3), `name`, `width`, `height` und `kind`."
+          "text": "`document.json`: `schema` (immer 4), `name`, `width`, `height` und `kind`."
         },
         {
           "text": "`pages`, jeweils mit Hintergrund, Größe und Elementen: Text, Bilder, Formen, Linien, Gruppen, Tabellen, Diagramme, Video und Audio, Einbettungen und Formularsteuerelemente."
         },
         {
-          "text": "Bilder, Video und Audio werden als Daten in der Datei gespeichert, nie als Links zu anderen Websites. Schriften werden nach Familie benannt, nicht eingebettet."
+          "text": "Bild-, Video- und Audiodateien werden jeweils nur einmal im Ordner `media` der Datei gespeichert. Sie werden nie als Links zu anderen Websites gespeichert. Schriften werden mit dem Namen ihrer Schriftfamilie angegeben und nicht eingebettet."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Ja. GladOffice veröffentlicht das JSON-Schema und eine Anleitung für KI-Werkzeuge unter [gladoffice.com/agents.md](/agents.md). Eine vom Schema akzeptierte Datei lässt sich öffnen."
     },
     {
-      "q": "Kann ich eine .glad-Datei in .json umbenennen?",
-      "a": "Sie können sie als JSON lesen, aber GladOffice speichert kein Design unter einer anderen Erweiterung, denn Umbenennen ist keine Umwandlung."
+      "q": "Kann ich eine .glad-Datei als ZIP-Archiv öffnen?",
+      "a": "Ja. Jedes ZIP-Programm zeigt darin `document.json` und den Ordner `media` an, aber GladOffice speichert kein Design unter einer anderen Erweiterung, denn Umbenennen ist keine Umwandlung."
     }
   ],
   "related": [

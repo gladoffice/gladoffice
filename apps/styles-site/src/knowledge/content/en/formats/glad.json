@@ -12,7 +12,7 @@
     },
     {
       "label": "Media type",
-      "value": "`application/vnd.gladoffice+json`",
+      "value": "`application/vnd.gladoffice.design+zip`",
       "src": ["docs/spec/editors.md › Design › Storage", "apps/web/src/file-kind.ts mime map"]
     },
     {

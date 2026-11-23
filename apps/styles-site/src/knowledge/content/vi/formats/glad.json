@@ -11,7 +11,7 @@
     },
     {
       "label": "Loại phương tiện",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Tác giả",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Loại tệp",
-      "value": "Văn bản JSON, bản chụp trạng thái tài liệu"
+      "value": "Gói ZIP chứa tài liệu ở định dạng JSON cùng ảnh, âm thanh và video đi kèm"
     },
     {
       "label": "Phiên bản",
-      "value": "Lược đồ 3"
+      "value": "Lược đồ 4"
     },
     {
       "label": "Đặc tả",
@@ -42,13 +42,13 @@
       "h2": "Bên trong có gì",
       "list": [
         {
-          "text": "`schema` (luôn là 3), `name`, `width`, `height` và `kind`."
+          "text": "`document.json` chứa `schema` (luôn là 4), `name`, `width`, `height` và `kind`."
         },
         {
           "text": "`pages`, mỗi trang có nền, kích thước, thành phần: văn bản, ảnh, hình dạng, đường, nhóm, bảng, biểu đồ, video và âm thanh, nội dung nhúng, điều khiển biểu mẫu."
         },
         {
-          "text": "Ảnh, video, âm thanh lưu thành dữ liệu trong tệp, không bao giờ là liên kết tới trang khác. Phông được nêu bằng họ phông, không nhúng."
+          "text": "Ảnh, video và âm thanh được lưu trong thư mục `media` của tệp. Mỗi mục chỉ được lưu một lần, không bao giờ dưới dạng liên kết tới trang web khác. Phông được ghi theo tên họ phông và không được nhúng."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Có. GladOffice công bố JSON Schema và hướng dẫn công cụ AI tại [gladoffice.com/agents.md](/agents.md). Tệp được lược đồ chấp nhận sẽ mở được."
     },
     {
-      "q": "Tôi có thể đổi tên .glad thành .json không?",
-      "a": "Bạn có thể đọc như JSON, nhưng GladOffice không lưu thiết kế với phần mở rộng khác vì đổi tên không phải chuyển đổi."
+      "q": "Tôi có thể mở tệp .glad dưới dạng ZIP không?",
+      "a": "Có. Công cụ xử lý ZIP nào cũng hiển thị `document.json` và thư mục `media` bên trong tệp, nhưng GladOffice không lưu thiết kế với phần mở rộng khác vì đổi tên không phải là chuyển đổi."
     }
   ],
   "related": [

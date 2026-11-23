@@ -11,7 +11,7 @@
     },
     {
       "label": "Jenis media",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Pembuat",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis berkas",
-      "value": "Teks JSON, cuplikan keadaan dokumen"
+      "value": "Paket ZIP berisi dokumen dalam format JSON beserta gambar, audio, dan videonya"
     },
     {
       "label": "Versi",
-      "value": "Skema 3"
+      "value": "Skema 4"
     },
     {
       "label": "Spesifikasi",
@@ -42,13 +42,13 @@
       "h2": "Isi berkas",
       "list": [
         {
-          "text": "`schema` (selalu 3), `name`, `width`, `height`, dan `kind`."
+          "text": "`document.json`: `schema` (selalu 4), `name`, `width`, `height`, dan `kind`."
         },
         {
           "text": "`pages`, masing-masing dengan latar, ukuran, dan elemen: teks, gambar, bentuk, garis, grup, tabel, bagan, video dan audio, sematan, serta kontrol formulir."
         },
         {
-          "text": "Gambar, video, dan audio disimpan dalam berkas sebagai data, bukan tautan ke situs lain. Font disebut menurut keluarganya, tidak disematkan."
+          "text": "Gambar, video, dan audio disimpan di folder `media` dalam berkas. Setiap item disimpan sekali saja dan tidak pernah berupa tautan ke situs lain. Font disebut menurut keluarganya, tidak disematkan."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Bisa. GladOffice menyediakan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Berkas yang diterima skema dapat dibuka."
     },
     {
-      "q": "Bisakah saya mengganti ekstensi .glad menjadi .json?",
-      "a": "Anda dapat membacanya sebagai JSON, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain, karena mengganti nama bukan konversi."
+      "q": "Bisakah saya membuka berkas .glad sebagai ZIP?",
+      "a": "Ya. Alat ZIP apa pun akan menampilkan `document.json` dan folder `media` di dalamnya, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain karena mengganti nama bukan konversi."
     }
   ],
   "related": [

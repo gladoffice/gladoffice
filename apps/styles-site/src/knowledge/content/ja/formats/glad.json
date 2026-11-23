@@ -11,7 +11,7 @@
     },
     {
       "label": "メディアタイプ",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "開発元",
@@ -19,11 +19,11 @@
     },
     {
       "label": "ファイルの種類",
-      "value": "文書のスナップショットとなるJSONテキスト"
+      "value": "JSON形式の文書と、その画像、音声、動画を収めたZIPパッケージ"
     },
     {
       "label": "バージョン",
-      "value": "スキーマ3"
+      "value": "スキーマ4"
     },
     {
       "label": "仕様",
@@ -42,13 +42,13 @@
       "h2": "ファイルの中身",
       "list": [
         {
-          "text": "`schema`（常に3）、`name`、`width`、`height`、`kind`。"
+          "text": "`document.json`：`schema`（常に4）、`name`、`width`、`height`、`kind`。"
         },
         {
           "text": "各`pages`に背景、サイズ、要素を格納します。要素は文字、画像、図形、線、グループ、表、グラフ、動画・音声、埋め込み、フォームコントロールです。"
         },
         {
-          "text": "画像、動画、音声は他サイトへのリンクではなく、ファイル内にデータとして保存します。フォントはファミリー名で指定し、埋め込みません。"
+          "text": "画像、動画、音声はファイル内の`media`フォルダーに素材ごとに1回だけ保存し、他サイトへのリンクとして保存することはありません。フォントはファミリー名で指定し、埋め込みません。"
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "はい。GladOfficeはJSON SchemaとAIツール向けガイドを[gladoffice.com/agents.md](/agents.md)で公開しています。スキーマに適合するファイルを開けます。"
     },
     {
-      "q": ".gladを.jsonに改名できますか？",
-      "a": "JSONとして読めますが、改名は変換ではないため、GladOfficeはデザインを別の拡張子で保存しません。"
+      "q": ".gladファイルをZIPとして開けますか？",
+      "a": "はい。どのZIPツールでも、中にある`document.json`と`media`フォルダーを確認できます。ただし、改名は変換ではないため、GladOfficeはデザインを別の拡張子で保存しません。"
     }
   ],
   "related": [

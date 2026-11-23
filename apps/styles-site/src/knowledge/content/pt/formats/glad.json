@@ -11,7 +11,7 @@
     },
     {
       "label": "Tipo de mídia",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Criado por",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo de arquivo",
-      "value": "Texto JSON, um retrato do estado do documento"
+      "value": "Um pacote ZIP com o documento em JSON e suas imagens, áudios e vídeos"
     },
     {
       "label": "Versão",
-      "value": "Esquema 3"
+      "value": "Esquema 4"
     },
     {
       "label": "Especificação",
@@ -42,13 +42,13 @@
       "h2": "O que há dentro",
       "list": [
         {
-          "text": "`schema` (sempre 3), `name`, `width`, `height` e `kind`."
+          "text": "O arquivo `document.json` contém `schema` (sempre 4), `name`, `width`, `height` e `kind`."
         },
         {
           "text": "`pages`, cada uma com fundo, tamanho e elementos: texto, imagens, formas, linhas, grupos, tabelas, gráficos, vídeo e áudio, incorporações e controles de formulário."
         },
         {
-          "text": "Imagens, vídeo e áudio são armazenados no arquivo como dados, nunca como links para outro site. As fontes são identificadas pela família, não incorporadas."
+          "text": "Imagens, vídeos e áudios são armazenados na pasta `media` do arquivo. Cada item é armazenado uma única vez, nunca como link para outro site. As fontes são identificadas pela família e não são incorporadas."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Sim. O GladOffice publica o JSON Schema e um guia para ferramentas de IA em [gladoffice.com/agents.md](/agents.md). Um arquivo aceito pelo esquema abre."
     },
     {
-      "q": "Posso renomear um .glad para .json?",
-      "a": "Você pode lê-lo como JSON, mas o GladOffice não salva um design com outra extensão, porque renomear não é converter."
+      "q": "Posso abrir um arquivo .glad como ZIP?",
+      "a": "Sim. Com qualquer ferramenta para arquivos ZIP, você pode ver `document.json` e a pasta `media` dentro do arquivo, mas o GladOffice não salva um design com outra extensão, porque renomear não é converter."
     }
   ],
   "related": [

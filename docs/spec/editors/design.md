@@ -63,7 +63,7 @@ design serializes the same bytes every time`, `a PowerPoint tab and Save As keep
 extension of its own file`.
   - `.glad` is the one file format of every artboard document: a design, a deck, a
     website, an app or a video. It is a ZIP package around a JSON snapshot of the document
-    model (The .glad file, below), media type `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
+    model (The .glad file, below), media type `application/vnd.gladoffice.design+zip`. The document's `kind` decides the editor it opens in:
     a deck opens in Slides, every other kind in Design (Website & App is Design on a website
     or app canvas).
   - The format began as the imported editor's `.oab`; it was renamed before any release, so
@@ -408,8 +408,11 @@ Video).
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
-  1. `mimetype`, stored (not compressed), no extra field: `application/vnd.gladoffice+json`
-     (`GLADOFFICE_MIME`, the type the file has always had), as EPUB and OpenDocument do.
+  1. `mimetype`, stored (not compressed), no extra field: `application/vnd.gladoffice.design+zip`
+     (`GLADOFFICE_MIME`), as EPUB and OpenDocument do. It is also the file's media type
+     everywhere (the shell's type map, the web app manifest's file handler, the desktop
+     file association, the CLI and MCP tools; owner direction, 2026-11-23): a ZIP does not
+     claim `+json`, so the plain-JSON type `application/vnd.gladoffice+json` is gone.
      This entry decides that the bytes are a design: `sniffMagic` names it `glad`, never a
      DOCX, PPTX or XLSX (which have `[Content_Types].xml` and no such entry).
   2. `kind`, stored, only when the document names its kind (`deck`, `design`, `site`,
