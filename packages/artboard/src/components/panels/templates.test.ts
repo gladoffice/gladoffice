@@ -469,7 +469,10 @@ it("a video's Use this template dialog offers only Replace the whole design and 
   editor.loadDoc(video)
   const applying = chooseAndApply(template('video'), undefined, () => {})
   expect(overlays.dialog?.choices.map((c) => c.id)).toEqual(['design', 'new'])
-  expect(overlays.dialog?.choices[0]).toMatchObject({ primary: true })
+  // the replace choice is destructive, so it is not the default (OverlayHost.test.ts)
+  expect(overlays.dialog?.choices[0]).toMatchObject({ danger: true })
+  expect(overlays.dialog?.choices[0]?.primary).toBeFalsy()
+  expect(overlays.dialog?.stacked).toBe(true)
   finishDialog(null)
   await applying
   // nothing of the video is kept, so no tile draws its content
