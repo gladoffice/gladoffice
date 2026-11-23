@@ -73,7 +73,10 @@ function pivotFit(asset: FigureNode, t: FigureNode): [[number, number], [number,
   const a = asset.assetRig?.bones ?? {}
   const pairs = Object.entries(t.assetRig?.bones ?? {})
     .map(([k, v]) => [a[k]?.pivot, v.pivot] as const)
-    .filter((p): p is readonly [number[], number[]] => p[0]?.length === 2 && p[1]?.length === 2)
+    .filter(
+      (p): p is readonly [[number, number], [number, number]] =>
+        p[0]?.length === 2 && p[1]?.length === 2,
+    )
   const axis = (i: number): [number, number] => {
     if (pairs.length < 3) return [1, 0]
     const mx = pairs.reduce((s, p) => s + p[0][i]!, 0) / pairs.length
