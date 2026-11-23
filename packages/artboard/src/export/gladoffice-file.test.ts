@@ -647,7 +647,7 @@ describe('untrusted .glad values that reach markup', () => {
       TableElement,
     ]
     // required colours take a default, optional ones go
-    expect(t).toMatchObject({ color: '#1f232d', text: 'ab' })
+    expect(t).toMatchObject({ color: '#000000', text: 'ab' })
     expect([t.backgroundColor, t.strokeColor, t.shadow]).toEqual([undefined, undefined, undefined])
     expect(t.paragraphs?.[0]?.runs).toEqual([{ text: 'a' }, { text: 'b', italic: true }])
     expect(s.fill).toBe('transparent')
@@ -656,7 +656,7 @@ describe('untrusted .glad values that reach markup', () => {
     expect(g.strokeGradient).toBeUndefined()
     expect(l.stroke).toBe('#1f232d')
     expect(i.borderColor).toBeUndefined()
-    expect(tb.color).toBe('#1f232d')
+    expect(tb.color).toBe('#000000')
     expect(back.pages[1].background).toBe('#ffffff')
     expect(back.masters?.[0]?.page.background).toBe('#ffffff')
     // plain colours and gradients of plain colours stay

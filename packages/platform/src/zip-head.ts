@@ -23,7 +23,7 @@ export function zipMimetype(bytes: Uint8Array): string | undefined {
 }
 
 /** the `mimetype` of a `.glad` package (docs/spec/editors/design.md, The .glad file) */
-export const GLAD_MIMETYPE = 'application/vnd.gladoffice+json'
+export const GLAD_MIMETYPE = 'application/vnd.gladoffice.design+zip'
 
 /** A `.glad` package: a ZIP whose first entry is the stored `mimetype` of a design. */
 export const isGladPackage = (bytes: Uint8Array): boolean =>

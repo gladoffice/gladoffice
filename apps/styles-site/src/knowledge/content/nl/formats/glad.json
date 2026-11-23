@@ -11,7 +11,7 @@
     },
     {
       "label": "Mediatype",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Gemaakt door",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Bestandstype",
-      "value": "JSON-tekst, een momentopname van het document"
+      "value": "Een ZIP-pakket met het document als JSON en de bijbehorende afbeeldingen, audio en video"
     },
     {
       "label": "Versie",
-      "value": "Schema 3"
+      "value": "Schema 4"
     },
     {
       "label": "Specificatie",
@@ -42,13 +42,13 @@
       "h2": "Wat erin zit",
       "list": [
         {
-          "text": "`schema` (altijd 3), `name`, `width`, `height` en `kind`."
+          "text": "`document.json` bevat `schema` (altijd 4), `name`, `width`, `height` en `kind`."
         },
         {
           "text": "`pages`, elk met achtergrond, grootte en elementen: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video en audio, ingesloten inhoud en formulierbesturingselementen."
         },
         {
-          "text": "Afbeeldingen, video en audio worden als gegevens in het bestand opgeslagen, nooit als links naar een andere site. Lettertypen worden met hun familienaam vermeld, niet ingesloten."
+          "text": "Afbeeldingen, video's en audiobestanden worden elk één keer opgeslagen in de map `media` in het bestand, nooit als links naar een andere site. Lettertypen worden met hun familienaam vermeld, niet ingesloten."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Ja. GladOffice publiceert het JSON Schema en een handleiding voor AI-tools op [gladoffice.com/agents.md](/agents.md). Een bestand dat het schema accepteert, opent."
     },
     {
-      "q": "Kan ik een .glad-bestand hernoemen naar .json?",
-      "a": "Je kunt het als JSON lezen, maar GladOffice slaat een ontwerp niet op onder een andere extensie, omdat hernoemen niet hetzelfde is als omzetten."
+      "q": "Kan ik een .glad-bestand openen als ZIP-bestand?",
+      "a": "Ja. Elk ZIP-programma toont daarin `document.json` en de map `media`, maar GladOffice slaat een ontwerp niet op onder een andere extensie, omdat hernoemen niet hetzelfde is als omzetten."
     }
   ],
   "related": [

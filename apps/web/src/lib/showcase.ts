@@ -18,7 +18,7 @@ export async function openMotionShowcase(key?: string): Promise<void> {
           id: file.id,
           name: file.name,
           bytes: file.bytes,
-          mimeType: 'application/vnd.gladoffice+json',
+          mimeType: 'application/vnd.gladoffice.design+zip',
           lastModified: doc.updatedAt,
         },
         { background: i > 0 },

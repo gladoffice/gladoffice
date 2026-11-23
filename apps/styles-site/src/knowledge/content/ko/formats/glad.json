@@ -11,7 +11,7 @@
     },
     {
       "label": "미디어 유형",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "개발자",
@@ -19,11 +19,11 @@
     },
     {
       "label": "파일 종류",
-      "value": "문서 스냅샷을 담은 JSON 텍스트"
+      "value": "문서를 JSON 형식으로 저장하고 이미지, 오디오, 동영상을 함께 담은 ZIP 패키지"
     },
     {
       "label": "버전",
-      "value": "스키마 3"
+      "value": "스키마 4"
     },
     {
       "label": "규격",
@@ -42,13 +42,13 @@
       "h2": "파일에 들어 있는 내용",
       "list": [
         {
-          "text": "`schema`(항상 3), `name`, `width`, `height`, `kind`."
+          "text": "`document.json`: `schema`(항상 4), `name`, `width`, `height`, `kind`."
         },
         {
           "text": "각각 배경, 크기와 요소를 가진 `pages`. 요소에는 텍스트, 이미지, 도형, 선, 그룹, 표, 차트, 동영상, 오디오, 삽입 콘텐츠와 양식 컨트롤이 있습니다."
         },
         {
-          "text": "이미지, 동영상과 오디오는 다른 사이트의 링크가 아닌 데이터로 파일 안에 저장됩니다. 글꼴은 포함되지 않고 글꼴 패밀리 이름으로 지정됩니다."
+          "text": "이미지, 동영상, 오디오는 파일의 `media` 폴더에 항목마다 한 번만 저장되며, 다른 사이트의 링크로 저장되는 일은 없습니다. 글꼴은 포함되지 않고 글꼴 패밀리 이름으로 지정됩니다."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "네. GladOffice는 [gladoffice.com/agents.md](/agents.md)에 JSON Schema와 AI 도구용 안내를 공개합니다. 스키마를 통과하는 파일은 열립니다."
     },
     {
-      "q": ".glad 파일 이름을 .json으로 바꿀 수 있나요?",
-      "a": "JSON으로 읽을 수는 있지만 GladOffice는 다른 확장자로 디자인을 저장하지 않습니다. 이름 변경은 변환이 아니기 때문입니다."
+      "q": ".glad 파일을 ZIP으로 열 수 있나요?",
+      "a": "네. 어떤 ZIP 도구를 써도 파일 안의 `document.json`과 `media` 폴더를 볼 수 있습니다. 다만 GladOffice는 다른 확장자로 디자인을 저장하지 않습니다. 이름 변경은 변환이 아니기 때문입니다."
     }
   ],
   "related": [

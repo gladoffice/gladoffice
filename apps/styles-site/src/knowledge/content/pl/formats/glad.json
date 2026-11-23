@@ -11,7 +11,7 @@
     },
     {
       "label": "Typ MIME",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Twórca",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Rodzaj pliku",
-      "value": "Tekst JSON, zapis stanu dokumentu"
+      "value": "Archiwum ZIP zawierające dokument w formacie JSON wraz z obrazami, dźwiękiem i wideo"
     },
     {
       "label": "Wersja",
-      "value": "Schemat 3"
+      "value": "Schemat 4"
     },
     {
       "label": "Specyfikacja",
@@ -42,13 +42,13 @@
       "h2": "Co jest w środku",
       "list": [
         {
-          "text": "`schema` (zawsze 3), `name`, `width`, `height` i `kind`."
+          "text": "Plik `document.json` zawiera `schema` (zawsze 4), `name`, `width`, `height` i `kind`."
         },
         {
           "text": "`pages`, każda strona z tłem, rozmiarem i elementami: tekstem, obrazami, kształtami, liniami, grupami, tabelami, wykresami, wideo i audio, osadzoną zawartością i kontrolkami formularza."
         },
         {
-          "text": "Obrazy, wideo i audio są przechowywane w pliku jako dane, nigdy jako łącza do innej witryny. Czcionki są wskazywane nazwą rodziny, nie osadzane."
+          "text": "Obrazy, wideo i audio są przechowywane w folderze `media` wewnątrz pliku. Każdy zasób jest zapisywany tylko raz, nigdy jako łącze do innej witryny. Czcionki są wskazywane nazwą rodziny i nie są osadzane."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Tak. GladOffice publikuje JSON Schema i przewodnik dla narzędzi AI pod adresem [gladoffice.com/agents.md](/agents.md). Plik zgodny ze schematem otworzy się."
     },
     {
-      "q": "Czy mogę zmienić rozszerzenie .glad na .json?",
-      "a": "Możesz odczytać go jako JSON, ale GladOffice nie zapisze projektu z innym rozszerzeniem, ponieważ zmiana nazwy nie jest konwersją."
+      "q": "Czy mogę otworzyć plik .glad jako archiwum ZIP?",
+      "a": "Tak. Każdy program do obsługi ZIP pokaże w nim `document.json` i folder `media`, ale GladOffice nie zapisze projektu z innym rozszerzeniem, ponieważ zmiana nazwy nie jest konwersją."
     }
   ],
   "related": [

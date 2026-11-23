@@ -13,8 +13,8 @@ const TEXT_STYLE = {
   align: 'left',
   lineHeight: 1.25,
   letterSpacing: 0,
-  color: '#1f232d',
-}
+  color: '#000000',
+} as const
 
 /** Every element's defaults, then each type's required fields that have one. */
 export const GLAD_DEFAULTS = {
