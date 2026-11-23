@@ -65,6 +65,7 @@
     "./svelte/Icon.svelte": "./src/svelte/Icon.svelte",
     "./svelte/MenuSelect.svelte": "./src/svelte/MenuSelect.svelte",
     "./svelte/ShortcutsButton.svelte": "./src/svelte/ShortcutsButton.svelte",
+    "./svelte/SliderField.svelte": "./src/svelte/SliderField.svelte",
     "./svelte/ShortcutsDialog.svelte": "./src/svelte/ShortcutsDialog.svelte",
     "./svelte/ToastHost.svelte": "./src/svelte/ToastHost.svelte",
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
