@@ -13,6 +13,9 @@ import { hasEffects, textExtra } from './extra'
 import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
+// the editor's Text tool reads a text layer's runs through the commit's module
+export { baseStyle, fromRuns, runsOf } from './runs'
+
 export { LINE } from './layout'
 
 type Box = [number, number, number, number]

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { commitText, restyleText, textAt, type TextSpec } from '../src/text/commit'
 import { layoutLines, type Measure } from '../src/text/layout'
-import { applyStyle, diffText, fromRuns, normalize, rangeStyle, replaceRange, runsOf, splitAt, styleAt, type Run, type RunStyle } from '../src/text/runs'
+import { applyStyle, diffAt, diffText, fromRuns, normalize, rangeStyle, replaceRange, runsOf, splitAt, styleAt, type Run, type RunStyle } from '../src/text/runs'
 import type { ToolContext } from '../src/tools/context'
 import { solid } from './harness'
 
@@ -26,6 +26,9 @@ describe('runs', () => {
     expect(fromRuns([run('Hi')], B)).toEqual({ ...A, value: 'Hi' })
     expect(fromRuns([run('Hi'), run('!', B)], A).runs).toHaveLength(2)
     expect(diffText('Hello', 'Help!o')).toEqual({ from: 3, to: 4, text: 'p!' })
+    // a letter typed after "Hel" (the caret after it at 4), a Backspace there (caret at 2)
+    expect(diffAt('Hello', 'Helllo', 4)).toEqual({ from: 3, to: 3, text: 'l' })
+    expect(diffAt('Hello', 'Helo', 2)).toEqual({ from: 2, to: 3, text: '' })
   })
 
   it('a style applied to a range changes only that range', () => {

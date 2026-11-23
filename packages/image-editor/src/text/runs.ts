@@ -153,6 +153,22 @@ export function diffText(before: string, after: string): { from: number; to: num
   return { from: start, to: before.length - end, text: after.slice(start, after.length - end) }
 }
 
+/**
+ * What an input changed, given the caret after it (`caret`, in `after`): the text after the
+ * caret is the unchanged end, so a letter typed in a run of equal letters lands where it was
+ * typed. Without a caret, or when that does not hold, the common start and end decide.
+ */
+export function diffAt(before: string, after: string, caret: number | null): { from: number; to: number; text: string } {
+  if (caret === null || caret > after.length) return diffText(before, after)
+  const tail = after.length - caret
+  const to = before.length - tail
+  if (to < 0 || before.slice(to) !== after.slice(caret)) return diffText(before, after)
+  let from = 0
+  const limit = Math.min(caret, to)
+  while (from < limit && before[from] === after[from]) from++
+  return { from, to, text: after.slice(from, caret) }
+}
+
 /** the text's base style and runs as a text source keeps them: no runs when one style covers all */
 export function fromRuns(runs: readonly Run[], fallback: RunStyle): RunStyle & { value: string; runs?: Run[] } {
   const list = normalize(runs)

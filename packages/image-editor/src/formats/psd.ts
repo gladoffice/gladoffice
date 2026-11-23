@@ -3,7 +3,7 @@
 // saves (docs/spec/image-editor.md, Formats and Full picture editor → Layer model). Blend
 // modes, masks, groups and adjustment layers are kept both ways; an adjustment layer goes
 // as ag-psd has it (`LayerData.psd`), turned into ours on the page; of the layer effects, the
-// four of our layer styles are kept (psd-effects.ts).
+// four of our layer styles are kept (psd-effects.ts); a text layer is a type layer (psd-text.ts).
 import {
   initializeCanvas,
   readPsd,
@@ -15,6 +15,7 @@ import {
 import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
+import { textFromPsd, textToPsd } from './psd-text'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
 initializeCanvas(
@@ -132,6 +133,9 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
         const style = styleFromPsd(layer.effects)
         if (style) data.style = style
+        // a type layer is a text layer: its pixels and its text (psd-text.ts)
+        const text = layer.text && textFromPsd(layer.text, data.pixels)
+        if (text) data.text = text
       } else continue
       layers.push(data)
     }
@@ -173,6 +177,7 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       } else {
         Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
         if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
+        if (layer.text) out.text = textToPsd(layer.text)
       }
     }
     if (layer.mask)

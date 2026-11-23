@@ -37,6 +37,10 @@ export const Blend: IconNode = [
   ['circle', { cx: '9', cy: '15', r: '7' }],
 ]
 
+export const Bold: IconNode = [
+  ['path', { d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' }],
+]
+
 export const Brush: IconNode = [
   ['path', { d: 'm11 10 3 3' }],
   ['path', { d: 'M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z' }],
@@ -198,6 +202,12 @@ export const ImagePlus: IconNode = [
   ['path', { d: 'M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5' }],
   ['path', { d: 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' }],
   ['circle', { cx: '9', cy: '9', r: '2' }],
+]
+
+export const Italic: IconNode = [
+  ['line', { x1: '19', x2: '10', y1: '4', y2: '4' }],
+  ['line', { x1: '14', x2: '5', y1: '20', y2: '20' }],
+  ['line', { x1: '15', x2: '9', y1: '4', y2: '20' }],
 ]
 
 export const Lasso: IconNode = [
@@ -381,6 +391,11 @@ export const Type: IconNode = [
   ['path', { d: 'M12 4v16' }],
   ['path', { d: 'M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2' }],
   ['path', { d: 'M9 20h6' }],
+]
+
+export const Underline: IconNode = [
+  ['path', { d: 'M6 4v6a6 6 0 0 0 12 0V4' }],
+  ['line', { x1: '4', x2: '20', y1: '20', y2: '20' }],
 ]
 
 export const Undo2: IconNode = [

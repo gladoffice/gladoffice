@@ -24,10 +24,10 @@ export function optionsFocusOut(ed: EditorState, e: FocusEvent) {
 export function optionsChanged(ed: EditorState) {
   const area = ed.textArea
   if (!ed.text || !area) return
-  const { selectionStart, selectionEnd, selectionDirection } = area
   requestAnimationFrame(() => {
     if (!ed.text) return
     area.focus({ preventScroll: true })
-    area.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined)
+    // the box's model kept the selection: it is put back on the box's text
+    ed.textEdit?.redraw()
   })
 }

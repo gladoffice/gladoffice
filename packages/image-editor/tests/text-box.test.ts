@@ -13,6 +13,36 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/** the open box's text, without its zero-width end */
+const textOf = (box: Element) => (box.textContent ?? '').replaceAll('\u200b', '')
+
+/** the plain-text offsets [from, to) selected in the box's spans */
+function select(box: HTMLElement, from: number, to: number) {
+  const point = (offset: number): [Node, number] => {
+    let pos = 0
+    for (const span of box.querySelectorAll('span:not([data-pe-text-end])')) {
+      const text = span.firstChild as Text
+      if (offset <= pos + text.data.length) return [text, offset - pos]
+      pos += text.data.length
+    }
+    return [box.querySelector('[data-pe-text-end]')!.firstChild!, 0]
+  }
+  box.focus()
+  getSelection()!.setBaseAndExtent(...point(from), ...point(to))
+  document.dispatchEvent(new Event('selectionchange'))
+}
+/** the box's selection as plain-text offsets */
+function selected(box: HTMLElement): [number, number] {
+  const sel = getSelection()!
+  const offset = (node: Node, at: number) => {
+    const range = document.createRange()
+    range.setStart(box, 0)
+    range.setEnd(node, at)
+    return range.toString().replaceAll('\u200b', '').length
+  }
+  return [offset(sel.anchorNode!, sel.anchorOffset), offset(sel.focusNode!, sel.focusOffset)].sort((a, b) => a - b) as [number, number]
+}
+
 /** the editor with the Text tool and an open box holding `value`, its "ll" selected */
 async function openBox(value = 'Hello') {
   const view = mountEditor()
@@ -21,25 +51,35 @@ async function openBox(value = 'Hello') {
   await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
   await fireEvent.pointerDown($('[data-pe-canvas]')!, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
   const area = await waitFor(() => {
-    const found = $<HTMLTextAreaElement>('[data-pe-text]')
+    const found = $<HTMLElement>('[data-pe-text]')
     expect(found).not.toBeNull()
     return found!
   })
-  area.value = value
+  // typed: the box's text changes, then its input event
+  area.textContent = value
+  area.focus()
+  getSelection()!.setBaseAndExtent(area.firstChild!, value.length, area.firstChild!, value.length)
   await fireEvent.input(area)
-  area.setSelectionRange(2, 4)
+  select(area, 2, 4)
   return { ...view, area }
 }
 
 describe('the text box', () => {
   it('a press on an options-bar control keeps the text box open with its selection', async () => {
     const { $, doc, area } = await openBox()
-    const bold = $<HTMLInputElement>('[data-pe-options] input[type="checkbox"]')!
+    const bold = $<HTMLButtonElement>('[data-pe-text-style="bold"]')!
     await fireEvent.blur(area, { relatedTarget: bold })
     expect($('[data-pe-text]')).not.toBeNull()
     await fireEvent.click(bold)
     await waitFor(() => expect(document.activeElement).toBe(area))
-    expect([area.selectionStart, area.selectionEnd]).toEqual([2, 4])
+    await waitFor(() => expect(selected(area)).toEqual([2, 4]))
+    // only the selected characters are bold
+    expect([...area.querySelectorAll('span:not([data-pe-text-end])')].map((s) => [s.textContent, (s as HTMLElement).style.font.includes('bold')])).toEqual([
+      ['He', false],
+      ['ll', true],
+      ['o', false],
+    ])
+    expect(bold.getAttribute('aria-pressed')).toBe('true')
     expect(doc.layers).toHaveLength(1)
   })
 
@@ -59,13 +99,33 @@ describe('the text box', () => {
     await fireEvent.blur(area, { relatedTarget: size })
     size.value = '64'
     await fireEvent.input(size)
-    await waitFor(() => expect($('[data-pe-text]')!.getAttribute('style')).toContain('64px'))
+    // the selected "ll" takes it
+    await waitFor(() => expect(area.innerHTML).toContain('64px'))
+    expect(area.querySelectorAll('span:not([data-pe-text-end])')).toHaveLength(3)
   })
 
   it('the drawn baseline is the CSS baseline: half the leading plus the ascent', () => {
     const c = { measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }) } as unknown as CanvasRenderingContext2D
     // a 10 px font in a 12.5 px line: 1.25 px of half-leading above the 8 px ascent
     expect(cssBaseline(c, 10)).toBeCloseTo(9.25)
+  })
+
+  it('undo inside the box steps back a style change, then the typing', async () => {
+    const { $, doc, area } = await openBox()
+    await fireEvent.click($('[data-pe-text-style="italic"]')!)
+    await waitFor(() => expect(area.innerHTML).toContain('italic'))
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    expect(area.innerHTML).not.toContain('italic')
+    expect(textOf(area)).toBe('Hello')
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true, shiftKey: true })
+    expect(area.innerHTML).toContain('italic')
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    expect(textOf(area)).toBe('')
+    // nothing left: Undo closes the box, no step was made
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    expect($('[data-pe-text]')).toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
   })
 
   it('the text options show no hint', async () => {
