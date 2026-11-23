@@ -862,6 +862,12 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   coordinates when it fits inside that canvas there, else it is centred on the canvas. Any
   other picture (copied in another program) is centred on the selection's bounds when there
   is a selection (the selection stays), else on the canvas, as before.
+  **After a paste** (owner, 2026-11-23) the new layer is the active one (selected in the
+  Layers panel), and when the pasted piece is not wholly in view the view pans, at once and
+  at the same zoom, just enough to bring it in (with a margin of 16 screen px where there is
+  room); only a piece larger than the view zooms the view out, to fit it. Acceptance
+  (`tests/clipboard.test.ts`): `a paste out of view pans the view to it at the same zoom`,
+  `a piece larger than the view zooms out to fit`, `the pasted layer is the active one`.
 - **Edit › Paste in place** (Ctrl/⌘+Shift+V; Photoshop's Paste Special › Paste in Place):
   a picture this editor copied lands at the coordinates it was copied from, in any picture,
   even where part of it falls outside the canvas; any other picture lands as Paste places
