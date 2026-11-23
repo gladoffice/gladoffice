@@ -89,6 +89,10 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
   page,
 }) => {
   const { root, colour, drag, done, choose, throttled } = await setup(page)
+  // the rectangle is a shape layer: merged into the picture, so the patch works on its pixels
+  await root.locator('[data-pe-canvas]').focus()
+  await page.keyboard.press('Control+e')
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await choose('healing', 'patch')
   // the whole picture selected, so the blend takes a while
   await root.locator('[data-pe-canvas]').focus()
@@ -117,10 +121,10 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   })
   // nothing patched, no step: the rectangle stays and the next Undo undoes it
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await page.waitForTimeout(500)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await expect(root.locator('.pe-notice')).toBeHidden()
 })

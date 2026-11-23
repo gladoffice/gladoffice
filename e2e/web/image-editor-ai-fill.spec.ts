@@ -77,6 +77,9 @@ test('AI fill removes the selected object in one undo step, from our own origin'
   await path([-20, -20], [20, 20])
   await expect.poll(() => colour(0, 0)).toEqual([0, 0, 0])
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  // the rectangle is a shape layer: merged into the picture, so the fill works on its pixels
+  await canvas.focus()
+  await page.keyboard.press('Control+e')
 
   // AI is off until ticked; nothing of the model is fetched before
   await choose('healing', 'contentAwareFill')
@@ -92,7 +95,7 @@ test('AI fill removes the selected object in one undo step, from our own origin'
   await path([-40, -40], [40, -40], [40, 40], [-40, 40], [-40, -40])
   await expect(root.locator('.pe-notice')).toHaveText(/^Filling…/)
   await expect(root.locator('.pe-notice')).toBeHidden({ timeout: 180_000 })
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Content-aware fill'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Content-aware fill'])
   const [r, g, b] = await colour(0, 0)
   expect(Math.min(r, g, b)).toBeGreaterThan(200)
 
@@ -109,6 +112,6 @@ test('AI fill removes the selected object in one undo step, from our own origin'
 
   // one step: Undo brings the object back
   await page.keyboard.press('Control+z')
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await expect.poll(() => colour(0, 0)).toEqual([0, 0, 0])
 })
