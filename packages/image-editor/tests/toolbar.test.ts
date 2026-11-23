@@ -50,10 +50,6 @@ describe('tool rail', () => {
     const groups = onRail()
     const buttons = [...root.querySelectorAll<HTMLElement>('[data-pe-group]')]
     expect(buttons.map((b) => b.dataset.peGroup)).toEqual(groups.map((g) => g.group.id))
-    // only groups with more than one tool have the corner arrow
-    expect(
-      [...root.querySelectorAll<HTMLElement>('[data-pe-more]')].map((b) => b.dataset.peMore),
-    ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
     // a right-click opens the flyout
     const healing = $('[data-pe-group="healing"]')!
     expect(healing.dataset.peTool).toBe('patch')
@@ -74,16 +70,52 @@ describe('tool rail', () => {
     expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('contentAwareFill')
     await press('Escape', {}, document.activeElement!)
     expect($('[data-pe-flyout]')).toBeNull()
-    // the corner arrow opens it too; a click on a row chooses that tool, which the group then shows
-    await fireEvent.click($('[data-pe-more="healing"]')!)
-    await fireEvent.click($('[data-pe-flyout-tool="contentAwareFill"]')!)
+    // a click on a row chooses that tool, which the group then shows
+    await fireEvent.contextMenu(healing)
+    await fireEvent.click((await flyoutOf($, 'healing')).querySelector('[data-pe-flyout-tool="contentAwareFill"]')!)
     expect($('[data-pe-flyout]')).toBeNull()
     expect(healing.dataset.peTool).toBe('contentAwareFill')
     expect(pressed(root)).toBe('contentAwareFill')
     await found($, '[data-pe-fill]')
-    // ArrowDown on the corner arrow opens it from the keyboard
-    await press('ArrowDown', {}, $('[data-pe-more="healing"]')!)
+  })
+
+  it('a group is one button with the corner arrow and ArrowDown opens its flyout', async () => {
+    const { root, $ } = mountEditor({ packs: [] })
+    const groups = onRail()
+    // no wrapper and no second button: the tools are the rail's own children
+    expect(root.querySelector('.pe-group, [data-pe-more]')).toBeNull()
+    for (const button of root.querySelectorAll<HTMLElement>('[data-pe-group]')) {
+      expect(button.parentElement!.classList.contains('pe-rail'), button.dataset.peGroup).toBe(true)
+      expect(button.querySelector('button, a, input, [tabindex]')).toBeNull()
+      expect(button.hasAttribute('aria-haspopup')).toBe(false)
+    }
+    // only groups with more than one tool carry aria-expanded (and draw the corner arrow)
+    expect(
+      [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-expanded]')].map((b) => b.dataset.peGroup),
+    ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
+    // Enter on a group that is not the current one chooses its shown tool (a click)
+    const healing = $('[data-pe-group="healing"]')!
+    healing.focus()
+    await fireEvent.click(healing)
+    expect(pressed(root)).toBe('patch')
+    expect($('[data-pe-flyout]')).toBeNull()
+    // ArrowDown opens the flyout, its current tool focused, and says so on the button
+    await press('ArrowDown', {}, healing)
     await flyoutOf($, 'healing')
+    expect(healing.getAttribute('aria-expanded')).toBe('true')
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'))
+    // Escape closes it and gives the focus back to the button
+    await press('Escape', {}, document.activeElement!)
+    expect($('[data-pe-flyout]')).toBeNull()
+    expect(healing.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(healing)
+    // Alt+ArrowDown opens it too; a single-tool group has no flyout
+    await press('ArrowDown', { altKey: true }, healing)
+    await flyoutOf($, 'healing')
+    await press('Escape', {}, document.activeElement!)
+    const single = groups.find((g) => g.tools.length === 1)!
+    await press('ArrowDown', {}, $(`[data-pe-group="${single.group.id}"]`)!)
+    expect($('[data-pe-flyout]')).toBeNull()
   })
 
   it('the flyout lists the tools without letters and shows the group\'s keys once in its footer', async () => {
@@ -207,7 +239,7 @@ describe('tool rail', () => {
       const { letter } = GROUPS.find((g) => g.id === id)!
       expect(button.title).toMatch(
         new RegExp(
-          $(`[data-pe-more="${id}"]`) ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
+          button.hasAttribute('aria-expanded') ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
         ),
       )
     }
@@ -452,7 +484,7 @@ describe('fit the window', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
     ) {
-      if (this.classList.contains('pe-group')) return new DOMRect(0, 540, 36, 36)
+      if (this.dataset.peGroup) return new DOMRect(0, 540, 36, 36)
       if (this.classList.contains('pe-popup'))
         return new DOMRect(40, parseFloat(this.style.top) || 0, 200, 212)
       return new DOMRect()

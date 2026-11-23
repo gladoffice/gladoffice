@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's tool rail and view tools (docs/spec/image-editor.md, Tool rail and
 // Status bar; docs/spec/editors.md, View tools): a long press on a group opens its flyout at
-// 350 ms and a drag onto a tool chooses it; Hand and Zoom sit in the status bar before Zoom
+// 350 ms and a drag onto a tool chooses it; a group is one button whose ArrowDown opens its
+// flyout; Hand and Zoom sit in the status bar before Zoom
 // out, and H and Z still choose them.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
@@ -45,6 +46,41 @@ test('a long press on a rail group and a drag onto a flyout tool chooses it', as
   await expect(root.locator(pressed)).toHaveAttribute('data-pe-tool', 'lassoPolygon')
   await page.keyboard.press('Escape')
   await expect(root.locator('[data-pe-flyout]')).toHaveCount(0)
+})
+
+test('a rail group is one button and the keyboard opens its flyout from it', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const marquee = root.locator('[data-pe-group="marquee"]')
+  await expect(marquee).toBeVisible()
+  // no wrapper and no second button: the group's button is the rail's own child
+  await expect(root.locator('.pe-rail > [data-pe-group="marquee"]')).toHaveCount(1)
+  await expect(root.locator('.pe-rail button button, .pe-rail [data-pe-more]')).toHaveCount(0)
+  await expect(marquee).toHaveAttribute('aria-expanded', 'false')
+  // the corner arrow is the button's own drawing, in its bottom-right corner
+  const arrow = await marquee.evaluate((b) => {
+    const after = getComputedStyle(b, '::after')
+    return { content: after.content, right: after.right, bottom: after.bottom }
+  })
+  expect(arrow).toEqual({ content: '""', right: '2px', bottom: '2px' })
+  // Enter chooses the shown tool; ArrowDown opens the flyout; Escape gives the focus back
+  await marquee.focus()
+  await page.keyboard.press('Enter')
+  await expect(root.locator(pressed)).toHaveAttribute('data-pe-tool', 'selectRect')
+  await expect(root.locator('[data-pe-flyout]')).toHaveCount(0)
+  await page.keyboard.press('ArrowDown')
+  await expect(root.locator('[data-pe-flyout="marquee"]')).toBeVisible()
+  await expect(marquee).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(root.locator(pressed)).toHaveAttribute('data-pe-tool', 'selectEllipse')
+  await expect(root.locator('[data-pe-flyout]')).toHaveCount(0)
+  await marquee.focus()
+  await page.keyboard.press('Alt+ArrowDown')
+  await expect(root.locator('[data-pe-flyout="marquee"]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(root.locator('[data-pe-flyout]')).toHaveCount(0)
+  await expect(marquee).toBeFocused()
 })
 
 test('Hand and Zoom sit in the status bar before Zoom out and H and Z still choose them', async ({ page }) => {

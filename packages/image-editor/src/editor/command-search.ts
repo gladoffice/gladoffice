@@ -12,7 +12,7 @@ import { en as lateEn } from '../late/locales/en'
 import { barMenus } from './HeadMenus.svelte'
 import { entries } from './menu-rows'
 import { canStep, choose, editing } from './commands'
-import { closePopups } from './popups'
+import { closePopups, openFlyout } from './popups'
 import type { EditorState } from './state.svelte'
 
 /** the adapter for the editor whose state is `ed` */
@@ -100,10 +100,11 @@ export function source(ed: EditorState): CommandSearchSource {
     async reveal(id) {
       const [, kind, rest] = /^image\.(\w+)\.(.+)$/.exec(id) ?? []
       if (kind === 'tool') {
-        const group = ed.toolDefs.get(rest as never)?.group
-        if (ed.flyout?.group.group.id !== group) {
+        const id = ed.toolDefs.get(rest as never)?.group
+        const group = ed.rail.find((g) => g.group.id === id)
+        if (ed.flyout?.group !== group) {
           closePopups(ed)
-          $(`[data-pe-more="${group}"]`)?.click()
+          if (group && group.tools.length > 1) openFlyout(ed, group)
         }
       } else if (kind === 'adjustment') {
         if (ed.menu?.id !== 'adjustment') $('[data-pe-new-adjustment]')?.click()

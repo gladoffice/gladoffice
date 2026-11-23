@@ -27,12 +27,10 @@ const px = (decls: string, prop: string) =>
 
 describe('hit sizes', () => {
   it('every control of the editor is at least 24 px on a desktop', () => {
-    expect(px(rule(rail, '.pe-rail .pe-more {'), 'width')).toBeGreaterThanOrEqual(16)
-    expect(px(rule(rail, '.pe-rail .pe-more {'), 'height')).toBeGreaterThanOrEqual(16)
-    // the corner arrow leaves the 28 px tool button's middle to the button
-    const more = rule(rail, '.pe-rail .pe-more {')
-    const offset = Number(/inset-inline-end: (-?\d+)px/.exec(more)![1])
-    expect(28 - px(more, 'width') - offset).toBeGreaterThan(14)
+    // the corner arrow is the group button's own drawing, no target of its own
+    expect(rail).not.toMatch(/pe-more|[.'"]pe-group\b/)
+    const arrow = rule(rail, '.pe-rail [data-pe-group][aria-expanded]::after {')
+    expect(arrow).toMatch(/pointer-events: none/)
     const swap = rule(rail, '.pe-rail .pe-reset {')
     expect(px(swap, 'width')).toBeGreaterThanOrEqual(20)
     expect(px(swap, 'height')).toBeGreaterThanOrEqual(20)
@@ -59,7 +57,7 @@ describe('hit sizes', () => {
     }
     for (const [source, selector] of [
       [editor, "button:not(:where(.gladoffice-tool-button)))"],
-      [rail, '.pe-rail .pe-group > button:first-child'],
+      [rail, '.pe-rail [data-pe-group]'],
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too
       [menus, '.gladoffice-menu.gladoffice-menu > :is(button, a)'],
