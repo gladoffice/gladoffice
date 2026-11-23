@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A button with a menu of choices under a long press (docs/spec/image-editor.md, Tool rail;
-// docs/spec/editors.md, View tools): the picture editor's rail groups and the view tools'
+// docs/spec/editors.md, View tools): the image editor's rail groups and the view tools'
 // Zoom. `pressStep` is the pure state machine; `startPress` runs it for one press of a
 // mouse, a pen or a finger.
 
