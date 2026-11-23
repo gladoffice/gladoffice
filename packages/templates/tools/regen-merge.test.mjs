@@ -60,30 +60,82 @@ test('a value both sides changed is taken from the regeneration and reported', (
 })
 
 test('arrays of different lengths are replaced whole', () => {
-  const next = base()
-  next.pages[0].elements[0].children.push({ id: 'f1', path: 'M5 5Z' })
+  // keyframes carry no ids: one value
+  const keys = (n) => Array.from({ length: n }, (_, i) => ({ at: i * 100, x: i }))
+  const b = base()
+  b.pages[0].elements[0].keyframes = keys(2)
+  const next = structuredClone(b)
+  next.pages[0].elements[0].keyframes = keys(3)
   next.pages[0].elements[1].bold = true
   delete next.pages[0].elements[0].assetPack
-  const current = base()
-  current.pages[0].elements[0].children[0].path = 'M0 0 Z'
+  const current = structuredClone(b)
+  current.pages[0].elements[0].keyframes[0].x = 9
   current.pages[0].elements[1].x = 5
-  const { merged, edits, conflicts } = regenMerge(base(), next, current)
+  const { merged, edits, conflicts } = regenMerge(b, next, current)
   assert.deepEqual(
     edits.map((e) => [e.path.join('/'), e.value]),
     [
       ['pages/0/elements/0/assetPack', undefined],
-      ['pages/0/elements/0/children', next.pages[0].elements[0].children],
+      ['pages/0/elements/0/keyframes', keys(3)],
       ['pages/0/elements/1/bold', true],
     ],
   )
   assert.deepEqual(conflicts, [
     {
-      path: ['pages', 0, 'elements', 0, 'children'],
-      current: current.pages[0].elements[0].children,
+      path: ['pages', 0, 'elements', 0, 'keyframes'],
+      current: current.pages[0].elements[0].keyframes,
     },
   ])
   assert.equal('assetPack' in merged.pages[0].elements[0], false)
   assert.equal(merged.pages[0].elements[1].x, 5)
+})
+
+test('elements are matched by id, so the elements the repository added or removed stay so', () => {
+  const b = base()
+  b.pages[0].elements.push({ id: 'u', type: 'text', text: 'Old' })
+  b.pages[0].elements[0].children.push({ id: 'f1', path: 'M1 1Z' }, { id: 'f2', path: 'M2 2Z' })
+  // the regeneration: f2 changed and painted first
+  const next = structuredClone(b)
+  next.pages[0].elements[0].children = [
+    { id: 'f2', path: 'M2 3Z' },
+    { id: 'f0', path: 'M0 0Z' },
+    { id: 'f1', path: 'M1 1Z' },
+  ]
+  // the repository: a contact shadow before the figure, the old text removed, f0 repaired
+  const current = structuredClone(b)
+  current.pages[0].elements.splice(0, 0, { id: 'shadow', type: 'shape' })
+  current.pages[0].elements.splice(3, 1)
+  current.pages[0].elements[1].children[0].path = 'M0 0 Z'
+  const { merged, conflicts } = regenMerge(b, next, current)
+  assert.deepEqual(conflicts, [])
+  assert.deepEqual(
+    merged.pages[0].elements.map((e) => e.id),
+    ['shadow', 'f', 't'],
+  )
+  assert.deepEqual(merged.pages[0].elements[1].children, [
+    { id: 'f2', path: 'M2 3Z' },
+    { id: 'f0', path: 'M0 0 Z' },
+    { id: 'f1', path: 'M1 1Z' },
+  ])
+  // the same ids in the same order: only the changed values are edited
+  const plain = structuredClone(b)
+  plain.pages[0].elements[0].children[0].path = 'M0 0 Z'
+  const again = structuredClone(b)
+  again.pages[0].elements[0].children[2].path = 'M9 9Z'
+  assert.deepEqual(
+    regenMerge(b, again, plain).edits.map((e) => e.path.join('/')),
+    ['pages/0/elements/0/children/2'],
+  )
+  // a redrawn figure with other pieces is one value, taken from the regeneration
+  const pieces = [{ id: 'g0', path: 'M7 7Z' }, { id: 'g1' }, { id: 'g2' }]
+  const redrawn = structuredClone(b)
+  redrawn.pages[0].elements[0].children = pieces
+  const r = regenMerge(b, redrawn, plain)
+  assert.deepEqual(
+    r.conflicts.map((c) => c.path.join('/')),
+    ['pages/0/elements/0/children'],
+  )
+  assert.deepEqual(r.merged.pages[0].elements[0].children, pieces)
 })
 
 test('writing changes only the regenerated values in the template text', () => {

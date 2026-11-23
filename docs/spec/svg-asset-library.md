@@ -1484,6 +1484,7 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
 - **Videos after a redraw** (owner, 2026-11-18; tools 2026-11-22). A redraw replaces an
   asset's text in its bundle, so a video template made before it still holds the earlier
   drawing. `node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs
+
 <dir>] [--library <dir>]` lists them: every element whose `assetPack` draws its `assetId`
   otherwise than the library does now, one line each (template id, asset id, recorded pack,
   elements), compared without the file's `<metadata>` (a new name, tag or pose changes no
@@ -1500,8 +1501,13 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   changed after the generation (translations, a re-scored sound track, a re-cast figure, a
   winding or hair-order repair) is kept where the regeneration left it alone; a value both
   changed is taken from next and reported as a conflict, so the repairs are run again
-  (`fix-winding.ts --write`, `hair-order.ts`) and the frames reviewed. Two arrays of
-  different lengths are one value. With `--write` only the changed values are rewritten in
+  (`fix-winding.ts --write`, `hair-order.ts`) and the frames reviewed. An array whose items
+  are all objects with distinct `id`s, and whose base and next hold the same ids (page
+  elements, the children of a group the regeneration did not redraw), is matched by id: an
+  element the repository added (a contact shadow, a floor line) or removed stays so, and the
+  order is next's where the regeneration reordered the items (an added one after the element
+  it follows) and the repository's otherwise (both reordered: next's, reported). Other arrays
+  of different lengths, a redrawn figure's pieces among them, are one value. With `--write` only the changed values are rewritten in
   the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
   redraw no longer fits the film (another view, a part missing) stays on its recorded pack
   and is logged for a new drawing; its elements keep their `assetPack`.
@@ -1840,6 +1846,7 @@ library`, `usage --stale ignores a change of metadata and names a pack it cannot
 videos after a redraw (`packages/templates/tools/regen-merge.test.mjs`) `a regenerated
 template keeps the edits made after its generation`, `a value both sides changed is taken
 from the regeneration and reported`, `arrays of different lengths are replaced whole`,
+`elements are matched by id, so the elements the repository added or removed stay so`,
 `writing changes only the regenerated values in the template text`;
 E2E `e2e/web/svg-assets.spec.ts`: `a natively inserted library asset records its id and
 pack`.
