@@ -103,7 +103,7 @@ export function motionShowcase(names: ShowcaseNames = bundledNames()): ShowcaseD
  * the text, so a build with new effects opens a new tab instead of showing the old one.
  */
 export function showcaseFile(doc: ArtboardDocument): { id: string; name: string; text: string } {
-  const text = JSON.stringify({ ...doc, schema: 3 })
+  const text = JSON.stringify({ ...doc, schema: 4 })
   return { id: `${doc.id}-${fnv1a(text).toString(36)}`, name: `${doc.name}.glad`, text }
 }
 
@@ -132,7 +132,7 @@ function document(
   pages: Page[],
 ): ArtboardDocument {
   return {
-    schema: 3,
+    schema: 4,
     id: `motion-showcase-${key}`,
     name: `Motion showcase · ${name}`,
     width,

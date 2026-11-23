@@ -1658,9 +1658,9 @@ export function validatePages(
 /** Validate one saved design document (.glad content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   const errors = []
-  // schema 2 added text runs, schema 3 vertical alignment and hidden slides; older
-  // documents are read as they are
-  if (![1, 2, 3].includes(doc?.schema)) errors.push('schema must be 1, 2 or 3')
+  // schema 2 added text runs, schema 3 vertical alignment and hidden slides, schema 4 the
+  // .glad package (an opened file is schema 4); older documents are read as they are
+  if (![1, 2, 3, 4].includes(doc?.schema)) errors.push('schema must be 1, 2, 3 or 4')
   if (typeof doc?.name !== 'string') errors.push('name must be a string')
   if (
     typeof doc?.width !== 'number' ||

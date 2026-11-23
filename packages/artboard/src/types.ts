@@ -1596,7 +1596,7 @@ export interface DocDesign {
 
 export interface ArtboardDocument extends SiteDoc {
   /** schema version of the .glad file */
-  schema: 3
+  schema: 4
   id: string
   name: string
   width: number

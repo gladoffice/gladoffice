@@ -70,6 +70,7 @@ import {
   GLAD_MUSIC_SCORE,
   GLAD_SCHEMA_VERSION,
 } from './glad-schema'
+import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -79,12 +80,16 @@ const COMPOUNDS = new Set<unknown>(['dbl', 'thickThin', 'thinThick', 'tri'])
 const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
-/** .glad project files — plain JSON snapshots of the document model, schema 3. */
+/**
+ * A `.glad` package's `document.json` (docs/spec/editors/design.md, The .glad file): the
+ * document model, schema 4, without the fields equal to their default (glad-defaults.ts).
+ * The package around it is glad-package.ts.
+ */
 
 /** Serialize a document for saving: an unchanged document gives the same text (edits stamp
  * `updatedAt`, saving does not). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: GLAD_SCHEMA_VERSION }, null, 0)
+  return JSON.stringify(omitDefaults({ ...doc, schema: GLAD_SCHEMA_VERSION }))
 }
 
 // the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
@@ -627,15 +632,17 @@ function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
   // auto layout and breakpoints (docs/spec/auto-layout.md)
   sanitizeLayout(e, el.type === 'group' ? 'group' : 'element')
-  if (!isFiniteNumber(e.rotation)) e.rotation = 0
-  if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
+  const { element: base, line, shape, image, text } = GLAD_DEFAULTS
+  if (!isFiniteNumber(e.rotation)) e.rotation = base.rotation
+  if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = base.opacity
   if (el.type === 'line') {
-    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 3
-    if (!isPlainColor(el.stroke)) el.stroke = '#1f232d'
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = line.strokeWidth
+    if (!isPlainColor(el.stroke)) el.stroke = line.stroke
   } else if (el.type === 'shape') {
-    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 0
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0))
+      el.strokeWidth = shape.strokeWidth
     if (el.stroke !== undefined && !isPlainColor(el.stroke)) delete el.stroke
-    if (!validFill(el.fill)) el.fill = 'transparent'
+    if (!validFill(el.fill)) el.fill = shape.fill
   } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
     delete e.strokeWidth
   if (el.type === 'image') {
@@ -654,33 +661,34 @@ function sanitizeBasics(el: CanvasElement) {
       if (g.accent !== undefined && !isPlainColor(g.accent)) delete g.accent
       if (g.viewBox !== undefined && !isViewBox(g.viewBox)) delete g.viewBox
     }
-    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0)))
+      el.radius = image.radius
     // a mask is a shape of the library, or nothing (utils/mask.ts)
     if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
     // a library picture's file name, or nothing (editors.md, Library pictures)
     for (const key of ['picture', 'pictureOrigin'])
       if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
         delete e[key]
-    for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = 0.5
+    for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = image[k]
     sanitizeLiving(e) // Living Photo: cleaned, or dropped (living-photo.md, 2)
-    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
+    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = image.cropScale
   }
   sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)
   // text that reaches markup: a weight is a number, a family a plain name
   if (el.type === 'text' || el.type === 'table') {
-    if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
-    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
-    if (!isPlainColor(el.color)) el.color = '#000000'
+    if (!isFontWeight(el.fontWeight)) el.fontWeight = text.fontWeight
+    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = text.fontFamily
+    if (!isPlainColor(el.color)) el.color = text.color
   }
   for (const k of ['backgroundColor', 'strokeColor', 'borderColor'])
     if (e[k] !== undefined && !isPlainColor(e[k])) delete e[k]
   if (e.shadow !== undefined && !validShadow(e.shadow)) delete e.shadow
   // what the canvas writes into a style attribute: known words and finite numbers
   if (el.type === 'text' || el.type === 'table') {
-    if (!ALIGNS.has(el.align)) el.align = 'left'
-    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 24
-    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = 1.25
-    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = 0
+    if (!ALIGNS.has(el.align)) el.align = text.align
+    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = text.fontSize
+    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = text.lineHeight
+    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = text.letterSpacing
   }
   if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
     delete el.textTransform
@@ -1278,7 +1286,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate a .glad file. Throws on anything malformed. */
+/** Parse + validate a .glad package's `document.json`. Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
   /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
   const fail = (reason: string): never => {
@@ -1296,6 +1304,8 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   const d = raw as Record<string, unknown>
 
   if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
+  // the fields the writer left out as defaults come back first (glad-defaults.ts)
+  fillDefaults(d)
   if (typeof d.name !== 'string') fail('no name')
   if (!isFiniteNumber(d.width) || d.width <= 0) fail('no width')
   if (!isFiniteNumber(d.height) || d.height <= 0) fail('no height')
@@ -1325,7 +1335,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   sanitizeExtras(doc)
   return {
     ...doc,
-    schema: 3,
+    schema: GLAD_SCHEMA_VERSION,
     createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
     updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
   }

@@ -12,7 +12,7 @@ import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 
 /** the `schema` a `.glad` file carries */
-export const GLAD_SCHEMA_VERSION = 3
+export const GLAD_SCHEMA_VERSION = 4
 export const GLAD_ELEMENT_TYPES = [
   'text',
   'image',
@@ -101,12 +101,12 @@ export function gladSchema(id?: string): Record<string, unknown> {
     $defs: {
       page: {
         type: 'object',
-        required: ['id', 'background', 'elements'],
+        required: ['id', 'elements'],
         properties: {
           id: { type: 'string' },
           background: {
             description:
-              'a colour, or a gradient {type, angle, stops}; another value becomes white',
+              'a colour, or a gradient {type, angle, stops}; white when left out, and another value becomes white',
             type: ['string', 'object', 'array'],
           },
           elements: { type: 'array', items: element },

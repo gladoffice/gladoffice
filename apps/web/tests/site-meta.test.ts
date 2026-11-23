@@ -185,7 +185,7 @@ describe('llms.txt', () => {
 function templateFile(name: string): unknown {
   const t = JSON.parse(readFileSync(resolve(templatesDir, name), 'utf8'))
   return {
-    schema: 3,
+    schema: 4,
     id: t.id,
     name: t.name,
     kind: docKindFor(t.category),

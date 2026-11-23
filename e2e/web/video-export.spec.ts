@@ -595,7 +595,7 @@ test('a mobile-video template exports to video', async ({ page }, testInfo) => {
     /"asset:[^"]*"/g,
     JSON.stringify(solidPng([200, 40, 160])),
   )
-  const doc: ArtboardDocument = { ...JSON.parse(json), schema: 3, id: 'video-template-test' }
+  const doc: ArtboardDocument = { ...JSON.parse(json), schema: 4, id: 'video-template-test' }
   const dialog = await openExport(page, doc)
   await dialog.getByTitle('Export as Video').click()
   await choose(dialog, ['WebM', '720p', '30 fps'])

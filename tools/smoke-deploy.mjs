@@ -58,7 +58,7 @@ const FILES = [
     name: 'smoke.glad',
     // the shortest file that opens (apps/web/public/agents.md)
     text: JSON.stringify({
-      schema: 3,
+      schema: 4,
       name: 'Smoke',
       id: 'smoke',
       width: 1080,

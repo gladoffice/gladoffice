@@ -399,6 +399,77 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 
+### The .glad file (schema 4)
+
+Owner decisions, 2026-11-23, before the first public release. Nothing was released with
+the earlier plain-JSON `.glad` (schema 3), so the reader does not read it: one format,
+everywhere. `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
+Video).
+
+- **A ZIP package**, written by `writeGlad` and read by `readGlad`
+  (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
+  opened), in this order:
+  1. `mimetype`, stored (not compressed), no extra field: `application/vnd.gladoffice+json`
+     (`GLADOFFICE_MIME`, the type the file has always had), as EPUB and OpenDocument do.
+     This entry decides that the bytes are a design: `sniffMagic` names it `glad`, never a
+     DOCX, PPTX or XLSX (which have `[Content_Types].xml` and no such entry).
+  2. `kind`, stored, only when the document names its kind (`deck`, `design`, `site`,
+     `app`, `video`): the same word as `document.json`'s `kind`. It is there for a real
+     need: the shell routes a file to Slides, Design, Website & App or Video and draws its
+     Recent tile synchronously from the bytes, before any editor or unzip code loads, and
+     a stored entry at a known place is read without decompression (`gladPackageKind`,
+     `@gladoffice/platform/magic`). The reader ignores it; `document.json` is the truth.
+  3. `document.json`, deflated: the document, minified, `schema: 4`, defaults left out
+     (below), every embedded file a `media/…` path.
+  4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
+     file (picture, audio, video, 3D model, font, music score), deduplicated by hash, in
+     order of first use. A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF,
+     MP3, M4A, AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime, WOFF, WOFF2) is stored; the
+     others (SVG, WAV, GLB, TTF, OTF, `.gladmusic`) are deflated.
+  Nothing else (no thumbnail: Recent files draws its own). Every entry has the same fixed
+  date (1980-01-01), so an unchanged document saves to the same bytes.
+- **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
+  boundary. The writer moves every string of the document that is a
+  `data:<type>;base64,<data>` URL into `media/` when `<type>` is in the table of
+  `glad-package.ts` (one extension per type, so the URL comes back exactly) and the base64
+  is canonical; any other `data:` URL stays inline in `document.json`, which the reader
+  also accepts. The reader turns every string that is exactly the path of an entry under
+  `media/` back into that `data:` URL before the document is checked, so the checks of
+  schema 3 (a video plays only from inside the file, a picture's source, a GLB) apply
+  unchanged. A `media/` path with no entry stays a plain string, and the checks then
+  clear or refuse it as any other foreign source.
+- **Defaults left out.** One table (`GLAD_DEFAULTS`,
+  `packages/artboard/src/export/glad-defaults.ts`) gives the default of each field every
+  element has (`rotation` 0, `opacity` 1), of each element type's required fields (text
+  style, picture crop and filters, shape and line stroke) and of a page's `background`.
+  The writer leaves out a field equal to its default; the reader fills a missing one back
+  first, and the checks reset a malformed one to the same value, so there is one source
+  for both. Optional fields keep their own rule (absent means unset). Position and size,
+  ids and the document's own fields are always written.
+- **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
+  most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
+  `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
+  valid .glad design file: …", as are a schema other than 4 and the checks of the document.
+- **The repository's own design data stays text** (owner decision, 2026-11-23). The
+  template library (`packages/templates/templates/*.json`, its shards and catalog) is not
+  `.glad` and keeps its JSON format, its pictures named by `asset:` and served from the
+  release packs. Test fixtures are JSON sources in git; tests build the package from them
+  with a small helper (`gladFile` for unit tests, `e2e/web/glad-file.ts` for E2E). Only a
+  test of a malformed package keeps a tiny hand-made one. Only files people save and open,
+  and the files tools write for them (`gladoffice design create|write`, the MCP `design_*`
+  tools, exports and conversions), are packages.
+- **Acceptance** (`packages/artboard/src/export/glad-package.test.ts`,
+  `glad-defaults.test.ts`, `packages/platform/tests/magic.test.ts`):
+  - `a .glad is a zip whose first entry is the stored mimetype`
+  - `pictures move to media once per hash and come back as the same data URLs`
+  - `compressed media are stored, others deflated`
+  - `an unchanged document saves to the same bytes`
+  - `the writer leaves out defaults and the reader fills them back`
+  - `read(write(doc)) equals doc for every element type`
+  - `read(write(doc)) equals doc for templates of every kind`
+  - `refuses a plain JSON file, a zip without the mimetype and schema 3`
+  - `sniffMagic names a .glad and reads its kind without unzipping`
+
 ### Rich text (phase 8a)
 
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
