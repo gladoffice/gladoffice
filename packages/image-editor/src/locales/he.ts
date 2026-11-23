@@ -29,7 +29,6 @@ export default {
   font: 'גופן',
   fontSize: 'גודל גופן',
   bold: 'מודגש',
-  textHint: 'הקלידו, ואז לחצו על ⌘↩ או לחצו מחוץ לתיבה',
   selectRect: 'בחירת מלבן',
   lasso: 'לאסו',
   selectHint: '⇧ מוסיף לבחירה, ⌥ גורע ממנה',

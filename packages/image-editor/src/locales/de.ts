@@ -29,7 +29,6 @@ export default {
   font: 'Schriftart',
   fontSize: 'Schriftgröße',
   bold: 'Fett',
-  textHint: 'Text eingeben, dann ⌘↩ drücken oder außerhalb klicken',
   selectRect: 'Rechteckauswahl',
   lasso: 'Lasso',
   selectHint: '⇧ erweitert die Auswahl, ⌥ verkleinert sie',

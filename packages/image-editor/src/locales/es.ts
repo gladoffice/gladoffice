@@ -29,7 +29,6 @@ export default {
   font: 'Fuente',
   fontSize: 'Tamaño de fuente',
   bold: 'Negrita',
-  textHint: 'Escribe y luego pulsa ⌘↩ o haz clic fuera',
   selectRect: 'Selección rectangular',
   lasso: 'Lazo',
   selectHint: '⇧ añade a la selección, ⌥ resta',

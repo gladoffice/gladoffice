@@ -234,7 +234,7 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   the line height 1.25 em, so clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
-options bar`, `a font change applies to the open box`, `the drawn baseline is the CSS
+options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
 applies to its text`.

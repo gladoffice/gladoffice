@@ -29,7 +29,6 @@ export default {
   font: 'Písmo',
   fontSize: 'Velikost písma',
   bold: 'Tučné',
-  textHint: 'Napište text a stiskněte ⌘↩ nebo klikněte mimo',
   selectRect: 'Obdélníkový výběr',
   lasso: 'Laso',
   selectHint: '⇧ přidá do výběru, ⌥ z něj odebere',

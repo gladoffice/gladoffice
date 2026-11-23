@@ -129,7 +129,9 @@ describe('text pack', () => {
     expect(stroke).toBeGreaterThanOrEqual(0)
     expect(fill).toBeGreaterThan(stroke)
     expect(log[stroke]!.state).toMatchObject({ lineWidth: 8, strokeStyle: '#ffffff', lineJoin: 'round' })
-    expect(log[stroke]!.at).toEqual([30, 2])
+    // on the CSS baseline: the box's top (2) + half the leading + the ascent (9.25 for 10 px)
+    expect(log[stroke]!.at[0]).toBe(30)
+    expect(log[stroke]!.at[1]).toBeCloseTo(11.25)
     expect(log[fill]!.state.fillStyle).toBe('#ff0000')
     // the lettering, stroke and all, is put on the layer with its shadow
     const image = log.find((c) => c.op === 'image')!

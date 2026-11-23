@@ -4,6 +4,7 @@
   import BrushSize from '../tools/BrushSize.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'
+  import { optionsChanged, optionsFocusOut } from './text.svelte'
   import type { EditorState } from './state.svelte'
 
   /** the active tool's options in one row (docs/spec/image-editor.md, Options bar) */
@@ -20,7 +21,16 @@
   })
 </script>
 
-<div class="pe-options" role="toolbar" aria-label={ed.t(ed.activeDef.name)} data-pe-options>
+<!-- a text box stays open while its options change (Tools › Text) -->
+<div
+  class="pe-options"
+  role="toolbar"
+  tabindex="-1"
+  aria-label={ed.t(ed.activeDef.name)}
+  data-pe-options
+  onfocusout={(e) => optionsFocusOut(ed, e)}
+  onchange={() => optionsChanged(ed)}
+>
   {#if ed.handler?.options}
     {@const Options = ed.handler.options}
     <Options ctx={ed.ctx} handler={ed.handler} />

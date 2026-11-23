@@ -29,7 +29,6 @@ export default {
   font: 'Fonte',
   fontSize: 'Tamanho da fonte',
   bold: 'Negrito',
-  textHint: 'Digite e pressione ⌘↩ ou clique fora',
   selectRect: 'Seleção retangular',
   lasso: 'Laço',
   selectHint: '⇧ acrescenta à seleção e ⌥ subtrai',

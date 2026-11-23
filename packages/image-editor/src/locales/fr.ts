@@ -29,7 +29,6 @@ export default {
   font: 'Police',
   fontSize: 'Taille de police',
   bold: 'Gras',
-  textHint: 'Saisissez le texte, puis appuyez sur ⌘↩ ou cliquez à l’extérieur',
   selectRect: 'Sélection rectangulaire',
   lasso: 'Lasso',
   selectHint: '⇧ ajoute des éléments à la sélection, ⌥ en retire',

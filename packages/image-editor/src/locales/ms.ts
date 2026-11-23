@@ -29,7 +29,6 @@ export default {
   font: 'Fon',
   fontSize: 'Saiz fon',
   bold: 'Tebal',
-  textHint: 'Taip, kemudian tekan ⌘↩ atau klik di luar',
   selectRect: 'Pilihan segi empat tepat',
   lasso: 'Lasso',
   selectHint: '⇧ menambah pada pilihan, ⌥ mengurangkannya',

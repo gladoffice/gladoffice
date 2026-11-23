@@ -29,7 +29,6 @@ export const en = {
   font: 'Font',
   fontSize: 'Font size',
   bold: 'Bold',
-  textHint: 'Type, then press ⌘↩ or click outside',
   selectRect: 'Rectangle select',
   lasso: 'Lasso',
   selectHint: '⇧ adds to the selection, ⌥ subtracts',

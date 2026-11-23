@@ -29,7 +29,6 @@ export default {
   font: '글꼴',
   fontSize: '글꼴 크기',
   bold: '굵게',
-  textHint: '텍스트를 입력한 뒤 ⌘↩를 누르거나 바깥을 클릭하세요',
   selectRect: '사각형 선택',
   lasso: '올가미',
   selectHint: '⇧로 선택 영역에 추가, ⌥로 선택 영역에서 빼기',

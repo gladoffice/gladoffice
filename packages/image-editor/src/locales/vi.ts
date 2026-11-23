@@ -29,7 +29,6 @@ export default {
   font: 'Phông chữ',
   fontSize: 'Cỡ chữ',
   bold: 'Đậm',
-  textHint: 'Nhập văn bản, rồi nhấn ⌘↩ hoặc nhấp ra ngoài',
   selectRect: 'Chọn hình chữ nhật',
   lasso: 'Lasso',
   selectHint: '⇧ thêm vào vùng chọn, ⌥ bớt khỏi vùng chọn',

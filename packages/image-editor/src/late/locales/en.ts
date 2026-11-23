@@ -29,4 +29,12 @@ export const en = {
   searchCommands: 'Search commands',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   regions: 'Move between the top bar and the editor',
+  // the Text tool's font picker (the shared FontPicker's strings)
+  fontOnDevice: 'On this device',
+  fontGladOffice: 'GladOffice fonts',
+  fontInDocument: 'In this document',
+  fontShowAll: 'Show all fonts on this device',
+  fontUnavailable: 'Not available on this device',
+  fontSearch: 'Search {count} fonts…',
+  fontNoMatch: 'No fonts match',
 }

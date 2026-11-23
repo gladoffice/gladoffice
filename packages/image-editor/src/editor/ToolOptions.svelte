@@ -12,7 +12,7 @@
   import { formatCombo } from '../keys'
   import { lateText } from '../late/strings.svelte'
   import { AngleIcon } from '../rotate/angle-icon'
-  import { fontFamiliesFor } from '@gladoffice/ui/font-list'
+  import FontButton from '../text/FontButton.svelte'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -20,8 +20,6 @@
    * `after`: the part the options bar draws after the tool's modes (Move: after Warp)
    */
   let { ed, after = false }: { ed: EditorState; after?: boolean } = $props()
-  // the Text tool's font list loads with these options, not with the first open (Budgets)
-  const fonts = $derived(fontFamiliesFor(ed.code))
 
   /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
   const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
@@ -64,18 +62,12 @@
     {/if}
   {/if}
 {:else if ed.tool === 'text'}
-  <label
-    >{ed.t('font')}
-    <select bind:value={ed.font}>
-      {#each fonts as family (family)}<option value={family}>{family}</option>{/each}
-    </select></label
-  >
+  <FontButton value={ed.font} label={ed.t('font')} code={ed.code} onPick={(family) => (ed.font = family)} />
   <label
     >{ed.t('fontSize')}
     <input type="number" min="4" max="1000" bind:value={ed.fontSize} class="pe-number" /></label
   >
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
-  <span class="pe-hint">{ed.t('textHint')}</span>
 {:else if ed.tool === 'selectColor'}
   <label
     >{ed.t('tolerance')}

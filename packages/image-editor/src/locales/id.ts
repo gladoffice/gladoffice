@@ -29,7 +29,6 @@ export default {
   font: 'Font',
   fontSize: 'Ukuran font',
   bold: 'Tebal',
-  textHint: 'Ketik, lalu tekan ⌘↩ atau klik di luar',
   selectRect: 'Pilihan persegi panjang',
   lasso: 'Lasso',
   selectHint: '⇧ menambah area pilihan, ⌥ menguranginya',

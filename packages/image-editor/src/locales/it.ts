@@ -29,7 +29,6 @@ export default {
   font: 'Carattere',
   fontSize: 'Dimensione carattere',
   bold: 'Grassetto',
-  textHint: 'Digita, poi premi ⌘↩ o fai clic all’esterno',
   selectRect: 'Selezione rettangolare',
   lasso: 'Lazo',
   selectHint: '⇧ aggiunge alla selezione, ⌥ sottrae dalla selezione',

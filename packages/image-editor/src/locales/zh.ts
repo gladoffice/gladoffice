@@ -29,7 +29,6 @@ export default {
   font: '字体',
   fontSize: '字号',
   bold: '加粗',
-  textHint: '输入文字后，按⌘↩或在外部单击',
   selectRect: '矩形选框',
   lasso: '套索',
   selectHint: '按⇧扩大选区，按⌥从选区中减去所选部分',

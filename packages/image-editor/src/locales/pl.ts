@@ -29,7 +29,6 @@ export default {
   font: 'Czcionka',
   fontSize: 'Rozmiar czcionki',
   bold: 'Pogrubienie',
-  textHint: 'Wpisz tekst, a potem naciśnij ⌘↩ lub kliknij poza polem',
   selectRect: 'Zaznaczenie prostokątne',
   lasso: 'Lasso',
   selectHint: '⇧ dodaje do zaznaczenia, ⌥ usuwa z zaznaczenia',

@@ -36,7 +36,7 @@
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
-  import { commitText, dropText } from './editor/text.svelte'
+  import { commitText, dropText, textBlur } from './editor/text.svelte'
   import ToolRail from './editor/ToolRail.svelte'
 
   /**
@@ -382,7 +382,7 @@
                 dropText(ed)
               }
             }}
-            onblur={() => void commitText(ed)}></textarea>
+            onblur={(e) => textBlur(ed, e)}></textarea>
         {/if}
         {#if ed.dialog}
           {@const Dialog = ed.dialog.component}
@@ -602,11 +602,12 @@
     min-width: 4em;
     min-height: 1.4em;
     padding: 0;
-    border: 1px dashed var(--border-strong);
+    /* the frame is an outline, so the text starts where the drawn text will (Tools › Text) */
+    border: 0;
+    outline: 1px dashed var(--border-strong);
     background: transparent;
     line-height: 1.25;
     resize: both;
-    outline: none;
   }
   /* the card dialogs float at the canvas's top right (or centred); the frame is the shared
      one (packages/ui/src/dialog-frame.css), so this rule states the position only */

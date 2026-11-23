@@ -29,7 +29,6 @@ export default {
   font: 'フォント',
   fontSize: 'フォントサイズ',
   bold: '太字',
-  textHint: '入力後、⌘↩を押すか、外側をクリック',
   selectRect: '長方形選択',
   lasso: 'なげなわ',
   selectHint: '⇧で選択範囲に追加、⌥で選択範囲から除外',

@@ -39,6 +39,7 @@
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/cutout": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/heavy-files": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ocr": "*",

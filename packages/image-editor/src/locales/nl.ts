@@ -29,7 +29,6 @@ export default {
   font: 'Lettertype',
   fontSize: 'Tekengrootte',
   bold: 'Vet',
-  textHint: 'Typ de tekst en druk op ⌘↩ of klik erbuiten',
   selectRect: 'Rechthoekselectie',
   lasso: 'Lasso',
   selectHint: '⇧ voegt toe aan de selectie, ⌥ haalt er iets af',

@@ -29,7 +29,6 @@ export default {
   font: 'الخط',
   fontSize: 'حجم الخط',
   bold: 'غامق',
-  textHint: 'اكتب، ثم اضغط ⌘↩ أو انقر خارج مربع النص',
   selectRect: 'تحديد مستطيل',
   lasso: 'أداة اللاسو',
   selectHint: 'يضيف ⇧ إلى التحديد، ويستبعد ⌥ منه',
