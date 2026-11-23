@@ -15,7 +15,7 @@ const library = vi.hoisted(() => ({
 }))
 vi.mock('@gladoffice/music-library', () => ({
   LibraryFiles: class {
-    piece = async (id: string) => JSON.stringify({ title: id })
+    piece = async (id: string) => scoreText(id)
   },
   queryLibrary: async (_files: unknown, _lang: string, q: { query?: string }) => {
     library.queries.push(q.query)
@@ -50,6 +50,17 @@ import { createDocument } from '../../utils/factory'
 import { isBackgroundMusic } from '../../media/backgroundMusic'
 import { ui } from '../uiState.svelte'
 import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
+
+/** the smallest .gladmusic text, a score named `title` */
+function scoreText(title: string): string {
+  return JSON.stringify({
+    format: 'gladmusic',
+    schema: 1,
+    meta: { title },
+    sections: [],
+    tracks: [],
+  })
+}
 
 afterEach(() => {
   ui.dialog = null
@@ -128,7 +139,7 @@ it('the Music lane gets a clip with the trim, fades, volume and loop chosen', as
   expect(made.seconds).toBe(18)
 })
 
-it('with Loop on, the Music lane clip and the page\'s background music loop, and Apply is one undo step', async () => {
+it("with Loop on, the Music lane clip and the page's background music loop, and Apply is one undo step", async () => {
   const onclip = vi.fn()
   await openOn({ onclip, onclose: vi.fn() })
   await fireEvent.click(q('[data-music-piece="rain"] [data-music-choose]'))
