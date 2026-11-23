@@ -11,7 +11,7 @@
     },
     {
       "label": "Tipo de medio",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Creado por",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo de archivo",
-      "value": "Texto JSON, una instantánea del documento"
+      "value": "Un archivo ZIP con el documento en JSON y sus imágenes, audio y vídeo"
     },
     {
       "label": "Versión",
-      "value": "Esquema 3"
+      "value": "Esquema 4"
     },
     {
       "label": "Especificación",
@@ -42,13 +42,13 @@
       "h2": "Qué contiene",
       "list": [
         {
-          "text": "`schema` (siempre 3), `name`, `width`, `height` y `kind`."
+          "text": "`document.json`: `schema` (siempre 4), `name`, `width`, `height` y `kind`."
         },
         {
           "text": "`pages`, cada una con fondo, tamaño y elementos: texto, imágenes, formas, líneas, grupos, tablas, gráficos, vídeo y audio, inserciones y controles de formulario."
         },
         {
-          "text": "Imágenes, vídeo y audio se guardan como datos dentro del archivo, nunca como enlaces externos. Las fuentes se nombran por familia, no se incrustan."
+          "text": "Las imágenes, el vídeo y el audio se guardan en la carpeta `media` del archivo. Cada elemento se guarda una sola vez y nunca como enlace a otro sitio web. Las fuentes se identifican por el nombre de su familia y no se incrustan."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Sí. GladOffice publica el JSON Schema y una guía para herramientas de IA en [gladoffice.com/agents.md](/agents.md). Un archivo aceptado por el esquema se abre."
     },
     {
-      "q": "¿Puedo cambiar un .glad a .json?",
-      "a": "Puedes leerlo como JSON, pero GladOffice no guarda un diseño con otra extensión, porque renombrar no es convertir."
+      "q": "¿Puedo abrir un archivo .glad como ZIP?",
+      "a": "Sí. Cualquier herramienta para abrir archivos ZIP muestra `document.json` y la carpeta `media` dentro del archivo, pero GladOffice no guarda un diseño con otra extensión, porque renombrar no es convertir."
     }
   ],
   "related": [

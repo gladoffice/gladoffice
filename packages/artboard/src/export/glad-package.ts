@@ -6,7 +6,7 @@
  * model in memory keeps `data:` URLs; only the file boundary changes. Loaded when a file
  * is saved or opened, never with the editor.
  */
-import { zipSync, type ZipInputFile } from 'fflate'
+import { zipSync, type Zippable } from 'fflate'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
@@ -65,14 +65,14 @@ async function mediaName(bytes: Uint8Array<ArrayBuffer>, ext: string): Promise<s
 /** The document as a `.glad` package. */
 export async function writeGlad(doc: ArtboardDocument): Promise<Uint8Array> {
   const json = serializeDoc(doc)
-  const files: Record<string, ZipInputFile> = {
+  const files: Zippable = {
     mimetype: [new TextEncoder().encode(GLADOFFICE_MIME), { level: 0 }],
   }
   if (typeof doc.kind === 'string' && (GLAD_DOC_KINDS as readonly string[]).includes(doc.kind))
     files.kind = [new TextEncoder().encode(doc.kind), { level: 0 }]
   // each data URL once: its path, or itself when it stays inline
   const paths = new Map<string, string>()
-  const media: Record<string, ZipInputFile> = {}
+  const media: Zippable = {}
   for (const match of json.matchAll(DATA_URL_STRING)) {
     const [whole, type, base64] = match
     if (paths.has(whole)) continue

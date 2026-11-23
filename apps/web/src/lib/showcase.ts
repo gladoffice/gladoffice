@@ -12,13 +12,13 @@ export async function openMotionShowcase(key?: string): Promise<void> {
     const { motionShowcase, showcaseFile } = await import('@gladoffice/artboard/motion-showcase')
     const docs = motionShowcase().filter((d) => !key || d.key === key)
     for (const [i, { doc }] of docs.entries()) {
-      const file = showcaseFile(doc)
+      const file = await showcaseFile(doc)
       await openFile(
         {
           id: file.id,
           name: file.name,
-          bytes: new TextEncoder().encode(file.text),
-          mimeType: 'application/vnd.gladoffice+json',
+          bytes: file.bytes,
+          mimeType: 'application/vnd.gladoffice.design+zip',
           lastModified: doc.updatedAt,
         },
         { background: i > 0 },

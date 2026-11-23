@@ -62,9 +62,8 @@ display-only change during a save does not keep the design unsaved`, `an unchang
 design serializes the same bytes every time`, `a PowerPoint tab and Save As keep the
 extension of its own file`.
   - `.glad` is the one file format of every artboard document: a design, a deck, a
-    website or an app. It is a JSON snapshot of the document model
-    (`packages/artboard/src/export/gladoffice-file.ts`), media type
-    `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
+    website, an app or a video. It is a ZIP package around a JSON snapshot of the document
+    model (The .glad file, below), media type `application/vnd.gladoffice.design+zip`. The document's `kind` decides the editor it opens in:
     a deck opens in Slides, every other kind in Design (Website & App is Design on a website
     or app canvas).
   - The format began as the imported editor's `.oab`; it was renamed before any release, so
@@ -409,8 +408,11 @@ Video).
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
-  1. `mimetype`, stored (not compressed), no extra field: `application/vnd.gladoffice+json`
-     (`GLADOFFICE_MIME`, the type the file has always had), as EPUB and OpenDocument do.
+  1. `mimetype`, stored (not compressed), no extra field: `application/vnd.gladoffice.design+zip`
+     (`GLADOFFICE_MIME`), as EPUB and OpenDocument do. It is also the file's media type
+     everywhere (the shell's type map, the web app manifest's file handler, the desktop
+     file association, the CLI and MCP tools; owner direction, 2026-11-23): a ZIP does not
+     claim `+json`, so the plain-JSON type `application/vnd.gladoffice+json` is gone.
      This entry decides that the bytes are a design: `sniffMagic` names it `glad`, never a
      DOCX, PPTX or XLSX (which have `[Content_Types].xml` and no such entry).
   2. `kind`, stored, only when the document names its kind (`deck`, `design`, `site`,
@@ -446,6 +448,17 @@ Video).
   first, and the checks reset a malformed one to the same value, so there is one source
   for both. Optional fields keep their own rule (absent means unset). Position and size,
   ids and the document's own fields are always written.
+- **Forward safety** (owner direction, 2026-11-23). Later versions will add fields (an
+  animated presentation's slide timelines, pause points, segment notes); a version that
+  reads only some of a file must never open it and drop the rest on the next save. So
+  `document.json` always carries `schema`, a later format that adds meaning raises it,
+  and a reader that meets a schema newer than its own refuses the whole file with
+  "This design was made with a newer GladOffice (file schema N; this version reads 4).
+  Update GladOffice to open it." (the open error, the CLI's and the MCP tools' error).
+  It is not opened read-only: a refusal is simpler and loses nothing. An older schema
+  is "Not a valid .glad design file: schema is not 4". A field this version does not
+  know in a schema 4 file is dropped, as before: a new field always comes with a new
+  schema.
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
@@ -459,7 +472,8 @@ Video).
   and the files tools write for them (`gladoffice design create|write`, the MCP `design_*`
   tools, exports and conversions), are packages.
 - **Acceptance** (`packages/artboard/src/export/glad-package.test.ts`,
-  `glad-defaults.test.ts`, `packages/platform/tests/magic.test.ts`):
+  `glad-defaults.test.ts`, `packages/templates/src/glad-package.integration.test.ts`,
+  `packages/platform/tests/zip-head.test.ts`):
   - `a .glad is a zip whose first entry is the stored mimetype`
   - `pictures move to media once per hash and come back as the same data URLs`
   - `compressed media are stored, others deflated`
@@ -468,6 +482,7 @@ Video).
   - `read(write(doc)) equals doc for every element type`
   - `read(write(doc)) equals doc for templates of every kind`
   - `refuses a plain JSON file, a zip without the mimetype and schema 3`
+  - `a file made with a newer GladOffice is refused, never opened with fields dropped`
   - `sniffMagic names a .glad and reads its kind without unzipping`
 
 ### Rich text (phase 8a)
@@ -490,8 +505,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Reading files:** runs arrived with schema 2; `.glad` files are schema 3 only
-  (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
+- **Reading files:** runs arrived with schema 2; `.glad` files are schema 4 only
+  (`serializeDoc` writes `document.json`, `parseGladOfficeFile` reads nothing else: The
+  .glad file, above).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
   font family, weight and width (a display face for the digits, a bolder word) and a
@@ -499,7 +515,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
   reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
   except a link on words the translation carries unchanged;
-  `docFromTemplate` makes a schema 3 document. The template validator accepts templates
+  `docFromTemplate` makes a schema 4 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
 - **Editing:**

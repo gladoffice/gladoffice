@@ -11,7 +11,7 @@
     },
     {
       "label": "Typ média",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Autor",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Druh souboru",
-      "value": "Text JSON, snímek stavu dokumentu"
+      "value": "Archiv ZIP s dokumentem ve formátu JSON a jeho obrázky, zvukem a videem"
     },
     {
       "label": "Verze",
-      "value": "Schéma 3"
+      "value": "Schéma 4"
     },
     {
       "label": "Specifikace",
@@ -42,13 +42,13 @@
       "h2": "Co je uvnitř",
       "list": [
         {
-          "text": "`schema` (vždy 3), `name`, `width`, `height` a `kind`."
+          "text": "`document.json`: `schema` (vždy 4), `name`, `width`, `height` a `kind`."
         },
         {
           "text": "`pages`, každá s pozadím, rozměry a prvky: textem, obrázky, tvary, čarami, skupinami, tabulkami, grafy, videem a audiem, vloženým obsahem a ovládacími prvky formulářů."
         },
         {
-          "text": "Obrázky, video a audio se ukládají do souboru jako data, nikdy jako odkazy na jiný web. Písma jsou uvedena názvem rodiny, nikoli vložena."
+          "text": "Obrázky, video a audio se ukládají do složky `media` uvnitř souboru, každá položka jen jednou. Nikdy se neukládají jako odkazy na jiný web. Písma jsou uvedena názvem rodiny a do souboru se nevkládají."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Ano. GladOffice zveřejňuje schéma JSON a průvodce pro nástroje AI na [gladoffice.com/agents.md](/agents.md). Soubor, který schéma přijme, se otevře."
     },
     {
-      "q": "Mohu soubor .glad přejmenovat na .json?",
-      "a": "Můžete ho číst jako JSON, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
+      "q": "Mohu soubor .glad otevřít jako archiv ZIP?",
+      "a": "Ano. Každý nástroj pro práci s archivy ZIP zobrazí uvnitř archivu soubor `document.json` i složku `media`, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
     }
   ],
   "related": [

@@ -11,7 +11,7 @@
     },
     {
       "label": "Tipo di media",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Creato da",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo di file",
-      "value": "Testo JSON, un'istantanea del documento"
+      "value": "Pacchetto ZIP che contiene il documento in formato JSON insieme alle sue immagini e ai suoi file audio e video"
     },
     {
       "label": "Versione",
-      "value": "Schema 3"
+      "value": "Schema 4"
     },
     {
       "label": "Specifica",
@@ -42,13 +42,13 @@
       "h2": "Cosa contiene",
       "list": [
         {
-          "text": "`schema` (sempre 3), `name`, `width`, `height` e `kind`."
+          "text": "`document.json`: `schema` (sempre 4), `name`, `width`, `height` e `kind`."
         },
         {
           "text": "`pages`, ciascuna con sfondo, dimensioni ed elementi: testo, immagini, forme, linee, gruppi, tabelle, grafici, video e audio, contenuti incorporati e controlli modulo."
         },
         {
-          "text": "Immagini, video e audio sono memorizzati nel file come dati, mai come link a un altro sito. I caratteri sono indicati per famiglia, non incorporati."
+          "text": "Immagini, video e audio sono memorizzati nella cartella `media` del file, in una sola copia per elemento e mai come link a un altro sito. I caratteri sono indicati per famiglia, non incorporati."
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "Sì. GladOffice pubblica il JSON Schema e una guida per strumenti AI su [gladoffice.com/agents.md](/agents.md). Un file accettato dallo schema si apre."
     },
     {
-      "q": "Posso rinominare un .glad in .json?",
-      "a": "Puoi leggerlo come JSON, ma GladOffice non salva un progetto grafico con un'altra estensione, perché rinominare non equivale a convertire."
+      "q": "Posso aprire un file .glad come ZIP?",
+      "a": "Sì. Qualsiasi programma per file ZIP mostra `document.json` e la cartella `media` al suo interno, ma GladOffice non salva un progetto grafico con un'altra estensione, perché rinominare non equivale a convertire."
     }
   ],
   "related": [

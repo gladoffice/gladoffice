@@ -16,7 +16,7 @@
   } from '../../export/dialog-exports'
   import { GLADOFFICE_MIME, htmlOutputFor, playsAsVideo } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
-  import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
+  import { safeFileName } from '../../export/gladoffice-file'
   import { copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
@@ -439,7 +439,9 @@
         }
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
-        saved = await save(new Blob([serializeDoc(doc)], { type: GLADOFFICE_MIME }), `${name}.glad`)
+        const { writeGlad } = await import('../../export/glad-package')
+        const bytes = await writeGlad(doc)
+        saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,

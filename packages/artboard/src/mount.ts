@@ -17,7 +17,7 @@ import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { annotate } from './annotate/state.svelte'
-import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
+import { safeFileName } from './export/gladoffice-file'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { locale, setLang, t } from './i18n'
@@ -381,7 +381,8 @@ async function openDesign(
   context: ArtboardEditorContext,
 ): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
   if (context.file) {
-    const doc = parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
+    const { readGlad } = await import('./export/glad-package')
+    const doc = await readGlad(context.file.bytes)
     // a file saved before decoration kinds existed gets the sure ones
     fillDeco(doc)
     return { doc }
@@ -458,11 +459,11 @@ export async function mountEditor(
       ? (library, options) => context.openLibrary?.(library, options)
       : undefined,
     onCreateDocument: context.openNew
-      ? (copy) =>
+      ? async (copy) =>
           context.openNew?.({
             id: crypto.randomUUID(),
             name: gladofficeFileName(copy.name),
-            bytes: new TextEncoder().encode(serializeDoc(copy)),
+            bytes: await (await import('./export/glad-package')).writeGlad(copy),
             mimeType: GLADOFFICE_MIME,
             lastModified: Date.now(),
           })
@@ -614,7 +615,8 @@ export async function mountEditor(
         const name = options?.format ? `${stem}.${options.format}` : fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
-      const bytes = new TextEncoder().encode(serializeDoc(editor.documentNow))
+      const { writeGlad } = await import('./export/glad-package')
+      const bytes = await writeGlad(editor.documentNow)
       settle(captured, background)
       return {
         id: fileId,
@@ -765,7 +767,8 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        blob = new Blob([serializeDoc(doc)], { type: GLADOFFICE_MIME })
+        const { writeGlad } = await import('./export/glad-package')
+        blob = new Blob([(await writeGlad(doc)) as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
         blob = await (
           await import('./export/handouts')
