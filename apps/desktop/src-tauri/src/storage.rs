@@ -118,10 +118,14 @@ mod run {
         Ok(())
     }
 
-    /// Clear all data: the keychain's AI entry, the update setting, the granted paths and
-    /// every bit of the webview's data. The page clears its own storage and reloads.
+    /// Clear all data: the local agent settings (every agent stopped), the keychain's AI
+    /// entry, the update setting, the granted paths and every bit of the webview's data.
+    /// The page clears its own storage and reloads.
     pub fn clear_app_data<R: Runtime>(webview: &Webview<R>) -> Result<(), String> {
         let app = webview.app_handle();
+        if let Some(agents) = app.try_state::<std::sync::Arc<crate::agents::Agents>>() {
+            agents.reset()?;
+        }
         #[cfg(not(target_os = "android"))]
         if let Some(keychain) = app.try_state::<crate::Keychain>() {
             for name in crate::keychain::ENTRIES {

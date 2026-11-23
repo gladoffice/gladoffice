@@ -178,7 +178,8 @@ comparison table:
   service worker (`clear_web_cache`: WebKitGTK's website data manager, WebView2's
   profile; the size is the cache folder, `WebKitCache` or `EBWebView/Default/Cache`);
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
-  app deletes the keychain's AI entry, the update setting and any downloaded installer,
+  app turns local agents off and stops them (their settings back to the defaults,
+  docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
   the granted paths and every bit of the webview's data (`clear_app_data`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
