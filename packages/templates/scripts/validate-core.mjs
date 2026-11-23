@@ -268,7 +268,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
   errors.push(...soundProblems(t, cat))
-  // every camera starts level (docs/spec/motion/checker.md, Cameras start level)
+  // cameras and scenery stay level (docs/spec/motion/checker.md, Scenery stays level)
   if (!FIGURE_PENDING.has(t.id)) errors.push(...cameraProblems(t))
   // a video template's film look (docs/spec/motion/film-post.md, 11.1)
   if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))

@@ -6,6 +6,4 @@
 export const FIGURE_PENDING = new Set([
   'video-how-your-immune-system-fights-a-cold-g35367', // back at Dot for a second fix round
   'story-match-day-saturday-3pm-g35327', // back at Dot for a second fix round
-  // imported; figure-check --write cannot reorder figure s5c0 (28 px left out of order)
-  'video-sam-turns-50-g35304',
 ])
