@@ -11,7 +11,6 @@ import {
   Circle,
   CircleDashed,
   Crop,
-  Cross,
   Droplet,
   Droplets,
   Eraser,
@@ -26,8 +25,6 @@ import {
   PenTool,
   Pipette,
   Slash,
-  Sparkle,
-  Sparkles,
   Square,
   SquareDashed,
   SquareRoundCorner,
@@ -43,6 +40,7 @@ import {
   type IconNode,
 } from '../vendor/lucide/icons'
 import type { ToolFactory } from './context'
+import { ContentFillIcon, PatchIcon, SpotHealIcon } from './heal-icons'
 
 /** the rail's groups, in order, with the letter that chooses each */
 export const GROUPS = [
@@ -81,10 +79,10 @@ const CATALOGUE = {
   selectColor: { group: 'select', icon: Wand },
   crop: { group: 'crop', icon: Crop },
   picker: { group: 'eyedropper', icon: Pipette },
-  spotHeal: { group: 'healing', icon: Sparkle },
-  heal: { group: 'healing', icon: Cross },
-  patch: { group: 'healing', icon: Bandage },
-  contentAwareFill: { group: 'healing', icon: Sparkles },
+  spotHeal: { group: 'healing', icon: SpotHealIcon },
+  heal: { group: 'healing', icon: Bandage },
+  patch: { group: 'healing', icon: PatchIcon },
+  contentAwareFill: { group: 'healing', icon: ContentFillIcon },
   brush: { group: 'brush', icon: Brush },
   stamp: { group: 'stamp', icon: Stamp },
   eraser: { group: 'eraser', icon: Eraser },

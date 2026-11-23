@@ -81,10 +81,6 @@ export const Crop: IconNode = [
   ['path', { d: 'M18 22V8a2 2 0 0 0-2-2H2' }],
 ]
 
-export const Cross: IconNode = [
-  ['path', { d: 'M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z' }],
-]
-
 export const Droplet: IconNode = [
   ['path', { d: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z' }],
 ]
@@ -292,10 +288,6 @@ export const RotateCw: IconNode = [
 
 export const Slash: IconNode = [
   ['path', { d: 'M22 2 2 22' }],
-]
-
-export const Sparkle: IconNode = [
-  ['path', { d: 'M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z' }],
 ]
 
 export const Sparkles: IconNode = [
