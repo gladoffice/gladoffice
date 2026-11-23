@@ -1258,6 +1258,10 @@ document opened from an asset (section 11):
     it is wide, their middles a little above the lowest edge (variant A of three the owner's
     review page compared, 2026-11-22: a soft contact without a visible edge; one flat ellipse
     showed a band, three faint layers disappeared on light floors).
+  - A figure whose feet are off the page as it rests (a crowd cut off at the bottom) gets
+    nothing: there is nothing to ground, and the validator refuses an element entirely off
+    the page. The shadows' colours join the template's palette (`node
+    tools/complete-palettes.mjs`).
   - Its colour is the surface under the feet darkened (the colour × 0.45): the topmost
     shape or library figure painted before the figure at the middle of its lowest edge, else
     the page's background. Document content, never a chrome token.

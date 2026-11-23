@@ -257,6 +257,7 @@ export function addContacts(
 ): Contact[] {
   const out: Contact[] = []
   const PW = n(t.width) || 1920
+  const PH = n(t.height) || 1080
   for (const [pi, page] of (t.pages ?? []).entries()) {
     const ids = new Set(placed(page.elements).map((p) => p.el.id))
     const figures = placed(page.elements).filter(
@@ -288,6 +289,11 @@ export function addContacts(
       }
       const shadows = shadowFor(fig, colour, variant)
       if (!shadows) continue
+      // feet below or beside the page as it rests (a crowd cut off at the bottom): nothing to
+      // ground, and the validator refuses an element entirely off the page
+      const s0 = shadows[0]!
+      const [sx, sy] = [now.ox + n(s0.x), now.oy + n(s0.y)]
+      if (sx > PW || sy > PH || sx + n(s0.width) < 0 || sy + n(s0.height) < 0) continue
       now.siblings.splice(now.index, 0, ...shadows)
       contact.added.push(...shadows.map((s) => s.id))
       // nothing under the feet but the page: a floor line across the scene at the feet, in
