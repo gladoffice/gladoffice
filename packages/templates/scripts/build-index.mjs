@@ -26,6 +26,7 @@ import { readUses, writeUseLabels } from './use-names.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { buildLibrary, writeLibraryIndex } from './build-library.mjs'
+import { writeLibraryUsage } from '../../../tools/library-usage.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -263,7 +264,10 @@ for (const { t } of sources) {
 // the picture library's records and its browser index (IMAGES.md §12), first: the lexicon
 // files keep the concepts its keywords name
 await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
-console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
+console.log(`✓ picture index: ${writeLibraryIndex(undefined, templates).length} files`)
+// the SVG assets' and the sounds' browse order counts (docs/spec/libraries.md, 8)
+const used = writeLibraryUsage(templates, join(here, '..', '..', '..'))
+console.log(`✓ library usage: ${used.svg} SVG assets, ${used.sounds} sounds in templates`)
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
 writeLookLabels(join(here, '..'))
 writeUseLabels(join(here, '..'))

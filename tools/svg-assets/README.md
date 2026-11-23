@@ -4,7 +4,7 @@
 
 The SVG asset library's tools (spec: `docs/spec/svg-asset-library.md`): `check.mjs` (the checker,
 section 9), `import.mjs` (the import into `apps/svg/library/`, section 14), `usage.mjs` (where an
-asset is used), `pixel/` (pixel assets, section 15, its own README). The rules live in `lib/`;
+asset is used; `assetUses`, the browse order's counts, docs/spec/libraries.md, 8), `pixel/` (pixel assets, section 15, its own README). The rules live in `lib/`;
 `lib/styles.mjs` lists the four set styles (section 4, Set styles). Tests: `node --test
 tools/svg-assets/tests/*.test.mjs`.
 

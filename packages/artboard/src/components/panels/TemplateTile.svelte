@@ -214,17 +214,17 @@
     gap: 0.25rem;
   }
 
+  /* a plain scrim, no backdrop blur: ~60 blurred badges doubled every frame while the
+     thumbnails drew (docs/spec/editors/design-editing.md, Canvas performance) */
   .badge {
     border-radius: calc(infinity * 1px);
-    background-color: color-mix(in oklab, var(--color-scrim) 65%, transparent);
+    background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
     padding-inline: 0.375rem;
     padding-block: 0.125rem;
     font-size: 9px;
     line-height: 1;
     font-weight: 600;
     color: var(--color-on-scrim);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
   }
 
   .name {

@@ -1355,6 +1355,26 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     by the template service worker on use. Acceptance (`apps/web/tests/template-site.test.ts`):
     `writes category catalogues, search data and the picture index in either build mode`.
     Home reads no category catalogue or search data until the user browses or searches.
+  - **Summary format.** `src/index.json` and `src/shelf.json` are bundled into the main
+    site, so they are stored in columns, not as one object per template (2026-11-23: with
+    12,101 templates the two were 248.5 KiB Brotli against their 250 KiB budget; columns
+    bring them to about 196 KiB with the same data). Each file is one JSON object, field
+    name → column: either an array with one value per row (`null` where the row has none),
+    or, for a field whose values repeat, `{ "v": [distinct values], "i": [one index into v
+    per row] }`. The summary's rows are the catalogue's templates in its order (newest
+    first); `category`, `tr` and `occasions` are tables, `id` and `importance` arrays. The
+    shelf's rows are Home's cards in summary order; instead of a card's id, category and
+    translations, which the summary holds, its `at` column gives its summary position as the
+    step from the previous card's (the first card's step from 0); `width`, `height`,
+    `author` and `lang` are tables, its names per interface language columns named
+    `i18n.<lang>`. Decoding (`decodeSummary`, `decodeShelf` in
+    `packages/templates/scripts/summary-core.mjs`, `@gladoffice/templates/summary-core`)
+    gives the same objects as before, a `null` left out, the shelf's cards by id; every
+    reader goes through it (the shell, the CLI, the style site, `tools/check-web-build.mjs`,
+    tests and E2E specs). Acceptance (`packages/templates/src/summary-core.test.ts`): `the
+    summary decodes to the catalogue's entries in its order`, `repeated summary values are
+    stored once`, `the shelf decodes to its cards by id, with id, category and translations
+    from the summary`, `a shelf card outside the summary is an error`.
     A category gallery or editor panel loads only its scope; choosing All explicitly
     loads all categories in that scope. Search resources load only for a nonempty query,
     never on focus. Cross-category search reads each category to preserve tag, body and

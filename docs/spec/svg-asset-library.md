@@ -1239,6 +1239,12 @@ shape difference` (`packages/templates/src/figure-check.test.ts`).
     2026-11-23: in `video-club-awards-night-g35324` the soccer player's sock and boot kicked
     while the bare shin and the sock's white band under it stayed, so the leg looked
     misplaced and the two socks different; the generator keyed only one group per bone);
+  - `clipped`: a hand more than 3 % of the figure's height past the sides or top of its
+    layer's `inset` clip (owner, 2026-11-23: in `video-happy-thanksgiving-dinner-g35360`
+    the near-arm layers, cut at the table top by an inset, also ended at the figure's narrow
+    box, so the child's arm reaching for the bowl vanished and the darker far arm showed in
+    its place, an elbow that looked colour-inverted; such a cut is a `polygon` open to the
+    sides and top, -100 % to 200 %, its bottom on the table top);
   - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
     The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
     judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
@@ -1257,7 +1263,8 @@ forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes th
 bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
 or cup is kept upright as the hand turns, and a phone turns with it`, `a bone drawn in
 two groups that move apart is split, and joining them mends it`, `a forearm pulled off a
-swinging upper arm is joined again along the swing`
+swinging upper arm is joined again along the swing`, `a hand reaching past the sides of
+its layer's inset clip is clipped; a polygon clip open to the sides is not`
     (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
@@ -1458,7 +1465,10 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   offered) and **Category** (All categories and the eight categories, Tiles
   included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
-  else changes: choosing an asset fetches it and the host places it as today (an asset in
+  else changes: without a search the grid lists the assets in the browse order
+  (libraries.md, 8: the category rail, the templates that use each, rigged characters,
+  the newest batch; `browse`, set by `loadSvgAssets` from `apps/svg/library-usage.json`),
+  with a search in its own order. Choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
@@ -1481,11 +1491,12 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
 [path] }`. It only reads; a template made before provenance existed carries no
   `assetId` and is not listed.
+  `assetUses(templates)` counts, for every asset, the templates that use it (each once); the
+  template build writes the counts into `apps/svg/library-usage.json` (libraries.md, 8).
 - **Videos after a redraw** (owner, 2026-11-18; tools 2026-11-22). A redraw replaces an
   asset's text in its bundle, so a video template made before it still holds the earlier
-  drawing. `node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs
-
-<dir>] [--library <dir>]` lists them: every element whose `assetPack` draws its `assetId`
+  drawing. `node tools/svg-assets/usage.mjs --stale [--json] [--templates <dir>] [--packs <dir>]
+[--library <dir>]` lists them: every element whose `assetPack` draws its `assetId`
   otherwise than the library does now, one line each (template id, asset id, recorded pack,
   elements), compared without the file's `<metadata>` (a new name, tag or pose changes no
   frame). The recorded pack is read from the packs cache's extracted copy (`--packs`,
@@ -1507,8 +1518,8 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   element the repository added (a contact shadow, a floor line) or removed stays so, and the
   order is next's where the regeneration reordered the items (an added one after the element
   it follows) and the repository's otherwise (both reordered: next's, reported). Other arrays
-  of different lengths, a redrawn figure's pieces among them, are one value. With `--write` only the changed values are rewritten in
-  the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
+  of different lengths, a redrawn figure's pieces among them, are one value. With `--write`
+  only the changed values are rewritten in the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
   redraw no longer fits the film (another view, a part missing) stays on its recorded pack
   and is logged for a new drawing; its elements keep their `assetPack`.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,

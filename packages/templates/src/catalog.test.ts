@@ -13,10 +13,14 @@ import {
   readNames,
   splitLexicon,
 } from '../scripts/catalog-files.mjs'
+import { decodeShelf, decodeSummary } from '../scripts/summary-core.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const brotli = promisify(brotliCompress)
 const json = (file: string) => JSON.parse(read(file).toString())
+/** the catalogue summary's entries and Home's shelf cards, decoded from their columns */
+const summaryEntries = () => decodeSummary(json('./index.json'))
+const shelfCards = () => decodeShelf(json('./shelf.json'), summaryEntries())
 
 describe('category catalogue', () => {
   it('the catalogue build writes the style and picture counts Home names', () => {
@@ -28,7 +32,7 @@ describe('category catalogue', () => {
   })
 
   it('category files cover every template without duplicate metadata', () => {
-    const summary = json('./index.json') as { id: string; category: string }[]
+    const summary = summaryEntries()
     const ids: string[] = []
     for (const category of new Set(summary.map((m) => m.category))) {
       const metas = json(`./catalog/${category}.json`) as { id: string; category: string }[]
@@ -73,7 +77,7 @@ describe('category catalogue', () => {
   // docs/spec/template-semantics.md, Importance and the library's order
   it('the catalogue carries importance and occasions into the summary', () => {
     type Entry = { id: string; category: string; occasions?: string[]; importance?: number }
-    const summary = json('./index.json') as Entry[]
+    const summary = summaryEntries()
     const metas = new Map<string, Entry>()
     for (const category of new Set(summary.map((m) => m.category)))
       for (const m of json(`./catalog/${category}.json`) as Entry[]) metas.set(m.id, m)
@@ -111,12 +115,10 @@ describe('category catalogue', () => {
           ? -1
           : 1,
     )
-    const summary = (json('./index.json') as { id: string }[]).map((m) => m.id)
+    const summary = summaryEntries().map((m) => m.id)
     expect(summary).toEqual(expected)
     // each category file keeps the same order
-    for (const category of new Set(
-      (json('./index.json') as { category: string }[]).map((m) => m.category),
-    )) {
+    for (const category of new Set(summaryEntries().map((m) => m.category))) {
       const ids = (json(`./catalog/${category}.json`) as { id: string }[]).map((m) => m.id)
       const rank = new Map(summary.map((id, i) => [id, i]))
       expect(ids, category).toEqual([...ids].sort((a, b) => rank.get(a)! - rank.get(b)!))
@@ -132,12 +134,12 @@ describe('category catalogue', () => {
 
   it("Home's pools pick by file name, not by creation time", () => {
     // the rotation test below compares the pools with the catalogue in file-name order
-    const ids = (json('./shelf.json') as { id: string }[]).map((m) => m.id)
+    const ids = shelfCards().map((m) => m.id)
     expect(ids).toEqual([...ids].sort())
   })
 
   it("search data does not repeat a template's own tags", () => {
-    const summary = json('./index.json') as { id: string; category: string }[]
+    const summary = summaryEntries()
     for (const category of new Set(summary.map((m) => m.category))) {
       const metas = json(`./catalog/${category}.json`) as { id: string; tags: string[] }[]
       const extras = json(`./search/${category}.json`).extras as Record<string, { t?: string[] }>
@@ -243,7 +245,7 @@ it(
   { timeout: 120_000 },
   async () => {
     const { pickOnePerCategory } = await import('../../artboard/src/gallery/shelves')
-    const candidates = json('./shelf.json') as Meta[]
+    const candidates = shelfCards() as Meta[]
     const all = fullCatalogue()
     const curated = Object.values(json('./featured.json') as Record<string, string[]>).flat()
     const shown = (list: Meta[], locale: string, date: Date) =>
@@ -282,7 +284,7 @@ it('catalogue rebuilds read back the names files, so the shelf keeps its names',
 })
 
 it('Home shelf candidates carry only what a card needs', () => {
-  const candidates = json('./shelf.json') as Meta[]
+  const candidates = shelfCards() as Meta[]
   const allowed = [
     'id',
     'name',

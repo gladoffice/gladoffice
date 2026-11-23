@@ -956,6 +956,12 @@ across categories`, which checks that an All search fetches each category's own 
   the 26 shards were 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
   KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `loads the
 shards of the query's writing system`.
+- The summary and Home shelf candidates are stored in columns since 2026-11-23
+  (architecture.md, Templates › Summary format): with 12,101 templates and every one
+  scored for importance, `index.json` went from 173.1 to 149.1 KiB Brotli and
+  `shelf.json` from 75.4 to 46.5 KiB, 248.5 KiB → 195.5 KiB together, with the same data,
+  against the unchanged 250 KiB. Template ids are most of what is left (about 130 KiB:
+  some 11 bytes each).
 - Stylepick picker (stylepick.md §7.1, editors/design-styles.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for

@@ -5,6 +5,7 @@ import { brotliCompressSync, constants } from 'node:zlib'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, SHELF_VIDEO, shelfPool } from './shelf-core.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
+import { decodeSummary, encodeShelf, encodeSummary } from './summary-core.mjs'
 import { readStyleWords } from './style-names.mjs'
 
 /**
@@ -76,7 +77,10 @@ export function splitLexicon(lexicon) {
  */
 export function readCatalog(root) {
   const order = new Map(
-    JSON.parse(readFileSync(join(root, 'src/index.json'), 'utf8')).map((m, i) => [m.id, i]),
+    decodeSummary(JSON.parse(readFileSync(join(root, 'src/index.json'), 'utf8'))).map((m, i) => [
+      m.id,
+      i,
+    ]),
   )
   return (
     readdirSync(join(root, 'src/catalog'))
@@ -84,12 +88,9 @@ export function readCatalog(root) {
       .filter((file) => /^[a-z-]+\.json$/.test(file))
       .sort()
       .flatMap((file) => JSON.parse(readFileSync(join(root, 'src/catalog', file), 'utf8')))
-      .sort((a, b) => order.get(a.id) - order.get(b.id))
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
   )
 }
-
-/** Home's pools and `shelf.json` go by file name, not by creation time (shelf-core.mjs). */
-const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
 /**
  * The names files `writeCatalog` wrote, read back: language → template id → name, for
@@ -118,18 +119,9 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   const write = (file, value) => writeFileSync(join(root, 'src', file), JSON.stringify(value))
   mkdirSync(join(root, 'src/catalog'), { recursive: true })
   mkdirSync(join(root, 'src/search'), { recursive: true })
-  write(
-    'index.json',
-    // what the browser orders by without a category file (template-semantics.md,
-    // Importance and the library's order)
-    metas.map(({ id, category, tr, occasions, importance }) => ({
-      id,
-      category,
-      ...(tr ? { tr } : {}),
-      ...(occasions ? { occasions } : {}),
-      ...(importance !== undefined ? { importance } : {}),
-    })),
-  )
+  // what the browser orders by without a category file (template-semantics.md,
+  // Importance and the library's order), in columns (architecture.md, Summary format)
+  write('index.json', encodeSummary(metas))
   /** template id → the interface languages whose Home pool holds it */
   const shelf = new Map()
   const curated = Object.values(
@@ -200,10 +192,10 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   writeFileSync(join(root, 'src/lexicon-shards.json'), `${JSON.stringify(counts, null, 2)}\n`)
   write(
     'shelf.json',
-    metas
-      .filter((m) => shelf.has(m.id))
-      .sort(byId)
-      .map((m) => shelfCard(m, shelf.get(m.id), names)),
+    encodeShelf(
+      metas.filter((m) => shelf.has(m.id)).map((m) => shelfCard(m, shelf.get(m.id), names)),
+      metas,
+    ),
   )
 }
 

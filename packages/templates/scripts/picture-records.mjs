@@ -29,6 +29,7 @@ export const INDEX_FLAGS = Object.freeze({
   cutout: 2,
   thumb: 4,
   notSuggested: 8,
+  typical: 16,
 })
 
 /** What a picture is (`kind`), in the browser index's order. */
@@ -137,12 +138,7 @@ export function derivedFields(name, asset, use, sources = {}) {
   const tags = typical ? (asset.tags ?? []) : []
   const concepts = sources.concepts
   const keywords = concepts
-    ? [
-        ...new Set([
-          ...[sentence, ...tags].flatMap((text) => keywordsOf(text, concepts)),
-          ...tags,
-        ]),
-      ]
+    ? [...new Set([...[sentence, ...tags].flatMap((text) => keywordsOf(text, concepts)), ...tags])]
     : []
   if (keywords.length) out.keywords = keywords
   return out
@@ -406,9 +402,12 @@ export function checkLibrary(manifest, library, uses, options) {
  * shards of the pictures that are not suggested (`extra`), the text sides, the subjects with
  * their similar subjects (`similar`, positions in `subjects`), the kinds, the colour names and
  * the keywords. Each shard file is a list of rows
- * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords]` (styles,
- * text side, subject (-1 for none), kind and keywords as positions in the index's lists,
- * flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`). A suggested
+ * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
+ * (styles, text side, subject (-1 for none), kind and keywords as positions in the index's
+ * lists, flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
+ * browse order (docs/spec/libraries.md, 8) how many templates use the picture (`uses`, by
+ * name) and its import day as a position in `days`, the manifest's `createdAt` dates newest
+ * first, -1 for none; `typical` from the manifest's `origin`). A suggested
  * picture is in the shard of each group its styles are in, one without a catalogue style in
  * `other`; the pictures that are not suggested are only in `extra-1`, `extra-2`…, in name
  * order. Beside each shard file, `<file>.text.json` lists its rows' subject sentences ('' for
@@ -417,10 +416,15 @@ export function checkLibrary(manifest, library, uses, options) {
  * @param {Record<string, any>} pictures `assets/library.json`'s pictures
  * @param {{ id: string, group: string }[]} styles the catalogue styles (`styles/styles.json`, byeskills ones)
  * @param {(subject: string) => string[]} [similarSubjects]
- * @param {{ size?: (text: string) => number, budget?: number }} [options]
+ * @param {{ size?: (text: string) => number, budget?: number, uses?: Map<string, number>, manifest?: Record<string, { createdAt?: string, origin?: string }> }} [options]
  * @returns {Record<string, unknown>} file name → content
  */
 export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
+  const assets = options.manifest ?? {}
+  const days = [
+    ...new Set(Object.keys(pictures).flatMap((name) => assets[name]?.createdAt ?? [])),
+  ].sort((a, b) => byCodePoint(b, a))
+  const dayAt = new Map(days.map((day, i) => [day, i]))
   const ids = styles.map((s) => s.id)
   const position = new Map(ids.map((id, i) => [id, i]))
   const shards = [...new Set(styles.map((s) => s.group))].sort(byCodePoint)
@@ -444,7 +448,8 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       (record.flags?.includes('crop-square-tight') ? INDEX_FLAGS.cropSquareTight : 0) |
       (record.cutout ? INDEX_FLAGS.cutout : 0) |
       (record.thumb ? INDEX_FLAGS.thumb : 0) |
-      (suggested ? 0 : INDEX_FLAGS.notSuggested)
+      (suggested ? 0 : INDEX_FLAGS.notSuggested) |
+      (assets[name]?.origin === 'typical' ? INDEX_FLAGS.typical : 0)
     const colours = (record.colours ?? colourNames(record.palette)).reduce(
       (bits, colour) => bits | (1 << COLOUR_NAMES.indexOf(colour)),
       0,
@@ -459,6 +464,8 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       PICTURE_KINDS.indexOf(record.kind ?? 'picture'),
       colours,
       (record.keywords ?? []).map((k) => keywordAt.get(k)),
+      options.uses?.get(name) ?? 0,
+      dayAt.get(assets[name]?.createdAt ?? '') ?? -1,
     ]
     const entry = { row, text: record.subjectSentence ?? '' }
     if (!suggested) {
@@ -504,6 +511,7 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       kinds: PICTURE_KINDS,
       colours: COLOUR_NAMES,
       keywords,
+      days,
     },
     ...files,
   }

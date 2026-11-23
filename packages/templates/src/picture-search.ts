@@ -37,11 +37,17 @@ export interface LibraryEntry extends PictureEntry {
   keywords: string[]
   /** the Suggested lists and restyles may offer it (not `library: false`) */
   suggested: boolean
+  /** how many templates use it (the browse order, docs/spec/libraries.md, 8) */
+  uses: number
+  /** its import day: a position in the index's `days`, newest first; -1 for none */
+  day: number
+  /** a typical picture (`origin: "typical"`) */
+  typical: boolean
 }
 
 /** A row of an index shard as the entry it stands for (IMAGES.md §12, Browser index). */
 export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
-  const [name, styles, aspect, side, flags, subject, kind, colours, keywords] = row
+  const [name, styles, aspect, side, flags, subject, kind, colours, keywords, uses, day] = row
   const entry: LibraryEntry = {
     name,
     styles: styles.map((i) => index.styles[i]!),
@@ -54,9 +60,37 @@ export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
     colours: (index.colours ?? []).filter((_, bit) => (colours ?? 0) & (1 << bit)),
     keywords: (keywords ?? []).map((i) => index.keywords[i]!),
     suggested: !(flags & INDEX_FLAGS.notSuggested),
+    uses: uses ?? 0,
+    day: day ?? -1,
+    typical: !!(flags & INDEX_FLAGS.typical),
   }
   if (subject >= 0) entry.subject = index.subjects[subject]
   return entry
+}
+
+/**
+ * `list` in the browse order (docs/spec/libraries.md, 8): the subject groups in `rail`'s order
+ * (a picture of no listed group after them), then the most used, a typical picture first, the
+ * newest import day first, and the name; the style samples after the other pictures.
+ */
+export function browseOrder<
+  T extends Pick<LibraryEntry, 'name' | 'subject' | 'uses' | 'day' | 'typical'>,
+>(list: readonly T[], rail: readonly string[]): T[] {
+  const group = (entry: T) => {
+    const at = rail.indexOf(entry.subject?.split('/')[0] ?? '')
+    return at < 0 ? rail.length : at
+  }
+  const age = (entry: T) => (entry.day < 0 ? Infinity : entry.day)
+  return samplesLast(
+    [...list].sort(
+      (a, b) =>
+        group(a) - group(b) ||
+        b.uses - a.uses ||
+        Number(b.typical) - Number(a.typical) ||
+        age(a) - age(b) ||
+        (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    ),
+  )
 }
 
 export const choice = ({ name, aspect, textSide, thumb }: PictureEntry): PictureChoice => ({

@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { SFX, SFX_CATEGORIES, type SfxCategory, type SfxId } from './ids'
 import { renderSfx } from './index'
-import { searchSfx, type SfxNames } from './search'
+import { searchSfx, sfxBrowseOrder, type SfxNames } from './search'
+import { soundUses } from '../../../../tools/library-usage.mjs'
 import { SFX1 } from './sfx1/ids'
 import { loopSeam } from './sfx1/measure'
 import { SFX1_MODULES } from './sfx1/recipes'
@@ -82,11 +83,46 @@ describe('the sound effects library', () => {
     })
   })
 
+  it('an empty search lists the sounds by category, most used, shortest and newest', () => {
+    const order = sfxBrowseOrder({})
+    expect(order).toHaveLength(SFX.length)
+    const info = (id: SfxId) => SFX.find((s) => s.id === id)!
+    const row = (id: SfxId) => SFX.findIndex((s) => s.id === id)
+    // one category after another, in the rail's order
+    const categories = order.map((id) => SFX_CATEGORIES.indexOf(info(id).category))
+    expect(categories).toEqual([...categories].sort((a, b) => a - b))
+    // within a category: the shorter first, a tie the later row first
+    for (let i = 1; i < order.length; i++) {
+      const [a, b] = [info(order[i - 1]!), info(order[i]!)]
+      if (a.category !== b.category) continue
+      expect(a.seconds, `${a.id} before ${b.id}`).toBeLessThanOrEqual(b.seconds)
+      if (a.seconds === b.seconds) expect(row(a.id)).toBeGreaterThan(row(b.id))
+    }
+    expect(order[0]).toBe(
+      SFX.filter((s) => s.category === 'interface').sort((a, b) => a.seconds - b.seconds)[0]!.id,
+    )
+    // the ambience loops are long: they end the list
+    expect(info(order.at(-1)!).category).toBe('ambience')
+    // the uses come before the length
+    const used = sfxBrowseOrder({ success: 2, coin: 1 })
+    expect(used.slice(0, 2)).toEqual(['success', 'coin'])
+  })
+
+  it('a template that uses a sound moves it up', () => {
+    const longest = SFX.filter((s) => s.category === 'interface').sort(
+      (a, b) => b.seconds - a.seconds,
+    )[0]!.id
+    const before = sfxBrowseOrder(Object.fromEntries(soundUses([])))
+    expect(before.indexOf(longest)).toBeGreaterThan(0)
+    const template = { pages: [{ elements: [], transitionSound: longest }] }
+    expect(sfxBrowseOrder(Object.fromEntries(soundUses([template])))[0]).toBe(longest)
+  })
+
   it('search matches names, categories and tags and ranks names first', () => {
-    // no words: every sound, by its name in the interface language
+    // no words: every sound, in the browse order (libraries.md, 8)
     const all = searchSfx('', english, 'en')
     expect(all).toHaveLength(SFX.length)
-    expect(all.slice(0, 3)).toEqual(['alert', 'applause', 'arrow'])
+    expect(all).toEqual(sfxBrowseOrder())
     // a name, at the start of a word (then Coins by its tag "cash")
     expect(searchSfx('cash', english, 'en')).toEqual(['cash-register', 'coins'])
     expect(searchSfx('ash', english, 'en')).toEqual([])

@@ -6,14 +6,13 @@ import type { AddressInfo } from 'node:net'
 import { lexiconQueryShards } from '../../packages/artboard/src/search/lexicon-shards.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { decodeSummary } from '@gladoffice/templates/summary-core'
 
 /** every category of the catalogue (packages/templates/src/index.json) */
 const categories = [
   ...new Set(
-    (
-      JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')) as {
-        category: string
-      }[]
+    decodeSummary(
+      JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
     ).map((m) => m.category),
   ),
 ].sort()

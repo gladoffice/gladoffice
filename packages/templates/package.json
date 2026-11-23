@@ -14,6 +14,7 @@
     "./build-translations": "./scripts/build-translations.mjs",
     "./translations-core": "./scripts/translations-core.mjs",
     "./shards": "./scripts/shards.mjs",
+    "./summary-core": "./scripts/summary-core.mjs",
     "./categories": "./src/categories.ts",
     "./calendars/occasion-dates": "./src/calendars/occasion-dates.ts",
     "./calendars/chinese-lunar": "./src/calendars/chinese-lunar.ts",
