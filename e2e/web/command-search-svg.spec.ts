@@ -3,12 +3,11 @@
 // key open it, Enter shows the command where it lives and highlights it, and nothing runs.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, featureSvg, featureSvgOff } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.skip(!featureSvg, featureSvgOff)
 
 test.setTimeout(120_000)
-
-const PULSE = /gladoffice-command-search-pulse/
 
 async function open(page: Page): Promise<Locator> {
   await page.goto('/')
@@ -24,6 +23,7 @@ async function search(page: Page, root: Locator, query: string): Promise<void> {
     '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
   )
   await expect(field).toBeFocused()
+  await recordPulses(field)
   await field.fill(query)
   await expect(
     root.locator('.gladoffice-command-search-list [role="option"]').first(),
@@ -43,7 +43,7 @@ test('svg: search, Enter and the target is highlighted', async ({ page }) => {
   const snap = root.locator('[data-command="svg.view.snap"]')
   await expect(snap).toBeVisible()
   await expect(snap).toBeFocused()
-  await expect(snap).toHaveClass(PULSE)
+  await expectPulse(snap)
   const checked = await snap.getAttribute('aria-checked')
   await page.keyboard.press('Escape')
 
@@ -53,7 +53,7 @@ test('svg: search, Enter and the target is highlighted', async ({ page }) => {
   const tool = root.locator('[data-command="svg.tool.rect"]')
   await expect(tool).toBeVisible()
   await expect(tool).toBeFocused()
-  await expect(tool).toHaveClass(PULSE)
+  await expectPulse(tool)
   await expect(tool).not.toHaveClass(/is-active/)
 
   // nothing ran: the drawing is unchanged and Snap kept its state
@@ -119,10 +119,11 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
     .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
     .fill('duplicate')
   await expect(option).toContainText('Duplicate')
+  await recordPulses(option)
   await option.locator('.gladoffice-command-search-name').click()
   const row = root.locator('[data-command="svg.edit.duplicate"]')
   await expect(row).toBeVisible()
   await expect(row).toBeFocused()
-  await expect(row).toHaveClass(PULSE)
+  await expectPulse(row)
   await expect(shapes).toHaveCount(1)
 })

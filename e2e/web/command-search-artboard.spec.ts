@@ -3,8 +3,9 @@
 // (docs/spec/command-search.md). Search commands, last in quick access, and its key (Alt+Q,
 // ⌃⌘U on macOS) open the search; Enter on a result shows the command where it lives (a closed
 // menu or panel by its opener, which its aliases name by what it holds), and runs nothing.
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureVideo, type EditorRoot } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 /** the search's key on this system (docs/spec/command-search.md, Keys) */
 const KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
@@ -64,38 +65,6 @@ async function open(page: Page, item: Case): Promise<EditorRoot> {
   return root
 }
 
-/**
- * The pulse lasts 1.5 s, less than a slow browser (WebKit) takes for the checks after it:
- * record the commands that get it from now on, in the document of `inside`.
- */
-async function recordPulses(inside: Locator) {
-  await inside.evaluate((element) => {
-    const view = element.ownerDocument.defaultView as Window & { __pulsed?: string[] }
-    const pulsed: string[] = (view.__pulsed = [])
-    new MutationObserver((changes) => {
-      for (const { target } of changes) {
-        const shown = target as Element
-        if (!shown.classList.contains('gladoffice-command-search-pulse')) continue
-        // a field pulses on its label or button
-        const command = shown.matches('[data-command]')
-          ? shown
-          : shown.querySelector('[data-command]')
-        pulsed.push(command?.getAttribute('data-command') ?? '')
-      }
-    }).observe(element.ownerDocument, {
-      attributes: true,
-      attributeFilter: ['class'],
-      subtree: true,
-    })
-  })
-}
-
-/** the commands that pulsed since recordPulses, in the document of `inside` */
-const pulsed = (inside: Locator) =>
-  inside.evaluate(
-    (element) => (element.ownerDocument.defaultView as Window & { __pulsed?: string[] }).__pulsed,
-  )
-
 /** types `query` into the open search, presses Enter and checks the command is shown */
 async function find(page: Page, root: EditorRoot, [query, id]: [string, string]) {
   const field = root.locator(
@@ -110,7 +79,7 @@ async function find(page: Page, root: EditorRoot, [query, id]: [string, string])
   const target = root.locator(`[data-command="${id}"]:visible`).first()
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
-  await expect.poll(() => pulsed(target)).toContain(id)
+  await expectPulse(target)
 }
 
 for (const item of cases)
@@ -177,6 +146,6 @@ for (const item of cases)
     await picker.locator('.gladoffice-command-search-name').click()
     const swatch = root.locator('[data-command="picker.color.Page background color"]')
     await expect(swatch).toBeFocused()
-    await expect.poll(() => pulsed(swatch)).toContain('picker.color.Page background color')
+    await expectPulse(swatch)
     await expect(pages).toHaveText(before)
   })

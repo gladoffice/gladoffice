@@ -4,10 +4,10 @@
 // runs; Run (Shift+Enter) runs a direct command, which Undo reverts.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.setTimeout(120_000)
 
-const PULSE = /gladoffice-command-search-pulse/
 const KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
 
 async function open(page: Page): Promise<Locator> {
@@ -40,25 +40,27 @@ test('image: search, Enter and the target is highlighted', async ({ page }) => {
   // the button: Image › Image rotation › Rotate 90° right opens both menus, takes the focus and pulses
   await root.locator('[data-command="quick.search"]').click()
   await search(root, 'rotate 90 right')
+  await recordPulses(root)
   await page.keyboard.press('Enter')
   await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
   const rotate = root.locator('[data-command="image.image.rotate-right"]')
   await expect(rotate).toBeVisible()
   await expect(rotate).toBeFocused()
-  await expect(rotate).toHaveClass(PULSE)
+  await expectPulse(rotate)
   await page.keyboard.press('Escape')
   await page.keyboard.press('Escape')
 
   // the key, and an alias: "magic wand" finds Select by color, shown in its flyout, not chosen
   await page.keyboard.press(KEY)
   await search(root, 'magic wand')
+  await recordPulses(root)
   await page.keyboard.press('Enter')
   const tool = root
     .locator('[data-pe-flyout-tool="selectColor"], .pe-rail [data-pe-tool="selectColor"]')
     .first()
   await expect(tool).toBeVisible()
   await expect(tool).toBeFocused()
-  await expect(tool).toHaveClass(PULSE)
+  await expectPulse(tool)
   await expect(root.locator('.pe-rail [aria-pressed="true"]')).toHaveAttribute(
     'data-pe-group',
     'brush',
@@ -96,6 +98,7 @@ test('image: Run executes a direct command and Undo reverts it', async ({ page }
   await page.keyboard.press('Escape')
   await page.keyboard.press(KEY)
   await search(root, 'new layer')
+  await recordPulses(root)
   await root
     .locator('.gladoffice-command-search-list [role="option"]')
     .first()
@@ -103,6 +106,6 @@ test('image: Run executes a direct command and Undo reverts it', async ({ page }
     .click()
   const button = root.locator('[data-pe-new-layer]')
   await expect(button).toBeFocused()
-  await expect(button).toHaveClass(PULSE)
+  await expectPulse(button)
   await expect(layers).toHaveCount(before)
 })

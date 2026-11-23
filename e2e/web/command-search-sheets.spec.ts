@@ -4,6 +4,7 @@
 // Run runs it and Undo takes it back, and a value picker has no Run.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, type EditorRoot } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 const SEARCH_KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
 
@@ -26,22 +27,24 @@ test('sheets: search, Enter and the target is highlighted', async ({ page }) => 
   const root = await openSheets(page)
   await root.locator('[data-command="quick.search"]').click()
   await expect(field(root)).toBeFocused()
+  await recordPulses(field(root))
   await field(root).fill('freeze top')
   await page.keyboard.press('Enter')
   const target = root.locator('[data-command="ribbon.menu:appFreezePanes/freeze-top-row"]')
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
-  await expect(target).toHaveClass(/gladoffice-command-search-pulse/)
+  await expectPulse(target)
   await expect(root.locator('[data-command="tab.View"]')).toHaveAttribute('aria-current', 'true')
   await page.keyboard.press('Escape')
   // the key opens it too
   await page.keyboard.press(SEARCH_KEY)
   await expect(field(root)).toBeFocused()
+  await recordPulses(field(root))
   await field(root).fill('wrap')
   await page.keyboard.press('Enter')
   const wrap = root.locator('[data-command="ribbon.wrap"]')
   await expect(wrap).toBeFocused()
-  await expect(wrap).toHaveClass(/gladoffice-command-search-pulse/)
+  await expectPulse(wrap)
   // nothing ran
   await expect(wrap).toHaveAttribute('aria-pressed', 'false')
   await expect(root.locator('[data-command="quick.undo"]')).toBeDisabled()
