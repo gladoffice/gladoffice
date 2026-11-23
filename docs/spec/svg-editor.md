@@ -887,7 +887,7 @@ pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset
   E2E `svg: the library button sits right after quick access`
   (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
-  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is every
+  `#/svg-assets` (handled in-app on a plain click, `plainClick`); the count is every
   asset the picker offers, the samples plus the library (`SVG_ASSET_COUNT`: the manifest's
   length plus the library index's, which the build reads into
   `GLADOFFICE_SVG_LIBRARY_COUNT`, so every import and fetch shows on the next build or dev
@@ -904,7 +904,8 @@ first, names each hit's style and gives the rule for people`,
   `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
 an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
   `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`, `the svg
-card counts the library's assets at build time`; E2E
+card counts the library's assets at build time`, `Home's SVG Vector count matches the list
+in the SVG assets dialog`; E2E
   (`e2e/web/svg-assets.spec.ts`) `an animated SVG asset plays in a design and exports a
 still`, `an animated SVG asset moves in a video export`, `the template gallery no longer
 lists the SVG assets`, `Home's SVG Vector card counts assets and opens them`.

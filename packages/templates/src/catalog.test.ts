@@ -19,9 +19,8 @@ const brotli = promisify(brotliCompress)
 const json = (file: string) => JSON.parse(read(file).toString())
 
 describe('category catalogue', () => {
-  it('the catalogue build writes the template and style counts Home names', () => {
+  it('the catalogue build writes the style and picture counts Home names', () => {
     expect(json('./counts.json')).toEqual({
-      templates: (json('./index.json') as unknown[]).length,
       styles: (json('../styles/styles.json') as unknown[]).length,
       // the image library's pictures (picture-library.test.ts checks it against library.json)
       pictures: expect.any(Number),

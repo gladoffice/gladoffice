@@ -357,7 +357,7 @@
       {items}
       library={galleryLibrary}
       onPreview={showPreview}
-      total={CATALOGUE_COUNTS.templates}
+      total={galleryLibrary.index.length}
       styles={CATALOGUE_COUNTS.styles}
       onSeeAll={() => seeAll()}
       {chips}
@@ -384,7 +384,8 @@
   }}
 >
   <!-- the gallery's own heading names it -->
-  <button data-close
+  <button
+    data-close
     type="button"
     class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}

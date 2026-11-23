@@ -345,7 +345,10 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       E2E `CSV charset ties follow the UI language when opening a file`
       (`sheets-formats.spec.ts`); (E2E,
       `sheets-large-csv.spec.ts`, untraced) `a 40 MB CSV edits saves and reopens within its time budget`
-      (25 s open, 90 s round trip); (E2E, `sheets-formats.spec.ts`) `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+      (25 s open, 90 s round trip, scaled by three under Playwright Firefox). The release
+      suite runs this spec by itself with one worker after the parallel shards. Use the
+      same order locally on a quiet machine ([CI runners](../../testing/ci.md#load-sensitive-specs)).
+      (E2E, `sheets-formats.spec.ts`) `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
 
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
@@ -373,7 +376,7 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `ods_dates_and_times_become_serial_numbers_with_a_date_style`,
       `xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped`;
       `apps/sheets/tests/bridge-engine.test.ts`: `an imported ods keeps its formulas in
-      Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
+Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
       expose at all (most of them; values only), and ods number formats beyond dates
       and times.
     - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
@@ -798,8 +801,8 @@ note`, `only remote IMAGE() sources are replaced`.
   nothing (2026-11-18). Within a few hundred ms of the first draw a painter click and a
   click in the grid can still miss (C3:C2 selected, nothing painted); from about 1 s on
   they work. The work Univer defers is creating those few controllers, no download. Acceptance: `the Steady stage follows the first draw at once`, `a grid that
-  has drawn already is Steady at once`, `Format Painter clicked right after opening
-  paints the next selection` (E2E).
+has drawn already is Steady at once`, `Format Painter clicked right after opening
+paints the next selection` (E2E).
 - **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
