@@ -26,28 +26,47 @@ describe('thumbnails drawn in slices (docs/spec/editors.md, Canvas performance)'
     expect(firstElements(els, Infinity)).toBe(els)
   })
 
-  it('each idle slice draws one element after another while the next fits in its time, at least one, and the last draws all', () => {
+  it('each idle slice draws one element after another while the next fits in the idle period, at least one, and the last draws all', () => {
     let now = 0
     const drawn: number[] = []
-    // the fifth element costs 5 ms, every other 1 ms
+    // the fifth element costs 30 ms, every other 2 ms
     const step = sliceDrawer(
-      () => 12,
+      () => 30,
       (n) => {
         drawn.push(n)
-        now += n === 5 ? 5 : 1
+        now += n === 5 ? 30 : 2
       },
       () => now,
     )
     const deadline = (left: number) => ({ didTimeout: false, timeRemaining: () => left - now })
-    // an 8 ms slice: one after another, until the costly fifth uses it up
+    // a 50 ms idle period, used whole: one after another, until the costly fifth uses it up
     expect(step(deadline(50) as IdleDeadline)).toBe(true)
     expect(drawn).toEqual([1, 2, 3, 4, 5])
+    // the next period: 2 ms each while the next one fits (24 of them in 50 ms)
+    now = 0
+    expect(step(deadline(50) as IdleDeadline)).toBe(true)
+    expect(drawn.slice(5)).toEqual(Array.from({ length: 24 }, (_, i) => 6 + i))
     // a short idle period: the one element it has room for
     now = 0
-    expect(step(deadline(2) as IdleDeadline)).toBe(true)
-    expect(drawn.slice(5)).toEqual([6])
+    expect(step(deadline(1) as IdleDeadline)).toBe(false)
+    expect(drawn.slice(29)).toEqual([30, Infinity])
+  })
+
+  it('a slice after the idle timeout, or without idle callbacks, draws for at most 8 ms', () => {
+    let now = 0
+    const drawn: number[] = []
+    const step = sliceDrawer(
+      () => 20,
+      (n) => {
+        drawn.push(n)
+        now += 1
+      },
+      () => now,
+    )
+    expect(step({ didTimeout: true, timeRemaining: () => 0 } as IdleDeadline)).toBe(true)
+    expect(drawn).toEqual([1, 2, 3, 4, 5, 6, 7])
     now = 0
-    while (step(deadline(50) as IdleDeadline)) now = 0
-    expect(drawn.slice(6)).toEqual([7, 8, 9, 10, 11, 12, Infinity])
+    expect(step()).toBe(true)
+    expect(drawn.slice(7)).toEqual([8, 9, 10, 11, 12, 13, 14])
   })
 })

@@ -609,8 +609,12 @@ that editing stays fast, with no change to what is drawn or stored:
 - **Thumbnails.** A thumbnail draws only the top-level elements that reach into the part it
   shows (a long web page: its first screen). The editor's pages bar and Templates tiles draw
   a thumbnail once it is near the screen, after the canvas, in idle periods, one element
-  after another (a group before its children) for at most 8 ms per idle period: a page in
-  one go took 60–130 ms; it shows once whole, so it never appears half drawn. Each
+  after another (a group before its children) while the idle period lasts (8 ms in a call
+  after the idle timeout or without idle callbacks): a page in one go took 60–130 ms; it
+  shows once whole, so it never appears half drawn. A slice fills its idle period rather than
+  a few milliseconds of it, because every slice costs the editor a frame (style, layout and
+  layerizing the whole page, 20–60 ms in the video editor): with 8 ms slices the video
+  editor's Templates tiles and scenes took over 40 s to draw. Each
   thumbnail's render is a layout boundary (`contain: strict`, a plain block), so drawing it
   lays out only the thumbnail.
 - **The canvas's fonts.** Before the canvas first draws, the editor declares the faces every
@@ -643,7 +647,8 @@ cancelled one does not`, `idle work runs one function per idle period, in order,
 cancelled one`, `sliced idle work goes on in the next idle periods before the work queued
 after it`; (`components/canvas/slices.test.ts`) `a page is drawn a few elements at a time, a
 group before its children, the same objects once whole`, `each idle slice draws one element
-after another while the next fits in its time, at least one, and the last draws all`;
+after another while the next fits in the idle period, at least one, and the last draws all`,
+`a slice after the idle timeout, or without idle callbacks, draws for at most 8 ms`;
 (`mount-fonts.test.ts`) `the canvas waits for every page's fonts, at most a second`;
 (`packages/fonts`, `tests/package.test.ts`) `families asked for together are declared in one
 stylesheet, their face lists arriving frames apart`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
