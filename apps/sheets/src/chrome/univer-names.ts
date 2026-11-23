@@ -6,7 +6,7 @@
  * the gridlines toggle. Univer's DOM can remount with the workbench, so the names are set on
  * every mutation, in the interface language (`t`). Returns the teardown.
  */
-export interface UniverNames {
+interface UniverNames {
   nameBox: string
   definedNames: string
   addSheet: string
