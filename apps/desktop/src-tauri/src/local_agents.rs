@@ -210,6 +210,19 @@ impl Store {
         *self.settings.lock().unwrap() = next.clone();
         Ok(next)
     }
+
+    /// Clear all data: off, nothing ticked, no custom command, and no file left behind.
+    pub fn reset(&self) -> Result<(), String> {
+        let _turn = self.saving.lock().unwrap();
+        *self.settings.lock().unwrap() = Settings::default();
+        match &self.file {
+            Some(file) => match std::fs::remove_file(file) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.to_string()),
+                _ => Ok(()),
+            },
+            None => Ok(()),
+        }
+    }
 }
 
 fn save(file: &Path, settings: &Settings) -> Result<(), String> {
