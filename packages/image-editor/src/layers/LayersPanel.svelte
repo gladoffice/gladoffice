@@ -63,14 +63,14 @@
   const mod = (e: MouseEvent) => e.ctrlKey || e.metaKey
   function clickLayer(e: MouseEvent, row: { layer: Layer; index: number }) {
     if (mod(e)) {
-      if (!row.layer.kind) ctx.setSelection(selectionOf(row.layer.pixels, true))
+      if (!row.layer.kind) ctx.setSelection(selectionOf(row.layer.pixels, true), 'loadSelection')
       return
     }
     onSelect(row.index, 'pixels')
   }
   function clickMask(e: MouseEvent, row: { layer: Layer; index: number }) {
     const mask = row.layer.mask!
-    if (mod(e)) ctx.setSelection(selectionOf(mask.pixels))
+    if (mod(e)) ctx.setSelection(selectionOf(mask.pixels), 'loadSelection')
     else if (e.shiftKey) toggleMask(doc, row.index)
     else if (e.altKey) showMaskAlone(doc, row.layer)
     else onSelect(row.index, 'mask')

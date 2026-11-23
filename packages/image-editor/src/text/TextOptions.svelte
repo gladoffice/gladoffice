@@ -2,6 +2,7 @@
 <!-- The text pack's Text options (docs/spec/image-editor.md, Full picture editor → Text):
      orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
 <script lang="ts">
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ExtraOptionsProps } from '../tools/context'
   import { textDefaults, VERTICAL_CSS, type TextExtra } from './extra'
 
@@ -33,9 +34,7 @@
   <label>{ctx.t('offsetY')} <input type="number" min="-1000" max="1000" class="pe-number" bind:value={extra.shadowY} /></label>
   <label>{ctx.t('blur')} <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label>
   <input type="color" class="pe-text-color" title={ctx.t('shadowColor')} aria-label={ctx.t('shadowColor')} bind:value={extra.shadowColor} />
-  <label
-    >{ctx.t('opacity')} <input type="range" min="0" max="100" bind:value={extra.shadowOpacity} /><span class="pe-num">{extra.shadowOpacity}</span></label
-  >
+  <SliderField label={ctx.t('opacity')} min={0} max={100} bind:value={extra.shadowOpacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-text-shadow-opacity': '' }} />
 {/if}
 
 <style>

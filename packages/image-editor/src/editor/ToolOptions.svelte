@@ -64,10 +64,7 @@
   {/if}
 {:else if ed.tool === 'text'}
   <FontButton value={ed.font} label={ed.t('font')} code={ed.code} onPick={(family) => (ed.font = family)} />
-  <label
-    >{ed.t('fontSize')}
-    <input type="number" min="4" max="1000" bind:value={ed.fontSize} class="pe-number" /></label
-  >
+  <SliderField label={ed.t('fontSize')} min={4} max={1000} bind:value={ed.fontSize} fieldClass="pe-number" fieldAttrs={{ 'data-pe-font-size': '' }} />
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
 {:else if ed.tool === 'selectColor'}
   <SliderField label={ed.t('tolerance')} min={0} max={100} bind:value={ed.tolerance} fieldClass="pe-number" fieldAttrs={{ 'data-pe-tolerance': '' }} />

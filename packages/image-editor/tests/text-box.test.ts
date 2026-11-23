@@ -45,7 +45,7 @@ describe('the text box', () => {
 
   it('the text is committed when the focus leaves the box and the options bar', async () => {
     const { $, doc, area } = await openBox()
-    const size = $<HTMLInputElement>('[data-pe-options] input[type="number"]')!
+    const size = $<HTMLInputElement>('[data-pe-font-size]')!
     await fireEvent.blur(area, { relatedTarget: size })
     expect($('[data-pe-text]')).not.toBeNull()
     await fireEvent.focusOut(size, { relatedTarget: $('[data-pe-canvas]') })
@@ -55,7 +55,7 @@ describe('the text box', () => {
 
   it('a font or size change applies to the open box', async () => {
     const { $, area } = await openBox()
-    const size = $<HTMLInputElement>('[data-pe-options] input[type="number"]')!
+    const size = $<HTMLInputElement>('[data-pe-font-size]')!
     await fireEvent.blur(area, { relatedTarget: size })
     size.value = '64'
     await fireEvent.input(size)

@@ -11,8 +11,8 @@ const source = (path: string) => {
   return text!
 }
 
-/** the files that keep their own slider: converted elsewhere (text) or not an option pair (Quality, Batch) */
-const OWN_SLIDER = new Set(['text/TextOptions.svelte', 'formats/Quality.svelte', 'batch/BatchDialog.svelte'])
+/** the files that keep their own slider: not an option pair (Quality, Batch) */
+const OWN_SLIDER = new Set(['formats/Quality.svelte', 'batch/BatchDialog.svelte'])
 
 const OPTIONS = [
   'editor/OptionsBar.svelte',
@@ -25,6 +25,7 @@ const OPTIONS = [
   'tools/paint/GradientOptions.svelte',
   'tools/paint/DabOptions.svelte',
   'warp/LiquifyOptions.svelte',
+  'text/TextOptions.svelte',
 ]
 const DIALOGS = [
   'adjust/Sliders.svelte',
