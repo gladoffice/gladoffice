@@ -57,7 +57,7 @@ function open(selection?: Uint8Array) {
 }
 
 describe('status bar', () => {
-  it("the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height", async () => {
+  it("the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height", async () => {
     const { root } = open()
     await vi.waitFor(() =>
       expect(root.querySelector('.pe-status [data-zoom-group]')).not.toBeNull(),
@@ -67,6 +67,8 @@ describe('status bar', () => {
     ].filter((c) => !c.hasAttribute('data-pe-layers-toggle'))
     expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Keyboard shortcuts',
+      'Hand',
+      'Zoom',
       'Zoom out',
       'Zoom',
       'Zoom in',
@@ -75,10 +77,13 @@ describe('status bar', () => {
       'Fit width & height',
     ])
     // 10 % at the left end, 3200 % at the right, 100 % at the centre tick
-    expect(controls[2]!.getAttribute('aria-valuemin')).toBe('10')
-    expect(controls[2]!.getAttribute('aria-valuemax')).toBe('3200')
-    expect(controls[5]!.title).toBe('Fit width (Ctrl+Alt+0)')
-    expect(controls[6]!.title).toBe('Fit width & height (Ctrl+0)')
+    expect(controls[4]!.getAttribute('aria-valuemin')).toBe('10')
+    expect(controls[4]!.getAttribute('aria-valuemax')).toBe('3200')
+    expect(controls[7]!.title).toBe('Fit width (Ctrl+Alt+0)')
+    expect(controls[8]!.title).toBe('Fit width & height (Ctrl+0)')
+    // Hand and Zoom name their keys
+    expect(controls[1]!.title).toBe('Hand (H)')
+    expect(controls[2]!.title).toBe('Zoom (Z)')
   })
 
   it('the percentage takes a typed zoom within 10–3200 %', async () => {

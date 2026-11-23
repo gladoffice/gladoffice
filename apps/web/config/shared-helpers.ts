@@ -31,10 +31,12 @@ export const sharedHelpers =
  * 0.3 KB; shell.md, Settings › Comments), which the PDF editor and the artboard's Comments read,
  * joins it too rather than becoming a request of its own, and so does the lazy dictionary whose
  * labels follow their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which
- * the shell's Settings and the editors' late strings and shortcut lists share.
+ * the shell's Settings and the editors' late strings and shortcut lists share. The long press
+ * that opens a button's menu (`@gladoffice/ui/press-menu`, about 0.4 KB), which the image
+ * editor's rail opens with and the view tools in the zoom group's chunk use, joins it too.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|press-menu|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):

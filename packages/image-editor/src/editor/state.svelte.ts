@@ -166,6 +166,8 @@ export class EditorState {
   // ---- input ----
   /** a tool held by a key: Space the hand, Ctrl+Space the zoom */
   held = $state<'hand' | 'zoom' | null>(null)
+  /** the Zoom tool's mode, from the status bar's Zoom menu: a click zooms out (Alt: in) */
+  zoomOut = $state(false)
   altDown = $state(false)
   pan: { x: number; y: number; vx: number; vy: number } | null = null
   stroke: { stroke: Stroke; edit: TileEdit; smoother: Smoother } | null = null
@@ -236,7 +238,6 @@ export class EditorState {
 
   // ---- the start card of a new image (Start card and canvas size) ----
   starting = $state(false)
-  press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
 
   // ---- the animation (src/animation/, loaded when the picture is one or the Animation button is first pressed) ----
   /** whether the picture is an animation: it has a Frames group */
@@ -356,8 +357,10 @@ export class EditorState {
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
-    return row ? formatCombo(row.keys[0]!, IS_MAC, this.code) : ''
+    return row ? this.combo(row.keys[0]!) : ''
   }
+  /** a combo ('Shift+M') as this platform writes it */
+  combo = (keys: string) => formatCombo(keys, IS_MAC, this.code)
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
   /** loads the animation's module (src/animation/) once; `opened`: the picture opened as an animation (autoplay) */

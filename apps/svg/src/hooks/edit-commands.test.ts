@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Edit menu, its shortcuts and the layer context menu, each checked by its result on the
 // document (docs/spec/svg-editor.md, Editing; docs/testing/coverage/svg.json).
+import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { group, rect } from '../bones/testing'
@@ -351,6 +352,38 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     expect(node).toMatchObject({ type: 'path', name: 'low' })
   })
 
+  it('the zoom bar has Hand and Zoom before Zoom out and the rail has no Hand', async () => {
+    const { editor, view } = mountApp()
+    expect(view.container.querySelector('[data-command="svg.tool.hand"]')).toBeNull()
+    const hand = await vi.waitFor(() => {
+      const found = view.container.querySelector<HTMLElement>('.zoom-controls [data-view-tool="hand"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const zoom = view.container.querySelector<HTMLElement>('.zoom-controls [data-view-tool="zoom"]')!
+    expect(hand.dataset.command).toBe('svg.tool.hand')
+    expect(zoom.dataset.command).toBe('svg.tool.zoom')
+    expect(hand.title).toBe('Pan (H)')
+    expect(zoom.title).toBe('Zoom (Z)')
+    expect(view.container.querySelector('.toolbar [data-command="svg.tool.zoom"]')).toBeNull()
+    hand.click()
+    flushSync()
+    expect(editor.tool.active).toBe('hand')
+    expect(hand.getAttribute('aria-pressed')).toBe('true')
+    // the Zoom menu sets the tool's mode and chooses it
+    await fireEvent.contextMenu(zoom)
+    const out = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-view-zoom-mode="out"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    out.click()
+    flushSync()
+    expect(editor.tool.active).toBe('zoom')
+    expect(editor.tool.zoomOut).toBe(true)
+    expect(zoom.getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('the shortcuts button, File › Export and the mode switch open what they name', async () => {
     const { editor, view } = mountApp()
     // the last control before Zoom out (editors.md, Keyboard shortcuts button); no Help menu
@@ -367,7 +400,12 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
       .querySelector<HTMLButtonElement>(':scope > button')!
     expect(shortcuts.hasAttribute('data-shortcuts-button')).toBe(true)
     expect(shortcuts.title).toBe('Keyboard Shortcuts (?)')
-    expect([...view.container.querySelectorAll('.zoom-controls button')].indexOf(zoomOut)).toBe(1)
+    // then Hand and Zoom (editors.md, View tools)
+    expect(
+      [...view.container.querySelectorAll<HTMLElement>('.zoom-controls button')]
+        .slice(0, 4)
+        .map((b) => b.dataset.viewTool ?? b.getAttribute('aria-label')),
+    ).toEqual(['Keyboard Shortcuts', 'hand', 'zoom', 'Zoom out'])
     shortcuts.click()
     flushSync()
     await vi.waitFor(() => expect(document.querySelector('[data-shortcuts-dialog]')).not.toBeNull())

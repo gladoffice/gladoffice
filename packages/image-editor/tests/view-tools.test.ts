@@ -186,6 +186,34 @@ describe('pan and zoom by pointer', () => {
     expect(zoom(root)).toBe('150%')
   })
 
+  it("the Zoom button's menu sets the Zoom tool's mode and a click then zooms out", async () => {
+    const { root, $ } = mountEditor()
+    await opened(root)
+    const canvas = $('[data-pe-canvas]')!
+    const hand = $('[data-view-tool="hand"]')!
+    const zoomButton = $('[data-view-tool="zoom"]')!
+    // the status bar's Hand and Zoom choose those tools
+    await fireEvent.click(hand)
+    expect(hand.getAttribute('aria-pressed')).toBe('true')
+    await fireEvent.click(zoomButton)
+    expect(zoomButton.getAttribute('aria-pressed')).toBe('true')
+    expect(hand.getAttribute('aria-pressed')).toBe('false')
+    // a right-click opens its menu; Zoom out sets the mode
+    await fireEvent.contextMenu(zoomButton)
+    await fireEvent.click(await waitFor(() => $('[data-view-zoom-mode="out"]')!))
+    expect($('[data-view-zoom-menu]')).toBeNull()
+    await click(canvas, 200, 150)
+    expect(zoom(root)).toBe('75%')
+    // Alt-click zooms in; Ctrl+Space held still zooms in
+    await click(canvas, 200, 150, { altKey: true })
+    expect(zoom(root)).toBe('100%')
+    // Zoom in again from the menu
+    await fireEvent.contextMenu(zoomButton)
+    await fireEvent.click(await waitFor(() => $('[data-view-zoom-mode="in"]')!))
+    await click(canvas, 200, 150)
+    expect(zoom(root)).toBe('150%')
+  })
+
   it('the Eyedropper sets the foreground from the picture, and the background with Alt', async () => {
     const doc = columns()
     readsPicture(doc)

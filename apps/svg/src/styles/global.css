@@ -103,6 +103,15 @@
   cursor: text;
 }
 
+/* the Zoom tool (svg-editor.md, Zoom): zoom out in its Zoom out mode */
+.gladoffice-svg .canvas-viewport.is-tool-zoom {
+  cursor: zoom-in;
+}
+
+.gladoffice-svg .canvas-viewport.is-tool-zoom.is-zoom-out {
+  cursor: zoom-out;
+}
+
 .gladoffice-svg .artboard {
   position: absolute;
   overflow: visible;
@@ -280,6 +289,12 @@
 
 .gladoffice-svg .zoom-slider {
   display: flex;
+}
+
+/* Hand and Zoom, pressed while current (editors.md, View tools) */
+.gladoffice-svg .view-tool[aria-pressed='true'] {
+  color: var(--svg-accent);
+  background: var(--bg-selected);
 }
 
 /* a phone: no slider, as in the other editors */
@@ -1326,17 +1341,6 @@
 }
 
 /* Tool rail */
-.gladoffice-svg .tool-separator-wrap {
-  position: relative;
-}
-
-.gladoffice-svg .tool-separator-wrap::before {
-  position: absolute;
-  width: 20px;
-  height: 1px;
-  content: '';
-}
-
 .gladoffice-svg .tool-shortcut {
   position: absolute;
   inset-inline-end: 3px;
@@ -3038,18 +3042,6 @@
   display: none;
 }
 
-.gladoffice-svg .tool-separator-wrap {
-  width: var(--control-height);
-  height: var(--control-height);
-  margin-top: 9px;
-}
-
-.gladoffice-svg .tool-separator-wrap::before {
-  top: -5px;
-  inset-inline-start: 4px;
-  background: var(--border);
-}
-
 /* Canvas */
 .gladoffice-svg :is(.canvas-stage, .canvas-viewport) {
   background: var(--canvas);
@@ -3828,7 +3820,6 @@
 
   /* the rail's own touch size; the shared tool button's look stays (menu-bar.css) */
   .gladoffice-svg .toolbar .tool-button,
-  .gladoffice-svg .tool-separator-wrap,
   .gladoffice-svg .transport-buttons > button,
   .gladoffice-svg .transport-buttons .auto-key-button,
   .gladoffice-svg .layer-toggle,

@@ -129,7 +129,8 @@ describe('menus beside File', () => {
   it("the rail's tools are the shared toolbar buttons in the kind colour", async () => {
     const { $ } = mountEditor()
     const tools = [...document.querySelectorAll<HTMLButtonElement>('.pe-rail [data-pe-tool]')]
-    expect(tools.length).toBeGreaterThan(10)
+    // Hand and Zoom are in the status bar
+    expect(tools.length).toBeGreaterThanOrEqual(10)
     for (const tool of tools) expect(tool.classList.contains('gladoffice-tool-button')).toBe(true)
     expect(tools.filter((t) => t.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
     // 16 px glyphs

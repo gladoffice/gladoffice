@@ -67,6 +67,10 @@ export const GROUPS = [
 export type GroupId = (typeof GROUPS)[number]['id']
 export type Group = (typeof GROUPS)[number]
 
+/** the view tools' groups: their letters choose them, but they sit in the status bar's zoom
+ *  group, not on the rail (docs/spec/image-editor.md, Tool rail) */
+export const VIEW_GROUPS: readonly GroupId[] = ['hand', 'zoom']
+
 /** every tool of the series, in its group's order; its id is also its name key */
 const CATALOGUE = {
   move: { group: 'move', icon: Move },
