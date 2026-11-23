@@ -120,4 +120,13 @@ export default {
   clearStyle: 'Odebrat styl {name}',
   reviewToggle: 'Zkontrolovat před dokončením',
   stepReview: 'Kontrola',
+  copyPromptTitle: 'Kopírovat pokyn',
+  copyPromptCopied:
+    'Pokyn byl zkopírován. Vložte ho do svého nástroje AI připojeného k serveru MCP sady GladOffice a spusťte ho v něm.',
+  copyPromptFailed:
+    'Pokyn se nepodařilo zkopírovat. Označte ho níže a zkopírujte. Potom ho vložte do svého nástroje AI připojeného k serveru MCP sady GladOffice.',
+  copyPromptCountdown: 'Toto okno se zavře za {seconds} s',
+  copyPromptText: 'Pokyn',
+  copyPromptAgain: 'Zkopírovat znovu',
+  copyPromptClose: 'Zavřít',
 } satisfies AgentPanelStrings

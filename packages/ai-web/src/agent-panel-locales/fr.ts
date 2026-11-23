@@ -124,4 +124,13 @@ export default {
   clearStyle: 'Retirer le style {name}',
   reviewToggle: 'Vérifier avant de terminer',
   stepReview: 'Vérification',
+  copyPromptTitle: 'Copier l’instruction',
+  copyPromptCopied:
+    'Instruction copiée. Collez-la dans votre outil d’IA connecté au serveur MCP de GladOffice, puis exécutez-la.',
+  copyPromptFailed:
+    'Impossible de copier l’instruction. Sélectionnez-la ci-dessous et copiez-la, puis collez-la dans votre outil d’IA connecté au serveur MCP de GladOffice.',
+  copyPromptCountdown: 'Cette fenêtre se ferme dans {seconds} s',
+  copyPromptText: 'Instruction',
+  copyPromptAgain: 'Copier à nouveau',
+  copyPromptClose: 'Fermer',
 } satisfies AgentPanelStrings

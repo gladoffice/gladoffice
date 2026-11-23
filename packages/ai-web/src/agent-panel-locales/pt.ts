@@ -121,4 +121,13 @@ export default {
   clearStyle: 'Remover o estilo {name}',
   reviewToggle: 'Revisar antes de concluir',
   stepReview: 'Revisão',
+  copyPromptTitle: 'Copiar prompt',
+  copyPromptCopied:
+    'Prompt copiado. Cole o prompt na sua ferramenta de IA conectada ao servidor MCP do GladOffice e execute-o.',
+  copyPromptFailed:
+    'Não foi possível copiar o prompt. Selecione e copie o prompt abaixo. Em seguida, cole-o na sua ferramenta de IA conectada ao servidor MCP do GladOffice.',
+  copyPromptCountdown: 'Esta janela será fechada em {seconds} s',
+  copyPromptText: 'Prompt',
+  copyPromptAgain: 'Copiar novamente',
+  copyPromptClose: 'Fechar',
 } satisfies AgentPanelStrings

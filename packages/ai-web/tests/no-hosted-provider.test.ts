@@ -16,8 +16,9 @@ const config: AiConfiguration = {
 
 describe('browser configuration excludes hosted accounts', () => {
   it('exposes only direct BYOK providers', () => {
-    // and the user's own local agent, which needs no key (docs/spec/ai-acp.md)
-    expect(PROVIDERS).toEqual(['anthropic', 'openai', 'gemini', 'custom', 'acp'])
+    // and the user's own local agent and copy prompt, which need no key (docs/spec/ai-acp.md,
+    // docs/spec/ai-copy-prompt.md)
+    expect(PROVIDERS).toEqual(['anthropic', 'openai', 'gemini', 'custom', 'acp', 'prompt'])
   })
 
   it('rejects a retired hosted provider even when an old saved setting includes a key', () => {
@@ -26,7 +27,7 @@ describe('browser configuration excludes hosted accounts', () => {
   })
 
   it('requires the user’s own key for every supported browser provider', () => {
-    for (const provider of PROVIDERS.filter((p) => p !== 'acp')) {
+    for (const provider of PROVIDERS.filter((p) => p !== 'acp' && p !== 'prompt')) {
       expect(() =>
         validateConfiguration({
           ...config,

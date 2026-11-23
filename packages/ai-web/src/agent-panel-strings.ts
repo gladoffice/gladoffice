@@ -118,6 +118,15 @@ export const agentPanelEnglish = {
   clearStyle: 'Clear the style {name}',
   reviewToggle: 'Review before finishing',
   stepReview: 'Review',
+  copyPromptTitle: 'Copy prompt',
+  copyPromptCopied:
+    'Prompt copied. Paste it into your AI tool that is connected to the GladOffice MCP server and run it.',
+  copyPromptFailed:
+    'The prompt could not be copied. Select it below and copy it, then paste it into your AI tool that is connected to the GladOffice MCP server.',
+  copyPromptCountdown: 'This window closes in {seconds} s',
+  copyPromptText: 'Prompt',
+  copyPromptAgain: 'Copy again',
+  copyPromptClose: 'Close',
 } as const
 
 export type AgentPanelKey = keyof typeof agentPanelEnglish

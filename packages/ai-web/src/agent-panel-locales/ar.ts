@@ -120,4 +120,13 @@ export default {
   clearStyle: 'إزالة النمط {name}',
   reviewToggle: 'المراجعة قبل الإنهاء',
   stepReview: 'المراجعة',
+  copyPromptTitle: 'نسخ الطلب',
+  copyPromptCopied:
+    'تم نسخ الطلب. الصقه في أداة الذكاء الاصطناعي الخاصة بك المتصلة بخادم MCP الخاص بـGladOffice، ثم نفّذه فيها.',
+  copyPromptFailed:
+    'تعذّر نسخ الطلب. حدّده أدناه وانسخه، ثم الصقه في أداة الذكاء الاصطناعي الخاصة بك المتصلة بخادم MCP الخاص بـGladOffice.',
+  copyPromptCountdown: 'ستُغلق هذه النافذة بعد {seconds} ث',
+  copyPromptText: 'الطلب',
+  copyPromptAgain: 'النسخ مجددًا',
+  copyPromptClose: 'إغلاق',
 } satisfies AgentPanelStrings

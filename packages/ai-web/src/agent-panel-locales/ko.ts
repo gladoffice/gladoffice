@@ -120,4 +120,13 @@ export default {
   clearStyle: '{name} 스타일 해제',
   reviewToggle: '완료 전에 검토',
   stepReview: '검토',
+  copyPromptTitle: '프롬프트 복사',
+  copyPromptCopied:
+    '프롬프트를 복사했습니다. GladOffice의 MCP 서버에 연결해 둔 AI 도구에 붙여넣고 실행하세요.',
+  copyPromptFailed:
+    '프롬프트를 복사하지 못했습니다. 아래에서 프롬프트를 선택해 복사한 다음, GladOffice의 MCP 서버에 연결해 둔 AI 도구에 붙여넣으세요.',
+  copyPromptCountdown: '이 창은 {seconds}초 후에 닫힙니다',
+  copyPromptText: '프롬프트',
+  copyPromptAgain: '다시 복사',
+  copyPromptClose: '닫기',
 } satisfies AgentPanelStrings

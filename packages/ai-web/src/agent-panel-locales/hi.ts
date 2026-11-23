@@ -121,4 +121,13 @@ export default {
   clearStyle: 'स्टाइल {name} हटाएँ',
   reviewToggle: 'पूरा करने से पहले जाँच करें',
   stepReview: 'जाँच',
+  copyPromptTitle: 'प्रॉम्प्ट कॉपी करें',
+  copyPromptCopied:
+    'प्रॉम्प्ट कॉपी हो गया। उसे GladOffice के MCP सर्वर से जुड़े अपने AI टूल में पेस्ट करें और वहीं चलाएँ।',
+  copyPromptFailed:
+    'प्रॉम्प्ट कॉपी नहीं हो सका। उसे नीचे चुनकर कॉपी करें, फिर GladOffice के MCP सर्वर से जुड़े अपने AI टूल में पेस्ट करें।',
+  copyPromptCountdown: 'यह विंडो {seconds} से॰ में बंद हो जाएगी',
+  copyPromptText: 'प्रॉम्प्ट',
+  copyPromptAgain: 'फिर से कॉपी करें',
+  copyPromptClose: 'बंद करें',
 } satisfies AgentPanelStrings

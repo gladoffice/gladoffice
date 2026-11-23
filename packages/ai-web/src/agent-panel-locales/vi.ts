@@ -120,4 +120,13 @@ export default {
   clearStyle: 'Xóa phong cách {name}',
   reviewToggle: 'Kiểm tra trước khi hoàn tất',
   stepReview: 'Kiểm tra',
+  copyPromptTitle: 'Sao chép lời nhắc',
+  copyPromptCopied:
+    'Đã sao chép lời nhắc. Dán lời nhắc vào công cụ AI của bạn đã kết nối với máy chủ MCP của GladOffice, rồi chạy lời nhắc trong công cụ đó.',
+  copyPromptFailed:
+    'Không sao chép được lời nhắc. Hãy chọn và sao chép lời nhắc bên dưới, rồi dán vào công cụ AI của bạn đã kết nối với máy chủ MCP của GladOffice.',
+  copyPromptCountdown: 'Cửa sổ này sẽ đóng sau {seconds} giây',
+  copyPromptText: 'Lời nhắc',
+  copyPromptAgain: 'Sao chép lại',
+  copyPromptClose: 'Đóng',
 } satisfies AgentPanelStrings

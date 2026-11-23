@@ -114,4 +114,13 @@ export default {
   clearStyle: '清除风格{name}',
   reviewToggle: '完成前先检查',
   stepReview: '检查',
+  copyPromptTitle: '复制提示词',
+  copyPromptCopied:
+    '已复制提示词。请在你自己的AI工具中粘贴并运行提示词。该工具须连接到GladOffice的MCP服务器。',
+  copyPromptFailed:
+    '无法复制提示词。请在下方选中并复制提示词，然后粘贴到你自己的AI工具中（须连接到GladOffice的MCP服务器）。',
+  copyPromptCountdown: '此窗口将在{seconds}秒后关闭',
+  copyPromptText: '提示词',
+  copyPromptAgain: '再次复制',
+  copyPromptClose: '关闭',
 } satisfies AgentPanelStrings

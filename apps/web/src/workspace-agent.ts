@@ -69,7 +69,7 @@ export function createWorkspaceAgentMount(options: {
   workspace?(): Promise<AgentSessionWorkspace>
   /** The tab's editor, whose instructions from AI settings each Send carries. */
   kind?: string
-  /** The tab, named in a local agent's first prompt (docs/spec/ai-acp.md, Prompt). */
+  /** The tab, named in a local agent's first prompt and in a copied prompt (ai-acp.md, ai-copy-prompt.md). */
   tab?(): { id: string; title: string; kind: string }
 }): WorkspaceAgentMount {
   let disposed = false,
@@ -126,13 +126,33 @@ export function createWorkspaceAgentMount(options: {
         : Promise.resolve({ ok: false, code: 'stale', message: 'The agent session is not ready.' }),
   }
   const server = createAgentHostServer({ sessionId: options.sessionId, host, send: options.send })
-  /** Whether the session runs on the user's local agent (docs/spec/ai-acp.md). */
-  let local = false
-  const isLocal = () =>
+  /**
+   * The kind of session the provider needs: the user's local agent (docs/spec/ai-acp.md),
+   * copy prompt (docs/spec/ai-copy-prompt.md) or a provider endpoint.
+   */
+  type Kind = 'acp' | 'prompt' | 'api'
+  let kind: Kind = 'api'
+  const wantedKind = (): Promise<Kind> =>
     getConfiguration().then(
-      (configuration) => configuration?.provider === 'acp',
-      () => false,
+      (configuration) =>
+        configuration?.provider === 'acp' || configuration?.provider === 'prompt'
+          ? configuration.provider
+          : 'api',
+      () => 'api' as const,
     )
+  /** Copy prompt's session: Send copies a prompt; no attachments and no Docs writer. */
+  function createPromptSession(): Promise<void> {
+    return import('@gladoffice/ai-web').then(({ createPromptSession }) => {
+      if (disposed || !options.alive() || !ready) return
+      kind = 'prompt'
+      session = createPromptSession({
+        surface: client.surface,
+        ...(options.tab ? { tab: options.tab } : {}),
+        ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+      })
+      options.changed(session)
+    })
+  }
   /** A local agent's session: no attachments (the composer hides them) and no Docs writer. */
   function createLocalSession(): Promise<void> {
     return Promise.all([
@@ -140,7 +160,7 @@ export function createWorkspaceAgentMount(options: {
       import('./page-bridge').then((bridge) => bridge.panelAgentHost),
     ]).then(([{ createAcpSession }, panelAgentHost]) => {
       if (disposed || !options.alive() || !ready) return
-      local = true
+      kind = 'acp'
       session = createAcpSession({
         sessionId: options.sessionId,
         surface: client.surface,
@@ -155,8 +175,8 @@ export function createWorkspaceAgentMount(options: {
   }
   // another kind of provider needs the other kind of session
   const stopWatching = onConfigurationChange(() => {
-    void isLocal().then(async (wanted) => {
-      if (disposed || loading || !session || wanted === local) return
+    void wantedKind().then(async (wanted) => {
+      if (disposed || loading || !session || wanted === kind) return
       const old = session
       session = undefined
       writer?.dispose()
@@ -169,8 +189,14 @@ export function createWorkspaceAgentMount(options: {
   })
   function createSession() {
     if (loading || session || disposed || !ready) return
-    loading = isLocal()
-      .then((wanted) => (wanted ? createLocalSession() : createApiSession()))
+    loading = wantedKind()
+      .then((wanted) =>
+        wanted === 'acp'
+          ? createLocalSession()
+          : wanted === 'prompt'
+            ? createPromptSession()
+            : createApiSession(),
+      )
       .catch(() => {
         options.changed(undefined)
       })
@@ -194,7 +220,7 @@ export function createWorkspaceAgentMount(options: {
         { ocrLanguagesFor },
       ]) => {
         if (disposed || !options.alive() || !ready) return
-        local = false
+        kind = 'api'
         // Sampled at registration (images) and at Send; languages follow the shell.
         attachments = createAgentAttachmentRegistry(options.sessionId, {
           ocr: () => (ocr ? { languages: ocrLanguagesFor(getLang()) } : null),

@@ -125,4 +125,13 @@ export default {
   clearStyle: 'Stil {name} entfernen',
   reviewToggle: 'Vor dem Abschluss prüfen',
   stepReview: 'Prüfung',
+  copyPromptTitle: 'Anweisung kopieren',
+  copyPromptCopied:
+    'Anweisung kopiert. Fügen Sie sie in Ihr KI-Tool ein, das mit dem MCP-Server von GladOffice verbunden ist, und führen Sie die Anweisung dort aus.',
+  copyPromptFailed:
+    'Die Anweisung konnte nicht kopiert werden. Markieren und kopieren Sie sie unten. Fügen Sie sie dann in Ihr KI-Tool ein, das mit dem MCP-Server von GladOffice verbunden ist.',
+  copyPromptCountdown: 'Dieses Fenster schließt sich in {seconds} Sek.',
+  copyPromptText: 'Anweisung',
+  copyPromptAgain: 'Erneut kopieren',
+  copyPromptClose: 'Schließen',
 } satisfies AgentPanelStrings

@@ -118,4 +118,13 @@ export default {
   clearStyle: 'ล้างสไตล์ {name}',
   reviewToggle: 'ตรวจสอบก่อนเสร็จสิ้น',
   stepReview: 'ตรวจสอบ',
+  copyPromptTitle: 'คัดลอกพรอมต์',
+  copyPromptCopied:
+    'คัดลอกพรอมต์แล้ว ให้วางพรอมต์ในเครื่องมือ AI ของคุณที่เชื่อมต่อกับเซิร์ฟเวอร์ MCP ของ GladOffice แล้วสั่งให้ทำงาน',
+  copyPromptFailed:
+    'คัดลอกพรอมต์ไม่ได้ ให้เลือกและคัดลอกพรอมต์ด้านล่าง แล้ววางในเครื่องมือ AI ของคุณที่เชื่อมต่อกับเซิร์ฟเวอร์ MCP ของ GladOffice',
+  copyPromptCountdown: 'หน้าต่างนี้จะปิดในอีก {seconds} วิ',
+  copyPromptText: 'พรอมต์',
+  copyPromptAgain: 'คัดลอกอีกครั้ง',
+  copyPromptClose: 'ปิด',
 } satisfies AgentPanelStrings

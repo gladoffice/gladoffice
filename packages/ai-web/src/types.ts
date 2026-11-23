@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-/** `acp`: the user's own local agent, with no key or model (docs/spec/ai-acp.md). */
-export type Provider = 'anthropic' | 'openai' | 'gemini' | 'custom' | 'acp'
+/**
+ * `acp`: the user's own local agent, with no key or model (docs/spec/ai-acp.md); `prompt`:
+ * every send copies a prompt for the user's own MCP-connected AI tool (docs/spec/ai-copy-prompt.md).
+ */
+export type Provider = 'anthropic' | 'openai' | 'gemini' | 'custom' | 'acp' | 'prompt'
 export interface AiConfiguration {
   provider: Provider
   apiKey: string
@@ -82,4 +85,11 @@ export interface Completion {
   /** The turn's reasoning text, where the endpoint wants it echoed back (DeepSeek). */
   reasoning?: string
 }
-export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom', 'acp']
+export const PROVIDERS: readonly Provider[] = [
+  'anthropic',
+  'openai',
+  'gemini',
+  'custom',
+  'acp',
+  'prompt',
+]

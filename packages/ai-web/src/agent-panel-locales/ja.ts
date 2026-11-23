@@ -121,4 +121,13 @@ export default {
   clearStyle: 'スタイル「{name}」を解除',
   reviewToggle: '完了前に確認',
   stepReview: '確認',
+  copyPromptTitle: 'プロンプトをコピー',
+  copyPromptCopied:
+    'プロンプトをコピーしました。GladOfficeのMCPサーバーに接続したご自身のAIツールに貼り付けて実行してください。',
+  copyPromptFailed:
+    'プロンプトをコピーできませんでした。下のプロンプトを選択してコピーし、GladOfficeのMCPサーバーに接続したご自身のAIツールに貼り付けてください。',
+  copyPromptCountdown: 'このウィンドウは{seconds}秒後に閉じます',
+  copyPromptText: 'プロンプト',
+  copyPromptAgain: 'もう一度コピー',
+  copyPromptClose: '閉じる',
 } satisfies AgentPanelStrings

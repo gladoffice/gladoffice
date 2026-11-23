@@ -11,7 +11,7 @@ import { acpAgent } from './acp-agents'
 import type { AiPanelKey } from './locales/en'
 
 /** Where the extension and connector are explained (opened in a new tab). */
-const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
+export const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
 /** The command that installs the connector (the browser's native host, the `gladoffice` program). */
 const SETUP_COMMAND = 'npx gladoffice setup'
 

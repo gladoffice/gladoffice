@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copy prompt (docs/spec/ai-copy-prompt.md): with the copy-prompt provider an AI action
+// sends nothing; it copies a prompt for the user's own MCP-connected AI tool and shows it.
+import { expect, test, type Page } from '@playwright/test'
+import { openAiSettings } from './bar-menu-helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+
+test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
+
+const DOC_TEXT = 'Tide pools hold small worlds.'
+
+/** Settings › AI: the copy-prompt provider; any provider request fails the test. */
+async function copyPromptProvider(page: Page) {
+  const requests: string[] = []
+  await page.route(
+    /^https:\/\/(api\.anthropic\.com|api\.openai\.com|generativelanguage)/,
+    (route) => {
+      requests.push(route.request().url())
+      return route.abort()
+    },
+  )
+  await openAiSettings(page)
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('prompt')
+  await expect(panel.locator('#key')).toBeHidden()
+  await expect(panel.locator('#test')).toBeHidden()
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  return requests
+}
+
+/** A new Docs document with text, and its tab id. */
+async function docWithText(page: Page) {
+  await page.locator('.create-card.docs').click()
+  const frame = await editor(page, 'docs')
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.type(DOC_TEXT)
+  const tabId = (await page
+    .locator('.tab[role=tab][aria-selected=true]')
+    .getAttribute('id'))!.replace(/^tab-/, '')
+  return { frame, tabId }
+}
+
+const dialog = (page: Page) => page.locator('dialog.copy-prompt')
+
+test.beforeEach(async ({ page, context }) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('copy prompt: an AI action copies the prompt and the dialog closes itself', async ({
+  page,
+}) => {
+  const requests = await copyPromptProvider(page)
+  const { frame, tabId } = await docWithText(page)
+  // a Docs ribbon AI action that sends at once
+  await frame.locator('.ai-entry', { hasText: 'AI Summarize' }).click()
+  await expect(dialog(page)).toBeVisible()
+  await expect(dialog(page)).toContainText('Prompt copied.')
+  await expect(dialog(page).locator('.copy-prompt-countdown')).toContainText(
+    /This window closes in [1-5] s/,
+  )
+  const prompt = await dialog(page).locator('textarea').inputValue()
+  expect(prompt).toContain(`tab id "${tabId}"`)
+  expect(prompt).toContain('live_tab_execute')
+  expect(prompt).toContain('Summarize the main content and key points of this document')
+  // the AI tool reads the document itself
+  expect(prompt).not.toContain(DOC_TEXT)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
+  // nothing touches the dialog: it closes by itself
+  await expect(dialog(page)).toHaveCount(0, { timeout: 8000 })
+  expect(requests).toEqual([])
+})
+
+test('copy prompt: touching the dialog stops its countdown', async ({ page }) => {
+  await copyPromptProvider(page)
+  await docWithText(page)
+  await page.locator('#agent-dock-button').click()
+  const composer = page.locator('#agent-dock').getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Make the first sentence bold.')
+  await composer.press('Enter')
+  await expect(dialog(page)).toBeVisible()
+  await dialog(page).locator('textarea').click()
+  await expect(dialog(page).locator('.copy-prompt-countdown')).toHaveCount(0)
+  await page.waitForTimeout(6000)
+  await expect(dialog(page)).toBeVisible()
+  // the prompt is editable, and Copy again copies the edited text
+  await dialog(page).locator('textarea').fill('Edited prompt')
+  await dialog(page).getByRole('button', { name: 'Copy again' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('Edited prompt')
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toHaveCount(0)
+})

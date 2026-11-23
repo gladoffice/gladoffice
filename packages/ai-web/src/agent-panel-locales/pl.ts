@@ -122,4 +122,13 @@ export default {
   clearStyle: 'Usuń styl {name}',
   reviewToggle: 'Sprawdź przed zakończeniem',
   stepReview: 'Sprawdzenie',
+  copyPromptTitle: 'Kopiuj polecenie',
+  copyPromptCopied:
+    'Skopiowano polecenie. Wklej je do swojego narzędzia AI połączonego z serwerem MCP GladOffice i uruchom je tam.',
+  copyPromptFailed:
+    'Nie udało się skopiować polecenia. Zaznacz je poniżej i skopiuj, a następnie wklej do swojego narzędzia AI połączonego z serwerem MCP GladOffice.',
+  copyPromptCountdown: 'To okno zamknie się za {seconds} sek.',
+  copyPromptText: 'Polecenie',
+  copyPromptAgain: 'Kopiuj ponownie',
+  copyPromptClose: 'Zamknij',
 } satisfies AgentPanelStrings

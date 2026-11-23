@@ -342,3 +342,34 @@ it('an annotation launch reaches the dock as text with inline pictures', async (
   }
   expect(fetch).toHaveBeenCalledOnce()
 })
+it('a quoted selection becomes a placeholder with the prompt provider', async () => {
+  await setConfiguration({ provider: 'prompt', apiKey: '', model: '', remember: false })
+  const { createPromptSession } = await import('../src/copy-prompt')
+  const source = editor()
+  const copied: string[] = []
+  const session = createPromptSession({
+    surface: source.surface,
+    copy: async (text) => (copied.push(text), true),
+  })
+  sessions.push(session)
+  const model = createAgentPanelModel(session)
+  models.push(model)
+  const launcher = createAgentPanelLauncher({
+    sessionId: 'session',
+    session,
+    model,
+    resolvePreset: (id: string) => ({
+      id,
+      label: 'Synonyms',
+      prompt: 'Synonyms for "{text}"?',
+      requiresSelection: true,
+      selectionText: true,
+    }),
+    onOpen: vi.fn(),
+  })
+  expect(await launcher.launch(request({ presetId: 'synonyms' }))).toMatchObject({ ok: true })
+  expect(copied).toHaveLength(1)
+  expect(copied[0]).toContain('Synonyms for "[the selected text]"?')
+  expect(copied[0]).not.toContain('captured captured')
+  expect(copied[0]).toContain('"captured"')
+})
