@@ -15,6 +15,7 @@ import lexiconShards from './lexicon-shards.json'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
 import {
+  browseOrder,
   choice,
   decode,
   ofKinds,
@@ -351,8 +352,8 @@ const groupOf = (entry: LibraryEntry) => entry.subject?.split('/')[0]
  * (docs/spec/editors.md, Library pictures; image-editor.md, Picture library): filtered by
  * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
- * first; without one, in name order; the style samples after the real photos and
- * illustrations either way (docs/spec/libraries.md, 6). With `group`, only the pictures whose subject is in that
+ * first; without one, in the browse order (docs/spec/libraries.md, 8); the style samples
+ * after the real photos and illustrations either way (docs/spec/libraries.md, 6). With `group`, only the pictures whose subject is in that
  * subject group; `groups` counts every group for the same filters and query without it
  * (gallery-frame.md, The image library browser).
  */
@@ -374,9 +375,12 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
       .filter((hit) => hit.score > 0)
       .sort((a, b) => b.score - a.score || (a.entry.name < b.entry.name ? -1 : 1))
       .map((hit) => hit.entry)
+    // the real photos and illustrations first, the style samples after them (libraries.md, 6)
+    list = samplesLast(list)
+  } else {
+    // the rail's groups in order, the most used first (libraries.md, 8)
+    list = browseOrder(list, Object.keys((await namesFile('en')).groups))
   }
-  // the real photos and illustrations first, the style samples after them (libraries.md, 6)
-  list = samplesLast(list)
   const groups: Record<string, number> = {}
   for (const entry of list) {
     const group = groupOf(entry)

@@ -243,15 +243,22 @@ export async function buildLibrary(options = {}) {
 
 /**
  * Writes the browser picture index (`src/library/`, served as `library/` beside the
- * template files) from `assets/library.json`. Returns the file names.
+ * template files) from `assets/library.json`, with the browse order's template counts (from
+ * `templates`, the package's by default) and the manifest's import days and origins
+ * (docs/spec/libraries.md, 8). Returns the file names.
+ * @param {string} [root]
+ * @param {object[]} [templates]
  */
-export function writeLibraryIndex(root = TEMPLATES_ROOT) {
+export function writeLibraryIndex(root = TEMPLATES_ROOT, templates = readTemplates(root)) {
   const paths = libraryPaths(root)
   const { pictures } = JSON.parse(readFileSync(paths.library, 'utf8'))
   const styles = JSON.parse(readFileSync(paths.styles, 'utf8')).filter((s) => s.byeskills)
+  const uses = new Map([...pictureUses(templates)].map(([name, use]) => [name, use.templates.size]))
   const files = libraryIndex(pictures, styles, similarSubjectsOf(root), {
     size: (text) => gzipSync(text, { level: 9 }).length,
     budget: INDEX_FILE_BUDGET,
+    uses,
+    manifest: readJson(paths.manifest, { assets: {} }).assets,
   })
   const subjectData = readJson(paths.subjectList, null)
   if (subjectData && root === TEMPLATES_ROOT) {

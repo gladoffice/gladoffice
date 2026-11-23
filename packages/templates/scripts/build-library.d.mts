@@ -56,4 +56,4 @@ export function buildLibrary(options?: {
   changed: boolean
   times: Record<string, number>
 }>
-export function writeLibraryIndex(root?: string): string[]
+export function writeLibraryIndex(root?: string, templates?: object[]): string[]

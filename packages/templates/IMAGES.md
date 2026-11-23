@@ -511,7 +511,10 @@ list, the text side as a position in `sides`, flags as bits: 1 `crop-square-tigh
 4 thumbnail, 8 not suggested; the subject as a position in `subjects`, or −1), followed by
 three more fields: the kind as a position in `kinds`, the colours as bits in the order of
 `colours`, and the keywords as positions in `keywords` (all three lists in `index.json`;
-orientation and copy space are read from the aspect and the text side). The pictures that
+orientation and copy space are read from the aspect and the text side), and two for the
+browse order (docs/spec/libraries.md, 8): how many templates use the picture, and its import
+day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none).
+Flag 16 marks a typical picture (`origin: "typical"`). The pictures that
 are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
 order, as many as keep each within the budget), listed in `index.json` as `extra`; a
 ranking never loads them, browsing and searching load every shard. The subject sentences

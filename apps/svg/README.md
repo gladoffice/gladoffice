@@ -13,7 +13,7 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
 - `./artwork`: the sampler for SVG artwork placed in Design and Video; no Svelte or store.
 - `./dotlottie`: the `.lottie` container, loaded on use.
 - `./agent-ops`: the SVG op catalog (`svg_apply`), DOM- and Node-free.
-- `./samples`, `./asset-picker`: the SVG assets manifest and picker (Docs, artboard, shell).
+- `./samples`, `./asset-picker`: the SVG assets manifest and picker (Docs, artboard, shell). Without a search the picker lists the library in the browse order (`src/library-order.ts`; the counts in `library-usage.json`, written by the template build; docs/spec/libraries.md, 8).
 
 ## Layout
 
