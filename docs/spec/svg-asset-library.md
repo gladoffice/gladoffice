@@ -1263,7 +1263,8 @@ shape difference` (`packages/templates/src/figure-check.test.ts`).
     stays in the hand. A second is too: `--write` gives a split bone's still groups the
     motion of its moving ones, turning about the same point (`joinSplitBones`). `--rejoin`
     with template ids re-joins the pulled-apart limbs of those templates' figures
-    (`rejoinLimbs`): each child bone, parents first, keeps its turns and scale and gets the
+    (`rejoinLimbs`): each child bone, parents first, keeps its turns and scale (exactly as
+    written at its own keyframes, as sampled at new ones; only the new moves are rounded) and gets the
     moves that put its pivot where its parent carries it, at its own keyframes, its parent's
     and in-betweens wherever either turns more than 30 degrees (finer, up to 64 keyframes,
     until the joint holds between them; those pieces play linear), so a swimmer's stroke keeps
@@ -1273,7 +1274,8 @@ bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a h
 or cup is kept upright as the hand turns, and a phone turns with it`, `a bone drawn in
 two groups that move apart is split, and joining them mends it`, `a forearm pulled off a
 swinging upper arm is joined again along the swing`, `a hand reaching past the sides of
-its layer's inset clip is clipped; a polygon clip open to the sides is not`
+its layer's inset clip is clipped; a polygon clip open to the sides is not`, `a re-joined
+limb keeps its own turns and scale exactly; only the new moves are rounded`
     (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every

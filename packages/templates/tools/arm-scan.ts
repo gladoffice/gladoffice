@@ -406,9 +406,10 @@ export function rejoinLimbs(g: FigureNode): string[] {
           const y = py - oy - (sn * (jx - ox) + cs * (jy - oy))
           const src = own.get(o)
           const out: Record<string, unknown> = { ...(src ?? {}), offset: o }
+          // turns and scale as written at its own keyframes, as sampled at new ones
           for (const key of Object.keys(f))
-            if (key !== 'x' && key !== 'y' && typeof f[key] === 'number')
-              out[key] = key === 'rotate' || key === 'scale' ? r1(f[key] as number) : f[key]
+            if (key !== 'x' && key !== 'y' && typeof f[key] === 'number' && !(src && key in src))
+              out[key] = f[key]
           out.x = r1(x)
           out.y = r1(y)
           delete out.ease
