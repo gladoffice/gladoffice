@@ -1267,6 +1267,20 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   provenance names a source file under `Templates/covid-19/` gets the tags `mask` and `medical`
   on import, each added at the end when the delivered tags lack it; the asset is refused
   (`[tags]`) when that makes more than 8 tags. Only the metadata's `"tags"` changes.
+- **Waivers** (owner decision, 2026-11-22, first for RG2-D03c's `mask-standing-5`): the owner
+  may accept one asset with named checker diagnostics; the rule itself never loosens.
+  `apps/svg/library-waivers.json` (in git, beside the provenance; `--waivers <file>` names
+  another) holds `{ "version": 1, "assets": { "<delivered id>": { "decision", "reason",
+"waive": [ { "rule", "match" } ] } } }`: `decision` says who decided and when, `reason` why.
+  On import, a diagnostic of that asset (error or warning) whose `rule` is an entry's rule and
+  whose message contains its `match` is waived: it neither refuses the asset nor counts as a
+  warning, and the import logs it (`waived <id> [rule]: message (decision)`). Every other
+  diagnostic counts as before, and an entry that matches nothing is logged as unused. The file
+  names the delivered id, as the approval file does; the asset's library id is in its
+  provenance (`delivered`). Current waivers: `people-peep-mask-standing-5-open-peeps` (owner,
+  2026-11-22: the hand-on-hip pose keeps its near arm and hand out of the "hands down" setup
+  range, `[setup]` upper-arm-r and hand-r, and the knee's ink ring stays, `[hem-on-joint]`
+  shin-r).
 - **Parts libraries** (RG2-D04's `parts/`, 86 atoms of the Kenney Shape mascots): not imported;
   the import takes complete assets only, and a parts library waits for a spec decision.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
@@ -1350,7 +1364,8 @@ with entities`, `import keeps a declared start: "empty" and refuses it where not
 nothing`, `import records the provenance of a set-style asset and lists it in
 ASSET-MODIFICATIONS`, `import refuses a set-style asset without a CC0 record of its own set`, `import renames a
 numbered set-style id from its name and keeps the delivered id`, `import puts a set-style name
-in sentence case and keeps proper nouns`, `import tags the covid-19 figures mask and medical`
+in sentence case and keeps proper nouns`, `import tags the covid-19 figures mask and medical`,
+`import waives only the named diagnostics of a waived asset`
   (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads

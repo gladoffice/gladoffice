@@ -767,6 +767,19 @@
       "changes": "Original colored medical mask and underlying complete native face, exact pigments and clothing source Béziers cut into independent joints, restoring only necessary hidden same-material support. Original gait locally grounded by rigid part rotations. Normalized all canvas dimensions uniformly. Paints: outline = Mono/01-Ink #000000; skin = Skin/02 #EDB98A; secondary = Chromatic/02-Mac_N_Cheese #FFCF77; accessory = Chromatic/06-sky #9FD8E5; mask = Chromatic/05-teal #9DDADB; shoe = Mono/01-Ink #000000; sole = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-mask-standing-3-open-peeps"
     },
+    "people-masked-person-squatting-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/sit-mask-4.svg"
+      ],
+      "batch": "RG2-D03c",
+      "changes": "Restored authentic tapered elbow throat, supporting hand construction, rounded finger roots and three physically owned native trouser fold contacts. Exact unchanged full 78/46 both renderers, gaps and detachments zero, static 0 errors and 0 warnings.",
+      "delivered": "people-peep-mask-sitting-4-open-peeps"
+    },
     "people-masked-person-with-silver-bun-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -792,6 +805,19 @@
       "batch": "RG2-D03b",
       "changes": "Repaired shoulder seating, original COVID palette, hand and wrist visibility, and true forearm and cuff ink in the permitted arms-down setup. Physical sleeve outlines are faired and the elbow closure remains fully hidden; final near cuff lip restores a native-width smooth line. The original mask and color roles remain.",
       "delivered": "people-peep-mask-standing-2-open-peeps"
+    },
+    "people-masked-person-with-teal-prosthesis-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/covid-19/SVG/pose-mask-5.svg"
+      ],
+      "batch": "RG2-D03c",
+      "changes": "Retain the original black trousers and hand-on-hip pose. The approved knee ink-ring and down-facing arm-family checks are the only three raw diagnostics; all other static checks pass. Applied minimum passing 17.4u physical far-foot ground fit under the existing stock rules, not a waiver. Original Inkscape and resvg full 126 joint crops and 66 whole poses: 0 gaps, 0 detachments, no bare failures. Original curved shank ink, connector pigment and native vamp edge restored rather than dropped.",
+      "delivered": "people-peep-mask-standing-5-open-peeps"
     },
     "people-masked-seated-person-in-magenta-jacket-open-peeps": {
       "style": "open-peeps",
@@ -973,6 +999,19 @@
       "batch": "RG2-D03",
       "changes": "Exact original Open Peeps seated drawing cut in source artboard coordinates. The actual floor/seat, jaw, original clothing contours, folded limbs, cuffs, shoes and face are on named rigid bones, with same-material round overlap localized to the original joint widths. No local stretching or whole-limb repose; only joints in named test poses turn. Official swatches: secondary = Mono/01-Ink #000000; outline = Mono/01-Ink #000000; primary = Chromatic/08-purple #BA98DE; skin = Skin/03 #D08B5B; light = Chromatic/00-white #FFFFFF.",
       "delivered": "people-peep-sitting-18-open-peeps"
+    },
+    "people-person-squatting-with-hands-on-knees-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Sitting/peep-sitting-4.svg"
+      ],
+      "batch": "RG2-D03c",
+      "changes": "Restored the native elbow/wrist contact, both true hand appearances and the long source black pocket seam without changing the original historical pose JSON. Both unmodified full engines pass 77 joint crops and 46 whole poses, static checker 0 errors and warnings.",
+      "delivered": "people-peep-sitting-04-open-peeps"
     },
     "people-person-with-bob-and-round-glasses-open-peeps": {
       "style": "open-peeps",

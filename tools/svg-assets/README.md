@@ -41,6 +41,10 @@ own package unpacked fresh as `pkg/` (the steps before the import are in the han
    its own set, adds the rest to `apps/svg/library/` (bundles, `index.json`, pending
    translations), records their sources in `apps/svg/library-provenance.json` and rewrites the
    set-style list in `ASSET-MODIFICATIONS.md`. Exit code 1 when an id was refused.
+   An asset the owner accepted with named checker diagnostics gets an entry in
+   `apps/svg/library-waivers.json` (its delivered id, the decision, the reason and each
+   diagnostic's rule and message part) before the import; only those diagnostics are waived
+   (spec section 14, Waivers).
 
 5. Pack the library (it is git-ignored) into a new tag, never over an existing tar:
 
