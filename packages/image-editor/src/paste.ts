@@ -33,7 +33,7 @@ export function pasteBox(
  * A layer of width × height with `src` centred in `box` [x0, y0, x1, y1) (the canvas when
  * null): its own size, scaled down only to fit the canvas; what falls outside is cut off.
  */
-export function placeAt(src: Pixels, width: number, height: number, box: readonly number[] | null): Pixels {
+function placeAt(src: Pixels, width: number, height: number, box: readonly number[] | null): Pixels {
   const k = Math.min(1, width / src.width, height / src.height)
   const p = k < 1 ? fitInto(src, Math.max(1, Math.round(src.width * k)), Math.max(1, Math.round(src.height * k))) : src
   const [x0, y0, x1, y1] = box ?? [0, 0, width, height]
