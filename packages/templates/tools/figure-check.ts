@@ -204,7 +204,13 @@ function orderDiff({ leaves, keys, W, H }: Matched) {
     .flatMap((l, i) => l.pieces.map((p, j) => ({ i, p, key: keys[i]![j]! })))
     .map((x, order) => ({ ...x, order }))
     .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.order - b.order)
-  const theirs: Layer[] = pieces.map(({ i, p }) => ({ ...leaves[i]!, pieces: [p], label: i }))
+  // neighbouring pieces of one shape are painted together, with its fill rule (a ring's hole)
+  const theirs: Layer[] = []
+  for (const { i, p } of pieces) {
+    const last = theirs.at(-1)
+    if (last?.label === i) last.pieces.push(p)
+    else theirs.push({ ...leaves[i]!, pieces: [p], label: i })
+  }
   const a = raster(own, w, h, k, -1 / k, -1 / k)
   const b = raster(theirs, w, h, k, -1 / k, -1 / k)
   let px = 0
@@ -304,11 +310,16 @@ export function figureReports(t: unknown, assets: Map<string, string>): FigureRe
   })
 }
 
+/** figures whose order differs from the asset's on purpose, by template and group, with why */
+const ACCEPTED = JSON.parse(
+  readFileSync(fileURLToPath(new URL('./figure-accepted.json', import.meta.url)), 'utf8'),
+) as Record<string, Record<string, string>>
+
 /** the validator's message for each figure painted out of its asset's order */
 export function figureProblems(t: unknown, assets: Map<string, string>): string[] {
   if (!assets.size) return []
   return figureReports(t, assets)
-    .filter((r) => r.orderPx >= ORDER_LIMIT)
+    .filter((r) => r.orderPx >= ORDER_LIMIT && !ACCEPTED[r.template]?.[r.group])
     .map((r) => {
       const p = r.pairs[0]
       const worst = p
@@ -321,9 +332,7 @@ export function figureProblems(t: unknown, assets: Map<string, string>): string[
 /** a figure's pieces put back in the asset's order and joined again; false when it cannot be */
 function reorder(g: FigureNode, svg: string, taken: Set<string>): boolean {
   const kids = g.children ?? []
-  // only a figure of shapes and groups held as they are (a flattened still figure)
-  if (!kids.length || kids.some((c) => c.type === 'shape' && (n(c.rotation) || c.flipH || c.flipV)))
-    return false
+  if (!kids.length) return false
   const got = matchFigure(g, svg)
   if (typeof got === 'number') return false
   const { leaves, keys } = got.m
@@ -332,8 +341,15 @@ function reorder(g: FigureNode, svg: string, taken: Set<string>): boolean {
   let order = 0
   for (const [ti, c] of kids.entries()) {
     const mine = leaves.flatMap((l, li) => (l.top === ti ? keys[li]!.map((k) => k) : []))
-    if (c.type !== 'shape' || typeof c.path !== 'string') {
-      // a group, or a shape that paints nothing, moves as one, where its first piece belongs
+    if (
+      c.type !== 'shape' ||
+      typeof c.path !== 'string' ||
+      n(c.rotation) ||
+      c.flipH ||
+      c.flipV ||
+      c.opacity === 0
+    ) {
+      // a group, a turned shape or one hidden at rest moves as one, where its first piece belongs
       const key = mine.sort((a, b) => a[0] - b[0] || a[1] - b[1])[0] ??
         units.at(-1)?.key ?? [-1, -1]
       units.push({ key, order: order++, el: c, src: String(c.id) })
@@ -412,7 +428,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2)
   const reportAt = args.indexOf('--report')
   const reportFile = reportAt >= 0 ? args[reportAt + 1] : undefined
-  const ids = args.filter((a, i) => !a.startsWith('--') && i !== reportAt + 1)
+  const ids = args.filter((a, i) => !a.startsWith('--') && (reportAt < 0 || i !== reportAt + 1))
   const write = args.includes('--write')
   const assets = libraryAssets()
   const files = ids.length

@@ -7,12 +7,16 @@
 // prop), a held prop (an `x-` bone on a hand) turned far from its rest, a hand scaled down or
 // hidden behind the body where the asset shows it, and neighbouring keyframes of one bone
 // that turn it by more than JUMP degrees. A report, ranked; nothing is refused.
-// usage: bun tools/arm-scan.ts --report <file.json> [ids...]
+// `--write` keeps held props that hang or hold something (a tote, a cup) upright as the hand
+// turns (`uprightProps`); every other hit is for the owner to judge.
+// usage: bun tools/arm-scan.ts [--report <file.json>] [--write] [ids...]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { keyframesAt, parseKeyframes } from '@gladoffice/artboard/animation/effects/keyframes'
 import { libraryAssets } from './figure-check'
+import { FIGURE_PENDING } from './lib/figure-pending.mjs'
+import { setAt, valueAt } from './lib/json-text-edit.mjs'
 import { apply, figureLeaves, mul, raster, type Affine, type FigureNode } from './lib/figure-raster'
 
 const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url))
@@ -279,20 +283,64 @@ export function assetViews(assets: Map<string, string>): Map<string, string | un
   return out
 }
 
+/** held props that hang or hold something and so stay upright as the hand turns */
+export const UPRIGHT = /^x-(tote|bag|sack|shopping-bag|cup|mug|glass|tray|bucket|lantern)(-|$)/
+
+/**
+ * every upright prop of a template's figures kept upright: its keyframes' turns set to 0, so
+ * it hangs from (or sits in) the hand at its grip, which its moves still carry; the paths of
+ * the motions changed
+ */
+export function uprightProps(t: unknown): (string | number)[][] {
+  const out: (string | number)[][] = []
+  const visit = (v: unknown, path: (string | number)[]) => {
+    if (Array.isArray(v)) return v.forEach((x, i) => visit(x, [...path, i]))
+    if (!v || typeof v !== 'object') return
+    const o = v as FigureNode
+    const a = o.animation as { effect?: string; params?: { kf?: unknown } } | undefined
+    if (o.type === 'group' && typeof o.name === 'string' && UPRIGHT.test(o.name) && a?.params?.kf) {
+      const kf = parseKeyframes(a.params.kf)
+      if (kf.some((k) => Math.abs(k.rotate ?? 0) > 0.5)) {
+        const raw = typeof a.params.kf === 'string' ? JSON.parse(a.params.kf) : a.params.kf
+        const fixed = (raw as Record<string, unknown>[]).map((k) =>
+          typeof k.rotate === 'number' ? { ...k, rotate: 0 } : k,
+        )
+        a.params.kf = typeof a.params.kf === 'string' ? JSON.stringify(fixed) : fixed
+        out.push([...path, 'animation', 'params', 'kf'])
+      }
+    }
+    for (const [k, x] of Object.entries(o)) if (x && typeof x === 'object') visit(x, [...path, k])
+  }
+  visit(t, [])
+  return out
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const at = args.indexOf('--report')
   const file = at >= 0 ? args[at + 1] : undefined
-  const ids = args.filter((a, i) => !a.startsWith('--') && i !== at + 1)
+  const ids = args.filter((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1))
   const views = assetViews(libraryAssets())
   const files = ids.length
     ? ids.map((id) => `${id}.json`)
     : readdirSync(TEMPLATES_DIR).filter((f) => f.endsWith('.json'))
+  const write = args.includes('--write')
   const all: LimbHit[] = []
   for (const f of files) {
     const text = readFileSync(join(TEMPLATES_DIR, f), 'utf8')
     if (!text.includes('"assetRig"') || !text.includes('"keyframes"')) continue
-    all.push(...limbHits(JSON.parse(text), views))
+    const t = JSON.parse(text)
+    if (write && !FIGURE_PENDING.has(t.id)) {
+      const fixed = uprightProps(t)
+      if (fixed.length) {
+        writeFileSync(
+          join(TEMPLATES_DIR, f),
+          fixed.reduce((s, p) => setAt(s, p, valueAt(t, p)), text),
+        )
+        console.log(`${f}: ${fixed.length} held prop(s) kept upright`)
+      }
+    }
+    all.push(...limbHits(t, views))
   }
   all.sort((a, b) => severity(b) - severity(a))
   if (file) writeFileSync(file, `${JSON.stringify(all, null, 1)}\n`)

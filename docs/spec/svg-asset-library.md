@@ -1170,7 +1170,8 @@ document opened from an asset (section 11):
   library asset group of a template is drawn at rest (motion left out) and compared, pixel
   by pixel, with the asset as the converter inserts it (`figureReports`, `figureProblems`,
   `packages/templates/tools/figure-check.ts`, with a small rasteriser of its own in
-  `tools/lib/figure-raster.ts`: no browser, so the per-template test runs it):
+  `tools/lib/figure-raster.ts`: no browser, so the per-template test runs it). A part hidden
+  at rest (opacity 0: a sprite's other frames, shown in turn by its motion) is left out:
   - **Matching.** Each piece (subpath) of the figure is matched to an asset piece by its box
     in the figure's units, the asset placed by a least-squares fit of the rig's pivots (a
     cropped or resized figure), within 2 % of the figure's height; among pieces of nearly
@@ -1181,9 +1182,10 @@ document opened from an asset (section 11):
   - **Layer order** (refused). The figure is drawn twice into a grid of 200 pixels on its
     longer side, sampling each pixel's centre with each shape's fill rule and stroke width:
     in its own paint order, and with its pieces in the asset's paint order (each piece
-    keeping its shape's paint). Every pixel where another paint shows is out of order; 12
-    or more such pixels refuse the figure, naming the shape painted under and the shape
-    over it with most pixels. The flu-jabs grandmother's hair under her face and her
+    keeping its shape's paint, neighbouring pieces of one shape painted together with its
+    fill rule, so a ring keeps its hole). Every pixel where another paint shows is out of
+    order; 12 or more such pixels refuse the figure, naming the shape painted under and the
+    shape over it with most pixels. The flu-jabs grandmother's hair under her face and her
     cardigan's lapels under the cardigan, a shop's window glass under its frames and a
     pine tree's tiers in the wrong order are all this.
   - **Shape** (reported, not refused): the share of the figure's silhouette outside the
@@ -1196,7 +1198,12 @@ document opened from an asset (section 11):
     `mergeAllByStyle`, each joined shape's winding united (`unitedWinding`, as above), so
     every piece keeps its coordinates and paint; the first shape cut from an old shape
     keeps its id, the others take `<id>-2`, `<id>-3`. A fix that does not lower the count
-    is not written.
+    is not written. A turned or flipped shape and a group move whole, where their first
+    piece belongs.
+  - A figure whose order differs from the asset's on purpose (a lit bulb's glow over its
+    socket, a phone's sample screen covered for the template's own app) is listed with the
+    reason in `packages/templates/tools/figure-accepted.json` (template id, group id) and not
+    refused.
   - The check needs the asset library (`apps/svg/library`, git-ignored; `bun run
     assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it where
     the library is and skip it where it is not. The templates whose figures are being
@@ -1228,11 +1235,16 @@ document opened from an asset (section 11):
     (either hand of another view), which the asset shows, less than a quarter visible for
     at least a tenth of the run (looked at on the 48 even samples);
   - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
-  The scan reports and refuses nothing: a cane swings, a box tilts as it is lifted, and the
-  owner judges the hits on the review page. Acceptance: `an elbow folded the wrong way is
-  bent backwards`, `a forearm moved off its elbow is a joint pulled apart`, `neighbouring
-  keyframes that turn a bone by more than 60 degrees are a jump`, `a natural motion is left
-  alone` (`packages/templates/src/arm-scan.test.ts`).
+  The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
+  judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
+  that hangs or holds something (an `x-` bone named `tote`, `bag`, `sack`, `cup`, `mug`,
+  `glass`, `tray`, `bucket` or `lantern`) upright as the hand turns, its keyframes' turns
+  set to 0 (`uprightProps`): it turns about its grip, which its moves still carry, so it
+  stays in the hand. Acceptance: `an elbow folded the wrong way is bent backwards`, `a
+  forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes that turn a
+  bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
+  or cup is kept upright as the hand turns, and a phone turns with it`
+  (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
   library figure that stands (`people`; `animals` with a size class; `vehicles` of the

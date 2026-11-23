@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assetElements } from '@gladoffice/artboard/media/svg-asset-native'
-import { figureLimbs } from '../tools/arm-scan'
+import { figureLimbs, uprightProps } from '../tools/arm-scan'
 
 const SVG = readFileSync(
   new URL(
@@ -82,5 +82,26 @@ describe('limbs in motion', () => {
       { offset: 1, rotate: 0 },
     ]
     expect(figureLimbs(walker({ head: nod }), 'side')).toEqual([])
+  })
+
+  it('a held tote or cup is kept upright as the hand turns, and a phone turns with it', () => {
+    const turn = JSON.stringify([
+      { offset: 0, rotate: 0, x: 0 },
+      { offset: 1, rotate: 60, x: 5 },
+    ])
+    const prop = (name: string) => ({
+      id: name,
+      type: 'group',
+      name,
+      animation: { effect: 'keyframes', params: { kf: turn } },
+    })
+    const t = { id: 't', pages: [{ elements: [prop('x-tote'), prop('x-cup'), prop('x-phone')] }] }
+    expect(uprightProps(t)).toHaveLength(2)
+    const kf = (i: number) => JSON.parse(t.pages[0]!.elements[i]!.animation.params.kf)
+    expect(kf(0)).toEqual([
+      { offset: 0, rotate: 0, x: 0 },
+      { offset: 1, rotate: 0, x: 5 },
+    ])
+    expect(kf(2)[1].rotate).toBe(60)
   })
 })

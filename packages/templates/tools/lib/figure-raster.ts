@@ -94,7 +94,8 @@ export function figureLeaves(
   const out: FigureLeaf[] = []
   const walk = (node: FigureNode, m: Affine, top: number, bone?: string) => {
     for (const [i, c] of (node.children ?? []).entries()) {
-      if (c.hidden) continue
+      // hidden, or invisible at rest (a sprite's other frames, shown in turn by its motion)
+      if (c.hidden || c.opacity === 0) continue
       const t = node === g ? i : top
       const moved = node === g && pose ? pose(c, i) : undefined
       const cm = mul(moved ? mul(m, moved) : m, ownTransform(c))
