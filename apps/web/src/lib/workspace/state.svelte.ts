@@ -258,7 +258,8 @@ export const recent = $state<{
 /** Whether an AI provider is configured; editors hide all AI until it is. */
 /** AI is configured; `pictures`: its model reads pictures (docs/spec/ai.md, Pictures). */
 /** `direct`: the provider is an endpoint, not a local agent (docs/spec/ai-acp.md). */
-export const ai = $state({ available: false, pictures: true, direct: true })
+/** `prompt`: the provider is copy prompt (docs/spec/ai-copy-prompt.md, 5). */
+export const ai = $state({ available: false, pictures: true, direct: true, prompt: false })
 
 export const requests = new Map<
   string,

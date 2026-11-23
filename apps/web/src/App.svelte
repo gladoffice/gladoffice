@@ -143,6 +143,7 @@
       available: ai.available,
       pictures: ai.pictures,
       direct: ai.direct,
+      prompt: ai.prompt,
     } as const
     untrack(() => broadcast(message))
   })

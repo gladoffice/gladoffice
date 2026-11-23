@@ -342,6 +342,28 @@ it('an annotation launch reaches the dock as text with inline pictures', async (
   }
   expect(fetch).toHaveBeenCalledOnce()
 })
+it('a typed send without a captured selection does not depend on the live one', async () => {
+  // the artboard's Check spelling with copy prompt (docs/spec/ai-copy-prompt.md, 5)
+  const { launcher, fetch, source } = await setup()
+  vi.mocked(source.surface.inspect).mockImplementationOnce(async () => ({
+    ok: true as const,
+    value: {
+      manifest: { domain: 'artboard' as const, tools: [], systemPrompt: 'Edit.' },
+      document: 'doc',
+      selection: { id: 'live', summary: 'Page 0 (no element selected)' },
+    },
+  }))
+  const sent = await launcher.launch(
+    request({
+      intent: 'send',
+      instruction: 'Check the spelling of slide 1',
+      presetId: undefined,
+      selectionId: undefined,
+    }),
+  )
+  expect(sent).toMatchObject({ ok: true, value: { kind: 'sent', run: { accepted: true } } })
+  expect(String(fetch.mock.calls[0]![1].body)).toContain('Check the spelling of slide 1')
+})
 it('a quoted selection becomes a placeholder with the prompt provider', async () => {
   await setConfiguration({ provider: 'prompt', apiKey: '', model: '', remember: false })
   const { createPromptSession } = await import('../src/copy-prompt')

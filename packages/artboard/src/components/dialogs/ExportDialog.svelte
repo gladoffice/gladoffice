@@ -17,6 +17,7 @@
   import { GLADOFFICE_MIME, htmlOutputFor, playsAsVideo } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
+  import { copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
@@ -269,6 +270,12 @@
   let generating = $state(false)
   const generateCode = async () => {
     if (!config.askAi || !config.onOpenCode || generating) return
+    // copy prompt: the user's own AI tool writes and opens the file (ai-copy-prompt.md, 5)
+    if (copiesPrompt()) {
+      const { semanticCodePrompt } = await import('../../export/semantic')
+      config.askAgent?.(semanticCodePrompt(kind === 'app' ? 'app' : 'site', safeFileName(doc.name)))
+      return close()
+    }
     generating = true
     try {
       const { generateSemanticCode } = await import('../../export/semantic')

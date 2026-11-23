@@ -51,6 +51,8 @@ export type ShellToEditor =
        * directly hide (docs/spec/ai-acp.md, Features that call a provider directly)
        */
       aiDirect?: boolean
+      /** the provider is copy prompt: those controls copy a prompt (docs/spec/ai-copy-prompt.md, 5) */
+      aiPrompt?: boolean
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
@@ -93,7 +95,7 @@ export type ShellToEditor =
   | { type: 'print' }
   | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
-  | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean }
+  | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }
   | { type: 'outside-ai'; names: string[] }
   /** what the File menu offers (docs/spec/shell.md, New and Open with) */
   | {
@@ -215,10 +217,12 @@ export function setAiAvailable(available: boolean): void {
 /**
  * With a local agent as the provider, the controls that call a provider directly
  * (`.gladoffice-ai-direct`) hide too; the panel and the controls that open it stay
- * (docs/spec/ai-acp.md, Features that call a provider directly).
+ * (docs/spec/ai-acp.md, Features that call a provider directly). With copy prompt they
+ * stay and send through the dock instead: the frame says `prompt`, which the editors read
+ * (docs/spec/ai-copy-prompt.md, 5).
  */
-export function setAiDirect(direct: boolean): void {
-  document.documentElement.dataset.gladofficeAiDirect = direct ? 'on' : 'off'
+export function setAiDirect(direct: boolean, prompt = false): void {
+  document.documentElement.dataset.gladofficeAiDirect = prompt ? 'prompt' : direct ? 'on' : 'off'
 }
 
 export function setTheme(theme: string): void {

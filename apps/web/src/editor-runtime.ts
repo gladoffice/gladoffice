@@ -179,7 +179,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentHost = createAgentHostClient({ sessionId, send })
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai, message.aiPictures)
-  setAiDirect(message.aiDirect !== false)
+  setAiDirect(message.aiDirect !== false, message.aiPrompt === true)
   // the editor's Report on GitHub (docs/spec/quality.md, Bug reports): the click is in
   // this frame, so the issue page opens here, before anything awaits, and the copy runs
   // here too; the shell says where else to send it. The frame's own file names stay out.
@@ -298,7 +298,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       )
     } else if (data.type === 'ai') {
       agentEndpoint.setAi(data.available, data.pictures)
-      setAiDirect(data.direct !== false)
+      setAiDirect(data.direct !== false, data.prompt === true)
     } else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
