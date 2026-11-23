@@ -268,7 +268,7 @@ describe('shape layers', () => {
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hi')
     doc.layer.text = text
     const { $ } = mountEditor({ doc })
-    const open = () => clickMenu($, 'layer' as 'image')
+    const open = () => clickMenu($, 'layer')
     await open()
     const row = () => $<HTMLButtonElement>('[data-pe-rasterize-layer]')!
     expect(row().getAttribute('data-command')).toBe('image.layer.rasterize')
