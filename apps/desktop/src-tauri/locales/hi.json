@@ -1,8 +1,8 @@
 {
-  "title": "Allow local AI agents?",
-  "lead": "GladOffice will be able to start these programs on this computer:",
-  "warning": "They run with your account and can change your documents. Allow only programs you trust.",
-  "allow": "Allow",
-  "cancel": "Cancel",
-  "customAgent": "Custom agent"
+  "title": "लोकल AI एजेंट चलाने की अनुमति दें?",
+  "lead": "GladOffice इस कंप्यूटर पर ये प्रोग्राम चला सकेगा:",
+  "warning": "ये प्रोग्राम आपके खाते का इस्तेमाल करके चलते हैं और आपके दस्तावेज़ों में बदलाव कर सकते हैं। सिर्फ़ उन्हीं प्रोग्रामों को अनुमति दें जिन पर आपको भरोसा है।",
+  "allow": "अनुमति दें",
+  "cancel": "रद्द करें",
+  "customAgent": "कस्टम एजेंट"
 }

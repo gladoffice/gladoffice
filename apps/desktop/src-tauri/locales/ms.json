@@ -1,8 +1,8 @@
 {
-  "title": "Allow local AI agents?",
-  "lead": "GladOffice will be able to start these programs on this computer:",
-  "warning": "They run with your account and can change your documents. Allow only programs you trust.",
-  "allow": "Allow",
-  "cancel": "Cancel",
-  "customAgent": "Custom agent"
+  "title": "Benarkan penggunaan ejen AI setempat?",
+  "lead": "GladOffice akan dapat menjalankan program berikut pada komputer ini:",
+  "warning": "Program ini dijalankan menggunakan akaun anda dan boleh mengubah dokumen anda. Benarkan program yang anda percayai sahaja.",
+  "allow": "Benarkan",
+  "cancel": "Batal",
+  "customAgent": "Ejen tersuai"
 }

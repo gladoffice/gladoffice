@@ -1,8 +1,8 @@
 {
-  "title": "Allow local AI agents?",
-  "lead": "GladOffice will be able to start these programs on this computer:",
-  "warning": "They run with your account and can change your documents. Allow only programs you trust.",
-  "allow": "Allow",
-  "cancel": "Cancel",
-  "customAgent": "Custom agent"
+  "title": "לאפשר הפעלה של סוכני AI מקומיים?",
+  "lead": "GladOffice יוכל להפעיל את התוכנות הבאות במחשב הזה:",
+  "warning": "התוכנות האלה פועלות תחת החשבון שלך ויכולות לשנות את המסמכים שלך. יש לאפשר הפעלה רק של תוכנות שיש לך אמון בהן.",
+  "allow": "אישור",
+  "cancel": "ביטול",
+  "customAgent": "סוכן מותאם אישית"
 }
