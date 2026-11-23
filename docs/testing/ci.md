@@ -273,12 +273,14 @@ full.yml --ref main, …)`, `run the gate again when it passes`, `fix it, then t
 it exits 0 when all pass, 1 when any fails, 2 on a usage or API error. On GitHub it also
 writes the lines to the step summary.
 
-**Owner's skip, for emergencies only:** `[release-gate: skip]` in the released commit's
-message passes the release-suite check without a record (the push tier is still checked),
-with `WARNING release suite skipped by owner: …`; the gate's output `skipped` is `true`, and
-`desktop-release.yml` warns and writes "Release suite skipped by owner ([release-gate:
-skip] in the commit message)." into the release notes. The local deploy honours the same
-keyword.
+**Owner's skip, for emergencies only:** `RELEASE_GATE_OWNER_SKIP=1` passes the
+release-suite check without a record (the push tier is still checked), with `WARNING release
+suite skipped by owner: …`. It comes from the release's input, never from a commit message:
+`desktop-release.yml` run by hand on the tag with `skip-release-suite` (its dispatch input,
+passed to `release-gate.yml` as `owner-skip`; a tag push never sets it), or the variable set
+by the owner for a local `bun run deploy`. The gate's output `skipped` is then `true`, and
+`desktop-release.yml` warns and writes "Release suite skipped by owner (the
+skip-release-suite input of this run)." into the release notes.
 
 `desktop-release.yml` on a tag: `gate` (the reusable workflow), then `package` builds the
 Linux and Windows packages once and smoke-tests that output before attaching it:

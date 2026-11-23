@@ -1,6 +1,5 @@
 {
   "$comment": "What a changed file means to the release gate (tools/ci/release-gate.mjs; docs/RELEASE.md, What keeps a record valid). A product file invalidates a release-suite record; anything else (documentation, TODO.md, notes) does not. A product file is one in a product folder that is not documentation (docExtensions), one under a productPath whatever its type, or a root file with a rootProductExtension or named in rootProductFiles. A product file under a sitesPath is a site file: a green Release suite (sites) on a later commit covers it. Tests: tools/ci/tests/release-gate.test.mjs.",
-  "skipKeyword": "[release-gate: skip]",
   "productFolders": ["apps/", "packages/", "e2e/", "tools/", "fixtures/", "skills/", ".github/"],
   "docExtensions": [".md"],
   "productPaths": ["packages/stylepick/ai/", "skills/"],

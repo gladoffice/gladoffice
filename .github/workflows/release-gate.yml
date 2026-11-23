@@ -4,8 +4,9 @@
 # record covers it (full for a formal release; full or lite for a patch or a tester build;
 # sites for site-only changes since). It starts and reruns nothing: the suites are started by
 # hand, early, and the gate only looks their runs up through the GitHub API
-# (tools/ci/release-gate.mjs). Its output `skipped` is true when the commit's message holds
-# the owner's `[release-gate: skip]`. desktop-release.yml calls it for tags; a deploy
+# (tools/ci/release-gate.mjs). Its input `owner-skip` is the owner's emergency skip of the
+# suite record (the caller sets it only from a dispatch input, never from a commit); its output
+# `skipped` is true when it was used. desktop-release.yml calls it for tags; a deploy
 # workflow calls it the same way:
 #
 #   jobs:
@@ -21,9 +22,13 @@ on:
         description: The release's version tag (default the caller's tag; none counts as a formal release)
         type: string
         default: ''
+      owner-skip:
+        description: The owner's emergency skip of the release-suite record (set only from a dispatch input)
+        type: boolean
+        default: false
     outputs:
       skipped:
-        description: "true when the owner skipped the release-suite record ('[release-gate: skip]' in the commit message)"
+        description: true when the owner skipped the release-suite record (the owner-skip input)
         value: ${{ jobs.gate.outputs.skipped }}
 permissions:
   contents: read
@@ -49,6 +54,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          RELEASE_GATE_OWNER_SKIP: ${{ inputs.owner-skip && '1' || '' }}
         run: |
           if [ -n "$TAG" ]; then
             node tools/ci/release-gate.mjs HEAD --tag "$TAG"
