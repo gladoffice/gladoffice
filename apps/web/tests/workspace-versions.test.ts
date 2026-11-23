@@ -175,6 +175,23 @@ it('a failed version record is reported and the save still succeeds', async () =
   expect(tab.dirty).toBe(false)
 })
 
+it('after a failed first record the next save still keeps the copy the first save replaced', async () => {
+  f.files.get.mockResolvedValueOnce(source)
+  f.store.record.mockRejectedValueOnce(new Error('transaction aborted'))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  // the stored file is now the first save's: the second save must not read it as the original
+  f.files.get.mockResolvedValue(saved)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  await expect(f.store.record.mock.calls[1]![1]).resolves.toBe(source)
+  // once a record has succeeded, a save reads no replaced copy again
+  await workspace.saveTab(tab)
+  await settle()
+  expect(f.store.record.mock.calls[2]![1]).toBeUndefined()
+})
+
 it('Version history in an editor in the page opens the dialog for the active tab', async () => {
   const tab = await mounted()
   // the shell names the File menu row; a viewer is offered none

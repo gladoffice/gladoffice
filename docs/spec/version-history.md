@@ -32,7 +32,10 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - **What the first save replaced.** When a file has no version yet, its first save also keeps
   the copy that save replaces (the stored copy of the opened file, read before the save writes
   it), dated by that file's own last-modified time, unless its bytes equal the saved ones. So
-  the document as it was opened can be restored after the first save.
+  the document as it was opened can be restored after the first save. The tab holds that copy
+  for its file id until a record of that file has succeeded: a first record that fails (an
+  IndexedDB error) is retried with the same copy by the tab's next save, which would otherwise
+  read the already overwritten file.
 - **A save never waits for a version.** The version is written after the save has finished;
   a failure says so in a notice ("Could not keep a version of {name}: {error}") and the
   save itself has still succeeded. A browser with no local storage at all is not told again:
@@ -148,6 +151,7 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 
 - `a save keeps a version of the tab's file; a copy, a viewer's conversion and a failed save keep none`
 - `a failed version record is reported and the save still succeeds`
+- `after a failed first record the next save still keeps the copy the first save replaced`
 - `Version history in an editor in the page opens the dialog for the active tab`
 - `removing a recent file removes its versions`
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
