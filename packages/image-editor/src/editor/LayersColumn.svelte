@@ -218,8 +218,7 @@
   .pe-layers :global(.pe-lock:not([aria-pressed='true'])) {
     opacity: 0;
   }
-  .pe-layers :global(li:hover .pe-lock),
-  .pe-layers :global(.pe-lock:focus-visible) {
+  .pe-layers :global(li:is(:hover, :focus-within) .pe-lock) {
     opacity: 1;
   }
   @media (pointer: coarse) {

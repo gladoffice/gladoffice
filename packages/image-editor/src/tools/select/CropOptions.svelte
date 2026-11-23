@@ -2,6 +2,7 @@
 <!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import Icon from '../../Icon.svelte'
   import { ArrowLeftRight } from '../../vendor/lucide/icons'
   import type { ToolOptionsProps } from '../context'
@@ -32,11 +33,7 @@
   <input type="number" class="pe-number" min="1" value={s.customHeight} aria-label={ctx.t('height')} oninput={(e) => tool.setCustom(s.customWidth, value(e))} />
 {/if}
 <button type="button" title={ctx.t('swapSides')} aria-label={ctx.t('swapSides')} onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button>
-<label
-  >{ctx.t('straighten')}
-  <input type="range" min="-45" max="45" step="0.1" value={s.angle} oninput={(e) => tool.setAngle(value(e))} />
-  <input type="number" class="pe-number" min="-45" max="45" step="0.1" value={s.angle} aria-label={ctx.t('straighten')} oninput={(e) => tool.setAngle(value(e))} />°</label
->
+<SliderField label={ctx.t('straighten')} min={-45} max={45} step={0.1} unit="°" value={s.angle} oninput={(angle) => tool.setAngle(angle)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-straighten': '' }} />
 <span class="pe-pending"
   ><button type="button" class="pe-text-button" data-pe-cancel disabled={!s.changed && !s.touched} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button
   ><button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => tool.commit?.()} data-pe-crop-apply>{ctx.t('apply')}</button></span

@@ -3,6 +3,7 @@
      (clone stamp); Hardness, Aligned and Sample (clone stamp, healing brush); AI (spot healing). -->
 <script lang="ts">
   import AiFillOption from '../ai-fill/AiFillOption.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import BrushSize from '../BrushSize.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { RetouchHandler } from './clone-brush.svelte'
@@ -16,10 +17,10 @@
   <AiFillOption lang={ctx.lang} disabled={ctx.busy} />
 {/if}
 {#if tool.kind === 'stamp'}
-  <label>{ctx.t('opacity')} <input type="range" min="1" max="100" bind:value={ctx.brush.opacity} /><span class="pe-num">{ctx.brush.opacity}</span></label>
+  <SliderField label={ctx.t('opacity')} min={1} max={100} bind:value={ctx.brush.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />
 {/if}
 {#if tool.state}
-  <label>{ctx.t('hardness')} <input type="range" min="0" max="100" bind:value={ctx.brush.hardness} /><span class="pe-num">{ctx.brush.hardness}</span></label>
+  <SliderField label={ctx.t('hardness')} min={0} max={100} bind:value={ctx.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
   <label><input type="checkbox" bind:checked={tool.state.aligned} /> {ctx.t('aligned')}</label>
   <label
     >{ctx.t('sample')}

@@ -437,8 +437,7 @@ Shift+letter steps through the group's tools.
   (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
   2026-11-23): a number field with a small arrow that opens the slider under it, as in
   Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
-  options bar is a slider field`, `the brush size field takes a typed size and its arrow
-  opens the slider`.
+  options bar is a slider field`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
@@ -1982,8 +1981,8 @@ Chromium): `the layers header row sets the opacity in one undo step`, `a locked 
 refuses a brush stroke and Delete layer`. Acceptance (`tests/layers-phone.test.ts`): `a
 double-click on a layer's name renames it in one undo step and Escape keeps the name`,
 `the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
-opens the layers and history as a sheet and closes it`, `the brush size has a number field
-beside its slider`.
+opens the layers and history as a sheet and closes it`, `the brush size field takes a typed
+size and its arrow opens the slider`.
 **UI consistency** (owner decisions, 2026-11-17; shell.md, UI consistency): the editor root
 sets `--accent`, `--accent-dark` and `--on-accent` from the Image kind colour (the Edit
 image modal too) and opts into the shared form controls (`gladoffice-form`), as does the

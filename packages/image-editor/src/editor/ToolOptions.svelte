@@ -2,6 +2,7 @@
 <script lang="ts">
   import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill, removeBackground } from './actions'
@@ -77,12 +78,7 @@
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
   <span class="pe-hint">{ed.t('textHint')}</span>
 {:else if ed.tool === 'selectColor'}
-  <label
-    >{ed.t('tolerance')}
-    <input type="range" min="0" max="100" bind:value={ed.tolerance} data-pe-tolerance /><span
-      class="pe-num">{ed.tolerance}</span
-    ></label
-  >
+  <SliderField label={ed.t('tolerance')} min={0} max={100} bind:value={ed.tolerance} fieldClass="pe-number" fieldAttrs={{ 'data-pe-tolerance': '' }} />
   <label><input type="checkbox" bind:checked={ed.contiguous} /> {ed.t('contiguous')}</label>
   <span class="pe-hint">{ed.t('selectHint')}</span>
   <!-- the Image menu's Remove background…: the cut-out dialog loads on the click -->

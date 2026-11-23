@@ -4,6 +4,7 @@
      OK is one undo step. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
   import type { Key } from '../i18n'
   import type { DialogProps } from '../tools/context'
@@ -76,12 +77,15 @@
           >
         {/if}
         {#each section.sliders as { key, label, min, max } (key)}
-          <label class="pe-adjust-slider"
-            ><span>{ctx.t(label)}</span>
-            <input type="range" {min} {max} bind:value={() => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)} data-pe-style-slider={`${section.name}.${key}`} /><span
-              class="pe-num">{fields(section.name)[key]}</span
-            ></label
-          >
+          <SliderField
+            class="pe-adjust-slider"
+            label={ctx.t(label)}
+            {min}
+            {max}
+            bind:value={() => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)}
+            fieldClass="pe-number"
+            fieldAttrs={{ 'data-pe-style-slider': `${section.name}.${key}` }}
+          />
         {/each}
       {/if}
     </fieldset>
@@ -103,9 +107,6 @@
   }
   .pe-adjust-slider span:first-child {
     flex: 1;
-  }
-  .pe-adjust-slider input[type='range'] {
-    width: 140px;
   }
   .pe-adjust-slider input[type='color'] {
     cursor: pointer;

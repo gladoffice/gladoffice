@@ -479,6 +479,15 @@
     width: 4.5em;
     height: 28px;
   }
+  /* a slider field in a dialog row: its name takes the room, the field ends the row
+     (Look › Slider fields everywhere) */
+  .pe-root :global(.pe-dialog .gladoffice-slider-field) {
+    display: flex;
+  }
+  .pe-root :global(.pe-dialog .gladoffice-slider-field > label) {
+    flex: 1;
+    min-width: 72px;
+  }
   .pe-root :global(.pe-num) {
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Blur and Sharpen: Size, Hardness, Strength; Dodge and Burn: Size, Hardness, Range, Exposure. -->
 <script lang="ts">
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import BrushSize from '../BrushSize.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { DabHandler, DabState } from './dab'
@@ -10,7 +11,7 @@
 </script>
 
 <BrushSize brush={ctx.brush} label={ctx.t('size')} />
-<label>{ctx.t('hardness')} <input type="range" min="0" max="100" bind:value={ctx.brush.hardness} /><span class="pe-num">{ctx.brush.hardness}</span></label>
+<SliderField label={ctx.t('hardness')} min={0} max={100} bind:value={ctx.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
 {#if state.range}
   <label
     >{ctx.t('range')}
@@ -20,7 +21,7 @@
       <option value="highlights">{ctx.t('highlights')}</option>
     </select></label
   >
-  <label>{ctx.t('exposure')} <input type="range" min="1" max="100" bind:value={state.exposure} /><span class="pe-num">{state.exposure}</span></label>
+  <SliderField label={ctx.t('exposure')} min={1} max={100} bind:value={state.exposure} fieldClass="pe-number" fieldAttrs={{ 'data-pe-exposure': '' }} />
 {:else}
-  <label>{ctx.t('strength')} <input type="range" min="1" max="100" bind:value={state.strength} /><span class="pe-num">{state.strength}</span></label>
+  <SliderField label={ctx.t('strength')} min={1} max={100} bind:value={state.strength} fieldClass="pe-number" fieldAttrs={{ 'data-pe-strength': '' }} />
 {/if}

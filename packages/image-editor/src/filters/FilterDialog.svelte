@@ -4,6 +4,7 @@
      Reset, Cancel and OK. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
   import type { DialogProps } from '../tools/context'
   import type { FilterDef, FilterValues } from './filter'
@@ -36,25 +37,16 @@
 >
   {#each def.fields as field (field.key)}
     {#if field.kind === 'range'}
-      <label class="pe-filter-row"
-        ><span>{ctx.t(field.key)}</span>
-        <input
-          type="range"
-          min={field.min}
-          max={field.max}
-          step={field.step ?? 1}
-          bind:value={values[field.key]}
-          data-pe-filter-field={field.key}
-        /><input
-          type="number"
-          class="pe-number"
-          min={field.min}
-          max={field.max}
-          step={field.step ?? 1}
-          bind:value={values[field.key]}
-          aria-label={ctx.t(field.key)}
-        /></label
-      >
+      <SliderField
+        class="pe-adjust-slider"
+        label={ctx.t(field.key)}
+        min={field.min}
+        max={field.max}
+        step={field.step ?? 1}
+        bind:value={values[field.key]}
+        fieldClass="pe-number"
+        fieldAttrs={{ 'data-pe-filter-field': field.key }}
+      />
     {:else if field.kind === 'choice'}
       <label class="pe-filter-row"
         ><span>{ctx.t(field.key)}</span>
@@ -73,8 +65,5 @@
 <style>
   .pe-filter-row span:first-child {
     flex: 1;
-  }
-  .pe-filter-row input[type='range'] {
-    width: 140px;
   }
 </style>
