@@ -14,6 +14,7 @@ import path from 'node:path'
 import {
   AGENT_PANEL_CLIENT,
   MAX_AGENT_LINE,
+  MAX_AGENT_PENDING,
   MAX_AGENTS_PER_HOST,
   MAX_AGENTS_PER_PAGE,
   isBuiltInRun,
@@ -185,7 +186,8 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
   function stop(running: Running, reason: AgentExitReason) {
     if (running.ending) return
     running.ending = reason
-    running.child.stdin?.end()
+    // closes its stdin at once: input it has not read yet is dropped, never waited for
+    running.child.stdin?.destroy()
     const kill = () => {
       if (running.child.exitCode !== null || running.child.signalCode !== null) return
       if (platform === 'win32' && running.child.pid !== undefined)
@@ -321,7 +323,12 @@ export function createAgentHost(o: AgentHostOptions): AgentHost {
           const pinned = pinAgentLine(msg.line, { mcp: running.mcp, cwd: o.workDir })
           if (pinned === null)
             return log('bridge-host: dropped an agent line that is not a JSON object')
-          running.child.stdin?.write(`${pinned}\n`)
+          const stdin = running.child.stdin
+          if (!stdin) return
+          // a slow reader cannot pile up the host's memory (Pending input)
+          if (stdin.writableLength + Buffer.byteLength(pinned) + 1 > MAX_AGENT_PENDING)
+            return stop(running, 'too-large')
+          stdin.write(`${pinned}\n`)
           return
         }
         case 'agent_stop': {

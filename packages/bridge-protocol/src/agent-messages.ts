@@ -14,6 +14,8 @@ import { isLocalAgentId, type LocalAgentId } from './local-agents'
 export const AGENT_PANEL_CLIENT = 'GladOffice AI panel'
 /** Longest JSON-RPC line between a page and its agent. */
 export const MAX_AGENT_LINE = 16 * 1024 * 1024
+/** Input a host holds for an agent that has not read it yet; past it the agent stops (`too-large`). */
+export const MAX_AGENT_PENDING = 32 * 1024 * 1024
 /** Agents one probe may look up. */
 export const MAX_AGENT_PROBE = 16
 /** Arguments one agent may be started with. */

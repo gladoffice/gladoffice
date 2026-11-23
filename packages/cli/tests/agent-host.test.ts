@@ -24,6 +24,7 @@ import {
   message,
   MAX_AGENTS_PER_HOST,
   MAX_AGENTS_PER_PAGE,
+  MAX_AGENT_PENDING,
   type AgentExitMessage,
   type BridgeMessage,
 } from '@gladoffice/bridge-protocol'
@@ -432,6 +433,33 @@ describe('agent host', () => {
     expect(readFileSync(log, 'utf8')).not.toContain('other')
     expect(existsSync(marker)).toBe(false)
   })
+
+  it('agent host stops an agent that does not read its input past the pending limit and drops queued input on stop', async () => {
+    const host = await startHost()
+    const big = (n: number) => JSON.stringify({ x: 'x'.repeat(n) })
+    // never reads its stdin
+    host.send(start('7', 'deaf', NODE, ['-e', 'setInterval(() => {}, 1000)']))
+    await startedOf(host, '7', 'deaf')
+    for (let i = 0; i < 3; i++) host.send(line('7', 'deaf', big(MAX_AGENT_PENDING / 3)))
+    expect(await exitOf(host, '7', 'deaf')).toMatchObject({ reason: 'too-large' })
+
+    // reads only once stopped, and counts what it gets before its stdin ends
+    const count = join(tempDir(), 'count')
+    host.send(
+      start('7', 'slow', NODE, [
+        '-e',
+        `let n = 0; setTimeout(() => { process.stdin.on('data', (d) => (n += d.length)); process.stdin.on('end', () => { require('fs').writeFileSync(${JSON.stringify(count)}, String(n)); process.exit(0) }) }, 500)`,
+      ]),
+    )
+    await startedOf(host, '7', 'slow')
+    host.send(line('7', 'slow', big(8 * 1024 * 1024)))
+    await new Promise((r) => setTimeout(r, 100))
+    host.send(message({ type: 'agent_stop', agent: 'slow', pageId: '7' }))
+    expect(await exitOf(host, '7', 'slow')).toMatchObject({ reason: 'stopped' })
+    // the queued line never reached it
+    const got = existsSync(count) ? Number(readFileSync(count, 'utf8')) : 0
+    expect(got).toBeLessThan(8 * 1024 * 1024)
+  }, 60000)
 
   it("agent host refuses a start without the extension's run or with a built-in agent's run changed", async () => {
     // a PATH without the built-in agents (this machine may have them)

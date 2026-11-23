@@ -263,6 +263,9 @@ back by it.
   before it sends a line to the native host, with the `mcp` and `cwd` of the
   `agent_started` it passed on for that tab and agent; a line for an agent it saw no
   start for is dropped.
+- **Pending input.** A host holds at most 32 MiB (`MAX_AGENT_PENDING`) of input an agent
+  has not read yet; a line that would go past it stops the agent with `too-large`.
+  Stopping drops input still waiting, so a slow reader cannot hold a stop up.
 - **Stopping.** `agent_stop`, the page closing or reloading (the extension sends
   `agent_stop` without `agent` for a tab whose port went away; the desktop app stops all
   of them when the main window loads a page), and the host's own end (stdin closed,
@@ -451,6 +454,7 @@ Web host (`packages/cli/tests/agent-host.test.ts`, with the fake agent
 - `an npm wrapper on Windows starts node with its script and other wrappers are refused`
 - `live client takes the app, page and client name from the environment`
 - `agent host replaces a page's MCP servers and folder with its own before the agent reads them`
+- `agent host stops an agent that does not read its input past the pending limit and drops queued input on stop`
 
 Extension (`apps/extension/tests/`):
 
