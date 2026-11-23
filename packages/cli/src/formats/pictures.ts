@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The GladOffice picture library for outside agents (docs/spec/ai.md, Outside agents, Library
+// The GladOffice image library for outside agents (docs/spec/ai.md, Outside agents, Library
 // pictures): the in-app agent's search (packages/templates/src/picture-search.ts) over the
 // checkout's index and pictures, and the `src` fields of design ops that name a picture file.
 import { existsSync, readFileSync } from 'node:fs'

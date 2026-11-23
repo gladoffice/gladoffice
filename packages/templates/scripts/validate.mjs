@@ -119,7 +119,7 @@ for (const t of parsed)
 // `EN: ` metadata only on templates listed as pending (template-semantics.md, Translations)
 errors.push(...pendingMetaProblems(parsed, readPendingMeta(), { full: !only.length }))
 
-// the style pictures of the picture library (IMAGES.md, Style pictures), on a full run
+// the style pictures of the image library (IMAGES.md, Style pictures), on a full run
 let stylePictures = 0
 if (!only.length) {
   const stimuli = join(here, '..', '..', 'stylepick', 'stimuli', 'manifest.json')

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 /**
- * Builds the picture library's records (IMAGES.md, Picture library records): one record
+ * Builds the image library's records (IMAGES.md, Image library records): one record
  * in `assets/library.json` for every picture in `assets/manifest.json`. Incremental and
  * idempotent: a picture is measured only when it is new, its bytes changed (SHA-256) or the
  * measurement method changed; the other fields come from the manifest and the templates

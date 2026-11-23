@@ -32,7 +32,7 @@ and `poc-detect/` (horizon, sun and sky heuristics; U²-Net freeze).
   and in the CLI), `./brush` (masks: pack, unpack, paint, fill). Dependency direction:
   `artboard → living-photo`, never back (`bun run check:cycles`).
 - **Hosts:** the artboard editor, so Slides, Design, Website & App and Video all get it. No
-  new editor kind. Docs, Sheets, PDF and the picture editor are phase 2.
+  new editor kind. Docs, Sheets, PDF and the image editor are phase 2.
 - **Feature switch `FEATURE_LIVING`** (`GLADOFFICE_FEATURE_LIVING`, off unless `on`;
   architecture.md, Feature switches). Off: no entry point shows, the runtime, panel and
   analysis are not in any bundle (`tools/check-web-build.mjs` proves it), and a document
@@ -507,6 +507,6 @@ match`.
   (`updateElement {living}`, `addAnimation {effect:'living-photo'}`, CLI/MCP parity,
   agents.md and SKILL.md), translations.
 - **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
-  ambient sounds, Docs/Sheets "insert as GIF", the picture editor's "use selection as
+  ambient sounds, Docs/Sheets "insert as GIF", the image editor's "use selection as
   mask", PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
 - **Not planned:** a "code layer" element (dropped by the owner), ADE20K/SegFormer weights.

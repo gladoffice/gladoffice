@@ -6,7 +6,7 @@ Remove Background for every editor's pictures: the shared dialog, the colour met
 (clear a picked background colour) and the one-click subject cut-out (U²-Net small in
 onnxruntime-web, in a worker). Everything loads on first use. An editor opens the dialog and
 applies the returned picture through its own undoable change; this package changes no
-document. The picture editor (`@gladoffice/image-editor`) uses the same dialog on a layer.
+document. The image editor (`@gladoffice/image-editor`) uses the same dialog on a layer.
 
 ## Public API
 
@@ -30,7 +30,7 @@ document. The picture editor (`@gladoffice/image-editor`) uses the same dialog o
   `inpaint/` (not in git; `bun run assets:fetch`). Both recorded in `ASSET-MODIFICATIONS.md`.
 - `@gladoffice/cutout/folder`: the page's URLs of the models' folder (`cutout/<hash>/`) and the
   runtime's (`ort/<hash>/`), and the AI fill model's name, shared by Remove Background and the
-  picture editor's AI fill (both open onnxruntime through `@gladoffice/heavy-files/ort`).
+  image editor's AI fill (both open onnxruntime through `@gladoffice/heavy-files/ort`).
 
 ## Test
 

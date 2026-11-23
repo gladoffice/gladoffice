@@ -176,7 +176,7 @@ describe('choosing pictures for a template', () => {
   })
 })
 
-describe('the picture library over the package index', () => {
+describe('the image library over the package index', () => {
   it('loads the shards of a style and fills a slot with a picture of it', async () => {
     const { pictureLibrary, picturesFor } = await import('./picture-library')
     const woodcut = await picturesFor(['woodcut'])

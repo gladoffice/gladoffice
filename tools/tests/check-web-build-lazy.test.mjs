@@ -31,7 +31,7 @@ import {
   svgArtworkErrors,
 } from '../check-web-build.mjs'
 
-test("the picture formats stay out of the picture editor's first open", () => {
+test("the picture formats stay out of the image editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': ['/r/packages/image-editor/src/codec.ts'],
@@ -68,7 +68,7 @@ test("the picture formats stay out of the picture editor's first open", () => {
   assert.match(errors, /initial shell: .*@embedpdf\/pdfium/)
 })
 
-test("the library browser stays out of the picture editor's first open", () => {
+test("the library browser stays out of the image editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': [
@@ -122,7 +122,7 @@ test("the agent surface stays out of the picture editor's first open", () => {
   assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
 })
 
-test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
+test("the adjustments, the magnetic lasso and the shortcuts list stay out of the image editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': [
@@ -157,7 +157,7 @@ test("the adjustments, the magnetic lasso and the shortcuts list stay out of the
   }
 })
 
-test("the menus' rows, the other tools' options, the popups and the codec stay out of the picture editor's first open", () => {
+test("the menus' rows, the other tools' options, the popups and the codec stay out of the image editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': [
@@ -554,7 +554,7 @@ test('the hex viewer stays out of the shell and every other first open', () => {
   assert.match(viewerChecks(report).errors.join('\n'), /hex's own first-open code is 21\.0 KiB/)
 })
 
-test("the full picture editor's lazy parts stay out of the first open", () => {
+test("the full image editor's lazy parts stay out of the first open", () => {
   const parts = [
     'layers/composite.ts',
     'filters/blur.ts',
@@ -582,7 +582,7 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
   }
 })
 
-test("the picture editor's first open keeps its cap and the whole editor 260 KiB", () => {
+test("the image editor's first open keeps its cap and the whole editor 260 KiB", () => {
   assert.equal(IMAGE_EDITOR_BROTLI, 260 * 1024)
   const sizes = [
     { file: 'assets/picture.js', brotli: 60 * 1024 },
@@ -614,7 +614,7 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
 })
 
-test("the picture editor's whole total counts one locale chunk, the largest", () => {
+test("the image editor's whole total counts one locale chunk, the largest", () => {
   const report = {
     sizes: [
       { file: 'assets/picture.js', brotli: 200 * 1024 },
@@ -1006,7 +1006,7 @@ test('the magic table, legacy text and unknown-file routing load only for a file
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      // PDFium is the PDF editor's own engine, although the image editor also loads it
       'assets/pdf.js': [
         '/repo/apps/pdf/src/web/index.ts',
         '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',

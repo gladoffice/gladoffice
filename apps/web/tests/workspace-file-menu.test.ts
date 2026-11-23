@@ -244,7 +244,7 @@ it('File New from asset and New from image library open their libraries from the
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(ui.templateLink).toBeUndefined()
-  // the Image editor's New from image library… opens the picture library from its tab
+  // the Image editor's New from image library… opens the image library from its tab
   libraries.view = undefined
   history.replaceState(null, '', `#/${drawing.id}`)
   const image = workspace.createTab('image')

@@ -394,7 +394,7 @@ describe('the camera: push and 2.5D', () => {
     expect(at(p, 5000, g.id)!.x! / 1920).toBeCloseTo(0.01, 6)
   })
 
-  it('cut-outs from the picture library get their depths', () => {
+  it('cut-outs from the image library get their depths', () => {
     const photo = createImage({ x: 0, y: 0, width: 1920, height: 1080, src: 'asset:photo.webp' })
     const subject = createImage({
       x: 700,

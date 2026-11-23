@@ -68,7 +68,7 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - The shell names the row: its File menu offer (`file-menu`, `gladofficeFileMenu.versionHistory`,
   the shell key `versionHistoryMenu` in the interface language) carries the label for every tab
   but a viewer's, and a File menu shows the row only when offered. So the `FileMenu` chunk that
-  every editor's first open loads holds no string of it (the picture editor's first open is at
+  every editor's first open loads holds no string of it (the image editor's first open is at
   its cap; quality.md, Budgets), and its translations live with the shell's.
 
 ## The dialog

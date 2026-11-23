@@ -132,7 +132,7 @@ export const PAGE_STYLES = (() => {
 /** the picture sites, in order (the browser builds its card pictures from them) */
 export const PICTURE_SITE_LIST: readonly string[] = PICTURE_SITES
 
-/** A picture of the picture library, from the site its name says (architecture.md). */
+/** A picture of the image library, from the site its name says (architecture.md). */
 export const pictureUrl = (name: string, thumb = false) => pictureAt(PICTURE_SITES, name, thumb)
 
 export { pagePath }

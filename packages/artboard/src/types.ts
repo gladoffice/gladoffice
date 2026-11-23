@@ -1018,7 +1018,7 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Liv
   src: string
   /**
    * the template library picture it shows (its file name in the library), kept so the
-   * picture library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
+   * image library can offer pictures for its slot (docs/spec/editors.md, Pictures for a
    * style); dropped when the picture is replaced by another source
    */
   picture?: string

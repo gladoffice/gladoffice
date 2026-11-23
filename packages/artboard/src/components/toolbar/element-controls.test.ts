@@ -32,7 +32,7 @@ vi.mock('../../media/playing.svelte', async (original) => ({
   currentFrame: () => 'data:image/jpeg;base64,FRAME',
 }))
 
-// no host by default; a test gives the picture toolbar a picture library
+// no host by default; a test gives the picture toolbar an image library
 const host = vi.hoisted(() => ({ config: undefined as unknown }))
 vi.mock('../config', async (original) => ({
   ...(await original<object>()),
@@ -308,7 +308,7 @@ describe('picture', () => {
     expect(replaced.calls).toEqual([[[id], file]])
   })
 
-  it('with a picture library, Upload image in the Replace menu opens the file chooser', async () => {
+  it('with an image library, Upload image in the Replace menu opens the file chooser', async () => {
     host.config = {
       templates: {
         index: [],

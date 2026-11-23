@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * PNG writing shared by the fixed-page viewers and the picture editor's indexed PNG: the CRC-32
+ * PNG writing shared by the fixed-page viewers and the image editor's indexed PNG: the CRC-32
  * PNG chunks carry, a chunk, and a whole RGBA PNG (8 bits, no filter) on fflate's zlib, so no
  * canvas is needed (docs/spec/viewers.md, Fixed-page documents › Save As). The APNG writer
  * (animated-image.ts) keeps its own small copy, as it loads without fflate, and so does the PDF

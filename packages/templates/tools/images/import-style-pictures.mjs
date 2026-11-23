@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 /**
- * Imports the style pictures of a stylepick stimuli manifest into the picture library
+ * Imports the style pictures of a stylepick stimuli manifest into the image library
  * (IMAGES.md, Style pictures): each accepted row's picture to assets/img/<file>, its
  * thumbnail to assets/img/thumb/<file>, the SVG source of a row made in code to
  * assets/src/<id>.svg, and its record to assets/manifest.json. <file> is the row's

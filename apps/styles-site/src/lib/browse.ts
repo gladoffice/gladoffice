@@ -203,7 +203,7 @@ export function known(state: BrowseState, defs: BrowseDefs): BrowseState {
   return out
 }
 
-/** A picture of the picture library, from the site its name says (architecture.md). */
+/** A picture of the image library, from the site its name says (architecture.md). */
 export function pictureAt(sites: readonly string[], name: string, thumb = false): string {
   const match = /^img([1-9]\d*)-/.exec(name)
   const host = sites[match ? Number(match[1]) : 0] ?? sites[0]!

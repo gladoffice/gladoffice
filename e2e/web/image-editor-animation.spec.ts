@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's animation (docs/spec/image-editor.md, Full picture editor → Animation):
+// The image editor's animation (docs/spec/image-editor.md, Full image editor → Animation):
 // Make animation, the frame strip under the canvas, playback, onion skin, and the delays and
 // loop as they are saved in a GIF; an APNG and an animated WebP open as frames.
 import { deflateSync, crc32 } from 'node:zlib'

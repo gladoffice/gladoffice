@@ -31,9 +31,9 @@
         "packages/image-editor/src/formats/Quality.svelte",
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Quality)",
         "packages/image-editor/src/locales/en.ts quality fileSize ok",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)"
       ]
     }
   ],
@@ -57,7 +57,7 @@
     {
       "text": "The WebP is lossy at the quality you choose unless you tick **Lossless**. Lossy compression may soften fine text and thin lines a little.",
       "src": [
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) WebP: Lossless",
         "packages/image-editor/src/locales/en.ts lossless"
       ]
     },
@@ -89,7 +89,7 @@
         "Lossy WebP gives the smallest files for photos and large graphics. For screenshots of text and pixel art that must stay exact, tick **Lossless**: the WebP then keeps every pixel of the PNG, and the quality slider is turned off."
       ],
       "src": [
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) WebP: Lossless",
         "packages/image-editor/tests/save-options.test.ts lossless WebP is a VP8L stream of the picture's size"
       ]
     }

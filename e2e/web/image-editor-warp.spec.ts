@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's warps (docs/spec/image-editor.md, Full picture editor › Warps): a mesh
+// The image editor's warps (docs/spec/image-editor.md, Full image editor › Warps): a mesh
 // warp and a liquify push on a gradient, each changing the picture and taken away by one undo.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

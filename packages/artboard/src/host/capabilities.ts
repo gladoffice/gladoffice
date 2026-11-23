@@ -2,7 +2,7 @@
 /**
  * What the design editor reaches in other packages (docs/spec/architecture.md, Artboard
  * capabilities): the template library, PowerPoint import and export, the SVG editor's
- * samples, artwork sampler and asset picker, and the picture editor. Those packages
+ * samples, artwork sampler and asset picker, and the image editor. Those packages
  * depend on this one, so this one never imports them, not even their types: the host
  * (the composition root of each realm) registers a lazy loader for each, a literal
  * `import()`, before it mounts or renders anything; the getters below call it on use, so

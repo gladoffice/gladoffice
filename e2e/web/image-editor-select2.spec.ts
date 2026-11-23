@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Quick selection in the Picture tab (docs/spec/image-editor.md, Full picture editor → More
+// Quick selection in the Picture tab (docs/spec/image-editor.md, Full image editor → More
 // selection tools): a short stroke inside a dark rectangle selects the rectangle and nothing
 // of the white around it; the fill with the foreground shows the selection.
 import { expect, test, type Locator } from '@playwright/test'

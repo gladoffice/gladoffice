@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The guides with and without the picture library (docs/spec/ai.md, Outside agents, Without
-// the picture library): the npm package and a sparse checkout have none, so nothing may
+// The guides with and without the image library (docs/spec/ai.md, Outside agents, Without
+// the image library): the npm package and a sparse checkout have none, so nothing may
 // point at it; a checkout with it keeps naming `design pictures` (picture_search over MCP).
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -12,8 +12,8 @@ import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { tempDir } from './helpers'
 
-describe('picture library in the guides', () => {
-  it('the design and image guides name the picture library only where there is one', async () => {
+describe('image library in the guides', () => {
+  it('the design and image guides name the image library only where there is one', async () => {
     // with the library: the design guide's src line names its command, the image guide its op
     const design = designGuideText(undefined, true)
     expect(design).toContain(

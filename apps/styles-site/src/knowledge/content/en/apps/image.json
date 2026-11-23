@@ -133,7 +133,7 @@
       "src": [
         "docs/spec/image-editor.md › Selection tools Crop",
         "docs/spec/image-editor.md › Tools Transform",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Rotate by angle…, Fit canvas to content)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Rotate by angle…, Fit canvas to content)",
         "docs/spec/image-editor.md › Start card and canvas size (Canvas size…)",
         "docs/spec/image-editor.md › Warps",
         "packages/image-editor/src/keys.ts freeTransform",
@@ -193,7 +193,7 @@
         {
           "text": "Save As shows the options of the chosen format and the size of the file they make, before anything is written.",
           "src": [
-            "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+            "docs/spec/image-editor.md › Full image editor › Formats (Save options)",
             "packages/image-editor/src/locales/en.ts saveOptions fileSize"
           ]
         },
@@ -201,7 +201,7 @@
           "text": "[PNG](formats/png) keeps transparency and loses nothing at Full color; **Colors** can cut it to a palette of 256 down to 16, with **Dithering** if you like. An animation saved as PNG becomes an APNG.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
-            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: PNG)",
+            "docs/spec/image-editor.md › Full image editor › Formats (Save options: PNG)",
             "docs/spec/image-editor.md › Animation (Formats out: APNG)"
           ]
         },
@@ -210,7 +210,7 @@
           "src": [
             "packages/image-editor/src/codec.ts encode",
             "packages/image-editor/src/codec.ts QUALITY_START",
-            "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+            "docs/spec/image-editor.md › Full image editor › Formats (Save options)",
             "packages/image-editor/src/locales/en.ts quality lossless"
           ]
         },
@@ -219,7 +219,7 @@
           "src": [
             "packages/image-editor/src/formats/avif-encode.ts avifBytes",
             "packages/image-editor/src/formats/webp-lossless.ts",
-            "docs/spec/image-editor.md › Full picture editor › Formats (WebP: Lossless)"
+            "docs/spec/image-editor.md › Full image editor › Formats (WebP: Lossless)"
           ]
         },
         {
@@ -236,7 +236,7 @@
           "src": [
             "packages/image-editor/src/formats/gif.ts encodeGif",
             "docs/spec/image-editor.md › Animation (Formats out)",
-            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: GIF; Export frames…)",
+            "docs/spec/image-editor.md › Full image editor › Formats (Save options: GIF; Export frames…)",
             "packages/image-editor/src/formats/frames.ts framesZip",
             "packages/image-editor/src/locales/en.ts exportLayers originalTiming frameDelay"
           ]
@@ -245,7 +245,7 @@
           "text": "[TIFF](formats/tiff) is uncompressed unless you pick LZW or Deflate under **Compression**.",
           "src": [
             "packages/image-editor/src/formats/tiff.ts encodeTiff",
-            "docs/spec/image-editor.md › Full picture editor › Formats (Save options: TIFF)",
+            "docs/spec/image-editor.md › Full image editor › Formats (Save options: TIFF)",
             "packages/image-editor/src/formats/lzw.ts"
           ]
         },
@@ -266,7 +266,7 @@
         {
           "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor. **Open in a new tab** moves the edit to an Image tab whose Save puts the image back.",
           "src": [
-            "docs/spec/image-editor.md › Picture editor (intro)",
+            "docs/spec/image-editor.md › Image editor (intro)",
             "docs/spec/image-editor.md › Linked tab",
             "apps/sheets/src/renderer/WorkbookVisuals.tsx openImageEditor",
             "apps/docs/src/web-svelte/Ribbon.svelte editPicture",
@@ -297,7 +297,7 @@
         {
           "text": "JPEG XL opens only where the browser decodes it, which today means Safari.",
           "src": [
-            "docs/spec/image-editor.md › Full picture editor › Formats",
+            "docs/spec/image-editor.md › Full image editor › Formats",
             "packages/image-editor/src/formats/raw-preview.ts",
             "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
           ]
@@ -341,7 +341,7 @@
         {
           "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so.",
           "src": [
-            "docs/spec/image-editor.md › Full picture editor › Formats",
+            "docs/spec/image-editor.md › Full image editor › Formats",
             "packages/image-editor/src/formats/raw-preview.ts",
             "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
           ]
@@ -359,7 +359,7 @@
   "comingConversions": [
     {
       "text": "Opening OpenEXR and Radiance HDR images is coming.",
-      "src": ["docs/spec/image-editor.md › Full picture editor › Formats"],
+      "src": ["docs/spec/image-editor.md › Full image editor › Formats"],
       "coming": true
     }
   ],

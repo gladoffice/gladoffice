@@ -81,7 +81,7 @@ export function editorPreload(
   // The design island reaches its editor and template index through import(),
   // so the shell never parses them; a first offline open still needs both. Its entry
   // (artboard-island.ts) also holds the editor's capability loaders: of those the SVG
-  // editor's and the picture editor's load on use, as when the editor imported them
+  // editor's and the image editor's load on use, as when the editor imported them
   // itself (docs/spec/architecture.md, Artboard capabilities).
   const island = findSourceChunk(chunks, editorSources.design!)
   const loadedOnUse = /\/apps\/svg\/src\/|\/packages\/image-editor\/src\//

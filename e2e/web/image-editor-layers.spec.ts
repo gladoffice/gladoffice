@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's layer model (docs/spec/image-editor.md, Full picture editor → Layer
+// The image editor's layer model (docs/spec/image-editor.md, Full image editor → Layer
 // model): a layer with a mask from the selection and a blend mode, put into a group, saves as
 // PSD and opens again with its group, mask and blend mode, looking the same.
 import { expect, test, type Locator, type Page } from '@playwright/test'

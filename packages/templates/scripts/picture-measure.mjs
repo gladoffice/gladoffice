@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * What the picture library measures from a picture's pixels (IMAGES.md, Picture library
+ * What the image library measures from a picture's pixels (IMAGES.md, Image library
  * records): its main colours, where text can sit and whether it is a cut-out. Pure, no
  * Node or DOM APIs: the builder hands in the RGBA pixels of the picture drawn small
  * (`MEASURE_SIDE` on its longest side), the tests hand in fixture images.
@@ -219,7 +219,7 @@ export function sideDetail(detail, width, height) {
 }
 
 /**
- * Where text can sit on a picture (IMAGES.md, Picture library records): the calmest
+ * Where text can sit on a picture (IMAGES.md, Image library records): the calmest
  * side whose band is calm in itself and much calmer than the opposite band (`left`,
  * `right`, `top`, `bottom`; left and right preferred), `any` when every side is quiet,
  * `center` when the middle is calm inside a busy border (a wreath, a frame), else `none`.

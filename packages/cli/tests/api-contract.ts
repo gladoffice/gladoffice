@@ -191,7 +191,7 @@ export async function buildContract(): Promise<Json> {
 
   const ops: { [domain: string]: Json } = {}
   for (const domain of DOMAINS)
-    // with the picture library, as a checkout has it
+    // with the image library, as a checkout has it
     ops[domain] = opsOf(domain === 'image' ? await imageOpCatalog(true) : await loadCatalog(domain))
 
   const registry = defaultRegistry(BASE.with3d, BASE.withSvg, BASE.withBetaFormats)

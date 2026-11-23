@@ -13,7 +13,7 @@
    * Picture Tools › Remove Background (docs/spec/editors.md, Remove Background): the shared
    * dialog (@gladoffice/cutout) for the selected picture; Apply replaces its source with the
    * transparent PNG in one undoable change. Edit picture (docs/spec/image-editor.md, Hosts)
-   * opens the picture editor the same way; its Open in a new tab opens the picture, with the
+   * opens the image editor the same way; its Open in a new tab opens the picture, with the
    * modal's changes, in a linked tab instead (docs/spec/image-editor.md, Linked tab).
    */
 

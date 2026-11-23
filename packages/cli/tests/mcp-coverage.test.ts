@@ -169,7 +169,7 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    // the picture library comes with `bun run assets:fetch`: without it there is no design_pictures
+    // the image library comes with `bun run assets:fetch`: without it there is no design_pictures
     // the Beta formats' read tools only with that switch on (tests/beta-formats.test.ts)
     const expected = Object.keys(COVERED).filter(
       (t) =>

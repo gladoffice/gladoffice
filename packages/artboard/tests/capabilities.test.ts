@@ -17,7 +17,7 @@ function sources(dir: string): string[] {
   })
 }
 
-it('artboard reaches templates, PowerPoint, SVG and the picture editor only through registered capabilities', () => {
+it('artboard reaches templates, PowerPoint, SVG and the image editor only through registered capabilities', () => {
   const found: Record<string, string[]> = {}
   for (const file of sources(join(root, 'src'))) {
     const text = readFileSync(file, 'utf8')

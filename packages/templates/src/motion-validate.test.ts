@@ -368,7 +368,7 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
     expect(errors).toEqual(['page 0: a syncs with "gone", which is not on the page'])
   })
 
-  it('cut-outs from the picture library get their depths', () => {
+  it('cut-outs from the image library get their depths', () => {
     const library = JSON.parse(
       readFileSync(new URL('../assets/library.json', import.meta.url), 'utf8'),
     )

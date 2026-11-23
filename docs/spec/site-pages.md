@@ -226,7 +226,7 @@ PDF/PNG/SVG scores and videos fall under the additional permission.
 
 Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
 Tesseract (PDF, and text recognition in images), three.js (3D models and scenes), ONNX
-Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the picture editor's AI fill; trained on Places2 under its research terms, said on
+Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the image editor's AI fill; trained on Places2 under its research terms, said on
 the page as Kokoro's LongMaoData is, owner decision 2026-11-20) and
 Kokoro with its pronunciation data (text to speech). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links

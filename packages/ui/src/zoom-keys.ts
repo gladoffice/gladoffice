@@ -2,7 +2,7 @@
 // The zoom keys of the editors with a canvas or a score (docs/spec/editors.md, Zoom keys):
 // Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− out, Ctrl/⌘+0 fits width & height, Ctrl/⌘+Alt+0
 // fits the width and Ctrl/⌘+Alt+1 is 100 %, by key or key code so they work on any
-// layout; a field keeps them. Music, the picture editor and SVG share it, loaded with the
+// layout; a field keeps them. Music, the image editor and SVG share it, loaded with the
 // zoom group (svelte/ZoomGroup.svelte re-exports it), so no editor's first open grows.
 import { isEditableTarget } from './editable-target'
 
@@ -23,7 +23,7 @@ export function zoomKey(event: KeyboardEvent): ZoomKey | undefined {
 }
 
 /**
- * The zoom keys of an editor mounted in the shell page (Music, the picture editor, SVG),
+ * The zoom keys of an editor mounted in the shell page (Music, the image editor, SVG),
  * wherever focus is in it: inside `root`, or on nothing (the page's body). Not while the
  * editor is hidden (another tab in front), nor in a modal dialog or a field.
  */

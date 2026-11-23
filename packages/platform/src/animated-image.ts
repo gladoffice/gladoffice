@@ -2,7 +2,7 @@
 // APNG and animated WebP, chunk by chunk (docs/spec/image-editor.md, Animation → Formats
 // out; docs/spec/editors.md, Video and animated GIF export): the browser encodes each
 // frame (a PNG or a still WebP of a canvas) and these put the frames together, with no
-// encoder of our own. Shared by the artboard's video export and the picture editor; each
+// encoder of our own. Shared by the artboard's video export and the image editor; each
 // loads it only when it writes one.
 
 const CRC = (() => {

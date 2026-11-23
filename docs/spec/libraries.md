@@ -186,7 +186,7 @@ The design editors' controls:
 - Every new control has the pointer cursor, theme tokens only, and a key in the artboard
   dictionary; the owner chose the Simplified Chinese wording for Open template library (the translator brief has it).
 
-## 6. The picture library's order
+## 6. The image library's order
 
 The library holds real photos and illustrations and the style site's sample pictures (each
 style's sample pictures). Samples crowded the results (a search for "nature" showed real
@@ -235,7 +235,7 @@ uses), `AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
 ## 8. Browse order (owner decision, 2026-11-23)
 
 A library view that lists items **without a query** lists them in the browse order: the
-picture library browser (`browsePictures`), the SVG asset picker (`filterSvgAssets`) and the
+image library browser (`browsePictures`), the SVG asset picker (`filterSvgAssets`) and the
 sound effects library (`searchSfx`), wherever they open (Home, an editor, insert mode, the
 editors' own pickers). A query keeps its relevance order (4, 6; svg-asset-library.md, 4).
 Nothing is scored by hand and nothing is delivered for it: the order comes from the

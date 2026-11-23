@@ -950,7 +950,7 @@ top level, after `pages`:
   copied with the pictures into the template site's `img/` or onto the picture site its
   name gives, and resolved by `pictureUrl` (`resolveAssetRefs` points the clip at it, and
   drops the clip when the file cannot be named). It is not a picture: it has no record in
-  `assets/manifest.json` or the picture library. It is GladOffice's own work (composed and
+  `assets/manifest.json` or the image library. It is GladOffice's own work (composed and
   synthesized with our tools); a sound from elsewhere follows assets-sources.md.
   - **Format: MP3**, LAME VBR V2, 44.1 kHz stereo (`ffmpeg -i mix.wav -c:a libmp3lame
     -q:a 2 -ar 44100 <id>.mp3`): on the Ferro Light mix (2026-11-21) it kept the master's

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Picture editor kind (docs/spec/image-editor.md): a new picture from Home, a picture
+// The Image editor kind (docs/spec/image-editor.md): a new picture from Home, a picture
 // file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
 import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'

@@ -3106,7 +3106,7 @@
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/element-controls.test.ts › Upload image opens the file chooser, whose file replaces",
-        "packages/artboard/src/components/toolbar/element-controls.test.ts › with a picture library, Upload image in the Replace menu"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › with an image library, Upload image in the Replace menu"
       ],
       "status": "covered"
     },

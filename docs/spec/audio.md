@@ -41,7 +41,7 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
   form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
 - **Save** writes the opened file's own format when the editor encodes it, else the
-  document becomes a WAV of the same name, unsaved, as the picture editor does with
+  document becomes a WAV of the same name, unsaved, as the image editor does with
   formats it only opens; a note in the toolbar's line says so when it opens ("This
   browser cannot save M4A files; the sound will be saved as speech.wav."), cleared by the
   next command. It keeps the file's bit depth: 16 or 24 bits (more than 16
@@ -73,7 +73,7 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   `@gladoffice/audio-core/encoders/opus-config`, passes).
 - **Bitrate** (owner decision #34, A-N6, 2026-11-14): Save As MP3 or Ogg Opus asks the
   bitrate in a small dialog over the editor, after the shell's type chooser ("Save as
-  MP3", Bitrate, Save, Cancel), as the picture editor asks its quality: the shell's chooser
+  MP3", Bitrate, Save, Cancel), as the image editor asks its quality: the shell's chooser
   is shared by every editor and holds no per-type settings, so the editor asks its own
   (image-editor.md, Quality). MP3: 96, 128, 160, 192, 256 or 320 kbit/s; Ogg Opus: 64, 96,
   128, 160, 192 or 256 kbit/s. The first preselected is today's fixed rate, 192 for MP3

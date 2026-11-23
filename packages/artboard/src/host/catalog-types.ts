@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-// What the host's template catalog and picture library look like to this package
+// What the host's template catalog and image library look like to this package
 // (docs/spec/architecture.md, Artboard layers): plain types, no Svelte, so the model
 // (`@gladoffice/artboard/model`) and the template library can name them.
 import type { Template, TemplateMeta, UseNames } from '../types'
@@ -60,7 +60,7 @@ export interface TemplateLibrary {
    */
   loadLexicon?: (lang: string, shard: number) => Promise<Record<string, string[]>>
   /**
-   * the picture library: pictures ranked for a style (docs/spec/editors.md, Pictures for a
+   * the image library: pictures ranked for a style (docs/spec/editors.md, Pictures for a
    * style), loaded on first use; templates keep their pictures without it
    */
   pictures?: PictureLibrary
@@ -80,7 +80,7 @@ export interface MotionPreview {
 /** Where the text on a picture slot sits. */
 export type PictureSlotText = 'left' | 'right' | 'top' | 'bottom' | 'center'
 
-/** A picture slot of a template or document, for the picture library. */
+/** A picture slot of a template or document, for the image library. */
 export interface PictureSlot {
   width: number
   height: number
@@ -110,7 +110,7 @@ export interface PictureChoice {
   name: string
   /** width / height */
   aspect: number
-  /** where text can sit on it (IMAGES.md, Picture library records) */
+  /** where text can sit on it (IMAGES.md, Image library records) */
   textSide: string
   /** it has a thumbnail */
   thumb: boolean
@@ -118,7 +118,7 @@ export interface PictureChoice {
   reused?: boolean
 }
 
-/** The picture library (docs/spec/editors.md, Library pictures). */
+/** The image library (docs/spec/editors.md, Library pictures). */
 export interface PictureLibrary {
   /** one choice per slot (null keeps the slot's own picture); no picture twice */
   choose(
@@ -155,7 +155,7 @@ export interface PictureLibrary {
   browse?(options: PictureBrowseOptions): Promise<PictureBrowsePage>
 }
 
-/** A picture library search hit. */
+/** An image library search hit. */
 export interface PictureHit extends PictureChoice {
   subject?: string
   /** its first styles */

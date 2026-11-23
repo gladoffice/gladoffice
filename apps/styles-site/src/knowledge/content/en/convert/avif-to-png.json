@@ -27,7 +27,7 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
         "docs/spec/shell.md › Files, Save as type",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)"
       ]
     }
   ],

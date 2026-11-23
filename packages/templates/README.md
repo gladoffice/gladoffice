@@ -14,7 +14,7 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
   `templateLibrary.index` is ranked by importance and coming occasions for today
   (`src/importance.ts`; template-semantics.md, Importance and the library's order);
   `TEMPLATE_INDEX` keeps the catalogue order.
-- `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the picture library (on use); `./detect-lang`.
+- `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the image library (on use); `./detect-lang`.
 - `./shards`: the one resolver of a template's file on the template site, `templateShardFile(id)`
   (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
- * The picture library's shared rules (IMAGES.md, Style pictures; docs/spec/stylepick.md,
- * Picture library). Pure, no Node APIs: the import tool, the validator and the picture
+ * The image library's shared rules (IMAGES.md, Style pictures; docs/spec/stylepick.md,
+ * Image library). Pure, no Node APIs: the import tool, the validator and the picture
  * ranking (stylepick step 6) use the same definitions.
  */
 

@@ -29,7 +29,7 @@ Many subpath exports (see `package.json`); the ones that matter:
   re-exports it, so it loads with the group. `./press-menu`: the long press that opens a
   button's menu (`pressStep`, the pure state machine; `startPress`), used by it and by the image
   editor's rail flyouts.
-- `./zoom-keys`: the zoom keys of Music, the picture editor and SVG (`zoomKey`, `editorZoomKey`;
+- `./zoom-keys`: the zoom keys of Music, the image editor and SVG (`zoomKey`, `editorZoomKey`;
   docs/spec/editors.md, Zoom keys); `ZoomGroup` re-exports them, so they load with the group.
 - `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
   imports), shared by the Knowledge site's maps and Batch convert's formats map

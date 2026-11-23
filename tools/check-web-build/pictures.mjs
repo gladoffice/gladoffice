@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Picture editor, picture format, Slides conversion and PDF picture decoder checks, split out
+// Image editor, picture format, Slides conversion and PDF picture decoder checks, split out
 // of tools/check-web-build.mjs.
 
 /**
- * docs/spec/image-editor.md (Full picture editor, Budgets): the whole editor with every
+ * docs/spec/image-editor.md (Full image editor, Budgets): the whole editor with every
  * module loaded, and the patch worker, Brotli
  */
 export const IMAGE_EDITOR_BROTLI = 260 * 1024
 /**
- * docs/spec/image-editor.md (Full picture editor, Budgets): the picture editor's first open
+ * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
  * rounded up to the next KiB. Nothing of the full editor may add to it.
  */
@@ -16,7 +16,7 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // the FileMenu chunk measured 95,458 B; the list itself loads on use)
 // owner 2026-11-20: Settings button and AI rotate (93.25 → 93.75 KiB: the middle-click setting
 // and in-app clicks in the FileMenu chunk, and the AI rotate's interface language, measured 93.7 KiB)
-// owner 2026-11-20 ("the picture editor and the other editors may raise their first-open
+// owner 2026-11-20 ("the image editor and the other editors may raise their first-open
 // caps a little"), applied by the coordinator 2026-11-21: shared toast tokens + lazy Patch
 // loader stub (93.75 → 94 KiB, 96,000 → 96,256 B; candidate measured 96,111 B). The last raise
 // before Alpha: further growth is offset.
@@ -34,7 +34,7 @@ const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
 const localeModule = /packages\/image-editor\/src\/locales\/[\w-]+\.ts$/
 
 /**
- * The picture editor (image-editor.md, Budgets): its own page chunks together within
+ * The image editor (image-editor.md, Budgets): its own page chunks together within
  * 260 KiB Brotli, counting one locale chunk, the largest, since only one loads (owner
  * decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
  */
@@ -72,7 +72,7 @@ export function imageEditorChecks(report) {
   return { errors, sizes: { editor, patch } }
 }
 
-/** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
+/** the image editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
   const bytes = [...new Set(preload.opening?.image ?? [])].reduce(
@@ -97,7 +97,7 @@ const pictureFormatModule =
 
 /**
  * The picture formats loaded on use (image-editor.md, Budgets): none of their code is in
- * the picture editor's first open or the initial shell; `sizes` gives each format's own
+ * the image editor's first open or the initial shell; `sizes` gives each format's own
  * chunks (Brotli) and the AVIF encoder's WebAssembly, for the build's summary.
  */
 export function pictureFormatChecks(report) {
@@ -136,19 +136,19 @@ export function pictureFormatChecks(report) {
 }
 
 /**
- * the parts of the picture editor loaded on use (image-editor.md, Budgets), and the
- * templates package's picture library module, which only its library browser loads
+ * the parts of the image editor loaded on use (image-editor.md, Budgets), and the
+ * templates package's image library module, which only its library browser loads
  */
 const pictureLazyModule =
   /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
- * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
+ * with the image library module, the AI's agent surface (all of `src/agent/` but its small
  * lazy loader; image-editor.md, AI) and the full editor's parts (the layer model, filters,
  * warps, quick selection, the pen and Image size; image-editor.md, Budgets), the menus' rows,
  * the other tools' options, the popups and the codec (2026-11-18) load on use: none of
- * their modules is in the picture editor's first open.
+ * their modules is in the image editor's first open.
  */
 export function pictureLazyErrors(report) {
   const firstOpen = new Set(report.firstOpen?.image ?? [])
@@ -194,15 +194,15 @@ export function slidesConversionErrors(report, preload = {}) {
 }
 
 /**
- * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * The image editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
  * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
- * picture editor's code or format libraries is in the PDF editor's first open.
+ * image editor's code or format libraries is in the PDF editor's first open.
  */
 export function pdfPictureDecoderErrors(report) {
   const errors = []
   for (const file of new Set(report.firstOpen?.pdf ?? []))
     for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
-      // PDFium is the PDF editor's own renderer (the picture editor borrows it for a PDF page)
+      // PDFium is the PDF editor's own renderer (the image editor borrows it for a PDF page)
       if (
         pictureModule.test(id.replaceAll('\\', '/')) ||
         (pictureFormatModule.test(id) && !/node_modules\/@embedpdf\/pdfium\//.test(id))

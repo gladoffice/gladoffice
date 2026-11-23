@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The pictures of an XPS package (docs/spec/viewers.md, Fixed-page documents): JPEG and PNG
- * as they are, TIFF through the picture editor's decoder (loaded on use), JPEG XR left out.
+ * as they are, TIFF through the image editor's decoder (loaded on use), JPEG XR left out.
  * Their size in 1/96 inch comes from the file's own header (pixels and resolution).
  */
 

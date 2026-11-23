@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
- * The picture library's records (IMAGES.md, Picture library records; docs/spec/stylepick.md,
- * Picture library): what the templates say about each picture, the record format of
+ * The image library's records (IMAGES.md, Image library records; docs/spec/stylepick.md,
+ * Image library): what the templates say about each picture, the record format of
  * `assets/library.json`, its check, and the browser index built from it. Pure, no Node
  * APIs: the builder (`build-library.mjs`), the validator and the tests share it.
  */
@@ -396,7 +396,7 @@ export function checkLibrary(manifest, library, uses, options) {
 }
 
 /**
- * The browser picture index (IMAGES.md, Picture library records › Browser index): every
+ * The browser picture index (IMAGES.md, Image library records › Browser index): every
  * picture. `index.json` lists the catalogue styles in order with the shard of each, the
  * shards (`shards`, the style groups and `other`) with the files of each (`parts`), the
  * shards of the pictures that are not suggested (`extra`), the text sides, the subjects with
@@ -541,7 +541,7 @@ function splitRows(entries, { size, budget = Infinity }) {
 }
 
 /**
- * The names the library browser shows (image-editor.md, Picture library), one file per
+ * The names the library browser shows (image-editor.md, Image library), one file per
  * interface language, `names.<lang>.json`: the subject groups (id → name) and, in the
  * index's order, the subjects' and the styles' names. Existing names only, English where a
  * language has none.

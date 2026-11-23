@@ -57,7 +57,7 @@ units (owner request, 2026-11-14).
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
-- The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/image-editor/src/vendor/lucide/` with their license.
+- The image editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/image-editor/src/vendor/lucide/` with their license.
 - The SVG editor's tool, panel and menu icons: 45 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The top bar's Settings button: Lucide `settings` (ISC, lucide 1.53.0), vendored the same way.
@@ -336,7 +336,7 @@ Profile: `packages/fonts/tools/fusion-pixel.json`. SHA-256:
 `assets/manifest.json`) is GladOffice code and artwork (Apache-2.0). Five code-art sources in `assets/src`
 received comment-only edits during import.
 
-### Style pictures (picture library)
+### Style pictures (image library)
 
 The 2,549 style pictures (2026-10-20; `packages/templates/IMAGES.md`, Style pictures) are
 copied unchanged from byeskills (same owner), where they were generated for the visual
@@ -348,7 +348,7 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
-### Typical pictures (picture library)
+### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
 Typical pictures) were generated for GladOffice by Dot with its own image tool
@@ -613,7 +613,7 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified. Built by `tools/tts/en/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 
-## Picture editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
+## Image editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
 
 - `migan_pipeline_fp16.onnx` (14,225,979 bytes, sha256
   `2d714b54d56a269e977a84238bc87b1a9318f000295f95dc08b87c469140b40e`): MI-GAN 512, the

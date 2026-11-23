@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's paint tools (docs/spec/image-editor.md, Paint tools): a gradient and
+// The image editor's paint tools (docs/spec/image-editor.md, Paint tools): a gradient and
 // a shape drawn on a new picture, each taken away by one undo.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

@@ -10,7 +10,7 @@ import { INPAINT_MODEL_FILE, MODEL_FILE } from '../../../packages/cutout/src/pro
 import { repoRoot } from './build-env'
 
 /**
- * the picture editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode),
+ * the image editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode),
  * from the `inpaint` pack (tools/packs, optional until published): a build without it warns
  * and the AI option stays hidden
  */

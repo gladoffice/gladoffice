@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Searching the picture library (docs/spec/agent-editors.md, Library pictures; docs/spec/ai.md,
+// Searching the image library (docs/spec/agent-editors.md, Library pictures; docs/spec/ai.md,
 // Outside agents): decoding the browser index's rows and ranking pictures for a query. Pure, no
 // DOM and no fetch: the in-app agent runs it on the index the browser loads, the CLI and MCP
 // server on the checkout's files.

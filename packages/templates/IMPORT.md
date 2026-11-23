@@ -357,7 +357,7 @@ docs/spec/template-semantics.md, Visual styles).
   leaves out as a frame, texture or ornament. A later review that adds such pictures to
   the exclusions must mark their templates too: the validator fails until it does.
 - **Pictures** of the templates Dot listed go to `library-exclude.pending.json`; the
-  `library` step adds them to the picture library's `assets/library-exclude.json`.
+  `library` step adds them to the image library's `assets/library-exclude.json`.
 - **Subjects** from "picture subjects" go to `picture-subjects.tsv`. They are free text, and the
   library takes subject ids from `packages/stylepick/data/picture-subjects.json`, which
   stylepick's `tools/subjects/label-shards.ts` and `build-picture-subjects.ts` fill for new

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's English aliases (docs/spec/command-search.md, Search quality): the words
+// The image editor's English aliases (docs/spec/command-search.md, Search quality): the words
 // people type for a command when they do not know its name, keyed by command id
 // (packages/image-editor/src/editor/command-search.ts).
 export default {

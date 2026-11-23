@@ -606,7 +606,7 @@ templates as designed.
   `['picture']` among the suggested, as before; with it, the other kinds and the pictures
   that are not suggested too), and
   `browse({ query?, lang?, kinds?, orientation?, colour?, cutout?, offset, n })` pages
-  through every picture for the picture editor's library browser (image-editor.md,
+  through every picture for the image editor's library browser (image-editor.md,
   Image library): the query's words go through the template search lexicon of `lang`
   to English concepts and match subject, style names and aliases, keywords, colour names
   and kind. Acceptance (`src/picture-library.test.ts`, `src/picture-rank.test.ts`):

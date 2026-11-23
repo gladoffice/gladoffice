@@ -681,7 +681,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   off in every Alpha build): the first build with it on fails until its measured value plus
   3 % is set. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
-  first-open Brotli (below), Slides' first-open CSS, the picture editor's first open
+  first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
   files is still printed for each editor (`node tools/check-web-build.mjs`: depth, files,
   Brotli, JavaScript and modelled ms) but fails nothing. Acceptance
@@ -748,7 +748,7 @@ anything`), since the
     time another editor or viewer started using it (Audio and the video and 3D viewers took
     Slides and Design from 126 to 138 files and PDF from 41 to 48 on 2026-11-12). The
     Background music dialog's vendored Upload (`packages/artboard/src/vendor/lucide/`) and
-    the picture editor's vendored icons did this by hand;
+    the image editor's vendored icons did this by hand;
     Tried and rejected: Rollup's global merge of small chunks
     (`output.experimentalMinChunkSize`, 20 KiB) moved 185 KB Brotli of lazy code (music
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
@@ -988,12 +988,12 @@ dialog stay out of the shell and the catalogue index`.
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
   loaded only when Replace image is opened (its Suggested list; never the extra shards)
-  or the picture editor's library browser is opened (all shards; a sentence file at its
+  or the image editor's library browser is opened (all shards; a sentence file at its
   first tooltip). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
-  `the picture library stays out of the shell and the catalogue index`.
+  `the image library stays out of the shell and the catalogue index`.
 - Stylepick engine chunk (editors/design-styles.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **42 KB gzip** (40 KB until 2026-11-06; owner decision, after the
@@ -1276,7 +1276,7 @@ first focus` (`apps/pdf/tests/app/svelte-modal.test.ts`).
   editors' first open, where the action would add a request and bytes (2026-11-16); the PDF
   modal focuses its first control, its close button (`PDF modal focuses its first control
 and returns focus to the launcher on close`). The shell's own dialogs (`apps/web`, always
-  mounted and closed through `close()`), the picture editor's batch dialog and the music
+  mounted and closed through `close()`), the image editor's batch dialog and the music
   library (their own chunks), Docs' image viewer (its own keys) and Paste Special (moved
   after it opens) and the PDF busy overlay (reopens itself) keep their own too. Acceptance
   (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its first control, not the

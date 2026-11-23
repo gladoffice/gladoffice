@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Ranking library pictures for a picture slot in a chosen style (docs/spec/stylepick.md,
-// Picture library; docs/spec/editors.md, Library pictures). Pure, no DOM: the picture
+// Image library; docs/spec/editors.md, Library pictures). Pure, no DOM: the picture
 // library module runs it on the browser index, the tests on lists.
 import { pictureFitsSlot, STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { TextSide } from '../scripts/picture-measure.mjs'

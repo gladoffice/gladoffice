@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's Filter menu (docs/spec/image-editor.md, More adjustments and
+// The image editor's Filter menu (docs/spec/image-editor.md, More adjustments and
 // filters): a Gaussian blur previews on the canvas, OK makes one step, and undo takes it back.
 import { expect, test, type Locator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

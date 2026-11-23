@@ -798,7 +798,7 @@ DjVu.js) and the rule is no new WASM.
   with the tab), brushes (`SolidColorBrush` with sRGB `#AARRGGBB` and scRGB colours,
   `ImageBrush` with viewbox and viewport, `LinearGradientBrush`, `RadialGradientBrush`;
   a `VisualBrush` is drawn once, untiled), resource dictionaries in the page and in remote
-  parts. Pictures come only from the package (JPEG, PNG, TIFF through the picture editor's
+  parts. Pictures come only from the package (JPEG, PNG, TIFF through the image editor's
   decoder loaded on use, JPEG XR left out with a grey box); nothing a file names outside
   the package is fetched. Page markup is never inserted as HTML. Hyperlinks
   (`FixedPage.NavigateUri`) to `http`/`https` open on a click in a new tab; other targets

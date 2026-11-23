@@ -112,7 +112,7 @@ function workflow(libraries: Libraries, { with3d, withSvg }: Parts): string[] {
       )
 }
 
-/** the design lines, with the picture line where there is a picture library */
+/** the design lines, with the picture line where there is an image library */
 function design(libraries: Libraries): string[] {
   return libraries.pictures
     ? [

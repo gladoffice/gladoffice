@@ -172,7 +172,7 @@ Code art can be gorgeous when it commits to a medium:
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
-The picture library adds fields to the style pictures' records (section 11) and keeps its
+The image library adds fields to the style pictures' records (section 11) and keeps its
 own record for every picture in `assets/library.json` (section 12).
 
 ## 10. Shaping existing pictures (retrofit)
@@ -211,9 +211,9 @@ file keeps its formatting. `--sample` writes shaped copies and `samples.json` (i
 render a copy with `withRenderPage` and `inlineAssetsForRender` from `tools/lib/browser.mjs`.
 Render and look at what `--write` changed before committing it.
 
-## 11. Style pictures (picture library)
+## 11. Style pictures (image library)
 
-The picture library (`docs/spec/stylepick.md`, Picture library) ranks every template picture
+The image library (`docs/spec/stylepick.md`, Image library) ranks every template picture
 by how well its subject and style match a slot. Besides the template pictures it holds the
 **style pictures**: for every visual style a still life (`still`) and a landscape (`scene`),
 and for the styles that draw people a reader by a window (`person`), all 1200×800, made in
@@ -279,7 +279,7 @@ its files` checks that every accepted row of `packages/stylepick/stimuli/manifes
   aspect (width / height) is below 1.3: `pictureFitsSlot(record, slot)` in
   `scripts/picture-library.mjs`, the one place the rule lives, for the ranking to call.
 
-## 11a. Typical pictures (picture library)
+## 11a. Typical pictures (image library)
 
 Besides the template pictures and the style pictures, the library holds **typical pictures**:
 plain photos (and abstract backgrounds) of the subjects people put into a presentation,
@@ -377,9 +377,9 @@ a transparent ground.
 labels`, `takes a reviewer subject and leaves skipped pictures out`, `refuses a slot picture
 whose sidecar or frame does not match`.
 
-## 12. Picture library records
+## 12. Image library records
 
-The picture library (`docs/spec/stylepick.md`, Picture library) needs, for every picture, what
+The image library (`docs/spec/stylepick.md`, Image library) needs, for every picture, what
 it shows, in which styles, what colours it has and where text can sit on it. That is derived
 data, kept apart from the provenance in `assets/manifest.json`: **`assets/library.json`**, one
 record per picture of the manifest, written only by the builder. Kept apart because it is
@@ -478,7 +478,7 @@ are well formed and the derived fields are what the templates and the manifest g
 **Every picture is in the library** (owner, 2026-11-11: "all our pictures should be in the
 library"). `library: false` now means only **not suggested**: such a picture never enters
 a Suggested ranking or a restyle, but it is in the browser index and is browsed and
-searched (the picture editor's library browser, docs/spec/image-editor.md;
+searched (the image editor's library browser, docs/spec/image-editor.md;
 `picture_search` with a kind). The builder derives five more fields for every record, by
 rules only (no AI at build or run time):
 
@@ -746,7 +746,7 @@ node tools/images/cutout-fix.mjs --candidates candidates.json \
   picture, its ΔE to the ground, bytes and library subject) and exits.
   `--model-only` stops after the model pass; its results stay in `<work>/alpha` (or
   `--alpha-dir`, which several passes may share: the model's result depends only on the
-  picture) and later runs reuse them. Rebuild the picture library afterwards (`node scripts/build-library.mjs`).
+  picture) and later runs reuse them. Rebuild the image library afterwards (`node scripts/build-library.mjs`).
 
 The validator checks a cut-out's record: `derivedFrom` names a picture in the manifest that
 is not itself a cut-out, and `cutoutBox` is a box of whole pixels.

@@ -4,7 +4,7 @@
 // Modified by GladOffice.
 /**
  * Regenerates the summary, shelf and category files from templates/*.json, then
- * the picture library's records and browser index (build-library.mjs).
+ * the image library's records and browser index (build-library.mjs).
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -261,7 +261,7 @@ for (const { t } of sources) {
   if (styles.length) search[t.id].s = styles
 }
 
-// the picture library's records and its browser index (IMAGES.md §12), first: the lexicon
+// the image library's records and its browser index (IMAGES.md §12), first: the lexicon
 // files keep the concepts its keywords name
 await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
 console.log(`✓ picture index: ${writeLibraryIndex(undefined, templates).length} files`)

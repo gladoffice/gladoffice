@@ -4,7 +4,7 @@
 
   /**
    * Save As MP3 or Ogg Opus: the bitrate, asked after the shell's type chooser, as the
-   * picture editor asks its quality (docs/spec/audio.md, Formats). `done(null)` on Cancel.
+   * image editor asks its quality (docs/spec/audio.md, Formats). `done(null)` on Cancel.
    */
   let {
     title,
