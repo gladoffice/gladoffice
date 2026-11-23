@@ -8,6 +8,7 @@ import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { parseMusicFile } from '@gladoffice/music-core'
 import { ROUTES } from '../src/commands/convert'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { ensureDom } from '../src/dom'
@@ -125,17 +126,13 @@ function epub(path: string) {
   }
 }
 
-/** a .gladmusic output: JSON with sections of bars, and `music check` finds nothing */
+/** a .gladmusic output: a score with sections of bars, and `music check` finds nothing */
 async function gladmusic(path: string) {
-  const song = JSON.parse(text(path)) as {
-    meta?: { title?: string }
-    tracks: unknown[]
-    sections: { bars: { notes: Record<string, unknown[]> }[] }[]
-  }
+  const song = parseMusicFile(readFileSync(path))
   const check = await run(['music', 'check', path, '--json'])
   expect(check.json().status, check.stdout).toBe('ok')
   return {
-    title: song.meta?.title,
+    title: song.meta.title,
     tracks: song.tracks.length,
     bars: song.sections.reduce((n, s) => n + s.bars.length, 0),
     notes: song.sections.reduce(

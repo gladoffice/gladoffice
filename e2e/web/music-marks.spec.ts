@@ -2,6 +2,7 @@
 // Music marks (docs/spec/music.md, Editing marks): the Marks tab adds a slur, a trill
 // and pizz. to selected notes; the saved file holds them, and undo takes them back.
 import { expect, test, type Page } from '@playwright/test'
+import { parseMusicFile, type NoteEvent } from '@gladoffice/music-core'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 const sample = 'fixtures/music/morning-light.gladmusic'
@@ -11,18 +12,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-interface Event {
-  pitch: number | null
-  slur?: { start?: number[]; end?: number[] }
-  orn?: { type: string }
-  tech?: string
-}
-const barOne = (bytes: Buffer): Event[] => {
-  const doc = JSON.parse(bytes.toString('utf8')) as {
-    sections: { id: string; bars: { notes: Record<string, Event[]> }[] }[]
-  }
-  return doc.sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody!
-}
+/** bar 1 of section a's melody in a saved file */
+const barOne = (bytes: Buffer): NoteEvent[] =>
+  parseMusicFile(bytes).sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody!
 
 async function clickNote(
   page: Page,

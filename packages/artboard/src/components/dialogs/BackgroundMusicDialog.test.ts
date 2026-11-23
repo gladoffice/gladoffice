@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 vi.mock('@gladoffice/music-library', () => ({
   LibraryFiles: class {
-    piece = async (id: string) => JSON.stringify({ title: id })
+    piece = async (id: string) => writeMusicText(newScore(id))
   },
   queryLibrary: async () => ({
     pieces: [{ id: 'rain', name: 'Rain', styleName: 'Lo-fi', seconds: 30 }],
@@ -35,6 +35,7 @@ vi.mock('@gladoffice/music/audio-encode', () => ({
   encodeAudio: async () => new Uint8Array([1, 2, 3]),
 }))
 
+import { newScore, writeMusicText } from '@gladoffice/music-core'
 import { editor } from '../../store/editorStore.svelte'
 import type { MediaElement } from '../../types'
 import { createDocument } from '../../utils/factory'
@@ -47,7 +48,7 @@ import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
 
 afterEach(() => document.body.replaceChildren())
 
-const SCORE = `data:application/vnd.gladoffice.music+json;base64,${btoa('{"title":"edited"}')}`
+const SCORE = `data:application/vnd.gladoffice.music+json;base64,${btoa(writeMusicText(newScore('edited')))}`
 const TRIM = { start: 2, end: 20, fadeIn: 1, fadeOut: 3, length: 60 }
 
 /** a page whose background music is `source`, and the dialog opened on it */
@@ -97,7 +98,9 @@ it('the dialog shows the suffixed name when a score is stored and the plain name
 it("applying the page's own music again renders its edited score and keeps it", async () => {
   dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
   await fireEvent.click(document.querySelector('[data-music-apply]')!)
-  await vi.waitFor(() => expect(render).toHaveBeenCalledWith({ title: 'edited' }, expect.any(Function)))
+  await vi.waitFor(() =>
+    expect(render).toHaveBeenCalledWith(newScore('edited'), expect.any(Function)),
+  )
   await vi.waitFor(() =>
     expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).src).toBe(
       'data:audio/mpeg;base64,AQID',

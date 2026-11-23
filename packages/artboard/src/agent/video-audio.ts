@@ -4,7 +4,7 @@
  * 6): read from the library, rendered by the preview's synthesizer and encoded to MP3 as
  * the background music picker does (BackgroundMusicDialog). Browser only; loaded on use.
  */
-import type { MusicDoc } from '@gladoffice/music-core'
+import { readMusicText } from '@gladoffice/music-core/file-text'
 import type { AudioClip } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, stereo } from '../media/backgroundMusic'
@@ -23,7 +23,7 @@ export async function libraryPieceAudio(id: string, seconds?: number): Promise<R
   const [catalog, text] = await Promise.all([files.catalog(), files.piece(id)])
   const meta = catalog.pieces.find((p) => p.id === id)
   if (!meta) throw new Error(`no music library piece "${id}"`)
-  const doc = JSON.parse(text) as MusicDoc
+  const doc = readMusicText(text)
   const player = new PreviewPlayer()
   try {
     const { left, right, sampleRate } = await player.render(doc, undefined, seconds)
