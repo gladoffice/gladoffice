@@ -9,8 +9,11 @@ export function closePopups(ed: EditorState) {
   ed.menu = null
   ed.barMenu = null
 }
-export function openFlyout(ed: EditorState, group: RailGroup, button: HTMLElement) {
-  const r = button.closest('.pe-group')!.getBoundingClientRect()
+/** a rail group's flyout, beside the group's button (Tool rail) */
+export function openFlyout(ed: EditorState, group: RailGroup) {
+  const button = ed.root?.querySelector(`[data-pe-group="${group.group.id}"]`)
+  if (!button) return
+  const r = button.getBoundingClientRect()
   ed.menu = null
   ed.barMenu = null
   ed.flyout = { group, x: r.right + 4, y: r.top }
@@ -18,8 +21,11 @@ export function openFlyout(ed: EditorState, group: RailGroup, button: HTMLElemen
 /** the arrow keys move through the popup's rows, Escape closes it */
 export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
   if (e.key === 'Escape') {
-    // the button that opened it takes the focus back (shell.md, Editor families)
-    const opener = ed.root?.querySelector<HTMLElement>('[aria-haspopup][aria-expanded="true"]')
+    // the button that opened it takes the focus back (shell.md, Editor families): a menu's
+    // button or a rail group's (Tool rail)
+    const opener = ed.root?.querySelector<HTMLElement>(
+      ':is([aria-haspopup], [data-pe-group])[aria-expanded="true"]',
+    )
     closePopups(ed)
     opener?.focus()
     return true
@@ -48,10 +54,9 @@ void import('@gladoffice/ui/press-menu').then((module) => (press = module))
 export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
   if (e.button !== 0 || !press) return
   if (group.tools.length < 2) return
-  const button = e.currentTarget as HTMLElement
   press.startPress(e, {
     current: ed.activeGroup === group.group.id,
-    open: () => openFlyout(ed, group, button),
+    open: () => openFlyout(ed, group),
     chooseTrigger: () => void choose(ed, ed.shownTool(group).id),
     chooseItem: (item) => {
       closePopups(ed)

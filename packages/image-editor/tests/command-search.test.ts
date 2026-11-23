@@ -38,6 +38,8 @@ async function closeAll(root: HTMLElement) {
   if (open) await fireEvent.click(open)
   for (const opener of root.querySelectorAll<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]'))
     await fireEvent.click(opener)
+  // a rail group's flyout: its button opens it but does not toggle it (Tool rail)
+  if (root.querySelector('[data-pe-flyout]')) await fireEvent.keyDown(document.body, { key: 'Escape' })
 }
 
 /** the alias file's keys (packages/ui/src/command-search/aliases/image/en.ts), read as text */
@@ -221,11 +223,11 @@ describe('command search', () => {
     for (const control of root.querySelectorAll('.pe-rail [data-pe-tool], .pe-colors :is(button, input), .pe-layer-actions > button'))
       expect(listed(control), control.outerHTML).toBe(true)
     // a group's other tools in its flyout
-    for (const more of root.querySelectorAll<HTMLElement>('[data-pe-more]')) {
-      await fireEvent.click(more)
+    for (const group of root.querySelectorAll<HTMLElement>('[data-pe-group][aria-expanded]')) {
+      await fireEvent.contextMenu(group)
       await waitFor(() => expect(root.querySelector('[data-pe-flyout-tool]')).not.toBeNull())
       for (const row of root.querySelectorAll('[data-pe-flyout-tool]')) expect(listed(row), row.outerHTML).toBe(true)
-      await fireEvent.click(more)
+      await closeAll(root)
     }
   })
 

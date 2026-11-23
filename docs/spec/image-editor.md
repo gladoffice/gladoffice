@@ -467,9 +467,15 @@ decisions, 2026-11-23, items 5 and 12):
   the release is read from the point under the finger, not the captured button, the
   buttons take no browser panning sideways (`touch-action: pan-y` on a phone's scrolling
   rail, `none` elsewhere) and no long-press callout.
-- A right-click, or a click on the small arrow in the button's corner (shown only on groups
-  with more than one tool), opens the flyout too; ArrowDown or Enter on that arrow opens it
-  from the keyboard. Enter and Space on the group's button choose its shown tool, as a click.
+- **One button a group** (owner, 2026-11-23): the group's button is the rail's only control
+  for it, with no wrapper and no separate arrow button; a group with more than one tool
+  draws a small arrow in its button's bottom-right corner (the button's own `::after`, no
+  control of its own). A right-click on such a button opens the flyout too. The keyboard:
+  Enter and Space choose the shown tool, as a click; ArrowDown (Alt+ArrowDown too) opens the
+  flyout, its current tool focused; Escape closes it and gives the focus back to the button.
+  The button says `aria-expanded` while its flyout is open and, as the status bar's Zoom
+  (editors.md, View tools), no `aria-haspopup`: its click chooses the tool, which command
+  search runs.
 - The flyout lists each tool's icon and name (no letter on each row), moves with the arrow
   keys, chooses with Enter or a click, and closes with Escape (the focus back on the button
   that opened it) or a click outside. Its **footer** names the group's keys once: the letter
@@ -486,7 +492,8 @@ decisions, 2026-11-23, items 5 and 12):
 Acceptance (`tests/toolbar.test.ts`): `a short press chooses the group's tool and a long
 press opens its flyout at 350 ms`, `releasing on a flyout tool after a long press chooses it
 and closes the flyout`, `a press on the current group opens its flyout at once and a release
-on the button keeps it open`, `the flyout lists the tools without letters and shows the
+on the button keeps it open`, `a group is one button with the corner arrow and ArrowDown
+opens its flyout`, `the flyout lists the tools without letters and shows the
 group's keys once in its footer`, `the rail has no Hand or Zoom; the tooltips name the letter
 and Shift+letter`; (`tests/keys.test.ts`) `a group's letter chooses its last used tool and
 Shift+letter steps through the group`; (`packages/ui/tests/press-menu.test.ts`) `a press
@@ -494,7 +501,8 @@ that is not on the current group chooses on a short release and opens the menu a
 threshold`, `a release after the menu opened chooses the item under it, the trigger's
 default or nothing`, `a press on the current group opens the menu at once and a release on
 the trigger changes nothing`. E2E (`e2e/web/image-editor-rail.spec.ts`): `a long press on a
-rail group and a drag onto a flyout tool chooses it`, `Hand and Zoom sit in the status bar
+rail group and a drag onto a flyout tool chooses it`, `a rail group is one button and the
+keyboard opens its flyout from it`, `Hand and Zoom sit in the status bar
 before Zoom out and H and Z still choose them`.
 
 | Group      | Letter | Tools, in order                                                   |
