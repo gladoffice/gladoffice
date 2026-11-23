@@ -35,6 +35,18 @@
     countdown = undefined
     left = null
   }
+  /**
+   * Focusing or selecting in the text area is a pointer press or a key in the dialog: the
+   * browser's own focus and select events (the dialog's first focus, a value set) are not.
+   * Captured: the modal stops Tab and Escape at the dialog before a bubbling handler.
+   * The browser sends a pointer move without moving when the dialog opens under a still
+   * pointer: only a move away from the first position seen counts as the user's hover.
+   */
+  let pointer: { x: number; y: number } | null = null
+  const moved = (event: PointerEvent) => {
+    if (!pointer) pointer = { x: event.clientX, y: event.clientY }
+    else if (event.clientX !== pointer.x || event.clientY !== pointer.y) stop()
+  }
   const close = () => {
     stop()
     open = false
@@ -54,9 +66,9 @@
     class="copy-prompt gladoffice-dialog"
     aria-labelledby="{id}-title"
     use:modal={{ onClose: close }}
-    onpointermove={stop}
-    onpointerdown={stop}
-    onkeydown={stop}
+    onpointermove={moved}
+    onpointerdowncapture={stop}
+    onkeydowncapture={stop}
   >
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title" id="{id}-title">{strings.copyPromptTitle}</h2>
@@ -74,9 +86,7 @@
       dir="ltr"
       spellcheck="false"
       rows="12"
-      bind:value={text}
-      onfocus={stop}
-      onselect={stop}></textarea>
+      bind:value={text}></textarea>
     <div class="gladoffice-dialog-actions">
       <button type="button" class="copy-prompt-copy" onclick={copyAgain}
         >{strings.copyPromptAgain}</button

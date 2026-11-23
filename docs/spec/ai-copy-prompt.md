@@ -36,8 +36,11 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
      copies what the text area holds;
    - "Prompt copied. Paste it into your AI tool that is connected to the GladOffice MCP
      server and run it." and "This window closes in N s", counting down from 5;
-   - the countdown stops for good once the user focuses or selects in the text area,
-     moves the pointer over the dialog, presses a pointer or a key in it; **Close** and
+   - the countdown stops for good once the user touches the dialog: moves the pointer
+     over it, presses a pointer or a key in it (which is how the user focuses or selects
+     in the text area). The browser's own events do not count: a move event without
+     movement (Chromium sends one when the dialog opens under a still pointer) and the
+     text area's focus and select events (its first focus, its value set). **Close** and
      Esc close it;
    - when the clipboard write fails the dialog says so instead ("The prompt could not be
      copied…"), shows no countdown and stays open.
@@ -127,7 +130,7 @@ Settings (`packages/ai-web/tests/copy-prompt-settings.test.ts`):
 
 Dialog (`packages/ai-web/tests/copy-prompt-dialog.test.ts`, jsdom):
 
-- `the dialog shows the prompt and counts down, and pointer, key or text area stop it`
+- `the dialog shows the prompt and counts down, and pointer or key stop it`
 - `a failed copy says so and never counts down`
 - `copy again copies the edited prompt`
 

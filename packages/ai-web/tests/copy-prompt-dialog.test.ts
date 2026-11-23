@@ -41,12 +41,18 @@ function show(copied: boolean, copy = vi.fn(async () => true)) {
 }
 const countdown = (dialog: HTMLElement) => dialog.querySelector('.copy-prompt-countdown')
 
-it('the dialog shows the prompt and counts down, and pointer, key or text area stop it', () => {
+it('the dialog shows the prompt and counts down, and pointer or key stop it', () => {
   const { dialog, area } = show(true)
   expect(dialog.open).toBe(true)
   expect(area.value).toBe('Use the live tools.\n\nFix the typos.')
   expect(dialog.textContent).toContain(agentPanelEnglish.copyPromptCopied)
   expect(countdown(dialog)?.textContent).toBe('This window closes in 5 s')
+  // a move event without moving (the dialog opened under a still pointer) is no touch
+  fireEvent.pointerMove(dialog, { clientX: 10, clientY: 10 })
+  fireEvent.pointerMove(dialog, { clientX: 10, clientY: 10 })
+  // nor the browser's own focus and select in the text area
+  fireEvent.focus(area)
+  fireEvent.select(area)
   vi.advanceTimersByTime(2000)
   flushSync()
   expect(countdown(dialog)?.textContent).toBe('This window closes in 3 s')
@@ -55,10 +61,13 @@ it('the dialog shows the prompt and counts down, and pointer, key or text area s
   expect(document.querySelector('dialog.copy-prompt')).toBeNull()
 
   for (const touch of [
-    (d: HTMLDialogElement) => fireEvent.pointerMove(d),
+    (d: HTMLDialogElement) => {
+      fireEvent.pointerMove(d, { clientX: 10, clientY: 10 })
+      fireEvent.pointerMove(d, { clientX: 14, clientY: 10 })
+    },
     (d: HTMLDialogElement) => fireEvent.keyDown(d, { key: 'Shift' }),
-    (d: HTMLDialogElement) => fireEvent.focus(d.querySelector('textarea')!),
-    (d: HTMLDialogElement) => fireEvent.select(d.querySelector('textarea')!),
+    (d: HTMLDialogElement) => fireEvent.pointerDown(d.querySelector('textarea')!),
+    (d: HTMLDialogElement) => fireEvent.keyDown(d.querySelector('textarea')!, { key: 'Tab' }),
   ]) {
     const next = show(true)
     vi.advanceTimersByTime(1000)
