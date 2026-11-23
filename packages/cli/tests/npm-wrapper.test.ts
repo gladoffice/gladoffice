@@ -81,6 +81,28 @@ describe('npm wrappers', () => {
       '..\\..\\evil\\index.js',
     )
     expect(resolveNpmWrapper(WRAPPER, [], io(outside, ['C:\\Users\\u\\evil\\index.js']))).toBeNull()
+    // a batch file that mentions node and passes a sibling file to another program
+    const config = `${DIR}\\config.js`
+    const lookalike =
+      '@echo off\r\nrem node is optional\r\n"%~dp0\\agent.exe" "%~dp0\\config.js" %*\r\n'
+    expect(resolveNpmWrapper(WRAPPER, [], io(lookalike, [config]))).toBeNull()
+    // npm's shapes with a line added, or with the script handed to another program
+    const extra = CURRENT.replace('SETLOCAL\r\n', 'SETLOCAL\r\ncalc.exe\r\n')
+    expect(resolveNpmWrapper(WRAPPER, [], io(extra, [SCRIPT]))).toBeNull()
+    const other = OLD.replace('node  "%~dp0', 'agent.exe  "%~dp0')
+    expect(resolveNpmWrapper(WRAPPER, [], io(other, [SCRIPT]))).toBeNull()
+    const twoScripts = OLD.replace('copilot\\index.js" %*\r\n)', 'copilot\\other.js" %*\r\n)')
+    expect(
+      resolveNpmWrapper(
+        WRAPPER,
+        [],
+        io(twoScripts, [SCRIPT, `${DIR}\\node_modules\\@github\\copilot\\other.js`]),
+      ),
+    ).toBeNull()
+    // line endings and spacing as npm may write them still match
+    expect(
+      resolveNpmWrapper(WRAPPER, [], io(CURRENT.replaceAll('\r\n', '\n'), [SCRIPT]))?.args,
+    ).toEqual([SCRIPT])
     // unreadable or too large
     expect(resolveNpmWrapper(WRAPPER, [], io(null, [SCRIPT]))).toBeNull()
   })

@@ -192,8 +192,15 @@ switch and the list of programs live outside the page.
   `bridge-host` never starts a `.cmd` or `.bat` through `cmd`: it reads an npm wrapper
   (at most 64 KiB) and starts what it names, `node.exe` next to the wrapper (else `node`
   on the `PATH`) with the script the wrapper passes `%*` to, resolved inside the
-  wrapper's folder, then the agent's arguments. A `.cmd` or `.bat` that is not an npm
-  wrapper for node, or whose script is missing, answers `failed`. The desktop app starts
+  wrapper's folder, then the agent's arguments. A wrapper is npm's only when it is one of
+  cmd-shim's two node forms line for line (blank lines, spacing and case aside): cmd-shim
+  4+ (`IF EXIST "%dp0%\node.exe"`, `SET "_prog=node"`, then
+  `endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%" "%dp0%\<script>" %*`)
+  or the older `@IF EXIST "%~dp0\node.exe" ( "%~dp0\node.exe" "%~dp0\<script>" %* ) ELSE ( … node "%~dp0\<script>" %* )`
+  with the same script both times; the script is always the argument node gets, never a
+  file another program would read. A `.cmd` or `.bat` in any other form (a comment
+  mentioning node, another program given a sibling file), or whose script is missing,
+  answers `failed`. The desktop app starts
   wrappers itself (Rust quotes `.cmd` arguments safely, or refuses).
 
 ## Shape
