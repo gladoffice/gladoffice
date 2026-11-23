@@ -496,7 +496,8 @@ Shift+letter steps through the group's tools.
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
   2026-11-13). It holds the tool's fields only. Every value with a slider (size, opacity,
   hardness, smoothing, strength, exposure, tolerance, Width, Contrast and Frequency of the
-  magnetic lasso, Straighten, Liquify's size and strength) is the shared **slider field**
+  magnetic lasso, Straighten, Liquify's size and strength, the text's size and its shadow's
+  opacity) is the shared **slider field**
   (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
   2026-11-23): a number field with a small arrow that opens the slider under it, as in
   Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
@@ -2078,7 +2079,7 @@ slider with a number in the editor is a slider field: the options bar's (Options
 above), the adjustment dialogs' (Brightness/Contrast, Hue/Saturation and every adjustment
 with sliders, Black & White, Colour balance, Threshold), the filter dialogs', Layer Style's
 and Rotate by angle's. The dialogs keep their live preview: the value previews while the
-slider moves, as before. The text tool's options are converted separately; the format
+slider moves, as before. The format
 Quality dialog and Batch convert keep their own slider. Acceptance
 (`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
 **Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
