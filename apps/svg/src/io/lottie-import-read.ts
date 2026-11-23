@@ -21,6 +21,13 @@ export type JsonObject = Record<string, unknown>
 export interface ImportContext {
   fps: number
   inFrame: number
+  /**
+   * The current layer's time map: its keyframe frame `t` is the document's frame
+   * `timeOffset + timeScale · t` (a layer's start time `st`, a precomposition's own start
+   * and stretch).
+   */
+  timeOffset: number
+  timeScale: number
   warnings: string[]
   warningMessages: TranslationMessage[]
   warningSet: Set<string>
@@ -29,13 +36,13 @@ export interface ImportContext {
   usedIds: Set<string>
 }
 
-interface ParsedKeyframe<T> {
+export interface ParsedKeyframe<T> {
   time: number
   value: T
   easing: Easing
 }
 
-interface ParsedProperty<T> {
+export interface ParsedProperty<T> {
   value: T
   keyframes: ParsedKeyframe<T>[] | null
 }
@@ -149,6 +156,11 @@ function easingAt(keyframe: JsonObject, path: string): Easing {
   }
 }
 
+/** The time (ms from the document's `ip`) of the current layer's frame `frame`. */
+export function frameTime(frame: number, context: ImportContext): number {
+  return ((context.timeOffset + context.timeScale * frame - context.inFrame) * 1000) / context.fps
+}
+
 export function readProperty<T>(
   value: unknown,
   path: string,
@@ -191,8 +203,7 @@ export function readProperty<T>(
     const source = keyframe.s ?? previousEnd
     if (source === undefined) fail(`${path}.k[${index}].s is missing`)
     keyframes.push({
-      time:
-        ((numberAt(keyframe.t, `${path}.k[${index}].t`) - context.inFrame) * 1000) / context.fps,
+      time: frameTime(numberAt(keyframe.t, `${path}.k[${index}].t`), context),
       value: decode(source, `${path}.k[${index}].s`),
       easing: easingAt(keyframe, `${path}.k[${index}]`),
     })

@@ -162,6 +162,8 @@ export function importLottie(json: Record<string, unknown>): {
   const context: ImportContext = {
     fps,
     inFrame,
+    timeOffset: 0,
+    timeScale: 1,
     warnings,
     warningMessages,
     warningSet: new Set(),
