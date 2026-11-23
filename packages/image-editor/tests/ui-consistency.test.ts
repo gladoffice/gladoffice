@@ -19,7 +19,7 @@ import imageSize from '../src/size/ImageSize.svelte?raw'
 import adjustButtons from '../src/adjust/Buttons.svelte?raw'
 import quality from '../src/formats/Quality.svelte?raw'
 import pdfPage from '../src/formats/PdfPage.svelte?raw'
-import discard from '../src/DiscardQuestion.svelte?raw'
+import discard from '../src/Question.svelte?raw'
 import dialogHeader from '../src/DialogHeader.svelte?raw'
 import actions from '../src/editor/actions.ts?raw'
 

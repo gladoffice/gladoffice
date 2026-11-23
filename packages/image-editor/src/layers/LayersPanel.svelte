@@ -5,11 +5,13 @@
      the mask the paint target, Shift-click turns it off or on, Alt-click shows it alone,
      Ctrl/⌘-click loads it as the selection), a double-click on a name renames the layer and
      elsewhere on an adjustment layer's row opens its dialog again, and Delete mask and Apply
-     mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row. -->
+     mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row, and
+     a shape layer's row has the shape badge. -->
 <script lang="ts">
-  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder, Lock, LockOpen } from '../vendor/lucide/icons'
+  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder, Lock, LockOpen, Shapes } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
+  import { lateText } from '../late/strings.svelte'
   import { styled, type Layer } from '../pixels'
   import { layerThumb } from '../thumb'
   import type { ToolContext } from '../tools/context'
@@ -47,6 +49,7 @@
         name: layer.name,
         styled: styled(layer),
         locked: Boolean(layer.locked),
+        shape: Boolean(layer.shape),
       }))
       .filter((row) => !hidden(row.layer))
       .reverse()
@@ -150,6 +153,9 @@
         onclick={(e) => clickLayer(e, row)}
         onrename={(name) => doc.setLayer(row.index, { name })}
       />
+      {#if row.shape}
+        <span class="pe-shape-badge" title={lateText(ctx.lang ?? 'en', 'shapeLayer')} data-pe-shape-badge><Icon icon={Shapes} size={12} /></span>
+      {/if}
       {#if row.styled}
         <button
           type="button"
@@ -206,6 +212,11 @@
     font-style: italic;
     color: var(--text-secondary);
     cursor: pointer;
+  }
+  .pe-shape-badge {
+    flex: none;
+    display: inline-flex;
+    color: var(--text-secondary);
   }
   .pe-fold {
     min-width: 16px;

@@ -6,6 +6,7 @@ import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
 import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
+import type { ShapeSource } from './shape/model'
 
 export const MAX_SIDE = 4096
 
@@ -39,6 +40,21 @@ export interface FullModel {
  * that would paint asks `lockedLayer` first, so this only stops an edit nothing checked.
  */
 export class LockedLayerError extends Error {}
+
+/**
+ * `edit`'s step also sets `layer.shape` to `after` (none when undefined) and back on undo
+ * (docs/spec/image-editor.md, Layer model › Shape layers: a pixel edit rasterizes, a move maps).
+ */
+export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource): void {
+  const finish = edit.finish.bind(edit)
+  const set = (shape?: ShapeSource) => (shape ? (layer.shape = shape) : delete layer.shape)
+  edit.finish = () => {
+    const before = layer.shape
+    const step = finish()
+    if (step) set(after)
+    return step && { ...step, undo: () => (step.undo(), set(before)), redo: () => (step.redo(), set(after)) }
+  }
+}
 
 export class PictureDoc {
   layers: Layer[] = []
@@ -253,11 +269,16 @@ export class PictureDoc {
     return true
   }
 
-  /** starts a pixel edit named `label` on a layer (the active one by default) */
-  begin(label: Key, layer: Layer = this.layer): TileEdit {
+  /**
+   * starts a pixel edit named `label` on a layer (the active one by default); its step drops
+   * a shape layer's shape (rasterizes it) unless `keep` (the shape's own redraws)
+   */
+  begin(label: Key, layer: Layer = this.layer, keep = false): TileEdit {
     if (this.lockedLayer(layer)) throw new LockedLayerError(`layer "${layer.name}" is locked`)
     this.settle()
-    return new TileEdit(() => layer.pixels, label, this.changed)
+    const edit = new TileEdit(() => layer.pixels, label, this.changed)
+    if (layer.shape && !keep) withShape(edit, layer)
+    return edit
   }
   /** the edit as one undo step, named as `begin` named it */
   commit(edit: TileEdit): void {
@@ -342,6 +363,7 @@ export class PictureDoc {
     layer.opacity = from.opacity
     // a duplicate of a text layer is a text layer (Text stays editable); a GIF frame keeps its delay
     if (from.text) layer.text = from.text
+    if (from.shape) layer.shape = from.shape
     if (from.delay !== undefined) layer.delay = from.delay
     return layer
   }
@@ -454,11 +476,15 @@ export class PictureDoc {
       throw new Error('resize needs one picture of the new size for every layer')
     if (selection && selection.length !== width * height) throw new Error('the selection must be of the new size')
     const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels), selection: this.selection }
+    // the shape layers are rasterized in the step (Layer model › Shape layers)
+    const shapes = this.layers.flatMap((l) => (l.shape ? [[l, l.shape] as const] : []))
     const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
       this.width = w
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
       this.selection = mask
+      for (const [l, shape] of shapes) if (list === before.pixels) l.shape = shape
+      else delete l.shape
     }
     this.structural(
       label,
@@ -500,7 +526,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked', 'text'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked', 'text', 'shape'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made

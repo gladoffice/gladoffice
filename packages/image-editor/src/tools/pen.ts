@@ -4,7 +4,9 @@
 // them); a click on the first point closes the path; Ctrl/⌘-drag moves a point or handle and
 // Alt-drag a handle alone; Backspace or Ctrl/⌘+Z removes the last point while the path is
 // drawn (Ctrl/⌘+Shift+Z puts it back); Escape ends the path open.
-// The work path becomes a selection (Enter), a fill or a stroke in the foreground colour.
+// The work path becomes a selection (Enter), a fill or a stroke in the foreground colour, or a
+// shape layer (Make shape; Layer model › Shape layers).
+import { lateText } from '../late/strings.svelte'
 import { Stroke } from '../paint'
 import type { Pending } from '../pending'
 import { fillSelected, lassoMask, type SelectMode } from '../selection'
@@ -24,6 +26,8 @@ export interface PenHandler extends ToolHandler {
   fill(): void
   /** the path drawn with the brush's size in the foreground, inside the selection */
   stroke(): void
+  /** the path as a new shape layer: closed, filled with the foreground; open, stroked with the brush's size */
+  makeShape(): Promise<void>
 }
 
 type Drag =
@@ -205,6 +209,30 @@ export const pen: ToolFactory = (ctx) => {
       for (const [x, y] of points) stroke.to(x, y)
       doc.commit(edit)
       changed()
+    },
+    async makeShape() {
+      const path = state.path
+      if (!path || path.anchors.length < 2) return
+      const { addShapeLayer, numbered } = await import('../shape/layer')
+      const { doc, colors, brush } = ctx
+      const lang = ctx.lang ?? 'en'
+      const paths = [structuredClone({ anchors: path.anchors, closed: path.closed })]
+      const name = numbered(doc, (n) => lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }))
+      addShapeLayer(
+        doc,
+        {
+          geometry: { kind: 'path', paths },
+          fill: path.closed ? colors.foreground : null,
+          stroke: path.closed ? null : { color: colors.foreground, width: brush.size },
+        },
+        name,
+        'makeShape',
+      )
+      // the path lives in the layer now
+      state.path = null
+      drawing = false
+      changed()
+      ctx.recomposite()
     },
     overlay(c) {
       const path = state.path

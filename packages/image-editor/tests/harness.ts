@@ -101,13 +101,13 @@ export function boxMask(width: number, height: number, [x0, y0, x1, y1]: number[
 }
 
 /**
- * clicks a menu button beside File (`id`: edit, select, image or filter); when the click
+ * clicks a menu button beside File (`id`: edit, select, image, layer or filter); when the click
  * opens the menu, waits for its rows, which load on first use, up to 10 s like the other
  * lazy-load waits (image-editor.md, Budgets)
  */
 export async function clickMenu(
   $: (selector: string) => Element | null,
-  id: 'edit' | 'select' | 'image' | 'filter',
+  id: 'edit' | 'select' | 'image' | 'layer' | 'filter',
 ) {
   const button = $(`[data-pe-${id}-menu]`) as HTMLElement
   await fireEvent.click(button)

@@ -210,14 +210,17 @@ describe('shapes', () => {
       Object.assign(tool.state, set)
       drag(tool, a, b, extra)
       expect(labels(doc)).toEqual([kind])
+      // a new shape layer above the background (Layer model › Shape layers)
+      expect(doc.layers).toHaveLength(2)
+      expect(doc.layer.shape, kind).toBeTruthy()
       const alpha = (x: number, y: number) => at(doc.layer.pixels, x, y)[3]!
       let area = 0
       for (let i = 3; i < doc.layer.pixels.data.length; i += 4)
         area += doc.layer.pixels.data[i]! / 255
-      // one undo step takes the shape away and redo brings it back
+      // one undo step takes the shape layer away and redo brings it back
       const drawn = [...doc.layer.pixels.data]
       doc.undo()
-      expect(doc.layer.pixels.data.every((v) => v === 0), kind).toBe(true)
+      expect(doc.layers, kind).toHaveLength(1)
       doc.redo()
       expect([...doc.layer.pixels.data], kind).toEqual(drawn)
       return { doc, alpha, area, tool }
@@ -229,8 +232,8 @@ describe('shapes', () => {
     expect(rect.area).toBeCloseTo(70, 0)
     // Shift keeps it square
     expect(draw('shapeRect', [5, 5], [15, 25], {}, { shift: true }).area).toBeCloseTo(400, 0)
-    // outline: a ring of the width inside the box
-    const ring = draw('shapeRect', [5, 5], [25, 25], { outline: true, width: 2 })
+    // a stroke without a fill: a ring of the width inside the box
+    const ring = draw('shapeRect', [5, 5], [25, 25], { fill: false, stroke: true, strokeColor: '#0000ff', width: 2 })
     expect(ring.alpha(15, 15)).toBe(0)
     expect(ring.alpha(5, 15)).toBe(255)
     expect(ring.alpha(6, 15)).toBe(255)
@@ -279,15 +282,13 @@ describe('shapes', () => {
     expect(arrow.alpha(33, 16)).toBe(255)
     expect(arrow.alpha(28, 16)).toBe(0)
     expect(arrow.area).toBeCloseTo(30 * 2 + (6 * 6) / 2, -1)
-    // the selection limits it, and undo takes it away in one step
+    // the selection is not used (as in Photoshop)
     const doc = clear()
     doc.selection = boxMask(40, 30, [0, 0, 10, 30])
     const tool = shape('shapeRect')(context(doc))
     drag(tool, [0, 0], [20, 20])
     expect(at(doc.layer.pixels, 5, 5)[3]).toBe(255)
-    expect(at(doc.layer.pixels, 15, 5)[3]).toBe(0)
-    doc.undo()
-    expect(at(doc.layer.pixels, 5, 5)[3]).toBe(0)
+    expect(at(doc.layer.pixels, 15, 5)[3]).toBe(255)
     // shapes have no opacity: the digit keys go to the layer
     expect(tool.amount?.(50) ?? false).toBe(false)
   })
