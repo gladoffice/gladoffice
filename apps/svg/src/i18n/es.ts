@@ -565,8 +565,6 @@ export default {
   'io.lottie.expressionIgnored': 'La expresión de {path} no es compatible y se ignoró.',
   'io.lottie.splitPosition':
     'La posición con dimensiones separadas de {path}.p se combinó en pistas x/y.',
-  'io.lottie.animatedAnchor':
-    'El punto de anclaje animado de {path}.a no es compatible; se usó su primer valor.',
   'io.lottie.animatedSkew':
     'La inclinación animada en {path} no es compatible; se usó su primer valor.',
   'io.lottie.skewIgnored': 'La transformación de sesgo de {path} no es compatible y se ignoró.',
@@ -585,20 +583,12 @@ export default {
     'La geometría animada de {shape} en {path} no es compatible; se usaron sus primeros valores.',
   'io.lottie.unsupportedShape': 'Se omitió el tipo de forma no compatible «{type}» de {path}.',
   'io.lottie.unsupportedLayer': 'Se omitió la capa {type} no compatible «{name}».',
-  'io.lottie.masksIgnored': 'Las máscaras de la capa «{name}» no son compatibles y se ignoraron.',
   'io.lottie.matteIgnored': 'El mate de la capa «{name}» no es compatible y se ignoró.',
-  'io.lottie.matteSourceIgnored':
-    'El origen del mate de la capa «{name}» no es compatible y se ignoró.',
   'io.lottie.threeDLayer': 'La transformación 3D de la capa «{name}» se importó como 2D.',
   'io.lottie.expressionsIgnored':
     'Las expresiones de la capa «{name}» no son compatibles y se ignoraron.',
-  'io.lottie.version':
-    'La versión «{version}» de Lottie queda fuera del subconjunto 5.7.x admitido; se importaron las formas compatibles cuando fue posible.',
   'io.lottie.document3d':
     'El documento de Lottie usa capas 3D; el contenido de formas compatible se importó como 2D.',
-  'io.lottie.unsupportedAsset': 'Se omitió el recurso {type} no compatible «{id}».',
-  'io.lottie.fontsSkipped':
-    'Las fuentes y los glifos de texto de Lottie no son compatibles y se omitieron.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Hueso',
   'bones.toolKey': 'B',

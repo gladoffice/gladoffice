@@ -542,7 +542,6 @@ export default {
     'Lottie เซตย่อยไม่รองรับแอตทริบิวต์ของการคลิป การมาสก์ และตัวกรอง จึงถูกละเว้น',
   'io.lottie.expressionIgnored': 'ไม่รองรับนิพจน์ที่ {path} จึงถูกละเว้น',
   'io.lottie.splitPosition': 'ตำแหน่งแบบแยกมิติที่ {path}.p ถูกรวมเป็นแทร็ก x/y',
-  'io.lottie.animatedAnchor': 'ไม่รองรับจุดยึดที่เคลื่อนไหวที่ {path}.a จึงใช้ค่าแรก',
   'io.lottie.animatedSkew': 'ไม่รองรับการเอียงที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',
   'io.lottie.skewIgnored': 'ไม่รองรับการเอียงที่ {path} จึงถูกละเว้น',
   'io.lottie.duplicateId': 'แทนที่ id ของโหนด Lottie “{id}” ที่ซ้ำกันแล้ว',
@@ -555,17 +554,11 @@ export default {
   'io.lottie.animatedGeometry': 'ไม่รองรับเรขาคณิตของ {shape} ที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',
   'io.lottie.unsupportedShape': 'ข้ามรูปทรงประเภท “{type}” ที่ไม่รองรับที่ {path}',
   'io.lottie.unsupportedLayer': 'ข้ามเลเยอร์ {type} “{name}” ที่ไม่รองรับ',
-  'io.lottie.masksIgnored': 'ไม่รองรับมาสก์บนเลเยอร์ “{name}” จึงถูกละเว้น',
   'io.lottie.matteIgnored': 'ไม่รองรับแมตต์บนเลเยอร์ “{name}” จึงถูกละเว้น',
-  'io.lottie.matteSourceIgnored': 'ไม่รองรับแหล่งแมตต์บนเลเยอร์ “{name}” จึงถูกละเว้น',
   'io.lottie.threeDLayer': 'นำเข้าการแปลง 3 มิติบนเลเยอร์ “{name}” เป็น 2 มิติ',
   'io.lottie.expressionsIgnored': 'ไม่รองรับนิพจน์บนเลเยอร์ “{name}” จึงถูกละเว้น',
-  'io.lottie.version':
-    'Lottie เวอร์ชัน “{version}” อยู่นอกเซตย่อย 5.7.x เป้าหมาย จึงนำเข้ารูปทรงที่รองรับเท่าที่ทำได้',
   'io.lottie.document3d':
     'เอกสาร Lottie ใช้เลเยอร์ 3 มิติ จึงนำเข้าเนื้อหารูปทรงที่รองรับเป็น 2 มิติ',
-  'io.lottie.unsupportedAsset': 'ข้าม {type} “{id}” ที่ไม่รองรับ',
-  'io.lottie.fontsSkipped': 'ไม่รองรับฟอนต์และกลิฟของข้อความใน Lottie จึงถูกข้าม',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'กระดูก',
   'bones.toolKey': 'B',

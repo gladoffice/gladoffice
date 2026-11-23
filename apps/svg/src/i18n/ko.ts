@@ -555,8 +555,6 @@ export default {
     '클리핑, 마스킹, 필터 속성은 Lottie 하위 집합에서 지원되지 않아 무시했습니다.',
   'io.lottie.expressionIgnored': '{path}: 표현식은 지원되지 않아 무시했습니다.',
   'io.lottie.splitPosition': '{path}.p: 차원이 분리된 위치를 x/y 트랙으로 결합했습니다.',
-  'io.lottie.animatedAnchor':
-    '{path}.a: 애니메이션된 앵커 포인트는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.animatedSkew': '{path}의 애니메이션 기울임은 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.skewIgnored': '{path}: 기울이기 변형은 지원되지 않아 무시했습니다.',
   'io.lottie.duplicateId': '중복된 Lottie 노드 id를 대체했습니다: “{id}”.',
@@ -571,17 +569,11 @@ export default {
     '{path}: 애니메이션된 {shape} 지오메트리는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unsupportedShape': '{path}: 지원되지 않는 도형 유형을 건너뛰었습니다(“{type}”).',
   'io.lottie.unsupportedLayer': '지원되지 않는 {type} 레이어를 건너뛰었습니다: “{name}”.',
-  'io.lottie.masksIgnored': '레이어 “{name}”의 마스크는 지원되지 않아 무시했습니다.',
   'io.lottie.matteIgnored': '레이어 “{name}”의 매트는 지원되지 않아 무시했습니다.',
-  'io.lottie.matteSourceIgnored': '레이어 “{name}”의 매트 소스는 지원되지 않아 무시했습니다.',
   'io.lottie.threeDLayer': '레이어 “{name}”의 3D 변형을 2D로 가져왔습니다.',
   'io.lottie.expressionsIgnored': '레이어 “{name}”의 표현식은 지원되지 않아 무시했습니다.',
-  'io.lottie.version':
-    'Lottie 버전 “{version}”은 대상 5.7.x 하위 집합을 벗어납니다. 지원되는 도형은 가능한 범위에서 가져왔습니다.',
   'io.lottie.document3d':
     'Lottie 문서에 3D 레이어가 있습니다. 지원되는 도형 콘텐츠는 2D로 가져왔습니다.',
-  'io.lottie.unsupportedAsset': '지원되지 않아 건너뛴 {type}: “{id}”.',
-  'io.lottie.fontsSkipped': 'Lottie 글꼴과 텍스트 글리프는 지원되지 않아 건너뛰었습니다.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': '본',
   'bones.toolKey': 'B',

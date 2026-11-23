@@ -565,8 +565,6 @@ export default {
     'Atributy ořezu, masek a filtrů nejsou podmnožinou Lottie podporovány a byly ignorovány.',
   'io.lottie.expressionIgnored': 'Výraz u {path} není podporován a byl ignorován.',
   'io.lottie.splitPosition': 'Pozice s rozdělenými rozměry u {path}.p byla sloučena do stop x/y.',
-  'io.lottie.animatedAnchor':
-    'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
   'io.lottie.animatedSkew':
     'Animované zkosení u {path} není podporováno; byla použita jeho první hodnota.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
@@ -583,17 +581,11 @@ export default {
     'Animovaná geometrie tvaru {shape} u {path} není podporována; byly použity její první hodnoty.',
   'io.lottie.unsupportedShape': 'Nepodporovaný typ tvaru „{type}“ u {path} byl přeskočen.',
   'io.lottie.unsupportedLayer': 'Nepodporovaná vrstva {type} „{name}“ byla přeskočena.',
-  'io.lottie.masksIgnored': 'Masky u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
   'io.lottie.matteIgnored': 'Matte u vrstvy „{name}“ není podporováno a bylo ignorováno.',
-  'io.lottie.matteSourceIgnored': 'Zdroj matte u vrstvy „{name}“ není podporován a byl ignorován.',
   'io.lottie.threeDLayer': 'Transformace 3D u vrstvy „{name}“ byla importována jako 2D.',
   'io.lottie.expressionsIgnored': 'Výrazy u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
-  'io.lottie.version':
-    'Verze Lottie „{version}“ je mimo cílovou podmnožinu 5.7.x; podporované tvary byly importovány, pokud to bylo možné.',
   'io.lottie.document3d':
     'Dokument Lottie používá vrstvy 3D; podporovaný obsah tvarů byl importován jako 2D.',
-  'io.lottie.unsupportedAsset': 'Nepodporovaný prvek {type} „{id}“ byl přeskočen.',
-  'io.lottie.fontsSkipped': 'Písma a glyfy textu v Lottie nejsou podporovány a byly přeskočeny.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Kost',
   'bones.toolKey': 'B',

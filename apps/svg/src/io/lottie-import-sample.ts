@@ -2,8 +2,8 @@
 // Lottie import: baking what the editor cannot animate directly (a value computed from
 // several Lottie properties) into editor keyframes.
 import { evalEasing } from '../engine/easing'
-import type { AnimatableProperty } from '../model/types'
-import type { ImportContext, ParsedProperty, TrackSpec } from './lottie-import-read'
+import type { AnimatableProperty, Vec2 } from '../model/types'
+import type { BezierShape, ImportContext, ParsedProperty, TrackSpec } from './lottie-import-read'
 
 type Sampled = number | number[]
 
@@ -14,8 +14,15 @@ function lerp<T extends Sampled>(left: T, right: T, t: number): T {
   ) as T
 }
 
-/** A parsed Lottie property's value at `timeMs`, eased as players ease it. */
-export function valueAt<T extends Sampled>(property: ParsedProperty<T>, timeMs: number): T {
+/**
+ * A parsed Lottie property's value at `timeMs`, eased as players ease it; `mix` blends two
+ * values of another kind (a path).
+ */
+export function valueAt<T>(
+  property: ParsedProperty<T>,
+  timeMs: number,
+  mix: (left: T, right: T, t: number) => T = lerp as never,
+): T {
   const keys = property.keyframes
   if (!keys || keys.length === 0) return property.value
   if (timeMs <= keys[0].time) return keys[0].value
@@ -25,9 +32,24 @@ export function valueAt<T extends Sampled>(property: ParsedProperty<T>, timeMs: 
     if (timeMs >= right.time) continue
     const duration = right.time - left.time
     if (duration <= 0 || left.easing.kind === 'hold') return left.value
-    return lerp(left.value, right.value, evalEasing(left.easing, (timeMs - left.time) / duration))
+    return mix(left.value, right.value, evalEasing(left.easing, (timeMs - left.time) / duration))
   }
   return keys.at(-1)!.value
+}
+
+/** Two paths with the same vertices blended point by point (players morph them so). */
+export function mixShapes(left: BezierShape, right: BezierShape, t: number): BezierShape {
+  const points = (from: Vec2[], to: Vec2[]) =>
+    from.map((point, index) => ({
+      x: point.x + ((to[index] ?? point).x - point.x) * t,
+      y: point.y + ((to[index] ?? point).y - point.y) * t,
+    }))
+  return {
+    vertices: points(left.vertices, right.vertices),
+    inTangents: points(left.inTangents, right.inTangents),
+    outTangents: points(left.outTangents, right.outTangents),
+    closed: left.closed,
+  }
 }
 
 /** The key times (ms) of the animated properties among `sources`, sorted, without repeats. */

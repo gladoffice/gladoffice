@@ -557,8 +557,6 @@ export default {
     'क्लिपिंग, मास्किंग और फ़िल्टर एट्रिब्यूट Lottie उपसमुच्चय में असमर्थित हैं और उन्हें अनदेखा किया गया।',
   'io.lottie.expressionIgnored': '{path} पर एक्सप्रेशन असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.splitPosition': '{path}.p पर विभाजित-आयाम स्थिति को x/y ट्रैक में मिला दिया गया।',
-  'io.lottie.animatedAnchor':
-    '{path}.a पर ऐनिमेटेड ऐंकर असमर्थित है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.animatedSkew':
     '{path} पर ऐनिमेटेड स्क्यू समर्थित नहीं है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.skewIgnored': '{path} पर स्क्यू रूपांतरण असमर्थित है और उसे अनदेखा किया गया।',
@@ -575,18 +573,12 @@ export default {
     '{path} पर ऐनिमेटेड {shape} ज्यामिति असमर्थित है; उसके पहले मानों का उपयोग किया गया।',
   'io.lottie.unsupportedShape': '{path} पर असमर्थित आकृति प्रकार “{type}” छोड़ दिया गया।',
   'io.lottie.unsupportedLayer': 'असमर्थित {type} लेयर “{name}” छोड़ दी गई।',
-  'io.lottie.masksIgnored': 'लेयर “{name}” पर मास्क असमर्थित हैं और उन्हें अनदेखा किया गया।',
   'io.lottie.matteIgnored': 'लेयर “{name}” पर मैट असमर्थित है और उसे अनदेखा किया गया।',
-  'io.lottie.matteSourceIgnored': 'लेयर “{name}” पर मैट स्रोत असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.threeDLayer': 'लेयर “{name}” पर 3D रूपांतरण को 2D के रूप में आयात किया गया।',
   'io.lottie.expressionsIgnored':
     'लेयर “{name}” पर एक्सप्रेशन असमर्थित हैं और उन्हें अनदेखा किया गया।',
-  'io.lottie.version':
-    'Lottie संस्करण “{version}” लक्षित 5.7.x उपसमुच्चय से बाहर है; जहाँ संभव था, समर्थित आकृतियाँ आयात की गईं।',
   'io.lottie.document3d':
     'Lottie दस्तावेज़ में 3D लेयर हैं; समर्थित आकृति सामग्री को 2D के रूप में आयात किया गया।',
-  'io.lottie.unsupportedAsset': 'असमर्थित {type} “{id}” छोड़ दिया गया।',
-  'io.lottie.fontsSkipped': 'Lottie फ़ॉन्ट और टेक्स्ट ग्लिफ़ असमर्थित हैं और उन्हें छोड़ दिया गया।',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'बोन',
   'bones.toolKey': 'B',

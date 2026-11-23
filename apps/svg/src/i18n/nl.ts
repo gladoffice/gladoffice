@@ -566,8 +566,6 @@ export default {
   'io.lottie.expressionIgnored': 'De expressie op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.splitPosition':
     'De positie met gesplitste dimensies op {path}.p is gecombineerd tot x/y-sporen.',
-  'io.lottie.animatedAnchor':
-    'Een geanimeerd ankerpunt op {path}.a wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.animatedSkew':
     'Geanimeerde scheeftrekking bij {path} wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.skewIgnored': 'De scheeftrekking op {path} wordt niet ondersteund en is genegeerd.',
@@ -585,20 +583,12 @@ export default {
     'Geanimeerde geometrie van {shape} op {path} wordt niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unsupportedShape': 'Niet-ondersteund vormtype “{type}” op {path} is overgeslagen.',
   'io.lottie.unsupportedLayer': 'Niet-ondersteunde laag van type {type} “{name}” is overgeslagen.',
-  'io.lottie.masksIgnored': 'Maskers op laag “{name}” worden niet ondersteund en zijn genegeerd.',
   'io.lottie.matteIgnored': 'De matte op laag “{name}” wordt niet ondersteund en is genegeerd.',
-  'io.lottie.matteSourceIgnored':
-    'De mattebron op laag “{name}” wordt niet ondersteund en is genegeerd.',
   'io.lottie.threeDLayer': 'De 3D-transformatie op laag “{name}” is als 2D geïmporteerd.',
   'io.lottie.expressionsIgnored':
     'Expressies op laag “{name}” worden niet ondersteund en zijn genegeerd.',
-  'io.lottie.version':
-    'Lottie-versie “{version}” valt buiten de beoogde 5.7.x-subset; ondersteunde vormen zijn waar mogelijk geïmporteerd.',
   'io.lottie.document3d':
     'Het Lottie-document gebruikt 3D-lagen; ondersteunde vormeninhoud is als 2D geïmporteerd.',
-  'io.lottie.unsupportedAsset': 'Niet-ondersteund {type} “{id}” is overgeslagen.',
-  'io.lottie.fontsSkipped':
-    'Lottie-lettertypen en tekstglyphs worden niet ondersteund en zijn overgeslagen.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Bot',
   'bones.toolKey': 'B',
