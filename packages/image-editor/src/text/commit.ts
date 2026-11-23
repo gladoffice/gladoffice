@@ -41,6 +41,21 @@ export interface TextSpec {
   box: TextBox
 }
 
+/** the line height of the text box (its CSS `line-height`) */
+export const LINE = 1.25
+
+/**
+ * How far below its line box's top CSS sets a line's baseline: half the leading plus the
+ * font's ascent (`c`'s font, `size` px), so the drawn text sits where the text box showed it
+ * (docs/spec/image-editor.md, Tools › Text: the box and the drawn text line up).
+ */
+export function cssBaseline(c: CanvasRenderingContext2D, size: number): number {
+  const m = c.measureText('') as Partial<TextMetrics> | undefined
+  const ascent = m?.fontBoundingBoxAscent ?? size * 0.8
+  const descent = m?.fontBoundingBoxDescent ?? size * 0.2
+  return (size * LINE - (ascent + descent)) / 2 + ascent
+}
+
 /** the CSS font of a text */
 const cssFont = (spec: Pick<TextSpec, 'bold' | 'size' | 'font'>): string =>
   `${spec.bold ? 'bold ' : ''}${spec.size}px "${spec.font}"`
@@ -52,6 +67,8 @@ const nameOf = (value: string): string => value.trim().split('\n')[0]!.slice(0, 
 async function render(doc: PictureDoc, spec: TextSpec): Promise<Pixels> {
   const font = cssFont(spec)
   try {
+    // a GladOffice font loads from our own font site first (docs/spec/fonts.md)
+    await (await import('@gladoffice/fonts')).ensureFont(spec.font, spec.bold ? 700 : 400, spec.value)
     await document.fonts?.load(font, spec.value)
   } catch {
     // the font is drawn with what the device has
@@ -67,8 +84,9 @@ async function render(doc: PictureDoc, spec: TextSpec): Promise<Pixels> {
     ;(await import('./draw')).drawText(c2d, spec, extra, font)
   } else {
     c2d.fillStyle = spec.color
-    c2d.textBaseline = 'top'
-    spec.value.split('\n').forEach((line, i) => c2d.fillText(line, spec.x, spec.y + i * spec.size * 1.25))
+    c2d.textBaseline = 'alphabetic'
+    const top = cssBaseline(c2d, spec.size)
+    spec.value.split('\n').forEach((line, i) => c2d.fillText(line, spec.x, spec.y + top + i * spec.size * LINE))
   }
   return { width: doc.width, height: doc.height, data: c2d.getImageData(0, 0, doc.width, doc.height).data }
 }

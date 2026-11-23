@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Merge, Plus, RectangleCircle, Sparkles, Trash2 } from '../vendor/lucide/icons'
+  import SliderField from './SliderFieldLazy.svelte'
+  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Lock, LockOpen, Merge, Plus, RectangleCircle, Sparkles, Trash2 } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
-  import { BLEND_MODES, type BlendMode } from '../pixels'
+  import { BLEND_MODES, type BlendMode, type Pixels } from '../pixels'
   import { addPicture, newLayer } from './actions'
   import { layersModel, selectLayer } from './commands'
   import { adjustmentMenu } from './popups'
@@ -19,10 +20,50 @@
     if (ed.animated) ed.framesClosed = !ed.framesClosed
     else (await ed.loadAnimation()).make()
   }
+
+  /** a row's thumbnail, drawn by `../thumb` (fetched after the first open, Budgets), again when the picture changes */
+  const thumbCode = import('../thumb')
+  const thumb = (pixels: () => Pixels) => (canvas: HTMLCanvasElement) => {
+    void ed.version
+    const p = pixels()
+    void thumbCode.then(({ drawThumb }) => drawThumb(canvas, p))
+  }
 </script>
 
 <aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
   <h3>{ed.t('layers')}</h3>
+  <!-- the header row, as in Photoshop: the blend mode (named, not labelled) and the opacity -->
+  <div class="pe-layers-head" data-pe-layers-head>
+    <select
+      aria-label={ed.t('blendMode')}
+      title={ed.t('blendMode')}
+      value={ed.activeLayer.blend ?? (ed.activeLayer.group ? 'passThrough' : 'normal')}
+      disabled={ed.activeLayer.locked}
+      onchange={async (e) => {
+        const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
+        ;(await layersModel(ed)).setBlend(ed.doc, ed.doc.active, value)
+      }}
+      data-pe-blend
+    >
+      {#if ed.activeLayer.group}<option value="passThrough">{ed.t('blendPassThrough')}</option>{/if}
+      {#each BLEND_MODES as blendMode (blendMode)}
+        <option value={blendMode}>{ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option>
+      {/each}
+    </select>
+    <!-- one undo step a typed value or a drag (onchange), none a pixel of the drag -->
+    <SliderField
+      class="pe-layer-opacity"
+      label={ed.t('opacity')}
+      min={0}
+      max={100}
+      unit="%"
+      value={ed.activeOpacity}
+      disabled={ed.activeLayer.locked}
+      onchange={(value) => ed.doc.setLayer(ed.doc.active, { opacity: value / 100 })}
+      fieldAttrs={{ 'data-pe-opacity-field': '' }}
+      sliderAttrs={{ 'data-pe-opacity-slider': '' }}
+    />
+  </div>
   {#if ed.LayersPanel && ed.advanced}
     <ed.LayersPanel ctx={ed.ctx} onSelect={(index, target) => selectLayer(ed, index, target)} />
   {:else}
@@ -37,6 +78,23 @@
           onclick={() => ed.doc.setLayer(index, { visible: !layer.visible })}
           ><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
         >
+        <button
+          type="button"
+          class="pe-lock"
+          aria-pressed={Boolean(layer.locked)}
+          aria-label={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
+          title={ed.t(layer.locked ? 'unlockLayer' : 'lockLayer')}
+          onclick={() => ed.doc.setLayer(index, { locked: !layer.locked })}
+          data-pe-lock><Icon icon={layer.locked ? Lock : LockOpen} size={14} /></button
+        >
+        <button
+          type="button"
+          class="pe-thumb"
+          aria-label={ed.t('layerPixels')}
+          title={ed.t('layerPixels')}
+          onclick={(e) => (e.ctrlKey || e.metaKey ? layerSelection(ed, index) : selectLayer(ed, index))}
+          data-pe-layer-thumb><canvas {@attach thumb(() => layer.pixels)}></canvas></button
+        >
         <LayerName
           name={index === 0 && layer.name === 'Background' ? ed.t('background') : layer.name}
           pressed={index === ed.active}
@@ -47,32 +105,6 @@
     {/each}
   </ul>
   {/if}
-  <label class="pe-layer-opacity"
-    >{ed.t('blendMode')}
-    <select
-      value={ed.activeLayer.blend ?? (ed.activeLayer.group ? 'passThrough' : 'normal')}
-      onchange={async (e) => {
-        const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
-        ;(await layersModel(ed)).setBlend(ed.doc, ed.doc.active, value)
-      }}
-      data-pe-blend
-    >
-      {#if ed.activeLayer.group}<option value="passThrough">{ed.t('blendPassThrough')}</option>{/if}
-      {#each BLEND_MODES as blendMode (blendMode)}
-        <option value={blendMode}>{ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option>
-      {/each}
-    </select></label
-  >
-  <label class="pe-layer-opacity"
-    >{ed.t('opacity')}
-    <input
-      type="range"
-      min="0"
-      max="100"
-      value={ed.activeOpacity}
-      onchange={(e) => ed.doc.setLayer(ed.doc.active, { opacity: Number((e.currentTarget as HTMLInputElement).value) / 100 })}
-    /></label
-  >
   <div class="pe-layer-actions">
     <button type="button" aria-label={ed.t('newLayer')} title={`${ed.t('newLayer')} (${ed.keyHint('newLayer')})`} onclick={() => newLayer(ed)} data-pe-new-layer data-command="image.layers.new"><Icon icon={Plus} size={14} /></button>
     {#if hasOpenPicture}
@@ -99,7 +131,8 @@
 <style>
   .pe-layers {
     flex: none;
-    width: 200px;
+    /* room for the header row: the blend mode's name, Opacity and its field side by side */
+    width: 224px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -153,9 +186,53 @@
   .pe-layer-actions button[aria-pressed='true'] {
     background: var(--bg-selected);
   }
-  .pe-layer-opacity input {
+  /* the header row: the blend select takes what the opacity leaves */
+  .pe-layers-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pe-layers-head select {
     flex: 1;
-    min-width: 0;
+    min-width: 5.5em;
+  }
+  .pe-layers-head :global(.gladoffice-slider-input) {
+    box-sizing: border-box;
+    width: 3.4em;
+    height: 28px;
+  }
+  /* the rows of both lists (the full panel's too), like Photoshop's: about 38 px, the eye,
+     the lock, a 32 px thumbnail framed in --layer-thumb-border, the name */
+  .pe-layers :global(:is(ul, .pe-full-layers) > li) {
+    min-height: 38px;
+    gap: 2px;
+  }
+  .pe-layers :global(.pe-thumb) {
+    flex: none;
+    box-sizing: border-box;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--layer-thumb-border);
+    border-radius: 0;
+  }
+  .pe-layers :global(.pe-thumb canvas) {
+    display: block;
+    max-width: 32px;
+    max-height: 32px;
+  }
+  /* an unlocked row's lock shows on hover or focus (always on a touch screen); a locked one always */
+  .pe-layers :global(.pe-lock:not([aria-pressed='true'])) {
+    opacity: 0;
+  }
+  .pe-layers :global(li:is(:hover, :focus-within) .pe-lock) {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .pe-layers :global(.pe-lock:not([aria-pressed='true'])) {
+      opacity: 1;
+    }
   }
   /* on a phone the column is a sheet over the canvas, opened from the status bar */
   @media (max-width: 640px) {

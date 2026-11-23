@@ -24,7 +24,10 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // quick-access Search commands button with its key handler and the editor's data-command ids
 // (94 → 94.75 KiB, 96,256 → 97,024 B; measured 94.5 KiB on the tip of 2026-11-21); the search
 // itself loads on use
-export const PICTURE_FIRST_OPEN_BROTLI = 94.75 * 1024
+// owner, 2026-11-23: the layers header, lock, thumbnails, Move auto-select, selection-in-history
+// and the healing icons are needed at first open (94.75 → 96 KiB, 97,024 → 98,304 B; measured
+// 95.8 KiB after seven other parts of that round were moved out of the first open)
+export const PICTURE_FIRST_OPEN_BROTLI = 96 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

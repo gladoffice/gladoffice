@@ -8,7 +8,7 @@ import { PictureDoc } from '../src/doc'
 import { en } from '../src/i18n'
 import { blank } from '../src/pixels'
 import type { Pack, ToolHandler } from '../src/tools/context'
-import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
+import { BUILTIN, defineTool, GROUPS, railGroups, VIEW_GROUPS } from '../src/tools/registry'
 import options from '../src/editor/OptionsBar.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import { select } from '../src/packs/select'
@@ -27,36 +27,45 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** the rail's groups: Hand and Zoom are in the status bar (Tool rail) */
+const onRail = () => railGroups(BUILTIN).filter((g) => !VIEW_GROUPS.includes(g.group.id))
+
+/** a press of the primary button on an element and its release on another (or the same) */
+const down = (at: Element) => fireEvent.pointerDown(at, { button: 0, pointerId: 1 })
+const up = (at: Element) => fireEvent.pointerUp(at, { button: 0, pointerId: 1 })
+/** the flyout of a group, once its module has loaded */
+const flyoutOf = ($: (s: string) => HTMLElement | null, group: string) =>
+  vi.waitFor(() => {
+    const found = $(`[data-pe-flyout="${group}"]`)
+    expect(found).not.toBeNull()
+    return found!
+  })
+
 const pressed = (root: HTMLElement) =>
   root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
 
 describe('tool rail', () => {
   it('the rail shows one button a group and the flyout chooses another tool of the group', async () => {
     const { root, $ } = mountEditor({ packs: [] })
-    const groups = railGroups(BUILTIN)
+    const groups = onRail()
     const buttons = [...root.querySelectorAll<HTMLElement>('[data-pe-group]')]
     expect(buttons.map((b) => b.dataset.peGroup)).toEqual(groups.map((g) => g.group.id))
     // only groups with more than one tool have the corner arrow
     expect(
       [...root.querySelectorAll<HTMLElement>('[data-pe-more]')].map((b) => b.dataset.peMore),
     ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
-    // a right-click opens the flyout: each tool's name and letter
+    // a right-click opens the flyout
     const healing = $('[data-pe-group="healing"]')!
     expect(healing.dataset.peTool).toBe('patch')
     await fireEvent.contextMenu(healing)
     // the flyout's module loads when one first opens (docs/spec/image-editor.md, Budgets)
-    const flyout = await vi.waitFor(() => {
-      const found = $('[data-pe-flyout="healing"]')
-      expect(found).not.toBeNull()
-      return found!
-    })
+    const flyout = await flyoutOf($, 'healing')
     expect(
       [...flyout.querySelectorAll<HTMLElement>('[data-pe-flyout-tool]')].map(
         (r) => r.dataset.peFlyoutTool,
       ),
     ).toEqual(['patch', 'contentAwareFill'])
     expect(flyout.textContent).toContain('Content-aware fill')
-    expect(flyout.querySelector('kbd')?.textContent).toBe('J')
     // the arrow keys move through it, Escape closes it
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'),
@@ -72,17 +81,81 @@ describe('tool rail', () => {
     expect(healing.dataset.peTool).toBe('contentAwareFill')
     expect(pressed(root)).toBe('contentAwareFill')
     await found($, '[data-pe-fill]')
-    // a long press (400 ms) opens it as well
+    // ArrowDown on the corner arrow opens it from the keyboard
+    await press('ArrowDown', {}, $('[data-pe-more="healing"]')!)
+    await flyoutOf($, 'healing')
+  })
+
+  it('the flyout lists the tools without letters and shows the group\'s keys once in its footer', async () => {
+    const { $ } = mountEditor({ packs: [] })
+    await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
+    const flyout = await flyoutOf($, 'healing')
+    expect(flyout.querySelectorAll('[data-pe-flyout-tool] kbd')).toHaveLength(0)
+    const footer = flyout.querySelector<HTMLElement>('[data-pe-flyout-keys]')!
+    expect([...footer.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(['J', 'Shift+J'])
+    expect(footer.textContent).toContain('Next tool in the group')
+    // not a row the arrow keys reach
+    expect(footer.closest('[role^="menuitem"]')).toBeNull()
+    expect(footer.getAttribute('role')).toBe('none')
+  })
+
+  it('a short press chooses the group\'s tool and a long press opens its flyout at 350 ms', async () => {
+    const { root, $ } = mountEditor({ packs: [select] })
+    const lasso = $('[data-pe-group="lasso"]')!
+    await down(lasso)
+    await up(lasso)
+    // the click after the release is the press's: nothing more
+    await fireEvent.click(lasso)
+    expect(pressed(root)).toBe('lasso')
+    expect($('[data-pe-flyout]')).toBeNull()
     vi.useFakeTimers()
-    await fireEvent.pointerDown(healing, { button: 0 })
-    vi.advanceTimersByTime(399)
+    const marquee = $('[data-pe-group="marquee"]')!
+    await down(marquee)
+    vi.advanceTimersByTime(349)
     expect($('[data-pe-flyout]')).toBeNull()
     vi.advanceTimersByTime(1)
-    await vi.waitFor(() => expect($('[data-pe-flyout="healing"]')).not.toBeNull())
-    await fireEvent.pointerUp(healing)
-    await fireEvent.click(healing)
-    // the click that ends the long press does not choose
-    expect($('[data-pe-flyout="healing"]')).not.toBeNull()
+    await flyoutOf($, 'marquee')
+    // released on the button: its shown tool, the flyout stays open
+    await up(marquee)
+    expect(pressed(root)).toBe('selectRect')
+    expect($('[data-pe-flyout="marquee"]')).not.toBeNull()
+  })
+
+  it('releasing on a flyout tool after a long press chooses it and closes the flyout', async () => {
+    const { root, $ } = mountEditor({ packs: [select] })
+    vi.useFakeTimers()
+    const lasso = $('[data-pe-group="lasso"]')!
+    await down(lasso)
+    vi.advanceTimersByTime(350)
+    await flyoutOf($, 'lasso')
+    // released elsewhere: nothing chosen, the flyout stays
+    await up(root.querySelector('.pe-status')!)
+    expect(pressed(root)).toBe('brush')
+    expect($('[data-pe-flyout="lasso"]')).not.toBeNull()
+    // the press closes the open flyout and opens it again at the threshold
+    await down(lasso)
+    vi.advanceTimersByTime(350)
+    await up((await flyoutOf($, 'lasso')).querySelector('[data-pe-flyout-tool="lassoPolygon"]')!)
+    expect(pressed(root)).toBe('lassoPolygon')
+    expect($('[data-pe-flyout]')).toBeNull()
+  })
+
+  it('a press on the current group opens its flyout at once and a release on the button keeps it open', async () => {
+    const { root, $ } = mountEditor({ packs: [select] })
+    await press('m')
+    expect(pressed(root)).toBe('selectRect')
+    const marquee = $('[data-pe-group="marquee"]')!
+    await down(marquee)
+    const flyout = await flyoutOf($, 'marquee')
+    await up(marquee)
+    await fireEvent.click(marquee)
+    expect(pressed(root)).toBe('selectRect')
+    expect($('[data-pe-flyout="marquee"]')).not.toBeNull()
+    // a press on the current group again, released on a tool: that tool, the flyout closed
+    await down(marquee)
+    await up(flyout.querySelector('[data-pe-flyout-tool="selectEllipse"]')!)
+    expect(pressed(root)).toBe('selectEllipse')
+    expect($('[data-pe-flyout]')).toBeNull()
   })
 
   it("a group's letter chooses its tool and Shift+letter steps through the group", async () => {
@@ -99,8 +172,17 @@ describe('tool rail', () => {
     expect(pressed(root)).toBe('move')
     await press('j')
     expect(pressed(root)).toBe('patch')
+    // Shift+letter steps on from the group's tool used last
+    await press('J', { shiftKey: true })
+    expect(pressed(root)).toBe('contentAwareFill')
+    // H and Z choose the status bar's Hand and Zoom
     await press('z')
-    expect(pressed(root)).toBe('zoomTool')
+    await waitFor(() =>
+      expect(root.querySelector('[data-view-tool="zoom"]')?.getAttribute('aria-pressed')).toBe(
+        'true',
+      ),
+    )
+    expect(pressed(root)).toBeUndefined()
   })
 
   it('X swaps and D resets the foreground and background colours', async () => {
@@ -117,12 +199,19 @@ describe('tool rail', () => {
     expect([fg.value, bg.value]).toEqual(['#000000', '#ffffff'])
   })
 
-  it('every tooltip of the rail names its shortcut', async () => {
-    const { root, $ } = mountEditor()
-    for (const g of railGroups(BUILTIN)) {
-      const button = $(`[data-pe-group="${g.group.id}"]`)!
-      expect(button.title).toMatch(new RegExp(` \\(${g.group.letter}\\)$`))
+  it('the rail has no Hand or Zoom; the tooltips name the letter and Shift+letter', async () => {
+    const { root, $ } = mountEditor({ packs: [select] })
+    expect($('[data-pe-group="hand"], [data-pe-group="zoom"]')).toBeNull()
+    for (const button of root.querySelectorAll<HTMLElement>('[data-pe-group]')) {
+      const id = button.dataset.peGroup!
+      const { letter } = GROUPS.find((g) => g.id === id)!
+      expect(button.title).toMatch(
+        new RegExp(
+          $(`[data-pe-more="${id}"]`) ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
+        ),
+      )
     }
+    expect($('[data-pe-group="lasso"]')!.title).toBe('Lasso (L, Shift+L)')
     expect($('[data-pe-swap]')!.title).toBe('Swap colors (X)')
     expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
     expect($('[data-shortcuts-button]')!.title).toBe('Keyboard shortcuts (?)')
@@ -136,8 +225,15 @@ describe('tool rail', () => {
     const bar = $('[data-pe-options]')!
     for (const g of railGroups(BUILTIN))
       for (const def of g.tools) {
-        await fireEvent.contextMenu($(`[data-pe-group="${g.group.id}"]`)!)
-        if (g.tools.length > 1)
+        const view = VIEW_GROUPS.includes(g.group.id)
+        // Hand and Zoom: their letters (they are in the status bar)
+        if (view) await press(g.group.letter.toLowerCase())
+        else await fireEvent.contextMenu($(`[data-pe-group="${g.group.id}"]`)!)
+        if (view)
+          await waitFor(() =>
+            expect($(`[data-view-tool="${g.group.id}"]`)?.getAttribute('aria-pressed')).toBe('true'),
+          )
+        else if (g.tools.length > 1)
           await fireEvent.click(
             await vi.waitFor(() => {
               const found = $(`[data-pe-flyout-tool="${def.id}"]`)
@@ -146,7 +242,7 @@ describe('tool rail', () => {
             }),
           )
         else await fireEvent.click($(`[data-pe-group="${g.group.id}"]`)!)
-        expect(pressed(root)).toBe(def.id)
+        if (!view) expect(pressed(root)).toBe(def.id)
         expect($('[data-pe-options]')).toBe(bar)
         // only inline controls in it, and no menu (they sit beside File)
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()

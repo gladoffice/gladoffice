@@ -114,6 +114,8 @@
   })
 
   doc.onChange = () => docChanged(ed)
+  // an edit refused on a locked layer says so (Layer model › Lock)
+  doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
@@ -164,7 +166,7 @@
   }
 
   $effect(() => {
-    void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown]
+    void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown, ed.zoomOut]
     untrack(() => refreshCursor(ed))
   })
 
@@ -328,14 +330,27 @@
           onpointercancel={(e) => onPointerUp(ed, e)}
           onpointerleave={() => {
             ed.pointer = null
+            if (ed.ringEl) ed.ringEl.style.visibility = 'hidden'
             draw(ed)
           }}
           onwheel={(e) => onWheel(ed, e)}
           oncontextmenu={(e) => e.preventDefault()}
           style:width="{ed.vw}px"
           style:height="{ed.vh}px"
-          style:cursor={ed.cursor}
+          style:cursor={ed.canvasCursor}
+          {@attach ed.cursorCode?.followRing(ed)}
         ></canvas>
+        {#if ed.canvasCursor === 'none' && ed.brushRing !== null && ed.cursorCode}
+          <!-- a brush too large for a cursor image: its outline, moved by the pointer events themselves (Brush cursor) -->
+          <div
+            class="pe-brush-ring"
+            bind:this={ed.ringEl}
+            style:width="{Math.ceil(ed.brushRing) + 4}px"
+            style:height="{Math.ceil(ed.brushRing) + 4}px"
+            style:background-image={ed.cursorCode.ringImage(ed.brushRing)}
+            data-pe-brush-ring
+          ></div>
+        {/if}
         {#if ed.starting && start}
           {#await import('./StartCard.svelte') then card}
             <card.default
@@ -368,7 +383,7 @@
                 dropText(ed)
               }
             }}
-            onblur={() => void commitText(ed)}></textarea>
+            onblur={(e) => void import('./editor/text-box').then((box) => box.textBlur(ed, e))}></textarea>
         {/if}
         {#if ed.dialog}
           {@const Dialog = ed.dialog.component}
@@ -477,6 +492,15 @@
     width: 4.5em;
     height: 28px;
   }
+  /* a slider field in a dialog row: its name takes the room, the field ends the row
+     (Look › Slider fields everywhere) */
+  .pe-root :global(.pe-dialog .gladoffice-slider-field) {
+    display: flex;
+  }
+  .pe-root :global(.pe-dialog .gladoffice-slider-field > label) {
+    flex: 1;
+    min-width: 72px;
+  }
   .pe-root :global(.pe-num) {
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;
@@ -499,7 +523,12 @@
           .pe-notices
         )
         button:not(
-          :where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *)
+          :where(
+              .gladoffice-tool-button,
+              .gladoffice-dialog-close,
+              .gladoffice-dialog-actions *,
+              .gladoffice-menu > button
+            )
         )
     ) {
     cursor: pointer;
@@ -561,6 +590,14 @@
     display: flex;
     flex-direction: column;
   }
+  .pe-brush-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    visibility: hidden;
+    will-change: transform;
+  }
   .pe-viewport {
     position: relative;
     min-height: 0;
@@ -580,11 +617,12 @@
     min-width: 4em;
     min-height: 1.4em;
     padding: 0;
-    border: 1px dashed var(--border-strong);
+    /* the frame is an outline, so the text starts where the drawn text will (Tools › Text) */
+    border: 0;
+    outline: 1px dashed var(--border-strong);
     background: transparent;
     line-height: 1.25;
     resize: both;
-    outline: none;
   }
   /* the card dialogs float at the canvas's top right (or centred); the frame is the shared
      one (packages/ui/src/dialog-frame.css), so this rule states the position only */

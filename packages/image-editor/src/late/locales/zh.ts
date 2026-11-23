@@ -26,4 +26,11 @@ export default {
   aiFillHintInApp: '用AI模型去除物体或瑕疵。',
   searchCommands: '搜索命令',
   regions: '在顶栏与编辑器之间切换焦点',
+  fontOnDevice: '此设备上',
+  fontGladOffice: 'GladOffice字体',
+  fontInDocument: '此文档中',
+  fontShowAll: '显示此设备上的所有字体',
+  fontUnavailable: '此设备上不可用',
+  fontSearch: '搜索{count}种字体…',
+  fontNoMatch: '没有匹配的字体',
 } satisfies Record<keyof typeof en, string>

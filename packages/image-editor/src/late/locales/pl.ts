@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI.',
   searchCommands: 'Szukaj poleceń',
   regions: 'Przełącz się między górnym paskiem a edytorem',
+  fontOnDevice: 'Na tym urządzeniu',
+  fontGladOffice: 'Czcionki GladOffice',
+  fontInDocument: 'W tym dokumencie',
+  fontShowAll: 'Pokaż wszystkie czcionki na tym urządzeniu',
+  fontUnavailable: 'Niedostępne na tym urządzeniu',
+  fontSearch: 'Szukaj wśród {count} czcionek…',
+  fontNoMatch: 'Brak pasujących czcionek',
 } satisfies Record<keyof typeof en, string>

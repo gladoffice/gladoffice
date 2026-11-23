@@ -144,7 +144,8 @@ class LayerSession implements AdjustSession {
 /** an Image menu adjustment: its dialog on the active layer, or at once when it has none */
 export async function openAdjustment(ctx: ToolContext, id: string): Promise<void> {
   const def = adjustmentDef(id)
-  if (!def) return
+  // a locked layer refuses, and says so (Layer model › Lock)
+  if (!def || ctx.doc.lockedLayer()) return
   if (!def.dialog) return apply(ctx, def.name, renderOf(def, def.defaults(ctx)))
   const { default: Dialog } = await def.dialog()
   ctx.dialog(Dialog, { def, values: def.defaults(ctx), session: new LayerSession(ctx, def) })

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill, removeBackground } from './actions'
@@ -12,7 +13,7 @@
   import { formatCombo } from '../keys'
   import { lateText } from '../late/strings.svelte'
   import { AngleIcon } from '../rotate/angle-icon'
-  import { fontFamiliesFor } from '@gladoffice/ui/font-list'
+  import FontButton from '../text/FontButton.svelte'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -20,8 +21,6 @@
    * `after`: the part the options bar draws after the tool's modes (Move: after Warp)
    */
   let { ed, after = false }: { ed: EditorState; after?: boolean } = $props()
-  // the Text tool's font list loads with these options, not with the first open (Budgets)
-  const fonts = $derived(fontFamiliesFor(ed.code))
 
   /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
   const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
@@ -64,25 +63,20 @@
     {/if}
   {/if}
 {:else if ed.tool === 'text'}
-  <label
-    >{ed.t('font')}
-    <select bind:value={ed.font}>
-      {#each fonts as family (family)}<option value={family}>{family}</option>{/each}
-    </select></label
-  >
-  <label
-    >{ed.t('fontSize')}
-    <input type="number" min="4" max="1000" bind:value={ed.fontSize} class="pe-number" /></label
-  >
+  <FontButton
+    value={ed.font}
+    label={ed.t('font')}
+    code={ed.code}
+    onPick={(family) => {
+      ed.font = family
+      // an open text box takes the focus back, its selection kept
+      if (ed.text) void import('./text-box').then((box) => box.optionsChanged(ed))
+    }}
+  />
+  <SliderField label={ed.t('fontSize')} min={4} max={1000} bind:value={ed.fontSize} fieldClass="pe-number" fieldAttrs={{ 'data-pe-font-size': '' }} />
   <label><input type="checkbox" bind:checked={ed.bold} /> {ed.t('bold')}</label>
-  <span class="pe-hint">{ed.t('textHint')}</span>
 {:else if ed.tool === 'selectColor'}
-  <label
-    >{ed.t('tolerance')}
-    <input type="range" min="0" max="100" bind:value={ed.tolerance} data-pe-tolerance /><span
-      class="pe-num">{ed.tolerance}</span
-    ></label
-  >
+  <SliderField label={ed.t('tolerance')} min={0} max={100} bind:value={ed.tolerance} fieldClass="pe-number" fieldAttrs={{ 'data-pe-tolerance': '' }} />
   <label><input type="checkbox" bind:checked={ed.contiguous} /> {ed.t('contiguous')}</label>
   <span class="pe-hint">{ed.t('selectHint')}</span>
   <!-- the Image menu's Remove background…: the cut-out dialog loads on the click -->

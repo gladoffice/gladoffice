@@ -6,6 +6,7 @@
      colour range), colour pickers (`colors`) and on/off boxes (`toggles`). -->
 <script lang="ts">
   import Buttons from './Buttons.svelte'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustDialogProps } from './registry'
 
   let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
@@ -46,16 +47,15 @@
       </select></label
     >
     {#each def.parts.sliders as { key, min, max } (key)}
-      <label class="pe-adjust-slider"
-        ><span>{ctx.t(key)}</span>
-        <input
-          type="range"
-          {min}
-          {max}
-          bind:value={() => numbers(part)[key]!, (v) => (numbers(part)[key] = v)}
-          data-pe-slider={key}
-        /><span class="pe-num">{numbers(part)[key]}</span></label
-      >
+      <SliderField
+        class="pe-adjust-slider"
+        label={ctx.t(key)}
+        {min}
+        {max}
+        bind:value={() => numbers(part)[key]!, (v) => (numbers(part)[key] = v)}
+        fieldClass="pe-number"
+        fieldAttrs={{ 'data-pe-slider': key }}
+      />
     {/each}
   {/if}
   {#each def.colors ?? [] as { key, label } (key)}
@@ -65,12 +65,15 @@
     >
   {/each}
   {#each def.sliders ?? [] as { key, min, max } (key)}
-    <label class="pe-adjust-slider"
-      ><span>{ctx.t(key)}</span>
-      <input type="range" {min} {max} bind:value={() => values[key] as number, (v) => (values[key] = v)} data-pe-slider={key} /><span
-        class="pe-num">{values[key]}</span
-      ></label
-    >
+    <SliderField
+      class="pe-adjust-slider"
+      label={ctx.t(key)}
+      {min}
+      {max}
+      bind:value={() => values[key] as number, (v) => (values[key] = v)}
+      fieldClass="pe-number"
+      fieldAttrs={{ 'data-pe-slider': key }}
+    />
   {/each}
   {#each def.toggles ?? [] as key (key)}
     <label
@@ -83,9 +86,6 @@
 <style>
   .pe-adjust-slider span:first-child {
     flex: 1;
-  }
-  .pe-adjust-slider input[type='range'] {
-    width: 160px;
   }
   .pe-adjust-slider input[type='color'],
   .pe-adjust-slider select,

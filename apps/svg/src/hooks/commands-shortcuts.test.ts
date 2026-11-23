@@ -228,7 +228,13 @@ describe('navigation', { timeout: 30_000 }, () => {
     const { editor, view } = setup()
     await vi.waitFor(() => expect(view.container.querySelector('[data-zoom-group]')).not.toBeNull())
     const group = view.container.querySelector<HTMLElement>('.zoom-controls [data-zoom-group]')!
-    const controls = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')]
+    // Hand and Zoom come first (editors.md, View tools)
+    const controls = [
+      ...group.querySelectorAll<HTMLElement>('button:not([data-view-tool]), [role="slider"]'),
+    ]
+    expect(
+      [...group.querySelectorAll<HTMLElement>('[data-view-tool]')].map((c) => c.dataset.viewTool),
+    ).toEqual(['hand', 'zoom'])
     expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Zoom out',
       'Zoom',

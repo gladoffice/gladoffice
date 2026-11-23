@@ -34,11 +34,22 @@ export interface FullModel {
   mergeDown(doc: PictureDoc, i: number): void
 }
 
+/**
+ * Thrown by `begin` on a locked layer (docs/spec/image-editor.md, Layer model › Lock): a tool
+ * that would paint asks `lockedLayer` first, so this only stops an edit nothing checked.
+ */
+export class LockedLayerError extends Error {}
+
 export class PictureDoc {
   layers: Layer[] = []
   active = 0
-  /** 0–255 a pixel, or null for no selection (everything) */
+  /**
+   * 0–255 a pixel, or null for no selection (everything). A mask is never changed in place:
+   * a change sets a new one, so the history's steps can hold the old ones by reference.
+   */
   selection: Uint8Array | null = null
+  /** the selection of the history's current state (the selection is part of each step) */
+  private recordedSelection: Uint8Array | null = null
   readonly history = new History()
   /** bumps on every change; the view redraws when it moves */
   version = 0
@@ -104,23 +115,72 @@ export class PictureDoc {
     this.layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
     this.active = 0
     this.target = 'pixels'
-    this.selection = null
+    this.selection = this.recordedSelection = null
     this.changed()
   }
 
   /** the steps `group` is collecting, while it runs */
   private grouped: Step[] | null = null
 
-  /** records a step done already (a layer operation of `src/layers/`) */
-  record(step: Step | null): void {
-    if (!step) return
+  /**
+   * Records a step done already (a layer operation of `src/layers/`), with the selection
+   * before it (the history's) and after it (the current one), which undo and redo bring back
+   * (docs/spec/image-editor.md, The selection is part of the history). Returns the step as
+   * recorded.
+   */
+  record(step: Step | null): Step | null {
+    if (!step) return null
     if (this.grouped) {
       this.grouped.push(step)
-      return this.changed()
+      this.changed()
+      return step
     }
-    this.history.push(step)
+    const recorded = this.withSelection(step, this.recordedSelection, this.selection)
+    this.history.push(recorded)
     this.stepCount++
     this.changed()
+    return recorded
+  }
+  /**
+   * `step` that also sets the selection back to `before` on undo and to `after` on redo; a
+   * step that brings back a selection of its own (a crop, a turn of the image) keeps it
+   */
+  private withSelection(step: Step, before: Uint8Array | null, after: Uint8Array | null): Step {
+    this.recordedSelection = after
+    const set = (from: Uint8Array | null, to: Uint8Array | null) => {
+      if (this.selection === from) this.selection = to
+      this.recordedSelection = this.selection
+    }
+    return {
+      label: step.label,
+      ...(step.prefix ? { prefix: step.prefix } : {}),
+      bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
+      selection: [before, after],
+      undo: () => {
+        step.undo()
+        set(after, before)
+      },
+      redo: () => {
+        step.redo()
+        set(before, after)
+      },
+    }
+  }
+  /**
+   * The selection's change since the last step, as a step of its own named `label` (a
+   * selection tool or command); nothing when it did not change. With `join` still the last
+   * step, the change joins it instead (a run of outline nudges), keeping its selection from
+   * before. Returns the step the change is in.
+   */
+  selectionStep(label: Key, join?: Step | null): Step | null {
+    const after = this.selection
+    if (after === this.recordedSelection) return null
+    const none = { label, bytes: 0, undo() {}, redo() {} }
+    if (!join?.selection || this.grouped || this.history.last !== join) return this.record(none)
+    const joined = this.withSelection(none, join.selection[0], after)
+    this.history.replaceLast(joined)
+    this.changed()
+    return joined
   }
   undo(): void {
     if (this.history.undo()) {
@@ -175,8 +235,27 @@ export class PictureDoc {
     return step
   }
 
+  /** says that an edit was refused because its layer is locked (the editor shows a notice) */
+  onLocked: () => void = () => {}
+  /**
+   * Whether `layer` (a layer, a layer's mask, or a layer inside a locked group) is locked,
+   * and if so says it once through `onLocked` (docs/spec/image-editor.md, Layer model › Lock):
+   * every refusal of an edit asks here.
+   */
+  lockedLayer(layer: Layer | undefined = this.layer): boolean {
+    let at = layer && this.layers.find((l) => l === layer || l.mask === layer)
+    while (at && !at.locked) {
+      const parent = at.parent
+      at = parent === undefined ? undefined : this.layers.find((l) => l.id === parent)
+    }
+    if (!at) return false
+    this.onLocked()
+    return true
+  }
+
   /** starts a pixel edit named `label` on a layer (the active one by default) */
   begin(label: Key, layer: Layer = this.layer): TileEdit {
+    if (this.lockedLayer(layer)) throw new LockedLayerError(`layer "${layer.name}" is locked`)
     this.settle()
     return new TileEdit(() => layer.pixels, label, this.changed)
   }
@@ -192,28 +271,30 @@ export class PictureDoc {
   commitInto(edit: TileEdit, step?: Step | null): Step | null {
     const next = edit.finish()
     if (!next) return null
-    if (!step || this.grouped || this.history.last !== step) {
-      this.record(next)
-      return next
-    }
-    const joined: Step = {
-      label: step.label,
-      bytes: step.bytes + next.bytes,
-      undo: () => {
-        next.undo()
-        step.undo()
+    if (!step || this.grouped || this.history.last !== step) return this.record(next)
+    const joined = this.withSelection(
+      {
+        label: step.label,
+        bytes: step.bytes + next.bytes,
+        undo: () => {
+          next.undo()
+          step.undo()
+        },
+        redo: () => {
+          step.redo()
+          next.redo()
+        },
       },
-      redo: () => {
-        step.redo()
-        next.redo()
-      },
-    }
+      step.selection?.[0] ?? null,
+      this.selection,
+    )
     this.history.replaceLast(joined)
     this.changed()
     return joined
   }
   /** one edit: `change` runs after the whole layer (or `box`) is saved for undo */
   edit(label: Key, change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
+    if (this.lockedLayer(layer)) return
     const e = this.begin(label, layer)
     if (box) e.touch(box[0]!, box[1]!, box[2]!, box[3]!)
     else e.touchAll()
@@ -265,6 +346,7 @@ export class PictureDoc {
     return layer
   }
   removeLayer(i = this.active): void {
+    if (this.lockedLayer(this.layers[i])) return
     if (this.full && this.advanced) return this.full.removeLayer(this, i)
     if (this.layers.length < 2) return
     const layer = this.layers[i]!
@@ -295,11 +377,18 @@ export class PictureDoc {
       () => move(to, from),
     )
   }
-  setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name'>>): void {
+  setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name' | 'locked'>>): void {
     const layer = this.layers[i]!
-    const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name }
+    if (props.opacity !== undefined && this.lockedLayer(layer)) return
+    const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name, locked: layer.locked }
     const label: Key =
-      props.name !== undefined ? 'stepRename' : props.opacity !== undefined ? 'stepLayerOpacity' : 'stepLayerVisibility'
+      props.name !== undefined
+        ? 'stepRename'
+        : props.opacity !== undefined
+          ? 'stepLayerOpacity'
+          : props.locked !== undefined
+            ? 'stepLayerLock'
+            : 'stepLayerVisibility'
     this.structural(
       label,
       () => Object.assign(layer, props),
@@ -308,7 +397,7 @@ export class PictureDoc {
   }
   /** merges a layer into the one below it, keeping the look */
   mergeDown(i = this.active): void {
-    if (i < 1) return
+    if (i < 1 || this.lockedLayer(this.layers[i]) || this.lockedLayer(this.layers[i - 1])) return
     if (this.full && this.advanced) return this.full.mergeDown(this, i)
     const top = this.layers[i]!
     const below = this.layers[i - 1]!
@@ -411,7 +500,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made

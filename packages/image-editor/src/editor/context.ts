@@ -28,8 +28,8 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     cancellable: ed.cancellable,
     percent: ed.percent,
-    select: (mask, mode) => select(ed, mask, mode),
-    setSelection: (mask) => setSelection(ed, mask, true),
+    select: (mask, mode, label) => select(ed, mask, mode, label),
+    setSelection: (mask, label) => setSelection(ed, mask, true, label),
     recomposite: (box) => recomposite(ed, box),
     draw: () => draw(ed),
     notice: (message) => {

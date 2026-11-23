@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'Rimuove oggetti o imperfezioni con un modello di IA.',
   searchCommands: 'Cerca comandi',
   regions: 'Sposta il focus tra la barra superiore e l’editor',
+  fontOnDevice: 'Su questo dispositivo',
+  fontGladOffice: 'Font GladOffice',
+  fontInDocument: 'In questo documento',
+  fontShowAll: 'Mostra tutti i font di questo dispositivo',
+  fontUnavailable: 'Non disponibile su questo dispositivo',
+  fontSearch: 'Cerca tra {count} font…',
+  fontNoMatch: 'Nessun font corrispondente',
 } satisfies Record<keyof typeof en, string>

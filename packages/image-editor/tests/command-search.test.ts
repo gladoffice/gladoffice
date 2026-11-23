@@ -71,6 +71,7 @@ const DIRECT = [
   'image.edit.copy',
   'image.edit.cut',
   'image.edit.paste',
+  'image.edit.paste-in-place',
   'image.edit.redo',
   'image.edit.undo',
   'image.filter.addNoise',

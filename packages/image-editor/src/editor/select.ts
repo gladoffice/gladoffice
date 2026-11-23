@@ -11,43 +11,59 @@ import {
   type SelectMode,
 } from '../selection'
 import { draw, rebuildAnts } from './canvas'
+import type { Key } from '../i18n'
 import { settle } from './commands'
 import type { EditorState } from './state.svelte'
 
-/** sets the selection; `drop` keeps the one it replaces for Reselect */
-export function setSelection(ed: EditorState, mask: Uint8Array | null, drop = false) {
+/**
+ * Sets the selection; `drop` keeps the one it replaces for Reselect. With `label` the change
+ * is a history step of its own, so named (docs/spec/image-editor.md, The selection is part of
+ * the history): at once, or at the end of the press when one is under way (a Quick selection
+ * drag is one step). Without one it is part of the step under way (a warp's).
+ */
+export function setSelection(ed: EditorState, mask: Uint8Array | null, drop = false, label?: Key) {
   const { doc } = ed
   if (drop && doc.selection && doc.selection !== mask) ed.dropped = doc.selection
   doc.selection = mask
   rebuildAnts(ed)
   draw(ed)
+  if (!label) return
+  if (ed.pressing) ed.selectionLabel = label
+  else doc.selectionStep(label)
 }
-/** a new selection from a selection tool, met with the current one */
-export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode) {
+/** the selection step a press made (`setSelection`), recorded when the press ends */
+export function endPress(ed: EditorState) {
+  ed.pressing = false
+  const label = ed.selectionLabel
+  ed.selectionLabel = null
+  if (label) ed.doc.selectionStep(label)
+}
+/** a new selection from a selection tool (the step named after it, or `label`), met with the current one */
+export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, label: Key = ed.tool) {
   const { doc } = ed
   const next = combine(doc.selection, mask, mode)
-  setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace')
+  setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
 // the selection commands apply what is pending first, as any other action does
 export const selectAll = (ed: EditorState) => {
   settle(ed)
-  setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true)
+  setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
 }
 export const deselect = (ed: EditorState) => {
   settle(ed)
-  setSelection(ed, null, true)
+  setSelection(ed, null, true, 'deselect')
 }
 export const reselect = (ed: EditorState) => {
   settle(ed)
-  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height) setSelection(ed, ed.dropped, true)
+  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height) setSelection(ed, ed.dropped, true, 'reselect')
 }
 export const invert = (ed: EditorState) => {
   settle(ed)
-  setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height))
+  setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height), false, 'invert')
 }
 export const feather = (ed: EditorState) => {
   settle(ed)
-  if (ed.doc.selection) setSelection(ed, featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, ed.featherRadius))
+  if (ed.doc.selection) setSelection(ed, featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, ed.featherRadius), false, 'feather')
 }
 export const deleteSelected = (ed: EditorState) => ed.doc.edit('stepDelete', (p) => clearSelected(p, ed.doc.selection))
 export const hexRgb = (hex: string): [number, number, number] => [
@@ -68,7 +84,7 @@ export function layerSelection(ed: EditorState, index: number) {
   if (!layer || layer.kind) return
   const mask = new Uint8Array(doc.width * doc.height)
   for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
-  setSelection(ed, mask, true)
+  setSelection(ed, mask, true, 'loadSelection')
 }
 
 export function insideSelection(ed: EditorState, px: number, py: number) {

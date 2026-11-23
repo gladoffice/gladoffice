@@ -166,9 +166,10 @@ describe('UI consistency', () => {
       ),
     ).toHaveLength(2)
     // nor the toolbar buttons (menu-bar.css), the dialog frame's close button and actions,
-    // which the shared pieces style
+    // and a shared menu's rows inside them (the status bar's zoom menu), which the shared
+    // pieces style
     expect(css).toContain(
-      'button:not(:where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *))',
+      'button:not(:where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *, .gladoffice-menu > button))',
     )
     // hover and disabled reach every button of the editor but those two and a dialog's primary
     expect(css).toMatch(

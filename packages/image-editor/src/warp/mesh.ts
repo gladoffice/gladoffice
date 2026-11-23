@@ -251,6 +251,7 @@ export const meshWarp: ToolFactory = (ctx) => {
         ctx.notice(ctx.t('noPixels'))
         return ctx.exitMode?.()
       }
+      if (doc.lockedLayer()) return ctx.exitMode?.()
       const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
       if (!box) return ctx.exitMode?.()
       const edit = doc.begin('meshWarp')

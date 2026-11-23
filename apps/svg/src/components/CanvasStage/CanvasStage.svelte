@@ -78,7 +78,7 @@
       ? 'is-panning'
       : interaction.spacePressed || activeTool === 'hand'
         ? 'is-pan-ready'
-        : `is-tool-${interaction.cursorTool}`,
+        : [`is-tool-${interaction.cursorTool}`, editor.tool.zoomOut && 'is-zoom-out'],
   )
   const draftBox = $derived(
     interaction.shapeDraft && {
@@ -196,6 +196,8 @@
 
   /** the shared zoom group (`@gladoffice/ui`), out of the editor's first open (Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
+  /** Hand and Zoom before Zoom out (editors.md, View tools): only the editors that show them load them */
+  const viewTools = import('@gladoffice/ui/svelte/ViewTools.svelte')
 </script>
 
 <main class="canvas-stage">
@@ -449,7 +451,7 @@
         keys={t('shortcuts.keys.open')}
         onclick={() => (editor.view.shortcutsOpen = true)}
       />
-      {#await zoomGroup then { default: ZoomGroup }}
+      {#await Promise.all([zoomGroup, viewTools]) then [{ default: ZoomGroup }, { default: ViewTools }]}
         <ZoomGroup
           {zoom}
           min={ZOOM_MIN}
@@ -477,7 +479,36 @@
           sliderClass="zoom-slider"
           percentClass="zoom-percent"
           fieldClass="zoom-percent"
-        />
+        >
+          {#snippet before()}
+            <!-- Hand and Zoom, before Zoom out (svg-editor.md, Zoom; editors.md, View tools) -->
+            <ViewTools
+              tool={activeTool === 'hand' || activeTool === 'zoom' ? activeTool : null}
+              zoomOut={editor.tool.zoomOut}
+              labels={{
+                hand: t('tool.pan'),
+                zoom: t('shortcuts.zoomTool'),
+                zoomIn: t('canvas.zoomIn'),
+                zoomOut: t('canvas.zoomOut'),
+              }}
+              titles={{
+                hand: t('tool.tooltip', {
+                  tool: t('tool.pan'),
+                  shortcut: t('shortcuts.keys.hand'),
+                }),
+                zoom: t('tool.tooltip', {
+                  tool: t('shortcuts.zoomTool'),
+                  shortcut: t('shortcuts.keys.zoomTool'),
+                }),
+              }}
+              onHand={() => editor.tool.setTool('hand')}
+              onZoom={() => editor.tool.setTool('zoom')}
+              onZoomMode={(out) => (editor.tool.zoomOut = out)}
+              commands={{ hand: 'svg.tool.hand', zoom: 'svg.tool.zoom' }}
+              buttonClass="zoom-button view-tool"
+            />
+          {/snippet}
+        </ZoomGroup>
       {/await}
     </div>
   </div>

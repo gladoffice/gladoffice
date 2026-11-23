@@ -143,6 +143,14 @@ export class EditorState {
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
   dropped = $state.raw<Uint8Array | null>(null)
+  /** the next paste event is Paste in place (Ctrl/⌘+Shift+V was pressed) */
+  pasteInPlace = false
+  /** a press on the canvas is under way (from pointerdown to pointerup) */
+  pressing = false
+  /** the name of the selection step the press under way made (recorded when it ends) */
+  selectionLabel: Key | null = null
+  /** the last run of outline nudges: one history step while they are less than a second apart */
+  outlineNudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
 
   // ---- the context tools, commands and panels get ----
   dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
@@ -157,6 +165,8 @@ export class EditorState {
   // ---- input ----
   /** a tool held by a key: Space the hand, Ctrl+Space the zoom */
   held = $state<'hand' | 'zoom' | null>(null)
+  /** the Zoom tool's mode, from the status bar's Zoom menu: a click zooms out (Alt: in) */
+  zoomOut = $state(false)
   altDown = $state(false)
   pan: { x: number; y: number; vx: number; vy: number } | null = null
   stroke: { stroke: Stroke; edit: TileEdit; smoother: Smoother } | null = null
@@ -227,7 +237,6 @@ export class EditorState {
 
   // ---- the start card of a new image (Start card and canvas size) ----
   starting = $state(false)
-  press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
 
   // ---- the animation (src/animation/, loaded when the picture is one or the Animation button is first pressed) ----
   /** whether the picture is an animation: it has a Frames group */
@@ -266,6 +275,7 @@ export class EditorState {
       group: layer?.kind === 'group',
       adjustment: layer?.kind === 'adjustment',
       mask: Boolean(layer?.mask),
+      locked: Boolean(layer?.locked),
     }
   })
   activeOpacity = $derived.by(() => {
@@ -291,6 +301,25 @@ export class EditorState {
     const box = bounds(this.doc.selection, this.doc.width, this.doc.height)
     return box && { width: box[2] - box[0], height: box[3] - box[1] }
   })
+  /**
+   * the brush outline's diameter on screen while a tool that paints with the brush's dabs is
+   * chosen and nothing else owns the pointer (the hand, zoom, a pan, a long job); else null
+   * (Tools › Brush cursor)
+   */
+  brushRing = $derived.by(() => {
+    const outlined = this.handler ? this.handler.brushOutline : ['brush', 'eraser', 'smudge'].includes(this.tool)
+    if (!outlined || this.held || this.busy || this.cursor === 'grab') return null
+    return this.brush.size * this.view.zoom
+  })
+  /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
+  /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
+  cursorCode = $state.raw<Pick<typeof import('./brush-cursor'), 'brushCursor' | 'followRing' | 'ringImage'>>()
+  canvasCursor = $derived(
+    this.brushRing === null || !this.cursorCode ? this.cursor : (this.cursorCode.brushCursor(this.brushRing) ?? 'none'),
+  )
+  /** the outline element of a brush too large for a cursor image */
+  ringEl = $state<HTMLElement>()
+
   textStyle = $derived(
     this.text
       ? `left:${this.view.x + this.text.x * this.view.zoom}px;top:${this.view.y + this.text.y * this.view.zoom}px;font:${this.bold ? 'bold ' : ''}${this.fontSize * this.view.zoom}px "${this.font}";color:${this.colors.foreground};${this.textBox.css}`
@@ -298,6 +327,7 @@ export class EditorState {
   )
 
   constructor(host: Host, starting: boolean) {
+    void import('./brush-cursor').then(({ brushCursor, followRing, ringImage }) => (this.cursorCode = { brushCursor, followRing, ringImage }))
     this.host = host
     this.doc = untrack(() => host.doc)
     this.added = untrack(() => host.packs)
@@ -331,8 +361,10 @@ export class EditorState {
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
-    return row ? formatCombo(row.keys[0]!, IS_MAC, this.code) : ''
+    return row ? this.combo(row.keys[0]!) : ''
   }
+  /** a combo ('Shift+M') as this platform writes it */
+  combo = (keys: string) => formatCombo(keys, IS_MAC, this.code)
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
   /** loads the animation's module (src/animation/) once; `opened`: the picture opened as an animation (autoplay) */

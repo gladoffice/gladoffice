@@ -26,4 +26,11 @@ export default {
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
   searchCommands: 'חיפוש פקודות',
   regions: 'מעבר בין הסרגל העליון לעורך',
+  fontOnDevice: 'במכשיר הזה',
+  fontGladOffice: 'גופני GladOffice',
+  fontInDocument: 'במסמך הזה',
+  fontShowAll: 'הצג את כל הגופנים במכשיר הזה',
+  fontUnavailable: 'לא זמין במכשיר הזה',
+  fontSearch: 'חיפוש ב-{count} גופנים…',
+  fontNoMatch: 'אין גופנים תואמים',
 } satisfies Record<keyof typeof en, string>

@@ -145,7 +145,11 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
   selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
   **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),
-  then the shared zoom group
+  then the **view tools**, Hand and Zoom (the shared `@gladoffice/ui/svelte/ViewTools.svelte`,
+  editors.md, View tools; owner decision, 2026-11-23, item 8): a click chooses that tool, as
+  H and Z do, and the button of the current one is pressed; a press held 350 ms on Zoom (or
+  a right-click, or ArrowDown) opens a small menu, Zoom in and Zoom out, the Zoom tool's
+  mode (Tool rail, Zoom tool), opening upward from the bar. Then the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
   button sits right before Zoom out, where Present sits there): Zoom out, the slider
   (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
@@ -162,10 +166,11 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
 800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
 the width and starts a tall picture at its top`, `the status bar's zoom group reads
-keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height`, `the
+keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height`,
+`the
 percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
 while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
-fits the width and Ctrl+Alt+1 shows 100 %`.
+fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoom tool's mode and a click then zooms out`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.
@@ -177,19 +182,67 @@ fits the width and Ctrl+Alt+1 shows 100 %`.
 
 ## Tools
 
-- **Brush** and **Eraser:** size, opacity, hardness; the stroke follows the pointer through
-  a smoothing filter (the pen trails the pointer by a set share, 0–90 %, so a shaky hand
-  draws clean curves), and a pen's pressure scales the size. Round dabs at a quarter of the
-  size apart; the eraser lowers alpha. One stroke is one undo step. Alt/Option while
-  painting picks the colour.
+- **Brush** and **Eraser:** size, opacity, hardness, smoothing; a pen's pressure scales the
+  size. Round dabs at a quarter of the size apart; the eraser lowers alpha. One stroke is one
+  undo step. Alt/Option while painting picks the colour.
+- **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
+  stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
+  freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
+  hand draws a calm curve, and on release the stroke ends where the pen is. The radius is in
+  screen pixels, smoothing 0–90 % × 0.6, so 40 % (the default) is 24 px on screen at any zoom
+  and 0 % paints at the pointer. Before 2026-11-23 the option was an average of each pointer
+  event with the last pen position: with the many events a browser sends it had no visible
+  effect (owner: "smoothing does nothing"). One filter (`Smoother`, `src/paint.ts`) serves
+  every tool that shows the option: Brush, Eraser, Smudge and the brush-like tools (blur,
+  sharpen, dodge, burn, clone stamp, healing brushes). Acceptance (`tests/smoothing.test.ts`):
+  `with no smoothing the pen is at the pointer`, `the pen stays while the pointer moves inside
+the string's radius`, `past the radius the pen follows at the radius, along the pointer's
+path`, `the radius is in screen pixels: zoomed in it is smaller in picture pixels`,
+  `a shaky line is drawn straighter with smoothing than without`.
+- **Brush cursor** (owner, 2026-11-23): with a tool that paints with the brush's dabs (Brush,
+  Eraser, Smudge, the brush-like tools, Spot healing, Quick selection) the pointer itself is
+  the brush outline: a CSS cursor made from an SVG of a circle the brush's size at the
+  current zoom, its hotspot in the middle, drawn as a thin dark ring inside a thin light one
+  so it shows on any colour. It moves with the system pointer, so it never lags. Browsers
+  ignore a cursor image larger than 128 × 128 px: when the circle would not fit (with its
+  rings), the system cursor is hidden and an outline element over the canvas takes its place,
+  moved by a transform in the pointer event itself (`pointerrawupdate` where the browser has
+  it, else `pointermove`; no redraw of the canvas and no framework update). Under 8 px on
+  screen the cursor is a small crosshair with the circle round its centre, so a tiny brush is
+  still aimed. While Space (the hand) or Ctrl+Space (zoom) is held, those cursors show
+  instead. Acceptance (`tests/brush-cursor.test.ts`): `the cursor is an SVG circle the
+brush's size times the zoom, its hotspot in the middle`, `the ring is a dark circle inside a
+light one`, `a circle larger than the cursor limit leaves the cursor to the outline element`,
+`a tiny brush gets a crosshair with its circle`; E2E (`e2e/web/image-editor-owner-1123.spec.ts`):
+  `the brush tools' cursor is the brush outline`.
 - **Colour picker:** a click takes the colour under the pointer from the visible picture
   into the foreground colour (Tool rail, below), which the brush and the text use.
 - **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
   pixels under it, by strength); runs on the main thread, limited to each dab's square, so
   it follows the pointer at once (owner brief: the light version's smudge is basic).
-- **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
-  Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
-  a new layer named after its text; Escape drops it.
+- **Text:** a click opens a text box; font, size, colour and bold; Enter starts a new
+  line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as a new layer named
+  after its text; Escape drops it. The options bar shows no hint line (owner, 2026-11-23).
+  **Font** is the suite's shared font picker (`@gladoffice/fonts`, `FontField.svelte`, as
+  SVG Vector's Text › Font; docs/spec/fonts.md): every GladOffice font and the device's own,
+  with search; a GladOffice font is loaded (`ensureFont`) before the text is drawn. **The
+  box stays open while its options change** (owner, 2026-11-23): a press on a control of the
+  options bar (font, size, bold, colour, the Text options) does not commit the text; the
+  text's selection is kept, and the box takes the focus back with its selection when the
+  control is done. A text box holds one style (a text layer's source is one font, size,
+  weight and colour), so a change applies to the whole text of the box. The text is
+  committed when the focus leaves both the box and the options bar (a click on the canvas,
+  another control of the editor). **The box and the drawn text line up** (owner,
+  2026-11-23): the box has no border of its own in the layout (its dashed frame is an
+  outline) and the drawn lines sit where CSS sets them: each line's baseline at its line
+  box's top plus half the leading plus the font's ascent (`fontBoundingBoxAscent`), with
+  the line height 1.25 em, so clicking into a text and committing it moves no letter.
+  Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
+box open with its selection`, `the text is committed when the focus leaves the box and the
+options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
+baseline: half the leading plus the ascent`, `the text options show no hint`; E2E
+  (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
+applies to its text`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
   layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
   font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
@@ -230,6 +283,21 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
+  on, no option): without a selection, a press on the canvas first makes the topmost visible
+  layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
+  layer's opacity and mask; a text, a shape, a path or painted pixels alike) the active
+  layer, and the same drag moves it at once, without a release in between. A press where no
+  layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
+  layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
+  pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
+  pixels on the active layer as before. A pending free transform is not affected (a press
+  outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
+layer's pixels makes it active and the drag moves it`, `the topmost layer with a visible
+pixel wins`, `a press on transparent pixels keeps the active layer`, `Ctrl/⌘ moves the
+active layer`, `with a selection the active layer's pixels move`; E2E
+  (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
+pointer and drags it in one press`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
   button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
@@ -384,12 +452,50 @@ removes the selected object in one undo step, from our own origin`.
 ## Tool rail (owner, 2026-11-11)
 
 The rail is grouped like Photoshop's: one button a group, showing the group's tool used
-last (the first one at the start). A click chooses that tool. The group's other tools are
-in a **flyout** that opens on a long press (400 ms), a right-click, or a click on the small
-arrow in the button's corner (shown only on groups with more than one tool); the flyout
-lists each tool's icon, name and letter, moves with the arrow keys, chooses with Enter or a
-click and closes with Escape or a click outside. The group's letter chooses its shown tool;
-Shift+letter steps through the group's tools.
+last (the first one at the start). The group's other tools are in a **flyout** (owner
+decisions, 2026-11-23, items 5 and 12):
+
+- **Mouse and touch on a group with more than one tool** (the press logic is the shared
+  `@gladoffice/ui/press-menu`, a small pure state machine). When the group is **not** the
+  current one, a short press chooses its shown tool; a press held 350 ms opens the flyout at
+  that moment (not on release); then releasing on one of the flyout's tools chooses it and
+  closes the flyout, releasing on the group's button chooses the shown tool and leaves the
+  flyout open, and releasing anywhere else chooses nothing and leaves it open. When the
+  group **is** the current one, the press opens the flyout at once (on pointer down);
+  releasing on a tool chooses it and closes the flyout; releasing on the button or
+  elsewhere changes nothing and leaves it open. A finger does the same (hold, slide, lift):
+  the release is read from the point under the finger, not the captured button, the
+  buttons take no browser panning sideways (`touch-action: pan-y` on a phone's scrolling
+  rail, `none` elsewhere) and no long-press callout.
+- A right-click, or a click on the small arrow in the button's corner (shown only on groups
+  with more than one tool), opens the flyout too; ArrowDown or Enter on that arrow opens it
+  from the keyboard. Enter and Space on the group's button choose its shown tool, as a click.
+- The flyout lists each tool's icon and name (no letter on each row), moves with the arrow
+  keys, chooses with Enter or a click, and closes with Escape (the focus back on the button
+  that opened it) or a click outside. Its **footer** names the group's keys once: the letter
+  and Shift with the letter in the platform's form, "M · Shift+M Next tool in the group"
+  (`⇧M` on macOS); it is not a menu row.
+- **Letters:** the group's letter chooses its shown tool (the one used last); Shift+letter
+  steps to the group's next tool (and wraps). A group button's tooltip names the tool and its
+  letter, "Brush (B)"; a group with more than one tool adds Shift+letter, "Lasso (L,
+  Shift+L)".
+- **Hand and Zoom are not on the rail** (owner decision, 2026-11-23, item 8): they are the
+  view tools of the status bar's zoom group (Look, Status bar), before its Zoom out. H, Z,
+  Space and Ctrl+Space still choose or hold them.
+
+Acceptance (`tests/toolbar.test.ts`): `a short press chooses the group's tool and a long
+press opens its flyout at 350 ms`, `releasing on a flyout tool after a long press chooses it
+and closes the flyout`, `a press on the current group opens its flyout at once and a release
+on the button keeps it open`, `the flyout lists the tools without letters and shows the
+group's keys once in its footer`, `the rail has no Hand or Zoom; the tooltips name the letter
+and Shift+letter`; (`tests/keys.test.ts`) `a group's letter chooses its last used tool and
+Shift+letter steps through the group`; (`packages/ui/tests/press-menu.test.ts`) `a press
+that is not on the current group chooses on a short release and opens the menu at the
+threshold`, `a release after the menu opened chooses the item under it, the trigger's
+default or nothing`, `a press on the current group opens the menu at once and a release on
+the trigger changes nothing`. E2E (`e2e/web/image-editor-rail.spec.ts`): `a long press on a
+rail group and a drag onto a flyout tool chooses it`, `Hand and Zoom sit in the status bar
+before Zoom out and H and Z still choose them`.
 
 | Group      | Letter | Tools, in order                                                   |
 | ---------- | ------ | ----------------------------------------------------------------- |
@@ -408,8 +514,9 @@ Shift+letter steps through the group's tools.
 | Dodge      | O      | Dodge, Burn                                                       |
 | Text       | T      | Text                                                              |
 | Shapes     | U      | Rectangle, Rounded rectangle, Ellipse, Polygon, Star, Line, Arrow |
-| Hand       | H      | Hand                                                              |
-| Zoom       | Z      | Zoom                                                              |
+
+Hand (H) and Zoom (Z) are tool groups for the keys and the shortcuts list, but they sit in
+the status bar's zoom group, not on the rail (above).
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
@@ -424,14 +531,24 @@ Shift+letter steps through the group's tools.
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
   foreground; the gradient runs from foreground to background; Ctrl/⌘+Backspace fills with
   the background. The colour picker sets the foreground (Alt-click: the background).
-- **Zoom tool:** a click zooms in one step about the pointer, Alt-click zooms out.
+- **Zoom tool:** a click zooms in one step about the pointer, Alt-click zooms out. Its mode,
+  set from the Zoom button's menu in the status bar (Zoom in, Zoom out), swaps the two: in
+  the Zoom out mode a click zooms out and Alt-click in; the button then shows the zoom-out
+  icon. Ctrl+Space held always zooms in (Alt: out), whatever the mode.
 - **Content-aware fill tool:** draws a freehand outline like Lasso and fills its inside on
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
   when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
-  2026-11-13). It holds the tool's fields only.
+  2026-11-13). It holds the tool's fields only. Every value with a slider (size, opacity,
+  hardness, smoothing, strength, exposure, tolerance, Width, Contrast and Frequency of the
+  magnetic lasso, Straighten, Liquify's size and strength, the text's size and its shadow's
+  opacity) is the shared **slider field**
+  (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
+  2026-11-23): a number field with a small arrow that opens the slider under it, as in
+  Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
+  options bar is a slider field`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
@@ -488,15 +605,36 @@ dropped on the canvas becomes a new layer in one undo step`, `a drop of another 
 left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
 separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
 colour`.
-- Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
-  end of the row.
+- Every rail button and menu row shows its shortcut in its tooltip or at the end of the
+  row; a flyout shows its group's keys once, in its footer.
 
 ## Selection tools (owner, 2026-11-11)
 
 Shift at the start adds to the selection and Alt subtracts, for all of them; each new
-selection is antialiased. A selection change is not an undo step (as before); **Reselect**
-(Ctrl/⌘+Shift+D) brings back the selection that Deselect or a replacing selection dropped
-last.
+selection is antialiased. **Reselect** (Ctrl/⌘+Shift+D) brings back the selection that
+Deselect or a replacing selection dropped last.
+
+**The selection is part of the history** (owner decision, 2026-11-23; Photoshop's History
+panel; before, a selection change was not an undo step and undoing a Move left the outline
+where it had been moved). Every history step keeps the selection as it was before and after
+it: undo and redo bring back the outline together with the pixels (a Move, a nudge, a crop,
+a transform, a paste). A selection change on its own is a step of its own, named after what
+made it: the tool (Rectangle select, Ellipse select, Lasso, Polygonal lasso, Magnetic lasso,
+Quick selection, Select by colour, Pen) or the command (Select all, Deselect, Reselect,
+Invert selection, Feather, Select subject, a layer's pixels loaded as the selection), and a
+run of outline nudges with the arrow keys less than a second apart is one step (Nudge
+outline). A selection that does not change (Deselect without a selection) records nothing.
+One press-and-drag of Quick selection is one step. A change of the selection inside a pending
+operation (a free transform, a warp) is part of that operation's step. The AI's selection ops
+are part of its batch step. Steps hold their masks by reference (a mask is never changed in
+place) and count a new mask's bytes towards the history's memory limit. Acceptance
+(`tests/history-selection.test.ts`): `undoing a Move brings the selection back with the
+pixels`, `redo moves the selection again`, `a new selection is its own step and undo brings
+back the previous one`, `Deselect is a step and undo selects again`, `an unchanged selection
+records no step`, `a drag of Quick selection is one step`, `nudges of the outline join into
+one step`, `a joined nudge run keeps the selection from before the run`; E2E
+(`e2e/web/image-editor-owner-1123.spec.ts`): `select, move, undo: the outline comes back with
+the pixels`.
 
 - **Ellipse select:** dragging draws an ellipse in the dragged box; Shift while dragging
   keeps it a circle; a click without a drag deselects.
@@ -565,6 +703,13 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   as they are; on release the painted area keeps the source's texture and is blended into
   its surroundings as Patch does (the membrane of `src/clone.ts`). Options: Size,
   Hardness, Aligned, Sample. One undo step.
+- **Icons** (owner, 2026-11-23): the healing group never uses stars or sparkles, which mean
+  AI in this editor (the AI fill option, Select subject): Spot healing brush is a bandage
+  with a dashed spot beside it, Healing brush a bandage, Patch a patch of cloth with its
+  stitching, Content-aware fill a dashed frame filled with a pattern. The four are our own
+  drawings in the lucide style (`src/tools/heal-icons.ts`). Acceptance
+  (`tests/heal-icons.test.ts`): `no tool of the healing group uses the AI sparkle icons`,
+  `the four healing tools have four different icons`.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
@@ -660,9 +805,12 @@ dialogs, the UI language on first use`, `the OCR language falls back when storag
 
 ## History panel (owner, 2026-11-11)
 
-In the inline-end column under Layers: the opening state (**Open**) and every undo step,
-oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merge down…),
-the current state marked and the undone steps after it dimmed. A click on a row undoes or
+In the inline-end column under Layers, as Photoshop's History panel: the opening state
+(**Open**) and every undo step, oldest first, each with its name (the tool or command:
+Brush, Crop, Curves, Merge down, Rectangle select, Deselect…) and the icon of the tool that
+made it where there is one (the rail's icon; a command's step has none), the current state
+marked and the undone steps after it dimmed. Acceptance (`tests/history-panel.test.ts`): `a step
+named after a tool shows the tool's icon, a command's step none`. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
 follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
 left-aligned, like the layer names. While an operation is pending its rows are disabled:
@@ -701,7 +849,7 @@ form of the platform.
 
 | Keys                                         | Action                                                                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| V M L W C I J B S E G R O T U H Z            | the group's tool; with Shift, the group's next tool                                                                                       |
+| V M L W C I J B S E G R O T U H Z            | the group's tool used last; with Shift, the group's next tool (H and Z: the status bar's Hand and Zoom)                                   |
 | `[` `]`                                      | brush size down, up; with Shift, hardness down, up (by 25)                                                                                |
 | 1 … 9, 0                                     | opacity 10 % … 90 %, 100 % of the tool (its strength or exposure where it has no opacity); with a tool that has none, of the active layer |
 | X, D                                         | swap, reset the foreground and background colours                                                                                         |
@@ -720,7 +868,7 @@ form of the platform.
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                               |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
-| Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
+| Ctrl+X, Ctrl+C, Ctrl+V; Ctrl+Shift+V         | cut, copy; paste a picture as a new layer; paste in place (Cut, copy and paste, below)                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Nudges** (usability review, 2026-11-13; owner, 2026-11-13): with the Move tool, each
@@ -760,9 +908,26 @@ Following the owner's decision on rich Photoshop-like shortcuts.
 
 - **Ctrl/⌘+V** with a picture on the clipboard pastes it as a new layer above the active
   one, one undo step named Paste. The picture keeps its size (scaled down only when it is
-  larger than the canvas, as Add image as layer does) and is centred on the canvas, or on
-  the selection's bounds when there is a selection (the selection stays). It is decoded by
-  the editor's own decoder (`src/codec.ts`, loaded on the paste), like Add image as layer.
+  larger than the canvas, as Add image as layer does). It is decoded by the editor's own
+  decoder (`src/codec.ts`, loaded on the paste), like Add image as layer. **Where it lands**
+  (owner decisions, 2026-11-23): a picture this editor copied or cut last (Copy or Cut,
+  recognised by its size; the place is kept in memory for the page, `src/clipboard.ts`)
+  lands, in the **same picture**, always where it was copied from, in view or not. Pasted
+  into **another picture** (another Image tab, an Edit image modal) it keeps the same
+  coordinates when it fits inside that canvas there, else it is centred on the canvas. Any
+  other picture (copied in another program) is centred on the selection's bounds when there
+  is a selection (the selection stays), else on the canvas, as before.
+  **After a paste** (owner, 2026-11-23) the new layer is the active one (selected in the
+  Layers panel), and when the pasted piece is not wholly in view the view pans, at once and
+  at the same zoom, just enough to bring it in (with a margin of 16 screen px where there is
+  room); only a piece larger than the view zooms the view out, to fit it. Acceptance
+  (`tests/clipboard.test.ts`): `a paste out of view pans the view to it at the same zoom`,
+  `a piece larger than the view zooms out to fit`, `the pasted layer is the active one`.
+- **Edit › Paste in place** (Ctrl/⌘+Shift+V; Photoshop's Paste Special › Paste in Place):
+  a picture this editor copied lands at the coordinates it was copied from, in any picture,
+  even where part of it falls outside the canvas; any other picture lands as Paste places
+  it. The key is read like Ctrl/⌘+V's: the editor notes Shift on the key press and reads
+  the `paste` event that follows.
 - The key itself is left to the browser: the editor reads the `paste` event's
   clipboardData, which needs no permission. A paste without a picture (text only, nothing)
   changes nothing and is left to whoever else handles it; a paste into a text field stays
@@ -798,12 +963,16 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 
 - `a pasted picture becomes a new layer centred on the canvas in one undo step`
 - `a pasted picture is centred in the selection's bounds`
+- `a copy pastes back where it was copied from in the same picture, in view or not`
+- `a copy pasted into another picture keeps its coordinates when it fits there`
+- `a copy that does not fit at its coordinates in another picture is centred on the canvas`
+- `Paste in place keeps the copy's coordinates in another picture too`
 - `a picture larger than the canvas is scaled down to fit`
 - `a paste without a picture changes nothing`
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
-- `the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run`
+- `the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run`
 - `the selected pixels are cropped to the selection's bounds with its edge as alpha`
 - `Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing`
 - `Ctrl+C without a selection copies the whole layer`
@@ -813,7 +982,8 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `Edit › Undo and Edit › Redo step through the history`
 
 E2E Chromium (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
-new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`.
+new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`;
+(`e2e/web/image-editor-owner-1123.spec.ts`) `a cut selection pastes back in the same place`.
 
 ## Code layout
 
@@ -911,7 +1081,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
   burn, Hard light, Soft light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
-  (the W3C compositing formulas). A select in the Layers panel above the opacity.
+  (the W3C compositing formulas). A select in the Layers header row (Layers, below).
 - **Layer masks:** a layer may have a mask (0–255 a pixel; it multiplies the layer's
   alpha). Layers panel: Add mask (from the selection when there is one, else white),
   a mask thumbnail beside the layer's (a click makes the mask the paint target, a click on
@@ -934,6 +1104,27 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   a pixel layer. The flattened picture is always written. Other formats save the visible
   result, as before.
 - The compositing of these loads on use (Budgets, below).
+
+- **Lock** (owner decision, 2026-11-23, Photoshop's Lock all): every layer row has a lock
+  button (lucide Lock / LockOpen, `aria-pressed`, `data-pe-lock`) beside the eye; a locked
+  row shows the closed lock at all times, an unlocked row shows the open lock only on hover
+  or focus (always on a touch screen). Locking and unlocking is one undo step (Layer lock,
+  through `setLayer`, like visibility). A locked layer, its mask and every layer of a locked
+  group refuse every pixel and position edit: the paint, retouch, fill, shape and Move tools
+  on the canvas, Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
+  Apply mask, Merge down into or out of it, its opacity and blend mode, and Delete layer.
+  Each refusal changes nothing, records no step and says "The layer is locked." in the
+  notice line. Selecting, hiding, renaming and moving it in the stack still work, as does
+  every operation on the whole picture (crop, image and canvas size, rotate). The check is
+  one place, `PictureDoc.lockedLayer` in `src/doc.ts`: `edit`, `removeLayer`, `mergeDown`
+  and the opacity of `setLayer` refuse there, `begin` throws (a tool that would paint asks
+  first), and the canvas asks it before a painting tool's press (`refusesLocked`,
+  `src/editor/lock.ts`). A duplicate of a locked layer is unlocked, as in Photoshop. PSD
+  writes and reads the lock as Photoshop's lock all (`protected`: transparency, composite
+  and position). Acceptance (`tests/layer-lock.test.ts`): `a locked layer refuses a pixel
+  edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
+  unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
+  on the canvas`, `PSD keeps the layer lock`.
 
 ### Layer styles (audit P8)
 
@@ -1511,11 +1702,13 @@ with a permissive licence); load everything on use.
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 94.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
   owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
   the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,
-  key and command ids, 2026-11-21); `tools/check-web-build.mjs` checks both, and every final report gives both
+  key and command ids, 2026-11-21; 94.75 KiB until the owner round of 2026-11-23, owner: "the
+  layers header, lock, thumbnails, Move auto-select, selection-in-history and the healing icons
+  are needed at first open"); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.
@@ -1926,14 +2119,37 @@ the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quic
 Layers and History column is not beside the canvas; a **Layers** button in the status bar
 (shown only there) opens it as a sheet over the canvas at the inline end, and a second
 press closes it (the button is pressed while the sheet is open). Everything in it works as
-in the column. **Brush size** (#24, I-N8): beside the Size slider of the Brush, Eraser,
+in the column. **Brush size** (#24, I-N8; owner decision, 2026-11-23): the Size of the Brush, Eraser,
 Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
-Quick selection, a number field (1–300 px) shows the size and takes a typed one; an empty
-or half-typed field changes nothing. Acceptance (`tests/layers-phone.test.ts`): `a
+Quick selection is a slider field (shell.md, Slider field): a number field (1–300 px) shows
+the size and takes a typed one, and its arrow opens the slider; an empty or half-typed
+field changes nothing. **Slider fields everywhere** (owner decision, 2026-11-23): every
+slider with a number in the editor is a slider field: the options bar's (Options bar,
+above), the adjustment dialogs' (Brightness/Contrast, Hue/Saturation and every adjustment
+with sliders, Black & White, Colour balance, Threshold), the filter dialogs', Layer Style's
+and Rotate by angle's. The dialogs keep their live preview: the value previews while the
+slider moves, as before. The format
+Quality dialog and Batch convert keep their own slider. Acceptance
+(`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
+**Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
+title and above the list, one header row holds the blend-mode select (no visible label;
+its name is Blend mode) and the layer opacity: the Opacity label and a slider field
+(0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
+active layer's opacity as one undo step (one step a drag, not one a pixel). The column is
+224 px wide, so the blend mode's name, Opacity and its field fit on the row. Under the list
+stay the layer buttons. Each row (in the light list and in the full Layers panel) is
+about 38 px high with a 32 px thumbnail of the layer (the full panel's thumbnail, also in
+the light list) framed by a 1 px `--layer-thumb-border` line, black in the light theme;
+the eye and the lock (Layer model, Lock) come before it. Acceptance
+(`tests/layers-header.test.ts`): `the layers header row has the blend select without a
+label and the opacity field`, `a drag of the opacity slider is one undo step`, `the light
+layer list shows a thumbnail of each layer`; E2E (`e2e/web/image-editor-layer-lock.spec.ts`,
+Chromium): `the layers header row sets the opacity in one undo step`, `a locked layer
+refuses a brush stroke and Delete layer`. Acceptance (`tests/layers-phone.test.ts`): `a
 double-click on a layer's name renames it in one undo step and Escape keeps the name`,
 `the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
-opens the layers and history as a sheet and closes it`, `the brush size has a number field
-beside its slider`.
+opens the layers and history as a sheet and closes it`, `the brush size field takes a typed
+size and its arrow opens the slider`.
 **UI consistency** (owner decisions, 2026-11-17; shell.md, UI consistency): the editor root
 sets `--accent`, `--accent-dark` and `--on-accent` from the Image kind colour (the Edit
 image modal too) and opts into the shared form controls (`gladoffice-form`), as does the
@@ -1987,6 +2203,17 @@ The other new tools are small pixel loops and load with the editor. The spot hea
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
 open or the initial shell; the build prints each one's size.
+The owner round of 2026-11-23 keeps the first open under its cap the same way: the shared
+slider field of the options bar's brush row, the brush size and the Layers header loads right
+after the first paint (`src/editor/SliderFieldLazy.svelte`, `lazyPart`; the field draws when
+it arrives), and where a pasted picture lands and the view that shows it load on the first
+paste (`src/paste.ts`); the Copy's place stays with the tab (`src/clipboard.ts`). The
+rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
+(`src/editor/brush-cursor.ts`; the plain cursor until it arrives) and the light list's
+thumbnails (`src/thumb.ts`) are fetched right after the first open, and so is the History
+panel's list (`src/HistoryPanelLazy.svelte`); a press on the rail before the long press
+arrives is a plain click. What the open text box asks of the options bar
+(`src/editor/text-box.ts`) is fetched when a text box first opens.
 
 ## Acceptance (test names)
 

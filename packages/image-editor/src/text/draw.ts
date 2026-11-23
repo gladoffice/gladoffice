@@ -4,11 +4,8 @@
 // Vertical text follows `writing-mode: vertical-rl` with `text-orientation: mixed`: the lines
 // are columns from the right, the characters of East Asian scripts stand upright one under
 // the other, other runs (Latin letters, digits) lie on their side, turned a quarter clockwise.
-import type { TextSpec } from './commit'
+import { cssBaseline, LINE, type TextSpec } from './commit'
 import type { TextExtra } from './extra'
-
-/** the line height of the text box (its CSS `line-height`) */
-const LINE = 1.25
 
 /** characters set upright in vertical text (a short form of Unicode's Vertical_Orientation U) */
 const UPRIGHT =
@@ -34,8 +31,9 @@ function layout(c: CanvasRenderingContext2D, spec: TextSpec, vertical: boolean, 
   const step = spec.size * LINE
   if (!vertical) {
     c.textAlign = 'left'
-    c.textBaseline = 'top'
-    lines.forEach((line, i) => paint(line, spec.x, spec.y + i * step))
+    c.textBaseline = 'alphabetic'
+    const top = cssBaseline(c, spec.size)
+    lines.forEach((line, i) => paint(line, spec.x, spec.y + top + i * step))
     return
   }
   c.textBaseline = 'middle'

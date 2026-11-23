@@ -5,34 +5,13 @@
      the mask the paint target, Shift-click turns it off or on, Alt-click shows it alone,
      Ctrl/⌘-click loads it as the selection), a double-click on a name renames the layer and
      elsewhere on an adjustment layer's row opens its dialog again, and Delete mask and Apply
-     mask for the active layer's mask. -->
-<script lang="ts" module>
-  import type { Pixels } from '../pixels'
-
-  /** a small picture of `p` (nearest pixels), at most `size` px a side, drawn into `canvas` (also the frame strip's) */
-  export function drawThumb(canvas: HTMLCanvasElement, p: Pixels, size = 24): void {
-    const c = canvas.getContext('2d')
-    if (!c || !p.width) return
-    const k = Math.max(p.width, p.height) / size
-    const w = Math.max(1, Math.round(p.width / k))
-    const h = Math.max(1, Math.round(p.height / k))
-    canvas.width = w
-    canvas.height = h
-    const data = new Uint8ClampedArray(w * h * 4)
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const from = (Math.min(p.height - 1, Math.floor((y + 0.5) * k)) * p.width + Math.min(p.width - 1, Math.floor((x + 0.5) * k))) * 4
-        data.set(p.data.subarray(from, from + 4), (y * w + x) * 4)
-      }
-    c.putImageData(new ImageData(data, w, h), 0, 0)
-  }
-</script>
-
+     mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row. -->
 <script lang="ts">
-  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder } from '../vendor/lucide/icons'
+  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder, Lock, LockOpen } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { styled, type Layer } from '../pixels'
+  import { layerThumb } from '../thumb'
   import type { ToolContext } from '../tools/context'
   import { editAdjustment } from './adjustment.svelte'
   import { applyMask, deleteMask, depth, maskAlone, selectionOf, setFolded, showMaskAlone, toggleMask } from './model'
@@ -67,6 +46,7 @@
         mask: layer.mask,
         name: layer.name,
         styled: styled(layer),
+        locked: Boolean(layer.locked),
       }))
       .filter((row) => !hidden(row.layer))
       .reverse()
@@ -83,27 +63,20 @@
   const mod = (e: MouseEvent) => e.ctrlKey || e.metaKey
   function clickLayer(e: MouseEvent, row: { layer: Layer; index: number }) {
     if (mod(e)) {
-      if (!row.layer.kind) ctx.setSelection(selectionOf(row.layer.pixels, true))
+      if (!row.layer.kind) ctx.setSelection(selectionOf(row.layer.pixels, true), 'loadSelection')
       return
     }
     onSelect(row.index, 'pixels')
   }
   function clickMask(e: MouseEvent, row: { layer: Layer; index: number }) {
     const mask = row.layer.mask!
-    if (mod(e)) ctx.setSelection(selectionOf(mask.pixels))
+    if (mod(e)) ctx.setSelection(selectionOf(mask.pixels), 'loadSelection')
     else if (e.shiftKey) toggleMask(doc, row.index)
     else if (e.altKey) showMaskAlone(doc, row.layer)
     else onSelect(row.index, 'mask')
   }
 
-  /** draws a small picture of `pixels` (nearest pixels) into the canvas */
-  function thumb(canvas: HTMLCanvasElement, source: () => Pixels) {
-    const paint = () => drawThumb(canvas, source())
-    $effect(() => {
-      void ctx.version
-      paint()
-    })
-  }
+  const thumb = (source: () => Layer['pixels']) => layerThumb(source, () => ctx.version)
 </script>
 
 <ul class="pe-full-layers" data-pe-full-layers>
@@ -122,6 +95,15 @@
         aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
         title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
         onclick={() => doc.setLayer(row.index, { visible: !row.visible })}><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
+      >
+      <button
+        type="button"
+        class="pe-lock"
+        aria-pressed={row.locked}
+        aria-label={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
+        title={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
+        onclick={() => doc.setLayer(row.index, { locked: !row.locked })}
+        data-pe-lock><Icon icon={row.locked ? Lock : LockOpen} size={14} /></button
       >
       {#if layer.kind === 'group'}
         <button
@@ -146,7 +128,7 @@
         {#if layer.kind === 'group'}<Icon icon={Folder} size={16} />{:else if layer.kind === 'adjustment'}<Icon
             icon={Contrast}
             size={16}
-          />{:else}<canvas use:thumb={() => layer.pixels}></canvas>{/if}
+          />{:else}<canvas {@attach thumb(() => layer.pixels)}></canvas>{/if}
       </button>
       {#if row.mask}
         {@const mask = row.mask}
@@ -159,7 +141,7 @@
           aria-label={ctx.t('layerMask')}
           title={ctx.t('maskThumbHint')}
           onclick={(e) => clickMask(e, row)}
-          data-pe-mask-thumb><canvas use:thumb={() => mask.pixels}></canvas></button
+          data-pe-mask-thumb><canvas {@attach thumb(() => mask.pixels)}></canvas></button
         >
       {/if}
       <LayerName
@@ -229,16 +211,6 @@
     min-width: 16px;
     padding: 0;
   }
-  .pe-thumb {
-    flex: none;
-    width: 30px;
-    padding: 0;
-    border: 1px solid var(--border);
-  }
-  .pe-thumb canvas {
-    max-width: 24px;
-    max-height: 24px;
-  }
   .pe-thumb.pe-target {
     outline: 2px solid var(--accent, var(--color-btn-primary));
     outline-offset: -1px;
@@ -247,7 +219,7 @@
     opacity: var(--disabled-opacity, 0.5);
   }
   .pe-mask-alone {
-    border-color: var(--border-strong);
+    border-color: var(--layer-thumb-border);
     border-style: dashed;
   }
   .pe-mask-actions {

@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',
   searchCommands: 'Befehle suchen',
   regions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  fontOnDevice: 'Auf diesem Gerät',
+  fontGladOffice: 'GladOffice-Schriften',
+  fontInDocument: 'In diesem Dokument',
+  fontShowAll: 'Alle Schriften auf diesem Gerät anzeigen',
+  fontUnavailable: 'Auf diesem Gerät nicht verfügbar',
+  fontSearch: '{count} Schriften durchsuchen…',
+  fontNoMatch: 'Keine passenden Schriften',
 } satisfies Record<keyof typeof en, string>

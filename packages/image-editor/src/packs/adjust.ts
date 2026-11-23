@@ -2,7 +2,7 @@
 // The adjustments and history pack (package D): the Image menu's adjustments and the History panel
 // (docs/spec/image-editor.md, Adjustments, More adjustments and History panel). The adjustments' definitions
 // (`src/adjust/registry.ts`), dialogs and maths load when one is first used.
-import HistoryPanel from '../HistoryPanel.svelte'
+import HistoryPanel from '../HistoryPanelLazy.svelte'
 import type { CommandDef, Pack, ToolContext } from '../tools/context'
 
 /** runs the adjustment `id` of the registry on the active layer: its dialog, or at once */

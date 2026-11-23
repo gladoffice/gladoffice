@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
   searchCommands: 'Opdrachten zoeken',
   regions: 'Wisselen tussen de bovenbalk en de editor',
+  fontOnDevice: 'Op dit apparaat',
+  fontGladOffice: 'GladOffice-lettertypen',
+  fontInDocument: 'In dit document',
+  fontShowAll: 'Alle lettertypen op dit apparaat tonen',
+  fontUnavailable: 'Niet beschikbaar op dit apparaat',
+  fontSearch: '{count} lettertypen zoeken…',
+  fontNoMatch: 'Geen overeenkomende lettertypen',
 } satisfies Record<keyof typeof en, string>

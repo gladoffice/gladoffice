@@ -7,17 +7,31 @@
 import type { TileEdit } from './history'
 import type { Pixels } from './pixels'
 
-/** the pen trails the pointer by `amount` (0–0.9) of the way each event */
+/** the string's length in screen pixels per unit of smoothing (90 %: 54 px) */
+export const STRING_PX = 60
+
+/**
+ * Smoothing (docs/spec/image-editor.md, Tools › Smoothing): the pen hangs on a string behind
+ * the pointer. Inside the string's radius the pointer moves alone; past it the pen is pulled
+ * along at the radius. `amount` 0–0.9 sets the radius, `amount` × STRING_PX screen pixels,
+ * which is `zoom` times fewer picture pixels.
+ */
 export class Smoother {
   private x = NaN
   private y = NaN
-  constructor(private amount: number) {}
+  private readonly radius: number
+  constructor(amount: number, zoom = 1) {
+    this.radius = (Math.min(0.9, Math.max(0, amount)) * STRING_PX) / Math.max(1e-6, zoom)
+  }
   push(x: number, y: number): [number, number] {
     if (Number.isNaN(this.x)) {
       this.x = x
       this.y = y
-    } else {
-      const k = 1 - Math.min(0.9, Math.max(0, this.amount))
+      return [x, y]
+    }
+    const d = Math.hypot(x - this.x, y - this.y)
+    if (d > this.radius) {
+      const k = (d - this.radius) / d
       this.x += (x - this.x) * k
       this.y += (y - this.y) * k
     }

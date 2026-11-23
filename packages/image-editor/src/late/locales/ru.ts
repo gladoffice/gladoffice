@@ -27,4 +27,11 @@ export default {
   aiFillHintInApp: 'Удалите объект или дефект с помощью модели ИИ.',
   searchCommands: 'Поиск команд',
   regions: 'Переключиться между верхней панелью и редактором',
+  fontOnDevice: 'На этом устройстве',
+  fontGladOffice: 'Шрифты GladOffice',
+  fontInDocument: 'В этом документе',
+  fontShowAll: 'Показать все шрифты на этом устройстве',
+  fontUnavailable: 'Недоступно на этом устройстве',
+  fontSearch: 'Поиск по шрифтам ({count})…',
+  fontNoMatch: 'Подходящих шрифтов нет',
 } satisfies Record<keyof typeof en, string>

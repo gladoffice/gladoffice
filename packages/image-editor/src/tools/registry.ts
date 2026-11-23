@@ -11,7 +11,6 @@ import {
   Circle,
   CircleDashed,
   Crop,
-  Cross,
   Droplet,
   Droplets,
   Eraser,
@@ -26,8 +25,6 @@ import {
   PenTool,
   Pipette,
   Slash,
-  Sparkle,
-  Sparkles,
   Square,
   SquareDashed,
   SquareRoundCorner,
@@ -43,6 +40,7 @@ import {
   type IconNode,
 } from '../vendor/lucide/icons'
 import type { ToolFactory } from './context'
+import { ContentFillIcon, PatchIcon, SpotHealIcon } from './heal-icons'
 
 /** the rail's groups, in order, with the letter that chooses each */
 export const GROUPS = [
@@ -69,6 +67,10 @@ export const GROUPS = [
 export type GroupId = (typeof GROUPS)[number]['id']
 export type Group = (typeof GROUPS)[number]
 
+/** the view tools' groups: their letters choose them, but they sit in the status bar's zoom
+ *  group, not on the rail (docs/spec/image-editor.md, Tool rail) */
+export const VIEW_GROUPS: readonly GroupId[] = ['hand', 'zoom']
+
 /** every tool of the series, in its group's order; its id is also its name key */
 const CATALOGUE = {
   move: { group: 'move', icon: Move },
@@ -81,10 +83,10 @@ const CATALOGUE = {
   selectColor: { group: 'select', icon: Wand },
   crop: { group: 'crop', icon: Crop },
   picker: { group: 'eyedropper', icon: Pipette },
-  spotHeal: { group: 'healing', icon: Sparkle },
-  heal: { group: 'healing', icon: Cross },
-  patch: { group: 'healing', icon: Bandage },
-  contentAwareFill: { group: 'healing', icon: Sparkles },
+  spotHeal: { group: 'healing', icon: SpotHealIcon },
+  heal: { group: 'healing', icon: Bandage },
+  patch: { group: 'healing', icon: PatchIcon },
+  contentAwareFill: { group: 'healing', icon: ContentFillIcon },
   brush: { group: 'brush', icon: Brush },
   stamp: { group: 'stamp', icon: Stamp },
   eraser: { group: 'eraser', icon: Eraser },
@@ -125,6 +127,10 @@ export interface ToolInfo {
  */
 export type ToolDef = ToolInfo &
   ({ builtin: true } | { create: ToolFactory } | { load: () => Promise<ToolFactory> })
+
+/** the rail icon of the tool `id` names, if it names one (a History step named after its tool) */
+export const toolIcon = (id: string): IconNode | undefined =>
+  Object.hasOwn(CATALOGUE, id) ? CATALOGUE[id as ToolId].icon : undefined
 
 /** the catalogue's facts of a tool */
 function toolInfo(id: ToolId): ToolInfo {

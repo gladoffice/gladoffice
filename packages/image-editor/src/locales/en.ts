@@ -29,7 +29,6 @@ export const en = {
   font: 'Font',
   fontSize: 'Font size',
   bold: 'Bold',
-  textHint: 'Type, then press ⌘↩ or click outside',
   selectRect: 'Rectangle select',
   lasso: 'Lasso',
   selectHint: '⇧ adds to the selection, ⌥ subtracts',
@@ -74,6 +73,8 @@ export const en = {
   // frame
   move: 'Move',
   zoomTool: 'Zoom',
+  // the status bar's Zoom tool button, apart from the zoom slider's "Zoom" (editors.md, View tools)
+  zoomToolButton: 'Zoom tool',
   foreground: 'Foreground color',
   backgroundColor: 'Background color',
   swapColors: 'Swap colors',
@@ -83,6 +84,7 @@ export const en = {
   imageMenu: 'Image',
   editMenu: 'Edit',
   paste: 'Paste',
+  pasteInPlace: 'Paste in place',
   pasteNoPicture: 'No image on the clipboard.',
   pastePressKeys: 'The clipboard cannot be read here. Press {keys} to paste.',
   cut: 'Cut',
@@ -118,8 +120,11 @@ export const en = {
   stepFill: 'Fill',
   stepLayerOpacity: 'Layer opacity',
   stepLayerVisibility: 'Layer visibility',
+  stepLayerLock: 'Layer lock',
   stepMoveLayer: 'Move layer',
   stepRename: 'Rename layer',
+  loadSelection: 'Load selection',
+  nudgeOutline: 'Nudge outline',
   // selection and crop
   selectEllipse: 'Ellipse select',
   lassoPolygon: 'Polygonal lasso',
@@ -245,6 +250,9 @@ export const en = {
   unfoldGroup: 'Expand group',
   newAdjustmentLayer: 'New adjustment layer',
   noPixels: 'The active layer has no pixels.',
+  lockLayer: 'Lock layer',
+  unlockLayer: 'Unlock layer',
+  layerLocked: 'The layer is locked.',
   // selection 2
   quickSelect: 'Quick selection',
   selectSubject: 'Select subject',

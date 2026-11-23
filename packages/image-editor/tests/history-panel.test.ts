@@ -29,7 +29,8 @@ describe('history panel', () => {
   it('the history panel lists every step and a click jumps back and forward', async () => {
     const { doc, paint, rows, state, $ } = setup()
     expect($('[data-pe-panel="history"] h3')!.textContent).toBe('History')
-    expect(state()).toEqual(['Open*'])
+    // the panel's list loads right after the first paint (Budgets)
+    await waitFor(() => expect(state()).toEqual(['Open*']))
     paint('brush', 10)
     paint('stepFill', 20)
     paint('curves', 30)
@@ -69,5 +70,16 @@ describe('history rows', () => {
     // more specific than that (an attribute on top of the scoped class)
     const rule = /\.pe-history button\[data-pe-history-step\] \{([^}]*)\}/.exec(panel)
     expect(rule?.[1]).toMatch(/justify-content: flex-start/)
+  })
+})
+
+describe('History panel icons', () => {
+  it("a step named after a tool shows the tool's icon, a command's step none", async () => {
+    const { toolIcon } = await import('../src/tools/registry')
+    const { Brush } = await import('../src/vendor/lucide/icons')
+    expect(toolIcon('brush')).toBe(Brush)
+    expect(toolIcon('selectRect')).toBeDefined()
+    expect(toolIcon('mergeDown')).toBeUndefined()
+    expect(toolIcon('toString')).toBeUndefined()
   })
 })

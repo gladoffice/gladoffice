@@ -16,6 +16,8 @@ export interface Step {
   label: Key
   /** shown before the name, as "AI: Levels" (a step the AI made, `PictureDoc.group`) */
   prefix?: string
+  /** the selection before and after the step (`PictureDoc.record` adds it; undo and redo restore it) */
+  selection?: readonly [before: Uint8Array | null, after: Uint8Array | null]
 }
 
 export class History {

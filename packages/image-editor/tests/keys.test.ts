@@ -19,6 +19,8 @@ const value = (el: Element | null) => Number((el as HTMLInputElement).value)
 describe('keys', () => {
   it('brackets change the brush size and number keys the opacity', async () => {
     const { doc, $ } = mountEditor()
+    // the slider fields load right after the first paint (Budgets)
+    await waitFor(() => expect($('[data-pe-opacity]')).not.toBeNull())
     expect(value($('[data-pe-size]'))).toBe(16)
     await press(']')
     expect(value($('[data-pe-size]'))).toBe(21)
@@ -73,8 +75,8 @@ describe('keys', () => {
     await press('ArrowUp')
     expect(doc.selection![14 * 40 + 0]).toBe(0)
     expect(doc.selection!.reduce((sum, v) => sum + v, 0)).toBe(0)
-    // the pixels stay where they were: an outline move is no undo step
-    expect(doc.history.steps.length).toBe(0)
+    // the pixels stay where they were: the run of outline moves is one step, Nudge outline
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['nudgeOutline'])
   })
 
   it('Ctrl+J makes a layer from the selection and Ctrl+E merges it down', async () => {
@@ -126,6 +128,7 @@ describe('keys', () => {
     back.unmount()
     // in view: a text field keeps its keys
     const { doc, $ } = mountEditor()
+    await waitFor(() => expect($('[data-pe-size]')).not.toBeNull())
     const size = $('[data-pe-size]')!
     size.focus()
     await press('e', {}, size)

@@ -142,6 +142,7 @@ describe('command search', () => {
       'svg.tool.rect',
       'svg.tool.select',
       'svg.tool.text',
+      'svg.tool.zoom',
       'svg.view.animateMode',
       'svg.view.designMode',
       'svg.view.showBones',

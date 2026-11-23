@@ -10,14 +10,20 @@ import { commitText, editText, textAt, type TextSpec } from '../src/text/commit'
 import type { ToolContext } from '../src/tools/context'
 import { mountEditor, press, solid, stubBrowser } from './harness'
 
-/** a 2D context that draws each text as a filled box, one size-wide cell a character, so pixels show where it is */
+/**
+ * a 2D context that draws each text as a filled box, one size-wide cell a character, so pixels
+ * show where it is; its font's ascent fills the line (1.25 em: ascent 1 em, descent 0.25 em),
+ * so a line's box starts at the line's top
+ */
 function boxes(canvas: HTMLCanvasElement) {
   const data = new Uint8ClampedArray(canvas.width * canvas.height * 4)
   const state: Record<string, unknown> = { font: '10px sans-serif' }
   const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10)
   const api = {
     canvas,
-    fillText(text: string, x: number, y: number) {
+    measureText: (text: string) => ({ width: [...text].length * size(), fontBoundingBoxAscent: size(), fontBoundingBoxDescent: size() * 0.25 }),
+    fillText(text: string, x: number, baseline: number) {
+      const y = state.textBaseline === 'alphabetic' ? baseline - size() : baseline
       for (let yy = Math.round(y); yy < Math.round(y + size()); yy++)
         for (let xx = Math.round(x); xx < Math.round(x + [...text].length * size()); xx++)
           if (xx >= 0 && yy >= 0 && xx < canvas.width && yy < canvas.height) data.set([255, 0, 0, 255], (yy * canvas.width + xx) * 4)

@@ -244,7 +244,7 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   await page.keyboard.press('Control+Minus')
   await expect(percent).not.toHaveText('100%')
   expect(await page.evaluate(() => window.devicePixelRatio)).toBe(dpr)
-  // the status bar: Keyboard shortcuts right before the zoom group, and the two fits
+  // the status bar: Keyboard shortcuts, the view tools (Hand, Zoom), the zoom group and the two fits
   const status = root.locator('.pe-status')
   const names = await status
     .locator('button, [role="slider"]')
@@ -253,6 +253,8 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
     )
   expect(names).toEqual([
     'Keyboard shortcuts',
+    'Hand',
+    'Zoom tool',
     'Zoom out',
     'Zoom',
     'Zoom in',

@@ -157,6 +157,13 @@ export function keyHandlers(ed: EditorState) {
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
     if (isEditableTarget(e.target)) return
+    // the status bar's zoom menu keeps its keys, and ArrowDown on a flyout's arrow or on Zoom
+    // opens its menu (Tool rail; editors.md, View tools)
+    if (
+      target?.closest('[data-view-zoom-menu]') ||
+      (e.key === 'ArrowDown' && target?.closest('[data-pe-more], [data-view-tool="zoom"]'))
+    )
+      return
     const used = () => {
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -201,6 +208,8 @@ export function keyHandlers(ed: EditorState) {
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
+    // the paste event after Ctrl/⌘+Shift+V is Paste in place (Cut, copy and paste)
+    if (row?.id === 'paste' || row?.id === 'pasteInPlace') ed.pasteInPlace = row.id === 'pasteInPlace'
     if (!row || row.passive || !act(ed, actions, row, e)) return
     used()
   }

@@ -6,6 +6,8 @@ import type { EditorState } from './state.svelte'
 const textCommit = () => import('../text/commit')
 function startText(ed: EditorState, px: number, py: number) {
   ed.text = { x: px, y: py, value: '' }
+  // what the box's blur and the options bar ask while it is open (./text-box.ts)
+  void import('./text-box')
   // the commit's module is ready by the time the text is committed
   void textCommit()
   requestAnimationFrame(() => ed.textArea?.focus())
@@ -55,3 +57,4 @@ export async function commitText(ed: EditorState) {
   if (layer) await commit.editText(ed.ctx, layer, spec)
   else await commit.commitText(ed.ctx, spec)
 }
+

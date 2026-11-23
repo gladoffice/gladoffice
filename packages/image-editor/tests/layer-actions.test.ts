@@ -52,11 +52,18 @@ describe('the Layers column', () => {
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Top', 'Blue'])
   })
 
-  it("the opacity slider sets the active layer's opacity in one undo step", async () => {
+  it("the opacity field sets the active layer's opacity in one undo step", async () => {
     const doc = twoLayers()
     const { root } = mountEditor({ doc })
-    const slider = root.querySelector<HTMLInputElement>('.pe-layer-opacity input[type="range"]')!
-    await fireEvent.change(slider, { target: { value: '40' } })
+    // the slider field loads right after the first paint (Budgets)
+    const field = await waitFor(() => {
+      const found = root.querySelector<HTMLInputElement>('[data-pe-opacity-field]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    await fireEvent.input(field, { target: { value: '40' } })
+    expect(doc.layers[1]!.opacity).toBe(1)
+    await fireEvent.change(field)
     expect(doc.layers[1]!.opacity).toBe(0.4)
     // half-covered red over white
     expect(at(doc.flatten(), 12, 8)).toEqual([255, 153, 153, 255])

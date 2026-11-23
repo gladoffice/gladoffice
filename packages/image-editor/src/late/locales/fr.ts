@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA.',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  fontOnDevice: 'Sur cet appareil',
+  fontGladOffice: 'Polices GladOffice',
+  fontInDocument: 'Dans ce document',
+  fontShowAll: 'Afficher toutes les polices de cet appareil',
+  fontUnavailable: 'Non disponible sur cet appareil',
+  fontSearch: 'Rechercher parmi {count} polices…',
+  fontNoMatch: 'Aucune police correspondante',
 } satisfies Record<keyof typeof en, string>

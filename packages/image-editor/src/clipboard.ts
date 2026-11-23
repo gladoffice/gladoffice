@@ -2,8 +2,23 @@
 // Cut, copy and paste (docs/spec/image-editor.md): the picture on the clipboard, from a
 // paste event or the async Clipboard API, and where it lands on the canvas; the selected
 // pixels as a PNG on the clipboard.
-import { blank, fitInto, type Pixels } from './pixels'
+import { blank, type Pixels } from './pixels'
 import { bounds } from './selection'
+
+/**
+ * Where the editor's last Copy or Cut came from (docs/spec/image-editor.md, Where it lands):
+ * its picture (held weakly, so a closed picture goes) and its box. A pasted picture of the
+ * box's size is taken for it.
+ */
+let copied: { doc: WeakRef<object>; box: [number, number, number, number] } | null = null
+
+/** the place of the last Copy or Cut (Paste reads it, src/paste.ts) */
+export const lastCopy = () => copied
+
+/** notes the place of a copy from `doc`'s box [x0, y0, x1, y1) */
+export function noteCopy(doc: object, box: readonly number[]): void {
+  copied = { doc: new WeakRef(doc), box: [box[0]!, box[1]!, box[2]!, box[3]!] }
+}
 
 /** the picture in a paste event's data, if it holds one */
 export function pictureIn(data: DataTransfer | null): File | null {
@@ -28,25 +43,6 @@ export async function readClipboardPicture(): Promise<Blob | 'none' | 'refused'>
     if (type) return item.getType(type)
   }
   return 'none'
-}
-
-/**
- * A layer of width × height with `src` centred in `box` [x0, y0, x1, y1) (the canvas when
- * null): its own size, scaled down only to fit the canvas; what falls outside is cut off.
- */
-export function placeAt(src: Pixels, width: number, height: number, box: readonly number[] | null): Pixels {
-  const k = Math.min(1, width / src.width, height / src.height)
-  const p = k < 1 ? fitInto(src, Math.max(1, Math.round(src.width * k)), Math.max(1, Math.round(src.height * k))) : src
-  const [x0, y0, x1, y1] = box ?? [0, 0, width, height]
-  const ox = Math.floor((x0! + x1! - p.width) / 2)
-  const oy = Math.floor((y0! + y1! - p.height) / 2)
-  const out = blank(width, height)
-  const from = Math.max(0, -ox)
-  const to = Math.min(p.width, width - ox)
-  if (to <= from) return out
-  for (let y = Math.max(0, -oy); y < Math.min(p.height, height - oy); y++)
-    out.data.set(p.data.subarray((y * p.width + from) * 4, (y * p.width + to) * 4), ((y + oy) * width + ox + from) * 4)
-  return out
 }
 
 /** the pixels of `p` under `mask` (the whole of `p` without one), cropped to its bounds, its edge as alpha; null when nothing is selected */

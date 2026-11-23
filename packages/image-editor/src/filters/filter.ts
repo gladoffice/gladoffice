@@ -25,6 +25,8 @@ export async function loadFilter(name: string): Promise<FilterDef> {
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
 function hasPixels(ctx: ToolContext): boolean {
+  // a locked layer refuses, and says so (Layer model › Lock)
+  if (ctx.doc.lockedLayer()) return false
   if (ctx.doc.layer.pixels.width) return true
   ctx.notice(ctx.t('noPixels'))
   return false

@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'Borra un objeto o una mancha con un modelo de IA.',
   searchCommands: 'Buscar comandos',
   regions: 'Cambiar el foco entre la barra superior y el editor',
+  fontOnDevice: 'En este dispositivo',
+  fontGladOffice: 'Fuentes de GladOffice',
+  fontInDocument: 'En este documento',
+  fontShowAll: 'Mostrar todas las fuentes de este dispositivo',
+  fontUnavailable: 'No disponible en este dispositivo',
+  fontSearch: 'Buscar entre {count} fuentes…',
+  fontNoMatch: 'Ninguna fuente coincide',
 } satisfies Record<keyof typeof en, string>

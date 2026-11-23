@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
-import type { RailGroup } from '../tools/registry'
+import type { RailGroup, ToolId } from '../tools/registry'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 
@@ -33,25 +33,32 @@ export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
   return true
 }
 
-export function pressStart(ed: EditorState, e: PointerEvent, group: RailGroup) {
-  if (e.button !== 0 || group.tools.length < 2) return
+/**
+ * A press on a rail group's button (docs/spec/image-editor.md, Tool rail): the shared press
+ * logic; on the current group the flyout opens at once, else a short press chooses the
+ * shown tool and a long one opens the flyout; the release chooses what is under it.
+ */
+/**
+ * The long press (`@gladoffice/ui/press-menu`), fetched right after the editor's first open
+ * (docs/spec/image-editor.md, Budgets); a press before it arrives is a plain click.
+ */
+let press: typeof import('@gladoffice/ui/press-menu') | undefined
+void import('@gladoffice/ui/press-menu').then((module) => (press = module))
+
+export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
+  if (e.button !== 0 || !press) return
+  if (group.tools.length < 2) return
   const button = e.currentTarget as HTMLElement
-  const current = { fired: false, timer: setTimeout(() => {
-    current.fired = true
-    openFlyout(ed, group, button)
-  }, 400) }
-  ed.press = current
-}
-export function pressEnd(ed: EditorState) {
-  if (ed.press && !ed.press.fired) {
-    clearTimeout(ed.press.timer)
-    ed.press = null
-  }
-}
-export function groupClick(ed: EditorState, group: RailGroup) {
-  const longPress = ed.press?.fired
-  ed.press = null
-  if (!longPress) void choose(ed, ed.shownTool(group).id)
+  press.startPress(e, {
+    current: ed.activeGroup === group.group.id,
+    open: () => openFlyout(ed, group, button),
+    chooseTrigger: () => void choose(ed, ed.shownTool(group).id),
+    chooseItem: (item) => {
+      closePopups(ed)
+      void choose(ed, (item as HTMLElement).dataset.peFlyoutTool as ToolId)
+    },
+    itemOf: (element) => element.closest(`[data-pe-flyout="${group.group.id}"] [data-pe-flyout-tool]`),
+  })
 }
 
 function openMenu(ed: EditorState, id: 'adjustment', button: HTMLElement) {

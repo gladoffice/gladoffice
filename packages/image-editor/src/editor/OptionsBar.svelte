@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
+  import SliderField from './SliderFieldLazy.svelte'
   import BrushSize from '../tools/BrushSize.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'
@@ -20,43 +21,28 @@
   })
 </script>
 
-<div class="pe-options" role="toolbar" aria-label={ed.t(ed.activeDef.name)} data-pe-options>
+<!-- a text box stays open while its options change (Tools › Text) -->
+<div
+  class="pe-options"
+  role="toolbar"
+  tabindex="-1"
+  aria-label={ed.t(ed.activeDef.name)}
+  data-pe-options
+  onfocusout={(e) => ed.text && void import('./text-box').then((box) => box.optionsFocusOut(ed, e))}
+  onchange={() => ed.text && void import('./text-box').then((box) => box.optionsChanged(ed))}
+>
   {#if ed.handler?.options}
     {@const Options = ed.handler.options}
     <Options ctx={ed.ctx} handler={ed.handler} />
   {:else if brushes(ed.tool)}
     <BrushSize brush={ed.brush} label={ed.t('size')} />
     {#if ed.tool !== 'smudge'}
-      <label
-        >{ed.t('opacity')}
-        <input type="range" min="1" max="100" bind:value={ed.brush.opacity} data-pe-opacity /><span
-          class="pe-num">{ed.brush.opacity}</span
-        ></label
-      >
-      <label
-        >{ed.t('hardness')}
-        <input
-          type="range"
-          min="0"
-          max="100"
-          bind:value={ed.brush.hardness}
-          data-pe-hardness
-        /><span class="pe-num">{ed.brush.hardness}</span></label
-      >
+      <SliderField label={ed.t('opacity')} min={1} max={100} bind:value={ed.brush.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />
+      <SliderField label={ed.t('hardness')} min={0} max={100} bind:value={ed.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
     {/if}
-    <label
-      >{ed.t('smoothing')}
-      <input type="range" min="0" max="90" bind:value={ed.brush.smoothing} /><span class="pe-num"
-        >{ed.brush.smoothing}</span
-      ></label
-    >
+    <SliderField label={ed.t('smoothing')} min={0} max={90} bind:value={ed.brush.smoothing} fieldClass="pe-number" fieldAttrs={{ 'data-pe-smoothing': '' }} />
     {#if ed.tool === 'smudge'}
-      <label
-        >{ed.t('strength')}
-        <input type="range" min="1" max="100" bind:value={ed.brush.strength} /><span class="pe-num"
-          >{ed.brush.strength}</span
-        ></label
-      >
+      <SliderField label={ed.t('strength')} min={1} max={100} bind:value={ed.brush.strength} fieldClass="pe-number" fieldAttrs={{ 'data-pe-strength': '' }} />
     {/if}
   {:else if ToolOptions}
     <ToolOptions {ed} />

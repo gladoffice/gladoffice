@@ -28,4 +28,11 @@ export default {
   aiFillHintInApp: 'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ।',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  fontOnDevice: 'इस डिवाइस पर',
+  fontGladOffice: 'GladOffice फ़ॉन्ट',
+  fontInDocument: 'इस दस्तावेज़ में',
+  fontShowAll: 'इस डिवाइस के सभी फ़ॉन्ट दिखाएँ',
+  fontUnavailable: 'इस डिवाइस पर उपलब्ध नहीं',
+  fontSearch: '{count} फ़ॉन्ट में खोजें…',
+  fontNoMatch: 'कोई फ़ॉन्ट मेल नहीं खाता',
 } satisfies Record<keyof typeof en, string>

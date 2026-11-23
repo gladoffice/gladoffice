@@ -3,7 +3,8 @@
   import type { ToolName } from '../../store/editor.svelte'
   import type { IconName } from '../Icon.svelte'
 
-  /** the drawing tools, top first; the command search reads them too (src/command-search.ts) */
+  /** the drawing tools, top first; Hand and Zoom are in the zoom bar (CanvasStage.svelte;
+   *  docs/spec/svg-editor.md, Zoom); the command search reads them too (src/command-search.ts) */
   export const tools = [
     {
       name: 'select',
@@ -34,7 +35,6 @@
     { name: 'pen', labelKey: 'tool.pen', icon: 'pen', shortcutKey: 'shortcuts.keys.pen' },
     { name: 'text', labelKey: 'tool.text', icon: 'text', shortcutKey: 'shortcuts.keys.text' },
     { name: 'bone', labelKey: 'bones.tool', icon: 'bone', shortcutKey: 'bones.toolKey' },
-    { name: 'hand', labelKey: 'tool.pan', icon: 'hand', shortcutKey: 'shortcuts.keys.hand' },
   ] satisfies Array<{ name: ToolName; labelKey: string; icon: IconName; shortcutKey: string }>
 </script>
 
@@ -51,8 +51,8 @@
 </script>
 
 <aside class="toolbar" aria-label={t('toolbar.label')} {@attach menuBarStyles}>
-  {#each tools as tool, index (tool.name)}
-    <div class={index === tools.length - 1 ? 'tool-separator-wrap' : undefined}>
+  {#each tools as tool (tool.name)}
+    <div>
       <button
         class={['tool-button gladoffice-tool-button', active === tool.name && 'is-active']}
         type="button"

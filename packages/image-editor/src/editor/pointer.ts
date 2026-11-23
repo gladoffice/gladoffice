@@ -8,11 +8,13 @@ import { edgeHandles, insideQuad, moveEdge, scale, type Point, type Quad } from 
 import { handleReach, pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
 import { draw, marqueeQuad, recomposite } from './canvas'
+import { refusesLocked } from './lock'
 import { closePopups } from './popups'
-import { deselect, insideSelection, select } from './select'
+import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { cancelTransform, commitTransform, renderTransform, startTransform } from './transform'
+import { selectLayer } from './commands'
+import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
@@ -86,7 +88,7 @@ export function refreshCursor(ed: EditorState) {
     pan || held === 'hand' || (!held && tool === 'hand')
       ? 'grab'
       : held === 'zoom' || tool === 'zoomTool'
-        ? altDown
+        ? altDown !== (!held && ed.zoomOut)
           ? 'zoom-out'
           : 'zoom-in'
         : busy
@@ -121,6 +123,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     // not an active pointer (a synthetic event)
   }
   closePopups(ed)
+  if (e.button === 0) ed.pressing = true
   const [sx, sy] = local(ed, e)
   // touch: a second finger pinches and pans (docs/spec/image-editor.md, Zoom and pan)
   if (e.pointerType === 'touch') {
@@ -148,9 +151,19 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   if (e.button !== 0) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
-    ed.view = zoomAbout(ed.view, step(ed.view.zoom, e.altKey ? -1 : 1), sx, sy)
+    // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
+    const out = e.altKey !== (using === 'zoomTool' && ed.zoomOut)
+    ed.view = zoomAbout(ed.view, step(ed.view.zoom, out ? -1 : 1), sx, sy)
     return
   }
+  // Move without a selection: the layer under the pointer becomes the active one and the
+  // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
+  // a locked layer picked so is refused below
+  if (ed.tool === 'move' && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
+    const hit = layerAt(doc, px, py)
+    if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
+  }
+  if (refusesLocked(ed, e.altKey)) return
   if (ed.handler) {
     ed.pointerTool = ed.handler
     ed.handler.down(pointerOf(ed, e, clicks))
@@ -174,7 +187,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       strength: brush.strength / 100,
       mask: doc.selection,
     })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100) }
+    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)
@@ -303,6 +316,15 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
 }
 
 export async function onPointerUp(ed: EditorState, e: PointerEvent) {
+  try {
+    await release(ed, e)
+  } finally {
+    // a selection the press made (Quick selection, a closed outline) is one step
+    endPress(ed)
+  }
+}
+
+async function release(ed: EditorState, e: PointerEvent) {
   const { doc } = ed
   if (ed.touches.delete(e.pointerId) && ed.pinching) {
     ed.pinching = ed.touches.size ? 'ending' : null
