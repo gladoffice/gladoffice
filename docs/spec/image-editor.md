@@ -287,7 +287,10 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
   layer's opacity and mask; a text, a shape, a path or painted pixels alike) the active
-  layer, and the same drag moves it at once, without a release in between. A press where no
+  layer, and the same drag moves it at once, without a release in between. A shape layer is
+  picked by its drawn fill and stroke (its pixels); a **text layer by its lettering's box**
+  (its text source's box, moved with its content, as the Text tool finds it), so a press
+  between the letters or inside an O picks the text (owner, 2026-11-23). A press where no
   layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
   layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
   pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
@@ -295,7 +298,8 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
 layer's pixels makes it active and the drag moves it`, `the topmost layer with a visible
 pixel wins`, `a press on transparent pixels keeps the active layer`, `Ctrl/⌘ moves the
-active layer`, `with a selection the active layer's pixels move`; E2E
+active layer`, `with a selection the active layer's pixels move`, `auto-select picks a text
+layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
@@ -552,7 +556,8 @@ the status bar's zoom group, not on the rail (above).
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
-  Remove background, Recognize text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  Remove background, Recognize text), **Layer** (Rasterize layer; Layer model › Shape layers)
+  and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
@@ -564,7 +569,8 @@ the status bar's zoom group, not on the rail (above).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
   Select (the selection rows | the fills and Select subject | Feather), Image (see below),
-  Filter (each pack's filters).
+  Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
+  it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
@@ -679,11 +685,16 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   layer (or the selection); a line shows the drag; Shift keeps it to multiples of 45°.
   Options: **Type** (Linear, Radial, Angle, Diamond), **Colours** (Foreground to background,
   Foreground to transparent), Reverse, Opacity.
-- **Shapes:** a drag draws the shape in the dragged box as pixels on the active layer,
-  antialiased, in the foreground colour; Shift keeps the box square (a line or arrow: to
-  multiples of 45°). Options: **Fill** or **Outline** with a width (1–100 px); Rounded
-  rectangle: Radius; Polygon: Sides (3–12); Star: Points (3–12), its inner corners at half
-  the radius; Line and Arrow: Width, the arrow with a head at the end three widths long.
+- **Shapes** (shape layers since 2026-11-23; Layer model › Shape layers): each drag makes a
+  new **shape layer** above the active one with the shape in the dragged box, antialiased;
+  Shift keeps the box square (a line or arrow: to multiples of 45°). The selection is not
+  used (as in Photoshop). Options: **Fill** (a checkbox and its colour, on, the foreground
+  colour until a colour is picked here), **Stroke** (a checkbox and its colour, off; there
+  is no dash) with **Width** (1–100 px); Rounded rectangle: Radius; Polygon: Sides (3–12);
+  Star: Points (3–12), its inner corners at half the radius; Line and Arrow: Fill (the
+  line's colour) and Width (the line's width, no Stroke), the arrow with a head at the end
+  three widths long. The shape tools are no longer exceptions of the paint tools' rules
+  above: they keep to no selection and change no layer's pixels.
 - **Blur** and **Sharpen:** Size, Hardness, Strength (1–100 %). Each dab blurs the pixels
   under it (a 3 × 3 mean, mixed in by strength and the dab's falloff) or sharpens them
   (the difference from that mean added back, clamped).
@@ -1110,8 +1121,9 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   row shows the closed lock at all times, an unlocked row shows the open lock only on hover
   or focus (always on a touch screen). Locking and unlocking is one undo step (Layer lock,
   through `setLayer`, like visibility). A locked layer, its mask and every layer of a locked
-  group refuse every pixel and position edit: the paint, retouch, fill, shape and Move tools
-  on the canvas, Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
+  group refuse every pixel and position edit: the paint, retouch, fill and Move tools
+  on the canvas (not the shape tools: each drag makes a new shape layer, so a locked active
+  layer does not stop it; Shape layers below), Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
   Apply mask, Merge down into or out of it, its opacity and blend mode, and Delete layer.
   Each refusal changes nothing, records no step and says "The layer is locked." in the
   notice line. Selecting, hiding, renaming and moving it in the stack still work, as does
@@ -1125,6 +1137,110 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
   unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
   on the canvas`, `PSD keeps the layer lock`.
+
+### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
+
+A shape layer is a pixel layer whose pixels are always drawn from a vector source, as a text
+layer's are from its text: compositing, blend modes, opacity, masks, lock, layer styles,
+thumbnails, the history's tiles, export and the AI see its pixels unchanged.
+
+- **Model** (`src/shape/model.ts`, pure, loaded with the shape tools): `Layer.shape` holds the
+  geometry in picture pixels (a rectangle, a rounded rectangle with its corner radius or an
+  ellipse by its box; a polygon by its box and sides, a star by its box and points; a line
+  or an arrow by its two ends and its width; or a general `path`: subpaths of Bézier anchors,
+  the Pen's `Anchor`, each open or closed), its `fill` (`#rrggbb` or none) and its `stroke`
+  (`{color, width}` or none; no dash). It is drawn onto a picture-sized buffer by the lasso's
+  polygon rasteriser (`lassoMask`, non-zero, antialiased; the subpaths of a path are filled
+  together as a union, so a hole in a compound path from another program fills): the fill
+  inside, then the stroke over it, the stroke of a closed shape lying inside its edge (as the
+  former Outline did) and the stroke of an open path centred on it. Line and arrow are their
+  outline filled. The source is plain data (structured-clone safe) and never changed in
+  place: every change sets a new one, so steps and duplicates share them safely.
+- **Tools** (Paint tools › Shapes): each drag of a shape tool makes its own new shape layer
+  above the active one, named after the shape and a number (Rectangle 1, Rectangle 2…; the
+  late string `shapeLayerName`), as one undo step named after the shape, and makes it
+  active. The selection is not used and a locked active layer does not stop it (Lock).
+  The Pen's options get **Make shape** (`data-pe-pen-shape`, one step "Make shape"): the
+  work path becomes a new shape layer named Shape 1…, a closed path filled with the
+  foreground colour, an open path stroked (centred) with the brush's size in the foreground
+  colour and no fill; the work path is then done. The Pen does not edit a shape layer's
+  points (Ctrl/⌘-drag keeps to the work path): a shape layer's geometry changes by Move and
+  free transform, which suffice for Alpha (decided by cost, 2026-11-23).
+- **The options bar edits the active shape layer:** with a shape tool chosen and a shape
+  layer active (its pixels the target), Fill, Stroke, their colours, Width, Radius, Sides and
+  Points show that layer's values (from the moment it becomes active) and a change redraws
+  it, one undo step "Edit shape" for each change, a run of changes less than a second
+  apart (a held spin button, colours dragged in the picker) joining one step, as nudges
+  do. The tool takes the values for its next shapes too. Which fields show follows the
+  layer's kind (Radius for a rounded rectangle, Sides for a polygon, Points for a star,
+  Width without Stroke for a line); for a path none of these three. A locked layer refuses.
+- **Move and transform keep the geometry:** the Move tool on a shape layer without a
+  selection (a drag or arrow-key nudges) moves the pixels as before while dragging and on
+  release redraws the layer from its moved geometry, crisp, in the same one undo step
+  (Move), which brings back the old geometry and pixels. A free transform (Ctrl/⌘+T, the
+  Transform button, the flips, the rotations, Rotate by angle) on a shape layer without a
+  selection maps the geometry through the frame's quad on Apply and redraws it: a pure
+  scale and move of a rectangle, rounded rectangle or ellipse keeps its kind (a rounded
+  rectangle its radius), as does an unflipped one of a polygon or star and a uniform one of a
+  line or arrow (its width scaled); anything else turns the shape into a `path` whose anchors
+  and handles are mapped (through the homography). The stroke's width stays. With a
+  selection, Move and the transform move the selected pixels and the layer is rasterized in
+  that step (as any edit without a question below).
+- **Rasterizing:** a press of a tool that changes pixels (the tools of the Lock check:
+  brush, eraser, smudge, the brush-like tools, bucket, gradient, the healing tools, patch,
+  content-aware fill, and Move with a selection) on a shape layer asks first, in the
+  editor's centred question (`Question.svelte`, the Edit image modal's Discard question
+  generalised): "This shape layer must be rasterized before proceeding. Its shape will no
+  longer be editable." with **Cancel** and **Rasterize** (the primary, focused; Enter
+  rasterizes, Escape cancels). Rasterize is one undo step "Rasterize layer" (undo brings the
+  shape back); the press itself paints nothing (as in Photoshop), the next press paints. Every
+  other pixel edit of a shape layer without a press (filters, adjustments, warps, Delete,
+  Fill, Cut, Apply mask, Merge down into it, the Pen's Fill path and Stroke path, the AI's
+  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape when
+  the edit's step is made and the step brings it back on undo (one place, as the lock).
+  Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
+  the shape layers in that step too. Painting the layer's mask is not a pixel edit of the
+  shape.
+- **Layer › Rasterize layer** (`data-command="image.layer.rasterize"`, the menu bar's
+  Layer menu, after Image): enabled when the active layer is a shape or a text layer; it
+  drops the shape (or the text's source) and keeps the pixels, one undo step "Rasterize
+  layer". A rasterized text layer is no longer reopened by the Text tool.
+- **Layers panel:** a document with a shape layer uses the layer model's panel (as one
+  with a blend mode does); a shape layer's row has a small shape badge (lucide Shapes,
+  `data-pe-shape-badge`, title "Shape layer") after its name; the thumbnail is its pixels.
+  Blend mode, opacity, lock and Layer style work on it as on any pixel layer. A duplicate
+  of a shape layer is a shape layer.
+- **PSD:** a shape layer is written as a Photoshop vector shape layer: `vectorFill` (its
+  fill's solid colour, or the stroke's when it has no fill), `vectorStroke` (`fillEnabled`,
+  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` inside for a
+  shape whose subpaths are all closed, centre otherwise), `vectorMask` (its Bézier
+  subpaths in pixels, non-zero) and, for a rectangle, rounded rectangle and ellipse,
+  `vectorOrigination` (Photoshop's live shape: its type, box and corner radii), with its
+  drawn pixels as the layer's image so every reader shows it. Reading a PSD layer with a
+  vector mask and a solid vector fill or stroke (ours or Photoshop's) gives a shape layer:
+  a live rectangle, rounded rectangle (equal radii) or ellipse origination untransformed
+  gives that kind, anything else a `path` (a polygon, star, line or arrow comes back as a
+  path that draws the same); its pixels come from the file, or are drawn when the file has
+  none. Gradient or pattern fills, an inverted vector mask or one that starts with all
+  pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
+  opens, opens its shape layers as pixels. Other formats save the visible result.
+- **Budgets:** the model, the shape layer operations and the PSD mapping load with the
+  shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
+  the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
+  module once it is loaded, the press check beside the lock's and the Layer menu's button.
+
+Acceptance (`packages/image-editor/tests/shape-layers.test.ts`): `the shape model draws the
+fill inside and the stroke inside a closed edge, centred on an open path`, `a shape drag
+makes a new shape layer each time`, `changing the fill redraws the layer in one undo step`,
+`moving a shape layer moves its geometry`, `a free transform maps the geometry`, `a pixel
+tool asks to rasterize and Rasterize is one undo step`, `a filter on a shape layer
+rasterizes it in the same step`, `Layer › Rasterize layer turns a shape or text layer into
+pixels`, `Make shape turns the work path into a shape layer`, `a shape layer row has the
+shape badge and its blend mode and opacity work`, `export renders shape layers`;
+(`tests/shape-psd.test.ts`) `PSD keeps shape layers as vector shape layers`, `a vector
+layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`,
+Chromium): `two rectangles make two shape layers; one's fill changes, it moves and is
+rasterized`.
 
 ### Layer styles (audit P8)
 
@@ -1210,7 +1326,8 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
   path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point (Ctrl/⌘+Shift+Z puts it back); Escape
   ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
-  **Stroke path** (the brush's size and the foreground). One work path at a time; it is
+  **Stroke path** (the brush's size and the foreground), **Make shape** (a new shape layer
+  from the path; Layer model › Shape layers). One work path at a time; it is
   not saved with the file.
 
 ### Warps
@@ -1689,6 +1806,10 @@ with a permissive licence); load everything on use.
   (a PSD that brings them, or the first use of the blend select, Add mask, Ctrl/⌘+G or New
   adjustment layer); from then on that one function composites for the canvas, Apply,
   export and the thumbnails.
+- **Shape layers load on use** (2026-11-23): the shape model, its layer operations, the
+  rasterize question and the PSD mapping (`src/shape/`, `src/formats/psd-shape.ts`) load with
+  the shape tools, the Pen's Make shape, Layer › Rasterize layer, or a document that has a
+  shape layer; the first open keeps only the hooks (Layer model › Shape layers, Budgets).
 - **The animation loads on use** (2026-11-18): the frame strip, playback, onion skin and the
   APNG and WebP frame readers and writers (`src/animation/`, and
   `@gladoffice/platform/animated-image`) load only when the picture is an animation (an
