@@ -17,6 +17,34 @@ describe('picker edges', () => {
     expect(() => packBrowse(bad)).toThrow(/temperament/)
   })
 
+  it('the browse file keeps the picture names of a style on another picture site', () => {
+    const moved = structuredClone(data)
+    const [plain, other, none] = moved.styles.filter((s) => s.pictures.length === 2)
+    other!.pictures = [`img2-${other!.id}--still`, `img2-${other!.id}--scene`]
+    none!.pictures = []
+    const file = packBrowse(moved)
+    const row = (id: string) => file.styles.find((s) => s[0] === id)!
+    // the plain img0 names stay one digit; the others are listed
+    expect(row(plain!.id)).toHaveLength(9)
+    expect(row(other!.id)[9]).toBe(other!.pictures.join(','))
+    expect(row(none!.id)).toHaveLength(9)
+    expect(unpackBrowse(file)).toEqual(moved)
+  })
+
+  it("the picture duel shows each style's own still picture", () => {
+    const moved = structuredClone(data)
+    for (const s of moved.styles) s.pictures = s.pictures.map((name) => `img2-${name}`)
+    const q = browse(packBrowse(moved))
+    const s = q.startSession(5)
+    const stills = new Set(moved.styles.map((st) => st.pictures[0]))
+    while (!s.done()) {
+      const { a, b } = s.round()
+      expect(stills.has(a) && stills.has(b), `${a} ${b}`).toBe(true)
+      expect(a).toMatch(/^img2-.+--still$/)
+      s.choose('a')
+    }
+  })
+
   it('recommends from the kind when the use is unknown, and survives odd kinds and counts', () => {
     expect(p.recommend({ docKind: 'deck', use: 'no-such-use', n: 12 })).toEqual(
       p.recommend({ docKind: 'deck', n: 12 }),

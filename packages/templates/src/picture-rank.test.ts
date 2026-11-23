@@ -145,6 +145,20 @@ describe('choosing pictures for a template', () => {
     expect(names(rankPictures(plain, pool, options))[0]).not.toBe('woodcut--scene.webp')
   })
 
+  it("a full-bleed slot takes its style's scene from any picture site", () => {
+    const pool = [
+      entry('mountains.webp', { styles: ['woodcut'], subject: 'nature/mountains-water' }),
+      entry('img2-woodcut--scene.webp', { styles: ['woodcut'], subject: 'nature/countryside' }),
+      entry('img2-linocut--scene.webp', { styles: ['linocut'], subject: 'nature/countryside' }),
+    ]
+    const bleed = { ...slot, own: { ...own, subject: 'home/still-life' }, fullBleed: true }
+    // whatever the seed, never only by chance
+    for (let i = 0; i < 16; i++)
+      expect(names(rankPictures(bleed, pool, { ...options, seed: `t${i}` }))[0]).toBe(
+        'img2-woodcut--scene.webp',
+      )
+  })
+
   it('slots without a library picture keep their own', () => {
     const pool = [
       entry('w1.webp', { styles: ['woodcut'] }),

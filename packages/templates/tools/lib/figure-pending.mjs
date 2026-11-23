@@ -4,13 +4,8 @@
 // report their hits but neither refuse nor change them until the fixed versions are imported.
 // Remove an id when its re-cast lands and the checks pass on it.
 export const FIGURE_PENDING = new Set([
-  'mobile-video-why-a-straw-looks-bent-g35207',
-  'video-how-your-immune-system-fights-a-cold-g35367',
-  'video-childrens-ward-appeal-year-g35253',
-  'story-match-day-saturday-3pm-g35327',
+  'video-how-your-immune-system-fights-a-cold-g35367', // back at Dot for a second fix round
+  'story-match-day-saturday-3pm-g35327', // back at Dot for a second fix round
+  // imported; figure-check --write cannot reorder figure s5c0 (28 px left out of order)
   'video-sam-turns-50-g35304',
-  'video-food-bank-year-48000-meals-g35269',
-  'video-its-ok-to-talk-g35251',
-  'video-welcome-to-day-one-g35352',
-  'video-year-end-thank-you-g35357',
 ])

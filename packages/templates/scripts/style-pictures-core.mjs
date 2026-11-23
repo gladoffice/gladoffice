@@ -8,6 +8,7 @@
 import { closeSync, existsSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, imageSize, loadAssets } from './assets-core.mjs'
+import { stylePictureFile } from '@gladoffice/stylepick/picker/pictures'
 import { PICTURE_FLAGS, STYLE_PICTURE_NAME_RE, STYLE_PICTURE_SUBJECTS } from './picture-library.mjs'
 
 export const STYLE_PICTURE_ORIGIN = 'stylepick'
@@ -43,7 +44,7 @@ export function checkStylePicture(name, assets, styles) {
   const errors = checkAsset(name, assets)
   const at = (message) => errors.push(`style picture "${name}": ${message}`)
   const match = STYLE_PICTURE_NAME_RE.exec(name)
-  if (!match) at('name must be <style>--<still|scene|person>.webp')
+  if (!match) at('name must be [img<N>-]<style>--<still|scene|person>.webp')
   const file = join(assets.root, 'img', name)
   if (existsSync(file) && !webpSize(file)) at('not a WebP file')
   if (match) {
@@ -109,7 +110,7 @@ export function stimuliNotImported(rows, manifest) {
   const errors = []
   for (const row of rows) {
     if (row.status !== 'accepted') continue
-    const record = manifest[`${row.id}.webp`]
+    const record = manifest[stylePictureFile(row)]
     if (!record || record.origin !== STYLE_PICTURE_ORIGIN)
       errors.push(
         `stimulus "${row.id}" has no picture record: run tools/images/import-style-pictures.mjs`,

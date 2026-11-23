@@ -18,20 +18,30 @@ function digit(id: string, v: number): number {
   return v + 2
 }
 
+/** A style's pictures as one digit when they are the plain img0 ones it stands for. */
+const plainPictures = (id: string, n: 0 | 1 | 2) =>
+  n === 2 ? [] : [`${id}--still`, `${id}--scene`, ...(n ? [`${id}--person`] : [])]
+
 export function packBrowse(d: BrowseData): BrowseFile {
   return {
     lang: d.lang,
-    styles: d.styles.map((s) => [
-      s.id,
-      s.name,
-      s.category,
-      s.facets.era.join(','),
-      s.facets.regions.join(','),
-      s.facets.uses.join(','),
-      s.facets.complexity,
-      AXES.map((a) => digit(s.id, s.facets.temperament[a])).join(''),
-      s.pictures.length === 0 ? 2 : s.pictures.includes(`${s.id}--person`) ? 1 : 0,
-    ]),
+    styles: d.styles.map((s) => {
+      const n = s.pictures.length === 0 ? 2 : s.pictures.some((p) => p.endsWith('--person')) ? 1 : 0
+      const plain = plainPictures(s.id, n).join(',') === s.pictures.join(',')
+      return [
+        s.id,
+        s.name,
+        s.category,
+        s.facets.era.join(','),
+        s.facets.regions.join(','),
+        s.facets.uses.join(','),
+        s.facets.complexity,
+        AXES.map((a) => digit(s.id, s.facets.temperament[a])).join(''),
+        n,
+        // pictures named otherwise (another picture site) are listed
+        ...(plain ? [] : [s.pictures.join(',')]),
+      ] as BrowseFile['styles'][number]
+    }),
     tree: d.tree,
     facets: d.facets,
     options: Object.fromEntries(
@@ -44,7 +54,7 @@ export function packBrowse(d: BrowseData): BrowseFile {
 export function unpackBrowse(f: BrowseFile): BrowseData {
   return {
     lang: f.lang,
-    styles: f.styles.map(([id, name, category, era, regions, uses, complexity, t, person]) => ({
+    styles: f.styles.map(([id, name, category, era, regions, uses, complexity, t, n, named]) => ({
       id,
       name,
       category,
@@ -58,8 +68,7 @@ export function unpackBrowse(f: BrowseFile): BrowseData {
           number
         >,
       },
-      pictures:
-        person === 2 ? [] : [`${id}--still`, `${id}--scene`, ...(person ? [`${id}--person`] : [])],
+      pictures: named === undefined ? plainPictures(id, n) : list(named),
     })),
     tree: f.tree,
     facets: f.facets,

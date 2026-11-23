@@ -94,7 +94,7 @@ export interface Style {
   }
   /** ids of the styles the picker calls similar, best first */
   similar: string[]
-  /** showcase pictures, `<id>--<theme>.webp` */
+  /** showcase pictures, `<id>--<theme>.webp`, `img<N>-<id>--<theme>.webp` on picture site N */
   pictures: { theme: 'still' | 'scene' | 'person'; name: string }[]
   /** ids of the templates that list the style */
   templates: string[]

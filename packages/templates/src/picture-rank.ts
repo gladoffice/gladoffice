@@ -2,7 +2,7 @@
 // Ranking library pictures for a picture slot in a chosen style (docs/spec/stylepick.md,
 // Picture library; docs/spec/editors.md, Library pictures). Pure, no DOM: the picture
 // library module runs it on the browser index, the tests on lists.
-import { pictureFitsSlot } from '../scripts/picture-library.mjs'
+import { pictureFitsSlot, STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { TextSide } from '../scripts/picture-measure.mjs'
 
 /** One picture of the browser index. */
@@ -95,7 +95,6 @@ interface SlotContext {
   subject?: string
   similarSubjects: ReadonlySet<string>
   similarAt: ReadonlyMap<string, number>
-  scene: string
 }
 
 function slotContext(slot: RankSlot, options: RankOptions): SlotContext {
@@ -106,8 +105,13 @@ function slotContext(slot: RankSlot, options: RankOptions): SlotContext {
     ...(subject ? { subject } : {}),
     similarSubjects: new Set(subject ? (options.similarSubjects?.(subject) ?? []) : []),
     similarAt: new Map((options.similar ?? []).map((id, i) => [id, i])),
-    scene: `${options.style}--scene.webp`,
   }
+}
+
+/** whether a picture is the scene of `style` (`[img<N>-]<style>--scene.webp`, on any picture site) */
+function isStyleScene(name: string, style: string): boolean {
+  const match = STYLE_PICTURE_NAME_RE.exec(name)
+  return match?.[1] === style && match[2] === 'scene'
 }
 
 /** the tier (1 best … 5) of a picture for a slot, 0 when it may not fill it */
@@ -166,7 +170,7 @@ function keyOf(
   }
   return [
     // a full-bleed slot takes the style's own scene first, then, within a tier, landscapes
-    slot.fullBleed && entry.name === c.scene ? 0 : 1,
+    slot.fullBleed && isStyleScene(entry.name, c.options.style) ? 0 : 1,
     tier,
     slot.fullBleed && entry.subject && LANDSCAPE_SUBJECTS.has(entry.subject) ? 0 : 1,
     misfits,

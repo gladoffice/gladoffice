@@ -9,6 +9,7 @@ import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 import { cmp } from '../../src/picker/browse'
 import { toTraditional } from './traditional'
+import { stylePicturesByStyle } from '../../src/picker/pictures.mjs'
 
 type Names = Record<string, string>
 interface Style {
@@ -58,17 +59,16 @@ const styleName = (s: Style, lang: string) => {
   return (lang === 'zh' ? s.name.zh : undefined) ?? altNames(lang)[s.id]?.[0] ?? s.name.en ?? s.id
 }
 
+/** each style's picture names (its files without `.webp`), still, scene, person */
 const pictures = () =>
   once('pictures', () => {
-    const out = new Map<string, string[]>()
-    for (const p of readJson<{ id: string; style: string; status: string }[]>(
-      'stimuli/manifest.json',
-    ))
-      if (p.status === 'accepted') out.set(p.style, [...(out.get(p.style) ?? []), p.id])
-    // still, scene, person, whatever order the manifest rows were imported in (pack.ts)
-    const rank = (id: string) => ['--still', '--scene', '--person'].findIndex((t) => id.endsWith(t))
-    for (const ids of out.values()) ids.sort((a, b) => rank(a) - rank(b))
-    return out
+    const rows = readJson<Parameters<typeof stylePicturesByStyle>[0]>('stimuli/manifest.json')
+    return new Map(
+      [...stylePicturesByStyle(rows)].map(([style, list]) => [
+        style,
+        list.map((p) => p.name.slice(0, -'.webp'.length)),
+      ]),
+    )
   })
 
 /** The UN M49 sub-regions the styles' countries fall in, named in the language (data/regions.json). */

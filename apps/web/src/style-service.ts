@@ -156,7 +156,7 @@ function lazyPreviews(): StylePreviewService {
 /**
  * The picker service for the Design panel and the gallery's Style filter: the picker adapter
  * and its data, loaded on first use. Pictures are the template library's
- * (`<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
+ * (`[img<N>-]<style>--still|scene|person.webp`, IMAGES.md, Style pictures).
  */
 export async function stylePickerService(): Promise<StylePickerService> {
   const { pictureUrl } = await import('@gladoffice/templates/pictures')
