@@ -80,14 +80,19 @@ it.each(['sfx', 'voice'] as const)(
 
 it('a file that is not audio is refused on the lane', async () => {
   const add = vi.fn()
-  const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add, onclose: vi.fn() })
+  const onclose = vi.fn()
+  const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add, onclose })
   flushSync()
   const input = menu.container.querySelector<HTMLInputElement>('[data-add-clip-file]')!
   const text = new File(['hello'], 'notes.txt', { type: 'text/plain' })
   Object.defineProperty(input, 'files', { value: [text], configurable: true })
   await fireEvent.change(input)
-  await vi.waitFor(() => expect(menu.queryByRole('alert')).not.toBeNull())
+  await vi.waitFor(() =>
+    expect(menu.getByRole('alert').textContent).toBe('This file is not audio that can be played.'),
+  )
   expect(add).not.toHaveBeenCalled()
+  expect(onclose).not.toHaveBeenCalled()
+  expect(input.value).toBe('')
   menu.unmount()
 })
 

@@ -82,6 +82,14 @@ async function chooseText(textId: string, id: string) {
 }
 const saved = vi.fn(async (_blob: Blob, _name: string) => true)
 
+function applyLink(url: string) {
+  const input = cmd<HTMLInputElement>('toolbar.link.Apply')!
+  input.value = url
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  document.querySelector<HTMLButtonElement>('button[data-command="toolbar.link.Apply"]')!.click()
+  flushSync()
+}
+
 describe('the element menu', () => {
   it('Cut copies the element to the clipboard and removes it; Paste brings it back', async () => {
     await openEditor([box('a'), box('b', 300)])
@@ -186,28 +194,52 @@ describe('the element menu', () => {
 
 describe('menu entries that open a toolbar popover', () => {
   it('Change shape opens the shape picker', async () => {
-    await openEditor([box('a')])
+    await openEditor([box('a'), box('b', 300)])
     await choose('a', 'context.Change shape')
-    expect(document.querySelector('[data-change-shape]')).not.toBeNull()
+    document.querySelector<HTMLButtonElement>('[data-change-shape] [data-shape="circle"]')!.click()
+    expect(find('a')).toMatchObject({ shapeId: 'circle', x: 100, y: 100 })
+    expect(find('b')).toMatchObject({ shapeId: 'rect' })
+    editor.undo()
+    expect(find('a')).toMatchObject({ shapeId: 'rect' })
   })
 
   it('Link opens the link popover of the element', async () => {
-    await openEditor([box('a')])
+    await openEditor([box('a'), box('b', 300)])
     await choose('a', 'context.Link')
-    expect(cmd('toolbar.link.Apply')).not.toBeNull()
+    applyLink('https://example.com/report')
+    expect(find('a').link).toEqual({ url: 'https://example.com/report' })
+    expect(find('b').link).toBeUndefined()
+    editor.undo()
+    expect(find('a').link).toBeUndefined()
   })
 
   it('Size and position… opens the Position popover', async () => {
-    await openEditor([box('a')])
+    await openEditor([box('a'), box('b', 300)])
     await choose('a', 'context.Size and position…')
-    expect(cmd('toolbar.context.W')).not.toBeNull()
+    const width = cmd<HTMLInputElement>('toolbar.context.W')!
+    expect(width.value).toBe('100')
+    width.value = '240'
+    width.dispatchEvent(new Event('input', { bubbles: true }))
+    width.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(find('a').width).toBe(240)
+    expect(find('b').width).toBe(100)
+    editor.undo()
+    expect(find('a').width).toBe(100)
   })
 
   it('Format… opens the Effects popover', async () => {
     await openEditor([box('a')])
     await choose('a', 'context.Format…')
-    // its sections' switches: Shadow, and for a text Outline and Highlight
-    expect(document.querySelectorAll('[role="switch"]').length).toBeGreaterThan(0)
+    const shadow = document.querySelector<HTMLButtonElement>(
+      '[role="switch"][aria-label="Shadow"]',
+    )!
+    expect(shadow.getAttribute('aria-checked')).toBe('false')
+    shadow.click()
+    flushSync()
+    expect(find('a')).toMatchObject({ shadow: { x: 0, color: '#00000059' } })
+    expect(shadow.getAttribute('aria-checked')).toBe('true')
+    editor.undo()
+    expect((find('a') as ShapeElement).shadow).toBeUndefined()
   })
 })
 
@@ -272,7 +304,12 @@ describe('the page menu', () => {
     editor.select(['a'])
     await choose(null, 'context.Layout…')
     expect(editor.selection).toEqual([])
-    expect(document.querySelector('[data-layout-grid]')).not.toBeNull()
+    const layout = builtinLayouts(1920, 1080)[1]!
+    document
+      .querySelector<HTMLButtonElement>(`[data-layout-grid] [data-layout="${layout.id}"]`)!
+      .click()
+    expect(editor.page.layout).toBe(layout.id)
+    expect(elements().some((element) => element.type === 'text')).toBe(true)
   })
 
   it('Reset slide puts moved placeholders back, one undo step', async () => {
@@ -297,10 +334,18 @@ describe('the page menu', () => {
 
   it('Format background… opens the background panel with nothing selected', async () => {
     await openEditor([box('a')])
+    editor.setPageBackground('#446688')
     editor.select(['a'])
     await choose(null, 'context.Format background…')
     expect(editor.selection).toEqual([])
-    expect(document.querySelector('[data-background-panel]')).not.toBeNull()
+    const reset = [
+      ...document.querySelectorAll<HTMLButtonElement>('[data-background-panel] button'),
+    ].find((button) => button.textContent?.trim() === 'Reset background')!
+    reset.click()
+    expect(editor.page.background).toBe('#ffffff')
+    expect(elements().map(({ id }) => id)).toEqual(['a'])
+    editor.undo()
+    expect(editor.page.background).toBe('#446688')
   })
 })
 
@@ -333,7 +378,13 @@ describe('the text menu', () => {
     editor.select(['w'])
     flushSync()
     await chooseText('w', 'text-context.Link')
-    expect(cmd('toolbar.link.Apply')).not.toBeNull()
+    applyLink('https://example.com/notes')
+    expect(find('w')).toMatchObject({
+      text: 'Some words',
+      link: { url: 'https://example.com/notes' },
+    })
+    editor.undo()
+    expect(find('w').link).toBeUndefined()
   })
 
   it('Cut, Copy and Select all run the browser’s own commands on the text', async () => {
