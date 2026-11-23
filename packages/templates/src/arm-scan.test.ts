@@ -61,6 +61,48 @@ describe('limbs in motion', () => {
     expect(kinds(hits)).toContain('gap forearm-r')
   })
 
+  it("a hand reaching past the sides of its layer's inset clip is clipped; a polygon clip open to the sides is not", () => {
+    // the near-arm layer of a figure behind a table: the box cut below the table top; an
+    // inset also ends at the figure's narrow box, so a hand reaching forward vanished
+    const reach = {
+      'upper-arm-r': [
+        { offset: 0, rotate: 0 },
+        { offset: 1, rotate: -90 },
+      ],
+      'forearm-r': [
+        { offset: 0, rotate: 0 },
+        { offset: 1, rotate: -90 },
+      ],
+      'hand-r': [
+        { offset: 0, rotate: 0 },
+        { offset: 1, rotate: -90 },
+      ],
+    }
+    const clipped = (clip: Record<string, unknown>) => {
+      const g = walker(reach) as { children: Bone[]; animations?: unknown }
+      rejoinLimbs(g as never)
+      g.animations = [
+        {
+          effect: 'keyframes',
+          duration: 1000,
+          delay: 0,
+          trigger: 'auto',
+          params: {
+            kf: JSON.stringify([
+              { offset: 0, ...clip },
+              { offset: 1, ...clip },
+            ]),
+          },
+        },
+      ]
+      return kinds(figureLimbs(g as never, 'side'))
+    }
+    expect(clipped({ inset: [0, 0, 40, 0] })).toContain('clipped hand-r')
+    expect(clipped({ polygon: [-100, -100, 200, -100, 200, 60, -100, 60] })).not.toContain(
+      'clipped hand-r',
+    )
+  })
+
   it('neighbouring keyframes that turn a bone by more than 60 degrees are a jump', () => {
     const hits = figureLimbs(
       walker({
