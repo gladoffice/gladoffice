@@ -1,6 +1,6 @@
 {
   "title": "GLADMUSIC file: the GladOffice song format | GladOffice",
-  "description": "A .gladmusic file is a GladOffice song: notes, chords, tracks, instruments and mix in readable JSON. See what it holds and how to open or convert it.",
+  "description": "A .gladmusic file is a GladOffice song: notes, chords, tracks, instruments and mix in compact, readable text. See what it holds and how to open or convert it.",
   "h1": "GLADMUSIC",
   "name": "GladOffice music score",
   "lead": "`.gladmusic` is the file the Music & Scores app saves. It holds the whole song, from the notes and chord symbols to every instrument setting, so it plays the same everywhere.",
@@ -10,14 +10,14 @@
       "value": "`.gladmusic`",
       "src": [
         "apps/web/src/file-kind.ts music",
-        "docs/spec/music.md › File format"
+        "docs/spec/music/format-ops.md › File format"
       ]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.gladoffice.music+json`",
       "src": [
-        "docs/spec/music.md › File format",
+        "docs/spec/music/format-ops.md › File format",
         "apps/web/src/file-kind.ts MIME table"
       ]
     },
@@ -30,16 +30,16 @@
     },
     {
       "label": "Kind of file",
-      "value": "UTF-8 JSON text with a published JSON Schema",
+      "value": "UTF-8 JSON with one compact text string per bar for the notes",
       "src": [
-        "docs/spec/music.md › File format"
+        "docs/spec/music/format-ops.md › File format"
       ]
     },
     {
       "label": "Versions",
-      "value": "Schema 1 to 4; each file uses the lowest that holds it",
+      "value": "One version, schema 1",
       "src": [
-        "docs/spec/music.md › File format"
+        "docs/spec/music/format-ops.md › File format"
       ]
     }
   ],
@@ -90,10 +90,10 @@
       "h2": "Why a format of its own",
       "paragraphs": [
         "MusicXML, MIDI and ABC each hold only part of a GladOffice song. None of them stores chord symbols that drive a backing band, the synthesizer settings or the mix. `.gladmusic` keeps all of it, and the app exports the other formats when you need them.",
-        "The JSON is written with keys in a fixed order and each note on one line, so two versions of a song compare well in a text diff. Strict checks refuse a file with unknown keys or impossible values and name the place of the error."
+        "The file is a small JSON frame for the tracks, sections and settings, with the notes of each bar written as one short line of text such as `C4/4 E4/4 G4/2`. It is about four times smaller than one JSON object per note, and a change to one bar is a one-line change in a text diff. Strict checks refuse a file with unknown keys or impossible values and name the place of the error."
       ],
       "src": [
-        "docs/spec/music.md › File format",
+        "docs/spec/music/format-ops.md › File format",
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › ABC",
         "docs/spec/music.md › MusicXML"
@@ -172,22 +172,22 @@
       "q": "Is .gladmusic the same as .glad?",
       "a": "No. `.glad` is the file of the Design and Presentation apps. `.gladmusic` belongs to the Music & Scores app only.",
       "src": [
-        "docs/spec/music.md › File format",
+        "docs/spec/music/format-ops.md › File format",
         "apps/web/src/file-kind.ts editors"
       ]
     },
     {
       "q": "Can I edit a .gladmusic file in a text editor?",
-      "a": "Yes, it is JSON. The app checks the file strictly when it opens it and names the place of any error, so keep to the published schema.",
+      "a": "Yes, it is plain text and valid JSON, and any JSON tool opens it. The notes follow a short notation described in the format spec; the app checks the file strictly when it opens it and names the place of any error.",
       "src": [
-        "docs/spec/music.md › File format"
+        "docs/spec/music/format-ops.md › File format"
       ]
     },
     {
       "q": "Will an older GladOffice open my file?",
-      "a": "The app saves the lowest schema that holds your song. A file that needs a newer schema is refused by an older app with an unsupported version message instead of opening wrongly.",
+      "a": "Every file says which version of the format it uses. An app that does not know that version refuses the file with an unsupported version message instead of opening it wrongly.",
       "src": [
-        "docs/spec/music.md › File format"
+        "docs/spec/music/format-ops.md › File format"
       ]
     }
   ],

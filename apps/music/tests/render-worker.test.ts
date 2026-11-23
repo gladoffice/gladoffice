@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { newScore, parseMusicFile } from '@gladoffice/music-core'
+import { newScore, parseMusicFile, serializeText } from '@gladoffice/music-core'
 import type { RenderReply, RenderRequest } from '../src/render-worker'
 
 afterEach(() => {
@@ -22,7 +22,7 @@ it('the real render worker reports a zero-tempo failure and renders the correcte
   score.global.bpm = 0
   score.tracks = score.tracks.filter((track) => track.kind === 'notes')
   score.sections[0]!.bars = [{ notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }]
-  const doc = parseMusicFile(JSON.stringify(score))
+  const doc = parseMusicFile(serializeText(score))
   receive(new MessageEvent('message', { data: { id: 1, doc } }))
   // rendering waits for the voices' data files first
   await vi.runAllTimersAsync()

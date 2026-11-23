@@ -142,7 +142,7 @@ const ZIP_TARGETS = new Set(['zip', 'lottie'])
 
 /** formats whose bytes are compressed already: deflating them again only costs time */
 const COMPRESSED = new Set(
-  'docx xlsx pptx xlsm pptm odt ods odp epub zip azw3 pdf png jpg jpeg webp avif gif ico mp3 m4a ogg opus flac mp4 webm woff2 glb gladmusic lottie'.split(
+  'docx xlsx pptx xlsm pptm odt ods odp epub zip azw3 pdf png jpg jpeg webp avif gif ico mp3 m4a ogg opus flac mp4 webm woff2 glb lottie'.split(
     ' ',
   ),
 )

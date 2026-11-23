@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MusicRenderer, newScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { MusicRenderer, newScore, parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
@@ -119,7 +119,7 @@ describe('music player render failures', () => {
   it('invalid numeric settings block synthesis and recover after correction', async () => {
     const invalid = score()
     invalid.global.bpm = 0
-    const doc = parseMusicFile(JSON.stringify(invalid))
+    const doc = parseMusicFile(serializeText(invalid))
     // This is the review's real renderer failure, not a mocked synthesis result.
     expect(() => new MusicRenderer(8000).update(doc)).toThrow(/Invalid typed array length/)
     const subject = player()

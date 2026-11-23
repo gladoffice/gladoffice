@@ -213,7 +213,6 @@ describe('re-orchestration', () => {
     let result = reorchestrate(doc, 'warm-acoustic-01', 'warm-acoustic')
     expect(PRESETS[result.doc.tracks[0]!.instrument.preset].monophonic).toBe(false)
     delete doc.sections[0]!.bars[0]!.notes.lead![0]!.chord
-    doc.schema = 2
     doc.sections[0]!.bars[0]!.notes.lead!.push({ pitch: 67, dur: { base: 1 }, voice: 2 })
     expect(playabilityFailure(doc, 'lead', 'flute')).toMatch(/polyphonic/)
     result = reorchestrate(doc, 'warm-acoustic-01', 'warm-acoustic')
@@ -273,7 +272,6 @@ describe('re-orchestration', () => {
 
   it('re-orchestration rejects unplayable wind and bowed figures without changing notes', () => {
     const doc = score()
-    doc.schema = 2
     doc.tracks[0]!.name = 'Flute'
     doc.tracks[0]!.instrument.preset = 'squareLead'
     doc.sections[0]!.bars[0]!.notes.lead = Array.from({ length: 64 }, () => ({
@@ -385,7 +383,6 @@ describe('re-orchestration', () => {
       }),
     )
     expect(sets.size).toBeGreaterThan(3)
-    doc.schema = 2
     doc.sections[0]!.bars[0]!.notes.part4 = Array.from({ length: 64 }, () => ({
       pitch: 48,
       dur: { base: 64 },
