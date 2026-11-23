@@ -26,6 +26,17 @@ afterEach(() => {
 
 it('the generated data has localized style names, descriptions, facets and occasions in all 21 languages', () => {
   const woodcut = data.styles.find((s) => s.id === 'woodcut')!
+  expect(data.today.occasions.map((o) => o.id)).toEqual(
+    expect.arrayContaining([
+      'tet',
+      'seollal',
+      'juneteenth',
+      'cinco-de-mayo',
+      'bastille-day',
+      'onam',
+      'yalda',
+    ]),
+  )
   for (const lang of LANGS) {
     expect(woodcut.names[lang], lang).toBeTruthy()
     expect(woodcut.description[lang], lang).toBeTruthy()

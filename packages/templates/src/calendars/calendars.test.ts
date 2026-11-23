@@ -91,6 +91,20 @@ describe('calendars 1901-2100', () => {
     }
   })
 
+  it("Tết shares the Chinese New Year date rule, Seollal uses Korean dates, and Onam follows Kerala's calendar", () => {
+    const data = read('occasion-dates-1901-2100.json')
+    for (let year = data.from; year <= data.to; year++) {
+      expect(occasionDates(data, 'tet', year), String(year)).toEqual(
+        occasionDates(data, 'chinese-new-year', year),
+      )
+    }
+    expect(occasionDates(data, 'seollal', 2027)).toEqual(['02-07'])
+    expect(occasionDates(data, 'seollal', 2028)).toEqual(['01-27'])
+    expect(occasionDates(data, 'onam', 2025)).toEqual(['09-05'])
+    expect(occasionDates(data, 'onam', 2026)).toEqual(['08-26'])
+    expect(occasionDates(data, 'onam', 2027)).toEqual(['09-12'])
+  })
+
   it('the seven occasions from official lists start in their first year and leave doubtful years out', () => {
     const data = read('occasion-dates-1901-2100.json')
     const has = (id: string, y: number) => occasionDates(data, id, y).length > 0
