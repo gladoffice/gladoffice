@@ -32,7 +32,7 @@
   })
 
   const spanStyle = (s: RunStyle, zoom: number) =>
-    `font:${cssFont({ ...s, size: s.size * zoom })};line-height:${LINE};color:${s.color};text-decoration:${s.underline ? 'underline' : 'none'}`
+    `font:${cssFont({ ...s, size: s.size * zoom })};line-height:${LINE};color:${s.color};text-decoration:${s.underline ? 'underline' : 'none'};text-decoration-skip-ink:none`
 
   /** the spans of the runs and the zero-width end, drawn again; the selection put back when the box has the focus */
   function draw() {

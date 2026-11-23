@@ -113,6 +113,8 @@ test('a font picked while a text box is open applies to its text', async ({ page
   const text = root.locator('[data-pe-text]')
   await expect(text).toBeFocused()
   await page.keyboard.type('Hello')
+  // the font goes to the selected characters (with a caret only, to what is typed next)
+  await page.keyboard.press('ControlOrMeta+a')
   await root.locator('[data-pe-font]').click()
   const picker = root.locator('[data-pe-font-picker]')
   await expect(picker.getByRole('option').first()).toBeVisible()
@@ -120,8 +122,10 @@ test('a font picked while a text box is open applies to its text', async ({ page
   const family = (await root.locator('[data-pe-font]').textContent())!.trim()
   // the box is still open, with the picked font
   await expect(text).toBeVisible()
-  await expect(text).toHaveValue('Hello')
-  await expect.poll(() => text.evaluate((node) => getComputedStyle(node).fontFamily)).toContain(family)
+  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('\u200b', ''))).toBe('Hello')
+  await expect
+    .poll(() => text.evaluate((node) => getComputedStyle(node.querySelector('span:not([data-pe-text-end])')!).fontFamily))
+    .toContain(family)
   // no hint line in the options bar
   await expect(root.locator('[data-pe-options] .pe-hint')).toHaveCount(0)
 })

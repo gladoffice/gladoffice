@@ -274,9 +274,10 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   and size) above the baseline and the rest of its 1.25 em below; a line's baseline is its
   top plus the largest "above" of its pieces, the next line starts at that baseline plus
   the largest "below"; an empty line takes the style of its newline. Pieces advance by
-  their measured width. Italic is the font's italic; underline is a bar about a fifteenth
-  of the size thick, a tenth of the size under the baseline, in the run's colour (CSS takes
-  the font's own underline position, which a canvas cannot read; this is close to it).
+  their measured width. Italic is the font's italic; underline is a bar a tenth of the
+  size thick, its top a twentieth of the size under the baseline, in the run's colour (as Chromium
+  draws the box's underline, measured; a canvas cannot read a font's own underline metrics),
+  and the box's underline skips no descenders (`text-decoration-skip-ink: none`), as drawn.
   Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the

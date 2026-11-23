@@ -98,8 +98,8 @@ export function layoutLines(runs: readonly Run[], x: number, y: number, measure:
   })
 }
 
-/** an underline's thickness and its top below the baseline (CSS takes the font's own; this is close) */
+/** an underline's thickness and its top below the baseline, as Chromium draws the box's (measured: a tenth of the size thick, its top a twentieth of the size under the baseline) */
 export const underline = (size: number): { offset: number; thickness: number } => ({
-  offset: size / 10,
-  thickness: Math.max(1, size / 15),
+  offset: size * 0.05,
+  thickness: Math.max(1, size / 10),
 })
