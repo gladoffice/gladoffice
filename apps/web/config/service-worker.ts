@@ -112,13 +112,14 @@ function cacheWriteFailed(error) {
 // same-origin responses are kept, never opaque ones.
 // A fresh request by URL carries none of the page's headers, so it never needs a
 // CORS preflight, which a static host does not answer. On our own origin the host's
-// fallback page never takes the place of a missing file.
+// fallback page never takes the place of a missing file. A request the page cancels
+// (Cancel during a first download) cancels the worker's own, so nothing of it is stored.
 function fromFileSite(event, name, strategy) {
   const request = event.request.url;
   const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
   const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
   let stored = Promise.resolve();
-  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(async answer => {
+  const network = () => fetch(request, { mode: 'cors', credentials: 'omit', signal: event.request.signal }).then(async answer => {
     const url = new URL(request);
     const response = url.origin === SCOPE.origin ? await withoutFallbackFrame(url, withoutFallbackPage(url, answer)) : answer;
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {

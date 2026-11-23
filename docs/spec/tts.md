@@ -267,7 +267,10 @@ closes the dialog with null`.
   G2P data and the runtime (progress counted on the compressed bytes); each voice is its own
   file (`voices/<id>.bin.gz`, about 0.5 MB) fetched when that voice is first used and kept
   like the other speech files; `availability()` counts one voice in the first-use size. Cancel during the first download aborts every request and deletes what
-  the service worker stored of the folder (`forgetStored`). Speech files are not in the
+  the service worker stored of the folder (`forgetStored`). The service worker's own request
+  for a piece follows the page's (`event.request.signal`): without that it finished each piece
+  after Cancel and stored it after `forgetStored` ran, so an offline retry opened the model
+  from the cache (Firefox E2E, 2026-11-23). Speech files are not in the
   Install dialog's full offline plan.
 - **Worker protocol** (`src/protocol.ts`): `speak { id, request, folder, ort }` →
   `progress { loaded, total }` (first use), `chunk { chunk }` (audio transferred), `done`, or
@@ -381,7 +384,8 @@ limit`, `never cuts inside a word`.
 - `tests/synth.test.ts`: `streams chunk after chunk`, `stops at once on Cancel`.
 - `tests/g2p-zh.test.ts`, `tests/g2p-en.test.ts`: the golden sets (3, 4).
 - `apps/web/tests/service-worker-cache.test.ts`: `keeps speech files across releases and
-drops another release's folder`; `apps/web/tests/offline-files.test.ts`: `measures and
+drops another release's folder`, `stores nothing of a speech file whose request the page
+cancelled`; `apps/web/tests/offline-files.test.ts`: `measures and
 removes the speech cache`.
 - E2E (Chromium): `generate narration adds a voice clip and word-timed captions` (then Save
   As MP4 and `tools/verify-mp4.mjs` finds audio), `insert speech adds speech at the cursor`,
