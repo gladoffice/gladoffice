@@ -203,7 +203,7 @@ not another part of the page, a hidden editor or a modal dialog`.
 
 ## View tools
 
-Owner decision, 2026-11-23 (item 8). The picture editor and SVG keep their view tools, Hand
+Owner decision, 2026-11-23 (item 8). The image editor and SVG keep their view tools, Hand
 and Zoom, in the bottom bar's zoom group instead of the left tool bar: one shared component,
 `@gladoffice/ui/svelte/ViewTools.svelte`, between the Keyboard shortcuts button and Zoom out.
 
@@ -211,7 +211,7 @@ and Zoom, in the bottom bar's zoom group instead of the left tool bar: one share
   pressed (`aria-pressed`) while that tool is the current one; a click chooses the tool, as
   its key (H, Z) does. Their tooltips name the tool and its key.
 - **Zoom's menu:** a press held 350 ms opens a small menu at that moment, from the shared
-  press logic (`@gladoffice/ui/press-menu`, as the picture editor's rail flyouts): **Zoom
+  press logic (`@gladoffice/ui/press-menu`, as the image editor's rail flyouts): **Zoom
   in** and **Zoom out** (`data-view-zoom-mode`), the Zoom tool's mode; releasing on one
   chooses it, releasing on the button chooses the Zoom tool and keeps the menu open. A
   right-click or ArrowDown on the button opens it too; the arrow keys move in it, Escape
