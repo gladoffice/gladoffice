@@ -100,16 +100,12 @@ export function motionShowcase(names: ShowcaseNames = bundledNames()): ShowcaseD
   ]
 }
 
-/**
- * A showcase document as a `.glad` file: its name, its bytes and an id that changes with
- * the document, so a build with new effects opens a new tab instead of showing the old one.
- */
-export async function showcaseFile(
-  doc: ArtboardDocument,
-): Promise<{ id: string; name: string; bytes: Uint8Array }> {
-  const id = `${doc.id}-${fnv1a(serializeDoc(doc)).toString(36)}`
-  return { id, name: `${doc.name}.glad`, bytes: await writeGlad(doc) }
-}
+/** A showcase document as a `.glad` file; a new build's id opens a new tab, not the old one. */
+export const showcaseFile = async (doc: ArtboardDocument) => ({
+  id: `${doc.id}-${fnv1a(serializeDoc(doc)).toString(36)}`,
+  name: `${doc.name}.glad`,
+  bytes: await writeGlad(doc),
+})
 
 // ── shared pieces
 
