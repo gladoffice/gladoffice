@@ -168,7 +168,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
               mark: 'data-pe-paste',
             },
             {
-              id: 'pasteInPlace',
+              id: 'paste-in-place',
               label: ed.t('pasteInPlace'),
               keys: ed.keyHint('pasteInPlace'),
               run: () => void pasteFromMenu(ed, true),

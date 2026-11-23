@@ -135,11 +135,15 @@ export class PictureDoc {
     this.changed()
     return recorded
   }
-  /** `step` that also sets the selection to `before` on undo and `after` on redo */
+  /**
+   * `step` that also sets the selection back to `before` on undo and to `after` on redo; a
+   * step that brings back a selection of its own (a crop, a turn of the image) keeps it
+   */
   private withSelection(step: Step, before: Uint8Array | null, after: Uint8Array | null): Step {
     this.recordedSelection = after
-    const set = (mask: Uint8Array | null) => {
-      this.selection = this.recordedSelection = mask
+    const set = (from: Uint8Array | null, to: Uint8Array | null) => {
+      if (this.selection === from) this.selection = to
+      this.recordedSelection = this.selection
     }
     return {
       label: step.label,
@@ -148,11 +152,11 @@ export class PictureDoc {
       selection: [before, after],
       undo: () => {
         step.undo()
-        set(before)
+        set(after, before)
       },
       redo: () => {
         step.redo()
-        set(after)
+        set(before, after)
       },
     }
   }

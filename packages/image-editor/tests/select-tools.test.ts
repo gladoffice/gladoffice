@@ -101,8 +101,8 @@ describe('selection tools', () => {
     expect(sel[8 * 40 + 30]).toBe(255) // inside, near the right edge
     expect(sel[20 * 40 + 10]).toBe(0) // below the closing diagonal
     expect(bounds(sel, 40, 30)).toEqual([5, 5, 35, 25])
-    // the selection is not a history step
-    expect(doc.history.steps).toHaveLength(0)
+    // the selection is a history step of its own, named after the tool (The selection is part of the history)
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['lasso'])
   })
 
   it('ellipse select makes an antialiased ellipse mask and Shift keeps a circle', () => {
