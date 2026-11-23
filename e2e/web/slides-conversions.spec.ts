@@ -11,6 +11,7 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -30,7 +31,7 @@ function deck() {
 }
 
 async function open(page: Page, name: string, doc: object, kind: 'slides' | 'design') {
-  await dropFile(page, name, Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await dropFile(page, name, gladBytes(doc), GLAD_MIME)
   return editor(page, kind)
 }
 

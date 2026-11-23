@@ -15,6 +15,7 @@ import {
 import { samplePage } from '../../packages/artboard/src/animation/sample'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 /** a one-pixel picture: masks, clips and filters act on its box */
 const PNG =
@@ -26,12 +27,7 @@ const fx = (effect: string, extra: Partial<ElementAnimation> = {}) =>
 async function openDoc(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Motion.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Motion.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, doc.kind === 'deck' ? 'slides' : 'design')
 }
 

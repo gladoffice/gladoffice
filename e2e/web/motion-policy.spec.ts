@@ -11,6 +11,7 @@ import type {
   MotionPolicy,
 } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, homeCardName } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 800, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation
@@ -78,12 +79,7 @@ function deckDoc(policy?: MotionPolicy): ArtboardDocument {
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${doc.name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, doc.kind === 'deck' ? 'slides' : 'design')
 }
 

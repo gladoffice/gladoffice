@@ -18,6 +18,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -50,12 +51,7 @@ async function openMovingCube(page: Page) {
   ]
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Moving cube.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Moving cube.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 

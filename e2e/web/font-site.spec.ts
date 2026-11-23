@@ -12,6 +12,7 @@ import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis, repoRoot } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
 let site = fontSite
@@ -72,12 +73,7 @@ async function fontDesign(page: Page, texts: [string, string][]) {
   doc.pages[0]!.elements = texts.map(([fontFamily, text], i) =>
     createText({ text, fontFamily, fontSize: 64, x: 80, y: 120 + i * 200, width: 900 }),
   )
-  await dropFile(
-    page,
-    'Fonts.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Fonts.glad', gladBytes(doc), GLAD_MIME)
   const frame = await designReady(page)
   await expect(frame.getByText(texts[0]![1]).first()).toBeVisible()
   return frame

@@ -8,6 +8,7 @@ import { createDocument, createText } from '../../packages/artboard/src/utils/fa
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 // opening a design, loading its fonts and exporting a PDF take 35-45 s on a shared machine
 test.describe.configure({ timeout: 120_000 })
@@ -15,12 +16,7 @@ test.describe.configure({ timeout: 120_000 })
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Axes.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Axes.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 
@@ -96,7 +92,7 @@ test('the weight and width popover styles the box and has no width without an ax
   await page.keyboard.press('Escape')
 
   const saved = await saveDownload(page, info, 'axes.glad')
-  const stored = JSON.parse(saved.bytes.toString('utf8'))
+  const stored: any = await gladDocument(saved.bytes)
   expect(stored.pages[0].elements[0]).toMatchObject({ fontStretch: 125, fontWeight: 900 })
   expect(stored.pages[0].elements[1].fontStretch).toBeUndefined()
 })

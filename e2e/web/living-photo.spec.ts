@@ -11,6 +11,7 @@ import { presetLayers } from '../../packages/living-photo/src/plan'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ImageElement } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING === 'on'
 test.skip(!featureLiving, 'Living Photo is off (FEATURE_LIVING)')
@@ -84,12 +85,7 @@ async function open(page: Page, kind: 'deck' | 'design', period = PERIOD) {
   await fallbackFileApis(page)
   await page.goto('/')
   const doc = livingDoc(await photoUrl(page), kind, period)
-  await dropFile(
-    page,
-    'Living.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Living.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, kind === 'deck' ? 'slides' : 'design')
 }
 

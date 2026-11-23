@@ -10,6 +10,7 @@ import { textureFill } from '../../packages/artboard/src/textures/procedural'
 import { useScheme } from '../../packages/artboard/src/utils/scheme'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const SCHEME: NonNullable<ArtboardDocument['colorScheme']> = {
   light: {
@@ -40,12 +41,7 @@ async function exportSite(
   doc: ArtboardDocument,
   outputPath: (name: string) => string,
 ): Promise<string> {
-  await dropFile(
-    page,
-    'Night.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Night.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,

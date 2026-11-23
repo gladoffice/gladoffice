@@ -5,6 +5,7 @@ import { createDocument, createText } from '../../packages/artboard/src/model'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { independentlyReadPdfText, inspectPdf } from './pdf-helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test('Slides PDF export preserves Arabic and Hebrew text in reading order', async ({
   page,
@@ -31,12 +32,7 @@ test('Slides PDF export preserves Arabic and Hebrew text in reading order', asyn
       width: 1280,
     }),
   )
-  await dropFile(
-    page,
-    'RTL.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'RTL.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await expect(frame.getByText(lines[0]!).first()).toBeVisible()
   await frame.getByRole('button', { name: 'Export', exact: true }).first().click()

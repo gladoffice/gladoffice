@@ -7,6 +7,7 @@ import { createDocument, createPage } from '../../packages/artboard/src/utils/fa
 import { createMedia } from '../../packages/artboard/src/media/media'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -38,12 +39,7 @@ test('every transport control is on screen on a 390 px phone', async ({ page }) 
   await fallbackFileApis(page)
   await page.goto('/')
   const doc = video()
-  await dropFile(
-    page,
-    'Phone video.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Phone video.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const timeline = frame.locator('[data-video-timeline]')
   await expect(timeline).toBeVisible()
@@ -77,12 +73,7 @@ test('every transport control is on screen on a 390 px phone', async ({ page }) 
 test('on a 390 px phone the frame takes most of the width', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Phone video.glad',
-    Buffer.from(JSON.stringify(video())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Phone video.glad', gladBytes(video()), GLAD_MIME)
   const frame = await editor(page, 'design')
   const timeline = frame.locator('[data-video-timeline]')
   await expect(timeline).toBeVisible()

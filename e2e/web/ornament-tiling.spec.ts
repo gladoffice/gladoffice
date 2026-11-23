@@ -9,6 +9,7 @@ import type { ArtboardDocument, CanvasElement } from '../../packages/artboard/sr
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import { resolveStyle, restyle } from '../../packages/stylepick/src/engine/resolve'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 // a page at 100 % must fit the canvas
 test.use({ viewport: { width: 2600, height: 1500 } })
@@ -161,12 +162,7 @@ test.beforeEach(async ({ page }) => {
  */
 async function renderings(page: Page, testInfo: TestInfo, doc: ArtboardDocument) {
   const { width, height } = doc
-  await dropFile(
-    page,
-    'Edges.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Edges.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   // close side panels, then 100 %
   const close = frame.getByRole('button', { name: /^Close/ }).first()

@@ -27,6 +27,7 @@ import {
   useTemplate,
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? 4194)
 const main = `http://127.0.0.1:${port}`
@@ -153,7 +154,7 @@ async function loraDesign(page: Page, name: string) {
   doc.pages[0]!.elements = [
     createText({ text: 'Quarterly results', fontFamily: 'Lora', fontSize: 64, x: 80, y: 120 }),
   ]
-  await dropFile(page, name, Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await dropFile(page, name, gladBytes(doc), GLAD_MIME)
   const frame = await designReady(page)
   await expect(frame.getByText('Quarterly results').first()).toBeVisible()
   return frame
