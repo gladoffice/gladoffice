@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import, part 3: colours, gradients and the fill and stroke of a shape list.
 import { parseColor } from '@gladoffice/ui/color'
-import { clamp, transformPaint } from '../model/geometry'
+import { clamp, cleanNumber, transformPaint } from '../model/geometry'
 import type { GradientStop, Paint, Stroke, Vec2 } from '../model/types'
 import {
   type GeometryResult,
@@ -153,9 +153,10 @@ function readGradient(item: JsonObject, path: string, context: ImportContext): P
   }
   const distance = radius * Math.max(-0.99, Math.min(0.99, highlight.value / 100))
   const direction = Math.atan2(to.y - from.y, to.x - from.x) + (angle.value * Math.PI) / 180
+  // rounded like the editor's numbers, without trigonometry noise
   const focal = {
-    x: from.x + Math.cos(direction) * distance,
-    y: from.y + Math.sin(direction) * distance,
+    x: cleanNumber(from.x + Math.cos(direction) * distance),
+    y: cleanNumber(from.y + Math.sin(direction) * distance),
   }
   return {
     paint: {
