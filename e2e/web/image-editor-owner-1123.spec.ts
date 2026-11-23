@@ -116,13 +116,12 @@ test('a font picked while a text box is open applies to its text', async ({ page
   await root.locator('[data-pe-font]').click()
   const picker = root.locator('[data-pe-font-picker]')
   await expect(picker.getByRole('option').first()).toBeVisible()
-  const option = picker.getByRole('option').nth(2)
-  const family = (await option.textContent())!.trim()
-  await option.click()
+  await picker.getByRole('option').nth(2).click()
+  const family = (await root.locator('[data-pe-font]').textContent())!.trim()
   // the box is still open, with the picked font
   await expect(text).toBeVisible()
   await expect(text).toHaveValue('Hello')
-  await expect.poll(() => text.evaluate((node) => getComputedStyle(node).fontFamily)).toContain(family.split('\n')[0]!.trim())
+  await expect.poll(() => text.evaluate((node) => getComputedStyle(node).fontFamily)).toContain(family)
   // no hint line in the options bar
   await expect(root.locator('[data-pe-options] .pe-hint')).toHaveCount(0)
 })

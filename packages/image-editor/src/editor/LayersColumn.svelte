@@ -131,7 +131,8 @@
 <style>
   .pe-layers {
     flex: none;
-    width: 200px;
+    /* room for the header row: the blend mode's name, Opacity and its field side by side */
+    width: 224px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -193,7 +194,7 @@
   }
   .pe-layers-head select {
     flex: 1;
-    min-width: 0;
+    min-width: 5.5em;
   }
   .pe-layers-head :global(.gladoffice-slider-input) {
     box-sizing: border-box;

@@ -2133,7 +2133,8 @@ Quality dialog and Batch convert keep their own slider. Acceptance
 title and above the list, one header row holds the blend-mode select (no visible label;
 its name is Blend mode) and the layer opacity: the Opacity label and a slider field
 (0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
-active layer's opacity as one undo step (one step a drag, not one a pixel). Under the list
+active layer's opacity as one undo step (one step a drag, not one a pixel). The column is
+224 px wide, so the blend mode's name, Opacity and its field fit on the row. Under the list
 stay the layer buttons. Each row (in the light list and in the full Layers panel) is
 about 38 px high with a 32 px thumbnail of the layer (the full panel's thumbnail, also in
 the light list) framed by a 1 px `--layer-thumb-border` line, black in the light theme;
