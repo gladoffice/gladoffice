@@ -96,7 +96,7 @@ export function cameraFocus(
 
 /**
  * Depths for the 2.5D photo (docs/spec/motion.md, 5.2) from which pictures are cut-outs
- * (the picture library's flags, `isCutout`): a cut-out +0.4; a cut-out over a larger picture
+ * (the image library's flags, `isCutout`): a cut-out +0.4; a cut-out over a larger picture
  * that holds its centre (its own ground) +0.5, and that ground −0.6. For whoever writes
  * `depth` (auto-animate); the editor does not read the library.
  */

@@ -214,7 +214,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     return plan
   }
 
-  // cut-outs: the picture library's records (5.2)
+  // cut-outs: the image library's records (5.2)
   const isCutout = (el: CanvasElement) =>
     el.type === 'image' && !el.deco && !!opts.cutout?.(el.src.replace(/^asset:/, ''))
   let cutouts = false

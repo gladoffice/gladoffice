@@ -27,7 +27,7 @@ function tool(
 
 interface ArtboardTools {
   common: AgentToolCapability[]
-  /** with a picture library */
+  /** with an image library */
   pictures: AgentToolCapability[]
   /** the SVG assets (docs/spec/svg-editor.md, SVG assets): in every build */
   svgAssets: AgentToolCapability[]

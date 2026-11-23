@@ -4,7 +4,7 @@
  * Moves template pictures to another picture site (docs/spec/architecture.md, Pictures
  * site): each picture takes the site's prefix, `img<N>-<name>`, in its file (and its
  * thumbnail), its key in every table keyed by picture name (NAME_TABLES: the manifest, the
- * picture library, its exclusions and stylepick's picture subjects) and every template's
+ * image library, its exclusions and stylepick's picture subjects) and every template's
  * `asset:` reference. Nothing else changes: the rewritten files parse to the same values
  * with the names replaced. The mapping, old name → new, is added to `--map`.
  *

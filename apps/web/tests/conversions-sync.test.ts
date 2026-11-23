@@ -35,7 +35,7 @@ describe('the conversion table', () => {
   }, 180_000)
 
   it("the option start values are the editors' own, so Batch convert loads no editor for them", () => {
-    // generated from the Picture editor's QUALITY_START and Audio's BITRATES (the test above
+    // generated from the Image editor's QUALITY_START and Audio's BITRATES (the test above
     // keeps them equal); only the targets whose Save As asks for them carry them
     const withSettings = conversions.flatMap(({ kind, targets }) =>
       targets.flatMap((target) =>

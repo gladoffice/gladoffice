@@ -91,7 +91,7 @@ gladoffice design check launch.glad --json                   # the template vali
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (with the template library)
-gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the picture library)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 
@@ -107,7 +107,7 @@ gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [-
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (with the music library: GLADOFFICE_MUSIC_LIBRARY)
-gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
+gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the image editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
@@ -454,7 +454,7 @@ blocks (compact JPEG, long side 1,280 px; `pictures: "full"` for the editor's ow
 loading is tried once more. In a design (Design, Website & App, Slides) the tab's tools
 include `measure_text` (a text's size before placing it), the `arrange` op (a row,
 column or grid in a box), `renameDocument`, `picture_search` and `picture_replace` (the
-GladOffice picture library; nothing is generated) and the tab's `guide` with its
+GladOffice image library; nothing is generated) and the tab's `guide` with its
 `fonts` topic (the in-app guide; the CLI `guide` has no fonts topic); `write_content`
 splits pages whose lists outnumber the template's slots and lists what found no slot as
 `unplaced`. A tab the user allowed reconnects after a reload without asking again.

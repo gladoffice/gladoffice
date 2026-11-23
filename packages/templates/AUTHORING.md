@@ -1847,7 +1847,7 @@ English tag that templates share: one already in `lexicon/concepts.json` stays w
 templates carry it, a new one needs at least three, which avoids growing the lexicon with
 one-off tag pairs. A search tag of a typical picture (IMAGES.md §11a) is a concept too, once every
 language of the lexicon has terms for it. The generated files keep a concept whose English words
-occur in the catalogue or in the picture library's keywords (the picture search shares them). Generation hashes folded terms into numbered files
+occur in the catalogue or in the image library's keywords (the picture search shares them). Generation hashes folded terms into numbered files
 (`search/lexicon.<lang>.<n>.json`) and doubles each language's bucket count until every
 file is below 128 KiB Brotli. `src/lexicon-shards.json` records the counts; queries load
 only the buckets their terms need. Never raise the ceiling to fit more concepts.

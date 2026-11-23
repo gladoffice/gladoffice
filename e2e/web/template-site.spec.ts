@@ -36,7 +36,7 @@ const firstId = decodeSummary(
 const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
   (name) => /^[^.].*\.(webp|svg|png|jpg)$/.test(name) && !/^img[1-9]\d*-/.test(name),
 )!
-// a style picture of the picture library, which has a thumbnail (IMAGES.md, Style pictures)
+// a style picture of the image library, which has a thumbnail (IMAGES.md, Style pictures)
 const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]!
 
 /** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */

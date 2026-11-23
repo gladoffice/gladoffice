@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Pictures the browser does not draw itself (docs/spec/conversions.md, 8. PDF): AVIF,
- * TIFF, HEIC/HEIF and PSD go through the picture editor's decoder, loaded only when such
+ * TIFF, HEIC/HEIF and PSD go through the image editor's decoder, loaded only when such
  * a file comes; every other picture takes the browser's own path.
  */
 import type { ImageInput } from './imagesToPdf';
 
-/** A decoded picture, as the picture editor's `decode` gives its pixels. */
+/** A decoded picture, as the image editor's `decode` gives its pixels. */
 export interface PicturePixels {
   width: number;
   height: number;

@@ -70,7 +70,7 @@ export const FEATURE_ROWS: readonly { id: FeatureRow; marks: Record<Column, Mark
   { id: 'oldFormats', marks: { ...all('offline'), light: 'onUse' } },
   { id: 'ocr', marks: { ...all('offline'), light: 'onUse' } },
   { id: 'cutout', marks: { ...all('offline'), light: 'onUse' } },
-  // fonts, templates, the picture library and the music library (about 120 MB of pieces)
+  // fonts, templates, the image library and the music library (about 120 MB of pieces)
   { id: 'libraries', marks: all('onUse') },
 ]
 

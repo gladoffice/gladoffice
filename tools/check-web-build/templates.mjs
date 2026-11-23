@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Template data, stylepick picker and engine, and picture library index checks, split out of
+// Template data, stylepick picker and engine, and image library index checks, split out of
 // tools/check-web-build.mjs.
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -159,12 +159,12 @@ export function pickerErrors(report) {
   return errors
 }
 
-/** quality.md (Budgets): each file of the picture library's browser index, gzip */
+/** quality.md (Budgets): each file of the image library's browser index, gzip */
 export const PICTURE_INDEX_GZIP = 48 * 1024
 const pictureLibraryModule = /packages\/templates\/src\/picture-(?:library|rank)\.ts/
 
 /**
- * The picture library (quality.md, Budgets; editors.md, Library pictures): its module
+ * The image library (quality.md, Budgets; editors.md, Library pictures): its module
  * stays out of the initial JavaScript and the template catalogue index's chunk.
  */
 export function pictureLibraryErrors(report) {
@@ -182,7 +182,7 @@ export function pictureLibraryErrors(report) {
 }
 
 /**
- * The picture library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
+ * The image library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
  * the template files' `library/` folder: each within 48 KB gzip (the shards, the extra
  * shards, the sentence files and the names files alike); an error without `index.json`
  * and, given its content `head`, for each file it lists (every part of a shard, every

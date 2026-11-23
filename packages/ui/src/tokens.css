@@ -136,7 +136,7 @@ html {
   --border-subtle: #efefef;
   --border-strong: #d9d9d9;
   --border-hover: #d3d7dd;
-  /* the 1 px frame of a layer thumbnail (picture editor's Layers): black, as in Photoshop */
+  /* the 1 px frame of a layer thumbnail (image editor's Layers): black, as in Photoshop */
   --layer-thumb-border: #000000;
   --text: #242424;
   --text-primary: #232425;

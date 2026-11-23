@@ -77,7 +77,7 @@
         "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels",
         "packages/image-editor/src/pixels.ts Pixels",
         "general: 4000 × 3000 px × 4 bytes = 48,000,000 bytes",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) TIFF: Compression",
         "packages/image-editor/src/formats/lzw.ts"
       ]
     }
@@ -90,7 +90,7 @@
         "apps/web/src/file-kind.ts picture",
         "packages/image-editor/src/formats/tiff.ts",
         "packages/image-editor/src/shell.svelte.ts FORMATS",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) TIFF: Compression"
       ]
     }
   ],

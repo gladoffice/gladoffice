@@ -7,7 +7,7 @@
  */
 import { pictureUses } from './picture-records.mjs'
 
-/** Why the picture library leaves a picture out, when it is decoration (library-exclude.json) */
+/** Why the image library leaves a picture out, when it is decoration (library-exclude.json) */
 const DECORATION = /^(frame|texture|ornament):/
 
 const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)

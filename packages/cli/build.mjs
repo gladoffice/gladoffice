@@ -110,7 +110,7 @@ const assetUrl = {
 }
 
 /**
- * The picture editor's registries (its adjustments, the AI's filter lookup) find their modules
+ * The image editor's registries (its adjustments, the AI's filter lookup) find their modules
  * with Vite's eager `import.meta.glob`: in its files those calls become static imports here, so
  * the CLI's image ops have every adjustment and filter. Only `dir/*suffix` patterns and `!`
  * exclusions, as those files write them; every other glob keeps the `define` shim below.
@@ -282,7 +282,7 @@ export function esbuildOptions() {
       '.woff2': 'empty',
       '.svg': 'empty',
       '.png': 'empty',
-      // the picture editor's dialogs, which the adjustments load in the app only
+      // the image editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
     plugins: [rawText, assetUrl, eagerGlobs, noZhTw],

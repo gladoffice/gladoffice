@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The picture library's records (IMAGES.md §12): measuring, deriving, building, indexing.
+// The image library's records (IMAGES.md §12): measuring, deriving, building, indexing.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

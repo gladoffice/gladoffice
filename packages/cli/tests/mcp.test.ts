@@ -501,7 +501,7 @@ describe('mcp server', () => {
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
-    // design_pictures, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
+    // design_pictures, where there is an image library, about 1.3 KB (2026-11-09: 58.3 KB);
     // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB); the 3D library search, keys and
     // animation about 1.3 KB (2026-11-12: 62.6 KB); the three SVG tools about 3 KB (2026-11-12:
     // 68.6 KB with the template, picture and music libraries, 66.4 KB without the first two);

@@ -38,7 +38,7 @@ async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Prom
 }
 
 /**
- * The picture editor's decoder (docs/spec/conversions.md, 8. PDF), loaded only for the
+ * The image editor's decoder (docs/spec/conversions.md, 8. PDF), loaded only for the
  * pictures the browser does not draw. The package exports no `decode`, so its codec
  * module is imported by path.
  */

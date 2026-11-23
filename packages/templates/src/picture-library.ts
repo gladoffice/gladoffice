@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 /// <reference types="vite/client" />
-// The picture library in the browser (docs/spec/editors.md, Library pictures;
+// The image library in the browser (docs/spec/editors.md, Library pictures;
 // IMAGES.md §12, Browser index): the index's head and the shards a style needs, fetched
 // once each beside the template files (dev servers and tests read the package's own), and
-// the ranking over them; for the picture editor's library browser every shard, the names
+// the ranking over them; for the image editor's library browser every shard, the names
 // of the interface language, the sentence files and the template search lexicon. Loaded on
 // first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
@@ -348,8 +348,8 @@ function browseScore(
 const groupOf = (entry: LibraryEntry) => entry.subject?.split('/')[0]
 
 /**
- * Every picture of the library for the picture editor's library browser
- * (docs/spec/editors.md, Library pictures; image-editor.md, Picture library): filtered by
+ * Every picture of the library for the image editor's library browser
+ * (docs/spec/editors.md, Library pictures; image-editor.md, Image library): filtered by
  * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
  * first; without one, in the browse order (docs/spec/libraries.md, 8); the style samples
@@ -401,7 +401,7 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
   }
 }
 
-/** The picture library over the browser index (`TemplateLibrary.pictures`). */
+/** The image library over the browser index (`TemplateLibrary.pictures`). */
 export const pictureLibrary: PictureLibrary = {
   async choose(slots, style, options) {
     const { entries, rankSlots, rank } = await prepare(slots, style, options)

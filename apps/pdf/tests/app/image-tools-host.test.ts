@@ -123,7 +123,7 @@ it('PDF picture right-click edits the picture and undo restores it', async () =>
     const edited = new Uint8ClampedArray([
       0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255,
     ]);
-    // the picture editor's PNG, decoded through a canvas
+    // the image editor's PNG, decoded through a canvas
     vi.stubGlobal(
       'ImageData',
       class {

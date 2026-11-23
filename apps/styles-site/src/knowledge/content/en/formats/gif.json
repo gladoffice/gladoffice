@@ -73,7 +73,7 @@
       "src": [
         "packages/image-editor/src/codec.ts decode sniff (gif)",
         "docs/spec/image-editor.md › Animation (Formats in, Formats out: GIF)",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options: GIF; Export frames…)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options: GIF; Export frames…)",
         "packages/image-editor/src/locales/en.ts exportLayers saveColors dithering originalTiming frameDelay onionSkin",
         "packages/image-editor/src/formats/frames.ts framesZip",
         "packages/image-editor/src/formats/gif.ts encodeGif",

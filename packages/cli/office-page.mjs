@@ -41,9 +41,9 @@ const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
  */
 const PDFJS = /^pdfjs-dist\//
 /**
- * Text recognition (the picture editor's Recognise text): tesseract.js's 4 MB core and worker.
+ * Text recognition (the image editor's Recognise text): tesseract.js's 4 MB core and worker.
  * The CLI recognises text in PDF conversions with the system OCR (formats/ocr-system.ts), and no
- * command opens the picture editor on this page, so it never asks for it.
+ * command opens the image editor on this page, so it never asks for it.
  */
 const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
 

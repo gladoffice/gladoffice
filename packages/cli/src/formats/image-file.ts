@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A picture file as the picture editor's document, and back (docs/spec/image-editor.md, AI
+ * A picture file as the image editor's document, and back (docs/spec/image-editor.md, AI
  * → CLI and MCP): `gladoffice image read|apply` and the image routes of `convert`
  * (exports/image.ts). PNG (pngjs), PSD with its layers (ag-psd), TIFF (UTIF.js), TGA and
  * GIF are read in plain JavaScript; JPEG, WebP, BMP and AVIF by the browser's decoder in the

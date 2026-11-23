@@ -84,7 +84,7 @@ const CONVERTER = {
 /** WebCodecs AAC and the Opus encoder's own check (audio.md, music.md) */
 const SOUND = { m4a: 'aac', ogg: 'opus' } as const
 
-/** the picture batch writes these (conversions.md, 4); the Picture editor's Save As the rest */
+/** the picture batch writes these (conversions.md, 4); the Image editor's Save As the rest */
 const batchWrites = new Set<string>(BATCH_TARGETS.filter((target) => target !== 'keep'))
 const pictureTargets = (formats: readonly SaveFormat[]): Offer[] => [
   ...formats.map((format): Offer => ({

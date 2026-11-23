@@ -46,7 +46,7 @@ and dist tests build `dist/` first. `bun run check:skill-version` must pass when
 
 ## In a checkout only
 
-- **Libraries.** The template library (`packages/templates`), the picture library and
+- **Libraries.** The template library (`packages/templates`), the image library and
   the music library come with the checkout after `bun run assets:fetch`; the npm package
   carries none of them, so its MCP server lists no `design_templates`, `design_pictures`
   or `music_library_*` tool and the commands answer `unavailable` with

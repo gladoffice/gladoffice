@@ -799,7 +799,7 @@ test('the picture index lists its parts, extra shards and sentence files, each w
   )
 })
 
-test('the picture library stays out of the shell and the catalogue index', () => {
+test('the image library stays out of the shell and the catalogue index', () => {
   const report = {
     initialJavaScript: [{ file: 'assets/index.js' }],
     modules: {

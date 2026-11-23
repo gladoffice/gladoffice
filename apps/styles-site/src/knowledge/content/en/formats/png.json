@@ -80,7 +80,7 @@
         "apps/web/src/file-kind.ts picture openOnly",
         "packages/image-editor/src/shell.svelte.ts SAVES",
         "docs/spec/image-editor.md › Animation (Formats in and out: APNG)",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) PNG: Colors"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) PNG: Colors"
       ]
     }
   ],

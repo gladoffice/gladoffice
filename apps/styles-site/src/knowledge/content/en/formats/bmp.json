@@ -67,7 +67,7 @@
         "apps/web/src/i18n/en.ts saveFormat_bmp",
         "packages/image-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
         "docs/spec/image-editor.md › Formats In",
-        "docs/spec/image-editor.md › Full picture editor › Formats BMP out",
+        "docs/spec/image-editor.md › Full image editor › Formats BMP out",
         "general: BMP decoding in Chrome, Edge, Firefox and Safari, MDN image format guide"
       ]
     }

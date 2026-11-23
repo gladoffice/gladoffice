@@ -38,7 +38,7 @@
       "src": [
         "packages/image-editor/src/formats/bmp.ts encodeBmp",
         "packages/image-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
-        "docs/spec/image-editor.md › Full picture editor › Formats (BMP out)"
+        "docs/spec/image-editor.md › Full image editor › Formats (BMP out)"
       ]
     },
     {

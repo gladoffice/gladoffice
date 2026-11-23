@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * Checks for the style pictures of the picture library (IMAGES.md, Style pictures): every
+ * Checks for the style pictures of the image library (IMAGES.md, Style pictures): every
  * record of origin `stylepick` in assets/manifest.json, its picture and its thumbnail in
  * assets/img/thumb/, and that every accepted row of a stylepick stimuli manifest has been
  * imported. Used by scripts/validate.mjs and the tests.

@@ -72,7 +72,7 @@
         "packages/image-editor/src/formats/avif-encode.ts avifBytes",
         "packages/image-editor/src/formats/formats.worker.ts",
         "docs/spec/image-editor.md › Formats AVIF out",
-        "docs/spec/image-editor.md › Full picture editor › Formats Quality",
+        "docs/spec/image-editor.md › Full image editor › Formats Quality",
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/formats/Quality.svelte"
       ]

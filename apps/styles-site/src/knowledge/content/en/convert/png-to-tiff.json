@@ -26,7 +26,7 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_tiff",
         "docs/spec/image-editor.md › Formats (loaded on use)",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) TIFF: Compression",
         "packages/image-editor/src/locales/en.ts compression compressionNone"
       ]
     }
@@ -38,7 +38,7 @@
         "docs/spec/image-editor.md › Formats (TIFF uncompressed RGBA)",
         "packages/image-editor/src/formats/tiff.ts encodeTiff",
         "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) TIFF: Compression"
       ]
     },
     {
@@ -51,7 +51,7 @@
       "text": "With **Compression** left at None, the TIFF takes 4 bytes a pixel, so a 3000 × 2000 image becomes about 24 MB. LZW and Deflate make it smaller and lose nothing.",
       "src": [
         "packages/image-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) TIFF: Compression",
         "packages/image-editor/tests/save-options.test.ts a compressed TIFF reads back identical and is smaller"
       ]
     },

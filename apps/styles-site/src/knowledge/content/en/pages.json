@@ -68,6 +68,23 @@
             ]
           },
           {
+            "text": "The Template library starts with the templates most people are likely to want, and a template made for an occasion moves up as its day comes near: from six weeks before for the biggest holidays, such as Christmas, Chinese New Year, Black Friday or Diwali, from two weeks before for most other days, and from one week before for international and awareness days. An occasion kept only in some regions moves up less elsewhere, judged by your browser's language. The order is worked out in your browser; nothing is sent.",
+            "src": [
+              "docs/spec/template-semantics.md › Importance and the library's order (Effective score, Occasion boost, Tiers, Region)",
+              "packages/templates/src/importance.ts OCCASION_TIERS, occasionBoost, rankTemplates",
+              "packages/templates/src/importance.test.ts the library orders by importance plus boost, ties newest first then by file name",
+              "packages/templates/src/importance.test.ts a regional occasion outside its region gets half the boost"
+            ]
+          },
+          {
+            "text": "With no search words, the image library, the SVG asset library and the sound effects library list everything one category after another, and within a category the items that the most templates use come first, then the newest. A search lists the best matches first.",
+            "src": [
+              "docs/spec/libraries.md › 8. Browse order",
+              "packages/templates/src/picture-library.test.ts browse without a query lists the subject groups in rail order, most used first, typical then newest on ties",
+              "apps/svg/src/library-order.test.ts the SVG browse order is the category rail, then most used, rigged characters, newest batch and id"
+            ]
+          },
+          {
             "text": "Each card and section of Home can be hidden or moved. Hidden ones wait in the **Hidden** menu, and Settings › **Restore default Home layout** brings back the layout of a first visit.",
             "src": [
               "docs/spec/shell.md › Home (Home choices), Settings",
@@ -207,6 +224,39 @@
             "text": "Check spelling and Translate slide on the slide toolbar ask a provider directly, so they are hidden while a local agent is the provider.",
             "src": [
               "docs/spec/ai-acp.md › The session (Features that call a provider directly)",
+              "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "Copy the prompt to your own AI tool",
+        "paragraphs": [
+          "Some AI subscriptions may not be driven by another app, but you can still paste a prompt into them yourself. In **AI settings**, choose the provider **Copy the prompt to my own AI tool (connected to GladOffice through MCP)**. GladOffice then sends no AI request and starts no agent: every AI action, Send in the AI panel included, copies a prompt for you to paste into your AI tool, which reads and edits the open document through GladOffice's MCP server."
+        ],
+        "list": [
+          {
+            "text": "The prompt names the open tab and, when you have selected something, the selection, says which GladOffice tools to use, and ends with your request. It never holds the document's text, which your AI tool reads for itself. Each change it makes is an edit in the open tab that Undo takes back.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 2, 3",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt names the tab id, kind and title and how to use the live tools",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt carries the selection id and never the document or the selection text"
+            ]
+          },
+          {
+            "text": "A window shows the prompt, which you can change and copy again with **Copy again**. It closes itself after 5 seconds unless you point at it or type in it. If the copy fails, the window says so and stays open.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 2",
+              "packages/ai-web/src/agent-panel-strings.ts copyPromptAgain, copyPromptCountdown",
+              "packages/ai-web/tests/copy-prompt-dialog.test.ts the dialog shows the prompt and counts down, and pointer or key stop it",
+              "packages/ai-web/tests/copy-prompt-dialog.test.ts a failed copy says so and never counts down"
+            ]
+          },
+          {
+            "text": "Your AI tool needs the GladOffice connector, set up with `npx gladoffice setup`, and the GladOffice tab must stay open; when the tool cannot reach the tab, the prompt asks it to tell you how to connect. Check spelling, Translate slide and Generate semantic code are hidden with this provider, as with a local agent. The mobile app does not offer it.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 1, 3, 4",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt says how to connect when the live connection is missing",
               "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
             ]
           }

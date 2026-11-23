@@ -22,7 +22,7 @@ export const useNames = async (lang: string): Promise<UseNames> =>
 /** `<category>.<lang>` names; a category without names in that language has none */
 export const names = async (key: string): Promise<Record<string, string>> =>
   JSON.parse((await catalogues[`./catalog/${key}.json`]?.()) ?? '{}')
-/** `library/<file>`: the picture library's browser index (IMAGES.md §12) */
+/** `library/<file>`: the image library's browser index (IMAGES.md §12) */
 export const libraryFile = async (file: string): Promise<unknown> => {
   const load = library[`./library/${file}`]
   if (!load) throw new Error(`library/${file}: not in the package`)

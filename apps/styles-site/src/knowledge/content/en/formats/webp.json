@@ -70,7 +70,7 @@
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode decode",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) WebP: Lossless",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) WebP: Lossless",
         "docs/spec/image-editor.md › Animation (Formats in; Formats out: Animated WebP)",
         "docs/spec/image-editor.md › Formats (Never a wrong label: WebP only where the browser encodes it)",
         "packages/image-editor/src/shell.svelte.ts formats (WebP only where canvasWrites)",
@@ -88,7 +88,7 @@
         "packages/image-editor/src/shell.svelte.ts FORMATS",
         "packages/image-editor/src/codec.ts encode",
         "packages/image-editor/src/codec.ts QUALITY_START",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)",
         "docs/spec/image-editor.md › Animation"
       ]
     }

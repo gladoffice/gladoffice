@@ -129,7 +129,7 @@ export function templatesDir(): string | null {
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
 }
 
-/** The checkout's picture library (docs/spec/ai.md, Outside agents, Library pictures). */
+/** The checkout's image library (docs/spec/ai.md, Outside agents, Library pictures). */
 export interface PictureLibraryFiles {
   /** the pictures (`packages/templates/assets/img`, filled by `bun run assets:fetch`) */
   img: string
@@ -141,7 +141,7 @@ export interface PictureLibraryFiles {
   subjects: string
 }
 
-/** The picture library, when the checkout has its index and its pictures are fetched; else null. */
+/** The image library, when the checkout has its index and its pictures are fetched; else null. */
 export function pictureLibrary(): PictureLibraryFiles | null {
   const root = workspaceRoot()
   if (!root) return null

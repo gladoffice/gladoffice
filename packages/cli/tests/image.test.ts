@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's AI on the command line and over MCP (docs/spec/image-editor.md, AI →
+// The image editor's AI on the command line and over MCP (docs/spec/image-editor.md, AI →
 // CLI and MCP): image read, image apply and guide image, on picture files on disk.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

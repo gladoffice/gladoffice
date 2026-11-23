@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Library candidates for the picture slots of a Dot delivery (packages/templates/IMPORT.md,
-// Package T): the CLI's search over the checkout's picture library (the in-app agent's
+// Package T): the CLI's search over the checkout's image library (the in-app agent's
 // ranking, packages/templates/src/picture-search.ts), each hit with how many words of the
 // slot's query its subject sentence, subject and file name carry. A Bun script (the CLI's
 // modules are TypeScript); reads the queries as JSON on stdin, writes the hits as JSON.

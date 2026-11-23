@@ -170,7 +170,7 @@ A file no editor or viewer claims is never just refused.
   own, so viewers that merge later are picked up without a change here). As built, the
   byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
   decompression), so the hex viewer names the type without importing the shell, and the
-  picture editor's decoder reads TIFF, PSD, GIF and HEIC from it too (`sniff` in
+  image editor's decoder reads TIFF, PSD, GIF and HEIC from it too (`sniff` in
   `packages/image-editor/src/codec.ts`). An ISO file (`ftyp`) is AVIF when any of its brands
   (the major one and the compatible ones inside the `ftyp` box) is `avif` or `avis`, else
   HEIC when any is a HEIF brand (`heic`, `heix`, `hevc`, `hevx`, `heim`, `heis`, `mif1`,
@@ -239,10 +239,10 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 ## 3. Picture: size, quality and more formats
 
-Moved to [image-editor.md](image-editor.md) (Full picture editor › Formats: Image size,
+Moved to [image-editor.md](image-editor.md) (Full image editor › Formats: Image size,
 Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
-full picture editor's format work, so that one hand changes `src/codec.ts`. Batch images
-(below) is built after them and reuses the picture editor's public exports.
+full image editor's format work, so that one hand changes `src/codec.ts`. Batch images
+(below) is built after them and reuses the image editor's public exports.
 
 ## 4. Batch images
 
@@ -507,18 +507,18 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 
 - **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD (Add files, Create PDF
   and Combine: `apps/pdf/src/app/add-files/model.ts` lists them, so the file picker, drop
-  and the empty state follow). Such a picture is decoded by the picture editor's `decode`
+  and the empty state follow). Such a picture is decoded by the image editor's `decode`
   (`packages/image-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
   page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
   (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
   dynamic `import()` only when such a file is added. HEIC needs the browser's HEVC
   decoder (image-editor.md, Formats); where there is none (Chromium and Firefox on Linux,
-  for one), the file is not added and the failure line says so, in the picture editor's
+  for one), the file is not added and the failure line says so, in the image editor's
   words: "Couldn't add photo.heic. This browser cannot open HEIC images. …" (acceptance:
   `PDF add-files build says a HEIC needs a browser that decodes HEVC`,
   `apps/pdf/tests/app/add-files-build.test.ts`). As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
-  once the picture editor has one. Other pictures keep the browser's own path.
+  once the image editor has one. Other pictures keep the browser's own path.
 - **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
   `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
   `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
@@ -639,7 +639,7 @@ nobody keeps a second copy.
     /** a browser capability the target depends on, probed at run time */
     needs?: 'webp' | 'aac' | 'opus' | 'office-converter' | 'video-encoder'
     notice?: 'macros' | 'lossy' | 'converter'
-    /** what its Save As asks for, with the editor's start values (the Picture editor's
+    /** what its Save As asks for, with the editor's start values (the Image editor's
      *  QUALITY_START for JPEG, WebP and AVIF; Audio's BITRATES for MP3 and Ogg) */
     settings?: {
       quality?: { start: number }
@@ -1165,7 +1165,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.svg` → `pdf`, `png`                                                                   | the SVG Vector editor's vector PDF (run in Node, no browser) or its PNG frame, of the drawing at one moment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--time <ms>` (default 0)                                                                                                                        |
 | `.svg` → `gif`, `mp4`, `webm`, `zip`                                                    | the drawing's animation through the editor's media exporters; `zip` is the PNG frame sequence as the Export dialog's ZIP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `--fps` (1-120, default the drawing's), `--resolution <px\|page>` (output height)                                                                |
 | `.svg` → `lottie`                                                                       | the editor's dotLottie (`.lottie`) export, no browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                                                                  |
-| pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tga`, `.bmp`) → each other | the picture editor's codecs and Save As options (image-editor.md, AI, CLI and MCP); JPEG, lossy WebP and BMP input need a local browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `--quality 1-100` (JPEG, lossy WebP; default 90), `--lossless`, `--colors`, `--dither`                                                           |
+| pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tga`, `.bmp`) → each other | the image editor's codecs and Save As options (image-editor.md, AI, CLI and MCP); JPEG, lossy WebP and BMP input need a local browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `--quality 1-100` (JPEG, lossy WebP; default 90), `--lossless`, `--colors`, `--dither`                                                           |
 
 One quality option (lead decision, 2026-11-18): every JPEG and lossy WebP target takes the
 shared `--quality 1-100` (MCP `quality`); the default follows the format's own dialog: pages
@@ -1273,7 +1273,7 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
     the font subsetter) are not copied again.
   - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters, the
-    picture editor) stay separate chunks, read only for a document that needs them. The
+    image editor) stay separate chunks, read only for a document that needs them. The
     ribbon stays: it is part of the editor's mount the export runs.
 - The CLI answers the page's requests from disk: the input file, the editor's own files
   (workers, WebAssembly, the metric-compatible TrueType faces the PDF embeds, the

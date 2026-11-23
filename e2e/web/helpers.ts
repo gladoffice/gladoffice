@@ -226,7 +226,7 @@ export async function saveDownload(
     if (format) await pickMenu(chooser, format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     // the Picture tab asks for the quality of a JPEG, WebP or AVIF before writing it
-    // (docs/spec/image-editor.md, Full picture editor → Formats): OK keeps the value shown;
+    // (docs/spec/image-editor.md, Full image editor → Formats): OK keeps the value shown;
     // the Audio tab asks the bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats)
     const quality = page.locator('[data-pe-quality-ok]')
     const rate = page.locator('[data-au-bitrate-save]')

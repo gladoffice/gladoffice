@@ -16,7 +16,7 @@
 | `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                               | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                               | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                               | Apache-2.0 + MIT |
-| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the picture editor only through host capabilities | MIT              |
+| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities | MIT              |
 | `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                              | MIT              |
 | `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                             | Apache-2.0              |
 | `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary; `./mobile` holds share, persistent storage and background work for a phone shell ([mobile.md](mobile.md))                                                          | Apache-2.0              |
@@ -795,7 +795,7 @@ when the page finished loading before the call`). The desktop app registers none
       asyncify binary, 29 MB raw, about 4.3 MB). A page downloads only the build it uses;
       the worker hands the binary to onnxruntime itself (`env.wasm.wasmBinary`).
     - `cutout/<hash>/`: Remove Background's U²-Net small (`u2netp_fp16.onnx`, 2.4 MB) and the
-      picture editor's AI fill model (MI-GAN 512, `migan_pipeline_fp16.onnx`, 14.2 MB, from the
+      image editor's AI fill model (MI-GAN 512, `migan_pipeline_fp16.onnx`, 14.2 MB, from the
       `inpaint` release pack, `packages/cutout/inpaint/`; left out, with a warning, when the
       pack is missing; image-editor.md, Content-aware fill, AI mode; added
       2026-11-20), read only by onnxruntime, as data. Each model downloads only when its own
@@ -2148,7 +2148,7 @@ release versions and keep their own numbers.
   that is not in its `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
   `--types` adds the cycles that also need type imports and `--manifest` those of the
   `package.json` dependencies, both for information. The list is empty (2026-11-15): the
-  artboard inversion removed the edges to pptx-artboard, SVG and the picture editor
+  artboard inversion removed the edges to pptx-artboard, SVG and the image editor
   (Artboard capabilities), and the template rules artboard imported from the template
   scripts moved into it ([Artboard layers](#artboard-layers)), so `check:cycles` (in CI)
   allows no cycle. Acceptance (`tools/tests/check-imports.test.mjs`):
@@ -2193,7 +2193,7 @@ of their own, so their entries live in pptx-artboard (`src/fontDecode.worker.ts`
 `createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
 non-test code may not, and none of the four is in artboard's `dependencies` (they are
 `devDependencies`, for the dev harness and the tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
-`artboard reaches templates, PowerPoint, SVG and the picture editor only through registered capabilities`,
+`artboard reaches templates, PowerPoint, SVG and the image editor only through registered capabilities`,
 `a capability used before registration names itself`,
 `a registered capability loads on its first use, not at registration`.
 

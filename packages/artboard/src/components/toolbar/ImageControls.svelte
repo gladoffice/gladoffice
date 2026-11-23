@@ -71,7 +71,7 @@
       }
     })
 
-  // with a picture library Replace suggests pictures (editors.md, Library pictures)
+  // with an image library Replace suggests pictures (editors.md, Library pictures)
   const templates = getEditorConfig()?.templates
   const pictures = templates?.pictures
   const suggests = $derived(!!pictures && single)

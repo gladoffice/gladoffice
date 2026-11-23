@@ -103,7 +103,7 @@ plus 2). `stroke` (default `"#1f232d"`), `strokeWidth` (default 3), `strokeStyle
 `data:image/svg+xml;base64,…`, `data:image/svg+xml;charset=utf-8,…`, JPEG, WebP or GIF).
 `""` opens as an empty frame drawn as a checkerboard, so a finished file never has one
 (see Pictures). The user swaps a picture with Replace picture (it offers pictures from
-GladOffice's picture library). A web address does not load: GladOffice never fetches pictures from other sites, and
+GladOffice's image library). A web address does not load: GladOffice never fetches pictures from other sites, and
 drops the address. `cropX`, `cropY` (0 to 1, default 0.5: the part of the picture the
 frame shows when the aspect ratios differ), `cropScale` (default 1), `radius` (px, or
 `"circle"`), `flipH`, `flipV`, `filters`.
@@ -156,7 +156,7 @@ artwork, such as a line drawing of the subject, can be an SVG data URL (the exam
 below draw one). Never leave an empty picture frame (`"src": ""`): it reads as
 unfinished. Without a picture, carry the page with large type, colour fields or a
 shape instead, and tell the user what picture they could add; they replace a drawing
-with their own picture or one from GladOffice's picture library.
+with their own picture or one from GladOffice's image library.
 
 ## Examples
 

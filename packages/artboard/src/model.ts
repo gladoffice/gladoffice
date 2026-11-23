@@ -4,7 +4,7 @@
 // reads (roles, look keys, Lucide line weights). No Svelte, so PPTX import and export,
 // the style engine and other tools can use it outside the editor.
 export * from './types'
-// the host's template catalog and picture library (`@gladoffice/templates` implements them)
+// the host's template catalog and image library (`@gladoffice/templates` implements them)
 export type {
   CategoryEntry,
   CategoryGroup,

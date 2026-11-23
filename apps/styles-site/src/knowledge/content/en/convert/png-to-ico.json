@@ -47,7 +47,7 @@
       "src": [
         "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
         "packages/image-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
         "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
@@ -56,7 +56,7 @@
       "src": [
         "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
         "packages/image-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
         "packages/image-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
       ]
     },
@@ -118,7 +118,7 @@
       "src": [
         "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
         "packages/image-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
         "general: PNG-compressed icon images supported since Windows Vista, Microsoft icon documentation"
       ]
     },

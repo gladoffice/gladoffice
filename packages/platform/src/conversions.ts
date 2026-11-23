@@ -10,7 +10,7 @@ import { FEATURE_3D, FEATURE_SVG, type FeatureSwitch } from './features'
 import type { ExportOptionGroup } from './export-settings'
 import table from './conversions.json'
 
-/** `images` = the Picture editor's and the SVG editor's files, through the picture batch */
+/** `images` = the Image editor's and the SVG editor's files, through the picture batch */
 export type ConversionCategory = EditorKind | 'images'
 export type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
 
@@ -38,7 +38,7 @@ export interface ConversionTarget {
   notice?: 'macros' | 'lossy' | 'converter'
   /**
    * the options this target's Save As asks for, with the editor's own start values: the
-   * Picture editor's quality (JPEG, WebP, AVIF), Audio's bitrate in kbit/s (MP3, Ogg)
+   * Image editor's quality (JPEG, WebP, AVIF), Audio's bitrate in kbit/s (MP3, Ogg)
    */
   settings?: {
     quality?: { start: number }

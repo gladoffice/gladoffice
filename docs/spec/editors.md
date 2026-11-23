@@ -6,7 +6,7 @@ Every editor implements the contract in [architecture.md](architecture.md). It s
 shared File menu, follows the theme and language live, and hides AI controls until a
 provider is configured.
 
-The picture editor (the standalone Image kind and **Edit image** on any picture's
+The image editor (the standalone Image kind and **Edit image** on any picture's
 right-click menu in every editor) is specified in [image-editor.md](image-editor.md).
 
 This spec is split into parts under [editors/](editors/). Every section keeps its
@@ -120,7 +120,7 @@ through the same undoable operations) is specified in [music.md](music.md).
 ## Zoom keys
 
 Owner request, 2026-11-20. The editors in the shell page with a canvas or a score (Music,
-the picture editor, SVG) take the zoom keys of the artboard and PDF editors from one
+the image editor, SVG) take the zoom keys of the artboard and PDF editors from one
 shared module, `@gladoffice/ui/zoom-keys`:
 
 - Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 is Fit width & height,
@@ -149,7 +149,7 @@ from one button, in one place, with one look:
   ("Keyboard shortcuts (?)"; Docs, where `?` is typed text, says Ctrl+/ or ⌘/). It is the
   last control before the zoom group's Zoom out (−) in the editor's bottom bar (where an
   editor has the view tools, Hand and Zoom, they come between it and Zoom out): the status
-  bar of Design, Website & App, Slides and Video (after Present), the picture editor, Music,
+  bar of Design, Website & App, Slides and Video (after Present), the image editor, Music,
   Docs, Sheets and PDF, and SVG's zoom bar. It carries `data-shortcuts-button`. Where no key
   opens the list (Sheets and PDF: `?` is typed text in a cell or a form field, and Excel and
   Acrobat give the list no key), the tooltip is the name alone. PDF's status bar is 28 px

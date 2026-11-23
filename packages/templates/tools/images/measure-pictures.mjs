@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * The picture library's measurements in a browser (IMAGES.md, Picture library records):
+ * The image library's measurements in a browser (IMAGES.md, Image library records):
  * Chromium decodes WebP, PNG, JPEG and SVG alike, so no image library is needed. Each
  * picture is drawn with its longest side `MEASURE_SIDE` px and measured in the page by
  * `scripts/picture-measure.mjs` itself; one page per processor works at once. Pictures

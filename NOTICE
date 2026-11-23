@@ -97,7 +97,7 @@ licenses/THIRD-PARTY-NOTICES.txt.
 
 Picture formats
 
-The Picture editor (packages/image-editor) loads its extra formats only when a file
+The Image editor (packages/image-editor) loads its extra formats only when a file
 of that format is opened or saved, each served from our own origin: TIFF with UTIF.js
 (utif2 4.1.0, https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea,
 with pako, MIT AND Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd,
@@ -160,9 +160,9 @@ Copyright (c) Carnegie Mellon University), the jieba dictionary
 Remove Background does. The files are downloaded from our own origin on first use; their
 licences are listed in licenses/THIRD-PARTY-NOTICES.txt.
 
-Picture editor AI fill model
+Image editor AI fill model
 
-The AI mode of the picture editor's Content-aware fill and Spot healing brush (removing an
+The AI mode of the image editor's Content-aware fill and Spot healing brush (removing an
 object or blemish) runs MI-GAN 512 (Places2 weights) by Picsart AI Research
 (https://github.com/Picsart-AI-Research/MI-GAN, MIT, Copyright (c) 2024 Picsart AI Research
 (PAIR)) in the browser, in its ONNX pipeline export converted by GladOffice to fp16 weights

@@ -137,7 +137,7 @@ describe('file routing', () => {
     expect(
       kindForFile({ name: 'blob', mimeType: 'video/x-matroska', bytes: sample }),
     ).toBeUndefined()
-    // a picture opens in the Picture editor (docs/spec/image-editor.md)
+    // a picture opens in the Image editor (docs/spec/image-editor.md)
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('image')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('image')
     // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
@@ -772,7 +772,7 @@ it('the template gallery has no svg category', async () => {
   expect(hasTemplates('svg')).toBe(false)
 })
 
-it('a remembered picture editor choice opens in Image', () => {
+it('a remembered image editor choice opens in Image', () => {
   // the Image editor's kind id was picture (shell.md, Stored data from older versions)
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => (k === 'gladoffice-svg-editor' ? 'picture' : null),

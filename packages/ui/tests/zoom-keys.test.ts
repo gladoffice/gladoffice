@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The zoom keys shared by Music, the picture editor and SVG (docs/spec/editors.md, Zoom keys).
+// The zoom keys shared by Music, the image editor and SVG (docs/spec/editors.md, Zoom keys).
 import { afterEach, describe, expect, it } from 'vitest'
 import { editorZoomKey, zoomKey } from '../src/zoom-keys'
 

@@ -3210,13 +3210,13 @@ Nothing else stored the kind id: recent files and recovery copies are files whos
 comes from their name and bytes, a `.glad` file's `kind` is `deck`, `site`, `app` or `video`,
 no localStorage key and no IndexedDB store was named after it, and the image editor itself
 stores nothing. Its agent tools were always `image_read` and `image_apply` (CLI `image`;
-`guide("image", …)`); `picture_search` is the template picture library, not this editor.
+`guide("image", …)`); `picture_search` is the template image library, not this editor.
 `tab_list` reports such a tab's kind as `image`.
 
 Acceptance: `a session saved with a picture tab restores it in Image`
 (`apps/web/tests/workspace-recovery.test.ts`), `a Home layout saved with the picture card
 keeps the Image card` (`apps/web/tests/components/home.test.ts`), `editor use counted under
-picture counts for image` (`apps/web/tests/prefetch.test.ts`), `a remembered picture editor
+picture counts for image` (`apps/web/tests/prefetch.test.ts`), `a remembered image editor
 choice opens in Image` (`apps/web/tests/file-kind.test.ts`), `the old kind id picture reads
 as image and every other value as it is` (`apps/web/tests/renamed-kinds.test.ts`).
 
@@ -3236,7 +3236,7 @@ the keyboard, it gets a second key the browser leaves alone:
   app); there Alt+PgUp/PgDn keep Excel's meaning, a screen left or right.
 - PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`), as every
   editor's File › New does.
-- The picture editor pairs each such key with one that always works (image-editor.md,
+- The image editor pairs each such key with one that always works (image-editor.md,
   Keyboard).
 
 Acceptance: `never lists keys a browser keeps` (Docs registry),

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's text pack (docs/spec/image-editor.md, Full picture editor → Text):
+// The image editor's text pack (docs/spec/image-editor.md, Full image editor → Text):
 // a vertical text with a stroke and a shadow, typed in the on-canvas box, becomes a layer.
 import { expect, test, type Locator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

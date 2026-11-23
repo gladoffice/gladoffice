@@ -116,6 +116,6 @@ export interface ChoreoOptions {
   parallax?: boolean
   /** force the gate (tests) */
   level?: MotionLevel
-  /** a picture's subject (the picture library's `subject` and sentence), for the breeze */
+  /** a picture's subject (the image library's `subject` and sentence), for the breeze */
   subject?: (src: string) => string
 }

@@ -213,7 +213,7 @@ export function pickShare(templates, share) {
 
 /**
  * What v2 needs besides the template: each style's stylepick taxonomy category and which
- * pictures are cut-outs (the picture library).
+ * pictures are cut-outs (the image library).
  */
 export function loadMotionContext(root = join(import.meta.dirname, '..', '..')) {
   const styles = JSON.parse(readFileSync(join(root, 'stylepick', 'data', 'styles.json'), 'utf8'))

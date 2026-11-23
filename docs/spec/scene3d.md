@@ -772,7 +772,7 @@ editor`, `a parametric table follows its width slider`, `Render image exports a 
 
 ## Model library (`packages/model-library`)
 
-A library of **CC0** models, like the picture library. Only CC0 (public domain
+A library of **CC0** models, like the image library. Only CC0 (public domain
 dedication): no CC-BY, no "free with credit", no licence of the publisher's own, nothing
 unclear. Every model's source is recorded. Sources (2026-11-12): **Kenney** (each kit's
 `License.txt` says Creative Commons Zero) and **Poly Haven** (polyhaven.com/license: every

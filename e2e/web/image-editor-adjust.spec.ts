@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's adjustments and History panel (docs/spec/image-editor.md,
+// The image editor's adjustments and History panel (docs/spec/image-editor.md,
 // Adjustments and History panel): Curves previews on the canvas, OK makes one step, and a
 // click in the History panel goes back to the opening state and forward again.
 import { expect, test, type Locator } from '@playwright/test'

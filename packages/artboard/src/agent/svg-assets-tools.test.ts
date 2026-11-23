@@ -39,7 +39,7 @@ describe('the SVG assets tools', () => {
   it('svg_asset_search finds assets by name and tag', async () => {
     const { agent, value, call } = open()
     const names = value(await agent.inspect({})).manifest.tools.map((t) => t.name)
-    // offered in every build, with or without a picture library
+    // offered in every build, with or without an image library
     expect(names).toEqual(expect.arrayContaining(['svg_asset_search', 'svg_asset_insert']))
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const found = out(await call('svg_asset_search', { query: 'bouncing ball' }))

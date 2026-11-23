@@ -4,7 +4,7 @@
  * the same in every language, drawn in Chromium from the cards of src/lib/share.mjs and kept in
  * .cache/share/<name>.jpg; a card already drawn is never drawn again (its name is its content).
  * No AI and no text: a style's own picture, or a list's mosaic, and the GladOffice logo.
- * Pictures come from the repository's picture library through a fake origin the page's
+ * Pictures come from the repository's image library through a fake origin the page's
  * requests are answered from.
  *   node scripts/share.mjs [--limit n]
  * Run by scripts/build.mjs after the site data; `shareCards` gives the build every page's card.

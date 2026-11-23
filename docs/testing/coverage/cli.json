@@ -378,7 +378,7 @@
         "packages/cli/tests/design-pictures.test.ts › refuses a bad aspect, limit, orientation or kind"
       ],
       "status": "covered",
-      "note": "skipped without the picture library (bun run assets:fetch)"
+      "note": "skipped without the image library (bun run assets:fetch)"
     },
     {
       "id": "cli.design.read",
@@ -1641,7 +1641,7 @@
         "packages/cli/tests/mcp-workflows-office.test.ts › design_pictures with a kind lists textures and decorations"
       ],
       "status": "covered",
-      "note": "listed only with the picture library (bun run assets:fetch)"
+      "note": "listed only with the image library (bun run assets:fetch)"
     },
     {
       "id": "mcp.render",

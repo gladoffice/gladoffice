@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture library in the Picture tab (docs/spec/image-editor.md, Picture library): the
-// library browser finds a picture by a query and a kind, and Insert from picture library
+// The image library in the Picture tab (docs/spec/image-editor.md, Image library): the
+// library browser finds a picture by a query and a kind, and Insert from image library
 // places it as a new layer, active, with the Move tool chosen, as one undo step.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

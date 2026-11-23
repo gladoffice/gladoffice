@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The picture formats Node has no codec for (JPEG, lossy WebP, BMP and AVIF in; JPEG and
- * lossy WebP out), run by the picture editor's own canvas code (`drawnPixels`,
+ * lossy WebP out), run by the image editor's own canvas code (`drawnPixels`,
  * `canvasEncode`: @gladoffice/image-editor/formats/canvas-codec) in the local Chrome,
  * Chromium or Edge the `render` path uses (formats/diagrams.ts). docs/spec/image-editor.md,
  * AI → CLI and MCP. The browser starts on the first picture and closes with `close`;

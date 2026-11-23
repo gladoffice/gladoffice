@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// measure_text, the picture library tools and the fonts guide of the artboard agent
+// measure_text, the image library tools and the fonts guide of the artboard agent
 // (docs/spec/agent-editors.md, Design and Slides).
 import { describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
@@ -133,7 +133,7 @@ describe('artboard agent helpers for outside harnesses', () => {
     const framed = out(await call('picture_search', { id: 'photo', limit: 3 }))
     expect(framed.pictures[0].name).toBe('frame.jpg')
     expect((await call('picture_search', {})).isError).toBe(true)
-    // without a picture library the tools are not offered
+    // without an image library the tools are not offered
     const plain = open(false)
     const tools = value(await plain.agent.inspect({})).manifest.tools.map((t) => t.name)
     expect(tools).not.toContain('picture_search')

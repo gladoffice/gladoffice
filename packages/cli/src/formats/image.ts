@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The picture editor's op catalogue for `gladoffice guide image` and the MCP `image_apply`
+ * The image editor's op catalogue for `gladoffice guide image` and the MCP `image_apply`
  * schema (docs/spec/image-editor.md, AI → Guide): the same definitions the editor's
  * validator uses (packages/image-editor/src/agent/catalog.ts).
  */
@@ -23,13 +23,13 @@ const cached = new Map<boolean, OpCatalog>()
 const FRAMES_REFUSED =
   'the command line opens and saves no animation (GIF, APNG or WebP frames); with the animation open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)'
 
-/** why an op that needs the app's browser, a model or the picture library does not run here */
+/** why an op that needs the app's browser, a model or the image library does not run here */
 const needRefused = (need: Need) =>
   `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)`
 
 /**
- * The catalogue; without the picture library (`pictures` false) the ops that take a library
- * picture are left out (docs/spec/ai.md, Without the picture library).
+ * The catalogue; without the image library (`pictures` false) the ops that take a library
+ * picture are left out (docs/spec/ai.md, Without the image library).
  */
 function catalogFor(pictures: boolean): OpCatalog {
   let catalog = cached.get(pictures)
@@ -37,7 +37,7 @@ function catalogFor(pictures: boolean): OpCatalog {
     const all = imageOpCatalogBody()
     const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no model, text drawing or picture library
+    // saves no animation and runs no model, text drawing or image library
     const body = {
       ...all,
       ops: all.ops.map((e): OpEntry => {
@@ -73,7 +73,7 @@ const INTRO = [
 
 /**
  * The guide prints each op's typed fields and their ranges: the MCP tool lists the ops by
- * name only. `pictures`: whether the picture library is here (`catalogFor`).
+ * name only. `pictures`: whether the image library is here (`catalogFor`).
  */
 export function imageGuideText(group?: string, pictures = pictureLibrary() !== null): string {
   const catalog = catalogFor(pictures)

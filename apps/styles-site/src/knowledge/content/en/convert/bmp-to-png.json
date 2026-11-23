@@ -30,7 +30,7 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
         "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)"
       ]
     },
     {

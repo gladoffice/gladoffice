@@ -328,7 +328,7 @@ export async function loadUseNames(lang: string): Promise<UseNames> {
 }
 
 /**
- * The picture library (docs/spec/editors.md, Library pictures): its module and index
+ * The image library (docs/spec/editors.md, Library pictures): its module and index
  * load on the first call, never with the catalogue index.
  */
 const pictures: PictureLibrary = {

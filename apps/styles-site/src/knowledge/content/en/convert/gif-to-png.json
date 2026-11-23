@@ -35,7 +35,7 @@
         "packages/image-editor/src/formats/frames.ts framesZip",
         "packages/image-editor/src/locales/en.ts exportFrames",
         "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)",
         "packages/image-editor/src/locales/en.ts exportLayers"
       ]
     }
@@ -65,7 +65,7 @@
     {
       "text": "Export layers as images… writes each frame as `frame-001.png`, `frame-002.png` and so on, in one ZIP, without the delays.",
       "src": [
-        "docs/spec/image-editor.md › Full picture editor › Formats (Export frames…)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Export frames…)",
         "packages/image-editor/src/formats/frames.ts framesZip"
       ]
     },

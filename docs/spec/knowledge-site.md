@@ -456,7 +456,11 @@ take the daily palette.
   page of its own: "Working across the apps" (opening, Commands, Version history, Settings and
   the other shell features), "Using the keyboard" (the skip link, F6, Tab order, Escape, tab
   lists; accessibility.md, Keyboard), "AI on your own coding agent" (the local ACP agent, off
-  until turned on outside the page; ai-acp.md) and "Built-in AI models" (2026-11-22).
+  until turned on outside the page; ai-acp.md), "Copy the prompt to your own AI tool" (the
+  Copy prompt provider; ai-copy-prompt.md, 2026-11-23) and "Built-in AI models" (2026-11-22).
+  "Working across the apps" also says how the Template library and the image, SVG asset and
+  sound effects libraries order what they list (template-semantics.md, Importance and the
+  library's order; libraries.md, 8; 2026-11-23).
 - Every page ends with the styles site's footer.
 - **Section headings** (design review, 2026-11-13): a section whose content is a grid or a
   diagram (features, steps, kept and changes, conversions, related) has its heading full width

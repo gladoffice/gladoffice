@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's command search (docs/spec/command-search.md): the quick-access button
+// The image editor's command search (docs/spec/command-search.md): the quick-access button
 // and the key open it, Enter shows the command where it lives and highlights it and nothing
 // runs; Run (Shift+Enter) runs a direct command, which Undo reverts.
 import { expect, test, type Locator, type Page } from '@playwright/test'

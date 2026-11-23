@@ -167,7 +167,7 @@
         "Right-click an image and choose **Edit image** to work on it in the [Image](apps/image) editor over your design, with layers, retouching, AI fill and text recognition; **Apply** puts the result back. **Edit image in a new tab** opens it in an Image tab whose Save updates the design. An SVG drawing opens in the [SVG Vector](apps/svg) editor with **Edit in the SVG Vector editor**, and a sound in the [Audio](apps/audio) editor with **Edit in the Audio editor**."
       ],
       "src": [
-        "docs/spec/image-editor.md › Picture editor (intro), Linked tab",
+        "docs/spec/image-editor.md › Image editor (intro), Linked tab",
         "packages/artboard/src/components/canvas/contextMenu.ts Edit image, Edit image in a new tab, Edit in the SVG Vector editor, Edit in the Audio editor",
         "docs/spec/audio.md › Linked tab"
       ]

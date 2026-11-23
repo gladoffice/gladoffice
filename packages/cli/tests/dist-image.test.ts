@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's ops in the built package (bin/gladoffice → dist/): its adjustments and
+// The image editor's ops in the built package (bin/gladoffice → dist/): its adjustments and
 // filters are found with Vite's eager import.meta.glob, which build.mjs expands into static
 // imports (docs/spec/image-editor.md, AI → CLI and MCP).
 import { spawnSync } from 'node:child_process'

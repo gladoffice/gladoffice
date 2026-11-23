@@ -24,7 +24,7 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 | The shell, every editor and viewer, their WASM engines and PDF data                  | in the app                                                                    |
 | The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                | in the app                                                                    |
-| Remove Background's model and the picture editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| Remove Background's model and the image editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
 | Speech's model, its twelve voices and the G2P data (`tts/`)                          | in the app (when the `tts` pack was there at build)                           |
 | The onnxruntime-web runtime shared by those models and speech (`ort/`)               | in the app                                                                    |
 | Templates, their pictures, the image library                                         | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |

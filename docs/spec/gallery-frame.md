@@ -92,7 +92,7 @@ image-editor.md, Image library, changes as follows; everything else there stays.
   next 60 pictures as it nears the end; thumbnails lazy as before.
 - The browser's new strings (Categories, the count, Searching…, Clear) are a dictionary of its
   own (`src/library/locales/`, `src/library/strings.ts`), loaded with the browser, so the
-  picture editor's first open does not grow (its cap stays 93 KiB).
+  image editor's first open does not grow (its cap stays 93 KiB).
 - `browsePictures` (`@gladoffice/templates/picture-library`) takes `group` (a subject
   group id) and returns `groups`: each group's count for the same filters and query
   without the group.

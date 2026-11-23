@@ -78,7 +78,7 @@
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "packages/image-editor/src/shell.svelte.ts capture",
         "docs/spec/image-editor.md › Formats",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Quality)",
         "packages/image-editor/src/shell.svelte.ts save",
         "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
@@ -148,10 +148,10 @@
         "packages/image-editor/src/formats/Quality.svelte",
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "docs/spec/image-editor.md › Full image editor › Formats (Quality)",
         "packages/image-editor/src/packs/size.ts",
         "packages/image-editor/src/locales/en.ts imageSize",
-        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options)"
       ]
     }
   ],

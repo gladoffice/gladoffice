@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Pen in the Picture tab (docs/spec/image-editor.md, Full picture editor › More
+// The Pen in the Picture tab (docs/spec/image-editor.md, Full image editor › More
 // selection tools): a path with a smooth point becomes the selection, which a fill then shows.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

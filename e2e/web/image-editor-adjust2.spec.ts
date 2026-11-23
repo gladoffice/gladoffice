@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// More adjustments (docs/spec/image-editor.md, Full picture editor → More adjustments and
+// More adjustments (docs/spec/image-editor.md, Full image editor → More adjustments and
 // filters): Ctrl+L opens Levels, the output range previews on the canvas, OK is one step and
 // Undo takes it back.
 import { expect, test, type Locator } from '@playwright/test'
