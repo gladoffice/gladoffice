@@ -312,7 +312,7 @@ fn bridge_receive(bridge: State<'_, Arc<Bridge>>) -> Response {
 #[tauri::command]
 fn bridge_send(bridge: State<'_, Arc<Bridge>>, request: Request<'_>) -> Result<(), String> {
     let bytes = body_bytes(request.body()).ok_or("The bridge message has no body.")?;
-    bridge.from_page(&bytes);
+    bridge.receive_from_page(&bytes);
     Ok(())
 }
 
