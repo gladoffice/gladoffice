@@ -177,19 +177,67 @@ fits the width and Ctrl+Alt+1 shows 100 %`.
 
 ## Tools
 
-- **Brush** and **Eraser:** size, opacity, hardness; the stroke follows the pointer through
-  a smoothing filter (the pen trails the pointer by a set share, 0–90 %, so a shaky hand
-  draws clean curves), and a pen's pressure scales the size. Round dabs at a quarter of the
-  size apart; the eraser lowers alpha. One stroke is one undo step. Alt/Option while
-  painting picks the colour.
+- **Brush** and **Eraser:** size, opacity, hardness, smoothing; a pen's pressure scales the
+  size. Round dabs at a quarter of the size apart; the eraser lowers alpha. One stroke is one
+  undo step. Alt/Option while painting picks the colour.
+- **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
+  stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
+  freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
+  hand draws a calm curve, and on release the stroke ends where the pen is. The radius is in
+  screen pixels, smoothing 0–90 % × 0.6, so 40 % (the default) is 24 px on screen at any zoom
+  and 0 % paints at the pointer. Before 2026-11-23 the option was an average of each pointer
+  event with the last pen position: with the many events a browser sends it had no visible
+  effect (owner: "smoothing does nothing"). One filter (`Smoother`, `src/paint.ts`) serves
+  every tool that shows the option: Brush, Eraser, Smudge and the brush-like tools (blur,
+  sharpen, dodge, burn, clone stamp, healing brushes). Acceptance (`tests/smoothing.test.ts`):
+  `with no smoothing the pen is at the pointer`, `the pen stays while the pointer moves inside
+the string's radius`, `past the radius the pen follows at the radius, along the pointer's
+path`, `the radius is in screen pixels: zoomed in it is smaller in picture pixels`,
+  `a shaky line is drawn straighter with smoothing than without`.
+- **Brush cursor** (owner, 2026-11-23): with a tool that paints with the brush's dabs (Brush,
+  Eraser, Smudge, the brush-like tools, Spot healing, Quick selection) the pointer itself is
+  the brush outline: a CSS cursor made from an SVG of a circle the brush's size at the
+  current zoom, its hotspot in the middle, drawn as a thin dark ring inside a thin light one
+  so it shows on any colour. It moves with the system pointer, so it never lags. Browsers
+  ignore a cursor image larger than 128 × 128 px: when the circle would not fit (with its
+  rings), the system cursor is hidden and an outline element over the canvas takes its place,
+  moved by a transform in the pointer event itself (`pointerrawupdate` where the browser has
+  it, else `pointermove`; no redraw of the canvas and no framework update). Under 8 px on
+  screen the cursor is a small crosshair with the circle round its centre, so a tiny brush is
+  still aimed. While Space (the hand) or Ctrl+Space (zoom) is held, those cursors show
+  instead. Acceptance (`tests/brush-cursor.test.ts`): `the cursor is an SVG circle the
+brush's size times the zoom, its hotspot in the middle`, `the ring is a dark circle inside a
+light one`, `a circle larger than the cursor limit leaves the cursor to the outline element`,
+`a tiny brush gets a crosshair with its circle`; E2E (`e2e/web/image-editor-owner-1123.spec.ts`):
+  `the brush tools' cursor is the brush outline`.
 - **Colour picker:** a click takes the colour under the pointer from the visible picture
   into the foreground colour (Tool rail, below), which the brush and the text use.
 - **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
   pixels under it, by strength); runs on the main thread, limited to each dab's square, so
   it follows the pointer at once (owner brief: the light version's smudge is basic).
-- **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
-  Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
-  a new layer named after its text; Escape drops it.
+- **Text:** a click opens a text box; font, size, colour and bold; Enter starts a new
+  line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as a new layer named
+  after its text; Escape drops it. The options bar shows no hint line (owner, 2026-11-23).
+  **Font** is the suite's shared font picker (`@gladoffice/fonts`, `FontField.svelte`, as
+  SVG Vector's Text › Font; docs/spec/fonts.md): every GladOffice font and the device's own,
+  with search; a GladOffice font is loaded (`ensureFont`) before the text is drawn. **The
+  box stays open while its options change** (owner, 2026-11-23): a press on a control of the
+  options bar (font, size, bold, colour, the Text options) does not commit the text; the
+  text's selection is kept, and the box takes the focus back with its selection when the
+  control is done. A text box holds one style (a text layer's source is one font, size,
+  weight and colour), so a change applies to the whole text of the box. The text is
+  committed when the focus leaves both the box and the options bar (a click on the canvas,
+  another control of the editor). **The box and the drawn text line up** (owner,
+  2026-11-23): the box has no border of its own in the layout (its dashed frame is an
+  outline) and the drawn lines sit where CSS sets them: each line's baseline at its line
+  box's top plus half the leading plus the font's ascent (`fontBoundingBoxAscent`), with
+  the line height 1.25 em, so clicking into a text and committing it moves no letter.
+  Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
+box open with its selection`, `the text is committed when the focus leaves the box and the
+options bar`, `a font change applies to the open box`, `the drawn baseline is the CSS
+baseline: half the leading plus the ascent`, `the text options show no hint`; E2E
+  (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
+applies to its text`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
   layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
   font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
@@ -230,6 +278,21 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
+  on, no option): without a selection, a press on the canvas first makes the topmost visible
+  layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
+  layer's opacity and mask; a text, a shape, a path or painted pixels alike) the active
+  layer, and the same drag moves it at once, without a release in between. A press where no
+  layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
+  layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
+  pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
+  pixels on the active layer as before. A pending free transform is not affected (a press
+  outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
+layer's pixels makes it active and the drag moves it`, `the topmost layer with a visible
+pixel wins`, `a press on transparent pixels keeps the active layer`, `Ctrl/⌘ moves the
+active layer`, `with a selection the active layer's pixels move`; E2E
+  (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
+pointer and drags it in one press`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
   button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
@@ -494,9 +557,30 @@ colour`.
 ## Selection tools (owner, 2026-11-11)
 
 Shift at the start adds to the selection and Alt subtracts, for all of them; each new
-selection is antialiased. A selection change is not an undo step (as before); **Reselect**
-(Ctrl/⌘+Shift+D) brings back the selection that Deselect or a replacing selection dropped
-last.
+selection is antialiased. **Reselect** (Ctrl/⌘+Shift+D) brings back the selection that
+Deselect or a replacing selection dropped last.
+
+**The selection is part of the history** (owner decision, 2026-11-23; Photoshop's History
+panel; before, a selection change was not an undo step and undoing a Move left the outline
+where it had been moved). Every history step keeps the selection as it was before and after
+it: undo and redo bring back the outline together with the pixels (a Move, a nudge, a crop,
+a transform, a paste). A selection change on its own is a step of its own, named after what
+made it: the tool (Rectangle select, Ellipse select, Lasso, Polygonal lasso, Magnetic lasso,
+Quick selection, Select by colour, Pen) or the command (Select all, Deselect, Reselect,
+Invert selection, Feather, Select subject, a layer's pixels loaded as the selection), and a
+run of outline nudges with the arrow keys less than a second apart is one step (Nudge
+outline). A selection that does not change (Deselect without a selection) records nothing.
+One press-and-drag of Quick selection is one step. A change of the selection inside a pending
+operation (a free transform, a warp) is part of that operation's step. The AI's selection ops
+are part of its batch step. Steps hold their masks by reference (a mask is never changed in
+place) and count a new mask's bytes towards the history's memory limit. Acceptance
+(`tests/history-selection.test.ts`): `undoing a Move brings the selection back with the
+pixels`, `redo moves the selection again`, `a new selection is its own step and undo brings
+back the previous one`, `Deselect is a step and undo selects again`, `an unchanged selection
+records no step`, `a drag of Quick selection is one step`, `nudges of the outline join into
+one step`, `a joined nudge run keeps the selection from before the run`; E2E
+(`e2e/web/image-editor-owner-1123.spec.ts`): `select, move, undo: the outline comes back with
+the pixels`.
 
 - **Ellipse select:** dragging draws an ellipse in the dragged box; Shift while dragging
   keeps it a circle; a click without a drag deselects.
@@ -565,6 +649,13 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   as they are; on release the painted area keeps the source's texture and is blended into
   its surroundings as Patch does (the membrane of `src/clone.ts`). Options: Size,
   Hardness, Aligned, Sample. One undo step.
+- **Icons** (owner, 2026-11-23): the healing group never uses stars or sparkles, which mean
+  AI in this editor (the AI fill option, Select subject): Spot healing brush is a bandage
+  with a dashed spot beside it, Healing brush a bandage, Patch a patch of cloth with its
+  stitching, Content-aware fill a dashed frame filled with a pattern. The four are our own
+  drawings in the lucide style (`src/tools/heal-icons.ts`). Acceptance
+  (`tests/heal-icons.test.ts`): `no tool of the healing group uses the AI sparkle icons`,
+  `the four healing tools have four different icons`.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
@@ -660,9 +751,11 @@ dialogs, the UI language on first use`, `the OCR language falls back when storag
 
 ## History panel (owner, 2026-11-11)
 
-In the inline-end column under Layers: the opening state (**Open**) and every undo step,
-oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merge down…),
-the current state marked and the undone steps after it dimmed. A click on a row undoes or
+In the inline-end column under Layers, as Photoshop's History panel: the opening state
+(**Open**) and every undo step, oldest first, each with its name (the tool or command:
+Brush, Crop, Curves, Merge down, Rectangle select, Deselect…) and the icon of the tool that
+made it where there is one (the rail's icon; a command's step has none), the current state
+marked and the undone steps after it dimmed. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
 follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
 left-aligned, like the layer names. While an operation is pending its rows are disabled:
@@ -720,7 +813,7 @@ form of the platform.
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                               |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
-| Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
+| Ctrl+X, Ctrl+C, Ctrl+V; Ctrl+Shift+V         | cut, copy; paste a picture as a new layer; paste in place (Cut, copy and paste, below)                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Nudges** (usability review, 2026-11-13; owner, 2026-11-13): with the Move tool, each
@@ -760,9 +853,20 @@ Following the owner's decision on rich Photoshop-like shortcuts.
 
 - **Ctrl/⌘+V** with a picture on the clipboard pastes it as a new layer above the active
   one, one undo step named Paste. The picture keeps its size (scaled down only when it is
-  larger than the canvas, as Add image as layer does) and is centred on the canvas, or on
-  the selection's bounds when there is a selection (the selection stays). It is decoded by
-  the editor's own decoder (`src/codec.ts`, loaded on the paste), like Add image as layer.
+  larger than the canvas, as Add image as layer does). It is decoded by the editor's own
+  decoder (`src/codec.ts`, loaded on the paste), like Add image as layer. **Where it lands**
+  (owner decisions, 2026-11-23): a picture this editor copied or cut last (Copy or Cut,
+  recognised by its size; the place is kept in memory for the page, `src/clipboard.ts`)
+  lands, in the **same picture**, always where it was copied from, in view or not. Pasted
+  into **another picture** (another Image tab, an Edit image modal) it keeps the same
+  coordinates when it fits inside that canvas there, else it is centred on the canvas. Any
+  other picture (copied in another program) is centred on the selection's bounds when there
+  is a selection (the selection stays), else on the canvas, as before.
+- **Edit › Paste in place** (Ctrl/⌘+Shift+V; Photoshop's Paste Special › Paste in Place):
+  a picture this editor copied lands at the coordinates it was copied from, in any picture,
+  even where part of it falls outside the canvas; any other picture lands as Paste places
+  it. The key is read like Ctrl/⌘+V's: the editor notes Shift on the key press and reads
+  the `paste` event that follows.
 - The key itself is left to the browser: the editor reads the `paste` event's
   clipboardData, which needs no permission. A paste without a picture (text only, nothing)
   changes nothing and is left to whoever else handles it; a paste into a text field stays
@@ -798,12 +902,16 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 
 - `a pasted picture becomes a new layer centred on the canvas in one undo step`
 - `a pasted picture is centred in the selection's bounds`
+- `a copy pastes back where it was copied from in the same picture, in view or not`
+- `a copy pasted into another picture keeps its coordinates when it fits there`
+- `a copy that does not fit at its coordinates in another picture is centred on the canvas`
+- `Paste in place keeps the copy's coordinates in another picture too`
 - `a picture larger than the canvas is scaled down to fit`
 - `a paste without a picture changes nothing`
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
-- `the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run`
+- `the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run`
 - `the selected pixels are cropped to the selection's bounds with its edge as alpha`
 - `Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing`
 - `Ctrl+C without a selection copies the whole layer`
@@ -813,7 +921,8 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `Edit › Undo and Edit › Redo step through the history`
 
 E2E Chromium (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
-new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`.
+new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`;
+(`e2e/web/image-editor-owner-1123.spec.ts`) `a cut selection pastes back in the same place`.
 
 ## Code layout
 
